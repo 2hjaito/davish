@@ -92,7 +92,7 @@
             {#if it.checked}<Icon name="check" size={12} strokeWidth={2.6} />{/if}
           </span>
           <span class="text">{it.label}</span>
-          {#if it.combo}<span class="key">{comboLabel(it.combo)}</span>{/if}
+          {#if it.combo}<span class="key" dir="ltr">{comboLabel(it.combo)}</span>{/if}
         </button>
       {/if}
     {/each}
@@ -121,7 +121,7 @@
     border: 0;
     border-radius: var(--item-radius);
     background: transparent;
-    text-align: left;
+    text-align: start;
     white-space: nowrap;
   }
 
