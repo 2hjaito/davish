@@ -1,6 +1,6 @@
 <script lang="ts">
   import { formatClock } from '../format'
-  import { t } from '../i18n'
+  import { lang, t } from '../i18n'
   import { metrics } from '../stores/metrics.svelte'
   import { servers } from '../stores/servers.svelte'
   import { ui } from '../stores/ui.svelte'
@@ -23,7 +23,7 @@
 
   function step(dir: -1 | 1) {
     const i = menus.findIndex((m) => m.id === openId)
-    openId = menus[(i + dir + menus.length) % menus.length]?.id ?? ''
+    openId = menus[(i + (lang === 'ar' ? -dir : dir) + menus.length) % menus.length]?.id ?? ''
   }
   // Only a connected server is watched, so a reconnect starts a fresh
   // collector and the numbers disappear while the server is unreachable.
@@ -169,7 +169,7 @@
     align-self: stretch;
     justify-content: flex-end;
     gap: 16px;
-    margin-left: 16px;
+    margin-inline-start: 16px;
     font-variant-numeric: tabular-nums;
   }
 

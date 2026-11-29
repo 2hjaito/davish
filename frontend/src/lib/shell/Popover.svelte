@@ -24,11 +24,14 @@
   }
 
   function onKeyDown(e: KeyboardEvent) {
-    if (open && e.key === 'Escape') onclose()
+    if (!open || e.key !== 'Escape') return
+    e.preventDefault()
+    e.stopPropagation()
+    onclose()
   }
 </script>
 
-<svelte:window onpointerdown={onPointerDown} onkeydown={onKeyDown} />
+<svelte:window onpointerdown={onPointerDown} onkeydowncapture={onKeyDown} />
 
 {#if open}
   <div
@@ -51,6 +54,8 @@
     top: calc(100% + 4px);
     inset-inline-start: 0;
     max-width: calc(100vw - 16px);
+    max-height: calc(100vh - var(--menubar-h) - 12px);
+    overflow-y: auto;
     z-index: 100;
     padding: 6px;
     border-radius: var(--menu-radius);
