@@ -5,6 +5,9 @@ import en from './en'
 
 const relativeTime = new Intl.RelativeTimeFormat('ar')
 
+// Keep Latin units and their numbers together in Arabic sentences.
+const ltr = (value: string) => `\u2066${value}\u2069`
+
 const ar = {
   ...en,
   welcome: {
@@ -289,6 +292,7 @@ const ar = {
         disk: 'القرص',
         net: 'الشبكة',
         load: 'الحمل',
+        io: 'قراءة وكتابة القرص',
         swap: 'ذاكرة التبديل',
         uptime: 'مدة التشغيل',
       },
@@ -296,8 +300,19 @@ const ar = {
         ...en.menubar.stats.short,
         disk: 'القرص',
         load: 'الحمل',
-        swap: 'ذاكرة التبديل',
+        swap: 'التبديل',
       },
+      cpuSub: (cores: number, load: string) => `عدد الأنوية: ${cores} · الحمل: ${load}`,
+      memSub: (total: string, pct: string) => `من ${ltr(total)} · ${ltr(pct)}`,
+      netSub: (tx: string) => `↓ الاستقبال · ↑ الإرسال: ${ltr(tx)}`,
+      loadSub: (l5: string, l15: string, cores: number) =>
+        `5 دقائق: ${l5} · 15 دقيقة: ${l15} · عدد الأنوية: ${cores}`,
+      ioSub: (read: string, write: string) => `القراءة: ${ltr(read)} · الكتابة: ${ltr(write)}`,
+      gpuSub: (name: string, vram: string, temp: number) =>
+        `${ltr(name)} · ${ltr(vram)} · ${ltr(`${temp}°C`)}`,
+      swapSub: (total: string) => `من ${ltr(total)}`,
+      uptimeSub: (procs: number) => `عدد العمليات: ${procs}`,
+      chartRange: '15 دقيقة',
     },
     weekdays: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
   },
@@ -981,6 +996,7 @@ const ar = {
       never: 'أبدًا',
     },
   },
+  units: { day: 'ي', hour: 'س', minute: 'د' },
   monitor: {
     ...en.monitor,
     overview: 'نظرة عامة',
@@ -989,6 +1005,17 @@ const ar = {
     disk: 'القرص',
     network: 'الشبكة',
     offline: 'الخادم غير متصل',
+    range: 'النطاق الزمني',
+    ranges: { '1m': 'دقيقة واحدة', '5m': '5 دقائق', '15m': '15 دقيقة' },
+    rangeShort: { '1m': '1 د', '5m': '5 د', '15m': '15 د' },
+    ago: (label: string) => `قبل ${label}`,
+    now: 'الآن',
+    chartHint: 'استخدم سهمي اليسار واليمين للتنقل بين نقاط الرسم.',
+    read: 'قراءة',
+    write: 'كتابة',
+    rx: 'استقبال',
+    tx: 'إرسال',
+    rootDisk: 'القسم /',
     usage: 'الاستخدام',
     splitUser: 'المستخدم',
     load1: 'دقيقة واحدة',
