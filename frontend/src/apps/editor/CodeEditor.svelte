@@ -203,7 +203,12 @@
   }
 </script>
 
-<div class="code" bind:this={host} style:--editor-font-size="{settings.editorFontSize}px"></div>
+<div
+  dir="ltr"
+  class="code"
+  bind:this={host}
+  style:--editor-font-size="{settings.editorFontSize}px"
+></div>
 
 <style>
   .code {

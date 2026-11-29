@@ -5,7 +5,7 @@
   import { apps, isAvailable, platformName } from '../../apps/registry'
   import type { Platform } from '../api/servers'
   import type { AppDef } from '../../apps/types'
-  import { t } from '../i18n'
+  import { lang, t } from '../i18n'
   import { score } from '../spotlight/search'
   import { dockPins } from '../stores/dock.svelte'
   import AppIcon from '../ui/AppIcon.svelte'
@@ -120,11 +120,17 @@
       // Left and right stay in the text while there is a query to edit.
       if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && query) return
       e.preventDefault()
+      const key =
+        lang === 'ar' && e.key === 'ArrowLeft'
+          ? 'ArrowRight'
+          : lang === 'ar' && e.key === 'ArrowRight'
+            ? 'ArrowLeft'
+            : e.key
       if (shown.length)
         index = gridMove(
           sections.map((x) => x.apps.length),
           index,
-          e.key,
+          key,
           COLS,
         )
     } else if (e.key === 'Enter') {

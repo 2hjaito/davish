@@ -2206,6 +2206,7 @@ const vi = {
       de: 'Deutsch',
       ko: '한국어',
       fr: 'Français',
+      ar: 'العربية',
     },
     langRestart:
       'Davish sẽ khởi động lại: terminal và chuyển file đang chạy sẽ dừng, server tự kết nối lại.',

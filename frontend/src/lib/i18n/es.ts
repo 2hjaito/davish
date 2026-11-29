@@ -2273,6 +2273,7 @@ const es = {
       de: 'Deutsch',
       ko: '한국어',
       fr: 'Français',
+      ar: 'العربية',
     },
     langRestart:
       'Davish se reiniciará: los terminales y transferencias en curso se detienen, y los servidores se vuelven a conectar solos.',

@@ -62,14 +62,18 @@ describe('i18n', () => {
     expect(savedLang()).toBe('fr')
     system('fr-BE')
     expect(savedLang()).toBe('fr')
+    system('ar-SA')
+    expect(savedLang()).toBe('ar')
+    system('ar-EG')
+    expect(savedLang()).toBe('ar')
   })
 
   it('prefers the saved choice, and the URL over both', async () => {
     const { savedLang } = await fresh()
     stored = 'en'
     expect(savedLang()).toBe('en')
-    system('en-US', '?demo&lang=vi')
-    expect(savedLang()).toBe('vi')
+    system('en-US', '?demo&lang=ar')
+    expect(savedLang()).toBe('ar')
     stored = 'klingon'
     system('vi-VN')
     expect(savedLang()).toBe('vi')
@@ -98,6 +102,14 @@ describe('i18n', () => {
     await i18n.loadLang('fr')
     expect(i18n.locale).toBe('fr-FR')
     expect(i18n.t.apps.settings).toBe('Réglages')
+    await i18n.loadLang('ar')
+    expect(i18n.lang).toBe('ar')
+    expect(i18n.locale).toBe('ar')
+    expect(i18n.t.apps.settings).toBe('الإعدادات')
+    expect(i18n.t.menu.importServers).toContain('~/.ssh/config')
+    expect(i18n.t.serverDialog.confirmDelete('demo-vps')).toContain('demo-vps')
+    expect(i18n.t.cron.dayNames).toHaveLength(7)
+    expect(i18n.t.docker.ago(2, 'day', false)).toBe('قبل يومين')
   })
 
   it('saves the new language and restarts Davish', async () => {

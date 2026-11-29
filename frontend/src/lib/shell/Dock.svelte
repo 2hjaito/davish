@@ -359,6 +359,7 @@
 
 <nav
   class="dock glass"
+  dir="ltr"
   class:clear={settings.dockTransparent}
   class:menu-open={menu !== null}
   class:dragging={drag !== null}
@@ -402,7 +403,7 @@
       style:--lift="{(MAX_LIFT * (scale - 1)) / (MAX_SCALE - 1)}px"
       style:translate={shift === 0 ? undefined : vertical ? `0 ${shift}px` : `${shift}px 0`}
     >
-      <span class="tooltip glass glass-strong" aria-hidden="true">{app.label}</span>
+      <span class="tooltip glass glass-strong" dir="auto" aria-hidden="true">{app.label}</span>
       <button
         class="tile"
         class:bounce={bouncing === app.id}
