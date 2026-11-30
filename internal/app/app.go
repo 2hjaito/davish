@@ -4,6 +4,7 @@ package app
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"log/slog"
 	"os"
@@ -185,13 +186,22 @@ func (a *App) Shutdown(_ context.Context) {
 // logs the ones without a code: the UI shows those only as "something went
 // wrong", so the log is the one place their cause survives. It is a plain
 // function because Wails binds every exported method of App.
+//
+// The payload is JSON text, not the error itself: the Wails runtime rejects
+// with new Error(payload), which keeps only text, so an object would reach
+// the frontend as "[object Object]" without its code. The frontend reads
+// the code back out of the Error's message (frontend/src/lib/api/errors.ts).
 func ErrorFormatter(a *App) func(error) any {
 	return func(err error) any {
 		var ae *apperr.Error
 		if !errors.As(err, &ae) {
 			a.log.Warn("unclassified error", "err", err)
 		}
-		return apperr.Format(err)
+		b, mErr := json.Marshal(apperr.Format(err))
+		if mErr != nil {
+			return `{"code":"INTERNAL","message":"internal error"}`
+		}
+		return string(b)
 	}
 }
 

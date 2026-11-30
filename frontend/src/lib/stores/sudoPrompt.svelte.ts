@@ -1,6 +1,8 @@
 // The one sudo password prompt (ADR 0018): an app that gets
 // SUDO_PASSWORD_REQUIRED asks here, then runs its action again.
 
+import { toUserError } from '../api/errors'
+
 export interface SudoRequest {
   serverID: string
   /** The command as it runs, with sudo, shown in the prompt. */
@@ -70,7 +72,7 @@ export async function withSudo(
     await act()
     return true
   } catch (e) {
-    const code = (e as { code?: string } | null)?.code
+    const { code } = toUserError(e)
     if (code !== 'SUDO_PASSWORD_REQUIRED' && code !== 'SUDO_PASSWORD_WRONG') throw e
     if (!(await sudoPrompt.ask(serverID, command, terminal))) return false
     await act()

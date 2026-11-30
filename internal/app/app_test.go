@@ -2,7 +2,9 @@ package app
 
 import (
 	"bytes"
+	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"strings"
 	"testing"
@@ -15,7 +17,7 @@ func TestErrorFormatterLogsUnclassified(t *testing.T) {
 	format := ErrorFormatter(&App{log: slog.New(slog.NewTextHandler(&buf, nil))})
 
 	got := format(errors.New("disk on fire"))
-	if ae, ok := got.(*apperr.Error); !ok || ae.Code != apperr.Internal {
+	if p := decoded(t, got); p.Code != apperr.Internal {
 		t.Fatalf("got %#v, want an Internal apperr", got)
 	}
 	if !strings.Contains(buf.String(), "disk on fire") {
@@ -27,4 +29,32 @@ func TestErrorFormatterLogsUnclassified(t *testing.T) {
 	if buf.Len() != 0 {
 		t.Fatalf("logged a classified error: %q", buf.String())
 	}
+}
+
+// The Wails runtime rejects with new Error(payload), which keeps only text:
+// an object arrives as "[object Object]" and its code is lost, so the
+// frontend never sees SUDO_PASSWORD_REQUIRED and never asks for the
+// password. The payload must be text the frontend can read the code from.
+func TestErrorFormatterSendsTheCodeAsText(t *testing.T) {
+	format := ErrorFormatter(&App{log: slog.New(slog.NewTextHandler(&bytes.Buffer{}, nil))})
+
+	got := decoded(t, format(fmt.Errorf("read: %w", apperr.New(apperr.SudoPasswordRequired, "sudo asks for a password"))))
+	if got.Code != apperr.SudoPasswordRequired || got.Message != "sudo asks for a password" {
+		t.Fatalf("got %+v", got)
+	}
+}
+
+// decoded is the {code, message} a formatted error carries, failing unless
+// it is JSON text.
+func decoded(t *testing.T, payload any) apperr.Error {
+	t.Helper()
+	s, ok := payload.(string)
+	if !ok {
+		t.Fatalf("payload is %T, want a string: Wails sends anything else as [object Object]", payload)
+	}
+	var e apperr.Error
+	if err := json.Unmarshal([]byte(s), &e); err != nil {
+		t.Fatalf("payload %q is not JSON: %v", s, err)
+	}
+	return e
 }

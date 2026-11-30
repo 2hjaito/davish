@@ -24,6 +24,22 @@ describe('sudoPrompt', () => {
     expect(await b).toBe(true)
   })
 
+  it('asks for the password when the binding rejects as it does in the app', async () => {
+    // The Wails runtime rejects with new Error(the ErrorFormatter's JSON).
+    const required = new Error(
+      JSON.stringify({ code: 'SUDO_PASSWORD_REQUIRED', message: 'sudo asks for a password' }),
+    )
+    let calls = 0
+    const act = () => (++calls === 1 ? Promise.reject(required) : Promise.resolve())
+    const run = withSudo('srv', 'sudo sh -c "head -c 10 -- /etc/shadow"', act)
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(sudoPrompt.request?.command).toBe('sudo sh -c "head -c 10 -- /etc/shadow"')
+    sudoPrompt.request?.done(true)
+    expect(await run).toBe(true)
+    expect(calls).toBe(2)
+  })
+
   it('offers Terminal a different line when the command reads stdin', async () => {
     let calls = 0
     const act = () => {
