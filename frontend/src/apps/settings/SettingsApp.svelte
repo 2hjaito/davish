@@ -1220,7 +1220,7 @@
     display: flex;
     align-items: center;
     gap: 9px;
-    text-align: left;
+    text-align: start;
     border: 0;
     background: none;
     color: inherit;

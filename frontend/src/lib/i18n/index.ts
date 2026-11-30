@@ -8,9 +8,9 @@ import type vi from './vi'
 
 export type { AgoUnit } from './vi'
 
-export type Lang = 'vi' | 'en' | 'zh' | 'es' | 'de' | 'ko' | 'fr'
+export const LANGS = ['vi', 'en', 'zh', 'es', 'de', 'ko', 'fr', 'ar'] as const
 
-export const LANGS: readonly Lang[] = ['vi', 'en', 'zh', 'es', 'de', 'ko', 'fr']
+export type Lang = (typeof LANGS)[number]
 
 // vi.ts is `as const`; another language must match its shape, not its text.
 // Icon names stay literal since they are not translated.
@@ -38,7 +38,19 @@ const LOCALES: Record<Lang, string> = {
   de: 'de-DE',
   ko: 'ko-KR',
   fr: 'fr-FR',
+  ar: 'ar',
 }
+
+const LOADERS = {
+  vi: () => import('./vi'),
+  en: () => import('./en'),
+  zh: () => import('./zh'),
+  es: () => import('./es'),
+  de: () => import('./de'),
+  ko: () => import('./ko'),
+  fr: () => import('./fr'),
+  ar: () => import('./ar'),
+} satisfies Record<Lang, () => Promise<{ default: Messages }>>
 
 /** Every user-facing string, in the current language. */
 export let t: Messages
@@ -48,9 +60,7 @@ export let lang: Lang
 export let locale: string
 
 function isLang(v: unknown): v is Lang {
-  return (
-    v === 'vi' || v === 'en' || v === 'zh' || v === 'es' || v === 'de' || v === 'ko' || v === 'fr'
-  )
+  return LANGS.some((lang) => lang === v)
 }
 
 /** The saved choice; before one is made, the system's language. */
@@ -61,32 +71,15 @@ export function savedLang(): Lang {
   if (isLang(param)) return param
   const saved = load<unknown>('lang', null)
   if (isLang(saved)) return saved
-  const sys = (typeof navigator === 'undefined' ? 'vi' : navigator.language).toLowerCase()
-  if (sys.startsWith('vi')) return 'vi'
-  if (sys.startsWith('es')) return 'es'
-  if (sys.startsWith('de')) return 'de'
-  if (sys.startsWith('ko')) return 'ko'
-  if (sys.startsWith('fr')) return 'fr'
-  return sys.startsWith('zh') ? 'zh' : 'en'
+  const sys = (typeof navigator === 'undefined' ? 'vi' : navigator.language)
+    .toLowerCase()
+    .split('-')[0]
+  return isLang(sys) ? sys : 'en'
 }
 
 /** Loads the strings of pick (the saved language by default); call before mounting. */
 export async function loadLang(pick: Lang = savedLang()): Promise<void> {
-  const mod =
-    pick === 'en'
-      ? await import('./en')
-      : pick === 'zh'
-        ? await import('./zh')
-        : pick === 'es'
-          ? await import('./es')
-          : pick === 'de'
-            ? await import('./de')
-            : pick === 'ko'
-              ? await import('./ko')
-              : pick === 'fr'
-                ? await import('./fr')
-                : await import('./vi')
-  t = mod.default
+  t = (await LOADERS[pick]()).default
   lang = pick
   locale = LOCALES[pick]
 }

@@ -17,7 +17,7 @@ Nothing to install on the server.
 ![Svelte](https://img.shields.io/badge/Svelte-5-FF3E00?logo=svelte&logoColor=white)
 [![Discord](https://profilyze.vercel.app/api/badge/social?platform=discord&value=Join+The+Code+Well&theme=outline)](https://discord.com/invite/eG5txdWaqr)
 
-**English** · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · **[davish.app](https://davish.app)**
+**English** · [العربية](README.Ar-SA.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · **[davish.app](https://davish.app)**
 
 <p align="center">
   <img src="assets/demo.gif" alt="davish demo: a file's action ring, Terminal, Docker, ports, login security and the git graph over SSH" width="800">
@@ -34,7 +34,7 @@ Nothing to install on the server.
 - **Locks when you step away.** A lock password of its own, Touch ID on macOS; it locks when the machine wakes, after idle time or with `⌘L`. Sessions keep running behind the lock, but nothing reaches a server until you unlock.
 - **Many servers, one desktop.** Each server is a workspace (`⌘1`…`⌘9`) that remembers its own windows. Copy files between servers by dragging them. Give a server a tag (`prod`, `staging`…) and a group, so a red `prod` stays on screen and servers sit in folders.
 - **Updates itself.** A new version shows its changes with Update, Later and Skip this version; Davish downloads it, checks its signature and restarts into it. No reinstalling.
-- **English, Vietnamese, Simplified Chinese, Spanish, German, Korean or French.** Pick the language in Settings; the first time, Davish follows your system's. Spanish is new: corrections are welcome in [#124](https://github.com/2hjaito/davish/issues/124).
+- **English, Vietnamese, Simplified Chinese, Spanish, German, Korean or French.** Pick the language in Settings; the first time, Davish follows your system's. Arabic is also available as a preview, with a right-to-left layout and English fallback for untranslated text. Spanish corrections are welcome in [#124](https://github.com/2hjaito/davish/issues/124).
 - **Your `~/.ssh/config` works, and so does your Ansible inventory.** Import their hosts in one go, keys, `ProxyJump` and `ProxyCommand` included, a whole Ansible group at a time; Davish only reads the files. Servers behind a bastion connect through it, each hop with its own host key check, and the whole chain reconnects on its own.
 
 ## Features
@@ -77,7 +77,7 @@ Nothing to install on the server.
 - [App lock](FEATURES.md#app-lock): Touch ID or a password, locks on wake
 - [Updates](FEATURES.md#updates): one click to a new version, signature checked
 - [Light and dark](FEATURES.md#light-and-dark): follows your system, or pick one
-- [Language](FEATURES.md#language): English, Vietnamese, Simplified Chinese, Spanish, German, Korean or French
+- [Language](FEATURES.md#language): English, Vietnamese, Simplified Chinese, Spanish, German, Korean, French or Arabic (preview)
 
 <table>
   <tr>

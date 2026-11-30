@@ -16,7 +16,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
 
-  import { t } from '../i18n'
+  import { lang, t } from '../i18n'
   import { getWindowContext } from '../wm/context'
   import { load, save } from '../stores/persist'
   import TitleBar from '../wm/TitleBar.svelte'
@@ -106,7 +106,8 @@
   function setRatio(x: number) {
     const box = split?.getBoundingClientRect()
     if (!box) return
-    const r = splitRatio(x - box.left, box.width)
+    const offset = lang === 'ar' ? box.right - x : x - box.left
+    const r = splitRatio(offset, box.width)
     if (r !== null) ratio = r
   }
 
@@ -129,11 +130,10 @@
 
   function onresizekey(e: KeyboardEvent) {
     const step = e.key === 'ArrowLeft' ? -20 : e.key === 'ArrowRight' ? 20 : 0
-    const box = split?.getBoundingClientRect()
     const list = listEl?.getBoundingClientRect()
-    if (!step || !box || !list) return
+    if (!step || !list) return
     e.preventDefault()
-    setRatio(list.right + step)
+    setRatio((lang === 'ar' ? list.left : list.right) + step)
     save(storeKey, ratio)
   }
 
@@ -330,7 +330,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    text-align: left;
+    text-align: start;
     border: 0;
     background: none;
     padding: 5px 8px;
@@ -486,7 +486,7 @@
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
-    border-right: 1px solid var(--divider-soft);
+    border-inline-end: 1px solid var(--divider-soft);
   }
 
   /* No detail beside it: the whole width, not what a detail would leave. */
@@ -495,7 +495,7 @@
     width: auto;
     min-width: 0;
     max-width: none;
-    border-right: 0;
+    border-inline-end: 0;
   }
 
   .detail {
@@ -603,7 +603,7 @@
       min-width: 0;
       max-width: none;
       min-height: 0;
-      border-right: 0;
+      border-inline-end: 0;
       border-bottom: 1px solid var(--divider-soft);
     }
 
