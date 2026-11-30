@@ -177,7 +177,7 @@
       {#each series as se, i (i)}
         <span class="row">
           <span class="key" style:background={se.color}></span>
-          <strong>{format(se.value(hovered))}</strong>
+          <strong dir="auto">{format(se.value(hovered))}</strong>
           {#if series.length > 1}<span class="name">{se.label}</span>{/if}
         </span>
       {/each}
@@ -217,6 +217,9 @@
   }
 
   .tick {
+    /* The axis coordinates always run from the physical left to the right. */
+    direction: ltr;
+    unicode-bidi: plaintext;
     font-size: var(--text-xxs);
     fill: var(--fg-subtle);
     font-variant-numeric: tabular-nums;

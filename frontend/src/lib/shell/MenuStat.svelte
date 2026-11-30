@@ -71,7 +71,7 @@
       <Icon name={view.icon} size={9} strokeWidth={2.4} />
     {/if}
   </span>
-  <span class="label">{view.inner ? view.short : view.text}</span>
+  <span class="label" dir="auto">{view.inner ? view.short : view.text}</span>
 </span>
 
 {#if open}
@@ -85,7 +85,7 @@
     onmouseleave={hide}
   >
     <div class="head">
-      <span class="hero">{view.hero}</span>
+      <span class="hero" dir="auto">{view.hero}</span>
       <span class="sub">{view.label} · {view.sub}</span>
     </div>
     {#if view.chart}

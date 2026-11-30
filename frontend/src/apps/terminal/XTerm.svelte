@@ -278,7 +278,7 @@
   }
 </script>
 
-<div class="host" class:hidden={!active} bind:this={host}></div>
+<div dir="ltr" class="host" class:hidden={!active} bind:this={host}></div>
 
 {#if menu}
   <PopupMenu

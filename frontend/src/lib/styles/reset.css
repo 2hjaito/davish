@@ -40,6 +40,11 @@ input {
   color: inherit;
 }
 
+:root[dir='rtl'] :is(pre, code, kbd) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
 button {
   cursor: default;
 }

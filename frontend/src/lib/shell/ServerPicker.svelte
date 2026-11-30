@@ -363,7 +363,7 @@
     font-weight: 600;
     letter-spacing: 0.04em;
     color: var(--fg-muted);
-    text-align: left;
+    text-align: start;
   }
 
   .gfold:hover {
@@ -430,7 +430,7 @@
     border: 0;
     border-radius: var(--item-radius);
     background: transparent;
-    text-align: left;
+    text-align: start;
     transition: background var(--dur-fast) var(--ease-out);
   }
 
