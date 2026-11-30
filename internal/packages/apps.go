@@ -83,8 +83,8 @@ func buildProbe() string {
 	}
 	slices.Sort(configs)
 	configs = slices.Compact(configs)
-	return `PATH="$PATH:/usr/local/sbin:/usr/sbin:/sbin"; ` +
-		`for x in ` + strings.Join(pairs, " ") + `; do b="${x%%:*}"; a="${x#*:}"; ` +
+	// The runner adds the sbin folders to PATH (audit.RemoteLine).
+	return `for x in ` + strings.Join(pairs, " ") + `; do b="${x%%:*}"; a="${x#*:}"; ` +
 		`p="$(command -v "$b" 2>/dev/null)" || continue; ` +
 		`v="$(timeout 5 "$b" "$a" </dev/null 2>&1 | head -n 1)"; printf 'bin\t%s\t%s\t%s\n' "$b" "$p" "$v"; done; ` +
 		`for f in ` + strings.Join(configs, " ") + `; do [ -e "$f" ] && printf 'cfg\t%s\n' "$f"; done; ` +

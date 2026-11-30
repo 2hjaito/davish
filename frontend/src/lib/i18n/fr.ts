@@ -621,6 +621,8 @@ const fr = {
       updates: 'Aucune mise à jour disponible.',
       installed: 'Aucun paquet pour l’instant.',
     },
+    noManager:
+      'Ce serveur n’a aucun gestionnaire de paquets que Davish connaît (apt, dnf, yum ou apk).',
     count: (n: number) => `${n} ${n < 2 ? 'élément' : 'éléments'}`,
     kinds: { runtime: 'Langages', server: 'Services en arrière-plan', tool: 'Outils' },
     security: 'Mise à jour de sécurité',
@@ -3633,6 +3635,8 @@ const fr = {
       'La phrase secrète enregistrée n’ouvre pas cette clé privée. Modifiez le serveur et saisissez-la de nouveau.',
     CONN_NOT_CONNECTED: 'Le serveur n’est pas connecté.',
     CONN_CONTROL_SOCKET: 'Le socket de contrôle n’a pas pu être utilisé.',
+    SFTP_UNAVAILABLE:
+      'Le serveur est connecté mais n’a pas démarré SFTP, dont Davish se sert pour lire et écrire les fichiers. Activez SFTP dans son serveur SSH (sur un NAS QNAP : Control Panel → Network & File Services → Telnet / SSH → Enable SFTP).',
     CONN_AGENT_SIGN_TIMEOUT:
       'L’agent SSH n’a pas signé la connexion à temps. S’il vous demande de confirmer l’utilisation de la clé (Bitwarden affiche "Confirm SSH key usage"), trouvez sa fenêtre, approuvez puis reconnectez-vous.',
     CONN_AGENT_SIGN_FAILED:

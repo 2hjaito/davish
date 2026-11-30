@@ -618,6 +618,7 @@ const de = {
       updates: 'Keine Updates verfügbar.',
       installed: 'Noch keine Pakete.',
     },
+    noManager: 'Dieser Server hat keinen Paketmanager, den Davish kennt (apt, dnf, yum oder apk).',
     count: (n: number) => `${n} ${n === 1 ? 'Eintrag' : 'Einträge'}`,
     kinds: { runtime: 'Sprachen', server: 'Hintergrunddienste', tool: 'Tools' },
     security: 'Sicherheitsupdate',
@@ -3645,6 +3646,8 @@ const de = {
       'Die gespeicherte Passphrase öffnet diesen privaten Schlüssel nicht. Bearbeite den Server und gib sie erneut ein.',
     CONN_NOT_CONNECTED: 'Der Server ist nicht verbunden.',
     CONN_CONTROL_SOCKET: 'Der Control-Socket konnte nicht verwendet werden.',
+    SFTP_UNAVAILABLE:
+      'Der Server ist verbunden, hat aber kein SFTP gestartet, das Davish zum Lesen und Schreiben von Dateien braucht. Schalte SFTP in seinem SSH-Server ein (auf einem QNAP-NAS: Control Panel → Network & File Services → Telnet / SSH → Enable SFTP).',
     CONN_AGENT_SIGN_TIMEOUT:
       'Der SSH-Agent hat die Anmeldung nicht rechtzeitig signiert. Fragt er, ob der Schlüssel verwendet werden darf (Bitwarden zeigt „Confirm SSH key usage“), such sein Fenster, bestätige und verbinde dich erneut.',
     CONN_AGENT_SIGN_FAILED:

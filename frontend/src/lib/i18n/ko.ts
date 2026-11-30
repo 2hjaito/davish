@@ -603,6 +603,7 @@ const ko = {
       updates: '사용 가능한 업데이트가 없습니다.',
       installed: '아직 패키지가 없습니다.',
     },
+    noManager: '이 서버에는 Davish가 아는 패키지 관리자(apt, dnf, yum 또는 apk)가 없습니다.',
     count: (n: number) => `${n}개 항목`,
     kinds: { runtime: '언어', server: '백그라운드 서비스', tool: '도구' },
     security: '보안 업데이트',
@@ -3516,6 +3517,8 @@ const ko = {
       '저장한 암호문구로 이 개인 키를 열 수 없습니다. 서버를 편집해 다시 입력하세요.',
     CONN_NOT_CONNECTED: '서버가 연결되어 있지 않습니다.',
     CONN_CONTROL_SOCKET: '컨트롤 소켓을 사용할 수 없습니다.',
+    SFTP_UNAVAILABLE:
+      '서버는 연결되었지만 SFTP를 시작하지 않았습니다. Davish는 파일을 읽고 쓸 때 SFTP를 사용합니다. 서버의 SSH 설정에서 SFTP를 켜세요(QNAP NAS: Control Panel → Network & File Services → Telnet / SSH → Enable SFTP).',
     CONN_AGENT_SIGN_TIMEOUT:
       'SSH 에이전트가 시간 안에 로그인에 서명하지 않았습니다. 키 사용 확인을 요청하는 경우(Bitwarden은 "Confirm SSH key usage"를 표시) 해당 창에서 승인한 뒤 다시 연결하세요.',
     CONN_AGENT_SIGN_FAILED:
