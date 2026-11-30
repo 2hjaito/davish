@@ -6,6 +6,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ### Sửa
 - Tất cả server → Chạy lệnh… không hiện kết quả (#352): tab của mỗi server kết thúc với mã thoát, nhưng phần bên dưới lệnh vẫn trống. Từ khi Tất cả server chuyển sang bố cục giống Docker, phần chạy lệnh nằm trong một trang không kéo giãn nội dung bên trong, nên terminal của nó cao 0 pixel. Giờ terminal lại chiếm hết cửa sổ.
+- Dán vào Terminal trên Linux không có tác dụng (#346): **Dán** trong menu chuột phải và `Ctrl+Shift+V` đều báo lỗi `NotAllowedError`, vì WebKitGTK không cho trang đọc clipboard. Giờ Terminal đọc và ghi clipboard qua chính app, như các app khác vẫn làm. Chưa thử trên Linux thật.
 - **Lại hỏi mật khẩu sudo**: mỗi khi sudo cần mật khẩu, Davish báo "Đã có lỗi xảy ra." thay vì hỏi, ở Mở bằng sudo, xóa, lưu bằng root, Docker, nginx, cron, Database và Security. Runtime của Wails biến mọi lỗi thành "[object Object]" và làm mất mã lỗi, nên cũng không lỗi nào hiện đúng thông báo của nó; giờ lỗi lại mang theo mã.
 - **Mở bằng sudo mở file sẵn sàng để sửa**: file mở bằng sudo mà tài khoản SSH không ghi được giờ lưu bằng root ngay (mỗi lần lưu vẫn hiện lệnh trước), thay vì mở ở chế độ chỉ đọc rồi phải bấm Sửa bằng sudo… lần nữa. Mở bằng sudo một file đã mở trong một tab giờ cũng chuyển tab đó, hoặc đọc qua sudo nếu lần đọc thường bị lỗi.
 
