@@ -23,7 +23,7 @@
     onclose={() => (open = false)}
     label={t.notifications.title}
     width={300}
-    align="right"
+    align="end"
   >
     <div class="header">{t.notifications.title}</div>
     {#each notifications.list as n (n.id)}

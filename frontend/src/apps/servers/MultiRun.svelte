@@ -552,8 +552,11 @@
     flex: 1;
   }
 
+  /* FilterShell's page is a block, not a flex column: without the height the
+     terminals collapse to nothing and the output never shows. */
   .run {
     flex: 1;
+    height: 100%;
     min-height: 0;
     display: flex;
     flex-direction: column;

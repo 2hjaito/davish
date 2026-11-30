@@ -5,6 +5,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Fixed
+- All servers → Run a command… showed no output (#352): each server's tab ended with its exit code, but the area under the command stayed empty. Since All servers moved onto the Docker layout, the run sat in a page that does not stretch what it holds, so its terminal was 0 pixels tall. The terminal fills the window again.
 - Pasting into the Terminal on Linux did nothing (#346): **Paste** in the right-click menu and `Ctrl+Shift+V` failed with `NotAllowedError`, because WebKitGTK does not let the page read the clipboard. The Terminal now reads and writes the clipboard through the app, as the other apps already did. Not tried yet on Linux itself.
 
 ## [1.15.3] - 2026-11-29

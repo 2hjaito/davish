@@ -2236,6 +2236,7 @@ const en = {
       de: 'Deutsch',
       ko: '한국어',
       fr: 'Français',
+      ar: 'العربية',
     },
     langRestart:
       'Davish will restart: running terminals and transfers stop, and servers reconnect on their own.',

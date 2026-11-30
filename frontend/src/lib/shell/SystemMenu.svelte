@@ -42,12 +42,12 @@
     <button role="menuitem" class="item" onclick={() => run(() => (ui.spotlight = true))}>
       <Icon name="search" size={15} />
       <span class="text">{t.system.search}</span>
-      <span class="key">{shortcut('K')}</span>
+      <span class="key" dir="ltr">{shortcut('K')}</span>
     </button>
     <button role="menuitem" class="item" onclick={() => run(openSettings)}>
       <Icon name="settings" size={15} />
       <span class="text">{t.system.settings}</span>
-      <span class="key">{shortcut(',')}</span>
+      <span class="key" dir="ltr">{shortcut(',')}</span>
     </button>
     <button role="menuitem" class="item" onclick={() => run(() => openAudit(servers.activeId))}>
       <Icon name="list" size={15} />
@@ -67,7 +67,7 @@
       <button role="menuitem" class="item" onclick={() => run(() => appLock.lock())}>
         <Icon name="lock" size={15} />
         <span class="text">{t.system.lock}</span>
-        <span class="key">{shortcut('L')}</span>
+        <span class="key" dir="ltr">{shortcut('L')}</span>
       </button>
     {/if}
     <button role="menuitem" class="item" onclick={() => run(() => sleep.start())}>
@@ -78,7 +78,7 @@
     <button role="menuitem" class="item" disabled={!hasRuntime} onclick={() => run(quit)}>
       <Icon name="power" size={15} />
       <span class="text">{t.system.quit}</span>
-      {#if isMac}<span class="key">{shortcut('Q')}</span>{/if}
+      {#if isMac}<span class="key" dir="ltr">{shortcut('Q')}</span>{/if}
     </button>
   </Popover>
 </div>
@@ -109,7 +109,7 @@
     border: 0;
     border-radius: var(--item-radius);
     background: transparent;
-    text-align: left;
+    text-align: start;
     transition: background var(--dur-fast) var(--ease-out);
   }
 
