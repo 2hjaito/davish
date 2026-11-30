@@ -1,6 +1,7 @@
 package packages
 
 import (
+	"context"
 	"reflect"
 	"testing"
 )
@@ -68,6 +69,49 @@ func TestParseUpdatesApk(t *testing.T) {
 	}
 }
 
+// zypperUpdates is what zypper list-updates printed on openSUSE Leap 16.0,
+// after a warning a repository with stale metadata prints on stdout.
+const zypperUpdates = "Warning: Repository 'Main Update Repository' metadata expired since 2026-10-13 22:33:04 UTC.\n\n" +
+	"S  | Repository      | Name                       | Current Version    | Available Version       | Arch\n" +
+	"---+-----------------+----------------------------+--------------------+-------------------------+--------\n" +
+	"v  | repo-oss (16.0) | patterns-base-fips         | 20241218-lp160.5.1 | 20241218+leap-lp160.1.1 | aarch64\n" +
+	"v  | repo-oss (16.0) | patterns-base-minimal_base | 20241218-lp160.5.1 | 20241218+leap-lp160.1.1 | aarch64\n"
+
+func TestParseUpdatesZypper(t *testing.T) {
+	got := parseUpdates(Zypper, []byte(zypperUpdates), nil)
+	want := []Update{
+		{Name: "patterns-base-fips", Current: "20241218-lp160.5.1", Available: "20241218+leap-lp160.1.1"},
+		{Name: "patterns-base-minimal_base", Current: "20241218-lp160.5.1", Available: "20241218+leap-lp160.1.1"},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("got %+v", got)
+	}
+	if got := parseUpdates(Zypper, []byte("No updates found.\n"), nil); len(got) != 0 {
+		t.Errorf("no updates = %+v", got)
+	}
+}
+
+func TestInventoryZypper(t *testing.T) {
+	rpm := "openSUSE-build-key\t1.0-68.1\t9467\tThe public gpg keys for rpm package signature verification\n" +
+		"gpg-pubkey\t29b700a4-6a17fa38\t0\topenSUSE Project Signing Key <opensuse@opensuse.org> public key\n"
+	lu := "S  | Repository                 | Name               | Current Version | Available Version | Arch\n" +
+		"---+----------------------------+--------------------+-----------------+-------------------+--------\n" +
+		"v  | openSUSE-Tumbleweed-Update | openSUSE-build-key | 1.0-68.1        | 1.0-69.1          | aarch64\n"
+	run := &fakeRunner{outs: []string{"zypper\n", rpm, lu}}
+	inv, err := New(run, nil).Inventory(context.Background(), "srv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := Inventory{
+		Manager:   Zypper,
+		Installed: []Package{{Name: "openSUSE-build-key", Version: "1.0-68.1", Size: 9467, Summary: "The public gpg keys for rpm package signature verification"}},
+		Updates:   []Update{{Name: "openSUSE-build-key", Current: "1.0-68.1", Available: "1.0-69.1"}},
+	}
+	if !reflect.DeepEqual(inv, want) || run.calls != 3 {
+		t.Errorf("inventory = %+v after %d commands", inv, run.calls)
+	}
+}
+
 func TestParseListsAge(t *testing.T) {
 	if got := parseListsAge([]byte("1761600000\n1761596400\n")); got != 3600 {
 		t.Errorf("age = %d", got)
@@ -91,6 +135,12 @@ func TestPlanAction(t *testing.T) {
 		{Yum, OpRemove, []string{"httpd"}, "sudo yum remove httpd"},
 		{Apk, OpUpgrade, []string{"musl"}, "sudo apk add -u musl"},
 		{Apk, OpRefresh, nil, "sudo apk update"},
+		{Zypper, OpInstall, []string{"nginx"}, "sudo zypper install nginx"},
+		{Zypper, OpRemove, []string{"nginx"}, "sudo zypper remove nginx"},
+		{Zypper, OpUpgrade, []string{"curl", "libcurl4"}, "sudo zypper update curl libcurl4"},
+		{Zypper, OpUpgradeAll, nil, "sudo zypper refresh && sudo zypper update"},
+		{Zypper, OpUpgradeSecurity, nil, "sudo zypper patch --category security"},
+		{Zypper, OpRefresh, nil, "sudo zypper refresh"},
 	}
 	for _, tt := range tests {
 		got, err := PlanAction(tt.m, tt.op, tt.names)
@@ -104,6 +154,8 @@ func TestPlanAction(t *testing.T) {
 	}{
 		{Apt, OpInstall, nil},
 		{Apt, OpUpgradeAll, []string{"x"}},
+		{Zypper, OpInstall, nil},
+		{Zypper, OpUpgradeSecurity, []string{"openssl"}},
 		{Apt, OpInstall, []string{"-y"}},
 		{Apt, OpInstall, []string{"a;rm"}},
 		{"pacman", OpInstall, []string{"x"}},

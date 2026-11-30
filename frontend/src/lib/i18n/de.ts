@@ -1333,7 +1333,10 @@ const de = {
           'Installieren, aktualisieren, entfernen: Der sudo-Befehl wird ins Terminal eingetippt',
         ],
         keys: [],
-        runs: ['dpkg-query, apt list, dnf/yum/apk (nur lesend)', '--version jedes Programms'],
+        runs: [
+          'dpkg-query, apt list, dnf/yum/zypper/apk (nur lesend)',
+          '--version jedes Programms',
+        ],
       },
       browser: {
         does: 'Web-Apps, die auf dem Server laufen (localhost:<port> des VPS), direkt in Davish ansehen, über einen SSH-Proxy und ohne einen Port nach außen zu öffnen.',

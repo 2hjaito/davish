@@ -1297,7 +1297,10 @@ const ar = {
         does: 'اعرض الحزم المثبّتة وتحديثاتها مع تقديم تحديثات الأمان، وبيئات التشغيل والبرامج على الخادم وحزم npm العامة.',
         actions: ['للتثبيت أو الترقية أو الإزالة، يكتب Davish أمر sudo في الطرفية'],
         keys: [],
-        runs: ['dpkg-query وapt list وdnf/yum/apk للقراءة فقط', 'الخيار --version لكل برنامج'],
+        runs: [
+          'dpkg-query وapt list وdnf/yum/zypper/apk للقراءة فقط',
+          'الخيار --version لكل برنامج',
+        ],
       },
       browser: {
         does: 'اعرض تطبيقات الويب العاملة على localhost:<port> في الخادم مباشرةً داخل Davish عبر وكيل SSH دون فتح منفذ للخارج.',

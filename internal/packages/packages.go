@@ -23,10 +23,11 @@ const app = "packages"
 
 // Package managers Davish knows.
 const (
-	Apt = "apt"
-	Dnf = "dnf"
-	Yum = "yum"
-	Apk = "apk"
+	Apt    = "apt"
+	Dnf    = "dnf"
+	Yum    = "yum"
+	Apk    = "apk"
+	Zypper = "zypper"
 )
 
 // Runner runs a command on a server and records it in the audit log.
@@ -84,8 +85,9 @@ type Inventory struct {
 	ListsAge int64 `json:"listsAge"`
 }
 
-// detectLine prints the first package manager found.
-const detectLine = `for m in apt-get dnf yum apk; do command -v "$m" >/dev/null 2>&1 && { echo "$m"; break; }; done`
+// detectLine prints the first package manager found. zypper comes before
+// dnf: openSUSE can have dnf installed, but zypper is its own.
+const detectLine = `for m in apt-get zypper dnf yum apk; do command -v "$m" >/dev/null 2>&1 && { echo "$m"; break; }; done`
 
 // Detect tells which package manager the server uses; "" when none known.
 func (s *Service) Detect(ctx context.Context, serverID string) (string, error) {
@@ -102,24 +104,29 @@ func (s *Service) Detect(ctx context.Context, serverID string) (string, error) {
 		return Yum, nil
 	case "apk":
 		return Apk, nil
+	case "zypper":
+		return Zypper, nil
 	}
 	return "", nil
 }
 
 // Commands that read, by manager. None needs root; dnf and yum use only
-// their cache (-C) so a check never downloads metadata as the user.
+// their cache (-C), and zypper does not refresh it, so a check never
+// downloads metadata as the user.
 var (
 	installedLine = map[string]string{
-		Apt: `dpkg-query -W -f='${db:Status-Abbrev}\t${Package}\t${Version}\t${Installed-Size}\t${binary:Summary}\n'`,
-		Dnf: `rpm -qa --qf '%{NAME}\t%{VERSION}-%{RELEASE}\t%{SIZE}\t%{SUMMARY}\n'`,
-		Yum: `rpm -qa --qf '%{NAME}\t%{VERSION}-%{RELEASE}\t%{SIZE}\t%{SUMMARY}\n'`,
-		Apk: `apk info -v 2>/dev/null`,
+		Apt:    `dpkg-query -W -f='${db:Status-Abbrev}\t${Package}\t${Version}\t${Installed-Size}\t${binary:Summary}\n'`,
+		Dnf:    `rpm -qa --qf '%{NAME}\t%{VERSION}-%{RELEASE}\t%{SIZE}\t%{SUMMARY}\n'`,
+		Yum:    `rpm -qa --qf '%{NAME}\t%{VERSION}-%{RELEASE}\t%{SIZE}\t%{SUMMARY}\n'`,
+		Apk:    `apk info -v 2>/dev/null`,
+		Zypper: `rpm -qa --qf '%{NAME}\t%{VERSION}-%{RELEASE}\t%{SIZE}\t%{SUMMARY}\n'`,
 	}
 	updatesLine = map[string]string{
-		Apt: `apt list --upgradable 2>/dev/null`,
-		Dnf: `dnf -q -C check-update 2>/dev/null; true`,
-		Yum: `yum -q -C check-update 2>/dev/null; true`,
-		Apk: `apk version -l '<' 2>/dev/null`,
+		Apt:    `apt list --upgradable 2>/dev/null`,
+		Dnf:    `dnf -q -C check-update 2>/dev/null; true`,
+		Yum:    `yum -q -C check-update 2>/dev/null; true`,
+		Apk:    `apk version -l '<' 2>/dev/null`,
+		Zypper: `zypper --non-interactive --quiet --no-refresh list-updates 2>/dev/null`,
 	}
 	securityLine = map[string]string{
 		Dnf: `dnf -q -C updateinfo list --security 2>/dev/null; true`,
@@ -210,7 +217,7 @@ func parseInstalled(m string, out []byte) []Package {
 			}
 			kb, _ := strconv.ParseInt(strings.TrimSpace(f[3]), 10, 64)
 			p = Package{Name: f[1], Version: f[2], Size: kb * 1024, Summary: f[4]}
-		case Dnf, Yum:
+		case Dnf, Yum, Zypper:
 			f := strings.SplitN(l, "\t", 4)
 			if len(f) < 4 || f[0] == "gpg-pubkey" {
 				continue
@@ -277,6 +284,19 @@ func parseUpdates(m string, out []byte, current map[string]string) []Update {
 				continue
 			}
 			ups = append(ups, Update{Name: name, Current: ver, Available: f[2]})
+		case Zypper:
+			// "v | repo | name | current | available | arch"; the header,
+			// its rule and warnings have other shapes. The columns' names
+			// follow the locale, the "v" does not.
+			f := strings.Split(l, "|")
+			if len(f) != 6 || strings.TrimSpace(f[0]) != "v" {
+				continue
+			}
+			ups = append(ups, Update{
+				Name:      strings.TrimSpace(f[2]),
+				Current:   strings.TrimSpace(f[3]),
+				Available: strings.TrimSpace(f[4]),
+			})
 		}
 	}
 	slices.SortFunc(ups, func(a, b Update) int { return strings.Compare(a.Name, b.Name) })

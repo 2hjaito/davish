@@ -3,7 +3,7 @@ import * as App from '../../../wailsjs/go/app/App'
 
 import { hasRuntime } from './runtime'
 
-export type Manager = 'apt' | 'dnf' | 'yum' | 'apk'
+export type Manager = 'apt' | 'dnf' | 'yum' | 'apk' | 'zypper'
 
 export interface Package {
   name: string

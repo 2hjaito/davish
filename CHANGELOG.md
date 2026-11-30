@@ -4,6 +4,9 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ## [Unreleased]
 
+### Thêm
+- **zypper trong Packages** (#324): trên openSUSE và SLES, Packages giờ liệt kê các gói `rpm` đã cài và các bản `zypper list-updates` có thể nâng cấp, và gõ sẵn `sudo zypper install`, `remove`, `update` và `refresh` vào Terminal; Tất cả server → Cập nhật package chạy `sudo -n zypper refresh && sudo -n zypper update` trên các server đó. Việc đọc chỉ dùng cache của zypper (`--no-refresh`), nên lần kiểm tra không bao giờ tải metadata bằng tài khoản của bạn. Bản cập nhật chưa được đánh dấu là bản vá bảo mật: zypper liệt kê chúng dưới dạng patch, không phải gói.
+
 ### Sửa
 - Tất cả server → Chạy lệnh… không hiện kết quả (#352): tab của mỗi server kết thúc với mã thoát, nhưng phần bên dưới lệnh vẫn trống. Từ khi Tất cả server chuyển sang bố cục giống Docker, phần chạy lệnh nằm trong một trang không kéo giãn nội dung bên trong, nên terminal của nó cao 0 pixel. Giờ terminal lại chiếm hết cửa sổ.
 - Dán vào Terminal trên Linux không có tác dụng (#346): **Dán** trong menu chuột phải và `Ctrl+Shift+V` đều báo lỗi `NotAllowedError`, vì WebKitGTK không cho trang đọc clipboard. Giờ Terminal đọc và ghi clipboard qua chính app, như các app khác vẫn làm. Chưa thử trên Linux thật.
