@@ -4,6 +4,9 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ## [Unreleased]
 
+### Sửa
+- Tất cả server → Chạy lệnh… không hiện kết quả (#352): tab của mỗi server kết thúc với mã thoát, nhưng phần bên dưới lệnh vẫn trống. Từ khi Tất cả server chuyển sang bố cục giống Docker, phần chạy lệnh nằm trong một trang không kéo giãn nội dung bên trong, nên terminal của nó cao 0 pixel. Giờ terminal lại chiếm hết cửa sổ.
+
 ## [1.15.3] - 2026-11-29
 
 ### Thêm
