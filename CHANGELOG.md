@@ -4,6 +4,9 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ## [Unreleased]
 
+### Sửa
+- Dán vào Terminal trên Linux không có tác dụng (#346): **Dán** trong menu chuột phải và `Ctrl+Shift+V` đều báo lỗi `NotAllowedError`, vì WebKitGTK không cho trang đọc clipboard. Giờ Terminal đọc và ghi clipboard qua chính app, như các app khác vẫn làm. Chưa thử trên Linux thật.
+
 ## [1.15.3] - 2026-11-29
 
 ### Thêm
