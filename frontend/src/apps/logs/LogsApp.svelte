@@ -116,7 +116,7 @@
               askSudo = true
             } else {
               status = 'failed'
-              failure = toUserError(e).message
+              failure = toUserError(e.error).message
               sudo = e.error.code === 'CMD_NEEDS_ROOT' ? (e.sudo ?? denied) : ''
             }
           },

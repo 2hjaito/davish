@@ -12,6 +12,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - Files trên server không có SFTP (#344, QNAP QTS tắt SFTP sẵn) báo "Server chưa được kết nối" dù server đã kết nối. Giờ Files báo SFTP đang tắt và chỗ bật nó (trên QNAP: Control Panel → Network & File Services → Telnet / SSH → Enable SFTP). Mỗi lần mở hỏng còn để lại một phiên SSH, mà sshd chỉ cho 10 phiên mỗi kết nối, nên thử lại nhiều lần có thể chặn mọi ứng dụng của server đó; giờ phiên đó được đóng.
 - Docker và các chương trình khác bị coi là chưa cài khi chúng nằm ngoài PATH mà sshd đưa cho lệnh, thường chỉ là `/usr/bin:/bin` (#344, #263). Giờ lệnh và luồng log còn tìm trong `/usr/local/bin` (Docker trên Synology), `/usr/local/sbin`, `/usr/sbin`, `/sbin`, `/opt/bin`, `/opt/sbin` (Entware) và thư mục của Container Station trên volume QNAP, sau các thư mục của chính server. Chưa thử trên QNAP thật; Services và Logs ở đó vẫn cần systemd, thứ QTS không có.
 - Packages → Programs báo lỗi và không hiện chương trình nào trên server không có apt, dnf, yum hay apk, như một NAS (#344). Giờ Programs liệt kê những gì tìm thấy, còn Updates và Installed báo server không có trình quản lý gói nào Davish biết.
+- Logs: luồng kết thúc vì lỗi, như thiếu `journalctl` trên QNAP (#344), báo "Đã có lỗi xảy ra." thay vì lý do.
 - Log hỗ trợ (`davish.log`) giờ ghi lại khi SFTP không mở được, và luồng log nào kết thúc, vì sao; báo cáo như #344 không thấy được cả hai.
 
 ## [1.15.3] - 2026-11-29

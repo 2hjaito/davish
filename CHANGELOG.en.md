@@ -12,6 +12,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 - Files on a server without SFTP (#344, QNAP QTS ships it turned off) said "The server is not connected" while the server was connected. It now says SFTP is off and where to turn it on (on a QNAP: Control Panel → Network & File Services → Telnet / SSH → Enable SFTP). Each failed attempt also left an SSH session open, and sshd allows 10 per connection, so retrying could end up blocking every app on that server; the session is now closed.
 - Docker and other programs showed as not installed when they live outside the PATH sshd gives a command, which is often only `/usr/bin:/bin` (#344, #263). Commands and log streams now also look in `/usr/local/bin` (Docker on Synology), `/usr/local/sbin`, `/usr/sbin`, `/sbin`, `/opt/bin`, `/opt/sbin` (Entware) and Container Station's folder on a QNAP volume, after the server's own folders. Not yet tried on a real QNAP; Services and Logs there still need systemd, which QTS does not have.
 - Packages → Programs showed an error and no programs on a server without apt, dnf, yum or apk, such as a NAS (#344). Programs now lists what it finds, and Updates and Installed say there is no package manager Davish knows.
+- Logs: a stream that ended with an error, such as `journalctl` missing on QNAP (#344), said "Something went wrong" instead of the reason.
 - The support log (`davish.log`) now records when SFTP fails to open, and which log stream ended and why; a report like #344 showed neither.
 
 ## [1.15.3] - 2026-11-29
