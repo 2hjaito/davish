@@ -6,6 +6,7 @@
   import { type ITheme, Terminal } from '@xterm/xterm'
   import { untrack } from 'svelte'
 
+  import { copyText, readClipboard } from '../../lib/api/clipboard'
   import { t as i18n } from '../../lib/i18n'
   import { isMac } from '../../lib/shell/platform'
   import { settings } from '../../lib/stores/settings.svelte'
@@ -64,11 +65,13 @@
   }
 
   function copy() {
-    if (term?.hasSelection()) void navigator.clipboard.writeText(term.getSelection())
+    if (term?.hasSelection()) void copyText(term.getSelection())
   }
 
   function paste() {
-    void navigator.clipboard.readText().then((text) => term?.paste(text))
+    void readClipboard().then((text) => {
+      if (text) term?.paste(text)
+    })
   }
 
   // Ctrl+Shift+C/V on Windows and Linux, where plain Ctrl+C must reach the shell.
