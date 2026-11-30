@@ -34,6 +34,7 @@
   import { decodeText } from './decode'
   import { detectLanguage, LANGUAGE_LABELS, type LanguageId } from './languages'
   import { settings } from '../../lib/stores/settings.svelte'
+  import { savesAsRoot, sudoOpen } from './root'
   import { backupFor } from './save'
 
   let { win }: AppProps = $props()
@@ -84,6 +85,11 @@
     const existing = tabs.find((x) => x.path === req.path)
     if (existing) {
       activeId = existing.id
+      if (req.asRoot) {
+        const step = sudoOpen(existing)
+        if (step === 'read') void askRootRead(existing.id)
+        else if (step === 'edit') existing.asRoot = true
+      }
       if (req.line) views[existing.id]?.goToLine(req.line)
       return
     }
@@ -141,6 +147,8 @@
         ? await Promise.all([readText(tab), filesAccess(win.serverID, tab.path)])
         : [mockRead(tab.path), mockAccess(tab.path)]
       tab.access = access
+      // Opened with sudo: ready to save as root, not read-only.
+      if (tab.rootRead && savesAsRoot(access)) tab.asRoot = true
       const nl = text.indexOf('\n')
       tab.language = detectLanguage(tab.path, nl === -1 ? text : text.slice(0, nl))
       tab.doc = text
