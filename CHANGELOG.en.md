@@ -4,6 +4,10 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Fixed
+- **The sudo password is asked again**: whenever sudo needed a password, Davish showed "Something went wrong." instead of asking for it, in Open with sudo, deleting, saving as root, Docker, nginx, cron, Database and Security. The Wails runtime turned every error into "[object Object]" and dropped its code, so no error reached the interface with its own message either; errors now carry their code again.
+- **Open with sudo opens the file ready to edit**: a file opened with sudo that your SSH user cannot write now saves as root straight away (each save still shows its command first), instead of opening read-only with Edit with sudo… to press again. Open with sudo on a file already open in a tab now switches that tab too, or reads it through sudo if its plain read failed.
+
 ## [1.15.3] - 2026-11-29
 
 ### Added

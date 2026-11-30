@@ -4,6 +4,10 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ## [Unreleased]
 
+### Sửa
+- **Lại hỏi mật khẩu sudo**: mỗi khi sudo cần mật khẩu, Davish báo "Đã có lỗi xảy ra." thay vì hỏi, ở Mở bằng sudo, xóa, lưu bằng root, Docker, nginx, cron, Database và Security. Runtime của Wails biến mọi lỗi thành "[object Object]" và làm mất mã lỗi, nên cũng không lỗi nào hiện đúng thông báo của nó; giờ lỗi lại mang theo mã.
+- **Mở bằng sudo mở file sẵn sàng để sửa**: file mở bằng sudo mà tài khoản SSH không ghi được giờ lưu bằng root ngay (mỗi lần lưu vẫn hiện lệnh trước), thay vì mở ở chế độ chỉ đọc rồi phải bấm Sửa bằng sudo… lần nữa. Mở bằng sudo một file đã mở trong một tab giờ cũng chuyển tab đó, hoặc đọc qua sudo nếu lần đọc thường bị lỗi.
+
 ## [1.15.3] - 2026-11-29
 
 ### Thêm
