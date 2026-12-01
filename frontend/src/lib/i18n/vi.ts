@@ -589,6 +589,7 @@ const vi = {
       updates: 'Không có bản cập nhật nào.',
       installed: 'Chưa có gói nào.',
     },
+    noManager: 'Server không có trình quản lý gói nào Davish biết (apt, dnf, yum hoặc apk).',
     count: (n: number) => `${n} mục`,
     kinds: { runtime: 'Ngôn ngữ', server: 'Dịch vụ nền', tool: 'Công cụ' },
     security: 'Bản vá bảo mật',
@@ -3486,6 +3487,8 @@ const vi = {
       'Passphrase đã lưu không mở được private key này. Hãy sửa server và nhập lại.',
     CONN_NOT_CONNECTED: 'Server chưa được kết nối.',
     CONN_CONTROL_SOCKET: 'Không dùng được control socket.',
+    SFTP_UNAVAILABLE:
+      'Server đã kết nối nhưng không mở SFTP, thứ Davish dùng để đọc và ghi file. Hãy bật SFTP trong SSH server (trên NAS QNAP: Control Panel → Network & File Services → Telnet / SSH → Enable SFTP).',
     CONN_AGENT_SIGN_TIMEOUT:
       'SSH agent không ký đăng nhập kịp thời. Nếu nó hỏi bạn xác nhận dùng khóa (Bitwarden hiện "Confirm SSH key usage"), hãy tìm cửa sổ của nó, bấm đồng ý rồi kết nối lại.',
     CONN_AGENT_SIGN_FAILED:

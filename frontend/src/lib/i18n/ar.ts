@@ -599,6 +599,7 @@ const ar = {
       updates: 'لا توجد تحديثات متاحة.',
       installed: 'لا توجد حزم بعد.',
     },
+    noManager: 'لا يوجد على هذا الخادم مدير حزم يعرفه Davish (apt أو dnf أو yum أو apk).',
     count: (n: number) => `${n} ${n === 1 ? 'عنصر' : 'عناصر'}`,
     kinds: { runtime: 'اللغات', server: 'الخدمات في الخلفية', tool: 'الأدوات' },
     security: 'تحديث أمني',
@@ -3521,6 +3522,8 @@ const ar = {
       'لا تفتح عبارة المرور المحفوظة هذا المفتاح الخاص. حرّر إعدادات الخادم وأعد إدخالها.',
     CONN_NOT_CONNECTED: 'الخادم غير متصل.',
     CONN_CONTROL_SOCKET: 'تعذّر استخدام مقبس التحكّم.',
+    SFTP_UNAVAILABLE:
+      'الخادم متصل لكنه لم يشغّل SFTP، الذي يستخدمه Davish لقراءة الملفات وكتابتها. فعّل SFTP في خادم SSH الخاص به (على جهاز QNAP NAS: Control Panel → Network & File Services → Telnet / SSH → Enable SFTP).',
     CONN_AGENT_SIGN_TIMEOUT:
       'لم يوقّع وكيل SSH طلب تسجيل الدخول في الوقت المحدّد. إذا طلب تأكيد استخدام المفتاح، كما في نافذة Confirm SSH key usage في Bitwarden، فوافق ثم أعد الاتصال.',
     CONN_AGENT_SIGN_FAILED:

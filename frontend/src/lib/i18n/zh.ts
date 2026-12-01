@@ -575,6 +575,7 @@ const zh = {
       updates: '没有可用的更新。',
       installed: '还没有软件包。',
     },
+    noManager: '此服务器没有 Davish 支持的包管理器（apt、dnf、yum 或 apk）。',
     count: (n: number) => `${n} 项`,
     kinds: { runtime: '编程语言', server: '后台服务', tool: '工具' },
     security: '安全更新',
@@ -3408,6 +3409,8 @@ const zh = {
     CONN_PASSPHRASE_WRONG: '已保存的密码短语无法解开此私钥。请编辑服务器并重新输入。',
     CONN_NOT_CONNECTED: '服务器未连接。',
     CONN_CONTROL_SOCKET: '无法使用 control socket。',
+    SFTP_UNAVAILABLE:
+      '服务器已连接，但没有启动 SFTP，而 Davish 需要它来读写文件。请在服务器的 SSH 设置中开启 SFTP（QNAP NAS：Control Panel → Network & File Services → Telnet / SSH → Enable SFTP）。',
     CONN_AGENT_SIGN_TIMEOUT:
       'SSH 代理未能及时为登录签名。如果它请你确认使用密钥（Bitwarden 会显示“Confirm SSH key usage”），请找到它的窗口，批准后再重新连接。',
     CONN_AGENT_SIGN_FAILED:

@@ -21,6 +21,9 @@ const (
 	ConnPassphraseWrong  Code = "CONN_PASSPHRASE_WRONG"
 	ConnNotConnected     Code = "CONN_NOT_CONNECTED"
 	ConnControlSocket    Code = "CONN_CONTROL_SOCKET"
+	// SFTPUnavailable: the server is connected but would not start SFTP,
+	// which QNAP QTS ships turned off (#344).
+	SFTPUnavailable Code = "SFTP_UNAVAILABLE"
 	// ConnAgentSignTimeout: the SSH agent did not sign the login in time, for
 	// instance because it waits for the person to confirm the key (#168).
 	ConnAgentSignTimeout Code = "CONN_AGENT_SIGN_TIMEOUT"
