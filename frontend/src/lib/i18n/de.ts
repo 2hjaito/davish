@@ -2449,7 +2449,7 @@ const de = {
       'Tippe ; im Terminal, um gespeicherte Befehle zu sehen, tippe weiter zum Filtern, wähle mit ↑↓ und drücke Tab oder Enter. Davish tippt den Befehl, ohne ihn auszuführen. Passt nichts, gehen die Tasten wie gewohnt an die Shell.',
     prompt: 'Davish-Prompt',
     promptHint:
-      'Ein Powerline-Prompt (Ordner, Git-Branch, Exit-Code, Laufzeit) für bash. Auf dem Server wird nichts installiert; gilt für später geöffnete Tabs.',
+      'Ein Powerline-Prompt (Ordner, Git-Branch, Exit-Code, Laufzeit) für bash auf Servern, bash und zsh auf diesem Computer. Auf dem Server wird nichts installiert; gilt für später geöffnete Tabs.',
     gpu: 'GPU-Beschleunigung',
     gpuHint:
       'Zeichnet mit WebGL, schneller bei großen Ausgaben. Der Terminal-Hintergrund wird deckend statt Milchglas.',

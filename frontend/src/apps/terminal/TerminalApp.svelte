@@ -203,7 +203,7 @@
       if (!tab.local && !online) continue
       tab.starting = true
       const start = tab.local
-        ? termStartLocal(term.cols, term.rows)
+        ? termStartLocal(term.cols, term.rows, settings.terminalPrompt)
         : termStart(win.serverID, term.cols, term.rows, settings.terminalPrompt, tab.startDir)
       start
         .then((id) => {

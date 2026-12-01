@@ -2444,7 +2444,7 @@ const fr = {
       'Tapez ; dans le Terminal pour lister les commandes enregistrées, continuez à taper pour filtrer, choisissez avec ↑↓ puis Tab ou Entrée. Davish tape la commande sans la lancer. Si rien ne correspond, les touches vont au shell comme d’habitude.',
     prompt: 'Invite Davish',
     promptHint:
-      'Une invite de type powerline (dossier, branche git, code de sortie, durée) pour bash. Rien n’est installé sur le serveur\u00a0; s’applique aux onglets ouverts ensuite.',
+      'Une invite de type powerline (dossier, branche git, code de sortie, durée) pour bash sur les serveurs, bash et zsh sur cet ordinateur. Rien n’est installé sur le serveur\u00a0; s’applique aux onglets ouverts ensuite.',
     gpu: 'Accélération GPU',
     gpuHint:
       'Dessine avec WebGL, plus rapide sur les grosses sorties. Le fond du terminal devient opaque au lieu du verre dépoli.',

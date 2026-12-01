@@ -2292,7 +2292,7 @@ const zh = {
       '在终端输入 ; 会列出常用命令，继续输入可筛选，用 ↑↓ 选择后按 Tab 或 Enter。Davish 会输入命令但不运行。没有匹配时，按键照常发送给 shell。',
     prompt: 'Davish 提示符',
     promptHint:
-      '适用于 bash 的 powerline 提示符（目录、git 分支、退出码、运行时间）。服务器上不安装任何东西；对之后打开的标签生效。',
+      '适用于服务器上的 bash 以及本机的 bash 和 zsh 的 powerline 提示符（目录、git 分支、退出码、运行时间）。服务器上不安装任何东西；对之后打开的标签生效。',
     gpu: 'GPU 加速',
     gpuHint: '用 WebGL 绘制，大量输出时更快。终端背景会变为纯色，不再是毛玻璃。',
     termSolid: '纯色背景',

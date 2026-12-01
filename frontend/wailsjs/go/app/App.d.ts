@@ -431,7 +431,7 @@ export function TermResize(arg1:string,arg2:number,arg3:number):Promise<void>;
 
 export function TermStart(arg1:string,arg2:number,arg3:number,arg4:boolean,arg5:string):Promise<string>;
 
-export function TermStartLocal(arg1:number,arg2:number):Promise<string>;
+export function TermStartLocal(arg1:number,arg2:number,arg3:boolean):Promise<string>;
 
 export function TermWrite(arg1:string,arg2:string):Promise<void>;
 

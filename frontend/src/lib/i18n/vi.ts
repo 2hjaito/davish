@@ -2343,7 +2343,7 @@ const vi = {
       'Gõ ; trong Terminal để hiện danh sách lệnh hay dùng, gõ tiếp để lọc, chọn bằng ↑↓ rồi Tab hoặc Enter. Davish gõ sẵn lệnh, chưa chạy. Không có lệnh nào khớp thì phím vẫn đi vào shell như thường.',
     prompt: 'Prompt Davish',
     promptHint:
-      'Prompt powerline (thư mục, nhánh git, mã lỗi, thời gian chạy) cho shell bash. Không cài gì lên server; áp dụng cho tab mở sau.',
+      'Prompt powerline (thư mục, nhánh git, mã lỗi, thời gian chạy) cho bash trên server, bash và zsh trên máy này. Không cài gì lên server; áp dụng cho tab mở sau.',
     gpu: 'Tăng tốc GPU',
     gpuHint:
       'Vẽ bằng WebGL, nhanh hơn khi in output lớn. Nền terminal chuyển sang màu đặc thay cho kính mờ.',

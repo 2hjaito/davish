@@ -38,7 +38,14 @@ type winProc struct {
 	code      chan int
 }
 
-func startLocal(name string, args []string, dir string, cols, rows int) (localProc, error) {
+// Windows consoles are UTF-16; there is no locale to set.
+func defaultUTF8Locale() string { return "" }
+
+// withPrompt leaves PowerShell and cmd as they are: Davish's prompt is for
+// bash and zsh.
+func (s *Service) withPrompt(_ string, args, env []string) ([]string, []string) { return args, env }
+
+func startLocal(name string, args []string, dir string, env []string, cols, rows int) (localProc, error) {
 	var inRead, inWrite, outRead, outWrite windows.Handle
 	if err := windows.CreatePipe(&inRead, &inWrite, nil, 0); err != nil {
 		return nil, fmt.Errorf("input pipe: %w", err)
@@ -56,7 +63,7 @@ func startLocal(name string, args []string, dir string, cols, rows int) (localPr
 		return nil, fmt.Errorf("create pseudo console: %w", err)
 	}
 
-	process, err := spawn(console, name, args, dir)
+	process, err := spawn(console, name, args, dir, env)
 	if err != nil {
 		windows.ClosePseudoConsole(console)
 		closeHandles(inWrite, outRead)
@@ -81,7 +88,7 @@ func startLocal(name string, args []string, dir string, cols, rows int) (localPr
 }
 
 // spawn starts the shell attached to console, with no handles inherited.
-func spawn(console windows.Handle, name string, args []string, dir string) (windows.Handle, error) {
+func spawn(console windows.Handle, name string, args []string, dir string, env []string) (windows.Handle, error) {
 	attrs, err := windows.NewProcThreadAttributeList(1)
 	if err != nil {
 		return 0, fmt.Errorf("attribute list: %w", err)
@@ -111,14 +118,14 @@ func spawn(console windows.Handle, name string, args []string, dir string) (wind
 			return 0, err
 		}
 	}
-	env, err := envBlock(append(os.Environ(), "TERM=xterm-256color", "COLORTERM=truecolor"))
+	block, err := envBlock(env)
 	if err != nil {
 		return 0, err
 	}
 
 	var pi windows.ProcessInformation
 	flags := uint32(windows.EXTENDED_STARTUPINFO_PRESENT | windows.CREATE_UNICODE_ENVIRONMENT)
-	if err := windows.CreateProcess(nil, cmdline, nil, nil, false, flags, env, cwd, &si.StartupInfo, &pi); err != nil {
+	if err := windows.CreateProcess(nil, cmdline, nil, nil, false, flags, block, cwd, &si.StartupInfo, &pi); err != nil {
 		return 0, fmt.Errorf("start %s: %w", name, err)
 	}
 	windows.CloseHandle(pi.Thread) //nolint:errcheck,gosec // not needed

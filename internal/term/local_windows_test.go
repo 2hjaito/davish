@@ -17,7 +17,7 @@ func cmdExe() string {
 func TestLocalShellRunsOnAConPTY(t *testing.T) {
 	r := newRecorder()
 	s := newLocalService(r)
-	_, err := s.openLocal(80, 24, cmdExe(), []string{"/c", "echo davish-ok& exit 3"})
+	_, err := s.openLocal(80, 24, cmdExe(), []string{"/c", "echo davish-ok& exit 3"}, localEnv())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -31,7 +31,7 @@ func TestLocalShellRunsOnAConPTY(t *testing.T) {
 func TestLocalCloseEndsTheShell(t *testing.T) {
 	r := newRecorder()
 	s := newLocalService(r)
-	id, err := s.openLocal(80, 24, cmdExe(), []string{"/k", "echo ready"})
+	id, err := s.openLocal(80, 24, cmdExe(), []string{"/k", "echo ready"}, localEnv())
 	if err != nil {
 		t.Fatal(err)
 	}

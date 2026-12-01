@@ -40,10 +40,17 @@ type unixProc struct {
 	pty *os.File
 }
 
-func startLocal(name string, args []string, dir string, cols, rows int) (localProc, error) {
+func defaultUTF8Locale() string {
+	if runtime.GOOS == "darwin" {
+		return "en_US.UTF-8"
+	}
+	return "C.UTF-8"
+}
+
+func startLocal(name string, args []string, dir string, env []string, cols, rows int) (localProc, error) {
 	cmd := exec.Command(name, args...) //nolint:gosec // the user's own shell on their own computer
 	cmd.Dir = dir
-	cmd.Env = append(os.Environ(), "TERM=xterm-256color", "COLORTERM=truecolor")
+	cmd.Env = env
 	f, err := pty.StartWithSize(cmd, &pty.Winsize{Rows: uint16(rows), Cols: uint16(cols)}) //nolint:gosec // checkSize keeps both within 1..1000
 	if err != nil {
 		return nil, err

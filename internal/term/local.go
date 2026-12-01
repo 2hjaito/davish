@@ -42,20 +42,39 @@ func (nopCloser) Close() error { return nil }
 // the home folder, and returns its ID. Output, exit, Write, Resize and Close
 // work as for a server's terminal. Nothing is recorded in the command log:
 // these are the user's own keys, not commands Davish runs for them.
-func (s *Service) StartLocal(cols, rows int) (string, error) {
+// With prompt, a zsh or bash (4 and later) shell gets Davish's prompt after
+// the user's own startup files, as a server's bash does.
+func (s *Service) StartLocal(cols, rows int, prompt bool) (string, error) {
 	if err := checkSize(cols, rows); err != nil {
 		return "", err
 	}
 	name, args := localShell()
-	return s.openLocal(cols, rows, name, args)
+	env := localEnv()
+	if prompt {
+		args, env = s.withPrompt(name, args, env)
+	}
+	return s.openLocal(cols, rows, name, args, env)
 }
 
-func (s *Service) openLocal(cols, rows int, name string, args []string) (string, error) {
+// localEnv is this app's environment for a shell in a terminal. An app
+// opened from the Finder or a desktop menu may have no locale; without a
+// UTF-8 one, zsh and readline miscount wide characters.
+func localEnv() []string {
+	env := append(os.Environ(), "TERM=xterm-256color", "COLORTERM=truecolor")
+	if os.Getenv("LC_ALL") == "" && os.Getenv("LC_CTYPE") == "" && os.Getenv("LANG") == "" {
+		if l := defaultUTF8Locale(); l != "" {
+			env = append(env, "LANG="+l)
+		}
+	}
+	return env
+}
+
+func (s *Service) openLocal(cols, rows int, name string, args, env []string) (string, error) {
 	dir, err := os.UserHomeDir()
 	if err != nil {
 		dir = ""
 	}
-	p, err := startLocal(name, args, dir, cols, rows)
+	p, err := startLocal(name, args, dir, env, cols, rows)
 	if err != nil {
 		s.log.Warn("local terminal failed", "err", err)
 		return "", apperr.Wrap(apperr.Internal, "cannot start a shell on this computer", err)

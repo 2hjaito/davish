@@ -2424,7 +2424,7 @@ const es = {
       'Escribe ; en la Terminal para ver los comandos guardados, sigue escribiendo para filtrar, elige con ↑↓ y pulsa Tab o Enter. Davish escribe el comando sin ejecutarlo. Si nada coincide, las teclas llegan a la shell como siempre.',
     prompt: 'Prompt de Davish',
     promptHint:
-      'Un prompt powerline (carpeta, rama de git, código de salida, tiempo de ejecución) para bash. No se instala nada en el servidor; se aplica a las pestañas que abras después.',
+      'Un prompt powerline (carpeta, rama de git, código de salida, tiempo de ejecución) para bash en los servidores, y bash y zsh en este equipo. No se instala nada en el servidor; se aplica a las pestañas que abras después.',
     gpu: 'Aceleración por GPU',
     gpuHint:
       'Dibuja con WebGL, más rápido con salidas grandes. El fondo del terminal pasa a ser sólido en lugar de cristal esmerilado.',
