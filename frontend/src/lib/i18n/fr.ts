@@ -2397,6 +2397,8 @@ const fr = {
     termScheme: 'Jeu de couleurs',
     termSchemeHint:
       'Les couleurs du texte et du fond. Tous les jeux sauf Davish s’affichent sur un fond opaque.',
+    termSchemeSolid:
+      'Le terminal est sur un fond opaque parce que l’accélération GPU ou le fond opaque est activé (ci-dessous, ou dans Performances). Désactivez-les pour retrouver l’effet verre.',
     editorFont: 'Taille de police',
     editorFontHint:
       'La taille du texte dans chaque fenêtre Éditeur. La police est la police à chasse fixe de toute l’app.',

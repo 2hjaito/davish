@@ -2248,6 +2248,8 @@ const zh = {
     fontSizeHint: '应用于所有终端窗口。',
     termScheme: '配色方案',
     termSchemeHint: '文字和背景的颜色。除 Davish 外，所有方案都使用纯色背景。',
+    termSchemeSolid:
+      'GPU 加速或纯色背景已开启（见下方，或在“性能”中），所以终端使用纯色背景。关闭它们即可恢复毛玻璃效果。',
     editorFont: '字号',
     editorFontHint: '所有编辑器窗口的文字大小。字体为整个应用的等宽字体。',
     editorWrap: '长行自动换行',

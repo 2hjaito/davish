@@ -2298,6 +2298,8 @@ const vi = {
     fontSizeHint: 'Áp dụng cho mọi cửa sổ Terminal.',
     termScheme: 'Bảng màu',
     termSchemeHint: 'Màu chữ và màu nền. Mọi bảng màu trừ Davish đều vẽ trên nền đặc.',
+    termSchemeSolid:
+      'Terminal đang vẽ trên nền đặc vì Tăng tốc GPU hoặc Nền đặc đang bật (bên dưới, hoặc ở Hiệu năng). Tắt chúng để có kính mờ.',
     editorFont: 'Cỡ chữ',
     editorFontHint: 'Cỡ chữ trong mọi cửa sổ Editor. Font là font mono chung của cả app.',
     editorWrap: 'Xuống dòng khi dòng dài',

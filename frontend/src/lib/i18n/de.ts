@@ -2405,6 +2405,8 @@ const de = {
     termScheme: 'Farbschema',
     termSchemeHint:
       'Die Farben von Text und Hintergrund. Jedes Schema außer Davish zeichnet auf einem deckenden Hintergrund.',
+    termSchemeSolid:
+      'Das Terminal nutzt einen deckenden Hintergrund, weil GPU-Beschleunigung oder Deckender Hintergrund aktiv ist (unten oder unter Leistung). Schalte sie aus, um den Glaslook zu sehen.',
     editorFont: 'Schriftgröße',
     editorFontHint:
       'Die Textgröße in jedem Editor-Fenster. Die Schrift ist die Monospace-Schrift der ganzen App.',
