@@ -28,4 +28,9 @@ describe('widgetAvailable', () => {
       expect(widgetAvailable(kind, 'unknown')).toBe(true)
     }
   })
+
+  it('offers RAM wherever Monitor is', () => {
+    for (const os of ['linux', 'darwin', 'windows'] as const)
+      expect(widgetAvailable('memory', os)).toBe(widgetAvailable('monitor', os))
+  })
 })

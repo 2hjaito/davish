@@ -9,4 +9,5 @@ export const LOOK: Record<WidgetKind, { accent: string; icon: IconName }> = {
   docker: { accent: 'var(--widget-docker)', icon: 'brandDocker' },
   services: { accent: 'var(--widget-services)', icon: 'services' },
   disk: { accent: 'var(--widget-disk)', icon: 'disk' },
+  memory: { accent: 'var(--widget-memory)', icon: 'memory' },
 }
