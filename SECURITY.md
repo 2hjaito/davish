@@ -30,7 +30,7 @@ Only the latest release is supported.
 
 ## The terminal on this computer
 
-A **Tab on This Computer** in Terminal runs your own shell (your login shell on macOS and Linux, PowerShell or cmd on Windows) on the computer running Davish, with your user's rights, exactly as a terminal app would. Nothing in it goes to a server or anywhere else, and it is not recorded in the command log. The app lock stops typing into it as it does for a server's terminal.
+A **Tab on This Computer** in Terminal runs your own shell (your login shell on macOS and Linux, PowerShell or cmd on Windows) on the computer running Davish, with your user's rights, exactly as a terminal app would. Nothing in it goes to a server or anywhere else, and it is not recorded in the command log. The app lock stops typing into it as it does for a server's terminal. With Settings → Terminal → Davish prompt on, a zsh or bash shell there gets Davish's prompt from files Davish keeps in its own cache folder; your own startup files are read first and never changed.
 
 ## Network and telemetry
 

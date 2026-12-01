@@ -5,7 +5,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
-- **Terminal on this computer** (#365): the **+** button in Terminal now also opens a tab with your own shell on the computer running Davish (your login shell on macOS and Linux, PowerShell or cmd on Windows), beside the server's tabs. It works with the server disconnected, keeps the color scheme and font, and typing `;` lists saved commands for every server. Nothing in it is sent to a server or recorded in the command log.
+- **Terminal on this computer** (#365): the **+** button in Terminal now also opens a tab with your own shell on the computer running Davish (your login shell on macOS and Linux, PowerShell or cmd on Windows), beside the server's tabs. It works with the server disconnected, keeps the color scheme and font, and typing `;` lists saved commands for every server. With Davish prompt on in Settings → Terminal, zsh and bash (4 and later) there get the same prompt as on servers, after your own startup files. Nothing in it is sent to a server or recorded in the command log.
 - **Saved commands in Terminal** (#361): type `;` at the prompt and your saved commands show up next to the cursor; keep typing to filter, pick with ↑↓, and Tab or Enter types the command at the prompt without running it. A saved command can have a short name (`;dv-log` then Tab), tags to group and filter by, and `{{placeholders}}` that are asked for before the command is typed. ⌘⇧P / `Ctrl+Shift+P` searches the saved commands from Terminal and ⌘⇧K / `Ctrl+Shift+K` saves the selected text as one; both are in the Terminal menu too. The `;` list can be turned off in Settings → Terminal.
 
 ### Fixed
