@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { formatBytes, formatPct } from '../format'
+  import { formatBytes, formatBytesShort, formatPct } from '../format'
   import { t } from '../i18n'
   import { metrics } from '../stores/metrics.svelte'
   import { settings } from '../stores/settings.svelte'
@@ -38,8 +38,13 @@
   const cacheColor = $derived(`color-mix(in srgb, ${color} 38%, transparent)`)
   const state = $derived(level === 'danger' ? w.almostFull : level === 'warn' ? w.filling : '')
 
-  /** The used size, its number large and its unit small. */
-  const used = $derived(m ? splitUnit(formatBytes(m.used)) : { value: '', unit: '' })
+  /**
+   * The used size, its number large and its unit small, in at most three
+   * digits so "812 MB" or "126 GB" still clears the ring; the exact size is
+   * in the title.
+   */
+  const used = $derived(m ? splitUnit(formatBytesShort(m.used)) : { value: '', unit: '' })
+  const usedExact = $derived(m ? formatBytes(m.used) : '')
   const ofTotal = $derived(m ? mon.ofTotal(formatBytes(m.total)) : '')
   const share = (part: number, whole: number) => (whole > 0 ? (part / whole) * 100 : 0)
 
@@ -72,7 +77,7 @@
         <span class="title"
           ><WidgetBadge kind="memory" /><span class="label">{t.menubar.ram}</span></span
         >
-        <span class="hero big">{used.value}<small>{used.unit}</small></span>
+        <span class="hero big" title={usedExact}>{used.value}<small>{used.unit}</small></span>
         <span class="sub">{ofTotal}</span>
       </div>
       <Ring value={m.pct / 100} size={60} stroke={7} {color}>
@@ -89,7 +94,7 @@
       </div>
       <div class="top">
         <div class="text">
-          <span class="hero">{used.value}<small>{used.unit}</small></span>
+          <span class="hero" title={usedExact}>{used.value}<small>{used.unit}</small></span>
           <span class="sub">{ofTotal}</span>
         </div>
         <Ring value={m.pct / 100} size={46} stroke={6} {color}>
@@ -105,9 +110,11 @@
       </div>
       <div class="legend">
         {#each parts as p (p.key)}
-          <div class="part">
-            <span class="key"><i style:background={p.color}></i>{p.label}</span>
-            <span class="value">{formatBytes(p.value)}</span>
+          <div class="part" title="{p.label} {formatBytes(p.value)}">
+            <span class="key"
+              ><i style:background={p.color}></i><span class="name">{p.label}</span></span
+            >
+            <span class="value">{formatBytesShort(p.value)}</span>
           </div>
         {/each}
       </div>
@@ -250,10 +257,14 @@
     gap: 8px;
   }
 
+  /* Columns as wide as their words, spread over the row, so a short "Cache"
+     leaves room for a long "Đã dùng"; a column only shrinks (and ellipsizes)
+     when the three together do not fit. */
   .legend {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 4px;
+    grid-template-columns: repeat(3, minmax(0, max-content));
+    justify-content: space-between;
+    gap: 2px;
   }
 
   .part {
@@ -262,17 +273,23 @@
     min-width: 0;
   }
 
+  /* Sentence case, not uppercase: three columns of about 49 px leave no room
+     for a word like "ĐÃ DÙNG"; a longer word ends in an ellipsis, whole in the title. */
   .key {
     display: flex;
     align-items: center;
     gap: 4px;
-    overflow: hidden;
+    min-width: 0;
     color: var(--fg-on-dark-muted);
-    font-size: 9.5px;
+    font-size: 10px;
     font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
     white-space: nowrap;
+  }
+
+  .name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .key i {

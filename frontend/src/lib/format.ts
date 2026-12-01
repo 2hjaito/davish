@@ -31,6 +31,21 @@ export function formatRateShort(bps: number): string {
   return `${(v < 100 ? num : whole).format(v)} ${unit}/s`
 }
 
+/**
+ * A size in at most three digits, for cells too narrow for formatBytes: no
+ * decimal from 100 up, and what would round to 1000 or more is written in
+ * the next unit ("1 GB", not "1.000 MB").
+ */
+export function formatBytesShort(bytes: number): string {
+  let [v, unit] = scale(bytes)
+  const i = UNITS.indexOf(unit)
+  if (Math.round(v) >= 1000 && i < UNITS.length - 1) {
+    v /= 1024
+    unit = UNITS[i + 1] ?? unit
+  }
+  return `${(v < 100 ? num : whole).format(v)} ${unit}`
+}
+
 export function formatGB(bytes: number): string {
   return num.format(bytes / 1024 ** 3)
 }

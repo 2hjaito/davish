@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   formatBytes,
+  formatBytesShort,
   formatClock,
   formatDuration,
   formatElapsed,
@@ -37,6 +38,21 @@ describe('format', () => {
   it('drops the decimal from rates of 100 and up when space is short', () => {
     expect(formatRateShort(42.4 * 1024)).toBe('42,4 KB/s')
     expect(formatRateShort(542.2 * 1024)).toBe('542 KB/s')
+  })
+
+  it('writes a size in at most three digits for the narrow widget cells', () => {
+    const MB = 1024 ** 2
+    const GB = 1024 ** 3
+    expect(formatBytesShort(5.8 * GB)).toBe('5,8 GB')
+    expect(formatBytesShort(812.4 * MB)).toBe('812 MB')
+    expect(formatBytesShort(125.8 * GB)).toBe('126 GB')
+    // 1000 MB and up, or what rounds to it, is written in the next unit.
+    expect(formatBytesShort(1000.4 * MB)).toBe('1 GB')
+    expect(formatBytesShort(999.6 * MB)).toBe('1 GB')
+    for (let b = MB; b < 4 * 1024 * GB; b *= 1.37) {
+      const digits = formatBytesShort(b).split(' ')[0]?.replace(/\D/g, '') ?? ''
+      expect(digits.length, formatBytesShort(b)).toBeLessThanOrEqual(3)
+    }
   })
 
   it('formats the menu bar clock', () => {
