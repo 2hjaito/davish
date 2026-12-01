@@ -1,6 +1,7 @@
 package security
 
 import (
+	"encoding/json"
 	"slices"
 	"strings"
 	"testing"
@@ -138,5 +139,26 @@ func TestHourlyKeepsAWeek(t *testing.T) {
 	}
 	if hourly(nil, now) != nil {
 		t.Error("hours without failures")
+	}
+}
+
+// The app reads ufw.lines.length, so lines is a list even when ufw is
+// missing or needs root, never null.
+func TestFirewallLinesNeverNull(t *testing.T) {
+	cases := map[string]Firewall{
+		"ufw missing":         parseUFW(nil),
+		"ufw needs root":      parseUFW([]string{"INSTALLED", "ERROR: You need to be root to run this script"}),
+		"ufw no rules":        parseUFW([]string{"INSTALLED", "Status: inactive"}),
+		"fail2ban missing":    parseF2B(nil),
+		"fail2ban needs root": parseF2B([]string{"INSTALLED", "Permission denied"}),
+	}
+	for name, f := range cases {
+		b, err := json.Marshal(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(string(b), `"lines":[]`) {
+			t.Errorf("%s: %s", name, b)
+		}
 	}
 }

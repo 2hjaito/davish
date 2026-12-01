@@ -78,9 +78,10 @@ type Session struct {
 type Firewall struct {
 	Installed bool `json:"installed"`
 	// NeedsRoot is set when the status could not be read without root.
-	NeedsRoot bool     `json:"needsRoot"`
-	Active    bool     `json:"active"`
-	Lines     []string `json:"lines"`
+	NeedsRoot bool `json:"needsRoot"`
+	Active    bool `json:"active"`
+	// Lines is never nil: the app reads its length.
+	Lines []string `json:"lines"`
 	// Banned is fail2ban's banned addresses in the sshd jail.
 	Banned []string `json:"banned,omitempty"`
 }
@@ -474,7 +475,7 @@ func parseWho(lines []string) []Session {
 }
 
 func parseUFW(lines []string) Firewall {
-	var f Firewall
+	f := Firewall{Lines: []string{}}
 	if first(lines) != "INSTALLED" {
 		return f
 	}
@@ -493,7 +494,7 @@ func parseUFW(lines []string) Firewall {
 }
 
 func parseF2B(lines []string) Firewall {
-	var f Firewall
+	f := Firewall{Lines: []string{}}
 	if first(lines) != "INSTALLED" {
 		return f
 	}
