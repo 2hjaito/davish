@@ -16,6 +16,8 @@ class Ui {
   widgetEdit = $state(false)
   /** Text Spotlight starts with the next time it opens. */
   spotlightSeed = $state('')
+  /** A Settings pane another app asked to show; Settings takes it. */
+  settingsPane = $state('')
 
   toggleSpotlight() {
     this.spotlight = !this.spotlight

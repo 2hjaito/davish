@@ -1021,7 +1021,12 @@ const vi = {
           'Kéo thư mục từ Files vào để cd',
           'Mở lại phiên khi mất kết nối',
         ],
-        keys: ['⌘C / ⌘V: copy, dán', 'Ctrl+Shift+C / V hoặc chuột phải ngoài macOS'],
+        keys: [
+          '; rồi tên tắt: gợi ý lệnh hay dùng, ↑↓ chọn, Tab hoặc Enter để gõ',
+          `${isMac ? '⌘⇧P' : 'Ctrl+Shift+P'}: chèn lệnh đã lưu, ${isMac ? '⌘⇧K' : 'Ctrl+Shift+K'}: lưu đoạn đang chọn thành lệnh`,
+          '⌘C / ⌘V: copy, dán',
+          'Ctrl+Shift+C / V hoặc chuột phải ngoài macOS',
+        ],
         runs: ['Shell đăng nhập của user (giống ssh)'],
       },
       files: {
@@ -1141,6 +1146,8 @@ const vi = {
       snippets: {
         does: 'Các lệnh hay gõ, lưu trên máy này cho một server hoặc mọi server.',
         actions: [
+          'Tên tắt: gõ ;tên trong Terminal, chọn trong danh sách rồi Tab để có lệnh',
+          'Nhãn để lọc; {{tên}} trong lệnh được hỏi giá trị trước khi gõ',
           'Gõ sẵn lệnh vào Terminal, không tự chạy',
           'Tìm lệnh đã lưu trong Spotlight (⌘K)',
           'Lưu một lệnh từ Nhật ký lệnh',
@@ -2327,6 +2334,9 @@ const vi = {
     },
     fontSmaller: 'Giảm cỡ chữ',
     fontLarger: 'Tăng cỡ chữ',
+    abbrev: 'Gợi ý lệnh hay dùng khi gõ ;',
+    abbrevHint:
+      'Gõ ; trong Terminal để hiện danh sách lệnh hay dùng, gõ tiếp để lọc, chọn bằng ↑↓ rồi Tab hoặc Enter. Davish gõ sẵn lệnh, chưa chạy. Không có lệnh nào khớp thì phím vẫn đi vào shell như thường.',
     prompt: 'Prompt Davish',
     promptHint:
       'Prompt powerline (thư mục, nhánh git, mã lỗi, thời gian chạy) cho shell bash. Không cài gì lên server; áp dụng cho tab mở sau.',
@@ -3122,6 +3132,28 @@ const vi = {
     secret:
       'Lệnh này có vẻ chứa mật khẩu, token hoặc key. Lệnh hay dùng được lưu dạng chữ thường trong cài đặt của Davish; hãy bỏ phần bí mật ra và gõ khi chạy.',
     offline: 'Kết nối server để gõ lệnh vào Terminal của nó.',
+    tags: 'Nhãn',
+    tagsPlaceholder: 'docker, deploy',
+    allTags: 'Tất cả',
+    pickMenu: 'Chèn lệnh đã lưu…',
+    keepMenu: 'Lưu lệnh đang chọn…',
+    pickTitle: 'Chèn lệnh đã lưu',
+    keepTitle: 'Lưu thành lệnh hay dùng',
+    pickPlaceholder: 'Tìm theo tên, lệnh hoặc nhãn',
+    pickEmpty: (keys: string) =>
+      `Chưa có lệnh nào. Chọn một lệnh trong Terminal rồi bấm ${keys} để lưu.`,
+    pickHint: (copy: string) =>
+      `↑↓ chọn · Enter gõ vào dòng lệnh, chưa chạy · ${copy} sao chép · Esc đóng`,
+    fillTitle: (name: string) => `Điền giá trị cho “${name}”`,
+    fillHint:
+      'Giá trị được gõ nguyên văn, không thêm dấu nháy. Đọc lại cả dòng trước khi bấm Enter.',
+    insert: 'Gõ vào dòng lệnh',
+    back: 'Quay lại',
+    alias: 'Tên tắt',
+    aliasHint: (alias: string) => `Trong Terminal: gõ ;${alias} rồi Tab.`,
+    aliasTaken: (name: string) => `“${name}” đã dùng tên tắt này.`,
+    aliasSettings: 'Cài đặt tên tắt…',
+    suggestHint: '↑↓ chọn · Tab/Enter gõ vào dòng lệnh · Esc đóng',
   },
   audit: {
     search: 'Tìm lệnh',

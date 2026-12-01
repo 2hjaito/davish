@@ -1001,7 +1001,12 @@ const zh = {
           '从文件中拖入文件夹即可 cd 进去',
           '连接断开后重新打开会话',
         ],
-        keys: ['⌘C / ⌘V：复制、粘贴', 'macOS 以外用 Ctrl+Shift+C / V 或右键'],
+        keys: [
+          '; 加简称：提示常用命令，↑↓ 选择，Tab 或 Enter 输入',
+          `${isMac ? '⌘⇧P' : 'Ctrl+Shift+P'}：插入已保存的命令，${isMac ? '⌘⇧K' : 'Ctrl+Shift+K'}：将所选内容存为命令`,
+          '⌘C / ⌘V：复制、粘贴',
+          'macOS 以外用 Ctrl+Shift+C / V 或右键',
+        ],
         runs: ['用户的登录 shell（和 ssh 一样）'],
       },
       files: {
@@ -1121,6 +1126,8 @@ const zh = {
       snippets: {
         does: '常用命令，保存在这台电脑上，用于一台或所有服务器。',
         actions: [
+          '简称：在终端输入 ;名称，从列表中选择后按 Tab 得到命令',
+          '用标签筛选；命令中的 {{名称}} 会在输入前询问取值',
           '把命令输入到终端但不运行',
           '在 Spotlight（⌘K）中查找已保存的命令',
           '从命令日志保存命令',
@@ -2276,6 +2283,9 @@ const zh = {
     },
     fontSmaller: '缩小字号',
     fontLarger: '放大字号',
+    abbrev: '输入 ; 时提示常用命令',
+    abbrevHint:
+      '在终端输入 ; 会列出常用命令，继续输入可筛选，用 ↑↓ 选择后按 Tab 或 Enter。Davish 会输入命令但不运行。没有匹配时，按键照常发送给 shell。',
     prompt: 'Davish 提示符',
     promptHint:
       '适用于 bash 的 powerline 提示符（目录、git 分支、退出码、运行时间）。服务器上不安装任何东西；对之后打开的标签生效。',
@@ -3052,6 +3062,25 @@ const zh = {
     secret:
       '这条命令似乎包含密码、令牌或密钥。常用命令以明文保存在 Davish 的设置中；请去掉机密部分，运行时再输入。',
     offline: '连接服务器后才能把命令输入到它的终端。',
+    tags: '标签',
+    tagsPlaceholder: 'docker, deploy',
+    allTags: '全部',
+    pickMenu: '插入已保存的命令…',
+    keepMenu: '将所选内容存为命令…',
+    pickTitle: '插入已保存的命令',
+    keepTitle: '存为常用命令',
+    pickPlaceholder: '按名称、命令或标签搜索',
+    pickEmpty: (keys: string) => `还没有保存的命令。在终端中选中一条命令，然后按 ${keys} 保存。`,
+    pickHint: (copy: string) => `↑↓ 选择 · Enter 输入到提示符，不运行 · ${copy} 复制 · Esc 关闭`,
+    fillTitle: (name: string) => `填写“${name}”`,
+    fillHint: '值按原样输入，不加引号。按 Enter 前请检查整行。',
+    insert: '输入到提示符',
+    back: '返回',
+    alias: '简称',
+    aliasHint: (alias: string) => `在终端中：输入 ;${alias} 后按 Tab。`,
+    aliasTaken: (name: string) => `“${name}”已使用这个简称。`,
+    aliasSettings: '简称设置…',
+    suggestHint: '↑↓ 选择 · Tab/Enter 输入到提示符 · Esc 关闭',
   },
   audit: {
     search: '搜索命令',

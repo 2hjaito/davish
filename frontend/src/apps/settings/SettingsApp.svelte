@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { untrack } from 'svelte'
+
   import { toUserError } from '../../lib/api/errors'
   import { lang, type Lang, LANGS, locale, switchLang, t } from '../../lib/i18n'
   import { appLock, LOCK_AFTER, MIN_LOCK_PASSWORD } from '../../lib/stores/lock.svelte'
@@ -42,6 +44,7 @@
   import { NAMED_PRESETS, type NamedPreset } from '../../lib/perf'
   import { isLinux } from '../../lib/shell/platform'
   import { perfCheck } from '../../lib/shell/perfCheck.svelte'
+  import { ui } from '../../lib/stores/ui.svelte'
   import { updates } from '../../lib/stores/updates.svelte'
   import { swatch } from '../terminal/schemes'
   import PaneIcon from './PaneIcon.svelte'
@@ -87,6 +90,16 @@
     at = history.length - 1
     save('settingsPane', p)
   }
+
+  // Another app's "Settings…" link (Saved commands → Terminal).
+  $effect(() => {
+    const asked = ui.settingsPane as Pane
+    if (!asked) return
+    untrack(() => {
+      ui.settingsPane = ''
+      if (PANES.includes(asked)) go(asked)
+    })
+  })
 
   function step(dir: 1 | -1) {
     const next = at + dir
@@ -1008,6 +1021,9 @@
           )}
           {@render toggle(t.settings.prompt, t.settings.promptHint, settings.terminalPrompt, (on) =>
             settings.set('terminalPrompt', on),
+          )}
+          {@render toggle(t.settings.abbrev, t.settings.abbrevHint, settings.terminalAbbrev, (on) =>
+            settings.set('terminalAbbrev', on),
           )}
           {@render toggle(t.settings.gpu, t.settings.gpuHint, settings.terminalGpu, (on) =>
             settings.set('terminalGpu', on),
