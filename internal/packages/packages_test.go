@@ -89,6 +89,14 @@ func TestParseUpdatesZypper(t *testing.T) {
 	if got := parseUpdates(Zypper, []byte("No updates found.\n"), nil); len(got) != 0 {
 		t.Errorf("no updates = %+v", got)
 	}
+	// The same table drawn with box-drawing characters.
+	box := "S  │ Repository         │ Name    │ Current Version │ Available Version │ Arch\n" +
+		"───┼────────────────────┼─────────┼─────────────────┼───────────────────┼───────\n" +
+		"v  │ repo-oss-update    │ curl    │ 8.11.1-1.1      │ 8.12.0-1.1        │ x86_64\n"
+	want = []Update{{Name: "curl", Current: "8.11.1-1.1", Available: "8.12.0-1.1"}}
+	if got := parseUpdates(Zypper, []byte(box), nil); !reflect.DeepEqual(got, want) {
+		t.Errorf("box drawing = %+v", got)
+	}
 }
 
 func TestInventoryZypper(t *testing.T) {

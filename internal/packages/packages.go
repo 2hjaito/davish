@@ -287,8 +287,10 @@ func parseUpdates(m string, out []byte, current map[string]string) []Update {
 		case Zypper:
 			// "v | repo | name | current | available | arch"; the header,
 			// its rule and warnings have other shapes. The columns' names
-			// follow the locale, the "v" does not.
-			f := strings.Split(l, "|")
+			// follow the locale, the "v" does not. The column bar may be
+			// drawn as "│" rather than "|" (box drawing, by zypper's table
+			// style or locale), so both split.
+			f := strings.Split(strings.ReplaceAll(l, "│", "|"), "|")
 			if len(f) != 6 || strings.TrimSpace(f[0]) != "v" {
 				continue
 			}
