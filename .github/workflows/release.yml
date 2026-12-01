@@ -216,3 +216,34 @@ jobs:
               git diff --cached --quiet || { git commit -m "davish $version" && git push; }
             )
           done
+
+  # winget keeps every package in microsoft/winget-pkgs, so a new version is a
+  # pull request there, opened from the token owner's fork. The first version
+  # (Daeviz.Davish 1.15.3) was submitted by hand; this only updates it.
+  winget:
+    needs: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check the token
+        id: token
+        env:
+          # A classic token with public_repo, from the account that owns the
+          # winget-pkgs fork (the repository owner by default).
+          WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
+        run: |
+          if [ -z "$WINGET_TOKEN" ]; then
+            echo "::warning::secret WINGET_TOKEN is missing; winget stays on the previous version"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open the winget-pkgs pull request
+        if: steps.token.outputs.ok == 'true'
+        uses: vedantmgoyal9/winget-releaser@b7370d4d152efdce803a26cc6ca9eee58cb2ad54 # v2
+        with:
+          identifier: Daeviz.Davish
+          installers-regex: '-windows-amd64-setup\.exe$'
+          release-notes-url: https://github.com/${{ github.repository }}/releases/tag/${{ github.ref_name }}
+          token: ${{ secrets.WINGET_TOKEN }}
