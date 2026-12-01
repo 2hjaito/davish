@@ -2376,6 +2376,8 @@ const es = {
     termScheme: 'Esquema de color',
     termSchemeHint:
       'Los colores del texto y del fondo. Todos los esquemas salvo Davish dibujan sobre un fondo sólido.',
+    termSchemeSolid:
+      'La terminal usa un fondo sólido porque la aceleración por GPU o el fondo sólido están activados (abajo, o en Rendimiento). Desactívalos para ver el cristal.',
     editorFont: 'Tamaño de letra',
     editorFontHint:
       'El tamaño del texto en todas las ventanas del Editor. La fuente es la monoespaciada de toda la app.',

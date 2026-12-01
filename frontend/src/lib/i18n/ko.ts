@@ -2327,6 +2327,8 @@ const ko = {
     fontSizeHint: '모든 터미널 창에 적용합니다.',
     termScheme: '색 구성표',
     termSchemeHint: '글자와 배경의 색상입니다. Davish를 제외한 구성표는 불투명 배경에 표시합니다.',
+    termSchemeSolid:
+      'GPU 가속 또는 불투명 배경이 켜져 있어 터미널이 불투명 배경으로 표시됩니다(아래 또는 성능에서). 끄면 유리 효과가 나타납니다.',
     editorFont: '글꼴 크기',
     editorFontHint: '모든 편집기 창의 글자 크기입니다. 글꼴은 앱 전체의 고정폭 글꼴을 사용합니다.',
     editorWrap: '긴 줄 자동 줄 바꿈',

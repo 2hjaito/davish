@@ -943,7 +943,12 @@
             )}
           </div>
           <div class="row stack">
-            {@render head(t.settings.termScheme, t.settings.termSchemeHint)}
+            {@render head(
+              t.settings.termScheme,
+              settings.terminalScheme === 'davish' && settings.terminalOpaque
+                ? `${t.settings.termSchemeHint} ${t.settings.termSchemeSolid}`
+                : t.settings.termSchemeHint,
+            )}
             <div class="themes" role="radiogroup" aria-label={t.settings.termScheme}>
               {#each TERMINAL_SCHEMES as id (id)}
                 {@const sw = swatch(id)}

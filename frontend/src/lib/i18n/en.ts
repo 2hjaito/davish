@@ -2331,6 +2331,8 @@ const en = {
     termScheme: 'Color scheme',
     termSchemeHint:
       'The colors of text and background. Every scheme but Davish draws on a solid background.',
+    termSchemeSolid:
+      'Terminal is on a solid background because GPU acceleration or Solid background is on (below, or in Performance). Turn them off for the glass look.',
     editorFont: 'Font size',
     editorFontHint:
       'The text size in every Editor window. The font is the monospace font of the whole app.',
