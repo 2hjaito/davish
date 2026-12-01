@@ -51,6 +51,8 @@
   let missing = $state(false)
   /** No nginx on the server, but these containers run it: no install offer. */
   let containers = $state.raw<Container[]>([])
+  /** The user asked for the install command despite those containers. */
+  let installAnyway = $state(false)
   let loading = $state(false)
   let selected = $state<string | null>(null)
   let busy = $state(false)
@@ -292,8 +294,13 @@
   {#snippet placeholder()}
     {#if !connected}
       <Empty icon="server" title={t.nginx.offline} hint={t.nginx.offlineHint} />
-    {:else if missing && containers.length > 0}
-      <InContainer serverID={win.serverID} {containers} onretry={() => void refresh()} />
+    {:else if missing && containers.length > 0 && !installAnyway}
+      <InContainer
+        serverID={win.serverID}
+        {containers}
+        onretry={() => void refresh()}
+        oninstall={() => (installAnyway = true)}
+      />
     {:else if missing}
       <NotInstalled
         serverID={win.serverID}

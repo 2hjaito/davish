@@ -3318,8 +3318,9 @@ const vi = {
         n === 1
           ? 'Nginx đang chạy trong container Docker'
           : 'Nginx đang chạy trong các container Docker',
-      body: 'App Nginx quản lý nginx cài trực tiếp trên server, mà server này không có. Cài thêm sẽ chạy một nginx thứ hai tranh cổng 80 và 443 với Docker. Hãy quản lý nginx này trong app Docker.',
+      body: 'App Nginx quản lý nginx cài trực tiếp trên server, mà server này không có. Cài thêm có thể chạy một nginx thứ hai tranh cổng 80 và 443 với Docker. Hãy quản lý nginx này trong app Docker.',
       open: 'Mở trong Docker',
+      installAnyway: 'Vẫn cài nginx lên server',
     },
     noMatch: 'Không có site nào khớp.',
     noSelection: 'Chọn một site để xem chi tiết',

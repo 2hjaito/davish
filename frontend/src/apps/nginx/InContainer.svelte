@@ -13,9 +13,15 @@
     containers: Container[]
     /** Looks again, e.g. after nginx was installed on the server. */
     onretry: () => void
+    /**
+     * Shows the install command after all: an nginx container that does not
+     * hold ports 80 and 443, such as one serving PHP behind another proxy,
+     * leaves room for an nginx on the server.
+     */
+    oninstall: () => void
   }
 
-  let { serverID, containers, onretry }: Props = $props()
+  let { serverID, containers, onretry, oninstall }: Props = $props()
 
   const n = t.nginx.container
 
@@ -43,6 +49,7 @@
   </ul>
 
   <button type="button" class="btn" onclick={onretry}>{t.install.check}</button>
+  <button type="button" class="link" onclick={oninstall}>{n.installAnyway}</button>
 </div>
 
 <style>
@@ -120,5 +127,16 @@
   .btn {
     flex-shrink: 0;
     color: var(--fg);
+  }
+
+  .link {
+    margin-top: 4px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: var(--text-sm);
+    color: var(--accent);
+    cursor: pointer;
   }
 </style>

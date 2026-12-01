@@ -3347,8 +3347,9 @@ const ko = {
         n === 1
           ? 'nginx가 Docker 컨테이너에서 실행 중'
           : `nginx가 Docker 컨테이너 ${n}개에서 실행 중`,
-      body: 'Nginx 앱은 서버에 직접 설치된 nginx를 관리하는데, 이 서버에는 없습니다. 설치하면 두 번째 nginx가 실행되어 Docker와 80, 443 포트를 두고 충돌합니다. 이 nginx는 Docker 앱에서 관리하세요.',
+      body: 'Nginx 앱은 서버에 직접 설치된 nginx를 관리하는데, 이 서버에는 없습니다. 설치하면 두 번째 nginx가 실행되어 Docker와 80, 443 포트를 두고 충돌할 수 있습니다. 이 nginx는 Docker 앱에서 관리하세요.',
       open: 'Docker에서 열기',
+      installAnyway: '그래도 서버에 nginx 설치',
     },
     noMatch: '일치하는 사이트가 없습니다.',
     noSelection: '사이트를 선택하면 상세 정보가 표시됩니다',

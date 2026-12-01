@@ -3240,8 +3240,9 @@ const zh = {
     container: {
       title: (n: number) =>
         n === 1 ? 'Nginx 运行在一个 Docker 容器中' : `Nginx 运行在 ${n} 个 Docker 容器中`,
-      body: 'Nginx 应用管理直接安装在服务器上的 nginx，而这台服务器上没有。再安装一个会启动第二个 nginx，与 Docker 争用 80 和 443 端口。请在 Docker 应用中管理这个 nginx。',
+      body: 'Nginx 应用管理直接安装在服务器上的 nginx，而这台服务器上没有。再安装一个可能会启动第二个 nginx，与 Docker 争用 80 和 443 端口。请在 Docker 应用中管理这个 nginx。',
       open: '在 Docker 中打开',
+      installAnyway: '仍在服务器上安装 nginx',
     },
     noMatch: '没有匹配的站点。',
     noSelection: '选择一个站点查看详情',

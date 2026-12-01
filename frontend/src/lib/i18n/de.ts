@@ -3461,8 +3461,9 @@ const de = {
     container: {
       title: (n: number) =>
         n === 1 ? 'Nginx läuft in einem Docker-Container' : 'Nginx läuft in Docker-Containern',
-      body: 'Die Nginx-App verwaltet ein direkt auf dem Server installiertes nginx, und dieser Server hat keines. Eine Installation würde ein zweites nginx starten, das mit Docker um die Ports 80 und 443 konkurriert. Verwalte dieses nginx in der Docker-App.',
+      body: 'Die Nginx-App verwaltet ein direkt auf dem Server installiertes nginx, und dieser Server hat keines. Eine Installation könnte ein zweites nginx starten, das mit Docker um die Ports 80 und 443 konkurriert. Verwalte dieses nginx in der Docker-App.',
       open: 'In Docker öffnen',
+      installAnyway: 'nginx trotzdem auf dem Server installieren',
     },
     noMatch: 'Keine passenden Sites.',
     noSelection: 'Wähle eine Site, um ihre Details zu sehen',

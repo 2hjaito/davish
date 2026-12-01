@@ -3355,8 +3355,9 @@ const en = {
     container: {
       title: (n: number) =>
         n === 1 ? 'Nginx runs in a Docker container' : 'Nginx runs in Docker containers',
-      body: 'The Nginx app manages an nginx installed on the server itself, and this server has none. Installing one would start a second nginx that competes with Docker for ports 80 and 443. Manage this nginx in the Docker app.',
+      body: 'The Nginx app manages an nginx installed on the server itself, and this server has none. Installing one could start a second nginx that competes with Docker for ports 80 and 443. Manage this nginx in the Docker app.',
       open: 'Open in Docker',
+      installAnyway: 'Install nginx on the server anyway',
     },
     noMatch: 'No sites match.',
     noSelection: 'Select a site to see its details',

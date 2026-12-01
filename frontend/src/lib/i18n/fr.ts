@@ -3457,8 +3457,9 @@ const fr = {
         n === 1
           ? 'Nginx tourne dans un conteneur Docker'
           : 'Nginx tourne dans des conteneurs Docker',
-      body: 'L’app Nginx gère un nginx installé sur le serveur lui-même, et ce serveur n’en a pas. En installer un démarrerait un second nginx qui disputerait les ports 80 et 443 à Docker. Gérez ce nginx dans l’app Docker.',
+      body: 'L’app Nginx gère un nginx installé sur le serveur lui-même, et ce serveur n’en a pas. En installer un pourrait démarrer un second nginx qui disputerait les ports 80 et 443 à Docker. Gérez ce nginx dans l’app Docker.',
       open: 'Ouvrir dans Docker',
+      installAnyway: 'Installer quand même nginx sur le serveur',
     },
     noMatch: 'Aucun site correspondant.',
     noSelection: 'Sélectionnez un site pour voir ses détails',

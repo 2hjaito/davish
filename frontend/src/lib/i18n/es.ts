@@ -3433,8 +3433,9 @@ const es = {
         n === 1
           ? 'Nginx se ejecuta en un contenedor Docker'
           : 'Nginx se ejecuta en contenedores Docker',
-      body: 'La app Nginx gestiona un nginx instalado en el propio servidor, y este servidor no tiene ninguno. Instalarlo arrancaría un segundo nginx que competiría con Docker por los puertos 80 y 443. Gestiona este nginx en la app Docker.',
+      body: 'La app Nginx gestiona un nginx instalado en el propio servidor, y este servidor no tiene ninguno. Instalarlo podría arrancar un segundo nginx que compita con Docker por los puertos 80 y 443. Gestiona este nginx en la app Docker.',
       open: 'Abrir en Docker',
+      installAnyway: 'Instalar nginx en el servidor de todos modos',
     },
     noMatch: 'Ningún sitio coincide.',
     noSelection: 'Elige un sitio para ver sus detalles',
