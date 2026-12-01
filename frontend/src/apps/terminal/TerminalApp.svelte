@@ -7,6 +7,8 @@
   import { hasRuntime } from '../../lib/api/runtime'
   import { decodeOutput, termClose, termResize, termStart, termWrite } from '../../lib/api/terminal'
   import { t } from '../../lib/i18n'
+  import { useAppMenu } from '../../lib/shell/menus.svelte'
+  import { snippets } from '../../lib/stores/snippets.svelte'
   import { deploys, DEPLOY_OSC, parseMark } from '../../lib/stores/deploys.svelte'
   import { servers } from '../../lib/stores/servers.svelte'
   import { settings } from '../../lib/stores/settings.svelte'
@@ -17,6 +19,9 @@
   import { wm } from '../../lib/wm/windowManager.svelte'
   import { mockHome } from '../files/mockFs'
   import type { AppProps } from '../types'
+  import { ALIAS_PREFIX, byAlias, suggestFor, varsIn } from '../snippets/extras'
+  import type { Snippet } from '../snippets/snippets'
+  import { aliasIn } from './abbrev'
   import { belowContent } from './belowContent'
   import { absoluteCwd, cwdFromTitle, lastFolder, parseOsc7 } from './cwd'
   import DeployProgress from './DeployProgress.svelte'
@@ -89,6 +94,20 @@
     return cwd ? lastFolder(cwd) : title(tab)
   }
 
+  // Input goes to the shell one write after another, in order. Each Wails
+  // call runs on its own goroutine, so two writes sent back to back (Backspace
+  // then a pasted command, from the list under ";") could arrive swapped.
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- bookkeeping, never rendered
+  const writes = new Map<number, Promise<void>>()
+  function send(tab: Tab, data: string) {
+    const id = tab.session
+    if (!id) return
+    const next = (writes.get(tab.id) ?? Promise.resolve())
+      .then(() => termWrite(id, data))
+      .catch(() => {})
+    writes.set(tab.id, next)
+  }
+
   function connect(tab: Tab, term: Terminal) {
     if (tab.deploy) deploys.onInterrupt(tab.deploy, () => interrupt(tab))
     term.parser.registerOscHandler(7, (data) => {
@@ -112,7 +131,7 @@
     }
     terms.set(tab.id, term)
     term.onData((data) => {
-      if (tab.session) void termWrite(tab.session, data)
+      send(tab, data)
       // Ctrl-C ends the deploy line, which then prints no end mark.
       if (tab.deploy && data.includes('\x03')) deploys.stop(tab.deploy)
     })
@@ -139,7 +158,7 @@
   /** Ctrl-C for the tab's run; a line not typed yet is never typed. */
   function interrupt(tab: Tab) {
     tab.startInput = undefined
-    if (tab.session) void termWrite(tab.session, '\x03')
+    send(tab, '\x03')
     if (tab.deploy) deploys.stop(tab.deploy)
   }
 
@@ -235,8 +254,7 @@
       tab.id,
       setTimeout(() => {
         quiet.delete(tab.id)
-        if (tab.session && tab.startInput)
-          void termWrite(tab.session, tab.startInput + (tab.startRun ? '\r' : ''))
+        if (tab.startInput) send(tab, tab.startInput + (tab.startRun ? '\r' : ''))
         tab.startInput = undefined
       }, ms),
     )
@@ -267,6 +285,7 @@
       deploys.forget(nonce)
     }
     terms.delete(id)
+    writes.delete(id)
     tabs.splice(i, 1)
     const next = tabs[Math.min(i, tabs.length - 1)]
     if (next) activeId = next.id
@@ -321,8 +340,128 @@
 
   // Typing should go to the terminal whenever its window comes to the front.
   $effect(() => {
-    if (ctx.focused) views[activeId]?.focus()
+    if (ctx.focused && !palette) views[activeId]?.focus()
   })
+
+  // The saved-command picker and form, over the active tab (M62). Loaded on
+  // first use, so the Terminal's own chunk stays as it was.
+  let palette = $state<{
+    mode: 'pick' | 'save'
+    selection: string
+    /** A short name expanded to a command with {{placeholders}}: ask for them first. */
+    fill?: Snippet
+  } | null>(null)
+
+  function pick() {
+    palette = palette?.mode === 'pick' ? null : { mode: 'pick', selection: '' }
+  }
+
+  function keep(selection = views[activeId]?.selection() ?? '') {
+    palette = { mode: 'save', selection }
+  }
+
+  function closePalette() {
+    palette = null
+    views[activeId]?.focus()
+  }
+
+  function insert(text: string) {
+    palette = null
+    views[activeId]?.type(text)
+  }
+
+  /** Types found in place of word, the short name before the cursor; not run. */
+  function use(word: string, found: Snippet) {
+    suggest = null
+    const view = views[activeId]
+    view?.erase([...word].length)
+    if (varsIn(found.command).length > 0) palette = { mode: 'pick', selection: '', fill: found }
+    else view?.type(found.command)
+  }
+
+  /** ";dv-log" + Tab with the list closed (Esc): the saved command, typed, not run. */
+  function expand(word: string): boolean {
+    if (!settings.terminalAbbrev) return false
+    const alias = aliasIn(word, ALIAS_PREFIX)
+    const found = alias ? byAlias(snippets.list, win.serverID, alias) : undefined
+    if (!found) return false
+    use(word, found)
+    return true
+  }
+
+  // The list under ";" in the terminal: typing filters it, ↑↓ moves, Tab or
+  // Enter types the command, Esc hides it until the word changes.
+  let suggest = $state<{
+    word: string
+    items: Snippet[]
+    index: number
+    x: number
+    y: number
+    h: number
+  } | null>(null)
+  let dismissed = ''
+  // Sizes that keep the list inside the terminal: above the line near the bottom, left near the edge.
+  let screenW = $state(0)
+  let screenH = $state(0)
+  let listW = $state(0)
+  let listH = $state(0)
+  const listLeft = $derived(suggest ? Math.max(8, Math.min(suggest.x, screenW - listW - 8)) : 0)
+  const listTop = $derived(
+    !suggest
+      ? 0
+      : suggest.y + 4 + listH <= screenH - 4
+        ? suggest.y + 4
+        : Math.max(4, suggest.y - suggest.h - listH - 4),
+  )
+
+  function onword(word: string) {
+    if (!settings.terminalAbbrev || !word.startsWith(ALIAS_PREFIX) || word === dismissed) {
+      suggest = null
+      if (!word.startsWith(ALIAS_PREFIX)) dismissed = ''
+      return
+    }
+    const items = suggestFor(snippets.list, win.serverID, word.slice(ALIAS_PREFIX.length))
+    const at = views[activeId]?.cursorAt([...word].length)
+    if (items.length === 0 || !at) {
+      suggest = null
+      return
+    }
+    const keep = suggest && suggest.word === word ? suggest.index : 0
+    suggest = { word, items, index: Math.min(keep, items.length - 1), ...at }
+  }
+
+  function onkey(e: KeyboardEvent): boolean {
+    const sg = suggest
+    if (!sg || e.ctrlKey || e.altKey || e.metaKey) return false
+    const n = sg.items.length
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      sg.index = (sg.index + (e.key === 'ArrowDown' ? 1 : n - 1)) % n
+      return true
+    }
+    if ((e.key === 'Tab' && !e.shiftKey) || e.key === 'Enter') {
+      const found = sg.items[sg.index]
+      if (found) use(sg.word, found)
+      return true
+    }
+    if (e.key === 'Escape') {
+      dismissed = sg.word
+      suggest = null
+      return true
+    }
+    return false
+  }
+
+  // Another tab, or the list's window losing focus, closes it.
+  $effect(() => {
+    void activeId
+    if (!ctx.focused) suggest = null
+    return () => (suggest = null)
+  })
+
+  useAppMenu(() => [
+    { label: t.snippets.pickMenu, combo: 'shift+P', run: pick },
+    { label: t.snippets.keepMenu, combo: 'shift+K', run: () => keep() },
+  ])
 </script>
 
 <TitleBar>
@@ -376,6 +515,8 @@
 </TitleBar>
 
 <div
+  bind:clientWidth={screenW}
+  bind:clientHeight={screenH}
   class="screen"
   class:solid={settings.terminalOpaque}
   style:background={schemeFor(settings.terminalScheme)?.background}
@@ -385,6 +526,11 @@
       bind:this={() => views[tab.id], (v) => (views[tab.id] = v)}
       active={tab.id === activeId}
       onready={(term) => connect(tab, term)}
+      onpick={pick}
+      onkeep={keep}
+      onexpand={expand}
+      onword={(w) => tab.id === activeId && onword(w)}
+      {onkey}
     />
     {#if tab.lost && tab.id === activeId}
       <div class="lost glass-dark" role="status">
@@ -394,6 +540,49 @@
       </div>
     {/if}
   {/each}
+  {#if suggest}
+    <ul
+      class="suggest"
+      role="listbox"
+      aria-label={t.snippets.pickTitle}
+      bind:clientWidth={listW}
+      bind:clientHeight={listH}
+      style:left="{listLeft}px"
+      style:top="{listTop}px"
+    >
+      {#each suggest.items as it, i (it.id)}
+        <li
+          role="option"
+          aria-selected={i === suggest.index}
+          class:active={i === suggest.index}
+          onpointerdown={(e) => {
+            e.preventDefault()
+            if (suggest) use(suggest.word, it)
+          }}
+        >
+          <span class="alias">{it.alias ? `${ALIAS_PREFIX}${it.alias}` : ''}</span>
+          <span class="what">{it.name}</span>
+          <code>{it.command}</code>
+        </li>
+      {/each}
+      <li class="foot" role="presentation">{t.snippets.suggestHint}</li>
+    </ul>
+  {/if}
+  {#if palette}
+    {#await import('./SnippetPalette.svelte') then m}
+      {#key palette}
+        <m.default
+          serverID={win.serverID}
+          serverName={server?.name ?? win.serverID}
+          mode={palette.mode}
+          selection={palette.selection}
+          fill={palette.fill}
+          oninsert={insert}
+          onclose={closePalette}
+        />
+      {/key}
+    {/await}
+  {/if}
 </div>
 
 <style>
@@ -511,6 +700,65 @@
   /* A solid background (GPU mode, or chosen); fill the margins around it too. */
   .solid {
     background: var(--term-bg-solid);
+  }
+
+  /* The list under ";": small, near the cursor, solid so the text behind does not show. */
+  .suggest {
+    position: absolute;
+    z-index: 4;
+    width: min(460px, calc(100% - 24px));
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+    border-radius: var(--menu-radius);
+    background: var(--content-bg);
+    box-shadow: var(--glass-shadow);
+    color: var(--fg);
+    font-size: var(--text-sm);
+  }
+
+  .suggest [role='option'] {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 4px 8px;
+    border-radius: var(--item-radius);
+    cursor: default;
+    white-space: nowrap;
+  }
+
+  .suggest .active {
+    background: var(--accent);
+    color: var(--fg-on-accent);
+  }
+
+  .suggest .alias {
+    min-width: 64px;
+    font-family: var(--font-mono);
+    font-weight: 600;
+  }
+
+  .suggest .what {
+    flex-shrink: 0;
+    max-width: 40%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .suggest code {
+    min-width: 0;
+    margin-left: auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    opacity: 0.7;
+  }
+
+  .suggest .foot {
+    padding: 4px 8px 2px;
+    font-size: var(--text-xxs);
+    color: var(--fg-subtle);
   }
 
   .lost {

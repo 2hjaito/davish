@@ -1038,7 +1038,12 @@ const en = {
           'Drop a folder from Files to cd into it',
           'Reopen the session after a lost connection',
         ],
-        keys: ['⌘C / ⌘V: copy, paste', 'Ctrl+Shift+C / V or right-click outside macOS'],
+        keys: [
+          '; then a short name: suggests saved commands, ↑↓ to pick, Tab or Enter to type',
+          `${isMac ? '⌘⇧P' : 'Ctrl+Shift+P'}: insert a saved command, ${isMac ? '⌘⇧K' : 'Ctrl+Shift+K'}: save the selection as a command`,
+          '⌘C / ⌘V: copy, paste',
+          'Ctrl+Shift+C / V or right-click outside macOS',
+        ],
         runs: ['The user’s login shell (like ssh)'],
       },
       files: {
@@ -1162,6 +1167,8 @@ const en = {
       snippets: {
         does: 'Commands you type often, saved on this computer for one server or every server.',
         actions: [
+          'Short names: type ;name in Terminal, pick from the list, then Tab to get the command',
+          'Tags to filter by; {{name}} in a command is asked for before it is typed',
           'Type a command into Terminal without running it',
           'Find saved commands in Spotlight (⌘K)',
           'Save a command from the Command log',
@@ -2361,6 +2368,9 @@ const en = {
     },
     fontSmaller: 'Smaller font',
     fontLarger: 'Larger font',
+    abbrev: 'Suggest saved commands after ;',
+    abbrevHint:
+      'Type ; in Terminal to list saved commands, keep typing to filter, pick with ↑↓ then Tab or Enter. Davish types the command without running it. When nothing matches, keys go to the shell as usual.',
     prompt: 'Davish prompt',
     promptHint:
       'A powerline prompt (folder, git branch, exit code, run time) for bash. Nothing is installed on the server; applies to tabs opened later.',
@@ -3161,6 +3171,28 @@ const en = {
     secret:
       'This looks like it holds a password, token or key. Saved commands are kept in plain text in Davish’s settings; leave the secret out and type it when you run the command.',
     offline: 'Connect the server to type a command into its Terminal.',
+    tags: 'Tags',
+    tagsPlaceholder: 'docker, deploy',
+    allTags: 'All',
+    pickMenu: 'Insert Saved Command…',
+    keepMenu: 'Save Selected Command…',
+    pickTitle: 'Insert a saved command',
+    keepTitle: 'Save as a command',
+    pickPlaceholder: 'Search by name, command or tag',
+    pickEmpty: (keys: string) =>
+      `No saved commands yet. Select a command in the Terminal and press ${keys} to save it.`,
+    pickHint: (copy: string) =>
+      `↑↓ choose · Enter types it at the prompt, not run · ${copy} copies · Esc closes`,
+    fillTitle: (name: string) => `Fill in “${name}”`,
+    fillHint:
+      'Values are typed as they are, without quotes. Read the whole line before pressing Enter.',
+    insert: 'Type at the prompt',
+    back: 'Back',
+    alias: 'Short name',
+    aliasHint: (alias: string) => `In Terminal: type ;${alias} then Tab.`,
+    aliasTaken: (name: string) => `“${name}” already uses this short name.`,
+    aliasSettings: 'Short name settings…',
+    suggestHint: '↑↓ choose · Tab/Enter types it at the prompt · Esc closes',
   },
   audit: {
     search: 'Search commands',

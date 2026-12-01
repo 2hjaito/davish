@@ -1040,7 +1040,12 @@ const ko = {
           '파일 탐색기의 폴더를 끌어다 놓으면 그 폴더로 cd',
           '연결이 끊기면 세션 다시 열기',
         ],
-        keys: ['⌘C / ⌘V: 복사, 붙여넣기', 'macOS 외에는 Ctrl+Shift+C / V 또는 오른쪽 클릭'],
+        keys: [
+          '; 다음 단축 이름: 자주 쓰는 명령 제안, ↑↓ 선택, Tab 또는 Enter로 입력',
+          `${isMac ? '⌘⇧P' : 'Ctrl+Shift+P'}: 저장된 명령 삽입, ${isMac ? '⌘⇧K' : 'Ctrl+Shift+K'}: 선택 영역을 명령으로 저장`,
+          '⌘C / ⌘V: 복사, 붙여넣기',
+          'macOS 외에는 Ctrl+Shift+C / V 또는 오른쪽 클릭',
+        ],
         runs: ['사용자의 로그인 셸(ssh와 동일)'],
       },
       files: {
@@ -1164,6 +1169,8 @@ const ko = {
       snippets: {
         does: '자주 입력하는 명령을 서버 하나 또는 모든 서버용으로 이 컴퓨터에 저장합니다.',
         actions: [
+          '단축 이름: 터미널에서 ;이름 입력, 목록에서 고른 뒤 Tab으로 명령 입력',
+          '태그로 필터링; 명령의 {{이름}}은 입력 전에 값을 묻습니다',
           '명령을 실행하지 않고 터미널에 입력',
           'Spotlight(⌘K)에서 저장한 명령 찾기',
           '명령 기록의 명령 저장',
@@ -2356,6 +2363,9 @@ const ko = {
     },
     fontSmaller: '글꼴 작게',
     fontLarger: '글꼴 크게',
+    abbrev: '; 입력 시 자주 쓰는 명령 제안',
+    abbrevHint:
+      '터미널에서 ;를 입력하면 자주 쓰는 명령이 표시되고, 계속 입력하면 걸러집니다. ↑↓로 고른 뒤 Tab 또는 Enter. Davish가 명령을 입력하지만 실행하지 않습니다. 일치하는 것이 없으면 키는 평소처럼 셸로 갑니다.',
     prompt: 'Davish 프롬프트',
     promptHint:
       'bash용 powerline 프롬프트입니다(폴더, git 브랜치, 종료 코드, 실행 시간). 서버에는 아무것도 설치하지 않으며, 이후에 여는 탭에 적용합니다.',
@@ -3151,6 +3161,27 @@ const ko = {
     secret:
       '비밀번호, 토큰, 키가 포함된 것 같습니다. 저장한 명령은 Davish 설정에 평문으로 보관합니다. 비밀 값은 빼고, 명령을 실행할 때 입력하세요.',
     offline: '터미널에 명령을 입력하려면 서버를 연결하세요.',
+    tags: '태그',
+    tagsPlaceholder: 'docker, deploy',
+    allTags: '전체',
+    pickMenu: '저장된 명령 삽입…',
+    keepMenu: '선택 영역을 명령으로 저장…',
+    pickTitle: '저장된 명령 삽입',
+    keepTitle: '자주 쓰는 명령으로 저장',
+    pickPlaceholder: '이름, 명령 또는 태그로 검색',
+    pickEmpty: (keys: string) =>
+      `저장된 명령이 아직 없습니다. 터미널에서 명령을 선택하고 ${keys}를 눌러 저장하세요.`,
+    pickHint: (copy: string) =>
+      `↑↓ 선택 · Enter 프롬프트에 입력, 실행하지 않음 · ${copy} 복사 · Esc 닫기`,
+    fillTitle: (name: string) => `“${name}” 값 입력`,
+    fillHint: '값은 따옴표 없이 그대로 입력됩니다. Enter를 누르기 전에 전체 줄을 확인하세요.',
+    insert: '프롬프트에 입력',
+    back: '뒤로',
+    alias: '단축 이름',
+    aliasHint: (alias: string) => `터미널에서 ;${alias} 입력 후 Tab.`,
+    aliasTaken: (name: string) => `“${name}”이(가) 이미 이 단축 이름을 사용합니다.`,
+    aliasSettings: '단축 이름 설정…',
+    suggestHint: '↑↓ 선택 · Tab/Enter 프롬프트에 입력 · Esc 닫기',
   },
   audit: {
     search: '명령 검색',

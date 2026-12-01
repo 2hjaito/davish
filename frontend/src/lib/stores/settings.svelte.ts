@@ -195,6 +195,7 @@ interface SettingsData extends StoredPerf {
   terminalFont: string
   terminalScrollback: TerminalScrollback
   terminalPrompt: boolean
+  terminalAbbrev: boolean
   monoFont: MonoFont
   dockSize: DockSize
   dockAutohide: boolean
@@ -238,6 +239,7 @@ const defaults: SettingsData = {
   terminalFont: '',
   terminalScrollback: DEFAULT_SCROLLBACK,
   terminalPrompt: true,
+  terminalAbbrev: true,
   monoFont: 'jetbrains',
   dockSize: 'medium',
   dockAutohide: false,
@@ -417,6 +419,10 @@ class Settings {
   /** Outline mode: a light tint inside the outline. Off draws the border alone, the lightest. */
   get outlineFill() {
     return this.#data.outlineFill !== false
+  }
+  /** Short names of saved commands expand in Terminal: ";dv-log" then Tab. */
+  get terminalAbbrev() {
+    return this.#data.terminalAbbrev !== false
   }
   get terminalBlink() {
     return this.#data.terminalBlink === true

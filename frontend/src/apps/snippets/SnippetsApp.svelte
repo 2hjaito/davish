@@ -10,6 +10,10 @@
   import { openTerminalAt } from '../../lib/wm/intents.svelte'
   import TitleBar from '../../lib/wm/TitleBar.svelte'
   import type { AppProps } from '../types'
+  import { ui } from '../../lib/stores/ui.svelte'
+  import { openApp } from '../../lib/shell/menuModel.svelte'
+  import AliasField from './AliasField.svelte'
+  import { ALIAS_PREFIX, aliasTakenBy, parseTags, tagsOn, validAlias } from './extras'
   import { looksSecret, type Snippet, visibleOn } from './snippets'
 
   let { win }: AppProps = $props()
@@ -22,21 +26,37 @@
   let name = $state('')
   let command = $state('')
   let shared = $state(false)
+  let tags = $state('')
+  let alias = $state('')
+  /** The tag the list is narrowed to, '' for all. */
+  let tag = $state('')
   let removing = $state<string | null>(null)
   let copied = $state<string | null>(null)
   let nameInput = $state<HTMLInputElement>()
 
   const server = $derived(servers.list.find((x) => x.id === win.serverID))
   const connected = $derived(server?.state === 'connected')
-  const rows = $derived(visibleOn(snippets.list, win.serverID, query))
+  const rows = $derived(visibleOn(snippets.list, win.serverID, query, tag))
+  const allTags = $derived(tagsOn(snippets.list, win.serverID))
+  // A tag that is gone (its last command removed or retagged) stops filtering.
+  $effect(() => {
+    if (tag && !allTags.includes(tag)) tag = ''
+  })
   const secret = $derived(looksSecret(command))
-  const canSave = $derived(name.trim() !== '' && command.trim() !== '')
+  const clash = $derived(
+    editing === null
+      ? ''
+      : (aliasTakenBy(snippets.list, alias, shared ? '' : win.serverID, editing)?.name ?? ''),
+  )
+  const canSave = $derived(name.trim() !== '' && command.trim() !== '' && !clash)
 
   function open(x?: Snippet, draft?: { command: string; serverID: string }) {
     editing = x?.id ?? ''
     name = x?.name ?? (draft ? draft.command.slice(0, 40) : '')
     command = x?.command ?? draft?.command ?? ''
     shared = x ? x.serverID === '' : false
+    tags = (x?.tags ?? []).join(', ')
+    alias = x?.alias ?? ''
     requestAnimationFrame(() => nameInput?.select())
   }
 
@@ -51,6 +71,8 @@
       name: name.trim(),
       command: command.trim(),
       serverID: shared ? '' : win.serverID,
+      tags: parseTags(tags),
+      ...(validAlias(alias) ? { alias } : {}),
     }
     if (editing) snippets.update(editing, value)
     else snippets.add(value)
@@ -104,6 +126,16 @@
         onkeydown={(e) => e.key === 'Escape' && (query = '')}
       />
     </label>
+    {#if allTags.length > 0}
+      <div class="chips" role="group" aria-label={s.tags}>
+        <button class="chip" class:on={tag === ''} onclick={() => (tag = '')}>{s.allTags}</button>
+        {#each allTags as x (x)}
+          <button class="chip" class:on={tag === x} onclick={() => (tag = tag === x ? '' : x)}
+            >{x}</button
+          >
+        {/each}
+      </div>
+    {/if}
   </div>
 
   {#if editing !== null}
@@ -125,6 +157,11 @@
       {#if secret}
         <p class="secret"><Icon name="warning" size={13} />{s.secret}</p>
       {/if}
+      <label class="field">
+        <span>{s.tags}</span>
+        <input class="input" type="text" bind:value={tags} placeholder={s.tagsPlaceholder} />
+      </label>
+      <AliasField bind:value={alias} {clash} />
       <fieldset class="scope">
         <legend>{s.scope}</legend>
         <label
@@ -150,7 +187,9 @@
         <li class="row">
           <div class="info">
             <span class="name"
-              >{x.name}{#if x.serverID === ''}<span class="tag">{s.shared}</span>{/if}</span
+              >{x.name}{#if x.alias}<span class="tag mono">{ALIAS_PREFIX}{x.alias}</span
+                >{/if}{#each x.tags ?? [] as g (g)}<span class="tag">{g}</span
+                >{/each}{#if x.serverID === ''}<span class="tag">{s.shared}</span>{/if}</span
             >
             <code class="cmd" title={x.command}>{x.command}</code>
           </div>
@@ -187,7 +226,16 @@
     </ul>
   {/if}
 
-  <p class="footer">{connected ? s.typeHint : s.offline}</p>
+  <p class="footer">
+    <span>{connected ? s.typeHint : s.offline}</span>
+    <button
+      class="link"
+      onclick={() => {
+        ui.settingsPane = 'terminal'
+        openApp('settings')
+      }}>{s.aliasSettings}</button
+    >
+  </p>
 </div>
 
 <style>
@@ -218,6 +266,27 @@
     border-bottom: 1px solid var(--divider-soft);
   }
 
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 8px;
+  }
+
+  .chip {
+    padding: 1px 9px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--fill-soft);
+    font-size: var(--text-xs);
+    color: var(--fg-muted);
+  }
+
+  .chip.on {
+    background: var(--accent);
+    color: var(--fg-on-accent);
+  }
+
   .search {
     display: flex;
     align-items: center;
@@ -238,7 +307,11 @@
     color: var(--fg);
   }
 
+  /* A tall form scrolls; the footer with its Settings link stays in view. */
   .form {
+    flex-shrink: 1;
+    min-height: 0;
+    overflow-y: auto;
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -345,6 +418,19 @@
     white-space: nowrap;
   }
 
+  .link {
+    flex-shrink: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: inherit;
+    color: var(--accent);
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+  }
+
   .icon {
     display: flex;
     padding: 5px;
@@ -377,6 +463,10 @@
   }
 
   .footer {
+    flex-shrink: 0;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
     margin: 0;
     padding: 6px 14px 8px;
     font-size: var(--text-xs);
