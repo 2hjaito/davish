@@ -4,6 +4,9 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ## [Unreleased]
 
+### Added
+- **Xem ảnh từ Files** (#356): bấm đúp vào file PNG, JPEG, GIF, WebP, AVIF, BMP, ICO hoặc SVG giờ mở ảnh trong cửa sổ Xem ảnh thay vì báo "file nhị phân" trong Editor, và ← → chuyển qua các ảnh khác trong cùng thư mục. Máy chủ asset của chính app đọc ảnh qua SFTP tại một liên kết chỉ tới đúng file đó; liên kết hết hiệu lực khi Davish khóa, server ngắt kết nối hoặc ảnh được đóng, và không có gì được ghi xuống đĩa. Video và âm thanh sẽ có sau khi thử trên Windows và Linux.
+
 ## [1.15.4] - 2026-12-02
 
 ### Thêm

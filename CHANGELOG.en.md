@@ -4,6 +4,9 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Added
+- **View pictures from Files** (#356): double-clicking a PNG, JPEG, GIF, WebP, AVIF, BMP, ICO or SVG file now opens it in a Viewer window instead of the Editor's "binary file" message, and ← → go through the other pictures in the same folder. The app's own asset server reads the picture over SFTP at a link that names that one file; the link stops working when Davish locks, the server disconnects or the picture is closed, and nothing is written to disk. Video and audio will follow once tested on Windows and Linux.
+
 ## [1.15.4] - 2026-12-02
 
 ### Added
