@@ -174,9 +174,9 @@ make sshd-down
 
 Davish 是基于 [GNU 通用公共许可证 v3.0](LICENSE) 的自由软件。贡献代码需要签署[贡献者许可协议](CLA.md)，详见 [CONTRIBUTING.md](CONTRIBUTING.md)。Davish 的名称和标志不在许可证范围内：见 [TRADEMARKS.md](TRADEMARKS.md)。
 
-## 代码签名政策
+## 代码签名与隐私
 
-Windows 版本的免费代码签名由 [SignPath.io](https://about.signpath.io) 提供，证书由 [SignPath Foundation](https://signpath.org) 颁发。团队角色、签名范围以及 Davish 会通过网络发送哪些内容：见 [CODE_SIGNING.md](CODE_SIGNING.md)。
+Windows 和 macOS 版本目前尚未进行代码签名，因此首次打开时系统会发出警告（见上文安装部分）。发布文件只由本仓库的 GitHub Actions 构建，应用内更新会在安装前校验带签名的校验和列表。Davish 不发送任何遥测数据：见 [CODE_SIGNING.md](CODE_SIGNING.md)。
 
 如果 davish 帮你节省了时间，在 GitHub 上点个 ⭐ 会很有帮助！
 
