@@ -167,6 +167,7 @@ const ko = {
     docker: 'Docker',
     logs: '로그',
     editor: '편집기',
+    viewer: '뷰어',
     settings: '설정',
     transfers: '전송',
     audit: '명령 기록',
@@ -1157,6 +1158,15 @@ const ko = {
         ],
         keys: ['⌘S: 저장', '⌘F: 찾기'],
         runs: ['SFTP로 읽고, 임시 파일에 쓴 뒤 이름 변경'],
+      },
+      viewer: {
+        does: '서버의 사진을 내려받지 않고 봅니다: PNG, JPEG, GIF, WebP, AVIF, BMP, ICO, SVG.',
+        actions: [
+          '파일 탐색기에서 사진을 더블클릭하면 열립니다',
+          '같은 폴더의 다른 사진으로 넘겨 봅니다',
+        ],
+        keys: ['← →: 이전 / 다음 사진'],
+        runs: ['표시하는 동안 SFTP로 사진을 읽습니다. 디스크에는 아무것도 쓰지 않습니다'],
       },
       servers: {
         does: '모든 서버를 한눈에 봅니다: 연결 여부, CPU, RAM, 디스크 /, 부하, 가동 시간, 네트워크, 최근 경고.',
@@ -2183,6 +2193,16 @@ const ko = {
       'Fold line': '줄 접기',
       'Unfold line': '줄 펼치기',
     },
+  },
+  viewer: {
+    emptyTitle: '열린 사진 없음',
+    emptyHint: '파일 탐색기에서 사진을 더블클릭하세요.',
+    cannotShow: (name: string) =>
+      `${name}을(를) 표시할 수 없습니다: 파일이 없거나, 읽을 수 없거나, 이 시스템이 표시할 수 있는 사진이 아닙니다.`,
+    disconnected: '서버가 연결되어 있지 않습니다. 다시 연결되면 사진이 다시 표시됩니다.',
+    prev: '이전 사진',
+    next: '다음 사진',
+    count: (i: number, n: number) => `${i} / ${n}`,
   },
   transfers: {
     uploadFailed: (name: string) => `“${name}” 업로드 실패`,

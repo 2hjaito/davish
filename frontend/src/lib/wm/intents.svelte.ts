@@ -21,6 +21,7 @@ export const SERVERS_SIZE = { w: 980, h: 620 }
 export const SNIPPETS_SIZE = { w: 640, h: 520 }
 export const WIDGETS_SIZE = { w: 600, h: 500 }
 export const DATABASE_SIZE = { w: 640, h: 560 }
+export const VIEWER_SIZE = { w: 860, h: 600 }
 
 /** Shows the Transfers window in serverID's workspace. */
 export function openTransfers(serverID: string) {
@@ -122,6 +123,31 @@ export const editorRequests = new EditorRequests()
 export function openFileInEditor(serverID: string, path: string, line?: number, asRoot?: boolean) {
   editorRequests.list.push({ serverID, path, line, asRoot })
   wm.openOrFocus('editor', serverID, { title: t.apps.editor, size: EDITOR_SIZE })
+}
+
+export interface ViewerRequest {
+  serverID: string
+  path: string
+}
+
+/** Pictures waiting to open in the Viewer; the Viewer app takes them. */
+class ViewerRequests {
+  list = $state<ViewerRequest[]>([])
+
+  /** Removes and returns the requests for serverID. */
+  take(serverID: string): ViewerRequest[] {
+    const mine = this.list.filter((r) => r.serverID === serverID)
+    if (mine.length > 0) this.list = this.list.filter((r) => r.serverID !== serverID)
+    return mine
+  }
+}
+
+export const viewerRequests = new ViewerRequests()
+
+/** Shows the picture at path in serverID's Viewer window. */
+export function openFileInViewer(serverID: string, path: string) {
+  viewerRequests.list.push({ serverID, path })
+  wm.openOrFocus('viewer', serverID, { title: t.apps.viewer, size: VIEWER_SIZE })
 }
 
 export interface LogsRequest {

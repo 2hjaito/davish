@@ -170,6 +170,7 @@ const fr = {
     docker: 'Docker',
     logs: 'Journaux',
     editor: 'Éditeur',
+    viewer: 'Visionneuse',
     settings: 'Réglages',
     transfers: 'Transferts',
     audit: 'Journal des commandes',
@@ -1193,6 +1194,15 @@ const fr = {
         ],
         keys: ['⌘S\u00a0: enregistrer', '⌘F\u00a0: rechercher'],
         runs: ['SFTP pour lire, écrire un fichier temporaire, puis le renommer'],
+      },
+      viewer: {
+        does: 'Regardez les images du serveur sans les télécharger : PNG, JPEG, GIF, WebP, AVIF, BMP, ICO et SVG.',
+        actions: [
+          'S’ouvre d’un double-clic sur une image dans Fichiers',
+          'Passe d’une image à l’autre dans le même dossier',
+        ],
+        keys: ['← → : image précédente / suivante'],
+        runs: ['SFTP pour lire l’image tant qu’elle est affichée ; rien n’est écrit sur le disque'],
       },
       servers: {
         does: 'Tous les serveurs d’un coup d’œil\u00a0: connecté ou non, CPU, RAM, disque /, charge, disponibilité, réseau et dernière alerte.',
@@ -2244,6 +2254,16 @@ const fr = {
       'Fold line': 'Replier la ligne',
       'Unfold line': 'Déplier la ligne',
     },
+  },
+  viewer: {
+    emptyTitle: 'Aucune image ouverte',
+    emptyHint: 'Double-cliquez sur une image dans Fichiers.',
+    cannotShow: (name: string) =>
+      `Impossible d’afficher ${name} : le fichier n’existe plus, ne peut pas être lu ou n’est pas une image que ce système sait dessiner.`,
+    disconnected: 'Le serveur n’est pas connecté. L’image revient quand il se reconnecte.',
+    prev: 'Image précédente',
+    next: 'Image suivante',
+    count: (i: number, n: number) => `${i} sur ${n}`,
   },
   transfers: {
     uploadFailed: (name: string) => `Échec du téléversement de « ${name} »`,

@@ -168,6 +168,7 @@ const es = {
     docker: 'Docker',
     logs: 'Registros',
     editor: 'Editor',
+    viewer: 'Visor',
     settings: 'Ajustes',
     transfers: 'Transferencias',
     audit: 'Registro de comandos',
@@ -1180,6 +1181,15 @@ const es = {
         ],
         keys: ['⌘S: guardar', '⌘F: buscar'],
         runs: ['SFTP para leer, escribir un archivo temporal y luego renombrarlo'],
+      },
+      viewer: {
+        does: 'Mira las imágenes del servidor sin descargarlas: PNG, JPEG, GIF, WebP, AVIF, BMP, ICO y SVG.',
+        actions: [
+          'Se abre al hacer doble clic en una imagen en Archivos',
+          'Recorre las demás imágenes de la misma carpeta',
+        ],
+        keys: ['← →: imagen anterior / siguiente'],
+        runs: ['SFTP para leer la imagen mientras se muestra; no se escribe nada en disco'],
       },
       servers: {
         does: 'Todos los servidores de un vistazo: conectado o no, CPU, RAM, disco /, carga, tiempo activo, red y su última alerta.',
@@ -2225,6 +2235,16 @@ const es = {
       'Fold line': 'Plegar línea',
       'Unfold line': 'Desplegar línea',
     },
+  },
+  viewer: {
+    emptyTitle: 'Ninguna imagen abierta',
+    emptyHint: 'Haz doble clic en una imagen en Archivos.',
+    cannotShow: (name: string) =>
+      `No se puede mostrar ${name}: el archivo ya no está, no se puede leer o no es una imagen que este sistema sepa dibujar.`,
+    disconnected: 'El servidor no está conectado. La imagen vuelve cuando se reconecte.',
+    prev: 'Imagen anterior',
+    next: 'Imagen siguiente',
+    count: (i: number, n: number) => `${i} de ${n}`,
   },
   transfers: {
     uploadFailed: (name: string) => `No se pudo subir «${name}»`,
