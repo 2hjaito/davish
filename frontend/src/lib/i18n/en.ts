@@ -1265,6 +1265,7 @@ const en = {
         does: 'Sites, server blocks, upstreams; enable/disable sites, test the config before reload, TLS certificate expiry.',
         actions: [
           'No nginx on the server: types the install command for its Linux into a terminal',
+          'nginx in a Docker container: says so and opens the container in Docker instead',
           'Enable/disable a site',
           'Test the config (nginx -t)',
           'Delete a site, with certificates only it uses',
@@ -1275,6 +1276,7 @@ const en = {
         keys: [],
         runs: [
           'nginx -T, nginx -t',
+          'docker ps -a, only on a server without /etc/nginx, to find an nginx container',
           'systemctl reload nginx (with confirmation)',
           'New site: printf | tee, ln -s, nginx -t, reload; turned off again if the test fails (with confirmation)',
           'openssl x509 to read certificate expiry',
@@ -3350,6 +3352,12 @@ const en = {
     loading: 'Reading the nginx config…',
     offline: 'Server not connected',
     offlineHint: 'Connect the server to manage nginx.',
+    container: {
+      title: (n: number) =>
+        n === 1 ? 'Nginx runs in a Docker container' : 'Nginx runs in Docker containers',
+      body: 'The Nginx app manages an nginx installed on the server itself, and this server has none. Installing one would start a second nginx that competes with Docker for ports 80 and 443. Manage this nginx in the Docker app.',
+      open: 'Open in Docker',
+    },
     noMatch: 'No sites match.',
     noSelection: 'Select a site to see its details',
     count: (n: number) => `${n} ${n === 1 ? 'site' : 'sites'}`,

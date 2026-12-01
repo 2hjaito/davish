@@ -2,6 +2,7 @@
   import { useAppMenu } from '../../lib/shell/menus.svelte'
   import { untrack } from 'svelte'
 
+  import type { Container } from '../../lib/api/docker'
   import { toUserError } from '../../lib/api/errors'
   import type {
     NginxReload,
@@ -24,8 +25,11 @@
   import NeedsRoot from '../../lib/ui/NeedsRoot.svelte'
   import StatusList, { type StatusItem } from '../../lib/ui/StatusList.svelte'
   import { getWindowContext } from '../../lib/wm/context'
+  import { backend as dockerBackend } from '../docker/backend'
   import type { AppProps } from '../types'
   import { backend } from './backend'
+  import { lookForNginx } from './containers'
+  import InContainer from './InContainer.svelte'
   import ResultDialog from './ResultDialog.svelte'
   import NewSiteDialog from './NewSiteDialog.svelte'
   import SSLDialog from './SSLDialog.svelte'
@@ -45,6 +49,8 @@
   let error = $state('')
   /** The server has no nginx: offer to install it. */
   let missing = $state(false)
+  /** No nginx on the server, but these containers run it: no install offer. */
+  let containers = $state.raw<Container[]>([])
   let loading = $state(false)
   let selected = $state<string | null>(null)
   let busy = $state(false)
@@ -107,11 +113,18 @@
       sites = await backend.list(win.serverID)
       error = ''
       missing = false
+      containers = []
     } catch (e) {
+      const u = toUserError(e)
+      const isMissing = u.code === 'CMD_MISSING'
+      // Looked up before anything changes, so the install screen does not
+      // show for a moment before the container does.
+      const found =
+        isMissing && current() ? await lookForNginx(() => dockerBackend.list(win.serverID)) : []
       if (current()) {
-        const u = toUserError(e)
         error = u.message
-        missing = u.code === 'CMD_MISSING'
+        missing = isMissing
+        containers = found
         if (missing) sites = null
       }
     } finally {
@@ -279,6 +292,8 @@
   {#snippet placeholder()}
     {#if !connected}
       <Empty icon="server" title={t.nginx.offline} hint={t.nginx.offlineHint} />
+    {:else if missing && containers.length > 0}
+      <InContainer serverID={win.serverID} {containers} onretry={() => void refresh()} />
     {:else if missing}
       <NotInstalled
         serverID={win.serverID}

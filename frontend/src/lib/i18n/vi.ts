@@ -1245,6 +1245,7 @@ const vi = {
         does: 'Site, server block, upstream; bật/tắt site, kiểm tra cấu hình trước khi reload, hạn chứng chỉ TLS.',
         actions: [
           'Server chưa cài nginx: gõ sẵn lệnh cài theo bản Linux vào Terminal',
+          'nginx chạy trong container Docker: báo điều đó và mở container trong Docker thay vì gõ lệnh cài',
           'Bật/tắt site',
           'Kiểm tra cấu hình (nginx -t)',
           'Xóa site, kèm chứng chỉ chỉ site đó dùng',
@@ -1255,6 +1256,7 @@ const vi = {
         keys: [],
         runs: [
           'nginx -T, nginx -t',
+          'docker ps -a, chỉ trên server không có /etc/nginx, để tìm container nginx',
           'systemctl reload nginx (có xác nhận)',
           'Site mới: printf | tee, ln -s, nginx -t, reload; kiểm tra lỗi thì tắt lại (có xác nhận)',
           'openssl x509 để đọc hạn chứng chỉ',
@@ -3311,6 +3313,14 @@ const vi = {
     loading: 'Đang đọc cấu hình nginx…',
     offline: 'Server chưa kết nối',
     offlineHint: 'Kết nối server để quản lý nginx.',
+    container: {
+      title: (n: number) =>
+        n === 1
+          ? 'Nginx đang chạy trong container Docker'
+          : 'Nginx đang chạy trong các container Docker',
+      body: 'App Nginx quản lý nginx cài trực tiếp trên server, mà server này không có. Cài thêm sẽ chạy một nginx thứ hai tranh cổng 80 và 443 với Docker. Hãy quản lý nginx này trong app Docker.',
+      open: 'Mở trong Docker',
+    },
     noMatch: 'Không có site nào khớp.',
     noSelection: 'Chọn một site để xem chi tiết',
     count: (n: number) => `${n} site`,

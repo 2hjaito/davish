@@ -1303,6 +1303,7 @@ const de = {
         does: 'Sites, Server-Blöcke, Upstreams; Sites aktivieren/deaktivieren, die Konfiguration vor dem Neuladen testen, Ablauf von TLS-Zertifikaten.',
         actions: [
           'Kein nginx auf dem Server: tippt den Installationsbefehl für dessen Linux in ein Terminal ein',
+          'nginx in einem Docker-Container: sagt das und öffnet stattdessen den Container in Docker',
           'Eine Site aktivieren/deaktivieren',
           'Die Konfiguration testen (nginx -t)',
           'Eine Site löschen, samt Zertifikaten, die nur sie nutzt',
@@ -1313,6 +1314,7 @@ const de = {
         keys: [],
         runs: [
           'nginx -T, nginx -t',
+          'docker ps -a, nur auf einem Server ohne /etc/nginx, um einen nginx-Container zu finden',
           'systemctl reload nginx (mit Bestätigung)',
           'Neue Site: printf | tee, ln -s, nginx -t, reload; wird wieder deaktiviert, wenn der Test fehlschlägt (mit Bestätigung)',
           'openssl x509 zum Lesen des Zertifikatsablaufs',
@@ -3456,6 +3458,12 @@ const de = {
     loading: 'nginx-Konfiguration wird gelesen…',
     offline: 'Server nicht verbunden',
     offlineHint: 'Verbinde den Server, um nginx zu verwalten.',
+    container: {
+      title: (n: number) =>
+        n === 1 ? 'Nginx läuft in einem Docker-Container' : 'Nginx läuft in Docker-Containern',
+      body: 'Die Nginx-App verwaltet ein direkt auf dem Server installiertes nginx, und dieser Server hat keines. Eine Installation würde ein zweites nginx starten, das mit Docker um die Ports 80 und 443 konkurriert. Verwalte dieses nginx in der Docker-App.',
+      open: 'In Docker öffnen',
+    },
     noMatch: 'Keine passenden Sites.',
     noSelection: 'Wähle eine Site, um ihre Details zu sehen',
     count: (n: number) => `${n} ${n === 1 ? 'Site' : 'Sites'}`,
