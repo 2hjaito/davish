@@ -1323,7 +1323,10 @@ const es = {
         does: 'Paquetes instalados y actualizaciones (primero las de seguridad), lenguajes y programas del servidor, paquetes npm globales.',
         actions: ['Instalar, actualizar, desinstalar: el comando con sudo se escribe en Terminal'],
         keys: [],
-        runs: ['dpkg-query, apt list, dnf/yum/apk (solo lectura)', 'el --version de cada programa'],
+        runs: [
+          'dpkg-query, apt list, dnf/yum/zypper/apk (solo lectura)',
+          'el --version de cada programa',
+        ],
       },
       browser: {
         does: 'Ve las apps web que corren en el servidor (el localhost:<puerto> del VPS) dentro de Davish, a través de un proxy SSH, sin abrir ningún puerto al exterior.',

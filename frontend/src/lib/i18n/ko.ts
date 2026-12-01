@@ -1300,7 +1300,7 @@ const ko = {
         does: '설치된 패키지와 업데이트(보안 수정 우선), 서버의 런타임과 프로그램, 전역 npm 패키지를 보여줍니다.',
         actions: ['설치, 업그레이드, 제거: sudo 명령을 터미널에 입력'],
         keys: [],
-        runs: ['dpkg-query, apt list, dnf/yum/apk(읽기 전용)', '각 프로그램의 --version'],
+        runs: ['dpkg-query, apt list, dnf/yum/zypper/apk(읽기 전용)', '각 프로그램의 --version'],
       },
       browser: {
         does: '외부에 포트를 열지 않고 SSH 프록시를 통해 서버에서 실행 중인 웹 앱(VPS의 localhost:<포트>)을 Davish 안에서 봅니다.',

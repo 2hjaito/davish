@@ -1279,7 +1279,7 @@ const vi = {
         actions: ['Cài, nâng cấp, gỡ: gõ sẵn lệnh sudo vào Terminal'],
         keys: [],
         runs: [
-          'dpkg-query, apt list, dnf/yum/apk (chỉ đọc)',
+          'dpkg-query, apt list, dnf/yum/zypper/apk (chỉ đọc)',
           'lệnh --version của từng chương trình',
         ],
       },

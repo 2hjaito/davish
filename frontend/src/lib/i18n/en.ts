@@ -1298,7 +1298,7 @@ const en = {
         does: 'Installed packages and updates (security fixes first), runtimes and programs on the server, global npm packages.',
         actions: ['Install, upgrade, remove: the sudo command is typed into Terminal'],
         keys: [],
-        runs: ['dpkg-query, apt list, dnf/yum/apk (read only)', 'each program’s --version'],
+        runs: ['dpkg-query, apt list, dnf/yum/zypper/apk (read only)', 'each program’s --version'],
       },
       browser: {
         does: 'View web apps running on the server (the VPS’s localhost:<port>) right inside Davish, through an SSH proxy, with no port opened to the outside.',
