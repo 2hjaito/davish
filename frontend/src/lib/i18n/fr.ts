@@ -621,6 +621,8 @@ const fr = {
       updates: 'Aucune mise à jour disponible.',
       installed: 'Aucun paquet pour l’instant.',
     },
+    noManager:
+      'Ce serveur n’a aucun gestionnaire de paquets que Davish connaît (apt, dnf, yum ou apk).',
     count: (n: number) => `${n} ${n < 2 ? 'élément' : 'éléments'}`,
     kinds: { runtime: 'Langages', server: 'Services en arrière-plan', tool: 'Outils' },
     security: 'Mise à jour de sécurité',
@@ -1074,7 +1076,12 @@ const fr = {
           'Déposez un dossier depuis Fichiers pour y faire un cd',
           'Rouvrir la session après une connexion perdue',
         ],
-        keys: ['⌘C / ⌘V\u00a0: copier, coller', 'Ctrl+Shift+C / V ou clic droit hors macOS'],
+        keys: [
+          '; puis un raccourci : propose les commandes enregistrées, ↑↓ pour choisir, Tab ou Entrée pour taper',
+          `${isMac ? '⌘⇧P' : 'Ctrl+Shift+P'} : insérer une commande enregistrée, ${isMac ? '⌘⇧K' : 'Ctrl+Shift+K'} : enregistrer la sélection comme commande`,
+          '⌘C / ⌘V\u00a0: copier, coller',
+          'Ctrl+Shift+C / V ou clic droit hors macOS',
+        ],
         runs: ['Le shell de connexion de l’utilisateur (comme ssh)'],
       },
       files: {
@@ -1198,6 +1205,8 @@ const fr = {
       snippets: {
         does: 'Les commandes que vous saisissez souvent, enregistrées sur cet ordinateur pour un serveur ou pour tous.',
         actions: [
+          'Raccourcis : tapez ;nom dans le Terminal, choisissez dans la liste, puis Tab pour obtenir la commande',
+          'Étiquettes pour filtrer ; {{nom}} dans une commande est demandé avant d’être tapé',
           'Saisir une commande dans Terminal sans l’exécuter',
           'Retrouver les commandes enregistrées dans Spotlight (⌘K)',
           'Enregistrer une commande depuis le Journal des commandes',
@@ -2395,6 +2404,8 @@ const fr = {
     termScheme: 'Jeu de couleurs',
     termSchemeHint:
       'Les couleurs du texte et du fond. Tous les jeux sauf Davish s’affichent sur un fond opaque.',
+    termSchemeSolid:
+      'Le terminal est sur un fond opaque parce que l’accélération GPU ou le fond opaque est activé (ci-dessous, ou dans Performances). Désactivez-les pour retrouver l’effet verre.',
     editorFont: 'Taille de police',
     editorFontHint:
       'La taille du texte dans chaque fenêtre Éditeur. La police est la police à chasse fixe de toute l’app.',
@@ -2424,6 +2435,9 @@ const fr = {
     },
     fontSmaller: 'Police plus petite',
     fontLarger: 'Police plus grande',
+    abbrev: 'Proposer les commandes enregistrées après ;',
+    abbrevHint:
+      'Tapez ; dans le Terminal pour lister les commandes enregistrées, continuez à taper pour filtrer, choisissez avec ↑↓ puis Tab ou Entrée. Davish tape la commande sans la lancer. Si rien ne correspond, les touches vont au shell comme d’habitude.',
     prompt: 'Invite Davish',
     promptHint:
       'Une invite de type powerline (dossier, branche git, code de sortie, durée) pour bash. Rien n’est installé sur le serveur\u00a0; s’applique aux onglets ouverts ensuite.',
@@ -3251,6 +3265,28 @@ const fr = {
     secret:
       'Cela semble contenir un mot de passe, un jeton ou une clé. Les commandes enregistrées sont conservées en clair dans les réglages de Davish\u00a0; omettez le secret et saisissez-le au moment d’exécuter la commande.',
     offline: 'Connectez le serveur pour saisir une commande dans son Terminal.',
+    tags: 'Étiquettes',
+    tagsPlaceholder: 'docker, deploy',
+    allTags: 'Toutes',
+    pickMenu: 'Insérer une commande…',
+    keepMenu: 'Enregistrer la sélection…',
+    pickTitle: 'Insérer une commande enregistrée',
+    keepTitle: 'Enregistrer comme commande',
+    pickPlaceholder: 'Chercher par nom, commande ou étiquette',
+    pickEmpty: (keys: string) =>
+      `Aucune commande enregistrée. Sélectionnez une commande dans le Terminal et appuyez sur ${keys} pour l’enregistrer.`,
+    pickHint: (copy: string) =>
+      `↑↓ choisir · Entrée la tape à l’invite, sans la lancer · ${copy} copie · Échap ferme`,
+    fillTitle: (name: string) => `Compléter « ${name} »`,
+    fillHint:
+      'Les valeurs sont tapées telles quelles, sans guillemets. Relisez toute la ligne avant d’appuyer sur Entrée.',
+    insert: 'Taper à l’invite',
+    back: 'Retour',
+    alias: 'Raccourci',
+    aliasHint: (alias: string) => `Dans le Terminal : tapez ;${alias} puis Tab.`,
+    aliasTaken: (name: string) => `« ${name} » utilise déjà ce raccourci.`,
+    aliasSettings: 'Réglages des raccourcis…',
+    suggestHint: '↑↓ choisir · Tab/Entrée la tape à l’invite · Échap ferme',
   },
   audit: {
     search: 'Rechercher des commandes',
@@ -3633,6 +3669,8 @@ const fr = {
       'La phrase secrète enregistrée n’ouvre pas cette clé privée. Modifiez le serveur et saisissez-la de nouveau.',
     CONN_NOT_CONNECTED: 'Le serveur n’est pas connecté.',
     CONN_CONTROL_SOCKET: 'Le socket de contrôle n’a pas pu être utilisé.',
+    SFTP_UNAVAILABLE:
+      'Le serveur est connecté mais n’a pas démarré SFTP, dont Davish se sert pour lire et écrire les fichiers. Activez SFTP dans son serveur SSH (sur un NAS QNAP : Control Panel → Network & File Services → Telnet / SSH → Enable SFTP).',
     CONN_AGENT_SIGN_TIMEOUT:
       'L’agent SSH n’a pas signé la connexion à temps. S’il vous demande de confirmer l’utilisation de la clé (Bitwarden affiche "Confirm SSH key usage"), trouvez sa fenêtre, approuvez puis reconnectez-vous.',
     CONN_AGENT_SIGN_FAILED:

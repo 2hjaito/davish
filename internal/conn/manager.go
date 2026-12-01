@@ -270,10 +270,11 @@ func (m *Manager) SFTP(id string) (*sftp.Client, error) {
 	m.mu.Unlock()
 
 	// Opening the subsystem is a round trip; do it outside the lock.
-	// Concurrent writes can land out of order if a transfer fails midway;
-	// that is safe because every write goes to a temporary file first.
 	sc, err := openSFTP(client, m.opts.DialTimeout*2)
 	if err != nil {
+		// Files and every app that reads files fail here; without this
+		// line the support log does not show it (#344).
+		m.log.Warn("sftp unavailable", "server", id, "err", err.Error())
 		return nil, err
 	}
 	m.mu.Lock()
@@ -316,13 +317,13 @@ func openSFTP(client *ssh.Client, limit time.Duration) (*sftp.Client, error) {
 	}
 	done := make(chan result, 1)
 	go func() {
-		sc, err := sftp.NewClient(client, sftp.UseConcurrentWrites(true))
+		sc, err := startSFTP(client)
 		done <- result{sc, err}
 	}()
 	select {
 	case r := <-done:
 		if r.err != nil {
-			return nil, apperr.Wrap(apperr.ConnNotConnected, "cannot open sftp", r.err)
+			return nil, r.err
 		}
 		return r.sc, nil
 	case <-time.After(limit):
@@ -333,6 +334,55 @@ func openSFTP(client *ssh.Client, limit time.Duration) (*sftp.Client, error) {
 		}()
 		return nil, apperr.New(apperr.CmdTimeout, "the server did not start sftp in time")
 	}
+}
+
+// startSFTP is sftp.NewClient, which leaves its session open when the
+// subsystem fails: each retry would hold one of the server's few sessions
+// per connection. It also tells a server without SFTP (turned off, as QNAP
+// QTS ships it, #344) from a connection that is gone.
+func startSFTP(client *ssh.Client) (*sftp.Client, error) {
+	s, err := client.NewSession()
+	if err != nil {
+		return nil, apperr.Wrap(apperr.ConnNotConnected, "cannot open sftp", err)
+	}
+	sc, err := sftpOver(s)
+	if err != nil {
+		s.Close() //nolint:errcheck,gosec // failed to start
+		return nil, sftpFailure(client, err)
+	}
+	go func() {
+		sc.Wait() //nolint:errcheck,gosec // only the end matters
+		s.Close() //nolint:errcheck,gosec // ended
+	}()
+	return sc, nil
+}
+
+func sftpOver(s *ssh.Session) (*sftp.Client, error) {
+	w, err := s.StdinPipe()
+	if err != nil {
+		return nil, err
+	}
+	r, err := s.StdoutPipe()
+	if err != nil {
+		return nil, err
+	}
+	if err := s.RequestSubsystem("sftp"); err != nil {
+		return nil, err
+	}
+	// Concurrent writes can land out of order if a transfer fails midway;
+	// that is safe because every write goes to a temporary file first.
+	return sftp.NewClientPipe(r, w, sftp.UseConcurrentWrites(true))
+}
+
+// sftpFailure names why SFTP did not start: when another session still
+// opens, the server is there and only SFTP is missing.
+func sftpFailure(client *ssh.Client, cause error) error {
+	s, err := client.NewSession()
+	if err != nil {
+		return apperr.Wrap(apperr.ConnNotConnected, "cannot open sftp", cause)
+	}
+	s.Close() //nolint:errcheck,gosec // only opened to see the connection lives
+	return apperr.Wrap(apperr.SFTPUnavailable, "the server did not start sftp", cause)
 }
 
 // Platform reports the server's OS without waiting: Unknown until detection

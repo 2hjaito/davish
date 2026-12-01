@@ -603,6 +603,7 @@ const ko = {
       updates: '사용 가능한 업데이트가 없습니다.',
       installed: '아직 패키지가 없습니다.',
     },
+    noManager: '이 서버에는 Davish가 아는 패키지 관리자(apt, dnf, yum 또는 apk)가 없습니다.',
     count: (n: number) => `${n}개 항목`,
     kinds: { runtime: '언어', server: '백그라운드 서비스', tool: '도구' },
     security: '보안 업데이트',
@@ -1039,7 +1040,12 @@ const ko = {
           '파일 탐색기의 폴더를 끌어다 놓으면 그 폴더로 cd',
           '연결이 끊기면 세션 다시 열기',
         ],
-        keys: ['⌘C / ⌘V: 복사, 붙여넣기', 'macOS 외에는 Ctrl+Shift+C / V 또는 오른쪽 클릭'],
+        keys: [
+          '; 다음 단축 이름: 자주 쓰는 명령 제안, ↑↓ 선택, Tab 또는 Enter로 입력',
+          `${isMac ? '⌘⇧P' : 'Ctrl+Shift+P'}: 저장된 명령 삽입, ${isMac ? '⌘⇧K' : 'Ctrl+Shift+K'}: 선택 영역을 명령으로 저장`,
+          '⌘C / ⌘V: 복사, 붙여넣기',
+          'macOS 외에는 Ctrl+Shift+C / V 또는 오른쪽 클릭',
+        ],
         runs: ['사용자의 로그인 셸(ssh와 동일)'],
       },
       files: {
@@ -1163,6 +1169,8 @@ const ko = {
       snippets: {
         does: '자주 입력하는 명령을 서버 하나 또는 모든 서버용으로 이 컴퓨터에 저장합니다.',
         actions: [
+          '단축 이름: 터미널에서 ;이름 입력, 목록에서 고른 뒤 Tab으로 명령 입력',
+          '태그로 필터링; 명령의 {{이름}}은 입력 전에 값을 묻습니다',
           '명령을 실행하지 않고 터미널에 입력',
           'Spotlight(⌘K)에서 저장한 명령 찾기',
           '명령 기록의 명령 저장',
@@ -2326,6 +2334,8 @@ const ko = {
     fontSizeHint: '모든 터미널 창에 적용합니다.',
     termScheme: '색 구성표',
     termSchemeHint: '글자와 배경의 색상입니다. Davish를 제외한 구성표는 불투명 배경에 표시합니다.',
+    termSchemeSolid:
+      'GPU 가속 또는 불투명 배경이 켜져 있어 터미널이 불투명 배경으로 표시됩니다(아래 또는 성능에서). 끄면 유리 효과가 나타납니다.',
     editorFont: '글꼴 크기',
     editorFontHint: '모든 편집기 창의 글자 크기입니다. 글꼴은 앱 전체의 고정폭 글꼴을 사용합니다.',
     editorWrap: '긴 줄 자동 줄 바꿈',
@@ -2353,6 +2363,9 @@ const ko = {
     },
     fontSmaller: '글꼴 작게',
     fontLarger: '글꼴 크게',
+    abbrev: '; 입력 시 자주 쓰는 명령 제안',
+    abbrevHint:
+      '터미널에서 ;를 입력하면 자주 쓰는 명령이 표시되고, 계속 입력하면 걸러집니다. ↑↓로 고른 뒤 Tab 또는 Enter. Davish가 명령을 입력하지만 실행하지 않습니다. 일치하는 것이 없으면 키는 평소처럼 셸로 갑니다.',
     prompt: 'Davish 프롬프트',
     promptHint:
       'bash용 powerline 프롬프트입니다(폴더, git 브랜치, 종료 코드, 실행 시간). 서버에는 아무것도 설치하지 않으며, 이후에 여는 탭에 적용합니다.',
@@ -3148,6 +3161,27 @@ const ko = {
     secret:
       '비밀번호, 토큰, 키가 포함된 것 같습니다. 저장한 명령은 Davish 설정에 평문으로 보관합니다. 비밀 값은 빼고, 명령을 실행할 때 입력하세요.',
     offline: '터미널에 명령을 입력하려면 서버를 연결하세요.',
+    tags: '태그',
+    tagsPlaceholder: 'docker, deploy',
+    allTags: '전체',
+    pickMenu: '저장된 명령 삽입…',
+    keepMenu: '선택 영역을 명령으로 저장…',
+    pickTitle: '저장된 명령 삽입',
+    keepTitle: '자주 쓰는 명령으로 저장',
+    pickPlaceholder: '이름, 명령 또는 태그로 검색',
+    pickEmpty: (keys: string) =>
+      `저장된 명령이 아직 없습니다. 터미널에서 명령을 선택하고 ${keys}를 눌러 저장하세요.`,
+    pickHint: (copy: string) =>
+      `↑↓ 선택 · Enter 프롬프트에 입력, 실행하지 않음 · ${copy} 복사 · Esc 닫기`,
+    fillTitle: (name: string) => `“${name}” 값 입력`,
+    fillHint: '값은 따옴표 없이 그대로 입력됩니다. Enter를 누르기 전에 전체 줄을 확인하세요.',
+    insert: '프롬프트에 입력',
+    back: '뒤로',
+    alias: '단축 이름',
+    aliasHint: (alias: string) => `터미널에서 ;${alias} 입력 후 Tab.`,
+    aliasTaken: (name: string) => `“${name}”이(가) 이미 이 단축 이름을 사용합니다.`,
+    aliasSettings: '단축 이름 설정…',
+    suggestHint: '↑↓ 선택 · Tab/Enter 프롬프트에 입력 · Esc 닫기',
   },
   audit: {
     search: '명령 검색',
@@ -3516,6 +3550,8 @@ const ko = {
       '저장한 암호문구로 이 개인 키를 열 수 없습니다. 서버를 편집해 다시 입력하세요.',
     CONN_NOT_CONNECTED: '서버가 연결되어 있지 않습니다.',
     CONN_CONTROL_SOCKET: '컨트롤 소켓을 사용할 수 없습니다.',
+    SFTP_UNAVAILABLE:
+      '서버는 연결되었지만 SFTP를 시작하지 않았습니다. Davish는 파일을 읽고 쓸 때 SFTP를 사용합니다. 서버의 SSH 설정에서 SFTP를 켜세요(QNAP NAS: Control Panel → Network & File Services → Telnet / SSH → Enable SFTP).',
     CONN_AGENT_SIGN_TIMEOUT:
       'SSH 에이전트가 시간 안에 로그인에 서명하지 않았습니다. 키 사용 확인을 요청하는 경우(Bitwarden은 "Confirm SSH key usage"를 표시) 해당 창에서 승인한 뒤 다시 연결하세요.',
     CONN_AGENT_SIGN_FAILED:

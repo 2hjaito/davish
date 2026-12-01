@@ -575,6 +575,7 @@ const zh = {
       updates: '没有可用的更新。',
       installed: '还没有软件包。',
     },
+    noManager: '此服务器没有 Davish 支持的包管理器（apt、dnf、yum 或 apk）。',
     count: (n: number) => `${n} 项`,
     kinds: { runtime: '编程语言', server: '后台服务', tool: '工具' },
     security: '安全更新',
@@ -1000,7 +1001,12 @@ const zh = {
           '从文件中拖入文件夹即可 cd 进去',
           '连接断开后重新打开会话',
         ],
-        keys: ['⌘C / ⌘V：复制、粘贴', 'macOS 以外用 Ctrl+Shift+C / V 或右键'],
+        keys: [
+          '; 加简称：提示常用命令，↑↓ 选择，Tab 或 Enter 输入',
+          `${isMac ? '⌘⇧P' : 'Ctrl+Shift+P'}：插入已保存的命令，${isMac ? '⌘⇧K' : 'Ctrl+Shift+K'}：将所选内容存为命令`,
+          '⌘C / ⌘V：复制、粘贴',
+          'macOS 以外用 Ctrl+Shift+C / V 或右键',
+        ],
         runs: ['用户的登录 shell（和 ssh 一样）'],
       },
       files: {
@@ -1120,6 +1126,8 @@ const zh = {
       snippets: {
         does: '常用命令，保存在这台电脑上，用于一台或所有服务器。',
         actions: [
+          '简称：在终端输入 ;名称，从列表中选择后按 Tab 得到命令',
+          '用标签筛选；命令中的 {{名称}} 会在输入前询问取值',
           '把命令输入到终端但不运行',
           '在 Spotlight（⌘K）中查找已保存的命令',
           '从命令日志保存命令',
@@ -2247,6 +2255,8 @@ const zh = {
     fontSizeHint: '应用于所有终端窗口。',
     termScheme: '配色方案',
     termSchemeHint: '文字和背景的颜色。除 Davish 外，所有方案都使用纯色背景。',
+    termSchemeSolid:
+      'GPU 加速或纯色背景已开启（见下方，或在“性能”中），所以终端使用纯色背景。关闭它们即可恢复毛玻璃效果。',
     editorFont: '字号',
     editorFontHint: '所有编辑器窗口的文字大小。字体为整个应用的等宽字体。',
     editorWrap: '长行自动换行',
@@ -2273,6 +2283,9 @@ const zh = {
     },
     fontSmaller: '缩小字号',
     fontLarger: '放大字号',
+    abbrev: '输入 ; 时提示常用命令',
+    abbrevHint:
+      '在终端输入 ; 会列出常用命令，继续输入可筛选，用 ↑↓ 选择后按 Tab 或 Enter。Davish 会输入命令但不运行。没有匹配时，按键照常发送给 shell。',
     prompt: 'Davish 提示符',
     promptHint:
       '适用于 bash 的 powerline 提示符（目录、git 分支、退出码、运行时间）。服务器上不安装任何东西；对之后打开的标签生效。',
@@ -3049,6 +3062,25 @@ const zh = {
     secret:
       '这条命令似乎包含密码、令牌或密钥。常用命令以明文保存在 Davish 的设置中；请去掉机密部分，运行时再输入。',
     offline: '连接服务器后才能把命令输入到它的终端。',
+    tags: '标签',
+    tagsPlaceholder: 'docker, deploy',
+    allTags: '全部',
+    pickMenu: '插入已保存的命令…',
+    keepMenu: '将所选内容存为命令…',
+    pickTitle: '插入已保存的命令',
+    keepTitle: '存为常用命令',
+    pickPlaceholder: '按名称、命令或标签搜索',
+    pickEmpty: (keys: string) => `还没有保存的命令。在终端中选中一条命令，然后按 ${keys} 保存。`,
+    pickHint: (copy: string) => `↑↓ 选择 · Enter 输入到提示符，不运行 · ${copy} 复制 · Esc 关闭`,
+    fillTitle: (name: string) => `填写“${name}”`,
+    fillHint: '值按原样输入，不加引号。按 Enter 前请检查整行。',
+    insert: '输入到提示符',
+    back: '返回',
+    alias: '简称',
+    aliasHint: (alias: string) => `在终端中：输入 ;${alias} 后按 Tab。`,
+    aliasTaken: (name: string) => `“${name}”已使用这个简称。`,
+    aliasSettings: '简称设置…',
+    suggestHint: '↑↓ 选择 · Tab/Enter 输入到提示符 · Esc 关闭',
   },
   audit: {
     search: '搜索命令',
@@ -3408,6 +3440,8 @@ const zh = {
     CONN_PASSPHRASE_WRONG: '已保存的密码短语无法解开此私钥。请编辑服务器并重新输入。',
     CONN_NOT_CONNECTED: '服务器未连接。',
     CONN_CONTROL_SOCKET: '无法使用 control socket。',
+    SFTP_UNAVAILABLE:
+      '服务器已连接，但没有启动 SFTP，而 Davish 需要它来读写文件。请在服务器的 SSH 设置中开启 SFTP（QNAP NAS：Control Panel → Network & File Services → Telnet / SSH → Enable SFTP）。',
     CONN_AGENT_SIGN_TIMEOUT:
       'SSH 代理未能及时为登录签名。如果它请你确认使用密钥（Bitwarden 会显示“Confirm SSH key usage”），请找到它的窗口，批准后再重新连接。',
     CONN_AGENT_SIGN_FAILED:

@@ -18,6 +18,7 @@
   import { openTerminalAt, selectRequests } from '../../lib/wm/intents.svelte'
   import type { AppProps } from '../types'
   import { backend } from './backend'
+  import { loadPackages } from './load'
   import PackageInspector, { type Selected } from './PackageInspector.svelte'
 
   type Filter = 'apps' | 'updates' | 'installed'
@@ -33,6 +34,8 @@
   let query = $state('')
   let inv = $state.raw<Inventory | null>(null)
   let apps = $state.raw<ServerApp[] | null>(null)
+  /** The server has none of apt, dnf, yum or apk: only Programs can show. */
+  let noManager = $state(false)
   let error = $state('')
   let loading = $state(false)
   let selected = $state<string | null>(null)
@@ -109,10 +112,10 @@
     const current = attempt()
     loading = true
     try {
-      ;[inv, apps] = await Promise.all([
-        backend.inventory(win.serverID),
-        backend.apps(win.serverID),
-      ])
+      const got = await loadPackages(backend, win.serverID)
+      inv = got.inv
+      apps = got.apps
+      noManager = got.inv === null
       error = ''
     } catch (e) {
       if (current()) error = toUserError(e).message
@@ -175,8 +178,12 @@
   searchLabel={t.packages.search}
   bind:query
   refreshing={!connected || loading}
-  ready={connected && inv !== null && apps !== null}
-  footer={inv ? `${t.packages.count(shown.length)} · ${t.packages.manager(inv.manager)}` : ''}
+  ready={connected && apps !== null && (inv !== null || noManager)}
+  footer={inv
+    ? `${t.packages.count(shown.length)} · ${t.packages.manager(inv.manager)}`
+    : apps
+      ? t.packages.count(shown.length)
+      : ''}
   {error}
   onrefresh={() => void refresh()}
 >
@@ -212,7 +219,11 @@
       items={shown}
       {selected}
       label={t.packages.search}
-      empty={query ? t.packages.noMatch : t.packages.empty[filter]}
+      empty={query
+        ? t.packages.noMatch
+        : noManager && filter !== 'apps'
+          ? t.packages.noManager
+          : t.packages.empty[filter]}
       onselect={(k) => (selected = k)}
     />
   {/snippet}

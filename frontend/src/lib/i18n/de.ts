@@ -618,6 +618,7 @@ const de = {
       updates: 'Keine Updates verfügbar.',
       installed: 'Noch keine Pakete.',
     },
+    noManager: 'Dieser Server hat keinen Paketmanager, den Davish kennt (apt, dnf, yum oder apk).',
     count: (n: number) => `${n} ${n === 1 ? 'Eintrag' : 'Einträge'}`,
     kinds: { runtime: 'Sprachen', server: 'Hintergrunddienste', tool: 'Tools' },
     security: 'Sicherheitsupdate',
@@ -1076,6 +1077,8 @@ const de = {
           'Sitzung nach einem Verbindungsabbruch wieder öffnen',
         ],
         keys: [
+          '; und ein Kurzname: schlägt gespeicherte Befehle vor, ↑↓ wählen, Tab oder Enter tippen',
+          `${isMac ? '⌘⇧P' : 'Ctrl+Shift+P'}: gespeicherten Befehl einfügen, ${isMac ? '⌘⇧K' : 'Ctrl+Shift+K'}: Auswahl als Befehl speichern`,
           '⌘C / ⌘V: kopieren, einfügen',
           'Ctrl+Shift+C / V oder Rechtsklick (nicht unter macOS)',
         ],
@@ -1202,6 +1205,8 @@ const de = {
       snippets: {
         does: 'Befehle, die du oft eintippst, auf diesem Computer gespeichert, für einen Server oder alle Server.',
         actions: [
+          'Kurznamen: ;Name im Terminal tippen, aus der Liste wählen, dann Tab für den Befehl',
+          'Tags zum Filtern; {{name}} in einem Befehl wird vor dem Tippen abgefragt',
           'Einen Befehl ins Terminal eintippen, ohne ihn auszuführen',
           'Gespeicherte Befehle in Spotlight finden (⌘K)',
           'Einen Befehl aus dem Befehlsprotokoll speichern',
@@ -2407,6 +2412,8 @@ const de = {
     termScheme: 'Farbschema',
     termSchemeHint:
       'Die Farben von Text und Hintergrund. Jedes Schema außer Davish zeichnet auf einem deckenden Hintergrund.',
+    termSchemeSolid:
+      'Das Terminal nutzt einen deckenden Hintergrund, weil GPU-Beschleunigung oder Deckender Hintergrund aktiv ist (unten oder unter Leistung). Schalte sie aus, um den Glaslook zu sehen.',
     editorFont: 'Schriftgröße',
     editorFontHint:
       'Die Textgröße in jedem Editor-Fenster. Die Schrift ist die Monospace-Schrift der ganzen App.',
@@ -2436,6 +2443,9 @@ const de = {
     },
     fontSmaller: 'Kleinere Schrift',
     fontLarger: 'Größere Schrift',
+    abbrev: 'Gespeicherte Befehle nach ; vorschlagen',
+    abbrevHint:
+      'Tippe ; im Terminal, um gespeicherte Befehle zu sehen, tippe weiter zum Filtern, wähle mit ↑↓ und drücke Tab oder Enter. Davish tippt den Befehl, ohne ihn auszuführen. Passt nichts, gehen die Tasten wie gewohnt an die Shell.',
     prompt: 'Davish-Prompt',
     promptHint:
       'Ein Powerline-Prompt (Ordner, Git-Branch, Exit-Code, Laufzeit) für bash. Auf dem Server wird nichts installiert; gilt für später geöffnete Tabs.',
@@ -3260,6 +3270,28 @@ const de = {
     secret:
       'Das sieht aus, als enthielte es ein Passwort, ein Token oder einen Schlüssel. Gespeicherte Befehle liegen im Klartext in den Einstellungen von Davish; lass das Geheimnis weg und tippe es ein, wenn du den Befehl ausführst.',
     offline: 'Verbinde den Server, um einen Befehl in sein Terminal einzutippen.',
+    tags: 'Tags',
+    tagsPlaceholder: 'docker, deploy',
+    allTags: 'Alle',
+    pickMenu: 'Befehl einfügen…',
+    keepMenu: 'Auswahl speichern…',
+    pickTitle: 'Gespeicherten Befehl einfügen',
+    keepTitle: 'Als Befehl speichern',
+    pickPlaceholder: 'Nach Name, Befehl oder Tag suchen',
+    pickEmpty: (keys: string) =>
+      `Noch keine gespeicherten Befehle. Markiere einen Befehl im Terminal und drücke ${keys}, um ihn zu speichern.`,
+    pickHint: (copy: string) =>
+      `↑↓ wählen · Enter tippt ihn am Prompt, ohne Ausführen · ${copy} kopiert · Esc schließt`,
+    fillTitle: (name: string) => `„${name}“ ausfüllen`,
+    fillHint:
+      'Werte werden unverändert getippt, ohne Anführungszeichen. Lies die ganze Zeile, bevor du Enter drückst.',
+    insert: 'Am Prompt tippen',
+    back: 'Zurück',
+    alias: 'Kurzname',
+    aliasHint: (alias: string) => `Im Terminal: ;${alias} tippen und Tab drücken.`,
+    aliasTaken: (name: string) => `„${name}“ verwendet diesen Kurznamen schon.`,
+    aliasSettings: 'Kurznamen einstellen…',
+    suggestHint: '↑↓ wählen · Tab/Enter tippt am Prompt · Esc schließt',
   },
   audit: {
     search: 'Befehle durchsuchen',
@@ -3648,6 +3680,8 @@ const de = {
       'Die gespeicherte Passphrase öffnet diesen privaten Schlüssel nicht. Bearbeite den Server und gib sie erneut ein.',
     CONN_NOT_CONNECTED: 'Der Server ist nicht verbunden.',
     CONN_CONTROL_SOCKET: 'Der Control-Socket konnte nicht verwendet werden.',
+    SFTP_UNAVAILABLE:
+      'Der Server ist verbunden, hat aber kein SFTP gestartet, das Davish zum Lesen und Schreiben von Dateien braucht. Schalte SFTP in seinem SSH-Server ein (auf einem QNAP-NAS: Control Panel → Network & File Services → Telnet / SSH → Enable SFTP).',
     CONN_AGENT_SIGN_TIMEOUT:
       'Der SSH-Agent hat die Anmeldung nicht rechtzeitig signiert. Fragt er, ob der Schlüssel verwendet werden darf (Bitwarden zeigt „Confirm SSH key usage“), such sein Fenster, bestätige und verbinde dich erneut.',
     CONN_AGENT_SIGN_FAILED:

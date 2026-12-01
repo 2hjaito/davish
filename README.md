@@ -42,7 +42,7 @@ Nothing to install on the server.
 **On the server**
 
 - [Terminal](FEATURES.md#terminal): tabs, GPU rendering, color schemes, an optional powerline prompt
-- [Saved commands](FEATURES.md#saved-commands): your frequent commands, typed into Terminal in one click
+- [Saved commands](FEATURES.md#saved-commands): your frequent commands, typed into Terminal in one click, or type `;` at the prompt to pick one
 - [Command log](FEATURES.md#command-log): every command Davish ran, exported as a script that runs the changes again over ssh
 - [Files](FEATURES.md#files): Finder-style SFTP, drag and drop, copy between servers, search names and contents on the server, hold a file for a ring of actions
 - [Editor](FEATURES.md#editor): CodeMirror with atomic saves, backups and options
@@ -175,9 +175,9 @@ See [CHANGELOG.md](CHANGELOG.md).
 
 Davish is free software under the [GNU General Public License v3.0](LICENSE). Contributions need the [Contributor License Agreement](CLA.md); see [CONTRIBUTING.md](CONTRIBUTING.md). The Davish name and logo are not covered by the license: see [TRADEMARKS.md](TRADEMARKS.md).
 
-## Code signing policy
+## Code signing and privacy
 
-Free code signing for the Windows builds is provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org). Team roles, what is signed and what Davish sends over the network: [CODE_SIGNING.md](CODE_SIGNING.md).
+The Windows and macOS builds are not code-signed yet, so the system warns the first time you open them (see [Install](#install)). Releases are built only by GitHub Actions from this repository, and the in-app updater checks a signed checksum list before installing. Davish sends no telemetry: [CODE_SIGNING.md](CODE_SIGNING.md).
 
 If davish saves you time, a ⭐ on GitHub helps a lot!
 

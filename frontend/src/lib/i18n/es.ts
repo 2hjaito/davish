@@ -613,6 +613,8 @@ const es = {
       updates: 'No hay actualizaciones disponibles.',
       installed: 'Todavía no hay paquetes.',
     },
+    noManager:
+      'Este servidor no tiene ningún gestor de paquetes que Davish conozca (apt, dnf, yum o apk).',
     count: (n: number) => `${n} ${n === 1 ? 'elemento' : 'elementos'}`,
     kinds: { runtime: 'Lenguajes', server: 'Servicios en segundo plano', tool: 'Herramientas' },
     security: 'Actualización de seguridad',
@@ -1061,7 +1063,12 @@ const es = {
           'Suelta una carpeta desde Archivos para hacer cd en ella',
           'Reabre la sesión tras perder la conexión',
         ],
-        keys: ['⌘C / ⌘V: copiar, pegar', 'Ctrl+Mayús+C / V o clic derecho fuera de macOS'],
+        keys: [
+          '; y un atajo: sugiere comandos guardados, ↑↓ para elegir, Tab o Enter para escribir',
+          `${isMac ? '⌘⇧P' : 'Ctrl+Shift+P'}: insertar un comando guardado, ${isMac ? '⌘⇧K' : 'Ctrl+Shift+K'}: guardar la selección como comando`,
+          '⌘C / ⌘V: copiar, pegar',
+          'Ctrl+Mayús+C / V o clic derecho fuera de macOS',
+        ],
         runs: ['La shell de inicio del usuario (como ssh)'],
       },
       files: {
@@ -1185,6 +1192,8 @@ const es = {
       snippets: {
         does: 'Comandos que escribes a menudo, guardados en este ordenador para un servidor o para todos.',
         actions: [
+          'Atajos: escribe ;nombre en la Terminal, elige de la lista y pulsa Tab para obtener el comando',
+          'Etiquetas para filtrar; {{nombre}} en un comando se pregunta antes de escribirlo',
           'Escribe un comando en Terminal sin ejecutarlo',
           'Encuentra comandos guardados en Spotlight (⌘K)',
           'Guarda un comando desde el Registro de comandos',
@@ -2377,6 +2386,8 @@ const es = {
     termScheme: 'Esquema de color',
     termSchemeHint:
       'Los colores del texto y del fondo. Todos los esquemas salvo Davish dibujan sobre un fondo sólido.',
+    termSchemeSolid:
+      'La terminal usa un fondo sólido porque la aceleración por GPU o el fondo sólido están activados (abajo, o en Rendimiento). Desactívalos para ver el cristal.',
     editorFont: 'Tamaño de letra',
     editorFontHint:
       'El tamaño del texto en todas las ventanas del Editor. La fuente es la monoespaciada de toda la app.',
@@ -2407,6 +2418,9 @@ const es = {
     },
     fontSmaller: 'Letra más pequeña',
     fontLarger: 'Letra más grande',
+    abbrev: 'Sugerir comandos guardados tras ;',
+    abbrevHint:
+      'Escribe ; en la Terminal para ver los comandos guardados, sigue escribiendo para filtrar, elige con ↑↓ y pulsa Tab o Enter. Davish escribe el comando sin ejecutarlo. Si nada coincide, las teclas llegan a la shell como siempre.',
     prompt: 'Prompt de Davish',
     promptHint:
       'Un prompt powerline (carpeta, rama de git, código de salida, tiempo de ejecución) para bash. No se instala nada en el servidor; se aplica a las pestañas que abras después.',
@@ -3228,6 +3242,28 @@ const es = {
     secret:
       'Parece que contiene una contraseña, un token o una clave. Los comandos guardados se almacenan en texto plano en los ajustes de Davish; deja fuera el secreto y escríbelo al ejecutar el comando.',
     offline: 'Conecta el servidor para escribir un comando en su Terminal.',
+    tags: 'Etiquetas',
+    tagsPlaceholder: 'docker, deploy',
+    allTags: 'Todas',
+    pickMenu: 'Insertar comando…',
+    keepMenu: 'Guardar selección…',
+    pickTitle: 'Insertar un comando guardado',
+    keepTitle: 'Guardar como comando',
+    pickPlaceholder: 'Busca por nombre, comando o etiqueta',
+    pickEmpty: (keys: string) =>
+      `Aún no hay comandos guardados. Selecciona un comando en la Terminal y pulsa ${keys} para guardarlo.`,
+    pickHint: (copy: string) =>
+      `↑↓ elegir · Enter lo escribe en el prompt, sin ejecutarlo · ${copy} copia · Esc cierra`,
+    fillTitle: (name: string) => `Completa “${name}”`,
+    fillHint:
+      'Los valores se escriben tal cual, sin comillas. Revisa la línea entera antes de pulsar Enter.',
+    insert: 'Escribir en el prompt',
+    back: 'Atrás',
+    alias: 'Atajo',
+    aliasHint: (alias: string) => `En la Terminal: escribe ;${alias} y pulsa Tab.`,
+    aliasTaken: (name: string) => `“${name}” ya usa este atajo.`,
+    aliasSettings: 'Ajustes de atajos…',
+    suggestHint: '↑↓ elegir · Tab/Enter lo escribe en el prompt · Esc cierra',
   },
   audit: {
     search: 'Buscar comandos',
@@ -3609,6 +3645,8 @@ const es = {
       'La frase de contraseña guardada no abre esta clave privada. Edita el servidor y escríbela de nuevo.',
     CONN_NOT_CONNECTED: 'El servidor no está conectado.',
     CONN_CONTROL_SOCKET: 'No se pudo usar el control socket.',
+    SFTP_UNAVAILABLE:
+      'El servidor está conectado pero no inició SFTP, que Davish usa para leer y escribir archivos. Activa SFTP en su servidor SSH (en un NAS QNAP: Control Panel → Network & File Services → Telnet / SSH → Enable SFTP).',
     CONN_AGENT_SIGN_TIMEOUT:
       'El agente SSH no firmó el inicio de sesión a tiempo. Si te pide confirmar el uso de la clave (Bitwarden muestra "Confirm SSH key usage"), busca su ventana, apruébalo y vuelve a conectar.',
     CONN_AGENT_SIGN_FAILED:

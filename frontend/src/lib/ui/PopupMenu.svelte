@@ -4,6 +4,8 @@
     run: () => void
     disabled?: boolean
     danger?: boolean
+    /** The shortcut, shown in a column on the right (Ctrl+Shift+P). */
+    keys?: string
   }
 </script>
 
@@ -74,7 +76,7 @@
       <div class="divider"></div>
     {:else}
       <button role="menuitem" class:danger={a.danger} disabled={a.disabled} onclick={() => run(a)}
-        >{a.label}</button
+        >{a.label}{#if a.keys}<kbd>{a.keys}</kbd>{/if}</button
       >
     {/if}
   {/each}
@@ -92,6 +94,8 @@
   }
 
   .action-menu button {
+    display: flex;
+    gap: 24px;
     width: 100%;
     padding: 5px 10px;
     border: 0;
@@ -105,6 +109,12 @@
     background: var(--accent);
     color: var(--fg-on-accent);
     outline: none;
+  }
+
+  .action-menu kbd {
+    margin-left: auto;
+    font: inherit;
+    opacity: 0.6;
   }
 
   .action-menu button:disabled {

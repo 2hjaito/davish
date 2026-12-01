@@ -152,7 +152,9 @@ func (s *Service) start(ctx context.Context, serverID string, src Source, asRoot
 			return Started{}, apperr.Wrap(apperr.Internal, "stdin pipe", err)
 		}
 	}
-	if err := sess.Start(line); err != nil {
+	// Under sh with the PATH every other command gets: docker can live
+	// where sshd's PATH does not reach (#344).
+	if err := sess.Start(audit.RemoteLine(line)); err != nil {
 		sess.Close() //nolint:errcheck,gosec // failed to start
 		return Started{}, apperr.Wrap(apperr.ConnNotConnected, "cannot start the command", err)
 	}
@@ -197,8 +199,14 @@ func (s *Service) start(ctx context.Context, serverID string, src Source, asRoot
 			end.Error = endError(exit)
 		}
 		s.mu.Unlock()
+		// The command and why it ended, so a report shows a log the server
+		// cannot follow (#344).
+		attrs := []any{"server", serverID, "app", "logs", "cmd", cmd.String()}
+		if end.Error != nil {
+			attrs = append(attrs, "err", string(end.Error.Code))
+		}
+		s.log.Info("log stream ended", attrs...)
 		s.emit.Emit(events.LogsEnd, end)
-		s.log.Info("log stream ended", "server", serverID, "app", "logs")
 	}()
 	return Started{StreamID: id, Sudo: sudoLine}, nil
 }

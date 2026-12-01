@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"strings"
 	"sync"
 	"time"
 
@@ -66,11 +67,8 @@ func (r *Runner) RunInput(ctx context.Context, serverID, app, line string, stdin
 		return Result{}, err
 	}
 	start := time.Now()
-	// Lines are written for sh. sshd hands them to the user's login shell,
-	// which may be zsh (no word splitting of $vars) or fish (other syntax
-	// altogether), so they run under sh whatever that shell is. The log
-	// keeps the line as written.
-	res, err := run(ctx, client, shellx.Cmd("sh", "-c", line).String(), stdin)
+	// The log keeps the line as written, without what RemoteLine adds.
+	res, err := run(ctx, client, RemoteLine(line), stdin)
 	exit := res.Exit
 	if err != nil {
 		exit = -1
@@ -95,6 +93,39 @@ func (r *Runner) RunInput(ctx context.Context, serverID, app, line string, stdin
 		Input:    len(stdin) > 0 && !passwordStdin(ctx),
 	})
 	return res, err
+}
+
+// RemoteLine is the command line sent to sshd for line, a line written for
+// sh. sshd hands it to the user's login shell, which may be zsh (no word
+// splitting of $vars) or fish (other syntax altogether), so it runs under
+// sh whatever that shell is, with the folders sshd leaves out of PATH.
+func RemoteLine(line string) string {
+	return shellx.Cmd("sh", "-c", pathSetup("/share")+line).String()
+}
+
+// pathDirs hold programs that a command's PATH often lacks: sshd gives it
+// a compiled-in PATH, often /usr/bin:/bin, not the one a login shell builds
+// from /etc/profile, so Docker in /usr/local/bin (Synology), the sbin
+// tools and Entware's /opt/bin were "not installed" (#344, #263). They go
+// after the server's own folders, which keep their precedence.
+const pathDirs = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/sbin:/opt/bin:/opt/sbin"
+
+// qnapVolumes match the volume roots in a QNAP's /share. App Center apps
+// live in a volume's .qpkg, Container Station's docker in its bin (#344).
+// Shares are links in /share too and are left out: anyone who can write to
+// a share could put a "docker" there.
+var qnapVolumes = []string{"CACHEDEV*_DATA", "MD*_DATA", "ZFS*_DATA"}
+
+// pathSetup is the sh that extends PATH, with share standing for /share.
+// An unset or empty PATH gains no empty entry, which sh would read as the
+// current folder.
+func pathSetup(share string) string {
+	var globs []string
+	for _, v := range qnapVolumes {
+		globs = append(globs, shellx.Quote(share)+"/"+v+"/.qpkg/container-station/bin")
+	}
+	return `PATH="${PATH:+$PATH:}` + pathDirs + `"; ` +
+		`for d in ` + strings.Join(globs, " ") + `; do [ -d "$d" ] && PATH="$PATH:$d"; done; export PATH; `
 }
 
 func clip(s string) string {

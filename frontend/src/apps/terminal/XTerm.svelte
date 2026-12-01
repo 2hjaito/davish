@@ -11,15 +11,32 @@
   import { isMac } from '../../lib/shell/platform'
   import { settings } from '../../lib/stores/settings.svelte'
   import PopupMenu from '../../lib/ui/PopupMenu.svelte'
+  import { TypedTail } from './abbrev'
   import { DAVISH_ANSI, schemeFor, schemeTheme } from './schemes'
 
   interface Props {
     /** Whether this terminal is the visible tab; hidden ones keep their buffer. */
     active: boolean
     onready: (term: Terminal) => void
+    /** Opens the saved-command picker. */
+    onpick?: () => void
+    /** Saves the selected text (maybe '') as a command. */
+    onkeep?: (selection: string) => void
+    /**
+     * Tab after word, the text typed just before the cursor; true when it
+     * expanded a short name, so the key stops here.
+     */
+    onexpand?: (word: string) => boolean
+    /** The word before the cursor after each key ('' in a full-screen program), and when the cursor moves. */
+    onword?: (word: string) => void
+    /** Sees each key first; true keeps it from the shell (the list under ";" uses it). */
+    onkey?: (e: KeyboardEvent) => boolean
   }
 
-  let { active, onready }: Props = $props()
+  let { active, onready, onpick, onkeep, onexpand, onword, onkey }: Props = $props()
+
+  // What was typed at the cursor since the last key Davish cannot follow (abbrev.ts).
+  const typed = new TypedTail()
 
   const LINE_HEIGHT = 1.35
 
@@ -78,15 +95,41 @@
   // macOS uses ⌘C/⌘V through the native Edit menu. preventDefault matters:
   // WebView2 reads Ctrl+Shift+V as "paste as plain text" and would fire a
   // paste event that xterm handles too, pasting twice.
+  // Ctrl+Shift+P and K open the saved-command picker and form there too;
+  // on macOS ⌘⇧P/K reach the menu bar's Terminal menu instead.
   function clipboardKeys(e: KeyboardEvent): boolean {
-    if (isMac || e.type !== 'keydown' || !e.ctrlKey || !e.shiftKey) return true
-    const key = e.key.toLowerCase()
+    if (e.type === 'keydown' && onkey?.(e)) {
+      e.preventDefault()
+      return false
+    }
+    if (e.type === 'keydown' && e.key === 'Tab' && expand(e)) return false
+    if (isMac || e.type !== 'keydown' || !e.ctrlKey || !e.shiftKey || e.altKey) return true
+    const key = e.code === 'KeyP' ? 'p' : e.code === 'KeyK' ? 'k' : e.key.toLowerCase()
     if ((key === 'c' && term?.hasSelection()) || key === 'v') {
       e.preventDefault()
       if (key === 'c') copy()
       else paste()
       return false
     }
+    if ((key === 'p' && onpick) || (key === 'k' && onkeep)) {
+      e.preventDefault()
+      if (key === 'p') onpick?.()
+      else onkeep?.(selection())
+      return false
+    }
+    return true
+  }
+
+  /**
+   * A short name before Tab. Never inside a full-screen program
+   * (vim, less: the alternate screen), whose Tab is its own.
+   */
+  function expand(e: KeyboardEvent): boolean {
+    if (!onexpand || !term || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey) return false
+    if (term.buffer.active.type !== 'normal') return false
+    const word = typed.word()
+    if (!word || !onexpand(word)) return false
+    e.preventDefault()
     return true
   }
 
@@ -190,6 +233,13 @@
     const f = new FitAddon()
     t.loadAddon(f)
     t.attachCustomKeyEventHandler(clipboardKeys)
+    const tell = () => onword?.(t.buffer.active.type === 'normal' ? typed.word() : '')
+    t.onData((data) => {
+      typed.feed(data)
+      tell()
+    })
+    // The echo moves the cursor a moment after the key: the list follows it.
+    t.onCursorMove(tell)
     t.open(host)
     keepCellColors(t)
     paintCursor()
@@ -279,6 +329,42 @@
   export function focus() {
     term?.focus()
   }
+
+  /** The selected text, '' when nothing is selected. */
+  export function selection(): string {
+    return term?.hasSelection() ? term.getSelection() : ''
+  }
+
+  /**
+   * Where the cell n columns left of the cursor is, in pixels from the
+   * terminal's box (.screen in TerminalApp): its left, its bottom, its height.
+   */
+  export function cursorAt(n = 0): { x: number; y: number; h: number } | null {
+    const screen = term?.element?.querySelector<HTMLElement>('.xterm-screen')
+    const box = host?.offsetParent
+    if (!term || !screen || !box) return null
+    const r = screen.getBoundingClientRect()
+    const b = box.getBoundingClientRect()
+    const w = r.width / term.cols
+    const h = r.height / term.rows
+    const col = Math.max(0, term.buffer.active.cursorX - n)
+    const y = r.top - b.top + (term.buffer.active.cursorY + 1) * h
+    return { x: r.left - b.left + col * w, y, h }
+  }
+
+  /** Erases the n characters typed just before the cursor, as Backspace would. */
+  export function erase(n: number) {
+    if (n > 0) term?.input('\x7f'.repeat(n))
+  }
+
+  /**
+   * Types text at the prompt as a paste: a shell with bracketed paste (bash
+   * 5.1+, zsh) then holds even a multi-line command until Enter.
+   */
+  export function type(text: string) {
+    term?.paste(text)
+    term?.focus()
+  }
 </script>
 
 <div dir="ltr" class="host" class:hidden={!active} bind:this={host}></div>
@@ -293,10 +379,24 @@
       { label: i18n.terminal.paste, run: paste },
       null,
       { label: i18n.terminal.selectAll, run: () => term?.selectAll() },
+      ...(onpick && onkeep
+        ? [
+            null,
+            { label: i18n.snippets.pickMenu, keys: 'Ctrl+Shift+P', run: onpick },
+            {
+              label: i18n.snippets.keepMenu,
+              keys: 'Ctrl+Shift+K',
+              run: () => onkeep(selection()),
+            },
+          ]
+        : []),
     ]}
     onclose={() => {
       menu = null
-      term?.focus()
+      // The picker takes the focus when an item opened it.
+      requestAnimationFrame(() => {
+        if (!document.querySelector('.snippet-palette')) term?.focus()
+      })
     }}
   />
 {/if}
