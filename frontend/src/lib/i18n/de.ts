@@ -51,6 +51,11 @@ const de = {
       more: (n: number) => `+${n} weitere`,
       none: 'Keine Datenträger gelesen',
     },
+    memory: {
+      almostFull: 'Fast voll',
+      filling: 'Füllt sich',
+      of: (used: string, total: string) => `${used} von ${total}`,
+    },
     services: {
       running: 'laufen',
       allRunning: 'Alle laufen',
@@ -82,6 +87,8 @@ const de = {
       'Kleine Live-Ansichten auf dem Schreibtisch dieses Servers, hinter deinen Fenstern. Jeder Server hat seine eigenen.',
     about: {
       disk: 'Wie voll jeder Datenträger ist, so wie der Monitor ihn liest. Wird orange, wenn die Warnschwelle für Datenträger aus den Einstellungen näher rückt, und rot, wenn sie überschritten ist.',
+      memory:
+        'Wie viel Arbeitsspeicher belegt, als Cache gehalten und frei ist, dazu der Swap, aus der Abfrage, die die Menüleiste ohnehin macht. Wird orange ab der RAM-Warnschwelle aus den Einstellungen und rot ab 95 %.',
       services:
         'Wie viele Dienste laufen und welche fehlgeschlagen sind oder ständig neu starten. Wird einmal pro Minute gelesen, während Davish im Vordergrund ist.',
       docker:
@@ -1223,7 +1230,7 @@ const de = {
         ],
         keys: [],
         runs: [
-          'Monitor und Datenträger: dieselbe Abfrage wie Monitor und die Menüleiste, ohne zusätzlichen Befehl',
+          'Monitor, Datenträger und RAM: dieselbe Abfrage wie Monitor und die Menüleiste, ohne zusätzlichen Befehl',
           'Docker und Dienste: eine Liste, nur lesend (docker ps, systemctl list-units), einmal pro Minute, solange Davish im Vordergrund ist, und erneut, wenn du zurückkommst; nie ein sudo-Passwort',
         ],
       },

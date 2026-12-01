@@ -40,6 +40,11 @@ const en = {
       more: (n: number) => `+${n} more`,
       none: 'No disks read',
     },
+    memory: {
+      almostFull: 'Almost full',
+      filling: 'Filling up',
+      of: (used: string, total: string) => `${used} of ${total}`,
+    },
     services: {
       running: 'running',
       allRunning: 'All running',
@@ -71,6 +76,8 @@ const en = {
       'Small live views that sit on the desktop of this server, behind your windows. Each server has its own.',
     about: {
       disk: 'How full each disk is, as the Monitor reads it. Turns amber and red as the disk alert threshold in Settings is near and passed.',
+      memory:
+        'How much memory is used, held as cache and free, and swap, from the reading the menu bar already takes. Turns amber at the memory alert threshold in Settings and red from 95%.',
       services:
         'How many services run, and which ones failed or keep restarting. Read once a minute while Davish is in front.',
       docker:
@@ -1185,7 +1192,7 @@ const en = {
         ],
         keys: [],
         runs: [
-          'Monitor and Disk: the same reading as Monitor and the menu bar, with no command added',
+          'Monitor, Disk and RAM: the same reading as Monitor and the menu bar, with no command added',
           'Docker and Services: one read-only list (docker ps, systemctl list-units) a minute while Davish is in front and again when you come back, never a sudo password',
         ],
       },
