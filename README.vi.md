@@ -174,9 +174,9 @@ Xem [CHANGELOG.md](CHANGELOG.md).
 
 Davish là phần mềm tự do theo [GNU General Public License v3.0](LICENSE). Đóng góp code cần ký [Thỏa thuận đóng góp (CLA)](CLA.md), xem [CONTRIBUTING.md](CONTRIBUTING.md). Tên và logo Davish không nằm trong giấy phép: xem [TRADEMARKS.md](TRADEMARKS.md).
 
-## Chính sách ký số
+## Ký số và quyền riêng tư
 
-Free code signing for the Windows builds is provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org). Vai trò trong nhóm, những file được ký và những gì Davish gửi ra mạng: [CODE_SIGNING.md](CODE_SIGNING.md) (tiếng Anh).
+Bản Windows và macOS hiện chưa được ký số, nên hệ điều hành sẽ cảnh báo lần đầu mở (xem phần Cài đặt ở trên). Bản phát hành chỉ được build bởi GitHub Actions từ repo này, và bộ tự cập nhật kiểm tra danh sách checksum có chữ ký trước khi cài. Davish không gửi telemetry: [CODE_SIGNING.md](CODE_SIGNING.md).
 
 Nếu davish giúp bạn tiết kiệm thời gian, một ⭐ trên GitHub sẽ giúp rất nhiều!
 
