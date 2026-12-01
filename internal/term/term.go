@@ -78,7 +78,13 @@ type Service struct {
 type session struct {
 	serverID string
 	ssh      *ssh.Session
-	stdin    io.WriteCloser
+
+	// writeMu serializes writes to stdin. Each Wails call runs on its own
+	// goroutine, and x/crypto/ssh builds every data packet of a channel in
+	// one shared buffer: two keys written at once could send a corrupt
+	// packet, and the server then drops the whole connection.
+	writeMu sync.Mutex
+	stdin   io.WriteCloser
 }
 
 // New creates the service; call Close on shutdown.
@@ -296,7 +302,10 @@ func (s *Service) Write(id, data string) error {
 	if err != nil {
 		return err
 	}
-	if _, err := io.WriteString(sess.stdin, data); err != nil {
+	sess.writeMu.Lock()
+	_, err = io.WriteString(sess.stdin, data)
+	sess.writeMu.Unlock()
+	if err != nil {
 		return apperr.Wrap(apperr.TermClosed, "terminal session is closed", err)
 	}
 	return nil
