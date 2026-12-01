@@ -29,6 +29,7 @@ import (
 	"davish/internal/git"
 	"davish/internal/lock"
 	"davish/internal/logs"
+	"davish/internal/media"
 	"davish/internal/nginx"
 	"davish/internal/packages"
 	"davish/internal/ports"
@@ -60,6 +61,7 @@ type App struct {
 	terms     *term.Service
 	sysmon    *sysmon.Service
 	files     *fs.Service
+	media     *media.Server
 	transfers *transfer.Service
 	audit     *audit.Log
 	shortcuts *shortcut.Service
@@ -125,6 +127,7 @@ func New(version string) (*App, error) {
 	runner := audit.NewRunner(a.conns, a.audit)
 	runner.LogTo(log)
 	a.files = fs.New(a.conns, runner, log)
+	a.media = media.New(a.conns, a.lock, log)
 	// The emitter passes it every event, so it forgets a password when the
 	// session ends.
 	a.sudo = sudo.New(runner)
@@ -216,9 +219,13 @@ func ErrorFormatter(a *App) func(error) any {
 type emitter struct{ a *App }
 
 func (e emitter) Emit(name string, payload any) {
-	// A dropped connection or a locked app wipes sudo passwords.
+	// A dropped connection or a locked app wipes sudo passwords and the
+	// Viewer's media tokens.
 	if e.a.sudo != nil {
 		e.a.sudo.Observe(name, payload)
+	}
+	if e.a.media != nil {
+		e.a.media.Observe(name, payload)
 	}
 	if ctx := e.a.wails.Load(); ctx != nil {
 		runtime.EventsEmit(*ctx, name, payload)

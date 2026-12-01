@@ -566,6 +566,14 @@ export function LogsStop(arg1) {
   return window['go']['app']['App']['LogsStop'](arg1);
 }
 
+export function MediaRelease(arg1) {
+  return window['go']['app']['App']['MediaRelease'](arg1);
+}
+
+export function MediaURL(arg1, arg2) {
+  return window['go']['app']['App']['MediaURL'](arg1, arg2);
+}
+
 export function MonitorGPUProcesses(arg1) {
   return window['go']['app']['App']['MonitorGPUProcesses'](arg1);
 }
