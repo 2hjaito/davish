@@ -42,7 +42,7 @@ Không cài gì lên server.
 **Trên server**
 
 - [Terminal](FEATURES.vi.md#terminal): nhiều tab, vẽ bằng GPU, bảng màu, prompt powerline tùy chọn
-- [Lệnh hay dùng](FEATURES.vi.md#lệnh-hay-dùng): lệnh hay gõ, một cú bấm là gõ sẵn vào Terminal
+- [Lệnh hay dùng](FEATURES.vi.md#lệnh-hay-dùng): lệnh hay gõ, một cú bấm là gõ sẵn vào Terminal, hoặc gõ `;` ngay trên dòng lệnh để chọn
 - [Nhật ký lệnh](FEATURES.vi.md#nhật-ký-lệnh): mọi lệnh Davish đã chạy, xuất thành script chạy lại các thay đổi qua ssh
 - [Files](FEATURES.vi.md#files): SFTP kiểu Finder, kéo thả, copy giữa server, tìm theo tên và nội dung trên server, giữ chuột trên file để mở vòng thao tác
 - [Editor](FEATURES.vi.md#editor): CodeMirror, lưu atomic, có sao lưu, tùy chỉnh được

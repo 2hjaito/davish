@@ -20,6 +20,14 @@ Lưu các lệnh hay gõ kèm tên, cho một server hoặc mọi server. Một 
 
 <img src="assets/screenshots/snippets.jpg" alt="Lệnh hay dùng" width="100%">
 
+Lệnh hay dùng còn dùng được ngay trong Terminal:
+
+- **Gõ `;` trên dòng lệnh** là các lệnh đã lưu hiện ngay cạnh con trỏ. Gõ tiếp để lọc theo tên tắt hoặc tên, chọn bằng ↑↓, rồi Tab hoặc Enter để gõ lệnh vào dòng lệnh, chưa chạy. Đặt cho lệnh một **tên tắt** như `dv-log` thì `;dv-log` rồi Tab là xong. Esc đóng danh sách; khi danh sách đóng, mọi phím vào shell như thường. Tắt được trong Cài đặt → Terminal.
+- **⌘⇧P** (`Ctrl+Shift+P` trên Windows và Linux) mở ô tìm trong các lệnh đã lưu của server; **⌘⇧K** lưu đoạn đang chọn trong Terminal thành lệnh mới. Cả hai cũng có trong menu Terminal và, ngoài macOS, trong menu chuột phải.
+- **Nhãn** (Docker, Deploy…) để nhóm và lọc lệnh. **`{{biến}}`** như `docker logs -f {{container}}` được hỏi giá trị trước khi gõ; giá trị gõ nguyên văn, không thêm dấu nháy, và giá trị của biến có tên như mật khẩu không bao giờ được nhớ.
+
+<img src="assets/screenshots/terminal-snippets.jpg" alt="Gõ ; trong Terminal hiện các lệnh đã lưu cạnh con trỏ" width="100%">
+
 ## Nhật ký lệnh
 
 Mọi lệnh Davish đã chạy trên server, kèm exit code và thời gian chạy; dòng nào cũng gõ lại được vào Terminal hoặc lưu thành lệnh hay dùng. **Chỉ lệnh thay đổi server** (bật sẵn) ẩn lệnh đọc và polling, chỉ còn những gì các thao tác đã thay đổi. **Xuất script…** biến các lệnh được tick thành một bash script chạy lại chúng, mỗi lệnh qua một `ssh -t` riêng để sudo và các câu hỏi khác vẫn hỏi được: mỗi server một khối, trên mỗi dòng ghi giờ và app, sudo của Davish được viết lại thành `sudo` thường (không bao giờ có mật khẩu), còn nội dung gửi qua stdin (ví dụ file ghi bằng root) chỉ để lại comment vì không được lưu. Lệnh lỗi không được xuất trừ khi bạn chọn kèm. Sao chép hoặc lưu thành file chạy được; hộp xuất không chạy gì cả. Thao tác qua SFTP (lưu, đổi tên, upload) không có trong nhật ký.

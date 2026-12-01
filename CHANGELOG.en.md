@@ -4,7 +4,11 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Added
+- **Saved commands in Terminal** (#361): type `;` at the prompt and your saved commands show up next to the cursor; keep typing to filter, pick with ↑↓, and Tab or Enter types the command at the prompt without running it. A saved command can have a short name (`;dv-log` then Tab), tags to group and filter by, and `{{placeholders}}` that are asked for before the command is typed. ⌘⇧P / `Ctrl+Shift+P` searches the saved commands from Terminal and ⌘⇧K / `Ctrl+Shift+K` saves the selected text as one; both are in the Terminal menu too. The `;` list can be turned off in Settings → Terminal.
+
 ### Fixed
+- **Terminal dropped the whole connection now and then while typing**: two keys sent at the same moment (fast typing, a paste right after a key) could reach the SSH library together, and its channel builds every packet in one shared buffer, so the server got a broken packet and closed the connection, taking every tab and Monitor with it. Writes to a terminal now go one at a time and in order.
 - Settings → Terminal → Color scheme now says when the Davish scheme is drawn on a solid background because GPU acceleration or Solid background is on, and how to get the glass look back. Before, choosing Davish again after another scheme looked wrong when GPU acceleration was on.
 - All servers → Run a command… showed no output (#352): each server's tab ended with its exit code, but the area under the command stayed empty. Since All servers moved onto the Docker layout, the run sat in a page that does not stretch what it holds, so its terminal was 0 pixels tall. The terminal fills the window again.
 - Pasting into the Terminal on Linux did nothing (#346): **Paste** in the right-click menu and `Ctrl+Shift+V` failed with `NotAllowedError`, because WebKitGTK does not let the page read the clipboard. The Terminal now reads and writes the clipboard through the app, as the other apps already did. Not tried yet on Linux itself.

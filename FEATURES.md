@@ -20,6 +20,14 @@ Keep the commands you type often, each with a name, for one server or every serv
 
 <img src="assets/screenshots/en/snippets.jpg" alt="Saved commands" width="100%">
 
+Saved commands also work without leaving Terminal:
+
+- **Type `;` at the prompt** and your saved commands show up next to the cursor. Keep typing to filter by short name or name, pick with ↑↓, then Tab or Enter types the command at the prompt, not run. Give a command a **short name** such as `dv-log` and `;dv-log` then Tab gets you there in one go. Esc closes the list; when it is closed, every key goes to the shell as usual. Turn it off in Settings → Terminal.
+- **⌘⇧P** (`Ctrl+Shift+P` on Windows and Linux) opens a search over the server's saved commands; **⌘⇧K** saves the text selected in Terminal as a new command. Both are also in the Terminal menu and, outside macOS, in the right-click menu.
+- **Tags** (Docker, Deploy…) group commands and filter the list. **`{{placeholders}}`** such as `docker logs -f {{container}}` are asked for before the command is typed; values are typed as they are, without quotes, and a value whose name looks like a password is never remembered.
+
+<img src="assets/screenshots/en/terminal-snippets.jpg" alt="Typing ; in Terminal lists saved commands next to the cursor" width="100%">
+
 ## Command log
 
 Every command Davish ran on a server, with its exit code and how long it took; any line can be typed into Terminal again or saved as a command. **Changes only** (on by default) hides the reads and polling, leaving what an action changed. **Export script…** turns the ticked commands into a bash script that runs them again, each over its own `ssh -t` so sudo and other prompts can ask: one block per server, the time and app above each line, Davish's sudo written as a plain `sudo` (never a password), and content sent on stdin, such as a file written as root, left as a comment because it is not recorded. Failed commands stay out unless you include them. Copy it or save it as an executable file; nothing runs from the dialog. What went through SFTP (saving, renaming, uploading) is not in the log.

@@ -42,7 +42,7 @@ Nothing to install on the server.
 **On the server**
 
 - [Terminal](FEATURES.md#terminal): tabs, GPU rendering, color schemes, an optional powerline prompt
-- [Saved commands](FEATURES.md#saved-commands): your frequent commands, typed into Terminal in one click
+- [Saved commands](FEATURES.md#saved-commands): your frequent commands, typed into Terminal in one click, or type `;` at the prompt to pick one
 - [Command log](FEATURES.md#command-log): every command Davish ran, exported as a script that runs the changes again over ssh
 - [Files](FEATURES.md#files): Finder-style SFTP, drag and drop, copy between servers, search names and contents on the server, hold a file for a ring of actions
 - [Editor](FEATURES.md#editor): CodeMirror with atomic saves, backups and options

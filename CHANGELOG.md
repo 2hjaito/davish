@@ -4,7 +4,11 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ## [Unreleased]
 
+### Thêm
+- **Lệnh hay dùng ngay trong Terminal** (#361): gõ `;` trên dòng lệnh là các lệnh đã lưu hiện cạnh con trỏ; gõ tiếp để lọc, chọn bằng ↑↓, Tab hoặc Enter gõ lệnh vào dòng lệnh mà không chạy. Lệnh đã lưu có thể có tên tắt (`;dv-log` rồi Tab), nhãn để nhóm và lọc, và `{{biến}}` được hỏi giá trị trước khi gõ. ⌘⇧P / `Ctrl+Shift+P` tìm lệnh đã lưu ngay từ Terminal, ⌘⇧K / `Ctrl+Shift+K` lưu đoạn đang chọn thành lệnh; cả hai cũng có trong menu Terminal. Danh sách khi gõ `;` tắt được trong Cài đặt → Terminal.
+
 ### Sửa
+- **Terminal thỉnh thoảng làm rớt cả kết nối khi đang gõ**: hai phím gửi cùng một lúc (gõ nhanh, dán ngay sau một phím) có thể tới thư viện SSH cùng lúc, mà kênh của nó dựng mọi gói tin trong một bộ đệm dùng chung, nên server nhận gói hỏng và cắt kết nối, kéo theo mọi tab và Monitor. Giờ dữ liệu gửi vào terminal đi lần lượt, đúng thứ tự.
 - Cài đặt → Terminal → Bảng màu giờ nói rõ khi bảng màu Davish đang vẽ trên nền đặc vì Tăng tốc GPU hoặc Nền đặc đang bật, và cách lấy lại kính mờ. Trước đây, chọn lại Davish sau một bảng màu khác trông như sai khi đang bật tăng tốc GPU.
 - Tất cả server → Chạy lệnh… không hiện kết quả (#352): tab của mỗi server kết thúc với mã thoát, nhưng phần bên dưới lệnh vẫn trống. Từ khi Tất cả server chuyển sang bố cục giống Docker, phần chạy lệnh nằm trong một trang không kéo giãn nội dung bên trong, nên terminal của nó cao 0 pixel. Giờ terminal lại chiếm hết cửa sổ.
 - Dán vào Terminal trên Linux không có tác dụng (#346): **Dán** trong menu chuột phải và `Ctrl+Shift+V` đều báo lỗi `NotAllowedError`, vì WebKitGTK không cho trang đọc clipboard. Giờ Terminal đọc và ghi clipboard qua chính app, như các app khác vẫn làm. Chưa thử trên Linux thật.
