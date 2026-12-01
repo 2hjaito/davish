@@ -1,0 +1,85 @@
+//go:build !windows
+
+package term
+
+import (
+	"errors"
+	"os"
+	"os/exec"
+	"runtime"
+	"syscall"
+
+	"github.com/creack/pty"
+)
+
+// localShell is the user's login shell. An app opened from the Finder or a
+// desktop menu may have no $SHELL; then the system's usual one.
+func localShell() (string, []string) {
+	if sh := os.Getenv("SHELL"); sh != "" {
+		if _, err := os.Stat(sh); err == nil { //nolint:gosec // the user's own $SHELL, run as the user
+			return sh, []string{"-l"}
+		}
+	}
+	for _, sh := range fallbackShells() {
+		if _, err := os.Stat(sh); err == nil {
+			return sh, []string{"-l"}
+		}
+	}
+	return "/bin/sh", nil
+}
+
+func fallbackShells() []string {
+	if runtime.GOOS == "darwin" {
+		return []string{"/bin/zsh", "/bin/bash"}
+	}
+	return []string{"/bin/bash"}
+}
+
+type unixProc struct {
+	cmd *exec.Cmd
+	pty *os.File
+}
+
+func startLocal(name string, args []string, dir string, cols, rows int) (localProc, error) {
+	cmd := exec.Command(name, args...) //nolint:gosec // the user's own shell on their own computer
+	cmd.Dir = dir
+	cmd.Env = append(os.Environ(), "TERM=xterm-256color", "COLORTERM=truecolor")
+	f, err := pty.StartWithSize(cmd, &pty.Winsize{Rows: uint16(rows), Cols: uint16(cols)}) //nolint:gosec // checkSize keeps both within 1..1000
+	if err != nil {
+		return nil, err
+	}
+	return &unixProc{cmd: cmd, pty: f}, nil
+}
+
+func (p *unixProc) Read(b []byte) (int, error) { return p.pty.Read(b) }
+
+func (p *unixProc) Write(b []byte) (int, error) { return p.pty.Write(b) }
+
+func (p *unixProc) resize(cols, rows int) error {
+	return pty.Setsize(p.pty, &pty.Winsize{Rows: uint16(rows), Cols: uint16(cols)}) //nolint:gosec // checked by checkSize
+}
+
+// close hangs up as a closed terminal window does: SIGHUP to the shell,
+// then the PTY closes, which ends whatever still reads from it.
+func (p *unixProc) close() {
+	if p.cmd.Process != nil {
+		p.cmd.Process.Signal(syscall.SIGHUP) //nolint:errcheck,gosec // it may have ended already
+	}
+	p.pty.Close() //nolint:errcheck,gosec // once, through localControl
+}
+
+func (p *unixProc) wait() int {
+	err := p.cmd.Wait()
+	if err == nil {
+		return 0
+	}
+	var ee *exec.ExitError
+	if !errors.As(err, &ee) {
+		return -1
+	}
+	// Killed by a signal: report it as shells do, 128 + the signal.
+	if st, ok := ee.Sys().(syscall.WaitStatus); ok && st.Signaled() {
+		return 128 + int(st.Signal())
+	}
+	return ee.ExitCode()
+}

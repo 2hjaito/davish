@@ -1016,6 +1016,7 @@ const vi = {
       terminal: {
         does: 'Shell trên server qua SSH, nhiều tab, copy/dán, prompt powerline tùy chọn.',
         actions: [
+          'Tab trên máy này (nút +): shell của bạn trên chính máy đang chạy Davish, không qua SSH',
           'Tab mới bằng nút +',
           'Nút thư mục mở thư mục đang đứng trong Files',
           'Kéo thư mục từ Files vào để cd',
@@ -1951,6 +1952,9 @@ const vi = {
     openInFiles: 'Mở thư mục này trong Files',
     newTab: 'Tab mới',
     closeTab: 'Đóng tab',
+    localTab: 'Máy này',
+    newLocalTab: 'Tab trên máy này',
+    newServerTab: (name: string) => `Tab mới trên ${name}`,
     menu: 'Thao tác terminal',
     copy: 'Sao chép',
     paste: 'Dán',

@@ -1071,6 +1071,7 @@ const fr = {
       terminal: {
         does: 'Un shell sur le serveur via SSH, avec onglets, copier/coller et une invite powerline facultative.',
         actions: [
+          'Onglet sur cet ordinateur (bouton +) : votre propre shell sur la machine où tourne Davish, sans SSH',
           'Nouvel onglet avec le bouton +',
           'Le bouton dossier ouvre le dossier courant dans Fichiers',
           'Déposez un dossier depuis Fichiers pour y faire un cd',
@@ -2029,6 +2030,9 @@ const fr = {
     openInFiles: 'Ouvrir ce dossier dans Fichiers',
     newTab: 'Nouvel onglet',
     closeTab: 'Fermer l’onglet',
+    localTab: 'Cet ordinateur',
+    newLocalTab: 'Onglet sur cet ordinateur',
+    newServerTab: (name: string) => `Nouvel onglet sur ${name}`,
     menu: 'Actions du terminal',
     copy: 'Copier',
     paste: 'Coller',

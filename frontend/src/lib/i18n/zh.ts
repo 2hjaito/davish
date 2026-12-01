@@ -996,6 +996,7 @@ const zh = {
       terminal: {
         does: '通过 SSH 在服务器上使用的 shell，支持多标签、复制粘贴和可选的 powerline 提示符。',
         actions: [
+          '本机标签页（+ 按钮）：在运行 Davish 的这台电脑上打开你自己的 shell，不经过 SSH',
           '用 + 按钮新建标签',
           '文件夹按钮在文件中打开当前目录',
           '从文件中拖入文件夹即可 cd 进去',
@@ -1915,6 +1916,9 @@ const zh = {
     openInFiles: '在文件中打开这个文件夹',
     newTab: '新建标签',
     closeTab: '关闭标签',
+    localTab: '本机',
+    newLocalTab: '本机标签页',
+    newServerTab: (name: string) => `在 ${name} 上新建标签页`,
     menu: '终端操作',
     copy: '复制',
     paste: '粘贴',

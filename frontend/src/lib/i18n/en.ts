@@ -1033,6 +1033,7 @@ const en = {
       terminal: {
         does: 'A shell on the server over SSH, with tabs, copy/paste and an optional powerline prompt.',
         actions: [
+          'Tab on this computer (the + button): your own shell on the machine running Davish, no SSH',
           'New tab with the + button',
           'The folder button opens the current folder in Files',
           'Drop a folder from Files to cd into it',
@@ -1976,6 +1977,9 @@ const en = {
     openInFiles: 'Open this folder in Files',
     newTab: 'New tab',
     closeTab: 'Close tab',
+    localTab: 'This computer',
+    newLocalTab: 'Tab on This Computer',
+    newServerTab: (name: string) => `New Tab on ${name}`,
     menu: 'Terminal actions',
     copy: 'Copy',
     paste: 'Paste',

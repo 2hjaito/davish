@@ -1058,6 +1058,7 @@ const es = {
       terminal: {
         does: 'Una shell en el servidor por SSH, con pestañas, copiar/pegar y un prompt powerline opcional.',
         actions: [
+          'Pestaña en este equipo (botón +): tu propia shell en el equipo donde corre Davish, sin SSH',
           'Nueva pestaña con el botón +',
           'El botón de carpeta abre la carpeta actual en Archivos',
           'Suelta una carpeta desde Archivos para hacer cd en ella',
@@ -2010,6 +2011,9 @@ const es = {
     openInFiles: 'Abrir esta carpeta en Archivos',
     newTab: 'Nueva pestaña',
     closeTab: 'Cerrar pestaña',
+    localTab: 'Este equipo',
+    newLocalTab: 'Pestaña en este equipo',
+    newServerTab: (name: string) => `Nueva pestaña en ${name}`,
     menu: 'Acciones de Terminal',
     copy: 'Copiar',
     paste: 'Pegar',

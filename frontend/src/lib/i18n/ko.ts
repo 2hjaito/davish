@@ -1035,6 +1035,7 @@ const ko = {
       terminal: {
         does: 'SSH로 연결한 서버의 셸입니다. 탭, 복사/붙여넣기, 선택 가능한 powerline 프롬프트를 제공합니다.',
         actions: [
+          '이 컴퓨터 탭(+ 버튼): Davish가 실행 중인 컴퓨터에서 SSH 없이 여는 내 셸',
           '+ 버튼으로 새 탭 열기',
           '폴더 버튼으로 현재 폴더를 파일 탐색기에서 열기',
           '파일 탐색기의 폴더를 끌어다 놓으면 그 폴더로 cd',
@@ -1977,6 +1978,9 @@ const ko = {
     openInFiles: '이 폴더를 파일 탐색기에서 열기',
     newTab: '새 탭',
     closeTab: '탭 닫기',
+    localTab: '이 컴퓨터',
+    newLocalTab: '이 컴퓨터에서 탭 열기',
+    newServerTab: (name: string) => `${name}에서 새 탭`,
     menu: '터미널 작업',
     copy: '복사',
     paste: '붙여넣기',

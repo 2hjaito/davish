@@ -1071,6 +1071,7 @@ const de = {
       terminal: {
         does: 'Eine Shell auf dem Server über SSH, mit Tabs, Kopieren/Einfügen und optionalem Powerline-Prompt.',
         actions: [
+          'Tab auf diesem Computer (Schaltfläche +): deine eigene Shell auf dem Rechner, auf dem Davish läuft, ohne SSH',
           'Neuer Tab mit der Schaltfläche +',
           'Die Ordner-Schaltfläche öffnet den aktuellen Ordner in Dateien',
           'Ziehe einen Ordner aus Dateien hierher, um mit cd hineinzuwechseln',
@@ -2033,6 +2034,9 @@ const de = {
     openInFiles: 'Diesen Ordner in Dateien öffnen',
     newTab: 'Neuer Tab',
     closeTab: 'Tab schließen',
+    localTab: 'Dieser Computer',
+    newLocalTab: 'Tab auf diesem Computer',
+    newServerTab: (name: string) => `Neuer Tab auf ${name}`,
     menu: 'Terminal-Aktionen',
     copy: 'Kopieren',
     paste: 'Einfügen',
