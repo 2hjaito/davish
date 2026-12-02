@@ -83,6 +83,14 @@ func Rate(serverID string, prev, cur Snapshot) Tick {
 		Ifaces:    make([]NetRate, 0, len(cur.Ifaces)),
 		Disks:     make([]DiskRate, 0, len(cur.Disks)),
 	}
+	// The frontend reads every list as an array: a reading with no GPU, such
+	// as this computer's (internal/localmon), must send [] and not null.
+	if t.GPUs == nil {
+		t.GPUs = []GPU{}
+	}
+	if t.Mounts == nil {
+		t.Mounts = []Mount{}
+	}
 	t.CPU, t.CPUSplit = cpuBusy(prev.CPU, cur.CPU)
 	for i, c := range cur.Cores {
 		if i < len(prev.Cores) {

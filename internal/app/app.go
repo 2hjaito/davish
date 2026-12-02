@@ -27,6 +27,7 @@ import (
 	"davish/internal/fleet"
 	"davish/internal/fs"
 	"davish/internal/git"
+	"davish/internal/localmon"
 	"davish/internal/lock"
 	"davish/internal/logs"
 	"davish/internal/nginx"
@@ -120,7 +121,7 @@ func New(version string) (*App, error) {
 	hostKeys := conn.NewHostKeys(filepath.Join(dir, "known_hosts"))
 	a.conns = conn.NewManager(a.store, a.secrets, hostKeys, emitter{a}, log, conn.Options{})
 	a.terms = term.New(a.conns, emitter{a}, log)
-	a.sysmon = sysmon.New(a.conns, emitter{a}, log, sysmon.Options{})
+	a.sysmon = sysmon.New(a.conns, emitter{a}, log, sysmon.Options{Local: localmon.New()})
 	a.audit = audit.New(emitter{a})
 	runner := audit.NewRunner(a.conns, a.audit)
 	runner.LogTo(log)

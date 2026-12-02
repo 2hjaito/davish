@@ -325,12 +325,13 @@
 
   {#if servers.ready && servers.list.length > 0}
     <DesktopIcons />
-    {#if settings.knobs.widgets && widgets.of(serverID).length > 0}
-      <!-- Loaded once the desktop has a widget, so it is not in the first bundle. -->
-      {#await import('./WidgetLayer.svelte') then m}
-        <m.default onopen={(id) => openApp(id)} />
-      {/await}
-    {/if}
+  {/if}
+  <!-- Before the first server, the layer shows this computer's Monitor (ADR 0037). -->
+  {#if servers.ready && settings.knobs.widgets && (servers.list.length === 0 || widgets.of(serverID).length > 0)}
+    <!-- Loaded once the desktop has a widget, so it is not in the first bundle. -->
+    {#await import('./WidgetLayer.svelte') then m}
+      <m.default onopen={(id) => openApp(id)} />
+    {/await}
   {/if}
 
   {#if wm.snapPreview}

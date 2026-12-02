@@ -165,6 +165,9 @@ export function statView(id: StatId, s: Sample): StatView | null {
       }
     }
     case 'io':
+      // No disk counted, as on this computer under macOS or a server
+      // without /sys/block: a steady 0 B/s would read as an idle disk.
+      if (s.disks.length === 0) return null
       return {
         id,
         label: m.names.io,

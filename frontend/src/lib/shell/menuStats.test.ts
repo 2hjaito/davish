@@ -19,6 +19,11 @@ describe('statViews', () => {
     expect(ids).toContain('uptime')
   })
 
+  it('skips disk I/O when no disk is counted', () => {
+    expect(statViews(['io'], sample({ disks: [] }))).toEqual([])
+    expect(statViews(['io'], sample()).map((v) => v.id)).toEqual(['io'])
+  })
+
   it('shows GPU by default once the server has one', () => {
     const gpu = { index: 0, name: 'L4', util: 40, memUsed: 1, memTotal: 2, temp: 50, power: 30 }
     const ids = statViews(DEFAULT_STATS, sample({ gpus: [gpu] })).map((v) => v.id)

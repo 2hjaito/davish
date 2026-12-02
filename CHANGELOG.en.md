@@ -4,6 +4,12 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Added
+- **This computer's numbers before a server is connected** (#287): while no server is connected, the menu bar shows the CPU, RAM, disk and network of the computer running Davish, marked **This computer**; before your first server, the desktop shows a Monitor widget of it beside the welcome card. Davish only reads the counters the system already keeps (`/proc` on Linux, Mach and sysctl on macOS, the Windows API on Windows): no command runs and the numbers go nowhere. Disk read and write speed is not there yet on macOS.
+
+### Fixed
+- The menu bar no longer shows a steady "0 B/s" disk speed on a server where no disk is counted (no `/sys/block`); that reading is left out instead.
+
 ## [1.15.4] - 2026-12-02
 
 ### Added
