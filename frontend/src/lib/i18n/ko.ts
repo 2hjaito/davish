@@ -945,6 +945,8 @@ const ko = {
   },
   menubar: {
     label: '기본 메뉴',
+    local: '이 컴퓨터',
+    localTitle: '이 컴퓨터의 수치입니다. 서버에 연결하면 그 서버의 수치가 표시됩니다.',
     system: '시스템 메뉴',
     menus: { file: '파일', view: '보기', go: '이동', window: '창', help: '도움말' },
     cpu: 'CPU',
@@ -1203,6 +1205,7 @@ const ko = {
           '이 갤러리나 보기 → 위젯 추가에서 위젯 추가',
           '위젯을 0.5초 동안 누르거나 보기 → 위젯 편집을 선택한 뒤, 빈 위치로 끌거나, 크기를 작게 또는 중간으로 바꾸거나, 제거(Esc 또는 완료로 종료)',
           '설정 → 성능 또는 가벼움 프리셋으로 모두 끄기',
+          '첫 서버를 추가하기 전에는 바탕화면에 이 컴퓨터의 모니터 위젯이, 메뉴 막대에 이 컴퓨터의 수치가 ‘이 컴퓨터’ 표시와 함께 나타납니다',
         ],
         keys: [],
         runs: [
@@ -1771,6 +1774,8 @@ const ko = {
     groupPlaceholder: '예: my-amazing-app',
     groupHint: '그룹이 같은 서버는 모든 서버에서 함께 표시합니다.',
     color: '색상',
+    colorNone: '색상 없음',
+    colorCustom: '원하는 색상 선택',
     jump: '다른 서버를 거쳐 연결(ProxyJump)',
     jumpNone: '사용 안 함, 직접 연결',
     jumpHint: 'ssh의 ProxyJump처럼 점프 서버에 먼저 연결한 뒤 이 서버에 연결합니다.',

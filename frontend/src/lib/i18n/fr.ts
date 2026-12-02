@@ -978,6 +978,9 @@ const fr = {
   },
   menubar: {
     label: 'Menu principal',
+    local: 'Cet ordinateur',
+    localTitle:
+      'Ces chiffres sont ceux de cet ordinateur. Connectez un serveur pour voir les siens.',
     system: 'Menu Système',
     menus: { file: 'Fichier', view: 'Présentation', go: 'Aller', window: 'Fenêtre', help: 'Aide' },
     cpu: 'CPU',
@@ -1239,6 +1242,7 @@ const fr = {
           'Ajoutez un widget depuis cette galerie ou depuis Présentation → Ajouter un widget',
           'Maintenez un widget une demi-seconde, ou choisissez Présentation → Modifier les widgets, puis faites-en glisser un vers un emplacement libre, rendez-le petit ou moyen, ou retirez-le (Échap ou Terminé pour quitter)',
           'Désactivez-les tous dans Réglages → Performances, ou avec le préréglage Léger',
+          'Avant votre premier serveur, le bureau affiche un widget Moniteur de cet ordinateur et la barre des menus ses chiffres, marqués Cet ordinateur',
         ],
         keys: [],
         runs: [
@@ -1817,6 +1821,8 @@ const fr = {
     groupPlaceholder: 'p. ex. mon-app-geniale',
     groupHint: 'Les serveurs du même groupe sont listés ensemble dans Tous les serveurs.',
     color: 'Couleur',
+    colorNone: 'Aucune couleur',
+    colorCustom: 'Choisir une couleur',
     jump: 'Passer par un serveur (ProxyJump)',
     jumpNone: 'Non, se connecter directement',
     jumpHint:

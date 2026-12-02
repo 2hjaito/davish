@@ -6,6 +6,11 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ### Added
 - **View pictures from Files** (#356): double-clicking a PNG, JPEG, GIF, WebP, AVIF, BMP, ICO or SVG file now opens it in a Viewer window instead of the Editor's "binary file" message, and ← → go through the other pictures in the same folder. The app's own asset server reads the picture over SFTP at a link that names that one file; the link stops working when Davish locks, the server disconnects or the picture is closed, and nothing is written to disk. Video and audio will follow once tested on Windows and Linux.
+- **Server dialog: any color, and you can see which one is chosen** (#393): the chosen color has a check mark and a ring in its own color, "No color" is struck through, and the hex code of the color shows at the end of the row. A color wheel after the swatches opens the system color picker, for a color other than the six, as Settings → Appearance → Wallpaper color already did.
+- **This computer's numbers before a server is connected** (#287): while no server is connected, the menu bar shows the CPU, RAM, disk and network of the computer running Davish, marked **This computer**; before your first server, the desktop shows a Monitor widget of it beside the welcome card. Davish only reads the counters the system already keeps (`/proc` on Linux, Mach and sysctl on macOS, the Windows API on Windows): no command runs and the numbers go nowhere. Disk read and write speed is not there yet on macOS.
+
+### Fixed
+- The menu bar no longer shows a steady "0 B/s" disk speed on a server where no disk is counted (no `/sys/block`); that reading is left out instead.
 
 ## [1.15.4] - 2026-12-02
 

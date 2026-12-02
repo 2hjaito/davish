@@ -4,8 +4,13 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ## [Unreleased]
 
-### Added
+### Thêm
 - **Xem ảnh từ Files** (#356): bấm đúp vào file PNG, JPEG, GIF, WebP, AVIF, BMP, ICO hoặc SVG giờ mở ảnh trong cửa sổ Xem ảnh thay vì báo "file nhị phân" trong Editor, và ← → chuyển qua các ảnh khác trong cùng thư mục. Máy chủ asset của chính app đọc ảnh qua SFTP tại một liên kết chỉ tới đúng file đó; liên kết hết hiệu lực khi Davish khóa, server ngắt kết nối hoặc ảnh được đóng, và không có gì được ghi xuống đĩa. Video và âm thanh sẽ có sau khi thử trên Windows và Linux.
+- **Hộp thoại server: chọn màu bất kỳ, và thấy rõ màu nào đang chọn** (#393): màu đang chọn có dấu tích và một vòng viền cùng màu, "Không màu" có gạch chéo, và mã hex của màu hiện ở cuối hàng. Một vòng màu sau các ô màu mở bảng chọn màu của hệ thống, để chọn màu ngoài sáu màu có sẵn, như Cài đặt → Giao diện → Màu hình nền vẫn làm.
+- **Số liệu của máy này khi chưa có server** (#287): khi chưa có server nào kết nối, menu bar hiện CPU, RAM, ổ đĩa và mạng của chính máy đang chạy Davish, có nhãn **Máy này**; trước khi có server đầu tiên, desktop hiện widget Monitor của máy này cạnh trang chào. Davish chỉ đọc bộ đếm hệ điều hành vốn có (`/proc` trên Linux, Mach và sysctl trên macOS, Windows API trên Windows): không chạy lệnh, không gửi số liệu đi đâu. macOS chưa có tốc độ đọc/ghi ổ.
+
+### Sửa
+- Menu bar không còn hiện tốc độ đọc/ghi ổ "0 B/s" trên server không đếm được ổ nào (không có `/sys/block`); ô đó giờ được ẩn.
 
 ## [1.15.4] - 2026-12-02
 

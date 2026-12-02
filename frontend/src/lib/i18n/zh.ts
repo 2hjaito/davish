@@ -905,6 +905,8 @@ const zh = {
   },
   menubar: {
     label: '主菜单',
+    local: '本机',
+    localTitle: '这些是本机的数据。连接服务器即可查看该服务器的数据。',
     system: '系统菜单',
     menus: { file: '文件', view: '显示', go: '前往', window: '窗口', help: '帮助' },
     cpu: 'CPU',
@@ -1157,6 +1159,7 @@ const zh = {
           '从此图库或“显示 → 添加小组件”添加小组件',
           '按住小组件半秒，或选择“显示 → 编辑小组件”，然后拖到空位、改为小号或中号、或移除（按 Esc 或“完成”退出）',
           '在“设置 → 性能”中全部关闭，或使用“轻量”预设',
+          '添加第一台服务器之前，桌面显示本机的监控小组件，菜单栏显示本机的数据，并标注“本机”',
         ],
         keys: [],
         runs: [
@@ -1714,6 +1717,8 @@ const zh = {
     groupPlaceholder: '例如 my-amazing-app',
     groupHint: '同一分组的服务器会在“所有服务器”中排在一起。',
     color: '颜色',
+    colorNone: '无颜色',
+    colorCustom: '选择任意颜色',
     jump: '经由另一台服务器（ProxyJump）',
     jumpNone: '不，直接连接',
     jumpHint: '先连接跳板服务器，再连接这台，和 ssh 的 ProxyJump 一样。',

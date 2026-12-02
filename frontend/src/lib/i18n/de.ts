@@ -976,6 +976,9 @@ const de = {
   },
   menubar: {
     label: 'Hauptmenü',
+    local: 'Dieser Computer',
+    localTitle:
+      'Diese Werte stammen von diesem Computer. Verbinde einen Server, um seine zu sehen.',
     system: 'Systemmenü',
     menus: { file: 'Datei', view: 'Ansicht', go: 'Gehe zu', window: 'Fenster', help: 'Hilfe' },
     cpu: 'CPU',
@@ -1241,6 +1244,7 @@ const de = {
           'Füge ein Widget aus dieser Galerie oder über Ansicht → Widget hinzufügen hinzu',
           'Ein Widget eine halbe Sekunde gedrückt halten oder Ansicht → Widgets bearbeiten wählen, dann eines an einen freien Platz ziehen, klein oder mittel machen oder entfernen (Esc oder Fertig zum Beenden)',
           'Schalte alle in Einstellungen → Leistung aus oder mit der Voreinstellung „Leicht“',
+          'Vor deinem ersten Server zeigt der Schreibtisch ein Monitor-Widget dieses Computers und die Menüleiste seine Werte, markiert mit „Dieser Computer“',
         ],
         keys: [],
         runs: [
@@ -1820,6 +1824,8 @@ const de = {
     groupPlaceholder: 'z. B. my-amazing-app',
     groupHint: 'Server mit derselben Gruppe stehen in „Alle Server“ zusammen.',
     color: 'Farbe',
+    colorNone: 'Keine Farbe',
+    colorCustom: 'Beliebige Farbe wählen',
     jump: 'Über einen Server verbinden (ProxyJump)',
     jumpNone: 'Nein, direkt verbinden',
     jumpHint:

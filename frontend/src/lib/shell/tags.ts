@@ -2,9 +2,39 @@
 // wrong environment is harder to open by mistake. Pure helpers; the tint of
 // a tag is the server's own `color`.
 
+import { luminance } from '../wallpaperTone'
+
 export interface Tagged {
   tag?: string
   color?: string
+}
+
+/** The server dialog's swatches; '' is no color. Any other #rrggbb comes from its color wheel. */
+export const SERVER_COLORS: readonly string[] = [
+  '',
+  '#2f7de1',
+  '#16a067',
+  '#e08a12',
+  '#d6455a',
+  '#7a52d6',
+  '#6b7180',
+]
+
+/** Whether a server color is one of the swatches, ignoring case. */
+export function isSwatchColor(color: string): boolean {
+  return SERVER_COLORS.includes(color.toLowerCase())
+}
+
+/**
+ * Whether a mark drawn on this #rrggbb color should be dark. White, as on
+ * macOS, suits the swatches; only a color light enough to wash it out (pale
+ * yellow, pastels) takes a dark one.
+ */
+export function wantsDarkInk(color: string): boolean {
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(color)
+  if (!m) return false
+  const [r, g, b] = m.slice(1).map((h) => parseInt(h, 16)) as [number, number, number]
+  return luminance(r, g, b) > 0.4
 }
 
 /** One-click tags in the server dialog, colored from the dialog's palette. */

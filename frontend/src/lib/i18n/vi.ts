@@ -925,6 +925,8 @@ const vi = {
   },
   menubar: {
     label: 'Menu chính',
+    local: 'Máy này',
+    localTitle: 'Đây là số liệu của máy này. Kết nối một server để xem số liệu của server đó.',
     system: 'Menu hệ thống',
     menus: { file: 'Tệp', view: 'Xem', go: 'Đi tới', window: 'Cửa sổ', help: 'Trợ giúp' },
     cpu: 'CPU',
@@ -1180,6 +1182,7 @@ const vi = {
           'Thêm widget từ thư viện này hoặc từ Xem → Thêm widget',
           'Giữ một widget nửa giây, hoặc chọn Xem → Chỉnh sửa widget, rồi kéo widget tới chỗ trống, đổi cỡ nhỏ hoặc vừa, hoặc xóa (Esc hoặc Xong để thoát)',
           'Tắt hết trong Cài đặt → Hiệu năng, hoặc dùng mức Nhẹ',
+          'Trước khi có server đầu tiên, desktop hiện widget Monitor của máy này và menu bar hiện số liệu của máy này, có nhãn Máy này',
         ],
         keys: [],
         runs: [
@@ -1750,6 +1753,8 @@ const vi = {
     groupPlaceholder: 'ví dụ my-amazing-app',
     groupHint: 'Các server cùng nhóm được xếp chung trong Tất cả server.',
     color: 'Màu',
+    colorNone: 'Không màu',
+    colorCustom: 'Chọn màu bất kỳ',
     jump: 'Đi qua server (ProxyJump)',
     jumpNone: 'Không, kết nối thẳng',
     jumpHint: 'Kết nối tới server trung gian trước rồi mới vào server này, như ProxyJump của ssh.',

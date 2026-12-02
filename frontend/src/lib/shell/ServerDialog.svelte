@@ -5,11 +5,17 @@
   import { servers } from '../stores/servers.svelte'
   import { ui } from '../stores/ui.svelte'
   import Dialog from '../ui/Dialog.svelte'
+  import Icon from '../ui/Icon.svelte'
   import { duplicateDraft } from './duplicate'
   import { groupNames } from './groups'
-  import { MAX_GROUP_LENGTH, MAX_TAG_LENGTH, TAG_PRESETS } from './tags'
-
-  const COLORS = ['', '#2f7de1', '#16a067', '#e08a12', '#d6455a', '#7a52d6', '#6b7180']
+  import {
+    isSwatchColor,
+    MAX_GROUP_LENGTH,
+    MAX_TAG_LENGTH,
+    SERVER_COLORS,
+    TAG_PRESETS,
+    wantsDarkInk,
+  } from './tags'
 
   // Folders already in use, offered while typing so a typo does not make a new one.
   const knownGroups = $derived(groupNames(servers.list))
@@ -96,6 +102,13 @@
       return true
     }),
   )
+
+  // A color that is none of the swatches, from the wheel: the wheel shows it.
+  const customColor = $derived(!isSwatchColor(draft.color))
+  let colorInput = $state<HTMLInputElement>()
+  // click, not showPicker: WebKit's showPicker loses the anchor and opens the
+  // panel in a screen corner; a click opens it under the wheel.
+  const openColorPicker = () => colorInput?.click()
 
   const auths: { value: AuthMethod; label: string }[] = [
     { value: 'agent', label: t.serverDialog.authAgent },
@@ -321,19 +334,50 @@
 
     <div class="field">
       <span>{t.serverDialog.color}</span>
-      <div class="swatches" role="radiogroup" aria-label={t.serverDialog.color}>
-        {#each COLORS as c (c)}
-          <button
-            type="button"
-            class="swatch"
-            class:none={c === ''}
-            role="radio"
-            aria-checked={draft.color === c}
-            aria-label={c || '—'}
-            style:background={c || undefined}
-            onclick={() => (draft.color = c)}
-          ></button>
-        {/each}
+      <div class="colors">
+        <div class="swatches" role="radiogroup" aria-label={t.serverDialog.color}>
+          {#each SERVER_COLORS as c (c)}
+            {@const on = draft.color.toLowerCase() === c}
+            <button
+              type="button"
+              class="swatch"
+              class:none={c === ''}
+              role="radio"
+              aria-checked={on}
+              aria-label={c || t.serverDialog.colorNone}
+              title={c || t.serverDialog.colorNone}
+              style:--c={c || undefined}
+              onclick={() => (draft.color = c)}
+            >
+              {#if on}<Icon name="check" size={14} strokeWidth={3} />{/if}
+            </button>
+          {/each}
+          <span class="custom-slot">
+            <button
+              type="button"
+              class="swatch custom"
+              class:dark={customColor && wantsDarkInk(draft.color)}
+              role="radio"
+              aria-checked={customColor}
+              aria-label={t.serverDialog.colorCustom}
+              title={t.serverDialog.colorCustom}
+              style:--c={customColor ? draft.color : undefined}
+              onclick={openColorPicker}
+            >
+              {#if customColor}<Icon name="check" size={14} strokeWidth={3} />{/if}
+            </button>
+            <!-- The native well hides behind the wheel: WebKit draws it square, whatever its opacity. -->
+            <input
+              bind:this={colorInput}
+              type="color"
+              tabindex="-1"
+              aria-hidden="true"
+              value={draft.color || SERVER_COLORS[1]}
+              oninput={(e) => (draft.color = e.currentTarget.value.toLowerCase())}
+            />
+          </span>
+        </div>
+        {#if draft.color}<code class="hex">{draft.color.toUpperCase()}</code>{/if}
       </div>
     </div>
 
@@ -446,26 +490,115 @@
     border-radius: 2px;
   }
 
+  .colors {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
   .swatches {
     display: flex;
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: 10px;
+    /* Room for the selection ring, which sits outside the swatch. */
+    padding: 4px;
   }
 
   .swatch {
-    width: 20px;
-    height: 20px;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
     padding: 0;
+    border: 0;
     border-radius: 50%;
-    border: 2px solid var(--glass-border);
+    background: var(--c);
+    /* A hairline so a swatch near the dialog's own color keeps its edge. */
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 14%, transparent);
+    color: #fff;
+    cursor: pointer;
+    transition:
+      transform var(--dur-fast) var(--ease-spring),
+      outline-color var(--dur-fast) var(--ease-out);
+    outline: 2px solid transparent;
+    outline-offset: 2px;
   }
 
+  .swatch :global(svg) {
+    filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.45));
+  }
+
+  .swatch:hover {
+    transform: scale(1.1);
+  }
+
+  /* The chosen one: a ring in its own color, a gap, and a check mark. */
+  .swatch[aria-checked='true'] {
+    outline-color: var(--c, var(--fg-muted));
+  }
+
+  /* No color: an empty swatch, struck through until it is the chosen one. */
   .swatch.none {
     background: var(--content-bg);
+    color: var(--fg);
   }
 
-  .swatch[aria-checked='true'] {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 2px var(--accent-soft);
+  .swatch.none[aria-checked='false'] {
+    background:
+      linear-gradient(
+        135deg,
+        transparent calc(50% - 1px),
+        var(--fg-muted) calc(50% - 1px) calc(50% + 1px),
+        transparent calc(50% + 1px)
+      ),
+      var(--content-bg);
+  }
+
+  .swatch.none :global(svg) {
+    filter: none;
+  }
+
+  /* Any color: a color wheel, with the picked color filling its middle once chosen. */
+  .swatch.custom {
+    background:
+      radial-gradient(circle closest-side, var(--c, transparent) 0 68%, transparent 70%),
+      conic-gradient(#ff6b6b, #ffd93d, #6bcb77, #4dd4e6, #4d96ff, #b06bff, #ff6bb5, #ff6b6b);
+  }
+
+  .swatch.custom.dark {
+    color: #1d1d1f;
+  }
+
+  .swatch.custom.dark :global(svg) {
+    filter: none;
+  }
+
+  .custom-slot {
+    position: relative;
+    display: inline-flex;
+    isolation: isolate;
+  }
+
+  /* Small and centered behind the wheel, so it never shows and the picker opens under the wheel. */
+  .custom-slot input {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: -1;
+    width: 12px;
+    height: 12px;
+    margin: -6px 0 0 -6px;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .hex {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--fg-muted);
   }
 
   .hint {

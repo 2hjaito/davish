@@ -940,6 +940,8 @@ const en = {
   },
   menubar: {
     label: 'Main menu',
+    local: 'This computer',
+    localTitle: 'These numbers are from this computer. Connect a server to see its own.',
     system: 'System menu',
     menus: { file: 'File', view: 'View', go: 'Go', window: 'Window', help: 'Help' },
     cpu: 'CPU',
@@ -1201,6 +1203,7 @@ const en = {
           'Add a widget from this gallery or from View → Add widget',
           'Hold a widget for half a second, or choose View → Edit widgets, then drag one to a free place, make it small or medium, or remove it (Esc or Done to leave)',
           'Turn them all off in Settings → Performance, or with the Light preset',
+          'Before your first server, the desktop shows a Monitor widget of this computer and the menu bar its numbers, marked This computer',
         ],
         keys: [],
         runs: [
@@ -1770,6 +1773,8 @@ const en = {
     groupPlaceholder: 'e.g. my-amazing-app',
     groupHint: 'Servers with the same group are listed together in All servers.',
     color: 'Color',
+    colorNone: 'No color',
+    colorCustom: 'Pick any color',
     jump: 'Go through a server (ProxyJump)',
     jumpNone: 'No, connect directly',
     jumpHint: 'Connects to a jump server first, then to this one, like ssh’s ProxyJump.',

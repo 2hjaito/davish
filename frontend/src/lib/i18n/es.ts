@@ -965,6 +965,8 @@ const es = {
   },
   menubar: {
     label: 'Menú principal',
+    local: 'Este equipo',
+    localTitle: 'Estos datos son de este equipo. Conecta un servidor para ver los suyos.',
     system: 'Menú del sistema',
     menus: { file: 'Archivo', view: 'Ver', go: 'Ir', window: 'Ventana', help: 'Ayuda' },
     cpu: 'CPU',
@@ -1226,6 +1228,7 @@ const es = {
           'Añade un widget desde esta galería o desde Ver → Añadir widget',
           'Mantén pulsado un widget medio segundo, o elige Ver → Editar widgets, y luego arrastra uno a un hueco libre, hazlo pequeño o mediano, o quítalo (Esc o Listo para salir)',
           'Desactívalos todos en Ajustes → Rendimiento, o con el preajuste Ligero',
+          'Antes de tu primer servidor, el escritorio muestra un widget Monitor de este equipo y la barra de menús sus datos, marcados como Este equipo',
         ],
         keys: [],
         runs: [
@@ -1803,6 +1806,8 @@ const es = {
     groupPlaceholder: 'p. ej. my-amazing-app',
     groupHint: 'Los servidores con el mismo grupo se muestran juntos en Todos los servidores.',
     color: 'Color',
+    colorNone: 'Sin color',
+    colorCustom: 'Elegir cualquier color',
     jump: 'Pasar por un servidor (ProxyJump)',
     jumpNone: 'No, conectar directamente',
     jumpHint: 'Se conecta primero a un servidor de salto y luego a este, como el ProxyJump de ssh.',
