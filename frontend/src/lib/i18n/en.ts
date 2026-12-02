@@ -939,6 +939,8 @@ const en = {
   },
   menubar: {
     label: 'Main menu',
+    local: 'This computer',
+    localTitle: 'These numbers are from this computer. Connect a server to see its own.',
     system: 'System menu',
     menus: { file: 'File', view: 'View', go: 'Go', window: 'Window', help: 'Help' },
     cpu: 'CPU',

@@ -924,6 +924,8 @@ const vi = {
   },
   menubar: {
     label: 'Menu chính',
+    local: 'Máy này',
+    localTitle: 'Đây là số liệu của máy này. Kết nối một server để xem số liệu của server đó.',
     system: 'Menu hệ thống',
     menus: { file: 'Tệp', view: 'Xem', go: 'Đi tới', window: 'Cửa sổ', help: 'Trợ giúp' },
     cpu: 'CPU',

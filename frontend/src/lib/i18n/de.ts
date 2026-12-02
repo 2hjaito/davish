@@ -975,6 +975,9 @@ const de = {
   },
   menubar: {
     label: 'Hauptmenü',
+    local: 'Dieser Computer',
+    localTitle:
+      'Diese Werte stammen von diesem Computer. Verbinde einen Server, um seine zu sehen.',
     system: 'Systemmenü',
     menus: { file: 'Datei', view: 'Ansicht', go: 'Gehe zu', window: 'Fenster', help: 'Hilfe' },
     cpu: 'CPU',

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { formatClock } from '../format'
   import { lang, t } from '../i18n'
-  import { metrics } from '../stores/metrics.svelte'
+  import { LOCAL_ID, metrics } from '../stores/metrics.svelte'
   import { servers } from '../stores/servers.svelte'
   import { ui } from '../stores/ui.svelte'
   import Icon from '../ui/Icon.svelte'
@@ -26,8 +26,12 @@
     openId = menus[(i + (lang === 'ar' ? -dir : dir) + menus.length) % menus.length]?.id ?? ''
   }
   // Only a connected server is watched, so a reconnect starts a fresh
-  // collector and the numbers disappear while the server is unreachable.
-  const watchedId = $derived(servers.active?.state === 'connected' ? servers.active.id : '')
+  // collector and the server's numbers disappear while it is unreachable.
+  const serverId = $derived(servers.active?.state === 'connected' ? servers.active.id : '')
+  // Until then the bar shows the computer Davish runs on, said so beside
+  // the numbers (ADR 0037).
+  const local = $derived(!serverId)
+  const watchedId = $derived(serverId || LOCAL_ID)
   const m = $derived(watchedId ? metrics.latest(watchedId) : undefined)
   const hist = $derived(watchedId ? metrics.history(watchedId) : [])
   const views = $derived(m ? statViews(settings.menubarStats, m) : [])
@@ -76,6 +80,9 @@
   <div class="right">
     {#if m}
       <div class="stats">
+        {#if local}
+          <span class="local" title={t.menubar.localTitle}>{t.menubar.local}</span>
+        {/if}
         {#each views as view (view.id)}
           <MenuStat {view} history={hist} end={m.at} />
         {/each}
@@ -186,6 +193,13 @@
     justify-content: flex-end;
     column-gap: 6px;
     overflow: hidden;
+  }
+
+  .local {
+    align-self: center;
+    white-space: nowrap;
+    font-size: var(--text-xs);
+    color: var(--fg-label);
   }
 
   /* Custom properties inherit, so reset it for everything inside the bar,

@@ -964,6 +964,8 @@ const es = {
   },
   menubar: {
     label: 'Menú principal',
+    local: 'Este equipo',
+    localTitle: 'Estos datos son de este equipo. Conecta un servidor para ver los suyos.',
     system: 'Menú del sistema',
     menus: { file: 'Archivo', view: 'Ver', go: 'Ir', window: 'Ventana', help: 'Ayuda' },
     cpu: 'CPU',

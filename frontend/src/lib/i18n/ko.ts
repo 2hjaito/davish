@@ -944,6 +944,8 @@ const ko = {
   },
   menubar: {
     label: '기본 메뉴',
+    local: '이 컴퓨터',
+    localTitle: '이 컴퓨터의 수치입니다. 서버에 연결하면 그 서버의 수치가 표시됩니다.',
     system: '시스템 메뉴',
     menus: { file: '파일', view: '보기', go: '이동', window: '창', help: '도움말' },
     cpu: 'CPU',

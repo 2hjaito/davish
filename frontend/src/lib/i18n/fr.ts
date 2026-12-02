@@ -977,6 +977,9 @@ const fr = {
   },
   menubar: {
     label: 'Menu principal',
+    local: 'Cet ordinateur',
+    localTitle:
+      'Ces chiffres sont ceux de cet ordinateur. Connectez un serveur pour voir les siens.',
     system: 'Menu Système',
     menus: { file: 'Fichier', view: 'Présentation', go: 'Aller', window: 'Fenêtre', help: 'Aide' },
     cpu: 'CPU',

@@ -904,6 +904,8 @@ const zh = {
   },
   menubar: {
     label: '主菜单',
+    local: '本机',
+    localTitle: '这些是本机的数据。连接服务器即可查看该服务器的数据。',
     system: '系统菜单',
     menus: { file: '文件', view: '显示', go: '前往', window: '窗口', help: '帮助' },
     cpu: 'CPU',
