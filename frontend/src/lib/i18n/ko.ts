@@ -1268,6 +1268,7 @@ const ko = {
         does: '사이트, server 블록, upstream을 관리합니다. 사이트 활성화/비활성화, 다시 불러오기 전 설정 검사, TLS 인증서 만료일을 지원합니다.',
         actions: [
           '서버에 nginx가 없으면 서버의 Linux에 맞는 설치 명령을 터미널에 입력',
+          'nginx가 Docker 컨테이너에서 실행 중이면 그 사실을 알리고 설치 명령 대신 Docker에서 컨테이너를 열기',
           '사이트 활성화/비활성화',
           '설정 검사(nginx -t)',
           '사이트와 그 사이트만 쓰는 인증서 삭제',
@@ -1278,6 +1279,7 @@ const ko = {
         keys: [],
         runs: [
           'nginx -T, nginx -t',
+          'docker ps -a: /etc/nginx가 없는 서버에서만, nginx 컨테이너를 찾기 위해',
           'systemctl reload nginx(확인 후)',
           '새 사이트: printf | tee, ln -s, nginx -t, reload. 검사에 실패하면 다시 비활성화(확인 후)',
           '인증서 만료일은 openssl x509로 읽기',
@@ -3344,6 +3346,15 @@ const ko = {
     loading: 'nginx 설정을 읽는 중…',
     offline: '서버가 연결되지 않았습니다',
     offlineHint: 'nginx를 관리하려면 서버를 연결하세요.',
+    container: {
+      title: (n: number) =>
+        n === 1
+          ? 'nginx가 Docker 컨테이너에서 실행 중'
+          : `nginx가 Docker 컨테이너 ${n}개에서 실행 중`,
+      body: 'Nginx 앱은 서버에 직접 설치된 nginx를 관리하는데, 이 서버에는 없습니다. 설치하면 두 번째 nginx가 실행되어 Docker와 80, 443 포트를 두고 충돌할 수 있습니다. 이 nginx는 Docker 앱에서 관리하세요.',
+      open: 'Docker에서 열기',
+      installAnyway: '그래도 서버에 nginx 설치',
+    },
     noMatch: '일치하는 사이트가 없습니다.',
     noSelection: '사이트를 선택하면 상세 정보가 표시됩니다',
     count: (n: number) => `사이트 ${n}개`,

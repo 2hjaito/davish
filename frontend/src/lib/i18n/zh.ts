@@ -1226,6 +1226,7 @@ const zh = {
         does: '站点、server 块、upstream；启用/停用站点，重载前测试配置，TLS 证书到期时间。',
         actions: [
           '服务器没有 nginx：把适合其 Linux 的安装命令输入到终端',
+          'nginx 运行在 Docker 容器中：说明这一点，并改为在 Docker 中打开该容器',
           '启用/停用站点',
           '测试配置（nginx -t）',
           '删除站点，以及只有它使用的证书',
@@ -1236,6 +1237,7 @@ const zh = {
         keys: [],
         runs: [
           'nginx -T、nginx -t',
+          'docker ps -a，仅在没有 /etc/nginx 的服务器上，用于查找 nginx 容器',
           'systemctl reload nginx（需确认）',
           '新建站点：printf | tee、ln -s、nginx -t、reload；测试失败则重新停用（需确认）',
           '用 openssl x509 读取证书到期时间',
@@ -3239,6 +3241,13 @@ const zh = {
     loading: '正在读取 nginx 配置…',
     offline: '服务器未连接',
     offlineHint: '连接服务器后即可管理 nginx。',
+    container: {
+      title: (n: number) =>
+        n === 1 ? 'Nginx 运行在一个 Docker 容器中' : `Nginx 运行在 ${n} 个 Docker 容器中`,
+      body: 'Nginx 应用管理直接安装在服务器上的 nginx，而这台服务器上没有。再安装一个可能会启动第二个 nginx，与 Docker 争用 80 和 443 端口。请在 Docker 应用中管理这个 nginx。',
+      open: '在 Docker 中打开',
+      installAnyway: '仍在服务器上安装 nginx',
+    },
     noMatch: '没有匹配的站点。',
     noSelection: '选择一个站点查看详情',
     count: (n: number) => `${n} 个站点`,

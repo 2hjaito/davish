@@ -5,6 +5,7 @@ import {
   AUDIT_SIZE,
   BROWSER_SIZE,
   DISK_SIZE,
+  DOCKER_SIZE,
   EDITOR_SIZE,
   FILES_SIZE,
   LOGS_SIZE,
@@ -71,7 +72,7 @@ export const apps: AppDef[] = [
     label: t.apps.docker,
     icon: 'docker',
     theme: 'light',
-    size: { w: 900, h: 580 },
+    size: DOCKER_SIZE,
     load: () => import('./docker/DockerApp.svelte'),
   },
   {

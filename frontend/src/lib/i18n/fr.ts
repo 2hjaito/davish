@@ -1304,6 +1304,7 @@ const fr = {
         does: 'Sites, blocs server, upstreams\u00a0; activer/désactiver des sites, tester la config avant rechargement, expiration des certificats TLS.',
         actions: [
           'Pas de nginx sur le serveur\u00a0: saisit dans un terminal la commande d’installation adaptée à son Linux',
+          'nginx dans un conteneur Docker\u00a0: l’indique et ouvre plutôt le conteneur dans Docker',
           'Activer/désactiver un site',
           'Tester la config (nginx -t)',
           'Supprimer un site, avec les certificats que lui seul utilise',
@@ -1314,6 +1315,7 @@ const fr = {
         keys: [],
         runs: [
           'nginx -T, nginx -t',
+          'docker ps -a, seulement sur un serveur sans /etc/nginx, pour trouver un conteneur nginx',
           'systemctl reload nginx (avec confirmation)',
           'Nouveau site\u00a0: printf | tee, ln -s, nginx -t, reload\u00a0; désactivé de nouveau si le test échoue (avec confirmation)',
           'openssl x509 pour lire l’expiration des certificats',
@@ -3454,6 +3456,15 @@ const fr = {
     loading: 'Lecture de la configuration nginx…',
     offline: 'Serveur non connecté',
     offlineHint: 'Connectez le serveur pour gérer nginx.',
+    container: {
+      title: (n: number) =>
+        n === 1
+          ? 'Nginx tourne dans un conteneur Docker'
+          : 'Nginx tourne dans des conteneurs Docker',
+      body: 'L’app Nginx gère un nginx installé sur le serveur lui-même, et ce serveur n’en a pas. En installer un pourrait démarrer un second nginx qui disputerait les ports 80 et 443 à Docker. Gérez ce nginx dans l’app Docker.',
+      open: 'Ouvrir dans Docker',
+      installAnyway: 'Installer quand même nginx sur le serveur',
+    },
     noMatch: 'Aucun site correspondant.',
     noSelection: 'Sélectionnez un site pour voir ses détails',
     count: (n: number) => `${n} ${n < 2 ? 'site' : 'sites'}`,
