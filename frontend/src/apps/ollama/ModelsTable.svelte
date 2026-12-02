@@ -3,6 +3,7 @@
   import type { OllamaModel, PullProgress } from '../../lib/api/ollama'
   import { formatBytes } from '../../lib/format'
   import { locale, t } from '../../lib/i18n'
+  import { brandIcons } from '../../lib/ui/brandIcons'
   import ConfirmCommand from '../../lib/ui/ConfirmCommand.svelte'
   import Dialog from '../../lib/ui/Dialog.svelte'
   import Empty from '../../lib/ui/Empty.svelte'
@@ -20,6 +21,7 @@
   let { serverID, instance }: Props = $props()
   const ctx = getWindowContext()
   const o = t.ollama
+  const mark = brandIcons.ollama
 
   let models = $state.raw<OllamaModel[] | null>(null)
   let error = $state('')
@@ -261,10 +263,10 @@
   {/each}
 
   {#if models === null}
-    <Empty icon={error ? 'warning' : 'brandOllama'} title={error || o.loading} />
+    <Empty icon={error ? 'warning' : mark} title={error || o.loading} />
   {:else if models.length === 0 && pullRows.length === 0}
     <div class="empty">
-      <Empty icon="brandOllama" title={o.noModels} hint={o.noModelsHint} />
+      <Empty icon={mark} title={o.noModels} hint={o.noModelsHint} />
       <button class="btn btn-primary" onclick={openPull}>{o.pull}</button>
     </div>
   {:else}

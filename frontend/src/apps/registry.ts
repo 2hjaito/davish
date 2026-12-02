@@ -252,7 +252,8 @@ export const apps: AppDef[] = [
   {
     id: 'ollama',
     label: t.apps.ollama,
-    icon: 'brandOllama',
+    // The tile shows the Ollama mark, which loads later (lib/ui/brandIcons).
+    icon: 'cpu',
     theme: 'light',
     size: { w: 920, h: 600 },
     load: () => import('./ollama/OllamaApp.svelte'),

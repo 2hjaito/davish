@@ -5,6 +5,7 @@
   import type { OllamaChatEvent } from '../../lib/api/events'
   import type { ChatMessage, OllamaModel } from '../../lib/api/ollama'
   import { locale, t } from '../../lib/i18n'
+  import { brandIcons } from '../../lib/ui/brandIcons'
   import Empty from '../../lib/ui/Empty.svelte'
   import Icon from '../../lib/ui/Icon.svelte'
   import { backend } from './backend'
@@ -20,6 +21,7 @@
 
   let { serverID, instance, visible }: Props = $props()
   const o = t.ollama
+  const mark = brandIcons.ollama
 
   interface Turn {
     role: 'user' | 'assistant'
@@ -206,13 +208,13 @@
   </div>
 
   {#if models === null}
-    <Empty icon={loadError ? 'warning' : 'brandOllama'} title={loadError || o.loading} />
+    <Empty icon={loadError ? 'warning' : mark} title={loadError || o.loading} />
   {:else if models.length === 0}
-    <Empty icon="brandOllama" title={o.noModelsChat} />
+    <Empty icon={mark} title={o.noModelsChat} />
   {:else}
     <div class="list" bind:this={list} aria-live="polite">
       {#if turns.length === 0}
-        <Empty icon="brandOllama" title={o.chatEmpty} />
+        <Empty icon={mark} title={o.chatEmpty} />
       {/if}
       {#each turns as turn, i (i)}
         {#if turn.role === 'user'}

@@ -8,6 +8,7 @@
   import { load, save } from '../../lib/stores/persist'
   import { servers } from '../../lib/stores/servers.svelte'
   import { sudoPrompt } from '../../lib/stores/sudoPrompt.svelte'
+  import { brandIcons } from '../../lib/ui/brandIcons'
   import Dialog from '../../lib/ui/Dialog.svelte'
   import Empty from '../../lib/ui/Empty.svelte'
   import Icon from '../../lib/ui/Icon.svelte'
@@ -30,6 +31,7 @@
   let { win }: AppProps = $props()
   const ctx = getWindowContext()
   const o = t.ollama
+  const mark = brandIcons.ollama
   const SELECTED = 'ollamaSelected'
 
   const server = $derived(servers.list.find((s) => s.id === win.serverID))
@@ -222,13 +224,13 @@
       <LoadState
         serverID={win.serverID}
         {error}
-        icon="brandOllama"
+        icon={mark}
         loading={o.finding}
         onretry={() => void find()}
       />
     {:else if pane === 'none' || !selected}
       <div class="none">
-        <Empty icon="brandOllama" title={o.none} hint={o.noneHint} />
+        <Empty icon={mark} title={o.none} hint={o.noneHint} />
         <button class="btn btn-primary" onclick={() => (adding = true)}>{o.add}</button>
       </div>
     {:else if pane === 'error'}
