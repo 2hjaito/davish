@@ -56,11 +56,7 @@ func (a *App) ImportAnsibleHosts(path string, names []string) ([]ServerView, err
 	added, err := ansibleinv.Import(a.ctx, a.store, inv, names, name)
 	views := make([]ServerView, 0, len(added))
 	for _, s := range added {
-		v, verr := a.view(s)
-		if verr != nil {
-			return views, verr
-		}
-		views = append(views, v)
+		views = append(views, a.view(s))
 	}
 	return views, err
 }
