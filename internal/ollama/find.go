@@ -39,7 +39,8 @@ type Found struct {
 	Instances []Instance `json:"instances"`
 	// Docker is "ok" when containers were looked at, "none" without a
 	// usable docker, "password" when only sudo with a password would let
-	// Davish look, "denied" when this user cannot look at all.
+	// Davish look, "denied" when this user cannot look at all, "error"
+	// when docker did not answer in time or failed.
 	Docker string `json:"docker"`
 }
 
@@ -67,7 +68,9 @@ docker inspect $ids`
 // Find looks for Ollama in the server's containers and as a process on
 // the server itself, and asks each one its version. It never waits on
 // sudo: when the docker socket needs a password Davish does not have,
-// Docker says so and the containers are left out.
+// Docker says so and the containers are left out. Docker failing or
+// hanging only leaves the containers out too, after DockerTimeout at most:
+// the host instance and those added by hand stay usable.
 func (s *Service) Find(ctx context.Context, serverID string) (Found, error) {
 	res, err := s.run.RunInput(ctx, serverID, app, hostLine, nil)
 	if err != nil {
@@ -77,11 +80,13 @@ func (s *Service) Find(ctx context.Context, serverID string) (Found, error) {
 	found := Found{Instances: []Instance{}, Docker: "none"}
 	var list []Instance
 	if strings.TrimSpace(section(out, "#docker")) == "yes" {
-		var containers []Instance
-		containers, found.Docker, err = s.findContainers(ctx, serverID)
+		dctx, cancel := context.WithTimeout(ctx, s.opt.DockerTimeout)
+		containers, docker, err := s.findContainers(dctx, serverID)
+		cancel()
 		if err != nil {
-			return Found{}, err
+			docker = "error"
 		}
+		found.Docker = docker
 		list = append(list, containers...)
 	}
 	list = append(list, parseHostPart(out)...)

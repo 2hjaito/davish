@@ -3034,6 +3034,7 @@ const ko = {
     noneHint:
       'Davish는 ollama 이미지의 컨테이너와 ollama 프로세스를 찾아봤습니다. 다른 곳에서 수신 중이라면 포트로 추가하세요.',
     dockerPassword: '이 서버의 Docker는 sudo가 필요해서 컨테이너를 찾지 않았습니다.',
+    dockerError: 'Docker가 응답하지 않아 컨테이너를 찾지 않았습니다.',
     dockerSudo: 'sudo로 컨테이너 찾기…',
     dockerDenied:
       '이 SSH 사용자는 Docker를 쓸 수 없어서 컨테이너를 찾지 않았습니다. 컨테이너가 게시한 포트로 추가하세요.',

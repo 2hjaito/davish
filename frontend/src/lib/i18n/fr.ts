@@ -3125,6 +3125,7 @@ const fr = {
       'Davish a cherché des conteneurs d’une image ollama et un processus ollama. Si le vôtre écoute ailleurs, ajoutez-le par son port.',
     dockerPassword:
       'Docker demande sudo sur ce serveur, les conteneurs n’ont donc pas été explorés.',
+    dockerError: 'Docker n’a pas répondu, les conteneurs n’ont donc pas été explorés.',
     dockerSudo: 'Chercher dans les conteneurs avec sudo…',
     dockerDenied:
       'Cet utilisateur SSH ne peut pas utiliser Docker, les conteneurs n’ont donc pas été explorés. Ajoutez un conteneur par le port qu’il publie.',

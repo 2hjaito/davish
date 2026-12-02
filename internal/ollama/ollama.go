@@ -55,6 +55,9 @@ type Options struct {
 	ReadTimeout time.Duration
 	// ProbeTimeout bounds Find's version check of each instance (3s).
 	ProbeTimeout time.Duration
+	// DockerTimeout bounds Find's look at the containers, so a hung dockerd
+	// costs seconds, not the runner's minutes (15s).
+	DockerTimeout time.Duration
 	// PullEvery is the least time between two progress events of a pull (200ms).
 	PullEvery time.Duration
 	// ChatEvery is the least time between two events of a chat reply (50ms).
@@ -86,6 +89,9 @@ func New(conns ClientSource, run Runner, log *audit.Log, emit Emitter, opt Optio
 	}
 	if opt.ProbeTimeout == 0 {
 		opt.ProbeTimeout = 3 * time.Second
+	}
+	if opt.DockerTimeout == 0 {
+		opt.DockerTimeout = 15 * time.Second
 	}
 	if opt.PullEvery == 0 {
 		opt.PullEvery = 200 * time.Millisecond

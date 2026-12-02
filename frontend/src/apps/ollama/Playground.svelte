@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy, tick, untrack } from 'svelte'
+  import { onDestroy, tick } from 'svelte'
 
   import { toUserError } from '../../lib/api/errors'
   import type { OllamaChatEvent } from '../../lib/api/events'
@@ -8,14 +8,17 @@
   import Empty from '../../lib/ui/Empty.svelte'
   import Icon from '../../lib/ui/Icon.svelte'
   import { backend } from './backend'
-  import { fences, splitThinking, tokensPerSecond, type ShownInstance } from './ollama'
+  import { fences, instanceKey, splitThinking, tokensPerSecond, type ShownInstance } from './ollama'
+  import { onInstanceChange, onShown } from './watch.svelte'
 
   interface Props {
     serverID: string
     instance: ShownInstance
+    /** The pane is in front; the model list is read again each time it comes back. */
+    visible: boolean
   }
 
-  let { serverID, instance }: Props = $props()
+  let { serverID, instance, visible }: Props = $props()
   const o = t.ollama
 
   interface Turn {
@@ -43,29 +46,37 @@
   const busy = $derived(streamID !== null || turns.some((x) => x.streaming))
 
   async function loadModels() {
+    const key = instanceKey(instance)
     const at = instance
     try {
       const all = await backend.models(serverID, at.host, at.port)
-      if (at !== instance) return
+      if (key !== instanceKey(instance)) return
       models = all
       loadError = ''
       if (!all.some((m) => m.name === model)) {
         model = (all.find((m) => m.loaded) ?? all[0])?.name ?? ''
       }
     } catch (e) {
-      if (at === instance) loadError = toUserError(e).message
+      if (key === instanceKey(instance)) loadError = toUserError(e).message
     }
   }
 
-  $effect(() => {
-    void instance.id
-    untrack(() => {
+  // Another instance starts a new chat; the same one found again keeps it.
+  onInstanceChange(
+    () => instance,
+    () => {
       newChat()
       models = null
       model = ''
       void loadModels()
-    })
-  })
+    },
+  )
+
+  // A model pulled or deleted in Models shows here when the pane comes back.
+  onShown(
+    () => visible,
+    () => void loadModels(),
+  )
 
   function apply(e: OllamaChatEvent) {
     const last = turns.at(-1)

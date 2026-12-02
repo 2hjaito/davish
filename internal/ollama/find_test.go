@@ -8,6 +8,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"davish/internal/apperr"
 	"davish/internal/audit"
@@ -288,4 +289,57 @@ type errRun struct{ err error }
 
 func (e errRun) RunInput(context.Context, string, string, string, []byte) (audit.Result, error) {
 	return audit.Result{}, e.err
+}
+
+// blockRun answers the host script and blocks the docker one until its
+// context ends, as a hung dockerd does.
+type blockRun struct{ host string }
+
+func (b blockRun) RunInput(ctx context.Context, _, _, line string, _ []byte) (audit.Result, error) {
+	if line == dockerLine {
+		<-ctx.Done()
+		return audit.Result{}, apperr.New(apperr.CmdTimeout, "timed out")
+	}
+	return audit.Result{Stdout: []byte(b.host)}, nil
+}
+
+func TestFindDockerFailsKeepsHost(t *testing.T) {
+	rec := &recorder{}
+	run := errOnDocker{host: "#ps\n812\t0\t\n#systemd\n#docker\nyes\n", err: apperr.New(apperr.CmdTimeout, "docker did not answer")}
+	s := New(fakeConns{}, run, audit.New(rec), rec, Options{Dial: versionDialer(t)})
+	t.Cleanup(s.Close)
+	found, err := s.Find(context.Background(), "srv1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if found.Docker != "error" || len(found.Instances) != 1 || found.Instances[0].ID != "host" {
+		t.Fatalf("found %+v", found)
+	}
+}
+
+func TestFindDockerIsBounded(t *testing.T) {
+	rec := &recorder{}
+	run := blockRun{host: "#ps\n812\t0\t\n#systemd\n#docker\nyes\n"}
+	s := New(fakeConns{}, run, audit.New(rec), rec, Options{Dial: versionDialer(t), DockerTimeout: 100 * time.Millisecond})
+	t.Cleanup(s.Close)
+	start := time.Now()
+	found, err := s.Find(context.Background(), "srv1")
+	if took := time.Since(start); took > 2*time.Second {
+		t.Fatalf("took %v", took)
+	}
+	if err != nil || found.Docker != "error" || len(found.Instances) != 1 {
+		t.Fatalf("found %+v, err %v", found, err)
+	}
+}
+
+type errOnDocker struct {
+	host string
+	err  error
+}
+
+func (e errOnDocker) RunInput(_ context.Context, _, _, line string, _ []byte) (audit.Result, error) {
+	if line == dockerLine {
+		return audit.Result{}, e.err
+	}
+	return audit.Result{Stdout: []byte(e.host)}, nil
 }

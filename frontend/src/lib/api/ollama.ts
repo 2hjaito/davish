@@ -19,8 +19,8 @@ export interface OllamaInstance {
 
 export interface OllamaFound {
   instances: OllamaInstance[]
-  /** ok: containers looked at; none: no usable docker; password: sudo needs one; denied: no way. */
-  docker: 'ok' | 'none' | 'password' | 'denied'
+  /** ok: containers looked at; none: no usable docker; password: sudo needs one; denied: no way; error: docker failed or hung. */
+  docker: 'ok' | 'none' | 'password' | 'denied' | 'error'
 }
 
 export interface OllamaModel {

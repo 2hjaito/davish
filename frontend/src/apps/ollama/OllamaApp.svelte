@@ -19,7 +19,13 @@
   import { backend } from './backend'
   import ModelsTable from './ModelsTable.svelte'
   import Playground from './Playground.svelte'
-  import { mergeInstances, type ManualInstance, type ShownInstance } from './ollama'
+  import {
+    findFailed,
+    mergeInstances,
+    paneFor,
+    type ManualInstance,
+    type ShownInstance,
+  } from './ollama'
 
   let { win }: AppProps = $props()
   const ctx = getWindowContext()
@@ -50,6 +56,8 @@
     instances.find((i) => i.id === selectedID) ?? instances.find((i) => i.version) ?? instances[0],
   )
 
+  const pane = $derived(paneFor(connected, found, selected))
+
   async function find() {
     finding = true
     error = ''
@@ -57,6 +65,8 @@
     try {
       found = await backend.find(win.serverID)
     } catch (e) {
+      // Instances added by hand stay usable; the error shows as a note.
+      found = findFailed(found)
       error = toUserError(e).message
     } finally {
       finding = false
@@ -196,11 +206,19 @@
       </div>
     {:else if connected && found && found.docker === 'denied'}
       <div class="note"><span>{o.dockerDenied}</span></div>
+    {:else if connected && found && found.docker === 'error' && !error}
+      <div class="note"><span>{o.dockerError}</span></div>
+    {/if}
+    {#if connected && error && found}
+      <div class="note warn" role="alert">
+        <span>{error}</span>
+        <button class="btn" disabled={finding} onclick={() => void find()}>{o.findAgain}</button>
+      </div>
     {/if}
 
-    {#if !connected}
+    {#if pane === 'offline'}
       <Empty icon="server" title={o.offline} />
-    {:else if found === null}
+    {:else if pane === 'loading'}
       <LoadState
         serverID={win.serverID}
         {error}
@@ -208,20 +226,20 @@
         loading={o.finding}
         onretry={() => void find()}
       />
-    {:else if !selected}
+    {:else if pane === 'none' || !selected}
       <div class="none">
         <Empty icon="brandOllama" title={o.none} hint={o.noneHint} />
         <button class="btn btn-primary" onclick={() => (adding = true)}>{o.add}</button>
       </div>
-    {:else if selected.error}
-      <Empty icon="warning" title={errorText(selected.error)} />
+    {:else if pane === 'error'}
+      <Empty icon="warning" title={errorText(selected.error ?? '')} />
     {:else}
       {#if tab === 'models'}
         <ModelsTable serverID={win.serverID} instance={selected} />
       {/if}
       <!-- Kept while the window is open, so a chat survives a look at Models. -->
       <div class="pane" hidden={tab !== 'playground'}>
-        <Playground serverID={win.serverID} instance={selected} />
+        <Playground serverID={win.serverID} instance={selected} visible={tab === 'playground'} />
       </div>
     {/if}
   </div>
@@ -473,6 +491,10 @@
 
   .note span {
     flex: 1;
+  }
+
+  .note.warn {
+    color: var(--danger);
   }
 
   .none {

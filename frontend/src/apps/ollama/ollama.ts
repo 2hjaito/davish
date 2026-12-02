@@ -1,5 +1,5 @@
 // Pure helpers for the Ollama app.
-import type { OllamaInstance, OllamaModel, PullProgress } from '../../lib/api/ollama'
+import type { OllamaFound, OllamaInstance, OllamaModel, PullProgress } from '../../lib/api/ollama'
 
 /** An instance added by hand: where the server reaches it. */
 export interface ManualInstance {
@@ -55,9 +55,9 @@ export function splitThinking(text: string): { thinking: string; answer: string 
   return { thinking: body.slice(0, end).trim(), answer: body.slice(end + '</think>'.length).trim() }
 }
 
-/** Ollama's tag defaults to latest: "llama3.2" is "llama3.2:latest". */
+/** Ollama's tag defaults to latest: "llama3.2" is "llama3.2:latest". Names ignore case. */
 function withTag(name: string): string {
-  const n = name.trim()
+  const n = name.trim().toLowerCase()
   const last = n.slice(n.lastIndexOf('/') + 1)
   return last.includes(':') ? n : `${n}:latest`
 }
@@ -105,4 +105,38 @@ export function fences(text: string): { code: boolean; text: string }[] {
   const rest = text.slice(last)
   if (rest) out.push({ code, text: rest })
   return out
+}
+
+/** The same instance, however often Find hands it out again. */
+export function instanceKey(i: Pick<ShownInstance, 'id' | 'host' | 'port'>): string {
+  return `${i.id}|${i.host}:${i.port}`
+}
+
+/**
+ * Whether pulling name needs the Update confirmation: it replaces an
+ * installed model, or the list is not known, so it might.
+ */
+export function needsConfirm(models: Pick<OllamaModel, 'name'>[] | null, name: string): boolean {
+  return models === null || isInstalled(models, name)
+}
+
+export type Pane = 'offline' | 'loading' | 'none' | 'error' | 'panes'
+
+/**
+ * What the window shows beside the instances. An instance added by hand is
+ * usable while Find still runs or after it failed (an anti-goal otherwise).
+ */
+export function paneFor(
+  connected: boolean,
+  found: OllamaFound | null,
+  selected: ShownInstance | undefined,
+): Pane {
+  if (!connected) return 'offline'
+  if (selected) return selected.error ? 'error' : 'panes'
+  return found === null ? 'loading' : 'none'
+}
+
+/** What Find leaves when it fails: what it saw before, else nothing found. */
+export function findFailed(prev: OllamaFound | null): OllamaFound {
+  return prev ?? { instances: [], docker: 'error' }
 }

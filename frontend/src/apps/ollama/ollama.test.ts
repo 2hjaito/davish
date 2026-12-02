@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
-import type { OllamaInstance, OllamaModel, PullProgress } from '../../lib/api/ollama'
+import type { OllamaFound, OllamaInstance, OllamaModel, PullProgress } from '../../lib/api/ollama'
 import {
   age,
   fences,
+  findFailed,
   isInstalled,
   mergeInstances,
+  needsConfirm,
+  paneFor,
   pullPercent,
   splitThinking,
   tokensPerSecond,
@@ -125,5 +128,68 @@ describe('fences', () => {
   it('leaves plain text whole', () => {
     expect(fences('Hello')).toEqual([{ code: false, text: 'Hello' }])
     expect(fences('')).toEqual([])
+  })
+})
+
+describe('isInstalled, letter case', () => {
+  it('matches names whatever their case, as Ollama does', () => {
+    expect(isInstalled([{ name: 'llama3.2:3b' } as OllamaModel], 'Llama3.2:3B')).toBe(true)
+  })
+})
+
+describe('needsConfirm', () => {
+  const m = (name: string) => ({ name }) as OllamaModel
+
+  it('asks before replacing an installed model', () => {
+    expect(needsConfirm([m('llama3.2:3b')], 'llama3.2:3b')).toBe(true)
+    expect(needsConfirm([m('llama3.2:3b')], 'gemma3:4b')).toBe(false)
+  })
+
+  it('asks while the list is not known, since it may replace one', () => {
+    expect(needsConfirm(null, 'gemma3:4b')).toBe(true)
+  })
+})
+
+describe('paneFor', () => {
+  const manual = {
+    id: 'manual:10.0.0.5:11434',
+    name: '10.0.0.5:11434',
+    source: 'manual' as const,
+    host: '10.0.0.5',
+    port: 11434,
+    version: '0.12.3',
+  }
+
+  it('lets an instance added by hand be used while Find still runs', () => {
+    expect(paneFor(true, null, manual)).toBe('panes')
+  })
+
+  it('waits for Find when nothing is listed yet', () => {
+    expect(paneFor(true, null, undefined)).toBe('loading')
+  })
+
+  it('says nothing was found once Find is done', () => {
+    expect(paneFor(true, { instances: [], docker: 'none' }, undefined)).toBe('none')
+  })
+
+  it('shows why an instance does not answer', () => {
+    expect(
+      paneFor(true, null, { ...manual, version: undefined, error: 'OLLAMA_UNREACHABLE' }),
+    ).toBe('error')
+  })
+
+  it('needs the server first', () => {
+    expect(paneFor(false, null, manual)).toBe('offline')
+  })
+})
+
+describe('findFailed', () => {
+  it('keeps what an earlier Find saw', () => {
+    const prev: OllamaFound = { instances: [found[0]!], docker: 'ok' }
+    expect(findFailed(prev)).toBe(prev)
+  })
+
+  it('lists nothing found the first time, so instances added by hand still show', () => {
+    expect(findFailed(null)).toEqual({ instances: [], docker: 'error' })
   })
 })

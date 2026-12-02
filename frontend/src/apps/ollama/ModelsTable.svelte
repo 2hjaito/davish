@@ -1,6 +1,4 @@
 <script lang="ts">
-  import { untrack } from 'svelte'
-
   import { toUserError } from '../../lib/api/errors'
   import type { OllamaModel, PullProgress } from '../../lib/api/ollama'
   import { formatBytes } from '../../lib/format'
@@ -11,7 +9,8 @@
   import Icon from '../../lib/ui/Icon.svelte'
   import { getWindowContext } from '../../lib/wm/context'
   import { backend } from './backend'
-  import { age, isInstalled, pullPercent, type ShownInstance } from './ollama'
+  import { age, instanceKey, needsConfirm, pullPercent, type ShownInstance } from './ollama'
+  import { onInstanceChange } from './watch.svelte'
 
   interface Props {
     serverID: string
@@ -56,14 +55,15 @@
 
   async function load(quiet = false) {
     const at = instance
+    const key = instanceKey(at)
     try {
       const list = await backend.models(serverID, at.host, at.port)
-      if (at !== instance) return
+      if (key !== instanceKey(instance)) return
       models = list
       error = ''
       now = Date.now()
     } catch (e) {
-      if (at !== instance) return
+      if (key !== instanceKey(instance)) return
       if (!quiet || models === null) error = toUserError(e).message
     }
   }
@@ -73,18 +73,18 @@
     pulls = Object.fromEntries(running.filter(mine).map((p) => [p.key, p]))
   }
 
-  // A new instance starts from scratch.
-  $effect(() => {
-    void instance.id
-    untrack(() => {
+  // Another instance starts from scratch; the same one found again does not.
+  onInstanceChange(
+    () => instance,
+    () => {
       models = null
       error = ''
       flash = ''
       pulls = {}
       void load()
       void loadPulls()
-    })
-  })
+    },
+  )
 
   // Pull progress, from whichever window started it.
   $effect(() =>
@@ -120,7 +120,7 @@
     const name = pullName.trim()
     if (!name) return
     pullError = ''
-    if (models && isInstalled(models, name)) {
+    if (needsConfirm(models, name)) {
       try {
         confirm = {
           kind: 'update',

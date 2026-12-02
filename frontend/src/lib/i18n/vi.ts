@@ -3001,6 +3001,7 @@ const vi = {
     noneHint:
       'Davish đã tìm container của image ollama và tiến trình ollama. Nếu Ollama của bạn nghe ở chỗ khác, hãy thêm theo cổng.',
     dockerPassword: 'Docker trên server này cần sudo, nên chưa tìm trong container.',
+    dockerError: 'Docker không phản hồi, nên chưa tìm trong container.',
     dockerSudo: 'Tìm trong container bằng sudo…',
     dockerDenied:
       'Tài khoản SSH này không dùng được Docker, nên chưa tìm trong container. Hãy thêm container theo cổng nó publish.',

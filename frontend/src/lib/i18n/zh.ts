@@ -2935,6 +2935,7 @@ const zh = {
     noneHint:
       'Davish 查找了 ollama 镜像的容器和 ollama 进程。如果你的实例监听在别处，请按端口添加。',
     dockerPassword: '此服务器上的 Docker 需要 sudo，因此未查找容器。',
+    dockerError: 'Docker 没有响应，因此未查找容器。',
     dockerSudo: '用 sudo 查找容器…',
     dockerDenied: '此 SSH 用户无法使用 Docker，因此未查找容器。请按容器发布的端口添加。',
     tabs: { models: '模型', playground: '试用' },

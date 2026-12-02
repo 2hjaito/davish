@@ -3041,6 +3041,7 @@ const en = {
     noneHint:
       'Davish looked for containers of an ollama image and for an ollama process. If yours listens somewhere else, add it by its port.',
     dockerPassword: 'Docker needs sudo on this server, so its containers were not searched.',
+    dockerError: 'Docker did not answer, so containers were not searched.',
     dockerSudo: 'Search containers with sudo…',
     dockerDenied:
       'This SSH user cannot use Docker, so containers were not searched. Add a container by the port it publishes.',

@@ -3104,6 +3104,7 @@ const es = {
       'Davish buscó contenedores de una imagen ollama y un proceso ollama. Si el tuyo escucha en otro sitio, añádelo por su puerto.',
     dockerPassword:
       'Docker necesita sudo en este servidor, así que no se buscó en los contenedores.',
+    dockerError: 'Docker no respondió, así que no se buscó en los contenedores.',
     dockerSudo: 'Buscar en los contenedores con sudo…',
     dockerDenied:
       'Este usuario SSH no puede usar Docker, así que no se buscó en los contenedores. Añade un contenedor por el puerto que publica.',
