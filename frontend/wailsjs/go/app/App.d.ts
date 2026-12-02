@@ -18,6 +18,7 @@ import {lock} from '../models';
 import {logs} from '../models';
 import {sysmon} from '../models';
 import {nginx} from '../models';
+import {ollama} from '../models';
 import {packages} from '../models';
 import {puttyimport} from '../models';
 import {sshconfig} from '../models';
@@ -361,6 +362,28 @@ export function NginxSiteOptions(arg1:string):Promise<nginx.SiteOptions>;
 export function NginxTest(arg1:string):Promise<nginx.TestResult>;
 
 export function NginxToggle(arg1:string,arg2:string,arg3:boolean,arg4:string):Promise<void>;
+
+export function OllamaCancelPull(arg1:string):Promise<void>;
+
+export function OllamaChat(arg1:string,arg2:string,arg3:number,arg4:string,arg5:Array<ollama.ChatMessage>):Promise<string>;
+
+export function OllamaDelete(arg1:string,arg2:string,arg3:number,arg4:string):Promise<void>;
+
+export function OllamaDeleteLine(arg1:string,arg2:number,arg3:string):Promise<string>;
+
+export function OllamaFind(arg1:string):Promise<ollama.Found>;
+
+export function OllamaModels(arg1:string,arg2:string,arg3:number):Promise<Array<ollama.Model>>;
+
+export function OllamaPull(arg1:string,arg2:string,arg3:number,arg4:string):Promise<ollama.PullProgress>;
+
+export function OllamaPullLine(arg1:string,arg2:number,arg3:string):Promise<string>;
+
+export function OllamaPulls(arg1:string):Promise<Array<ollama.PullProgress>>;
+
+export function OllamaStopChat(arg1:string):Promise<void>;
+
+export function OllamaVersion(arg1:string,arg2:string,arg3:number):Promise<string>;
 
 export function PackagesApps(arg1:string):Promise<Array<packages.App>>;
 

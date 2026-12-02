@@ -1,6 +1,7 @@
 import { EventsOn } from '../../../wailsjs/runtime/runtime'
 import type { FleetJob } from './fleet'
 import type { LockState } from './lock'
+import type { PullProgress } from './ollama'
 import type { Tunnel } from './ports'
 import type { ConnState, Platform } from './servers'
 
@@ -21,6 +22,8 @@ export const Events = {
   AuditEntry: 'audit:entry',
   LockState: 'lock:state',
   TunnelChanged: 'tunnel:changed',
+  OllamaPull: 'ollama:pull',
+  OllamaChat: 'ollama:chat',
 } as const
 
 export type EventName = (typeof Events)[keyof typeof Events]
@@ -223,3 +226,20 @@ export const onAuditEntry = (h: (p: AuditEntry) => void) => on(Events.AuditEntry
 export const onLockState = (h: (p: LockState) => void) => on(Events.LockState, h)
 
 export const onTunnelChanged = (h: (p: Tunnel[]) => void) => on(Events.TunnelChanged, h)
+
+/** A piece of a chat reply; the last one has done set. */
+export interface OllamaChatEvent {
+  streamID: string
+  /** Reply text since the last event. */
+  delta: string
+  /** The model's reasoning since the last event, for models that send it apart. */
+  thinking?: string
+  done: boolean
+  canceled?: boolean
+  evalCount?: number
+  evalDurationNs?: number
+  error?: { code: string; message: string }
+}
+
+export const onOllamaPull = (h: (p: PullProgress) => void) => on(Events.OllamaPull, h)
+export const onOllamaChat = (h: (p: OllamaChatEvent) => void) => on(Events.OllamaChat, h)
