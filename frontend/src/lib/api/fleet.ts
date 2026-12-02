@@ -1,7 +1,7 @@
 // Typed wrappers for running a command on several servers
 // (internal/app/fleet.go, .claude/docs/adr/0021).
 import * as App from '../../../wailsjs/go/app/App'
-import { fleet } from '../../../wailsjs/go/models'
+import type { fleet } from '../../../wailsjs/go/models'
 
 export type JobState = 'queued' | 'running' | 'done' | 'failed' | 'stopped'
 
@@ -47,11 +47,7 @@ export async function fleetStart(
   cols: number,
   rows: number,
 ): Promise<{ id: string; jobs: FleetJob[] }> {
-  const r = await App.FleetStart(
-    items.map((i) => fleet.Item.createFrom(i)),
-    cols,
-    rows,
-  )
+  const r = await App.FleetStart(items as fleet.Item[], cols, rows)
   return { id: r.id, jobs: r.jobs as FleetJob[] }
 }
 
