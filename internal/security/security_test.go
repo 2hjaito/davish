@@ -162,3 +162,24 @@ func TestFirewallLinesNeverNull(t *testing.T) {
 		}
 	}
 }
+
+// The Accepted tab and the address detail read accepted, last and lastb
+// without a fallback, so they are lists even when nothing came back.
+func TestReportListsNeverNull(t *testing.T) {
+	cases := map[string]string{
+		"nothing read":      "--uid--\n1000\n",
+		"empty last, lastb": "--uid--\n0\n--last--\n--lastb--\n",
+		"lastb denied":      "--uid--\n1000\n--lastb--\nlastb: /var/log/btmp: Permission denied\n",
+	}
+	for name, out := range cases {
+		b, err := json.Marshal(parse([]byte(out)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, key := range []string{`"accepted":[]`, `"last":[]`, `"lastb":[]`} {
+			if !strings.Contains(string(b), key) {
+				t.Errorf("%s: no %s in %s", name, key, b)
+			}
+		}
+	}
+}

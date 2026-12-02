@@ -243,6 +243,15 @@ func parseSections(sec map[string][]string) Report {
 		}
 		r.Lastb = append(r.Lastb, l)
 	}
+	// The app reads these lengths without a fallback: send lists, never null.
+	for _, l := range []*[]string{&r.Last, &r.Lastb} {
+		if *l == nil {
+			*l = []string{}
+		}
+	}
+	if r.Accepted == nil {
+		r.Accepted = []Login{}
+	}
 	r.UFW = parseUFW(sec["ufw"])
 	r.Fail2ban = parseF2B(sec["f2b"])
 	r.PasswordOurs = first(sec["ours"]) == "yes"
