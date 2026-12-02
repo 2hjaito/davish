@@ -46,11 +46,11 @@
   import {
     filesRequests,
     openFileInEditor,
-    openFileInViewer,
     openFilesAt,
     openTransfers,
   } from '../../lib/wm/intents.svelte'
   import { isPicture } from '../../lib/api/media'
+  import { openFileInViewer } from '../viewer/requests.svelte'
   import TitleBar from '../../lib/wm/TitleBar.svelte'
   import type { AppProps } from '../types'
   import { actionForKey } from './actions'
