@@ -46,6 +46,8 @@ const (
 	CmdFailed            Code = "CMD_FAILED"
 	CmdTimeout           Code = "CMD_TIMEOUT"
 	DockerDown           Code = "DOCKER_DOWN"
+	// PodmanUnsupported: the Docker app does not do this with Podman yet (ADR 0039).
+	PodmanUnsupported    Code = "PODMAN_UNSUPPORTED"
 	InvalidInput         Code = "INVALID_INPUT"
 	NotFound             Code = "NOT_FOUND"
 	StoreCorrupt         Code = "STORE_CORRUPT"

@@ -35,6 +35,9 @@ var volumesLine = shellx.Cmd("docker", "system", "df", "-v", "--format", "json")
 
 // Volumes lists the server's volumes, largest first.
 func (s *Service) Volumes(ctx context.Context, serverID string) ([]Volume, error) {
+	if err := notYetOnPodman(s.runtime(ctx, serverID)); err != nil {
+		return nil, err
+	}
 	res, err := s.read(ctx, serverID, shellx.Cmd("sh", "-c", volumesLine), volumeTimeout)
 	if err != nil {
 		return nil, err
@@ -108,6 +111,9 @@ func PlanVolume(name string) (VolumePlan, error) {
 
 // RemoveVolume runs docker volume rm after the user confirmed command.
 func (s *Service) RemoveVolume(ctx context.Context, serverID, name, command string) error {
+	if err := notYetOnPodman(s.runtime(ctx, serverID)); err != nil {
+		return err
+	}
 	p, err := PlanVolume(name)
 	if err != nil {
 		return err

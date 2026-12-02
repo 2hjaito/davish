@@ -12,6 +12,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"davish/internal/apperr"
@@ -70,57 +71,80 @@ func (s *Service) read(ctx context.Context, serverID string, cmd shellx.Command,
 	return res, err
 }
 
-// Service talks to the docker CLI on each server.
+// Service talks to the docker or podman CLI on each server.
 type Service struct {
 	run   Runner
 	root  Root
 	conns Conns
+
+	// mu guards avail and chosen: each server's runtimes, once asked, and
+	// the one the user picked when it has both (ADR 0039).
+	mu     sync.Mutex
+	avail  map[string][]Runtime
+	chosen map[string]string
 }
 
 // New creates the service.
 func New(run Runner) *Service {
-	return &Service{run: run}
+	return &Service{run: run, avail: map[string][]Runtime{}, chosen: map[string]string{}}
 }
 
 // List returns every container, running or not, sorted by name.
 func (s *Service) List(ctx context.Context, serverID string) ([]Container, error) {
-	res, err := s.read(ctx, serverID, shellx.Cmd("docker", "ps", "-a", "--no-trunc", "--format", "{{json .}}"), readTimeout)
+	rt := s.runtime(ctx, serverID)
+	res, err := s.read(ctx, serverID, rt.cmd("ps", "-a", "--no-trunc", "--format", "{{json .}}"), readTimeout)
 	if err != nil {
 		return nil, err
 	}
 	if err := checkExit(res); err != nil {
 		return nil, err
 	}
-	return parsePS(res.Stdout)
+	return parsePS(res.Stdout, time.Now())
 }
 
-func parsePS(out []byte) ([]Container, error) {
+func parsePS(out []byte, now time.Time) ([]Container, error) {
 	// An empty list, not nil: JSON null reads as "still loading" in the app.
 	list := []Container{}
 	err := eachJSON(out, func(line []byte) error {
+		// Docker gives every field as text; Podman gives names, command and
+		// ports as lists, labels as an object, and no status text.
 		var r struct {
-			ID, Names, Image, State, Status, Ports, Command, CreatedAt, RunningFor, Labels string
+			ID, Image, State, Status, CreatedAt, RunningFor string
+			Names, Command, Ports, Labels                   json.RawMessage
+			Created                                         json.RawMessage
+			StartedAt, ExitedAt                             int64
+			ExitCode                                        int
 		}
 		if err := json.Unmarshal(line, &r); err != nil {
 			return err
 		}
-		list = append(list, Container{
+		labels := labelsOf(r.Labels)
+		c := Container{
 			ID:         r.ID,
-			Name:       strings.Split(r.Names, ",")[0],
+			Name:       strings.Split(textOrList(r.Names, ","), ",")[0],
 			Image:      r.Image,
 			State:      r.State,
 			Status:     r.Status,
-			Ports:      r.Ports,
-			Command:    strings.Trim(r.Command, `"`),
+			Ports:      portsOf(r.Ports),
+			Command:    strings.Trim(textOrList(r.Command, " "), `"`),
 			Created:    r.CreatedAt,
 			RunningFor: r.RunningFor,
-			Project:    label(r.Labels, "com.docker.compose.project"),
-			Service:    label(r.Labels, "com.docker.compose.service"),
-			// Several compose files are joined with commas, which label
-			// splits on: the first one is kept.
-			ProjectDir:  label(r.Labels, "com.docker.compose.project.working_dir"),
-			ProjectFile: label(r.Labels, "com.docker.compose.project.config_files"),
-		})
+			Project:    labels["com.docker.compose.project"],
+			Service:    labels["com.docker.compose.service"],
+			ProjectDir: labels["com.docker.compose.project.working_dir"],
+			// Several compose files are joined with commas: the first one is kept.
+			ProjectFile: strings.Split(labels["com.docker.compose.project.config_files"], ",")[0],
+		}
+		if c.Created == "" {
+			if t, ok := timeOf(r.Created); ok {
+				c.Created = t.Local().Format(dockerTime)
+				c.RunningFor = humanDuration(now.Sub(t)) + " ago"
+			}
+		}
+		if c.Status == "" {
+			c.Status = podmanStatus(r.State, r.ExitCode, r.StartedAt, r.ExitedAt, now)
+		}
+		list = append(list, c)
 		return nil
 	})
 	if err != nil {
@@ -169,7 +193,12 @@ type Stats struct {
 // second sample to compute CPU, so this takes about two seconds; the UI
 // asks for it apart from List.
 func (s *Service) Stats(ctx context.Context, serverID string) ([]Stats, error) {
-	res, err := s.read(ctx, serverID, shellx.Cmd("docker", "stats", "--no-stream", "--no-trunc", "--format", "{{json .}}"), readTimeout)
+	rt := s.runtime(ctx, serverID)
+	// Podman's stats are not read yet (ADR 0039, step 2): no numbers, not an error.
+	if rt.Podman {
+		return []Stats{}, nil
+	}
+	res, err := s.read(ctx, serverID, rt.cmd("stats", "--no-stream", "--no-trunc", "--format", "{{json .}}"), readTimeout)
 	if err != nil {
 		return nil, err
 	}

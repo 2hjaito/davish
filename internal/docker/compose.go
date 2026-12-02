@@ -87,6 +87,9 @@ func PlanStack(dir, template string) (StackPlan, error) {
 
 // CreateStack runs command, which must be what PlanStack gives.
 func (s *Service) CreateStack(ctx context.Context, serverID, dir, template, command string) error {
+	if err := notYetOnPodman(s.runtime(ctx, serverID)); err != nil {
+		return err
+	}
 	p, err := PlanStack(dir, template)
 	if err != nil {
 		return err

@@ -9,7 +9,6 @@ import (
 	"strings"
 
 	"davish/internal/apperr"
-	"davish/internal/shellx"
 )
 
 // Detail is what docker inspect says about one container: a summary for
@@ -37,7 +36,7 @@ func (s *Service) Inspect(ctx context.Context, serverID, name string) (Detail, e
 	if err := CheckName(name); err != nil {
 		return Detail{}, err
 	}
-	res, err := s.read(ctx, serverID, shellx.Cmd("docker", "inspect", "--type", "container", name), readTimeout)
+	res, err := s.read(ctx, serverID, s.runtime(ctx, serverID).cmd("inspect", "--type", "container", name), readTimeout)
 	if err != nil {
 		return Detail{}, err
 	}
@@ -134,7 +133,7 @@ func (s *Service) Logs(ctx context.Context, serverID, name string) (Logs, error)
 	if err := CheckName(name); err != nil {
 		return Logs{}, err
 	}
-	cmd := shellx.Cmd("docker", "logs", "--tail", strconv.Itoa(LogLines), "--timestamps", name)
+	cmd := s.runtime(ctx, serverID).cmd("logs", "--tail", strconv.Itoa(LogLines), "--timestamps", name)
 	res, err := s.read(ctx, serverID, cmd, readTimeout)
 	if err != nil {
 		return Logs{}, err
