@@ -284,6 +284,11 @@ const platforms = [
                   {t.download.archive} (.zip)
                 </a>
               )}
+              {p.id === 'windows' && r.files.windowsArm && (
+                <a class="small arm" href={r.files.windowsArm}>
+                  ARM64 (Snapdragon)
+                </a>
+              )}
             </article>
           ))
         }
@@ -386,6 +391,19 @@ const platforms = [
       card.classList.add('mine')
       get.href = card.querySelector('a.btn').href
       get.querySelector('span').textContent = `${get.dataset.label} ${card.querySelector('h3').textContent}`
+      // Windows on ARM: Chrome and Edge tell the architecture; point both
+      // buttons at the ARM64 installer. Other browsers keep x64, which runs
+      // there through emulation.
+      const arm = os === 'windows' && card.querySelector('a.arm')
+      if (arm && navigator.userAgentData?.getHighEntropyValues)
+        navigator.userAgentData
+          .getHighEntropyValues(['architecture'])
+          .then((v) => {
+            if (v.architecture !== 'arm') return
+            card.querySelector('a.btn').href = arm.href
+            get.href = arm.href
+          })
+          .catch(() => {})
     })()
   </script>
 </Base>

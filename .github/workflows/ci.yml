@@ -89,6 +89,11 @@ jobs:
           elif [ "$RUNNER_OS" = "macOS" ]; then wails build -platform darwin/universal; \
           else wails build; fi
 
+      # Releases ship a Windows ARM64 build too (#294); it must keep building.
+      - name: Build app (Windows ARM64)
+        if: runner.os == 'Windows'
+        run: wails build -platform windows/arm64 -o Davish-arm64.exe
+
       # The Linux artifact is the release tarball (scripts/package-linux.sh), so
       # its packaging runs on every CI run and the desktop entry script can be
       # tried from a CI build (#305). The other systems upload what wails built.

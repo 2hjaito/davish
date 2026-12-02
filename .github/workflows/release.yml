@@ -33,6 +33,12 @@ jobs:
             target: macos-universal
           - os: windows-latest
             target: windows-amd64
+            arch: amd64
+          # Built on the x64 runner: Wails on Windows needs no cgo, so Go
+          # cross-compiles it, and NSIS makes an ARM64-only installer (#294).
+          - os: windows-latest
+            target: windows-arm64
+            arch: arm64
           - os: ubuntu-24.04
             target: linux-amd64
     runs-on: ${{ matrix.os }}
@@ -77,7 +83,7 @@ jobs:
           case "$RUNNER_OS" in
             macOS) wails build -platform darwin/universal -trimpath ;;
             Linux) wails build -tags webkit2_41 -trimpath ;;
-            *) wails build -trimpath -nsis ;;
+            *) wails build -trimpath -nsis -platform "windows/${{ matrix.arch }}" ;;
           esac
 
       # An installer (.pkg on macOS, .exe on Windows) plus a portable
@@ -102,7 +108,7 @@ jobs:
               # The same build as a .deb: apt pulls GTK and WebKitGTK in.
               scripts/package-deb.sh "${GITHUB_REF_NAME#v}" "dist/$name.deb" ;;
             *)
-              cp build/bin/Davish-amd64-installer.exe "dist/$name-setup.exe"
+              cp "build/bin/Davish-${{ matrix.arch }}-installer.exe" "dist/$name-setup.exe"
               (cd build/bin && 7z a "../../dist/$name.zip" Davish.exe) ;;
           esac
           ls -la dist

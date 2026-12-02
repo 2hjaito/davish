@@ -27,8 +27,10 @@ sum_of() {
 base="https://github.com/2hjaito/davish/releases/download/v$version"
 mac="Davish-v$version-macos-universal.zip"
 win="Davish-v$version-windows-amd64.zip"
+win_arm="Davish-v$version-windows-arm64.zip"
 mac_sum=$(sum_of "$mac")
 win_sum=$(sum_of "$win")
+win_arm_sum=$(sum_of "$win_arm")
 
 mkdir -p "$tap/Casks" "$bucket/bucket"
 
@@ -71,8 +73,16 @@ cat > "$bucket/bucket/davish.json" <<SCOOP
     "description": "SSH client with an OS-like desktop for managing Linux servers. Needs the WebView2 runtime, which Windows 11 has.",
     "homepage": "https://github.com/2hjaito/davish",
     "license": "GPL-3.0-only",
-    "url": "$base/$win",
-    "hash": "$win_sum",
+    "architecture": {
+        "64bit": {
+            "url": "$base/$win",
+            "hash": "$win_sum"
+        },
+        "arm64": {
+            "url": "$base/$win_arm",
+            "hash": "$win_arm_sum"
+        }
+    },
     "bin": "Davish.exe",
     "shortcuts": [
         [
@@ -82,7 +92,14 @@ cat > "$bucket/bucket/davish.json" <<SCOOP
     ],
     "checkver": "github",
     "autoupdate": {
-        "url": "https://github.com/2hjaito/davish/releases/download/v\$version/Davish-v\$version-windows-amd64.zip"
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/2hjaito/davish/releases/download/v\$version/Davish-v\$version-windows-amd64.zip"
+            },
+            "arm64": {
+                "url": "https://github.com/2hjaito/davish/releases/download/v\$version/Davish-v\$version-windows-arm64.zip"
+            }
+        }
     }
 }
 SCOOP
