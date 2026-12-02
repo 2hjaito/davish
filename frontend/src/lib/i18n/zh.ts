@@ -1666,6 +1666,14 @@ const zh = {
     source: '导入来源',
     tabSSH: '~/.ssh/config',
     tabAnsible: 'Ansible inventory',
+    tabPutty: 'PuTTY',
+    puttyLead: '本机 PuTTY 中保存的会话。Davish 只读取：PuTTY 的设置和密钥保持不变。',
+    puttyNotes: {
+      proxy: '不导入其代理：如需跳板机，请在“编辑服务器”中设置。',
+      tunnel: '不导入其端口转发：请在“端口”中打开。',
+      keyMissing: '找不到其指定的密钥文件：请在“编辑服务器”中另选一个。',
+    },
+    puttySkips: { protocol: '不是 SSH（Telnet、串口、raw 或 rlogin）', noHost: '没有主机名' },
     ansibleLead:
       'INI 格式的 inventory（例如 /etc/ansible/hosts）。Davish 只读取该文件：分组仅用于选择，不会保存；文件中的密码从不读取。使用模板（{{ }}）、Vault 值或非 SSH 连接的主机会被跳过。',
     noFile: '尚未选择 inventory',

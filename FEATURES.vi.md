@@ -245,6 +245,8 @@ Nhập server từ `~/.ssh/config` một lần, kèm key và `ProxyJump`; Davish
 
 ![Nhập server từ Ansible inventory](assets/screenshots/import-ansible.jpg)
 
+Đang dùng PuTTY? Khi máy này có session PuTTY (registry trên Windows, `~/.putty/sessions` trên Linux và macOS), hộp nhập có thêm tab **PuTTY** liệt kê chúng: host, user, cổng và file key, kể cả `.ppk`. Davish chỉ đọc, không bao giờ sửa cài đặt của PuTTY hay chép key. Session Telnet, serial được bỏ qua kèm lý do; thứ gì không mang theo được (proxy, chuyển tiếp cổng, file key không còn) thì ghi ngay dưới server đó. Mật khẩu proxy PuTTY có thể lưu không bao giờ được đọc.
+
 ## Spotlight & Launchpad
 
 `⌘K` (hoặc kính lúp trên menu bar) để mở app, dịch vụ, container, thư mục, một `/đường/dẫn`, hoặc `> một lệnh` gõ sẵn vào Terminal. Launchpad (`⌘⇧A`) mở đầu bằng 5 app bạn mở gần nhất, rồi tới mọi app chia theo nhóm (tệp & terminal, giám sát, web & container, bảo mật & truy cập, phát triển, hệ thống), mỗi nhóm một tab, ô tìm kiếm tìm trên mọi nhóm; `+` ghim app vào Dock, `−` bỏ ra, và một nút đưa Dock về như lúc mới cài.

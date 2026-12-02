@@ -466,6 +466,10 @@ export function ImportAnsibleHosts(arg1, arg2) {
   return window['go']['app']['App']['ImportAnsibleHosts'](arg1, arg2);
 }
 
+export function ImportPuttySessions(arg1) {
+  return window['go']['app']['App']['ImportPuttySessions'](arg1);
+}
+
 export function ImportSSHHosts(arg1) {
   return window['go']['app']['App']['ImportSSHHosts'](arg1);
 }
@@ -696,6 +700,10 @@ export function PortsList(arg1) {
 
 export function PortsProbe(arg1, arg2, arg3, arg4) {
   return window['go']['app']['App']['PortsProbe'](arg1, arg2, arg3, arg4);
+}
+
+export function PuttySessions() {
+  return window['go']['app']['App']['PuttySessions']();
 }
 
 export function Relaunch() {

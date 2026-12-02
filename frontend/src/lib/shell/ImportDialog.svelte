@@ -1,6 +1,6 @@
 <script lang="ts">
-  // Import servers from ~/.ssh/config or an Ansible inventory (INI). Both
-  // files are only read; nothing on any server is touched.
+  // Import servers from ~/.ssh/config, an Ansible inventory (INI) or PuTTY's
+  // saved sessions. All are only read; nothing on any server is touched.
   import { untrack } from 'svelte'
   import { SvelteSet } from 'svelte/reactivity'
   import { toUserError } from '../api/errors'
@@ -9,9 +9,11 @@
     defaultInventory,
     listConfigHosts,
     listInventory,
+    listPutty,
     pickInventory,
     type ConfigHost,
     type InventoryListing,
+    type PuttyListing,
   } from '../api/servers'
   import { t } from '../i18n'
   import { servers } from '../stores/servers.svelte'
@@ -22,7 +24,7 @@
   const ISSUES_URL = 'https://github.com/2hjaito/davish/issues/new'
   const d = t.importDialog
 
-  type Source = 'ssh' | 'ansible'
+  type Source = 'ssh' | 'ansible' | 'putty'
   let source = $state<Source>('ssh')
 
   let hosts = $state<ConfigHost[] | null>(null)
@@ -42,6 +44,12 @@
   let group = $state('')
   const picked = new SvelteSet<string>()
 
+  // The PuTTY tab, shown only when this computer has PuTTY sessions.
+  let putty = $state.raw<PuttyListing | null>(null)
+  const puttyPicked = new SvelteSet<string>()
+  const puttyFree = $derived((putty?.sessions ?? []).filter((s) => !s.exists))
+  const hasPutty = $derived(!!putty && putty.sessions.length + putty.skipped.length > 0)
+
   const shown = $derived(visibleHosts(inv?.hosts ?? [], group))
   const shownFree = $derived(shown.filter((h) => !h.exists))
   const counts = $derived(groupCounts(inv?.hosts ?? []))
@@ -53,7 +61,12 @@
     error = ''
     chosen.clear()
     picked.clear()
+    puttyPicked.clear()
     untrack(() => invPath && void loadInventory(invPath))
+    if (hasRuntime)
+      listPutty()
+        .then((l) => (putty = l))
+        .catch(() => (putty = null))
     // The browser preview has no ~/.ssh/config to read.
     if (!hasRuntime) {
       hosts = []
@@ -119,19 +132,23 @@
     ui.importDialog = false
   }
 
-  const count = $derived(source === 'ssh' ? chosen.size : picked.size)
+  const count = $derived(
+    source === 'ssh' ? chosen.size : source === 'putty' ? puttyPicked.size : picked.size,
+  )
 
   async function submit() {
     // The browser preview cannot save servers.
     if (!hasRuntime) return close()
     busy = true
     error = ''
-    const want = new Set(source === 'ssh' ? chosen : picked)
+    const want = new Set(source === 'ssh' ? chosen : source === 'putty' ? puttyPicked : picked)
     try {
       const added =
         source === 'ssh'
           ? await servers.importHosts([...want])
-          : await servers.importInventory(invPath, [...want])
+          : source === 'putty'
+            ? await servers.importPutty([...want])
+            : await servers.importInventory(invPath, [...want])
       close()
       // Open the last imported host the user picked; its jump hosts came first.
       const last = added.findLast((s) => want.has(s.name)) ?? added.at(-1)
@@ -161,6 +178,17 @@
       aria-checked={source === 'ansible'}
       onclick={() => void showAnsible()}>{d.tabAnsible}</button
     >
+    {#if hasPutty}
+      <button
+        type="button"
+        role="radio"
+        aria-checked={source === 'putty'}
+        onclick={() => {
+          source = 'putty'
+          error = ''
+        }}>{d.tabPutty}</button
+      >
+    {/if}
   </div>
 
   {#if source === 'ssh'}
@@ -210,6 +238,54 @@
       {#if available.some((h) => h.proxyJump)}
         <p class="muted">{d.jumpNote}</p>
       {/if}
+    {/if}
+  {:else if source === 'putty' && putty}
+    <p class="lead">{d.puttyLead}</p>
+    {#if putty.sessions.length > 0}
+      <label class="row all">
+        <input
+          type="checkbox"
+          checked={puttyFree.length > 0 && puttyPicked.size === puttyFree.length}
+          disabled={puttyFree.length === 0}
+          onchange={(e) => {
+            puttyPicked.clear()
+            if (e.currentTarget.checked) for (const s of puttyFree) puttyPicked.add(s.name)
+          }}
+        />
+        <span>{d.selectAll}</span>
+      </label>
+      <ul class="list">
+        {#each putty.sessions as s (s.name)}
+          <li>
+            <label class="row" class:exists={s.exists}>
+              <input
+                type="checkbox"
+                disabled={s.exists}
+                checked={s.exists || puttyPicked.has(s.name)}
+                onchange={(e) => toggle(puttyPicked, s.name, e.currentTarget.checked)}
+              />
+              <span class="name">{s.name}</span>
+              <span class="addr mono"
+                >{s.user ? `${s.user}@` : ''}{s.address}{s.port === 22 ? '' : `:${s.port}`}</span
+              >
+              {#if s.exists}<span class="tag">{d.exists}</span>{/if}
+            </label>
+            {#each s.notes ?? [] as n (n)}
+              <p class="note">{d.puttyNotes[n]}</p>
+            {/each}
+          </li>
+        {/each}
+      </ul>
+    {/if}
+    {#if putty.skipped.length > 0}
+      <details class="skipped">
+        <summary>{d.skipped(putty.skipped.length)}</summary>
+        <ul>
+          {#each putty.skipped as s (s.name)}
+            <li><span class="name">{s.name}</span> · {d.puttySkips[s.reason]}</li>
+          {/each}
+        </ul>
+      </details>
     {/if}
   {:else}
     <p class="lead">{d.ansibleLead}</p>

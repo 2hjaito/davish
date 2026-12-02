@@ -19,6 +19,7 @@ import {logs} from '../models';
 import {sysmon} from '../models';
 import {nginx} from '../models';
 import {packages} from '../models';
+import {puttyimport} from '../models';
 import {sshconfig} from '../models';
 import {security} from '../models';
 import {conn} from '../models';
@@ -259,6 +260,8 @@ export function GitStatus(arg1:string,arg2:string):Promise<git.Status>;
 
 export function ImportAnsibleHosts(arg1:string,arg2:Array<string>):Promise<Array<app.ServerView>>;
 
+export function ImportPuttySessions(arg1:Array<string>):Promise<Array<app.ServerView>>;
+
 export function ImportSSHHosts(arg1:Array<string>):Promise<Array<app.ServerView>>;
 
 export function KeysAdd(arg1:string,arg2:string,arg3:string):Promise<void>;
@@ -374,6 +377,8 @@ export function PackagesSetup(arg1:string,arg2:string):Promise<packages.Setup>;
 export function PortsList(arg1:string):Promise<ports.List>;
 
 export function PortsProbe(arg1:string,arg2:string,arg3:number,arg4:string):Promise<string>;
+
+export function PuttySessions():Promise<puttyimport.Listing>;
 
 export function Relaunch():Promise<void>;
 

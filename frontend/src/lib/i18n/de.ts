@@ -1771,6 +1771,19 @@ const de = {
     source: 'Importieren aus',
     tabSSH: '~/.ssh/config',
     tabAnsible: 'Ansible-Inventar',
+    tabPutty: 'PuTTY',
+    puttyLead:
+      'In PuTTY auf diesem Computer gespeicherte Sitzungen. Davish liest sie nur: PuTTYs Einstellungen und Schlüssel bleiben, wie sie sind.',
+    puttyNotes: {
+      proxy:
+        'Ihr Proxy wird nicht übernommen: Lege bei Bedarf in Server bearbeiten einen Jump-Host fest.',
+      tunnel: 'Ihre Portweiterleitungen werden nicht übernommen: Öffne sie in Ports.',
+      keyMissing: 'Die genannte Schlüsseldatei fehlt: Wähle in Server bearbeiten eine andere.',
+    },
+    puttySkips: {
+      protocol: 'Kein SSH (Telnet, seriell, raw oder rlogin)',
+      noHost: 'Kein Hostname',
+    },
     ansibleLead:
       'Ein INI-Inventar (etwa /etc/ansible/hosts). Davish liest die Datei nur: Gruppen helfen dir bei der Auswahl und werden nicht gespeichert, Passwörter darin werden nie gelesen. Hosts mit Templates ({{ }}), Vault-Werten oder einer Verbindung ohne SSH werden übersprungen.',
     noFile: 'Kein Inventar gewählt',

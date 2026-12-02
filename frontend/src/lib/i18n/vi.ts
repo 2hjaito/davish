@@ -1701,6 +1701,18 @@ const vi = {
     source: 'Nhập từ',
     tabSSH: '~/.ssh/config',
     tabAnsible: 'Ansible inventory',
+    tabPutty: 'PuTTY',
+    puttyLead:
+      'Các session đã lưu trong PuTTY trên máy này. Davish chỉ đọc: cài đặt và khóa của PuTTY giữ nguyên.',
+    puttyNotes: {
+      proxy: 'Proxy của session không được nhập: đặt jump host trong Sửa server nếu cần.',
+      tunnel: 'Chuyển tiếp cổng của session không được nhập: mở trong Cổng.',
+      keyMissing: 'Không thấy file khóa session chỉ tới: chọn file khác trong Sửa server.',
+    },
+    puttySkips: {
+      protocol: 'Không phải SSH (Telnet, serial, raw hoặc rlogin)',
+      noHost: 'Không có tên host',
+    },
     ansibleLead:
       'Inventory dạng INI (ví dụ /etc/ansible/hosts). Davish chỉ đọc file: group chỉ để chọn cho nhanh, không được lưu; mật khẩu trong file không bao giờ được đọc. Host dùng template ({{ }}), giá trị Vault hoặc kết nối không phải SSH được bỏ qua.',
     noFile: 'Chưa chọn inventory',

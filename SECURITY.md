@@ -15,6 +15,7 @@ Only the latest release is supported.
 - **`sudo` passwords** are never saved. When a command needs root and `sudo` asks for a password, Davish asks for it once per server and session and keeps it in memory only: never on disk, in the keychain, in a log or in the command log. It hands the password to `sudo` on its standard input, never on the command line. It is forgotten after 15 minutes unused (5 minutes, 1 hour or the whole session, in Settings → Security), when you disconnect or the connection drops, when the app locks, or when you choose "Forget sudo password". You can always run the command in a terminal yourself and type the password there instead, and Settings → Security → Type sudo passwords in Davish turns the prompt off altogether: Davish then only uses root or `sudo` without a password, and offers the terminal for the rest.
 - **The lock password** is hashed with argon2id; only the hash is kept, in the keychain.
 - Removing a server also removes its secrets from the keychain.
+- **Importing from ~/.ssh/config, an Ansible inventory or PuTTY** only reads them. From PuTTY, Davish reads a session's host, user, port, key path, proxy method and port forwardings, never its proxy password, and never writes to PuTTY's settings.
 - **Saved commands** are kept in plain text in Davish's settings on your computer. When one looks like it holds a password, token or key, Davish warns you before you save it; leave the secret out and type it when you run the command.
 
 ## What Davish runs on your server
