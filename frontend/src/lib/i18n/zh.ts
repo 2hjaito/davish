@@ -1003,6 +1003,7 @@ const zh = {
       terminal: {
         does: '通过 SSH 在服务器上使用的 shell，支持多标签、复制粘贴和可选的 powerline 提示符。',
         actions: [
+          '本机标签页（+ 按钮）：在运行 Davish 的这台电脑上打开你自己的 shell，不经过 SSH',
           '用 + 按钮新建标签',
           '文件夹按钮在文件中打开当前目录',
           '从文件中拖入文件夹即可 cd 进去',
@@ -1232,6 +1233,7 @@ const zh = {
         does: '站点、server 块、upstream；启用/停用站点，重载前测试配置，TLS 证书到期时间。',
         actions: [
           '服务器没有 nginx：把适合其 Linux 的安装命令输入到终端',
+          'nginx 运行在 Docker 容器中：说明这一点，并改为在 Docker 中打开该容器',
           '启用/停用站点',
           '测试配置（nginx -t）',
           '删除站点，以及只有它使用的证书',
@@ -1242,6 +1244,7 @@ const zh = {
         keys: [],
         runs: [
           'nginx -T、nginx -t',
+          'docker ps -a，仅在没有 /etc/nginx 的服务器上，用于查找 nginx 容器',
           'systemctl reload nginx（需确认）',
           '新建站点：printf | tee、ln -s、nginx -t、reload；测试失败则重新停用（需确认）',
           '用 openssl x509 读取证书到期时间',
@@ -1922,6 +1925,9 @@ const zh = {
     openInFiles: '在文件中打开这个文件夹',
     newTab: '新建标签',
     closeTab: '关闭标签',
+    localTab: '本机',
+    newLocalTab: '本机标签页',
+    newServerTab: (name: string) => `在 ${name} 上新建标签页`,
     menu: '终端操作',
     copy: '复制',
     paste: '粘贴',
@@ -2295,7 +2301,7 @@ const zh = {
       '在终端输入 ; 会列出常用命令，继续输入可筛选，用 ↑↓ 选择后按 Tab 或 Enter。Davish 会输入命令但不运行。没有匹配时，按键照常发送给 shell。',
     prompt: 'Davish 提示符',
     promptHint:
-      '适用于 bash 的 powerline 提示符（目录、git 分支、退出码、运行时间）。服务器上不安装任何东西；对之后打开的标签生效。',
+      '适用于服务器上的 bash 以及本机的 bash 和 zsh 的 powerline 提示符（目录、git 分支、退出码、运行时间）。服务器上不安装任何东西；对之后打开的标签生效。',
     gpu: 'GPU 加速',
     gpuHint: '用 WebGL 绘制，大量输出时更快。终端背景会变为纯色，不再是毛玻璃。',
     termSolid: '纯色背景',
@@ -3242,6 +3248,13 @@ const zh = {
     loading: '正在读取 nginx 配置…',
     offline: '服务器未连接',
     offlineHint: '连接服务器后即可管理 nginx。',
+    container: {
+      title: (n: number) =>
+        n === 1 ? 'Nginx 运行在一个 Docker 容器中' : `Nginx 运行在 ${n} 个 Docker 容器中`,
+      body: 'Nginx 应用管理直接安装在服务器上的 nginx，而这台服务器上没有。再安装一个可能会启动第二个 nginx，与 Docker 争用 80 和 443 端口。请在 Docker 应用中管理这个 nginx。',
+      open: '在 Docker 中打开',
+      installAnyway: '仍在服务器上安装 nginx',
+    },
     noMatch: '没有匹配的站点。',
     noSelection: '选择一个站点查看详情',
     count: (n: number) => `${n} 个站点`,

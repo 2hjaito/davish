@@ -1078,6 +1078,7 @@ const de = {
       terminal: {
         does: 'Eine Shell auf dem Server über SSH, mit Tabs, Kopieren/Einfügen und optionalem Powerline-Prompt.',
         actions: [
+          'Tab auf diesem Computer (Schaltfläche +): deine eigene Shell auf dem Rechner, auf dem Davish läuft, ohne SSH',
           'Neuer Tab mit der Schaltfläche +',
           'Die Ordner-Schaltfläche öffnet den aktuellen Ordner in Dateien',
           'Ziehe einen Ordner aus Dateien hierher, um mit cd hineinzuwechseln',
@@ -1310,6 +1311,7 @@ const de = {
         does: 'Sites, Server-Blöcke, Upstreams; Sites aktivieren/deaktivieren, die Konfiguration vor dem Neuladen testen, Ablauf von TLS-Zertifikaten.',
         actions: [
           'Kein nginx auf dem Server: tippt den Installationsbefehl für dessen Linux in ein Terminal ein',
+          'nginx in einem Docker-Container: sagt das und öffnet stattdessen den Container in Docker',
           'Eine Site aktivieren/deaktivieren',
           'Die Konfiguration testen (nginx -t)',
           'Eine Site löschen, samt Zertifikaten, die nur sie nutzt',
@@ -1320,6 +1322,7 @@ const de = {
         keys: [],
         runs: [
           'nginx -T, nginx -t',
+          'docker ps -a, nur auf einem Server ohne /etc/nginx, um einen nginx-Container zu finden',
           'systemctl reload nginx (mit Bestätigung)',
           'Neue Site: printf | tee, ln -s, nginx -t, reload; wird wieder deaktiviert, wenn der Test fehlschlägt (mit Bestätigung)',
           'openssl x509 zum Lesen des Zertifikatsablaufs',
@@ -2043,6 +2046,9 @@ const de = {
     openInFiles: 'Diesen Ordner in Dateien öffnen',
     newTab: 'Neuer Tab',
     closeTab: 'Tab schließen',
+    localTab: 'Dieser Computer',
+    newLocalTab: 'Tab auf diesem Computer',
+    newServerTab: (name: string) => `Neuer Tab auf ${name}`,
     menu: 'Terminal-Aktionen',
     copy: 'Kopieren',
     paste: 'Einfügen',
@@ -2455,7 +2461,7 @@ const de = {
       'Tippe ; im Terminal, um gespeicherte Befehle zu sehen, tippe weiter zum Filtern, wähle mit ↑↓ und drücke Tab oder Enter. Davish tippt den Befehl, ohne ihn auszuführen. Passt nichts, gehen die Tasten wie gewohnt an die Shell.',
     prompt: 'Davish-Prompt',
     promptHint:
-      'Ein Powerline-Prompt (Ordner, Git-Branch, Exit-Code, Laufzeit) für bash. Auf dem Server wird nichts installiert; gilt für später geöffnete Tabs.',
+      'Ein Powerline-Prompt (Ordner, Git-Branch, Exit-Code, Laufzeit) für bash auf Servern, bash und zsh auf diesem Computer. Auf dem Server wird nichts installiert; gilt für später geöffnete Tabs.',
     gpu: 'GPU-Beschleunigung',
     gpuHint:
       'Zeichnet mit WebGL, schneller bei großen Ausgaben. Der Terminal-Hintergrund wird deckend statt Milchglas.',
@@ -3463,6 +3469,13 @@ const de = {
     loading: 'nginx-Konfiguration wird gelesen…',
     offline: 'Server nicht verbunden',
     offlineHint: 'Verbinde den Server, um nginx zu verwalten.',
+    container: {
+      title: (n: number) =>
+        n === 1 ? 'Nginx läuft in einem Docker-Container' : 'Nginx läuft in Docker-Containern',
+      body: 'Die Nginx-App verwaltet ein direkt auf dem Server installiertes nginx, und dieser Server hat keines. Eine Installation könnte ein zweites nginx starten, das mit Docker um die Ports 80 und 443 konkurriert. Verwalte dieses nginx in der Docker-App.',
+      open: 'In Docker öffnen',
+      installAnyway: 'nginx trotzdem auf dem Server installieren',
+    },
     noMatch: 'Keine passenden Sites.',
     noSelection: 'Wähle eine Site, um ihre Details zu sehen',
     count: (n: number) => `${n} ${n === 1 ? 'Site' : 'Sites'}`,

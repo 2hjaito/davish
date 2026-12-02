@@ -1042,6 +1042,7 @@ const ko = {
       terminal: {
         does: 'SSH로 연결한 서버의 셸입니다. 탭, 복사/붙여넣기, 선택 가능한 powerline 프롬프트를 제공합니다.',
         actions: [
+          '이 컴퓨터 탭(+ 버튼): Davish가 실행 중인 컴퓨터에서 SSH 없이 여는 내 셸',
           '+ 버튼으로 새 탭 열기',
           '폴더 버튼으로 현재 폴더를 파일 탐색기에서 열기',
           '파일 탐색기의 폴더를 끌어다 놓으면 그 폴더로 cd',
@@ -1274,6 +1275,7 @@ const ko = {
         does: '사이트, server 블록, upstream을 관리합니다. 사이트 활성화/비활성화, 다시 불러오기 전 설정 검사, TLS 인증서 만료일을 지원합니다.',
         actions: [
           '서버에 nginx가 없으면 서버의 Linux에 맞는 설치 명령을 터미널에 입력',
+          'nginx가 Docker 컨테이너에서 실행 중이면 그 사실을 알리고 설치 명령 대신 Docker에서 컨테이너를 열기',
           '사이트 활성화/비활성화',
           '설정 검사(nginx -t)',
           '사이트와 그 사이트만 쓰는 인증서 삭제',
@@ -1284,6 +1286,7 @@ const ko = {
         keys: [],
         runs: [
           'nginx -T, nginx -t',
+          'docker ps -a: /etc/nginx가 없는 서버에서만, nginx 컨테이너를 찾기 위해',
           'systemctl reload nginx(확인 후)',
           '새 사이트: printf | tee, ln -s, nginx -t, reload. 검사에 실패하면 다시 비활성화(확인 후)',
           '인증서 만료일은 openssl x509로 읽기',
@@ -1984,6 +1987,9 @@ const ko = {
     openInFiles: '이 폴더를 파일 탐색기에서 열기',
     newTab: '새 탭',
     closeTab: '탭 닫기',
+    localTab: '이 컴퓨터',
+    newLocalTab: '이 컴퓨터에서 탭 열기',
+    newServerTab: (name: string) => `${name}에서 새 탭`,
     menu: '터미널 작업',
     copy: '복사',
     paste: '붙여넣기',
@@ -2375,7 +2381,7 @@ const ko = {
       '터미널에서 ;를 입력하면 자주 쓰는 명령이 표시되고, 계속 입력하면 걸러집니다. ↑↓로 고른 뒤 Tab 또는 Enter. Davish가 명령을 입력하지만 실행하지 않습니다. 일치하는 것이 없으면 키는 평소처럼 셸로 갑니다.',
     prompt: 'Davish 프롬프트',
     promptHint:
-      'bash용 powerline 프롬프트입니다(폴더, git 브랜치, 종료 코드, 실행 시간). 서버에는 아무것도 설치하지 않으며, 이후에 여는 탭에 적용합니다.',
+      '서버의 bash와 이 컴퓨터의 bash, zsh용 powerline 프롬프트입니다(폴더, git 브랜치, 종료 코드, 실행 시간). 서버에는 아무것도 설치하지 않으며, 이후에 여는 탭에 적용합니다.',
     gpu: 'GPU 가속',
     gpuHint:
       'WebGL로 그려 출력이 많을 때 더 빠릅니다. 터미널 배경은 반투명 유리 대신 불투명해집니다.',
@@ -3347,6 +3353,15 @@ const ko = {
     loading: 'nginx 설정을 읽는 중…',
     offline: '서버가 연결되지 않았습니다',
     offlineHint: 'nginx를 관리하려면 서버를 연결하세요.',
+    container: {
+      title: (n: number) =>
+        n === 1
+          ? 'nginx가 Docker 컨테이너에서 실행 중'
+          : `nginx가 Docker 컨테이너 ${n}개에서 실행 중`,
+      body: 'Nginx 앱은 서버에 직접 설치된 nginx를 관리하는데, 이 서버에는 없습니다. 설치하면 두 번째 nginx가 실행되어 Docker와 80, 443 포트를 두고 충돌할 수 있습니다. 이 nginx는 Docker 앱에서 관리하세요.',
+      open: 'Docker에서 열기',
+      installAnyway: '그래도 서버에 nginx 설치',
+    },
     noMatch: '일치하는 사이트가 없습니다.',
     noSelection: '사이트를 선택하면 상세 정보가 표시됩니다',
     count: (n: number) => `사이트 ${n}개`,

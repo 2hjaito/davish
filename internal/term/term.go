@@ -76,8 +76,8 @@ type Service struct {
 }
 
 type session struct {
-	serverID string
-	ssh      *ssh.Session
+	serverID string // '' for a shell on this computer (ADR 0034)
+	ctl      control
 
 	// writeMu serializes writes to stdin. Each Wails call runs on its own
 	// goroutine, and x/crypto/ssh builds every data packet of a channel in
@@ -86,6 +86,31 @@ type session struct {
 	writeMu sync.Mutex
 	stdin   io.WriteCloser
 }
+
+// control is what Resize, Close and CloseAll need from a session: an SSH
+// session on a server, or a PTY on this computer.
+type control interface {
+	resize(cols, rows int) error
+	// hangup ends the shell as a closed terminal window would.
+	hangup()
+	// kill ends it at once, on shutdown.
+	kill()
+}
+
+// sshControl drives a session on a server.
+type sshControl struct{ sess *ssh.Session }
+
+func (c sshControl) resize(cols, rows int) error { return c.sess.WindowChange(rows, cols) }
+
+func (c sshControl) hangup() {
+	// Closing alone hangs up the PTY, which a command that has not yet
+	// taken it as its terminal can miss; the server then waits for the
+	// command. A signal goes to the process itself. Old servers ignore it.
+	c.sess.Signal(ssh.SIGHUP) //nolint:errcheck,gosec // best effort
+	c.sess.Close()            //nolint:errcheck,gosec // ends the session either way
+}
+
+func (c sshControl) kill() { c.sess.Close() } //nolint:errcheck,gosec // shutting down
 
 // New creates the service; call Close on shutdown.
 func New(clients ClientSource, emit Emitter, log *slog.Logger) *Service {
@@ -166,7 +191,7 @@ func (s *Service) open(serverID string, client *ssh.Client, cols, rows int, comm
 		return "", nil, err
 	}
 	s.mu.Lock()
-	s.sessions[id] = &session{serverID: serverID, ssh: sess, stdin: stdin}
+	s.sessions[id] = &session{serverID: serverID, ctl: sshControl{sess}, stdin: stdin}
 	s.mu.Unlock()
 	if onStart != nil {
 		onStart(id)
@@ -320,7 +345,7 @@ func (s *Service) Resize(id string, cols, rows int) error {
 	if err != nil {
 		return err
 	}
-	if err := sess.ssh.WindowChange(rows, cols); err != nil {
+	if err := sess.ctl.resize(cols, rows); err != nil {
 		return apperr.Wrap(apperr.TermClosed, "terminal session is closed", err)
 	}
 	return nil
@@ -332,11 +357,7 @@ func (s *Service) Close(id string) error {
 	if err != nil {
 		return err
 	}
-	// Closing alone hangs up the PTY, which a command that has not yet
-	// taken it as its terminal can miss; the server then waits for the
-	// command. A signal goes to the process itself. Old servers ignore it.
-	sess.ssh.Signal(ssh.SIGHUP) //nolint:errcheck,gosec // best effort
-	sess.ssh.Close()            //nolint:errcheck,gosec // ends the session either way
+	sess.ctl.hangup()
 	return nil
 }
 
@@ -344,7 +365,7 @@ func (s *Service) Close(id string) error {
 func (s *Service) CloseAll() {
 	s.mu.Lock()
 	for _, sess := range s.sessions {
-		sess.ssh.Close() //nolint:errcheck,gosec // shutting down
+		sess.ctl.kill()
 	}
 	s.mu.Unlock()
 	s.wg.Wait()

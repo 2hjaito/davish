@@ -72,6 +72,8 @@ func main() {
 	if runtime.GOOS == "linux" {
 		// A blank-window report starts from this line in the app log.
 		app.LogInfo(a, "linux webview gpu", "policy", gpu.Policy, "reason", gpu.Reason)
+		// The Auto performance check offers Light when the CPU paints.
+		app.SetWebviewGPU(a, gpu.Policy)
 	}
 
 	err = wails.Run(&options.App{

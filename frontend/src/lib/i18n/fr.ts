@@ -1078,6 +1078,7 @@ const fr = {
       terminal: {
         does: 'Un shell sur le serveur via SSH, avec onglets, copier/coller et une invite powerline facultative.',
         actions: [
+          'Onglet sur cet ordinateur (bouton +) : votre propre shell sur la machine où tourne Davish, sans SSH',
           'Nouvel onglet avec le bouton +',
           'Le bouton dossier ouvre le dossier courant dans Fichiers',
           'Déposez un dossier depuis Fichiers pour y faire un cd',
@@ -1310,6 +1311,7 @@ const fr = {
         does: 'Sites, blocs server, upstreams\u00a0; activer/désactiver des sites, tester la config avant rechargement, expiration des certificats TLS.',
         actions: [
           'Pas de nginx sur le serveur\u00a0: saisit dans un terminal la commande d’installation adaptée à son Linux',
+          'nginx dans un conteneur Docker\u00a0: l’indique et ouvre plutôt le conteneur dans Docker',
           'Activer/désactiver un site',
           'Tester la config (nginx -t)',
           'Supprimer un site, avec les certificats que lui seul utilise',
@@ -1320,6 +1322,7 @@ const fr = {
         keys: [],
         runs: [
           'nginx -T, nginx -t',
+          'docker ps -a, seulement sur un serveur sans /etc/nginx, pour trouver un conteneur nginx',
           'systemctl reload nginx (avec confirmation)',
           'Nouveau site\u00a0: printf | tee, ln -s, nginx -t, reload\u00a0; désactivé de nouveau si le test échoue (avec confirmation)',
           'openssl x509 pour lire l’expiration des certificats',
@@ -2036,6 +2039,9 @@ const fr = {
     openInFiles: 'Ouvrir ce dossier dans Fichiers',
     newTab: 'Nouvel onglet',
     closeTab: 'Fermer l’onglet',
+    localTab: 'Cet ordinateur',
+    newLocalTab: 'Onglet sur cet ordinateur',
+    newServerTab: (name: string) => `Nouvel onglet sur ${name}`,
     menu: 'Actions du terminal',
     copy: 'Copier',
     paste: 'Coller',
@@ -2447,7 +2453,7 @@ const fr = {
       'Tapez ; dans le Terminal pour lister les commandes enregistrées, continuez à taper pour filtrer, choisissez avec ↑↓ puis Tab ou Entrée. Davish tape la commande sans la lancer. Si rien ne correspond, les touches vont au shell comme d’habitude.',
     prompt: 'Invite Davish',
     promptHint:
-      'Une invite de type powerline (dossier, branche git, code de sortie, durée) pour bash. Rien n’est installé sur le serveur\u00a0; s’applique aux onglets ouverts ensuite.',
+      'Une invite de type powerline (dossier, branche git, code de sortie, durée) pour bash sur les serveurs, bash et zsh sur cet ordinateur. Rien n’est installé sur le serveur\u00a0; s’applique aux onglets ouverts ensuite.',
     gpu: 'Accélération GPU',
     gpuHint:
       'Dessine avec WebGL, plus rapide sur les grosses sorties. Le fond du terminal devient opaque au lieu du verre dépoli.',
@@ -3457,6 +3463,15 @@ const fr = {
     loading: 'Lecture de la configuration nginx…',
     offline: 'Serveur non connecté',
     offlineHint: 'Connectez le serveur pour gérer nginx.',
+    container: {
+      title: (n: number) =>
+        n === 1
+          ? 'Nginx tourne dans un conteneur Docker'
+          : 'Nginx tourne dans des conteneurs Docker',
+      body: 'L’app Nginx gère un nginx installé sur le serveur lui-même, et ce serveur n’en a pas. En installer un pourrait démarrer un second nginx qui disputerait les ports 80 et 443 à Docker. Gérez ce nginx dans l’app Docker.',
+      open: 'Ouvrir dans Docker',
+      installAnyway: 'Installer quand même nginx sur le serveur',
+    },
     noMatch: 'Aucun site correspondant.',
     noSelection: 'Sélectionnez un site pour voir ses détails',
     count: (n: number) => `${n} ${n < 2 ? 'site' : 'sites'}`,

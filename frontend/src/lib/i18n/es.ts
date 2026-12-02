@@ -1065,6 +1065,7 @@ const es = {
       terminal: {
         does: 'Una shell en el servidor por SSH, con pestañas, copiar/pegar y un prompt powerline opcional.',
         actions: [
+          'Pestaña en este equipo (botón +): tu propia shell en el equipo donde corre Davish, sin SSH',
           'Nueva pestaña con el botón +',
           'El botón de carpeta abre la carpeta actual en Archivos',
           'Suelta una carpeta desde Archivos para hacer cd en ella',
@@ -1297,6 +1298,7 @@ const es = {
         does: 'Sitios, bloques server, upstreams; activar/desactivar sitios, probar la configuración antes de recargar, caducidad de los certificados TLS.',
         actions: [
           'Sin nginx en el servidor: escribe en un terminal el comando de instalación para su Linux',
+          'nginx en un contenedor Docker: lo indica y abre el contenedor en Docker en su lugar',
           'Activar/desactivar un sitio',
           'Probar la configuración (nginx -t)',
           'Eliminar un sitio, con los certificados que solo usa él',
@@ -1307,6 +1309,7 @@ const es = {
         keys: [],
         runs: [
           'nginx -T, nginx -t',
+          'docker ps -a, solo en un servidor sin /etc/nginx, para encontrar un contenedor nginx',
           'systemctl reload nginx (con confirmación)',
           'Sitio nuevo: printf | tee, ln -s, nginx -t, reload; se vuelve a desactivar si la prueba falla (con confirmación)',
           'openssl x509 para leer la caducidad de los certificados',
@@ -2020,6 +2023,9 @@ const es = {
     openInFiles: 'Abrir esta carpeta en Archivos',
     newTab: 'Nueva pestaña',
     closeTab: 'Cerrar pestaña',
+    localTab: 'Este equipo',
+    newLocalTab: 'Pestaña en este equipo',
+    newServerTab: (name: string) => `Nueva pestaña en ${name}`,
     menu: 'Acciones de Terminal',
     copy: 'Copiar',
     paste: 'Pegar',
@@ -2430,7 +2436,7 @@ const es = {
       'Escribe ; en la Terminal para ver los comandos guardados, sigue escribiendo para filtrar, elige con ↑↓ y pulsa Tab o Enter. Davish escribe el comando sin ejecutarlo. Si nada coincide, las teclas llegan a la shell como siempre.',
     prompt: 'Prompt de Davish',
     promptHint:
-      'Un prompt powerline (carpeta, rama de git, código de salida, tiempo de ejecución) para bash. No se instala nada en el servidor; se aplica a las pestañas que abras después.',
+      'Un prompt powerline (carpeta, rama de git, código de salida, tiempo de ejecución) para bash en los servidores, y bash y zsh en este equipo. No se instala nada en el servidor; se aplica a las pestañas que abras después.',
     gpu: 'Aceleración por GPU',
     gpuHint:
       'Dibuja con WebGL, más rápido con salidas grandes. El fondo del terminal pasa a ser sólido en lugar de cristal esmerilado.',
@@ -3433,6 +3439,15 @@ const es = {
     loading: 'Leyendo la configuración de nginx…',
     offline: 'Servidor no conectado',
     offlineHint: 'Conecta el servidor para gestionar nginx.',
+    container: {
+      title: (n: number) =>
+        n === 1
+          ? 'Nginx se ejecuta en un contenedor Docker'
+          : 'Nginx se ejecuta en contenedores Docker',
+      body: 'La app Nginx gestiona un nginx instalado en el propio servidor, y este servidor no tiene ninguno. Instalarlo podría arrancar un segundo nginx que compita con Docker por los puertos 80 y 443. Gestiona este nginx en la app Docker.',
+      open: 'Abrir en Docker',
+      installAnyway: 'Instalar nginx en el servidor de todos modos',
+    },
     noMatch: 'Ningún sitio coincide.',
     noSelection: 'Elige un sitio para ver sus detalles',
     count: (n: number) => `${n} ${n === 1 ? 'sitio' : 'sitios'}`,

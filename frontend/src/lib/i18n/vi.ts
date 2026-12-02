@@ -1023,6 +1023,7 @@ const vi = {
       terminal: {
         does: 'Shell trên server qua SSH, nhiều tab, copy/dán, prompt powerline tùy chọn.',
         actions: [
+          'Tab trên máy này (nút +): shell của bạn trên chính máy đang chạy Davish, không qua SSH',
           'Tab mới bằng nút +',
           'Nút thư mục mở thư mục đang đứng trong Files',
           'Kéo thư mục từ Files vào để cd',
@@ -1252,6 +1253,7 @@ const vi = {
         does: 'Site, server block, upstream; bật/tắt site, kiểm tra cấu hình trước khi reload, hạn chứng chỉ TLS.',
         actions: [
           'Server chưa cài nginx: gõ sẵn lệnh cài theo bản Linux vào Terminal',
+          'nginx chạy trong container Docker: báo điều đó và mở container trong Docker thay vì gõ lệnh cài',
           'Bật/tắt site',
           'Kiểm tra cấu hình (nginx -t)',
           'Xóa site, kèm chứng chỉ chỉ site đó dùng',
@@ -1262,6 +1264,7 @@ const vi = {
         keys: [],
         runs: [
           'nginx -T, nginx -t',
+          'docker ps -a, chỉ trên server không có /etc/nginx, để tìm container nginx',
           'systemctl reload nginx (có xác nhận)',
           'Site mới: printf | tee, ln -s, nginx -t, reload; kiểm tra lỗi thì tắt lại (có xác nhận)',
           'openssl x509 để đọc hạn chứng chỉ',
@@ -1958,6 +1961,9 @@ const vi = {
     openInFiles: 'Mở thư mục này trong Files',
     newTab: 'Tab mới',
     closeTab: 'Đóng tab',
+    localTab: 'Máy này',
+    newLocalTab: 'Tab trên máy này',
+    newServerTab: (name: string) => `Tab mới trên ${name}`,
     menu: 'Thao tác terminal',
     copy: 'Sao chép',
     paste: 'Dán',
@@ -2346,7 +2352,7 @@ const vi = {
       'Gõ ; trong Terminal để hiện danh sách lệnh hay dùng, gõ tiếp để lọc, chọn bằng ↑↓ rồi Tab hoặc Enter. Davish gõ sẵn lệnh, chưa chạy. Không có lệnh nào khớp thì phím vẫn đi vào shell như thường.',
     prompt: 'Prompt Davish',
     promptHint:
-      'Prompt powerline (thư mục, nhánh git, mã lỗi, thời gian chạy) cho shell bash. Không cài gì lên server; áp dụng cho tab mở sau.',
+      'Prompt powerline (thư mục, nhánh git, mã lỗi, thời gian chạy) cho bash trên server, bash và zsh trên máy này. Không cài gì lên server; áp dụng cho tab mở sau.',
     gpu: 'Tăng tốc GPU',
     gpuHint:
       'Vẽ bằng WebGL, nhanh hơn khi in output lớn. Nền terminal chuyển sang màu đặc thay cho kính mờ.',
@@ -3318,6 +3324,15 @@ const vi = {
     loading: 'Đang đọc cấu hình nginx…',
     offline: 'Server chưa kết nối',
     offlineHint: 'Kết nối server để quản lý nginx.',
+    container: {
+      title: (n: number) =>
+        n === 1
+          ? 'Nginx đang chạy trong container Docker'
+          : 'Nginx đang chạy trong các container Docker',
+      body: 'App Nginx quản lý nginx cài trực tiếp trên server, mà server này không có. Cài thêm có thể chạy một nginx thứ hai tranh cổng 80 và 443 với Docker. Hãy quản lý nginx này trong app Docker.',
+      open: 'Mở trong Docker',
+      installAnyway: 'Vẫn cài nginx lên server',
+    },
     noMatch: 'Không có site nào khớp.',
     noSelection: 'Chọn một site để xem chi tiết',
     count: (n: number) => `${n} site`,

@@ -16,6 +16,7 @@ export const FILES_SIZE = { w: 640, h: 440 }
 export const BROWSER_SIZE = { w: 1100, h: 720 }
 export const DISK_SIZE = { w: 900, h: 580 }
 export const SERVICES_SIZE = { w: 900, h: 580 }
+export const DOCKER_SIZE = { w: 900, h: 580 }
 export const SERVERS_SIZE = { w: 980, h: 620 }
 export const SNIPPETS_SIZE = { w: 640, h: 520 }
 export const WIDGETS_SIZE = { w: 600, h: 500 }
