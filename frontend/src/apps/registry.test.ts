@@ -26,6 +26,7 @@ describe('isAvailable', () => {
       'ports',
       'deploy',
       'database',
+      'ollama',
       'services',
       'nginx',
       'cron',

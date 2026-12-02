@@ -161,6 +161,7 @@ const fr = {
     check: 'Revérifier',
   },
   apps: {
+    ollama: 'Ollama',
     database: 'Base de données',
     deploy: 'Déployer une app',
     terminal: 'Terminal',
@@ -1275,6 +1276,22 @@ const fr = {
         ],
         keys: [],
         runs: [],
+      },
+      ollama: {
+        does: 'Les modèles Ollama du serveur, dans des conteneurs ou sur le serveur lui-même, avec un playground pour les essayer.',
+        actions: [
+          'Trouver Ollama dans les conteneurs (par le port qu’ils publient) et sur le serveur ; en ajouter un autre par son port',
+          'Les modèles avec leur taille, leurs paramètres, leur quantification et s’ils sont en mémoire',
+          'Télécharger un modèle par son nom avec sa progression ; continue quand la fenêtre se ferme',
+          'Mettre à jour ou supprimer un modèle après avoir vu la requête',
+          'Playground : discuter avec un modèle, la réponse au fil de l’eau',
+        ],
+        keys: [],
+        runs: [
+          'Chercher : ps, le cgroup et l’environnement des processus ollama, systemctl show ollama, command -v docker',
+          'Chercher : docker ps -q et docker inspect, via sudo quand le socket docker vous refuse',
+          'Tout le reste : des requêtes HTTP à l’API d’Ollama par la connexion SSH ; téléchargements et suppressions vont dans le Journal des commandes comme commandes curl',
+        ],
       },
       database: {
         does: 'Bases de données MariaDB/MySQL, PostgreSQL et MongoDB avec leur taille, et les fichiers SQLite que vous ajoutez.',
@@ -3086,6 +3103,81 @@ const fr = {
     refreshLog: 'Actualiser le journal',
     stderr: 'stderr',
   },
+  ollama: {
+    title: 'Ollama',
+    offline: 'Connectez le serveur pour gérer ses modèles Ollama.',
+    finding: 'Recherche d’Ollama sur le serveur…',
+    instances: 'Instances',
+    findAgain: 'Chercher à nouveau',
+    add: 'Ajouter une instance…',
+    addTitle: 'Ajouter une instance Ollama',
+    addHint:
+      'Là où le serveur joint Ollama : 127.0.0.1 pour une instance sur le serveur lui-même ou un port publié par un conteneur, ou l’adresse d’une autre machine de son réseau.',
+    host: 'Hôte',
+    port: 'Port',
+    addButton: 'Ajouter',
+    testing: 'Vérification…',
+    added: (v: string) => `Ollama ${v} répond à cette adresse.`,
+    remove: 'Retirer de la liste',
+    source: { container: 'conteneur', host: 'sur le serveur', manual: 'ajoutée à la main' },
+    none: 'Aucun Ollama trouvé sur ce serveur.',
+    noneHint:
+      'Davish a cherché des conteneurs d’une image ollama et un processus ollama. Si le vôtre écoute ailleurs, ajoutez-le par son port.',
+    dockerPassword:
+      'Docker demande sudo sur ce serveur, les conteneurs n’ont donc pas été explorés.',
+    dockerSudo: 'Chercher dans les conteneurs avec sudo…',
+    dockerDenied:
+      'Cet utilisateur SSH ne peut pas utiliser Docker, les conteneurs n’ont donc pas été explorés. Ajoutez un conteneur par le port qu’il publie.',
+    tabs: { models: 'Modèles', playground: 'Playground' },
+    loading: 'Lecture des modèles…',
+    count: (n: number, size: string) => `${n} ${n === 1 ? 'modèle' : 'modèles'} · ${size}`,
+    cols: {
+      name: 'Nom',
+      size: 'Taille',
+      params: 'Paramètres',
+      quant: 'Quantification',
+      modified: 'Modifié',
+      loaded: 'En mémoire',
+    },
+    noModels: 'Aucun modèle pour l’instant.',
+    noModelsHint:
+      'Téléchargez-en un par son nom depuis ollama.com/library, par exemple llama3.2:3b.',
+    pull: 'Télécharger un modèle…',
+    pullTitle: 'Télécharger un modèle',
+    pullName: 'Nom du modèle',
+    pullHint:
+      'Le nom tel que ollama.com/library l’écrit. Le téléchargement se fait sur le serveur et continue si vous fermez cette fenêtre.',
+    pullButton: 'Télécharger',
+    cancelPull: 'Arrêter le téléchargement',
+    pullAgain: 'Télécharger à nouveau',
+    dismiss: 'Masquer',
+    starting: 'Démarrage…',
+    pulled: (m: string) => `${m} est prêt.`,
+    update: 'Mettre à jour',
+    updateTitle: (m: string) => `Mettre à jour ${m} ?`,
+    updateBody:
+      'Télécharge la dernière version de ce modèle depuis ollama.com et remplace celle installée ; Ollama supprime ensuite les anciens fichiers. La requête, envoyée depuis le serveur :',
+    delete: 'Supprimer',
+    deleteTitle: (m: string) => `Supprimer ${m} ?`,
+    deleteBody:
+      'Supprime le modèle et ses fichiers de cet Ollama. Téléchargez-le à nouveau pour le récupérer. La requête, envoyée depuis le serveur :',
+    deleted: (m: string) => `${m} supprimé.`,
+    model: 'Modèle',
+    newChat: 'Nouveau chat',
+    send: 'Envoyer',
+    stop: 'Arrêter',
+    placeholder: 'Message… (Entrée envoie, Maj+Entrée passe à la ligne)',
+    loadingModel: 'Chargement du modèle…',
+    stopped: 'Arrêté',
+    thinking: 'Réflexion',
+    tokensPerSecond: (n: string) => `${n} tokens/s`,
+    you: 'Vous',
+    chatEmpty: 'Posez une question au modèle. Rien n’est enregistré ; Nouveau chat repart de zéro.',
+    noModelsChat: 'Téléchargez d’abord un modèle, dans Modèles.',
+    helpLink: 'Comment Davish joint-il Ollama ?',
+    helpBody:
+      'Par votre connexion SSH : Davish ouvre un canal vers le port de l’instance tel que le serveur le voit, comme un tunnel, mais sans port sur cet ordinateur. Rien n’est installé sur le serveur et rien n’écoute ici. Chercher ne fait que lire : les processus, l’unité systemd ollama et docker inspect. Les téléchargements et suppressions vont dans le Journal des commandes sous la forme de la commande curl qui fait la même chose depuis le serveur.',
+  },
   database: {
     title: 'Bases de données',
     offline: 'Connectez le serveur pour gérer ses bases de données.',
@@ -3391,6 +3483,7 @@ const fr = {
       files: 'Fichiers',
       editor: 'Éditeur',
       shortcut: 'Raccourci',
+      ollama: 'Ollama',
     } as Record<string, string>,
   },
   cron: {
@@ -3760,6 +3853,12 @@ const fr = {
     CMD_FAILED: 'La commande a échoué sur le serveur.',
     CMD_TIMEOUT:
       'Le serveur n’a pas répondu à temps, Davish a donc cessé d’attendre. Réessayez, ou ouvrez le Terminal pour voir si la commande se bloque (par exemple Docker ne répond pas).',
+    OLLAMA_NO_FORWARDING:
+      'Le SSH de ce serveur n’autorise pas la redirection de ports (AllowTcpForwarding), dont l’app Ollama a besoin.',
+    OLLAMA_UNREACHABLE:
+      'Rien ne répond à cette adresse sur le serveur. Ollama tourne-t-il là, sur ce port ?',
+    OLLAMA_NOT_OLLAMA: 'Quelque chose répond à cette adresse, mais ce n’est pas Ollama.',
+    OLLAMA_FAILED: 'Ollama a refusé.',
     DOCKER_DOWN: 'Docker ne fonctionne pas sur le serveur (dockerd ne répond pas).',
     INVALID_INPUT: 'La saisie n’est pas valide.',
     NOT_FOUND: 'Introuvable.',

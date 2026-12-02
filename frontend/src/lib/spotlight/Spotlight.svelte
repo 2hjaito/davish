@@ -76,7 +76,7 @@
   })
 
   function appItems(): Item[] {
-    const extra = ['deploy', 'database', 'audit', 'transfers']
+    const extra = ['deploy', 'database', 'ollama', 'audit', 'transfers']
       .map((id) => getApp(id))
       .filter((a) => a !== undefined)
     return availableOn([...dockApps, ...extra], servers.platformOf(serverID)).map((a) => ({

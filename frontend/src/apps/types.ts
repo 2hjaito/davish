@@ -27,6 +27,7 @@ export type AppId =
   | 'audit'
   | 'deploy'
   | 'database'
+  | 'ollama'
   | 'servers'
   | 'snippets'
   | 'widgets'

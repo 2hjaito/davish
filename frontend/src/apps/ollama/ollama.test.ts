@@ -1,0 +1,80 @@
+import { describe, expect, it } from 'vitest'
+
+import type { OllamaInstance, OllamaModel, PullProgress } from '../../lib/api/ollama'
+import { isInstalled, mergeInstances, pullPercent, splitThinking, tokensPerSecond } from './ollama'
+
+const found: OllamaInstance[] = [
+  { id: 'container:ollama', name: 'ollama', source: 'container', host: '127.0.0.1', port: 11435 },
+]
+
+describe('mergeInstances', () => {
+  it('lists found instances first and drops a hand-added duplicate', () => {
+    const r = mergeInstances(found, [
+      { host: '127.0.0.1', port: 11435 },
+      { host: '10.0.0.5', port: 11434 },
+    ])
+    expect(r.map((i) => i.id)).toEqual(['container:ollama', 'manual:10.0.0.5:11434'])
+    expect(r[1]).toMatchObject({
+      source: 'manual',
+      name: '10.0.0.5:11434',
+      host: '10.0.0.5',
+      port: 11434,
+    })
+  })
+
+  it('treats localhost as 127.0.0.1 when looking for duplicates', () => {
+    expect(mergeInstances(found, [{ host: 'localhost', port: 11435 }])).toHaveLength(1)
+  })
+})
+
+describe('pullPercent', () => {
+  it('shows no percent before the size is known', () => {
+    expect(pullPercent({ completed: 0, total: 0 } as PullProgress)).toBeNull()
+  })
+
+  it('rounds down, so 100 means done', () => {
+    expect(pullPercent({ completed: 1250, total: 1500 } as PullProgress)).toBe(83)
+    expect(pullPercent({ completed: 1499, total: 1500 } as PullProgress)).toBe(99)
+  })
+})
+
+describe('tokensPerSecond', () => {
+  it('computes tokens per second with one decimal', () => {
+    expect(tokensPerSecond(42, 2_000_000_000)).toBe(21)
+    expect(tokensPerSecond(100, 3_000_000_000)).toBe(33.3)
+  })
+
+  it('is null without numbers', () => {
+    expect(tokensPerSecond(0, 0)).toBeNull()
+    expect(tokensPerSecond(10, 0)).toBeNull()
+  })
+})
+
+describe('splitThinking', () => {
+  it('splits a leading think block', () => {
+    expect(splitThinking('<think>hmm</think>\nHi')).toEqual({ thinking: 'hmm', answer: 'Hi' })
+  })
+
+  it('keeps an unclosed block as thinking', () => {
+    expect(splitThinking('<think>still')).toEqual({ thinking: 'still', answer: '' })
+  })
+
+  it('leaves a plain reply alone', () => {
+    expect(splitThinking('Hi')).toEqual({ thinking: '', answer: 'Hi' })
+    expect(splitThinking('Use <think> tags')).toEqual({ thinking: '', answer: 'Use <think> tags' })
+  })
+})
+
+describe('isInstalled', () => {
+  const m = (name: string) => ({ name }) as OllamaModel
+
+  it('treats a name without tag as :latest', () => {
+    expect(isInstalled([m('llama3.2:latest')], 'llama3.2')).toBe(true)
+    expect(isInstalled([m('llama3.2:3b')], 'llama3.2')).toBe(false)
+    expect(isInstalled([m('llama3.2:3b')], 'llama3.2:3b')).toBe(true)
+  })
+
+  it('ignores surrounding spaces', () => {
+    expect(isInstalled([m('llama3.2:3b')], ' llama3.2:3b ')).toBe(true)
+  })
+})

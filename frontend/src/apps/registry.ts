@@ -250,6 +250,15 @@ export const apps: AppDef[] = [
     dock: false,
   },
   {
+    id: 'ollama',
+    label: t.apps.ollama,
+    icon: 'brandOllama',
+    theme: 'light',
+    size: { w: 920, h: 600 },
+    load: () => import('./ollama/OllamaApp.svelte'),
+    dock: false,
+  },
+  {
     id: 'deploy',
     label: t.apps.deploy,
     icon: 'play',

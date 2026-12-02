@@ -1,0 +1,69 @@
+// Pure helpers for the Ollama app.
+import type { OllamaInstance, OllamaModel, PullProgress } from '../../lib/api/ollama'
+
+/** An instance added by hand: where the server reaches it. */
+export interface ManualInstance {
+  host: string
+  port: number
+}
+
+/** An instance as the sidebar lists it. */
+export interface ShownInstance extends Omit<OllamaInstance, 'source'> {
+  source: 'container' | 'host' | 'manual'
+}
+
+const addr = (host: string, port: number) => `${host === 'localhost' ? '127.0.0.1' : host}:${port}`
+
+/** Found instances first, then those added by hand that Find did not see. */
+export function mergeInstances(found: OllamaInstance[], manual: ManualInstance[]): ShownInstance[] {
+  const seen = new Set(found.map((i) => addr(i.host, i.port)))
+  const out: ShownInstance[] = [...found]
+  for (const m of manual) {
+    const a = addr(m.host, m.port)
+    if (seen.has(a)) continue
+    seen.add(a)
+    out.push({
+      id: `manual:${m.host}:${m.port}`,
+      name: `${m.host}:${m.port}`,
+      source: 'manual',
+      host: m.host,
+      port: m.port,
+    })
+  }
+  return out
+}
+
+/** Percent done, rounded down; null while the size is not known. */
+export function pullPercent(p: Pick<PullProgress, 'completed' | 'total'>): number | null {
+  if (p.total <= 0) return null
+  return Math.min(100, Math.floor((100 * p.completed) / p.total))
+}
+
+/** Tokens per second of a reply, one decimal; null without numbers. */
+export function tokensPerSecond(evalCount: number, evalDurationNs: number): number | null {
+  if (evalCount <= 0 || evalDurationNs <= 0) return null
+  return Math.round((evalCount / (evalDurationNs / 1e9)) * 10) / 10
+}
+
+/** A reply that starts with <think>…</think>: the reasoning and the answer. */
+export function splitThinking(text: string): { thinking: string; answer: string } {
+  const start = text.trimStart()
+  if (!start.startsWith('<think>')) return { thinking: '', answer: text }
+  const body = start.slice('<think>'.length)
+  const end = body.indexOf('</think>')
+  if (end < 0) return { thinking: body.trim(), answer: '' }
+  return { thinking: body.slice(0, end).trim(), answer: body.slice(end + '</think>'.length).trim() }
+}
+
+/** Ollama's tag defaults to latest: "llama3.2" is "llama3.2:latest". */
+function withTag(name: string): string {
+  const n = name.trim()
+  const last = n.slice(n.lastIndexOf('/') + 1)
+  return last.includes(':') ? n : `${n}:latest`
+}
+
+/** Whether name is one of the models, as Ollama would read the name. */
+export function isInstalled(models: Pick<OllamaModel, 'name'>[], name: string): boolean {
+  const want = withTag(name)
+  return models.some((m) => withTag(m.name) === want)
+}

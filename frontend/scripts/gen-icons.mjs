@@ -77,6 +77,7 @@ const ICONS = {
   brandDocker: 'SiDocker',
   brandNginx: 'SiNginx',
   brandGit: 'SiGit',
+  brandOllama: 'SiOllama',
   viewCards: 'LuLayoutGrid',
   viewTable: 'LuTable2',
   tag: 'FiTag',
