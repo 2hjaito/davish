@@ -1,0 +1,102 @@
+name: perf
+
+# Run by hand (Actions → perf → Run workflow) before a release, for the size,
+# memory and start-up figures on Linux and Windows. The runners have no GPU,
+# so WebKit and WebView2 paint in software: trust memory and start time, not
+# frame rates. macOS is measured on a real Mac with scripts/bench.sh.
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: Runs per scenario
+        default: "3"
+  # A pull request that changes the measuring checks it still runs.
+  pull_request:
+    paths:
+      - .github/workflows/perf.yml
+      - scripts/perf-linux.sh
+      - scripts/perf-windows.ps1
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Linux build deps
+        timeout-minutes: 20
+        uses: ./.github/actions/linux-deps
+
+      - name: Xvfb
+        run: sudo apt-get install -y xvfb
+
+      - name: Build
+        run: |
+          go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.0
+          make frontend-install
+          wails build -tags webkit2_41
+
+      - name: Start test sshd
+        run: make sshd-up
+        env:
+          UBUNTU_MIRROR: http://azure.archive.ubuntu.com/ubuntu
+
+      - name: Measure
+        run: |
+          xvfb-run -a -s "-screen 0 1920x1080x24" scripts/perf-linux.sh build/bin/Davish "${{ inputs.runs || '3' }}" | tee perf-linux.jsonl
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: perf-linux
+          path: perf-linux.jsonl
+
+      - name: Stop test sshd
+        if: always()
+        run: make sshd-down
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build
+        shell: bash
+        run: |
+          go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.0
+          make frontend-install
+          wails build
+
+      - name: Measure
+        shell: pwsh
+        run: |
+          ./scripts/perf-windows.ps1 -Binary build\bin\Davish.exe -Runs ${{ inputs.runs || '3' }} | Tee-Object -FilePath perf-windows.jsonl
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: perf-windows
+          path: perf-windows.jsonl
