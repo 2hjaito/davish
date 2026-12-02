@@ -33,11 +33,7 @@ func (a *App) ListServers() ([]ServerView, error) {
 	}
 	views := make([]ServerView, 0, len(all))
 	for _, s := range all {
-		v, err := a.view(s)
-		if err != nil {
-			return nil, err
-		}
-		views = append(views, v)
+		views = append(views, a.view(s))
 	}
 	return views, nil
 }
@@ -61,7 +57,7 @@ func (a *App) SaveServer(in ServerInput) (ServerView, error) {
 			return ServerView{}, err
 		}
 	}
-	return a.view(srv)
+	return a.view(srv), nil
 }
 
 // ServerProxyPlan returns what the proxy command of server id will run, for
@@ -129,14 +125,15 @@ func (a *App) AcceptHostKey(id, fingerprint string) error {
 	return nil
 }
 
-func (a *App) view(s store.Server) (ServerView, error) {
-	hasPw, err := a.secrets.Has(s.ID, store.SecretPassword)
+// view is s as the server list shows it. A keychain that cannot be read
+// leaves the password and passphrase marks off instead of failing the whole
+// list (store.Secrets.Saved); the log says so once per run.
+func (a *App) view(s store.Server) ServerView {
+	hasPw, hasPp, err := a.secrets.Saved(s.ID)
 	if err != nil {
-		return ServerView{}, err
+		a.keychainWarn.Do(func() {
+			a.log.Warn("keychain unreadable: servers show no saved password or passphrase", "err", err)
+		})
 	}
-	hasPp, err := a.secrets.Has(s.ID, store.SecretPassphrase)
-	if err != nil {
-		return ServerView{}, err
-	}
-	return ServerView{Server: s, HasPassword: hasPw, HasPassphrase: hasPp, State: a.conns.State(s.ID)}, nil
+	return ServerView{Server: s, HasPassword: hasPw, HasPassphrase: hasPp, State: a.conns.State(s.ID)}
 }
