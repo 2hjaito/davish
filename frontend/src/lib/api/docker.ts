@@ -1,6 +1,6 @@
 // Typed wrappers for the Docker bindings (internal/app/docker.go).
 import * as App from '../../../wailsjs/go/app/App'
-import { docker } from '../../../wailsjs/go/models'
+import type { docker } from '../../../wailsjs/go/models'
 
 /** rm deletes a stopped container. */
 export type ContainerAction = 'start' | 'stop' | 'restart' | 'rm'
@@ -210,7 +210,7 @@ export interface RunPlan {
 export const dockerPullCommand = (ref: string): Promise<string> => App.DockerPullCommand(ref)
 
 export const dockerPlanRun = (spec: RunSpec): Promise<RunPlan> =>
-  App.DockerPlanRun(docker.RunSpec.createFrom(spec))
+  App.DockerPlanRun(spec as docker.RunSpec)
 
 export type ComposeAction = 'up' | 'down' | 'pull' | 'restart'
 

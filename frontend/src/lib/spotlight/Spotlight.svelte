@@ -3,9 +3,6 @@
 
   import { lastDir } from '../../apps/files/memory'
   import { availableOn, dockApps, getApp } from '../../apps/registry'
-  import { backend as dockerBackend } from '../../apps/docker/backend'
-  import { backend as packagesBackend } from '../../apps/packages/backend'
-  import { backend as servicesBackend } from '../../apps/services/backend'
   import { visibleOn } from '../../apps/snippets/snippets'
   import { filesStat } from '../api/files'
   import { hasRuntime } from '../api/runtime'
@@ -55,18 +52,26 @@
       requestAnimationFrame(() => input?.focus())
       if (!connected) return
       const id = serverID
-      servicesBackend.list(id).then(
-        (u) => id === serverID && (units = u),
-        () => (units = []),
-      )
-      dockerBackend.list(id).then(
-        (c) => id === serverID && (containers = c),
-        () => (containers = []),
-      )
-      packagesBackend.apps(id).then(
-        (a) => id === serverID && (programs = a),
-        () => (programs = []),
-      )
+      // Loaded on first open: the backends carry the preview's demo data,
+      // which the first screen has no use for.
+      import('../../apps/services/backend')
+        .then(({ backend }) => backend.list(id))
+        .then(
+          (u) => id === serverID && (units = u),
+          () => (units = []),
+        )
+      import('../../apps/docker/backend')
+        .then(({ backend }) => backend.list(id))
+        .then(
+          (c) => id === serverID && (containers = c),
+          () => (containers = []),
+        )
+      import('../../apps/packages/backend')
+        .then(({ backend }) => backend.apps(id))
+        .then(
+          (a) => id === serverID && (programs = a),
+          () => (programs = []),
+        )
     })
   })
 

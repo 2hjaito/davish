@@ -1,6 +1,6 @@
 // Typed wrappers for the deploy wizard binding (internal/app/deploy.go).
 import * as App from '../../../wailsjs/go/app/App'
-import { deploy } from '../../../wailsjs/go/models'
+import type { deploy } from '../../../wailsjs/go/models'
 
 /** The systemd service form (internal/deploy.Unit). */
 export interface DeployUnit {
@@ -47,4 +47,4 @@ export interface DeployPlan {
 }
 
 export const deployPlan = (spec: DeploySpec): Promise<DeployPlan> =>
-  App.DeployPlan(deploy.Spec.createFrom(spec)) as Promise<DeployPlan>
+  App.DeployPlan(spec as deploy.Spec) as Promise<DeployPlan>
