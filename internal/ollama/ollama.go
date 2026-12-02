@@ -20,6 +20,9 @@ import (
 	"davish/internal/shellx"
 )
 
+// app names this package's requests in the Command log.
+const app = "ollama"
+
 // ClientSource hands out a server's live SSH client.
 type ClientSource interface {
 	Client(serverID string) (*ssh.Client, error)
