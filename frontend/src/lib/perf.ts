@@ -189,11 +189,15 @@ export function frameP95(samples: readonly number[]): number {
 }
 
 /**
- * Slow when the WebGL renderer is a software rasterizer, or when enough
- * frames were timed and the tail is slower than SLOW_FRAME_MS. A short or
- * empty sample does not by itself count as slow.
+ * Slow when the webview paints on the CPU (gpu is never, the Linux GPU
+ * policy from the app), when the WebGL renderer is a software rasterizer,
+ * or when enough frames were timed and the tail is slower than
+ * SLOW_FRAME_MS. A short or empty sample does not by itself count as slow.
+ * Idle frames do not show CPU painting: with nothing moving, they come at
+ * the refresh rate on any CPU (#360).
  */
-export function machineIsSlow(renderer: string, samples: readonly number[]): boolean {
+export function machineIsSlow(renderer: string, samples: readonly number[], gpu = ''): boolean {
+  if (gpu === 'never') return true
   if (SLOW_RENDERER.test(renderer)) return true
   if (samples.length < 20) return false
   return frameP95(samples) > SLOW_FRAME_MS
@@ -209,8 +213,9 @@ export const SMOOTH_FRAME_MS = 20
 export function recommendPreset(
   renderer: string,
   samples: readonly number[],
+  gpu = '',
 ): Exclude<NamedPreset, 'auto'> {
-  if (machineIsSlow(renderer, samples)) return 'light'
+  if (machineIsSlow(renderer, samples, gpu)) return 'light'
   if (samples.length >= 20 && frameP95(samples) > SMOOTH_FRAME_MS) return 'balanced'
   return 'beautiful'
 }

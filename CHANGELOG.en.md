@@ -20,6 +20,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 - Packages → Programs showed an error and no programs on a server without apt, dnf, yum or apk, such as a NAS (#344). Programs now lists what it finds, and Updates and Installed say there is no package manager Davish knows.
 - Logs: a stream that ended with an error, such as `journalctl` missing on QNAP (#344), said "Something went wrong" instead of the reason.
 - The support log (`davish.log`) now records when SFTP fails to open, and which log stream ended and why; a report like #344 showed neither.
+- **Auto now offers Light when Linux paints the window on the CPU** (#360): on the proprietary NVIDIA driver (or with `DAVISH_WEBVIEW_GPU=never`) WebKitGTK draws without the GPU, but the Auto check timed frames while nothing moved, and those come at the refresh rate on any CPU. So it never offered Light, and the full look stayed on, laggy even on a fast machine. Auto now offers Light whenever the GPU is off, and Check again recommends it.
 
 ## [1.15.3] - 2026-11-29
 

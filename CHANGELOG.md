@@ -20,6 +20,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - Packages → Programs báo lỗi và không hiện chương trình nào trên server không có apt, dnf, yum hay apk, như một NAS (#344). Giờ Programs liệt kê những gì tìm thấy, còn Updates và Installed báo server không có trình quản lý gói nào Davish biết.
 - Logs: luồng kết thúc vì lỗi, như thiếu `journalctl` trên QNAP (#344), báo "Đã có lỗi xảy ra." thay vì lý do.
 - Log hỗ trợ (`davish.log`) giờ ghi lại khi SFTP không mở được, và luồng log nào kết thúc, vì sao; báo cáo như #344 không thấy được cả hai.
+- **Tự động giờ đề xuất mức Nhẹ khi Linux vẽ cửa sổ bằng CPU** (#360): với driver NVIDIA độc quyền (hoặc khi đặt `DAVISH_WEBVIEW_GPU=never`), WebKitGTK vẽ không dùng GPU, nhưng lần kiểm tra của Tự động đo khung hình lúc không có gì chuyển động, và khi đó máy nào cũng đạt đủ tần số làm tươi của màn hình. Vì vậy nó không bao giờ đề xuất Nhẹ, giao diện đầy đủ vẫn bật và giật cả trên máy mạnh. Giờ Tự động đề xuất Nhẹ mỗi khi GPU tắt, và Kiểm tra lại cũng chọn Nhẹ.
 
 ## [1.15.3] - 2026-11-29
 

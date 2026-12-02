@@ -1,3 +1,4 @@
+import { webviewGPU } from '../api/perf'
 import {
   framesPerSecond,
   type Knobs,
@@ -62,6 +63,7 @@ class PerfCheck {
     if (manual) this.suggestion = false
     try {
       const renderer = rendererName()
+      const gpu = await webviewGPU()
       // Check again times the heaviest look, so its answer holds for every
       // preset; the chosen look comes back right after.
       if (manual) {
@@ -69,9 +71,9 @@ class PerfCheck {
         await sampleFrames(100)
       }
       const frames = await sampleFrames(PROBE_MS)
-      const slow = machineIsSlow(renderer, frames)
+      const slow = machineIsSlow(renderer, frames, gpu)
       if (manual) {
-        this.pick = recommendPreset(renderer, frames)
+        this.pick = recommendPreset(renderer, frames, gpu)
         this.fps = framesPerSecond(frames)
       }
       this.last = slow ? 'slow' : 'fine'
