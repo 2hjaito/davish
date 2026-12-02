@@ -1,3 +1,5 @@
+//go:build linux || darwin
+
 package localmon
 
 import (
@@ -29,6 +31,14 @@ func TestSnapshotThisComputer(t *testing.T) {
 	}
 	if len(tick.Mounts) != 1 || tick.Mounts[0].Size == 0 || tick.DiskPct < 0 || tick.DiskPct > 100 {
 		t.Errorf("mounts = %+v", tick.Mounts)
+	}
+	for _, n := range second.Ifaces {
+		if n.Name == "lo" || n.Name == "lo0" {
+			t.Errorf("loopback %s should be left out", n.Name)
+		}
+	}
+	if tick.Load1 < 0 || tick.SwapUsed > tick.SwapTotal {
+		t.Errorf("load %v, swap %d of %d", tick.Load1, tick.SwapUsed, tick.SwapTotal)
 	}
 	if tick.Uptime <= 0 || len(tick.Cores) == 0 {
 		t.Errorf("uptime %v, %d cores", tick.Uptime, len(tick.Cores))
