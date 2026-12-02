@@ -975,6 +975,9 @@ const de = {
   },
   menubar: {
     label: 'Hauptmenü',
+    local: 'Dieser Computer',
+    localTitle:
+      'Diese Werte stammen von diesem Computer. Verbinde einen Server, um seine zu sehen.',
     system: 'Systemmenü',
     menus: { file: 'Datei', view: 'Ansicht', go: 'Gehe zu', window: 'Fenster', help: 'Hilfe' },
     cpu: 'CPU',
@@ -1229,6 +1232,7 @@ const de = {
           'Füge ein Widget aus dieser Galerie oder über Ansicht → Widget hinzufügen hinzu',
           'Ein Widget eine halbe Sekunde gedrückt halten oder Ansicht → Widgets bearbeiten wählen, dann eines an einen freien Platz ziehen, klein oder mittel machen oder entfernen (Esc oder Fertig zum Beenden)',
           'Schalte alle in Einstellungen → Leistung aus oder mit der Voreinstellung „Leicht“',
+          'Vor deinem ersten Server zeigt der Schreibtisch ein Monitor-Widget dieses Computers und die Menüleiste seine Werte, markiert mit „Dieser Computer“',
         ],
         keys: [],
         runs: [
@@ -1604,6 +1608,7 @@ const de = {
     body: 'Dafür sind root-Rechte nötig. Davish führt aus:',
     password: (user: string) => `sudo-Passwort von ${user}`,
     kept: 'Das Passwort wird nur für diese Sitzung im Speicher von Davish gehalten, damit du nicht erneut gefragt wirst. Es wird weder auf der Festplatte noch im Schlüsselbund oder in einem Log gespeichert und erreicht sudo nur über stdin (nie über eine Befehlszeile). Es wird gelöscht, wenn es für die in den Einstellungen festgelegte Zeit ungenutzt bleibt (15 Minuten, sofern du nichts änderst), wenn du die Verbindung trennst oder die App sperrst, oder wenn du „sudo-Passwort vergessen“ wählst.',
+    off: 'sudo verlangt hier ein Passwort, und die Eingabe in Davish ist unter Einstellungen → Sicherheit ausgeschaltet. Führe den Befehl im Terminal aus oder erlaube diesem Benutzer, ihn ohne Passwort auszuführen (NOPASSWD in sudoers).',
     terminal: 'Im Terminal ausführen',
     run: 'Ausführen',
     checking: 'Prüfe…',
@@ -1808,6 +1813,8 @@ const de = {
     groupPlaceholder: 'z. B. my-amazing-app',
     groupHint: 'Server mit derselben Gruppe stehen in „Alle Server“ zusammen.',
     color: 'Farbe',
+    colorNone: 'Keine Farbe',
+    colorCustom: 'Beliebige Farbe wählen',
     jump: 'Über einen Server verbinden (ProxyJump)',
     jumpNone: 'Nein, direkt verbinden',
     jumpHint:
@@ -2513,6 +2520,9 @@ const de = {
     version: (v: string) => `Davish ${v}`,
     checkNow: 'Jetzt prüfen',
     lockAfters: { 0: 'Nie', 5: '5 min', 15: '15 min', 30: '30 min', 60: '1 Stunde' },
+    sudoPrompt: 'sudo-Passwörter in Davish eingeben',
+    sudoPromptHint:
+      'Wenn eine Aktion root braucht und sudo ein Passwort verlangt, fragt Davish dich danach und behält es nur im Arbeitsspeicher. Aus: Davish fragt nie, sondern nutzt root oder sudo ohne Passwort und bietet sonst an, den Befehl im Terminal auszuführen. Beim Ausschalten werden alle gehaltenen Passwörter vergessen.',
     sudoForget: 'sudo-Passwort vergessen',
     sudoForgetHint:
       'Nach dieser Zeit ohne Nutzung, pro Server, so wie sudo selbst. Beim Trennen oder Sperren der App wird es immer vergessen.',

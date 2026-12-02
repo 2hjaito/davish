@@ -939,6 +939,8 @@ const en = {
   },
   menubar: {
     label: 'Main menu',
+    local: 'This computer',
+    localTitle: 'These numbers are from this computer. Connect a server to see its own.',
     system: 'System menu',
     menus: { file: 'File', view: 'View', go: 'Go', window: 'Window', help: 'Help' },
     cpu: 'CPU',
@@ -1191,6 +1193,7 @@ const en = {
           'Add a widget from this gallery or from View → Add widget',
           'Hold a widget for half a second, or choose View → Edit widgets, then drag one to a free place, make it small or medium, or remove it (Esc or Done to leave)',
           'Turn them all off in Settings → Performance, or with the Light preset',
+          'Before your first server, the desktop shows a Monitor widget of this computer and the menu bar its numbers, marked This computer',
         ],
         keys: [],
         runs: [
@@ -1559,6 +1562,7 @@ const en = {
     body: 'This needs root. Davish will run:',
     password: (user: string) => `sudo password of ${user}`,
     kept: 'The password is kept in Davish’s memory for this session only, so you are not asked again. It is not saved to disk, the keychain or any log, and only reaches sudo on stdin (never on a command line). It is wiped when it goes unused for the time set in Settings (15 minutes unless you change it), when you disconnect or lock the app, or when you choose Forget sudo password.',
+    off: 'sudo needs a password here, and typing it in Davish is turned off in Settings → Security. Run the command in Terminal, or let this user run it without a password (NOPASSWD in sudoers).',
     terminal: 'Run in Terminal',
     run: 'Run',
     checking: 'Checking…',
@@ -1760,6 +1764,8 @@ const en = {
     groupPlaceholder: 'e.g. my-amazing-app',
     groupHint: 'Servers with the same group are listed together in All servers.',
     color: 'Color',
+    colorNone: 'No color',
+    colorCustom: 'Pick any color',
     jump: 'Go through a server (ProxyJump)',
     jumpNone: 'No, connect directly',
     jumpHint: 'Connects to a jump server first, then to this one, like ssh’s ProxyJump.',
@@ -2438,6 +2444,9 @@ const en = {
     version: (v: string) => `Davish ${v}`,
     checkNow: 'Check now',
     lockAfters: { 0: 'Never', 5: '5 min', 15: '15 min', 30: '30 min', 60: '1 hour' },
+    sudoPrompt: 'Type sudo passwords in Davish',
+    sudoPromptHint:
+      'When an action needs root and sudo asks for a password, Davish asks you for it and keeps it in memory only. Off, Davish never asks: it uses root or sudo without a password, and otherwise offers to run the command in Terminal. Turning it off forgets every password it holds.',
     sudoForget: 'Forget the sudo password',
     sudoForgetHint:
       'After this long without being used, per server; as sudo itself does. Disconnecting or locking the app always forgets it.',

@@ -12,7 +12,7 @@ Only the latest release is supported.
 
 - **Passwords and passphrases** are stored only in the OS keychain (macOS Keychain, Windows Credential Manager, Secret Service on Linux). They are never written to files or logs and never sent to the UI.
 - **Private keys** stay where they are. Davish stores the path to your key (usually in `~/.ssh/`), never a copy. An SSH agent is used when available.
-- **`sudo` passwords** are never saved. When a command needs root and `sudo` asks for a password, Davish asks for it once per server and session and keeps it in memory only: never on disk, in the keychain, in a log or in the command log. It hands the password to `sudo` on its standard input, never on the command line. It is forgotten after 15 minutes unused (5 minutes, 1 hour or the whole session, in Settings → Security), when you disconnect or the connection drops, when the app locks, or when you choose "Forget sudo password". You can always run the command in a terminal yourself and type the password there instead.
+- **`sudo` passwords** are never saved. When a command needs root and `sudo` asks for a password, Davish asks for it once per server and session and keeps it in memory only: never on disk, in the keychain, in a log or in the command log. It hands the password to `sudo` on its standard input, never on the command line. It is forgotten after 15 minutes unused (5 minutes, 1 hour or the whole session, in Settings → Security), when you disconnect or the connection drops, when the app locks, or when you choose "Forget sudo password". You can always run the command in a terminal yourself and type the password there instead, and Settings → Security → Type sudo passwords in Davish turns the prompt off altogether: Davish then only uses root or `sudo` without a password, and offers the terminal for the rest.
 - **The lock password** is hashed with argon2id; only the hash is kept, in the keychain.
 - Removing a server also removes its secrets from the keychain.
 - **Saved commands** are kept in plain text in Davish's settings on your computer. When one looks like it holds a password, token or key, Davish warns you before you save it; leave the secret out and type it when you run the command.
@@ -31,6 +31,10 @@ Only the latest release is supported.
 ## The terminal on this computer
 
 A **Tab on This Computer** in Terminal runs your own shell (your login shell on macOS and Linux, PowerShell or cmd on Windows) on the computer running Davish, with your user's rights, exactly as a terminal app would. Nothing in it goes to a server or anywhere else, and it is not recorded in the command log. The app lock stops typing into it as it does for a server's terminal. With Settings → Terminal → Davish prompt on, a zsh or bash shell there gets Davish's prompt from files Davish keeps in its own cache folder; your own startup files are read first and never changed.
+
+## This computer's numbers
+
+While no server is connected, the menu bar shows the CPU, memory, disk and network use of the computer running Davish, marked "This computer". Davish reads counters the operating system already keeps (`/proc` on Linux, Mach and sysctl on macOS, the Windows API on Windows). It runs no command to get them, writes nothing to disk, and sends them nowhere.
 
 ## Network and telemetry
 

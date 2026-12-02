@@ -977,6 +977,9 @@ const fr = {
   },
   menubar: {
     label: 'Menu principal',
+    local: 'Cet ordinateur',
+    localTitle:
+      'Ces chiffres sont ceux de cet ordinateur. Connectez un serveur pour voir les siens.',
     system: 'Menu Système',
     menus: { file: 'Fichier', view: 'Présentation', go: 'Aller', window: 'Fenêtre', help: 'Aide' },
     cpu: 'CPU',
@@ -1229,6 +1232,7 @@ const fr = {
           'Ajoutez un widget depuis cette galerie ou depuis Présentation → Ajouter un widget',
           'Maintenez un widget une demi-seconde, ou choisissez Présentation → Modifier les widgets, puis faites-en glisser un vers un emplacement libre, rendez-le petit ou moyen, ou retirez-le (Échap ou Terminé pour quitter)',
           'Désactivez-les tous dans Réglages → Performances, ou avec le préréglage Léger',
+          'Avant votre premier serveur, le bureau affiche un widget Moniteur de cet ordinateur et la barre des menus ses chiffres, marqués Cet ordinateur',
         ],
         keys: [],
         runs: [
@@ -1605,6 +1609,7 @@ const fr = {
     body: 'Cette action nécessite les droits root. Davish va exécuter\u00a0:',
     password: (user: string) => `Mot de passe sudo de ${user}`,
     kept: 'Le mot de passe est conservé dans la mémoire de Davish pour cette session uniquement, afin de ne pas vous le redemander. Il n’est enregistré ni sur le disque, ni dans le trousseau, ni dans aucun journal, et n’atteint sudo que via stdin (jamais en ligne de commande). Il est effacé après la durée d’inactivité définie dans les Réglages (15 minutes par défaut), à la déconnexion ou au verrouillage de l’app, ou si vous choisissez Oublier le mot de passe sudo.',
+    off: 'sudo demande ici un mot de passe, et sa saisie dans Davish est désactivée dans Réglages → Sécurité. Exécutez la commande dans le Terminal, ou autorisez cet utilisateur à l’exécuter sans mot de passe (NOPASSWD dans sudoers).',
     terminal: 'Exécuter dans le Terminal',
     run: 'Exécuter',
     checking: 'Vérification…',
@@ -1807,6 +1812,8 @@ const fr = {
     groupPlaceholder: 'p. ex. mon-app-geniale',
     groupHint: 'Les serveurs du même groupe sont listés ensemble dans Tous les serveurs.',
     color: 'Couleur',
+    colorNone: 'Aucune couleur',
+    colorCustom: 'Choisir une couleur',
     jump: 'Passer par un serveur (ProxyJump)',
     jumpNone: 'Non, se connecter directement',
     jumpHint:
@@ -2505,6 +2512,9 @@ const fr = {
     version: (v: string) => `Davish ${v}`,
     checkNow: 'Rechercher maintenant',
     lockAfters: { 0: 'Jamais', 5: '5 min', 15: '15 min', 30: '30 min', 60: '1 heure' },
+    sudoPrompt: 'Saisir les mots de passe sudo dans Davish',
+    sudoPromptHint:
+      'Quand une action demande root et que sudo réclame un mot de passe, Davish vous le demande et le garde uniquement en mémoire. Désactivé, Davish ne le demande jamais\u00a0: il utilise root ou sudo sans mot de passe, et sinon propose d’exécuter la commande dans le Terminal. Le désactiver oublie tous les mots de passe gardés.',
     sudoForget: 'Oublier le mot de passe sudo',
     sudoForgetHint:
       'Après ce délai sans utilisation, par serveur\u00a0; comme sudo lui-même. Se déconnecter ou verrouiller l’app l’oublie toujours.',

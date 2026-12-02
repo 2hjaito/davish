@@ -904,6 +904,8 @@ const zh = {
   },
   menubar: {
     label: '主菜单',
+    local: '本机',
+    localTitle: '这些是本机的数据。连接服务器即可查看该服务器的数据。',
     system: '系统菜单',
     menus: { file: '文件', view: '显示', go: '前往', window: '窗口', help: '帮助' },
     cpu: 'CPU',
@@ -1150,6 +1152,7 @@ const zh = {
           '从此图库或“显示 → 添加小组件”添加小组件',
           '按住小组件半秒，或选择“显示 → 编辑小组件”，然后拖到空位、改为小号或中号、或移除（按 Esc 或“完成”退出）',
           '在“设置 → 性能”中全部关闭，或使用“轻量”预设',
+          '添加第一台服务器之前，桌面显示本机的监控小组件，菜单栏显示本机的数据，并标注“本机”',
         ],
         keys: [],
         runs: [
@@ -1511,6 +1514,7 @@ const zh = {
     body: '此操作需要 root 权限。Davish 将运行：',
     password: (user: string) => `${user} 的 sudo 密码`,
     kept: '密码只在本次会话中保存在 Davish 的内存里，避免重复询问。不会写入磁盘、钥匙串或任何日志，只通过 stdin 交给 sudo（不会出现在命令行上）。在设置中设定的时间内未使用（默认 15 分钟）、断开连接或锁定应用，或选择“忘记 sudo 密码”时会被清除。',
+    off: '这里的 sudo 需要密码，而在 Davish 中输入密码已在“设置 → 安全”中关闭。请在终端中运行该命令，或允许此用户免密码运行（sudoers 中的 NOPASSWD）。',
     terminal: '在终端中运行',
     run: '运行',
     checking: '正在检查…',
@@ -1707,6 +1711,8 @@ const zh = {
     groupPlaceholder: '例如 my-amazing-app',
     groupHint: '同一分组的服务器会在“所有服务器”中排在一起。',
     color: '颜色',
+    colorNone: '无颜色',
+    colorCustom: '选择任意颜色',
     jump: '经由另一台服务器（ProxyJump）',
     jumpNone: '不，直接连接',
     jumpHint: '先连接跳板服务器，再连接这台，和 ssh 的 ProxyJump 一样。',
@@ -2348,6 +2354,9 @@ const zh = {
     version: (v: string) => `Davish ${v}`,
     checkNow: '立即检查',
     lockAfters: { 0: '从不', 5: '5 分钟', 15: '15 分钟', 30: '30 分钟', 60: '1 小时' },
+    sudoPrompt: '在 Davish 中输入 sudo 密码',
+    sudoPromptHint:
+      '当操作需要 root 且 sudo 要求密码时，Davish 会向你询问密码，并只保存在内存中。关闭后，Davish 不再询问：只使用 root 或免密码的 sudo，否则建议在终端中运行命令。关闭时会清除所有已保存的密码。',
     sudoForget: '忘记 sudo 密码',
     sudoForgetHint:
       '闲置这么久后忘记，每台服务器分别计时，与 sudo 自身相同。断开连接或锁定应用时总会忘记。',

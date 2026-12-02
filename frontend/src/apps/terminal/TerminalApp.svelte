@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Terminal } from '@xterm/xterm'
-  import { tick, untrack } from 'svelte'
+  import { untrack } from 'svelte'
 
   import { benchConfig } from '../../lib/api/bench'
   import { onTermData, onTermExit } from '../../lib/api/events'
@@ -32,7 +32,7 @@
   import type { Snippet } from '../snippets/snippets'
   import { aliasIn } from './abbrev'
   import { belowContent } from './belowContent'
-  import { absoluteCwd, cwdFromTitle, lastFolder, parseOsc7 } from './cwd'
+  import { absoluteCwd, cwdFromTitle, fitPath, parseOsc7, tabCwd } from './cwd'
   import DeployProgress from './DeployProgress.svelte'
   import { MockShell } from './mockShell'
   import { schemeFor } from './schemes'
@@ -102,12 +102,24 @@
     return tab.title || `${server?.user ?? ''}@${server?.name ?? ''}: ${tab.cwd}`
   }
 
-  // Once the tabs do not fit and scroll, "root@host: ~/projects" on every tab
-  // says nothing: they all begin the same. Then a tab shows its last folder.
-  function label(tab: Tab) {
-    if (!compact) return title(tab)
-    const cwd = tab.title ? cwdFromTitle(tab.title) : tab.cwd
-    return cwd ? lastFolder(cwd) : title(tab)
+  // A tab shows where its shell is: the server is in the menu bar, and
+  // "root@host:" on every tab only pushes the folders out. Each tab gets an
+  // equal share of the strip and shows as many of the last folders as fit
+  // in it, at least the last one; more tabs than that scroll sideways.
+  function label(tab: Tab, width: number) {
+    if (tab.local && !tab.osc7 && !cwdFromTitle(tab.title ?? '')) return title(tab)
+    return fitPath(tabCwd(tab), (s) => textWidth(s) <= width)
+  }
+
+  // Measured in the tabs' own font, so a share fits what is drawn.
+  let measureCtx: CanvasRenderingContext2D | null = null
+  function textWidth(s: string): number {
+    if (!measureCtx) {
+      measureCtx = document.createElement('canvas').getContext('2d')
+      if (!measureCtx || !strip) return s.length * 7
+      measureCtx.font = getComputedStyle(strip).font
+    }
+    return measureCtx.measureText(s).width
   }
 
   // Input goes to the shell one write after another, in order. Each Wails
@@ -325,34 +337,26 @@
   // the active tab is kept in view when it changes or one is added.
   let strip: HTMLDivElement | undefined = $state()
   let tabsBox: HTMLDivElement | undefined = $state()
-  let compact = $state(false)
-  // How wide the tabs were in full when they last overflowed: back to full once there is room for that.
-  let fullWidth = 0
-  function measure() {
-    if (!strip || !tabsBox) return
-    if (!compact) {
-      if (strip.scrollWidth > strip.clientWidth + 1) {
-        fullWidth = strip.scrollWidth
-        compact = true
-      }
-      return
-    }
-    const room =
-      tabsBox.clientWidth - (tabsBox.lastElementChild as HTMLElement | null)!.offsetWidth - 8
-    if (room >= fullWidth) compact = false
-  }
+  // How wide one tab's text may be: the room beside "+", shared out, less
+  // each tab's padding. Closing tabs or widening the window gives more.
+  let room = $state(0)
   $effect(() => {
     if (!tabsBox) return
-    const ro = new ResizeObserver(measure)
+    const ro = new ResizeObserver(() => {
+      const add = tabsBox!.lastElementChild as HTMLElement | null
+      room = tabsBox!.clientWidth - (add?.offsetWidth ?? 0) - 8
+    })
     ro.observe(tabsBox)
     return () => ro.disconnect()
   })
-  // A tab added or retitled changes the width too; measure after the DOM follows.
-  $effect(() => {
-    void tabs.map(title)
-    void compact
-    void tick().then(measure)
+  const TAB_GAP = 4
+  const MAX_LABEL = 320
+  const share = $derived.by(() => {
+    const n = Math.max(1, tabs.length)
+    const padding = n > 1 ? 40 : 24 // .closable .label, and .label
+    return Math.min(MAX_LABEL, (room - TAB_GAP * (n - 1)) / n - padding)
   })
+
   function wheelToSide(e: WheelEvent) {
     if (!strip || strip.scrollWidth <= strip.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY))
       return
@@ -512,7 +516,7 @@
             aria-selected={tab.id === activeId}
             onclick={() => (activeId = tab.id)}
           >
-            {label(tab)}
+            {label(tab, share)}
           </button>
           {#if tabs.length > 1}
             <button class="close" aria-label={t.terminal.closeTab} onclick={() => closeTab(tab.id)}>
@@ -691,7 +695,6 @@
     border: 0;
     background: none;
     padding: 4px 12px;
-    max-width: 200px;
     color: inherit;
     white-space: nowrap;
     overflow: hidden;
@@ -700,7 +703,7 @@
 
   /* Room for the close button on both sides keeps the title centered. */
   .closable .label {
-    padding-inline: 24px;
+    padding-inline: 20px;
   }
 
   .close {

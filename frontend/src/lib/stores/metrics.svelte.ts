@@ -12,6 +12,9 @@ import { hasRuntime } from '../api/runtime'
 
 export type Metrics = Omit<SysmonTick, 'serverID'>
 
+/** The computer Davish runs on, watched like a server (internal/sysmon.LocalID). */
+export const LOCAL_ID = 'local'
+
 /** A tick and when it arrived (ms since epoch). */
 export interface Sample extends Metrics {
   at: number

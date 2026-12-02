@@ -41,6 +41,8 @@
   import { STAT_IDS, type StatId } from '../../lib/shell/statIds'
   import { relaunch } from '../../lib/api/update'
   import { hasRuntime } from '../../lib/api/runtime'
+  import { sudoForget } from '../../lib/api/sudo'
+  import { servers } from '../../lib/stores/servers.svelte'
   import { NAMED_PRESETS, type NamedPreset } from '../../lib/perf'
   import { isLinux } from '../../lib/shell/platform'
   import { perfCheck } from '../../lib/shell/perfCheck.svelte'
@@ -83,6 +85,13 @@
   let history = $state<Pane[]>([PANES.includes(saved) ? saved : 'general'])
   let at = $state(0)
   const pane = $derived(history[at] ?? 'general')
+
+  // Off, Davish never asks for a sudo password (#284), so it also lets go of
+  // the ones it holds.
+  function setSudoPrompt(on: boolean) {
+    settings.set('sudoPrompt', on)
+    if (!on) for (const srv of servers.list) void sudoForget(srv.id).catch(() => {})
+  }
 
   function go(p: Pane) {
     if (p === pane) return
@@ -1162,18 +1171,26 @@
         </div>
 
         <div class="card">
-          <div class="row stack">
-            {@render head(t.settings.sudoForget, t.settings.sudoForgetHint)}
-            <div class="preset-line">
-              {@render segmented(
-                t.settings.sudoForget,
-                SUDO_FORGET_AFTER,
-                settings.sudoForgetAfter,
-                (m) => t.settings.sudoForgets[m] ?? '',
-                (m) => settings.set('sudoForgetAfter', m),
-              )}
+          {@render toggle(
+            t.settings.sudoPrompt,
+            t.settings.sudoPromptHint,
+            settings.sudoPrompt,
+            setSudoPrompt,
+          )}
+          {#if settings.sudoPrompt}
+            <div class="row stack">
+              {@render head(t.settings.sudoForget, t.settings.sudoForgetHint)}
+              <div class="preset-line">
+                {@render segmented(
+                  t.settings.sudoForget,
+                  SUDO_FORGET_AFTER,
+                  settings.sudoForgetAfter,
+                  (m) => t.settings.sudoForgets[m] ?? '',
+                  (m) => settings.set('sudoForgetAfter', m),
+                )}
+              </div>
             </div>
-          </div>
+          {/if}
         </div>
       {/if}
     </div>

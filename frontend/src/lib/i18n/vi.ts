@@ -924,6 +924,8 @@ const vi = {
   },
   menubar: {
     label: 'Menu chính',
+    local: 'Máy này',
+    localTitle: 'Đây là số liệu của máy này. Kết nối một server để xem số liệu của server đó.',
     system: 'Menu hệ thống',
     menus: { file: 'Tệp', view: 'Xem', go: 'Đi tới', window: 'Cửa sổ', help: 'Trợ giúp' },
     cpu: 'CPU',
@@ -1170,6 +1172,7 @@ const vi = {
           'Thêm widget từ thư viện này hoặc từ Xem → Thêm widget',
           'Giữ một widget nửa giây, hoặc chọn Xem → Chỉnh sửa widget, rồi kéo widget tới chỗ trống, đổi cỡ nhỏ hoặc vừa, hoặc xóa (Esc hoặc Xong để thoát)',
           'Tắt hết trong Cài đặt → Hiệu năng, hoặc dùng mức Nhẹ',
+          'Trước khi có server đầu tiên, desktop hiện widget Monitor của máy này và menu bar hiện số liệu của máy này, có nhãn Máy này',
         ],
         keys: [],
         runs: [
@@ -1540,6 +1543,7 @@ const vi = {
     body: 'Lệnh này cần quyền root. Davish sẽ chạy:',
     password: (user: string) => `Mật khẩu sudo của ${user}`,
     kept: 'Mật khẩu chỉ được giữ trong bộ nhớ của Davish trong phiên này, để không phải hỏi lại. Không lưu vào ổ đĩa, keychain hay nhật ký, chỉ đưa cho sudo qua stdin (không nằm trên dòng lệnh). Bị xóa khi không dùng tới trong khoảng đặt ở Cài đặt (mặc định 15 phút), khi ngắt kết nối hoặc khóa app, hoặc khi bấm Quên mật khẩu sudo.',
+    off: 'sudo cần mật khẩu ở đây, mà việc nhập mật khẩu trong Davish đang tắt trong Cài đặt → Bảo mật. Hãy chạy lệnh trong Terminal, hoặc cho user này chạy mà không cần mật khẩu (NOPASSWD trong sudoers).',
     terminal: 'Chạy trong Terminal',
     run: 'Chạy',
     checking: 'Đang kiểm tra…',
@@ -1740,6 +1744,8 @@ const vi = {
     groupPlaceholder: 'ví dụ my-amazing-app',
     groupHint: 'Các server cùng nhóm được xếp chung trong Tất cả server.',
     color: 'Màu',
+    colorNone: 'Không màu',
+    colorCustom: 'Chọn màu bất kỳ',
     jump: 'Đi qua server (ProxyJump)',
     jumpNone: 'Không, kết nối thẳng',
     jumpHint: 'Kết nối tới server trung gian trước rồi mới vào server này, như ProxyJump của ssh.',
@@ -2404,6 +2410,9 @@ const vi = {
     version: (v: string) => `Davish ${v}`,
     checkNow: 'Kiểm tra ngay',
     lockAfters: { 0: 'Không', 5: '5 phút', 15: '15 phút', 30: '30 phút', 60: '1 giờ' },
+    sudoPrompt: 'Nhập mật khẩu sudo trong Davish',
+    sudoPromptHint:
+      'Khi một thao tác cần root và sudo đòi mật khẩu, Davish hỏi bạn và chỉ giữ mật khẩu trong bộ nhớ. Tắt thì Davish không bao giờ hỏi: chỉ dùng root hoặc sudo không cần mật khẩu, còn lại thì đề nghị chạy lệnh trong Terminal. Tắt sẽ quên mọi mật khẩu đang giữ.',
     sudoForget: 'Quên mật khẩu sudo',
     sudoForgetHint:
       'Sau khoảng này mà không dùng tới, tính riêng từng server, giống chính sudo. Ngắt kết nối hoặc khóa app luôn xóa mật khẩu.',

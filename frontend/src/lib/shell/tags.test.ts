@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
-import { activeFilter, matchesTag, tagGroups } from './tags'
+import {
+  activeFilter,
+  isSwatchColor,
+  matchesTag,
+  SERVER_COLORS,
+  TAG_PRESETS,
+  tagGroups,
+  wantsDarkInk,
+} from './tags'
 
 describe('tagGroups', () => {
   it('counts servers per tag and ignores untagged ones', () => {
@@ -61,5 +69,35 @@ describe('activeFilter', () => {
   it('does not filter with fewer than two tags to choose from', () => {
     expect(activeFilter(tagGroups([{ tag: 'prod' }]), 'prod')).toBe('')
     expect(activeFilter([], 'prod')).toBe('')
+  })
+})
+
+describe('isSwatchColor', () => {
+  it('knows the swatches, no color included, ignoring case', () => {
+    expect(isSwatchColor('')).toBe(true)
+    expect(isSwatchColor('#2f7de1')).toBe(true)
+    expect(isSwatchColor('#2F7DE1')).toBe(true)
+    expect(isSwatchColor('#123456')).toBe(false)
+  })
+
+  it('covers every tag preset, so a preset lights up a swatch', () => {
+    for (const p of TAG_PRESETS) expect(SERVER_COLORS).toContain(p.color)
+  })
+})
+
+describe('wantsDarkInk', () => {
+  it('puts dark marks on pale colors only', () => {
+    expect(wantsDarkInk('#ffffff')).toBe(true)
+    expect(wantsDarkInk('#ffe14d')).toBe(true)
+    expect(wantsDarkInk('#000000')).toBe(false)
+  })
+
+  it('keeps white on every swatch', () => {
+    for (const c of SERVER_COLORS.filter(Boolean)) expect(wantsDarkInk(c)).toBe(false)
+  })
+
+  it('keeps white for anything that is not #rrggbb', () => {
+    expect(wantsDarkInk('')).toBe(false)
+    expect(wantsDarkInk('red')).toBe(false)
   })
 })

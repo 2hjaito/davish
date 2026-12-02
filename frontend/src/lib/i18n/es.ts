@@ -964,6 +964,8 @@ const es = {
   },
   menubar: {
     label: 'Menú principal',
+    local: 'Este equipo',
+    localTitle: 'Estos datos son de este equipo. Conecta un servidor para ver los suyos.',
     system: 'Menú del sistema',
     menus: { file: 'Archivo', view: 'Ver', go: 'Ir', window: 'Ventana', help: 'Ayuda' },
     cpu: 'CPU',
@@ -1216,6 +1218,7 @@ const es = {
           'Añade un widget desde esta galería o desde Ver → Añadir widget',
           'Mantén pulsado un widget medio segundo, o elige Ver → Editar widgets, y luego arrastra uno a un hueco libre, hazlo pequeño o mediano, o quítalo (Esc o Listo para salir)',
           'Desactívalos todos en Ajustes → Rendimiento, o con el preajuste Ligero',
+          'Antes de tu primer servidor, el escritorio muestra un widget Monitor de este equipo y la barra de menús sus datos, marcados como Este equipo',
         ],
         keys: [],
         runs: [
@@ -1590,6 +1593,7 @@ const es = {
     body: 'Esto necesita root. Davish ejecutará:',
     password: (user: string) => `Contraseña de sudo de ${user}`,
     kept: 'La contraseña se guarda en la memoria de Davish solo durante esta sesión, para no volver a pedírtela. No se guarda en disco, ni en el llavero, ni en ningún registro, y solo llega a sudo por stdin (nunca en una línea de comandos). Se borra cuando pasa sin usarse el tiempo fijado en Ajustes (15 minutos si no lo cambias), al desconectar o bloquear la app, o al elegir Olvidar la contraseña de sudo.',
+    off: 'sudo pide una contraseña aquí, y escribirla en Davish está desactivado en Ajustes → Seguridad. Ejecuta el comando en Terminal, o permite a este usuario ejecutarlo sin contraseña (NOPASSWD en sudoers).',
     terminal: 'Ejecutar en Terminal',
     run: 'Ejecutar',
     checking: 'Comprobando…',
@@ -1793,6 +1797,8 @@ const es = {
     groupPlaceholder: 'p. ej. my-amazing-app',
     groupHint: 'Los servidores con el mismo grupo se muestran juntos en Todos los servidores.',
     color: 'Color',
+    colorNone: 'Sin color',
+    colorCustom: 'Elegir cualquier color',
     jump: 'Pasar por un servidor (ProxyJump)',
     jumpNone: 'No, conectar directamente',
     jumpHint: 'Se conecta primero a un servidor de salto y luego a este, como el ProxyJump de ssh.',
@@ -2488,6 +2494,9 @@ const es = {
     version: (v: string) => `Davish ${v}`,
     checkNow: 'Comprobar ahora',
     lockAfters: { 0: 'Nunca', 5: '5 min', 15: '15 min', 30: '30 min', 60: '1 hora' },
+    sudoPrompt: 'Escribir contraseñas de sudo en Davish',
+    sudoPromptHint:
+      'Cuando una acción necesita root y sudo pide contraseña, Davish te la pide y la guarda solo en memoria. Desactivado, Davish nunca la pide: usa root o sudo sin contraseña y, si no, ofrece ejecutar el comando en Terminal. Al desactivarlo se olvidan todas las contraseñas guardadas.',
     sudoForget: 'Olvidar la contraseña de sudo',
     sudoForgetHint:
       'Tras este tiempo sin usarse, por servidor, como hace el propio sudo. Desconectar o bloquear la app siempre la olvida.',
