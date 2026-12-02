@@ -68,7 +68,7 @@ Không cài gì lên server.
 - [Ổ đĩa](FEATURES.vi.md#ổ-đĩa): nặng ở đâu dạng cây, phần chưa đo được và lý do, xóa và dọn dẹp
 - [An ninh](FEATURES.vi.md#an-ninh): đăng nhập sai theo giờ và theo IP, user bị nhắm, phiên đang mở, ufw, fail2ban
 - [Khóa SSH](FEATURES.vi.md#khóa-ssh): authorized_keys, deploy key, key trên máy
-- [~/.ssh/config, Ansible và ProxyJump](FEATURES.vi.md#sshconfig-ansible-và-proxyjump): nhập host từ ssh config hoặc inventory INI, kết nối qua bastion
+- [~/.ssh/config, Ansible và ProxyJump](FEATURES.vi.md#sshconfig-ansible-và-proxyjump): nhập host từ ssh config, inventory INI hoặc PuTTY, kết nối qua bastion
 
 **Desktop**
 
