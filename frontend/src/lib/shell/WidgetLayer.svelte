@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { AppId } from '../../apps/types'
   import { t } from '../i18n'
+  import { LOCAL_ID } from '../stores/metrics.svelte'
   import { servers } from '../stores/servers.svelte'
   import { ui } from '../stores/ui.svelte'
   import { widgets } from '../stores/widgets.svelte'
@@ -31,6 +32,14 @@
   const grid = $derived(gridOf(wm.area))
   const placed = $derived(layoutWidgets(widgets.of(serverID), grid))
   const editing = $derived(ui.widgetEdit)
+
+  // Before the first server: this computer's Monitor, where a first widget
+  // goes, so the desktop is not empty (ADR 0037). It cannot be moved or
+  // removed, and opens nothing: there is no server for the Monitor app.
+  const local = $derived(servers.list.length === 0)
+  const localBox = $derived(footprintBox(footprintAt(0, 0, 'M', grid), wm.area))
+  // Only beside the welcome card (500 px wide, centered), never over it.
+  const localFits = $derived(localBox.x > wm.area.x + wm.area.w / 2 + 270)
 
   /** The Done button sits under the widgets, at their right edge: notifications cover the top. */
   const doneAt = $derived.by(() => {
@@ -162,7 +171,29 @@
   onpointercancel={cancelDrag}
 />
 
-{#if placed.length > 0}
+{#if local}
+  {#if localFits}
+    <div class="surface">
+      <section
+        class="widget"
+        aria-label={t.menubar.local}
+        title={t.menubar.localTitle}
+        style:left="{localBox.x}px"
+        style:top="{localBox.y}px"
+        style:width="{localBox.w}px"
+        style:height="{localBox.h}px"
+      >
+        <div class="body">
+          {#await widgetDefs.monitor.load() then W}<W.default
+              serverID={LOCAL_ID}
+              size="M"
+            />{/await}
+        </div>
+        <p class="caption glass">{t.menubar.local}</p>
+      </section>
+    </div>
+  {/if}
+{:else if placed.length > 0}
   <div class="surface" role="group" aria-label={t.widgets.edit}>
     {#each placed as p (p.item.id)}
       {#if p.at}
@@ -264,6 +295,21 @@
     box-sizing: border-box;
     border-radius: var(--widget-radius);
     pointer-events: auto;
+  }
+
+  /* Under this computer's card, in the menu bar's glass, so it reads on any wallpaper. */
+  .caption {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 50%;
+    translate: -50% 0;
+    margin: 0;
+    padding: 2px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    font-size: var(--text-xs);
+    font-weight: 500;
+    color: var(--fg);
   }
 
   .widget {
