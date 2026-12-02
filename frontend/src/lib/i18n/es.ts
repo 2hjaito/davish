@@ -1214,7 +1214,7 @@ const es = {
         does: 'Pequeñas vistas en vivo en el escritorio de cada servidor, detrás de tus ventanas.',
         actions: [
           'Añade un widget desde esta galería o desde Ver → Añadir widget',
-          'Editar widgets: arrastra uno a un hueco libre, hazlo pequeño o mediano, o quítalo (Esc o Listo para salir)',
+          'Mantén pulsado un widget medio segundo, o elige Ver → Editar widgets, y luego arrastra uno a un hueco libre, hazlo pequeño o mediano, o quítalo (Esc o Listo para salir)',
           'Desactívalos todos en Ajustes → Rendimiento, o con el preajuste Ligero',
         ],
         keys: [],

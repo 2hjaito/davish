@@ -1189,7 +1189,7 @@ const en = {
         does: 'Small live views on the desktop of each server, behind your windows.',
         actions: [
           'Add a widget from this gallery or from View → Add widget',
-          'Edit widgets: drag one to a free place, make it small or medium, or remove it (Esc or Done to leave)',
+          'Hold a widget for half a second, or choose View → Edit widgets, then drag one to a free place, make it small or medium, or remove it (Esc or Done to leave)',
           'Turn them all off in Settings → Performance, or with the Light preset',
         ],
         keys: [],
