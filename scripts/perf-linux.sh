@@ -88,6 +88,12 @@ scenario() {
   t1=$(ticks "$pid")
   set -- "$1" "$2" "$3" "$4" $(mem "$pid")
   cmds=$(grep -c '"msg":"command"' "$home/.cache/davish/logs/davish.log" 2>/dev/null || true)
+  # A connected scenario that sent nothing never connected: show why.
+  if [ "$1" != noserver ] && [ "${cmds:-0}" = 0 ]; then
+    echo "--- $1 run $4 did not reach the server; app log and stderr:" >&2
+    find "$home" -name 'davish.log' -exec tail -n 30 {} \; >&2 2>/dev/null || true
+    tail -n 30 "$log" >&2 || true
+  fi
   cpu=$(awk -v a="$t0" -v b="$t1" -v s="$3" -v hz="$hz" 'BEGIN { printf "%.1f", (b - a) / hz / s * 100 }')
   printf '{"os":"linux","scenario":"%s","run":%d,"ready_ms":%s,"rss_mb":%s,"pss_mb":%s,"procs":%s,"cpu_pct":%s,"server_commands":%s}\n' \
     "$1" "$4" "${ready:-null}" "$5" "$6" "$7" "$cpu" "${cmds:-0}"
