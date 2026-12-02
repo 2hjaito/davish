@@ -19,20 +19,31 @@ type BenchConfig struct {
 	Widgets int `json:"widgets"`
 	// Picture is true when a picture should be the desktop wallpaper while measuring.
 	Picture bool `json:"picture"`
+	// TerminalTabs is how many tabs Terminal opens at once, for the memory
+	// bench's "several shells with long output" scenario; 0 leaves Terminal
+	// as it is.
+	TerminalTabs int `json:"terminalTabs"`
 }
 
 // BenchConfig reads the bench variables the script set for this process.
 func (a *App) BenchConfig() BenchConfig {
-	if os.Getenv("DAVISH_BENCH") != "render" {
+	mode := os.Getenv("DAVISH_BENCH")
+	if mode == "" {
 		return BenchConfig{}
 	}
-	return BenchConfig{
-		Render:  true,
-		Preset:  os.Getenv("DAVISH_BENCH_PRESET"),
-		Widgets: benchWidgets(os.Getenv("DAVISH_BENCH_WIDGETS")),
-		Picture: os.Getenv("DAVISH_BENCH_PICTURE") == "1",
+	c := BenchConfig{TerminalTabs: benchCount(os.Getenv("DAVISH_BENCH_TABS"), 1, maxBenchTabs)}
+	if mode != "render" {
+		return c
 	}
+	c.Render = true
+	c.Preset = os.Getenv("DAVISH_BENCH_PRESET")
+	c.Widgets = benchWidgets(os.Getenv("DAVISH_BENCH_WIDGETS"))
+	c.Picture = os.Getenv("DAVISH_BENCH_PICTURE") == "1"
+	return c
 }
+
+// maxBenchTabs bounds the Terminal tabs a bench may ask for.
+const maxBenchTabs = 10
 
 // maxBenchWidgets is as many as one desktop holds.
 const maxBenchWidgets = 12
@@ -40,8 +51,13 @@ const maxBenchWidgets = 12
 // benchWidgets reads the number of widgets the script asked for: a whole
 // number from 0 to maxBenchWidgets, and 0 for anything else.
 func benchWidgets(v string) int {
+	return benchCount(v, 0, maxBenchWidgets)
+}
+
+// benchCount reads a whole number from lo to hi, and 0 for anything else.
+func benchCount(v string, lo, hi int) int {
 	n, err := strconv.Atoi(v)
-	if err != nil || n < 0 || n > maxBenchWidgets {
+	if err != nil || n < lo || n > hi {
 		return 0
 	}
 	return n

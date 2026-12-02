@@ -2,6 +2,7 @@
   import type { Terminal } from '@xterm/xterm'
   import { tick, untrack } from 'svelte'
 
+  import { benchConfig } from '../../lib/api/bench'
   import { onTermData, onTermExit } from '../../lib/api/events'
   import { filesHome } from '../../lib/api/files'
   import { hasRuntime } from '../../lib/api/runtime'
@@ -286,6 +287,13 @@
     tabs.push(tab)
     activeId = tab.id
   }
+
+  // The memory bench (scripts/bench.sh, DAVISH_BENCH_TABS) measures several
+  // shells at once; outside a bench this asks once and opens nothing.
+  if (hasRuntime)
+    void benchConfig().then((b) => {
+      for (let i = tabs.length; i < b.terminalTabs; i++) newTab()
+    })
 
   // "Open Terminal here" from Files, while this window is already open.
   $effect(() => {

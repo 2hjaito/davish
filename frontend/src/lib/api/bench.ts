@@ -11,16 +11,25 @@ export interface BenchRequest {
   widgets: number
   /** A picture is the wallpaper while measuring. */
   picture: boolean
+  /** How many tabs Terminal opens at once (the memory bench, DAVISH_BENCH_TABS); 0 leaves it alone. */
+  terminalTabs: number
+}
+
+const NO_BENCH: BenchRequest = {
+  render: false,
+  preset: '',
+  widgets: 0,
+  picture: false,
+  terminalTabs: 0,
 }
 
 /** What the script that started this process asked for; nothing in a normal run. */
 export async function benchConfig(): Promise<BenchRequest> {
-  if (typeof window === 'undefined' || !('go' in window))
-    return { render: false, preset: '', widgets: 0, picture: false }
+  if (typeof window === 'undefined' || !('go' in window)) return NO_BENCH
   try {
     return await BenchConfig()
   } catch {
-    return { render: false, preset: '', widgets: 0, picture: false }
+    return NO_BENCH
   }
 }
 
