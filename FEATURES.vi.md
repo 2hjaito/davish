@@ -40,6 +40,8 @@ Mọi lệnh Davish đã chạy trên server, kèm exit code và thời gian ch�
 
 Trình duyệt kiểu Finder qua SFTP: tải lên, tải xuống, kéo thả từ hệ điều hành, đổi tên, xóa, nén, và copy giữa các server qua máy bạn. Chuột phải trên file để thấy mọi thao tác. Giữ chuột trên file rồi kéo nhẹ: một vòng thao tác mở quanh con trỏ (mở trong Editor hoặc Terminal, đổi tên, xóa, nén, copy đường dẫn, thêm vào màn hình chính); thả vào ô nào là chọn ô đó, thả ở giữa hoặc nhấn Esc để hủy. Chuột phải vào khoảng trống để tạo tệp hoặc thư mục ngay trong thư mục đang xem; Davish không bao giờ ghi đè file đã có.
 
+Chuột phải một thư mục ở thanh bên hoặc thanh đường dẫn để mở nó, mở Terminal tại đó, thêm vào màn hình nền hoặc chép đường dẫn. Thư mục của server khác ở thanh bên cũng có menu này, trừ mục thêm vào màn hình nền, và Terminal mở trên chính server đó.
+
 Cài đặt → Files có thể ẩn các tên bắt đầu bằng dấu chấm (mặc định hiện); chỉ làm danh sách gọn hơn, file vẫn còn trên server.
 
 Ô tìm lọc thư mục đang xem. Chọn **Cả cây** hoặc **Nội dung** rồi nhấn Enter để tìm trên server: `find` theo tên trong cả cây thư mục, hoặc `grep` trong nội dung file (bỏ qua file nhị phân, `.git` và `node_modules`). Tối đa 500 kết quả, kèm đúng lệnh đã chạy; kết quả nội dung mở trong Editor đúng dòng, nút thư mục hiện file trong thư mục chứa nó. Chỗ không có quyền đọc chỉ được đếm, không thử lại bằng root; nút **Dừng** ngắt lần tìm lâu.
@@ -53,6 +55,10 @@ Kéo file, thư mục hoặc script từ Files ra nền desktop, hoặc chuột 
 Lần đầu chạy một script, Davish hiện tên server và đúng lệnh. Chọn "Lần sau chạy luôn" thì lần sau chạy ngay, với điều kiện nội dung script còn nguyên; script bị sửa thì Davish hỏi lại kèm cảnh báo. Trong lúc chạy, Terminal hiện thời gian và nút **Dừng**, icon có nút X; cả hai gửi Ctrl-C vào đúng phiên đó. Xong thì có thông báo kèm mã thoát, và mỗi lần chạy được ghi vào nhật ký lệnh.
 
 ![Script chạy từ lối tắt trên màn hình chính](assets/screenshots/shortcuts.jpg)
+
+## Widget
+
+Các ô nhỏ hiện số liệu trực tiếp trên màn hình nền của từng server, nằm sau cửa sổ: **Monitor** (CPU, RAM và mạng), **Ổ đĩa**, **RAM** (đang dùng, cache và còn trống, kèm swap), tình trạng **Docker** và **Services**. Mỗi widget có cỡ nhỏ hoặc vừa, bấm vào là mở app tương ứng. Thêm widget từ app Widgets hoặc **Xem → Thêm widget**; ở chế độ sửa, kéo widget tới chỗ trống, đổi cỡ hoặc gỡ đi. Monitor, Ổ đĩa và RAM dùng chính số liệu thanh menu đã đọc, không chạy thêm lệnh nào; Docker và Services chạy một lệnh liệt kê chỉ đọc mỗi phút khi Davish đang ở phía trước. **Cài đặt → Hiệu năng**, hoặc chế độ Nhẹ, tắt hết widget.
 
 ## Editor
 
@@ -136,6 +142,8 @@ Mỗi tác vụ liệt kê các file và thư mục trong lệnh của nó (scri
 Site, server block và upstream; bật/tắt site, `nginx -t` trước mỗi lần reload, lỗi mở đúng dòng; cảnh báo chứng chỉ TLS sắp hết hạn. Xóa site, kèm chứng chỉ Let's Encrypt nếu không site nào khác dùng.
 
 **Site mới…** dựng reverse proxy (tới một cổng hoặc container, có tùy chọn WebSocket), thư mục tĩnh hoặc PHP-FPM (tự tìm socket php-fpm đã cài). Bạn thấy và sửa được cấu hình sinh ra cùng lệnh chính xác trước khi chạy; site chỉ được bật khi `nginx -t` qua, lỗi thì tắt lại và hiện lỗi của nginx.
+
+Khi server không có nginx riêng nhưng có một container Docker đang chạy nginx (image `nginx`, `nginx-proxy-manager` hay `nginx-unprivileged`), app báo điều đó và mở container ấy trong Docker, thay vì mời cài thêm một nginx thứ hai tranh cổng 80 và 443 với nó. Vẫn có **Vẫn cài nginx lên server**, cho container không dùng hai cổng đó.
 
 **Bật HTTPS…** kiểm tra (từ máy bạn) từng tên miền đã trỏ về server chưa, cảnh báo tên nào chưa, rồi mở Terminal với `sudo certbot --nginx -d …` gõ sẵn (tùy chọn chuyển HTTP sang HTTPS).
 
