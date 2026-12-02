@@ -183,6 +183,14 @@ Database MariaDB/MySQL, PostgreSQL và MongoDB kèm dung lượng, cùng các fi
 
 <img src="assets/screenshots/sqlite-rows.jpg" alt="Xem dữ liệu một bảng SQLite, 100 dòng mỗi trang" width="100%">
 
+## Ollama
+
+Các model Ollama trên server, mở từ Launchpad hoặc Spotlight. **Tìm** dò (chỉ đọc) container của image `ollama`, ở cổng host publish cổng của Ollama (container chạy với `-p 11435:11434` được tìm thấy ở 11435), và tiến trình `ollama` chạy ngay trên server, với cổng lấy từ `OLLAMA_HOST` của nó. Instance khác thì thêm theo cổng, và theo địa chỉ khi nó chạy trên một máy khác trong mạng của server: Davish hỏi phiên bản của nó trước rồi mới nhớ cho server đó. Khi Docker cần sudo, Tìm báo điều đó và dò container sau khi bạn nhập mật khẩu sudo.
+
+Mỗi instance liệt kê model kèm dung lượng, số tham số, lượng tử hoá, lần sửa gần nhất và model nào đang nằm trong bộ nhớ. **Tải model…** nhận tên trên ollama.com/library và hiện tiến độ; việc tải chạy trên server và vẫn tiếp tục khi bạn đóng cửa sổ. **Cập nhật** tải lại một model và **Xoá** gỡ một model, đều sau khi hiện request chính xác. **Playground** chat với một model, câu trả lời hiện dần, phần suy nghĩ của model suy luận được thu gọn, kèm số token mỗi giây; không có gì được lưu.
+
+Davish gọi API của Ollama qua kết nối SSH của bạn, bằng một kênh tới cổng như server thấy: không cài gì lên server và không có gì lắng nghe trên máy của bạn. SSH của server phải cho chuyển tiếp cổng (`AllowTcpForwarding`, mặc định bật). Tải và xoá được ghi vào nhật ký lệnh dưới dạng lệnh `curl` làm điều tương tự từ server.
+
 ## Triển khai app
 
 Mở từ Launchpad hoặc Spotlight: trình hướng dẫn từ repo git, image Docker hoặc thư mục có sẵn trên server, chạy bằng dịch vụ systemd (unit file sinh từ form), docker compose, container hoặc file tĩnh, sau một site nginx trên tên miền của bạn kèm chứng chỉ Let's Encrypt. Mọi file và lệnh hiện ra trước khi chạy; sau đó chạy từng bước trong Terminal, dừng ở bước đầu tiên bị lỗi. Trang cuối liệt kê những gì đã tạo và một lệnh gỡ toàn bộ để làm lại.

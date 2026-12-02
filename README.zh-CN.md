@@ -58,6 +58,7 @@
 - [Nginx](FEATURES.md#nginx)：站点管理，重载前先执行 `nginx -t`，TLS 证书到期提醒
 - [软件包](FEATURES.md#packages)：优先显示安全更新，运行时管理；缺少 Docker、nginx、git 或数据库时一键给出安装命令
 - [数据库](FEATURES.md#database)：MariaDB/MySQL、PostgreSQL、MongoDB 和 SQLite；查找、创建、导出与恢复、查看 SQLite 表数据，MongoDB 登录信息保存在钥匙串
+- [Ollama](FEATURES.md#ollama)：在容器和服务器上查找 Ollama，查看、拉取、更新和删除模型，并可在试用中与模型对话
 - [Git](FEATURES.md#git)：状态、差异、提交图、fetch 和 pull
 - [桌面快捷方式](FEATURES.md#desktop-shortcuts)：把 `deploy.sh` 拖到桌面，双击运行，可随时停止
 
@@ -115,6 +116,7 @@ sudo apt install ./Davish-…-linux-amd64.deb   # Debian、Ubuntu（先下载 .d
 | 全部功能 | 带 SFTP 子系统的 OpenSSH 服务器 |
 | 服务、日志（journal） | systemd；读取系统日志需要用户在 `adm` 或 `systemd-journal` 组中 |
 | Docker | `docker` 命令行；用户在 `docker` 组中（缺少时 Davish 会给出安装命令） |
+| Ollama | SSH 允许端口转发（`AllowTcpForwarding`，默认开启） |
 | Cron | `crontab` |
 | Nginx | 使用 `sites-available` / `sites-enabled` 或 `conf.d` 的 nginx |
 
