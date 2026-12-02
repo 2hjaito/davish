@@ -438,3 +438,19 @@ func TestLinuxUpdateIgnoresTheFilesBesideTheBinary(t *testing.T) {
 		}
 	}
 }
+
+func TestAssetSuffixFollowsTheArchitecture(t *testing.T) {
+	for _, c := range []struct{ goos, goarch, want string }{
+		{"windows", "amd64", "-windows-amd64.zip"},
+		// An ARM64 build stays on ARM64; the x64 build stays on x64 even
+		// when an ARM machine runs it through emulation.
+		{"windows", "arm64", "-windows-arm64.zip"},
+		{"darwin", "arm64", "-macos-universal.zip"},
+		{"darwin", "amd64", "-macos-universal.zip"},
+		{"linux", "amd64", "-linux-amd64.tar.gz"},
+	} {
+		if got := assetSuffix(c.goos, c.goarch); got != c.want {
+			t.Errorf("assetSuffix(%s, %s) = %s, want %s", c.goos, c.goarch, got, c.want)
+		}
+	}
+}
