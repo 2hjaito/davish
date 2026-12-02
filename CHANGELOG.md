@@ -9,6 +9,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Số liệu của máy này khi chưa có server** (#287): khi chưa có server nào kết nối, menu bar hiện CPU, RAM, ổ đĩa và mạng của chính máy đang chạy Davish, có nhãn **Máy này**; trước khi có server đầu tiên, desktop hiện widget Monitor của máy này cạnh trang chào. Davish chỉ đọc bộ đếm hệ điều hành vốn có (`/proc` trên Linux, Mach và sysctl trên macOS, Windows API trên Windows): không chạy lệnh, không gửi số liệu đi đâu. macOS chưa có tốc độ đọc/ghi ổ.
 
 ### Sửa
+- **Tab Terminal hiện đúng thư mục đang đứng**: tab lấy đường dẫn từ thư mục shell báo, không còn kẹt ở `~`. Mỗi tab hiện càng nhiều thư mục cuối càng tốt trong phần chỗ của nó (`/prod/server/api/app`, rồi `…/api/app`, ít nhất là `app`); đóng bớt tab hoặc kéo rộng cửa sổ thì nhãn dài ra lại, nhiều tab quá thì dải tab cuộn ngang. Rê chuột vào tab vẫn thấy đầy đủ.
 - Menu bar không còn hiện tốc độ đọc/ghi ổ "0 B/s" trên server không đếm được ổ nào (không có `/sys/block`); ô đó giờ được ẩn.
 
 ## [1.15.4] - 2026-12-02
