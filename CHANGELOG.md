@@ -4,6 +4,9 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ## [Unreleased]
 
+### Sửa
+- Các ô có gợi ý không phải lúc nào cũng hiện gợi ý khi bấm vào, thường chỉ hiện một mục hoặc không mục nào: ô nguồn log trong Logs, ô nhóm trong hộp thoại server, ô upstream trong Nginx → Site mới và Sửa site, và ô lệnh trong Tất cả server → Chạy lệnh…. Danh sách đó là gợi ý có sẵn của trình duyệt, vốn chỉ đưa ra những mục khớp với chữ đang có trong ô, mà các ô này thường đã có chữ (nguồn log vừa theo dõi, nhóm của server, upstream hiện tại). Giờ bấm vào ô là hiện mọi gợi ý, kèm theo đó là gì (container hay chương trình sau một upstream, tên của lệnh đã lưu); gõ để lọc theo cả hai, ↑↓ và Enter để chọn, Escape đóng danh sách trước khi đóng hộp thoại.
+
 ## [1.15.4] - 2026-12-02
 
 ### Thêm

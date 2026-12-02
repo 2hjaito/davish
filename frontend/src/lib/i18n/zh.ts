@@ -3411,6 +3411,7 @@ const zh = {
       docker: '容器名称',
     },
     targetLabel: '日志来源',
+    loadingSources: '正在读取来源…',
     problems: {
       path: '路径必须以 / 开头，且不能包含“..”。',
       unit: '服务名称无效。',

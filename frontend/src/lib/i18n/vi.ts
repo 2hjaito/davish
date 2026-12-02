@@ -3492,6 +3492,7 @@ const vi = {
       docker: 'Tên container',
     },
     targetLabel: 'Nguồn log',
+    loadingSources: 'Đang đọc các nguồn…',
     problems: {
       path: 'Đường dẫn phải bắt đầu bằng / và không có “..”.',
       unit: 'Tên dịch vụ không hợp lệ.',

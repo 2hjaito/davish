@@ -3529,6 +3529,7 @@ const en = {
       docker: 'Container name',
     },
     targetLabel: 'Log source',
+    loadingSources: 'Loading sources…',
     problems: {
       path: 'The path must start with / and cannot contain “..”.',
       unit: 'Invalid service name.',

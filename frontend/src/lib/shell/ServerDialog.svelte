@@ -5,6 +5,7 @@
   import { servers } from '../stores/servers.svelte'
   import { ui } from '../stores/ui.svelte'
   import Dialog from '../ui/Dialog.svelte'
+  import SuggestInput from '../ui/SuggestInput.svelte'
   import { duplicateDraft } from './duplicate'
   import { groupNames } from './groups'
   import { MAX_GROUP_LENGTH, MAX_TAG_LENGTH, TAG_PRESETS } from './tags'
@@ -306,16 +307,13 @@
 
     <label class="field">
       <span>{t.serverDialog.group}</span>
-      <input
+      <SuggestInput
         class="input"
         bind:value={draft.group}
+        options={knownGroups.map((g) => g.name)}
         maxlength={MAX_GROUP_LENGTH}
-        list="server-groups"
         placeholder={t.serverDialog.groupPlaceholder}
       />
-      <datalist id="server-groups">
-        {#each knownGroups as g (g.name)}<option value={g.name}></option>{/each}
-      </datalist>
       <small>{t.serverDialog.groupHint}</small>
     </label>
 

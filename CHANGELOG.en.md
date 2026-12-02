@@ -4,6 +4,9 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Fixed
+- Fields with suggestions did not always list them when clicked, mostly showing one entry or none: the log source in Logs, the group in the server dialog, the upstream in Nginx → New site and Edit site, and the command in All servers → Run a command…. The list was the browser's own suggestion list, which offers only what matches the text already in the field, and these fields mostly hold text already (the last log source followed, the server's group, the current upstream). Clicking such a field now lists every suggestion, with what it is beside it (the container or program behind an upstream, the name of a saved command); typing filters by both, ↑↓ and Enter pick one, and Escape closes the list before it closes the dialog.
+
 ## [1.15.4] - 2026-12-02
 
 ### Added

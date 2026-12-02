@@ -9,6 +9,7 @@
   import Empty from '../../lib/ui/Empty.svelte'
   import Icon from '../../lib/ui/Icon.svelte'
   import NeedsRoot from '../../lib/ui/NeedsRoot.svelte'
+  import SuggestInput from '../../lib/ui/SuggestInput.svelte'
   import { sudoPrompt } from '../../lib/stores/sudoPrompt.svelte'
   import { getWindowContext } from '../../lib/wm/context'
   import { logsRequests, openFileInEditor } from '../../lib/wm/intents.svelte'
@@ -52,7 +53,6 @@
   let rooted = $state(false)
   /** sudo could read this once given the session's password (ADR 0018). */
   let askSudo = $state(false)
-  let suggestions = $state.raw<string[]>([])
   /** The sudo command to offer once a journal stays silent. */
   let quiet = $state('')
   let stop: (() => void) | null = null
@@ -62,7 +62,6 @@
   const connected = $derived(server?.state === 'connected')
   const shown = $derived(filterLines(lines, query))
   const problem = $derived(targetProblem(kind, target))
-  const listId = $props.id()
 
   $effect(() => save(`logs:${win.serverID}`, { kind, target }))
 
@@ -205,15 +204,14 @@
     clearTimeout(quietTimer)
   })
 
-  async function suggest() {
+  /** The sources of kind the server has, offered under the field. */
+  async function sources(of: LogKind): Promise<string[]> {
+    if (of === 'file') return [...COMMON_FILES]
     try {
-      if (kind === 'journal')
-        suggestions = (await servicesBackend.list(win.serverID)).map((u) => u.name)
-      else if (kind === 'docker')
-        suggestions = (await dockerBackend.list(win.serverID)).map((c) => c.name)
-      else suggestions = [...COMMON_FILES]
+      if (of === 'journal') return (await servicesBackend.list(win.serverID)).map((u) => u.name)
+      return (await dockerBackend.list(win.serverID)).map((c) => c.name)
     } catch {
-      suggestions = kind === 'file' ? [...COMMON_FILES] : []
+      return []
     }
   }
 </script>
@@ -233,32 +231,22 @@
   <form class="toolbar" onsubmit={submit}>
     <div class="segmented" role="group" aria-label={t.logs.kindLabel}>
       {#each KINDS as k (k)}
-        <button
-          type="button"
-          aria-pressed={kind === k}
-          onclick={() => {
-            kind = k
-            suggestions = []
-          }}>{t.logs.kinds[k]}</button
+        <button type="button" aria-pressed={kind === k} onclick={() => (kind = k)}
+          >{t.logs.kinds[k]}</button
         >
       {/each}
     </div>
-    <input
-      class="target"
-      class:bad={target !== '' && problem !== null}
-      type="text"
-      list="{listId}-targets"
+    <SuggestInput
+      class={['target', target !== '' && problem !== null && 'bad']}
+      bind:value={target}
+      key={kind}
+      load={() => sources(kind)}
+      loadingText={t.logs.loadingSources}
       placeholder={t.logs.targetHint[kind]}
       aria-label={t.logs.targetLabel}
       title={problem && target ? t.logs.problems[problem] : ''}
       spellcheck="false"
-      autocomplete="off"
-      bind:value={target}
-      onfocus={() => void suggest()}
     />
-    <datalist id="{listId}-targets">
-      {#each suggestions as s (s)}<option value={s}></option>{/each}
-    </datalist>
     <button type="submit" class="go" disabled={problem !== null || !connected}>
       {t.logs.follow}
     </button>
@@ -460,21 +448,26 @@
     font-size: var(--text-sm);
   }
 
-  input::placeholder {
+  input::placeholder,
+  .toolbar :global(input.target::placeholder) {
     color: var(--fg-on-dark-muted);
   }
 
-  .target {
+  /* SuggestInput's field, so not reached by the rule above. */
+  .toolbar :global(input.target) {
     flex: 0 1 220px;
     min-width: 90px;
     padding: 4px 8px;
+    border: 0;
     border-radius: var(--control-radius);
+    outline: none;
     background: var(--tab-hover-dark);
+    color: var(--fg-on-dark);
     font-family: var(--font-mono);
     font-size: var(--text-xs);
   }
 
-  .target.bad {
+  .toolbar :global(input.target.bad) {
     box-shadow: inset 0 0 0 1px var(--danger-on-dark);
   }
 
