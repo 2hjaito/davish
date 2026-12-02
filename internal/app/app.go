@@ -86,6 +86,8 @@ type App struct {
 	logFile *applog.Writer
 	log     *slog.Logger
 	version string
+	// webviewGPU is the Linux webview's GPU policy, empty elsewhere.
+	webviewGPU string
 }
 
 // New wires the services with their config under os.UserConfigDir()/davish.

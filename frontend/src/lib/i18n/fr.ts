@@ -1071,6 +1071,7 @@ const fr = {
       terminal: {
         does: 'Un shell sur le serveur via SSH, avec onglets, copier/coller et une invite powerline facultative.',
         actions: [
+          'Onglet sur cet ordinateur (bouton +) : votre propre shell sur la machine où tourne Davish, sans SSH',
           'Nouvel onglet avec le bouton +',
           'Le bouton dossier ouvre le dossier courant dans Fichiers',
           'Déposez un dossier depuis Fichiers pour y faire un cd',
@@ -2029,6 +2030,9 @@ const fr = {
     openInFiles: 'Ouvrir ce dossier dans Fichiers',
     newTab: 'Nouvel onglet',
     closeTab: 'Fermer l’onglet',
+    localTab: 'Cet ordinateur',
+    newLocalTab: 'Onglet sur cet ordinateur',
+    newServerTab: (name: string) => `Nouvel onglet sur ${name}`,
     menu: 'Actions du terminal',
     copy: 'Copier',
     paste: 'Coller',
@@ -2440,7 +2444,7 @@ const fr = {
       'Tapez ; dans le Terminal pour lister les commandes enregistrées, continuez à taper pour filtrer, choisissez avec ↑↓ puis Tab ou Entrée. Davish tape la commande sans la lancer. Si rien ne correspond, les touches vont au shell comme d’habitude.',
     prompt: 'Invite Davish',
     promptHint:
-      'Une invite de type powerline (dossier, branche git, code de sortie, durée) pour bash. Rien n’est installé sur le serveur\u00a0; s’applique aux onglets ouverts ensuite.',
+      'Une invite de type powerline (dossier, branche git, code de sortie, durée) pour bash sur les serveurs, bash et zsh sur cet ordinateur. Rien n’est installé sur le serveur\u00a0; s’applique aux onglets ouverts ensuite.',
     gpu: 'Accélération GPU',
     gpuHint:
       'Dessine avec WebGL, plus rapide sur les grosses sorties. Le fond du terminal devient opaque au lieu du verre dépoli.',

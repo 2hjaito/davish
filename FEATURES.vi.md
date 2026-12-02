@@ -8,6 +8,8 @@ Mọi app trong Davish, làm được gì và chạy gì trên server. Ảnh ch�
 
 xterm.js nhiều tab, copy/paste, vẽ bằng GPU, và prompt powerline tùy chọn được nạp vào bash lúc đăng nhập, không ghi gì lên server.
 
+**Tab trên máy này**: nút **+** (hoặc menu Terminal) mở thêm shell của chính bạn trên máy đang chạy Davish, cạnh các tab của server: shell đăng nhập trên macOS và Linux, PowerShell hoặc cmd trên Windows, bắt đầu ở thư mục home. Tab này chạy cả khi server chưa kết nối, dùng chung bảng màu và font, gõ `;` cũng hiện các lệnh hay dùng cho mọi server. Khi bật Prompt Davish, zsh và bash (từ bản 4) có cùng prompt powerline như trên server, sau khi đọc file khởi động của bạn. Không gì trong tab này đi tới server hay vào Nhật ký lệnh.
+
 Cài đặt → Terminal đổi giao diện và những gì terminal giữ lại: **bảng màu** (Davish, Phosphor xanh lá trên nền đen như màn hình CRT cũ, Solarized hoặc Dracula; mọi bảng màu trừ Davish đều vẽ trên nền đặc), **font** đã cài trên máy (để trống thì dùng font mono chung của app), **con trỏ** (thanh, khối hoặc gạch chân, nhấp nháy hoặc không), **nền đặc** thay cho kính mờ (luôn bật khi dùng GPU, Hiệu năng → Nền đặc hoặc một bảng màu) và số dòng **cuộn lại** mỗi tab giữ (1.000, 5.000 hoặc 20.000). Mọi thay đổi áp dụng ngay cho các tab đang mở.
 
 <img src="assets/screenshots/desktop.png" alt="Terminal, Git, Monitor và Files" width="100%">

@@ -121,6 +121,18 @@ describe('machineIsSlow', () => {
     expect(machineIsSlow('NVIDIA', [40, 40, 40])).toBe(false)
     expect(frameP95([10, 20, 30, 40])).toBe(30)
   })
+
+  // Idle frames come at the refresh rate even when the CPU paints, since
+  // nothing on screen changes (#360).
+  it('treats a webview painted on the CPU as slow, whatever the idle frames', () => {
+    expect(machineIsSlow('ANGLE (NVIDIA, GeForce)', fast, 'never')).toBe(true)
+    expect(machineIsSlow('', [], 'never')).toBe(true)
+  })
+
+  it('goes by the renderer and frames when the GPU is on', () => {
+    expect(machineIsSlow('ANGLE (NVIDIA, GeForce)', fast, 'always')).toBe(false)
+    expect(machineIsSlow('ANGLE (NVIDIA, GeForce)', fast, '')).toBe(false)
+  })
 })
 
 describe('recommendPreset', () => {
@@ -141,6 +153,10 @@ describe('recommendPreset', () => {
 
   it('trusts a short sample to be smooth', () => {
     expect(recommendPreset('Apple M2', [40, 40])).toBe('beautiful')
+  })
+
+  it('is Light when the webview is painted on the CPU', () => {
+    expect(recommendPreset('ANGLE (NVIDIA, GeForce)', frames(16.7), 'never')).toBe('light')
   })
 })
 

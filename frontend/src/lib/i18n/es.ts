@@ -1058,6 +1058,7 @@ const es = {
       terminal: {
         does: 'Una shell en el servidor por SSH, con pestañas, copiar/pegar y un prompt powerline opcional.',
         actions: [
+          'Pestaña en este equipo (botón +): tu propia shell en el equipo donde corre Davish, sin SSH',
           'Nueva pestaña con el botón +',
           'El botón de carpeta abre la carpeta actual en Archivos',
           'Suelta una carpeta desde Archivos para hacer cd en ella',
@@ -2013,6 +2014,9 @@ const es = {
     openInFiles: 'Abrir esta carpeta en Archivos',
     newTab: 'Nueva pestaña',
     closeTab: 'Cerrar pestaña',
+    localTab: 'Este equipo',
+    newLocalTab: 'Pestaña en este equipo',
+    newServerTab: (name: string) => `Nueva pestaña en ${name}`,
     menu: 'Acciones de Terminal',
     copy: 'Copiar',
     paste: 'Pegar',
@@ -2423,7 +2427,7 @@ const es = {
       'Escribe ; en la Terminal para ver los comandos guardados, sigue escribiendo para filtrar, elige con ↑↓ y pulsa Tab o Enter. Davish escribe el comando sin ejecutarlo. Si nada coincide, las teclas llegan a la shell como siempre.',
     prompt: 'Prompt de Davish',
     promptHint:
-      'Un prompt powerline (carpeta, rama de git, código de salida, tiempo de ejecución) para bash. No se instala nada en el servidor; se aplica a las pestañas que abras después.',
+      'Un prompt powerline (carpeta, rama de git, código de salida, tiempo de ejecución) para bash en los servidores, y bash y zsh en este equipo. No se instala nada en el servidor; se aplica a las pestañas que abras después.',
     gpu: 'Aceleración por GPU',
     gpuHint:
       'Dibuja con WebGL, más rápido con salidas grandes. El fondo del terminal pasa a ser sólido en lugar de cristal esmerilado.',
