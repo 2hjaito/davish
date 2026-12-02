@@ -1,5 +1,6 @@
 ---
 // The top bar, shared by the landing page and the changelog.
+import { blogFor } from '../lib/blog'
 import { dicts, locales, type Locale } from '../i18n'
 import { links } from '../lib/release'
 import { stats } from '../lib/stats'
@@ -15,6 +16,7 @@ const s = await stats()
 const here = locales.find((l) => l.id === locale)!
 const docs = locale === 'en' ? '/docs/' : `/${locale}/docs/`
 const changelog = locale === 'en' ? '/changelog/' : `/${locale}/changelog/`
+const blog = blogFor(locale)
 const fmt = new Intl.NumberFormat(t.lang)
 ---
 
@@ -28,6 +30,7 @@ const fmt = new Intl.NumberFormat(t.lang)
     <a href={docs}>{t.nav.docs}</a>
     <a href="#download">{t.nav.download}</a>
     <a href={changelog}>{t.nav.changelog}</a>
+    <a href={blog}>{t.nav.blog}</a>
   </nav>
   <div class="actions">
     <div class="lang">

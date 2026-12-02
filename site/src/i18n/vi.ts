@@ -5,7 +5,7 @@ export const vi: Dict = {
   title: 'Davish: desktop cho server Linux của bạn',
   description:
     'Terminal, file, Docker, log, database và nhiều hơn nữa qua SSH, trong một app desktop cho macOS, Windows và Linux. Không cài gì lên server.',
-  nav: { features: 'Tính năng', security: 'Bảo mật', download: 'Tải về', docs: 'Tài liệu', theme: 'Sáng hoặc tối', changelog: 'Thay đổi' },
+  nav: { features: 'Tính năng', security: 'Bảo mật', download: 'Tải về', docs: 'Tài liệu', theme: 'Sáng hoặc tối', changelog: 'Thay đổi', blog: 'Blog' },
   hero: {
     title: 'Một desktop cho server Linux của bạn.',
     lead: 'Terminal, file, dịch vụ, Docker, log, database và git qua SSH, gom vào một nơi dùng như một hệ điều hành.',
@@ -158,6 +158,17 @@ export const vi: Dict = {
     lead: 'Mỗi bản phát hành có gì mới, bản mới nhất ở trên.',
     englishOnly: '',
   },
+  blog: {
+    title: 'Blog · Davish',
+    description: 'Ghi chép khi làm Davish: số đo, cách các tính năng hoạt động và việc sắp tới.',
+    heading: 'Blog',
+    lead: 'Ghi chép khi làm Davish: số đo, cách các tính năng hoạt động và việc sắp tới.',
+    empty: 'Chưa có bài nào.',
+    back: 'Tất cả bài viết',
+    inOther: 'Read in English',
+    write: 'Viết một bài',
+    writeNote: 'Bài viết nằm ở repo riêng với giấy phép CC BY 4.0, ai cũng có thể đề xuất.',
+  },
   voices: {
     title: 'Mọi người nói gì',
     note: 'Trích từ các bài đăng và issue công khai.',
@@ -177,6 +188,7 @@ export const vi: Dict = {
   footer: {
     license: 'Davish là phần mềm tự do theo giấy phép GPL-3.0.',
     changelog: 'Nhật ký thay đổi',
+    blog: 'Blog',
     issues: 'Báo lỗi',
     language: 'Ngôn ngữ',
   },
