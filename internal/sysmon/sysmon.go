@@ -56,6 +56,9 @@ type Options struct {
 	RetryEvery time.Duration
 	// Thresholds trigger notify:new.
 	Thresholds Thresholds
+	// Local reads the computer Davish runs on, for Watch(LocalID); nil
+	// reports it as unsupported.
+	Local LocalSource
 }
 
 // Service runs one collector per watched server.
@@ -91,6 +94,9 @@ type Service struct {
 	idle   atomic.Bool
 	paceMu sync.Mutex
 	paced  chan struct{}
+
+	// localPace replaces the pace of LocalID's readings in tests.
+	localPace time.Duration
 }
 
 // Collection pace: every 2s while Davish is on screen, every 30s while it
@@ -208,6 +214,10 @@ func (s *Service) Watch(serverID string) {
 	s.wg.Add(1)
 	go func() {
 		defer s.wg.Done()
+		if serverID == LocalID {
+			s.runLocal(ctx)
+			return
+		}
 		s.run(ctx, serverID)
 	}()
 }
