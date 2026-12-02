@@ -74,3 +74,26 @@ func TestDeleteAllRemovesDatabaseLogin(t *testing.T) {
 		t.Fatalf("after DeleteAll: %v", err)
 	}
 }
+
+// A Linux desktop without a Secret Service (i3, sway, a headless box) has no
+// keychain to read. The server list still loads: nothing counts as saved,
+// and the error comes back for the log.
+func TestSavedWithoutKeychain(t *testing.T) {
+	kr := newFakeKeyring()
+	s := NewSecrets(kr)
+	if err := s.Set("srv1", SecretPassphrase, "pp"); err != nil {
+		t.Fatal(err)
+	}
+	if pw, pp, err := s.Saved("srv1"); err != nil || pw || !pp {
+		t.Fatalf("Saved = %v, %v, %v; want false, true, nil", pw, pp, err)
+	}
+
+	kr.err = errors.New("The name org.freedesktop.secrets was not provided by any .service files")
+	pw, pp, err := s.Saved("srv1")
+	if pw || pp {
+		t.Errorf("Saved without a keychain = %v, %v; want false, false", pw, pp)
+	}
+	if codeOf(err) != apperr.KeychainUnavailable {
+		t.Errorf("err = %v; want KEYCHAIN_UNAVAILABLE", err)
+	}
+}

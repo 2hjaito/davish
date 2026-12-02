@@ -643,6 +643,28 @@
     action()
   }
 
+  /**
+   * A folder named in the sidebar or the path bar: open it, open a terminal
+   * there, copy its path. other is the server of a sidebar folder of
+   * another server.
+   */
+  function onFolderMenu(e: MouseEvent, path: string, other?: string) {
+    e.preventDefault()
+    // The path bar sits in the area whose empty space has a menu of its own.
+    e.stopPropagation()
+    if (!other && !connected) return
+    const id = other ?? win.serverID
+    actions?.showFolderMenu(
+      {
+        path,
+        serverID: id,
+        open: other ? () => openFilesAt(other, path) : () => void go(path),
+      },
+      e.clientX,
+      e.clientY,
+    )
+  }
+
   /** Empty space, whether around the rows or a whole empty folder. */
   function onBlankMenu(e: MouseEvent) {
     const bar = (e.target as Element).closest('.toolbar, .pathbar, input')
@@ -685,6 +707,7 @@
           aria-label={p.label}
           title={p.label}
           onclick={() => void go(p.path)}
+          oncontextmenu={(e) => onFolderMenu(e, p.path)}
         >
           <Icon name={p.icon} size={16} />
           <span class="label">{p.label}</span>
@@ -706,6 +729,7 @@
             data-drop-server={o.server.id}
             data-drop-path={p.path}
             onclick={() => openFilesAt(o.server.id, p.path)}
+            oncontextmenu={(e) => onFolderMenu(e, p.path, o.server.id)}
           >
             <Icon name={p.icon} size={16} />
             <span class="label">{p.label}</span>
@@ -864,13 +888,22 @@
 
     <nav class="pathbar" aria-label={t.files.path}>
       <div class="crumbs">
-        <button class="crumb" disabled={!connected} onclick={() => void go('/')}>
+        <button
+          class="crumb"
+          disabled={!connected}
+          onclick={() => void go('/')}
+          oncontextmenu={(e) => onFolderMenu(e, '/')}
+        >
           <Icon name="server" size={12} />
           {server?.name ?? '/'}
         </button>
         {#each crumbs(cwd ?? '/') as c (c.path)}
           <Icon name="chevronRight" size={10} strokeWidth={2.4} />
-          <button class="crumb" onclick={() => void go(c.path)}>
+          <button
+            class="crumb"
+            onclick={() => void go(c.path)}
+            oncontextmenu={(e) => onFolderMenu(e, c.path)}
+          >
             <Icon name="folder" size={12} />
             {c.name}
           </button>

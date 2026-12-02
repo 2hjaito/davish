@@ -1090,6 +1090,7 @@ const es = {
           'Clic derecho en un archivo para todas las acciones, incluida añadirlo al escritorio',
           'Clic derecho en un icono del escritorio, o F2, para cambiar su nombre, icono, color o imagen',
           'Clic derecho en un espacio vacío para crear un archivo o carpeta',
+          'Clic derecho en una carpeta de la barra lateral o de la ruta para abrir un terminal allí o copiar su ruta',
           'Doble clic en un archivo para abrirlo en Editor',
           'Elimina un archivo de root con sudo cuando el servidor lo rechaza; las carpetas del sistema y los archivos para iniciar sesión nunca se eliminan como root',
         ],
