@@ -243,6 +243,8 @@ Already use Ansible? The **Ansible inventory** tab reads an INI inventory (it fi
 
 ![Importing servers from an Ansible inventory](assets/screenshots/en/import-ansible.jpg)
 
+Coming from PuTTY? When this computer has PuTTY sessions (the registry on Windows, `~/.putty/sessions` on Linux and macOS), the import dialog gets a **PuTTY** tab that lists them: host, user, port and the key file, `.ppk` included. Davish only reads them and never changes PuTTY's settings or copies a key. Telnet and serial sessions are skipped with the reason, and what a server does not take along (a proxy, port forwardings, a key file that is not there) is said under it. A proxy password PuTTY may keep is never read.
+
 ## Spotlight & Launchpad
 
 A real menu bar (File, View, Go, Window, Help and the focused app's own commands) with every shortcut listed under `⌘/`, and a `?` on each app explaining what it does and which commands it runs. `⌘K` (or the magnifier in the menu bar) to open an app, a service, a container, a folder, a `/path`, or `> a command` typed into a terminal. Launchpad (`⌘⇧A`) starts with the five apps you opened last, then every app in groups (files & terminal, monitoring, web & containers, security & access, development, system), with a tab per group and a search across all of them; `+` pins an app to the Dock, `−` takes it off, and one button puts the Dock back as it came.

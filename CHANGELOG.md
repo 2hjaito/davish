@@ -5,6 +5,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 ## [Unreleased]
 
 ### Thêm
+- **Nhập server từ PuTTY** (#271): khi máy có session PuTTY (registry trên Windows, `~/.putty/sessions` trên Linux và macOS), hộp nhập có thêm tab PuTTY: host, user, cổng và file key (kể cả `.ppk`). Davish chỉ đọc, không sửa cài đặt PuTTY, không chép key, không đọc mật khẩu proxy. Session không phải SSH được bỏ qua kèm lý do; proxy, chuyển tiếp cổng và file key không còn được ghi chú dưới server.
 - **Bản Windows ARM64** (#294, #274): mỗi bản phát hành có thêm bộ cài và bản zip chạy thẳng trên máy Windows ARM (Snapdragon), không qua giả lập. Bản ARM64 tự cập nhật lên bản ARM64; bản x64 vẫn giữ x64. Scoop chọn đúng kiến trúc.
 - **Tắt hẳn việc nhập mật khẩu sudo trong Davish** (#284): **Cài đặt → Bảo mật → Nhập mật khẩu sudo trong Davish**, mặc định bật như trước. Tắt thì Davish không bao giờ hỏi mật khẩu sudo: chỉ dùng root hoặc sudo không cần mật khẩu; thao tác nào cần mật khẩu thì hộp thoại không có ô nhập, chỉ còn nút Chạy trong Terminal. Tắt cũng quên ngay mọi mật khẩu sudo đang giữ.
 - **Hộp thoại server: chọn màu bất kỳ, và thấy rõ màu nào đang chọn** (#393): màu đang chọn có dấu tích và một vòng viền cùng màu, "Không màu" có gạch chéo, và mã hex của màu hiện ở cuối hàng. Một vòng màu sau các ô màu mở bảng chọn màu của hệ thống, để chọn màu ngoài sáu màu có sẵn, như Cài đặt → Giao diện → Màu hình nền vẫn làm.

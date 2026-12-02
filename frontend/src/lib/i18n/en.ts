@@ -1710,6 +1710,15 @@ const en = {
     source: 'Import from',
     tabSSH: '~/.ssh/config',
     tabAnsible: 'Ansible inventory',
+    tabPutty: 'PuTTY',
+    puttyLead:
+      'Sessions saved in PuTTY on this computer. Davish only reads them: PuTTY’s settings and keys stay as they are.',
+    puttyNotes: {
+      proxy: 'Its proxy is not imported: set a jump host in Edit server if it needs one.',
+      tunnel: 'Its port forwardings are not imported: open them in Ports.',
+      keyMissing: 'The key file it names is not there: pick another in Edit server.',
+    },
+    puttySkips: { protocol: 'Not SSH (Telnet, serial, raw or rlogin)', noHost: 'No host name' },
     ansibleLead:
       'An INI inventory (such as /etc/ansible/hosts). Davish only reads the file: groups help you choose and are not saved, and passwords in it are never read. Hosts with templates ({{ }}), Vault values or a non-SSH connection are skipped.',
     noFile: 'No inventory chosen',

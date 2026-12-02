@@ -1758,6 +1758,20 @@ const fr = {
     source: 'Importer depuis',
     tabSSH: '~/.ssh/config',
     tabAnsible: 'Inventaire Ansible',
+    tabPutty: 'PuTTY',
+    puttyLead:
+      'Sessions enregistrées dans PuTTY sur cet ordinateur. Davish se contente de les lire\u00a0: les réglages et les clés de PuTTY restent tels quels.',
+    puttyNotes: {
+      proxy:
+        'Son proxy n’est pas importé\u00a0: indiquez un hôte de rebond dans Modifier le serveur si besoin.',
+      tunnel: 'Ses redirections de ports ne sont pas importées\u00a0: ouvrez-les dans Ports.',
+      keyMissing:
+        'Le fichier de clé indiqué est introuvable\u00a0: choisissez-en un autre dans Modifier le serveur.',
+    },
+    puttySkips: {
+      protocol: 'Pas du SSH (Telnet, série, raw ou rlogin)',
+      noHost: 'Aucun nom d’hôte',
+    },
     ansibleLead:
       'Un inventaire INI (comme /etc/ansible/hosts). Davish ne fait que lire le fichier\u00a0: les groupes servent à choisir et ne sont pas enregistrés, et les mots de passe qu’il contient ne sont jamais lus. Les hôtes avec des modèles ({{ }}), des valeurs Vault ou une connexion autre que SSH sont ignorés.',
     noFile: 'Aucun inventaire choisi',
