@@ -11,6 +11,7 @@ import (
 	"net"
 	"regexp"
 	"strconv"
+	"sync"
 	"time"
 
 	"golang.org/x/crypto/ssh"
@@ -72,6 +73,9 @@ type Service struct {
 	// ctx ends every pull and chat when the app closes.
 	ctx    context.Context
 	cancel context.CancelFunc
+
+	mu    sync.Mutex
+	pulls map[string]*pull
 }
 
 // New creates a Service. log receives the pulls and deletes it makes.
@@ -88,7 +92,7 @@ func New(conns ClientSource, run Runner, log *audit.Log, emit Emitter, opt Optio
 	if opt.ChatEvery == 0 {
 		opt.ChatEvery = 50 * time.Millisecond
 	}
-	s := &Service{conns: conns, run: run, log: log, emit: emit, opt: opt}
+	s := &Service{conns: conns, run: run, log: log, emit: emit, opt: opt, pulls: map[string]*pull{}}
 	if s.opt.Dial == nil {
 		s.opt.Dial = s.sshDial
 	}
