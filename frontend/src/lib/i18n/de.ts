@@ -3654,6 +3654,7 @@ const de = {
       docker: 'Name des Containers',
     },
     targetLabel: 'Log-Quelle',
+    loadingSources: 'Quellen werden geladen…',
     problems: {
       path: 'Der Pfad muss mit / beginnen und darf kein „..“ enthalten.',
       unit: 'Ungültiger Dienstname.',

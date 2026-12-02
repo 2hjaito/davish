@@ -3530,6 +3530,7 @@ const ko = {
       docker: '컨테이너 이름',
     },
     targetLabel: '로그 소스',
+    loadingSources: '소스를 불러오는 중…',
     problems: {
       path: '경로는 /로 시작해야 하며 “..”를 포함할 수 없습니다.',
       unit: '서비스 이름이 올바르지 않습니다.',

@@ -3620,6 +3620,7 @@ const es = {
       docker: 'Nombre del contenedor',
     },
     targetLabel: 'Origen del registro',
+    loadingSources: 'Cargando orígenes…',
     problems: {
       path: 'La ruta debe empezar por / y no puede contener «..».',
       unit: 'Nombre de servicio no válido.',

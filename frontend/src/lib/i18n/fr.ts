@@ -3647,6 +3647,7 @@ const fr = {
       docker: 'Nom du conteneur',
     },
     targetLabel: 'Source du journal',
+    loadingSources: 'Chargement des sources…',
     problems: {
       path: 'Le chemin doit commencer par / et ne peut pas contenir «\u00a0..\u00a0».',
       unit: 'Nom de service non valide.',

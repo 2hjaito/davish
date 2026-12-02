@@ -5,6 +5,7 @@
   import { t } from '../../lib/i18n'
   import Dialog from '../../lib/ui/Dialog.svelte'
   import NeedsRoot from '../../lib/ui/NeedsRoot.svelte'
+  import SuggestInput from '../../lib/ui/SuggestInput.svelte'
   import { backend } from './backend'
   import { upstreamChoices, type Choice } from './upstreams'
 
@@ -118,17 +119,13 @@
     {#if current}
       <label class="field">
         <span>{t.nginx.edit.upstream}</span>
-        <input
+        <SuggestInput
           class="input"
-          type="text"
-          list="edit-upstreams"
           bind:value={upstream}
+          options={suggestions}
           placeholder={current}
           spellcheck="false"
         />
-        <datalist id="edit-upstreams">
-          {#each suggestions as c (c.value)}<option value={c.value}>{c.label}</option>{/each}
-        </datalist>
       </label>
     {/if}
     <div class="row">

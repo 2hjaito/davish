@@ -5,6 +5,7 @@
   import { t } from '../../lib/i18n'
   import Dialog from '../../lib/ui/Dialog.svelte'
   import NeedsRoot from '../../lib/ui/NeedsRoot.svelte'
+  import SuggestInput from '../../lib/ui/SuggestInput.svelte'
   import { backend } from './backend'
   import { upstreamChoices, type Choice } from './upstreams'
 
@@ -136,16 +137,12 @@
     {#if type === 'proxy'}
       <label class="field">
         <span>{t.nginx.newSite.upstream}</span>
-        <input
+        <SuggestInput
           class="input"
-          type="text"
-          list="new-site-upstreams"
           bind:value={upstream}
+          options={suggestions}
           spellcheck="false"
         />
-        <datalist id="new-site-upstreams">
-          {#each suggestions as c (c.value)}<option value={c.value}>{c.label}</option>{/each}
-        </datalist>
         <small>{t.nginx.newSite.upstreamHint}</small>
       </label>
       <label class="check">
