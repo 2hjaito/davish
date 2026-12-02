@@ -1172,6 +1172,7 @@ const vi = {
           'Thêm widget từ thư viện này hoặc từ Xem → Thêm widget',
           'Giữ một widget nửa giây, hoặc chọn Xem → Chỉnh sửa widget, rồi kéo widget tới chỗ trống, đổi cỡ nhỏ hoặc vừa, hoặc xóa (Esc hoặc Xong để thoát)',
           'Tắt hết trong Cài đặt → Hiệu năng, hoặc dùng mức Nhẹ',
+          'Trước khi có server đầu tiên, desktop hiện widget Monitor của máy này và menu bar hiện số liệu của máy này, có nhãn Máy này',
         ],
         keys: [],
         runs: [

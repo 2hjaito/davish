@@ -1218,6 +1218,7 @@ const es = {
           'Añade un widget desde esta galería o desde Ver → Añadir widget',
           'Mantén pulsado un widget medio segundo, o elige Ver → Editar widgets, y luego arrastra uno a un hueco libre, hazlo pequeño o mediano, o quítalo (Esc o Listo para salir)',
           'Desactívalos todos en Ajustes → Rendimiento, o con el preajuste Ligero',
+          'Antes de tu primer servidor, el escritorio muestra un widget Monitor de este equipo y la barra de menús sus datos, marcados como Este equipo',
         ],
         keys: [],
         runs: [

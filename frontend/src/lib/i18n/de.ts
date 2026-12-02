@@ -1232,6 +1232,7 @@ const de = {
           'Füge ein Widget aus dieser Galerie oder über Ansicht → Widget hinzufügen hinzu',
           'Ein Widget eine halbe Sekunde gedrückt halten oder Ansicht → Widgets bearbeiten wählen, dann eines an einen freien Platz ziehen, klein oder mittel machen oder entfernen (Esc oder Fertig zum Beenden)',
           'Schalte alle in Einstellungen → Leistung aus oder mit der Voreinstellung „Leicht“',
+          'Vor deinem ersten Server zeigt der Schreibtisch ein Monitor-Widget dieses Computers und die Menüleiste seine Werte, markiert mit „Dieser Computer“',
         ],
         keys: [],
         runs: [
