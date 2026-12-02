@@ -216,6 +216,8 @@ interface SettingsData extends StoredPerf {
   filesShowHidden: boolean
   lockAfter: number
   sudoForgetAfter: number
+  /** Whether Davish asks for a sudo password at all (#284); off, it only uses root or sudo without one. */
+  sudoPrompt: boolean
   autoUpdate: boolean
 }
 
@@ -259,6 +261,7 @@ const defaults: SettingsData = {
   filesShowHidden: true,
   lockAfter: 15,
   sudoForgetAfter: 15,
+  sudoPrompt: true,
   autoUpdate: true,
 }
 
@@ -536,6 +539,11 @@ class Settings {
   /** Minutes an unused sudo password is kept, as sudo itself does; 0 is the whole session. */
   get sudoForgetAfter(): number {
     return SUDO_FORGET_AFTER.includes(this.#data.sudoForgetAfter) ? this.#data.sudoForgetAfter : 15
+  }
+
+  /** Whether Davish asks for a sudo password; settings from before the switch had it on. */
+  get sudoPrompt(): boolean {
+    return this.#data.sudoPrompt !== false
   }
 
   set<K extends keyof SettingsData>(key: K, value: SettingsData[K]) {

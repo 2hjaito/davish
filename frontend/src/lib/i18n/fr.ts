@@ -1609,6 +1609,7 @@ const fr = {
     body: 'Cette action nécessite les droits root. Davish va exécuter\u00a0:',
     password: (user: string) => `Mot de passe sudo de ${user}`,
     kept: 'Le mot de passe est conservé dans la mémoire de Davish pour cette session uniquement, afin de ne pas vous le redemander. Il n’est enregistré ni sur le disque, ni dans le trousseau, ni dans aucun journal, et n’atteint sudo que via stdin (jamais en ligne de commande). Il est effacé après la durée d’inactivité définie dans les Réglages (15 minutes par défaut), à la déconnexion ou au verrouillage de l’app, ou si vous choisissez Oublier le mot de passe sudo.',
+    off: 'sudo demande ici un mot de passe, et sa saisie dans Davish est désactivée dans Réglages → Sécurité. Exécutez la commande dans le Terminal, ou autorisez cet utilisateur à l’exécuter sans mot de passe (NOPASSWD dans sudoers).',
     terminal: 'Exécuter dans le Terminal',
     run: 'Exécuter',
     checking: 'Vérification…',
@@ -2509,6 +2510,9 @@ const fr = {
     version: (v: string) => `Davish ${v}`,
     checkNow: 'Rechercher maintenant',
     lockAfters: { 0: 'Jamais', 5: '5 min', 15: '15 min', 30: '30 min', 60: '1 heure' },
+    sudoPrompt: 'Saisir les mots de passe sudo dans Davish',
+    sudoPromptHint:
+      'Quand une action demande root et que sudo réclame un mot de passe, Davish vous le demande et le garde uniquement en mémoire. Désactivé, Davish ne le demande jamais\u00a0: il utilise root ou sudo sans mot de passe, et sinon propose d’exécuter la commande dans le Terminal. Le désactiver oublie tous les mots de passe gardés.',
     sudoForget: 'Oublier le mot de passe sudo',
     sudoForgetHint:
       'Après ce délai sans utilisation, par serveur\u00a0; comme sudo lui-même. Se déconnecter ou verrouiller l’app l’oublie toujours.',

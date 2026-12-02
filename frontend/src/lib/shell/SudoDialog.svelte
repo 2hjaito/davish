@@ -3,14 +3,19 @@
   import { sudoSetPassword, sudoState } from '../api/sudo'
   import { t } from '../i18n'
   import { servers } from '../stores/servers.svelte'
+  import { settings } from '../stores/settings.svelte'
+  import { ui } from '../stores/ui.svelte'
   import { sudoPrompt } from '../stores/sudoPrompt.svelte'
   import Dialog from '../ui/Dialog.svelte'
   import Icon from '../ui/Icon.svelte'
   import { openTerminalAt } from '../wm/intents.svelte'
+  import { openApp } from './menuModel.svelte'
 
   const s = t.sudo
   const req = $derived(sudoPrompt.request)
   const server = $derived(servers.list.find((x) => x.id === req?.serverID))
+  // Off in Settings → Security (#284): no field, only Terminal.
+  const asks = $derived(settings.sudoPrompt)
 
   let password = $state('')
   let busy = $state(false)
@@ -56,6 +61,12 @@
     r.done(false)
   }
 
+  function toSettings() {
+    ui.settingsPane = 'security'
+    openApp('settings')
+    cancel()
+  }
+
   function cancel() {
     password = ''
     req?.done(false)
@@ -68,37 +79,39 @@
         <Icon name="warning" size={14} />
         {s.unlikely}
       </p>{/if}
-    <p>{s.body}</p>
+    <p>{asks ? s.body : s.off}</p>
     <pre class="code">{req.command}</pre>
-    <form
-      onsubmit={(e) => {
-        e.preventDefault()
-        void submit()
-      }}
-    >
-      <label class="field">
-        <span>{s.password(server?.user ?? '')}</span>
-        <!-- svelte-ignore a11y_autofocus -->
-        <input class="input" type="password" bind:value={password} autocomplete="off" autofocus />
-      </label>
-    </form>
-    <p class="note"><Icon name="lock" size={13} /> {s.kept}</p>
+    {#if asks}<form
+        onsubmit={(e) => {
+          e.preventDefault()
+          void submit()
+        }}
+      >
+        <label class="field">
+          <span>{s.password(server?.user ?? '')}</span>
+          <!-- svelte-ignore a11y_autofocus -->
+          <input class="input" type="password" bind:value={password} autocomplete="off" autofocus />
+        </label>
+      </form>
+      <p class="note"><Icon name="lock" size={13} /> {s.kept}</p>{/if}
     {#if error}<p class="error" role="alert">{error}</p>{/if}
   {/if}
   {#snippet footer()}
-    <button type="button" class="btn" class:btn-primary={unlikely} onclick={toTerminal}>
+    <button type="button" class="btn" class:btn-primary={unlikely || !asks} onclick={toTerminal}>
       <Icon name="terminal" size={13} />
       {s.terminal}
     </button>
     <span class="spacer"></span>
+    {#if !asks}<button type="button" class="btn" onclick={toSettings}>{t.apps.settings}</button
+      >{/if}
     <button type="button" class="btn" onclick={cancel}>{t.common.cancel}</button>
-    <button
-      type="button"
-      class="btn"
-      class:btn-primary={!unlikely}
-      disabled={!password || busy}
-      onclick={() => void submit()}>{busy ? s.checking : s.run}</button
-    >
+    {#if asks}<button
+        type="button"
+        class="btn"
+        class:btn-primary={!unlikely}
+        disabled={!password || busy}
+        onclick={() => void submit()}>{busy ? s.checking : s.run}</button
+      >{/if}
   {/snippet}
 </Dialog>
 

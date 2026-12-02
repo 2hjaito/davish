@@ -1562,6 +1562,7 @@ const en = {
     body: 'This needs root. Davish will run:',
     password: (user: string) => `sudo password of ${user}`,
     kept: 'The password is kept in Davish’s memory for this session only, so you are not asked again. It is not saved to disk, the keychain or any log, and only reaches sudo on stdin (never on a command line). It is wiped when it goes unused for the time set in Settings (15 minutes unless you change it), when you disconnect or lock the app, or when you choose Forget sudo password.',
+    off: 'sudo needs a password here, and typing it in Davish is turned off in Settings → Security. Run the command in Terminal, or let this user run it without a password (NOPASSWD in sudoers).',
     terminal: 'Run in Terminal',
     run: 'Run',
     checking: 'Checking…',
@@ -2441,6 +2442,9 @@ const en = {
     version: (v: string) => `Davish ${v}`,
     checkNow: 'Check now',
     lockAfters: { 0: 'Never', 5: '5 min', 15: '15 min', 30: '30 min', 60: '1 hour' },
+    sudoPrompt: 'Type sudo passwords in Davish',
+    sudoPromptHint:
+      'When an action needs root and sudo asks for a password, Davish asks you for it and keeps it in memory only. Off, Davish never asks: it uses root or sudo without a password, and otherwise offers to run the command in Terminal. Turning it off forgets every password it holds.',
     sudoForget: 'Forget the sudo password',
     sudoForgetHint:
       'After this long without being used, per server; as sudo itself does. Disconnecting or locking the app always forgets it.',
