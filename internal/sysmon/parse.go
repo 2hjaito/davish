@@ -160,6 +160,29 @@ func (r *Reader) sections() (map[string][]string, error) {
 }
 
 func parseSections(s map[string][]string) (Snapshot, error) {
+	snap, err := ParseProc(s)
+	if err != nil {
+		return Snapshot{}, err
+	}
+	if snap.Mounts, err = parseDf(s["df"]); err != nil {
+		return Snapshot{}, err
+	}
+	// GPUs are extras: a driver without a reading must not cost the whole
+	// snapshot.
+	snap.GPUs = parseGPUs(s["gpu"])
+	snap.GPUs = append(snap.GPUs, parseDRMGPUs(s["gpudrm"], s["gpuname"], nextGPUIndex(snap.GPUs))...)
+	if failed, ok := s["failed"]; ok {
+		snap.Health = parseHealth(failed, s["containers"])
+	}
+	return snap, nil
+}
+
+// ParseProc reads the Linux counters every snapshot has, from the files of
+// the same names: stat, meminfo, loadavg, uptime and netdev (/proc/net/dev),
+// plus diskstats with block (the names in /sys/block) when there are any.
+// Mounts, GPUs and Health are left empty. internal/localmon reads the
+// computer Davish runs on with it.
+func ParseProc(s map[string][]string) (Snapshot, error) {
 	var snap Snapshot
 	var err error
 	if snap.CPU, snap.Cores, err = parseStat(s["stat"]); err != nil {
@@ -177,17 +200,9 @@ func parseSections(s map[string][]string) (Snapshot, error) {
 	if snap.Ifaces, err = parseNetDev(s["netdev"]); err != nil {
 		return Snapshot{}, err
 	}
-	if snap.Mounts, err = parseDf(s["df"]); err != nil {
-		return Snapshot{}, err
-	}
-	// Disk I/O and GPUs are extras: a container without /sys/block or a
-	// driver without a reading must not cost the whole snapshot.
+	// Disk I/O is an extra: a container without /sys/block must not cost
+	// the whole snapshot.
 	snap.Disks = parseDiskstats(s["diskstats"], s["block"])
-	snap.GPUs = parseGPUs(s["gpu"])
-	snap.GPUs = append(snap.GPUs, parseDRMGPUs(s["gpudrm"], s["gpuname"], nextGPUIndex(snap.GPUs))...)
-	if failed, ok := s["failed"]; ok {
-		snap.Health = parseHealth(failed, s["containers"])
-	}
 	return snap, nil
 }
 
