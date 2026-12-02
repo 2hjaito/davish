@@ -5,6 +5,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 ## [Unreleased]
 
 ### Thêm
+- **Tắt hẳn việc nhập mật khẩu sudo trong Davish** (#284): **Cài đặt → Bảo mật → Nhập mật khẩu sudo trong Davish**, mặc định bật như trước. Tắt thì Davish không bao giờ hỏi mật khẩu sudo: chỉ dùng root hoặc sudo không cần mật khẩu; thao tác nào cần mật khẩu thì hộp thoại không có ô nhập, chỉ còn nút Chạy trong Terminal. Tắt cũng quên ngay mọi mật khẩu sudo đang giữ.
 - **Hộp thoại server: chọn màu bất kỳ, và thấy rõ màu nào đang chọn** (#393): màu đang chọn có dấu tích và một vòng viền cùng màu, "Không màu" có gạch chéo, và mã hex của màu hiện ở cuối hàng. Một vòng màu sau các ô màu mở bảng chọn màu của hệ thống, để chọn màu ngoài sáu màu có sẵn, như Cài đặt → Giao diện → Màu hình nền vẫn làm.
 - **Số liệu của máy này khi chưa có server** (#287): khi chưa có server nào kết nối, menu bar hiện CPU, RAM, ổ đĩa và mạng của chính máy đang chạy Davish, có nhãn **Máy này**; trước khi có server đầu tiên, desktop hiện widget Monitor của máy này cạnh trang chào. Davish chỉ đọc bộ đếm hệ điều hành vốn có (`/proc` trên Linux, Mach và sysctl trên macOS, Windows API trên Windows): không chạy lệnh, không gửi số liệu đi đâu. macOS chưa có tốc độ đọc/ghi ổ.
 
