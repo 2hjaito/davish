@@ -4,7 +4,10 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ## [Unreleased]
 
+## [1.15.4] - 2026-12-02
+
 ### Thêm
+- **Giao diện tiếng Ả Rập, bản xem trước** (#345, cảm ơn @uddx7): Cài đặt → Chung → Ngôn ngữ có العربية, và máy dùng tiếng Ả Rập sẽ tự chọn nó ở lần mở đầu tiên. Phần khung, phần giới thiệu ban đầu, các hộp thoại kết nối và một phần Cài đặt cùng các app đã được dịch; phần còn lại vẫn là tiếng Anh. Bố cục chạy từ phải sang trái, còn nội dung Terminal, Editor, biểu đồ và con số vẫn từ trái sang phải. README có bản tiếng Ả Rập.
 - **Files: chuột phải thư mục ở thanh bên hoặc thanh đường dẫn** để mở nó, mở Terminal tại đó, ghim lên màn hình nền hoặc chép đường dẫn. Thư mục của server khác ở thanh bên cũng có menu này, trừ mục ghim, và Terminal mở trên chính server đó.
 - **Terminal trên máy này** (#365): nút **+** trong Terminal giờ mở được thêm tab chạy shell của chính bạn trên máy đang chạy Davish (shell đăng nhập trên macOS và Linux, PowerShell hoặc cmd trên Windows), cạnh các tab của server. Tab này chạy cả khi server chưa kết nối, giữ bảng màu và font, gõ `;` hiện các lệnh hay dùng cho mọi server. Khi bật Prompt Davish trong Cài đặt → Terminal, zsh và bash (từ bản 4) ở đây có prompt giống trên server, sau khi đọc file khởi động của bạn. Không gì trong tab này được gửi tới server hay ghi vào Nhật ký lệnh.
 - **Lệnh hay dùng ngay trong Terminal** (#361): gõ `;` trên dòng lệnh là các lệnh đã lưu hiện cạnh con trỏ; gõ tiếp để lọc, chọn bằng ↑↓, Tab hoặc Enter gõ lệnh vào dòng lệnh mà không chạy. Lệnh đã lưu có thể có tên tắt (`;dv-log` rồi Tab), nhãn để nhóm và lọc, và `{{biến}}` được hỏi giá trị trước khi gõ. ⌘⇧P / `Ctrl+Shift+P` tìm lệnh đã lưu ngay từ Terminal, ⌘⇧K / `Ctrl+Shift+K` lưu đoạn đang chọn thành lệnh; cả hai cũng có trong menu Terminal. Danh sách khi gõ `;` tắt được trong Cài đặt → Terminal.
