@@ -1553,6 +1553,7 @@ const vi = {
     body: 'Lệnh này cần quyền root. Davish sẽ chạy:',
     password: (user: string) => `Mật khẩu sudo của ${user}`,
     kept: 'Mật khẩu chỉ được giữ trong bộ nhớ của Davish trong phiên này, để không phải hỏi lại. Không lưu vào ổ đĩa, keychain hay nhật ký, chỉ đưa cho sudo qua stdin (không nằm trên dòng lệnh). Bị xóa khi không dùng tới trong khoảng đặt ở Cài đặt (mặc định 15 phút), khi ngắt kết nối hoặc khóa app, hoặc khi bấm Quên mật khẩu sudo.',
+    off: 'sudo cần mật khẩu ở đây, mà việc nhập mật khẩu trong Davish đang tắt trong Cài đặt → Bảo mật. Hãy chạy lệnh trong Terminal, hoặc cho user này chạy mà không cần mật khẩu (NOPASSWD trong sudoers).',
     terminal: 'Chạy trong Terminal',
     run: 'Chạy',
     checking: 'Đang kiểm tra…',
@@ -2429,6 +2430,9 @@ const vi = {
     version: (v: string) => `Davish ${v}`,
     checkNow: 'Kiểm tra ngay',
     lockAfters: { 0: 'Không', 5: '5 phút', 15: '15 phút', 30: '30 phút', 60: '1 giờ' },
+    sudoPrompt: 'Nhập mật khẩu sudo trong Davish',
+    sudoPromptHint:
+      'Khi một thao tác cần root và sudo đòi mật khẩu, Davish hỏi bạn và chỉ giữ mật khẩu trong bộ nhớ. Tắt thì Davish không bao giờ hỏi: chỉ dùng root hoặc sudo không cần mật khẩu, còn lại thì đề nghị chạy lệnh trong Terminal. Tắt sẽ quên mọi mật khẩu đang giữ.',
     sudoForget: 'Quên mật khẩu sudo',
     sudoForgetHint:
       'Sau khoảng này mà không dùng tới, tính riêng từng server, giống chính sudo. Ngắt kết nối hoặc khóa app luôn xóa mật khẩu.',
@@ -3517,6 +3521,7 @@ const vi = {
       docker: 'Tên container',
     },
     targetLabel: 'Nguồn log',
+    loadingSources: 'Đang đọc các nguồn…',
     problems: {
       path: 'Đường dẫn phải bắt đầu bằng / và không có “..”.',
       unit: 'Tên dịch vụ không hợp lệ.',

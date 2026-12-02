@@ -24,6 +24,7 @@
   import { settings } from '../../lib/stores/settings.svelte'
   import { snippets } from '../../lib/stores/snippets.svelte'
   import Icon from '../../lib/ui/Icon.svelte'
+  import SuggestInput from '../../lib/ui/SuggestInput.svelte'
   import { openTerminalAt } from '../../lib/wm/intents.svelte'
   import XTerm from '../terminal/XTerm.svelte'
   import RunConfirm from './RunConfirm.svelte'
@@ -340,18 +341,14 @@
 
     <label class="cmd">
       <span>{r.command}</span>
-      <input
+      <SuggestInput
         class="input mono"
-        list="fleet-commands"
+        options={commands.map((c) => ({ value: c.command, label: c.name }))}
         spellcheck="false"
-        autocomplete="off"
         placeholder="uptime"
         bind:value={command}
         onkeydown={(e) => e.key === 'Enter' && picked.size > 0 && runCommand()}
       />
-      <datalist id="fleet-commands">
-        {#each commands as c (c.id)}<option value={c.command}>{c.name}</option>{/each}
-      </datalist>
     </label>
     {#if notice}<p class="notice" role="alert">{notice}</p>{/if}
 

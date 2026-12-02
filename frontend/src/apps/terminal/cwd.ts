@@ -30,3 +30,26 @@ export function lastFolder(cwd: string): string {
   const parts = cwd.split('/').filter(Boolean)
   return parts[parts.length - 1] ?? cwd
 }
+
+/**
+ * Where a tab's shell is now: what OSC 7 said when the shell sends it, else
+ * the folder in the title the prompt sets, else the folder it opened in.
+ */
+export function tabCwd(tab: { cwd: string; title?: string; osc7?: boolean }): string {
+  if (tab.osc7) return tab.cwd
+  return (tab.title && cwdFromTitle(tab.title)) || tab.cwd
+}
+
+/**
+ * As much of the end of cwd as fits: the whole path, then "…/api/app", and
+ * never less than the last folder, which tells tabs apart.
+ */
+export function fitPath(cwd: string, fits: (label: string) => boolean): string {
+  if (fits(cwd)) return cwd
+  const parts = cwd.split('/').filter(Boolean)
+  for (let keep = parts.length - 1; keep >= 2; keep--) {
+    const label = '…/' + parts.slice(parts.length - keep).join('/')
+    if (fits(label)) return label
+  }
+  return lastFolder(cwd)
+}

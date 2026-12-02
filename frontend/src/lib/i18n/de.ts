@@ -1620,6 +1620,7 @@ const de = {
     body: 'Dafür sind root-Rechte nötig. Davish führt aus:',
     password: (user: string) => `sudo-Passwort von ${user}`,
     kept: 'Das Passwort wird nur für diese Sitzung im Speicher von Davish gehalten, damit du nicht erneut gefragt wirst. Es wird weder auf der Festplatte noch im Schlüsselbund oder in einem Log gespeichert und erreicht sudo nur über stdin (nie über eine Befehlszeile). Es wird gelöscht, wenn es für die in den Einstellungen festgelegte Zeit ungenutzt bleibt (15 Minuten, sofern du nichts änderst), wenn du die Verbindung trennst oder die App sperrst, oder wenn du „sudo-Passwort vergessen“ wählst.',
+    off: 'sudo verlangt hier ein Passwort, und die Eingabe in Davish ist unter Einstellungen → Sicherheit ausgeschaltet. Führe den Befehl im Terminal aus oder erlaube diesem Benutzer, ihn ohne Passwort auszuführen (NOPASSWD in sudoers).',
     terminal: 'Im Terminal ausführen',
     run: 'Ausführen',
     checking: 'Prüfe…',
@@ -2542,6 +2543,9 @@ const de = {
     version: (v: string) => `Davish ${v}`,
     checkNow: 'Jetzt prüfen',
     lockAfters: { 0: 'Nie', 5: '5 min', 15: '15 min', 30: '30 min', 60: '1 Stunde' },
+    sudoPrompt: 'sudo-Passwörter in Davish eingeben',
+    sudoPromptHint:
+      'Wenn eine Aktion root braucht und sudo ein Passwort verlangt, fragt Davish dich danach und behält es nur im Arbeitsspeicher. Aus: Davish fragt nie, sondern nutzt root oder sudo ohne Passwort und bietet sonst an, den Befehl im Terminal auszuführen. Beim Ausschalten werden alle gehaltenen Passwörter vergessen.',
     sudoForget: 'sudo-Passwort vergessen',
     sudoForgetHint:
       'Nach dieser Zeit ohne Nutzung, pro Server, so wie sudo selbst. Beim Trennen oder Sperren der App wird es immer vergessen.',
@@ -3673,6 +3677,7 @@ const de = {
       docker: 'Name des Containers',
     },
     targetLabel: 'Log-Quelle',
+    loadingSources: 'Quellen werden geladen…',
     problems: {
       path: 'Der Pfad muss mit / beginnen und darf kein „..“ enthalten.',
       unit: 'Ungültiger Dienstname.',
