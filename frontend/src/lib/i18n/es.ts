@@ -1793,6 +1793,8 @@ const es = {
     groupPlaceholder: 'p. ej. my-amazing-app',
     groupHint: 'Los servidores con el mismo grupo se muestran juntos en Todos los servidores.',
     color: 'Color',
+    colorNone: 'Sin color',
+    colorCustom: 'Elegir cualquier color',
     jump: 'Pasar por un servidor (ProxyJump)',
     jumpNone: 'No, conectar directamente',
     jumpHint: 'Se conecta primero a un servidor de salto y luego a este, como el ProxyJump de ssh.',

@@ -1761,6 +1761,8 @@ const ko = {
     groupPlaceholder: '예: my-amazing-app',
     groupHint: '그룹이 같은 서버는 모든 서버에서 함께 표시합니다.',
     color: '색상',
+    colorNone: '색상 없음',
+    colorCustom: '원하는 색상 선택',
     jump: '다른 서버를 거쳐 연결(ProxyJump)',
     jumpNone: '사용 안 함, 직접 연결',
     jumpHint: 'ssh의 ProxyJump처럼 점프 서버에 먼저 연결한 뒤 이 서버에 연결합니다.',

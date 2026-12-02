@@ -1760,6 +1760,8 @@ const en = {
     groupPlaceholder: 'e.g. my-amazing-app',
     groupHint: 'Servers with the same group are listed together in All servers.',
     color: 'Color',
+    colorNone: 'No color',
+    colorCustom: 'Pick any color',
     jump: 'Go through a server (ProxyJump)',
     jumpNone: 'No, connect directly',
     jumpHint: 'Connects to a jump server first, then to this one, like ssh’s ProxyJump.',

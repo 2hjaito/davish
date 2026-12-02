@@ -4,6 +4,9 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Added
+- **Server dialog: any color, and you can see which one is chosen** (#393): the chosen color has a check mark and a ring in its own color, "No color" is struck through, and the hex code of the color shows at the end of the row. A color wheel after the swatches opens the system color picker, for a color other than the six, as Settings → Appearance → Wallpaper color already did.
+
 ## [1.15.4] - 2026-12-02
 
 ### Added

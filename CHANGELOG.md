@@ -4,6 +4,9 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ## [Unreleased]
 
+### Thêm
+- **Hộp thoại server: chọn màu bất kỳ, và thấy rõ màu nào đang chọn** (#393): màu đang chọn có dấu tích và một vòng viền cùng màu, "Không màu" có gạch chéo, và mã hex của màu hiện ở cuối hàng. Một vòng màu sau các ô màu mở bảng chọn màu của hệ thống, để chọn màu ngoài sáu màu có sẵn, như Cài đặt → Giao diện → Màu hình nền vẫn làm.
+
 ## [1.15.4] - 2026-12-02
 
 ### Thêm
