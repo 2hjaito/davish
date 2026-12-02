@@ -1,0 +1,21 @@
+[
+  {
+    "Id": "3f1c0d2e9a7b",
+    "Name": "/ollama",
+    "State": { "Running": true, "Pid": 913 },
+    "Config": {
+      "Image": "ollama/ollama:latest",
+      "Env": ["PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin", "OLLAMA_HOST=0.0.0.0:11434", "NVIDIA_VISIBLE_DEVICES=all"]
+    },
+    "HostConfig": { "NetworkMode": "bridge" },
+    "NetworkSettings": {
+      "Ports": {
+        "11434/tcp": [
+          { "HostIp": "::", "HostPort": "11435" },
+          { "HostIp": "0.0.0.0", "HostPort": "11435" }
+        ]
+      },
+      "Networks": { "bridge": { "IPAddress": "172.17.0.2" } }
+    }
+  }
+]
