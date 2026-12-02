@@ -1033,6 +1033,7 @@ const en = {
       terminal: {
         does: 'A shell on the server over SSH, with tabs, copy/paste and an optional powerline prompt.',
         actions: [
+          'Tab on this computer (the + button): your own shell on the machine running Davish, no SSH',
           'New tab with the + button',
           'The folder button opens the current folder in Files',
           'Drop a folder from Files to cd into it',
@@ -1978,6 +1979,9 @@ const en = {
     openInFiles: 'Open this folder in Files',
     newTab: 'New tab',
     closeTab: 'Close tab',
+    localTab: 'This computer',
+    newLocalTab: 'Tab on This Computer',
+    newServerTab: (name: string) => `New Tab on ${name}`,
     menu: 'Terminal actions',
     copy: 'Copy',
     paste: 'Paste',
@@ -2375,7 +2379,7 @@ const en = {
       'Type ; in Terminal to list saved commands, keep typing to filter, pick with ↑↓ then Tab or Enter. Davish types the command without running it. When nothing matches, keys go to the shell as usual.',
     prompt: 'Davish prompt',
     promptHint:
-      'A powerline prompt (folder, git branch, exit code, run time) for bash. Nothing is installed on the server; applies to tabs opened later.',
+      'A powerline prompt (folder, git branch, exit code, run time) for bash on servers, bash and zsh on this computer. Nothing is installed on the server; applies to tabs opened later.',
     gpu: 'GPU acceleration',
     gpuHint:
       'Draws with WebGL, faster on large output. The terminal background turns solid instead of frosted glass.',

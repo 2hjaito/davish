@@ -1071,6 +1071,7 @@ const de = {
       terminal: {
         does: 'Eine Shell auf dem Server über SSH, mit Tabs, Kopieren/Einfügen und optionalem Powerline-Prompt.',
         actions: [
+          'Tab auf diesem Computer (Schaltfläche +): deine eigene Shell auf dem Rechner, auf dem Davish läuft, ohne SSH',
           'Neuer Tab mit der Schaltfläche +',
           'Die Ordner-Schaltfläche öffnet den aktuellen Ordner in Dateien',
           'Ziehe einen Ordner aus Dateien hierher, um mit cd hineinzuwechseln',
@@ -2038,6 +2039,9 @@ const de = {
     openInFiles: 'Diesen Ordner in Dateien öffnen',
     newTab: 'Neuer Tab',
     closeTab: 'Tab schließen',
+    localTab: 'Dieser Computer',
+    newLocalTab: 'Tab auf diesem Computer',
+    newServerTab: (name: string) => `Neuer Tab auf ${name}`,
     menu: 'Terminal-Aktionen',
     copy: 'Kopieren',
     paste: 'Einfügen',
@@ -2450,7 +2454,7 @@ const de = {
       'Tippe ; im Terminal, um gespeicherte Befehle zu sehen, tippe weiter zum Filtern, wähle mit ↑↓ und drücke Tab oder Enter. Davish tippt den Befehl, ohne ihn auszuführen. Passt nichts, gehen die Tasten wie gewohnt an die Shell.',
     prompt: 'Davish-Prompt',
     promptHint:
-      'Ein Powerline-Prompt (Ordner, Git-Branch, Exit-Code, Laufzeit) für bash. Auf dem Server wird nichts installiert; gilt für später geöffnete Tabs.',
+      'Ein Powerline-Prompt (Ordner, Git-Branch, Exit-Code, Laufzeit) für bash auf Servern, bash und zsh auf diesem Computer. Auf dem Server wird nichts installiert; gilt für später geöffnete Tabs.',
     gpu: 'GPU-Beschleunigung',
     gpuHint:
       'Zeichnet mit WebGL, schneller bei großen Ausgaben. Der Terminal-Hintergrund wird deckend statt Milchglas.',

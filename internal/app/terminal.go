@@ -10,6 +10,16 @@ func (a *App) TermStart(serverID string, cols, rows int, prompt bool, dir string
 	return a.terms.Start(a.ctx, serverID, cols, rows, prompt, dir)
 }
 
+// TermStartLocal opens the user's shell on this computer (ADR 0034) and
+// returns the session ID; it then works like a server's terminal. prompt
+// asks for Davish's prompt on zsh and bash.
+func (a *App) TermStartLocal(cols, rows int, prompt bool) (string, error) {
+	if err := a.lock.Check(); err != nil {
+		return "", err
+	}
+	return a.terms.StartLocal(cols, rows, prompt)
+}
+
 // TermWrite sends input to the shell.
 func (a *App) TermWrite(id, data string) error {
 	if err := a.lock.Check(); err != nil {

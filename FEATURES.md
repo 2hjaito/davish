@@ -8,6 +8,8 @@ Every app in Davish, what it does and what it runs on the server. The interface 
 
 xterm.js with tabs, copy/paste, GPU rendering, and an optional powerline prompt injected into bash at login, with nothing written on the server.
 
+**Tab on This Computer**: the **+** button (or the Terminal menu) also opens your own shell on the computer running Davish, beside the server's tabs: your login shell on macOS and Linux, PowerShell or cmd on Windows, starting in your home folder. It works with the server disconnected, uses the same color scheme and font, and typing `;` lists your saved commands for every server. With Davish prompt on, zsh and bash (4 and later) get the same powerline prompt as on servers, after your own startup files. Nothing in it reaches a server or the command log.
+
 Settings → Terminal changes how it looks and what it keeps: a **color scheme** (Davish, Phosphor for green on black like an old CRT, Solarized or Dracula; any scheme but Davish draws on a solid background), a **font** installed on your computer (left empty, it uses the app's monospace font), the **cursor** (bar, block or underline, blinking or not), a **solid background** in place of the frosted glass (always on with GPU rendering, Performance → Solid fills or a color scheme) and how many lines of **scrollback** each tab keeps (1,000, 5,000 or 20,000). Every change reaches open tabs at once.
 
 <img src="assets/screenshots/en/desktop.png" alt="Terminal, Git, Monitor and Files" width="100%">
