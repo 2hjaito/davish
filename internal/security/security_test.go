@@ -1,6 +1,7 @@
 package security
 
 import (
+	"encoding/json"
 	"slices"
 	"strings"
 	"testing"
@@ -138,5 +139,47 @@ func TestHourlyKeepsAWeek(t *testing.T) {
 	}
 	if hourly(nil, now) != nil {
 		t.Error("hours without failures")
+	}
+}
+
+// The app reads ufw.lines.length, so lines is a list even when ufw is
+// missing or needs root, never null.
+func TestFirewallLinesNeverNull(t *testing.T) {
+	cases := map[string]Firewall{
+		"ufw missing":         parseUFW(nil),
+		"ufw needs root":      parseUFW([]string{"INSTALLED", "ERROR: You need to be root to run this script"}),
+		"ufw no rules":        parseUFW([]string{"INSTALLED", "Status: inactive"}),
+		"fail2ban missing":    parseF2B(nil),
+		"fail2ban needs root": parseF2B([]string{"INSTALLED", "Permission denied"}),
+	}
+	for name, f := range cases {
+		b, err := json.Marshal(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(string(b), `"lines":[]`) {
+			t.Errorf("%s: %s", name, b)
+		}
+	}
+}
+
+// The Accepted tab and the address detail read accepted, last and lastb
+// without a fallback, so they are lists even when nothing came back.
+func TestReportListsNeverNull(t *testing.T) {
+	cases := map[string]string{
+		"nothing read":      "--uid--\n1000\n",
+		"empty last, lastb": "--uid--\n0\n--last--\n--lastb--\n",
+		"lastb denied":      "--uid--\n1000\n--lastb--\nlastb: /var/log/btmp: Permission denied\n",
+	}
+	for name, out := range cases {
+		b, err := json.Marshal(parse([]byte(out)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, key := range []string{`"accepted":[]`, `"last":[]`, `"lastb":[]`} {
+			if !strings.Contains(string(b), key) {
+				t.Errorf("%s: no %s in %s", name, key, b)
+			}
+		}
 	}
 }
