@@ -32,7 +32,7 @@ Or run `xattr -dr com.apple.quarantine` on the downloaded file.
 
 ## Windows
 
-Windows 10 or later, 64-bit. Run `Davish-…-windows-amd64-setup.exe`; it installs the WebView2 runtime if it is missing. SmartScreen may warn about an unknown publisher: choose **More info → Run anyway**.
+Windows 10 or later, 64-bit. Run `Davish-…-windows-amd64-setup.exe`, or `Davish-…-windows-arm64-setup.exe` on an ARM PC (Snapdragon); it installs the WebView2 runtime if it is missing. SmartScreen may warn about an unknown publisher: choose **More info → Run anyway**.
 
 The `.zip` is a portable build: unzip it and run `Davish.exe`, nothing to install.
 

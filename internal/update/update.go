@@ -53,8 +53,9 @@ type Options struct {
 	PublicKey string
 	// Executable is the running app's path; default os.Executable.
 	Executable func() (string, error)
-	// GOOS picks the archive; default runtime.GOOS.
+	// GOOS and GOARCH pick the archive; default runtime.GOOS and runtime.GOARCH.
 	GOOS   string
+	GOARCH string
 	Client *http.Client
 	// Dev refuses to install, as a wails dev build does.
 	Dev bool
@@ -126,6 +127,9 @@ func New(current string, emit Emitter, log *slog.Logger, opts Options) *Service 
 	if opts.GOOS == "" {
 		opts.GOOS = runtime.GOOS
 	}
+	if opts.GOARCH == "" {
+		opts.GOARCH = runtime.GOARCH
+	}
 	if opts.Client == nil {
 		opts.Client = &http.Client{Timeout: 5 * time.Minute}
 	}
@@ -182,7 +186,7 @@ func (s *Service) latest(ctx context.Context) (*Release, error) {
 		return nil, apperr.Wrap(apperr.UpdateUnavailable, "unexpected answer from GitHub", err)
 	}
 	rel := &Release{Version: strings.TrimPrefix(r.TagName, "v"), Notes: r.Body, URL: r.HTMLURL}
-	suffix := assetSuffix(s.opts.GOOS)
+	suffix := assetSuffix(s.opts.GOOS, s.opts.GOARCH)
 	for _, a := range r.Assets {
 		src := source{url: a.URL, api: a.API}
 		switch {
@@ -198,12 +202,17 @@ func (s *Service) latest(ctx context.Context) (*Release, error) {
 	return rel, nil
 }
 
-// assetSuffix names the archive of a platform, as release.yml packs it.
-func assetSuffix(goos string) string {
+// assetSuffix names the archive of a platform, as release.yml packs it. A
+// Windows ARM64 build updates to the ARM64 archive; the x64 build, even
+// when an ARM machine runs it through emulation, stays on x64.
+func assetSuffix(goos, goarch string) string {
 	switch goos {
 	case "darwin":
 		return "-macos-universal.zip"
 	case "windows":
+		if goarch == "arm64" {
+			return "-windows-arm64.zip"
+		}
 		return "-windows-amd64.zip"
 	}
 	return "-linux-amd64.tar.gz"
