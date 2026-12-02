@@ -21,6 +21,7 @@ export type AppId =
   | 'security'
   | 'browser'
   | 'editor'
+  | 'viewer'
   | 'settings'
   | 'transfers'
   | 'audit'

@@ -21,6 +21,7 @@ export const SERVERS_SIZE = { w: 980, h: 620 }
 export const SNIPPETS_SIZE = { w: 640, h: 520 }
 export const WIDGETS_SIZE = { w: 600, h: 500 }
 export const DATABASE_SIZE = { w: 640, h: 560 }
+export const VIEWER_SIZE = { w: 860, h: 600 }
 
 /** Shows the Transfers window in serverID's workspace. */
 export function openTransfers(serverID: string) {

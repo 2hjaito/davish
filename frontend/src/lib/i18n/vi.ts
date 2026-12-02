@@ -169,6 +169,7 @@ const vi = {
     docker: 'Docker',
     logs: 'Logs',
     editor: 'Editor',
+    viewer: 'Xem ảnh',
     settings: 'Cài đặt',
     transfers: 'Chuyển file',
     audit: 'Nhật ký lệnh',
@@ -1137,6 +1138,15 @@ const vi = {
         ],
         keys: ['⌘S: lưu', '⌘F: tìm'],
         runs: ['SFTP để đọc, ghi file tạm rồi đổi tên'],
+      },
+      viewer: {
+        does: 'Xem ảnh trên server mà không cần tải về: PNG, JPEG, GIF, WebP, AVIF, BMP, ICO và SVG.',
+        actions: [
+          'Mở khi bấm đúp vào một ảnh trong Files',
+          'Xem lần lượt các ảnh khác trong cùng thư mục',
+        ],
+        keys: ['← →: ảnh trước / ảnh sau'],
+        runs: ['SFTP để đọc ảnh trong lúc đang xem; không ghi gì xuống đĩa'],
       },
       servers: {
         does: 'Mọi server trong một màn hình: đã kết nối chưa, CPU, RAM, ổ /, load, thời gian chạy, mạng và cảnh báo mới nhất.',
@@ -2172,6 +2182,16 @@ const vi = {
       'Fold line': 'Thu gọn dòng',
       'Unfold line': 'Mở rộng dòng',
     },
+  },
+  viewer: {
+    emptyTitle: 'Chưa mở ảnh nào',
+    emptyHint: 'Bấm đúp vào một ảnh trong Files.',
+    cannotShow: (name: string) =>
+      `Không hiển thị được ${name}: file không còn, không đọc được hoặc không phải ảnh mà hệ thống này vẽ được.`,
+    disconnected: 'Server chưa được kết nối. Ảnh sẽ hiện lại khi kết nối lại.',
+    prev: 'Ảnh trước',
+    next: 'Ảnh sau',
+    count: (i: number, n: number) => `${i} / ${n}`,
   },
   transfers: {
     uploadFailed: (name: string) => `Tải lên “${name}” thất bại`,

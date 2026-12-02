@@ -17,6 +17,7 @@ export const CATEGORY: Record<AppId, Category> = {
   terminal: 'files',
   files: 'files',
   editor: 'files',
+  viewer: 'files',
   transfers: 'files',
   snippets: 'files',
   monitor: 'monitor',

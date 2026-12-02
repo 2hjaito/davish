@@ -103,6 +103,10 @@ func main() {
 		Menu:             appMenu(),
 		AssetServer: &assetserver.Options{
 			Assets: assets,
+			// Pictures the Viewer shows, read from the server over SFTP. A
+			// middleware rather than the Handler, which only sees what the
+			// assets (or, under wails dev, the Vite server) do not answer.
+			Middleware: app.MediaMiddleware(a),
 		},
 		BackgroundColour: &options.RGBA{R: 205, G: 215, B: 234, A: 255},
 		// Files dropped from the OS upload into the Files window under the

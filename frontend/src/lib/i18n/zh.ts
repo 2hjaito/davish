@@ -161,6 +161,7 @@ const zh = {
     docker: 'Docker',
     logs: '日志',
     editor: '编辑器',
+    viewer: '查看器',
     settings: '设置',
     transfers: '传输',
     audit: '命令日志',
@@ -1117,6 +1118,12 @@ const zh = {
         ],
         keys: ['⌘S：保存', '⌘F：查找'],
         runs: ['用 SFTP 读取，写入临时文件后再重命名'],
+      },
+      viewer: {
+        does: '无需下载即可查看服务器上的图片：PNG、JPEG、GIF、WebP、AVIF、BMP、ICO 和 SVG。',
+        actions: ['在文件中双击图片时打开', '浏览同一文件夹中的其他图片'],
+        keys: ['← →：上一张 / 下一张'],
+        runs: ['显示期间通过 SFTP 读取图片；不会写入磁盘'],
       },
       servers: {
         does: '一屏查看所有服务器：是否已连接、CPU、内存、磁盘 /、负载、运行时间、网络和最新告警。',
@@ -2128,6 +2135,16 @@ const zh = {
       'Fold line': '折叠行',
       'Unfold line': '展开行',
     },
+  },
+  viewer: {
+    emptyTitle: '没有打开的图片',
+    emptyHint: '在文件中双击一张图片。',
+    cannotShow: (name: string) =>
+      `无法显示 ${name}：文件已不存在、无法读取，或不是此系统能显示的图片。`,
+    disconnected: '服务器未连接。重新连接后图片会重新显示。',
+    prev: '上一张',
+    next: '下一张',
+    count: (i: number, n: number) => `${i} / ${n}`,
   },
   transfers: {
     uploadFailed: (name: string) => `上传“${name}”失败`,

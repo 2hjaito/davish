@@ -170,6 +170,7 @@ const de = {
     docker: 'Docker',
     logs: 'Logs',
     editor: 'Editor',
+    viewer: 'Bildbetrachter',
     settings: 'Einstellungen',
     transfers: 'Übertragungen',
     audit: 'Befehlsprotokoll',
@@ -1196,6 +1197,17 @@ const de = {
         ],
         keys: ['⌘S: speichern', '⌘F: suchen'],
         runs: ['SFTP zum Lesen, Schreiben in eine temporäre Datei, dann Umbenennen'],
+      },
+      viewer: {
+        does: 'Bilder auf dem Server ansehen, ohne sie herunterzuladen: PNG, JPEG, GIF, WebP, AVIF, BMP, ICO und SVG.',
+        actions: [
+          'Öffnet sich per Doppelklick auf ein Bild in Dateien',
+          'Blättert durch die anderen Bilder im selben Ordner',
+        ],
+        keys: ['← →: vorheriges / nächstes Bild'],
+        runs: [
+          'SFTP zum Lesen des Bildes, solange es angezeigt wird; nichts wird auf die Festplatte geschrieben',
+        ],
       },
       servers: {
         does: 'Alle Server auf einen Blick: verbunden oder nicht, CPU, RAM, Datenträger /, Last, Betriebszeit, Netzwerk und die letzte Warnung.',
@@ -2269,6 +2281,17 @@ const de = {
       'Fold line': 'Zeile einklappen',
       'Unfold line': 'Zeile ausklappen',
     },
+  },
+  viewer: {
+    emptyTitle: 'Kein Bild geöffnet',
+    emptyHint: 'Doppelklicke in Dateien auf ein Bild.',
+    cannotShow: (name: string) =>
+      `${name} kann nicht angezeigt werden: Die Datei fehlt, ist nicht lesbar oder kein Bild, das dieses System darstellen kann.`,
+    disconnected:
+      'Der Server ist nicht verbunden. Das Bild erscheint wieder, sobald er neu verbunden ist.',
+    prev: 'Vorheriges Bild',
+    next: 'Nächstes Bild',
+    count: (i: number, n: number) => `${i} von ${n}`,
   },
   transfers: {
     uploadFailed: (name: string) => `Hochladen von „${name}“ fehlgeschlagen`,
