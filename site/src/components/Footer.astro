@@ -1,5 +1,6 @@
 ---
 // The page's foot, shared by the landing page and the changelog.
+import { blogFor } from '../lib/blog'
 import { dicts, locales, type Locale } from '../i18n'
 import { links } from '../lib/release'
 
@@ -11,6 +12,7 @@ const t = dicts[locale]
 const here = locales.find((l) => l.id === locale)!
 const docs = locale === 'en' ? '/docs/' : `/${locale}/docs/`
 const changelog = locale === 'en' ? '/changelog/' : `/${locale}/changelog/`
+const blog = blogFor(locale)
 ---
 
 <footer class="foot">
@@ -21,6 +23,7 @@ const changelog = locale === 'en' ? '/changelog/' : `/${locale}/changelog/`
     <a href={links.repo}>GitHub</a>
     <a href={links.discord}>Discord</a>
     <a href={changelog}>{t.footer.changelog}</a>
+    <a href={blog}>{t.footer.blog}</a>
     <a href={links.issues}>{t.footer.issues}</a>
   </nav>
 </footer>

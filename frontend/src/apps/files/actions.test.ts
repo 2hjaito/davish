@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
-import { actionForKey, blankMenu, menuFor, petalsFor, renameProblem, stemLength } from './actions'
+import {
+  actionForKey,
+  blankMenu,
+  folderMenu,
+  menuFor,
+  petalsFor,
+  renameProblem,
+  stemLength,
+} from './actions'
 
 const key = (over: Partial<Parameters<typeof actionForKey>[0]>) => ({
   key: '',
@@ -41,6 +49,24 @@ describe('blankMenu', () => {
     const menu = blankMenu()
     expect(menu.slice(0, 2)).toEqual(['newFile', 'newFolder'])
     for (const id of ['delete', 'rename', 'compress'] as const) expect(menu).not.toContain(id)
+  })
+})
+
+describe('folderMenu', () => {
+  it('opens, opens a terminal and copies the path of a sidebar or path bar folder', () => {
+    expect(folderMenu(true)).toEqual(['open', 'terminal', null, 'desktop', 'copyPath'])
+  })
+
+  it('does not pin a folder of another server to this desktop', () => {
+    expect(folderMenu(false)).toEqual(['open', 'terminal', null, 'copyPath'])
+  })
+
+  it('never offers what changes the folder itself', () => {
+    for (const same of [true, false]) {
+      for (const id of ['delete', 'rename', 'compress'] as const) {
+        expect(folderMenu(same)).not.toContain(id)
+      }
+    }
   })
 })
 

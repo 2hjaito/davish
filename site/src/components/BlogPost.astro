@@ -1,0 +1,67 @@
+---
+// One post (ADR 0036), with a link to the same post in the other language
+// when it has one.
+import { Image } from 'astro:assets'
+import { render } from 'astro:content'
+
+import { dicts } from '../i18n'
+import Base from '../layouts/Base.astro'
+import { blogPath, type BlogLang, type Post } from '../lib/blog'
+import Footer from './Footer.astro'
+import Nav from './Nav.astro'
+
+interface Props {
+  locale: BlogLang
+  post: Post
+  /** The same post in the other language, if written. */
+  other?: Post
+}
+const { locale, post, other } = Astro.props
+const t = dicts[locale]
+const b = t.blog
+const { Content } = await render(post)
+const day = new Intl.DateTimeFormat(t.lang, { dateStyle: 'long' })
+---
+
+<Base
+  locale={locale}
+  suffix={`blog/${post.slug}/`}
+  title={`${post.data.title} · Davish`}
+  description={post.data.description}
+  langs={other ? ['en', 'vi'] : [locale]}
+>
+  <div class="frame">
+    <Nav locale={locale} />
+    <main class="changelog blog-post">
+      <p class="back"><a href={blogPath(locale)}>← {b.back}</a></p>
+      <h1>{post.data.title}</h1>
+      <p class="meta">
+        {post.data.author} · <time datetime={post.data.date.toISOString()}>{day.format(post.data.date)}</time>
+        {
+          other && (
+            <>
+              {' · '}
+              <a href={blogPath(other.lang, other.slug)} hreflang={other.lang}>
+                {b.inOther}
+              </a>
+            </>
+          )
+        }
+      </p>
+      {post.data.cover && <Image class="cover" src={post.data.cover} alt={post.data.coverAlt ?? ''} />}
+      <article class="log">
+        <Content />
+      </article>
+      <p class="write">
+        <a href="https://github.com/daeviz/blog-davish">{b.write}</a>
+        <span>{b.writeNote}</span>
+      </p>
+    </main>
+    <Footer locale={locale} />
+  </div>
+  <script is:inline>
+    document.querySelector('[data-theme-toggle]')?.addEventListener('click', () =>
+      window.__setTheme?.(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'),
+    )
+  </script>
+</Base>

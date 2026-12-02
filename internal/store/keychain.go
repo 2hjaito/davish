@@ -126,6 +126,24 @@ func (s *Secrets) Has(serverID string, kind SecretKind) (bool, error) {
 	return err == nil, err
 }
 
+// Saved reports whether a password and a passphrase are stored for the
+// server, for the server list. A keychain that cannot be read (a Linux
+// desktop without a Secret Service) counts as holding neither, so the list
+// still loads and key or agent logins still connect; err (from Get, so
+// KEYCHAIN_UNAVAILABLE) says why, for the log. Only a login that needs the
+// secret then fails, on Get.
+func (s *Secrets) Saved(serverID string) (password, passphrase bool, err error) {
+	password, err = s.Has(serverID, SecretPassword)
+	if err != nil {
+		return false, false, err
+	}
+	passphrase, err = s.Has(serverID, SecretPassphrase)
+	if err != nil {
+		return false, false, err
+	}
+	return password, passphrase, nil
+}
+
 // Delete removes one kind of secret; a missing one is not an error.
 func (s *Secrets) Delete(serverID string, kind SecretKind) error {
 	if err := checkKind(kind); err != nil {

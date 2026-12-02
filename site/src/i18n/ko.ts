@@ -12,6 +12,7 @@ export const ko: Dict = {
     docs: "문서",
     theme: "라이트 또는 다크",
     changelog: "변경 기록",
+    blog: "블로그",
   },
   hero: {
     title: "내 Linux 서버를 위한 데스크톱.",
@@ -172,6 +173,17 @@ export const ko: Dict = {
     lead: "릴리스별 변경 내용을 최신순으로 보여 드려요.",
     englishOnly: "변경 기록은 영어로만 제공돼요.",
   },
+  blog: {
+    title: "블로그 · Davish",
+    description: "Davish를 만들며 남기는 기록: 측정 결과, 기능의 원리, 다음 계획.",
+    heading: "블로그",
+    lead: "Davish를 만들며 남기는 기록: 측정 결과, 기능의 원리, 다음 계획.",
+    empty: "아직 글이 없습니다.",
+    back: "모든 글",
+    inOther: "Read in English",
+    write: "글 쓰기",
+    writeNote: "글은 CC BY 4.0 라이선스로 별도 저장소에 있어 누구나 제안할 수 있습니다.",
+  },
   voices: {
     title: "사용자 이야기",
     note: "공개된 게시글과 이슈에서 가져왔어요.",
@@ -195,6 +207,7 @@ export const ko: Dict = {
   footer: {
     license: "Davish는 GPL-3.0 라이선스의 자유 소프트웨어예요.",
     changelog: "변경 기록",
+    blog: "블로그",
     issues: "문제 신고",
     language: "언어",
   },

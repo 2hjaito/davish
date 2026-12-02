@@ -1103,6 +1103,7 @@ const de = {
           'Rechtsklick auf eine Datei für alle Aktionen, auch zum Hinzufügen zum Schreibtisch',
           'Rechtsklick auf ein Schreibtischsymbol oder F2, um Name, Symbol, Farbe oder Bild zu ändern',
           'Rechtsklick auf eine freie Stelle, um eine Datei oder einen Ordner anzulegen',
+          'Rechtsklick auf einen Ordner in der Seitenleiste oder Pfadleiste, um dort ein Terminal zu öffnen oder seinen Pfad zu kopieren',
           'Doppelklick auf eine Datei öffnet sie im Editor',
           'Dateien, die root gehören, über sudo löschen, wenn der Server es verweigert; Systemordner und die zum Anmelden nötigen Dateien werden nie als root gelöscht',
         ],
@@ -1226,7 +1227,7 @@ const de = {
         does: 'Kleine Live-Ansichten auf dem Schreibtisch jedes Servers, hinter deinen Fenstern.',
         actions: [
           'Füge ein Widget aus dieser Galerie oder über Ansicht → Widget hinzufügen hinzu',
-          'Widgets bearbeiten: eines an einen freien Platz ziehen, klein oder mittel machen oder entfernen (Esc oder Fertig zum Beenden)',
+          'Ein Widget eine halbe Sekunde gedrückt halten oder Ansicht → Widgets bearbeiten wählen, dann eines an einen freien Platz ziehen, klein oder mittel machen oder entfernen (Esc oder Fertig zum Beenden)',
           'Schalte alle in Einstellungen → Leistung aus oder mit der Voreinstellung „Leicht“',
         ],
         keys: [],

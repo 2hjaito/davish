@@ -141,6 +141,7 @@ export namespace app {
 	    preset: string;
 	    widgets: number;
 	    picture: boolean;
+	    terminalTabs: number;
 	
 	    static createFrom(source: any = {}) {
 	        return new BenchConfig(source);
@@ -152,6 +153,7 @@ export namespace app {
 	        this.preset = source["preset"];
 	        this.widgets = source["widgets"];
 	        this.picture = source["picture"];
+	        this.terminalTabs = source["terminalTabs"];
 	    }
 	}
 	export class FleetRun {

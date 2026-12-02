@@ -12,6 +12,7 @@ export const fr: Dict = {
     docs: "Documentation",
     theme: "Clair ou sombre",
     changelog: "Nouveautés",
+    blog: "Blog",
   },
   hero: {
     title: "Un bureau pour vos serveurs Linux.",
@@ -178,6 +179,17 @@ export const fr: Dict = {
     lead: "Ce qui change à chaque version, de la plus récente à la plus ancienne.",
     englishOnly: "Les nouveautés sont en anglais.",
   },
+  blog: {
+    title: "Blog · Davish",
+    description: "Notes sur la fabrication de Davish : mesures, fonctionnement des fonctions et suite.",
+    heading: "Blog",
+    lead: "Notes sur la fabrication de Davish : mesures, fonctionnement des fonctions et suite.",
+    empty: "Aucun article pour l’instant.",
+    back: "Tous les articles",
+    inOther: "Read in English",
+    write: "Proposer un article",
+    writeNote: "Les articles sont dans un dépôt à part, sous licence CC BY 4.0 : tout le monde peut en proposer.",
+  },
   voices: {
     title: "Ce qu’en disent les utilisateurs",
     note: "Extraits de publications et d’issues publiques.",
@@ -202,6 +214,7 @@ export const fr: Dict = {
   footer: {
     license: "Davish est un logiciel libre sous licence GPL-3.0.",
     changelog: "Nouveautés",
+    blog: "Blog",
     issues: "Signaler un problème",
     language: "Langue",
   },

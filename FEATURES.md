@@ -40,6 +40,8 @@ Every command Davish ran on a server, with its exit code and how long it took; a
 
 Finder-style browser over SFTP: upload, download, drag and drop from your OS, rename, delete, compress, and copy between servers through your machine. Hold a file and drag a little: a ring of actions opens around the pointer (open in Editor or Terminal, rename, delete, compress, copy the path, add to desktop); drop on a slice to pick it, in the middle or with Esc to cancel. Right-click empty space to create a file or folder in the folder on screen; Davish never overwrites an existing file.
 
+Right-click a folder in the sidebar or in the path bar to open it, open a terminal there, add it to the desktop or copy its path. A folder of another server in the sidebar gets the same menu, without the desktop, and its terminal opens on that server.
+
 Settings → Files can hide names that start with a dot (they show by default); it only tidies the list, the files stay on the server.
 
 The search box filters the folder on screen. Pick **Subfolders** or **Contents** and press Enter to search the server instead: `find` by name across the whole tree, or `grep` through the files for a line (binary files, `.git` and `node_modules` are skipped). Up to 500 results arrive in a few seconds with the exact command that ran; a content result opens in the Editor at its line, and the folder button shows it in its folder. Places the account cannot read are counted, not retried as root, and **Stop** ends a long search.
@@ -53,6 +55,10 @@ Drag a file, folder or script from Files onto the wallpaper, or right-click it a
 The first time a script runs, Davish shows the server name and the exact command. Choose "Run directly next time" and it runs right away from then on, as long as the script is unchanged; if it was edited, Davish asks again with a warning. While it runs, the terminal shows the elapsed time and a **Stop** button, and the icon shows an X; both send Ctrl-C to that session. A notification reports the end with the exit code, and every run goes in the command log.
 
 ![A script running from a desktop shortcut](assets/screenshots/shortcuts.jpg)
+
+## Widgets
+
+Small live views on each server's desktop, behind your windows: **Monitor** (CPU, memory and network), **Disk**, **RAM** (used, cache and free, with swap), **Docker** health and **Services**. Each comes small or medium, and a click opens its app. Add one from the Widgets app or **View → Add widget**; in edit mode, drag one to a free place, change its size or remove it. Monitor, Disk and RAM show what the menu bar already reads, with no command added; Docker and Services run one read-only list a minute while Davish is in front. **Settings → Performance**, or the Light preset, turns them all off.
 
 ## Editor
 
@@ -138,6 +144,8 @@ Each job lists the files and folders in its command (script, log, `cd` folder), 
 Sites, server blocks and upstreams; turn sites on or off, `nginx -t` before every reload, errors that open at the right line; TLS expiry alerts. Delete a site, and its Let's Encrypt certificate if no other site uses it.
 
 **New site…** sets up a reverse proxy (to a port or a container, WebSocket optional), a static folder or PHP-FPM (the installed php-fpm socket is found for you). You see and can edit the generated config and the exact command before anything runs; the site is enabled only if `nginx -t` passes, otherwise it is turned off again and nginx's error is shown.
+
+When the server has no nginx of its own but a running Docker container serves one (an `nginx`, `nginx-proxy-manager` or `nginx-unprivileged` image), the app says so and opens that container in Docker, instead of offering to install a second nginx that would fight it for ports 80 and 443. **Install nginx on the server anyway** is still there, for a container that leaves those ports free.
 
 **Turn on HTTPS…** checks, from your machine, that each domain points to the server, warns about those that do not, then opens a terminal with `sudo certbot --nginx -d …` typed in (redirect HTTP to HTTPS optional).
 

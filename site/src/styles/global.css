@@ -1270,3 +1270,156 @@ p {
   font-family: var(--mono);
   font-size: 0.9em;
 }
+
+/* The blog (ADR 0036): the changelog's page, with a list of posts and a
+   post's prose, tables and pictures. */
+.posts {
+  margin-top: 40px;
+  list-style: none;
+}
+
+.posts li + li {
+  border-top: 1px solid var(--line);
+}
+
+.posts a {
+  display: block;
+  padding: 24px 0;
+}
+
+.posts h2 {
+  font-size: 24px;
+  line-height: 1.25;
+}
+
+.posts a:hover h2 {
+  color: var(--accent);
+}
+
+.posts p {
+  margin-top: 8px;
+  color: var(--fg-muted);
+}
+
+.blog .meta,
+.blog-post .meta {
+  display: block;
+  margin-top: 10px;
+  color: var(--fg-subtle);
+  font-size: 14px;
+}
+
+.blog-post .meta a,
+.blog .write a,
+.blog-post .write a,
+.blog-post .back a {
+  color: var(--accent);
+}
+
+.draft {
+  margin-left: 10px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--raise);
+  color: var(--fg-subtle);
+  font-size: 12px;
+  vertical-align: middle;
+}
+
+.blog .write,
+.blog-post .write {
+  margin-top: 56px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  color: var(--fg-subtle);
+  font-size: 15px;
+}
+
+.blog .write span,
+.blog-post .write span {
+  margin-left: 8px;
+}
+
+.blog-post .back {
+  margin-bottom: 20px;
+  font-size: 15px;
+}
+
+.blog-post .cover {
+  width: 100%;
+  height: auto;
+  margin-top: 32px;
+  border-radius: 14px;
+}
+
+.blog-post .log {
+  margin-top: 32px;
+}
+
+.blog-post .log > * + * {
+  margin-top: 16px;
+}
+
+.blog-post .log h2 {
+  margin-top: 48px;
+  padding-top: 0;
+  border-top: 0;
+  font-size: 26px;
+}
+
+.blog-post .log h3 {
+  margin-top: 32px;
+  font-size: 19px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--fg);
+}
+
+.blog-post .log ol {
+  padding-left: 20px;
+  list-style: decimal;
+}
+
+.blog-post .log img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+
+.blog-post .log blockquote {
+  padding-left: 16px;
+  border-left: 3px solid var(--line);
+  color: var(--fg-muted);
+}
+
+.blog-post .log pre {
+  overflow-x: auto;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--raise);
+  font-size: 14px;
+}
+
+.blog-post .log pre code {
+  padding: 0;
+  background: none;
+}
+
+.blog-post .log table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.blog-post .log th,
+.blog-post .log td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.blog-post .log th {
+  color: var(--fg-muted);
+  font-weight: 600;
+}

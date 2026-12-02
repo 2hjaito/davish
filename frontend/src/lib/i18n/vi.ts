@@ -1048,6 +1048,7 @@ const vi = {
           'Chuột phải file để xem mọi thao tác, kể cả thêm vào màn hình chính',
           'Chuột phải vào icon trên màn hình chính, hoặc nhấn F2, để đổi tên, icon, màu hoặc ảnh',
           'Chuột phải khoảng trống để tạo tệp hoặc thư mục',
+          'Chuột phải thư mục ở thanh bên hoặc thanh đường dẫn để mở Terminal tại đó hoặc chép đường dẫn',
           'Nhấp đúp file để mở trong Editor',
           'Xóa file của root qua sudo khi server từ chối; thư mục hệ thống và các file cần để đăng nhập không bao giờ bị xóa bằng root',
         ],
@@ -1167,7 +1168,7 @@ const vi = {
         does: 'Các khung xem trực tiếp nhỏ trên desktop của từng server, nằm sau cửa sổ.',
         actions: [
           'Thêm widget từ thư viện này hoặc từ Xem → Thêm widget',
-          'Chỉnh sửa: kéo một widget tới chỗ trống, đổi cỡ nhỏ hoặc vừa, hoặc xóa (Esc hoặc Xong để thoát)',
+          'Giữ một widget nửa giây, hoặc chọn Xem → Chỉnh sửa widget, rồi kéo widget tới chỗ trống, đổi cỡ nhỏ hoặc vừa, hoặc xóa (Esc hoặc Xong để thoát)',
           'Tắt hết trong Cài đặt → Hiệu năng, hoặc dùng mức Nhẹ',
         ],
         keys: [],

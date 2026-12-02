@@ -54,6 +54,14 @@ export function menuFor(e?: Pick<Entry, 'dir' | 'name'>): (MenuId | null)[] {
   ]
 }
 
+/**
+ * The menu of a folder named in the sidebar or the path bar. A folder of
+ * another server is not pinned: the desktop belongs to the server in use.
+ */
+export function folderMenu(sameServer: boolean): (MenuId | null)[] {
+  return ['open', 'terminal', null, ...(sameServer ? (['desktop'] as const) : []), 'copyPath']
+}
+
 /** The menu of empty space, which acts on the folder on screen. */
 export function blankMenu(): (MenuId | null)[] {
   return ['newFile', 'newFolder', null, 'terminal', 'desktop', 'copyPath', null, 'refresh']

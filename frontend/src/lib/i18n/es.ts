@@ -1090,6 +1090,7 @@ const es = {
           'Clic derecho en un archivo para todas las acciones, incluida añadirlo al escritorio',
           'Clic derecho en un icono del escritorio, o F2, para cambiar su nombre, icono, color o imagen',
           'Clic derecho en un espacio vacío para crear un archivo o carpeta',
+          'Clic derecho en una carpeta de la barra lateral o de la ruta para abrir un terminal allí o copiar su ruta',
           'Doble clic en un archivo para abrirlo en Editor',
           'Elimina un archivo de root con sudo cuando el servidor lo rechaza; las carpetas del sistema y los archivos para iniciar sesión nunca se eliminan como root',
         ],
@@ -1213,7 +1214,7 @@ const es = {
         does: 'Pequeñas vistas en vivo en el escritorio de cada servidor, detrás de tus ventanas.',
         actions: [
           'Añade un widget desde esta galería o desde Ver → Añadir widget',
-          'Editar widgets: arrastra uno a un hueco libre, hazlo pequeño o mediano, o quítalo (Esc o Listo para salir)',
+          'Mantén pulsado un widget medio segundo, o elige Ver → Editar widgets, y luego arrastra uno a un hueco libre, hazlo pequeño o mediano, o quítalo (Esc o Listo para salir)',
           'Desactívalos todos en Ajustes → Rendimiento, o con el preajuste Ligero',
         ],
         keys: [],

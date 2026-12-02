@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	goruntime "runtime"
+	"sync"
 	"sync/atomic"
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
@@ -85,7 +86,9 @@ type App struct {
 	// logFile is the app log, nil when it could not be opened.
 	logFile *applog.Writer
 	log     *slog.Logger
-	version string
+	// keychainWarn logs an unreadable keychain once, not on every list.
+	keychainWarn sync.Once
+	version      string
 	// webviewGPU is the Linux webview's GPU policy, empty elsewhere.
 	webviewGPU string
 }

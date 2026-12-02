@@ -64,3 +64,23 @@ func TestBenchWidgets(t *testing.T) {
 		}
 	}
 }
+
+// The memory bench (DAVISH_BENCH=1) asks Terminal for several tabs; outside
+// a bench the variable does nothing.
+func TestBenchConfigTerminalTabs(t *testing.T) {
+	t.Setenv("DAVISH_BENCH", "")
+	t.Setenv("DAVISH_BENCH_TABS", "5")
+	if got := (&App{}).BenchConfig(); got.TerminalTabs != 0 {
+		t.Errorf("TerminalTabs = %d outside a bench", got.TerminalTabs)
+	}
+	t.Setenv("DAVISH_BENCH", "1")
+	if got := (&App{}).BenchConfig(); got.TerminalTabs != 5 || got.Render {
+		t.Errorf("BenchConfig() = %+v; want 5 tabs, no render", got)
+	}
+	for _, bad := range []string{"0", "11", "-2", "x"} {
+		t.Setenv("DAVISH_BENCH_TABS", bad)
+		if got := (&App{}).BenchConfig(); got.TerminalTabs != 0 {
+			t.Errorf("DAVISH_BENCH_TABS=%q gave %d tabs", bad, got.TerminalTabs)
+		}
+	}
+}
