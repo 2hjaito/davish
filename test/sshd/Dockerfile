@@ -69,6 +69,17 @@ COPY --from=busybox / /opt/davish/busybox/
 COPY containers.sh /opt/davish/containers.sh
 RUN usermod -aG docker tester
 
+# Podman too, rootless for tester, as many servers run it (ADR 0039). In a
+# container inside a container it needs vfs storage and no cgroups; a real
+# server needs neither.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends podman uidmap crun slirp4netns \
+ && rm -rf /var/lib/apt/lists/* \
+ && mkdir -p /home/tester/.config/containers \
+ && printf '[storage]\ndriver = "vfs"\n' > /home/tester/.config/containers/storage.conf \
+ && printf '[containers]\ncgroups = "disabled"\n[engine]\ncgroup_manager = "cgroupfs"\n' > /home/tester/.config/containers/containers.conf \
+ && chown -R tester:tester /home/tester/.config
+
 # Units for the Services tests: one that keeps running, one that always
 # fails. tester may start, stop and restart davish-* units without sudo,
 # and nothing else, so tests cover both success and "needs root".
