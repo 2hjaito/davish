@@ -130,6 +130,31 @@ export async function importInventoryHosts(path: string, names: string[]): Promi
   return (await App.ImportAnsibleHosts(path, names)).map(info)
 }
 
+/** A PuTTY session, as the import dialog lists it (internal/puttyimport). */
+export interface PuttySession {
+  name: string
+  address: string
+  user: string
+  port: number
+  keyFile?: string
+  /** What was left out: its proxy, its port forwardings, a key file that is not there. */
+  notes?: ('proxy' | 'tunnel' | 'keyMissing')[]
+  exists: boolean
+}
+
+export interface PuttyListing {
+  sessions: PuttySession[]
+  skipped: { name: string; reason: 'protocol' | 'noHost' }[]
+}
+
+/** PuTTY's saved sessions on this computer; only read (#271). */
+export const listPutty = async (): Promise<PuttyListing> =>
+  (await App.PuttySessions()) as PuttyListing
+
+export async function importPutty(names: string[]): Promise<ServerInfo[]> {
+  return (await App.ImportPuttySessions(names)).map(info)
+}
+
 export const deleteServer = (id: string): Promise<void> => App.DeleteServer(id)
 export const reorderServers = (ids: string[]): Promise<void> => App.ReorderServers(ids)
 export const connect = (id: string): Promise<void> => App.Connect(id)

@@ -1743,6 +1743,18 @@ const es = {
     source: 'Importar desde',
     tabSSH: '~/.ssh/config',
     tabAnsible: 'Inventario de Ansible',
+    tabPutty: 'PuTTY',
+    puttyLead:
+      'Sesiones guardadas en PuTTY en este equipo. Davish solo las lee: los ajustes y las claves de PuTTY quedan como están.',
+    puttyNotes: {
+      proxy: 'Su proxy no se importa: pon un host de salto en Editar servidor si lo necesita.',
+      tunnel: 'Sus redirecciones de puertos no se importan: ábrelas en Puertos.',
+      keyMissing: 'El archivo de clave que indica no está: elige otro en Editar servidor.',
+    },
+    puttySkips: {
+      protocol: 'No es SSH (Telnet, serie, raw o rlogin)',
+      noHost: 'Sin nombre de host',
+    },
     ansibleLead:
       'Un inventario INI (como /etc/ansible/hosts). Davish solo lee el archivo: los grupos sirven para elegir y no se guardan, y nunca se leen las contraseñas que contenga. Se omiten los hosts con plantillas ({{ }}), valores de Vault o una conexión que no es SSH.',
     noFile: 'No se ha elegido ningún inventario',
