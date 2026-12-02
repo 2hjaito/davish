@@ -275,3 +275,16 @@ describe('startup view', () => {
     expect(settings.startup).toBe('none')
   })
 })
+
+describe('sudoPrompt', () => {
+  it('asks for sudo passwords unless turned off, as before the switch (#284)', () => {
+    expect(settings.sudoPrompt).toBe(true)
+    // Settings saved before the switch have no such field.
+    settings.set('sudoPrompt', undefined as unknown as boolean)
+    expect(settings.sudoPrompt).toBe(true)
+    settings.set('sudoPrompt', false)
+    expect(settings.sudoPrompt).toBe(false)
+    settings.set('sudoPrompt', true)
+    expect(settings.sudoPrompt).toBe(true)
+  })
+})

@@ -1564,6 +1564,7 @@ const ko = {
     body: '이 작업은 root 권한이 필요합니다. Davish가 실행할 명령:',
     password: (user: string) => `${user} 사용자의 sudo 비밀번호`,
     kept: '비밀번호는 다시 묻지 않도록 이번 세션 동안만 Davish의 메모리에 보관합니다. 디스크, 키체인, 로그에는 저장하지 않으며 sudo에 표준 입력으로만 전달합니다(명령줄에는 넣지 않습니다). 설정한 시간(바꾸지 않으면 15분) 동안 사용하지 않거나, 연결을 끊거나, 앱을 잠그거나, sudo 비밀번호 잊기를 선택하면 지웁니다.',
+    off: '여기서는 sudo에 비밀번호가 필요한데, Davish에서 비밀번호 입력이 설정 → 보안에서 꺼져 있습니다. 터미널에서 명령을 실행하거나, 이 사용자가 비밀번호 없이 실행하도록 허용하세요(sudoers의 NOPASSWD).',
     terminal: '터미널에서 실행',
     run: '실행',
     checking: '확인 중…',
@@ -2438,6 +2439,9 @@ const ko = {
     version: (v: string) => `Davish ${v}`,
     checkNow: '지금 확인',
     lockAfters: { 0: '안 함', 5: '5분', 15: '15분', 30: '30분', 60: '1시간' },
+    sudoPrompt: 'Davish에서 sudo 비밀번호 입력',
+    sudoPromptHint:
+      '작업에 root가 필요하고 sudo가 비밀번호를 요구하면 Davish가 비밀번호를 묻고 메모리에만 보관합니다. 끄면 Davish는 묻지 않고 root나 비밀번호 없는 sudo만 사용하며, 그 밖에는 터미널에서 명령을 실행하도록 제안합니다. 끄면 보관 중인 모든 비밀번호를 잊습니다.',
     sudoForget: 'sudo 비밀번호 잊기',
     sudoForgetHint:
       'sudo의 동작처럼, 서버별로 이 시간 동안 사용하지 않으면 잊습니다. 연결을 끊거나 앱을 잠그면 항상 잊습니다.',

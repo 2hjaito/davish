@@ -5,6 +5,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- **Never type a sudo password in Davish** (#284): **Settings → Security → Type sudo passwords in Davish**, on by default as before. Off, Davish never asks for a sudo password: it only uses root or sudo without one, and an action that needs one shows its command with Run in Terminal and no password field. Turning it off also forgets every sudo password Davish holds.
 - **Server dialog: any color, and you can see which one is chosen** (#393): the chosen color has a check mark and a ring in its own color, "No color" is struck through, and the hex code of the color shows at the end of the row. A color wheel after the swatches opens the system color picker, for a color other than the six, as Settings → Appearance → Wallpaper color already did.
 - **This computer's numbers before a server is connected** (#287): while no server is connected, the menu bar shows the CPU, RAM, disk and network of the computer running Davish, marked **This computer**; before your first server, the desktop shows a Monitor widget of it beside the welcome card. Davish only reads the counters the system already keeps (`/proc` on Linux, Mach and sysctl on macOS, the Windows API on Windows): no command runs and the numbers go nowhere. Disk read and write speed is not there yet on macOS.
 

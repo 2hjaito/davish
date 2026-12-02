@@ -88,7 +88,7 @@ function words(p: Pane): string[] {
     case 'alerts':
       return [s.alertMem, s.alertDisk, s.alertHold]
     case 'security':
-      return [s.sudoForget]
+      return [s.sudoPrompt, s.sudoForget]
     case 'about':
       return ['Davish', s.updates, s.autoUpdate, s.checkNow]
   }
