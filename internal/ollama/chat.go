@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 	"strings"
 	"time"
@@ -147,9 +148,9 @@ func (s *Service) streamChat(ctx context.Context, id, serverID, host string, por
 
 	lines := make(chan chatLine, 64)
 	var readErr error
-	go func() {
+	go func(r io.Reader) {
 		defer close(lines)
-		sc := bufio.NewScanner(resp.Body)
+		sc := bufio.NewScanner(r)
 		sc.Buffer(make([]byte, 0, 64<<10), 1<<20)
 		for sc.Scan() {
 			var l chatLine
@@ -162,7 +163,7 @@ func (s *Service) streamChat(ctx context.Context, id, serverID, host string, por
 			}
 		}
 		readErr = sc.Err()
-	}()
+	}(resp.Body)
 
 	tick := time.NewTicker(s.opt.ChatEvery)
 	defer tick.Stop()
