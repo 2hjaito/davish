@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
 import type { OllamaInstance, OllamaModel, PullProgress } from '../../lib/api/ollama'
-import { isInstalled, mergeInstances, pullPercent, splitThinking, tokensPerSecond } from './ollama'
+import {
+  age,
+  isInstalled,
+  mergeInstances,
+  pullPercent,
+  splitThinking,
+  tokensPerSecond,
+} from './ollama'
 
 const found: OllamaInstance[] = [
   { id: 'container:ollama', name: 'ollama', source: 'container', host: '127.0.0.1', port: 11435 },
@@ -76,5 +83,24 @@ describe('isInstalled', () => {
 
   it('ignores surrounding spaces', () => {
     expect(isInstalled([m('llama3.2:3b')], ' llama3.2:3b ')).toBe(true)
+  })
+})
+
+describe('age', () => {
+  const now = Date.parse('2026-12-02T12:00:00Z')
+
+  it('says how long ago, in the largest whole unit', () => {
+    expect(age('2026-11-30T09:00:00+00:00', now, 'en-US')).toBe('2 days ago')
+    expect(age('2026-12-02T11:15:00Z', now, 'en-US')).toBe('45 minutes ago')
+    expect(age('2026-09-01T12:00:00Z', now, 'en-US')).toBe('3 months ago')
+    expect(age('2026-12-02T11:59:58Z', now, 'en-US')).toBe('now')
+  })
+
+  it('reads Ollama’s nanosecond timestamps', () => {
+    expect(age('2026-12-01T12:00:00.123456789+01:00', now, 'en-US')).toBe('yesterday')
+  })
+
+  it('keeps text it cannot read', () => {
+    expect(age('soon', now, 'en-US')).toBe('soon')
   })
 })

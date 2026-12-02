@@ -17,6 +17,7 @@
   import type { AppProps } from '../types'
   import AddInstanceDialog from './AddInstanceDialog.svelte'
   import { backend } from './backend'
+  import ModelsTable from './ModelsTable.svelte'
   import { mergeInstances, type ManualInstance, type ShownInstance } from './ollama'
 
   let { win }: AppProps = $props()
@@ -214,7 +215,7 @@
     {:else if selected.error}
       <Empty icon="warning" title={errorText(selected.error)} />
     {:else if tab === 'models'}
-      <div class="pane"></div>
+      <ModelsTable serverID={win.serverID} instance={selected} />
     {:else}
       <div class="pane"></div>
     {/if}
