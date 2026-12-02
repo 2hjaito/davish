@@ -89,3 +89,20 @@ export function age(rfc3339: string, now: number, locale: string): string {
   }
   return rtf.format(0, 'second')
 }
+
+/** A reply cut into prose and ``` fenced code; a fence still open is code. */
+export function fences(text: string): { code: boolean; text: string }[] {
+  const out: { code: boolean; text: string }[] = []
+  const fence = /^```[^\n]*(?:\n|$)/gm
+  let last = 0
+  let code = false
+  for (let m = fence.exec(text); m; m = fence.exec(text)) {
+    const part = text.slice(last, m.index)
+    if (part) out.push({ code, text: part })
+    code = !code
+    last = m.index + m[0].length
+  }
+  const rest = text.slice(last)
+  if (rest) out.push({ code, text: rest })
+  return out
+}

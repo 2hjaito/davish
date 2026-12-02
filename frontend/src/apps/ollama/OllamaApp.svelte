@@ -18,6 +18,7 @@
   import AddInstanceDialog from './AddInstanceDialog.svelte'
   import { backend } from './backend'
   import ModelsTable from './ModelsTable.svelte'
+  import Playground from './Playground.svelte'
   import { mergeInstances, type ManualInstance, type ShownInstance } from './ollama'
 
   let { win }: AppProps = $props()
@@ -184,7 +185,7 @@
         title={o.helpLink}
         onclick={() => (helpOpen = true)}
       >
-        <Icon name="help" size={15} />
+        <Icon name="info" size={15} />
       </button>
     </div>
 
@@ -214,10 +215,14 @@
       </div>
     {:else if selected.error}
       <Empty icon="warning" title={errorText(selected.error)} />
-    {:else if tab === 'models'}
-      <ModelsTable serverID={win.serverID} instance={selected} />
     {:else}
-      <div class="pane"></div>
+      {#if tab === 'models'}
+        <ModelsTable serverID={win.serverID} instance={selected} />
+      {/if}
+      <!-- Kept while the window is open, so a chat survives a look at Models. -->
+      <div class="pane" hidden={tab !== 'playground'}>
+        <Playground serverID={win.serverID} instance={selected} />
+      </div>
     {/if}
   </div>
 </div>
@@ -484,6 +489,10 @@
     min-height: 0;
     display: flex;
     flex-direction: column;
+  }
+
+  .pane[hidden] {
+    display: none;
   }
 
   .help {

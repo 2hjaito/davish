@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { OllamaInstance, OllamaModel, PullProgress } from '../../lib/api/ollama'
 import {
   age,
+  fences,
   isInstalled,
   mergeInstances,
   pullPercent,
@@ -102,5 +103,27 @@ describe('age', () => {
 
   it('keeps text it cannot read', () => {
     expect(age('soon', now, 'en-US')).toBe('soon')
+  })
+})
+
+describe('fences', () => {
+  it('splits text and fenced code', () => {
+    expect(fences('Run this:\n```sh\nls -la\n```\nDone.')).toEqual([
+      { code: false, text: 'Run this:\n' },
+      { code: true, text: 'ls -la\n' },
+      { code: false, text: 'Done.' },
+    ])
+  })
+
+  it('shows a fence still being written as code', () => {
+    expect(fences('Here:\n```py\nprint(1)')).toEqual([
+      { code: false, text: 'Here:\n' },
+      { code: true, text: 'print(1)' },
+    ])
+  })
+
+  it('leaves plain text whole', () => {
+    expect(fences('Hello')).toEqual([{ code: false, text: 'Hello' }])
+    expect(fences('')).toEqual([])
   })
 })
