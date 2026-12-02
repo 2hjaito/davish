@@ -344,13 +344,14 @@ func (d detector) Detect(_ context.Context, id string) (string, error) {
 }
 
 func TestPlanUpdate(t *testing.T) {
-	d := detector{"a": "apt", "r": "dnf", "k": "apk", "z": "zypper", "none": ""}
-	u := PlanUpdate(context.Background(), d, []string{"a", "r", "k", "z", "none", "down"})
+	d := detector{"a": "apt", "r": "dnf", "k": "apk", "z": "zypper", "tw": "zypper-dup", "none": ""}
+	u := PlanUpdate(context.Background(), d, []string{"a", "r", "k", "z", "tw", "none", "down"})
 	want := []Item{
 		{ServerID: "a", Command: "sudo -n apt-get update && sudo -n apt-get upgrade"},
 		{ServerID: "r", Command: "sudo -n dnf upgrade"},
 		{ServerID: "k", Command: "sudo -n apk update && sudo -n apk upgrade"},
 		{ServerID: "z", Command: "sudo -n zypper refresh && sudo -n zypper update"},
+		{ServerID: "tw", Command: "sudo -n zypper refresh && sudo -n zypper dist-upgrade"},
 	}
 	if !reflect.DeepEqual(u.Items, want) {
 		t.Errorf("items = %+v", u.Items)
