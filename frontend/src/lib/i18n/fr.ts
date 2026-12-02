@@ -51,6 +51,11 @@ const fr = {
       more: (n: number) => `+${n} de plus`,
       none: 'Aucun disque lu',
     },
+    memory: {
+      almostFull: 'Presque pleine',
+      filling: 'Se remplit',
+      of: (used: string, total: string) => `${used} sur ${total}`,
+    },
     services: {
       running: 'actifs',
       allRunning: 'Tous actifs',
@@ -82,6 +87,8 @@ const fr = {
       'De petites vues en direct posées sur le bureau de ce serveur, derrière vos fenêtres. Chaque serveur a les siennes.',
     about: {
       disk: 'Taux de remplissage de chaque disque, tel que lu par le Moniteur. Passe à l’orange puis au rouge à l’approche et au dépassement du seuil d’alerte disque des Réglages.',
+      memory:
+        'Mémoire utilisée, en cache et libre, et le swap, d’après la lecture que fait déjà la barre des menus. Passe à l’orange au seuil d’alerte RAM des Réglages et au rouge dès 95\u00a0%.',
       services:
         'Nombre de services actifs, et lesquels ont échoué ou redémarrent sans cesse. Lu une fois par minute quand Davish est au premier plan.',
       docker:
@@ -1224,7 +1231,7 @@ const fr = {
         ],
         keys: [],
         runs: [
-          'Moniteur et Disque\u00a0: la même lecture que Moniteur et la barre des menus, sans commande supplémentaire',
+          'Moniteur, Disque et RAM\u00a0: la même lecture que Moniteur et la barre des menus, sans commande supplémentaire',
           'Docker et Services\u00a0: une liste en lecture seule (docker ps, systemctl list-units) par minute tant que Davish est au premier plan et à nouveau à votre retour, jamais de mot de passe sudo',
         ],
       },

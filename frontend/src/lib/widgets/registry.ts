@@ -48,6 +48,12 @@ export const widgetDefs: Record<WidgetKind, WidgetDef> = {
     opens: 'disk',
     load: () => import('./DiskWidget.svelte'),
   },
+  memory: {
+    label: () => t.menubar.ram,
+    sizes: ['S', 'M'],
+    opens: 'monitor',
+    load: () => import('./MemoryWidget.svelte'),
+  },
 }
 
 /** Does this kind of widget work on a server running os: the app it opens does. */

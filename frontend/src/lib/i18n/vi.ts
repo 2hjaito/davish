@@ -53,6 +53,11 @@ const vi = {
       more: (n: number) => `+${n} nữa`,
       none: 'Chưa đọc được ổ đĩa',
     },
+    memory: {
+      almostFull: 'Gần đầy',
+      filling: 'Đang đầy dần',
+      of: (used: string, total: string) => `${used} / ${total}`,
+    },
     services: {
       running: 'đang chạy',
       allRunning: 'Tất cả đang chạy',
@@ -84,6 +89,8 @@ const vi = {
       'Các khung xem trực tiếp nhỏ nằm trên desktop của server này, sau cửa sổ. Mỗi server có widget riêng.',
     about: {
       disk: 'Mỗi ổ đĩa đầy bao nhiêu, theo số đọc của Monitor. Đổi sang vàng và đỏ khi gần tới và vượt ngưỡng cảnh báo ổ đĩa trong Cài đặt.',
+      memory:
+        'RAM dùng bao nhiêu, bao nhiêu là cache, còn trống bao nhiêu, và swap, từ số đọc mà thanh menu đã lấy. Đổi sang vàng ở ngưỡng cảnh báo RAM trong Cài đặt và đỏ từ 95%.',
       services:
         'Bao nhiêu service đang chạy, và cái nào lỗi hoặc khởi động lặp. Đọc mỗi phút một lần khi Davish đang ở phía trước.',
       docker:
@@ -1165,7 +1172,7 @@ const vi = {
         ],
         keys: [],
         runs: [
-          'Monitor và Ổ đĩa: cùng số đọc với Monitor và thanh menu, không thêm lệnh nào',
+          'Monitor, Ổ đĩa và RAM: cùng số đọc với Monitor và thanh menu, không thêm lệnh nào',
           'Docker và Services: mỗi phút một lần một danh sách chỉ đọc (docker ps, systemctl list-units) khi Davish đang ở phía trước và đọc lại khi bạn quay lại, không bao giờ hỏi mật khẩu sudo',
         ],
       },

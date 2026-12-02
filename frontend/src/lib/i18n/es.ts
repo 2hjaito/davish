@@ -51,6 +51,11 @@ const es = {
       more: (n: number) => `+${n} más`,
       none: 'No se leyeron discos',
     },
+    memory: {
+      almostFull: 'Casi llena',
+      filling: 'Llenándose',
+      of: (used: string, total: string) => `${used} de ${total}`,
+    },
     services: {
       running: 'en marcha',
       allRunning: 'Todo en marcha',
@@ -82,6 +87,8 @@ const es = {
       'Pequeñas vistas en vivo que viven en el escritorio de este servidor, detrás de tus ventanas. Cada servidor tiene las suyas.',
     about: {
       disk: 'Cuánto se ha llenado cada disco, según la lectura de Monitor. Se pone ámbar y rojo al acercarse y superar el umbral de alerta de disco de Ajustes.',
+      memory:
+        'Cuánta memoria está usada, en caché y libre, y el swap, con la lectura que ya toma la barra de menús. Se pone ámbar en el umbral de alerta de RAM de Ajustes y rojo desde el 95 %.',
       services:
         'Cuántos servicios funcionan y cuáles han fallado o se reinician sin parar. Se lee una vez por minuto mientras Davish está delante.',
       docker:
@@ -1211,7 +1218,7 @@ const es = {
         ],
         keys: [],
         runs: [
-          'Monitor y Disco: la misma lectura que Monitor y la barra de menús, sin añadir ningún comando',
+          'Monitor, Disco y RAM: la misma lectura que Monitor y la barra de menús, sin añadir ningún comando',
           'Docker y Servicios: una lista de solo lectura (docker ps, systemctl list-units) por minuto mientras Davish está delante y otra al volver, nunca una contraseña de sudo',
         ],
       },
