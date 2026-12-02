@@ -76,6 +76,7 @@ type Service struct {
 
 	mu    sync.Mutex
 	pulls map[string]*pull
+	chats map[string]context.CancelFunc
 }
 
 // New creates a Service. log receives the pulls and deletes it makes.
@@ -92,7 +93,7 @@ func New(conns ClientSource, run Runner, log *audit.Log, emit Emitter, opt Optio
 	if opt.ChatEvery == 0 {
 		opt.ChatEvery = 50 * time.Millisecond
 	}
-	s := &Service{conns: conns, run: run, log: log, emit: emit, opt: opt, pulls: map[string]*pull{}}
+	s := &Service{conns: conns, run: run, log: log, emit: emit, opt: opt, pulls: map[string]*pull{}, chats: map[string]context.CancelFunc{}}
 	if s.opt.Dial == nil {
 		s.opt.Dial = s.sshDial
 	}
