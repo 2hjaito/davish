@@ -1103,6 +1103,7 @@ const fr = {
           'Clic droit sur un fichier pour toutes les actions, dont l’ajout au bureau',
           'Clic droit sur une icône du bureau, ou F2, pour changer son nom, son icône, sa couleur ou son image',
           'Clic droit dans un espace vide pour créer un fichier ou un dossier',
+          'Clic droit sur un dossier de la barre latérale ou du chemin pour y ouvrir un terminal ou copier son chemin',
           'Double-cliquez sur un fichier pour l’ouvrir dans l’Éditeur',
           'Supprimez un fichier de root via sudo quand le serveur refuse\u00a0; les dossiers système et les fichiers nécessaires à la connexion ne sont jamais supprimés en tant que root',
         ],

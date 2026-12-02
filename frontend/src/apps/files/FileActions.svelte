@@ -21,6 +21,7 @@
     ACTIONS,
     type ActionId,
     blankMenu,
+    folderMenu,
     FORMATS,
     menuFor,
     type MenuId,
@@ -97,12 +98,24 @@
   )
 
   /** entry is null for empty space, which stands for the folder on screen. */
-  let context = $state<{ entry: Entry | null; x: number; y: number } | null>(null)
+  /** A folder named in the sidebar or the path bar, maybe of another server. */
+  interface Folder {
+    path: string
+    serverID: string
+    open: () => void
+  }
+
+  let context = $state<{ entry: Entry | null; folder?: Folder; x: number; y: number } | null>(null)
   let creating = $state<'file' | 'folder' | null>(null)
 
   /** Opens the right-click menu of entry, or of the folder when null. */
   export function showMenu(entry: Entry | null, x: number, y: number) {
     context = { entry, x, y }
+  }
+
+  /** Opens the right-click menu of a folder in the sidebar or the path bar. */
+  export function showFolderMenu(folder: Folder, x: number, y: number) {
+    context = { entry: null, folder, x, y }
   }
 
   /** Asks for the name of a new file or folder in the folder on screen. */
@@ -129,6 +142,22 @@
     return { label, run: run[id] ?? (() => {}) }
   }
 
+  function folderAction(id: MenuId, f: Folder): Action {
+    const run: Partial<Record<MenuId, () => void>> = {
+      open: f.open,
+      terminal: () => openTerminalAt(f.serverID, f.path),
+      desktop: () => void pin(f.path),
+      copyPath: () => copyPath(f.path),
+    }
+    const label =
+      id === 'open'
+        ? t.files.open
+        : id === 'terminal' || id === 'desktop' || id === 'copyPath'
+          ? t.files.actions[id]
+          : ''
+    return { label, run: run[id] ?? (() => {}) }
+  }
+
   function menuAction(id: MenuId, entry: Entry): Action {
     if (id === 'open') return { label: t.files.open, run: () => onopen(entry) }
     if (id === 'sudoOpen') return { label: t.files.openWithSudo, run: () => onopensudo(entry) }
@@ -145,7 +174,11 @@
 
   const contextActions = $derived.by(() => {
     if (!context) return []
-    const { entry } = context
+    const { entry, folder } = context
+    if (folder)
+      return folderMenu(folder.serverID === serverID).map((id) =>
+        id === null ? null : folderAction(id, folder),
+      )
     return entry
       ? menuFor(entry).map((id) => (id === null ? null : menuAction(id, entry)))
       : blankMenu().map((id) => (id === null ? null : blankAction(id)))
@@ -322,7 +355,7 @@
   <PopupMenu
     x={context.x}
     y={context.y}
-    label={context.entry?.name ?? cwd ?? ''}
+    label={context.folder?.path ?? context.entry?.name ?? cwd ?? ''}
     actions={contextActions}
     onclose={() => (context = null)}
   />

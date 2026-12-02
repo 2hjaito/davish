@@ -1103,6 +1103,7 @@ const de = {
           'Rechtsklick auf eine Datei für alle Aktionen, auch zum Hinzufügen zum Schreibtisch',
           'Rechtsklick auf ein Schreibtischsymbol oder F2, um Name, Symbol, Farbe oder Bild zu ändern',
           'Rechtsklick auf eine freie Stelle, um eine Datei oder einen Ordner anzulegen',
+          'Rechtsklick auf einen Ordner in der Seitenleiste oder Pfadleiste, um dort ein Terminal zu öffnen oder seinen Pfad zu kopieren',
           'Doppelklick auf eine Datei öffnet sie im Editor',
           'Dateien, die root gehören, über sudo löschen, wenn der Server es verweigert; Systemordner und die zum Anmelden nötigen Dateien werden nie als root gelöscht',
         ],
