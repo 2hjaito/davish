@@ -1710,6 +1710,8 @@ const zh = {
     groupPlaceholder: '例如 my-amazing-app',
     groupHint: '同一分组的服务器会在“所有服务器”中排在一起。',
     color: '颜色',
+    colorNone: '无颜色',
+    colorCustom: '选择任意颜色',
     jump: '经由另一台服务器（ProxyJump）',
     jumpNone: '不，直接连接',
     jumpHint: '先连接跳板服务器，再连接这台，和 ssh 的 ProxyJump 一样。',

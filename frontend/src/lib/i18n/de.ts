@@ -1812,6 +1812,8 @@ const de = {
     groupPlaceholder: 'z. B. my-amazing-app',
     groupHint: 'Server mit derselben Gruppe stehen in „Alle Server“ zusammen.',
     color: 'Farbe',
+    colorNone: 'Keine Farbe',
+    colorCustom: 'Beliebige Farbe wählen',
     jump: 'Über einen Server verbinden (ProxyJump)',
     jumpNone: 'Nein, direkt verbinden',
     jumpHint:

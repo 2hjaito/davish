@@ -1811,6 +1811,8 @@ const fr = {
     groupPlaceholder: 'p. ex. mon-app-geniale',
     groupHint: 'Les serveurs du même groupe sont listés ensemble dans Tous les serveurs.',
     color: 'Couleur',
+    colorNone: 'Aucune couleur',
+    colorCustom: 'Choisir une couleur',
     jump: 'Passer par un serveur (ProxyJump)',
     jumpNone: 'Non, se connecter directement',
     jumpHint:
