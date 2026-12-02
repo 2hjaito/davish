@@ -474,3 +474,5 @@ export function WallpaperClear():Promise<void>;
 export function WallpaperGet():Promise<string>;
 
 export function WallpaperSet(arg1:string):Promise<void>;
+
+export function WebviewGPU():Promise<string>;

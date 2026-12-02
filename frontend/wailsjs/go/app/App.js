@@ -897,3 +897,7 @@ export function WallpaperGet() {
 export function WallpaperSet(arg1) {
   return window['go']['app']['App']['WallpaperSet'](arg1);
 }
+
+export function WebviewGPU() {
+  return window['go']['app']['App']['WebviewGPU']();
+}

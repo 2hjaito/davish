@@ -7,6 +7,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 ### Thêm
 - **Terminal trên máy này** (#365): nút **+** trong Terminal giờ mở được thêm tab chạy shell của chính bạn trên máy đang chạy Davish (shell đăng nhập trên macOS và Linux, PowerShell hoặc cmd trên Windows), cạnh các tab của server. Tab này chạy cả khi server chưa kết nối, giữ bảng màu và font, gõ `;` hiện các lệnh hay dùng cho mọi server. Khi bật Prompt Davish trong Cài đặt → Terminal, zsh và bash (từ bản 4) ở đây có prompt giống trên server, sau khi đọc file khởi động của bạn. Không gì trong tab này được gửi tới server hay ghi vào Nhật ký lệnh.
 - **Lệnh hay dùng ngay trong Terminal** (#361): gõ `;` trên dòng lệnh là các lệnh đã lưu hiện cạnh con trỏ; gõ tiếp để lọc, chọn bằng ↑↓, Tab hoặc Enter gõ lệnh vào dòng lệnh mà không chạy. Lệnh đã lưu có thể có tên tắt (`;dv-log` rồi Tab), nhãn để nhóm và lọc, và `{{biến}}` được hỏi giá trị trước khi gõ. ⌘⇧P / `Ctrl+Shift+P` tìm lệnh đã lưu ngay từ Terminal, ⌘⇧K / `Ctrl+Shift+K` lưu đoạn đang chọn thành lệnh; cả hai cũng có trong menu Terminal. Danh sách khi gõ `;` tắt được trong Cài đặt → Terminal.
+- **zypper trong Packages** (#324): trên openSUSE và SLES, Packages giờ liệt kê các gói `rpm` đã cài và các bản `zypper list-updates` có thể nâng cấp, và gõ sẵn `sudo zypper install`, `remove`, `update` và `refresh` vào Terminal; Tất cả server → Cập nhật package chạy `sudo -n zypper refresh && sudo -n zypper update` trên các server đó. Việc đọc chỉ dùng cache của zypper (`--no-refresh`), nên lần kiểm tra không bao giờ tải metadata bằng tài khoản của bạn. Bản cập nhật chưa được đánh dấu là bản vá bảo mật: zypper liệt kê chúng dưới dạng patch, không phải gói.
 
 ### Sửa
 - **Terminal thỉnh thoảng làm rớt cả kết nối khi đang gõ**: hai phím gửi cùng một lúc (gõ nhanh, dán ngay sau một phím) có thể tới thư viện SSH cùng lúc, mà kênh của nó dựng mọi gói tin trong một bộ đệm dùng chung, nên server nhận gói hỏng và cắt kết nối, kéo theo mọi tab và Monitor. Giờ dữ liệu gửi vào terminal đi lần lượt, đúng thứ tự.
@@ -20,6 +21,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - Packages → Programs báo lỗi và không hiện chương trình nào trên server không có apt, dnf, yum hay apk, như một NAS (#344). Giờ Programs liệt kê những gì tìm thấy, còn Updates và Installed báo server không có trình quản lý gói nào Davish biết.
 - Logs: luồng kết thúc vì lỗi, như thiếu `journalctl` trên QNAP (#344), báo "Đã có lỗi xảy ra." thay vì lý do.
 - Log hỗ trợ (`davish.log`) giờ ghi lại khi SFTP không mở được, và luồng log nào kết thúc, vì sao; báo cáo như #344 không thấy được cả hai.
+- **Tự động giờ đề xuất mức Nhẹ khi Linux vẽ cửa sổ bằng CPU** (#360): với driver NVIDIA độc quyền (hoặc khi đặt `DAVISH_WEBVIEW_GPU=never`), WebKitGTK vẽ không dùng GPU, nhưng lần kiểm tra của Tự động đo khung hình lúc không có gì chuyển động, và khi đó máy nào cũng đạt đủ tần số làm tươi của màn hình. Vì vậy nó không bao giờ đề xuất Nhẹ, giao diện đầy đủ vẫn bật và giật cả trên máy mạnh. Giờ Tự động đề xuất Nhẹ mỗi khi GPU tắt, và Kiểm tra lại cũng chọn Nhẹ.
 
 ## [1.15.3] - 2026-11-29
 

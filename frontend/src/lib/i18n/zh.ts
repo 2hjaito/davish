@@ -1256,7 +1256,7 @@ const zh = {
         does: '已安装的软件包和更新（安全更新优先）、服务器上的运行时和程序、全局 npm 包。',
         actions: ['安装、升级、卸载：sudo 命令输入到终端'],
         keys: [],
-        runs: ['dpkg-query、apt list、dnf/yum/apk（只读）', '各程序的 --version'],
+        runs: ['dpkg-query、apt list、dnf/yum/zypper/apk（只读）', '各程序的 --version'],
       },
       browser: {
         does: '通过 SSH 代理，在 Davish 里直接查看服务器上运行的 Web 应用（VPS 的 localhost:<端口>），不对外开放任何端口。',

@@ -1,26 +1,14 @@
-# Code signing policy
+# Code signing and privacy
 
-Free code signing for the Windows builds is provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+## Code signing
 
-## What is signed
+The Windows and macOS builds are **not code-signed yet**. The first time you open one, Windows SmartScreen may say the publisher is unknown (choose **More info** → **Run anyway**) and macOS may block it (see [Install](README.md#install)). Installing with [Scoop](README.md#install) avoids the SmartScreen prompt on Windows.
 
-- `Davish-<version>-windows-amd64-setup.exe`, the Windows installer.
-- `Davish.exe` inside `Davish-<version>-windows-amd64.zip`, the portable build.
+What protects you instead:
 
-Only files built by the [release workflow](.github/workflows/release.yml) from a tag in this repository are submitted for signing. Nothing built on a developer's machine is signed. Every signed file comes from source code in this repository and third-party open source components listed in `go.mod` and `frontend/package-lock.json`.
-
-The macOS and Linux builds are not covered by this policy.
-
-Independently of code signing, the checksum list of each release (`SHA256SUMS.txt`) is signed with a key that the in-app updater trusts, so updates installed from inside Davish are verified on every platform.
-
-## Team roles
-
-| Role | Members |
-|---|---|
-| Committers and reviewers | [Tran Huu Dang](https://github.com/2hjaito) |
-| Approvers | [Tran Huu Dang](https://github.com/2hjaito) |
-
-Changes from other contributors reach `main` only through a pull request reviewed by a committer. Each signing request is approved by an approver. Members of these roles use multi-factor authentication on GitHub and SignPath.
+- Every release file is built by the [release workflow](.github/workflows/release.yml) from a tag in this repository, on GitHub's runners. Nothing built on a developer's machine is published. Every file comes from source code in this repository and the open source components listed in `go.mod` and `frontend/package-lock.json`.
+- Each release has a checksum list, `SHA256SUMS.txt`, to compare a download against.
+- That checksum list is signed with a key that the in-app updater trusts, so updates installed from inside Davish are verified on every platform before they run.
 
 ## Privacy
 
@@ -32,4 +20,4 @@ This program will not transfer any other information to other networked systems 
 
 ## Reporting
 
-Report a signed file that looks wrong, or a breach of this policy, as described in [SECURITY.md](SECURITY.md).
+Report a release file that looks wrong, or anything above that does not hold, as described in [SECURITY.md](SECURITY.md).

@@ -1340,7 +1340,7 @@ const fr = {
         ],
         keys: [],
         runs: [
-          'dpkg-query, apt list, dnf/yum/apk (lecture seule)',
+          'dpkg-query, apt list, dnf/yum/zypper/apk (lecture seule)',
           'le --version de chaque programme',
         ],
       },

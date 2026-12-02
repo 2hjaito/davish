@@ -84,6 +84,21 @@ func PlanAction(manager, op string, names []string) (string, error) {
 		case OpRefresh:
 			return sudo("apk", "update"), nil
 		}
+	case Zypper:
+		switch op {
+		case OpInstall:
+			return sudo(with("zypper", "install")...), nil
+		case OpRemove:
+			return sudo(with("zypper", "remove")...), nil
+		case OpUpgrade:
+			return sudo(with("zypper", "update")...), nil
+		case OpUpgradeAll:
+			return sudo("zypper", "refresh") + " && " + sudo("zypper", "update"), nil
+		case OpUpgradeSecurity:
+			return sudo("zypper", "patch", "--category", "security"), nil
+		case OpRefresh:
+			return sudo("zypper", "refresh"), nil
+		}
 	}
 	return "", apperr.New(apperr.InvalidInput, "unknown package manager or action")
 }
