@@ -43,7 +43,6 @@
   import HostKeyDialog from './HostKeyDialog.svelte'
   import ProxyConfirmDialog from './ProxyConfirmDialog.svelte'
   import SudoDialog from './SudoDialog.svelte'
-  import ServerDialog from './ServerDialog.svelte'
   import HelpDialog from './HelpDialog.svelte'
   import Tour from './Tour.svelte'
   import UpdateDialog from './UpdateDialog.svelte'
@@ -389,7 +388,10 @@
   <Banners />
   <!-- Its check runs after start-up, so it loads apart from the first bundle. -->
   {#await import('./PerfBanner.svelte') then m}<m.default />{/await}
-  <ServerDialog />
+  {#if ui.serverDialog}
+    <!-- Loaded on first use, with the suggestion field it brings (#389). -->
+    {#await import('./ServerDialog.svelte') then m}<m.default />{/await}
+  {/if}
   {#if ui.importDialog}
     <!-- Loaded on first use; it is not needed to start. -->
     {#await import('./ImportDialog.svelte') then m}<m.default />{/await}
