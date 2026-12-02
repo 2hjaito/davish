@@ -1769,6 +1769,8 @@ const ar = {
     groupPlaceholder: 'مثل my-amazing-app',
     groupHint: 'تظهر خوادم المجموعة نفسها معًا في «جميع الخوادم».',
     color: 'اللون',
+    colorNone: 'بلا لون',
+    colorCustom: 'اختيار لون',
     jump: 'الاتصال عبر خادم وسيط (ProxyJump)',
     jumpNone: 'اتصال مباشر',
     jumpHint: 'يتصل بالخادم الوسيط أولًا ثم بهذا الخادم، مثل ProxyJump في ssh.',

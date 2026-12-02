@@ -1744,6 +1744,8 @@ const vi = {
     groupPlaceholder: 'ví dụ my-amazing-app',
     groupHint: 'Các server cùng nhóm được xếp chung trong Tất cả server.',
     color: 'Màu',
+    colorNone: 'Không màu',
+    colorCustom: 'Chọn màu bất kỳ',
     jump: 'Đi qua server (ProxyJump)',
     jumpNone: 'Không, kết nối thẳng',
     jumpHint: 'Kết nối tới server trung gian trước rồi mới vào server này, như ProxyJump của ssh.',
