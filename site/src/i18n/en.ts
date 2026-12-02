@@ -4,7 +4,7 @@ export const en = {
   title: 'Davish: a desktop for your Linux servers',
   description:
     'Terminal, files, Docker, logs, databases and more over plain SSH, in one desktop app for macOS, Windows and Linux. Nothing to install on the server.',
-  nav: { features: 'Features', security: 'Security', download: 'Download', docs: 'Docs', theme: 'Light or dark', changelog: 'Changelog' },
+  nav: { features: 'Features', security: 'Security', download: 'Download', docs: 'Docs', theme: 'Light or dark', changelog: 'Changelog', blog: 'Blog' },
   hero: {
     title: 'A desktop for your Linux servers.',
     lead: 'Terminal, files, services, Docker, logs, databases and git over plain SSH, in one place that feels like an operating system.',
@@ -157,6 +157,17 @@ export const en = {
     lead: 'What changed in each release, newest first.',
     englishOnly: 'The changelog is in English.',
   },
+  blog: {
+    title: 'Blog · Davish',
+    description: 'Notes from building Davish: measurements, how features work and what comes next.',
+    heading: 'Blog',
+    lead: 'Notes from building Davish: measurements, how features work and what comes next.',
+    empty: 'No posts yet.',
+    back: 'All posts',
+    inOther: 'Đọc bằng tiếng Việt',
+    write: 'Write a post',
+    writeNote: 'Posts live in their own repo under CC BY 4.0, so anyone can propose one.',
+  },
   voices: {
     title: 'What people say',
     note: 'Taken from public posts and issues.',
@@ -176,6 +187,7 @@ export const en = {
   footer: {
     license: 'Davish is free software under the GPL-3.0.',
     changelog: 'Changelog',
+    blog: 'Blog',
     issues: 'Report an issue',
     language: 'Language',
   },

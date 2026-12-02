@@ -5,7 +5,7 @@ export const zh: Dict = {
   title: 'Davish：你的 Linux 服务器桌面',
   description:
     '通过 SSH 使用终端、文件、Docker、日志、数据库等功能，一个适用于 macOS、Windows 和 Linux 的桌面应用。服务器上无需安装任何东西。',
-  nav: { features: '功能', security: '安全', download: '下载', docs: '文档', theme: '浅色或深色', changelog: '更新日志' },
+  nav: { features: '功能', security: '安全', download: '下载', docs: '文档', theme: '浅色或深色', changelog: '更新日志', blog: '博客' },
   hero: {
     title: '你的 Linux 服务器桌面。',
     lead: '终端、文件、服务、Docker、日志、数据库和 git，全部通过 SSH，集中在一个像操作系统一样的地方。',
@@ -157,6 +157,17 @@ export const zh: Dict = {
     lead: '每个版本的变化，最新的在最上面。',
     englishOnly: '更新日志目前只有英文。',
   },
+  blog: {
+    title: '博客 · Davish',
+    description: '开发 Davish 的记录：测量数据、功能原理和接下来的计划。',
+    heading: '博客',
+    lead: '开发 Davish 的记录：测量数据、功能原理和接下来的计划。',
+    empty: '暂无文章。',
+    back: '全部文章',
+    inOther: 'Read in English',
+    write: '投稿',
+    writeNote: '文章放在独立仓库中，采用 CC BY 4.0 许可，任何人都可以投稿。',
+  },
   voices: {
     title: '大家怎么说',
     note: '摘自公开的帖子和 issue。',
@@ -176,6 +187,7 @@ export const zh: Dict = {
   footer: {
     license: 'Davish 是基于 GPL-3.0 的自由软件。',
     changelog: '更新日志',
+    blog: '博客',
     issues: '报告问题',
     language: '语言',
   },

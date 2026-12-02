@@ -97,5 +97,7 @@ CLAUDE.local.md
 site/dist/
 site/src/generated/
 site/.astro/
+# Blog posts fetched from daeviz/blog-davish at build (ADR 0036)
+site/.blog
 
 promo
