@@ -1,10 +1,12 @@
 package sysmon
 
 import (
+	"encoding/json"
 	"errors"
 	"io"
 	"log/slog"
 	"runtime"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -86,6 +88,14 @@ func TestWatchLocalEmitsTicks(t *testing.T) {
 	rec.mu.Lock()
 	tk := rec.ticks[0]
 	rec.mu.Unlock()
+	// The fake has no GPU, disk or core lines, like many computers.
+	b, err := json.Marshal(tk)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(b), "null") {
+		t.Errorf("a list went out as null, which the frontend cannot read: %s", b)
+	}
 	if tk.ServerID != LocalID || tk.CPU != 25 || tk.MemUsed != 2<<30 || tk.RxBps != 1000 || tk.DiskPct != 40 {
 		t.Errorf("tick = %+v", tk)
 	}
