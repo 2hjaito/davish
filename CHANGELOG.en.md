@@ -4,6 +4,8 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+## [1.15.4] - 2026-12-02
+
 ### Added
 - **Files: right-click a folder in the sidebar or the path bar** to open it, open a terminal there, pin it to the desktop or copy its path. A folder of another server in the sidebar gets the same menu, without pinning, and its terminal opens on that server.
 - **Terminal on this computer** (#365): the **+** button in Terminal now also opens a tab with your own shell on the computer running Davish (your login shell on macOS and Linux, PowerShell or cmd on Windows), beside the server's tabs. It works with the server disconnected, keeps the color scheme and font, and typing `;` lists saved commands for every server. With Davish prompt on in Settings → Terminal, zsh and bash (4 and later) there get the same prompt as on servers, after your own startup files. Nothing in it is sent to a server or recorded in the command log.
