@@ -1150,12 +1150,14 @@ const es = {
           'Descarga una imagen o ejecuta un contenedor nuevo desde un formulario (escrito en un terminal)',
           'Compose: stack nuevo desde una plantilla; up, pull, restart, down por proyecto (escrito en un terminal)',
           'Nueva red o volumen; copia un contenedor como comando docker run',
+          'Un servidor con Podman: la app Docker lo usa y ofrece Docker | Podman cuando el servidor tiene ambos',
         ],
         keys: [],
         runs: [
           'docker ps, stats, inspect, logs',
           'docker start/stop/restart (con confirmación)',
           'Cuando el socket de docker rechaza a un usuario fuera del grupo docker: el mismo comando otra vez con sudo, pidiendo la contraseña de sudo una vez por sesión si hace falta. Los comandos escritos en un terminal no cambian',
+          'Si el servidor tiene docker o podman (command -v), una vez, nunca con sudo; con Podman, los mismos comandos con podman',
         ],
       },
       logs: {
@@ -2785,6 +2787,11 @@ const es = {
     refreshLog: 'Actualizar el registro',
   },
   docker: {
+    runtime: {
+      label: 'Motor de contenedores',
+      later:
+        'Podman: los volúmenes, el uso de disco, los contenedores y stacks nuevos y las acciones de compose aún no están.',
+    },
     justNow: 'justo ahora',
     ago: (n: number, unit: AgoUnit, about: boolean) =>
       `hace ${about ? 'unos ' : ''}${n} ${n === 1 ? AGO_UNITS[unit][0] : AGO_UNITS[unit][1]}`,
@@ -3712,6 +3719,7 @@ const es = {
     CMD_FAILED: 'El comando ha fallado en el servidor.',
     CMD_TIMEOUT:
       'El servidor no respondió a tiempo, así que Davish dejó de esperar. Reinténtalo, o abre Terminal para ver si el comando se cuelga (por ejemplo, Docker no responde).',
+    PODMAN_UNSUPPORTED: 'Esto aún no está disponible con Podman.',
     DOCKER_DOWN: 'Docker no está en marcha en el servidor (dockerd no responde).',
     INVALID_INPUT: 'El valor introducido no es válido.',
     NOT_FOUND: 'No encontrado.',

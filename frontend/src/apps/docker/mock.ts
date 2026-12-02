@@ -138,7 +138,11 @@ export function mockLogs(name: string): Promise<LogLine[]> {
   ])
 }
 
-export function mockPlan(name: string, action: ContainerAction): Promise<ActionPlan> {
+export function mockPlan(
+  _serverID: string,
+  name: string,
+  action: ContainerAction,
+): Promise<ActionPlan> {
   const command = `docker ${action} ${name}`
   return delay({ name, action, command, confirm: action !== 'start', sudo: `sudo ${command}` })
 }
@@ -208,7 +212,7 @@ export const mockImage = (_ref: string): Promise<ImageDetail> =>
     exposedPorts: ['3000/tcp'],
   })
 
-export const mockPlanImage = (ref: string): Promise<ImagePlan> =>
+export const mockPlanImage = (_serverID: string, ref: string): Promise<ImagePlan> =>
   delay({ ref, command: `docker rmi ${ref}`, run: `docker run --rm -it ${ref}` })
 
 export function mockRemoveImage(ref: string): Promise<void> {

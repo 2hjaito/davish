@@ -1108,12 +1108,14 @@ const vi = {
           'Pull image hoặc chạy container mới từ form (gõ sẵn vào Terminal)',
           'Compose: tạo stack từ mẫu; up, pull, restart, down theo project (gõ sẵn vào Terminal)',
           'Tạo network, volume; sao chép container thành lệnh docker run',
+          'Server có Podman: app Docker dùng Podman, và cho chọn Docker | Podman khi server có cả hai',
         ],
         keys: [],
         runs: [
           'docker ps, stats, inspect, logs',
           'docker start/stop/restart (có xác nhận)',
           'Khi docker socket từ chối user không thuộc nhóm docker: chạy lại đúng lệnh đó qua sudo, hỏi mật khẩu sudo một lần mỗi phiên nếu cần. Lệnh gõ sẵn vào Terminal giữ nguyên',
+          'Server có docker hay podman (command -v), một lần, không bao giờ qua sudo; với Podman, cùng các lệnh đó qua podman',
         ],
       },
       logs: {
@@ -2691,6 +2693,10 @@ const vi = {
     refreshLog: 'Làm mới log',
   },
   docker: {
+    runtime: {
+      label: 'Công cụ container',
+      later: 'Podman: volume, dung lượng ổ, tạo container và stack, và các lệnh compose chưa có.',
+    },
     justNow: 'vừa xong',
     ago: (n: number, unit: AgoUnit, about: boolean) =>
       `${about ? 'khoảng ' : ''}${n} ${AGO_UNITS[unit]} trước`,
@@ -3588,6 +3594,7 @@ const vi = {
     CMD_FAILED: 'Lệnh chạy trên server bị lỗi.',
     CMD_TIMEOUT:
       'Server không trả lời kịp nên Davish ngừng chờ. Thử lại, hoặc mở Terminal xem lệnh có bị treo (ví dụ Docker không phản hồi).',
+    PODMAN_UNSUPPORTED: 'Tính năng này chưa có khi dùng Podman.',
     DOCKER_DOWN: 'Docker trên server chưa chạy (dockerd không phản hồi).',
     INVALID_INPUT: 'Thông tin chưa hợp lệ.',
     NOT_FOUND: 'Không tìm thấy.',

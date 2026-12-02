@@ -93,7 +93,7 @@
 
   async function ask(action: ContainerAction) {
     try {
-      const plan = await backend.plan(name, action)
+      const plan = await backend.plan(serverID, name, action)
       if (plan.confirm) confirming = plan
       else await run(plan)
     } catch (e) {

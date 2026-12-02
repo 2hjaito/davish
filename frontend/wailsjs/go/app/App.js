@@ -250,12 +250,12 @@ export function DockerLogs(arg1, arg2) {
   return window['go']['app']['App']['DockerLogs'](arg1, arg2);
 }
 
-export function DockerPlan(arg1, arg2) {
-  return window['go']['app']['App']['DockerPlan'](arg1, arg2);
+export function DockerPlan(arg1, arg2, arg3) {
+  return window['go']['app']['App']['DockerPlan'](arg1, arg2, arg3);
 }
 
-export function DockerPlanImage(arg1) {
-  return window['go']['app']['App']['DockerPlanImage'](arg1);
+export function DockerPlanImage(arg1, arg2) {
+  return window['go']['app']['App']['DockerPlanImage'](arg1, arg2);
 }
 
 export function DockerPlanRun(arg1) {
@@ -286,12 +286,20 @@ export function DockerRunCommand(arg1, arg2) {
   return window['go']['app']['App']['DockerRunCommand'](arg1, arg2);
 }
 
+export function DockerRuntimes(arg1) {
+  return window['go']['app']['App']['DockerRuntimes'](arg1);
+}
+
 export function DockerStackIcon(arg1, arg2) {
   return window['go']['app']['App']['DockerStackIcon'](arg1, arg2);
 }
 
 export function DockerStats(arg1) {
   return window['go']['app']['App']['DockerStats'](arg1);
+}
+
+export function DockerUseRuntime(arg1, arg2) {
+  return window['go']['app']['App']['DockerUseRuntime'](arg1, arg2);
 }
 
 export function DockerVolumes(arg1) {

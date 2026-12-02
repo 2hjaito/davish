@@ -1127,12 +1127,14 @@ const ko = {
           '이미지를 pull하거나 양식으로 새 컨테이너 실행(터미널에 입력)',
           'Compose: 템플릿으로 새 스택 만들기, 프로젝트별 up, pull, restart, down(터미널에 입력)',
           '새 네트워크나 볼륨 만들기, 컨테이너를 docker run 명령으로 복사',
+          'Podman이 있는 서버: Docker 앱이 Podman을 사용하고, 둘 다 있으면 Docker | Podman을 고를 수 있습니다',
         ],
         keys: [],
         runs: [
           'docker ps, stats, inspect, logs',
           'docker start/stop/restart(확인 후)',
           'docker 그룹에 없는 사용자를 docker 소켓이 거부하면 같은 명령을 sudo로 다시 실행하며, 필요하면 세션당 한 번 sudo 비밀번호를 묻습니다. 터미널에 입력하는 명령은 그대로 둡니다',
+          '서버에 docker와 podman 중 무엇이 있는지 확인(command -v), 한 번만, sudo 없이; Podman이면 같은 명령을 podman으로',
         ],
       },
       logs: {
@@ -2718,6 +2720,11 @@ const ko = {
     refreshLog: '로그 새로 고침',
   },
   docker: {
+    runtime: {
+      label: '컨테이너 엔진',
+      later:
+        'Podman: 볼륨, 디스크 사용량, 새 컨테이너와 스택, compose 작업은 아직 지원하지 않습니다.',
+    },
     justNow: '방금',
     ago: (n: number, unit: AgoUnit, about: boolean) =>
       `${about ? '약 ' : ''}${n}${AGO_UNITS[unit]} 전`,
@@ -3617,6 +3624,7 @@ const ko = {
     CMD_FAILED: '서버에서 명령이 실패했습니다.',
     CMD_TIMEOUT:
       '서버가 제때 응답하지 않아 Davish가 기다리기를 중단했습니다. 다시 시도하거나 터미널을 열어 명령이 멈추는지 확인하세요(예: Docker가 응답하지 않음).',
+    PODMAN_UNSUPPORTED: 'Podman에서는 아직 사용할 수 없습니다.',
     DOCKER_DOWN: '서버에서 Docker가 실행 중이 아닙니다(dockerd가 응답하지 않음).',
     INVALID_INPUT: '입력값이 올바르지 않습니다.',
     NOT_FOUND: '찾을 수 없습니다.',

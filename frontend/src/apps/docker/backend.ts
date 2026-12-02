@@ -23,6 +23,10 @@ import {
   dockerDiskUse,
   dockerStackIcon,
   dockerStats,
+  dockerRuntimes,
+  dockerUseRuntime,
+  type Runtime,
+  type Runtimes,
 } from '../../lib/api/docker'
 import { hasRuntime } from '../../lib/api/runtime'
 import {
@@ -50,6 +54,8 @@ import {
   mockStats,
 } from './mock'
 
+const DOCKER: Runtime = { bin: 'docker', podman: false }
+
 export const backend = hasRuntime
   ? {
       list: dockerList,
@@ -74,6 +80,8 @@ export const backend = hasRuntime
       createStack: dockerCreateStack,
       stackIcon: dockerStackIcon,
       diskUse: dockerDiskUse,
+      runtimes: dockerRuntimes,
+      useRuntime: dockerUseRuntime,
     }
   : {
       list: (_serverID: string) => mockList(),
@@ -98,4 +106,7 @@ export const backend = hasRuntime
       createStack: mockCreateStack,
       stackIcon: (_serverID: string, dir: string) => mockStackIcon(dir),
       diskUse: (_serverID: string) => mockDiskUse(),
+      runtimes: (_serverID: string): Promise<Runtimes> =>
+        Promise.resolve({ available: [DOCKER], current: DOCKER }),
+      useRuntime: (_serverID: string, _bin: Runtime['bin']) => Promise.resolve(),
     }

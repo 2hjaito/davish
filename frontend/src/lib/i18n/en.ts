@@ -1125,12 +1125,14 @@ const en = {
           'Pull an image or run a new container from a form (typed into a terminal)',
           'Compose: new stack from a template; up, pull, restart, down per project (typed into a terminal)',
           'New network or volume; copy a container as a docker run command',
+          'A server with Podman: the Docker app uses it, and offers Docker | Podman when the server has both',
         ],
         keys: [],
         runs: [
           'docker ps, stats, inspect, logs',
           'docker start/stop/restart (with confirmation)',
           'When the docker socket refuses a user outside the docker group: the same command again through sudo, asking for the sudo password once per session if needed. Commands typed into a terminal stay as they are',
+          'Which of docker and podman the server has (command -v), once, never through sudo; with Podman, the same commands through podman',
         ],
       },
       logs: {
@@ -2728,6 +2730,11 @@ const en = {
     refreshLog: 'Refresh log',
   },
   docker: {
+    runtime: {
+      label: 'Container engine',
+      later:
+        'Podman: volumes, disk use, new containers and stacks, and compose actions are not here yet.',
+    },
     justNow: 'just now',
     ago: (n: number, unit: AgoUnit, about: boolean) =>
       `${about ? 'about ' : ''}${n} ${unit}${n === 1 ? '' : 's'} ago`,
@@ -3623,6 +3630,7 @@ const en = {
     CMD_FAILED: 'The command failed on the server.',
     CMD_TIMEOUT:
       'The server did not answer in time, so Davish stopped waiting. Retry, or open Terminal to see whether the command hangs (for example Docker not responding).',
+    PODMAN_UNSUPPORTED: 'This is not available with Podman yet.',
     DOCKER_DOWN: 'Docker is not running on the server (dockerd does not respond).',
     INVALID_INPUT: 'The input is not valid.',
     NOT_FOUND: 'Not found.',

@@ -126,6 +126,8 @@ Laid out like Docker Desktop. Containers as cards or in a table, switched from t
 
 **Compose**: each project's ⋮ menu has up, pull, restart and down, plus its compose file in the Editor; **New compose stack…** writes a `compose.yaml` from a template (one container, web + database, app + Redis) into a folder, never over an existing one. Create networks and volumes, and copy any container as the `docker run` command that would make it again.
 
+**Podman**: a server with Podman works in the same app. Davish checks once whether the server has `docker`, `podman` or both (a read-only `command -v`, never through sudo), uses Podman when it is the only one, and shows a **Docker | Podman** switch when there are both. Containers, their logs and details, start, stop, restart and delete, and images work with Podman, each confirmation showing the `podman …` line it runs; a `docker` that is really Podman (`podman-docker`) is read right too. Volumes, disk use, new containers and stacks, and compose actions are not there yet with Podman.
+
 <table><tr>
   <td><img src="assets/screenshots/en/docker.jpg" alt="Docker with a compose project and a container in a restart loop"></td>
   <td><img src="assets/screenshots/en/docker-images.jpg" alt="An image and its layers"></td>
