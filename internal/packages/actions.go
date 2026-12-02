@@ -84,7 +84,7 @@ func PlanAction(manager, op string, names []string) (string, error) {
 		case OpRefresh:
 			return sudo("apk", "update"), nil
 		}
-	case Zypper:
+	case Zypper, ZypperDup:
 		switch op {
 		case OpInstall:
 			return sudo(with("zypper", "install")...), nil
@@ -93,8 +93,16 @@ func PlanAction(manager, op string, names []string) (string, error) {
 		case OpUpgrade:
 			return sudo(with("zypper", "update")...), nil
 		case OpUpgradeAll:
+			if manager == ZypperDup {
+				return sudo("zypper", "refresh") + " && " + sudo("zypper", "dist-upgrade"), nil
+			}
 			return sudo("zypper", "refresh") + " && " + sudo("zypper", "update"), nil
 		case OpUpgradeSecurity:
+			// A rolling openSUSE ships no patches: its fixes come with
+			// the next snapshot, through dist-upgrade.
+			if manager == ZypperDup {
+				break
+			}
 			return sudo("zypper", "patch", "--category", "security"), nil
 		case OpRefresh:
 			return sudo("zypper", "refresh"), nil

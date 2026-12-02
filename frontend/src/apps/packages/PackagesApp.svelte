@@ -3,7 +3,12 @@
   import { untrack } from 'svelte'
 
   import { toUserError } from '../../lib/api/errors'
-  import type { Inventory, PackageOp, ServerApp } from '../../lib/api/packages'
+  import {
+    type Inventory,
+    managerName,
+    type PackageOp,
+    type ServerApp,
+  } from '../../lib/api/packages'
   import { t } from '../../lib/i18n'
   import { load, save } from '../../lib/stores/persist'
   import { servers } from '../../lib/stores/servers.svelte'
@@ -180,7 +185,7 @@
   refreshing={!connected || loading}
   ready={connected && apps !== null && (inv !== null || noManager)}
   footer={inv
-    ? `${t.packages.count(shown.length)} · ${t.packages.manager(inv.manager)}`
+    ? `${t.packages.count(shown.length)} · ${t.packages.manager(managerName(inv.manager))}`
     : apps
       ? t.packages.count(shown.length)
       : ''}

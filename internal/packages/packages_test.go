@@ -120,6 +120,39 @@ func TestInventoryZypper(t *testing.T) {
 	}
 }
 
+// A rolling openSUSE reads like zypper but is upgraded with dist-upgrade.
+func TestInventoryZypperOnTumbleweed(t *testing.T) {
+	lu := "v  | openSUSE-Tumbleweed-Oss | curl | 8.10.1-1.1 | 8.11.0-1.1 | x86_64\n"
+	run := &fakeRunner{outs: []string{"zypper\nID=\"opensuse-tumbleweed\"\n", "curl\t8.10.1-1.1\t512\tA tool\n", lu}}
+	inv, err := New(run, nil).Inventory(context.Background(), "srv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if inv.Manager != ZypperDup || len(inv.Installed) != 1 || len(inv.Updates) != 1 || run.calls != 3 {
+		t.Errorf("inventory = %+v after %d commands", inv, run.calls)
+	}
+}
+
+func TestParseDetect(t *testing.T) {
+	tests := map[string]string{
+		"apt-get\nID=ubuntu\n":                 Apt,
+		"zypper\nID=\"opensuse-leap\"\n":       Zypper,
+		"zypper\nID=\"sles\"\n":                Zypper,
+		"zypper\nID=\"opensuse-tumbleweed\"\n": ZypperDup,
+		"zypper\nID=opensuse-slowroll\n":       ZypperDup,
+		"zypper\n":                             Zypper,
+		"dnf\nID=\"opensuse-tumbleweed\"\n":    Dnf,
+		"ID=\"opensuse-tumbleweed\"\n":         "",
+		"":                                     "",
+		"zypper\nVERSION_ID=\"20261201\"\nID=\"opensuse-tumbleweed\"\n": ZypperDup,
+	}
+	for out, want := range tests {
+		if got := parseDetect([]byte(out)); got != want {
+			t.Errorf("parseDetect(%q) = %q, want %q", out, got, want)
+		}
+	}
+}
+
 func TestParseListsAge(t *testing.T) {
 	if got := parseListsAge([]byte("1761600000\n1761596400\n")); got != 3600 {
 		t.Errorf("age = %d", got)
@@ -149,6 +182,10 @@ func TestPlanAction(t *testing.T) {
 		{Zypper, OpUpgradeAll, nil, "sudo zypper refresh && sudo zypper update"},
 		{Zypper, OpUpgradeSecurity, nil, "sudo zypper patch --category security"},
 		{Zypper, OpRefresh, nil, "sudo zypper refresh"},
+		{ZypperDup, OpUpgradeAll, nil, "sudo zypper refresh && sudo zypper dist-upgrade"},
+		{ZypperDup, OpUpgrade, []string{"curl"}, "sudo zypper update curl"},
+		{ZypperDup, OpInstall, []string{"nginx"}, "sudo zypper install nginx"},
+		{ZypperDup, OpRefresh, nil, "sudo zypper refresh"},
 	}
 	for _, tt := range tests {
 		got, err := PlanAction(tt.m, tt.op, tt.names)
@@ -164,6 +201,8 @@ func TestPlanAction(t *testing.T) {
 		{Apt, OpUpgradeAll, []string{"x"}},
 		{Zypper, OpInstall, nil},
 		{Zypper, OpUpgradeSecurity, []string{"openssl"}},
+		// Tumbleweed has no patches to apply.
+		{ZypperDup, OpUpgradeSecurity, nil},
 		{Apt, OpInstall, []string{"-y"}},
 		{Apt, OpInstall, []string{"a;rm"}},
 		{"pacman", OpInstall, []string{"x"}},

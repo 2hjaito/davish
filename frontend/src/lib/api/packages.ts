@@ -3,7 +3,11 @@ import * as App from '../../../wailsjs/go/app/App'
 
 import { hasRuntime } from './runtime'
 
-export type Manager = 'apt' | 'dnf' | 'yum' | 'apk' | 'zypper'
+/** zypper-dup is zypper on a rolling openSUSE (Tumbleweed, Slowroll), upgraded with dist-upgrade. */
+export type Manager = 'apt' | 'dnf' | 'yum' | 'apk' | 'zypper' | 'zypper-dup'
+
+/** The manager's command, as the user knows it. */
+export const managerName = (m: Manager): string => (m === 'zypper-dup' ? 'zypper' : m)
 
 export interface Package {
   name: string

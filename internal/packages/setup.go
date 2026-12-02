@@ -112,7 +112,7 @@ func PlanSetup(manager, name string) (Setup, error) {
 		return Setup{}, apperr.New(apperr.InvalidInput, "unknown tool")
 	}
 	s := Setup{Tool: name, Manager: manager}
-	pkgs, ok := t.pkgs[manager]
+	pkgs, ok := t.pkgs[family(manager)]
 	if !ok {
 		return s, nil
 	}
@@ -130,7 +130,7 @@ func PlanSetup(manager, name string) (Setup, error) {
 		steps = append(steps, refresh)
 	}
 	steps = append(steps, install)
-	if alts := t.extra[manager]; len(alts) > 0 {
+	if alts := t.extra[family(manager)]; len(alts) > 0 {
 		var tries []string
 		for _, p := range alts {
 			line, err := PlanAction(manager, OpInstall, []string{p})
@@ -141,7 +141,7 @@ func PlanSetup(manager, name string) (Setup, error) {
 		}
 		steps = append(steps, "{ "+strings.Join(append(tries, "true"), " || ")+"; }")
 	}
-	if init, ok := t.init[manager]; ok {
+	if init, ok := t.init[family(manager)]; ok {
 		steps = append(steps, sudo(init...))
 	}
 	if t.unit != "" {

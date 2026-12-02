@@ -28,7 +28,23 @@ const (
 	Yum    = "yum"
 	Apk    = "apk"
 	Zypper = "zypper"
+	// ZypperDup is zypper on a rolling openSUSE (Tumbleweed, Slowroll),
+	// which is upgraded with dist-upgrade: update there skips the package
+	// renames, splits and vendor changes a snapshot brings, and can leave
+	// the system half upgraded (#324). It reads like zypper.
+	ZypperDup = "zypper-dup"
 )
+
+// rollingOpenSUSE is the os-release IDs upgraded with zypper dist-upgrade.
+var rollingOpenSUSE = []string{"opensuse-tumbleweed", "opensuse-slowroll"}
+
+// family is the manager whose commands read m's packages.
+func family(m string) string {
+	if m == ZypperDup {
+		return Zypper
+	}
+	return m
+}
 
 // Runner runs a command on a server and records it in the audit log.
 type Runner interface {
@@ -86,8 +102,9 @@ type Inventory struct {
 }
 
 // detectLine prints the first package manager found. zypper comes before
-// dnf: openSUSE can have dnf installed, but zypper is its own.
-const detectLine = `for m in apt-get zypper dnf yum apk; do command -v "$m" >/dev/null 2>&1 && { echo "$m"; break; }; done`
+// dnf: openSUSE can have dnf installed, but zypper is its own. The ID line
+// of os-release follows, which tells a rolling openSUSE.
+const detectLine = `for m in apt-get zypper dnf yum apk; do command -v "$m" >/dev/null 2>&1 && { echo "$m"; break; }; done; grep '^ID=' /etc/os-release 2>/dev/null; true`
 
 // Detect tells which package manager the server uses; "" when none known.
 func (s *Service) Detect(ctx context.Context, serverID string) (string, error) {
@@ -95,19 +112,36 @@ func (s *Service) Detect(ctx context.Context, serverID string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	switch strings.TrimSpace(string(res.Stdout)) {
-	case "apt-get":
-		return Apt, nil
-	case "dnf":
-		return Dnf, nil
-	case "yum":
-		return Yum, nil
-	case "apk":
-		return Apk, nil
-	case "zypper":
-		return Zypper, nil
+	return parseDetect(res.Stdout), nil
+}
+
+// parseDetect reads detectLine's output: the manager, then os-release's ID.
+func parseDetect(out []byte) string {
+	var m, id string
+	for _, l := range lines(out) {
+		l = strings.TrimSpace(l)
+		if v, ok := strings.CutPrefix(l, "ID="); ok {
+			id = strings.Trim(v, `"'`)
+		} else if m == "" {
+			m = l
+		}
 	}
-	return "", nil
+	switch m {
+	case "apt-get":
+		return Apt
+	case "dnf":
+		return Dnf
+	case "yum":
+		return Yum
+	case "apk":
+		return Apk
+	case "zypper":
+		if slices.Contains(rollingOpenSUSE, id) {
+			return ZypperDup
+		}
+		return Zypper
+	}
+	return ""
 }
 
 // Commands that read, by manager. None needs root; dnf and yum use only
@@ -148,13 +182,15 @@ func (s *Service) Inventory(ctx context.Context, serverID string) (Inventory, er
 		return Inventory{}, apperr.New(apperr.CmdMissing, "no known package manager on the server")
 	}
 	inv := Inventory{Manager: m, Installed: []Package{}, Updates: []Update{}}
-	out, err := s.read(ctx, serverID, installedLine[m])
+	// The commands that read, and their output, are the family's.
+	f := family(m)
+	out, err := s.read(ctx, serverID, installedLine[f])
 	if err != nil {
 		return Inventory{}, err
 	}
-	inv.Installed = parseInstalled(m, out)
+	inv.Installed = parseInstalled(f, out)
 
-	out, err = s.read(ctx, serverID, updatesLine[m])
+	out, err = s.read(ctx, serverID, updatesLine[f])
 	if err != nil {
 		return Inventory{}, err
 	}
@@ -162,9 +198,9 @@ func (s *Service) Inventory(ctx context.Context, serverID string) (Inventory, er
 	for _, p := range inv.Installed {
 		current[p.Name] = p.Version
 	}
-	inv.Updates = parseUpdates(m, out, current)
+	inv.Updates = parseUpdates(f, out, current)
 
-	if line, ok := securityLine[m]; ok {
+	if line, ok := securityLine[f]; ok {
 		out, err := s.read(ctx, serverID, line)
 		if err != nil {
 			return Inventory{}, err
