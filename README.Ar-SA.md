@@ -107,7 +107,7 @@ sudo apt install ./Davish-…-linux-amd64.deb
 ```
 
 - **macOS 12 أو أحدث.** افتح `Davish-…-macos-universal.pkg` للتثبيت في «التطبيقات». قد يمنع macOS تشغيل النسخة غير الموقّعة أول مرة. راجع تفاصيل النظام في [دليل التثبيت بالإنجليزية](README.md#install). عند استخدام Homebrew 7 قد تحتاج إلى قبول مصدر Davish عبر `brew trust daeviz/davish`.
-- **Windows 10 أو أحدث.** شغّل `Davish-…-windows-amd64-setup.exe`. يثبّت المثبّت WebView2 إذا كان مفقودًا. راجع [دليل التثبيت بالإنجليزية](README.md#install) إذا ظهر إشعار SmartScreen.
+- **Windows 10 أو أحدث.** شغّل `Davish-…-windows-amd64-setup.exe`، أو `Davish-…-windows-arm64-setup.exe` على أجهزة ARM (Snapdragon). يثبّت المثبّت WebView2 إذا كان مفقودًا. راجع [دليل التثبيت بالإنجليزية](README.md#install) إذا ظهر إشعار SmartScreen.
 - **Debian وUbuntu والأنظمة المشتقة منهما (amd64).** نزّل ملف `.deb` أولًا. يثبّت `apt` التطبيق مع GTK 3 وWebKitGTK 4.1 ويضيفه إلى قائمة التطبيقات. ثبّت الإصدارات اللاحقة من خلال `apt` أيضًا.
 - **توزيعات Linux الأخرى.** استخدم أرشيف `.tar.gz` مع GTK 3 وWebKitGTK 4.1. يستخدم التطبيق تسريع الرسومات افتراضيًا، ويعطّله مع تعريف NVIDIA المغلق إلى حين اختباره. جرّب `DAVISH_WEBVIEW_GPU=always` لتفعيله أو `DAVISH_WEBVIEW_GPU=never` إذا ظهرت نافذة فارغة أو بدأت تومض. يوضّح سجل `linux webview gpu` داخل `~/.cache/davish/logs` الخيار الذي استُخدم وسببه. راجع [المناقشة #185](https://github.com/2hjaito/davish/issues/185) لتفاصيل اختبار NVIDIA.
 
