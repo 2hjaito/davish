@@ -1,6 +1,6 @@
 // Typed wrappers for the server and connection bindings (internal/app/servers.go).
 import * as App from '../../../wailsjs/go/app/App'
-import { app } from '../../../wailsjs/go/models'
+import type { app } from '../../../wailsjs/go/models'
 
 export type AuthMethod = 'agent' | 'key' | 'password'
 export type ConnState = 'disconnected' | 'connecting' | 'connected' | 'reconnecting' | 'failed'
@@ -63,7 +63,7 @@ export async function listServers(): Promise<ServerInfo[]> {
 }
 
 export async function saveServer(draft: ServerDraft): Promise<ServerInfo> {
-  return info(await App.SaveServer(app.ServerInput.createFrom(draft)))
+  return info(await App.SaveServer(draft as app.ServerInput))
 }
 
 /** A concrete Host from ~/.ssh/config, as the import dialog lists it. */

@@ -9,7 +9,6 @@ import {
 } from '../api/events'
 import { monitorUnwatch, monitorWatch } from '../api/monitor'
 import { hasRuntime } from '../api/runtime'
-import { firstMockTick, nextMockTick } from './mockMetrics'
 
 export type Metrics = Omit<SysmonTick, 'serverID'>
 
@@ -110,7 +109,7 @@ class MetricsStore {
 
   #start(serverID: string) {
     if (!hasRuntime) {
-      this.#startMock(serverID)
+      void this.#startMock(serverID)
       return
     }
     this.#off ??= onSysmonTick(({ serverID: id, ...m }) => this.push(id, m))
@@ -142,7 +141,10 @@ class MetricsStore {
 
   // A plain browser (vite dev, previews) has no Go side. Backfill a few
   // minutes so the charts have a shape straight away.
-  #startMock(serverID: string) {
+  async #startMock(serverID: string) {
+    // Imported here so the app's first screen does not carry demo data.
+    const { firstMockTick, nextMockTick } = await import('./mockMetrics')
+    if (!this.#refs.has(serverID) || this.#mocks.has(serverID)) return
     let m = firstMockTick()
     const now = Date.now()
     for (let at = now - 5 * 60_000; at <= now; at += 2000) {
