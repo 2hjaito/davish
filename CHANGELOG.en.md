@@ -9,6 +9,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 - **This computer's numbers before a server is connected** (#287): while no server is connected, the menu bar shows the CPU, RAM, disk and network of the computer running Davish, marked **This computer**; before your first server, the desktop shows a Monitor widget of it beside the welcome card. Davish only reads the counters the system already keeps (`/proc` on Linux, Mach and sysctl on macOS, the Windows API on Windows): no command runs and the numbers go nowhere. Disk read and write speed is not there yet on macOS.
 
 ### Fixed
+- **Terminal tabs show the folder they are in**: a tab takes its path from the folder the shell reports, instead of staying at `~`. Each tab shows as many of the last folders as fit in its share of the bar (`/prod/server/api/app`, then `…/api/app`, at least `app`); closing tabs or widening the window brings the longer path back, and more tabs than fit scroll sideways. Hovering a tab still shows it all.
 - The menu bar no longer shows a steady "0 B/s" disk speed on a server where no disk is counted (no `/sys/block`); that reading is left out instead.
 
 ## [1.15.4] - 2026-12-02

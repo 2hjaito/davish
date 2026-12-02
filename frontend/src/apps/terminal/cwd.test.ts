@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { absoluteCwd, cwdFromTitle, lastFolder, parseOsc7 } from './cwd'
+import { absoluteCwd, cwdFromTitle, fitPath, lastFolder, parseOsc7, tabCwd } from './cwd'
 
 describe('parseOsc7', () => {
   it('reads the path after the host', () => {
@@ -56,5 +56,32 @@ describe('lastFolder', () => {
     expect(lastFolder('/var/log/nginx/')).toBe('nginx')
     expect(lastFolder('~')).toBe('~')
     expect(lastFolder('/')).toBe('/')
+  })
+})
+
+describe('tabCwd', () => {
+  it('takes OSC 7 first, then the title, then where the tab opened', () => {
+    expect(tabCwd({ cwd: '/srv/app', title: 'root@web: ~', osc7: true })).toBe('/srv/app')
+    expect(tabCwd({ cwd: '~', title: 'root@web: /prod/server/api' })).toBe('/prod/server/api')
+    expect(tabCwd({ cwd: '/var/log', title: 'vim app.conf' })).toBe('/var/log')
+    expect(tabCwd({ cwd: '~', title: '' })).toBe('~')
+  })
+})
+
+describe('fitPath', () => {
+  const upTo = (n: number) => (s: string) => s.length <= n
+  it('shows the whole path when it fits', () => {
+    expect(fitPath('/prod/server/api/app', upTo(40))).toBe('/prod/server/api/app')
+    expect(fitPath('~/projects/api', upTo(40))).toBe('~/projects/api')
+  })
+  it('drops folders from the front as room shrinks', () => {
+    expect(fitPath('/prod/server/api/app', upTo(16))).toBe('…/server/api/app')
+    expect(fitPath('/prod/server/api/app', upTo(10))).toBe('…/api/app')
+  })
+  it('keeps at least the last folder, even when it does not fit', () => {
+    expect(fitPath('/prod/server/api/app', upTo(5))).toBe('app')
+    expect(fitPath('/prod/server/a-very-long-folder-name', upTo(5))).toBe('a-very-long-folder-name')
+    expect(fitPath('~', upTo(0))).toBe('~')
+    expect(fitPath('/', upTo(0))).toBe('/')
   })
 })
