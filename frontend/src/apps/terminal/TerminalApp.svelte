@@ -5,7 +5,14 @@
   import { onTermData, onTermExit } from '../../lib/api/events'
   import { filesHome } from '../../lib/api/files'
   import { hasRuntime } from '../../lib/api/runtime'
-  import { decodeOutput, termClose, termResize, termStart, termWrite } from '../../lib/api/terminal'
+  import {
+    decodeOutput,
+    termClose,
+    termResize,
+    termStart,
+    termStartLocal,
+    termWrite,
+  } from '../../lib/api/terminal'
   import { t } from '../../lib/i18n'
   import { useAppMenu } from '../../lib/shell/menus.svelte'
   import { snippets } from '../../lib/stores/snippets.svelte'
@@ -13,6 +20,7 @@
   import { servers } from '../../lib/stores/servers.svelte'
   import { settings } from '../../lib/stores/settings.svelte'
   import Icon from '../../lib/ui/Icon.svelte'
+  import PopupMenu from '../../lib/ui/PopupMenu.svelte'
   import { getWindowContext } from '../../lib/wm/context'
   import { openFilesAt, type TerminalRequest, terminalRequests } from '../../lib/wm/intents.svelte'
   import TitleBar from '../../lib/wm/TitleBar.svelte'
@@ -37,6 +45,8 @@
 
   interface Tab {
     id: number
+    /** A shell on this computer, not on the server (ADR 0034). */
+    local?: boolean
     cwd: string
     /** Where the shell starts, when another app asked for a folder. */
     startDir?: string
@@ -60,8 +70,9 @@
   }
 
   let nextId = 1
-  const tabAt = (req?: TerminalRequest): Tab => ({
+  const tabAt = (req?: TerminalRequest, local = false): Tab => ({
     id: nextId++,
+    local,
     cwd: req?.dir ?? '~',
     startDir: req?.dir,
     startInput: req?.input,
@@ -70,9 +81,12 @@
   })
   // A window opened to show a folder starts there instead of at home.
   const asked = untrack(() => terminalRequests.take(win.serverID))
-  let tabs = $state<Tab[]>(asked.length > 0 ? asked.map(tabAt) : [tabAt()])
+  let tabs = $state<Tab[]>(asked.length > 0 ? asked.map((r) => tabAt(r)) : [tabAt()])
   let activeId = $state(1)
   const activeTab = $derived(tabs.find((x) => x.id === activeId))
+  // Saved commands of the active tab's machine: a tab on this computer gets
+  // only the ones for every server.
+  const snippetServer = $derived(activeTab?.local ? '' : win.serverID)
   // Component and xterm instances stay out of $state, which would proxy them.
   const views: Record<number, XTerm> = {}
   // eslint-disable-next-line svelte/prefer-svelte-reactivity -- holds xterm instances; Tab.ready carries the reactivity
@@ -83,6 +97,7 @@
   const RESTORE = '\x1b[?1049l\x1b[?1000l\x1b[?1002l\x1b[?1003l\x1b[?1006l\x1b[!p'
 
   function title(tab: Tab) {
+    if (tab.local) return tab.title || t.terminal.localTab
     return tab.title || `${server?.user ?? ''}@${server?.name ?? ''}: ${tab.cwd}`
   }
 
@@ -144,7 +159,7 @@
       if (cwd) tab.cwd = cwd
     })
     tab.ready = true
-    if (!online) term.write(`\x1b[2m${t.terminal.waiting}\x1b[0m\r\n`)
+    if (!online && !tab.local) term.write(`\x1b[2m${t.terminal.waiting}\x1b[0m\r\n`)
   }
 
   /** Shows the active tab's folder in Files. */
@@ -165,8 +180,8 @@
   // The browser preview has no Go side: run the scripted shell instead.
   function mock(tab: Tab, term: Terminal) {
     const shell = new MockShell({
-      user: server?.user ?? 'user',
-      host: server?.name ?? 'server',
+      user: tab.local ? 'you' : (server?.user ?? 'user'),
+      host: tab.local ? 'this-computer' : (server?.name ?? 'server'),
       banner: t.terminal.mockBanner,
       emit: (data) => term.write(data),
       onCwd: (cwd) => (tab.cwd = cwd),
@@ -179,13 +194,18 @@
   // Open a remote shell for every new or reopened tab while the server is up.
   // A lost session stays closed until the user reopens it, like a terminal app
   // whose process ended: its output stays readable.
+  // A tab on this computer starts at once, whether the server is up or not.
   $effect(() => {
-    if (!hasRuntime || !online) return
+    if (!hasRuntime) return
     for (const tab of tabs) {
       const term = terms.get(tab.id)
       if (!tab.ready || !term || tab.session || tab.starting || tab.lost) continue
+      if (!tab.local && !online) continue
       tab.starting = true
-      termStart(win.serverID, term.cols, term.rows, settings.terminalPrompt, tab.startDir)
+      const start = tab.local
+        ? termStartLocal(term.cols, term.rows, settings.terminalPrompt)
+        : termStart(win.serverID, term.cols, term.rows, settings.terminalPrompt, tab.startDir)
+      start
         .then((id) => {
           tab.session = id
           // Typed once the prompt is drawn: input written earlier is echoed
@@ -225,7 +245,8 @@
       tab.session = undefined
       if (tab.deploy) deploys.stop(tab.deploy)
       // -1: the connection dropped, not the shell; keep the tab to reopen it.
-      if (code === -1) {
+      // A shell on this computer has no connection: it ended, so the tab closes.
+      if (code === -1 && !tab.local) {
         // A program redrawing in place may have left the cursor mid-screen;
         // the notice and the next shell go below its output, not over it.
         const term = terms.get(tab.id)
@@ -260,8 +281,8 @@
     )
   }
 
-  function newTab(req?: TerminalRequest) {
-    const tab = tabAt(req)
+  function newTab(req?: TerminalRequest, local = false) {
+    const tab = tabAt(req, local)
     tabs.push(tab)
     activeId = tab.id
   }
@@ -383,7 +404,7 @@
   function expand(word: string): boolean {
     if (!settings.terminalAbbrev) return false
     const alias = aliasIn(word, ALIAS_PREFIX)
-    const found = alias ? byAlias(snippets.list, win.serverID, alias) : undefined
+    const found = alias ? byAlias(snippets.list, snippetServer, alias) : undefined
     if (!found) return false
     use(word, found)
     return true
@@ -420,7 +441,7 @@
       if (!word.startsWith(ALIAS_PREFIX)) dismissed = ''
       return
     }
-    const items = suggestFor(snippets.list, win.serverID, word.slice(ALIAS_PREFIX.length))
+    const items = suggestFor(snippets.list, snippetServer, word.slice(ALIAS_PREFIX.length))
     const at = views[activeId]?.cursorAt([...word].length)
     if (items.length === 0 || !at) {
       suggest = null
@@ -458,7 +479,13 @@
     return () => (suggest = null)
   })
 
+  // "+" asks where the new tab goes: the server or this computer.
+  let addMenu = $state<{ x: number; y: number } | null>(null)
+  let addButton = $state<HTMLButtonElement>()
+
   useAppMenu(() => [
+    { label: t.terminal.newLocalTab, run: () => newTab(undefined, true) },
+    null,
     { label: t.snippets.pickMenu, combo: 'shift+P', run: pick },
     { label: t.snippets.keepMenu, combo: 'shift+K', run: () => keep() },
   ])
@@ -487,7 +514,16 @@
         </div>
       {/each}
     </div>
-    <button class="add" aria-label={t.terminal.newTab} onclick={() => newTab()}>
+    <button
+      class="add"
+      aria-label={t.terminal.newTab}
+      aria-haspopup="menu"
+      bind:this={addButton}
+      onclick={(e) => {
+        const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
+        addMenu = addMenu ? null : { x: r.left, y: r.bottom + 4 }
+      }}
+    >
       <Icon name="plus" size={12} strokeWidth={2.2} />
     </button>
   </div>
@@ -506,13 +542,27 @@
       class="add"
       aria-label={t.terminal.openInFiles}
       title={t.terminal.openInFiles}
-      disabled={!online}
+      disabled={!online || activeTab?.local}
       onclick={() => void openInFiles()}
     >
       <Icon name="folder" size={13} />
     </button>
   </span>
 </TitleBar>
+
+{#if addMenu}
+  <PopupMenu
+    x={addMenu.x}
+    y={addMenu.y}
+    label={t.terminal.newTab}
+    anchor={addButton}
+    actions={[
+      { label: t.terminal.newServerTab(server?.name ?? win.serverID), run: () => newTab() },
+      { label: t.terminal.newLocalTab, run: () => newTab(undefined, true) },
+    ]}
+    onclose={() => (addMenu = null)}
+  />
+{/if}
 
 <div
   bind:clientWidth={screenW}
@@ -572,8 +622,8 @@
     {#await import('./SnippetPalette.svelte') then m}
       {#key palette}
         <m.default
-          serverID={win.serverID}
-          serverName={server?.name ?? win.serverID}
+          serverID={snippetServer}
+          serverName={activeTab?.local ? t.terminal.localTab : (server?.name ?? win.serverID)}
           mode={palette.mode}
           selection={palette.selection}
           fill={palette.fill}

@@ -14,6 +14,9 @@ export const termStart = (
   prompt: boolean,
   dir = '',
 ): Promise<string> => App.TermStart(serverID, cols, rows, prompt, dir)
+/** The user's shell on this computer (ADR 0034); then the same as a server's. */
+export const termStartLocal = (cols: number, rows: number, prompt: boolean): Promise<string> =>
+  App.TermStartLocal(cols, rows, prompt)
 export const termWrite = (id: string, data: string): Promise<void> => App.TermWrite(id, data)
 export const termResize = (id: string, cols: number, rows: number): Promise<void> =>
   App.TermResize(id, cols, rows)

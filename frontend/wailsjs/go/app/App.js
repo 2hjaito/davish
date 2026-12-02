@@ -810,6 +810,10 @@ export function TermStart(arg1, arg2, arg3, arg4, arg5) {
   return window['go']['app']['App']['TermStart'](arg1, arg2, arg3, arg4, arg5);
 }
 
+export function TermStartLocal(arg1, arg2, arg3) {
+  return window['go']['app']['App']['TermStartLocal'](arg1, arg2, arg3);
+}
+
 export function TermWrite(arg1, arg2) {
   return window['go']['app']['App']['TermWrite'](arg1, arg2);
 }

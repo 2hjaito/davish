@@ -67,7 +67,7 @@
   let name = $state('')
   let tags = $state('')
   let alias = $state('')
-  let shared = $state(false)
+  let shared = $state(untrack(() => serverID) === '')
   const secret = $derived(looksSecret(command))
   const clash = $derived(aliasTakenBy(snippets.list, alias, shared ? '' : serverID)?.name ?? '')
   const canSave = $derived(name.trim() !== '' && command.trim() !== '' && !clash)
@@ -185,7 +185,8 @@
           <input class="input" type="text" bind:value={tags} placeholder={s.tagsPlaceholder} />
         </label>
         <AliasField bind:value={alias} {clash} />
-        <fieldset class="scope">
+        <!-- A tab on this computer keeps commands for every server. -->
+        <fieldset class="scope" hidden={serverID === ''}>
           <legend>{s.scope}</legend>
           <label
             ><input type="radio" bind:group={shared} value={false} />
