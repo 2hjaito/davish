@@ -256,6 +256,11 @@ func (s *Service) run(ctx context.Context, serverID string) {
 		// The OS first, then the client: a reconnect during the wait must not
 		// leave a closed client in hand.
 		os := s.clients.WaitPlatform(ctx, serverID)
+		if ctx.Err() != nil {
+			// A cancelled wait answers Unknown, which takes the Linux
+			// scripts: no session for a watcher that is gone.
+			return
+		}
 		if client, err := s.clients.Client(serverID); err == nil {
 			if tg, ok := targetFor(os); !ok {
 				s.setStatus(serverID, &Status{ServerID: serverID, State: StateUnsupported, OS: os})

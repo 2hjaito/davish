@@ -12,6 +12,9 @@ func TestRotateAndTail(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Windows will not remove an open file: close it before TempDir's
+	// cleanup, which failed now and then with "being used by another process".
+	t.Cleanup(func() { _ = w.Close() })
 	line := strings.Repeat("x", 1023) + "\n"
 	for range 6 << 10 { // 6 MiB: one rotation
 		w.Write([]byte(line)) //nolint:errcheck,gosec // test
