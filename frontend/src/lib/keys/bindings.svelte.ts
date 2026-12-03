@@ -77,7 +77,7 @@ class Bindings {
   #syntax = $state.raw<Problem | null>(null)
   #problems = $state.raw<Problem[]>([])
   #usable: Entry[] = []
-  #kept: Entry[] = []
+  #kept: unknown[] = []
   /** The text last applied; null before the first read and after a failed one. */
   #text: string | null = null
   // Reads and writes go one at a time, so a write never works from a stale read.
@@ -147,7 +147,7 @@ class Bindings {
             this.keys(other).filter((k) => !want.includes(k)),
             this.#os,
           )
-      await this.#write(serialize([...next, ...this.#kept]))
+      await this.#write(serialize(next, this.#kept))
     })
   }
 

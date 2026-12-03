@@ -214,7 +214,7 @@ export const COMMANDS: readonly CommandDef[] = [
   ...SERVICE_ACTIONS.map((a) => cmd(`services.${a}`, 'services', () => t.services.actions[a])),
 
   cmd('git.addFolder', 'git', () => t.git.addFolder),
-  cmd('git.cloneRemote', 'git', () => t.git.clone.title.clone),
+  cmd('git.clone', 'git', () => t.git.clone.title.clone),
   cmd('git.init', 'git', () => t.git.clone.title.init),
   cmd('git.setRemote', 'git', () => t.git.clone.title.remote),
   cmd('git.fetch', 'git', () => t.git.fetch),

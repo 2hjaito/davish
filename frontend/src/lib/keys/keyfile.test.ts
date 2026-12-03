@@ -56,7 +56,7 @@ describe('validate', () => {
     ]
     const { usable, kept, problems } = validate(json, 'mac')
     expect(usable).toEqual([])
-    expect(kept).toEqual(json.slice(0, 3))
+    expect(kept).toEqual(json)
     expect(problems).toEqual([
       { kind: 'entry', index: 0, command: 'nope.nope', key: 'cmd+n', reason: 'unknownCommand' },
       { kind: 'entry', index: 1, command: 'files.download', key: 'cmd+zz', reason: 'badKey' },
@@ -65,13 +65,19 @@ describe('validate', () => {
     ])
   })
 
-  it('drops items that are not entries', () => {
+  it('keeps items that are not entries', () => {
     const { usable, kept, problems } = validate(
       [null, 'cmd+n', { key: 'cmd+n' }, { command: 'files.download' }, { key: 1, command: 2 }],
       'mac',
     )
     expect(usable).toEqual([])
-    expect(kept).toEqual([])
+    expect(kept).toEqual([
+      null,
+      'cmd+n',
+      { key: 'cmd+n' },
+      { command: 'files.download' },
+      { key: 1, command: 2 },
+    ])
     expect(problems.map((p) => (p.kind === 'entry' ? `${p.index} ${p.reason}` : p.kind))).toEqual([
       '0 badKey',
       '1 badKey',
@@ -161,9 +167,22 @@ describe('serialize', () => {
       ],
       'mac',
     )
-    const text = serialize([...withKeys(usable, 'terminal.newTab', ['cmd+n'], 'mac'), ...kept])
-    expect(text).toContain('{ "key": "cmd+n", "command": "nope.nope" }')
-    expect(JSON.parse(text)).toHaveLength(3)
+    const text = serialize(withKeys(usable, 'terminal.newTab', ['cmd+n'], 'mac'), kept)
+    expect(JSON.parse(text)).toEqual([
+      { key: 'cmd+j', command: 'files.download' },
+      { key: 'cmd+n', command: 'terminal.newTab' },
+      { key: 'cmd+n', command: 'nope.nope' },
+    ])
+  })
+
+  it('writes back what it cannot use exactly as it was', () => {
+    const items = [
+      42,
+      { key: 'cmd+n', comand: 'files.download' },
+      { key: 'cmd+q', command: 'files.download', note: 'x' },
+    ]
+    const { usable, kept } = validate(items, 'mac')
+    expect(JSON.parse(serialize(usable, kept))).toEqual(items)
   })
 
   it('sorts by command then key, two spaces in, one entry a line', () => {

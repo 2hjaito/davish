@@ -51,7 +51,7 @@ function field(item: unknown, name: keyof Entry): string | null {
 export function validate(
   json: unknown,
   os: OS,
-): { usable: Entry[]; kept: Entry[]; problems: Problem[] } {
+): { usable: Entry[]; kept: unknown[]; problems: Problem[] } {
   if (!Array.isArray(json))
     return {
       usable: [],
@@ -59,19 +59,20 @@ export function validate(
       problems: [{ kind: 'syntax', line: 1, column: 1, message: NOT_A_LIST }],
     }
   const usable: Entry[] = []
-  const kept: Entry[] = []
+  const kept: unknown[] = []
   const problems: Problem[] = []
   json.forEach((item: unknown, index) => {
     const key = field(item, 'key')
     const command = field(item, 'command')
     if (key === null || command === null) {
-      // Not an entry at all, so there is nothing to write back either.
+      // Not usable, but the user's: written back as it is.
       const reason = key === null ? 'badKey' : 'unknownCommand'
+      kept.push(item)
       problems.push({ kind: 'entry', index, command: command ?? '', key: key ?? '', reason })
       return
     }
     const keep = (reason: 'unknownCommand' | 'badKey' | Refusal) => {
-      kept.push(item as Entry)
+      kept.push(item)
       problems.push({ kind: 'entry', index, command, key, reason })
     }
     if (!commandById(command)) return keep('unknownCommand')
@@ -112,13 +113,16 @@ export function withKeys(usable: Entry[], id: string, keys: string[], os: OS): E
 
 const order = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
 
-/** The file's text: one entry a line, sorted by command, then key. */
-export function serialize(entries: Entry[]): string {
-  if (entries.length === 0) return '[]\n'
-  const lines = [...entries]
+/**
+ * The file's text: the usable entries one a line, sorted by command, then
+ * key, then the kept items as they were read, in their order.
+ */
+export function serialize(usable: Entry[], kept: unknown[] = []): string {
+  const lines = [...usable]
     .sort((a, b) => order(a.command, b.command) || order(a.key, b.key))
     .map((e) => `  { "key": ${JSON.stringify(e.key)}, "command": ${JSON.stringify(e.command)} }`)
-  return `[\n${lines.join(',\n')}\n]\n`
+  for (const k of kept) lines.push(JSON.stringify(k, null, 2).replace(/^/gm, '  '))
+  return lines.length === 0 ? '[]\n' : `[\n${lines.join(',\n')}\n]\n`
 }
 
 function holders(
