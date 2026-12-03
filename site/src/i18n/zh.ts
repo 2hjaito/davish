@@ -164,7 +164,7 @@ export const zh: Dict = {
     lead: '开发 Davish 的记录：测量数据、功能原理和接下来的计划。',
     empty: '暂无文章。',
     back: '全部文章',
-    inOther: 'Read in English',
+    inOther: '其他语言：',
     write: '投稿',
     writeNote: '文章放在独立仓库中，采用 CC BY 4.0 许可，任何人都可以投稿。',
   },

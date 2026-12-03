@@ -5,9 +5,10 @@ import { docsLoader, i18nLoader } from '@astrojs/starlight/loaders'
 import { docsSchema, i18nSchema } from '@astrojs/starlight/schema'
 
 // Blog posts from daeviz/blog-davish, fetched into .blog/ by
-// scripts/blog.mjs (ADR 0036): posts/<slug>/<en|vi>.md, images beside them.
+// scripts/blog.mjs (ADR 0036): posts/<slug>/<lang>.md in any of the site's
+// languages, images beside them.
 const blog = defineCollection({
-  loader: glob({ base: './.blog/posts', pattern: '*/{en,vi}.md' }),
+  loader: glob({ base: './.blog/posts', pattern: '*/{en,vi,zh,ko,fr}.md' }),
   schema: ({ image }) =>
     z.object({
       title: z.string().min(1).max(120),

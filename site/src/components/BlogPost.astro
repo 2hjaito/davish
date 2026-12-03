@@ -1,10 +1,11 @@
 ---
-// One post (ADR 0036), with a link to the same post in the other language
-// when it has one.
+// One post (ADR 0036), with links to the same post in the other languages
+// it is written in. Switching to a language it is not written in leads to
+// the English post.
 import { Image } from 'astro:assets'
 import { render } from 'astro:content'
 
-import { dicts } from '../i18n'
+import { dicts, locales } from '../i18n'
 import Base from '../layouts/Base.astro'
 import { blogPath, type BlogLang, type Post } from '../lib/blog'
 import Footer from './Footer.astro'
@@ -13,10 +14,14 @@ import Nav from './Nav.astro'
 interface Props {
   locale: BlogLang
   post: Post
-  /** The same post in the other language, if written. */
-  other?: Post
+  /** The same post in the other languages it is written in. */
+  others: Post[]
 }
-const { locale, post, other } = Astro.props
+const { locale, post, others } = Astro.props
+const langs = [locale, ...others.map((o) => o.lang)]
+const english = langs.includes('en') ? blogPath('en', post.slug) : undefined
+const nameOf = (l: string) => locales.find((x) => x.id === l)?.name ?? l
+const hreflangOf = (l: string) => locales.find((x) => x.id === l)?.hreflang ?? l
 const t = dicts[locale]
 const b = t.blog
 const { Content } = await render(post)
@@ -28,22 +33,27 @@ const day = new Intl.DateTimeFormat(t.lang, { dateStyle: 'long' })
   suffix={`blog/${post.slug}/`}
   title={`${post.data.title} · Davish`}
   description={post.data.description}
-  langs={other ? ['en', 'vi'] : [locale]}
+  langs={langs}
 >
   <div class="frame">
-    <Nav locale={locale} suffix={`blog/${post.slug}/`} langs={other ? ['en', 'vi'] : [locale]} />
+    <Nav locale={locale} suffix={`blog/${post.slug}/`} langs={langs} fallback={english} />
     <main class="changelog blog-post">
       <p class="back"><a href={blogPath(locale)}>← {b.back}</a></p>
       <h1>{post.data.title}</h1>
       <p class="meta">
         {post.data.author} · <time datetime={post.data.date.toISOString()}>{day.format(post.data.date)}</time>
         {
-          other && (
+          others.length > 0 && (
             <>
-              {' · '}
-              <a href={blogPath(other.lang, other.slug)} hreflang={other.lang}>
-                {b.inOther}
-              </a>
+              {` · ${b.inOther} `}
+              {others.map((o, i) => (
+                <>
+                  {i > 0 && ', '}
+                  <a href={blogPath(o.lang, o.slug)} hreflang={hreflangOf(o.lang)}>
+                    {nameOf(o.lang)}
+                  </a>
+                </>
+              ))}
             </>
           )
         }

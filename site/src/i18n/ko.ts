@@ -180,7 +180,7 @@ export const ko: Dict = {
     lead: "Davish를 만들며 남기는 기록: 측정 결과, 기능의 원리, 다음 계획.",
     empty: "아직 글이 없습니다.",
     back: "모든 글",
-    inOther: "Read in English",
+    inOther: "다른 언어:",
     write: "글 쓰기",
     writeNote: "글은 CC BY 4.0 라이선스로 별도 저장소에 있어 누구나 제안할 수 있습니다.",
   },

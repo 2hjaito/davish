@@ -186,7 +186,7 @@ export const fr: Dict = {
     lead: "Notes sur la fabrication de Davish : mesures, fonctionnement des fonctions et suite.",
     empty: "Aucun article pour l’instant.",
     back: "Tous les articles",
-    inOther: "Read in English",
+    inOther: "Aussi en",
     write: "Proposer un article",
     writeNote: "Les articles sont dans un dépôt à part, sous licence CC BY 4.0 : tout le monde peut en proposer.",
   },

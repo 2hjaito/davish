@@ -164,7 +164,7 @@ export const en = {
     lead: 'Notes from building Davish: measurements, how features work and what comes next.',
     empty: 'No posts yet.',
     back: 'All posts',
-    inOther: 'Đọc bằng tiếng Việt',
+    inOther: 'Also in',
     write: 'Write a post',
     writeNote: 'Posts live in their own repo under CC BY 4.0, so anyone can propose one.',
   },
