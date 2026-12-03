@@ -56,9 +56,13 @@ jobs:
       # in Program Files, with admin rights.
       - name: Build the old all-users installer
         run: |
-          cd build/windows/installer
-          makensis -DWAILS_INSTALL_SCOPE=machine -DARG_WAILS_AMD64_BINARY=..\..\bin\Davish.exe project.nsi
-          Copy-Item ..\..\bin\Davish-amd64-installer.exe $env:RUNNER_TEMP/old-setup.exe
+          $bin = (Resolve-Path build/bin/Davish.exe).Path
+          Push-Location build/windows/installer
+          # Quoted /D: PowerShell splits a bare -DNAME=value argument.
+          & makensis "/DWAILS_INSTALL_SCOPE=machine" "/DARG_WAILS_AMD64_BINARY=$bin" project.nsi
+          if ($LASTEXITCODE -ne 0) { throw "makensis failed: $LASTEXITCODE" }
+          Pop-Location
+          Copy-Item build/bin/Davish-amd64-installer.exe $env:RUNNER_TEMP/old-setup.exe
 
       - name: Install the old copy
         run: |
