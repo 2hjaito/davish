@@ -222,11 +222,11 @@ func TestTabbyCandidates(t *testing.T) {
 		env  func(string) string
 		want []string
 	}{
-		{"darwin", none, []string{"/h/Library/Application Support/tabby/config.yaml"}},
+		{"darwin", none, []string{filepath.FromSlash("/h/Library/Application Support/tabby/config.yaml")}},
 		{"windows", env(map[string]string{"APPDATA": `C:\A`}), []string{filepath.Join(`C:\A`, "tabby", "config.yaml")}},
-		{"linux", env(map[string]string{"XDG_CONFIG_HOME": "/x"}), []string{"/x/tabby/config.yaml"}},
-		{"linux", none, []string{"/h/.config/tabby/config.yaml"}},
-		{"linux", env(map[string]string{"TABBY_CONFIG_DIRECTORY": "/p", "XDG_CONFIG_HOME": "/x"}), []string{"/p/config.yaml"}},
+		{"linux", env(map[string]string{"XDG_CONFIG_HOME": "/x"}), []string{filepath.FromSlash("/x/tabby/config.yaml")}},
+		{"linux", none, []string{filepath.FromSlash("/h/.config/tabby/config.yaml")}},
+		{"linux", env(map[string]string{"TABBY_CONFIG_DIRECTORY": "/p", "XDG_CONFIG_HOME": "/x"}), []string{filepath.FromSlash("/p/config.yaml")}},
 	} {
 		got := tabbyCandidates(c.goos, "/h", c.env)
 		if !slices.Equal(got, c.want) {
