@@ -1004,6 +1004,16 @@ const vi = {
     about: 'Về Davish',
     changelog: 'Phiên bản & nhật ký thay đổi',
   },
+  keyboard: {
+    /** Names of commands whose menu item has none of its own (Settings → Keyboard). */
+    labels: {
+      toggleConnection: 'Kết nối hoặc ngắt kết nối server',
+      go: (app: string) => `Mở ${app}`,
+      selectServer: (n: number) => `Chuyển sang server thứ ${n}`,
+      newServerTab: 'Tab mới trên server',
+      copyToServer: 'Copy sang server khác',
+    },
+  },
   help: {
     button: 'Trợ giúp app này',
     does: 'App này làm gì',

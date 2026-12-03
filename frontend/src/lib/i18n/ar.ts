@@ -1025,6 +1025,15 @@ const ar = {
     about: 'حول Davish',
     changelog: 'الإصدار وسجل التغييرات',
   },
+  keyboard: {
+    labels: {
+      toggleConnection: 'الاتصال بالخادم أو قطع الاتصال',
+      go: (app: string) => `فتح ${app}`,
+      selectServer: (n: number) => `الانتقال إلى الخادم ${n}`,
+      newServerTab: 'علامة تبويب جديدة على الخادم',
+      copyToServer: 'نسخ إلى خادم آخر',
+    },
+  },
   help: {
     button: 'مساعدة هذا التطبيق',
     does: 'وظيفة التطبيق',

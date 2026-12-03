@@ -984,6 +984,15 @@ const zh = {
     about: '关于 Davish',
     changelog: '版本与更新日志',
   },
+  keyboard: {
+    labels: {
+      toggleConnection: '连接或断开服务器',
+      go: (app: string) => `打开 ${app}`,
+      selectServer: (n: number) => `切换到服务器 ${n}`,
+      newServerTab: '在服务器上新建标签页',
+      copyToServer: '复制到另一台服务器',
+    },
+  },
   help: {
     button: '这个应用的帮助',
     does: '这个应用做什么',

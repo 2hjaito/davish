@@ -1021,6 +1021,15 @@ const en = {
     about: 'About Davish',
     changelog: 'Version & changelog',
   },
+  keyboard: {
+    labels: {
+      toggleConnection: 'Connect or disconnect the server',
+      go: (app: string) => `Open ${app}`,
+      selectServer: (n: number) => `Switch to server ${n}`,
+      newServerTab: 'New Tab on the Server',
+      copyToServer: 'Copy to another server',
+    },
+  },
   help: {
     button: 'Help for this app',
     does: 'What this app does',
