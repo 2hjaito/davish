@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"regexp"
 	"sort"
-	"strconv"
 	"strings"
+	"time"
 
 	"davish/internal/apperr"
 	"davish/internal/shellx"
@@ -38,19 +38,20 @@ func (i Image) Ref() string {
 // use each. Old docker versions do not report the count, so it is taken
 // from docker ps then.
 func (s *Service) Images(ctx context.Context, serverID string) ([]Image, error) {
-	res, err := s.read(ctx, serverID, shellx.Cmd("docker", "images", "--no-trunc", "--format", "{{json .}}"), readTimeout)
+	rt := s.runtime(ctx, serverID)
+	res, err := s.read(ctx, serverID, rt.cmd("images", "--no-trunc", "--format", "{{json .}}"), readTimeout)
 	if err != nil {
 		return nil, err
 	}
 	if err := checkExit(res); err != nil {
 		return nil, err
 	}
-	imgs, counted, err := parseImages(res.Stdout)
+	imgs, counted, err := parseImages(res.Stdout, time.Now())
 	if err != nil {
 		return nil, err
 	}
 	if !counted {
-		ps, err := s.read(ctx, serverID, shellx.Cmd("docker", "ps", "-a", "--format", "{{.Image}}"), readTimeout)
+		ps, err := s.read(ctx, serverID, rt.cmd("ps", "-a", "--format", "{{.Image}}"), readTimeout)
 		if err == nil && ps.Exit == 0 {
 			countUses(imgs, strings.Fields(string(ps.Stdout)))
 		}
@@ -58,30 +59,40 @@ func (s *Service) Images(ctx context.Context, serverID string) ([]Image, error) 
 	return imgs, nil
 }
 
-func parseImages(out []byte) ([]Image, bool, error) {
+func parseImages(out []byte, now time.Time) ([]Image, bool, error) {
 	list := []Image{}
 	counted := true
 	err := eachJSON(out, func(line []byte) error {
+		// Docker writes text; Podman writes the size, the container count
+		// and the creation time as numbers (ADR 0039).
 		var r struct {
-			ID, Repository, Tag, CreatedAt, CreatedSince, Size, Containers string
+			ID, Repository, Tag, CreatedAt, CreatedSince string
+			Size, Containers, Created                    json.RawMessage
 		}
 		if err := json.Unmarshal(line, &r); err != nil {
 			return err
 		}
-		n, err := strconv.Atoi(r.Containers)
-		if err != nil {
+		n, ok := countOf(r.Containers)
+		if !ok {
 			counted = false
 		}
-		list = append(list, Image{
+		img := Image{
 			ID:         r.ID,
 			Repository: r.Repository,
 			Tag:        r.Tag,
 			Created:    r.CreatedAt,
 			CreatedAgo: r.CreatedSince,
-			Size:       size(r.Size),
+			Size:       sizeOf(r.Size),
 			Containers: n,
 			Dangling:   r.Repository == "<none>" || r.Tag == "<none>",
-		})
+		}
+		if img.Created == "" {
+			if t, ok := timeOf(r.Created); ok {
+				img.Created = t.Local().Format(dockerTime)
+				img.CreatedAgo = humanDuration(now.Sub(t)) + " ago"
+			}
+		}
+		list = append(list, img)
 		return nil
 	})
 	if err != nil {
@@ -148,14 +159,15 @@ func (s *Service) Image(ctx context.Context, serverID, ref string) (ImageDetail,
 	if err := CheckImage(ref); err != nil {
 		return ImageDetail{}, err
 	}
-	line := shellx.Cmd("docker", "history", "--no-trunc", "--format", "{{json .}}", ref).String() +
+	rt := s.runtime(ctx, serverID)
+	line := rt.cmd("history", "--no-trunc", "--format", "{{json .}}", ref).String() +
 		" && echo " + inspectSep + " && " +
-		shellx.Cmd("docker", "image", "inspect", "--format", "{{json .}}", ref).String()
+		rt.cmd("image", "inspect", "--format", "{{json .}}", ref).String()
 	res, err := s.read(ctx, serverID, shellx.Cmd("sh", "-c", line), readTimeout)
 	if err != nil {
 		return ImageDetail{}, err
 	}
-	if res.Exit != 0 && strings.Contains(string(res.Stderr), "No such image") {
+	if res.Exit != 0 && strings.Contains(strings.ToLower(string(res.Stderr)), "no such image") {
 		return ImageDetail{}, apperr.New(apperr.NotFound, "no such image")
 	}
 	if err := checkExit(res); err != nil {
@@ -171,13 +183,16 @@ func parseImageDetail(out []byte) (ImageDetail, error) {
 		return ImageDetail{}, apperr.Wrap(apperr.Internal, "unexpected docker image output", err)
 	}
 	err := eachJSON([]byte(hist), func(line []byte) error {
-		var r struct{ CreatedBy, Size, Comment string }
+		var r struct {
+			CreatedBy, Comment string
+			Size               json.RawMessage // text from docker, bytes from Podman
+		}
 		if err := json.Unmarshal(line, &r); err != nil {
 			return err
 		}
 		d.Layers = append(d.Layers, Layer{
 			CreatedBy: cleanStep(r.CreatedBy),
-			Size:      size(r.Size),
+			Size:      sizeOf(r.Size),
 			Comment:   r.Comment,
 		})
 		return nil
@@ -232,29 +247,35 @@ type ImagePlan struct {
 	Run string `json:"run"`
 }
 
-// PlanImage gives the commands for an image. Removing never forces: an
-// image a container still uses stays, and docker says which one.
-func PlanImage(ref string) (ImagePlan, error) {
+// PlanImage gives the commands for an image with the server's runtime.
+func (s *Service) PlanImage(ctx context.Context, serverID, ref string) (ImagePlan, error) {
+	return planImage(s.runtime(ctx, serverID), ref)
+}
+
+// planImage gives the commands for an image. Removing never forces: an
+// image a container still uses stays, and the runtime says which one.
+func planImage(rt Runtime, ref string) (ImagePlan, error) {
 	if err := CheckImage(ref); err != nil {
 		return ImagePlan{}, err
 	}
 	return ImagePlan{
 		Ref:     ref,
-		Command: shellx.Cmd("docker", "rmi", ref).String(),
-		Run:     shellx.Cmd("docker", "run", "--rm", "-it", ref).String(),
+		Command: rt.cmd("rmi", ref).String(),
+		Run:     rt.cmd("run", "--rm", "-it", ref).String(),
 	}, nil
 }
 
 // RemoveImage runs docker rmi after the user confirmed command.
 func (s *Service) RemoveImage(ctx context.Context, serverID, ref, command string) error {
-	p, err := PlanImage(ref)
+	rt := s.runtime(ctx, serverID)
+	p, err := planImage(rt, ref)
 	if err != nil {
 		return err
 	}
 	if command != p.Command {
 		return apperr.New(apperr.InvalidInput, "command does not match what was confirmed")
 	}
-	res, err := s.exec(ctx, serverID, shellx.Cmd("docker", "rmi", ref))
+	res, err := s.exec(ctx, serverID, rt.cmd("rmi", ref))
 	if err != nil {
 		return err
 	}

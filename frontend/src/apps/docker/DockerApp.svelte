@@ -8,6 +8,8 @@
     type ContainerStats,
     type Image,
     imageRef,
+    type Runtime,
+    type Runtimes,
     type Volume,
   } from '../../lib/api/docker'
   import { toUserError } from '../../lib/api/errors'
@@ -71,6 +73,11 @@
   let volumes = $state.raw<Volume[] | null>(null)
   let stats = $state.raw<Record<string, ContainerStats>>({})
   let runMode = $state<'pull' | 'run' | null>(null)
+  // docker, podman or both on this server, and the one in use (ADR 0039).
+  let runtimes = $state.raw<Runtimes | null>(null)
+  const podman = $derived(runtimes?.current.podman ?? false)
+  // The runtime picked per server when it has both, kept across launches.
+  const pickedRuntime = load<Record<string, Runtime['bin']>>('dockerRuntime', {})
   let newStack = $state(false)
   let creating = $state<'network' | 'volume' | null>(null)
   let error = $state('')
@@ -160,7 +167,8 @@
         count: images ? visibleImages(images, f, '').length : undefined,
         section: i === 0 ? d.img.section : undefined,
       })),
-      ...VOLUME_FILTERS.map<FilterItem>((f, i) => ({
+      // Volumes through Podman come later (ADR 0039).
+      ...(podman ? [] : VOLUME_FILTERS).map<FilterItem>((f, i) => ({
         id: f,
         label: d.vol.filters[f],
         icon: icons[f],
@@ -174,16 +182,48 @@
 
   const attempt = supersedes()
 
+  // Asks which runtimes the server has, once, and uses the one picked
+  // before when it still has it.
+  async function loadRuntimes() {
+    if (runtimes) return
+    let rts = await backend.runtimes(win.serverID)
+    const want = pickedRuntime[win.serverID]
+    const has = rts.available.find((r) => r.bin === want)
+    if (want && has && rts.current.bin !== want) {
+      await backend.useRuntime(win.serverID, want)
+      rts = { ...rts, current: has }
+    }
+    runtimes = rts
+  }
+
+  async function useRuntime(bin: Runtime['bin']) {
+    if (runtimes?.current.bin === bin) return
+    await backend.useRuntime(win.serverID, bin)
+    pickedRuntime[win.serverID] = bin
+    save('dockerRuntime', pickedRuntime)
+    const next = runtimes?.available.find((r) => r.bin === bin)
+    if (runtimes && next) runtimes = { ...runtimes, current: next }
+    // Another runtime has other containers, images and volumes.
+    containers = null
+    images = null
+    volumes = null
+    stats = {}
+    page = null
+    if (podman && kind === 'volumes') filter = 'all'
+    await refresh()
+  }
+
   async function refresh() {
     // A retry replaces a load still waiting on the server.
     const current = attempt()
     loading = true
     try {
+      await loadRuntimes().catch(() => {})
       containers = await backend.list(win.serverID)
       // Images are cheap to read; volumes need sizes (docker system df -v),
       // so they are read once their tab is open.
       images = await backend.images(win.serverID).catch(() => images)
-      if (kind === 'volumes') volumes = await backend.volumes(win.serverID)
+      if (kind === 'volumes' && !podman) volumes = await backend.volumes(win.serverID)
       error = ''
       missing = false
       askSudo = false
@@ -212,7 +252,7 @@
 
   // The volumes tab reads its list the first time it opens.
   $effect(() => {
-    if (kind !== 'volumes' || !connected) return
+    if (kind !== 'volumes' || !connected || podman) return
     untrack(() => {
       if (volumes === null)
         backend.volumes(win.serverID).then(
@@ -285,41 +325,60 @@
         {/each}
       </div>
     {/if}
-    <button
-      class="tool"
-      aria-label={d.run.pullTitle}
-      title={d.run.pullTitle}
-      disabled={!connected}
-      onclick={() => (runMode = 'pull')}
-    >
-      <Icon name="download" size={15} strokeWidth={2.2} />
-    </button>
-    <button
-      class="tool"
-      aria-label={d.run.title}
-      title={d.run.title}
-      disabled={!connected}
-      onclick={() => (runMode = 'run')}
-    >
-      <Icon name="plus" size={15} strokeWidth={2.4} />
-    </button>
-    <button
-      class="tool"
-      aria-label={d.stack.title}
-      title={d.stack.title}
-      disabled={!connected}
-      onclick={() => (newStack = true)}
-    >
-      <Icon name="grid" size={15} strokeWidth={2.2} />
-    </button>
-    <ActionMenu
-      tool
-      label={d.create.more}
-      actions={[
-        { label: d.create.title.network, disabled: !connected, run: () => (creating = 'network') },
-        { label: d.create.title.volume, disabled: !connected, run: () => (creating = 'volume') },
-      ]}
-    />
+    {#if runtimes && runtimes.available.length > 1}
+      <div class="segmented" role="radiogroup" aria-label={d.runtime.label}>
+        {#each runtimes.available as r (r.bin)}
+          <button
+            type="button"
+            role="radio"
+            aria-checked={runtimes.current.bin === r.bin}
+            onclick={() => void useRuntime(r.bin)}
+            >{r.bin === 'podman' ? 'Podman' : 'Docker'}</button
+          >
+        {/each}
+      </div>
+    {:else if podman}
+      <span class="engine" title={d.runtime.later}>Podman</span>
+    {/if}
+    {#if !podman}<button
+        class="tool"
+        aria-label={d.run.pullTitle}
+        title={d.run.pullTitle}
+        disabled={!connected}
+        onclick={() => (runMode = 'pull')}
+      >
+        <Icon name="download" size={15} strokeWidth={2.2} />
+      </button>
+      <button
+        class="tool"
+        aria-label={d.run.title}
+        title={d.run.title}
+        disabled={!connected}
+        onclick={() => (runMode = 'run')}
+      >
+        <Icon name="plus" size={15} strokeWidth={2.4} />
+      </button>
+      <button
+        class="tool"
+        aria-label={d.stack.title}
+        title={d.stack.title}
+        disabled={!connected}
+        onclick={() => (newStack = true)}
+      >
+        <Icon name="grid" size={15} strokeWidth={2.2} />
+      </button>
+      <ActionMenu
+        tool
+        label={d.create.more}
+        actions={[
+          {
+            label: d.create.title.network,
+            disabled: !connected,
+            run: () => (creating = 'network'),
+          },
+          { label: d.create.title.volume, disabled: !connected, run: () => (creating = 'volume') },
+        ]}
+      />{/if}
   {/snippet}
   {#snippet placeholder()}
     {#if !connected}
@@ -422,6 +481,7 @@
           onopen={(name) => (page = { kind: 'container', name })}
           onimage={(ref) => (page = { kind: 'image', ref })}
           onchanged={() => void refresh()}
+          {podman}
         />
       {:else if kind === 'images'}
         <ImagesTable
@@ -500,5 +560,15 @@
     font-size: var(--text-sm);
     font-weight: 400;
     color: var(--fg-muted);
+  }
+
+  /* Podman in use, without a choice: said once, beside the tools. */
+  .engine {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--fill-soft);
+    color: var(--fg-muted);
+    font-size: var(--text-xs);
+    font-weight: 600;
   }
 </style>

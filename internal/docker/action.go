@@ -40,9 +40,14 @@ func CheckName(name string) error {
 	return nil
 }
 
-// PlanAction describes action on the container. The command depends only
+// PlanAction describes action on the container with the server's runtime.
+func (s *Service) PlanAction(ctx context.Context, serverID, name, action string) (Plan, error) {
+	return planAction(s.runtime(ctx, serverID), name, action)
+}
+
+// planAction describes action on the container. The command depends only
 // on its arguments, so nothing is asked of the server.
-func PlanAction(name, action string) (Plan, error) {
+func planAction(rt Runtime, name, action string) (Plan, error) {
 	if err := CheckName(name); err != nil {
 		return Plan{}, err
 	}
@@ -51,7 +56,7 @@ func PlanAction(name, action string) (Plan, error) {
 	default:
 		return Plan{}, apperr.New(apperr.InvalidInput, "unknown action")
 	}
-	cmd := shellx.Cmd("docker", action, name)
+	cmd := rt.cmd(action, name)
 	return Plan{
 		Name:    name,
 		Action:  action,
@@ -63,10 +68,11 @@ func PlanAction(name, action string) (Plan, error) {
 
 // Act runs action on the container.
 func (s *Service) Act(ctx context.Context, serverID, name, action string) error {
-	if _, err := PlanAction(name, action); err != nil {
+	rt := s.runtime(ctx, serverID)
+	if _, err := planAction(rt, name, action); err != nil {
 		return err
 	}
-	res, err := s.exec(ctx, serverID, shellx.Cmd("docker", action, name))
+	res, err := s.exec(ctx, serverID, rt.cmd(action, name))
 	if err != nil {
 		return err
 	}

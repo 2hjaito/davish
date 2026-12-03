@@ -102,7 +102,7 @@ func TestActAsRoot(t *testing.T) {
 	if err := s.Act(context.Background(), "srv", "web", ActionRestart); err != nil {
 		t.Fatal(err)
 	}
-	p, _ := PlanAction("web", ActionRestart)
+	p, _ := planAction(RuntimeDocker, "web", ActionRestart)
 	if len(root.ran) != 1 || root.ran[0] != p.Command {
 		t.Errorf("root ran %q, want the confirmed %q", root.ran, p.Command)
 	}

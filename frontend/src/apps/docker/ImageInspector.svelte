@@ -45,7 +45,7 @@
 
   async function run() {
     try {
-      const p = await backend.planImage(ref)
+      const p = await backend.planImage(serverID, ref)
       openTerminalAt(serverID, undefined, p.run)
     } catch (e) {
       error = toUserError(e).message
@@ -54,7 +54,7 @@
 
   async function askRemove() {
     try {
-      removing = await backend.planImage(ref)
+      removing = await backend.planImage(serverID, ref)
     } catch (e) {
       error = toUserError(e).message
     }

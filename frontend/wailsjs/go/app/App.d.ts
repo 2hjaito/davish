@@ -153,9 +153,9 @@ export function DockerList(arg1:string):Promise<Array<docker.Container>>;
 
 export function DockerLogs(arg1:string,arg2:string):Promise<docker.Logs>;
 
-export function DockerPlan(arg1:string,arg2:string):Promise<docker.Plan>;
+export function DockerPlan(arg1:string,arg2:string,arg3:string):Promise<docker.Plan>;
 
-export function DockerPlanImage(arg1:string):Promise<docker.ImagePlan>;
+export function DockerPlanImage(arg1:string,arg2:string):Promise<docker.ImagePlan>;
 
 export function DockerPlanRun(arg1:docker.RunSpec):Promise<docker.RunPlan>;
 
@@ -171,9 +171,13 @@ export function DockerRemoveVolume(arg1:string,arg2:string,arg3:string):Promise<
 
 export function DockerRunCommand(arg1:string,arg2:string):Promise<docker.RunPlan>;
 
+export function DockerRuntimes(arg1:string):Promise<docker.Runtimes>;
+
 export function DockerStackIcon(arg1:string,arg2:string):Promise<docker.StackIcon>;
 
 export function DockerStats(arg1:string):Promise<Array<docker.Stats>>;
+
+export function DockerUseRuntime(arg1:string,arg2:string):Promise<void>;
 
 export function DockerVolumes(arg1:string):Promise<Array<docker.Volume>>;
 

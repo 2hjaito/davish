@@ -1737,6 +1737,52 @@ export namespace docker {
 		    return a;
 		}
 	}
+	export class Runtime {
+	    bin: string;
+	    podman: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new Runtime(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.bin = source["bin"];
+	        this.podman = source["podman"];
+	    }
+	}
+	export class Runtimes {
+	    available: Runtime[];
+	    current: Runtime;
+	
+	    static createFrom(source: any = {}) {
+	        return new Runtimes(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.available = this.convertValues(source["available"], Runtime);
+	        this.current = this.convertValues(source["current"], Runtime);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
 	export class StackIcon {
 	    icon?: string;
 	    tech?: string;

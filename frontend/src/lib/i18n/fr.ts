@@ -1166,12 +1166,14 @@ const fr = {
           'Récupérer une image ou lancer un nouveau conteneur depuis un formulaire (saisi dans un terminal)',
           'Compose\u00a0: nouvelle stack depuis un modèle\u00a0; up, pull, restart, down par projet (saisis dans un terminal)',
           'Nouveau réseau ou volume\u00a0; copier un conteneur sous forme de commande docker run',
+          'Un serveur avec Podman\u00a0: l’app Docker l’utilise et propose Docker | Podman quand le serveur a les deux',
         ],
         keys: [],
         runs: [
           'docker ps, stats, inspect, logs',
           'docker start/stop/restart (avec confirmation)',
           'Quand le socket docker refuse un utilisateur hors du groupe docker\u00a0: la même commande est relancée via sudo, en demandant le mot de passe sudo une fois par session si nécessaire. Les commandes saisies dans un terminal restent telles quelles',
+          'Si le serveur a docker ou podman (command -v), une fois, jamais via sudo\u00a0; avec Podman, les mêmes commandes via podman',
         ],
       },
       logs: {
@@ -2843,6 +2845,11 @@ const fr = {
     refreshLog: 'Actualiser le journal',
   },
   docker: {
+    runtime: {
+      label: 'Moteur de conteneurs',
+      later:
+        'Podman\u00a0: volumes, espace disque, nouveaux conteneurs et stacks, et actions compose ne sont pas encore là.',
+    },
     justNow: 'à l’instant',
     ago: (n: number, unit: AgoUnit, about: boolean) =>
       `il y a ${about ? 'environ ' : ''}${n} ${AGO_UNITS[unit][n < 2 ? 0 : 1]}`,
@@ -3854,6 +3861,7 @@ const fr = {
     CMD_FAILED: 'La commande a échoué sur le serveur.',
     CMD_TIMEOUT:
       'Le serveur n’a pas répondu à temps, Davish a donc cessé d’attendre. Réessayez, ou ouvrez le Terminal pour voir si la commande se bloque (par exemple Docker ne répond pas).',
+    PODMAN_UNSUPPORTED: 'Ce n’est pas encore disponible avec Podman.',
     OLLAMA_NO_FORWARDING:
       'Le SSH de ce serveur n’autorise pas la redirection de ports (AllowTcpForwarding), dont l’app Ollama a besoin.',
     OLLAMA_UNREACHABLE:

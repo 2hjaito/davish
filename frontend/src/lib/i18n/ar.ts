@@ -1131,12 +1131,14 @@ const ar = {
           'اسحب صورة أو شغّل حاوية من نموذج يُكتب أمره في الطرفية',
           'Compose: أنشئ مكدّسًا من قالب، أو اكتب أوامر up وpull وrestart وdown لمشروع في الطرفية',
           'أنشئ شبكة أو وحدة تخزين جديدة، أو انسخ إعداد الحاوية كأمر docker run',
+          'خادم فيه Podman: يستخدمه تطبيق Docker، ويعرض Docker | Podman إن كان في الخادم الاثنان',
         ],
         keys: [],
         runs: [
           'docker ps, stats, inspect, logs',
           'docker start/stop/restart بعد التأكيد',
           'إذا رفض مقبس Docker مستخدمًا خارج مجموعة docker، يُعاد الأمر عبر sudo مع طلب كلمة مروره مرة لكل جلسة عند الحاجة. تبقى الأوامر المكتوبة في الطرفية كما هي.',
+          'هل في الخادم docker أو podman (command -v)، مرة واحدة ودون sudo؛ ومع Podman تُشغَّل الأوامر نفسها عبر podman',
         ],
       },
       logs: {
@@ -2762,6 +2764,11 @@ const ar = {
     refreshLog: 'تحديث السجل',
   },
   docker: {
+    runtime: {
+      label: 'محرك الحاويات',
+      later:
+        'Podman: وحدات التخزين واستخدام القرص والحاويات والمكدسات الجديدة وإجراءات compose غير متاحة بعد.',
+    },
     justNow: 'الآن',
     ago: (n: number, unit: AgoUnit, about: boolean) =>
       `${about ? 'نحو ' : ''}${relativeTime.format(-n, unit)}`,
@@ -3731,6 +3738,7 @@ const ar = {
     CMD_FAILED: 'فشل الأمر على الخادم.',
     CMD_TIMEOUT:
       'لم يستجب الخادم قبل انتهاء المهلة. أعد المحاولة أو افتح الطرفية للتحقق مما إذا كان الأمر معلّقًا، كما عند توقف Docker عن الاستجابة.',
+    PODMAN_UNSUPPORTED: 'هذا غير متاح مع Podman بعد.',
     OLLAMA_NO_FORWARDING:
       'لا يسمح SSH على هذا الخادم بتمرير المنافذ (AllowTcpForwarding)، وهو ما يحتاجه تطبيق Ollama.',
     OLLAMA_UNREACHABLE:

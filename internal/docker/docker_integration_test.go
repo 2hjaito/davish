@@ -164,7 +164,7 @@ func TestImagesAndLayers(t *testing.T) {
 		t.Fatalf("detail = %+v", d)
 	}
 	// In use by davish-web: docker refuses, and says so.
-	p, _ := docker.PlanImage(bb.Ref())
+	p, _ := s.PlanImage(context.Background(), id, bb.Ref())
 	if err := s.RemoveImage(context.Background(), id, bb.Ref(), p.Command); err == nil {
 		t.Fatal("removed an image in use")
 	}

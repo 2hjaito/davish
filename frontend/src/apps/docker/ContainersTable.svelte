@@ -40,9 +40,20 @@
     onchanged: () => void
     /** Cards, one per compose project or lone container, or the table. */
     view?: 'cards' | 'rows'
+    /** The server's runtime is Podman: what is not done with it yet is left out (ADR 0039). */
+    podman?: boolean
   }
 
-  let { serverID, containers, stats, onopen, onimage, onchanged, view = 'rows' }: Props = $props()
+  let {
+    serverID,
+    containers,
+    stats,
+    onopen,
+    onimage,
+    onchanged,
+    view = 'rows',
+    podman = false,
+  }: Props = $props()
 
   const d = t.docker
   const tb = t.docker.table
@@ -70,7 +81,7 @@
     error = ''
     sudo = ''
     try {
-      const plan = await backend.plan(c.name, action)
+      const plan = await backend.plan(serverID, c.name, action)
       if (plan.confirm) confirming = plan
       else await run(plan)
     } catch (e) {
@@ -99,7 +110,7 @@
   function menu(c: Container) {
     return [
       { label: tb.details, run: () => onopen(c.name) },
-      { label: `${d.copyRun.label}…`, run: () => void showRun(c) },
+      ...(podman ? [] : [{ label: `${d.copyRun.label}…`, run: () => void showRun(c) }]),
       { label: tb.logs, run: () => openLogs(serverID, { kind: 'docker', target: c.name }) },
       {
         label: tb.shell,
@@ -149,15 +160,18 @@
   function projectMenu(g: Group) {
     const c = g.containers[0]
     const known = !!c?.projectDir
+    const file = {
+      label: d.compose.file,
+      disabled: !c?.projectFile,
+      run: () => c?.projectFile && openFileInEditor(serverID, c.projectFile),
+    }
+    // Compose through Podman comes later (ADR 0039): only the file.
+    if (podman) return [file]
     return [
       { label: d.compose.up, disabled: !known, run: () => void compose(g, 'up') },
       { label: d.compose.pull, disabled: !known, run: () => void compose(g, 'pull') },
       { label: d.compose.restart, run: () => void compose(g, 'restart') },
-      {
-        label: d.compose.file,
-        disabled: !c?.projectFile,
-        run: () => c?.projectFile && openFileInEditor(serverID, c.projectFile),
-      },
+      file,
       null,
       { label: d.compose.down, danger: true, run: () => void compose(g, 'down') },
     ]

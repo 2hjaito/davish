@@ -85,8 +85,11 @@ export const dockerInspect = (serverID: string, name: string): Promise<Container
 export const dockerLogs = (serverID: string, name: string): Promise<LogLine[]> =>
   App.DockerLogs(serverID, name).then((l) => l.lines)
 
-export const dockerPlan = (name: string, action: ContainerAction): Promise<ActionPlan> =>
-  App.DockerPlan(name, action) as Promise<ActionPlan>
+export const dockerPlan = (
+  serverID: string,
+  name: string,
+  action: ContainerAction,
+): Promise<ActionPlan> => App.DockerPlan(serverID, name, action) as Promise<ActionPlan>
 
 export const dockerAct = (serverID: string, name: string, action: ContainerAction): Promise<void> =>
   App.DockerAct(serverID, name, action)
@@ -140,7 +143,26 @@ export const imageRef = (i: Image): string => (i.dangling ? i.id : `${i.reposito
 export const dockerImages = (serverID: string): Promise<Image[]> => App.DockerImages(serverID)
 export const dockerImage = (serverID: string, ref: string): Promise<ImageDetail> =>
   App.DockerImage(serverID, ref)
-export const dockerPlanImage = (ref: string): Promise<ImagePlan> => App.DockerPlanImage(ref)
+export const dockerPlanImage = (serverID: string, ref: string): Promise<ImagePlan> =>
+  App.DockerPlanImage(serverID, ref)
+
+/** The container CLI the Docker app talks to on a server (internal/docker, ADR 0039). */
+export interface Runtime {
+  bin: 'docker' | 'podman'
+  /** Set when it answers as Podman, a docker from podman-docker included. */
+  podman: boolean
+}
+
+export interface Runtimes {
+  available: Runtime[]
+  current: Runtime
+}
+
+export const dockerRuntimes = (serverID: string): Promise<Runtimes> =>
+  App.DockerRuntimes(serverID) as Promise<Runtimes>
+
+export const dockerUseRuntime = (serverID: string, bin: Runtime['bin']): Promise<void> =>
+  App.DockerUseRuntime(serverID, bin)
 export const dockerRemoveImage = (serverID: string, ref: string, command: string): Promise<void> =>
   App.DockerRemoveImage(serverID, ref, command)
 

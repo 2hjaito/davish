@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"testing"
+	"time"
 
 	"davish/internal/apperr"
 	"davish/internal/audit"
@@ -21,7 +22,7 @@ func read(t *testing.T, name string) []byte {
 }
 
 func TestParsePS(t *testing.T) {
-	list, err := parsePS(read(t, "ps.jsonl"))
+	list, err := parsePS(read(t, "ps.jsonl"), testNow)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -39,11 +40,11 @@ func TestParsePS(t *testing.T) {
 		t.Errorf("web = %+v", list[1])
 	}
 
-	if _, err := parsePS([]byte("not json\n")); err == nil {
+	if _, err := parsePS([]byte("not json\n"), testNow); err == nil {
 		t.Error("bad output parsed")
 	}
 	// No containers must read as [] in JSON: null keeps the app loading.
-	if got, err := parsePS(nil); err != nil || got == nil || len(got) != 0 {
+	if got, err := parsePS(nil, testNow); err != nil || got == nil || len(got) != 0 {
 		t.Errorf("empty = %v, %v", got, err)
 	}
 }
@@ -130,19 +131,19 @@ func TestMergeLogs(t *testing.T) {
 }
 
 func TestPlanAction(t *testing.T) {
-	p, err := PlanAction("davish-web", "restart")
+	p, err := planAction(RuntimeDocker, "davish-web", "restart")
 	want := Plan{"davish-web", "restart", "docker restart davish-web", true, "sudo docker restart davish-web"}
 	if err != nil || p != want {
 		t.Errorf("got %+v, %v", p, err)
 	}
-	if p, _ := PlanAction("web.1_a", "start"); p.Confirm {
+	if p, _ := planAction(RuntimeDocker, "web.1_a", "start"); p.Confirm {
 		t.Error("start asks for confirmation")
 	}
 	for _, bad := range [][2]string{
 		{"-v", "start"}, {"a b", "stop"}, {"$(id)", "stop"}, {"", "stop"}, {"web", "kill"},
 	} {
-		if _, err := PlanAction(bad[0], bad[1]); err == nil {
-			t.Errorf("PlanAction(%q, %q) accepted", bad[0], bad[1])
+		if _, err := planAction(RuntimeDocker, bad[0], bad[1]); err == nil {
+			t.Errorf("planAction(RuntimeDocker, %q, %q) accepted", bad[0], bad[1])
 		}
 	}
 }
@@ -173,3 +174,6 @@ func TestCheckExit(t *testing.T) {
 		}
 	}
 }
+
+// testNow is "now" for parsers that write how long ago something was.
+var testNow = time.Date(2026, 12, 2, 16, 0, 0, 0, time.UTC)

@@ -44,7 +44,7 @@ func TestPlanVolumeAndRemoveContainer(t *testing.T) {
 	if _, err := PlanVolume("a;b"); err == nil {
 		t.Error("bad name accepted")
 	}
-	rm, err := PlanAction("web", ActionRemove)
+	rm, err := planAction(RuntimeDocker, "web", ActionRemove)
 	if err != nil || rm.Command != "docker rm web" || !rm.Confirm {
 		t.Fatalf("%+v %v", rm, err)
 	}
@@ -52,7 +52,7 @@ func TestPlanVolumeAndRemoveContainer(t *testing.T) {
 
 func TestComposeLabels(t *testing.T) {
 	out := `{"ID":"1","Names":"shop-web-1","Labels":"com.docker.compose.project=shop,com.docker.compose.service=web","State":"running","RunningFor":"6 days ago"}` + "\n"
-	cs, err := parsePS([]byte(out))
+	cs, err := parsePS([]byte(out), testNow)
 	if err != nil || cs[0].Project != "shop" || cs[0].Service != "web" || cs[0].RunningFor != "6 days ago" {
 		t.Fatalf("%+v %v", cs, err)
 	}

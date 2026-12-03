@@ -1090,12 +1090,14 @@ const zh = {
           '通过表单拉取镜像或运行新容器（输入到终端）',
           'Compose：从模板新建 stack；按项目 up、pull、restart、down（输入到终端）',
           '新建网络或数据卷；把容器复制为 docker run 命令',
+          '服务器装有 Podman：Docker 应用会使用它，两者都有时可选择 Docker | Podman',
         ],
         keys: [],
         runs: [
           'docker ps、stats、inspect、logs',
           'docker start/stop/restart（需确认）',
           '当 docker socket 拒绝不在 docker 组中的用户时：通过 sudo 再次运行同一条命令，如有需要每个会话只询问一次 sudo 密码。输入到终端的命令保持不变',
+          '服务器上有 docker 还是 podman（command -v），只查一次，从不经过 sudo；使用 Podman 时，相同的命令通过 podman 运行',
         ],
       },
       logs: {
@@ -2663,6 +2665,10 @@ const zh = {
     refreshLog: '刷新日志',
   },
   docker: {
+    runtime: {
+      label: '容器引擎',
+      later: 'Podman：卷、磁盘占用、新建容器和堆栈以及 compose 操作暂不支持。',
+    },
     justNow: '刚刚',
     ago: (n: number, unit: AgoUnit, about: boolean) =>
       `${about ? '大约 ' : ''}${n} ${AGO_UNITS[unit]}前`,
@@ -3606,6 +3612,7 @@ const zh = {
     CMD_FAILED: '命令在服务器上执行失败。',
     CMD_TIMEOUT:
       '服务器没有及时响应，Davish 已停止等待。请重试，或打开终端查看命令是否卡住（例如 Docker 没有响应）。',
+    PODMAN_UNSUPPORTED: '使用 Podman 时暂不支持此功能。',
     OLLAMA_NO_FORWARDING:
       '此服务器的 SSH 不允许端口转发（AllowTcpForwarding），而 Ollama 应用需要它。',
     OLLAMA_UNREACHABLE: '服务器上该地址没有响应。Ollama 是否在该端口运行？',

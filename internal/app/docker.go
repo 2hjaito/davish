@@ -37,8 +37,8 @@ func (a *App) DockerStackIcon(serverID, dir string) (docker.StackIcon, error) {
 
 // DockerPlan returns the exact command an action would run, and whether
 // the UI must confirm it first.
-func (a *App) DockerPlan(name, action string) (docker.Plan, error) {
-	return docker.PlanAction(name, action)
+func (a *App) DockerPlan(serverID, name, action string) (docker.Plan, error) {
+	return a.docker.PlanAction(a.ctx, serverID, name, action)
 }
 
 // DockerAct starts, stops or restarts a container. Stop and restart must
@@ -61,8 +61,8 @@ func (a *App) DockerImage(serverID, ref string) (docker.ImageDetail, error) {
 }
 
 // DockerPlanImage gives the remove and run commands for an image.
-func (a *App) DockerPlanImage(ref string) (docker.ImagePlan, error) {
-	return docker.PlanImage(ref)
+func (a *App) DockerPlanImage(serverID, ref string) (docker.ImagePlan, error) {
+	return a.docker.PlanImage(a.ctx, serverID, ref)
 }
 
 // DockerRemoveImage runs docker rmi after the user confirmed command.
@@ -132,4 +132,16 @@ func (a *App) DockerCreate(serverID, kind, name string) error {
 // DockerRunCommand rebuilds the docker run line of a container.
 func (a *App) DockerRunCommand(serverID, name string) (docker.RunPlan, error) {
 	return a.docker.RunCommand(a.ctx, serverID, name)
+}
+
+// DockerRuntimes says whether the server has docker, podman or both, and
+// which one the Docker app uses there (ADR 0039).
+func (a *App) DockerRuntimes(serverID string) (docker.Runtimes, error) {
+	return a.docker.Runtimes(a.ctx, serverID)
+}
+
+// DockerUseRuntime makes the Docker app use bin ("docker" or "podman") on
+// the server.
+func (a *App) DockerUseRuntime(serverID, bin string) error {
+	return a.docker.UseRuntime(serverID, bin)
 }
