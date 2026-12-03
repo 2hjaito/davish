@@ -1,7 +1,8 @@
 <script lang="ts">
   import { getApp } from '../../apps/registry'
   import { t } from '../i18n'
-  import { bindings } from '../keys/bindings.svelte'
+  import { bindings, serverKeys } from '../keys/bindings.svelte'
+  import { commandById } from '../keys/commands'
   import { ui } from '../stores/ui.svelte'
   import Dialog from '../ui/Dialog.svelte'
   import { buildMenus } from './menuModel.svelte'
@@ -9,6 +10,17 @@
   const topic = $derived(ui.help)
   const app = $derived(topic?.kind === 'app' ? getApp(topic.appId) : undefined)
   const help = $derived(topic?.kind === 'app' ? t.help.apps[topic.appId] : undefined)
+
+  // A { command } line reads "keys: name" with the keys bound now, and is
+  // left out while the command has none.
+  const keyLines = $derived(
+    help?.keys.flatMap((k) => {
+      if (typeof k === 'string') return [k]
+      const keys = bindings.labels(k.command)
+      const name = commandById(k.command)?.label()
+      return keys && name ? [`${keys}: ${name}`] : []
+    }) ?? [],
+  )
 
   const title = $derived(
     topic?.kind === 'app'
@@ -33,12 +45,11 @@
       }))
       .filter((g) => g.rows.length > 0)
     // ⌘1…⌘9 as one row, while both ends have keys.
-    const first = bindings.label('servers.select1')
-    const last = bindings.label('servers.select9')
+    const servers = serverKeys()
     out.push({
       label: t.help.scopes.other,
       rows: [
-        ...(first && last ? [{ key: `${first}…${last}`, label: t.help.workspace }] : []),
+        ...(servers ? [{ key: servers, label: t.help.workspace }] : []),
         { key: 'Esc', label: t.help.escape },
         { key: '↑ ↓ ← → Enter', label: t.help.menuNav },
       ],
@@ -68,11 +79,11 @@
         </ul>
       </section>
     {/if}
-    {#if help.keys.length}
+    {#if keyLines.length}
       <section>
         <h3>{t.help.keys}</h3>
         <ul>
-          {#each help.keys as k (k)}<li>{k}</li>{/each}
+          {#each keyLines as k (k)}<li>{k}</li>{/each}
         </ul>
       </section>
     {/if}

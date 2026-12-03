@@ -28,8 +28,11 @@ const en = {
     ],
     add: 'Add a server over SSH…',
     import: 'or import from ~/.ssh/config or Ansible',
-    foot: (mod: string) =>
-      `Add as many servers as you like; each one is a workspace (${mod}1…${mod}9). ${mod}K opens Spotlight to find apps, services, containers and folders.`,
+    foot: (servers: string, spotlight: string) =>
+      `Add as many servers as you like; each one is a workspace${servers && ` (${servers})`}. ` +
+      (spotlight
+        ? `${spotlight} opens Spotlight to find apps, services, containers and folders.`
+        : 'Spotlight finds apps, services, containers and folders.'),
   },
   widgets: {
     disk: {
@@ -949,7 +952,7 @@ const en = {
     ram: 'RAM',
     disk: 'Disk',
     network: 'Network',
-    search: (key: string) => `Search (${key})`,
+    search: (key: string) => (key ? `Search (${key})` : 'Search'),
     notifications: (n: number) =>
       n > 0 ? `Notifications: ${n} ${n === 1 ? 'alert' : 'alerts'}` : 'Notifications',
     windowControls: 'Window',
@@ -1063,11 +1066,13 @@ const en = {
         ],
         keys: [
           '; then a short name: suggests saved commands, ↑↓ to pick, Tab or Enter to type',
-          `${isMac ? '⌘⇧P' : 'Ctrl+Shift+P'}: insert a saved command, ${isMac ? '⌘⇧K' : 'Ctrl+Shift+K'}: save the selection as a command`,
-          `${isMac ? '⌘T' : 'Ctrl+T'}: new tab on the server`,
-          `${isMac ? '⌘⇧W' : 'Ctrl+Shift+W'}: close the tab`,
-          '⌘C / ⌘V: copy, paste',
-          'Ctrl+Shift+C / V or right-click outside macOS',
+          { command: 'terminal.insertSnippet' },
+          { command: 'terminal.saveSnippet' },
+          { command: 'terminal.newTab' },
+          { command: 'terminal.closeTab' },
+          { command: 'terminal.copy' },
+          { command: 'terminal.paste' },
+          isMac ? '⌘C / ⌘V: copy, paste' : 'Right-click: copy, paste',
           `${isMac ? '⌥' : 'Shift'} + drag: select text while a program uses the mouse (tmux, vim, htop)`,
         ],
         runs: ['The user’s login shell (like ssh)'],
@@ -1089,11 +1094,11 @@ const en = {
         ],
         keys: [
           'Enter: open',
-          '⌘⌫ / Delete: delete',
-          '⌘⌥S: search',
-          '⌘⌥L: path',
-          '⌘⌥P: add to desktop',
-          '⌘⇧N: new folder',
+          { command: 'files.delete' },
+          { command: 'files.copyToServer' },
+          { command: 'files.transfers' },
+          { command: 'files.addToDesktop' },
+          { command: 'files.newFolder' },
         ],
         runs: [
           'SFTP to read and write',
@@ -1173,7 +1178,7 @@ const en = {
           'Warns when the file changed on the server',
           'Saves as root through sudo after showing the exact command (owner, permissions and backup kept), or with sudoedit in Terminal',
         ],
-        keys: ['⌘S: save', '⌘F: find'],
+        keys: [{ command: 'editor.save' }, { command: 'editor.find' }],
         runs: ['SFTP to read, write a temporary file, then rename it'],
       },
       viewer: {
@@ -1196,7 +1201,7 @@ const en = {
           'Run a command on several servers: each in its own terminal tab, at most 4 at a time; a tab that asks something comes forward. Confirmed with every server name and the exact command; 3 servers or more, or a command that removes or stops something, asks you to type the count. Update packages uses each server’s package manager with sudo -n',
           'Connect all: the servers shown that are down, 4 at a time, with a Stop; a new host key, a proxy command to confirm or a missing password is listed for you instead of asked',
         ],
-        keys: ['⌘O (Ctrl+O): open All servers'],
+        keys: [{ command: 'global.allServers' }],
         runs: [
           'For the map: that server’s nginx sites, listening ports, containers and disks, read when it opens (read only)',
           'The same /proc reading as Monitor, for each connected server, while the window is open',
@@ -1209,7 +1214,7 @@ const en = {
           'Short names: type ;name in Terminal, pick from the list, then Tab to get the command',
           'Tags to filter by; {{name}} in a command is asked for before it is typed',
           'Type a command into Terminal without running it',
-          'Find saved commands in Spotlight (⌘K)',
+          'Find saved commands in Spotlight',
           'Save a command from the Command log',
         ],
         keys: [],
@@ -1366,7 +1371,7 @@ const en = {
           'Redirects to localhost:<another port> stay on the server',
           'Login cookies are kept by Davish; the page’s JS cannot read them',
         ],
-        keys: ['⌘R: reload'],
+        keys: [{ command: 'global.refresh' }],
         runs: ['direct-tcpip over SSH, no commands'],
       },
       security: {
@@ -1437,7 +1442,10 @@ const en = {
           'When Deploy opens: reads package.json, pm2 jlist, systemctl show, docker ps (read only)',
         ],
       },
-    } as Record<string, { does: string; actions: string[]; keys: string[]; runs: string[] }>,
+    } as Record<
+      string,
+      { does: string; actions: string[]; keys: (string | { command: string })[]; runs: string[] }
+    >,
   },
   tour: {
     skip: 'Skip',
@@ -1447,7 +1455,10 @@ const en = {
     steps: [
       {
         title: 'Pick a server',
-        body: `Each server is its own workspace. Switch servers here or with ${isMac ? '⌘1…⌘9' : 'Ctrl+1…Ctrl+9'}.`,
+        body: (servers: string) =>
+          servers
+            ? `Each server is its own workspace. Switch servers here or with ${servers}.`
+            : 'Each server is its own workspace. Switch servers here.',
       },
       {
         title: 'Metrics',
@@ -3450,7 +3461,9 @@ const en = {
     keepTitle: 'Save as a command',
     pickPlaceholder: 'Search by name, command or tag',
     pickEmpty: (keys: string) =>
-      `No saved commands yet. Select a command in the Terminal and press ${keys} to save it.`,
+      keys
+        ? `No saved commands yet. Select a command in the Terminal and press ${keys} to save it.`
+        : 'No saved commands yet. Select a command in the Terminal and choose Terminal → Save Selected Command.',
     pickHint: (copy: string) =>
       `↑↓ choose · Enter types it at the prompt, not run · ${copy} copies · Esc closes`,
     fillTitle: (name: string) => `Fill in “${name}”`,

@@ -39,8 +39,11 @@ const fr = {
     ],
     add: 'Ajouter un serveur via SSH…',
     import: 'ou importer depuis ~/.ssh/config ou Ansible',
-    foot: (mod: string) =>
-      `Ajoutez autant de serveurs que vous voulez\u00a0; chacun est un espace de travail (${mod}1…${mod}9). ${mod}K ouvre Spotlight pour trouver apps, services, conteneurs et dossiers.`,
+    foot: (servers: string, spotlight: string) =>
+      `Ajoutez autant de serveurs que vous voulez\u00a0; chacun est un espace de travail${servers && ` (${servers})`}. ` +
+      (spotlight
+        ? `${spotlight} ouvre Spotlight pour trouver apps, services, conteneurs et dossiers.`
+        : 'Spotlight trouve apps, services, conteneurs et dossiers.'),
   },
   widgets: {
     disk: {
@@ -988,7 +991,7 @@ const fr = {
     ram: 'RAM',
     disk: 'Disque',
     network: 'Réseau',
-    search: (key: string) => `Rechercher (${key})`,
+    search: (key: string) => (key ? `Rechercher (${key})` : 'Rechercher'),
     notifications: (n: number) =>
       n > 0 ? `Notifications\u00a0: ${n} ${n < 2 ? 'alerte' : 'alertes'}` : 'Notifications',
     windowControls: 'Fenêtre',
@@ -1102,11 +1105,13 @@ const fr = {
         ],
         keys: [
           '; puis un raccourci : propose les commandes enregistrées, ↑↓ pour choisir, Tab ou Entrée pour taper',
-          `${isMac ? '⌘⇧P' : 'Ctrl+Shift+P'} : insérer une commande enregistrée, ${isMac ? '⌘⇧K' : 'Ctrl+Shift+K'} : enregistrer la sélection comme commande`,
-          `${isMac ? '⌘T' : 'Ctrl+T'}\u00a0: nouvel onglet sur le serveur`,
-          `${isMac ? '⌘⇧W' : 'Ctrl+Shift+W'}\u00a0: fermer l’onglet`,
-          '⌘C / ⌘V\u00a0: copier, coller',
-          'Ctrl+Shift+C / V ou clic droit hors macOS',
+          { command: 'terminal.insertSnippet' },
+          { command: 'terminal.saveSnippet' },
+          { command: 'terminal.newTab' },
+          { command: 'terminal.closeTab' },
+          { command: 'terminal.copy' },
+          { command: 'terminal.paste' },
+          isMac ? '⌘C / ⌘V\u00a0: copier, coller' : 'Clic droit\u00a0: copier, coller',
           `${isMac ? '⌥' : 'Shift'} + glisser\u00a0: sélectionner du texte quand un programme utilise la souris (tmux, vim, htop)`,
         ],
         runs: ['Le shell de connexion de l’utilisateur (comme ssh)'],
@@ -1128,11 +1133,11 @@ const fr = {
         ],
         keys: [
           'Entrée\u00a0: ouvrir',
-          '⌘⌫ / Suppr\u00a0: supprimer',
-          '⌘⌥S\u00a0: rechercher',
-          '⌘⌥L\u00a0: chemin',
-          '⌘⌥P\u00a0: ajouter au bureau',
-          '⌘⇧N\u00a0: nouveau dossier',
+          { command: 'files.delete' },
+          { command: 'files.copyToServer' },
+          { command: 'files.transfers' },
+          { command: 'files.addToDesktop' },
+          { command: 'files.newFolder' },
         ],
         runs: [
           'SFTP pour lire et écrire',
@@ -1212,7 +1217,7 @@ const fr = {
           'Avertit quand le fichier a changé sur le serveur',
           'Enregistre en tant que root via sudo après avoir affiché la commande exacte (propriétaire, permissions et sauvegarde conservés), ou avec sudoedit dans Terminal',
         ],
-        keys: ['⌘S\u00a0: enregistrer', '⌘F\u00a0: rechercher'],
+        keys: [{ command: 'editor.save' }, { command: 'editor.find' }],
         runs: ['SFTP pour lire, écrire un fichier temporaire, puis le renommer'],
       },
       viewer: {
@@ -1235,7 +1240,7 @@ const fr = {
           'Exécuter une commande sur plusieurs serveurs\u00a0: chacun dans son propre onglet de terminal, 4 à la fois au maximum\u00a0; un onglet qui pose une question passe au premier plan. Confirmé avec le nom de chaque serveur et la commande exacte\u00a0; à partir de 3 serveurs, ou pour une commande qui supprime ou arrête quelque chose, il faut saisir le nombre. Mettre à jour les paquets utilise le gestionnaire de paquets de chaque serveur avec sudo -n',
           'Tout connecter\u00a0: les serveurs affichés qui ne sont pas connectés, 4 à la fois, avec Arrêter\u00a0; une nouvelle clé d’hôte, une commande proxy à confirmer ou un mot de passe non enregistré est listé pour vous au lieu d’être demandé',
         ],
-        keys: ['⌘O (Ctrl+O)\u00a0: ouvrir Tous les serveurs'],
+        keys: [{ command: 'global.allServers' }],
         runs: [
           'Pour la carte\u00a0: les sites nginx de ce serveur, ports en écoute, conteneurs et disques, lus à l’ouverture (lecture seule)',
           'La même lecture de /proc que Moniteur, pour chaque serveur connecté, tant que la fenêtre est ouverte',
@@ -1248,7 +1253,7 @@ const fr = {
           'Raccourcis : tapez ;nom dans le Terminal, choisissez dans la liste, puis Tab pour obtenir la commande',
           'Étiquettes pour filtrer ; {{nom}} dans une commande est demandé avant d’être tapé',
           'Saisir une commande dans Terminal sans l’exécuter',
-          'Retrouver les commandes enregistrées dans Spotlight (⌘K)',
+          'Retrouver les commandes enregistrées dans Spotlight',
           'Enregistrer une commande depuis le Journal des commandes',
         ],
         keys: [],
@@ -1410,7 +1415,7 @@ const fr = {
           'Les redirections vers localhost:<un autre port> restent sur le serveur',
           'Les cookies de connexion sont conservés par Davish\u00a0; le JS de la page ne peut pas les lire',
         ],
-        keys: ['⌘R\u00a0: recharger'],
+        keys: [{ command: 'global.refresh' }],
         runs: ['direct-tcpip via SSH, aucune commande'],
       },
       security: {
@@ -1481,7 +1486,10 @@ const fr = {
           'À l’ouverture de Déployer\u00a0: lit package.json, pm2 jlist, systemctl show, docker ps (lecture seule)',
         ],
       },
-    } as Record<string, { does: string; actions: string[]; keys: string[]; runs: string[] }>,
+    } as Record<
+      string,
+      { does: string; actions: string[]; keys: (string | { command: string })[]; runs: string[] }
+    >,
   },
   tour: {
     skip: 'Passer',
@@ -1491,7 +1499,10 @@ const fr = {
     steps: [
       {
         title: 'Choisir un serveur',
-        body: `Chaque serveur a son propre espace de travail. Changez de serveur ici ou avec ${isMac ? '⌘1…⌘9' : 'Ctrl+1…Ctrl+9'}.`,
+        body: (servers: string) =>
+          servers
+            ? `Chaque serveur a son propre espace de travail. Changez de serveur ici ou avec ${servers}.`
+            : 'Chaque serveur a son propre espace de travail. Changez de serveur ici.',
       },
       {
         title: 'Indicateurs',
@@ -3557,7 +3568,9 @@ const fr = {
     keepTitle: 'Enregistrer comme commande',
     pickPlaceholder: 'Chercher par nom, commande ou étiquette',
     pickEmpty: (keys: string) =>
-      `Aucune commande enregistrée. Sélectionnez une commande dans le Terminal et appuyez sur ${keys} pour l’enregistrer.`,
+      keys
+        ? `Aucune commande enregistrée. Sélectionnez une commande dans le Terminal et appuyez sur ${keys} pour l’enregistrer.`
+        : 'Aucune commande enregistrée. Sélectionnez une commande dans le Terminal puis choisissez Terminal → Enregistrer la sélection.',
     pickHint: (copy: string) =>
       `↑↓ choisir · Entrée la tape à l’invite, sans la lancer · ${copy} copie · Échap ferme`,
     fillTitle: (name: string) => `Compléter « ${name} »`,

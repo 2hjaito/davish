@@ -1,12 +1,12 @@
 <script lang="ts">
   import { t } from '../i18n'
+  import { bindings } from '../keys/bindings.svelte'
   import { type ConnState, type Server, servers } from '../stores/servers.svelte'
   import { ui } from '../stores/ui.svelte'
   import { openServers } from '../wm/intents.svelte'
   import Icon from '../ui/Icon.svelte'
   import OsIcon from '../ui/OsIcon.svelte'
   import TagChip from '../ui/TagChip.svelte'
-  import { shortcut } from './platform'
   import Popover from './Popover.svelte'
   import { activeFilter, matchesTag, tagGroups } from './tags'
   import { displayOrder, groupNames, sections } from './groups'
@@ -92,6 +92,7 @@
 {#snippet row(s: Server)}
   {@const i = ordered.indexOf(s)}
   {@const active = s.id === servers.activeId}
+  {@const key = i < 9 ? bindings.label(`servers.select${i + 1}`) : ''}
   <div
     class="row"
     class:dragging={dragging === s.id}
@@ -126,7 +127,7 @@
         </span>
         <span class="sub">{s.user}@{s.host}</span>
       </span>
-      {#if i < 9}<span class="sub key">{shortcut(String(i + 1))}</span>{/if}
+      {#if key}<span class="sub key">{key}</span>{/if}
       <!-- The server's own color, when no tag chip is there to carry it. -->
       {#if s.color && !s.tag}<span class="bar" style:background={s.color}></span>{/if}
     </button>

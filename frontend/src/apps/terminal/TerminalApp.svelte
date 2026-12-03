@@ -583,7 +583,7 @@
     <button
       class="add"
       aria-label={t.terminal.openInFiles}
-      title={t.terminal.openInFiles}
+      title={titled(t.terminal.openInFiles, 'terminal.openInFiles')}
       disabled={!online || activeTab?.local}
       onclick={() => void openInFiles()}
     >

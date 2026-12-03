@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { bindings, titled } from '../../lib/keys/bindings.svelte'
+  import { useCommands } from '../../lib/keys/handlers.svelte'
   import { useAppMenu } from '../../lib/shell/menus.svelte'
   import { untrack } from 'svelte'
 
@@ -302,7 +304,23 @@
     void findRepos()
   }
 
-  useAppMenu(() => [{ label: `${t.git.addFolder}…`, run: () => (editingFolders = true) }], refresh)
+  useAppMenu(
+    () => [
+      {
+        label: `${t.git.addFolder}…`,
+        command: 'git.addFolder',
+        run: () => (editingFolders = true),
+      },
+    ],
+    refresh,
+  )
+
+  // No keys by default; as the clone button and the "+" menu beside it, while enabled.
+  useCommands({
+    'git.clone': { run: () => (cloneMode = 'clone'), when: () => connected },
+    'git.init': { run: () => (cloneMode = 'init'), when: () => connected },
+    'git.setRemote': { run: () => (cloneMode = 'remote'), when: () => connected && !!repo },
+  })
 </script>
 
 <FilterShell
@@ -339,7 +357,7 @@
     <button
       class="tool"
       aria-label={t.git.addFolder}
-      title={t.git.addFolder}
+      title={titled(t.git.addFolder, 'git.addFolder')}
       disabled={!connected}
       onclick={() => (editingFolders = true)}
     >
@@ -348,7 +366,7 @@
     <button
       class="tool"
       aria-label={t.git.clone.title.clone}
-      title={t.git.clone.title.clone}
+      title={titled(t.git.clone.title.clone, 'git.clone')}
       disabled={!connected}
       onclick={() => (cloneMode = 'clone')}
     >
@@ -358,9 +376,15 @@
       tool
       label={t.git.clone.more}
       actions={[
-        { label: t.git.clone.title.init, disabled: !connected, run: () => (cloneMode = 'init') },
+        {
+          label: t.git.clone.title.init,
+          keys: bindings.label('git.init'),
+          disabled: !connected,
+          run: () => (cloneMode = 'init'),
+        },
         {
           label: t.git.clone.title.remote,
+          keys: bindings.label('git.setRemote'),
           disabled: !connected || !repo,
           run: () => (cloneMode = 'remote'),
         },

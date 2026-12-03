@@ -41,8 +41,12 @@ const vi = {
     ],
     add: 'Thêm server qua SSH…',
     import: 'hoặc nhập từ ~/.ssh/config, Ansible',
-    foot: (mod: string) =>
-      `Có thể thêm nhiều server; mỗi server là một workspace (${mod}1…${mod}9). ${mod}K mở Spotlight để tìm app, dịch vụ, container, thư mục.`,
+    /** servers: "⌘1…⌘9", spotlight: "⌘K"; either is '' when it has no keys. */
+    foot: (servers: string, spotlight: string) =>
+      `Có thể thêm nhiều server; mỗi server là một workspace${servers && ` (${servers})`}. ` +
+      (spotlight
+        ? `${spotlight} mở Spotlight để tìm app, dịch vụ, container, thư mục.`
+        : 'Spotlight tìm app, dịch vụ, container, thư mục.'),
   },
   widgets: {
     disk: {
@@ -934,7 +938,8 @@ const vi = {
     ram: 'RAM',
     disk: 'Disk',
     network: 'Mạng',
-    search: (key: string) => `Tìm kiếm (${key})`,
+    /** key is '' when Spotlight has no keys. */
+    search: (key: string) => (key ? `Tìm kiếm (${key})` : 'Tìm kiếm'),
     notifications: (n: number) => (n > 0 ? `Thông báo: ${n} cảnh báo` : 'Thông báo'),
     windowControls: 'Cửa sổ',
     minimize: 'Thu nhỏ',
@@ -1047,11 +1052,14 @@ const vi = {
         ],
         keys: [
           '; rồi tên tắt: gợi ý lệnh hay dùng, ↑↓ chọn, Tab hoặc Enter để gõ',
-          `${isMac ? '⌘⇧P' : 'Ctrl+Shift+P'}: chèn lệnh đã lưu, ${isMac ? '⌘⇧K' : 'Ctrl+Shift+K'}: lưu đoạn đang chọn thành lệnh`,
-          `${isMac ? '⌘T' : 'Ctrl+T'}: tab mới trên server`,
-          `${isMac ? '⌘⇧W' : 'Ctrl+Shift+W'}: đóng tab`,
-          '⌘C / ⌘V: copy, dán',
-          'Ctrl+Shift+C / V hoặc chuột phải ngoài macOS',
+          { command: 'terminal.insertSnippet' },
+          { command: 'terminal.saveSnippet' },
+          { command: 'terminal.newTab' },
+          { command: 'terminal.closeTab' },
+          { command: 'terminal.copy' },
+          { command: 'terminal.paste' },
+          // macOS's own Edit menu copies and pastes; elsewhere the right-click menu does.
+          isMac ? '⌘C / ⌘V: copy, dán' : 'Chuột phải: copy, dán',
           `${isMac ? '⌥' : 'Shift'} + kéo: bôi đen chữ khi một chương trình đang dùng chuột (tmux, vim, htop)`,
         ],
         runs: ['Shell đăng nhập của user (giống ssh)'],
@@ -1073,11 +1081,11 @@ const vi = {
         ],
         keys: [
           'Enter: mở',
-          '⌘⌫ / Delete: xóa',
-          '⌘⌥S: tìm',
-          '⌘⌥L: đường dẫn',
-          '⌘⌥P: thêm vào màn hình chính',
-          '⌘⇧N: thư mục mới',
+          { command: 'files.delete' },
+          { command: 'files.copyToServer' },
+          { command: 'files.transfers' },
+          { command: 'files.addToDesktop' },
+          { command: 'files.newFolder' },
         ],
         runs: [
           'SFTP để đọc, ghi',
@@ -1154,7 +1162,7 @@ const vi = {
           'Báo khi file bị đổi trên server',
           'Lưu bằng quyền root qua sudo sau khi hiện đúng lệnh (giữ owner, quyền và bản sao lưu), hoặc bằng sudoedit trong Terminal',
         ],
-        keys: ['⌘S: lưu', '⌘F: tìm'],
+        keys: [{ command: 'editor.save' }, { command: 'editor.find' }],
         runs: ['SFTP để đọc, ghi file tạm rồi đổi tên'],
       },
       viewer: {
@@ -1177,7 +1185,7 @@ const vi = {
           'Chạy một lệnh trên nhiều server: mỗi server một tab terminal, tối đa 4 server cùng lúc; tab nào hỏi lại thì được đưa lên. Xác nhận kèm đủ tên server và đúng lệnh; từ 3 server trở lên, hoặc lệnh xóa/dừng thứ gì đó, phải gõ số server. Cập nhật package dùng trình quản lý package của từng server với sudo -n',
           'Kết nối tất cả: các server đang hiện mà chưa kết nối, 4 cái một lúc, có nút Dừng; host key mới, lệnh proxy cần xác nhận hay mật khẩu chưa lưu được liệt kê để bạn xử lý chứ không hỏi dồn',
         ],
-        keys: ['⌘O (Ctrl+O): mở Tất cả server'],
+        keys: [{ command: 'global.allServers' }],
         runs: [
           'Cùng cách đọc /proc như Monitor, cho từng server đã kết nối, khi cửa sổ đang mở',
           'Chạy lệnh: đúng lệnh bạn gõ, trên từng server, trong một phiên terminal; mỗi server một dòng trong Nhật ký lệnh. Davish không bao giờ tự nhập mật khẩu sudo cho việc này',
@@ -1189,7 +1197,7 @@ const vi = {
           'Tên tắt: gõ ;tên trong Terminal, chọn trong danh sách rồi Tab để có lệnh',
           'Nhãn để lọc; {{tên}} trong lệnh được hỏi giá trị trước khi gõ',
           'Gõ sẵn lệnh vào Terminal, không tự chạy',
-          'Tìm lệnh đã lưu trong Spotlight (⌘K)',
+          'Tìm lệnh đã lưu trong Spotlight',
           'Lưu một lệnh từ Nhật ký lệnh',
         ],
         keys: [],
@@ -1350,7 +1358,7 @@ const vi = {
           'Redirect tới localhost:<cổng khác> vẫn ở lại server',
           'Cookie đăng nhập do Davish giữ, JS của trang không đọc được',
         ],
-        keys: ['⌘R: tải lại'],
+        keys: [{ command: 'global.refresh' }],
         runs: ['direct-tcpip qua SSH, không chạy lệnh'],
       },
       security: {
@@ -1421,7 +1429,16 @@ const vi = {
           'Khi mở Deploy: đọc package.json, pm2 jlist, systemctl show, docker ps (chỉ đọc)',
         ],
       },
-    } as Record<string, { does: string; actions: string[]; keys: string[]; runs: string[] }>,
+    } as Record<
+      string,
+      {
+        does: string
+        actions: string[]
+        /** { command } shows that command's current keys and name (HelpDialog). */
+        keys: (string | { command: string })[]
+        runs: string[]
+      }
+    >,
   },
   tour: {
     skip: 'Bỏ qua',
@@ -1431,7 +1448,11 @@ const vi = {
     steps: [
       {
         title: 'Chọn server',
-        body: `Mỗi server là một workspace riêng. Đổi server ở đây hoặc bằng ${isMac ? '⌘1…⌘9' : 'Ctrl+1…Ctrl+9'}.`,
+        /** servers: "⌘1…⌘9", or '' when they have no keys. */
+        body: (servers: string) =>
+          servers
+            ? `Mỗi server là một workspace riêng. Đổi server ở đây hoặc bằng ${servers}.`
+            : 'Mỗi server là một workspace riêng. Đổi server ở đây.',
       },
       { title: 'Chỉ số', body: 'CPU, RAM, ổ đĩa và mạng của server đang chọn, cập nhật mỗi giây.' },
       {
@@ -3411,8 +3432,11 @@ const vi = {
     pickTitle: 'Chèn lệnh đã lưu',
     keepTitle: 'Lưu thành lệnh hay dùng',
     pickPlaceholder: 'Tìm theo tên, lệnh hoặc nhãn',
+    /** keys is '' when saving a selection has no keys. */
     pickEmpty: (keys: string) =>
-      `Chưa có lệnh nào. Chọn một lệnh trong Terminal rồi bấm ${keys} để lưu.`,
+      keys
+        ? `Chưa có lệnh nào. Chọn một lệnh trong Terminal rồi bấm ${keys} để lưu.`
+        : 'Chưa có lệnh nào. Chọn một lệnh trong Terminal rồi vào Terminal → Lưu lệnh đang chọn.',
     pickHint: (copy: string) =>
       `↑↓ chọn · Enter gõ vào dòng lệnh, chưa chạy · ${copy} sao chép · Esc đóng`,
     fillTitle: (name: string) => `Điền giá trị cho “${name}”`,

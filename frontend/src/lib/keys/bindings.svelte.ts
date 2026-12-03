@@ -207,3 +207,10 @@ export function titled(label: string, id: string): string {
   const key = bindings.label(id)
   return key ? `${label} (${key})` : label
 }
+
+/** "⌘1…⌘9" from the first and last server's keys, or '' when either has none. */
+export function serverKeys(): string {
+  const first = bindings.label('servers.select1')
+  const last = bindings.label('servers.select9')
+  return first && last ? `${first}…${last}` : ''
+}
