@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete'
-  import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands'
+  import { closeBrackets } from '@codemirror/autocomplete'
+  import { history } from '@codemirror/commands'
   import { bracketMatching, indentOnInput } from '@codemirror/language'
-  import { highlightSelectionMatches, searchKeymap } from '@codemirror/search'
-  import { Compartment, EditorState } from '@codemirror/state'
+  import { highlightSelectionMatches, openSearchPanel } from '@codemirror/search'
+  import { Compartment, EditorState, Prec } from '@codemirror/state'
   import {
     drawSelection,
     EditorView,
@@ -14,7 +14,9 @@
   import { onMount, untrack } from 'svelte'
 
   import { t } from '../../lib/i18n'
+  import { resolveCommand } from '../../lib/keys/handlers.svelte'
   import { settings } from '../../lib/stores/settings.svelte'
+  import { editorKeymap } from './keymap'
   import type { LanguageId } from './languages'
   import { gutterExtension, indentExtension, whitespaceExtension, wrapExtension } from './options'
   import { highlighting, languageSupport } from './syntax'
@@ -28,11 +30,9 @@
     line?: number
     /** Called on every edit and cursor move. */
     onchange?: (info: { text: () => string; line: number; col: number; edited: boolean }) => void
-    /** ⌘S / Ctrl+S. */
-    onsave?: () => void
   }
 
-  let { doc, language, readOnly = false, line, onchange, onsave }: Props = $props()
+  let { doc, language, readOnly = false, line, onchange }: Props = $props()
 
   let host: HTMLDivElement
   let view: EditorView | undefined
@@ -119,15 +119,22 @@
           closeBrackets(),
           highlightActiveLine(),
           highlightSelectionMatches(),
-          // Before the defaults, so the browser never sees ⌘S.
-          keymap.of([{ key: 'Mod-s', preventDefault: true, run: () => (onsave?.(), true) }]),
-          keymap.of([
-            ...closeBracketsKeymap,
-            ...defaultKeymap,
-            ...searchKeymap,
-            ...historyKeymap,
-            indentWithTab,
-          ]),
+          // The Editor's commands (Save, Find) run here, before CodeMirror's
+          // keys and the browser's. Any other key goes to CodeMirror's keymap;
+          // what it handles is prevented, so Desktop's dispatcher leaves it
+          // alone, and what it does not reaches Global commands there.
+          Prec.highest(
+            EditorView.domEventHandlers({
+              keydown: (e) => {
+                const r = resolveCommand(e)
+                if (r?.command.group !== 'editor') return false
+                e.preventDefault()
+                r.run()
+                return true
+              },
+            }),
+          ),
+          keymap.of(editorKeymap),
           highlighting,
           theme,
           lang.of(languageSupport(untrack(() => language))),
@@ -200,6 +207,11 @@
 
   export function focus() {
     view?.focus()
+  }
+
+  /** Opens the search panel, or selects its field when it is open. */
+  export function find() {
+    if (view) openSearchPanel(view)
   }
 </script>
 
