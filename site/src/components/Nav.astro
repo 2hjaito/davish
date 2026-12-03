@@ -9,8 +9,13 @@ import Icon from './Icon.astro'
 
 interface Props {
   locale: Locale
+  /** This page under the locale's root ("changelog/"), so switching language stays on it. */
+  suffix?: string
+  /** The languages this page is written in; another one leads to that language's home. */
+  langs?: Locale[]
 }
-const { locale } = Astro.props
+const { locale, suffix = '', langs } = Astro.props
+const pathIn = (l: (typeof locales)[number]) => (!langs || langs.includes(l.id) ? l.path + suffix : l.path)
 const t = dicts[locale]
 const s = await stats()
 const here = locales.find((l) => l.id === locale)!
@@ -43,7 +48,7 @@ const fmt = new Intl.NumberFormat(t.lang)
         {
           locales.map((l) => (
             <li>
-              <a href={l.path} hreflang={l.hreflang} aria-current={l.id === locale ? 'page' : undefined}>
+              <a href={pathIn(l)} hreflang={l.hreflang} aria-current={l.id === locale ? 'page' : undefined}>
                 <Flag id={l.id} />
                 {l.name}
               </a>
