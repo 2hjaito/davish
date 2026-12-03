@@ -1,7 +1,9 @@
 // Which keys may be bound to a command.
+import type { CommandDef } from './commands'
 import { PUNCTUATION, formatKey, parseKey, type OS } from './keys'
 
-export type Refusal = 'platform' | 'typing' | 'navigation' | 'reserved'
+/** Why a key cannot be bound. 'shell' is a command's own (whyNotFor); the rest are any key's. */
+export type Refusal = 'platform' | 'typing' | 'navigation' | 'reserved' | 'shell'
 
 const ZOOM = ['ctrl+0', 'ctrl+shift+0', 'ctrl+=', 'ctrl+-']
 const ZOOM_PLUS = ['ctrl+plus']
@@ -61,6 +63,20 @@ export function whyNot(key: string, os: OS): Refusal | null {
   const bare = !c.cmd && !c.ctrl && !c.alt
   if (bare && NAVIGATION.includes(c.key)) return 'navigation'
   if (isTypeable(c.key) && !c.cmd && !c.ctrl && (os === 'mac' || !c.alt)) return 'typing'
+  return null
+}
+
+/**
+ * Why key cannot be bound to c on os, or null when it may be. Inside a
+ * terminal, a key without ⌘, Ctrl or Alt always goes to the shell, so a
+ * Terminal command never gets one: its label would show keys that do
+ * nothing there.
+ */
+export function whyNotFor(c: Pick<CommandDef, 'group'>, key: string, os: OS): Refusal | null {
+  const refusal = whyNot(key, os)
+  if (refusal) return refusal
+  const k = parseKey(key)
+  if (k && c.group === 'terminal' && !k.cmd && !k.ctrl && !k.alt) return 'shell'
   return null
 }
 

@@ -4,9 +4,9 @@ import { dockApps } from '../../apps/registry'
 import { t } from '../i18n'
 import { widgetDefs } from '../widgets/registry'
 import { WIDGET_KINDS } from '../widgets/kinds'
-import { COMMANDS, commandById, defaultsFor } from './commands'
+import { availableOn, COMMANDS, commandById, defaultsFor } from './commands'
 import { formatKey, parseKey, type OS } from './keys'
-import { whyNot } from './rules'
+import { whyNotFor } from './rules'
 
 const OSES: OS[] = ['mac', 'windows', 'linux']
 
@@ -99,7 +99,7 @@ describe('COMMANDS', () => {
     for (const os of OSES)
       for (const c of COMMANDS)
         for (const key of defaultsFor(c, os))
-          expect(whyNot(key, os), `${os} ${c.id} ${key}`).toBeNull()
+          expect(whyNotFor(c, key, os), `${os} ${c.id} ${key}`).toBeNull()
   })
 
   it('writes defaults as key strings in their one spelling', () => {
@@ -154,6 +154,19 @@ describe('COMMANDS', () => {
         'files.openTerminal',
       ].sort(),
     )
+  })
+
+  it('has Terminal copy and paste only off macOS, where the Edit menu has none', () => {
+    const only = COMMANDS.filter((c) => c.platforms).map((c) => [c.id, c.platforms])
+    expect(only).toEqual([
+      ['terminal.copy', ['windows', 'linux']],
+      ['terminal.paste', ['windows', 'linux']],
+    ])
+    const copy = commandById('terminal.copy')!
+    expect(availableOn(copy, 'mac')).toBe(false)
+    expect(availableOn(copy, 'windows')).toBe(true)
+    expect(availableOn(copy, 'linux')).toBe(true)
+    expect(availableOn(commandById('terminal.newTab')!, 'mac')).toBe(true)
   })
 
   it('ties copy and paste to the terminal view', () => {

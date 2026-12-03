@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { formatKey, parseKey, type OS } from './keys'
-import { RESERVED, EDITS_TEXT, editsText, whyNot } from './rules'
+import { commandById } from './commands'
+import { RESERVED, EDITS_TEXT, editsText, whyNot, whyNotFor } from './rules'
 
 describe('whyNot', () => {
   it('refuses cmd off macOS as platform', () => {
@@ -51,6 +52,31 @@ describe('whyNot', () => {
 
   it('reserves Alt+F4 on Linux too', () => {
     expect(whyNot('alt+f4', 'linux')).toBe('reserved')
+  })
+})
+
+describe('whyNotFor', () => {
+  const newTab = commandById('terminal.newTab')!
+  const rename = commandById('files.rename')!
+
+  it('refuses keys without ⌘, Ctrl or Alt for Terminal commands: they go to the shell', () => {
+    expect(whyNotFor(newTab, 'f5', 'mac')).toBe('shell')
+    expect(whyNotFor(newTab, 'shift+f5', 'windows')).toBe('shell')
+    expect(whyNotFor(newTab, 'delete', 'linux')).toBe('shell')
+  })
+
+  it('lets Terminal commands have keys with ⌘, Ctrl or Alt', () => {
+    expect(whyNotFor(newTab, 'cmd+n', 'mac')).toBeNull()
+    expect(whyNotFor(newTab, 'ctrl+n', 'mac')).toBeNull()
+    expect(whyNotFor(newTab, 'ctrl+alt+n', 'windows')).toBeNull()
+    expect(whyNotFor(newTab, 'alt+f5', 'linux')).toBeNull()
+  })
+
+  it("says first what whyNot says, and lets other apps' commands have bare keys", () => {
+    expect(whyNotFor(newTab, 'a', 'mac')).toBe('typing')
+    expect(whyNotFor(newTab, 'cmd+q', 'mac')).toBe('reserved')
+    expect(whyNotFor(rename, 'f5', 'mac')).toBeNull()
+    expect(whyNotFor(rename, 'a', 'mac')).toBe('typing')
   })
 })
 

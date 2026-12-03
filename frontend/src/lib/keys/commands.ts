@@ -20,6 +20,8 @@ export interface CommandDef {
   whileTyping?: boolean
   /** 'terminal': acts on the focused terminal view, in any window. Default 'window'. */
   scope?: 'window' | 'terminal'
+  /** The OSes that have it; every one when left out. */
+  platforms?: OS[]
 }
 
 type Defaults = CommandDef['defaults']
@@ -34,7 +36,7 @@ const cmd = (
   group: Group,
   label: () => string,
   defaults = none(),
-  more: Pick<CommandDef, 'whileTyping' | 'scope'> = {},
+  more: Pick<CommandDef, 'whileTyping' | 'scope' | 'platforms'> = {},
 ): CommandDef => ({ id, group, label, defaults, ...more })
 
 const global = (name: string, label: () => string, defaults?: Defaults) =>
@@ -105,6 +107,8 @@ const SERVICE_ACTIONS = [
 
 const SERVER_SLOTS = [1, 2, 3, 4, 5, 6, 7, 8, 9]
 
+const OFF_MAC: OS[] = ['windows', 'linux']
+
 export const COMMANDS: readonly CommandDef[] = [
   // File
   global('addServer', () => t.menu.addServer),
@@ -167,20 +171,21 @@ export const COMMANDS: readonly CommandDef[] = [
   cmd('terminal.closeTab', 'terminal', () => t.terminal.closeTab, mod('shift+w')),
   cmd('terminal.insertSnippet', 'terminal', () => t.snippets.pickMenu, mod('shift+p')),
   cmd('terminal.saveSnippet', 'terminal', () => t.snippets.keepMenu, mod('shift+k')),
-  // On macOS the native Edit menu copies and pastes with ⌘C and ⌘V.
+  // On macOS the native Edit menu copies and pastes with ⌘C and ⌘V, so
+  // there are no such commands there.
   cmd(
     'terminal.copy',
     'terminal',
     () => t.terminal.copy,
     { mac: [], other: ['ctrl+shift+c'] },
-    { scope: 'terminal' },
+    { scope: 'terminal', platforms: OFF_MAC },
   ),
   cmd(
     'terminal.paste',
     'terminal',
     () => t.terminal.paste,
     { mac: [], other: ['ctrl+shift+v'] },
-    { scope: 'terminal' },
+    { scope: 'terminal', platforms: OFF_MAC },
   ),
   cmd('terminal.openInFiles', 'terminal', () => t.terminal.openInFiles),
 
@@ -231,6 +236,11 @@ const BY_ID = new Map(COMMANDS.map((c) => [c.id, c]))
 
 export function commandById(id: string): CommandDef | undefined {
   return BY_ID.get(id)
+}
+
+/** True when os has c: Settings lists it and keybindings.json may name it. */
+export function availableOn(c: CommandDef, os: OS): boolean {
+  return !c.platforms || c.platforms.includes(os)
 }
 
 /** c's default keys on os: macOS has its own, Windows and Linux share theirs. */

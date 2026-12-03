@@ -1057,6 +1057,55 @@ const es = {
       newServerTab: 'Nueva pestaña en el servidor',
       copyToServer: 'Copiar a otro servidor',
     },
+    search: 'Buscar comandos',
+    byKeys: 'Buscar pulsando teclas',
+    pressKeys: 'Pulsa unas teclas…',
+    noMatch: 'No se encontraron comandos',
+    global: 'Global',
+    terminalNote:
+      'Mientras escribes en el terminal, solo funcionan los atajos de Terminal; las demás teclas van al shell.',
+    editorNote: 'En Editor, el editor puede usar estas teclas por sí mismo.',
+    change: (command: string) => `Cambiar las teclas de ${command}`,
+    unbound: 'Sin teclas',
+    record: 'Pulsa las nuevas teclas…',
+    keep: 'Conservar',
+    cancel: 'Cancelar',
+    remove: 'Quitar',
+    alsoUsedBy: (command: string) => `También las usa ${command}. «Conservar» las mueve aquí.`,
+    takesPlaceOf: (command: string, app: string) => `Sustituye a ${command} en ${app}`,
+    givesWay: (command: string, app: string) =>
+      `En ${app}, estas teclas ejecutan ${command} en su lugar`,
+    changed: 'Cambiado',
+    reset: 'Restablecer el valor predeterminado',
+    resetAll: 'Restablecer todo',
+    resetAllTitle: '¿Restablecer todos los atajos?',
+    resetAllBody:
+      'Cada comando vuelve a sus teclas predeterminadas y keybindings.json se vacía, incluidas las entradas escritas a mano.',
+    show: 'Mostrar keybindings.json',
+    appOnly: 'Solo en la app de Davish',
+    syntax: (line: number, column: number) =>
+      `keybindings.json tiene un error en la línea ${line}, columna ${column}`,
+    syntaxHint:
+      'Hasta que se corrija, siguen los atajos que funcionaron por última vez y no se pueden cambiar aquí. «Restablecer todo» vacía el archivo.',
+    skipped: 'Entradas omitidas en keybindings.json',
+    entry: (n: number) => `Entrada ${n}`,
+    reasons: {
+      unknownCommand: 'Davish no tiene este comando en este equipo',
+      badKey: 'No es una tecla que Davish sepa leer',
+      platform: 'Los atajos no pueden usar la tecla Windows ni Super',
+      typing: isMac
+        ? 'Esta tecla escribe texto: añade ⌘ o ⌃'
+        : 'Esta tecla escribe texto: añade Ctrl o Alt',
+      navigation: isMac
+        ? 'Esta tecla sirve para moverse por listas y campos: añade ⌘, ⌃ o ⌥'
+        : 'Esta tecla sirve para moverse por listas y campos: añade Ctrl o Alt',
+      reserved: isMac
+        ? 'macOS o la edición de texto ya usa esta tecla'
+        : 'El sistema o la edición de texto ya usa esta tecla',
+      shell: isMac
+        ? 'En el terminal, esta tecla va al shell: añade ⌘, ⌃ o ⌥'
+        : 'En el terminal, esta tecla va al shell: añade Ctrl o Alt',
+    },
   },
   help: {
     button: 'Ayuda de esta app',
@@ -2394,6 +2443,7 @@ const es = {
   },
   settings: {
     general: 'General',
+    keyboard: 'Teclado',
     security: 'Seguridad',
     account: 'Cuenta',
     accountHint: 'Perfil, bloqueo de la app',

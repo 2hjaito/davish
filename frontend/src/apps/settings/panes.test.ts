@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import { PANES, searchPanes } from './panes'
+import { loadLang } from '../../lib/i18n'
+import { fold, PANES, searchPanes } from './panes'
 
 describe('searchPanes', () => {
   it('lists every pane for an empty query', () => {
@@ -24,6 +25,7 @@ describe('searchPanes', () => {
   it('ignores case and Vietnamese accents', () => {
     expect(searchPanes('BAO MAT')).toContain('security')
     expect(searchPanes('dock')).toContain('dock')
+    expect(fold('Đóng đi')).toBe('dong di')
   })
 
   it('puts the account first and Davish last, with the lock under the account', () => {
@@ -33,7 +35,22 @@ describe('searchPanes', () => {
     expect(searchPanes('kiểm tra ngay')).toEqual(['about'])
   })
 
+  it('has a Keyboard pane after General, found by its name', () => {
+    expect(PANES.indexOf('keyboard')).toBe(PANES.indexOf('general') + 1)
+    expect(searchPanes('bàn phím')).toEqual(['keyboard'])
+    expect(searchPanes('keybindings.json')).toEqual(['keyboard'])
+  })
+
   it('finds nothing for unknown words', () => {
     expect(searchPanes('zzzz')).toEqual([])
+  })
+})
+
+describe('searchPanes in English', () => {
+  beforeAll(() => loadLang('en'))
+  afterAll(() => loadLang('vi'))
+
+  it('finds the Keyboard pane by its name', () => {
+    expect(searchPanes('keyboard')).toEqual(['keyboard'])
   })
 })

@@ -1018,6 +1018,56 @@ const vi = {
       newServerTab: 'Tab mới trên server',
       copyToServer: 'Copy sang server khác',
     },
+    search: 'Tìm lệnh',
+    byKeys: 'Tìm bằng cách bấm phím',
+    pressKeys: 'Bấm tổ hợp phím…',
+    noMatch: 'Không có lệnh nào',
+    global: 'Toàn app',
+    terminalNote:
+      'Khi đang gõ trong terminal, chỉ phím tắt của Terminal có tác dụng; các phím khác đi vào shell.',
+    editorNote: 'Trong Editor, trình soạn thảo có thể tự dùng các phím này.',
+    change: (command: string) => `Đổi phím của ${command}`,
+    unbound: 'Chưa có phím',
+    record: 'Bấm phím mới…',
+    keep: 'Giữ',
+    cancel: 'Hủy',
+    remove: 'Bỏ phím',
+    alsoUsedBy: (command: string) =>
+      `${command} cũng đang dùng phím này. Bấm Giữ để chuyển phím sang đây.`,
+    takesPlaceOf: (command: string, app: string) => `Thay cho ${command} trong ${app}`,
+    givesWay: (command: string, app: string) => `Trong ${app}, phím này chạy ${command}`,
+    changed: 'Đã đổi',
+    reset: 'Về phím mặc định',
+    resetAll: 'Đặt lại tất cả',
+    resetAllTitle: 'Đặt lại mọi phím tắt?',
+    resetAllBody:
+      'Mọi lệnh trở về phím mặc định và keybindings.json bị làm trống, kể cả những mục bạn tự viết.',
+    show: 'Hiện keybindings.json',
+    appOnly: 'Chỉ có trong app Davish',
+    syntax: (line: number, column: number) =>
+      `keybindings.json bị lỗi ở dòng ${line}, cột ${column}`,
+    syntaxHint:
+      'Khi chưa sửa, các phím tắt dùng được lần cuối vẫn giữ nguyên và không đổi được ở đây. Đặt lại tất cả sẽ làm trống file.',
+    skipped: 'Mục bị bỏ qua trong keybindings.json',
+    entry: (n: number) => `Mục ${n}`,
+    /** Why a key or an entry of keybindings.json cannot be used. */
+    reasons: {
+      unknownCommand: 'Davish trên máy này không có lệnh này',
+      badKey: 'Không đọc được phím này',
+      platform: 'Phím tắt không dùng được phím Windows hay Super',
+      typing: isMac
+        ? 'Phím này gõ ra chữ: thêm ⌘ hoặc ⌃'
+        : 'Phím này gõ ra chữ: thêm Ctrl hoặc Alt',
+      navigation: isMac
+        ? 'Phím này để di chuyển trong danh sách và ô nhập: thêm ⌘, ⌃ hoặc ⌥'
+        : 'Phím này để di chuyển trong danh sách và ô nhập: thêm Ctrl hoặc Alt',
+      reserved: isMac
+        ? 'macOS hoặc việc sửa chữ đã giữ phím này'
+        : 'Hệ thống hoặc việc sửa chữ đã giữ phím này',
+      shell: isMac
+        ? 'Trong terminal, phím này đi vào shell: thêm ⌘, ⌃ hoặc ⌥'
+        : 'Trong terminal, phím này đi vào shell: thêm Ctrl hoặc Alt',
+    },
   },
   help: {
     button: 'Trợ giúp app này',
@@ -2334,6 +2384,7 @@ const vi = {
   },
   settings: {
     general: 'Chung',
+    keyboard: 'Bàn phím',
     security: 'Bảo mật',
     account: 'Tài khoản',
     accountHint: 'Hồ sơ, khóa app',

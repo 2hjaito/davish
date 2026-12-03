@@ -1071,6 +1071,56 @@ const de = {
       newServerTab: 'Neuer Tab auf dem Server',
       copyToServer: 'Auf einen anderen Server kopieren',
     },
+    search: 'Befehle suchen',
+    byKeys: 'Durch Drücken der Tasten suchen',
+    pressKeys: 'Tasten drücken…',
+    noMatch: 'Keine Befehle gefunden',
+    global: 'Global',
+    terminalNote:
+      'Beim Tippen im Terminal wirken nur die Kürzel des Terminals; andere Tasten gehen an die Shell.',
+    editorNote: 'Im Editor kann der Editor diese Tasten selbst verwenden.',
+    change: (command: string) => `Tasten für ${command} ändern`,
+    unbound: 'Keine Tasten',
+    record: 'Neue Tasten drücken…',
+    keep: 'Behalten',
+    cancel: 'Abbrechen',
+    remove: 'Entfernen',
+    alsoUsedBy: (command: string) =>
+      `Auch belegt von ${command}. „Behalten“ verschiebt die Tasten hierher.`,
+    takesPlaceOf: (command: string, app: string) => `Ersetzt ${command} in ${app}`,
+    givesWay: (command: string, app: string) =>
+      `In ${app} führen diese Tasten stattdessen ${command} aus`,
+    changed: 'Geändert',
+    reset: 'Auf Standard zurücksetzen',
+    resetAll: 'Alle zurücksetzen',
+    resetAllTitle: 'Alle Tastenkürzel zurücksetzen?',
+    resetAllBody:
+      'Jeder Befehl erhält wieder seine Standardtasten, und keybindings.json wird geleert, auch von Hand geschriebene Einträge.',
+    show: 'keybindings.json zeigen',
+    appOnly: 'Nur in der Davish-App',
+    syntax: (line: number, column: number) =>
+      `keybindings.json hat einen Fehler in Zeile ${line}, Spalte ${column}`,
+    syntaxHint:
+      'Bis er behoben ist, bleiben die zuletzt funktionierenden Kürzel aktiv und lassen sich hier nicht ändern. „Alle zurücksetzen“ leert die Datei.',
+    skipped: 'Übersprungene Einträge in keybindings.json',
+    entry: (n: number) => `Eintrag ${n}`,
+    reasons: {
+      unknownCommand: 'Diesen Befehl hat Davish auf diesem Computer nicht',
+      badKey: 'Keine Taste, die Davish lesen kann',
+      platform: 'Kürzel können die Windows- oder Super-Taste nicht verwenden',
+      typing: isMac
+        ? 'Diese Taste tippt Text: ⌘ oder ⌃ dazunehmen'
+        : 'Diese Taste tippt Text: Ctrl oder Alt dazunehmen',
+      navigation: isMac
+        ? 'Diese Taste bewegt durch Listen und Felder: ⌘, ⌃ oder ⌥ dazunehmen'
+        : 'Diese Taste bewegt durch Listen und Felder: Ctrl oder Alt dazunehmen',
+      reserved: isMac
+        ? 'macOS oder die Textbearbeitung belegt diese Taste'
+        : 'Das System oder die Textbearbeitung belegt diese Taste',
+      shell: isMac
+        ? 'Im Terminal geht diese Taste an die Shell: ⌘, ⌃ oder ⌥ dazunehmen'
+        : 'Im Terminal geht diese Taste an die Shell: Ctrl oder Alt dazunehmen',
+    },
   },
   help: {
     button: 'Hilfe zu dieser App',
@@ -2424,6 +2474,7 @@ const de = {
   },
   settings: {
     general: 'Allgemein',
+    keyboard: 'Tastatur',
     security: 'Sicherheit',
     account: 'Account',
     accountHint: 'Profil, App-Sperre',
