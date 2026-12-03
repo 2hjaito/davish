@@ -102,11 +102,12 @@
   {#if updates.phase === 'checking'}
     <p>{u.checking}</p>
   {:else if updates.phase === 'ready'}
-    <p>{u.ready(latest?.version ?? '')}</p>
+    <p>{st?.move ? u.readyMove(latest?.version ?? '') : u.ready(latest?.version ?? '')}</p>
   {:else if st?.available && latest}
     <p class="lead">{u.newer(latest.version, st.current)}</p>
     {#if notes}<pre class="notes">{notes}</pre>{/if}
     {#if !latest.signed}<p class="hint">{u.unsigned}</p>{/if}
+    {#if st.move && latest.signed}<p class="hint">{u.move(st.move.from, st.move.to)}</p>{/if}
     {#if busy}
       <div class="bar" role="progressbar" aria-valuenow={Math.round(updates.progress * 100)}>
         <span style:width="{updates.progress * 100}%"></span>

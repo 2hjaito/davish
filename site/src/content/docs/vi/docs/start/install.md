@@ -32,7 +32,7 @@ Hoặc chạy `xattr -dr com.apple.quarantine` trên file đã tải.
 
 ## Windows
 
-Windows 10 trở lên, 64-bit. Chạy `Davish-…-windows-amd64-setup.exe`, hoặc `Davish-…-windows-arm64-setup.exe` trên máy ARM (Snapdragon); bộ cài tự cài WebView2 runtime nếu máy chưa có. SmartScreen có thể cảnh báo nhà phát hành không xác định: chọn **More info → Run anyway**.
+Windows 10 trở lên, 64-bit. Chạy `Davish-…-windows-amd64-setup.exe`, hoặc `Davish-…-windows-arm64-setup.exe` trên máy ARM (Snapdragon); bộ cài đặt Davish cho riêng bạn vào `%LOCALAPPDATA%\Programs\Davish`, không cần quyền admin, nhờ vậy app tự cập nhật được, và tự cài WebView2 runtime nếu máy chưa có. SmartScreen có thể cảnh báo nhà phát hành không xác định: chọn **More info → Run anyway**.
 
 File `.zip` là bản portable: giải nén rồi chạy `Davish.exe`, không cần cài.
 

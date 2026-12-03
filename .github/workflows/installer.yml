@@ -1,0 +1,104 @@
+name: installer
+
+# The Windows installer for real (ADR 0040, #409): it installs Davish for the
+# current user, and moves a copy an older installer put in Program Files,
+# uninstalling it, the way the update from inside Davish runs it.
+on:
+  pull_request:
+    paths:
+      - build/windows/installer/**
+      - internal/update/**
+      - .github/workflows/installer.yml
+  push:
+    branches: [main]
+    paths:
+      - build/windows/installer/**
+      - internal/update/**
+      - .github/workflows/installer.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Wails and NSIS
+        run: |
+          go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.0
+          if (-not (Get-Command makensis -ErrorAction SilentlyContinue)) { choco install nsis -y --no-progress }
+          "C:/Program Files (x86)/NSIS" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+
+      - name: Build the per-user installer
+        run: |
+          cd frontend; npm ci; cd ..
+          wails build -trimpath -nsis -platform windows/amd64
+          Copy-Item build/bin/Davish-amd64-installer.exe $env:RUNNER_TEMP/new-setup.exe
+
+      # The same script, built the way releases up to 1.15 were: for all users
+      # in Program Files, with admin rights.
+      - name: Build the old all-users installer
+        run: |
+          cd build/windows/installer
+          makensis -DWAILS_INSTALL_SCOPE=machine -DARG_WAILS_AMD64_BINARY=..\..\bin\Davish.exe project.nsi
+          Copy-Item ..\..\bin\Davish-amd64-installer.exe $env:RUNNER_TEMP/old-setup.exe
+
+      - name: Install the old copy
+        run: |
+          Start-Process -Wait "$env:RUNNER_TEMP/old-setup.exe" -ArgumentList '/S'
+          $old = 'C:\Program Files\Tran Huu Dang\Davish'
+          if (-not (Test-Path "$old\Davish.exe")) { throw "old copy not installed in $old" }
+          $key = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Tran Huu DangDavish'
+          if (-not (Test-Path $key)) { throw 'old copy not registered' }
+          # What must survive the move: the user's servers, logs and the
+          # WebView2 profile (settings), as Davish keeps them.
+          foreach ($d in "$env:APPDATA\davish", "$env:LOCALAPPDATA\davish\logs", "$env:APPDATA\Davish.exe") {
+            New-Item -ItemType Directory -Force $d | Out-Null
+            Set-Content "$d\keep.txt" 'keep'
+          }
+
+      - name: Update the way Davish runs the installer
+        run: |
+          Start-Process -Wait "$env:RUNNER_TEMP/new-setup.exe" -ArgumentList '/S','/UPDATE'
+          $new = Join-Path $env:LOCALAPPDATA 'Programs\Davish\Davish.exe'
+          if (-not (Test-Path $new)) { throw "new copy not installed at $new" }
+          # The old uninstaller runs on its own after the installer exits.
+          $old = 'C:\Program Files\Tran Huu Dang\Davish'
+          for ($i = 0; $i -lt 60 -and (Test-Path "$old\Davish.exe"); $i++) { Start-Sleep -Milliseconds 500 }
+          if (Test-Path "$old\Davish.exe") { throw "old copy still in $old" }
+          if (Test-Path 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Tran Huu DangDavish') { throw 'old registration left' }
+          $user = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Tran Huu DangDavish'
+          if ($user.DisplayIcon -ne $new) { throw "registered at $($user.DisplayIcon)" }
+          # /UPDATE starts the new Davish, without admin rights.
+          $p = $null
+          for ($i = 0; $i -lt 20 -and -not $p; $i++) { Start-Sleep -Milliseconds 500; $p = Get-Process Davish -ErrorAction SilentlyContinue }
+          if (-not $p) { throw 'the new Davish did not start' }
+          if ($p.Path -ne $new) { throw "started $($p.Path)" }
+          $p | Stop-Process -Force
+          foreach ($d in "$env:APPDATA\davish", "$env:LOCALAPPDATA\davish\logs", "$env:APPDATA\Davish.exe") {
+            if ((Get-Content "$d\keep.txt" -ErrorAction SilentlyContinue) -ne 'keep') { throw "user data lost in $d" }
+          }
+
+      - name: Uninstall the new copy
+        run: |
+          $dir = Join-Path $env:LOCALAPPDATA 'Programs\Davish'
+          Start-Process -Wait "$dir\uninstall.exe" -ArgumentList '/S'
+          for ($i = 0; $i -lt 60 -and (Test-Path "$dir\Davish.exe"); $i++) { Start-Sleep -Milliseconds 500 }
+          if (Test-Path "$dir\Davish.exe") { throw 'not uninstalled' }

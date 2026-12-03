@@ -1465,6 +1465,10 @@ const en = {
     show: 'Show',
     newer: (v: string, cur: string) => `Davish ${v} is out (you have ${cur}).`,
     upToDate: (cur: string) => `You have the latest version (${cur}).`,
+    move: (from: string, to: string) =>
+      `Davish moves to ${to}, installed for you only, so it can update itself from now on. The copy in ${from} is then uninstalled: Windows asks for permission once. Your servers, keys and settings stay.`,
+    readyMove: (v: string) =>
+      `Davish ${v} is downloaded. Restart runs its installer, which moves Davish and asks Windows for permission to remove the old copy.`,
     unsigned: 'This release is not signed for self-update; open the release page to download it.',
     downloading: (pct: number) => `Downloading and checking the signature… ${pct}%`,
     ready: (v: string) =>
