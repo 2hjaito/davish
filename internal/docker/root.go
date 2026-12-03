@@ -26,7 +26,7 @@ func (s *Service) UseRoot(r Root) { s.root = r }
 // own errors, such as SUDO_PASSWORD_REQUIRED, reach the UI to ask.
 func (s *Service) exec(ctx context.Context, serverID string, cmd shellx.Command) (audit.Result, error) {
 	res, err := s.run.Run(ctx, serverID, app, cmd)
-	if err != nil || s.root == nil || !socketDenied(res) {
+	if err != nil || s.root == nil || !SocketDenied(res) {
 		return res, err
 	}
 	rres, rerr := s.root.Run(ctx, serverID, app, cmd.String(), nil)
@@ -36,8 +36,8 @@ func (s *Service) exec(ctx context.Context, serverID string, cmd shellx.Command)
 	return rres, rerr
 }
 
-// socketDenied tells a user outside the docker group: the socket is root's.
-func socketDenied(res audit.Result) bool {
+// SocketDenied tells a user outside the docker group: the socket is root's.
+func SocketDenied(res audit.Result) bool {
 	msg := string(res.Stderr)
 	return res.Exit != 0 && strings.Contains(msg, "permission denied") && strings.Contains(msg, "docker")
 }

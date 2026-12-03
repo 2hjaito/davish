@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { AppId } from '../../apps/types'
+  import { brandMarks } from './brandIcons.svelte'
   import Icon from './Icon.svelte'
 
   interface Props {
@@ -19,6 +20,12 @@
   // replaces the plain square drawn until then.
   const drawViewer = (g: SVGGElement) =>
     void import('../../apps/viewer/icon').then((m) => (g.innerHTML = m.viewerIcon(uid)))
+
+  // The Ollama mark is too large for the first screen (brandIcons); it loads
+  // with the first tile that shows it, on its background drawn until then.
+  $effect(() => {
+    if (id === 'ollama') brandMarks.load()
+  })
 </script>
 
 <!--
@@ -148,6 +155,20 @@
     <g transform="translate(13 13)" style:color="#f05032">
       <Icon name="brandGit" size={38} />
     </g>
+  {:else if id === 'ollama'}
+    <!-- Third-party tool: its official mark, unmodified, in its brand color (ADR 0003). -->
+    <defs>
+      <linearGradient id={ref('bg')} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffffff" />
+        <stop offset="1" stop-color="#ececec" />
+      </linearGradient>
+    </defs>
+    <rect width="64" height="64" fill={url('bg')} />
+    {#if brandMarks.defs}
+      <g transform="translate(14 12)" style:color="#000000">
+        <Icon def={brandMarks.defs.ollama} size={36} />
+      </g>
+    {/if}
   {:else if id === 'ports'}
     <defs>
       <linearGradient id={ref('bg')} x1="0" y1="0" x2="0" y2="1">

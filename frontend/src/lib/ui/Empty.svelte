@@ -1,9 +1,10 @@
 <script lang="ts">
   import Icon from './Icon.svelte'
-  import type { IconName } from './icons'
+  import type { IconDef, IconName } from './icons'
 
   interface Props {
-    icon: IconName
+    /** A built-in icon, or a mark from another generated set (brandIcons). */
+    icon: IconName | IconDef
     title: string
     hint?: string
   }
@@ -12,7 +13,11 @@
 </script>
 
 <div class="empty">
-  <Icon name={icon} size={28} strokeWidth={1.6} />
+  {#if typeof icon === 'string'}
+    <Icon name={icon} size={28} strokeWidth={1.6} />
+  {:else}
+    <Icon def={icon} size={28} strokeWidth={1.6} />
+  {/if}
   <strong>{title}</strong>
   {#if hint}<span>{hint}</span>{/if}
 </div>

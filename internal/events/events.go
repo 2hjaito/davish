@@ -20,4 +20,6 @@ const (
 	LockState         = "lock:state"
 	TunnelChanged     = "tunnel:changed"
 	UpdateProgress    = "update:progress"
+	OllamaPull        = "ollama:pull"
+	OllamaChat        = "ollama:chat"
 )

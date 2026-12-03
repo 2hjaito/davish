@@ -7,7 +7,7 @@
   import { t } from '../i18n'
   import Empty from './Empty.svelte'
   import Icon from './Icon.svelte'
-  import type { IconName } from './icons'
+  import type { IconDef, IconName } from './icons'
 
   // What an app shows until its first answer from the server: loading, a
   // server that is slow to answer, or an error. Both of the latter offer a
@@ -17,7 +17,7 @@
     serverID: string
     /** The app's error text; empty while loading. */
     error: string
-    icon: IconName
+    icon: IconName | IconDef
     loading: string
     onretry: () => void
   }
@@ -69,8 +69,15 @@
   <Empty {icon} title={loading} />
 {:else}
   <div class="state">
-    <span class="icon" class:warn={!!error}><Icon name={error ? 'warning' : icon} size={26} /></span
-    >
+    <span class="icon" class:warn={!!error}>
+      {#if error}
+        <Icon name="warning" size={26} />
+      {:else if typeof icon === 'string'}
+        <Icon name={icon} size={26} />
+      {:else}
+        <Icon def={icon} size={26} />
+      {/if}
+    </span>
     <h3>{error || d.slowTitle}</h3>
     <p>{error ? d.errorHint : d.slowHint}</p>
     <div class="actions">

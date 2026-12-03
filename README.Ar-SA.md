@@ -60,6 +60,7 @@
 - [Nginx](FEATURES.md#nginx) يعرض المواقع وانتهاء شهادات TLS ويشغّل `nginx -t` قبل إعادة التحميل.
 - [الحزم](FEATURES.md#packages) تعرض التحديثات مع تقديم الإصلاحات الأمنية، وتقدّم أمر التثبيت عند غياب Docker أو nginx أو Git أو أحد أنظمة قواعد البيانات.
 - [قواعد البيانات](FEATURES.md#database) تدعم MariaDB وMySQL وPostgreSQL وMongoDB وSQLite. تشمل الاستعراض والإنشاء والنسخ والاستعادة وقراءة جداول SQLite، مع حفظ بيانات دخول MongoDB في سلسلة المفاتيح.
+- [Ollama](FEATURES.md#ollama) يعثر على Ollama في الحاويات وعلى الخادم، ويعرض النماذج وينزّلها ويحدّثها ويحذفها، مع ساحة لمحادثة نموذج.
 - [Git](FEATURES.md#git) يعرض الحالة والفروقات ومخطط الإيداعات ويدعم الجلب والسحب.
 - [اختصارات سطح المكتب](FEATURES.md#desktop-shortcuts) تتيح سحب سكربت مثل `deploy.sh` إلى سطح المكتب وتشغيله بنقرتين أو إيقافه بزر.
 
@@ -118,6 +119,7 @@ sudo apt install ./Davish-…-linux-amd64.deb
 | جميع الميزات | خادم OpenSSH مع نظام SFTP الفرعي |
 | الخدمات وسجل النظام | systemd. لقراءة سجل النظام يحتاج المستخدم إلى عضوية مجموعة `adm` أو `systemd-journal` |
 | Docker | أداة `docker` ومستخدم ضمن مجموعة `docker`. يعرض Davish أمر التثبيت عند غياب الأداة |
+| Ollama | أن يسمح SSH بتمرير المنافذ (`AllowTcpForwarding`، مفعّل افتراضيًا) |
 | Cron | أداة `crontab` |
 | Nginx | nginx مع `sites-available` و`sites-enabled`، أو `conf.d` |
 

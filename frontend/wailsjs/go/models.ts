@@ -301,6 +301,25 @@ export namespace app {
 
 }
 
+export namespace apperr {
+	
+	export class Error {
+	    code: string;
+	    message: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Error(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.code = source["code"];
+	        this.message = source["message"];
+	    }
+	}
+
+}
+
 export namespace audit {
 	
 	export class Entry {
@@ -3245,6 +3264,158 @@ export namespace nginx {
 	        this.command = source["command"];
 	        this.sudo = source["sudo"];
 	    }
+	}
+
+}
+
+export namespace ollama {
+	
+	export class ChatMessage {
+	    role: string;
+	    content: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new ChatMessage(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.role = source["role"];
+	        this.content = source["content"];
+	    }
+	}
+	export class Instance {
+	    id: string;
+	    name: string;
+	    source: string;
+	    host: string;
+	    port: number;
+	    version?: string;
+	    error?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Instance(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.name = source["name"];
+	        this.source = source["source"];
+	        this.host = source["host"];
+	        this.port = source["port"];
+	        this.version = source["version"];
+	        this.error = source["error"];
+	    }
+	}
+	export class Found {
+	    instances: Instance[];
+	    docker: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Found(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.instances = this.convertValues(source["instances"], Instance);
+	        this.docker = source["docker"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	
+	export class Model {
+	    name: string;
+	    size: number;
+	    modified: string;
+	    family: string;
+	    params: string;
+	    quant: string;
+	    loaded: boolean;
+	    vram: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new Model(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.name = source["name"];
+	        this.size = source["size"];
+	        this.modified = source["modified"];
+	        this.family = source["family"];
+	        this.params = source["params"];
+	        this.quant = source["quant"];
+	        this.loaded = source["loaded"];
+	        this.vram = source["vram"];
+	    }
+	}
+	export class PullProgress {
+	    key: string;
+	    serverID: string;
+	    host: string;
+	    port: number;
+	    model: string;
+	    status: string;
+	    completed: number;
+	    total: number;
+	    done: boolean;
+	    canceled?: boolean;
+	    error?: apperr.Error;
+	
+	    static createFrom(source: any = {}) {
+	        return new PullProgress(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.key = source["key"];
+	        this.serverID = source["serverID"];
+	        this.host = source["host"];
+	        this.port = source["port"];
+	        this.model = source["model"];
+	        this.status = source["status"];
+	        this.completed = source["completed"];
+	        this.total = source["total"];
+	        this.done = source["done"];
+	        this.canceled = source["canceled"];
+	        this.error = this.convertValues(source["error"], apperr.Error);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
 	}
 
 }
