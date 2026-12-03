@@ -1786,7 +1786,7 @@ const ko = {
     voltiusNoFile: '선택한 내보내기 파일이 없습니다',
     voltiusChooseTitle: 'Voltius 내보내기 파일 선택',
     voltiusEmpty: '이 내보내기에 SSH 연결이 없습니다.',
-    voltiusPassphrase: '이 내보내기는 암호화되어 있습니다. 암호문:',
+    voltiusPassphrase: '이 내보내기는 암호화되어 있습니다. 암호문구:',
     voltiusOpen: '열기',
     appNotes: {
       password: '비밀번호는 가져오지 않습니다. 연결할 때 물어봅니다.',
@@ -3839,8 +3839,8 @@ const ko = {
     IMPORT_CONFIG_OLD:
       '이 Tabby 설정은 오래된 버전의 것입니다. 최신 Tabby에서 한 번 연 다음 가져오세요.',
     IMPORT_FORMAT_UNKNOWN: 'Davish에서 가져올 수 없는 파일입니다.',
-    IMPORT_PASSPHRASE_NEEDED: '이 내보내기는 암호화되어 있습니다. 암호문을 입력하세요.',
-    IMPORT_PASSPHRASE_WRONG: '암호문이 틀렸거나 파일이 손상되었습니다.',
+    IMPORT_PASSPHRASE_NEEDED: '이 내보내기는 암호화되어 있습니다. 암호문구를 입력하세요.',
+    IMPORT_PASSPHRASE_WRONG: '암호문구가 틀렸거나 파일이 손상되었습니다.',
     INVENTORY_SCRIPT_UNSUPPORTED:
       '이 인벤토리는 스크립트입니다. Davish는 실행하지 않습니다. INI 인벤토리 파일을 선택하세요.',
     UPDATE_DOWNLOAD_FAILED:
