@@ -1,27 +1,28 @@
 <script lang="ts">
-  import type { NginxReload, NginxTest } from '../../lib/api/nginx'
+  import type { NginxIssue, NginxReload, NginxTest } from '../../lib/api/nginx'
   import { t } from '../../lib/i18n'
   import Dialog from '../../lib/ui/Dialog.svelte'
   import Icon from '../../lib/ui/Icon.svelte'
   import NeedsRoot from '../../lib/ui/NeedsRoot.svelte'
-  import { openFileInEditor } from '../../lib/wm/intents.svelte'
 
   interface Props {
     serverID: string
     /** A test or a reload to report; closed while null. */
     result: { kind: 'test'; test: NginxTest } | { kind: 'reload'; reload: NginxReload } | null
+    /** Opens the file an issue names: in the Editor, or read-only from a container. */
+    onopen: (issue: NginxIssue) => void
     onclose: () => void
   }
 
-  let { serverID, result, onclose }: Props = $props()
+  let { serverID, result, onopen, onclose }: Props = $props()
 
   const test = $derived(result?.kind === 'test' ? result.test : result?.reload.test)
   const reload = $derived(result?.kind === 'reload' ? result.reload : null)
   const errors = $derived(test?.issues.filter((i) => i.level !== 'warn') ?? [])
   const warnings = $derived(test?.issues.filter((i) => i.level === 'warn') ?? [])
 
-  function open(file: string, line?: number) {
-    openFileInEditor(serverID, file, line)
+  function open(issue: NginxIssue) {
+    onopen(issue)
     onclose()
   }
 </script>
@@ -59,7 +60,7 @@
           <li class={is.level === 'warn' ? 'warn' : 'bad'}>
             <span class="msg">{is.message}</span>
             {#if is.file}
-              <button type="button" class="link" onclick={() => open(is.file!, is.line)}>
+              <button type="button" class="link" onclick={() => open(is)}>
                 {t.nginx.openAt(is.file, is.line)}
               </button>
             {/if}

@@ -1346,7 +1346,7 @@ const fr = {
         does: 'Sites, blocs server, upstreams\u00a0; activer/désactiver des sites, tester la config avant rechargement, expiration des certificats TLS.',
         actions: [
           'Pas de nginx sur le serveur\u00a0: saisit dans un terminal la commande d’installation adaptée à son Linux',
-          'nginx dans un conteneur Docker\u00a0: l’indique et ouvre plutôt le conteneur dans Docker',
+          'nginx dans un conteneur Docker ou Podman\u00a0: ses sites, puis test et rechargement sur place\u00a0; les fichiers montés depuis le serveur s’ouvrent dans l’Éditeur, les autres en lecture seule',
           'Activer/désactiver un site',
           'Tester la config (nginx -t)',
           'Supprimer un site, avec les certificats que lui seul utilise',
@@ -1358,6 +1358,7 @@ const fr = {
         runs: [
           'nginx -T, nginx -t',
           'docker ps -a, seulement sur un serveur sans /etc/nginx, pour trouver un conteneur nginx',
+          'nginx dans un conteneur\u00a0: docker inspect et docker cp <container>:/etc/nginx - pour le lire, docker exec <container> nginx -t, et nginx -s reload une fois le test réussi (avec confirmation)\u00a0; podman là où l’app Docker utilise Podman',
           'systemctl reload nginx (avec confirmation)',
           'Nouveau site\u00a0: printf | tee, ln -s, nginx -t, reload\u00a0; désactivé de nouveau si le test échoue (avec confirmation)',
           'openssl x509 pour lire l’expiration des certificats',
@@ -3628,13 +3629,20 @@ const fr = {
     offline: 'Serveur non connecté',
     offlineHint: 'Connectez le serveur pour gérer nginx.',
     container: {
-      title: (n: number) =>
-        n === 1
-          ? 'Nginx tourne dans un conteneur Docker'
-          : 'Nginx tourne dans des conteneurs Docker',
-      body: 'L’app Nginx gère un nginx installé sur le serveur lui-même, et ce serveur n’en a pas. En installer un pourrait démarrer un second nginx qui disputerait les ports 80 et 443 à Docker. Gérez ce nginx dans l’app Docker.',
+      section: (n: number) => (n === 1 ? 'Conteneur' : 'Conteneurs'),
       open: 'Ouvrir dans Docker',
       installAnyway: 'Installer quand même nginx sur le serveur',
+      onServer: 'Sur le serveur\u00a0:',
+      showFile: 'Afficher le fichier',
+      readOnly: (c: string) => `Lecture seule, depuis le conteneur ${c}.`,
+      notes: {
+        inside:
+          'Ce fichier n’existe que dans le conteneur\u00a0: une modification serait perdue quand le conteneur est recréé. Il est affiché en lecture seule\u00a0; pour le modifier, montez-le depuis le serveur.',
+        fileMount:
+          'Ce fichier est monté seul depuis le serveur. L’Éditeur l’enregistre comme un nouveau fichier, que le conteneur ne voit qu’après un redémarrage\u00a0: redémarrez-le dans Docker après l’enregistrement.',
+        managed:
+          'nginx-proxy-manager écrit ce fichier à partir de ses propres réglages et écrase les modifications. Modifiez l’hôte dans son interface web.',
+      },
     },
     noMatch: 'Aucun site correspondant.',
     noSelection: 'Sélectionnez un site pour voir ses détails',

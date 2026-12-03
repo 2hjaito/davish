@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 
 import type { NginxSite } from '../../lib/api/nginx'
-import { certState, daysLeft, mainName, visible, worstCert } from './sites'
+import { certState, daysLeft, mainName, stateLabel, visible, worstCert } from './sites'
 
 const site = (name: string, enabled: boolean, names: string[], notAfter?: number): NginxSite => ({
   name,
@@ -42,4 +42,14 @@ it('grades certificates', () => {
   expect(certState({ path: '', names: [], notAfter: 0, error: 'unreadable' }, now)).toBe('unknown')
   expect(worstCert(site('s', true, [], at(3)), now)).toBe('soon')
   expect(worstCert(site('s', true, []), now)).toBeNull()
+})
+
+it('says a site is always on only for conf.d files', () => {
+  const on = site('x', true, [])
+  expect(stateLabel({ ...on, kind: 'conf', path: '/etc/nginx/conf.d/x.conf' })).toBe('alwaysOn')
+  // nginx.conf and nginx-proxy-manager's hosts, in a container (#370).
+  expect(stateLabel({ ...on, kind: 'conf', path: '/etc/nginx/nginx.conf' })).toBe('on')
+  expect(stateLabel({ ...on, kind: 'conf', path: '/data/nginx/proxy_host/1.conf' })).toBe('on')
+  expect(stateLabel(on)).toBe('on')
+  expect(stateLabel(site('y', false, []))).toBe('off')
 })
