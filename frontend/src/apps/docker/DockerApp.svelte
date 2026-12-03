@@ -167,8 +167,7 @@
         count: images ? visibleImages(images, f, '').length : undefined,
         section: i === 0 ? d.img.section : undefined,
       })),
-      // Volumes through Podman come later (ADR 0039).
-      ...(podman ? [] : VOLUME_FILTERS).map<FilterItem>((f, i) => ({
+      ...VOLUME_FILTERS.map<FilterItem>((f, i) => ({
         id: f,
         label: d.vol.filters[f],
         icon: icons[f],
@@ -209,7 +208,6 @@
     volumes = null
     stats = {}
     page = null
-    if (podman && kind === 'volumes') filter = 'all'
     await refresh()
   }
 
@@ -223,7 +221,7 @@
       // Images are cheap to read; volumes need sizes (docker system df -v),
       // so they are read once their tab is open.
       images = await backend.images(win.serverID).catch(() => images)
-      if (kind === 'volumes' && !podman) volumes = await backend.volumes(win.serverID)
+      if (kind === 'volumes') volumes = await backend.volumes(win.serverID)
       error = ''
       missing = false
       askSudo = false
@@ -252,7 +250,7 @@
 
   // The volumes tab reads its list the first time it opens.
   $effect(() => {
-    if (kind !== 'volumes' || !connected || podman) return
+    if (kind !== 'volumes' || !connected) return
     untrack(() => {
       if (volumes === null)
         backend.volumes(win.serverID).then(
@@ -338,47 +336,47 @@
         {/each}
       </div>
     {:else if podman}
-      <span class="engine" title={d.runtime.later}>Podman</span>
+      <span class="engine" title={d.runtime.label}>Podman</span>
     {/if}
-    {#if !podman}<button
-        class="tool"
-        aria-label={d.run.pullTitle}
-        title={d.run.pullTitle}
-        disabled={!connected}
-        onclick={() => (runMode = 'pull')}
-      >
-        <Icon name="download" size={15} strokeWidth={2.2} />
-      </button>
-      <button
-        class="tool"
-        aria-label={d.run.title}
-        title={d.run.title}
-        disabled={!connected}
-        onclick={() => (runMode = 'run')}
-      >
-        <Icon name="plus" size={15} strokeWidth={2.4} />
-      </button>
-      <button
-        class="tool"
-        aria-label={d.stack.title}
-        title={d.stack.title}
-        disabled={!connected}
-        onclick={() => (newStack = true)}
-      >
-        <Icon name="grid" size={15} strokeWidth={2.2} />
-      </button>
-      <ActionMenu
-        tool
-        label={d.create.more}
-        actions={[
-          {
-            label: d.create.title.network,
-            disabled: !connected,
-            run: () => (creating = 'network'),
-          },
-          { label: d.create.title.volume, disabled: !connected, run: () => (creating = 'volume') },
-        ]}
-      />{/if}
+    <button
+      class="tool"
+      aria-label={d.run.pullTitle}
+      title={d.run.pullTitle}
+      disabled={!connected}
+      onclick={() => (runMode = 'pull')}
+    >
+      <Icon name="download" size={15} strokeWidth={2.2} />
+    </button>
+    <button
+      class="tool"
+      aria-label={d.run.title}
+      title={d.run.title}
+      disabled={!connected}
+      onclick={() => (runMode = 'run')}
+    >
+      <Icon name="plus" size={15} strokeWidth={2.4} />
+    </button>
+    <button
+      class="tool"
+      aria-label={d.stack.title}
+      title={d.stack.title}
+      disabled={!connected}
+      onclick={() => (newStack = true)}
+    >
+      <Icon name="grid" size={15} strokeWidth={2.2} />
+    </button>
+    <ActionMenu
+      tool
+      label={d.create.more}
+      actions={[
+        {
+          label: d.create.title.network,
+          disabled: !connected,
+          run: () => (creating = 'network'),
+        },
+        { label: d.create.title.volume, disabled: !connected, run: () => (creating = 'volume') },
+      ]}
+    />
   {/snippet}
   {#snippet placeholder()}
     {#if !connected}
@@ -481,7 +479,6 @@
           onopen={(name) => (page = { kind: 'container', name })}
           onimage={(ref) => (page = { kind: 'image', ref })}
           onchanged={() => void refresh()}
-          {podman}
         />
       {:else if kind === 'images'}
         <ImagesTable

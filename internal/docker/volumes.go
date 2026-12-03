@@ -28,24 +28,79 @@ type Volume struct {
 
 const volSep = "--davish-volumes--"
 
-// volumesLine reads sizes and use counts (docker system df -v), then the
-// creation times, which only docker volume inspect has.
-var volumesLine = shellx.Cmd("docker", "system", "df", "-v", "--format", "json").String() +
-	" && echo " + volSep + " && docker volume ls -q | xargs -r docker volume inspect --format '{{json .}}'"
+// volumesLine reads sizes and use counts (system df -v), then the creation
+// times, which only volume inspect has. Podman will not write system df -v
+// as JSON, so its text is read (ADR 0039).
+func volumesLine(rt Runtime) string {
+	df := rt.cmd("system", "df", "-v", "--format", "json").String()
+	if rt.Podman {
+		df = rt.cmd("system", "df", "-v").String()
+	}
+	return df + " && echo " + volSep + " && " + rt.cmd("volume", "ls", "-q").String() +
+		" | xargs -r " + rt.cmd("volume", "inspect", "--format", "{{json .}}").String()
+}
 
 // Volumes lists the server's volumes, largest first.
 func (s *Service) Volumes(ctx context.Context, serverID string) ([]Volume, error) {
-	if err := notYetOnPodman(s.runtime(ctx, serverID)); err != nil {
-		return nil, err
-	}
-	res, err := s.read(ctx, serverID, shellx.Cmd("sh", "-c", volumesLine), volumeTimeout)
+	rt := s.runtime(ctx, serverID)
+	res, err := s.read(ctx, serverID, shellx.Cmd("sh", "-c", volumesLine(rt)), volumeTimeout)
 	if err != nil {
 		return nil, err
 	}
 	if err := checkExit(res); err != nil {
 		return nil, err
 	}
+	if rt.Podman {
+		return parsePodmanVolumes(res.Stdout)
+	}
 	return parseVolumes(res.Stdout)
+}
+
+// parsePodmanVolumes reads podman system df -v's "Local Volumes" table
+// (name, links, size), then volume inspect for the rest.
+func parsePodmanVolumes(out []byte) ([]Volume, error) {
+	df, insp, _ := strings.Cut(string(out), volSep+"\n")
+	type usage struct {
+		links int
+		size  int64
+	}
+	used := map[string]usage{}
+	in := false
+	for line := range strings.SplitSeq(df, "\n") {
+		f := strings.Fields(line)
+		switch {
+		case strings.HasPrefix(line, "Local Volumes"):
+			in = true
+		case !in || len(f) < 3 || (f[0] == "VOLUME" && f[1] == "NAME"):
+		default:
+			n, _ := strconv.Atoi(f[1])
+			used[f[0]] = usage{links: n, size: size(f[2])}
+		}
+	}
+	list := []Volume{}
+	err := eachJSON([]byte(insp), func(line []byte) error {
+		var v struct {
+			Name, Driver, Mountpoint, CreatedAt string
+			Labels                              json.RawMessage
+		}
+		if err := json.Unmarshal(line, &v); err != nil {
+			return err
+		}
+		vol := Volume{
+			Name: v.Name, Driver: v.Driver, Mountpoint: v.Mountpoint, Created: v.CreatedAt,
+			Size: -1, Anonymous: hexName(v.Name), Project: labelsOf(v.Labels)["com.docker.compose.project"],
+		}
+		if u, ok := used[v.Name]; ok {
+			vol.Size, vol.Containers = u.size, u.links
+		}
+		list = append(list, vol)
+		return nil
+	})
+	if err != nil {
+		return nil, apperr.Wrap(apperr.Internal, "unexpected podman volume inspect output", err)
+	}
+	sort.SliceStable(list, func(i, j int) bool { return list[i].Size > list[j].Size })
+	return list, nil
 }
 
 // hexName is how docker names an anonymous volume: 64 hex digits.
@@ -100,28 +155,31 @@ type VolumePlan struct {
 	Command string `json:"command"`
 }
 
-// PlanVolume gives the command that removes a volume. Never forced: a
-// volume in use stays, and docker says which container holds it.
-func PlanVolume(name string) (VolumePlan, error) {
+// PlanVolume gives the command that removes a volume with the server's runtime.
+func (s *Service) PlanVolume(ctx context.Context, serverID, name string) (VolumePlan, error) {
+	return planVolume(s.runtime(ctx, serverID), name)
+}
+
+// planVolume gives the command that removes a volume. Never forced: a
+// volume in use stays, and the runtime says which container holds it.
+func planVolume(rt Runtime, name string) (VolumePlan, error) {
 	if err := CheckName(name); err != nil {
 		return VolumePlan{}, err
 	}
-	return VolumePlan{Name: name, Command: shellx.Cmd("docker", "volume", "rm", name).String()}, nil
+	return VolumePlan{Name: name, Command: rt.cmd("volume", "rm", name).String()}, nil
 }
 
 // RemoveVolume runs docker volume rm after the user confirmed command.
 func (s *Service) RemoveVolume(ctx context.Context, serverID, name, command string) error {
-	if err := notYetOnPodman(s.runtime(ctx, serverID)); err != nil {
-		return err
-	}
-	p, err := PlanVolume(name)
+	rt := s.runtime(ctx, serverID)
+	p, err := planVolume(rt, name)
 	if err != nil {
 		return err
 	}
 	if command != p.Command {
 		return apperr.New(apperr.InvalidInput, "command does not match what was confirmed")
 	}
-	res, err := s.exec(ctx, serverID, shellx.Cmd("docker", "volume", "rm", name))
+	res, err := s.exec(ctx, serverID, rt.cmd("volume", "rm", name))
 	if err != nil {
 		return err
 	}

@@ -127,13 +127,3 @@ func (s *Service) runtime(ctx context.Context, serverID string) Runtime {
 	}
 	return pick(avail, chosen)
 }
-
-// notYetOnPodman refuses what the Docker app does not do with Podman yet
-// (ADR 0039, step 2), rather than running a docker command it would not
-// show.
-func notYetOnPodman(rt Runtime) error {
-	if rt.Podman {
-		return apperr.New(apperr.PodmanUnsupported, "not available with Podman yet")
-	}
-	return nil
-}

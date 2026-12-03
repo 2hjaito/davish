@@ -128,7 +128,7 @@ Bố cục như Docker Desktop. Container dạng thẻ hoặc bảng, chuyển b
 
 **Compose**: menu ⋮ của mỗi project có up, pull, restart, down và mở file compose trong Editor; **Stack compose mới…** ghi `compose.yaml` từ mẫu (một container, web + database, app + Redis) vào một thư mục, không bao giờ ghi đè file đã có. Tạo network, volume, và sao chép container bất kỳ thành lệnh `docker run` dựng lại nó.
 
-**Podman**: server dùng Podman chạy ngay trong app này. Davish xem một lần server có `docker`, `podman` hay cả hai (lệnh `command -v` chỉ đọc, không bao giờ qua sudo), dùng Podman khi chỉ có nó, và hiện công tắc **Docker | Podman** khi có cả hai. Container, log và chi tiết, start, stop, restart, xóa và image đều chạy với Podman, mỗi hộp xác nhận hiện đúng dòng `podman …` sẽ chạy; `docker` thật ra là Podman (`podman-docker`) cũng đọc đúng. Volume, dung lượng ổ, tạo container và stack, và các lệnh compose chưa có với Podman.
+**Podman**: server dùng Podman chạy ngay trong app này. Davish xem một lần server có `docker`, `podman` hay cả hai (lệnh `command -v` chỉ đọc, không bao giờ qua sudo), dùng Podman khi chỉ có nó, và hiện công tắc **Docker | Podman** khi có cả hai. Mọi thứ đều chạy với Podman: container, log và chi tiết, start, stop, restart, xóa, image, volume, thẻ Disks, tạo container và network, copy thành `podman run`, và stack compose, mỗi hộp xác nhận hiện đúng dòng `podman …` sẽ chạy. Compose vào thư mục dự án trước (`cd … && podman compose -p …`), cách mà cả podman-compose lẫn docker-compose đều nhận. `docker` thật ra là Podman (`podman-docker`) cũng đọc đúng.
 
 <table><tr>
   <td><img src="assets/screenshots/docker.jpg" alt="Docker với một project compose và một container khởi động lại liên tục"></td>

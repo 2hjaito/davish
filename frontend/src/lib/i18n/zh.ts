@@ -2683,7 +2683,6 @@ const zh = {
   docker: {
     runtime: {
       label: '容器引擎',
-      later: 'Podman：卷、磁盘占用、新建容器和堆栈以及 compose 操作暂不支持。',
     },
     justNow: '刚刚',
     ago: (n: number, unit: AgoUnit, about: boolean) =>
@@ -3628,7 +3627,6 @@ const zh = {
     CMD_FAILED: '命令在服务器上执行失败。',
     CMD_TIMEOUT:
       '服务器没有及时响应，Davish 已停止等待。请重试，或打开终端查看命令是否卡住（例如 Docker 没有响应）。',
-    PODMAN_UNSUPPORTED: '使用 Podman 时暂不支持此功能。',
     OLLAMA_NO_FORWARDING:
       '此服务器的 SSH 不允许端口转发（AllowTcpForwarding），而 Ollama 应用需要它。',
     OLLAMA_UNREACHABLE: '服务器上该地址没有响应。Ollama 是否在该端口运行？',

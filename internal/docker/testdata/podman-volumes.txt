@@ -1,0 +1,16 @@
+Images space usage:
+
+REPOSITORY           TAG         IMAGE ID      CREATED     SIZE        SHARED SIZE  UNIQUE SIZE  CONTAINERS
+localhost/davish/pm  latest      a9c089627781  2 seconds   4.343MB     0B           4.343MB      1
+
+Containers space usage:
+
+CONTAINER ID  IMAGE         COMMAND                          LOCAL VOLUMES  SIZE        CREATED     STATUS      NAMES
+b310572baeaf  a9c089627781  sh -c while :; do sleep 1; done  2              11.27kB     2 seconds   running     pm-vol
+
+Local Volumes space usage:
+
+VOLUME NAME  LINKS       SIZE
+pmvol        1           0B
+--davish-volumes--
+{"Name":"pmvol","Driver":"local","Mountpoint":"/home/tester/.local/share/containers/storage/volumes/pmvol/_data","CreatedAt":"2026-12-03T02:33:34.150168589Z","Labels":{},"Scope":"local","Options":{},"MountCount":0,"NeedsCopyUp":true,"LockNumber":0}

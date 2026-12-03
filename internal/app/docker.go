@@ -79,8 +79,8 @@ func (a *App) DockerVolumes(serverID string) ([]docker.Volume, error) {
 }
 
 // DockerPlanVolume gives the command that removes a volume.
-func (a *App) DockerPlanVolume(name string) (docker.VolumePlan, error) {
-	return docker.PlanVolume(name)
+func (a *App) DockerPlanVolume(serverID, name string) (docker.VolumePlan, error) {
+	return a.docker.PlanVolume(a.ctx, serverID, name)
 }
 
 // DockerRemoveVolume runs docker volume rm after the user confirmed command.
@@ -92,20 +92,20 @@ func (a *App) DockerRemoveVolume(serverID, name, command string) error {
 }
 
 // DockerPullCommand is the docker pull line for a terminal.
-func (a *App) DockerPullCommand(ref string) (string, error) {
-	return docker.PullCommand(ref)
+func (a *App) DockerPullCommand(serverID, ref string) (string, error) {
+	return a.docker.PullCommand(a.ctx, serverID, ref)
 }
 
 // DockerPlanRun builds the docker run line for a new container, for the
 // preview; it is typed into a terminal.
-func (a *App) DockerPlanRun(spec docker.RunSpec) (docker.RunPlan, error) {
-	return docker.PlanRun(spec)
+func (a *App) DockerPlanRun(serverID string, spec docker.RunSpec) (docker.RunPlan, error) {
+	return a.docker.PlanRun(a.ctx, serverID, spec)
 }
 
 // DockerComposeCommand is the docker compose line for an action on a
 // project, for a terminal.
-func (a *App) DockerComposeCommand(project, dir, file, action string) (string, error) {
-	return docker.ComposeCommand(project, dir, file, action)
+func (a *App) DockerComposeCommand(serverID, project, dir, file, action string) (string, error) {
+	return a.docker.ComposeCommand(a.ctx, serverID, project, dir, file, action)
 }
 
 // DockerPlanStack describes writing a template as a new compose.yaml.

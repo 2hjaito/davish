@@ -2748,7 +2748,6 @@ const vi = {
   docker: {
     runtime: {
       label: 'Công cụ container',
-      later: 'Podman: volume, dung lượng ổ, tạo container và stack, và các lệnh compose chưa có.',
     },
     justNow: 'vừa xong',
     ago: (n: number, unit: AgoUnit, about: boolean) =>
@@ -3722,7 +3721,6 @@ const vi = {
     CMD_FAILED: 'Lệnh chạy trên server bị lỗi.',
     CMD_TIMEOUT:
       'Server không trả lời kịp nên Davish ngừng chờ. Thử lại, hoặc mở Terminal xem lệnh có bị treo (ví dụ Docker không phản hồi).',
-    PODMAN_UNSUPPORTED: 'Tính năng này chưa có khi dùng Podman.',
     OLLAMA_NO_FORWARDING:
       'SSH của server này không cho chuyển tiếp cổng (AllowTcpForwarding), thứ app Ollama cần.',
     OLLAMA_UNREACHABLE:

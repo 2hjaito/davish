@@ -121,11 +121,16 @@ func TestPlansUseTheRuntime(t *testing.T) {
 	if err != nil || ip.Command != "podman rmi docker.io/library/nginx:alpine" {
 		t.Errorf("image plan = %+v, %v", ip, err)
 	}
-	if err := notYetOnPodman(RuntimePodman); err == nil {
-		t.Error("step 2 features must say they are not there yet")
+	vp, err := planVolume(RuntimePodman, "pmvol")
+	if err != nil || vp.Command != "podman volume rm pmvol" {
+		t.Errorf("volume plan = %+v, %v", vp, err)
 	}
-	if err := notYetOnPodman(RuntimeDocker); err != nil {
-		t.Error(err)
+	if pl, err := pullCommand(RuntimePodman, "docker.io/library/nginx:alpine"); err != nil || pl != "podman pull docker.io/library/nginx:alpine" {
+		t.Errorf("pull = %q, %v", pl, err)
+	}
+	rp, err := planRun(RuntimePodman, RunSpec{Name: "web", Image: "nginx:alpine", Restart: "always"})
+	if err != nil || !strings.HasPrefix(rp.Command, "podman run -d --name web --restart always ") {
+		t.Errorf("run = %+v, %v", rp, err)
 	}
 }
 
@@ -192,5 +197,65 @@ func TestShapesReadBothForms(t *testing.T) {
 	}
 	if _, ok := timeOf(raw(`"0001-01-01T00:00:00Z"`)); ok {
 		t.Error("Podman's zero time is no time")
+	}
+}
+
+func TestComposeCommandPodman(t *testing.T) {
+	// podman-compose takes neither --project-directory nor a project
+	// without its file, and writes the file relative to the folder.
+	got, err := composeCommand(RuntimePodman, "stk", "/srv/stk", "compose.yml", "up")
+	if err != nil || got != "cd /srv/stk && podman compose -p stk -f compose.yml up -d" {
+		t.Errorf("up = %q, %v", got, err)
+	}
+	got, err = composeCommand(RuntimePodman, "stk", "/srv/stk", "", "down")
+	if err != nil || got != "cd /srv/stk && podman compose -p stk down" {
+		t.Errorf("down = %q, %v", got, err)
+	}
+	if _, err := composeCommand(RuntimePodman, "stk", "", "", "down"); err == nil {
+		t.Error("Podman's compose needs the project's folder")
+	}
+	if _, err := composeCommand(RuntimePodman, "stk", "/srv/stk", "-o evil", "up"); err == nil {
+		t.Error("a file that reads as an option went into the line")
+	}
+}
+
+func TestParsePodmanVolumes(t *testing.T) {
+	list, err := parsePodmanVolumes(read(t, "podman-volumes.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(list) != 1 {
+		t.Fatalf("volumes = %+v", list)
+	}
+	v := list[0]
+	if v.Name != "pmvol" || v.Driver != "local" || v.Containers != 1 || v.Size != 0 || v.Created == "" || v.Mountpoint == "" {
+		t.Errorf("pmvol = %+v", v)
+	}
+}
+
+func TestParsePodmanStats(t *testing.T) {
+	out := "abc123\t1.50%\t12.5MB / 2.08GB\t3\nnot a line\n\ndef456\t0.00%\t1.2kB / 512MB\t1\n"
+	got := parsePodmanStats([]byte(out))
+	if len(got) != 2 || got[0].ID != "abc123" || got[0].CPU != 1.5 || got[0].MemUsed != 12_500_000 || got[0].MemLimit != 2_080_000_000 || got[0].PIDs != 3 {
+		t.Errorf("stats = %+v", got)
+	}
+}
+
+func TestSpecFromPodmanInspect(t *testing.T) {
+	ctr := read(t, "podman-inspect-ctr.json")
+	img := `{"Env":["PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"],"Cmd":["/bin/sh"]}`
+	spec, err := specFromInspect([]byte(string(ctr) + "\n" + recreateSep + "\n" + img))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if spec.Name != "pm-vol" || spec.Restart != "unless-stopped" || spec.Network != "" {
+		t.Errorf("spec = %+v", spec)
+	}
+	// Podman's own container=podman and HOME=/root are not the user's.
+	if len(spec.Env) != 1 || spec.Env[0] != "FOO=bar" {
+		t.Errorf("env = %v", spec.Env)
+	}
+	if len(spec.Ports) != 1 || spec.Ports[0].HostPort != 18080 || spec.Ports[0].ContainerPort != 80 {
+		t.Errorf("ports = %+v", spec.Ports)
 	}
 }

@@ -186,7 +186,8 @@ export interface VolumePlan {
 }
 
 export const dockerVolumes = (serverID: string): Promise<Volume[]> => App.DockerVolumes(serverID)
-export const dockerPlanVolume = (name: string): Promise<VolumePlan> => App.DockerPlanVolume(name)
+export const dockerPlanVolume = (serverID: string, name: string): Promise<VolumePlan> =>
+  App.DockerPlanVolume(serverID, name)
 export const dockerRemoveVolume = (
   serverID: string,
   name: string,
@@ -229,19 +230,21 @@ export interface RunPlan {
   public: string[]
 }
 
-export const dockerPullCommand = (ref: string): Promise<string> => App.DockerPullCommand(ref)
+export const dockerPullCommand = (serverID: string, ref: string): Promise<string> =>
+  App.DockerPullCommand(serverID, ref)
 
-export const dockerPlanRun = (spec: RunSpec): Promise<RunPlan> =>
-  App.DockerPlanRun(spec as docker.RunSpec)
+export const dockerPlanRun = (serverID: string, spec: RunSpec): Promise<RunPlan> =>
+  App.DockerPlanRun(serverID, spec as docker.RunSpec)
 
 export type ComposeAction = 'up' | 'down' | 'pull' | 'restart'
 
 export const dockerComposeCommand = (
+  serverID: string,
   project: string,
   dir: string,
   file: string,
   action: ComposeAction,
-): Promise<string> => App.DockerComposeCommand(project, dir, file, action)
+): Promise<string> => App.DockerComposeCommand(serverID, project, dir, file, action)
 
 export type StackTemplate = 'blank' | 'web-db' | 'app-redis'
 

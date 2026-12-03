@@ -15,16 +15,14 @@ import (
 // CreateObject makes a network or a volume (kind "network" or "volume").
 // Creating removes nothing, so it runs without a confirmation.
 func (s *Service) CreateObject(ctx context.Context, serverID, kind, name string) error {
-	if err := notYetOnPodman(s.runtime(ctx, serverID)); err != nil {
-		return err
-	}
+	rt := s.runtime(ctx, serverID)
 	if kind != "network" && kind != "volume" {
 		return apperr.New(apperr.InvalidInput, "unknown kind")
 	}
 	if !objectName.MatchString(name) {
 		return apperr.New(apperr.InvalidInput, "not a name")
 	}
-	res, err := s.exec(ctx, serverID, shellx.Cmd("docker", kind, "create", name))
+	res, err := s.exec(ctx, serverID, rt.cmd(kind, "create", name))
 	if err != nil {
 		return err
 	}
@@ -36,22 +34,31 @@ func (s *Service) CreateObject(ctx context.Context, serverID, kind, name string)
 
 const recreateSep = "--davish-image--"
 
+// defaultNetworks are the networks a container gets when none is given.
+var defaultNetworks = []string{"default", "bridge", "slirp4netns", "pasta", "private"}
+
+// podmanEnv is what Podman puts in every container's environment itself,
+// HOSTNAME too, whatever the container's ID (docker sets none of them).
+var podmanEnv = []string{"container=podman", "HOME=/root"}
+
+func podmanSet(e string) bool {
+	return slices.Contains(podmanEnv, e) || strings.HasPrefix(e, "HOSTNAME=")
+}
+
 // RunCommand rebuilds the docker run line that would make a container
 // like name: its image, name, ports, environment the image does not set
 // itself, mounts, restart policy, network and command.
 func (s *Service) RunCommand(ctx context.Context, serverID, name string) (RunPlan, error) {
-	if err := notYetOnPodman(s.runtime(ctx, serverID)); err != nil {
-		return RunPlan{}, err
-	}
+	rt := s.runtime(ctx, serverID)
 	if err := CheckName(name); err != nil {
 		return RunPlan{}, err
 	}
 	// The image is looked up by the container's image ID, so its own
 	// defaults (env, command) can be left out of the line.
-	imageID := `"$(docker inspect --type container --format '{{.Image}}' ` + shellx.Quote(name) + `)"`
-	line := shellx.Cmd("docker", "inspect", "--type", "container", name).String() +
+	imageID := `"$(` + rt.cmd("inspect", "--type", "container", "--format", "{{.Image}}", name).String() + `)"`
+	line := rt.cmd("inspect", "--type", "container", name).String() +
 		" && echo " + recreateSep + " && " +
-		shellx.Cmd("docker", "inspect", "--type", "image", "--format", "{{json .Config}}").String() + " " + imageID
+		rt.cmd("inspect", "--type", "image", "--format", "{{json .Config}}").String() + " " + imageID
 	res, err := s.read(ctx, serverID, shellx.Cmd("sh", "-c", line), readTimeout)
 	if err != nil {
 		return RunPlan{}, err
@@ -63,7 +70,7 @@ func (s *Service) RunCommand(ctx context.Context, serverID, name string) (RunPla
 	if err != nil {
 		return RunPlan{}, err
 	}
-	return PlanRun(spec)
+	return planRun(rt, spec)
 }
 
 func specFromInspect(out []byte) (RunSpec, error) {
@@ -99,7 +106,9 @@ func specFromInspect(out []byte) (RunSpec, error) {
 		Image:   c.Config.Image,
 		Restart: c.HostConfig.RestartPolicy.Name,
 	}
-	if m := c.HostConfig.NetworkMode; m != "" && m != "default" && m != "bridge" && objectName.MatchString(m) {
+	// The default network of each: docker's bridge, rootless Podman's
+	// slirp4netns or pasta (ADR 0039).
+	if m := c.HostConfig.NetworkMode; m != "" && !slices.Contains(defaultNetworks, m) && objectName.MatchString(m) {
 		spec.Network = m
 	}
 	keys := make([]string, 0, len(c.HostConfig.PortBindings))
@@ -124,7 +133,7 @@ func specFromInspect(out []byte) (RunSpec, error) {
 		}
 	}
 	for _, e := range c.Config.Env {
-		if !slices.Contains(image.Env, e) {
+		if !slices.Contains(image.Env, e) && !podmanSet(e) {
 			spec.Env = append(spec.Env, e)
 		}
 	}

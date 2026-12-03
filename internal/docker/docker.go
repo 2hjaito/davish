@@ -194,9 +194,8 @@ type Stats struct {
 // asks for it apart from List.
 func (s *Service) Stats(ctx context.Context, serverID string) ([]Stats, error) {
 	rt := s.runtime(ctx, serverID)
-	// Podman's stats are not read yet (ADR 0039, step 2): no numbers, not an error.
 	if rt.Podman {
-		return []Stats{}, nil
+		return s.podmanStats(ctx, serverID, rt)
 	}
 	res, err := s.read(ctx, serverID, rt.cmd("stats", "--no-stream", "--no-trunc", "--format", "{{json .}}"), readTimeout)
 	if err != nil {
@@ -227,6 +226,40 @@ func parseStats(out []byte) ([]Stats, error) {
 		return nil, apperr.Wrap(apperr.Internal, "unexpected docker stats output", err)
 	}
 	return list, nil
+}
+
+// podmanStatsFormat names fields Podman's stats template has, as docker's
+// does; its {{json .}} is another shape (ADR 0039).
+const podmanStatsFormat = "{{.ID}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.PIDs}}"
+
+func (s *Service) podmanStats(ctx context.Context, serverID string, rt Runtime) ([]Stats, error) {
+	res, err := s.read(ctx, serverID, rt.cmd("stats", "--no-stream", "--no-trunc", "--format", podmanStatsFormat), readTimeout)
+	if err != nil {
+		return nil, err
+	}
+	if err := checkExit(res); err != nil {
+		return nil, err
+	}
+	return parsePodmanStats(res.Stdout), nil
+}
+
+// parsePodmanStats reads podmanStatsFormat's lines: ID, "1.23%",
+// "12.5MB / 2.08GB", PIDs. A line it cannot read is left out.
+func parsePodmanStats(out []byte) []Stats {
+	list := []Stats{}
+	for line := range strings.SplitSeq(string(out), "\n") {
+		f := strings.Split(strings.TrimSpace(line), "\t")
+		if len(f) < 4 || f[0] == "" {
+			continue
+		}
+		st := Stats{ID: f[0], CPU: percent(f[1])}
+		used, limit, _ := strings.Cut(f[2], "/")
+		st.MemUsed = size(used)
+		st.MemLimit = size(limit)
+		st.PIDs, _ = strconv.Atoi(strings.TrimSpace(f[3]))
+		list = append(list, st)
+	}
+	return list
 }
 
 func percent(s string) float64 {

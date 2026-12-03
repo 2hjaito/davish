@@ -239,7 +239,7 @@ let volumes: Volume[] = [
 
 export const mockVolumes = () => delay(volumes.map((v) => ({ ...v })))
 
-export const mockPlanVolume = (name: string): Promise<VolumePlan> =>
+export const mockPlanVolume = (_serverID: string, name: string): Promise<VolumePlan> =>
   delay({ name, command: `docker volume rm ${name}` })
 
 export function mockRemoveVolume(name: string): Promise<void> {
@@ -247,10 +247,10 @@ export function mockRemoveVolume(name: string): Promise<void> {
   return delay(undefined, 300)
 }
 
-export const mockPullCommand = (ref: string): Promise<string> =>
+export const mockPullCommand = (_serverID: string, ref: string): Promise<string> =>
   Promise.resolve(`docker pull ${ref}`)
 
-export function mockPlanRun(spec: RunSpec): Promise<RunPlan> {
+export function mockPlanRun(_serverID: string, spec: RunSpec): Promise<RunPlan> {
   const ports = spec.ports.map(
     (p) => `${p.host || '127.0.0.1'}:${p.hostPort || ''}:${p.containerPort}${p.udp ? '/udp' : ''}`,
   )
@@ -273,6 +273,7 @@ export function mockPlanRun(spec: RunSpec): Promise<RunPlan> {
 }
 
 export function mockComposeCommand(
+  _serverID: string,
   project: string,
   dir: string,
   file: string,
