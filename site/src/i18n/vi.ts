@@ -165,7 +165,7 @@ export const vi: Dict = {
     lead: 'Ghi chép khi làm Davish: số đo, cách các tính năng hoạt động và việc sắp tới.',
     empty: 'Chưa có bài nào.',
     back: 'Tất cả bài viết',
-    inOther: 'Read in English',
+    inOther: 'Bản khác:',
     write: 'Viết một bài',
     writeNote: 'Bài viết nằm ở repo riêng với giấy phép CC BY 4.0, ai cũng có thể đề xuất.',
   },

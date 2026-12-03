@@ -1,8 +1,9 @@
 ---
-// The list of posts in one language (ADR 0036).
-import { dicts } from '../i18n'
+// The list of posts in one language (ADR 0036); a post not written in it
+// is listed in English.
+import { dicts, locales } from '../i18n'
 import Base from '../layouts/Base.astro'
-import { blogPath, posts, type BlogLang } from '../lib/blog'
+import { blogPath, listIn, posts, type BlogLang } from '../lib/blog'
 import Footer from './Footer.astro'
 import Nav from './Nav.astro'
 
@@ -12,13 +13,15 @@ interface Props {
 const { locale } = Astro.props
 const t = dicts[locale]
 const b = t.blog
-const list = await posts(locale)
+const list = listIn(await posts(), locale)
+const nameOf = (l: string) => locales.find((x) => x.id === l)?.name ?? l
+const hreflangOf = (l: string) => locales.find((x) => x.id === l)?.hreflang ?? l
 const day = new Intl.DateTimeFormat(t.lang, { dateStyle: 'medium' })
 ---
 
-<Base locale={locale} suffix="blog/" title={b.title} description={b.description} langs={['en', 'vi']}>
+<Base locale={locale} suffix="blog/" title={b.title} description={b.description}>
   <div class="frame">
-    <Nav locale={locale} suffix="blog/" langs={['en', 'vi']} />
+    <Nav locale={locale} suffix="blog/" />
     <main class="changelog blog">
       <h1>{b.heading}</h1>
       <p class="muted">{b.lead}</p>
@@ -29,9 +32,10 @@ const day = new Intl.DateTimeFormat(t.lang, { dateStyle: 'medium' })
           <ul class="posts">
             {list.map((p) => (
               <li>
-                <a href={blogPath(locale, p.slug)}>
+                <a href={blogPath(p.lang, p.slug)} hreflang={p.lang === locale ? undefined : hreflangOf(p.lang)}>
                   <h2>
                     {p.data.title}
+                    {p.lang !== locale && <span class="draft">{nameOf(p.lang)}</span>}
                     {p.data.draft && <span class="draft">draft</span>}
                   </h2>
                   <p>{p.data.description}</p>

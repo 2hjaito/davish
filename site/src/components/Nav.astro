@@ -13,9 +13,12 @@ interface Props {
   suffix?: string
   /** The languages this page is written in; another one leads to that language's home. */
   langs?: Locale[]
+  /** Where another language leads instead of its home: the English page, for a blog post. */
+  fallback?: string
 }
-const { locale, suffix = '', langs } = Astro.props
-const pathIn = (l: (typeof locales)[number]) => (!langs || langs.includes(l.id) ? l.path + suffix : l.path)
+const { locale, suffix = '', langs, fallback } = Astro.props
+const pathIn = (l: (typeof locales)[number]) =>
+  !langs || langs.includes(l.id) ? l.path + suffix : (fallback ?? l.path)
 const t = dicts[locale]
 const s = await stats()
 const here = locales.find((l) => l.id === locale)!
