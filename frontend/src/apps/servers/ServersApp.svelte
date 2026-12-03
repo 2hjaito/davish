@@ -150,8 +150,36 @@
       )
     } finally {
       unhush()
-      if (run) run = { ...run, running: false, stopped: stopRun }
+      if (run) {
+        run = { ...run, running: false, stopped: stopRun }
+        report(run)
+      }
     }
+  }
+
+  // The end of a run is a notification banner, not a bar over the servers:
+  // nothing moves, and it stays under the bell.
+  function report(r: Progress) {
+    const ca = s.connectAll
+    const yours = r.yours.map((y) => `${nameOf(y.id)} (${reasonText(y.reason)})`).join(', ')
+    const body = [
+      r.failed > 0 ? ca.failed(r.failed) : '',
+      r.stopped ? ca.stopped : '',
+      yours ? ca.needYou(yours) : '',
+    ]
+      .filter(Boolean)
+      .join(' · ')
+    const trouble = r.failed > 0 || r.yours.length > 0
+    notifications.add({
+      id: 'servers:connect-all',
+      level: trouble ? 'warn' : 'info',
+      title: ca.done(r.connected, r.total),
+      body,
+      serverID: '',
+      at: Date.now(),
+      action: trouble ? { label: ca.showFailed, run: () => chooseFilter('failed') } : undefined,
+    })
+    run = null
   }
 
   const nameOf = (id: string) => servers.list.find((x) => x.id === id)?.name ?? id
@@ -440,42 +468,6 @@
 
 {#snippet listView()}
   <div class="content">
-    {#if run}
-      <div class="run" role="status">
-        <p>
-          {run.running
-            ? s.connectAll.progress(run.done, run.total)
-            : s.connectAll.done(run.connected, run.total)}
-          {#if run.failed > 0}<span class="bad">{s.connectAll.failed(run.failed)}</span>{/if}
-          {#if run.stopped}<span class="muted">{s.connectAll.stopped}</span>{/if}
-        </p>
-        {#if run.running}
-          <button class="btn" onclick={() => (stopRun = true)}>{s.connectAll.stop}</button>
-        {:else}
-          <button class="close" aria-label={t.help.close} onclick={() => (run = null)}>
-            <Icon name="close" size={11} strokeWidth={2.5} />
-          </button>
-        {/if}
-        {#if run.yours.length > 0}
-          <ul class="yours">
-            {#each run.yours as y (y.id)}
-              <li>
-                <span class="name">{nameOf(y.id)}</span>
-                <span class="why">{reasonText(y.reason)}</span>
-                <button
-                  class="btn"
-                  onclick={() =>
-                    y.reason === 'secret'
-                      ? ui.editServer(y.id)
-                      : void servers.ensureConnected(y.id)}
-                  >{y.reason === 'secret' ? s.edit : s.overview.connect}</button
-                >
-              </li>
-            {/each}
-          </ul>
-        {/if}
-      </div>
-    {/if}
     {#if view === 'list'}
       <table class="list">
         <thead>
@@ -556,7 +548,11 @@
           </button>
         {/each}
       </div>
-      {#if candidates.length > 0 && !run?.running}
+      {#if run?.running}
+        <button class="btn connect-all" onclick={() => (stopRun = true)}
+          >{s.connectAll.stopAt(run.done, run.total)}</button
+        >
+      {:else if candidates.length > 0}
         <button class="btn connect-all" onclick={() => void connectAll()}
           >{s.connectAll.button(candidates.length)}</button
         >
@@ -589,65 +585,6 @@
 </FilterShell>
 
 <style>
-  /* Connect all: where the run stands, and what is left to the user. */
-  .run {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    gap: 8px 12px;
-    margin-bottom: 14px;
-    padding: 10px 12px;
-    border-radius: var(--control-radius);
-    background: var(--fill-soft);
-    font-size: var(--text-sm);
-  }
-
-  .run p {
-    margin: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .run .bad {
-    color: var(--danger);
-  }
-
-  .run .muted,
-  .run .why {
-    color: var(--fg-muted);
-  }
-
-  .run .close {
-    display: flex;
-    border: 0;
-    padding: 4px;
-    border-radius: 4px;
-    background: none;
-    color: var(--fg-muted);
-  }
-
-  .yours {
-    grid-column: 1 / -1;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .yours li {
-    display: grid;
-    grid-template-columns: minmax(0, auto) 1fr auto;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .yours .name {
-    font-weight: 600;
-  }
-
   .connect-all {
     white-space: nowrap;
   }

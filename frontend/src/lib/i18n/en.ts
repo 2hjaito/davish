@@ -1666,11 +1666,12 @@ const en = {
     },
     connectAll: {
       button: (n: number) => `Connect all (${n})`,
-      progress: (done: number, total: number) => `Connecting… ${done} of ${total}`,
       done: (up: number, total: number) => `${up} of ${total} connected`,
       failed: (n: number) => `${n} failed`,
+      stopAt: (done: number, total: number) => `Stop · ${done}/${total}`,
+      needYou: (list: string) => `Needs you: ${list}`,
+      showFailed: 'Show failed servers',
       stopped: 'Stopped',
-      stop: 'Stop',
       reasons: {
         secret: 'Needs its password or passphrase saved',
         hostKey: 'New host key to check',

@@ -1714,11 +1714,12 @@ const fr = {
     },
     connectAll: {
       button: (n: number) => `Tout connecter (${n})`,
-      progress: (done: number, total: number) => `Connexion… ${done} sur ${total}`,
       done: (up: number, total: number) => `${up} sur ${total} connectés`,
       failed: (n: number) => `${n} en échec`,
+      stopAt: (done: number, total: number) => `Arrêter · ${done}/${total}`,
+      needYou: (list: string) => `À traiter\u00a0: ${list}`,
+      showFailed: 'Voir les serveurs en échec',
       stopped: 'Arrêté',
-      stop: 'Arrêter',
       reasons: {
         secret: 'Son mot de passe ou sa phrase secrète doit être enregistré',
         hostKey: 'Nouvelle clé d’hôte à vérifier',

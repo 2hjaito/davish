@@ -1698,11 +1698,12 @@ const es = {
     },
     connectAll: {
       button: (n: number) => `Conectar todos (${n})`,
-      progress: (done: number, total: number) => `Conectando… ${done} de ${total}`,
       done: (up: number, total: number) => `${up} de ${total} conectados`,
       failed: (n: number) => `${n} con error`,
+      stopAt: (done: number, total: number) => `Detener · ${done}/${total}`,
+      needYou: (list: string) => `Te necesitan: ${list}`,
+      showFailed: 'Ver servidores con error',
       stopped: 'Detenido',
-      stop: 'Detener',
       reasons: {
         secret: 'Hay que guardar su contraseña o frase de paso',
         hostKey: 'Clave de host nueva por revisar',

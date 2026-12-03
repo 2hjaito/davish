@@ -1647,11 +1647,12 @@ const vi = {
     },
     connectAll: {
       button: (n: number) => `Kết nối tất cả (${n})`,
-      progress: (done: number, total: number) => `Đang kết nối… ${done}/${total}`,
       done: (up: number, total: number) => `Đã kết nối ${up}/${total}`,
       failed: (n: number) => `${n} lỗi`,
+      stopAt: (done: number, total: number) => `Dừng · ${done}/${total}`,
+      needYou: (list: string) => `Cần bạn: ${list}`,
+      showFailed: 'Xem server lỗi',
       stopped: 'Đã dừng',
-      stop: 'Dừng',
       reasons: {
         secret: 'Cần lưu mật khẩu hoặc passphrase',
         hostKey: 'Host key mới, cần kiểm tra',

@@ -1612,11 +1612,12 @@ const zh = {
     },
     connectAll: {
       button: (n: number) => `全部连接（${n}）`,
-      progress: (done: number, total: number) => `正在连接… ${done}/${total}`,
       done: (up: number, total: number) => `已连接 ${up}/${total}`,
       failed: (n: number) => `${n} 个失败`,
+      stopAt: (done: number, total: number) => `停止 · ${done}/${total}`,
+      needYou: (list: string) => `需要你处理：${list}`,
+      showFailed: '查看失败的服务器',
       stopped: '已停止',
-      stop: '停止',
       reasons: {
         secret: '需要保存密码或密钥口令',
         hostKey: '有新的主机密钥需要核对',

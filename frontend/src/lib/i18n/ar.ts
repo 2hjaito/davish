@@ -1672,11 +1672,12 @@ const ar = {
     },
     connectAll: {
       button: (n: number) => `اتصال بالكل (${n})`,
-      progress: (done: number, total: number) => `جارٍ الاتصال… ${done} من ${total}`,
       done: (up: number, total: number) => `${up} من ${total} متصل`,
       failed: (n: number) => `${n} فشل`,
+      stopAt: (done: number, total: number) => `إيقاف · ${done}/${total}`,
+      needYou: (list: string) => `يحتاج إليك: ${list}`,
+      showFailed: 'عرض الخوادم التي فشلت',
       stopped: 'توقف',
-      stop: 'إيقاف',
       reasons: {
         secret: 'يجب حفظ كلمة المرور أو عبارة المرور',
         hostKey: 'مفتاح مضيف جديد للتحقق',

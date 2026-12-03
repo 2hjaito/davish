@@ -1716,11 +1716,12 @@ const de = {
     },
     connectAll: {
       button: (n: number) => `Alle verbinden (${n})`,
-      progress: (done: number, total: number) => `Verbinde… ${done} von ${total}`,
       done: (up: number, total: number) => `${up} von ${total} verbunden`,
       failed: (n: number) => `${n} fehlgeschlagen`,
+      stopAt: (done: number, total: number) => `Anhalten · ${done}/${total}`,
+      needYou: (list: string) => `Braucht dich: ${list}`,
+      showFailed: 'Fehlgeschlagene Server zeigen',
       stopped: 'Angehalten',
-      stop: 'Anhalten',
       reasons: {
         secret: 'Passwort oder Passphrase muss gespeichert werden',
         hostKey: 'Neuer Host-Schlüssel zu prüfen',

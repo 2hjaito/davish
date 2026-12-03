@@ -1668,11 +1668,12 @@ const ko = {
     },
     connectAll: {
       button: (n: number) => `모두 연결 (${n})`,
-      progress: (done: number, total: number) => `연결 중… ${done}/${total}`,
       done: (up: number, total: number) => `${total}개 중 ${up}개 연결됨`,
       failed: (n: number) => `${n}개 실패`,
+      stopAt: (done: number, total: number) => `중지 · ${done}/${total}`,
+      needYou: (list: string) => `확인 필요: ${list}`,
+      showFailed: '실패한 서버 보기',
       stopped: '중지됨',
-      stop: '중지',
       reasons: {
         secret: '비밀번호나 암호 문구를 저장해야 합니다',
         hostKey: '확인할 새 호스트 키',
