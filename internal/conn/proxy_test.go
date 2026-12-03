@@ -50,7 +50,10 @@ func TestExpandProxyTokens(t *testing.T) {
 // The line is built for a shell, so a host or login with a character the
 // shell reads is refused where it is put in, not left to store.validate.
 func TestExpandProxyTokensRefusesUnsafeValues(t *testing.T) {
-	bad := []string{"a;b", "$(id)", "`id`", "a b", "a|b", "a&b", "a\nb", "a'b", "a\"b", "a>b", "a*", "-x;y", ""}
+	bad := []string{"a;b", "$(id)", "`id`", "a b", "a|b", "a&b", "a\nb", "a'b", "a\"b", "a>b", "a*", "-x;y", "",
+		// A privileged-access manager's login (#401) is a valid login, but
+		// not something to put in a shell line.
+		`DOMAIN\jdoe+admin+srv01`}
 	for _, v := range bad {
 		for _, tok := range []string{"%h", "%n", "%r"} {
 			srv := store.Server{Host: "ok.example", User: "admin", Port: 22}
