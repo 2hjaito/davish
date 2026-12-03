@@ -5,6 +5,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 ## [Unreleased]
 
 ### Thêm
+- **ProxyCommand từ khối `Match host`** (#373): nhập từ `~/.ssh/config` giờ cũng lấy `ProxyCommand` từ khối `Match host`, như Coder, Devpod và Devsy viết, so với `HostName` của host như ssh. Chỉ tiêu chí `host` được xét: `exec` và các tiêu chí khác không bao giờ chạy, các thiết lập khác trong khối bị bỏ qua.
 - **Nhập server từ PuTTY** (#271): khi máy có session PuTTY (registry trên Windows, `~/.putty/sessions` trên Linux và macOS), hộp nhập có thêm tab PuTTY: host, user, cổng và file key (kể cả `.ppk`). Davish chỉ đọc, không sửa cài đặt PuTTY, không chép key, không đọc mật khẩu proxy. Session không phải SSH được bỏ qua kèm lý do; proxy, chuyển tiếp cổng và file key không còn được ghi chú dưới server.
 - **Xem ảnh từ Files** (#356): bấm đúp vào file PNG, JPEG, GIF, WebP, AVIF, BMP, ICO hoặc SVG giờ mở ảnh trong cửa sổ Xem ảnh thay vì báo "file nhị phân" trong Editor, và ← → chuyển qua các ảnh khác trong cùng thư mục. Máy chủ asset của chính app đọc ảnh qua SFTP tại một liên kết chỉ tới đúng file đó; liên kết hết hiệu lực khi Davish khóa, server ngắt kết nối hoặc ảnh được đóng, và không có gì được ghi xuống đĩa. Video và âm thanh sẽ có sau khi thử trên Windows và Linux.
 - **Bản Windows ARM64** (#294, #274): mỗi bản phát hành có thêm bộ cài và bản zip chạy thẳng trên máy Windows ARM (Snapdragon), không qua giả lập. Bản ARM64 tự cập nhật lên bản ARM64; bản x64 vẫn giữ x64. Scoop chọn đúng kiến trúc.

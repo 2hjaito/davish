@@ -28,10 +28,15 @@ type Host struct {
 	ProxyCommand string `json:"proxyCommand,omitempty"`
 }
 
-// block is one Host section: its patterns and settings in file order.
+// block is one Host or Match section: its patterns and settings in file
+// order.
 type block struct {
 	patterns []string
-	settings [][2]string // lowercase key, value
+	// matchHost holds the host criteria of a Match section that can apply,
+	// each checked against the resolved HostName and all of them needed.
+	// Only the section's ProxyCommand counts.
+	matchHost [][]string
+	settings  [][2]string // lowercase key, value
 }
 
 // maxIncludeDepth matches ssh's own limit on nested Include.
@@ -74,8 +79,7 @@ func parseFile(path, home string, depth int, blocks *[]block) error {
 		case "host":
 			*blocks = append(*blocks, block{patterns: strings.Fields(val)})
 		case "match":
-			// Match conditions need runtime state; treat the section as never matching.
-			*blocks = append(*blocks, block{})
+			*blocks = append(*blocks, block{matchHost: matchHost(val)})
 		case "include":
 			for _, pat := range strings.Fields(val) {
 				pat = expandHome(pat, home)
@@ -98,6 +102,58 @@ func parseFile(path, home string, depth int, blocks *[]block) error {
 		return fmt.Errorf("read %s: %w", path, err)
 	}
 	return nil
+}
+
+// matchHost returns the patterns of each host criterion on a Match line, or
+// nil when the section can never apply here. Other criteria (exec, user,
+// localuser…) need ssh's runtime state: they are neither run nor checked,
+// and only host decides. A Match without host, with a negated host, or
+// tied to ssh's canonical or final pass never applies.
+func matchHost(val string) [][]string {
+	var hosts [][]string
+	fields := matchFields(val)
+	for i := 0; i < len(fields); i++ {
+		switch strings.ToLower(fields[i]) {
+		case "all", "!all", "canonical", "!canonical", "final", "!final", "!host":
+			return nil
+		case "host":
+			if i+1 >= len(fields) {
+				return nil
+			}
+			i++
+			hosts = append(hosts, strings.Split(fields[i], ","))
+		default:
+			i++ // a criterion that takes one argument
+		}
+	}
+	return hosts
+}
+
+// matchFields splits a Match line into words, keeping a "quoted argument"
+// whole. A missing closing quote ends the word at the end of the line.
+func matchFields(val string) []string {
+	var fields []string
+	var cur strings.Builder
+	quoted, inWord := false, false
+	for _, r := range val {
+		switch {
+		case r == '"':
+			quoted, inWord = !quoted, true
+		case (r == ' ' || r == '\t') && !quoted:
+			if inWord {
+				fields = append(fields, cur.String())
+				cur.Reset()
+				inWord = false
+			}
+		default:
+			cur.WriteRune(r)
+			inWord = true
+		}
+	}
+	if inWord {
+		fields = append(fields, cur.String())
+	}
+	return fields
 }
 
 // splitLine returns the lowercase keyword and its value, "" for a blank
@@ -171,10 +227,27 @@ func hostFor(alias string, blocks []block, home, user string) Host {
 	// Tokens other than the ones conn expands would need ssh's runtime
 	// state; the command is kept anyway, so an unsupported one fails loudly
 	// in the user's shell instead of the server being reached directly.
-	if pc := set["proxycommand"]; !strings.EqualFold(pc, "none") {
+	if pc := proxyCommand(alias, h.HostName, blocks); !strings.EqualFold(pc, "none") {
 		h.ProxyCommand = pc
 	}
 	return h
+}
+
+// proxyCommand is the first ProxyCommand in file order from a Host section
+// matching alias or a Match section whose host matches hostName: ssh checks
+// Match host after HostName has replaced the alias.
+func proxyCommand(alias, hostName string, blocks []block) string {
+	for _, b := range blocks {
+		if !matches(b.patterns, alias) && !matchesAll(b.matchHost, hostName) {
+			continue
+		}
+		for _, kv := range b.settings {
+			if kv[0] == "proxycommand" {
+				return kv[1]
+			}
+		}
+	}
+	return ""
 }
 
 // matches reports whether alias matches a Host line: any positive pattern
@@ -191,6 +264,16 @@ func matches(patterns []string, alias string) bool {
 		}
 	}
 	return ok
+}
+
+// matchesAll reports whether host matches every criterion; none is false.
+func matchesAll(criteria [][]string, host string) bool {
+	for _, patterns := range criteria {
+		if !matches(patterns, host) {
+			return false
+		}
+	}
+	return len(criteria) > 0
 }
 
 func expandHome(p, home string) string {
