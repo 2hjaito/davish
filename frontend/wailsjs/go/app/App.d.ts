@@ -11,6 +11,7 @@ import {diag} from '../models';
 import {disk} from '../models';
 import {fs} from '../models';
 import {docker} from '../models';
+import {hostimport} from '../models';
 import {fleet} from '../models';
 import {git} from '../models';
 import {sshkeys} from '../models';
@@ -225,6 +226,10 @@ export function FilesStat(arg1:string,arg2:string):Promise<fs.Entry>;
 
 export function FilesWrite(arg1:string,arg2:string,arg3:Array<number>):Promise<fs.Entry>;
 
+export function FinalShellPickFolder(arg1:string):Promise<string>;
+
+export function FinalShellSessions(arg1:string):Promise<hostimport.Listing>;
+
 export function FleetCheck(arg1:string,arg2:number):Promise<fleet.Check>;
 
 export function FleetPlanUpdate(arg1:Array<string>):Promise<fleet.Update>;
@@ -264,6 +269,8 @@ export function GitRun(arg1:string,arg2:string,arg3:string,arg4:string,arg5:stri
 export function GitStatus(arg1:string,arg2:string):Promise<git.Status>;
 
 export function ImportAnsibleHosts(arg1:string,arg2:Array<string>):Promise<Array<app.ServerView>>;
+
+export function ImportFinalShellSessions(arg1:string,arg2:Array<string>):Promise<Array<app.ServerView>>;
 
 export function ImportPuttySessions(arg1:Array<string>):Promise<Array<app.ServerView>>;
 

@@ -1797,8 +1797,19 @@ const es = {
       keyMissing: 'El archivo de clave que indica no está: elige otro en Editar servidor.',
     },
     puttySkips: {
-      protocol: 'No es SSH (Telnet, serie, raw o rlogin)',
+      protocol: 'No es SSH (Telnet, serie, escritorio remoto…)',
       noHost: 'Sin nombre de host',
+    },
+    tabFinalShell: 'FinalShell',
+    finalShellLead:
+      'Conexiones guardadas en FinalShell; las carpetas pasan a ser grupos. Solo lectura: no se lee ninguna contraseña ni clave.',
+    finalShellNotFound:
+      'No encontrado: elige la carpeta de datos de FinalShell (en Windows, donde está instalado).',
+    finalShellEmpty: 'No hay conexiones SSH aquí.',
+    chooseFolder: 'Elegir carpeta…',
+    finalShellNotes: {
+      password: 'Su contraseña no se importa: se pide al conectar.',
+      keyInApp: 'Su clave sigue en FinalShell: Davish prueba tu agente SSH y las claves de ~/.ssh.',
     },
     ansibleLead:
       'Un inventario INI (como /etc/ansible/hosts). Davish solo lee el archivo: los grupos sirven para elegir y no se guardan, y nunca se leen las contraseñas que contenga. Se omiten los hosts con plantillas ({{ }}), valores de Vault o una conexión que no es SSH.',

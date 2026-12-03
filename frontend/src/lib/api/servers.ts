@@ -155,6 +155,41 @@ export async function importPutty(names: string[]): Promise<ServerInfo[]> {
   return (await App.ImportPuttySessions(names)).map(info)
 }
 
+/** A FinalShell connection, as the import dialog lists it (internal/hostimport). */
+export interface FinalShellSession {
+  /** FinalShell's own id: names repeat across folders. */
+  id: string
+  name: string
+  /** Its folder, nested ones joined with " / "; saved as the server's group. */
+  group?: string
+  address: string
+  user: string
+  port: number
+  /** Logs in with a password, asked for when it connects. */
+  password?: boolean
+  /** What was left out: the saved password, a key kept inside FinalShell. */
+  notes?: ('password' | 'keyInApp')[]
+  exists: boolean
+}
+
+export interface FinalShellListing {
+  /** The folder read, "" when FinalShell was not found. */
+  dir: string
+  sessions: FinalShellSession[]
+  skipped: { name: string; reason: 'protocol' | 'noHost' }[]
+}
+
+/** FinalShell's connections in dir ("" for its usual place); only read. */
+export const listFinalShell = async (dir: string): Promise<FinalShellListing> =>
+  (await App.FinalShellSessions(dir)) as FinalShellListing
+
+export const pickFinalShellFolder = (title: string): Promise<string> =>
+  App.FinalShellPickFolder(title)
+
+export async function importFinalShell(dir: string, ids: string[]): Promise<ServerInfo[]> {
+  return (await App.ImportFinalShellSessions(dir, ids)).map(info)
+}
+
 export const deleteServer = (id: string): Promise<void> => App.DeleteServer(id)
 export const reorderServers = (ids: string[]): Promise<void> => App.ReorderServers(ids)
 export const connect = (id: string): Promise<void> => App.Connect(id)

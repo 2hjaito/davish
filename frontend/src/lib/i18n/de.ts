@@ -1816,8 +1816,20 @@ const de = {
       keyMissing: 'Die genannte Schlüsseldatei fehlt: Wähle in Server bearbeiten eine andere.',
     },
     puttySkips: {
-      protocol: 'Kein SSH (Telnet, seriell, raw oder rlogin)',
+      protocol: 'Kein SSH (Telnet, seriell, Remotedesktop …)',
       noHost: 'Kein Hostname',
+    },
+    tabFinalShell: 'FinalShell',
+    finalShellLead:
+      'In FinalShell gespeicherte Verbindungen; Ordner werden Gruppen. Nur gelesen: kein Passwort und kein Schlüssel.',
+    finalShellNotFound:
+      'Nicht gefunden: Wähle den Datenordner von FinalShell (unter Windows der Installationsort).',
+    finalShellEmpty: 'Keine SSH-Verbindungen hier.',
+    chooseFolder: 'Ordner wählen…',
+    finalShellNotes: {
+      password: 'Das Passwort wird nicht importiert: Abfrage beim Verbinden.',
+      keyInApp:
+        'Der Schlüssel bleibt in FinalShell: Davish versucht deinen SSH-Agent und die Schlüssel in ~/.ssh.',
     },
     ansibleLead:
       'Ein INI-Inventar (etwa /etc/ansible/hosts). Davish liest die Datei nur: Gruppen helfen dir bei der Auswahl und werden nicht gespeichert, Passwörter darin werden nie gelesen. Hosts mit Templates ({{ }}), Vault-Werten oder einer Verbindung ohne SSH werden übersprungen.',

@@ -1770,8 +1770,18 @@ const ar = {
       keyMissing: 'ملف المفتاح المذكور غير موجود: اختر ملفًا آخر في «تعديل الخادم».',
     },
     puttySkips: {
-      protocol: 'ليس SSH (Telnet أو تسلسلي أو raw أو rlogin)',
+      protocol: 'ليس SSH (Telnet أو تسلسلي أو سطح مكتب بعيد…)',
       noHost: 'لا يوجد اسم مضيف',
+    },
+    tabFinalShell: 'FinalShell',
+    finalShellLead:
+      'اتصالات FinalShell المحفوظة؛ المجلدات تصبح مجموعات. قراءة فقط: لا تُقرأ كلمات المرور أو المفاتيح.',
+    finalShellNotFound: 'لم يُعثر عليه: اختر مجلد بيانات FinalShell (على Windows مكان التثبيت).',
+    finalShellEmpty: 'لا توجد اتصالات SSH هنا.',
+    chooseFolder: 'اختيار مجلد…',
+    finalShellNotes: {
+      password: 'لا تُستورد كلمة المرور: تُطلب عند الاتصال.',
+      keyInApp: 'يبقى المفتاح في FinalShell: يجرّب Davish وكيل SSH ومفاتيح ~/.ssh.',
     },
     ansibleLead:
       'اختر ملف جرد بتنسيق INI مثل /etc/ansible/hosts. يقرأ Davish الملف فقط، ويستخدم المجموعات للاختيار دون حفظها. يتجاهل كلمات المرور والمضيفين الذين يستخدمون القوالب ({{ }}) أو قيم Vault أو اتصالًا غير SSH.',

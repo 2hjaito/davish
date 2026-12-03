@@ -200,6 +200,15 @@ class Servers {
     }
   }
 
+  /** Imports FinalShell connections and returns the servers added; throws a UserError. */
+  async importFinalShell(dir: string, ids: string[]): Promise<Server[]> {
+    try {
+      return await api.importFinalShell(dir, ids)
+    } finally {
+      await this.reload()
+    }
+  }
+
   async remove(id: string) {
     await api.deleteServer(id)
     shortcuts.forgetServer(id)
