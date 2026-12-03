@@ -102,6 +102,38 @@ describe('validate', () => {
     ])
   })
 
+  it('sets aside commands this OS does not have, as unknown, and keeps them', () => {
+    const json = [{ key: 'cmd+shift+c', command: 'terminal.copy' }]
+    const { usable, kept, problems } = validate(json, 'mac')
+    expect(usable).toEqual([])
+    expect(kept).toEqual(json)
+    expect(problems).toEqual([
+      {
+        kind: 'entry',
+        index: 0,
+        command: 'terminal.copy',
+        key: 'cmd+shift+c',
+        reason: 'unknownCommand',
+      },
+    ])
+    expect(validate([{ key: 'ctrl+alt+c', command: 'terminal.copy' }], 'linux').usable).toEqual([
+      { key: 'ctrl+alt+c', command: 'terminal.copy' },
+    ])
+  })
+
+  it('refuses Terminal keys without ⌘, Ctrl or Alt, which the shell gets', () => {
+    const json = [
+      { key: 'f5', command: 'terminal.newTab' },
+      { key: 'f5', command: 'files.rename' },
+    ]
+    const { usable, kept, problems } = validate(json, 'mac')
+    expect(usable).toEqual([{ key: 'f5', command: 'files.rename' }])
+    expect(kept).toEqual([json[0]])
+    expect(problems).toEqual([
+      { kind: 'entry', index: 0, command: 'terminal.newTab', key: 'f5', reason: 'shell' },
+    ])
+  })
+
   it('uses good entries, unbound ones included, in one spelling', () => {
     const { usable, kept, problems } = validate(
       [

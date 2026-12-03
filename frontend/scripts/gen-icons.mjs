@@ -81,6 +81,8 @@ const ICONS = {
   viewTable: 'LuTable2',
   tag: 'FiTag',
   widgets: 'LuLayoutDashboard',
+  keyboard: 'LuKeyboard',
+  reset: 'FiRotateCcw',
 }
 
 const PACKS = {

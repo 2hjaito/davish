@@ -1038,6 +1038,55 @@ const ar = {
       newServerTab: 'علامة تبويب جديدة على الخادم',
       copyToServer: 'نسخ إلى خادم آخر',
     },
+    search: 'البحث في الأوامر',
+    byKeys: 'البحث بالضغط على المفاتيح',
+    pressKeys: 'اضغط على المفاتيح…',
+    noMatch: 'لم يُعثر على أوامر',
+    global: 'على مستوى التطبيق',
+    terminalNote:
+      'أثناء الكتابة في الطرفية تعمل اختصارات الطرفية فقط، وتذهب المفاتيح الأخرى إلى الصدفة.',
+    editorNote: 'في المحرّر، قد يستخدم المحرّر هذه المفاتيح بنفسه.',
+    change: (command: string) => `تغيير مفاتيح ${command}`,
+    unbound: 'بلا مفاتيح',
+    record: 'اضغط على المفاتيح الجديدة…',
+    keep: 'إبقاء',
+    cancel: 'إلغاء',
+    remove: 'إزالة',
+    alsoUsedBy: (command: string) => `يستخدمها أيضًا ${command}. «إبقاء» ينقلها إلى هنا.`,
+    takesPlaceOf: (command: string, app: string) => `يحلّ محلّ ${command} في ${app}`,
+    givesWay: (command: string, app: string) =>
+      `في ${app} تشغّل هذه المفاتيح ${command} بدلًا من ذلك`,
+    changed: 'معدّل',
+    reset: 'إعادة إلى الافتراضي',
+    resetAll: 'إعادة تعيين الكل',
+    resetAllTitle: 'هل تريد إعادة تعيين كل الاختصارات؟',
+    resetAllBody:
+      'يعود كل أمر إلى مفاتيحه الافتراضية ويُفرَّغ الملف keybindings.json، بما في ذلك الإدخالات المكتوبة يدويًا.',
+    show: 'إظهار keybindings.json',
+    appOnly: 'متاح في تطبيق Davish فقط',
+    syntax: (line: number, column: number) =>
+      `في keybindings.json خطأ في السطر ${line}، العمود ${column}`,
+    syntaxHint:
+      'إلى أن يُصلَح، تبقى الاختصارات التي عملت آخر مرة ولا يمكن تغييرها هنا. «إعادة تعيين الكل» يفرّغ الملف.',
+    skipped: 'إدخالات متجاهَلة في keybindings.json',
+    entry: (n: number) => `الإدخال ${n}`,
+    reasons: {
+      unknownCommand: 'لا يملك Davish هذا الأمر على هذا الحاسوب',
+      badKey: 'ليس مفتاحًا يستطيع Davish قراءته',
+      platform: 'لا يمكن للاختصارات استخدام مفتاح Windows أو Super',
+      typing: isMac
+        ? 'هذا المفتاح يكتب نصًا: أضف ⌘ أو ⌃'
+        : 'هذا المفتاح يكتب نصًا: أضف Ctrl أو Alt',
+      navigation: isMac
+        ? 'هذا المفتاح للتنقل في القوائم والحقول: أضف ⌘ أو ⌃ أو ⌥'
+        : 'هذا المفتاح للتنقل في القوائم والحقول: أضف Ctrl أو Alt',
+      reserved: isMac
+        ? 'يستخدم macOS أو تحرير النص هذا المفتاح'
+        : 'يستخدم النظام أو تحرير النص هذا المفتاح',
+      shell: isMac
+        ? 'داخل الطرفية يذهب هذا المفتاح إلى الصدفة: أضف ⌘ أو ⌃ أو ⌥'
+        : 'داخل الطرفية يذهب هذا المفتاح إلى الصدفة: أضف Ctrl أو Alt',
+    },
   },
   help: {
     button: 'مساعدة هذا التطبيق',
@@ -2403,6 +2452,7 @@ const ar = {
   },
   settings: {
     general: 'عام',
+    keyboard: 'لوحة المفاتيح',
     security: 'الأمان',
     account: 'الحساب',
     accountHint: 'الملف الشخصي وقفل التطبيق',

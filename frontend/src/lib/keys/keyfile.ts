@@ -1,9 +1,9 @@
 // keybindings.json's entries: which ones can be used, the keys they give each
 // command, and the text written back. A command the file names has the
 // file's keys instead of its defaults; the file holds only such changes.
-import { COMMANDS, commandById, defaultsFor, type CommandDef } from './commands'
+import { availableOn, COMMANDS, commandById, defaultsFor, type CommandDef } from './commands'
 import { formatKey, parseKey, type OS } from './keys'
-import { whyNot, type Refusal } from './rules'
+import { whyNotFor, type Refusal } from './rules'
 
 /** One entry of the file, VS Code's shape. key '' means no keys. */
 export interface Entry {
@@ -75,10 +75,12 @@ export function validate(
       kept.push(item)
       problems.push({ kind: 'entry', index, command, key, reason })
     }
-    if (!commandById(command)) return keep('unknownCommand')
+    // A command another OS has is as unknown here as a misspelt one.
+    const c = commandById(command)
+    if (!c || !availableOn(c, os)) return keep('unknownCommand')
     const spelled = key === '' ? '' : canonical(key)
     if (spelled === null) return keep('badKey')
-    const refusal = spelled === '' ? null : whyNot(spelled, os)
+    const refusal = spelled === '' ? null : whyNotFor(c, spelled, os)
     if (refusal) return keep(refusal)
     usable.push({ key: spelled, command })
   })

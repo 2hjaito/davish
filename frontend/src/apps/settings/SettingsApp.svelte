@@ -49,6 +49,7 @@
   import { ui } from '../../lib/stores/ui.svelte'
   import { updates } from '../../lib/stores/updates.svelte'
   import { swatch } from '../terminal/schemes'
+  import KeyboardPane from './KeyboardPane.svelte'
   import PaneIcon from './PaneIcon.svelte'
   import { type Pane, PANES, paneLabel, searchPanes } from './panes'
   import ThemePreview from './ThemePreview.svelte'
@@ -457,6 +458,8 @@
             </div>
           </div>
         </div>
+      {:else if pane === 'keyboard'}
+        <KeyboardPane />
       {:else if pane === 'account'}
         <div class="profile">
           <button

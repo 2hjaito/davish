@@ -81,6 +81,8 @@ export const icons = {
   viewTable: {"viewBox":"0 0 24 24","nodes":[["g",{"fill":"none","stroke":"currentColor","stroke-linecap":"round","stroke-linejoin":"round","stroke-width":2},[["path",{"d":"M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"}]]]]},
   tag: {"viewBox":"0 0 24 24","nodes":[["g",{"fill":"none","stroke":"currentColor","stroke-linecap":"round","stroke-linejoin":"round","stroke-width":2},[["path",{"d":"m20.59 13.41-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82M7 7h.01"}]]]]},
   widgets: {"viewBox":"0 0 24 24","nodes":[["g",{"fill":"none","stroke":"currentColor","stroke-linecap":"round","stroke-linejoin":"round","stroke-width":2},[["rect",{"width":7,"height":9,"x":3,"y":3,"rx":1}],["rect",{"width":7,"height":5,"x":14,"y":3,"rx":1}],["rect",{"width":7,"height":9,"x":14,"y":12,"rx":1}],["rect",{"width":7,"height":5,"x":3,"y":16,"rx":1}]]]]},
+  keyboard: {"viewBox":"0 0 24 24","nodes":[["g",{"fill":"none","stroke":"currentColor","stroke-linecap":"round","stroke-linejoin":"round","stroke-width":2},[["path",{"d":"M10 8h.01M12 12h.01M14 8h.01M16 12h.01M18 8h.01M6 8h.01M7 16h10m-9-4h.01"}],["rect",{"width":20,"height":16,"x":2,"y":4,"rx":2}]]]]},
+  reset: {"viewBox":"0 0 24 24","nodes":[["g",{"fill":"none","stroke":"currentColor","stroke-linecap":"round","stroke-linejoin":"round","stroke-width":2},[["path",{"d":"M1 4v6h6"}],["path",{"d":"M3.51 15a9 9 0 1 0 2.13-9.36L1 10"}]]]]},
 } satisfies Record<string, IconDef>
 
 export type IconName = keyof typeof icons

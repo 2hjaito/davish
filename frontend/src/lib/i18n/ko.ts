@@ -1036,6 +1036,56 @@ const ko = {
       newServerTab: '서버에서 새 탭',
       copyToServer: '다른 서버로 복사',
     },
+    search: '명령 검색',
+    byKeys: '키를 눌러 검색',
+    pressKeys: '키를 누르세요…',
+    noMatch: '찾은 명령이 없습니다',
+    global: '전역',
+    terminalNote:
+      '터미널에서 입력하는 동안에는 터미널 단축키만 작동하며, 다른 키는 셸로 전달됩니다.',
+    editorNote: '편집기에서는 편집기가 이 키를 직접 사용할 수도 있습니다.',
+    change: (command: string) => `${command} 명령의 키 변경`,
+    unbound: '키 없음',
+    record: '새 키를 누르세요…',
+    keep: '유지',
+    cancel: '취소',
+    remove: '제거',
+    alsoUsedBy: (command: string) =>
+      `${command} 명령도 이 키를 사용합니다. '유지'를 누르면 키가 여기로 옮겨집니다.`,
+    takesPlaceOf: (command: string, app: string) => `${app}에서는 ${command} 명령 대신 실행됩니다`,
+    givesWay: (command: string, app: string) =>
+      `${app}에서는 이 키가 대신 ${command} 명령을 실행합니다`,
+    changed: '변경됨',
+    reset: '기본값으로 재설정',
+    resetAll: '모두 재설정',
+    resetAllTitle: '모든 단축키를 재설정할까요?',
+    resetAllBody:
+      '모든 명령이 기본 키로 돌아가고 keybindings.json 파일이 비워집니다. 직접 작성한 항목도 지워집니다.',
+    show: 'keybindings.json 보기',
+    appOnly: 'Davish 앱에서만 사용할 수 있습니다',
+    syntax: (line: number, column: number) =>
+      `keybindings.json 파일의 ${line}행 ${column}열에 오류가 있습니다`,
+    syntaxHint:
+      "고칠 때까지 마지막으로 작동한 단축키가 그대로 유지되며 여기서 바꿀 수 없습니다. '모두 재설정'은 파일을 비웁니다.",
+    skipped: 'keybindings.json에서 건너뛴 항목',
+    entry: (n: number) => `${n}번 항목`,
+    reasons: {
+      unknownCommand: '이 컴퓨터의 Davish에는 없는 명령입니다',
+      badKey: 'Davish가 읽을 수 없는 키입니다',
+      platform: '단축키에는 Windows 키나 Super 키를 쓸 수 없습니다',
+      typing: isMac
+        ? '이 키는 글자를 입력합니다. ⌘ 또는 ⌃ 키를 함께 누르세요'
+        : '이 키는 글자를 입력합니다. Ctrl 또는 Alt 키를 함께 누르세요',
+      navigation: isMac
+        ? '이 키는 목록과 입력란에서 이동할 때 씁니다. ⌘, ⌃ 또는 ⌥ 키를 함께 누르세요'
+        : '이 키는 목록과 입력란에서 이동할 때 씁니다. Ctrl 또는 Alt 키를 함께 누르세요',
+      reserved: isMac
+        ? 'macOS나 텍스트 편집에서 이미 쓰는 키입니다'
+        : '시스템이나 텍스트 편집에서 이미 쓰는 키입니다',
+      shell: isMac
+        ? '터미널 안에서는 이 키가 셸로 전달됩니다. ⌘, ⌃ 또는 ⌥ 키를 함께 누르세요'
+        : '터미널 안에서는 이 키가 셸로 전달됩니다. Ctrl 또는 Alt 키를 함께 누르세요',
+    },
   },
   help: {
     button: '이 앱의 도움말',
@@ -2404,6 +2454,7 @@ const ko = {
   },
   settings: {
     general: '일반',
+    keyboard: '키보드',
     security: '보안',
     account: '계정',
     accountHint: '프로필, 앱 잠금',

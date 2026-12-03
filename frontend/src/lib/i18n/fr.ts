@@ -1073,6 +1073,56 @@ const fr = {
       newServerTab: 'Nouvel onglet sur le serveur',
       copyToServer: 'Copier vers un autre serveur',
     },
+    search: 'Rechercher une commande',
+    byKeys: 'Rechercher en appuyant sur des touches',
+    pressKeys: 'Appuyez sur des touches…',
+    noMatch: 'Aucune commande trouvée',
+    global: 'Global',
+    terminalNote:
+      'Pendant la saisie dans le terminal, seuls les raccourcis du Terminal fonctionnent\u00a0; les autres touches vont au shell.',
+    editorNote: 'Dans l’Éditeur, l’éditeur peut utiliser ces touches lui-même.',
+    change: (command: string) => `Modifier les touches de ${command}`,
+    unbound: 'Aucune touche',
+    record: 'Appuyez sur les nouvelles touches…',
+    keep: 'Garder',
+    cancel: 'Annuler',
+    remove: 'Retirer',
+    alsoUsedBy: (command: string) =>
+      `Déjà utilisées par ${command}. «\u00a0Garder\u00a0» les déplace ici.`,
+    takesPlaceOf: (command: string, app: string) => `Remplace ${command} dans ${app}`,
+    givesWay: (command: string, app: string) =>
+      `Dans ${app}, ces touches lancent plutôt ${command}`,
+    changed: 'Modifié',
+    reset: 'Rétablir la valeur par défaut',
+    resetAll: 'Tout réinitialiser',
+    resetAllTitle: 'Réinitialiser tous les raccourcis\u00a0?',
+    resetAllBody:
+      'Chaque commande retrouve ses touches par défaut et keybindings.json est vidé, y compris les entrées écrites à la main.',
+    show: 'Afficher keybindings.json',
+    appOnly: 'Uniquement dans l’app Davish',
+    syntax: (line: number, column: number) =>
+      `keybindings.json contient une erreur ligne ${line}, colonne ${column}`,
+    syntaxHint:
+      'Tant qu’elle n’est pas corrigée, les raccourcis qui fonctionnaient restent actifs et ne peuvent pas être modifiés ici. «\u00a0Tout réinitialiser\u00a0» vide le fichier.',
+    skipped: 'Entrées ignorées dans keybindings.json',
+    entry: (n: number) => `Entrée ${n}`,
+    reasons: {
+      unknownCommand: 'Davish n’a pas cette commande sur cet ordinateur',
+      badKey: 'Une touche que Davish ne sait pas lire',
+      platform: 'Les raccourcis ne peuvent pas utiliser la touche Windows ou Super',
+      typing: isMac
+        ? 'Cette touche tape du texte\u00a0: ajoutez ⌘ ou ⌃'
+        : 'Cette touche tape du texte\u00a0: ajoutez Ctrl ou Alt',
+      navigation: isMac
+        ? 'Cette touche sert à se déplacer dans les listes et les champs\u00a0: ajoutez ⌘, ⌃ ou ⌥'
+        : 'Cette touche sert à se déplacer dans les listes et les champs\u00a0: ajoutez Ctrl ou Alt',
+      reserved: isMac
+        ? 'macOS ou l’édition de texte utilise déjà cette touche'
+        : 'Le système ou l’édition de texte utilise déjà cette touche',
+      shell: isMac
+        ? 'Dans le terminal, cette touche va au shell\u00a0: ajoutez ⌘, ⌃ ou ⌥'
+        : 'Dans le terminal, cette touche va au shell\u00a0: ajoutez Ctrl ou Alt',
+    },
   },
   help: {
     button: 'Aide pour cette app',
@@ -2476,6 +2526,7 @@ const fr = {
   },
   settings: {
     general: 'Général',
+    keyboard: 'Clavier',
     security: 'Sécurité',
     account: 'Compte',
     accountHint: 'Profil, verrouillage de l’app',

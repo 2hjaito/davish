@@ -1034,6 +1034,52 @@ const en = {
       newServerTab: 'New Tab on the Server',
       copyToServer: 'Copy to another server',
     },
+    search: 'Search commands',
+    byKeys: 'Search by pressing keys',
+    pressKeys: 'Press keys…',
+    noMatch: 'No commands found',
+    global: 'Global',
+    terminalNote:
+      'While you type in the terminal, only Terminal shortcuts work; other keys go to the shell.',
+    editorNote: 'In the Editor, the editor may use these keys itself.',
+    change: (command: string) => `Change the keys of ${command}`,
+    unbound: 'No keys',
+    record: 'Press the new keys…',
+    keep: 'Keep',
+    cancel: 'Cancel',
+    remove: 'Remove',
+    alsoUsedBy: (command: string) => `Also used by ${command}. Keep moves the keys here.`,
+    takesPlaceOf: (command: string, app: string) => `Takes the place of ${command} in ${app}`,
+    givesWay: (command: string, app: string) => `In ${app}, these keys run ${command} instead`,
+    changed: 'Changed',
+    reset: 'Reset to default',
+    resetAll: 'Reset all',
+    resetAllTitle: 'Reset all shortcuts?',
+    resetAllBody:
+      'Every command goes back to its default keys, and keybindings.json is emptied, including entries written by hand.',
+    show: 'Show keybindings.json',
+    appOnly: 'Only in the Davish app',
+    syntax: (line: number, column: number) =>
+      `keybindings.json has an error at line ${line}, column ${column}`,
+    syntaxHint:
+      'Until it is fixed, the shortcuts that last worked stay, and they cannot be changed here. Reset all empties the file.',
+    skipped: 'Skipped entries in keybindings.json',
+    entry: (n: number) => `Entry ${n}`,
+    reasons: {
+      unknownCommand: 'Davish has no such command on this computer',
+      badKey: 'Not a key Davish can read',
+      platform: 'Shortcuts cannot use the Windows or Super key',
+      typing: isMac ? 'This key types text: add ⌘ or ⌃' : 'This key types text: add Ctrl or Alt',
+      navigation: isMac
+        ? 'This key moves around lists and fields: add ⌘, ⌃ or ⌥'
+        : 'This key moves around lists and fields: add Ctrl or Alt',
+      reserved: isMac
+        ? 'macOS or text editing keeps this key'
+        : 'The system or text editing keeps this key',
+      shell: isMac
+        ? 'Inside the terminal this key goes to the shell: add ⌘, ⌃ or ⌥'
+        : 'Inside the terminal this key goes to the shell: add Ctrl or Alt',
+    },
   },
   help: {
     button: 'Help for this app',
@@ -2405,6 +2451,7 @@ const en = {
   },
   settings: {
     general: 'General',
+    keyboard: 'Keyboard',
     security: 'Security',
     account: 'Account',
     accountHint: 'Profile, app lock',
