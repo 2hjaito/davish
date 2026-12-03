@@ -1745,8 +1745,19 @@ const vi = {
       keyMissing: 'Không thấy file khóa session chỉ tới: chọn file khác trong Sửa server.',
     },
     puttySkips: {
-      protocol: 'Không phải SSH (Telnet, serial, raw hoặc rlogin)',
+      protocol: 'Không phải SSH (Telnet, serial, remote desktop…)',
       noHost: 'Không có tên host',
+    },
+    tabFinalShell: 'FinalShell',
+    finalShellLead:
+      'Kết nối lưu trong FinalShell; thư mục thành nhóm. Chỉ đọc: không đọc mật khẩu hay khóa.',
+    finalShellNotFound:
+      'Không thấy: hãy chọn thư mục dữ liệu của FinalShell (trên Windows là nơi cài).',
+    finalShellEmpty: 'Không có kết nối SSH nào.',
+    chooseFolder: 'Chọn thư mục…',
+    finalShellNotes: {
+      password: 'Mật khẩu không được nhập: sẽ hỏi khi kết nối.',
+      keyInApp: 'Khóa nằm trong FinalShell: Davish thử SSH agent và khóa trong ~/.ssh.',
     },
     ansibleLead:
       'Inventory dạng INI (ví dụ /etc/ansible/hosts). Davish chỉ đọc file: group chỉ để chọn cho nhanh, không được lưu; mật khẩu trong file không bao giờ được đọc. Host dùng template ({{ }}), giá trị Vault hoặc kết nối không phải SSH được bỏ qua.',

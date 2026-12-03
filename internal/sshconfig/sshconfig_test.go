@@ -331,3 +331,13 @@ func TestImportProxyCommand(t *testing.T) {
 		t.Errorf("jumped server = %+v", added[2])
 	}
 }
+
+// A PuTTY session often names no user; it logs in as the local one, as ssh
+// would, instead of failing to save.
+func TestImportWithoutUserTakesTheLocalOne(t *testing.T) {
+	s := &memSaver{}
+	added, err := Import(context.Background(), s, []Host{{Alias: "box", HostName: "box.dangth.dev", Port: 22}}, []string{"box"}, "me")
+	if err != nil || len(added) != 1 || added[0].User != "me" {
+		t.Fatalf("added = %+v, %v", added, err)
+	}
+}

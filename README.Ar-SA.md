@@ -71,7 +71,7 @@
 - [الأقراص](FEATURES.md#disk) تعرض استهلاك المساحة كشجرة، وتوضّح البيانات التي تعذّر قياسها وسبب ذلك، وتتيح الحذف والتنظيف.
 - [الأمان](FEATURES.md#security) يعرض محاولات الدخول الفاشلة حسب الساعة والعنوان، والمستخدمين المستهدفين، والجلسات المفتوحة، وحالة ufw وfail2ban.
 - [مفاتيح SSH](FEATURES.md#ssh-keys) تتيح إدارة `authorized_keys` ومفاتيح النشر ومفاتيحك الخاصة.
-- [إعدادات SSH وAnsible وProxyJump](FEATURES.md#sshconfig-ansible-and-proxyjump) تتيح استيراد المضيفين من إعدادات SSH أو جرد INI أو PuTTY والاتصال عبر خادم وسيط.
+- [إعدادات SSH وAnsible وProxyJump](FEATURES.md#sshconfig-ansible-and-proxyjump) تتيح استيراد المضيفين من إعدادات SSH أو جرد INI أو PuTTY أو FinalShell والاتصال عبر خادم وسيط.
 
 **سطح المكتب**
 

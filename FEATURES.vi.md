@@ -257,6 +257,8 @@ Nhập server từ `~/.ssh/config` một lần, kèm key và `ProxyJump`; Davish
 
 Đang dùng PuTTY? Khi máy này có session PuTTY (registry trên Windows, `~/.putty/sessions` trên Linux và macOS), hộp nhập có thêm tab **PuTTY** liệt kê chúng: host, user, cổng và file key, kể cả `.ppk`. Davish chỉ đọc, không bao giờ sửa cài đặt của PuTTY hay chép key. Session Telnet, serial được bỏ qua kèm lý do; thứ gì không mang theo được (proxy, chuyển tiếp cổng, file key không còn) thì ghi ngay dưới server đó. Mật khẩu proxy PuTTY có thể lưu không bao giờ được đọc.
 
+Đang dùng FinalShell? Tab **FinalShell** tự tìm thư mục dữ liệu ở chỗ quen thuộc (`~/Library/FinalShell`, `~/.finalshell`, hoặc `%LOCALAPPDATA%\finalshell` trên Windows), hoặc bạn chọn thư mục cài FinalShell. Thư mục của FinalShell thành nhóm trong Tất cả server. Davish không bao giờ đọc mật khẩu hay khóa FinalShell lưu: server dùng mật khẩu sẽ được hỏi khi kết nối, server dùng khóa nằm trong FinalShell thì thử SSH agent và các khóa trong `~/.ssh`. Kết nối remote desktop được bỏ qua.
+
 ## Spotlight & Launchpad
 
 `⌘K` (hoặc kính lúp trên menu bar) để mở app, dịch vụ, container, thư mục, một `/đường/dẫn`, hoặc `> một lệnh` gõ sẵn vào Terminal. Launchpad (`⌘⇧A`) mở đầu bằng 5 app bạn mở gần nhất, rồi tới mọi app chia theo nhóm (tệp & terminal, giám sát, web & container, bảo mật & truy cập, phát triển, hệ thống), mỗi nhóm một tab, ô tìm kiếm tìm trên mọi nhóm; `+` ghim app vào Dock, `−` bỏ ra, và một nút đưa Dock về như lúc mới cài.

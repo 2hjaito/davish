@@ -1814,8 +1814,20 @@ const fr = {
         'Le fichier de clé indiqué est introuvable\u00a0: choisissez-en un autre dans Modifier le serveur.',
     },
     puttySkips: {
-      protocol: 'Pas du SSH (Telnet, série, raw ou rlogin)',
+      protocol: 'Pas du SSH (Telnet, série, bureau à distance…)',
       noHost: 'Aucun nom d’hôte',
+    },
+    tabFinalShell: 'FinalShell',
+    finalShellLead:
+      'Connexions enregistrées dans FinalShell ; les dossiers deviennent des groupes. Lecture seule : aucun mot de passe ni clé n’est lu.',
+    finalShellNotFound:
+      'Introuvable : choisissez le dossier de données de FinalShell (sous Windows, son dossier d’installation).',
+    finalShellEmpty: 'Aucune connexion SSH ici.',
+    chooseFolder: 'Choisir un dossier…',
+    finalShellNotes: {
+      password: 'Son mot de passe n’est pas importé : demandé à la connexion.',
+      keyInApp:
+        'Sa clé reste dans FinalShell : Davish essaie votre agent SSH et les clés de ~/.ssh.',
     },
     ansibleLead:
       'Un inventaire INI (comme /etc/ansible/hosts). Davish ne fait que lire le fichier\u00a0: les groupes servent à choisir et ne sont pas enregistrés, et les mots de passe qu’il contient ne sont jamais lus. Les hôtes avec des modèles ({{ }}), des valeurs Vault ou une connexion autre que SSH sont ignorés.',

@@ -1708,7 +1708,16 @@ const zh = {
       tunnel: '不导入其端口转发：请在“端口”中打开。',
       keyMissing: '找不到其指定的密钥文件：请在“编辑服务器”中另选一个。',
     },
-    puttySkips: { protocol: '不是 SSH（Telnet、串口、raw 或 rlogin）', noHost: '没有主机名' },
+    puttySkips: { protocol: '不是 SSH（Telnet、串口、远程桌面等）', noHost: '没有主机名' },
+    tabFinalShell: 'FinalShell',
+    finalShellLead: 'FinalShell 中保存的连接，文件夹变为分组。只读取：不读取任何密码或密钥。',
+    finalShellNotFound: '未找到：请选择 FinalShell 的数据文件夹（Windows 上为安装目录）。',
+    finalShellEmpty: '这里没有 SSH 连接。',
+    chooseFolder: '选择文件夹…',
+    finalShellNotes: {
+      password: '密码不会导入：连接时询问。',
+      keyInApp: '密钥留在 FinalShell 中：Davish 会尝试 SSH agent 和 ~/.ssh 中的密钥。',
+    },
     ansibleLead:
       'INI 格式的 inventory（例如 /etc/ansible/hosts）。Davish 只读取该文件：分组仅用于选择，不会保存；文件中的密码从不读取。使用模板（{{ }}）、Vault 值或非 SSH 连接的主机会被跳过。',
     noFile: '尚未选择 inventory',

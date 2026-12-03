@@ -1766,8 +1766,19 @@ const ko = {
       keyMissing: '지정된 키 파일이 없습니다. 서버 편집에서 다른 파일을 고르세요.',
     },
     puttySkips: {
-      protocol: 'SSH가 아님 (Telnet, 시리얼, raw 또는 rlogin)',
+      protocol: 'SSH가 아님 (Telnet, 시리얼, 원격 데스크톱 등)',
       noHost: '호스트 이름 없음',
+    },
+    tabFinalShell: 'FinalShell',
+    finalShellLead:
+      'FinalShell에 저장된 연결이며 폴더는 그룹이 됩니다. 읽기만 하며 비밀번호나 키는 읽지 않습니다.',
+    finalShellNotFound:
+      '찾지 못했습니다. FinalShell 데이터 폴더를 선택하세요(Windows에서는 설치 위치).',
+    finalShellEmpty: 'SSH 연결이 없습니다.',
+    chooseFolder: '폴더 선택…',
+    finalShellNotes: {
+      password: '비밀번호는 가져오지 않습니다. 연결할 때 묻습니다.',
+      keyInApp: '키는 FinalShell에 남습니다. Davish는 SSH 에이전트와 ~/.ssh 키를 시도합니다.',
     },
     ansibleLead:
       'INI 형식의 인벤토리(예: /etc/ansible/hosts)입니다. Davish는 파일을 읽기만 합니다. 그룹은 선택을 돕는 용도이며 저장하지 않고, 파일 안의 비밀번호는 읽지 않습니다. 템플릿({{ }}), Vault 값, SSH가 아닌 연결을 쓰는 호스트는 건너뜁니다.',

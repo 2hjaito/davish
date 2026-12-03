@@ -1763,7 +1763,18 @@ const en = {
       tunnel: 'Its port forwardings are not imported: open them in Ports.',
       keyMissing: 'The key file it names is not there: pick another in Edit server.',
     },
-    puttySkips: { protocol: 'Not SSH (Telnet, serial, raw or rlogin)', noHost: 'No host name' },
+    puttySkips: { protocol: 'Not SSH (Telnet, serial, remote desktop…)', noHost: 'No host name' },
+    tabFinalShell: 'FinalShell',
+    finalShellLead:
+      'Connections saved in FinalShell; folders become groups. Only read: no password or key is read.',
+    finalShellNotFound:
+      'Not found: choose FinalShell’s data folder (on Windows, where it is installed).',
+    finalShellEmpty: 'No SSH connections here.',
+    chooseFolder: 'Choose folder…',
+    finalShellNotes: {
+      password: 'Its password is not imported: asked when it connects.',
+      keyInApp: 'Its key stays in FinalShell: Davish tries your SSH agent and ~/.ssh keys.',
+    },
     ansibleLead:
       'An INI inventory (such as /etc/ansible/hosts). Davish only reads the file: groups help you choose and are not saved, and passwords in it are never read. Hosts with templates ({{ }}), Vault values or a non-SSH connection are skipped.',
     noFile: 'No inventory chosen',
