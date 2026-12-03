@@ -11,7 +11,7 @@
   import Icon from '../ui/Icon.svelte'
   import { openAudit } from '../wm/intents.svelte'
   import { wm } from '../wm/windowManager.svelte'
-  import { isMac, shortcut } from './platform'
+  import { isMac } from './platform'
   import Popover from './Popover.svelte'
 
   let open = $state(false)
@@ -86,7 +86,7 @@
       <Icon name="power" size={15} />
       <span class="text">{t.system.quit}</span>
       <!-- The native App menu's ⌘Q, which no binding changes. -->
-      {#if isMac}<span class="key" dir="ltr">{shortcut('Q')}</span>{/if}
+      {#if isMac}<span class="key" dir="ltr">⌘Q</span>{/if}
     </button>
   </Popover>
 </div>

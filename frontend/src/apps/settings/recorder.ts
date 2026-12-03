@@ -2,14 +2,10 @@
 // every key press is the recorder's: none reaches the shortcut dispatcher,
 // so ⌘W shows ⌘W instead of closing Settings.
 import { keyFromEvent, type OS } from '../../lib/keys/keys'
-import { whyNot, type Refusal } from '../../lib/keys/rules'
 
 /** What a key press asks of the recorder. */
 export type RecordStep =
-  | { kind: 'keep' }
-  | { kind: 'cancel' }
-  | { kind: 'pending'; key: string; refusal: Refusal | null }
-  | { kind: 'ignore' }
+  { kind: 'keep' } | { kind: 'cancel' } | { kind: 'pending'; key: string } | { kind: 'ignore' }
 
 const plain = (e: Pick<KeyboardEvent, 'metaKey' | 'ctrlKey' | 'altKey' | 'shiftKey'>) =>
   !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey
@@ -17,7 +13,7 @@ const plain = (e: Pick<KeyboardEvent, 'metaKey' | 'ctrlKey' | 'altKey' | 'shiftK
 /**
  * Takes a key press while recording: Enter keeps the keys shown, Escape
  * cancels, a lone modifier waits for the rest, anything else is the keys
- * to show, with why they cannot be used.
+ * to show.
  */
 export function recordKey(
   e: Pick<
@@ -40,7 +36,7 @@ export function recordKey(
   // A lone modifier, or a key no key string names.
   const key = keyFromEvent(e, os)
   if (key === null) return { kind: 'ignore' }
-  return { kind: 'pending', key, refusal: whyNot(key, os) }
+  return { kind: 'pending', key }
 }
 
 /**

@@ -41,30 +41,23 @@ describe('recordKey', () => {
     expect(recordKey(shift(), 'mac')).toEqual({ kind: 'ignore' })
   })
 
-  it('shows any other key, with why it cannot be used', () => {
-    expect(recordKey(cmdW(), 'mac')).toEqual({ kind: 'pending', key: 'cmd+w', refusal: null })
+  it('shows any other key, even one that cannot be used', () => {
+    expect(recordKey(cmdW(), 'mac')).toEqual({ kind: 'pending', key: 'cmd+w' })
     expect(recordKey(ev({ key: 'q', code: 'KeyQ', metaKey: true }), 'mac')).toEqual({
       kind: 'pending',
       key: 'cmd+q',
-      refusal: 'reserved',
     })
-    expect(recordKey(ev({ key: 'a', code: 'KeyA' }), 'mac')).toEqual({
-      kind: 'pending',
-      key: 'a',
-      refusal: 'typing',
-    })
+    expect(recordKey(ev({ key: 'a', code: 'KeyA' }), 'mac')).toEqual({ kind: 'pending', key: 'a' })
   })
 
   it('records Enter and Escape with a modifier like any key', () => {
     expect(recordKey(ev({ key: 'Enter', code: 'Enter', metaKey: true }), 'mac')).toEqual({
       kind: 'pending',
       key: 'cmd+enter',
-      refusal: null,
     })
     expect(recordKey(ev({ key: 'Escape', code: 'Escape', shiftKey: true }), 'mac')).toEqual({
       kind: 'pending',
       key: 'shift+escape',
-      refusal: 'navigation',
     })
   })
 })
