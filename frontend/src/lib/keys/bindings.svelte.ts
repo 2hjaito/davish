@@ -208,9 +208,11 @@ export function titled(label: string, id: string): string {
   return key ? `${label} (${key})` : label
 }
 
-/** "⌘1…⌘9" from the first and last server's keys, or '' when either has none. */
+/** "⌘1…⌘9" when all nine server keys are bound as one run (same modifiers, digits 1..9), else ''. */
 export function serverKeys(): string {
-  const first = bindings.label('servers.select1')
-  const last = bindings.label('servers.select9')
-  return first && last ? `${first}…${last}` : ''
+  const labels = Array.from({ length: 9 }, (_, i) => bindings.label(`servers.select${i + 1}`))
+  const first = labels[0] ?? ''
+  const prefix = first.slice(0, -1)
+  const run = labels.every((l, i) => l === `${prefix}${i + 1}`)
+  return run ? `${first}…${prefix}9` : ''
 }

@@ -208,12 +208,27 @@ describe('bindings', () => {
     expect(titled('New tab', 'terminal.newTab')).toBe('New tab')
   })
 
-  it('names the server keys as a range, or nothing when an end is unbound', async () => {
+  it('names the server keys as a range, or nothing unless all nine match', async () => {
     expect(serverKeys()).toBe('⌘1…⌘9')
     await bindings.set('servers.select9', [])
     expect(serverKeys()).toBe('')
     await bindings.set('servers.select9', ['ctrl+9'])
     await bindings.set('servers.select1', [])
+    expect(serverKeys()).toBe('')
+  })
+
+  it('shows no range when a key in the middle is unbound', async () => {
+    await bindings.set('servers.select5', [])
+    expect(serverKeys()).toBe('')
+  })
+
+  it('shows no range when a key in the middle is rebound', async () => {
+    await bindings.set('servers.select5', ['cmd+shift+5'])
+    expect(serverKeys()).toBe('')
+  })
+
+  it('shows no range when the modifiers differ between the ends', async () => {
+    await bindings.set('servers.select1', ['ctrl+1'])
     expect(serverKeys()).toBe('')
   })
 
