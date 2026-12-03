@@ -331,3 +331,23 @@ func TestImportProxyCommand(t *testing.T) {
 		t.Errorf("jumped server = %+v", added[2])
 	}
 }
+
+func TestImportAppFields(t *testing.T) {
+	hosts := []Host{
+		{Alias: "a1", Name: "Web one", Group: "Prod / EU", HostName: "web1", Port: 22, AskPassword: true},
+		{Alias: "a2", Name: "Keyed", HostName: "web2", User: "ops", Port: 22, IdentityFile: "~/.ssh/k", AskPassword: true},
+	}
+	added, err := Import(context.Background(), &memSaver{}, hosts, []string{"a1", "a2"}, "me")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(added) != 2 {
+		t.Fatalf("added %d, want 2", len(added))
+	}
+	if a := added[0]; a.Name != "Web one" || a.Group != "Prod / EU" || a.User != "me" || a.Auth != store.AuthPassword {
+		t.Errorf("first = %+v", a)
+	}
+	if a := added[1]; a.Auth != store.AuthKey || a.KeyPath != "~/.ssh/k" {
+		t.Errorf("a key must win over AskPassword: %+v", a)
+	}
+}
