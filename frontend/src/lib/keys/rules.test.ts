@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { OS } from './keys'
-import { RESERVED, editsText, whyNot } from './rules'
+import { formatKey, parseKey, type OS } from './keys'
+import { RESERVED, EDITS_TEXT, editsText, whyNot } from './rules'
 
 describe('whyNot', () => {
   it('refuses cmd off macOS as platform', () => {
@@ -34,6 +34,24 @@ describe('whyNot', () => {
     for (const os of ['mac', 'windows', 'linux'] as OS[])
       for (const key of RESERVED[os]) expect(whyNot(key, os), `${os} ${key}`).toBe('reserved')
   })
+
+  it('keeps every reserved and text-editing key canonical', () => {
+    for (const os of ['mac', 'windows', 'linux'] as OS[])
+      for (const key of [...RESERVED[os], ...EDITS_TEXT[os]]) {
+        const parsed = parseKey(key)
+        expect(parsed, `${os} ${key}`).not.toBeNull()
+        expect(formatKey(parsed!), `${os} ${key}`).toBe(key)
+      }
+  })
+
+  it('normalizes the key it is asked about', () => {
+    expect(whyNot('ctrl+shift+=', 'windows')).toBe('reserved')
+    expect(whyNot('Shift+CMD+z', 'mac')).toBe('reserved')
+  })
+
+  it('reserves Alt+F4 on Linux too', () => {
+    expect(whyNot('alt+f4', 'linux')).toBe('reserved')
+  })
 })
 
 describe('editsText', () => {
@@ -42,5 +60,6 @@ describe('editsText', () => {
     expect(editsText('ctrl+backspace', 'mac')).toBe(false)
     expect(editsText('ctrl+delete', 'windows')).toBe(true)
     expect(editsText('alt+backspace', 'linux')).toBe(false)
+    expect(editsText('Cmd+Backspace', 'mac')).toBe(true)
   })
 })
