@@ -42,7 +42,7 @@ const ko = {
     foot: (servers: string, spotlight: string) =>
       `서버는 원하는 만큼 추가할 수 있으며, 서버마다 워크스페이스가 하나씩 생깁니다${servers && `(${servers})`}. ` +
       (spotlight
-        ? `${spotlight}로 Spotlight를 열어 앱, 서비스, 컨테이너, 폴더를 찾으세요.`
+        ? `${spotlight} 키로 Spotlight를 열어 앱, 서비스, 컨테이너, 폴더를 찾으세요.`
         : 'Spotlight에서 앱, 서비스, 컨테이너, 폴더를 찾으세요.'),
   },
   widgets: {
@@ -3504,7 +3504,7 @@ const ko = {
     pickPlaceholder: '이름, 명령 또는 태그로 검색',
     pickEmpty: (keys: string) =>
       keys
-        ? `저장된 명령이 아직 없습니다. 터미널에서 명령을 선택하고 ${keys}를 눌러 저장하세요.`
+        ? `저장된 명령이 아직 없습니다. 터미널에서 명령을 선택하고 ${keys} 키를 눌러 저장하세요.`
         : '저장된 명령이 아직 없습니다. 터미널에서 명령을 선택한 다음 터미널 메뉴에서 “선택 영역을 명령으로 저장”을 고르세요.',
     pickHint: (copy: string) =>
       `↑↓ 선택 · Enter 프롬프트에 입력, 실행하지 않음 · ${copy} 복사 · Esc 닫기`,
