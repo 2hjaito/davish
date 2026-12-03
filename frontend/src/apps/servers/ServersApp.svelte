@@ -27,6 +27,15 @@
     tagNames,
     ungroupedCount,
   } from '../../lib/shell/groups'
+  import {
+    CONNECT_LIMIT,
+    needsYou,
+    type Progress,
+    type Reason,
+    runLimited,
+    skipReason,
+    toConnect,
+  } from './connectAll'
   import MultiRun from './MultiRun.svelte'
   import ServerMap from './ServerMap.svelte'
   import { alertsFor, memPct } from './summary'
@@ -92,6 +101,61 @@
     const weight = (id: string) => alertsFor(notifications.list, id).count
     return [...list].sort((a, b) => weight(b.id) - weight(a.id))
   })
+
+  // Connect all (#282): the servers shown that are down, CONNECT_LIMIT at a
+  // time. Nothing connects on its own; a new host key, a proxy command or a
+  // missing password waits in the summary for the user.
+  const candidates = $derived(toConnect(shown))
+  let run = $state<Progress | null>(null)
+  let stopRun = false
+
+  async function connectAll() {
+    const list = candidates
+    const yours = list.flatMap((x) => {
+      const r = skipReason(x)
+      return r ? [{ id: x.id, reason: r }] : []
+    })
+    const go = list.filter((x) => !skipReason(x))
+    stopRun = false
+    run = {
+      total: go.length,
+      done: 0,
+      connected: 0,
+      failed: 0,
+      yours,
+      running: true,
+      stopped: false,
+    }
+    const unhush = servers.hush(go.map((x) => x.id))
+    try {
+      await runLimited(
+        go,
+        CONNECT_LIMIT,
+        async (x) => {
+          await servers.ensureConnected(x.id)
+          const now = servers.list.find((y) => y.id === x.id)
+          const r = run
+          if (!r) return
+          const ok = now?.state === 'connected'
+          const why = ok ? null : needsYou(now?.error)
+          run = {
+            ...r,
+            done: r.done + 1,
+            connected: r.connected + (ok ? 1 : 0),
+            failed: r.failed + (ok || why ? 0 : 1),
+            yours: why ? [...r.yours, { id: x.id, reason: why }] : r.yours,
+          }
+        },
+        () => stopRun,
+      )
+    } finally {
+      unhush()
+      if (run) run = { ...run, running: false, stopped: stopRun }
+    }
+  }
+
+  const nameOf = (id: string) => servers.list.find((x) => x.id === id)?.name ?? id
+  const reasonText = (r: Reason) => s.connectAll.reasons[r]
 
   // Folders keep the sidebar's order, whatever order the servers inside take.
   const folders = $derived(
@@ -376,6 +440,42 @@
 
 {#snippet listView()}
   <div class="content">
+    {#if run}
+      <div class="run" role="status">
+        <p>
+          {run.running
+            ? s.connectAll.progress(run.done, run.total)
+            : s.connectAll.done(run.connected, run.total)}
+          {#if run.failed > 0}<span class="bad">{s.connectAll.failed(run.failed)}</span>{/if}
+          {#if run.stopped}<span class="muted">{s.connectAll.stopped}</span>{/if}
+        </p>
+        {#if run.running}
+          <button class="btn" onclick={() => (stopRun = true)}>{s.connectAll.stop}</button>
+        {:else}
+          <button class="close" aria-label={t.help.close} onclick={() => (run = null)}>
+            <Icon name="close" size={11} strokeWidth={2.5} />
+          </button>
+        {/if}
+        {#if run.yours.length > 0}
+          <ul class="yours">
+            {#each run.yours as y (y.id)}
+              <li>
+                <span class="name">{nameOf(y.id)}</span>
+                <span class="why">{reasonText(y.reason)}</span>
+                <button
+                  class="btn"
+                  onclick={() =>
+                    y.reason === 'secret'
+                      ? ui.editServer(y.id)
+                      : void servers.ensureConnected(y.id)}
+                  >{y.reason === 'secret' ? s.edit : s.overview.connect}</button
+                >
+              </li>
+            {/each}
+          </ul>
+        {/if}
+      </div>
+    {/if}
     {#if view === 'list'}
       <table class="list">
         <thead>
@@ -456,6 +556,11 @@
           </button>
         {/each}
       </div>
+      {#if candidates.length > 0 && !run?.running}
+        <button class="btn connect-all" onclick={() => void connectAll()}
+          >{s.connectAll.button(candidates.length)}</button
+        >
+      {/if}
       <button class="tool" title={s.add} aria-label={s.add} onclick={() => ui.addServer()}>
         <Icon name="plus" size={15} strokeWidth={2.2} />
       </button>
@@ -484,6 +589,69 @@
 </FilterShell>
 
 <style>
+  /* Connect all: where the run stands, and what is left to the user. */
+  .run {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 8px 12px;
+    margin-bottom: 14px;
+    padding: 10px 12px;
+    border-radius: var(--control-radius);
+    background: var(--fill-soft);
+    font-size: var(--text-sm);
+  }
+
+  .run p {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .run .bad {
+    color: var(--danger);
+  }
+
+  .run .muted,
+  .run .why {
+    color: var(--fg-muted);
+  }
+
+  .run .close {
+    display: flex;
+    border: 0;
+    padding: 4px;
+    border-radius: 4px;
+    background: none;
+    color: var(--fg-muted);
+  }
+
+  .yours {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .yours li {
+    display: grid;
+    grid-template-columns: minmax(0, auto) 1fr auto;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .yours .name {
+    font-weight: 600;
+  }
+
+  .connect-all {
+    white-space: nowrap;
+  }
+
   /* FilterShell's list does not scroll by itself; this is what scrolls, above its footer. */
   .content {
     flex: 1;
