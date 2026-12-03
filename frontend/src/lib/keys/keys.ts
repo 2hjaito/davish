@@ -125,13 +125,17 @@ export function keyFromEvent(
 }
 
 function resolveKey(e: Pick<KeyboardEvent, 'key' | 'code'>): string | null {
+  const punctuation = PUNCTUATION.includes(e.key) || e.key === '+'
   // Letters by physical key: ⌥ on macOS turns them into other characters.
-  let m = /^Key([A-Z])$/.exec(e.code)
-  if (m?.[1]) return m[1].toLowerCase()
-  if (PUNCTUATION.includes(e.key)) return e.key
-  if (e.key === '+') return 'plus'
-  m = /^Digit([0-9])$/.exec(e.code)
-  if (m?.[1]) return m[1]
+  // Unless the letter key types punctuation, as , on M in French AZERTY.
+  const letter = /^Key([A-Z])$/.exec(e.code)
+  if (letter?.[1] && !punctuation) return letter[1].toLowerCase()
+  if (punctuation) return e.key === '+' ? 'plus' : e.key
+  // A letter on a key that is not a letter key, as M on ; in French AZERTY.
+  if (/^[a-z]$/i.test(e.key)) return e.key.toLowerCase()
+  // Keypad digits too, while Num Lock has them type digits and not End, ↓…
+  let m = /^(?:Digit|Numpad)([0-9])$/.exec(e.code)
+  if (m?.[1] && (e.code.startsWith('Digit') || e.key === m[1])) return m[1]
   m = /^F(\d{1,2})$/.exec(e.code)
   if (m?.[1] && validKey(`f${m[1]}`)) return `f${m[1]}`
   return EVENT_NAMES[e.key] ?? CODE_PUNCTUATION[e.code] ?? null
