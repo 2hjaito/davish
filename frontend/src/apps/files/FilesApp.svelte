@@ -33,7 +33,8 @@
   } from '../../lib/api/transfer'
   import { formatPct } from '../../lib/format'
   import { t } from '../../lib/i18n'
-  import { hasPrimaryModifier, shortcut } from '../../lib/shell/platform'
+  import { titled } from '../../lib/keys/bindings.svelte'
+  import { useCommands } from '../../lib/keys/handlers.svelte'
   import { load, save } from '../../lib/stores/persist'
   import { notifications } from '../../lib/stores/notifications.svelte'
   import { servers } from '../../lib/stores/servers.svelte'
@@ -53,7 +54,7 @@
   import { openFileInViewer } from '../viewer/requests.svelte'
   import TitleBar from '../../lib/wm/TitleBar.svelte'
   import type { AppProps } from '../types'
-  import { actionForKey } from './actions'
+  import type { ActionId } from './actions'
   import CopyToDialog from './CopyToDialog.svelte'
   import FileActions from './FileActions.svelte'
   import FileList from './FileList.svelte'
@@ -345,26 +346,6 @@
     flashTimer = setTimeout(() => (flash = ''), 2500)
   }
 
-  /** Shortcuts for the drag menu's actions; false when the key is not one. */
-  function actionKey(e: KeyboardEvent): boolean {
-    // Typing in the search box or a dialog never touches files.
-    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)
-      return false
-    const id = actionForKey({
-      key: e.key,
-      code: e.code,
-      primary: hasPrimaryModifier(e),
-      shift: e.shiftKey,
-      alt: e.altKey,
-    })
-    if (!id || !connected) return false
-    const entry = listing.find((x) => x.path === selected) ?? null
-    if (!entry && id !== 'terminal') return false
-    e.preventDefault()
-    actions?.act(id, entry)
-    return true
-  }
-
   // Another window asked to show a folder here (a sidebar entry of another
   // server's Files, a finished copy).
   $effect(() => {
@@ -617,40 +598,6 @@
     order = nextOrder(order, key)
   }
 
-  function onkeydown(e: KeyboardEvent) {
-    if (actionKey(e)) return
-    // ⌘⌥S: copy the selection to another server, as dragging it there does.
-    if (hasPrimaryModifier(e) && e.altKey && !e.shiftKey && e.code === 'KeyS') {
-      const entry = listing.find((x) => x.path === selected)
-      if (entry && connected) {
-        e.preventDefault()
-        copying = entry
-      }
-      return
-    }
-    // ⌘⌥L like Safari's downloads; code, since Option changes e.key on macOS.
-    if (hasPrimaryModifier(e) && e.altKey && !e.shiftKey && e.code === 'KeyL') {
-      e.preventDefault()
-      openTransfers(win.serverID)
-      return
-    }
-    if (!hasPrimaryModifier(e) || e.altKey) return
-    const actions: Record<string, () => void> = e.shiftKey
-      ? { u: () => void pickAndUpload(true) }
-      : {
-          ArrowUp: () => cwd !== null && void go(parentPath(cwd)),
-          '[': () => void goBack(),
-          ']': () => void goForward(),
-          f: () => search?.focus(),
-          u: () => void pickAndUpload(false),
-          d: () => void download(),
-        }
-    const action = actions[e.key.toLowerCase()] ?? actions[e.key]
-    if (!action) return
-    e.preventDefault()
-    action()
-  }
-
   /**
    * A folder named in the sidebar or the path bar: open it, open a terminal
    * there, copy its path. other is the server of a sidebar folder of
@@ -699,11 +646,43 @@
     ],
     () => void reload(),
   )
+
+  const selectedEntry = () => listing.find((x) => x.path === selected) ?? null
+  /** An item action on the selected entry, as the drag menu runs it. */
+  const onEntry = (id: ActionId) => ({
+    run: () => actions?.act(id, selectedEntry()),
+    when: () => connected && selectedEntry() !== null,
+  })
+
+  useCommands({
+    'files.back': () => void goBack(),
+    'files.forward': () => void goForward(),
+    'files.up': { run: () => cwd !== null && void go(parentPath(cwd)), when: () => cwd !== null },
+    'files.search': () => search?.focus(),
+    'files.upload': () => void pickAndUpload(false),
+    'files.uploadFolder': () => void pickAndUpload(true),
+    'files.download': () => void download(),
+    'files.transfers': () => openTransfers(win.serverID),
+    'files.copyToServer': {
+      run: () => {
+        copying = selectedEntry()
+      },
+      when: () => connected && selectedEntry() !== null,
+    },
+    'files.rename': onEntry('rename'),
+    'files.delete': onEntry('delete'),
+    'files.copyPath': onEntry('copyPath'),
+    'files.compress': onEntry('compress'),
+    'files.addToDesktop': onEntry('desktop'),
+    // Works with nothing selected: it opens in the folder on screen.
+    'files.openTerminal': {
+      run: () => actions?.act('terminal', selectedEntry()),
+      when: () => connected,
+    },
+  })
 </script>
 
-<!-- Shortcuts for the whole window; every one also has a button. -->
-<!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="files" {onkeydown} bind:this={root}>
+<div class="files" bind:this={root}>
   <nav class="sidebar" aria-label={t.files.places}>
     <TitleBar bare />
     <div class="places">
@@ -756,7 +735,7 @@
       <div class="nav">
         <button
           aria-label={t.files.back}
-          title="{t.files.back} ({shortcut('[')})"
+          title={titled(t.files.back, 'files.back')}
           disabled={back.length === 0}
           onclick={() => void goBack()}
         >
@@ -764,7 +743,7 @@
         </button>
         <button
           aria-label={t.files.forward}
-          title="{t.files.forward} ({shortcut(']')})"
+          title={titled(t.files.forward, 'files.forward')}
           disabled={forward.length === 0}
           onclick={() => void goForward()}
         >
@@ -772,7 +751,7 @@
         </button>
         <button
           aria-label={t.files.up}
-          title="{t.files.up} ({shortcut('↑')})"
+          title={titled(t.files.up, 'files.up')}
           disabled={cwd === null || cwd === '/'}
           onclick={() => cwd !== null && void go(parentPath(cwd))}
         >
@@ -783,7 +762,10 @@
       <button
         class="tool"
         aria-label={t.files.upload}
-        title="{t.files.upload} ({shortcut('U')}) · {t.files.uploadFolder} ({shortcut('⇧U')})"
+        title="{titled(t.files.upload, 'files.upload')} · {titled(
+          t.files.uploadFolder,
+          'files.uploadFolder',
+        )}"
         disabled={!canTransfer}
         onclick={(e) => void pickAndUpload(e.altKey)}
       >
@@ -792,7 +774,7 @@
       <button
         class="tool"
         aria-label={t.files.download}
-        title="{t.files.download} ({shortcut('D')})"
+        title={titled(t.files.download, 'files.download')}
         disabled={!canTransfer || selected === null}
         onclick={() => void download()}
       >
@@ -923,7 +905,7 @@
       {:else if busy.count > 0}
         <button
           class="count busy"
-          title="{t.transfers.open} ({shortcut('⌥L')})"
+          title={titled(t.transfers.open, 'files.transfers')}
           onclick={() => openTransfers(win.serverID)}
           >{t.files.transferring(busy.count, formatPct(busy.fraction * 100))}</button
         >
