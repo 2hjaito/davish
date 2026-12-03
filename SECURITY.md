@@ -44,7 +44,7 @@ The Ollama app talks to Ollama's API through your existing SSH connection, a for
 ## Network and telemetry
 
 - No telemetry, analytics or crash reporting.
-- Besides your servers, Davish talks to one place: the GitHub Releases API, to check for updates. Updates are verified against a signature before they are installed.
+- Besides your servers, Davish talks to one place: the GitHub Releases API, to check for updates. Updates are verified against a signature before they are installed. On Windows, a copy an older installer put in Program Files updates by running the new `setup.exe`, checked the same way; it installs Davish for the current user and uninstalls the old copy with that copy's own uninstaller, after Windows asks for permission.
 
 ## Out of scope
 

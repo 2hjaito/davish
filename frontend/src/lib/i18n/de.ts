@@ -1511,6 +1511,10 @@ const de = {
     show: 'Anzeigen',
     newer: (v: string, cur: string) => `Davish ${v} ist erschienen (du hast ${cur}).`,
     upToDate: (cur: string) => `Du hast die neueste Version (${cur}).`,
+    move: (from: string, to: string) =>
+      `Davish zieht nach ${to} um, nur für dich installiert, damit es sich ab jetzt selbst aktualisieren kann. Danach wird die Kopie in ${from} deinstalliert: Windows fragt einmal nach der Berechtigung. Server, Schlüssel und Einstellungen bleiben erhalten.`,
+    readyMove: (v: string) =>
+      `Davish ${v} ist heruntergeladen. Neu starten führt das Installationsprogramm aus: Es verschiebt Davish und fragt Windows nach der Berechtigung, die alte Kopie zu entfernen.`,
     unsigned:
       'Dieses Release ist nicht für die Selbstaktualisierung signiert; öffne die Release-Seite, um es herunterzuladen.',
     downloading: (pct: number) => `Lade herunter und prüfe die Signatur… ${pct}%`,

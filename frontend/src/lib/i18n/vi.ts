@@ -1445,6 +1445,10 @@ const vi = {
     show: 'Xem',
     newer: (v: string, cur: string) => `Davish ${v} đã có (bạn đang dùng ${cur}).`,
     upToDate: (cur: string) => `Bạn đang dùng bản mới nhất (${cur}).`,
+    move: (from: string, to: string) =>
+      `Davish sẽ chuyển sang ${to}, cài cho riêng bạn, để từ nay tự cập nhật được. Bản ở ${from} sau đó được gỡ: Windows hỏi quyền một lần. Danh sách server, khóa và cài đặt giữ nguyên.`,
+    readyMove: (v: string) =>
+      `Đã tải Davish ${v}. Khởi động lại sẽ chạy bộ cài: chuyển Davish và hỏi Windows quyền gỡ bản cũ.`,
     unsigned: 'Bản này chưa được ký để tự cập nhật; mở trang phát hành để tải.',
     downloading: (pct: number) => `Đang tải và kiểm tra chữ ký… ${pct}%`,
     ready: (v: string) =>

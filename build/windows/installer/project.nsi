@@ -30,6 +30,21 @@ Unicode true
 ####
 ## !define REQUEST_EXECUTION_LEVEL "admin"            # Default "admin"  see also https://nsis.sourceforge.io/Docs/Chapter4.html
 ####
+## Davish installs for the current user, in %LOCALAPPDATA%\Programs\Davish, with
+## no admin rights, so it can update itself (ADR 0040, #409). Build the old
+## all-users installer with -DWAILS_INSTALL_SCOPE=machine (CI does, to test the
+## move from it).
+!ifndef WAILS_INSTALL_SCOPE
+    !define WAILS_INSTALL_SCOPE "user"
+!endif
+!ifndef REQUEST_EXECUTION_LEVEL
+    !if "${WAILS_INSTALL_SCOPE}" == "user"
+        !define REQUEST_EXECUTION_LEVEL "user"
+    !else
+        !define REQUEST_EXECUTION_LEVEL "admin"
+    !endif
+!endif
+####
 ## Include the wails tools
 ####
 !include "wails_tools.nsh"
@@ -83,8 +98,103 @@ OutFile "..\..\bin\${INFO_PROJECTNAME}-${ARCH}-installer.exe" # Name of the inst
 !endif # Default installing folder ($PROGRAMFILES is Program Files folder).
 ShowInstDetails show # This will always show the installation details.
 
+# An all-users copy from an older installer, in Program Files: moved to this
+# per-user install, then removed with its own uninstaller.
+Var OldExe
+Var OldDir
+# Set when Davish runs this installer to update itself: /S /UPDATE.
+Var Updating
+
 Function .onInit
    !insertmacro wails.checkArchitecture
+
+   StrCpy $Updating ""
+   ${GetParameters} $0
+   ClearErrors
+   ${GetOptions} $0 "/UPDATE" $1
+   ${IfNot} ${Errors}
+       StrCpy $Updating "1"
+   ${EndIf}
+
+   !if "${WAILS_INSTALL_SCOPE}" == "user"
+   SetRegView 64
+   ReadRegStr $OldExe HKLM "${UNINST_KEY}" "DisplayIcon"
+   ${If} $OldExe != ""
+   ${AndIf} ${FileExists} "$OldExe"
+       ${GetParent} "$OldExe" $OldDir
+       # From Davish the update dialog already said this, word for word.
+       ${IfNot} ${Silent}
+           MessageBox MB_OKCANCEL|MB_ICONINFORMATION "Davish is installed for all users in:$\r$\n$OldDir$\r$\n$\r$\nThis version installs for you only, so it can update itself. The copy in that folder will then be uninstalled; Windows asks for permission. Your servers, keys and settings are kept." IDOK +2
+           Abort
+       ${EndIf}
+   ${Else}
+       StrCpy $OldExe ""
+   ${EndIf}
+   !endif
+FunctionEnd
+
+# Waits up to 30 s for every Davish.exe to quit: the old copy is still
+# closing when Davish starts this installer, and its uninstaller cannot
+# remove a running program.
+Function WaitForDavish
+    StrCpy $R1 0
+    loop:
+        nsExec::ExecToStack 'tasklist /FI "IMAGENAME eq ${PRODUCT_EXECUTABLE}" /NH'
+        Pop $R2
+        Pop $R3
+        StrCpy $R4 $R3 1024
+        Push $R4
+        Push "${PRODUCT_EXECUTABLE}"
+        Call StrContains
+        Pop $R5
+        ${If} $R5 == ""
+            Return
+        ${EndIf}
+        IntOp $R1 $R1 + 1
+        ${If} $R1 >= 60
+            ${If} ${Silent}
+                Return
+            ${EndIf}
+            MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Close Davish to finish removing the old copy." IDRETRY +2
+            Return
+            StrCpy $R1 0
+        ${EndIf}
+        Sleep 500
+        Goto loop
+FunctionEnd
+
+# Pushes needle's position in haystack, or "" (push haystack, then needle).
+Function StrContains
+    Exch $R6 ; needle
+    Exch
+    Exch $R7 ; haystack
+    Push $R8
+    Push $R9
+    StrLen $R8 $R6
+    StrCpy $R9 0
+    next:
+        StrCpy $0 $R7 $R8 $R9
+        StrCmp $0 "" none
+        StrCmp $0 $R6 found
+        IntOp $R9 $R9 + 1
+        Goto next
+    found:
+        StrCpy $R6 $R9
+        Goto done
+    none:
+        StrCpy $R6 ""
+    done:
+    Pop $R9
+    Pop $R8
+    Pop $R7
+    Exch $R6
+FunctionEnd
+
+Function .onInstSuccess
+    ${If} $Updating == "1"
+        # This installer runs without admin rights, so the new Davish does too.
+        Exec '"$INSTDIR\${PRODUCT_EXECUTABLE}"'
+    ${EndIf}
 FunctionEnd
 
 Section
@@ -103,6 +213,19 @@ Section
     !insertmacro wails.associateCustomProtocols
 
     !insertmacro wails.writeUninstaller
+
+    ${If} $OldExe != ""
+        Call WaitForDavish
+        DetailPrint "Removing the all-users copy in $OldDir"
+        ClearErrors
+        ExecShell "runas" '"$OldDir\uninstall.exe"' "/S" SW_HIDE
+        ${If} ${Errors}
+            DetailPrint "The old copy stays: remove it in Settings → Apps → Davish."
+            ${IfNot} ${Silent}
+                MessageBox MB_OK|MB_ICONINFORMATION "The copy in $OldDir was not removed. You can uninstall it in Windows Settings → Apps."
+            ${EndIf}
+        ${EndIf}
+    ${EndIf}
 SectionEnd
 
 Section "uninstall"

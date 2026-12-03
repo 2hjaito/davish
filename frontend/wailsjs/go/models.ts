@@ -4766,6 +4766,20 @@ export namespace transfer {
 
 export namespace update {
 	
+	export class Move {
+	    from: string;
+	    to: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Move(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.from = source["from"];
+	        this.to = source["to"];
+	    }
+	}
 	export class Release {
 	    version: string;
 	    notes: string;
@@ -4790,6 +4804,7 @@ export namespace update {
 	    current: string;
 	    latest?: Release;
 	    available: boolean;
+	    move?: Move;
 	
 	    static createFrom(source: any = {}) {
 	        return new Status(source);
@@ -4800,6 +4815,7 @@ export namespace update {
 	        this.current = source["current"];
 	        this.latest = this.convertValues(source["latest"], Release);
 	        this.available = source["available"];
+	        this.move = this.convertValues(source["move"], Move);
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {

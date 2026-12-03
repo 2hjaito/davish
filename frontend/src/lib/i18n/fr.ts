@@ -1509,6 +1509,10 @@ const fr = {
     show: 'Afficher',
     newer: (v: string, cur: string) => `Davish ${v} est sorti (vous avez ${cur}).`,
     upToDate: (cur: string) => `Vous avez la dernière version (${cur}).`,
+    move: (from: string, to: string) =>
+      `Davish est déplacé vers ${to}, installé pour vous seul, afin de pouvoir se mettre à jour désormais. La copie dans ${from} est ensuite désinstallée : Windows demande l’autorisation une fois. Vos serveurs, clés et réglages sont conservés.`,
+    readyMove: (v: string) =>
+      `Davish ${v} est téléchargé. Redémarrer lance son installateur, qui déplace Davish et demande à Windows l’autorisation de supprimer l’ancienne copie.`,
     unsigned:
       'Cette version n’est pas signée pour la mise à jour automatique\u00a0; ouvrez la page de la version pour la télécharger.',
     downloading: (pct: number) => `Téléchargement et vérification de la signature… ${pct}\u00a0%`,

@@ -1467,6 +1467,10 @@ const ko = {
     show: '보기',
     newer: (v: string, cur: string) => `Davish ${v} 버전이 나왔습니다(현재 ${cur}).`,
     upToDate: (cur: string) => `최신 버전(${cur})을 사용 중입니다.`,
+    move: (from: string, to: string) =>
+      `Davish가 ${to}(으)로 옮겨져 사용자 전용으로 설치되며, 이후로는 스스로 업데이트할 수 있습니다. 그다음 ${from}의 이전 사본이 제거되며 Windows가 한 번 권한을 묻습니다. 서버, 키, 설정은 그대로 유지됩니다.`,
+    readyMove: (v: string) =>
+      `Davish ${v}을(를) 내려받았습니다. 다시 시작하면 설치 프로그램이 실행되어 Davish를 옮기고 이전 사본 제거 권한을 Windows에 요청합니다.`,
     unsigned: '이 릴리스는 자동 업데이트용 서명이 없습니다. 릴리스 페이지를 열어 내려받으세요.',
     downloading: (pct: number) => `내려받고 서명을 확인하는 중… ${pct}%`,
     ready: (v: string) =>
