@@ -414,3 +414,58 @@ func TestPrepareBadHopPort(t *testing.T) {
 		t.Errorf("got %+v", c)
 	}
 }
+
+// A refused first copy still owns its id: a later entry with the same id is
+// renamed, so a jump naming the id is visibly dropped, not sent elsewhere.
+func TestPrepareRefusedFirstDuplicate(t *testing.T) {
+	good := func(id, name, host string) Session {
+		return Session{ID: id, Name: name, Address: host, User: "u", Port: 22}
+	}
+	tests := []struct {
+		name  string
+		found Sessions
+		want  []string // ids of the sessions or hops that survive
+		hops  bool
+	}{
+		{"session", Sessions{Sessions: []Session{
+			good("a", "one", "x_y.internal"), good("a", "two", "web2"),
+			{ID: "b", Name: "b", Address: "web3", User: "u", Port: 22, Jump: []string{"a"}},
+		}}, []string{"a#2", "b"}, false},
+		{"hop after refused session", Sessions{
+			Sessions: []Session{
+				good("a", "one", "x_y.internal"),
+				{ID: "b", Name: "b", Address: "web3", User: "u", Port: 22, Jump: []string{"a"}},
+			},
+			Hops: []Session{good("a", "hop", "hop1")},
+		}, []string{"a#2"}, true},
+		{"refused first hop", Sessions{
+			Sessions: []Session{{ID: "b", Name: "b", Address: "web3", User: "u", Port: 22, Jump: []string{"a"}}},
+			Hops:     []Session{good("a", "hop", "x_y.internal"), good("a", "hop2", "hop2")},
+		}, []string{"a#2"}, true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			p := prepare(tt.found, "me")
+			list := p.Sessions
+			if tt.hops {
+				list = p.Hops
+			}
+			var ids []string
+			for _, s := range list {
+				ids = append(ids, s.ID)
+			}
+			if !slices.Equal(ids, tt.want) {
+				t.Fatalf("ids = %v, want %v", ids, tt.want)
+			}
+			var b Session
+			for _, s := range p.Sessions {
+				if s.ID == "b" {
+					b = s
+				}
+			}
+			if b.Via != "" || len(b.Jump) != 0 || !slices.Contains(b.Notes, NoteJumpMissing) {
+				t.Errorf("b = %+v, want no jump and %q", b, NoteJumpMissing)
+			}
+		})
+	}
+}

@@ -195,16 +195,19 @@ func prepare(found Sessions, localUser string) Sessions {
 	seen := map[string]bool{}
 	for _, s := range found.Sessions {
 		s = fit(s, localUser)
+		// Renamed before the check: a refused first copy keeps its id, so
+		// a later one never inherits the jumps that name it.
+		s.ID = uniqueID(s.ID, seen)
 		if skip := refused(&s); skip != nil {
 			out.Skipped = append(out.Skipped, *skip)
 			continue
 		}
-		s.ID = uniqueID(s.ID, seen)
 		out.Sessions = append(out.Sessions, s)
 	}
 	for _, h := range found.Hops {
-		if h = fit(h, localUser); refused(&h) == nil {
-			h.ID = uniqueID(h.ID, seen)
+		h = fit(h, localUser)
+		h.ID = uniqueID(h.ID, seen)
+		if refused(&h) == nil {
 			out.Hops = append(out.Hops, h)
 		}
 	}
