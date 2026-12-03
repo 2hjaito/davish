@@ -93,42 +93,44 @@
 </script>
 
 <div class="top">
-  <div class="search">
-    <Icon name="search" size={13} />
-    <input
-      bind:this={searchInput}
-      type="search"
-      spellcheck="false"
-      readonly={byKeys}
-      placeholder={byKeys ? t.keyboard.pressKeys : t.keyboard.search}
-      aria-label={byKeys ? t.keyboard.byKeys : t.keyboard.search}
-      value={byKeys ? (pressed ? keyLabel(pressed, os) : '') : query}
-      oninput={(e) => {
-        // Only the clear button types here while pressing keys.
-        if (byKeys) pressed = null
-        else query = e.currentTarget.value
-      }}
-      onkeydown={onSearchKey}
-    />
+  <div class="bar">
+    <div class="search">
+      <Icon name="search" size={13} />
+      <input
+        bind:this={searchInput}
+        type="search"
+        spellcheck="false"
+        readonly={byKeys}
+        placeholder={byKeys ? t.keyboard.pressKeys : t.keyboard.search}
+        aria-label={byKeys ? t.keyboard.byKeys : t.keyboard.search}
+        value={byKeys ? (pressed ? keyLabel(pressed, os) : '') : query}
+        oninput={(e) => {
+          // Only the clear button types here while pressing keys.
+          if (byKeys) pressed = null
+          else query = e.currentTarget.value
+        }}
+        onkeydown={onSearchKey}
+      />
+      <button
+        class="by-keys"
+        aria-pressed={byKeys}
+        aria-label={t.keyboard.byKeys}
+        title={t.keyboard.byKeys}
+        onclick={toggleByKeys}
+      >
+        <Icon name="keyboard" size={15} />
+      </button>
+    </div>
     <button
-      class="by-keys"
-      aria-pressed={byKeys}
-      aria-label={t.keyboard.byKeys}
-      title={t.keyboard.byKeys}
-      onclick={toggleByKeys}
+      class="btn"
+      disabled={!hasRuntime}
+      title={hasRuntime ? undefined : t.keyboard.appOnly}
+      onclick={() => void run(() => bindings.reveal())}>{t.keyboard.show}</button
     >
-      <Icon name="keyboard" size={15} />
-    </button>
   </div>
-  <button
-    class="btn"
-    disabled={!hasRuntime}
-    title={hasRuntime ? undefined : t.keyboard.appOnly}
-    onclick={() => void run(() => bindings.reveal())}>{t.keyboard.show}</button
-  >
+  <!-- In the sticky bar, so a failed save is seen wherever the list is scrolled to. -->
+  {#if error}<p class="error" role="alert">{error}</p>{/if}
 </div>
-
-{#if error}<p class="error" role="alert">{error}</p>{/if}
 
 {#if syntax}
   <div class="banner" role="alert">
@@ -203,13 +205,16 @@
     position: sticky;
     top: -6px;
     z-index: 1;
-    display: flex;
-    align-items: center;
-    gap: 10px;
     margin: -6px -20px 0;
     padding: 6px 20px 8px;
     /* Twice: --content-bg lets rows scrolling under it show through. */
     background: linear-gradient(var(--content-bg), var(--content-bg)), var(--content-bg);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
   }
 
   /* As the sidebar's search, with the press-keys toggle at its end. */
@@ -259,12 +264,12 @@
     color: var(--fg-on-accent);
   }
 
-  .top .btn {
+  .bar .btn {
     flex-shrink: 0;
   }
 
   .error {
-    margin: 0 12px;
+    margin: 6px 0 0;
     color: var(--danger);
     font-size: var(--text-sm);
   }
