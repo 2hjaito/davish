@@ -15,9 +15,9 @@
     termWrite,
   } from '../../lib/api/terminal'
   import { t } from '../../lib/i18n'
-  import { bindings } from '../../lib/keys/bindings.svelte'
+  import { bindings, titled } from '../../lib/keys/bindings.svelte'
+  import { useCommands } from '../../lib/keys/handlers.svelte'
   import { useAppMenu } from '../../lib/shell/menus.svelte'
-  import { shortcut } from '../../lib/shell/platform'
   import { snippets } from '../../lib/stores/snippets.svelte'
   import { deploys, DEPLOY_OSC, parseMark } from '../../lib/stores/deploys.svelte'
   import { servers } from '../../lib/stores/servers.svelte'
@@ -517,6 +517,14 @@
     { label: t.snippets.pickMenu, command: 'terminal.insertSnippet', run: pick },
     { label: t.snippets.keepMenu, command: 'terminal.saveSnippet', run: () => keep() },
   ])
+
+  // No key by default; as the folder button beside the tabs, while it is enabled.
+  useCommands({
+    'terminal.openInFiles': {
+      run: () => void openInFiles(),
+      when: () => online && !activeTab?.local,
+    },
+  })
 </script>
 
 <TitleBar>
@@ -538,7 +546,7 @@
             <button
               class="close"
               aria-label={t.terminal.closeTab}
-              title="{t.terminal.closeTab} ({shortcut('⇧W')})"
+              title={titled(t.terminal.closeTab, 'terminal.closeTab')}
               onclick={() => closeTab(tab.id)}
             >
               <Icon name="close" size={10} strokeWidth={2.5} />
@@ -550,7 +558,7 @@
     <button
       class="add"
       aria-label={t.terminal.newTab}
-      title="{t.terminal.newTab} ({shortcut('T')})"
+      title={titled(t.terminal.newTab, 'terminal.newTab')}
       aria-haspopup="menu"
       bind:this={addButton}
       onclick={(e) => {
@@ -596,7 +604,11 @@
         keys: bindings.label('terminal.newTab'),
         run: () => newTab(),
       },
-      { label: t.terminal.newLocalTab, run: () => newTab(undefined, true) },
+      {
+        label: t.terminal.newLocalTab,
+        keys: bindings.label('terminal.newLocalTab'),
+        run: () => newTab(undefined, true),
+      },
     ]}
     onclose={() => (addMenu = null)}
   />

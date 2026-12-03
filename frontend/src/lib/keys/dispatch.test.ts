@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
-import type { CommandDef, Group } from './commands'
+import { COMMANDS, defaultsFor, type CommandDef, type Group } from './commands'
 import { candidates, type KeyContext } from './dispatch'
+import type { OS } from './keys'
 
 const def = (
   id: string,
@@ -88,6 +89,14 @@ describe('candidates', () => {
     expect(ids('ctrl+shift+c', ctx({ os: 'windows', app: 'servers' }))).toEqual([])
   })
 
+  it('gives a terminal-scope command only inside a terminal view', () => {
+    // An input in a Terminal window keeps Ctrl+Shift+C.
+    expect(ids('ctrl+shift+c', ctx({ os: 'windows', app: 'terminal' }))).toEqual([])
+    expect(ids('ctrl+shift+c', ctx({ os: 'windows', app: 'terminal', inTerminal: true }))).toEqual([
+      'terminal.copy',
+    ])
+  })
+
   it('gives no key without ⌘, Ctrl or Alt in a text field', () => {
     const field = ctx({ app: 'files', inTextField: true })
     expect(ids('f2', field)).toEqual([])
@@ -125,5 +134,48 @@ describe('candidates', () => {
 
   it('gives nothing for a key string that does not parse', () => {
     expect(candidates('cmd+nope', ctx(), () => [spotlight])).toEqual([])
+  })
+})
+
+describe('candidates with the default keys', () => {
+  /** The commands key is bound to by default on os, in registry order. */
+  const byDefault = (os: OS) => (key: string) =>
+    COMMANDS.filter((c) => defaultsFor(c, os).includes(key))
+  const idsOn = (os: OS, key: string, c: Partial<KeyContext>) =>
+    candidates(key, ctx({ os, ...c }), byDefault(os)).map((x) => x.id)
+
+  // xterm types into a hidden textarea: a text field inside a terminal view.
+  const shell = { app: 'terminal', inTerminal: true, inTextField: true }
+
+  it('gives Ctrl+Shift+T in the shell to New tab off macOS, and Ctrl+T to the shell', () => {
+    expect(idsOn('linux', 'ctrl+shift+t', shell)).toEqual(['terminal.newTab'])
+    expect(idsOn('linux', 'ctrl+t', shell)).toEqual([])
+    expect(idsOn('windows', 'ctrl+shift+t', shell)).toEqual(['terminal.newTab'])
+  })
+
+  it('puts New tab before Open Terminal elsewhere in a Terminal window', () => {
+    expect(idsOn('linux', 'ctrl+shift+t', { app: 'terminal' })).toEqual([
+      'terminal.newTab',
+      'go.terminal',
+    ])
+  })
+
+  it('gives the saved-command keys in the shell to the Terminal', () => {
+    expect(idsOn('linux', 'ctrl+shift+p', shell)).toEqual(['terminal.insertSnippet'])
+    expect(idsOn('linux', 'ctrl+shift+k', shell)).toEqual(['terminal.saveSnippet'])
+    expect(idsOn('mac', 'cmd+shift+p', shell)).toEqual(['terminal.insertSnippet'])
+    expect(idsOn('mac', 'cmd+t', shell)).toEqual(['terminal.newTab'])
+    expect(idsOn('mac', 'cmd+shift+w', shell)).toEqual(['terminal.closeTab'])
+  })
+
+  it('leaves Ctrl+Shift+V to an input in a Terminal window', () => {
+    expect(idsOn('linux', 'ctrl+shift+v', shell)).toEqual(['terminal.paste'])
+    expect(idsOn('linux', 'ctrl+shift+v', { app: 'terminal', inTerminal: false })).toEqual([])
+    expect(idsOn('linux', 'ctrl+shift+v', { app: 'terminal', inTextField: true })).toEqual([])
+  })
+
+  it('has no copy or paste key on macOS, where the Edit menu has them', () => {
+    expect(idsOn('mac', 'ctrl+shift+v', shell)).toEqual([])
+    expect(idsOn('mac', 'ctrl+shift+c', shell)).toEqual([])
   })
 })
