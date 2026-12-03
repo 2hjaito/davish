@@ -151,14 +151,14 @@ func TestEnsure(t *testing.T) {
 	if !filepath.IsAbs(p) {
 		t.Fatalf("not absolute: %s", p)
 	}
-	if b, _ := os.ReadFile(p); string(b) != "[]\n" {
+	if b, _ := os.ReadFile(p); string(b) != "[]\n" { //nolint:gosec // test temp dir
 		t.Fatalf("got %q", b)
 	}
 	writeFile(t, dir, "[ ]\n// mine")
 	if _, err := s.Ensure(); err != nil {
 		t.Fatal(err)
 	}
-	if b, _ := os.ReadFile(p); string(b) != "[ ]\n// mine" {
+	if b, _ := os.ReadFile(p); string(b) != "[ ]\n// mine" { //nolint:gosec // test temp dir
 		t.Fatalf("changed: %q", b)
 	}
 }
