@@ -1,0 +1,87 @@
+import { describe, expect, it } from 'vitest'
+
+import { formatKey, keyFromEvent, keyLabel, parseKey } from './keys'
+
+type Ev = Parameters<typeof keyFromEvent>[0]
+
+function ev(e: Partial<Ev> & Pick<Ev, 'key' | 'code'>): Ev {
+  return { metaKey: false, ctrlKey: false, altKey: false, shiftKey: false, ...e }
+}
+
+describe('parseKey and formatKey', () => {
+  it('reads any case and order, and formats canonically', () => {
+    const c = parseKey('Shift+CMD+w')
+    expect(c).toEqual({ cmd: true, ctrl: false, alt: false, shift: true, key: 'w' })
+    expect(formatKey(c!)).toBe('cmd+shift+w')
+  })
+
+  it('drops Shift from punctuation keys', () => {
+    expect(formatKey(parseKey('cmd+shift+/')!)).toBe('cmd+/')
+  })
+
+  it('writes + as plus', () => {
+    expect(parseKey('cmd+plus')?.key).toBe('plus')
+  })
+
+  it('rejects what is not a key string', () => {
+    for (const s of ['', 'cmd+', 'cmd+foo', 'hyper+a']) expect(parseKey(s)).toBeNull()
+  })
+})
+
+describe('keyFromEvent', () => {
+  it('reads letters by physical key, so ⌥ on macOS does not change them', () => {
+    const e = ev({ key: 'ß', code: 'KeyS', metaKey: true, altKey: true })
+    expect(keyFromEvent(e, 'mac')).toBe('cmd+alt+s')
+  })
+
+  it('reads punctuation by character whatever Shift does', () => {
+    expect(
+      keyFromEvent(ev({ key: '/', code: 'Digit7', metaKey: true, shiftKey: true }), 'mac'),
+    ).toBe('cmd+/')
+    expect(
+      keyFromEvent(ev({ key: '!', code: 'Digit1', ctrlKey: true, shiftKey: true }), 'windows'),
+    ).toBe('ctrl+shift+1')
+    expect(
+      keyFromEvent(ev({ key: '“', code: 'BracketLeft', metaKey: true, altKey: true }), 'mac'),
+    ).toBe('cmd+alt+[')
+  })
+
+  it('reads named keys', () => {
+    expect(keyFromEvent(ev({ key: 'ArrowUp', code: 'ArrowUp', metaKey: true }), 'mac')).toBe(
+      'cmd+up',
+    )
+    expect(keyFromEvent(ev({ key: 'F2', code: 'F2' }), 'windows')).toBe('f2')
+    expect(keyFromEvent(ev({ key: 'Delete', code: 'Delete' }), 'linux')).toBe('delete')
+    expect(keyFromEvent(ev({ key: ' ', code: 'Space' }), 'linux')).toBe('space')
+  })
+
+  it('writes + as plus', () => {
+    expect(
+      keyFromEvent(ev({ key: '+', code: 'Equal', ctrlKey: true, shiftKey: true }), 'linux'),
+    ).toBe('ctrl+plus')
+  })
+
+  it('is null for a lone modifier', () => {
+    for (const key of ['Shift', 'Meta', 'Control', 'Alt', 'AltGraph'])
+      expect(keyFromEvent(ev({ key, code: key }), 'mac')).toBeNull()
+  })
+
+  it('is null for Meta off macOS', () => {
+    expect(keyFromEvent(ev({ key: 'a', code: 'KeyA', metaKey: true }), 'windows')).toBeNull()
+  })
+})
+
+describe('keyLabel', () => {
+  it('uses symbols on macOS', () => {
+    expect(keyLabel('cmd+shift+w', 'mac')).toBe('⌘⇧W')
+    expect(keyLabel('cmd+alt+s', 'mac')).toBe('⌘⌥S')
+    expect(keyLabel('cmd+backspace', 'mac')).toBe('⌘⌫')
+    expect(keyLabel('cmd+up', 'mac')).toBe('⌘↑')
+    expect(keyLabel('ctrl+t', 'mac')).toBe('⌃T')
+  })
+
+  it('uses words elsewhere', () => {
+    expect(keyLabel('ctrl+alt+shift+s', 'windows')).toBe('Ctrl+Alt+Shift+S')
+    expect(keyLabel('delete', 'linux')).toBe('Delete')
+  })
+})
