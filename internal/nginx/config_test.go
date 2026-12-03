@@ -84,3 +84,26 @@ func TestParseTest(t *testing.T) {
 		t.Errorf("ok = %+v", r)
 	}
 }
+
+// As root, as in most containers, nginx -t writes the short form to stderr;
+// the official image also sends its error log there, so each message comes
+// twice, once in each form.
+func TestParseTestAsRoot(t *testing.T) {
+	want := Issue{Level: "emerg", Message: `unknown directive "servr"`, File: "/etc/nginx/conf.d/app.conf", Line: 3}
+	short := "nginx: [emerg] unknown directive \"servr\" in /etc/nginx/conf.d/app.conf:3\n" +
+		"nginx: configuration file /etc/nginx/nginx.conf test failed\n"
+	if r := parseTest(short, 1); len(r.Issues) != 1 || r.Issues[0] != want || r.NeedsRoot {
+		t.Errorf("short = %+v", r)
+	}
+	both := "2026/12/03 10:00:00 [emerg] 45#45: unknown directive \"servr\" in /etc/nginx/conf.d/app.conf:3\n" + short
+	if r := parseTest(both, 1); len(r.Issues) != 1 || r.Issues[0] != want {
+		t.Errorf("both = %+v", r)
+	}
+	// Without root nginx cannot open its log either; that says nothing
+	// about the config.
+	noLog := "nginx: [alert] could not open error log file: open() \"/var/log/nginx/error.log\" failed (13: Permission denied)\n" +
+		read(t, "t-permission.txt")
+	if r := parseTest(noLog, 1); len(r.Issues) != 1 || !r.NeedsRoot {
+		t.Errorf("no log = %+v", r)
+	}
+}

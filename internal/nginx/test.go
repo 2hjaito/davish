@@ -2,6 +2,7 @@ package nginx
 
 import (
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -25,7 +26,10 @@ type TestResult struct {
 	Output string `json:"output"`
 }
 
-var issueLine = regexp.MustCompile(`\[(emerg|alert|crit|error|warn)\] \d+#\d+: (.*?)(?: in (\S+):(\d+))?$`)
+// issueLine reads a message in the error log's form ("[emerg] 12#12: …"),
+// which nginx -t prints without root, or in the short form ("nginx:
+// [emerg] …") it prints to stderr as root.
+var issueLine = regexp.MustCompile(`\[(emerg|alert|crit|error|warn)\] (?:\d+#\d+: )?(.*?)(?: in (\S+):(\d+))?$`)
 
 // parseTest reads nginx -t's output (stderr) and exit status.
 func parseTest(out string, exit int) TestResult {
@@ -36,13 +40,19 @@ func parseTest(out string, exit int) TestResult {
 		if m == nil {
 			continue
 		}
-		// Expected whenever nginx -t runs without root; it says nothing
+		// Expected whenever nginx -t runs without root; they say nothing
 		// about the configuration.
-		if m[1] == "warn" && strings.Contains(m[2], `the "user" directive makes sense only if the master process runs with super-user privileges`) {
+		if m[1] == "warn" && strings.Contains(m[2], `the "user" directive makes sense only if the master process runs with super-user privileges`) ||
+			m[1] == "alert" && strings.HasPrefix(m[2], "could not open error log file") {
 			continue
 		}
 		is := Issue{Level: m[1], Message: m[2], File: m[3]}
 		is.Line, _ = strconv.Atoi(m[4])
+		// The same message in both forms when the error log is stderr, as
+		// in the official Docker image.
+		if slices.Contains(r.Issues, is) {
+			continue
+		}
 		r.Issues = append(r.Issues, is)
 		if is.Level != "warn" {
 			errors++
