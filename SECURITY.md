@@ -37,6 +37,10 @@ A **Tab on This Computer** in Terminal runs your own shell (your login shell on 
 
 While no server is connected, the menu bar shows the CPU, memory, disk and network use of the computer running Davish, marked "This computer". Davish reads counters the operating system already keeps (`/proc` on Linux, Mach and sysctl on macOS, the Windows API on Windows). It runs no command to get them, writes nothing to disk, and sends them nowhere.
 
+## Ollama
+
+The Ollama app talks to Ollama's API through your existing SSH connection, a forwarded channel to the address the server sees, like `ssh -L` but with no port opened on your computer or the server. Ollama's API has no password, so nothing listens anywhere. Finding Ollama only reads (`ps`, `systemctl show`, `docker ps`, `docker inspect`, keeping only `OLLAMA_HOST` from a container's environment). Pulling and deleting a model show the equivalent `curl` line first and go in the command log; chats are not saved.
+
 ## Network and telemetry
 
 - No telemetry, analytics or crash reporting.
