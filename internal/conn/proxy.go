@@ -225,11 +225,14 @@ func (pc *proxyConn) wait() {
 }
 
 // explainAfter is explain for a handshake that failed with err. When the
-// connection ended (EOF), the proxy has most likely just exited and wait has
-// not recorded it yet, so it gets a moment to; any other error means the
-// proxy is alive and has nothing to say, and nothing is waited for.
+// connection ended, the proxy has most likely just exited and wait has not
+// recorded it yet, so it gets a moment to. The handshake sees that end as
+// EOF when it reads first, or as a broken pipe when it writes its version
+// first: which one comes first is a race, and missing the second left the
+// error without the proxy's words. Any other error means the proxy is
+// alive and has nothing to say, and nothing is waited for.
 func (pc *proxyConn) explainAfter(err error) string {
-	if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) {
+	if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) || pipeGone(err) {
 		select {
 		case <-pc.done:
 		case <-time.After(time.Second):

@@ -382,7 +382,10 @@ done
 		t.Fatal(err)
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	// Generous: the fake shell answers in milliseconds, but under go test
+	// ./... on a busy machine starting it twice took past 2s and the probe
+	// was killed (signal: killed).
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	got, err := probeShellAgentSock(ctx, fakeShell)
 	if err != nil {

@@ -93,6 +93,36 @@ func TestProxyConnExplainsItsDeath(t *testing.T) {
 	}
 }
 
+// TestExplainAfterABrokenPipe: when the handshake writes to a proxy that has
+// just died, it gets a broken pipe, not EOF; the proxy's words must still be
+// in the error. Asked right away, before the process is reaped, as the
+// handshake does (TestProxyDeathEndsConnectAtOnce failed on this race).
+func TestExplainAfterABrokenPipe(t *testing.T) {
+	for name, err := range map[string]error{
+		"broken pipe": &os.PathError{Op: "write", Path: "|1", Err: syscall.EPIPE},
+		"EOF":         io.EOF,
+	} {
+		pc, derr := dialProxy(typedProxy(store.Server{Host: "h", User: "u", Port: 22, ProxyCommand: `echo relay refused >&2; exit 3`}))
+		if derr != nil {
+			t.Fatal(derr)
+		}
+		if msg := pc.explainAfter(err); !strings.Contains(msg, "relay refused") {
+			t.Errorf("%s: explainAfter = %q; want what the proxy said", name, msg)
+		}
+		pc.Close() //nolint:errcheck,gosec // test cleanup
+	}
+	// Any other error: the proxy is alive, nothing is waited for.
+	pc, err := dialProxy(typedProxy(store.Server{Host: "h", User: "u", Port: 22, ProxyCommand: `sleep 5`}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pc.Close() //nolint:errcheck // test cleanup
+	start := time.Now()
+	if msg := pc.explainAfter(errors.New("unable to authenticate")); msg != "" || time.Since(start) > 200*time.Millisecond {
+		t.Errorf("a live proxy: explainAfter = %q after %v", msg, time.Since(start))
+	}
+}
+
 func TestProxyConnSaysWhenTheProgramIsMissing(t *testing.T) {
 	// sh starts fine and then fails, exactly like with ssh itself, so the
 	// answer comes through stderr once the process has been reaped.
