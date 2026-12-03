@@ -141,6 +141,13 @@ function resolveKey(e: Pick<KeyboardEvent, 'key' | 'code'>): string | null {
   return EVENT_NAMES[e.key] ?? CODE_PUNCTUATION[e.code] ?? null
 }
 
+/** What code's key types alone on a US layout: a letter, digit or punctuation, or null. */
+export function codeChar(code: string): string | null {
+  const m = /^(?:Key([A-Z])|(?:Digit|Numpad)([0-9]))$/.exec(code)
+  if (m) return (m[1] ?? m[2] ?? '').toLowerCase()
+  return CODE_PUNCTUATION[code] ?? null
+}
+
 const MAC_KEYS: Record<string, string> = {
   backspace: '⌫',
   delete: '⌦',

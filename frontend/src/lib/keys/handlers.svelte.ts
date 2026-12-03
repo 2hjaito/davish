@@ -10,7 +10,7 @@ import { wm } from '../wm/windowManager.svelte'
 import { bindings } from './bindings.svelte'
 import type { CommandDef } from './commands'
 import { candidates, type KeyContext } from './dispatch'
-import { currentOS, keyFromEvent } from './keys'
+import { codeChar, currentOS, keyFromEvent } from './keys'
 
 /** Runs a command; one with when() applies only while when() is true. */
 export type Handler = (() => void) | { run: () => void; when: () => boolean }
@@ -83,20 +83,32 @@ function isTextField(el: Element): boolean {
   )
 }
 
+/**
+ * True when e was pressed with AltGr and typed a character its key does not
+ * type alone: German AltGr+Q's @, Polish AltGr+S's ś. Windows reports the
+ * left Ctrl and Alt as AltGr too, and Ctrl+Alt+S types s.
+ */
+function typedWithAltGraph(e: KeyboardEvent): boolean {
+  if (!(e.getModifierState?.('AltGraph') ?? false)) return false
+  return e.key.length === 1 && e.key.toLowerCase() !== codeChar(e.code)
+}
+
 /** Where e was pressed. Reads the event only, of any type. */
 export function contextOf(e: KeyboardEvent): KeyContext {
   const el = elementOf(e)
+  const win = wm.focused(servers.activeId)
   return {
     os: currentOS(),
-    app: wm.focused(servers.activeId)?.appId ?? null,
+    app: win?.appId ?? null,
     inTerminal: !!el?.closest('.xterm'),
     inTextField: !!el && isTextField(el),
-    inEditor: !!el?.closest('.cm-editor'),
-    editorHandled: e.defaultPrevented,
+    handled: e.defaultPrevented,
     // Native dialogs and popup menus only; role="dialog" overlays (Spotlight,
     // Launchpad, snippet palette) keep their app commands.
     inModal: !!el?.closest('dialog[open], [role="menu"]'),
-    altGraph: e.getModifierState?.('AltGraph') ?? false,
+    // Window.svelte marks its element with the window's id.
+    inFocusedWindow: !!win && !!el?.closest(`[data-window="${win.id}"]`),
+    altGraph: typedWithAltGraph(e),
   }
 }
 
