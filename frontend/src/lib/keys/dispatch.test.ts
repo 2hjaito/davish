@@ -174,6 +174,15 @@ describe('candidates with the default keys', () => {
     expect(idsOn('linux', 'ctrl+shift+v', { app: 'terminal', inTextField: true })).toEqual([])
   })
 
+  it('runs Files keys in a text field only when they hold ⌘ and do not edit text', () => {
+    const field = { app: 'files', inTextField: true }
+    expect(idsOn('mac', 'cmd+d', field)).toEqual(['files.download'])
+    expect(idsOn('mac', 'cmd+backspace', field)).toEqual([])
+    expect(idsOn('mac', 'f2', field)).toEqual([])
+    expect(idsOn('mac', 'cmd+alt+s', field)).toEqual([])
+    expect(idsOn('mac', 'f2', { app: 'files' })).toEqual(['files.rename'])
+  })
+
   it('has no copy or paste key on macOS, where the Edit menu has them', () => {
     expect(idsOn('mac', 'ctrl+shift+v', shell)).toEqual([])
     expect(idsOn('mac', 'ctrl+shift+c', shell)).toEqual([])
