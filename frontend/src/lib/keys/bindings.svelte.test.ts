@@ -154,6 +154,19 @@ describe('bindings', () => {
     ])
   })
 
+  it('keeps a mistyped entry and a refused key as written', async () => {
+    const typo = { key: 'cmd+n', comand: 'files.download' }
+    const refused = { key: 'cmd+q', command: 'files.download', note: 'x' }
+    write(JSON.stringify([typo, refused, 42]))
+    await bindings.set('files.delete', ['cmd+j'])
+    expect(entries(saved[0])).toEqual([
+      { key: 'cmd+j', command: 'files.delete' },
+      typo,
+      refused,
+      42,
+    ])
+  })
+
   it('takes a key from the commands that had it', async () => {
     await bindings.set('files.download', ['cmd+['], ['files.back'])
     expect(entries(saved[0])).toEqual([
