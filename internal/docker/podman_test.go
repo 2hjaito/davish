@@ -1,10 +1,13 @@
 package docker
 
 import (
+	"context"
 	"encoding/json"
 	"strings"
 	"testing"
 	"time"
+
+	"davish/internal/audit"
 )
 
 // The podman-* fixtures are the real output of Podman 4.9.3 on Ubuntu
@@ -257,5 +260,25 @@ func TestSpecFromPodmanInspect(t *testing.T) {
 	}
 	if len(spec.Ports) != 1 || spec.Ports[0].HostPort != 18080 || spec.Ports[0].ContainerPort != 80 {
 		t.Errorf("ports = %+v", spec.Ports)
+	}
+}
+
+// Bin is the CLI other apps reach into containers with: what the server
+// has, and the one the user picked when it has both.
+func TestBin(t *testing.T) {
+	ctx := context.Background()
+	s := New(&plainRunner{res: audit.Result{Stdout: []byte("Docker version 27.3.1\n#\npodman\n")}})
+	if got := s.Bin(ctx, "s1"); got != "docker" {
+		t.Errorf("both = %s", got)
+	}
+	if err := s.UseRuntime("s1", "podman"); err != nil {
+		t.Fatal(err)
+	}
+	if got := s.Bin(ctx, "s1"); got != "podman" {
+		t.Errorf("chosen = %s", got)
+	}
+	only := New(&plainRunner{res: audit.Result{Stdout: []byte("#\npodman\n")}})
+	if got := only.Bin(ctx, "s1"); got != "podman" {
+		t.Errorf("podman only = %s", got)
 	}
 }

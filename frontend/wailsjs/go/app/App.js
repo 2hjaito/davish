@@ -618,6 +618,22 @@ export function NginxCheckCerts(arg1) {
   return window['go']['app']['App']['NginxCheckCerts'](arg1);
 }
 
+export function NginxContainerFile(arg1, arg2, arg3) {
+  return window['go']['app']['App']['NginxContainerFile'](arg1, arg2, arg3);
+}
+
+export function NginxContainerList(arg1, arg2) {
+  return window['go']['app']['App']['NginxContainerList'](arg1, arg2);
+}
+
+export function NginxContainerReload(arg1, arg2, arg3) {
+  return window['go']['app']['App']['NginxContainerReload'](arg1, arg2, arg3);
+}
+
+export function NginxContainerTest(arg1, arg2) {
+  return window['go']['app']['App']['NginxContainerTest'](arg1, arg2);
+}
+
 export function NginxCreate(arg1, arg2, arg3, arg4) {
   return window['go']['app']['App']['NginxCreate'](arg1, arg2, arg3, arg4);
 }

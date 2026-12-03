@@ -60,14 +60,23 @@ type Site struct {
 	Certs      []Cert   `json:"certs"`
 	// Error is set when the file could not be read.
 	Error string `json:"error,omitempty"`
+	// HostPath is where the file of nginx in a container lives on the
+	// server, when a mount puts it there: it is edited there. Empty for a
+	// file only in the container, shown read-only.
+	HostPath string `json:"hostPath,omitempty"`
+	// FileMount is set when HostPath is mounted on its own: a save that
+	// writes a new file, as the Editor's does, reaches the container only
+	// once it restarts.
+	FileMount bool `json:"fileMount,omitempty"`
 }
 
 // Service manages nginx on each server.
 type Service struct {
-	run   Runner
-	conns Conns
-	certs *certWatch
-	root  Root
+	run    Runner
+	conns  Conns
+	certs  *certWatch
+	root   Root
+	engine Engine
 }
 
 // New creates the service.

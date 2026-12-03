@@ -337,6 +337,14 @@ export function MonitorWatch(arg1:string):Promise<void>;
 
 export function NginxCheckCerts(arg1:string):Promise<void>;
 
+export function NginxContainerFile(arg1:string,arg2:string,arg3:string):Promise<string>;
+
+export function NginxContainerList(arg1:string,arg2:string):Promise<nginx.ContainerConfig>;
+
+export function NginxContainerReload(arg1:string,arg2:string,arg3:string):Promise<nginx.ReloadResult>;
+
+export function NginxContainerTest(arg1:string,arg2:string):Promise<nginx.TestResult>;
+
 export function NginxCreate(arg1:string,arg2:nginx.NewSite,arg3:string,arg4:string):Promise<nginx.CreateResult>;
 
 export function NginxEdit(arg1:string,arg2:string,arg3:nginx.SiteEdit,arg4:string,arg5:string):Promise<nginx.CreateResult>;

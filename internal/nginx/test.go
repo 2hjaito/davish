@@ -13,6 +13,9 @@ type Issue struct {
 	Message string `json:"message"`
 	File    string `json:"file,omitempty"`
 	Line    int    `json:"line,omitempty"`
+	// HostPath is where File lives on the server, for nginx in a container
+	// whose mounts put it there.
+	HostPath string `json:"hostPath,omitempty"`
 }
 
 // TestResult is what nginx -t said.
