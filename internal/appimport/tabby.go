@@ -2,7 +2,6 @@ package appimport
 
 import (
 	"bytes"
-	"io"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -112,24 +111,9 @@ func LoadTabby(path string) (Sessions, error) {
 	if path == "" {
 		return Sessions{}, nil
 	}
-	f, err := os.Open(path) //nolint:gosec // a file the user chose to import
+	data, err := readImportFile(path, "Tabby config", maxTabbyFile)
 	if err != nil {
-		return Sessions{}, apperr.Wrap(apperr.NotFound, "cannot open the Tabby config", err)
-	}
-	defer f.Close() //nolint:errcheck // read-only
-	st, err := f.Stat()
-	if err != nil {
-		return Sessions{}, apperr.Wrap(apperr.NotFound, "cannot open the Tabby config", err)
-	}
-	if st.IsDir() {
-		return Sessions{}, apperr.New(apperr.InvalidInput, "choose the Tabby config file, not its folder")
-	}
-	data, err := io.ReadAll(io.LimitReader(f, maxTabbyFile+1))
-	if err != nil {
-		return Sessions{}, apperr.Wrap(apperr.Internal, "cannot read the Tabby config", err)
-	}
-	if len(data) > maxTabbyFile {
-		return Sessions{}, apperr.New(apperr.InvalidInput, "the Tabby config is larger than 4 MB")
+		return Sessions{}, err
 	}
 	var cfg tabbyFile
 	if err := yaml.NewDecoder(bytes.NewReader(data)).Decode(&cfg); err != nil {

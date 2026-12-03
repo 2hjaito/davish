@@ -6,8 +6,6 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
-	"io"
-	"os"
 	"slices"
 	"strconv"
 
@@ -94,34 +92,21 @@ type voltiusEnvelope struct {
 // once; neither it nor the decrypted text is kept, and the secrets in the
 // text are never decoded.
 func LoadVoltius(path, passphrase string) (Sessions, error) {
-	f, err := os.Open(path) //nolint:gosec // a file the user chose to import
+	data, err := readImportFile(path, "Voltius export", maxVoltiusFile)
 	if err != nil {
-		return Sessions{}, apperr.Wrap(apperr.NotFound, "cannot open the Voltius export", err)
-	}
-	defer f.Close() //nolint:errcheck // read-only
-	st, err := f.Stat()
-	if err != nil {
-		return Sessions{}, apperr.Wrap(apperr.NotFound, "cannot open the Voltius export", err)
-	}
-	if st.IsDir() {
-		return Sessions{}, apperr.New(apperr.InvalidInput, "choose the Voltius export file, not its folder")
-	}
-	data, err := io.ReadAll(io.LimitReader(f, maxVoltiusFile+1))
-	if err != nil {
-		return Sessions{}, apperr.Wrap(apperr.Internal, "cannot read the Voltius export", err)
+		return Sessions{}, err
 	}
 	defer clear(data)
-	if len(data) > maxVoltiusFile {
-		return Sessions{}, apperr.New(apperr.InvalidInput, "the Voltius export is larger than 16 MB")
+	// Only the type is decoded here: the rest of a plain export holds the
+	// secrets, which must not be copied out of data.
+	var probe struct {
+		Type json.RawMessage `json:"type"`
 	}
-	var top map[string]json.RawMessage
-	if err := json.Unmarshal(data, &top); err != nil {
+	if err := json.Unmarshal(data, &probe); err != nil {
 		return Sessions{}, errNotVoltius()
 	}
 	var kind string
-	if raw, ok := top["type"]; ok {
-		_ = json.Unmarshal(raw, &kind) // not a string: not an envelope
-	}
+	_ = json.Unmarshal(probe.Type, &kind) // absent or not a string: not an envelope
 	if kind == "voltius-encrypted" {
 		plain, err := openVoltius(data, passphrase)
 		if err != nil {
@@ -208,6 +193,9 @@ func voltiusSessions(path string, b voltiusBundle) Sessions {
 		return username
 	}
 
+	// hopBase is each session's id made unique the way prepare numbers
+	// repeated ids, so a repeated _eid keeps its own hop ids.
+	taken := map[string]bool{}
 	for i, c := range conns {
 		if c.Type != "" && c.Type != "ssh" {
 			out.Skipped = append(out.Skipped, Skipped{Name: c.Name, Reason: SkipProtocol})
@@ -217,6 +205,7 @@ func voltiusSessions(path string, b voltiusBundle) Sessions {
 			out.Skipped = append(out.Skipped, Skipped{Name: c.Name, Reason: SkipNoHost})
 			continue
 		}
+		hopBase := uniqueID(voltiusID(c, i), taken)
 		s := Session{ID: voltiusID(c, i), Name: c.Name, Address: c.Host, Port: portOr22(c.Port),
 			User: userOf(c.IdentityID, c.Username), Group: voltiusGroup(c.FolderID, folders)}
 		switch c.AuthType {
@@ -243,7 +232,7 @@ func voltiusSessions(path string, b voltiusBundle) Sessions {
 				s.Jump = append(s.Jump, h.ConnectionID)
 				continue
 			}
-			hop := Session{ID: "hop/" + s.ID + "/" + strconv.Itoa(j), Name: h.Host, Address: h.Host,
+			hop := Session{ID: "hop/" + hopBase + "/" + strconv.Itoa(j), Name: h.Host, Address: h.Host,
 				User: userOf(h.IdentityID, h.Username), Port: portOr22(h.Port)}
 			out.Hops = append(out.Hops, hop)
 			s.Jump = append(s.Jump, hop.ID)

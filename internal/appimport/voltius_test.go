@@ -177,9 +177,14 @@ func isCode(err error, code apperr.Code) bool {
 func TestVoltiusNoSecrets(t *testing.T) {
 	enc := writeFile(t, "enc.json", encryptVoltius(t, voltiusPlain(t), voltiusPass))
 	plain := writeFile(t, "plain.json", voltiusPlain(t))
-	check := func(what, s string) {
+	check := func(what, s string, given ...string) {
 		if strings.Contains(s, "SECRET-MARKER") || strings.Contains(s, voltiusPass) {
 			t.Errorf("%s leaks a secret: %s", what, s)
+		}
+		for _, g := range given {
+			if g != "" && strings.Contains(s, g) {
+				t.Errorf("%s echoes the passphrase it was given: %s", what, s)
+			}
 		}
 	}
 	for _, c := range []struct{ path, pass string }{{plain, ""}, {enc, voltiusPass}} {
@@ -194,12 +199,12 @@ func TestVoltiusNoSecrets(t *testing.T) {
 		check("listing", string(out))
 		check("%#v", fmt.Sprintf("%#v", found))
 	}
-	for _, c := range []struct{ path, pass string }{{enc, "other-passphrase"}, {enc, ""}} {
+	for _, c := range []struct{ path, pass string }{{enc, voltiusPass + "-x"}, {enc, ""}} {
 		_, err := LoadVoltius(c.path, c.pass)
 		if err == nil {
 			t.Fatal("expected an error")
 		}
-		check("error", err.Error())
+		check("error", err.Error(), c.pass)
 	}
 }
 
@@ -218,5 +223,28 @@ func TestLoadVoltiusUnknown(t *testing.T) {
 	big := writeFile(t, "big.json", make([]byte, maxVoltiusFile+1))
 	if _, err := LoadVoltius(big, ""); !isCode(err, apperr.InvalidInput) {
 		t.Errorf("big: err = %v", err)
+	}
+}
+
+func TestVoltiusRepeatedEIDHops(t *testing.T) {
+	body := `{"version":1,"connections":[
+	{"_eid":"x","name":"a","host":"a.example","jump_hosts":[{"host":"edge1.example"}]},
+	{"_eid":"x","name":"b","host":"b.example","jump_hosts":[{"host":"edge2.example"}]}]}`
+	found, err := LoadVoltius(writeFile(t, "dup.json", []byte(body)), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	l := List(found, nil, "me")
+	var got *Candidate
+	for i := range l.Sessions {
+		if l.Sessions[i].ID == "x#2" {
+			got = &l.Sessions[i]
+		}
+	}
+	if got == nil {
+		t.Fatalf("no session x#2 in %+v", l.Sessions)
+	}
+	if !strings.Contains(got.Via, "edge2") || strings.Contains(got.Via, "edge1") {
+		t.Errorf("x#2 Via = %q, want edge2 only", got.Via)
 	}
 }
