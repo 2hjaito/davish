@@ -151,7 +151,7 @@ Sites, server blocks and upstreams; turn sites on or off, `nginx -t` before ever
 
 **New site…** sets up a reverse proxy (to a port or a container, WebSocket optional), a static folder or PHP-FPM (the installed php-fpm socket is found for you). You see and can edit the generated config and the exact command before anything runs; the site is enabled only if `nginx -t` passes, otherwise it is turned off again and nginx's error is shown.
 
-When the server has no nginx of its own but a running Docker container serves one (an `nginx`, `nginx-proxy-manager` or `nginx-unprivileged` image), the app says so and opens that container in Docker, instead of offering to install a second nginx that would fight it for ports 80 and 443. **Install nginx on the server anyway** is still there, for a container that leaves those ports free.
+When the server has no nginx of its own but a running Docker or Podman container serves one (an `nginx`, `nginx-proxy-manager` or `nginx-unprivileged` image), the app manages that nginx instead of offering to install a second one that would fight it for ports 80 and 443: its sites, server blocks and certificates, read with `docker cp`, with `nginx -t` and the reload run in the container. Files that a bind mount or a volume puts on the server open in the Editor; files only in the container, and the hosts nginx-proxy-manager writes, are shown read-only. With several nginx containers, pick one in the sidebar. **Install nginx on the server anyway** is still there, for a container that leaves those ports free.
 
 **Turn on HTTPS…** checks, from your machine, that each domain points to the server, warns about those that do not, then opens a terminal with `sudo certbot --nginx -d …` typed in (redirect HTTP to HTTPS optional).
 
