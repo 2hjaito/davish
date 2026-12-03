@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { untrack } from 'svelte'
+  import { onDestroy, untrack } from 'svelte'
 
   import { apps, availableOn, getApp, isAvailable, loadApp } from '../../apps/registry'
   import type { AppDef } from '../../apps/types'
@@ -18,6 +18,8 @@
   import { toUserError } from '../api/errors'
   import { transferReveal } from '../api/transfer'
   import { t } from '../i18n'
+  import { bindings } from '../keys/bindings.svelte'
+  import { dispatchKey, registerGlobalCommands } from '../keys/handlers.svelte'
   import {
     describeTransfer,
     type Transfer,
@@ -49,9 +51,7 @@
   import { updates } from '../stores/updates.svelte'
   import SleepScreen from './SleepScreen.svelte'
   import { fadeOut } from '../motion'
-  import { hasPrimaryModifier, isMac } from './platform'
-  import { buildMenus, openApp } from './menuModel.svelte'
-  import { findShortcut } from './menus.svelte'
+  import { openApp } from './menuModel.svelte'
 
   // The bar's height lives in tokens.css; windows start under it.
   const MENUBAR_H = parseFloat(
@@ -277,27 +277,27 @@
     if (b && label && !b.textContent?.trim()) b.setAttribute('title', label)
   }
 
-  function onKeyDown(e: KeyboardEvent) {
-    if (!hasPrimaryModifier(e) || e.altKey) return
-    // Off macOS the modifier is Ctrl, which the terminal needs (Ctrl+W,
-    // Ctrl+K, Ctrl+1…): there Spotlight opens from outside the terminal.
-    if (!isMac && e.target instanceof Element && e.target.closest('.xterm')) return
-    if (/^[1-9]$/.test(e.key) && !e.shiftKey) {
-      servers.selectIndex(Number(e.key) - 1)
-    } else {
-      // Every other shortcut is a menu item's (menuModel.svelte.ts).
-      const item = findShortcut(buildMenus(), e)
-      if (!item) return
-      item.run()
-    }
-    e.preventDefault()
-  }
+  // Every shortcut runs a command (lib/keys): the focused app's, a menu
+  // item's, or one of these. keybindings.json is read again each time Davish
+  // comes back to the front, so a hand edit applies on return.
+  void bindings.load()
+  onDestroy(
+    registerGlobalCommands(
+      Object.fromEntries(
+        Array.from({ length: 9 }, (_, i) => [
+          `servers.select${i + 1}`,
+          () => servers.selectIndex(i),
+        ]),
+      ),
+    ),
+  )
 </script>
 
 <svelte:window
   bind:innerWidth
   bind:innerHeight
-  onkeydown={onKeyDown}
+  onkeydown={dispatchKey}
+  onfocus={() => void bindings.load()}
   onkeydowncapture={markActive}
   onpointerdowncapture={markActive}
   onpointermove={markActive}

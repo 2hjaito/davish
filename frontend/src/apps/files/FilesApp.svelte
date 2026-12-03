@@ -686,13 +686,14 @@
     () => [
       {
         label: t.files.newFile,
+        command: 'files.newFile',
         run: () => actions?.create('file'),
         disabled: !connected || cwd === null,
       },
       {
         label: t.files.newFolder,
+        command: 'files.newFolder',
         run: () => actions?.create('folder'),
-        combo: 'shift+N',
         disabled: !connected || cwd === null,
       },
     ],

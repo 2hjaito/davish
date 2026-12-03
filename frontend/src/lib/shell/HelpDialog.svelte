@@ -1,11 +1,10 @@
 <script lang="ts">
   import { getApp } from '../../apps/registry'
   import { t } from '../i18n'
+  import { bindings } from '../keys/bindings.svelte'
   import { ui } from '../stores/ui.svelte'
   import Dialog from '../ui/Dialog.svelte'
   import { buildMenus } from './menuModel.svelte'
-  import { comboLabel } from './menus.svelte'
-  import { isMac } from './platform'
 
   const topic = $derived(ui.help)
   const app = $derived(topic?.kind === 'app' ? getApp(topic.appId) : undefined)
@@ -19,24 +18,27 @@
         : t.help.aboutTitle,
   )
 
-  // Every shortcut is a menu item's, grouped by menu, plus a few that
-  // live outside the menus.
+  // The menu items whose command has keys, grouped by menu, plus a few
+  // keys that live outside the menus.
   const groups = $derived.by(() => {
     if (topic?.kind !== 'shortcuts') return []
     const out = buildMenus()
       .filter((m) => m.id !== 'app')
       .map((m) => ({
         label: m.label,
-        rows: m.items.flatMap((it) =>
-          it?.combo ? [{ key: comboLabel(it.combo), label: it.label }] : [],
-        ),
+        rows: m.items.flatMap((it) => {
+          const key = it?.command ? bindings.label(it.command) : ''
+          return it && key ? [{ key, label: it.label }] : []
+        }),
       }))
       .filter((g) => g.rows.length > 0)
-    const mod = isMac ? '⌘' : 'Ctrl+'
+    // ⌘1…⌘9 as one row, while both ends have keys.
+    const first = bindings.label('servers.select1')
+    const last = bindings.label('servers.select9')
     out.push({
       label: t.help.scopes.other,
       rows: [
-        { key: `${mod}1…${mod}9`, label: t.help.workspace },
+        ...(first && last ? [{ key: `${first}…${last}`, label: t.help.workspace }] : []),
         { key: 'Esc', label: t.help.escape },
         { key: '↑ ↓ ← → Enter', label: t.help.menuNav },
       ],

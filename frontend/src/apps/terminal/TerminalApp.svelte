@@ -15,7 +15,8 @@
     termWrite,
   } from '../../lib/api/terminal'
   import { t } from '../../lib/i18n'
-  import { comboLabel, useAppMenu } from '../../lib/shell/menus.svelte'
+  import { bindings } from '../../lib/keys/bindings.svelte'
+  import { useAppMenu } from '../../lib/shell/menus.svelte'
   import { shortcut } from '../../lib/shell/platform'
   import { snippets } from '../../lib/stores/snippets.svelte'
   import { deploys, DEPLOY_OSC, parseMark } from '../../lib/stores/deploys.svelte'
@@ -496,21 +497,25 @@
   let addMenu = $state<{ x: number; y: number } | null>(null)
   let addButton = $state<HTMLButtonElement>()
 
-  // ⌘T opens a tab on the window's server, the first choice under "+", and
-  // ⌘⇧W closes the active one (the last closes the window, as its × would).
-  // On macOS they pass the terminal to the menu bar like ⌘⇧P; elsewhere
-  // Ctrl stays the shell's inside the terminal (Desktop.svelte).
+  // New tab opens one on the window's server, the first choice under "+",
+  // and Close tab closes the active one (the last closes the window, as its
+  // × would). Inside the shell only Terminal commands take keys
+  // (lib/keys/dispatch.ts), so these still work there.
   useAppMenu(() => [
     {
       label: t.terminal.newServerTab(server?.name ?? win.serverID),
-      combo: 'T',
+      command: 'terminal.newTab',
       run: () => newTab(),
     },
-    { label: t.terminal.newLocalTab, run: () => newTab(undefined, true) },
-    { label: t.terminal.closeTab, combo: 'shift+W', run: () => closeTab(activeId) },
+    {
+      label: t.terminal.newLocalTab,
+      command: 'terminal.newLocalTab',
+      run: () => newTab(undefined, true),
+    },
+    { label: t.terminal.closeTab, command: 'terminal.closeTab', run: () => closeTab(activeId) },
     null,
-    { label: t.snippets.pickMenu, combo: 'shift+P', run: pick },
-    { label: t.snippets.keepMenu, combo: 'shift+K', run: () => keep() },
+    { label: t.snippets.pickMenu, command: 'terminal.insertSnippet', run: pick },
+    { label: t.snippets.keepMenu, command: 'terminal.saveSnippet', run: () => keep() },
   ])
 </script>
 
@@ -588,7 +593,7 @@
     actions={[
       {
         label: t.terminal.newServerTab(server?.name ?? win.serverID),
-        keys: comboLabel('T'),
+        keys: bindings.label('terminal.newTab'),
         run: () => newTab(),
       },
       { label: t.terminal.newLocalTab, run: () => newTab(undefined, true) },
