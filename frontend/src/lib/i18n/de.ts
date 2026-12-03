@@ -1094,6 +1094,7 @@ const de = {
           `${isMac ? '⌘⇧P' : 'Ctrl+Shift+P'}: gespeicherten Befehl einfügen, ${isMac ? '⌘⇧K' : 'Ctrl+Shift+K'}: Auswahl als Befehl speichern`,
           '⌘C / ⌘V: kopieren, einfügen',
           'Ctrl+Shift+C / V oder Rechtsklick (nicht unter macOS)',
+          `${isMac ? '⌥' : 'Shift'} + Ziehen: Text markieren, während ein Programm die Maus nutzt (tmux, vim, htop)`,
         ],
         runs: ['Die Login-Shell des Benutzers (wie bei ssh)'],
       },

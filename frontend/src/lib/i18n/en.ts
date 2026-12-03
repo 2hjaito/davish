@@ -1055,6 +1055,7 @@ const en = {
           `${isMac ? '⌘⇧P' : 'Ctrl+Shift+P'}: insert a saved command, ${isMac ? '⌘⇧K' : 'Ctrl+Shift+K'}: save the selection as a command`,
           '⌘C / ⌘V: copy, paste',
           'Ctrl+Shift+C / V or right-click outside macOS',
+          `${isMac ? '⌥' : 'Shift'} + drag: select text while a program uses the mouse (tmux, vim, htop)`,
         ],
         runs: ['The user’s login shell (like ssh)'],
       },
