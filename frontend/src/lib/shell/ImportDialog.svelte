@@ -248,6 +248,8 @@
         needPassphrase = true
         passphraseError = ue.message
       } else {
+        // Not about the passphrase: do not keep what was typed.
+        passphrase = ''
         needPassphrase = false
         voltiusPicked.clear()
         voltiusError = ue.message
@@ -295,28 +297,29 @@
     if (!hasRuntime) return close()
     busy = true
     error = ''
-    const want = new Set(picksOf(source))
+    const from = source
+    const want = new Set(picksOf(from))
     try {
       const added =
-        source === 'ssh'
+        from === 'ssh'
           ? await servers.importHosts([...want])
-          : source === 'putty'
+          : from === 'putty'
             ? await servers.importPutty([...want])
-            : source === 'tabby'
+            : from === 'tabby'
               ? await servers.importTabby(tabby?.path ?? tabbyPath, [...want])
-              : source === 'voltius'
+              : from === 'voltius'
                 ? await servers.importVoltius(voltiusPath, [...want])
                 : await servers.importInventory(invPath, [...want])
       close()
       // Open the last imported host the user picked; its jump hosts came first.
       // Tabby and Voltius are picked by id, not by name: their last one is it.
-      const byName = source !== 'tabby' && source !== 'voltius'
+      const byName = from !== 'tabby' && from !== 'voltius'
       const last = (byName ? added.findLast((s) => want.has(s.name)) : undefined) ?? added.at(-1)
       if (last) servers.select(last.id)
     } catch (err) {
       const ue = toUserError(err)
       // Go let go of the export (changed, or kept too long): ask again.
-      if (source === 'voltius' && ue.code === 'IMPORT_PASSPHRASE_NEEDED') {
+      if (from === 'voltius' && ue.code === 'IMPORT_PASSPHRASE_NEEDED') {
         voltius = null
         needPassphrase = true
       }

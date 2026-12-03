@@ -60,8 +60,7 @@
             <span class="tag">{d.proxy}</span>
           {/if}
         </label>
-        <!-- A note can come twice from Go; show it once. -->
-        {#each [...new Set(s.notes ?? [])] as n (n)}
+        {#each s.notes ?? [] as n (n)}
           <p class="note">{noteText(n, app)}</p>
         {/each}
       </li>

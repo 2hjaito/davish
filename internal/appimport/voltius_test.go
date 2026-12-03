@@ -130,10 +130,8 @@ func TestListVoltius(t *testing.T) {
 	if !slices.Contains(l.Skipped, Skipped{Name: "web_legacy", Reason: SkipBadHost, Detail: "web_01.internal"}) {
 		t.Errorf("skipped = %+v", l.Skipped)
 	}
-	for _, c := range l.Sessions {
-		if c.ID == "c2" && c.Via != "edge.example.com, bastion" {
-			t.Errorf("via = %q", c.Via)
-		}
+	if c := byID(t, l, "c2"); c.Via != "edge.example.com, bastion" {
+		t.Errorf("via = %q", c.Via)
 	}
 }
 

@@ -172,8 +172,28 @@ func TestTabbyEnvUser(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(got.Sessions) != 1 || got.Sessions[0].User != "envuser" {
+	// The variable is never read: no user here, the local user in List.
+	if len(got.Sessions) != 1 || got.Sessions[0].User != "" {
 		t.Errorf("%+v", got.Sessions)
+	}
+	l := List(got, nil, "me")
+	if c := byID(t, l, "a"); c.User != "me" {
+		t.Errorf("user = %q, want me", c.User)
+	}
+	if strings.Contains(fmt.Sprintf("%+v", l), "envuser") {
+		t.Error("the environment value leaked")
+	}
+}
+
+func TestTabbyGroupWithoutID(t *testing.T) {
+	p := writeTabby(t, "version: 8\ngroups:\n  - name: NoId\n    defaults:\n      ssh:\n        options:\n          user: grp\nprofiles:\n  - id: a\n    type: ssh\n    name: a\n    options:\n      host: h.example.com\n")
+	got, err := LoadTabby(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := byName(t, got, "a")
+	if s.Group != "" || s.User == "grp" {
+		t.Errorf("%+v", s)
 	}
 }
 

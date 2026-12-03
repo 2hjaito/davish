@@ -388,6 +388,44 @@ func TestPrepareBadPort(t *testing.T) {
 	if sk := l.Skipped[0]; sk.Name != "web" || sk.Reason != SkipBadHost || sk.Detail != "web1:70000" {
 		t.Errorf("skipped %+v", sk)
 	}
+	found = Sessions{Sessions: []Session{{ID: "a", Name: "v6", Address: "2001:db8::1", User: "u", Port: 70000}}}
+	l = List(found, nil, "me")
+	if len(l.Skipped) != 1 || l.Skipped[0].Detail != "[2001:db8::1]:70000" {
+		t.Errorf("skipped %+v", l.Skipped)
+	}
+}
+
+func TestPrepareProxyNoteOnce(t *testing.T) {
+	found := Sessions{Sessions: []Session{{ID: "a", Name: "web", Address: "web1", User: "u", Port: 22,
+		Notes: []string{NoteProxy}, ProxyCommand: strings.Repeat("x", 3000)}}}
+	c := byID(t, List(found, nil, "me"), "a")
+	n := 0
+	for _, x := range c.Notes {
+		if x == NoteProxy {
+			n++
+		}
+	}
+	if c.ProxyCommand != "" || n != 1 {
+		t.Errorf("proxy %q, notes %v", c.ProxyCommand, c.Notes)
+	}
+}
+
+func TestImportReusesSavedJumpHost(t *testing.T) {
+	found := Sessions{Sessions: []Session{
+		{ID: "b", Name: "bastion", Address: "bastion.example.com", User: "admin", Port: 22},
+		{ID: "w", Name: "web", Address: "web1", User: "root", Port: 22, Jump: []string{"b"}},
+	}}
+	s := &memSaver{list: []store.Server{{ID: "saved-b", Name: "my bastion", Host: "bastion.example.com", Port: 22, User: "admin"}}}
+	added, err := Import(context.Background(), s, found, []string{"w"}, "me")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(added) != 1 || len(s.list) != 2 {
+		t.Fatalf("added %+v, saved %+v", added, s.list)
+	}
+	if added[0].Name != "web" || added[0].JumpID != "saved-b" {
+		t.Errorf("web = %+v", added[0])
+	}
 }
 
 func TestPrepareBadProxyCommand(t *testing.T) {

@@ -17,7 +17,7 @@ const NOTES: AppNote[] = [
 
 describe('Tabby and Voltius import helpers', () => {
   it('has a text for every note', () => {
-    for (const n of NOTES) expect(noteText(n, 'Tabby'), n).not.toBe('')
+    for (const n of NOTES) expect(noteText(n, 'Tabby'), n).toMatch(/\S/)
   })
 
   it('names the app that keeps the key', () => {
@@ -27,8 +27,8 @@ describe('Tabby and Voltius import helpers', () => {
   it('names the host or user Davish refused', () => {
     expect(skipText({ name: 'x', reason: 'badHost', detail: 'web_01' })).toContain('web_01')
     expect(skipText({ name: 'x', reason: 'badUser', detail: 'a b' })).toContain('a b')
-    expect(skipText({ name: 'x', reason: 'protocol' })).not.toBe('')
-    expect(skipText({ name: 'x', reason: 'noHost' })).not.toBe('')
+    expect(skipText({ name: 'x', reason: 'protocol' })).toMatch(/\S/)
+    expect(skipText({ name: 'x', reason: 'noHost' })).toMatch(/\S/)
   })
 
   it.each([

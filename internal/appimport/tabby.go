@@ -132,6 +132,9 @@ func tabbySessions(path string, cfg tabbyFile) Sessions {
 	out := Sessions{Path: path, Sessions: []Session{}, Skipped: []Skipped{}}
 	groups := make(map[string]tabbyGroup, len(cfg.Groups))
 	for _, g := range cfg.Groups {
+		if g.ID == "" {
+			continue // would capture every profile with no group
+		}
 		if _, dup := groups[g.ID]; !dup {
 			groups[g.ID] = g
 		}
@@ -168,8 +171,9 @@ func tabbySessions(path string, cfg tabbyFile) Sessions {
 		} else {
 			s.User = nodeString(u)
 		}
-		if name, ok := strings.CutPrefix(s.User, "$"); ok {
-			s.User = os.Getenv(name)
+		if strings.HasPrefix(s.User, "$") {
+			// An environment variable is not read: the local user logs in.
+			s.User = ""
 		}
 		switch {
 		case inGroup:

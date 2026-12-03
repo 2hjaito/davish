@@ -11,6 +11,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"net"
 	"slices"
 	"strconv"
 	"strings"
@@ -64,7 +65,8 @@ const (
 	NoteKeyMissing = "keyMissing"
 	// NoteMoreKeys: it names several key files; only the first is used.
 	NoteMoreKeys = "moreKeys"
-	// NoteProxy: it goes through a SOCKS or HTTP proxy, which is not imported.
+	// NoteProxy: it goes through a SOCKS or HTTP proxy, which is not imported,
+	// or its proxy command is one Davish had to drop.
 	NoteProxy = "proxy"
 	// NoteTunnel: it forwards ports, which are not imported.
 	NoteTunnel = "tunnel"
@@ -255,7 +257,7 @@ func refused(s *Session) *Skipped {
 		return &Skipped{Name: s.Name, Reason: SkipBadUser, Detail: s.User}
 	case s.Port < 1 || s.Port > 65535:
 		// Checked here so the detail names the port, not only the host.
-		return &Skipped{Name: s.Name, Reason: SkipBadHost, Detail: s.Address + ":" + strconv.Itoa(s.Port)}
+		return &Skipped{Name: s.Name, Reason: SkipBadHost, Detail: net.JoinHostPort(s.Address, strconv.Itoa(s.Port))}
 	}
 	srv := store.Server{Name: s.Name, Host: s.Address, Port: s.Port, User: s.User, Group: s.Group,
 		Auth: store.AuthAgent, ProxyCommand: s.ProxyCommand}
@@ -266,12 +268,20 @@ func refused(s *Session) *Skipped {
 		srv.ProxyCommand = ""
 		if store.Check(srv) == nil {
 			s.ProxyCommand = ""
-			// Clip: never write into the reader's backing array.
-			s.Notes = append(slices.Clip(s.Notes), NoteProxy)
+			s.Notes = addNote(s.Notes, NoteProxy)
 			return nil
 		}
 	}
 	return &Skipped{Name: s.Name, Reason: SkipBadHost, Detail: s.Address}
+}
+
+// addNote appends code to notes unless it is already there. It clips first, so
+// it never writes into the reader's backing array.
+func addNote(notes []string, code string) []string {
+	if slices.Contains(notes, code) {
+		return notes
+	}
+	return append(slices.Clip(notes), code)
 }
 
 // route is one session or hop as jumps see it.
@@ -292,9 +302,7 @@ func wireJumps(lists ...[]Session) {
 			if s.ProxyCommand != "" {
 				s.Jump = nil
 			}
-			if _, dup := routes[s.ID]; !dup {
-				routes[s.ID] = route{name: s.Name, jump: s.Jump}
-			}
+			routes[s.ID] = route{name: s.Name, jump: s.Jump}
 		}
 	}
 	for _, list := range lists {
@@ -307,10 +315,7 @@ func wireJumps(lists ...[]Session) {
 			}
 			if !reachable(s.ID, s.Jump, routes) {
 				s.Jump = nil
-				if !slices.Contains(s.Notes, NoteJumpMissing) {
-					// Clip: never write into the reader's backing array.
-					s.Notes = append(slices.Clip(s.Notes), NoteJumpMissing)
-				}
+				s.Notes = addNote(s.Notes, NoteJumpMissing)
 				continue
 			}
 			names := make([]string, len(s.Jump))
