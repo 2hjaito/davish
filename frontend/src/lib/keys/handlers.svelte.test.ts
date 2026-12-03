@@ -26,6 +26,8 @@ const {
 interface FakeElement {
   tagName: string
   className: string
+  role: string
+  open: boolean
   isContentEditable: boolean
   parentElement: FakeElement | null
   closest(selector: string): FakeElement | null
@@ -34,17 +36,27 @@ interface FakeElement {
 function element(
   tagName: string,
   parentElement: FakeElement | null = null,
-  { className = '', isContentEditable = false } = {},
+  { className = '', isContentEditable = false, role = '', open = false } = {},
 ): FakeElement {
-  // Class selectors only, which is all contextOf asks for.
+  // The selectors contextOf asks for: a class, dialog[open], [role="x"], and
+  // a comma list of those.
+  const matches = (n: FakeElement, selector: string): boolean => {
+    if (selector.startsWith('.')) return n.className.split(' ').includes(selector.slice(1))
+    if (selector === 'dialog[open]') return n.tagName === 'DIALOG' && n.open
+    const role = /^\[role="(.+)"\]$/.exec(selector)
+    return !!role && n.role === role[1]
+  }
   const closest = (selector: string): FakeElement | null => {
+    const parts = selector.split(',').map((x) => x.trim())
     for (let n: FakeElement | null = el; n; n = n.parentElement)
-      if (n.className.split(' ').includes(selector.slice(1))) return n
+      if (parts.some((x) => matches(n as FakeElement, x))) return n
     return null
   }
   const el: FakeElement = {
     tagName: tagName.toUpperCase(),
     className,
+    role,
+    open,
     isContentEditable,
     parentElement,
     closest,
@@ -233,6 +245,44 @@ describe('the dispatcher', () => {
     expect(resolveCommand(press('cmd+t'))).toBeNull()
   })
 
+  describe('in a modal', () => {
+    const ran: string[] = []
+    beforeEach(() => {
+      ran.length = 0
+      const win = wm.open('files', 's1', SIZE)
+      track(trackCommands(win.id, { 'files.download': () => ran.push('files.download') }))
+      track(registerGlobalCommands({ 'global.closeWindow': () => ran.push('closeWindow') }))
+    })
+
+    it('keeps Files commands out of an open native dialog and runs Global', () => {
+      const target = element('input', element('dialog', null, { open: true }))
+      expect(resolveCommand(press('cmd+d', { target }))).toBeNull()
+      expect(dispatchKey(press('cmd+d', { target }))).toBe(false)
+      expect(dispatchKey(press('cmd+w', { target }))).toBe(true)
+      expect(ran).toEqual(['closeWindow'])
+    })
+
+    it('keeps attached element handlers out of it too', () => {
+      const dialog = element('dialog', null, { open: true })
+      track(
+        attachCommands(dialog as unknown as Element, { 'files.download': () => ran.push('el') }),
+      )
+      expect(dispatchKey(press('cmd+d', { target: element('input', dialog) }))).toBe(false)
+      expect(ran).toEqual([])
+    })
+
+    it('keeps app commands in a role="dialog" overlay', () => {
+      const target = element('input', element('div', null, { role: 'dialog' }))
+      expect(resolveCommand(press('cmd+d', { target }))?.command.id).toBe('files.download')
+    })
+
+    it('gives only Global in a menu', () => {
+      const target = element('div', element('div', null, { role: 'menu' }))
+      expect(resolveCommand(press('cmd+d', { target }))).toBeNull()
+      expect(resolveCommand(press('cmd+w', { target }))?.command.id).toBe('global.closeWindow')
+    })
+  })
+
   it('leaves a key pressed with AltGr alone', () => {
     const run = vi.fn()
     track(registerGlobalCommands({ 'global.closeWindow': run }))
@@ -260,6 +310,7 @@ describe('contextOf', () => {
       inTextField: true,
       inEditor: false,
       editorHandled: false,
+      inModal: false,
       altGraph: false,
     })
   })
@@ -276,6 +327,16 @@ describe('contextOf', () => {
       editorHandled: true,
       altGraph: true,
     })
+  })
+
+  it('tells an open native dialog and a menu, not a role="dialog" overlay', () => {
+    const inModal = (host: FakeElement) =>
+      contextOf(press('a', { target: element('input', host) })).inModal
+    expect(inModal(element('dialog', null, { open: true }))).toBe(true)
+    expect(inModal(element('dialog'))).toBe(false)
+    expect(inModal(element('div', null, { role: 'menu' }))).toBe(true)
+    expect(inModal(element('div', null, { role: 'dialog' }))).toBe(false)
+    expect(inModal(element('div'))).toBe(false)
   })
 
   it('tells an input from other elements', () => {

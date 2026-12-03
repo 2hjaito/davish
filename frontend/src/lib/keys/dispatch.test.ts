@@ -16,6 +16,8 @@ const filesSearch = def('files.search', 'files')
 const rename = def('files.rename', 'files', { whileTyping: false })
 const remove = def('files.remove', 'files')
 const copyPath = def('files.copyPath', 'files', { whileTyping: false })
+const up = def('files.up', 'files')
+const download = def('files.download', 'files')
 const newTab = def('terminal.newTab', 'terminal')
 const closeTab = def('terminal.closeTab', 'terminal')
 const copy = def('terminal.copy', 'terminal', { scope: 'terminal' })
@@ -27,6 +29,8 @@ const HOLDERS: Record<string, CommandDef[]> = {
   'cmd+f': [globalFind, filesSearch],
   'ctrl+f': [globalFind, filesSearch],
   'cmd+k': [spotlight],
+  'cmd+up': [up],
+  'cmd+d': [download],
   'ctrl+k': [spotlight],
   'cmd+t': [newTab],
   'ctrl+shift+t': [spotlight, newTab],
@@ -51,6 +55,7 @@ const ctx = (over: Partial<KeyContext> = {}): KeyContext => ({
   inTextField: false,
   inEditor: false,
   editorHandled: false,
+  inModal: false,
   altGraph: false,
   ...over,
 })
@@ -58,6 +63,21 @@ const ctx = (over: Partial<KeyContext> = {}): KeyContext => ({
 const ids = (key: string, c: KeyContext) => candidates(key, c, holders).map((x) => x.id)
 
 describe('candidates', () => {
+  it('gives only Global in an open dialog or a menu', () => {
+    const modal = ctx({ app: 'files', inModal: true })
+    expect(ids('cmd+up', modal)).toEqual([])
+    expect(ids('cmd+d', modal)).toEqual([])
+    expect(ids('cmd+k', modal)).toEqual(['global.spotlight'])
+    expect(ids('cmd+f', modal)).toEqual(['global.find'])
+    expect(ids('cmd+up', ctx({ app: 'files' }))).toEqual(['files.up'])
+  })
+
+  it('gives no terminal command in a modal either', () => {
+    const modal = ctx({ app: 'terminal', inTerminal: true, inModal: true })
+    expect(ids('cmd+t', modal)).toEqual([])
+    expect(ids('ctrl+shift+c', { ...modal, os: 'windows' })).toEqual([])
+  })
+
   it('puts the focused app before Global for the same key', () => {
     expect(ids('cmd+f', ctx({ app: 'files' }))).toEqual(['files.search', 'global.find'])
   })

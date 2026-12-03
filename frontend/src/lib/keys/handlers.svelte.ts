@@ -93,6 +93,9 @@ export function contextOf(e: KeyboardEvent): KeyContext {
     inTextField: !!el && isTextField(el),
     inEditor: !!el?.closest('.cm-editor'),
     editorHandled: e.defaultPrevented,
+    // Native dialogs and popup menus only; role="dialog" overlays (Spotlight,
+    // Launchpad, snippet palette) keep their app commands.
+    inModal: !!el?.closest('dialog[open], [role="menu"]'),
     altGraph: e.getModifierState?.('AltGraph') ?? false,
   }
 }
