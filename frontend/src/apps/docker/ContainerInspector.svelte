@@ -135,6 +135,7 @@
   useAppMenu(() =>
     actions.map((a) => ({
       label: `${t.docker.actions[a]} ${container.name}…`,
+      command: `docker.${a}`,
       disabled: busy !== null || !canDo(status, a),
       run: () => void ask(a),
     })),

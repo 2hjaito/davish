@@ -287,7 +287,14 @@
   }
 
   useAppMenu(
-    () => [{ label: d.scan, disabled: !!scanning || isClean, run: () => void scan(filter) }],
+    () => [
+      {
+        label: d.scan,
+        command: 'disk.scan',
+        disabled: !!scanning || isClean,
+        run: () => void scan(filter),
+      },
+    ],
     () => void refresh(),
   )
 </script>

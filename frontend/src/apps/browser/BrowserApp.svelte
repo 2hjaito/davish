@@ -95,8 +95,8 @@
 
   useAppMenu(
     () => [
-      { label: b.back, disabled: !src, run: () => send('back') },
-      { label: b.forward, disabled: !src, run: () => send('forward') },
+      { label: b.back, command: 'browser.back', disabled: !src, run: () => send('back') },
+      { label: b.forward, command: 'browser.forward', disabled: !src, run: () => send('forward') },
     ],
     () => send('reload'),
   )

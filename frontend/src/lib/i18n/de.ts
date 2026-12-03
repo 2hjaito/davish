@@ -39,8 +39,11 @@ const de = {
     ],
     add: 'Server über SSH hinzufügen…',
     import: 'oder aus ~/.ssh/config oder Ansible importieren',
-    foot: (mod: string) =>
-      `Füge so viele Server hinzu, wie du möchtest; jeder ist ein eigener Arbeitsbereich (${mod}1…${mod}9). ${mod}K öffnet Spotlight, um Apps, Dienste, Container und Ordner zu finden.`,
+    foot: (servers: string, spotlight: string) =>
+      `Füge so viele Server hinzu, wie du möchtest; jeder ist ein eigener Arbeitsbereich${servers && ` (${servers})`}. ` +
+      (spotlight
+        ? `${spotlight} öffnet Spotlight, um Apps, Dienste, Container und Ordner zu finden.`
+        : 'Spotlight findet Apps, Dienste, Container und Ordner.'),
   },
   widgets: {
     disk: {
@@ -986,7 +989,7 @@ const de = {
     ram: 'RAM',
     disk: 'Datenträger',
     network: 'Netzwerk',
-    search: (key: string) => `Suchen (${key})`,
+    search: (key: string) => (key ? `Suchen (${key})` : 'Suchen'),
     notifications: (n: number) =>
       n > 0
         ? `Benachrichtigungen: ${n} ${n === 1 ? 'Warnung' : 'Warnungen'}`
@@ -1100,11 +1103,13 @@ const de = {
         ],
         keys: [
           '; und ein Kurzname: schlägt gespeicherte Befehle vor, ↑↓ wählen, Tab oder Enter tippen',
-          `${isMac ? '⌘⇧P' : 'Ctrl+Shift+P'}: gespeicherten Befehl einfügen, ${isMac ? '⌘⇧K' : 'Ctrl+Shift+K'}: Auswahl als Befehl speichern`,
-          `${isMac ? '⌘T' : 'Ctrl+T'}: neuer Tab auf dem Server`,
-          `${isMac ? '⌘⇧W' : 'Ctrl+Shift+W'}: Tab schließen`,
-          '⌘C / ⌘V: kopieren, einfügen',
-          'Ctrl+Shift+C / V oder Rechtsklick (nicht unter macOS)',
+          { command: 'terminal.insertSnippet' },
+          { command: 'terminal.saveSnippet' },
+          { command: 'terminal.newTab' },
+          { command: 'terminal.closeTab' },
+          { command: 'terminal.copy' },
+          { command: 'terminal.paste' },
+          isMac ? '⌘C / ⌘V: kopieren, einfügen' : 'Rechtsklick: kopieren, einfügen',
           `${isMac ? '⌥' : 'Shift'} + Ziehen: Text markieren, während ein Programm die Maus nutzt (tmux, vim, htop)`,
         ],
         runs: ['Die Login-Shell des Benutzers (wie bei ssh)'],
@@ -1126,11 +1131,11 @@ const de = {
         ],
         keys: [
           'Enter: öffnen',
-          '⌘⌫ / Delete: löschen',
-          '⌘⌥S: suchen',
-          '⌘⌥L: Pfad',
-          '⌘⌥P: zum Schreibtisch hinzufügen',
-          '⌘⇧N: neuer Ordner',
+          { command: 'files.delete' },
+          { command: 'files.copyToServer' },
+          { command: 'files.transfers' },
+          { command: 'files.addToDesktop' },
+          { command: 'files.newFolder' },
         ],
         runs: [
           'SFTP zum Lesen und Schreiben',
@@ -1210,7 +1215,7 @@ const de = {
           'Warnt, wenn sich die Datei auf dem Server geändert hat',
           'Speichert als root über sudo, nachdem der genaue Befehl angezeigt wurde (Besitzer, Rechte und Backup bleiben erhalten), oder mit sudoedit im Terminal',
         ],
-        keys: ['⌘S: speichern', '⌘F: suchen'],
+        keys: [{ command: 'editor.save' }, { command: 'editor.find' }],
         runs: ['SFTP zum Lesen, Schreiben in eine temporäre Datei, dann Umbenennen'],
       },
       viewer: {
@@ -1235,7 +1240,7 @@ const de = {
           'Einen Befehl auf mehreren Servern ausführen: jeder in einem eigenen Terminal-Tab, höchstens 4 gleichzeitig; ein Tab, der etwas fragt, kommt nach vorn. Bestätigt wird mit jedem Servernamen und dem genauen Befehl; bei 3 oder mehr Servern oder einem Befehl, der etwas entfernt oder stoppt, tippst du die Anzahl ein. „Pakete aktualisieren“ nutzt den Paketmanager des jeweiligen Servers mit sudo -n',
           'Alle verbinden: die angezeigten, nicht verbundenen Server, je 4 auf einmal, mit Anhalten; ein neuer Host-Schlüssel, ein zu bestätigender Proxy-Befehl oder ein fehlendes Passwort wird für dich aufgelistet statt abgefragt',
         ],
-        keys: ['⌘O (Ctrl+O): Alle Server öffnen'],
+        keys: [{ command: 'global.allServers' }],
         runs: [
           'Für die Karte: nginx-Sites, lauschende Ports, Container und Datenträger dieses Servers, beim Öffnen gelesen (nur lesend)',
           'Dieselbe /proc-Abfrage wie Monitor, für jeden verbundenen Server, solange das Fenster offen ist',
@@ -1248,7 +1253,7 @@ const de = {
           'Kurznamen: ;Name im Terminal tippen, aus der Liste wählen, dann Tab für den Befehl',
           'Tags zum Filtern; {{name}} in einem Befehl wird vor dem Tippen abgefragt',
           'Einen Befehl ins Terminal eintippen, ohne ihn auszuführen',
-          'Gespeicherte Befehle in Spotlight finden (⌘K)',
+          'Gespeicherte Befehle in Spotlight finden',
           'Einen Befehl aus dem Befehlsprotokoll speichern',
         ],
         keys: [],
@@ -1410,7 +1415,7 @@ const de = {
           'Weiterleitungen auf localhost:<anderer Port> bleiben auf dem Server',
           'Login-Cookies verwaltet Davish; das JS der Seite kann sie nicht lesen',
         ],
-        keys: ['⌘R: neu laden'],
+        keys: [{ command: 'global.refresh' }],
         runs: ['direct-tcpip über SSH, keine Befehle'],
       },
       security: {
@@ -1481,7 +1486,10 @@ const de = {
           'Beim Öffnen von Bereitstellen: liest package.json, pm2 jlist, systemctl show, docker ps (nur lesend)',
         ],
       },
-    } as Record<string, { does: string; actions: string[]; keys: string[]; runs: string[] }>,
+    } as Record<
+      string,
+      { does: string; actions: string[]; keys: (string | { command: string })[]; runs: string[] }
+    >,
   },
   tour: {
     skip: 'Überspringen',
@@ -1491,7 +1499,10 @@ const de = {
     steps: [
       {
         title: 'Server wählen',
-        body: `Jeder Server ist ein eigener Arbeitsbereich. Wechsle den Server hier oder mit ${isMac ? '⌘1…⌘9' : 'Ctrl+1…Ctrl+9'}.`,
+        body: (servers: string) =>
+          servers
+            ? `Jeder Server ist ein eigener Arbeitsbereich. Wechsle den Server hier oder mit ${servers}.`
+            : 'Jeder Server ist ein eigener Arbeitsbereich. Wechsle den Server hier.',
       },
       {
         title: 'Messwerte',
@@ -3504,7 +3515,9 @@ const de = {
     keepTitle: 'Als Befehl speichern',
     pickPlaceholder: 'Nach Name, Befehl oder Tag suchen',
     pickEmpty: (keys: string) =>
-      `Noch keine gespeicherten Befehle. Markiere einen Befehl im Terminal und drücke ${keys}, um ihn zu speichern.`,
+      keys
+        ? `Noch keine gespeicherten Befehle. Markiere einen Befehl im Terminal und drücke ${keys}, um ihn zu speichern.`
+        : 'Noch keine gespeicherten Befehle. Markiere einen Befehl im Terminal und wähle dann Terminal → Auswahl speichern.',
     pickHint: (copy: string) =>
       `↑↓ wählen · Enter tippt ihn am Prompt, ohne Ausführen · ${copy} kopiert · Esc schließt`,
     fillTitle: (name: string) => `„${name}“ ausfüllen`,

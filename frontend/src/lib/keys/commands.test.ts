@@ -180,9 +180,10 @@ describe('COMMANDS follows the apps', () => {
       )
   })
 
-  it('has a command per Docker and Services action', () => {
-    expect(ids('docker.').filter((a) => a !== 'back')).toEqual(Object.keys(t.docker.actions))
-    expect(ids('services.')).toEqual(Object.keys(t.services.actions))
+  it('has a command per action of the Docker and Services inspector menus', () => {
+    // ContainerInspector and ServiceInspector: start, stop, restart.
+    expect(ids('docker.')).toEqual(['back', 'start', 'stop', 'restart'])
+    expect(ids('services.')).toEqual(['start', 'stop', 'restart'])
   })
 
   it('has nine server keys', () => {

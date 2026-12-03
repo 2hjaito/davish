@@ -90,11 +90,12 @@ const WIDGET_LABELS: Record<WidgetKind, () => string> = {
   memory: () => t.menubar.ram,
 }
 
+// What the container inspector's and the unit inspector's menus offer.
+// Removing a container is a row action of the table, not a menu item.
 const DOCKER_ACTIONS = [
   'start',
   'stop',
   'restart',
-  'rm',
 ] as const satisfies readonly (keyof Messages['docker']['actions'])[]
 const SERVICE_ACTIONS = [
   'start',

@@ -20,7 +20,7 @@ vi.mock('../api/keybindings', () => ({
   keybindingsReveal: () => reveal(),
 }))
 
-const { bindings, titled } = await import('./bindings.svelte')
+const { bindings, serverKeys, titled } = await import('./bindings.svelte')
 
 const write = (text: string) => (file = { text, exists: true, error: null })
 const entries = (text: string | undefined) => JSON.parse(text ?? 'null') as unknown
@@ -206,6 +206,15 @@ describe('bindings', () => {
     expect(titled('New tab', 'terminal.newTab')).toBe('New tab (⌘T)')
     await bindings.set('terminal.newTab', [])
     expect(titled('New tab', 'terminal.newTab')).toBe('New tab')
+  })
+
+  it('names the server keys as a range, or nothing when an end is unbound', async () => {
+    expect(serverKeys()).toBe('⌘1…⌘9')
+    await bindings.set('servers.select9', [])
+    expect(serverKeys()).toBe('')
+    await bindings.set('servers.select9', ['ctrl+9'])
+    await bindings.set('servers.select1', [])
+    expect(serverKeys()).toBe('')
   })
 
   it('shows the file', async () => {

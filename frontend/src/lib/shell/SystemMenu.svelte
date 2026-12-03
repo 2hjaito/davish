@@ -2,6 +2,7 @@
   import { getApp } from '../../apps/registry'
   import { hasRuntime, quit } from '../api/runtime'
   import { t } from '../i18n'
+  import { bindings } from '../keys/bindings.svelte'
   import { servers } from '../stores/servers.svelte'
   import { appLock } from '../stores/lock.svelte'
   import { sleep } from '../stores/sleep.svelte'
@@ -26,6 +27,12 @@
   }
 </script>
 
+<!-- The keys bound to a command now, or nothing while it has none. -->
+{#snippet key(command: string)}
+  {@const label = bindings.label(command)}
+  {#if label}<span class="key" dir="ltr">{label}</span>{/if}
+{/snippet}
+
 <div class="anchor">
   <button
     class="mbtn icon"
@@ -42,12 +49,12 @@
     <button role="menuitem" class="item" onclick={() => run(() => (ui.spotlight = true))}>
       <Icon name="search" size={15} />
       <span class="text">{t.system.search}</span>
-      <span class="key" dir="ltr">{shortcut('K')}</span>
+      {@render key('global.spotlight')}
     </button>
     <button role="menuitem" class="item" onclick={() => run(openSettings)}>
       <Icon name="settings" size={15} />
       <span class="text">{t.system.settings}</span>
-      <span class="key" dir="ltr">{shortcut(',')}</span>
+      {@render key('global.settings')}
     </button>
     <button role="menuitem" class="item" onclick={() => run(() => openAudit(servers.activeId))}>
       <Icon name="list" size={15} />
@@ -67,7 +74,7 @@
       <button role="menuitem" class="item" onclick={() => run(() => appLock.lock())}>
         <Icon name="lock" size={15} />
         <span class="text">{t.system.lock}</span>
-        <span class="key" dir="ltr">{shortcut('L')}</span>
+        {@render key('global.lock')}
       </button>
     {/if}
     <button role="menuitem" class="item" onclick={() => run(() => sleep.start())}>
@@ -78,6 +85,7 @@
     <button role="menuitem" class="item" disabled={!hasRuntime} onclick={() => run(quit)}>
       <Icon name="power" size={15} />
       <span class="text">{t.system.quit}</span>
+      <!-- The native App menu's ⌘Q, which no binding changes. -->
       {#if isMac}<span class="key" dir="ltr">{shortcut('Q')}</span>{/if}
     </button>
   </Popover>
