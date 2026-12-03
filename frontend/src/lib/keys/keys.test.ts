@@ -46,6 +46,26 @@ describe('keyFromEvent', () => {
     ).toBe('cmd+alt+[')
   })
 
+  it('reads punctuation by character on AZERTY, where ⌘, sits on KeyM', () => {
+    expect(keyFromEvent(ev({ key: ',', code: 'KeyM', metaKey: true }), 'mac')).toBe('cmd+,')
+  })
+
+  it('reads a letter by character when its key is not a letter key', () => {
+    // French AZERTY: M sits where QWERTY has ;.
+    expect(keyFromEvent(ev({ key: 'm', code: 'Semicolon', metaKey: true }), 'mac')).toBe('cmd+m')
+    expect(
+      keyFromEvent(ev({ key: 'M', code: 'Semicolon', ctrlKey: true, shiftKey: true }), 'windows'),
+    ).toBe('ctrl+shift+m')
+  })
+
+  it('reads keypad digits as digits', () => {
+    expect(keyFromEvent(ev({ key: '1', code: 'Numpad1', metaKey: true }), 'mac')).toBe('cmd+1')
+    // Without Num Lock the key is End.
+    expect(keyFromEvent(ev({ key: 'End', code: 'Numpad1', ctrlKey: true }), 'windows')).toBe(
+      'ctrl+end',
+    )
+  })
+
   it('reads named keys', () => {
     expect(keyFromEvent(ev({ key: 'ArrowUp', code: 'ArrowUp', metaKey: true }), 'mac')).toBe(
       'cmd+up',
