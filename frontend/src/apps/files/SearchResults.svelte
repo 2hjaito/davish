@@ -38,7 +38,8 @@
   const hits = $derived(result?.hits ?? [])
 
   function onkeydown(e: KeyboardEvent) {
-    if (hits.length === 0) return
+    // ⌘↑ is Files' Up, not a step in the list.
+    if (hits.length === 0 || e.metaKey || e.ctrlKey || e.altKey) return
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault()
       const step = e.key === 'ArrowDown' ? 1 : -1

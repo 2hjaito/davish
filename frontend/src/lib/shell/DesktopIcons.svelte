@@ -178,6 +178,8 @@
     press = null
   }
 
+  // A key the icon acts on stops here: Delete removes the shortcut, never
+  // the focused Files window's selection.
   function onKeyDown(ev: KeyboardEvent, item: Shortcut) {
     if (ev.key === 'Enter') {
       ev.preventDefault()
@@ -193,7 +195,8 @@
       const r = (ev.currentTarget as HTMLElement).getBoundingClientRect()
       selected = item.path
       menu = { item, x: r.right, y: r.top }
-    }
+    } else return
+    ev.stopPropagation()
   }
 
   function onContextMenu(ev: MouseEvent, item: Shortcut) {

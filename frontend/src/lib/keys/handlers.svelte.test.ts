@@ -29,6 +29,8 @@ interface FakeElement {
   role: string
   open: boolean
   isContentEditable: boolean
+  /** data-window */
+  window: string
   parentElement: FakeElement | null
   closest(selector: string): FakeElement | null
 }
@@ -36,15 +38,17 @@ interface FakeElement {
 function element(
   tagName: string,
   parentElement: FakeElement | null = null,
-  { className = '', isContentEditable = false, role = '', open = false } = {},
+  { className = '', isContentEditable = false, role = '', open = false, window = '' } = {},
 ): FakeElement {
-  // The selectors contextOf asks for: a class, dialog[open], [role="x"], and
-  // a comma list of those.
+  // The selectors contextOf asks for: a class, dialog[open], [role="x"],
+  // [data-window="x"], and a comma list of those.
   const matches = (n: FakeElement, selector: string): boolean => {
     if (selector.startsWith('.')) return n.className.split(' ').includes(selector.slice(1))
     if (selector === 'dialog[open]') return n.tagName === 'DIALOG' && n.open
     const role = /^\[role="(.+)"\]$/.exec(selector)
-    return !!role && n.role === role[1]
+    if (role) return n.role === role[1]
+    const win = /^\[data-window="(.+)"\]$/.exec(selector)
+    return !!win && n.window === win[1]
   }
   const closest = (selector: string): FakeElement | null => {
     const parts = selector.split(',').map((x) => x.trim())
@@ -58,6 +62,7 @@ function element(
     role,
     open,
     isContentEditable,
+    window,
     parentElement,
     closest,
   }
@@ -67,17 +72,24 @@ function element(
 interface Press {
   target?: unknown
   defaultPrevented?: boolean
+  /** The AltGraph modifier state. */
   altGraph?: boolean
+  /** KeyboardEvent.key and code, when not the key string's letter or digit. */
+  key?: string
+  code?: string
 }
 
-/** A keydown for a key string such as 'cmd+d' (a letter or a digit). */
-function press(key: string, { target = element('div'), defaultPrevented, altGraph }: Press = {}) {
+/** A keydown for a key string such as 'cmd+d' (a letter or a digit unless key and code say). */
+function press(
+  key: string,
+  { target = element('div'), defaultPrevented, altGraph, ...typed }: Press = {},
+) {
   const mods = key.split('+')
   const k = mods.pop() ?? ''
   return {
     type: 'keydown',
-    key: k,
-    code: /^[0-9]$/.test(k) ? `Digit${k}` : `Key${k.toUpperCase()}`,
+    key: typed.key ?? k,
+    code: typed.code ?? (/^[0-9]$/.test(k) ? `Digit${k}` : `Key${k.toUpperCase()}`),
     metaKey: mods.includes('cmd'),
     ctrlKey: mods.includes('ctrl'),
     altKey: mods.includes('alt'),
@@ -283,12 +295,82 @@ describe('the dispatcher', () => {
     })
   })
 
-  it('leaves a key pressed with AltGr alone', () => {
+  describe('with AltGr', () => {
+    // Windows reports AltGr as Ctrl+Alt, and the real Ctrl and Alt keys as
+    // AltGr too. Its keys here, as off macOS.
+    const ran: string[] = []
+    beforeEach(async () => {
+      ran.length = 0
+      await bindings.set('files.copyToServer', ['ctrl+alt+s', 'ctrl+alt+q'])
+      track(() => bindings.resetAll())
+      const win = wm.open('files', 's1', SIZE)
+      track(trackCommands(win.id, { 'files.copyToServer': () => ran.push('copyToServer') }))
+    })
+
+    it('leaves a character typed with AltGr alone', () => {
+      // German AltGr+Q types @, Polish AltGr+S types ś.
+      const at = press('ctrl+alt+q', { key: '@', code: 'KeyQ', altGraph: true })
+      const s = press('ctrl+alt+s', { key: 'ś', code: 'KeyS', altGraph: true })
+      for (const e of [at, s]) {
+        expect(dispatchKey(e)).toBe(false)
+        expect(e.preventDefault).not.toHaveBeenCalled()
+      }
+      expect(ran).toEqual([])
+    })
+
+    it('runs Ctrl+Alt with a key that types no other character', () => {
+      const e = press('ctrl+alt+s', { key: 's', code: 'KeyS', altGraph: true })
+      expect(resolveCommand(e)?.command.id).toBe('files.copyToServer')
+      expect(dispatchKey(e)).toBe(true)
+      expect(ran).toEqual(['copyToServer'])
+    })
+  })
+
+  it('leaves a key something else already handled alone', () => {
     const run = vi.fn()
     track(registerGlobalCommands({ 'global.closeWindow': run }))
-    const e = press('cmd+w', { altGraph: true })
-    expect(dispatchKey(e)).toBe(false)
-    expect(e.preventDefault).not.toHaveBeenCalled()
+    expect(resolveCommand(press('cmd+w', { defaultPrevented: true }))).toBeNull()
+    expect(dispatchKey(press('cmd+w', { defaultPrevented: true }))).toBe(false)
+    expect(run).not.toHaveBeenCalled()
+  })
+
+  it('leaves ⌘↑ to Spotlight, which moves its selection with it', () => {
+    const win = wm.open('files', 's1', SIZE)
+    const up = vi.fn()
+    track(trackCommands(win.id, { 'files.up': up }))
+    const target = element('input', element('div', null, { role: 'dialog' }))
+    const press_ = (defaultPrevented: boolean) =>
+      press('cmd+up', { target, key: 'ArrowUp', code: 'ArrowUp', defaultPrevented })
+
+    expect(dispatchKey(press_(true))).toBe(false)
+    expect(up).not.toHaveBeenCalled()
+    expect(resolveCommand(press_(false))?.command.id).toBe('files.up')
+  })
+
+  describe('Delete outside the focused window', () => {
+    const del = (target: FakeElement) => press('delete', { target, key: 'Delete', code: 'Delete' })
+
+    it('goes to Files only from inside its window', () => {
+      const win = wm.open('files', 's1', SIZE)
+      const remove = vi.fn()
+      track(trackCommands(win.id, { 'files.delete': remove }))
+      const list = element('div', element('section', null, { window: win.id }))
+      // A desktop icon, a Dock tile: not in the window.
+      const icon = element('button', element('ul'))
+
+      expect(resolveCommand(del(icon))).toBeNull()
+      expect(dispatchKey(del(icon))).toBe(false)
+      expect(remove).not.toHaveBeenCalled()
+      expect(resolveCommand(del(list))?.command.id).toBe('files.delete')
+    })
+
+    it('does not count another window as the focused one', () => {
+      const one = wm.open('files', 's1', SIZE)
+      const two = wm.open('files', 's1', SIZE)
+      track(trackCommands(two.id, { 'files.delete': () => {} }))
+      const inOne = element('div', element('section', null, { window: one.id }))
+      expect(resolveCommand(del(inOne))).toBeNull()
+    })
   })
 })
 
@@ -308,25 +390,45 @@ describe('contextOf', () => {
       app: 'files',
       inTerminal: true,
       inTextField: true,
-      inEditor: false,
-      editorHandled: false,
+      handled: false,
       inModal: false,
+      inFocusedWindow: false,
       altGraph: false,
     })
   })
 
-  it('tells the editor and what it handled', () => {
+  it('tells what was already handled', () => {
     const editor = element('div', null, { className: 'cm-editor' })
     const content = element('div', editor, { isContentEditable: true })
-    const c = contextOf(press('cmd+s', { target: content, defaultPrevented: true, altGraph: true }))
-    expect(c).toMatchObject({
-      app: null,
-      inTerminal: false,
-      inTextField: true,
-      inEditor: true,
-      editorHandled: true,
-      altGraph: true,
-    })
+    const c = contextOf(press('cmd+s', { target: content, defaultPrevented: true }))
+    expect(c).toMatchObject({ app: null, inTerminal: false, inTextField: true, handled: true })
+    expect(contextOf(press('cmd+s')).handled).toBe(false)
+  })
+
+  it('tells a key pressed in the focused window', () => {
+    const one = wm.open('files', 's1', SIZE)
+    const two = wm.open('git', 's1', SIZE)
+    const inWindow = (id: string) =>
+      contextOf(press('a', { target: element('input', element('section', null, { window: id })) }))
+        .inFocusedWindow
+    expect(inWindow(two.id)).toBe(true)
+    expect(inWindow(one.id)).toBe(false)
+    expect(contextOf(press('a')).inFocusedWindow).toBe(false)
+  })
+
+  it('tells AltGr only when it typed another character', () => {
+    const altGraph = (key: string, code: string) =>
+      contextOf(press('ctrl+alt+x', { key, code, altGraph: true })).altGraph
+    expect(altGraph('@', 'KeyQ')).toBe(true)
+    expect(altGraph('ś', 'KeyS')).toBe(true)
+    expect(altGraph('{', 'Digit7')).toBe(true)
+    expect(altGraph('\\', 'Minus')).toBe(true)
+    expect(altGraph('s', 'KeyS')).toBe(false)
+    expect(altGraph('S', 'KeyS')).toBe(false)
+    expect(altGraph('7', 'Digit7')).toBe(false)
+    expect(altGraph('-', 'Minus')).toBe(false)
+    expect(altGraph('Delete', 'Delete')).toBe(false)
+    expect(contextOf(press('ctrl+alt+q', { key: '@', code: 'KeyQ' })).altGraph).toBe(false)
   })
 
   it('tells an open native dialog and a menu, not a role="dialog" overlay', () => {
@@ -347,7 +449,7 @@ describe('contextOf', () => {
   it('takes a target that is not an element', () => {
     for (const target of [null, {}, { tagName: 'INPUT' }]) {
       const c = contextOf(press('a', { target }))
-      expect(c).toMatchObject({ inTerminal: false, inTextField: false, inEditor: false })
+      expect(c).toMatchObject({ inTerminal: false, inTextField: false, inFocusedWindow: false })
     }
   })
 })

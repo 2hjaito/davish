@@ -11,6 +11,7 @@ const def = (
 ): CommandDef => ({ id, group, label: () => id, defaults: { mac: [], other: [] }, ...more })
 
 const spotlight = def('global.spotlight', 'global')
+const refresh = def('global.refresh', 'global')
 const globalFind = def('global.find', 'global')
 const filesSearch = def('files.search', 'files')
 const rename = def('files.rename', 'files', { whileTyping: false })
@@ -37,6 +38,7 @@ const HOLDERS: Record<string, CommandDef[]> = {
   'ctrl+shift+w': [closeTab],
   'ctrl+shift+c': [copy],
   f2: [remove],
+  f5: [refresh, remove],
   delete: [remove],
   'cmd+backspace': [remove],
   'alt+backspace': [remove],
@@ -53,9 +55,9 @@ const ctx = (over: Partial<KeyContext> = {}): KeyContext => ({
   app: null,
   inTerminal: false,
   inTextField: false,
-  inEditor: false,
-  editorHandled: false,
+  handled: false,
   inModal: false,
+  inFocusedWindow: true,
   altGraph: false,
   ...over,
 })
@@ -147,9 +149,26 @@ describe('candidates', () => {
   })
 
   it('gives nothing for a key the editor handled', () => {
-    const editor = ctx({ app: 'editor', inEditor: true, inTextField: true })
-    expect(ids('cmd+s', { ...editor, editorHandled: true })).toEqual([])
+    const editor = ctx({ app: 'editor', inTextField: true })
+    expect(ids('cmd+s', { ...editor, handled: true })).toEqual([])
     expect(ids('cmd+s', editor)).toEqual(['editor.save'])
+  })
+
+  it('gives nothing for a key anything else handled', () => {
+    // Spotlight moves its selection with ⌘↑ and prevents it.
+    expect(ids('cmd+up', ctx({ app: 'files', inTextField: true, handled: true }))).toEqual([])
+    expect(ids('cmd+k', ctx({ app: 'files', handled: true }))).toEqual([])
+  })
+
+  it('gives a key without ⌘, Ctrl or Alt pressed outside the focused window only to Global', () => {
+    const outside = ctx({ app: 'files', inFocusedWindow: false })
+    expect(ids('f2', outside)).toEqual([])
+    expect(ids('delete', outside)).toEqual([])
+    expect(ids('f5', outside)).toEqual(['global.refresh'])
+    expect(ids('f5', ctx({ app: 'files' }))).toEqual(['files.remove', 'global.refresh'])
+    // With ⌘ the focused app's commands run wherever the focus is.
+    expect(ids('cmd+up', outside)).toEqual(['files.up'])
+    expect(ids('cmd+backspace', outside)).toEqual(['files.remove'])
   })
 
   it('gives nothing for a key string that does not parse', () => {
@@ -201,6 +220,15 @@ describe('candidates with the default keys', () => {
     expect(idsOn('mac', 'f2', field)).toEqual([])
     expect(idsOn('mac', 'cmd+alt+s', field)).toEqual([])
     expect(idsOn('mac', 'f2', { app: 'files' })).toEqual(['files.rename'])
+  })
+
+  it('gives Delete and F2 to Files only inside its window', () => {
+    for (const os of ['mac', 'windows', 'linux'] as const) {
+      expect(idsOn(os, 'delete', { app: 'files' })).toEqual(['files.delete'])
+      expect(idsOn(os, 'f2', { app: 'files' })).toEqual(['files.rename'])
+      expect(idsOn(os, 'delete', { app: 'files', inFocusedWindow: false })).toEqual([])
+      expect(idsOn(os, 'f2', { app: 'files', inFocusedWindow: false })).toEqual([])
+    }
   })
 
   it('has no copy or paste key on macOS, where the Edit menu has them', () => {
