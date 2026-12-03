@@ -1082,11 +1082,10 @@ const fr = {
     change: (command: string) => `Modifier les touches de ${command}`,
     unbound: 'Aucune touche',
     record: 'Appuyez sur les nouvelles touches…',
-    keep: 'Garder',
     cancel: 'Annuler',
     remove: 'Retirer',
     alsoUsedBy: (command: string) =>
-      `Déjà utilisées par ${command}. «\u00a0Garder\u00a0» les déplace ici.`,
+      `Déjà utilisées par ${command}, qui les perd si vous les gardez ici.`,
     takesPlaceOf: (command: string, app: string) => `Remplace ${command} dans ${app}`,
     givesWay: (command: string, app: string) =>
       `Dans ${app}, ces touches lancent plutôt ${command}`,

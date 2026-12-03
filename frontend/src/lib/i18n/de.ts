@@ -1082,11 +1082,10 @@ const de = {
     change: (command: string) => `Tasten für ${command} ändern`,
     unbound: 'Keine Tasten',
     record: 'Neue Tasten drücken…',
-    keep: 'Behalten',
     cancel: 'Abbrechen',
     remove: 'Entfernen',
     alsoUsedBy: (command: string) =>
-      `Auch belegt von ${command}. „Behalten“ verschiebt die Tasten hierher.`,
+      `Auch belegt von ${command}. Behältst du sie hier, verliert ${command} sie.`,
     takesPlaceOf: (command: string, app: string) => `Ersetzt ${command} in ${app}`,
     givesWay: (command: string, app: string) =>
       `In ${app} führen diese Tasten stattdessen ${command} aus`,

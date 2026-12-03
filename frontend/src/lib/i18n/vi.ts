@@ -1029,11 +1029,10 @@ const vi = {
     change: (command: string) => `Đổi phím của ${command}`,
     unbound: 'Chưa có phím',
     record: 'Bấm phím mới…',
-    keep: 'Giữ',
     cancel: 'Hủy',
     remove: 'Bỏ phím',
     alsoUsedBy: (command: string) =>
-      `${command} cũng đang dùng phím này. Bấm Giữ để chuyển phím sang đây.`,
+      `${command} cũng đang dùng phím này. Giữ phím ở đây thì lệnh đó sẽ mất phím.`,
     takesPlaceOf: (command: string, app: string) => `Thay cho ${command} trong ${app}`,
     givesWay: (command: string, app: string) => `Trong ${app}, phím này chạy ${command}`,
     changed: 'Đã đổi',
