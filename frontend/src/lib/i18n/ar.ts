@@ -1049,10 +1049,9 @@ const ar = {
     change: (command: string) => `تغيير مفاتيح ${command}`,
     unbound: 'بلا مفاتيح',
     record: 'اضغط على المفاتيح الجديدة…',
-    keep: 'إبقاء',
     cancel: 'إلغاء',
     remove: 'إزالة',
-    alsoUsedBy: (command: string) => `يستخدمها أيضًا ${command}. «إبقاء» ينقلها إلى هنا.`,
+    alsoUsedBy: (command: string) => `يستخدمها أيضًا ${command}، وتُزال منه إن أبقيتها هنا.`,
     takesPlaceOf: (command: string, app: string) => `يحلّ محلّ ${command} في ${app}`,
     givesWay: (command: string, app: string) =>
       `في ${app} تشغّل هذه المفاتيح ${command} بدلًا من ذلك`,

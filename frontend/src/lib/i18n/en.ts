@@ -1045,10 +1045,10 @@ const en = {
     change: (command: string) => `Change the keys of ${command}`,
     unbound: 'No keys',
     record: 'Press the new keys…',
-    keep: 'Keep',
     cancel: 'Cancel',
     remove: 'Remove',
-    alsoUsedBy: (command: string) => `Also used by ${command}. Keep moves the keys here.`,
+    alsoUsedBy: (command: string) =>
+      `Also used by ${command}, which loses them if you keep them here.`,
     takesPlaceOf: (command: string, app: string) => `Takes the place of ${command} in ${app}`,
     givesWay: (command: string, app: string) => `In ${app}, these keys run ${command} instead`,
     changed: 'Changed',

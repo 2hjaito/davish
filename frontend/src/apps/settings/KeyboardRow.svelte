@@ -1,6 +1,7 @@
 <script lang="ts">
-  // One command of Settings → Keyboard: its name and id, its keys, and the
-  // recorder that changes them.
+  // One command of Settings → Keyboard: its name and id, its keys as
+  // keycaps, and the field that records new ones. Leaving the field keeps
+  // the keys pressed in it; Escape drops them.
   import { tick } from 'svelte'
 
   import { toUserError } from '../../lib/api/errors'
@@ -9,7 +10,7 @@
   import { COMMANDS, type CommandDef } from '../../lib/keys/commands'
   import { editorOwns } from '../../lib/keys/editorKeys'
   import { sameGroupHolders, shadowed } from '../../lib/keys/keyfile'
-  import { keyLabel, type OS } from '../../lib/keys/keys'
+  import { keyLabel, keyParts, type OS } from '../../lib/keys/keys'
   import { whyNotFor } from '../../lib/keys/rules'
   import Icon from '../../lib/ui/Icon.svelte'
   import { groupName } from './keyboardGroups'
@@ -18,7 +19,7 @@
   interface Props {
     command: CommandDef
     os: OS
-    /** This row's recorder is open. */
+    /** This row's field is open. */
     recording: boolean
     /** keybindings.json does not parse: nothing may be changed. */
     locked: boolean
@@ -31,18 +32,17 @@
 
   const id = $derived(command.id)
   const label = $derived(command.label())
-  const keys = $derived(bindings.labels(id))
+  const keys = $derived(bindings.keys(id))
+  const labels = $derived(bindings.labels(id))
   const changed = $derived(bindings.changed(id))
   // CodeMirror may take these keys first while typing in the Editor.
-  const editorMay = $derived(
-    command.group === 'global' && bindings.keys(id).some((k) => editorOwns(k, os)),
-  )
+  const editorMay = $derived(command.group === 'global' && keys.some((k) => editorOwns(k, os)))
 
-  /** The keys pressed so far while recording. */
+  /** The keys pressed so far in the field. */
   let pending = $state<string | null>(null)
+  /** Enter or Escape already closed the field: its blur changes nothing. */
+  let settled = false
   let keysButton = $state<HTMLButtonElement>()
-  let captureInput = $state<HTMLInputElement>()
-  let removeButton = $state<HTMLButtonElement>()
   /** Why this row's last save failed, until the next action on the row. */
   let failed = $state('')
 
@@ -73,12 +73,12 @@
   function start() {
     failed = ''
     pending = null
+    settled = false
     onrecord()
   }
 
-  /** Closes the recorder and gives the focus back to the keys. */
-  function finish() {
-    ondone()
+  /** Gives the focus to the keys, once the control that had it is gone. */
+  function refocus() {
     void tick().then(() => keysButton?.focus())
   }
 
@@ -96,66 +96,52 @@
     }
   }
 
-  async function keep() {
-    const key = pending
-    if (!key || refusal) return
+  /** Closes the field, keeping the keys pressed in it when they may be used. */
+  async function close(keep: boolean, focusKeys: boolean) {
+    settled = true
+    const key = keep && !refusal ? pending : null
     const takeFrom = holders.map((c) => c.id)
-    finish()
+    ondone()
+    if (focusKeys) refocus()
+    if (!key || (keys.length === 1 && keys[0] === key && !takeFrom.length)) return
     await save(() => bindings.set(id, [key], takeFrom))
   }
 
+  function onkeydown(e: KeyboardEvent) {
+    // Tab and Shift+Tab leave the field, which keeps what it shows.
+    if (tabMove(e)) return
+    const step = recordKey(e, os)
+    // Enter on keys that may not be used leaves the field open for others.
+    if (step.kind === 'keep') {
+      if (!refusal) void close(true, true)
+    } else if (step.kind === 'cancel') void close(false, true)
+    else if (step.kind === 'pending') pending = step.key
+  }
+
+  function onblur() {
+    // Another app taking the focus leaves the field open for when Davish has it back.
+    if (!recording || settled || !document.hasFocus()) return
+    void close(true, false)
+  }
+
   async function remove() {
-    finish()
+    refocus()
     await save(() => bindings.set(id, []))
   }
 
-  /** Keys on the action buttons: Escape cancels, Shift+Tab from Remove goes back to the field. */
-  function onactionkey(e: KeyboardEvent) {
-    if (e.key === 'Escape' && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey) {
-      e.preventDefault()
-      e.stopPropagation()
-      finish()
-    } else if (tabMove(e) === 'back' && e.target === removeButton) {
-      e.preventDefault()
-      e.stopPropagation()
-      captureInput?.focus()
-    }
-  }
-
-  /** The recorder stays open while the focus moves among its own controls. */
-  function onfocusout(e: FocusEvent) {
-    // Only the recorder's own controls count: the keys button that opened it
-    // fires this too as it goes away.
-    if (!recording || !(e.target instanceof Element) || !e.target.closest('.capture, .recorder'))
-      return
-    const next = e.relatedTarget
-    if (next instanceof Node && e.currentTarget instanceof Node && e.currentTarget.contains(next))
-      return
-    ondone()
-  }
-
-  function onkeydown(e: KeyboardEvent) {
-    // Tab reaches Remove, Cancel and Keep instead of being recorded.
-    if (tabMove(e) === 'forward') {
-      e.preventDefault()
-      e.stopPropagation()
-      removeButton?.focus()
-      return
-    }
-    if (tabMove(e) === 'back') return
-    const step = recordKey(e, os)
-    if (step.kind === 'keep') void keep()
-    else if (step.kind === 'cancel') finish()
-    else if (step.kind === 'pending') pending = step.key
+  async function reset() {
+    refocus()
+    await save(() => bindings.reset(id))
   }
 </script>
 
-<!-- Focus events only: the keys are handled on the controls themselves. -->
-<!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="item" {onfocusout}>
+<div class="item" class:recording>
   <div class="line">
     <span class="head">
-      <span class="label">{label}</span>
+      <span class="label">
+        {label}
+        {#if changed}<span class="dot" title={t.keyboard.changed}></span>{/if}
+      </span>
       <small class="id selectable">{id}</small>
       {#if editorMay}<small>{t.keyboard.editorNote}</small>{/if}
     </span>
@@ -163,73 +149,80 @@
       <!-- Focus moves here when recording starts, as a dialog's field would. -->
       <!-- svelte-ignore a11y_autofocus -->
       <input
-        bind:this={captureInput}
-        class="input capture"
+        class="capture"
+        class:refused={!!refusal}
         readonly
         autofocus
         aria-label={t.keyboard.change(label)}
+        aria-describedby="keys-note-{id}"
         placeholder={t.keyboard.record}
         value={pending ? keyLabel(pending, os) : ''}
         {onkeydown}
+        {onblur}
       />
     {:else}
+      <span class="tools">
+        {#if changed}
+          <button
+            class="tool"
+            disabled={locked}
+            title={t.keyboard.reset}
+            aria-label="{t.keyboard.reset}: {label}"
+            onclick={() => void reset()}
+          >
+            <Icon name="reset" size={13} strokeWidth={2.2} />
+          </button>
+        {/if}
+        {#if keys.length}
+          <button
+            class="tool"
+            disabled={locked}
+            title={t.keyboard.remove}
+            aria-label="{t.keyboard.remove}: {label}"
+            onclick={() => void remove()}
+          >
+            <Icon name="trash" size={13} strokeWidth={2.2} />
+          </button>
+        {/if}
+      </span>
       <button
         bind:this={keysButton}
         class="keys"
         disabled={locked}
         title={t.keyboard.change(label)}
-        aria-label="{t.keyboard.change(label)}: {keys || t.keyboard.unbound}"
+        aria-label="{t.keyboard.change(label)}: {labels || t.keyboard.unbound}"
         onclick={start}
       >
-        {#if keys}<kbd>{keys}</kbd>{:else}<span class="none" aria-hidden="true">—</span>{/if}
+        {#each keys as k, i (k)}
+          {#if i > 0}<span class="or" aria-hidden="true">/</span>{/if}
+          <span class="combo" aria-hidden="true">
+            {#each keyParts(k, os) as part, j (j)}<kbd>{part}</kbd>{/each}
+          </span>
+        {:else}
+          <span class="none" aria-hidden="true">—</span>
+        {/each}
       </button>
     {/if}
-    <span class="state">
-      {#if changed}
-        <span class="dot" title={t.keyboard.changed}></span>
-        <button
-          class="reset"
-          disabled={locked}
-          title={t.keyboard.reset}
-          aria-label="{t.keyboard.reset}: {label}"
-          onclick={() => void save(() => bindings.reset(id))}
-        >
-          <Icon name="reset" size={12} strokeWidth={2.2} />
-        </button>
-      {/if}
-    </span>
   </div>
   {#if failed}<p class="failed">{failed}</p>{/if}
   {#if recording}
-    <!-- Clicks here keep the focus in the recorder, so its keys stay its own. -->
-    <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <div class="recorder" onmousedown={(e) => e.preventDefault()} onkeydown={onactionkey}>
-      <div class="notes" aria-live="polite">
-        {#if refusal}
-          <p class="refused">{t.keyboard.reasons[refusal]}</p>
-        {/if}
-        {#each notes as n (n)}
-          <p>{n}</p>
-        {/each}
-      </div>
-      <div class="actions">
-        <button bind:this={removeButton} type="button" class="btn" onclick={() => void remove()}
-          >{t.keyboard.remove}</button
-        >
-        <button type="button" class="btn" onclick={finish}>{t.keyboard.cancel}</button>
-        <button
-          type="button"
-          class="btn btn-primary"
-          disabled={!pending || !!refusal}
-          onclick={() => void keep()}>{t.keyboard.keep}</button
-        >
-      </div>
+    <div class="notes" id="keys-note-{id}" aria-live="polite">
+      {#if refusal}
+        <p class="refused">{t.keyboard.reasons[refusal]}</p>
+      {/if}
+      {#each notes as n (n)}
+        <p>{n}</p>
+      {/each}
     </div>
   {/if}
 </div>
 
 <style>
-  /* A row of Settings' cards, with the recorder opening under it. */
+  /* A row of the pane's cards: name and id, then the keys at the end. */
+  .item {
+    padding: 0 16px;
+  }
+
   .item:not(:first-child) {
     border-top: 1px solid var(--divider-soft);
   }
@@ -237,9 +230,9 @@
   .line {
     display: flex;
     align-items: center;
-    gap: 12px;
-    min-height: 40px;
-    padding: 8px 0;
+    gap: 10px;
+    min-height: 56px;
+    padding: 10px 0;
   }
 
   .head {
@@ -247,7 +240,23 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 3px;
+  }
+
+  .label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--fg);
+  }
+
+  /* Changed from its default. */
+  .dot {
+    flex-shrink: 0;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
   }
 
   small {
@@ -262,107 +271,136 @@
     cursor: text;
   }
 
+  /* Reset and remove show while the row is hovered or has the focus. */
+  .tools {
+    flex-shrink: 0;
+    display: flex;
+    gap: 2px;
+    opacity: 0;
+    transition: opacity var(--dur-fast) var(--ease-out);
+  }
+
+  .item:hover .tools,
+  .item:focus-within .tools {
+    opacity: 1;
+  }
+
+  .tool {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--fg-muted);
+    transition:
+      background var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .tool:hover:not(:disabled) {
+    background: var(--fill-soft);
+    color: var(--fg);
+  }
+
+  .tool:disabled {
+    opacity: 0.35;
+  }
+
+  /* The keys, one keycap each; a click records new ones. */
   .keys {
     flex-shrink: 0;
-    min-width: 56px;
-    padding: 3px 6px;
-    border: 0;
-    border-radius: var(--control-radius);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 3px;
+    border: 1px solid transparent;
+    border-radius: 8px;
     background: none;
     color: inherit;
-    text-align: end;
-    transition: background var(--dur-fast) var(--ease-out);
+    transition:
+      border-color var(--dur-fast) var(--ease-out),
+      background var(--dur-fast) var(--ease-out);
+  }
+
+  .item:hover .keys:not(:disabled),
+  .keys:focus-visible {
+    border-color: var(--divider);
   }
 
   .keys:hover:not(:disabled) {
-    background: var(--fill-track);
+    background: var(--fill-soft);
   }
 
   .keys:disabled {
     opacity: 0.45;
   }
 
+  .combo {
+    display: flex;
+    gap: 4px;
+  }
+
   kbd {
-    font-family: var(--font-mono);
-    font-size: var(--text-sm);
-    padding: 2px 6px;
+    display: grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border: 1px solid var(--divider-soft);
     border-radius: 5px;
     background: var(--fill-soft);
+    font-family: var(--font-ui);
+    font-size: var(--text-sm);
+    line-height: 1;
     white-space: nowrap;
   }
 
+  .or,
   .none {
     color: var(--fg-subtle);
   }
 
+  .none {
+    min-width: 22px;
+    text-align: center;
+  }
+
   .capture {
     flex-shrink: 0;
-    width: 190px;
-    font-family: var(--font-mono);
+    width: 200px;
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    box-shadow: 0 0 0 3px var(--accent-soft);
+    background: var(--content-bg);
+    outline: none;
+    font-family: var(--font-ui);
     font-size: var(--text-sm);
     text-align: center;
     caret-color: transparent;
   }
 
+  .capture.refused {
+    border-color: var(--danger);
+  }
+
   .capture::placeholder {
-    font-family: var(--font-ui);
     color: var(--fg-subtle);
-  }
-
-  /* Changed: a dot and the way back. Always as wide, so keys line up. */
-  .state {
-    flex-shrink: 0;
-    width: 32px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--accent);
-  }
-
-  .reset {
-    display: flex;
-    padding: 3px;
-    border: 0;
-    border-radius: 6px;
-    background: none;
-    color: var(--fg-muted);
-    transition: background var(--dur-fast) var(--ease-out);
-  }
-
-  .reset:hover:not(:disabled) {
-    background: var(--fill-track);
-    color: var(--fg);
-  }
-
-  .reset:disabled {
-    opacity: 0.35;
   }
 
   .failed {
     margin: 0;
-    padding: 0 0 8px;
+    padding: 0 0 10px;
     color: var(--danger);
     font-size: var(--text-sm);
   }
 
-  .recorder {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px 16px;
-    padding: 0 0 10px;
-  }
-
   .notes {
-    flex: 1;
-    min-width: 0;
     font-size: var(--text-sm);
     color: var(--fg-muted);
   }
@@ -372,13 +410,11 @@
     line-height: 1.4;
   }
 
-  .notes .refused {
-    color: var(--danger);
+  .notes p:last-child {
+    padding: 0 0 12px;
   }
 
-  .actions {
-    display: flex;
-    gap: 8px;
-    flex-shrink: 0;
+  .notes .refused {
+    color: var(--danger);
   }
 </style>

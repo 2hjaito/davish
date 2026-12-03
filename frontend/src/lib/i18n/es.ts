@@ -1070,10 +1070,10 @@ const es = {
     change: (command: string) => `Cambiar las teclas de ${command}`,
     unbound: 'Sin teclas',
     record: 'Pulsa las nuevas teclas…',
-    keep: 'Conservar',
     cancel: 'Cancelar',
     remove: 'Quitar',
-    alsoUsedBy: (command: string) => `También las usa ${command}. «Conservar» las mueve aquí.`,
+    alsoUsedBy: (command: string) =>
+      `También las usa ${command}, que las pierde si las conservas aquí.`,
     takesPlaceOf: (command: string, app: string) => `Sustituye a ${command} en ${app}`,
     givesWay: (command: string, app: string) =>
       `En ${app}, estas teclas ejecutan ${command} en su lugar`,

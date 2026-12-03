@@ -175,18 +175,23 @@ function keyName(key: string, os: OS): string {
     : key.charAt(0).toUpperCase() + key.slice(1)
 }
 
+/** A key string's keys one by one, as drawn on keycaps: ⌘ ⇧ W or Ctrl Shift W. */
+export function keyParts(s: string, os: OS): string[] {
+  const c = parseKey(s)
+  if (!c) return [s]
+  const mods =
+    os === 'mac'
+      ? [c.cmd && '⌘', c.ctrl && '⌃', c.alt && '⌥', c.shift && '⇧']
+      : [
+          c.cmd && (os === 'windows' ? 'Win' : 'Super'),
+          c.ctrl && 'Ctrl',
+          c.alt && 'Alt',
+          c.shift && 'Shift',
+        ]
+  return [...mods.filter((m): m is string => !!m), keyName(c.key, os)]
+}
+
 /** The label for a key string, such as ⌘⇧W or Ctrl+Shift+W. */
 export function keyLabel(s: string, os: OS): string {
-  const c = parseKey(s)
-  if (!c) return s
-  const key = keyName(c.key, os)
-  if (os === 'mac')
-    return `${c.cmd ? '⌘' : ''}${c.ctrl ? '⌃' : ''}${c.alt ? '⌥' : ''}${c.shift ? '⇧' : ''}${key}`
-  const mods = [
-    c.cmd && (os === 'windows' ? 'Win' : 'Super'),
-    c.ctrl && 'Ctrl',
-    c.alt && 'Alt',
-    c.shift && 'Shift',
-  ].filter(Boolean)
-  return [...mods, key].join('+')
+  return keyParts(s, os).join(os === 'mac' ? '' : '+')
 }

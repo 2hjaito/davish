@@ -1007,10 +1007,10 @@ const zh = {
     change: (command: string) => `更改“${command}”的按键`,
     unbound: '无按键',
     record: '按下新的按键…',
-    keep: '保留',
     cancel: '取消',
     remove: '移除',
-    alsoUsedBy: (command: string) => `“${command}”也在使用这些按键。选择“保留”会把它们移到这里。`,
+    alsoUsedBy: (command: string) =>
+      `“${command}”也在使用这些按键。在这里保留后，它将不再使用这些按键。`,
     takesPlaceOf: (command: string, app: string) => `在${app}中代替“${command}”`,
     givesWay: (command: string, app: string) => `在${app}中，这些按键会改为运行“${command}”`,
     changed: '已更改',

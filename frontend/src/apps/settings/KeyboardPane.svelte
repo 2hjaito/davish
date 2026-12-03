@@ -122,11 +122,14 @@
       </button>
     </div>
     <button
-      class="btn"
+      class="reveal"
       disabled={!hasRuntime}
-      title={hasRuntime ? undefined : t.keyboard.appOnly}
-      onclick={() => void run(() => bindings.reveal())}>{t.keyboard.show}</button
+      aria-label={t.keyboard.show}
+      title={hasRuntime ? t.keyboard.show : t.keyboard.appOnly}
+      onclick={() => void run(() => bindings.reveal())}
     >
+      <Icon name="file" size={15} />
+    </button>
   </div>
   <!-- In the sticky bar, so a failed save is seen wherever the list is scrolled to. -->
   {#if error}<p class="error" role="alert">{error}</p>{/if}
@@ -211,27 +214,37 @@
     background: linear-gradient(var(--content-bg), var(--content-bg)), var(--content-bg);
   }
 
+  /* Search and the file, in a card of their own over the list. */
   .bar {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
+    padding: 8px;
+    border: 1px solid var(--divider);
+    border-radius: var(--card-radius);
+    background: var(--card-bg);
   }
 
-  /* As the sidebar's search, with the press-keys toggle at its end. */
+  /* An input's frame, with the press-keys toggle at its end. */
   .search {
     flex: 1;
     min-width: 0;
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 3px 3px 3px 8px;
-    border-radius: var(--control-radius);
-    background: var(--fill-soft);
+    gap: 7px;
+    height: 32px;
+    padding: 0 4px 0 10px;
+    border: 1px solid var(--divider);
+    border-radius: 8px;
+    background: var(--content-bg);
     color: var(--fg-subtle);
-    transition: box-shadow var(--dur-fast) var(--ease-out);
+    transition:
+      border-color var(--dur-fast) var(--ease-out),
+      box-shadow var(--dur-fast) var(--ease-out);
   }
 
   .search:focus-within {
+    border-color: var(--accent);
     box-shadow: 0 0 0 3px var(--accent-soft);
   }
 
@@ -264,8 +277,29 @@
     color: var(--fg-on-accent);
   }
 
-  .bar .btn {
+  .reveal {
     flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid var(--divider);
+    border-radius: 8px;
+    background: var(--content-bg);
+    color: var(--fg-muted);
+    transition:
+      background var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .reveal:hover:not(:disabled) {
+    background: var(--fill-soft);
+    color: var(--fg);
+  }
+
+  .reveal:disabled {
+    opacity: 0.45;
   }
 
   .error {
@@ -297,19 +331,19 @@
     word-break: break-word;
   }
 
-  /* Settings' section titles and cards. */
+  /* A title over each group's card. */
   h3 {
     margin: 0;
-    font-size: var(--text-sm);
+    font-size: var(--text-lg);
     font-weight: 600;
-    color: var(--fg-muted);
+    color: var(--fg);
   }
 
   .group {
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    margin: 6px 0 -4px 12px;
+    gap: 3px;
+    margin: 14px 0 -2px 16px;
   }
 
   small {
@@ -321,16 +355,16 @@
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
-    padding: 0 14px;
-    border-radius: 10px;
-    background: var(--fill-soft);
+    border: 1px solid var(--divider);
+    border-radius: var(--card-radius);
+    background: var(--card-bg);
   }
 
   .skip {
     display: flex;
     flex-direction: column;
     gap: 2px;
-    padding: 8px 0;
+    padding: 10px 16px;
   }
 
   .skip + .skip {

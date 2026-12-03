@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { formatKey, keyFromEvent, keyLabel, parseKey } from './keys'
+import { formatKey, keyFromEvent, keyLabel, keyParts, parseKey } from './keys'
 
 type Ev = Parameters<typeof keyFromEvent>[0]
 
@@ -103,5 +103,18 @@ describe('keyLabel', () => {
   it('uses words elsewhere', () => {
     expect(keyLabel('ctrl+alt+shift+s', 'windows')).toBe('Ctrl+Alt+Shift+S')
     expect(keyLabel('delete', 'linux')).toBe('Delete')
+  })
+})
+
+describe('keyParts', () => {
+  it('gives one keycap per key', () => {
+    expect(keyParts('cmd+shift+w', 'mac')).toEqual(['⌘', '⇧', 'W'])
+    expect(keyParts('ctrl+alt+shift+s', 'windows')).toEqual(['Ctrl', 'Alt', 'Shift', 'S'])
+    expect(keyParts('cmd+plus', 'mac')).toEqual(['⌘', '+'])
+    expect(keyParts('f5', 'linux')).toEqual(['F5'])
+  })
+
+  it('keeps a key string it cannot read whole', () => {
+    expect(keyParts('cmd+nope', 'mac')).toEqual(['cmd+nope'])
   })
 })

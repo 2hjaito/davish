@@ -1047,11 +1047,10 @@ const ko = {
     change: (command: string) => `${command} 명령의 키 변경`,
     unbound: '키 없음',
     record: '새 키를 누르세요…',
-    keep: '유지',
     cancel: '취소',
     remove: '제거',
     alsoUsedBy: (command: string) =>
-      `${command} 명령도 이 키를 사용합니다. '유지'를 누르면 키가 여기로 옮겨집니다.`,
+      `${command} 명령도 이 키를 사용합니다. 여기에 유지하면 그 명령에서는 키가 빠집니다.`,
     takesPlaceOf: (command: string, app: string) => `${app}에서는 ${command} 명령 대신 실행됩니다`,
     givesWay: (command: string, app: string) =>
       `${app}에서는 이 키가 대신 ${command} 명령을 실행합니다`,
