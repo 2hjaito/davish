@@ -1221,6 +1221,7 @@ const de = {
           'Karten mit Messwerten oder eine kompakte Liste für viele Server',
           'Server direkt in diesem Fenster hinzufügen, importieren, bearbeiten oder trennen',
           'Einen Befehl auf mehreren Servern ausführen: jeder in einem eigenen Terminal-Tab, höchstens 4 gleichzeitig; ein Tab, der etwas fragt, kommt nach vorn. Bestätigt wird mit jedem Servernamen und dem genauen Befehl; bei 3 oder mehr Servern oder einem Befehl, der etwas entfernt oder stoppt, tippst du die Anzahl ein. „Pakete aktualisieren“ nutzt den Paketmanager des jeweiligen Servers mit sudo -n',
+          'Alle verbinden: die angezeigten, nicht verbundenen Server, je 4 auf einmal, mit Anhalten; ein neuer Host-Schlüssel, ein zu bestätigender Proxy-Befehl oder ein fehlendes Passwort wird für dich aufgelistet statt abgefragt',
         ],
         keys: ['⌘O (Ctrl+O): Alle Server öffnen'],
         runs: [
@@ -1712,6 +1713,21 @@ const de = {
         'Rückfragen beantwortest du selbst, im Tab des jeweiligen Servers. Jeder Server bekommt eine Zeile im Befehlsprotokoll.',
       typeCount: (n: number) => `Gib ${n} ein, um zu bestätigen:`,
       confirmRun: (n: number) => `Auf ${n} ausführen`,
+    },
+    connectAll: {
+      button: (n: number) => `Alle verbinden (${n})`,
+      done: (up: number, total: number) => `${up} von ${total} verbunden`,
+      failed: (n: number) => `${n} fehlgeschlagen`,
+      stopAt: (done: number, total: number) => `Anhalten · ${done}/${total}`,
+      needYou: (list: string) => `Braucht dich: ${list}`,
+      showFailed: 'Fehlgeschlagene Server zeigen',
+      stopped: 'Angehalten',
+      reasons: {
+        secret: 'Passwort oder Passphrase muss gespeichert werden',
+        hostKey: 'Neuer Host-Schlüssel zu prüfen',
+        proxy: 'Proxy-Befehl zu bestätigen',
+        passphrase: 'Die Passphrase des Schlüssels hat nicht gepasst',
+      },
     },
     overview: {
       add: 'Hinzufügen',

@@ -5,6 +5,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 ## [Unreleased]
 
 ### Thêm
+- **Kết nối tất cả trong Tất cả server** (#282): một nút nối mọi server đang hiện mà chưa kết nối (theo bộ lọc), bốn cái một lúc, có nút Dừng và tiến độ. Không tự kết nối khi mở app. Server có host key mới, lệnh proxy cần xác nhận hay mật khẩu chưa lưu không bật hộp thoại dồn dập mà được liệt kê khi chạy xong, mỗi cái một nút.
 - **Podman trong app Docker** (#289, bước 1): server có Podman giờ hiện container, log, chi tiết, start, stop, restart, xóa và image ngay trong app Docker; có cả docker lẫn podman thì có công tắc Docker | Podman. Hộp xác nhận hiện đúng dòng `podman …`. Server có gói `podman-docker` (lệnh `docker` là Podman) trước đây không hiện container nào, giờ cũng đọc đúng. Volume, dung lượng ổ, tạo container/stack và lệnh compose với Podman sẽ có sau.
 - **ProxyCommand từ khối `Match host`** (#373): nhập từ `~/.ssh/config` giờ cũng lấy `ProxyCommand` từ khối `Match host`, như Coder, Devpod và Devsy viết, so với `HostName` của host như ssh. Chỉ tiêu chí `host` được xét: `exec` và các tiêu chí khác không bao giờ chạy, các thiết lập khác trong khối bị bỏ qua.
 - **Nhập server từ PuTTY** (#271): khi máy có session PuTTY (registry trên Windows, `~/.putty/sessions` trên Linux và macOS), hộp nhập có thêm tab PuTTY: host, user, cổng và file key (kể cả `.ppk`). Davish chỉ đọc, không sửa cài đặt PuTTY, không chép key, không đọc mật khẩu proxy. Session không phải SSH được bỏ qua kèm lý do; proxy, chuyển tiếp cổng và file key không còn được ghi chú dưới server.

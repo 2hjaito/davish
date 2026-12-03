@@ -1137,6 +1137,7 @@ const zh = {
           '带读数的卡片视图，或适合大量服务器的紧凑列表',
           '直接在此窗口中添加、导入、编辑或断开服务器',
           '在多台服务器上运行命令：每台一个终端标签页，最多同时 4 台；提问的标签页会被带到前面。确认时列出每台服务器名称和确切命令；3 台及以上，或删除/停止某些内容的命令，需要输入服务器数量。更新软件包使用每台服务器的包管理器并带 sudo -n',
+          '全部连接：当前显示且未连接的服务器，每次 4 个，可停止；新的主机密钥、待确认的代理命令或未保存的密码会列出供你处理，而不是逐个弹窗询问',
         ],
         keys: ['⌘O（Ctrl+O）：打开所有服务器'],
         runs: [
@@ -1608,6 +1609,21 @@ const zh = {
       sudoNote: '服务器的提问由你在对应标签页中回答。每台服务器在命令日志中各有一行记录。',
       typeCount: (n: number) => `输入 ${n} 以确认：`,
       confirmRun: (n: number) => `在 ${n} 台上运行`,
+    },
+    connectAll: {
+      button: (n: number) => `全部连接（${n}）`,
+      done: (up: number, total: number) => `已连接 ${up}/${total}`,
+      failed: (n: number) => `${n} 个失败`,
+      stopAt: (done: number, total: number) => `停止 · ${done}/${total}`,
+      needYou: (list: string) => `需要你处理：${list}`,
+      showFailed: '查看失败的服务器',
+      stopped: '已停止',
+      reasons: {
+        secret: '需要保存密码或密钥口令',
+        hostKey: '有新的主机密钥需要核对',
+        proxy: '需要确认代理命令',
+        passphrase: '密钥口令不正确',
+      },
     },
     overview: {
       add: '添加',

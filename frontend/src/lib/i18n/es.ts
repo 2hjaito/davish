@@ -1205,6 +1205,7 @@ const es = {
           'Tarjetas con lecturas, o una lista compacta para muchos servidores',
           'Añadir, importar, editar o desconectar un servidor desde esta ventana',
           'Ejecutar un comando en varios servidores: cada uno en su pestaña de terminal, como mucho 4 a la vez; la pestaña que pregunta algo pasa al frente. Se confirma con el nombre de cada servidor y el comando exacto; con 3 servidores o más, o un comando que borra o detiene algo, hay que escribir el número. Actualizar paquetes usa el gestor de cada servidor con sudo -n',
+          'Conectar todos: los servidores mostrados que están caídos, de 4 en 4, con Detener; una clave de host nueva, un comando proxy por confirmar o una contraseña sin guardar se listan para ti en vez de preguntarse',
         ],
         keys: ['⌘O (Ctrl+O): abrir Todos los servidores'],
         runs: [
@@ -1694,6 +1695,21 @@ const es = {
         'Las preguntas las respondes tú, en la pestaña de cada servidor. Cada servidor deja una línea en el Registro de comandos.',
       typeCount: (n: number) => `Escribe ${n} para confirmar:`,
       confirmRun: (n: number) => `Ejecutar en ${n}`,
+    },
+    connectAll: {
+      button: (n: number) => `Conectar todos (${n})`,
+      done: (up: number, total: number) => `${up} de ${total} conectados`,
+      failed: (n: number) => `${n} con error`,
+      stopAt: (done: number, total: number) => `Detener · ${done}/${total}`,
+      needYou: (list: string) => `Te necesitan: ${list}`,
+      showFailed: 'Ver servidores con error',
+      stopped: 'Detenido',
+      reasons: {
+        secret: 'Hay que guardar su contraseña o frase de paso',
+        hostKey: 'Clave de host nueva por revisar',
+        proxy: 'Comando proxy por confirmar',
+        passphrase: 'La frase de paso de la clave no funcionó',
+      },
     },
     overview: {
       add: 'Añadir',

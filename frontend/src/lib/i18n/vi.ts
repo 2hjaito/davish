@@ -1160,6 +1160,7 @@ const vi = {
           'Xem dạng thẻ có số liệu, hoặc dạng danh sách gọn khi có nhiều server',
           'Thêm, nhập, sửa hoặc ngắt kết nối server ngay trong cửa sổ này',
           'Chạy một lệnh trên nhiều server: mỗi server một tab terminal, tối đa 4 server cùng lúc; tab nào hỏi lại thì được đưa lên. Xác nhận kèm đủ tên server và đúng lệnh; từ 3 server trở lên, hoặc lệnh xóa/dừng thứ gì đó, phải gõ số server. Cập nhật package dùng trình quản lý package của từng server với sudo -n',
+          'Kết nối tất cả: các server đang hiện mà chưa kết nối, 4 cái một lúc, có nút Dừng; host key mới, lệnh proxy cần xác nhận hay mật khẩu chưa lưu được liệt kê để bạn xử lý chứ không hỏi dồn',
         ],
         keys: ['⌘O (Ctrl+O): mở Tất cả server'],
         runs: [
@@ -1643,6 +1644,21 @@ const vi = {
         'Câu hỏi của server do bạn trả lời trong tab của server đó. Mỗi server có một dòng trong Nhật ký lệnh.',
       typeCount: (n: number) => `Gõ ${n} để xác nhận:`,
       confirmRun: (n: number) => `Chạy trên ${n} server`,
+    },
+    connectAll: {
+      button: (n: number) => `Kết nối tất cả (${n})`,
+      done: (up: number, total: number) => `Đã kết nối ${up}/${total}`,
+      failed: (n: number) => `${n} lỗi`,
+      stopAt: (done: number, total: number) => `Dừng · ${done}/${total}`,
+      needYou: (list: string) => `Cần bạn: ${list}`,
+      showFailed: 'Xem server lỗi',
+      stopped: 'Đã dừng',
+      reasons: {
+        secret: 'Cần lưu mật khẩu hoặc passphrase',
+        hostKey: 'Host key mới, cần kiểm tra',
+        proxy: 'Cần xác nhận lệnh proxy',
+        passphrase: 'Passphrase của key không đúng',
+      },
     },
     overview: {
       add: 'Thêm',

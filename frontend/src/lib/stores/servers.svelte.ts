@@ -71,6 +71,19 @@ class Servers {
   failureOf = $state<string | null>(null)
   /** True once the list has been loaded from Go (always true in a browser). */
   ready = $state(!hasRuntime)
+  // Servers a Connect all run is connecting (#282): a new host key, a proxy
+  // command to confirm or a failure waits in the run's summary instead of
+  // opening one dialog after another. Kept until the run ends, as the
+  // status event can come after the connect call returns.
+  #hushed = new Set<string>()
+
+  /** Keeps ids from opening dialogs until the returned function is called. */
+  hush(ids: readonly string[]): () => void {
+    for (const id of ids) this.#hushed.add(id)
+    return () => {
+      for (const id of ids) this.#hushed.delete(id)
+    }
+  }
 
   active = $derived(this.list.find((s) => s.id === this.activeId))
 
@@ -97,11 +110,14 @@ class Servers {
       // A new host key and a proxy command nobody confirmed have their own
       // dialogs; every other failure opens the error dialog, so the cause can
       // be read and copied.
+      if (this.#hushed.has(s.id)) return
       if (st.state === 'failed' && s.error === 'CONN_PROXY_UNCONFIRMED') void this.askProxy(s.id)
       else if (st.state === 'failed' && s.error !== 'CONN_HOSTKEY_UNKNOWN') this.failureOf = s.id
       else if (this.failureOf === s.id && st.state !== 'failed') this.failureOf = null
     })
-    const offPrompt = onHostKeyPrompt((p) => (this.hostKeyPrompt = p))
+    const offPrompt = onHostKeyPrompt((p) => {
+      if (!this.#hushed.has(p.serverID)) this.hostKeyPrompt = p
+    })
     await this.reload()
     this.ready = true
     if (!this.active) this.activeId = this.list[0]?.id ?? ''

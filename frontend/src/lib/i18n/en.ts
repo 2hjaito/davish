@@ -1180,6 +1180,7 @@ const en = {
           'Cards with readings, or a compact list for many servers',
           'Add, import, edit or disconnect a server right from this window',
           'Run a command on several servers: each in its own terminal tab, at most 4 at a time; a tab that asks something comes forward. Confirmed with every server name and the exact command; 3 servers or more, or a command that removes or stops something, asks you to type the count. Update packages uses each server’s package manager with sudo -n',
+          'Connect all: the servers shown that are down, 4 at a time, with a Stop; a new host key, a proxy command to confirm or a missing password is listed for you instead of asked',
         ],
         keys: ['⌘O (Ctrl+O): open All servers'],
         runs: [
@@ -1662,6 +1663,21 @@ const en = {
         'Prompts are answered by you, in each server’s tab. Each server gets a line in the Command log.',
       typeCount: (n: number) => `Type ${n} to confirm:`,
       confirmRun: (n: number) => `Run on ${n}`,
+    },
+    connectAll: {
+      button: (n: number) => `Connect all (${n})`,
+      done: (up: number, total: number) => `${up} of ${total} connected`,
+      failed: (n: number) => `${n} failed`,
+      stopAt: (done: number, total: number) => `Stop · ${done}/${total}`,
+      needYou: (list: string) => `Needs you: ${list}`,
+      showFailed: 'Show failed servers',
+      stopped: 'Stopped',
+      reasons: {
+        secret: 'Needs its password or passphrase saved',
+        hostKey: 'New host key to check',
+        proxy: 'Proxy command to confirm',
+        passphrase: 'The key’s passphrase did not work',
+      },
     },
     overview: {
       add: 'Add',

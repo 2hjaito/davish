@@ -1219,6 +1219,7 @@ const fr = {
           'Cartes avec relevés, ou liste compacte pour de nombreux serveurs',
           'Ajouter, importer, modifier ou déconnecter un serveur directement depuis cette fenêtre',
           'Exécuter une commande sur plusieurs serveurs\u00a0: chacun dans son propre onglet de terminal, 4 à la fois au maximum\u00a0; un onglet qui pose une question passe au premier plan. Confirmé avec le nom de chaque serveur et la commande exacte\u00a0; à partir de 3 serveurs, ou pour une commande qui supprime ou arrête quelque chose, il faut saisir le nombre. Mettre à jour les paquets utilise le gestionnaire de paquets de chaque serveur avec sudo -n',
+          'Tout connecter\u00a0: les serveurs affichés qui ne sont pas connectés, 4 à la fois, avec Arrêter\u00a0; une nouvelle clé d’hôte, une commande proxy à confirmer ou un mot de passe non enregistré est listé pour vous au lieu d’être demandé',
         ],
         keys: ['⌘O (Ctrl+O)\u00a0: ouvrir Tous les serveurs'],
         runs: [
@@ -1710,6 +1711,21 @@ const fr = {
         'Vous répondez vous-même aux invites, dans l’onglet de chaque serveur. Chaque serveur obtient une ligne dans le journal des commandes.',
       typeCount: (n: number) => `Saisissez ${n} pour confirmer\u00a0:`,
       confirmRun: (n: number) => `Exécuter sur ${n}`,
+    },
+    connectAll: {
+      button: (n: number) => `Tout connecter (${n})`,
+      done: (up: number, total: number) => `${up} sur ${total} connectés`,
+      failed: (n: number) => `${n} en échec`,
+      stopAt: (done: number, total: number) => `Arrêter · ${done}/${total}`,
+      needYou: (list: string) => `À traiter\u00a0: ${list}`,
+      showFailed: 'Voir les serveurs en échec',
+      stopped: 'Arrêté',
+      reasons: {
+        secret: 'Son mot de passe ou sa phrase secrète doit être enregistré',
+        hostKey: 'Nouvelle clé d’hôte à vérifier',
+        proxy: 'Commande proxy à confirmer',
+        passphrase: 'La phrase secrète de la clé n’a pas fonctionné',
+      },
     },
     overview: {
       add: 'Ajouter',
