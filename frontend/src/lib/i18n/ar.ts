@@ -1777,6 +1777,40 @@ const ar = {
       protocol: 'ليس SSH (Telnet أو تسلسلي أو raw أو rlogin)',
       noHost: 'لا يوجد اسم مضيف',
     },
+    tabTabby: 'Tabby',
+    tabVoltius: 'Voltius',
+    tabbyLead:
+      'ملفات التعريف المحفوظة في Tabby، وتصبح مجموعاته مجموعات. يقرأ Davish الملف فقط، وتبقى كلمات المرور التي حفظها Tabby في سلسلة المفاتيح لديك.',
+    tabbyNotFound:
+      'لم يُعثر على ملف config.yaml الخاص بـ Tabby: اختره بنفسك (تحتفظ نسخة Tabby المحمولة به في data/ بجوار التطبيق).',
+    tabbyEmpty: 'لا توجد ملفات تعريف SSH في هذا الملف.',
+    tabbyChooseTitle: 'اختيار ملف config.yaml الخاص بـ Tabby',
+    voltiusLead:
+      'ملف مُصدَّر من Voltius (Settings → Import/Export → Export، JSON). تصبح المجلدات مجموعات. يحتوي التصدير غير المشفّر على كلمات المرور والمفاتيح كنص صريح: احذفه عند الانتهاء، أو صدّره مشفّرًا.',
+    voltiusNoFile: 'لم يُحدَّد ملف تصدير',
+    voltiusChooseTitle: 'اختيار ملف تصدير من Voltius',
+    voltiusEmpty: 'لا توجد اتصالات SSH في هذا التصدير.',
+    voltiusPassphrase: 'هذا التصدير مشفّر. عبارة المرور الخاصة به:',
+    voltiusOpen: 'فتح',
+    appNotes: {
+      password: 'لا تُستورد كلمة المرور الخاصة به: تُطلب عند الاتصال.',
+      keyInApp: (app: string) =>
+        `يبقى مفتاحه في ${app}: يجرّب Davish وكيل SSH والمفاتيح الموجودة في ~/.ssh.`,
+      keyMissing: 'ملف المفتاح المذكور غير موجود: اختر ملفًا آخر في «تعديل الخادم».',
+      moreKeys: 'يُستخدم أول ملف مفتاح فيه فقط.',
+      proxy: 'لا يُستورد الوكيل الخاص به: عيّن مضيف قفز في «تعديل الخادم» إن لزم.',
+      tunnel: 'لا تُستورد تحويلات المنافذ الخاصة به: افتحها في «المنافذ».',
+      knock: 'لا يُستورد إعداد port knocking الخاص به.',
+      netbird: 'لا يُستورد تسجيل دخول NetBird الخاص به.',
+      jumpMissing:
+        'تعذّر العثور على مضيف القفز الخاص به: يتصل مباشرة إلى أن تعيّن مضيفًا في «تعديل الخادم».',
+    },
+    appSkips: {
+      protocol: 'ليس SSH',
+      noHost: 'لا يوجد اسم مضيف',
+      badHost: (v: string) => `لا يستطيع Davish استخدام «${v}» اسمًا للمضيف`,
+      badUser: (v: string) => `لا يستطيع Davish استخدام «${v}» اسمًا للمستخدم`,
+    },
     ansibleLead:
       'اختر ملف جرد بتنسيق INI مثل /etc/ansible/hosts. يقرأ Davish الملف فقط، ويستخدم المجموعات للاختيار دون حفظها. يتجاهل كلمات المرور والمضيفين الذين يستخدمون القوالب ({{ }}) أو قيم Vault أو اتصالًا غير SSH.',
     noFile: 'لم يُحدَّد ملف جرد',
@@ -3800,6 +3834,13 @@ const ar = {
       'تعذّر تسجيل الدخول بالمفتاح بعد التغيير، فتراجع Davish عنه. إذا ظل تسجيل الدخول بكلمة المرور معطّلًا، احذف /etc/ssh/sshd_config.d/00-davish-no-password.conf وأعد تحميل sshd.',
     INVENTORY_YAML_UNSUPPORTED:
       'ملف الجرد بصيغة YAML أو JSON. يدعم Davish حاليًا ملفات الجرد بصيغة INI فقط.',
+    IMPORT_CONFIG_ENCRYPTED:
+      'يشفّر Tabby هذا الإعداد بخزنته. أوقف تشفير الإعداد من إعدادات الخزنة في Tabby لتستورده.',
+    IMPORT_CONFIG_OLD:
+      'إعداد Tabby هذا من إصدار قديم. افتحه مرة واحدة في إصدار حديث من Tabby ثم استورده.',
+    IMPORT_FORMAT_UNKNOWN: 'لا يستطيع Davish استيراد هذا الملف هنا.',
+    IMPORT_PASSPHRASE_NEEDED: 'هذا التصدير مشفّر: اكتب عبارة المرور الخاصة به.',
+    IMPORT_PASSPHRASE_WRONG: 'عبارة المرور خاطئة، أو أن الملف تالف.',
     INVENTORY_SCRIPT_UNSUPPORTED: 'ملف الجرد سكربت. اختر ملف جرد بصيغة INI ليقرأه Davish.',
     UPDATE_DOWNLOAD_FAILED:
       'تعذّر تنزيل التحديث لأن GitHub لم يستجب أو انقطع اتصال الشبكة. حاول بعد بضع دقائق أو نزّله من صفحة الإصدارات.',
