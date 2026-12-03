@@ -187,6 +187,14 @@ MariaDB/MySQL, PostgreSQL and MongoDB databases with their size, and SQLite file
 
 <img src="assets/screenshots/en/sqlite-rows.jpg" alt="Reading the rows of a SQLite table, 100 to a page" width="100%">
 
+## Ollama
+
+Ollama models on the server, from Launchpad or Spotlight. **Find** looks, read-only, for containers of an `ollama` image, at the host port that publishes Ollama's (a container started with `-p 11435:11434` is found on 11435), and for an `ollama` process on the server itself, with the port from its `OLLAMA_HOST`. Add any other instance by its port, and by its address when it runs on another machine of the server's network: Davish asks it its version first and remembers it for that server. When Docker needs sudo, Find says so and searches the containers once you give the sudo password.
+
+Each instance lists its models with their size, parameters, quantization and when they changed, and which are in memory right now. **Pull model…** takes a name from ollama.com/library and shows its progress; the download runs on the server and keeps going when you close the window. **Update** pulls a model again and **Delete** removes one, each after showing the exact request. The **Playground** chats with a model, the reply as it comes, with what a reasoning model thinks folded away and the tokens per second; nothing is saved.
+
+Davish talks to Ollama's API through your SSH connection, over a channel to the port as the server sees it: nothing is installed on the server and nothing listens on your computer. The server's SSH must allow port forwarding (`AllowTcpForwarding`, on by default). Pulls and deletes go in the Command log as the `curl` command that does the same from the server.
+
 ## Deploy an app
 
 From Launchpad or Spotlight: a wizard from a git repository, a Docker image or a folder already on the server, run as a systemd service (the unit file is generated from a form), with docker compose, as a container or as static files, behind an nginx site on your domains with a Let's Encrypt certificate. Every file and command shows before anything runs; then it all runs step by step in a terminal and stops at the first step that fails. The last page lists what was made and gives one command that removes it all, to start over.
@@ -243,7 +251,7 @@ The server's `authorized_keys` with the key Davish logs in with marked; add or r
 
 ## ~/.ssh/config, Ansible and ProxyJump
 
-Import hosts from `~/.ssh/config` in one go, keys and `ProxyJump` included; Davish only reads the file. Servers behind a bastion connect through it, each hop with its own host key check, and the whole chain reconnects on its own. `ProxyCommand` works too: a host reached through a command (say `websocat` bridging a WebSocket) is imported with its command, and Davish runs it exactly as ssh would, with the same `%h`, `%p` and `%r` tokens. A command that came from an import is shown first, with the exact line it will run, and Davish asks once (and again if it changes); one you type in the dialog runs at once.
+Import hosts from `~/.ssh/config` in one go, keys and `ProxyJump` included; Davish only reads the file. Servers behind a bastion connect through it, each hop with its own host key check, and the whole chain reconnects on its own. `ProxyCommand` works too: a host reached through a command (say `websocat` bridging a WebSocket) is imported with its command, and Davish runs it exactly as ssh would, with the same `%h`, `%p` and `%r` tokens. The command is also taken from a `Match host` block, as Coder and Devpod write it; only the `host` criterion is checked, so an `exec` on the same line never runs. A command that came from an import is shown first, with the exact line it will run, and Davish asks once (and again if it changes); one you type in the dialog runs at once.
 
 Already use Ansible? The **Ansible inventory** tab reads an INI inventory (it finds `/etc/ansible/hosts`, `$ANSIBLE_INVENTORY` or the one in `~/.ansible.cfg`, or you choose the file): `ansible_host`, `ansible_user`, `ansible_port`, the key file and a `ProxyJump` in `ansible_ssh_common_args`, with group variables and ranges such as `web[01:03]`. Pick hosts one by one or a whole group at a time; groups are not saved. Passwords in the inventory are never read, and hosts that use templates, Vault or a non-SSH connection are listed as skipped, with the reason. YAML inventories are not read yet.
 

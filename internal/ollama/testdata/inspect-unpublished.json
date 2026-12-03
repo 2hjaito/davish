@@ -1,0 +1,16 @@
+[
+  {
+    "Id": "c0ffee000001",
+    "Name": "/ai-ollama-1",
+    "State": { "Running": true, "Pid": 2201 },
+    "Config": {
+      "Image": "docker.io/ollama/ollama:0.12.3",
+      "Env": ["PATH=/usr/bin:/bin"]
+    },
+    "HostConfig": { "NetworkMode": "ai_default" },
+    "NetworkSettings": {
+      "Ports": { "11434/tcp": null },
+      "Networks": { "ai_default": { "IPAddress": "172.18.0.3" } }
+    }
+  }
+]

@@ -86,6 +86,16 @@ const (
 	// An Ansible inventory in YAML, or a script, which only INI import reads.
 	InventoryYAMLUnsupported   Code = "INVENTORY_YAML_UNSUPPORTED"
 	InventoryScriptUnsupported Code = "INVENTORY_SCRIPT_UNSUPPORTED"
+
+	// The server's SSH refuses port forwarding (AllowTcpForwarding no), so
+	// Davish cannot reach Ollama through it.
+	OllamaNoForwarding Code = "OLLAMA_NO_FORWARDING"
+	// Nothing answers at that address on the server, or it stopped answering.
+	OllamaUnreachable Code = "OLLAMA_UNREACHABLE"
+	// Something answers there, but it is not Ollama's API.
+	OllamaNotOllama Code = "OLLAMA_NOT_OLLAMA"
+	// Ollama answered with an error; the message is Ollama's own text.
+	OllamaFailed Code = "OLLAMA_FAILED"
 )
 
 // Error is the only error type allowed to cross into the frontend.

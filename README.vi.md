@@ -58,6 +58,7 @@ Không cài gì lên server.
 - [Nginx](FEATURES.vi.md#nginx): site, `nginx -t` trước khi reload, hạn TLS
 - [Gói](FEATURES.vi.md#gói): bản cập nhật, bản vá bảo mật lên đầu, runtime; thiếu Docker, nginx, git hay database thì gõ sẵn lệnh cài
 - [Database](FEATURES.vi.md#database): MariaDB/MySQL, PostgreSQL, MongoDB và SQLite; dò, tạo, dump và khôi phục, xem dữ liệu bảng SQLite, đăng nhập MongoDB lưu trong keychain
+- [Ollama](FEATURES.vi.md#ollama): tìm Ollama trong container và trên server, xem, tải, cập nhật và xoá model, cùng playground để chat với model
 - [Git](FEATURES.vi.md#git): trạng thái, diff, biểu đồ commit, fetch và pull
 - [Lối tắt](FEATURES.vi.md#lối-tắt-trên-màn-hình-chính): kéo `deploy.sh` ra màn hình, double-click là chạy, có nút dừng
 
@@ -115,6 +116,7 @@ sudo apt install ./Davish-…-linux-amd64.deb   # Debian, Ubuntu (tải file .de
 | Tất cả | OpenSSH server có subsystem SFTP |
 | Services, Logs (journal) | systemd; muốn đọc log hệ thống thì user thuộc nhóm `adm` hoặc `systemd-journal` |
 | Docker | lệnh `docker`; user thuộc nhóm `docker` (chưa có thì Davish gợi ý lệnh cài) |
+| Ollama | SSH cho phép chuyển tiếp cổng (`AllowTcpForwarding`, mặc định bật) |
 | Cron | `crontab` |
 | Nginx | nginx với `sites-available` / `sites-enabled` hoặc `conf.d` |
 

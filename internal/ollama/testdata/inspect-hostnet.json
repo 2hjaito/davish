@@ -1,0 +1,13 @@
+[
+  {
+    "Id": "8b2e44aa01cd",
+    "Name": "/ollama-gpu",
+    "State": { "Running": true, "Pid": 1204 },
+    "Config": {
+      "Image": "ollama/ollama:rocm",
+      "Env": ["PATH=/usr/bin:/bin", "OLLAMA_HOST=0.0.0.0:11435"]
+    },
+    "HostConfig": { "NetworkMode": "host" },
+    "NetworkSettings": { "Ports": {}, "Networks": { "host": { "IPAddress": "" } } }
+  }
+]

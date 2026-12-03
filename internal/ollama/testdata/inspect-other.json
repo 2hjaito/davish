@@ -1,0 +1,21 @@
+[
+  {
+    "Id": "aa01",
+    "Name": "/web",
+    "State": { "Running": true, "Pid": 501 },
+    "Config": { "Image": "nginx:1.27", "Env": ["PATH=/usr/bin"] },
+    "HostConfig": { "NetworkMode": "bridge" },
+    "NetworkSettings": {
+      "Ports": { "80/tcp": [{ "HostIp": "0.0.0.0", "HostPort": "8080" }] },
+      "Networks": { "bridge": { "IPAddress": "172.17.0.5" } }
+    }
+  },
+  {
+    "Id": "aa02",
+    "Name": "/db",
+    "State": { "Running": true, "Pid": 502 },
+    "Config": { "Image": "postgres:17", "Env": ["POSTGRES_PASSWORD_FILE=/run/secrets/pg"] },
+    "HostConfig": { "NetworkMode": "bridge" },
+    "NetworkSettings": { "Ports": { "5432/tcp": null }, "Networks": { "bridge": { "IPAddress": "172.17.0.6" } } }
+  }
+]

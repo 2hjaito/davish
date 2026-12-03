@@ -678,6 +678,50 @@ export function NginxToggle(arg1, arg2, arg3, arg4) {
   return window['go']['app']['App']['NginxToggle'](arg1, arg2, arg3, arg4);
 }
 
+export function OllamaCancelPull(arg1) {
+  return window['go']['app']['App']['OllamaCancelPull'](arg1);
+}
+
+export function OllamaChat(arg1, arg2, arg3, arg4, arg5) {
+  return window['go']['app']['App']['OllamaChat'](arg1, arg2, arg3, arg4, arg5);
+}
+
+export function OllamaDelete(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['OllamaDelete'](arg1, arg2, arg3, arg4);
+}
+
+export function OllamaDeleteLine(arg1, arg2, arg3) {
+  return window['go']['app']['App']['OllamaDeleteLine'](arg1, arg2, arg3);
+}
+
+export function OllamaFind(arg1) {
+  return window['go']['app']['App']['OllamaFind'](arg1);
+}
+
+export function OllamaModels(arg1, arg2, arg3) {
+  return window['go']['app']['App']['OllamaModels'](arg1, arg2, arg3);
+}
+
+export function OllamaPull(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['OllamaPull'](arg1, arg2, arg3, arg4);
+}
+
+export function OllamaPullLine(arg1, arg2, arg3) {
+  return window['go']['app']['App']['OllamaPullLine'](arg1, arg2, arg3);
+}
+
+export function OllamaPulls(arg1) {
+  return window['go']['app']['App']['OllamaPulls'](arg1);
+}
+
+export function OllamaStopChat(arg1) {
+  return window['go']['app']['App']['OllamaStopChat'](arg1);
+}
+
+export function OllamaVersion(arg1, arg2, arg3) {
+  return window['go']['app']['App']['OllamaVersion'](arg1, arg2, arg3);
+}
+
 export function PackagesApps(arg1) {
   return window['go']['app']['App']['PackagesApps'](arg1);
 }

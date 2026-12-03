@@ -58,6 +58,7 @@ Nothing to install on the server.
 - [Nginx](FEATURES.md#nginx): sites, `nginx -t` before reload, TLS expiry
 - [Packages](FEATURES.md#packages): updates with security fixes first, runtimes; one-click install command when Docker, nginx, git or a database is missing
 - [Database](FEATURES.md#database): MariaDB/MySQL, PostgreSQL, MongoDB and SQLite; find, create, dump and restore, read SQLite tables, MongoDB login kept in the keychain
+- [Ollama](FEATURES.md#ollama): find Ollama in containers and on the server, list, pull, update and delete models, and a playground to chat with one
 - [Git](FEATURES.md#git): status, diffs, commit graph, fetch and pull
 - [Shortcuts](FEATURES.md#desktop-shortcuts): drag `deploy.sh` onto the desktop, double-click to run, with a stop button
 
@@ -116,6 +117,7 @@ sudo apt install ./Davish-…-linux-amd64.deb   # Debian, Ubuntu (download the .
 | Everything | OpenSSH server with the SFTP subsystem |
 | Services, Logs (journal) | systemd; to read system logs, a user in the `adm` or `systemd-journal` group |
 | Docker | the `docker` CLI; a user in the `docker` group (Davish offers the install command when it is missing) |
+| Ollama | SSH port forwarding allowed (`AllowTcpForwarding`, the default) |
 | Cron | `crontab` |
 | Nginx | nginx with `sites-available` / `sites-enabled` or `conf.d` |
 

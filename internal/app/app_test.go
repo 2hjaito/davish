@@ -58,3 +58,13 @@ func decoded(t *testing.T, payload any) apperr.Error {
 	}
 	return e
 }
+
+func TestOllamaDeleteLineIsTheRequestShown(t *testing.T) {
+	got, err := (&App{}).OllamaDeleteLine("127.0.0.1", 11435, "llama3.2:3b")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := `curl -X DELETE http://127.0.0.1:11435/api/delete -d '{"model":"llama3.2:3b"}'`; got != want {
+		t.Fatalf("got %s", got)
+	}
+}

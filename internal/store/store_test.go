@@ -117,7 +117,9 @@ func TestValidate(t *testing.T) {
 		{"bad user", func(s *Server) { s.User = "root; rm" }},
 		{"user starting with dash", func(s *Server) { s.User = "-oProxyCommand=x" }},
 		{"user starting with @", func(s *Server) { s.User = "@example.com" }},
-		{"user too long", func(s *Server) { s.User = strings.Repeat("a", 65) }},
+		{"user too long", func(s *Server) { s.User = strings.Repeat("a", 129) }},
+		{"user with a space", func(s *Server) { s.User = `DOMAIN\j doe` }},
+		{"user with a quote", func(s *Server) { s.User = `j'doe` }},
 		{"unknown auth", func(s *Server) { s.Auth = "magic" }},
 		{"key without path", func(s *Server) { s.Auth = AuthKey }},
 		{"bad color", func(s *Server) { s.Color = "red" }},
@@ -153,7 +155,9 @@ func TestValidate(t *testing.T) {
 		})
 	}
 
-	for _, user := range []string{"root", "deploy-bot", "jane.doe@example.com", "jdoe@CORP.EXAMPLE.COM"} {
+	for _, user := range []string{"root", "deploy-bot", "jane.doe@example.com", "jdoe@CORP.EXAMPLE.COM",
+		// A privileged-access manager's proxy login (#401).
+		`corp.example.com\jdoe+admin+srv01.example.com`, `DOMAIN\jdoe`, "jdoe+root+db01", strings.Repeat("a", 128)} {
 		srv := vps()
 		srv.User = user
 		if _, err := s.Save(context.Background(), srv); err != nil {

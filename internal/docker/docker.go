@@ -267,7 +267,7 @@ func checkExit(res audit.Result) error {
 	msg := string(res.Stderr)
 	switch {
 	// Not in the docker group, and no way to root: the socket is root's.
-	case socketDenied(res):
+	case SocketDenied(res):
 		return apperr.New(apperr.CmdNeedsRoot, "the docker socket requires root")
 	case strings.Contains(msg, "No such container"):
 		return apperr.New(apperr.NotFound, "no such container")

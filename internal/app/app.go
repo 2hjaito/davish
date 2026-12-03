@@ -32,6 +32,7 @@ import (
 	"davish/internal/logs"
 	"davish/internal/media"
 	"davish/internal/nginx"
+	"davish/internal/ollama"
 	"davish/internal/packages"
 	"davish/internal/ports"
 	"davish/internal/security"
@@ -79,6 +80,7 @@ type App struct {
 	fleet     *fleet.Service
 	git       *git.Service
 	databases *database.Service
+	ollama    *ollama.Service
 	ports     *ports.Lister
 	tunnels   *ports.Tunnels
 	browser   *ports.Browser
@@ -150,6 +152,8 @@ func New(version string) (*App, error) {
 	a.databases = database.New(runner)
 	a.databases.UseRoot(a.sudo)
 	a.databases.UseLogins(a.secrets)
+	a.ollama = ollama.New(a.conns, runner, a.audit, emitter{a}, ollama.Options{})
+	a.ollama.UseRoot(a.sudo)
 	// The app replaced by the last update is no longer needed.
 	update.Cleanup(goruntime.GOOS, os.Executable)
 	a.updates = update.New(version, emitter{a}, log, update.Options{})
@@ -184,6 +188,7 @@ func (a *App) Shutdown(_ context.Context) {
 	a.sysmon.Close()
 	a.logs.Close()
 	a.transfers.Close()
+	a.ollama.Close()
 	a.fleet.StopAll()
 	a.terms.CloseAll()
 	a.tunnels.Close()

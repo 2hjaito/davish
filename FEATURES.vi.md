@@ -185,6 +185,14 @@ Database MariaDB/MySQL, PostgreSQL và MongoDB kèm dung lượng, cùng các fi
 
 <img src="assets/screenshots/sqlite-rows.jpg" alt="Xem dữ liệu một bảng SQLite, 100 dòng mỗi trang" width="100%">
 
+## Ollama
+
+Các model Ollama trên server, mở từ Launchpad hoặc Spotlight. **Tìm** dò (chỉ đọc) container của image `ollama`, ở cổng host publish cổng của Ollama (container chạy với `-p 11435:11434` được tìm thấy ở 11435), và tiến trình `ollama` chạy ngay trên server, với cổng lấy từ `OLLAMA_HOST` của nó. Instance khác thì thêm theo cổng, và theo địa chỉ khi nó chạy trên một máy khác trong mạng của server: Davish hỏi phiên bản của nó trước rồi mới nhớ cho server đó. Khi Docker cần sudo, Tìm báo điều đó và dò container sau khi bạn nhập mật khẩu sudo.
+
+Mỗi instance liệt kê model kèm dung lượng, số tham số, lượng tử hoá, lần sửa gần nhất và model nào đang nằm trong bộ nhớ. **Tải model…** nhận tên trên ollama.com/library và hiện tiến độ; việc tải chạy trên server và vẫn tiếp tục khi bạn đóng cửa sổ. **Cập nhật** tải lại một model và **Xoá** gỡ một model, đều sau khi hiện request chính xác. **Playground** chat với một model, câu trả lời hiện dần, phần suy nghĩ của model suy luận được thu gọn, kèm số token mỗi giây; không có gì được lưu.
+
+Davish gọi API của Ollama qua kết nối SSH của bạn, bằng một kênh tới cổng như server thấy: không cài gì lên server và không có gì lắng nghe trên máy của bạn. SSH của server phải cho chuyển tiếp cổng (`AllowTcpForwarding`, mặc định bật). Tải và xoá được ghi vào nhật ký lệnh dưới dạng lệnh `curl` làm điều tương tự từ server.
+
 ## Triển khai app
 
 Mở từ Launchpad hoặc Spotlight: trình hướng dẫn từ repo git, image Docker hoặc thư mục có sẵn trên server, chạy bằng dịch vụ systemd (unit file sinh từ form), docker compose, container hoặc file tĩnh, sau một site nginx trên tên miền của bạn kèm chứng chỉ Let's Encrypt. Mọi file và lệnh hiện ra trước khi chạy; sau đó chạy từng bước trong Terminal, dừng ở bước đầu tiên bị lỗi. Trang cuối liệt kê những gì đã tạo và một lệnh gỡ toàn bộ để làm lại.
@@ -241,7 +249,7 @@ Ai đăng nhập qua SSH và ai đang dò. Phía trên là số liệu 7 ngày (
 
 ## ~/.ssh/config, Ansible và ProxyJump
 
-Nhập server từ `~/.ssh/config` một lần, kèm key và `ProxyJump`; Davish chỉ đọc file. Server sau bastion kết nối qua nó, mỗi bậc kiểm tra host key riêng, cả chuỗi tự kết nối lại. `ProxyCommand` cũng chạy được: host đi qua một lệnh (ví dụ `websocat` bắt cầu WebSocket) được nhập kèm lệnh của nó, và Davish chạy lệnh đó đúng như ssh, với các token `%h`, `%p` và `%r` như nhau. Lệnh đến từ nhập được hiện trước, đúng dòng sẽ chạy, và Davish hỏi một lần (hỏi lại nếu đổi); lệnh bạn gõ trong hộp thoại thì chạy ngay.
+Nhập server từ `~/.ssh/config` một lần, kèm key và `ProxyJump`; Davish chỉ đọc file. Server sau bastion kết nối qua nó, mỗi bậc kiểm tra host key riêng, cả chuỗi tự kết nối lại. `ProxyCommand` cũng chạy được: host đi qua một lệnh (ví dụ `websocat` bắt cầu WebSocket) được nhập kèm lệnh của nó, và Davish chạy lệnh đó đúng như ssh, với các token `%h`, `%p` và `%r` như nhau. Lệnh cũng được lấy từ khối `Match host`, như Coder và Devpod viết; chỉ tiêu chí `host` được xét, nên `exec` trên cùng dòng không bao giờ chạy. Lệnh đến từ nhập được hiện trước, đúng dòng sẽ chạy, và Davish hỏi một lần (hỏi lại nếu đổi); lệnh bạn gõ trong hộp thoại thì chạy ngay.
 
 Đã dùng Ansible? Tab **Ansible inventory** đọc inventory dạng INI (tự tìm `/etc/ansible/hosts`, `$ANSIBLE_INVENTORY` hoặc file khai báo trong `~/.ansible.cfg`, hoặc bạn tự chọn file): `ansible_host`, `ansible_user`, `ansible_port`, file key và `ProxyJump` trong `ansible_ssh_common_args`, có tính biến của group và dải như `web[01:03]`. Chọn từng host hoặc cả group một lần; group không được lưu. Mật khẩu trong inventory không bao giờ được đọc; host dùng template, Vault hay kết nối không phải SSH được liệt kê là bỏ qua, kèm lý do. Inventory YAML chưa đọc được.
 

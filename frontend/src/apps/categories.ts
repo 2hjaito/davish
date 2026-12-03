@@ -35,6 +35,7 @@ export const CATEGORY: Record<AppId, Category> = {
   git: 'dev',
   deploy: 'dev',
   database: 'dev',
+  ollama: 'dev',
   packages: 'system',
   cron: 'system',
   settings: 'system',
