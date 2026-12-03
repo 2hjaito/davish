@@ -145,12 +145,15 @@
     opacity: var(--backdrop-nudge, 1);
   }
 
+  /* Drawn over the bottom border and just below it, never inside the bar:
+     3px inside it covered the names under the readings. */
   .env {
     position: absolute;
     left: 0;
     right: 0;
-    bottom: -1px;
-    height: 3px;
+    bottom: -2px;
+    height: 2px;
+    opacity: 0.8;
     pointer-events: none;
   }
 
