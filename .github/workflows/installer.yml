@@ -23,7 +23,7 @@ permissions:
 jobs:
   windows:
     runs-on: windows-latest
-    timeout-minutes: 40
+    timeout-minutes: 25
     defaults:
       run:
         shell: pwsh
@@ -66,7 +66,8 @@ jobs:
 
       - name: Install the old copy
         run: |
-          Start-Process -Wait "$env:RUNNER_TEMP/old-setup.exe" -ArgumentList '/S'
+          $setup = Start-Process "$env:RUNNER_TEMP/old-setup.exe" -ArgumentList '/S' -PassThru
+          if (-not $setup.WaitForExit(300000)) { throw 'the old installer did not finish' }
           $old = 'C:\Program Files\Tran Huu Dang\Davish'
           if (-not (Test-Path "$old\Davish.exe")) { throw "old copy not installed in $old" }
           $key = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Tran Huu DangDavish'
@@ -80,7 +81,10 @@ jobs:
 
       - name: Update the way Davish runs the installer
         run: |
-          Start-Process -Wait "$env:RUNNER_TEMP/new-setup.exe" -ArgumentList '/S','/UPDATE'
+          # Not Start-Process -Wait: that also waits for the Davish the
+          # installer starts, which runs until it is closed.
+          $setup = Start-Process "$env:RUNNER_TEMP/new-setup.exe" -ArgumentList '/S','/UPDATE' -PassThru
+          if (-not $setup.WaitForExit(300000)) { throw 'the installer did not finish in 5 minutes' }
           $new = Join-Path $env:LOCALAPPDATA 'Programs\Davish\Davish.exe'
           if (-not (Test-Path $new)) { throw "new copy not installed at $new" }
           # The old uninstaller runs on its own after the installer exits.
@@ -103,6 +107,7 @@ jobs:
       - name: Uninstall the new copy
         run: |
           $dir = Join-Path $env:LOCALAPPDATA 'Programs\Davish'
-          Start-Process -Wait "$dir\uninstall.exe" -ArgumentList '/S'
+          $un = Start-Process "$dir\uninstall.exe" -ArgumentList '/S' -PassThru
+          if (-not $un.WaitForExit(120000)) { throw 'the uninstaller did not finish' }
           for ($i = 0; $i -lt 60 -and (Test-Path "$dir\Davish.exe"); $i++) { Start-Sleep -Milliseconds 500 }
           if (Test-Path "$dir\Davish.exe") { throw 'not uninstalled' }
