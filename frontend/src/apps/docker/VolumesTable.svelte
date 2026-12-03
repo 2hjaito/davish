@@ -37,7 +37,7 @@
   async function askRemove(x: Volume) {
     error = ''
     try {
-      removing = await backend.planVolume(x.name)
+      removing = await backend.planVolume(serverID, x.name)
     } catch (e) {
       error = toUserError(e).message
     }

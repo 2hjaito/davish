@@ -135,7 +135,7 @@ export function DiskUsage(arg1:string,arg2:string,arg3:string):Promise<disk.Usag
 
 export function DockerAct(arg1:string,arg2:string,arg3:string):Promise<void>;
 
-export function DockerComposeCommand(arg1:string,arg2:string,arg3:string,arg4:string):Promise<string>;
+export function DockerComposeCommand(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string):Promise<string>;
 
 export function DockerCreate(arg1:string,arg2:string,arg3:string):Promise<void>;
 
@@ -157,13 +157,13 @@ export function DockerPlan(arg1:string,arg2:string,arg3:string):Promise<docker.P
 
 export function DockerPlanImage(arg1:string,arg2:string):Promise<docker.ImagePlan>;
 
-export function DockerPlanRun(arg1:docker.RunSpec):Promise<docker.RunPlan>;
+export function DockerPlanRun(arg1:string,arg2:docker.RunSpec):Promise<docker.RunPlan>;
 
 export function DockerPlanStack(arg1:string,arg2:string):Promise<docker.StackPlan>;
 
-export function DockerPlanVolume(arg1:string):Promise<docker.VolumePlan>;
+export function DockerPlanVolume(arg1:string,arg2:string):Promise<docker.VolumePlan>;
 
-export function DockerPullCommand(arg1:string):Promise<string>;
+export function DockerPullCommand(arg1:string,arg2:string):Promise<string>;
 
 export function DockerRemoveImage(arg1:string,arg2:string,arg3:string):Promise<void>;
 

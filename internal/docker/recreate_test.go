@@ -13,7 +13,7 @@ func TestSpecFromInspect(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	p, err := PlanRun(spec)
+	p, err := planRun(RuntimeDocker, spec)
 	if err != nil {
 		t.Fatal(err)
 	}

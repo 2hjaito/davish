@@ -3,7 +3,7 @@ package docker
 import "testing"
 
 func TestPlanRun(t *testing.T) {
-	p, err := PlanRun(RunSpec{
+	p, err := planRun(RuntimeDocker, RunSpec{
 		Name:    "web",
 		Image:   "nginx:1.27",
 		Ports:   []PortMap{{HostPort: 8080, ContainerPort: 80}, {Host: "0.0.0.0", HostPort: 53, ContainerPort: 53, UDP: true}},
@@ -36,14 +36,14 @@ func TestPlanRunRejects(t *testing.T) {
 		{Image: "nginx", Mounts: []Mount{{Source: "data", Target: "rel"}}},
 		{Image: "nginx", EnvFile: "rel/.env"},
 	} {
-		if _, err := PlanRun(s); err == nil {
+		if _, err := planRun(RuntimeDocker, s); err == nil {
 			t.Errorf("%+v accepted", s)
 		}
 	}
 }
 
 func TestPullCommand(t *testing.T) {
-	if c, err := PullCommand("ghcr.io/a/b:1"); err != nil || c != "docker pull ghcr.io/a/b:1" {
+	if c, err := pullCommand(RuntimeDocker, "ghcr.io/a/b:1"); err != nil || c != "docker pull ghcr.io/a/b:1" {
 		t.Errorf("pull = %s, %v", c, err)
 	}
 }

@@ -2775,8 +2775,6 @@ const ko = {
   docker: {
     runtime: {
       label: '컨테이너 엔진',
-      later:
-        'Podman: 볼륨, 디스크 사용량, 새 컨테이너와 스택, compose 작업은 아직 지원하지 않습니다.',
     },
     justNow: '방금',
     ago: (n: number, unit: AgoUnit, about: boolean) =>
@@ -3753,7 +3751,6 @@ const ko = {
     CMD_FAILED: '서버에서 명령이 실패했습니다.',
     CMD_TIMEOUT:
       '서버가 제때 응답하지 않아 Davish가 기다리기를 중단했습니다. 다시 시도하거나 터미널을 열어 명령이 멈추는지 확인하세요(예: Docker가 응답하지 않음).',
-    PODMAN_UNSUPPORTED: 'Podman에서는 아직 사용할 수 없습니다.',
     OLLAMA_NO_FORWARDING:
       '이 서버의 SSH가 포트 전달(AllowTcpForwarding)을 허용하지 않아 Ollama 앱을 쓸 수 없습니다.',
     OLLAMA_UNREACHABLE: '서버의 그 주소에서 응답이 없습니다. Ollama가 그 포트에서 실행 중인가요?',

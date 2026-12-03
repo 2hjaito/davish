@@ -6,15 +6,15 @@ import (
 )
 
 func TestComposeCommand(t *testing.T) {
-	c, err := ComposeCommand("shop", "/srv/shop app", "/srv/shop app/compose.yaml", "up")
+	c, err := composeCommand(RuntimeDocker, "shop", "/srv/shop app", "/srv/shop app/compose.yaml", "up")
 	if want := "docker compose --project-directory '/srv/shop app' -f '/srv/shop app/compose.yaml' -p shop up -d"; err != nil || c != want {
 		t.Errorf("up = %s, %v", c, err)
 	}
-	if c, _ := ComposeCommand("shop", "", "", "down"); c != "docker compose -p shop down" {
+	if c, _ := composeCommand(RuntimeDocker, "shop", "", "", "down"); c != "docker compose -p shop down" {
 		t.Errorf("down = %s", c)
 	}
 	for _, args := range [][4]string{{"shop", "", "", "up"}, {"Shop;", "/a", "", "up"}, {"shop", "/a", "", "rm"}} {
-		if _, err := ComposeCommand(args[0], args[1], args[2], args[3]); err == nil {
+		if _, err := composeCommand(RuntimeDocker, args[0], args[1], args[2], args[3]); err == nil {
 			t.Errorf("%v accepted", args)
 		}
 	}

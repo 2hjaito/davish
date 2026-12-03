@@ -8,7 +8,6 @@ import (
 	"testing"
 	"time"
 
-	"davish/internal/apperr"
 	"davish/internal/audit"
 	"davish/internal/docker"
 	"davish/internal/testsshd"
@@ -127,14 +126,37 @@ func TestPodman(t *testing.T) {
 		t.Error("removed an image a container uses")
 	}
 
-	var ae *apperr.Error
-	if _, err := s.DiskUse(ctx, id); !asCode(err, &ae, apperr.PodmanUnsupported) {
-		t.Errorf("disk use on Podman = %v, want PODMAN_UNSUPPORTED", err)
+	// Step 2 (ADR 0039): disks, volumes, copy as run.
+	du, err := s.DiskUse(ctx, id)
+	if err != nil || !strings.Contains(du.RootDir, ".local/share/containers") {
+		t.Errorf("disk use = %+v, %v", du, err)
 	}
-}
-
-func asCode(err error, ae **apperr.Error, code apperr.Code) bool {
-	e, ok := err.(*apperr.Error) //nolint:errorlint // apperr values are returned as is
-	*ae = e
-	return ok && e.Code == code
+	if err := s.CreateObject(ctx, id, "volume", "pm-v"); err != nil {
+		t.Fatal(err)
+	}
+	vols, err := s.Volumes(ctx, id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, v := range vols {
+		found = found || (v.Name == "pm-v" && v.Size >= 0 && v.Created != "")
+	}
+	if !found {
+		t.Errorf("pm-v not listed with its size: %+v", vols)
+	}
+	vp, err := s.PlanVolume(ctx, id, "pm-v")
+	if err != nil || vp.Command != "podman volume rm pm-v" {
+		t.Fatalf("volume plan = %+v, %v", vp, err)
+	}
+	if err := s.RemoveVolume(ctx, id, "pm-v", vp.Command); err != nil {
+		t.Fatal(err)
+	}
+	rp, err := s.RunCommand(ctx, id, "pm-web")
+	if err != nil || !strings.HasPrefix(rp.Command, "podman run -d --name pm-web ") || strings.Contains(rp.Command, "container=podman") {
+		t.Errorf("copy as run = %+v, %v", rp, err)
+	}
+	// The test server runs Podman without cgroups, where stats has nothing
+	// to read; it must say so, not hang.
+	_, _ = s.Stats(ctx, id)
 }

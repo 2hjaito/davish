@@ -1,0 +1,303 @@
+[
+     {
+          "Id": "b310572baeaf7b058e49ac87f183255d25be8b575b0bc1063985c3d16afa3391",
+          "Created": "2026-12-03T02:33:34.168382339Z",
+          "Path": "sh",
+          "Args": [
+               "-c",
+               "while :; do sleep 1; done"
+          ],
+          "State": {
+               "OciVersion": "1.1.0",
+               "Status": "running",
+               "Running": true,
+               "Paused": false,
+               "Restarting": false,
+               "OOMKilled": false,
+               "Dead": false,
+               "Pid": 968,
+               "ConmonPid": 966,
+               "ExitCode": 0,
+               "Error": "",
+               "StartedAt": "2026-12-03T02:33:34.218767297Z",
+               "FinishedAt": "0001-01-01T00:00:00Z",
+               "Health": {
+                    "Status": "",
+                    "FailingStreak": 0,
+                    "Log": null
+               },
+               "CheckpointedAt": "0001-01-01T00:00:00Z",
+               "RestoredAt": "0001-01-01T00:00:00Z"
+          },
+          "Image": "a9c0896277818b458016109f114b984eeff91438d6afc8f216c9e702beb84922",
+          "ImageDigest": "sha256:6fe253438a8cd828df83c29bb866c69da6514a60b193be3c895713d5b0948c78",
+          "ImageName": "localhost/davish/pm:latest",
+          "Rootfs": "",
+          "Pod": "",
+          "ResolvConfPath": "/tmp/xdg-tester/containers/vfs-containers/b310572baeaf7b058e49ac87f183255d25be8b575b0bc1063985c3d16afa3391/userdata/resolv.conf",
+          "HostnamePath": "/tmp/xdg-tester/containers/vfs-containers/b310572baeaf7b058e49ac87f183255d25be8b575b0bc1063985c3d16afa3391/userdata/hostname",
+          "HostsPath": "/tmp/xdg-tester/containers/vfs-containers/b310572baeaf7b058e49ac87f183255d25be8b575b0bc1063985c3d16afa3391/userdata/hosts",
+          "StaticDir": "/home/tester/.local/share/containers/storage/vfs-containers/b310572baeaf7b058e49ac87f183255d25be8b575b0bc1063985c3d16afa3391/userdata",
+          "OCIConfigPath": "/home/tester/.local/share/containers/storage/vfs-containers/b310572baeaf7b058e49ac87f183255d25be8b575b0bc1063985c3d16afa3391/userdata/config.json",
+          "OCIRuntime": "crun",
+          "ConmonPidFile": "/tmp/xdg-tester/containers/vfs-containers/b310572baeaf7b058e49ac87f183255d25be8b575b0bc1063985c3d16afa3391/userdata/conmon.pid",
+          "PidFile": "/tmp/xdg-tester/containers/vfs-containers/b310572baeaf7b058e49ac87f183255d25be8b575b0bc1063985c3d16afa3391/userdata/pidfile",
+          "Name": "pm-vol",
+          "RestartCount": 0,
+          "Driver": "vfs",
+          "MountLabel": "",
+          "ProcessLabel": "",
+          "AppArmorProfile": "",
+          "EffectiveCaps": [
+               "CAP_CHOWN",
+               "CAP_DAC_OVERRIDE",
+               "CAP_FOWNER",
+               "CAP_FSETID",
+               "CAP_KILL",
+               "CAP_NET_BIND_SERVICE",
+               "CAP_SETFCAP",
+               "CAP_SETGID",
+               "CAP_SETPCAP",
+               "CAP_SETUID",
+               "CAP_SYS_CHROOT"
+          ],
+          "BoundingCaps": [
+               "CAP_CHOWN",
+               "CAP_DAC_OVERRIDE",
+               "CAP_FOWNER",
+               "CAP_FSETID",
+               "CAP_KILL",
+               "CAP_NET_BIND_SERVICE",
+               "CAP_SETFCAP",
+               "CAP_SETGID",
+               "CAP_SETPCAP",
+               "CAP_SETUID",
+               "CAP_SYS_CHROOT"
+          ],
+          "ExecIDs": [],
+          "GraphDriver": {
+               "Name": "vfs",
+               "Data": null
+          },
+          "Mounts": [
+               {
+                    "Type": "volume",
+                    "Name": "pmvol",
+                    "Source": "/home/tester/.local/share/containers/storage/volumes/pmvol/_data",
+                    "Destination": "/data",
+                    "Driver": "local",
+                    "Mode": "",
+                    "Options": [
+                         "nosuid",
+                         "nodev",
+                         "rbind"
+                    ],
+                    "RW": true,
+                    "Propagation": "rprivate"
+               },
+               {
+                    "Type": "bind",
+                    "Source": "/tmp",
+                    "Destination": "/host-tmp",
+                    "Driver": "",
+                    "Mode": "",
+                    "Options": [
+                         "rbind"
+                    ],
+                    "RW": true,
+                    "Propagation": "rprivate"
+               }
+          ],
+          "Dependencies": [],
+          "NetworkSettings": {
+               "EndpointID": "",
+               "Gateway": "",
+               "IPAddress": "",
+               "IPPrefixLen": 0,
+               "IPv6Gateway": "",
+               "GlobalIPv6Address": "",
+               "GlobalIPv6PrefixLen": 0,
+               "MacAddress": "",
+               "Bridge": "",
+               "SandboxID": "",
+               "HairpinMode": false,
+               "LinkLocalIPv6Address": "",
+               "LinkLocalIPv6PrefixLen": 0,
+               "Ports": {
+                    "80/tcp": [
+                         {
+                              "HostIp": "",
+                              "HostPort": "18080"
+                         }
+                    ]
+               },
+               "SandboxKey": "/tmp/xdg-tester/netns/netns-3e8b2e7a-345d-d2a7-3e99-774eec7f2c06"
+          },
+          "Namespace": "",
+          "IsInfra": false,
+          "IsService": false,
+          "KubeExitCodePropagation": "invalid",
+          "lockNumber": 1,
+          "Config": {
+               "Hostname": "b310572baeaf",
+               "Domainname": "",
+               "User": "",
+               "AttachStdin": false,
+               "AttachStdout": false,
+               "AttachStderr": false,
+               "Tty": false,
+               "OpenStdin": false,
+               "StdinOnce": false,
+               "Env": [
+                    "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                    "container=podman",
+                    "FOO=bar",
+                    "HOME=/root",
+                    "HOSTNAME=b310572baeaf"
+               ],
+               "Cmd": [
+                    "sh",
+                    "-c",
+                    "while :; do sleep 1; done"
+               ],
+               "Image": "localhost/davish/pm:latest",
+               "Volumes": null,
+               "WorkingDir": "/",
+               "Entrypoint": "",
+               "OnBuild": null,
+               "Labels": null,
+               "Annotations": {
+                    "io.container.manager": "libpod",
+                    "org.opencontainers.image.stopSignal": "15"
+               },
+               "StopSignal": 15,
+               "HealthcheckOnFailureAction": "none",
+               "CreateCommand": [
+                    "podman",
+                    "run",
+                    "-d",
+                    "--name",
+                    "pm-vol",
+                    "-v",
+                    "pmvol:/data",
+                    "-v",
+                    "/tmp:/host-tmp",
+                    "-p",
+                    "18080:80",
+                    "-e",
+                    "FOO=bar",
+                    "--restart",
+                    "unless-stopped",
+                    "davish/pm",
+                    "sh",
+                    "-c",
+                    "while :; do sleep 1; done"
+               ],
+               "Umask": "0022",
+               "Timeout": 0,
+               "StopTimeout": 10,
+               "Passwd": true,
+               "sdNotifyMode": "container"
+          },
+          "HostConfig": {
+               "Binds": [
+                    "pmvol:/data:rw,rprivate,nosuid,nodev,rbind",
+                    "/tmp:/host-tmp:rw,rprivate,rbind"
+               ],
+               "CgroupManager": "cgroupfs",
+               "CgroupMode": "private",
+               "ContainerIDFile": "",
+               "LogConfig": {
+                    "Type": "journald",
+                    "Config": null,
+                    "Path": "",
+                    "Tag": "",
+                    "Size": "0B"
+               },
+               "NetworkMode": "slirp4netns",
+               "PortBindings": {
+                    "80/tcp": [
+                         {
+                              "HostIp": "",
+                              "HostPort": "18080"
+                         }
+                    ]
+               },
+               "RestartPolicy": {
+                    "Name": "unless-stopped",
+                    "MaximumRetryCount": 0
+               },
+               "AutoRemove": false,
+               "VolumeDriver": "",
+               "VolumesFrom": null,
+               "CapAdd": [],
+               "CapDrop": [],
+               "Dns": [],
+               "DnsOptions": [],
+               "DnsSearch": [],
+               "ExtraHosts": [],
+               "GroupAdd": [],
+               "IpcMode": "shareable",
+               "Cgroup": "",
+               "Cgroups": "disabled",
+               "Links": null,
+               "OomScoreAdj": 0,
+               "PidMode": "private",
+               "Privileged": false,
+               "PublishAllPorts": false,
+               "ReadonlyRootfs": false,
+               "SecurityOpt": [],
+               "Tmpfs": {},
+               "UTSMode": "private",
+               "UsernsMode": "",
+               "ShmSize": 65536000,
+               "Runtime": "oci",
+               "ConsoleSize": [
+                    0,
+                    0
+               ],
+               "Isolation": "",
+               "CpuShares": 0,
+               "Memory": 0,
+               "NanoCpus": 0,
+               "CgroupParent": "",
+               "BlkioWeight": 0,
+               "BlkioWeightDevice": null,
+               "BlkioDeviceReadBps": null,
+               "BlkioDeviceWriteBps": null,
+               "BlkioDeviceReadIOps": null,
+               "BlkioDeviceWriteIOps": null,
+               "CpuPeriod": 0,
+               "CpuQuota": 0,
+               "CpuRealtimePeriod": 0,
+               "CpuRealtimeRuntime": 0,
+               "CpusetCpus": "",
+               "CpusetMems": "",
+               "Devices": [],
+               "DiskQuota": 0,
+               "KernelMemory": 0,
+               "MemoryReservation": 0,
+               "MemorySwap": 0,
+               "MemorySwappiness": 0,
+               "OomKillDisable": false,
+               "PidsLimit": 0,
+               "Ulimits": [
+                    {
+                         "Name": "RLIMIT_NPROC",
+                         "Soft": 4194304,
+                         "Hard": 4194304
+                    },
+                    {
+                         "Name": "RLIMIT_NOFILE",
+                         "Soft": 1048576,
+                         "Hard": 1048576
+                    }
+               ],
+               "CpuCount": 0,
+               "CpuPercent": 0,
+               "IOMaximumIOps": 0,
+               "IOMaximumBandwidth": 0,
+               "CgroupConf": null
+          }
+     }
+]

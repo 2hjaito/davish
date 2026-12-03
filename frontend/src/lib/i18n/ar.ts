@@ -2782,8 +2782,6 @@ const ar = {
   docker: {
     runtime: {
       label: 'محرك الحاويات',
-      later:
-        'Podman: وحدات التخزين واستخدام القرص والحاويات والمكدسات الجديدة وإجراءات compose غير متاحة بعد.',
     },
     justNow: 'الآن',
     ago: (n: number, unit: AgoUnit, about: boolean) =>
@@ -3754,7 +3752,6 @@ const ar = {
     CMD_FAILED: 'فشل الأمر على الخادم.',
     CMD_TIMEOUT:
       'لم يستجب الخادم قبل انتهاء المهلة. أعد المحاولة أو افتح الطرفية للتحقق مما إذا كان الأمر معلّقًا، كما عند توقف Docker عن الاستجابة.',
-    PODMAN_UNSUPPORTED: 'هذا غير متاح مع Podman بعد.',
     OLLAMA_NO_FORWARDING:
       'لا يسمح SSH على هذا الخادم بتمرير المنافذ (AllowTcpForwarding)، وهو ما يحتاجه تطبيق Ollama.',
     OLLAMA_UNREACHABLE:

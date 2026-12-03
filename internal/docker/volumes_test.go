@@ -37,11 +37,11 @@ func TestParseVolumesOldDocker(t *testing.T) {
 }
 
 func TestPlanVolumeAndRemoveContainer(t *testing.T) {
-	p, err := PlanVolume("shop_db")
+	p, err := planVolume(RuntimeDocker, "shop_db")
 	if err != nil || p.Command != "docker volume rm shop_db" {
 		t.Fatalf("%+v %v", p, err)
 	}
-	if _, err := PlanVolume("a;b"); err == nil {
+	if _, err := planVolume(RuntimeDocker, "a;b"); err == nil {
 		t.Error("bad name accepted")
 	}
 	rm, err := planAction(RuntimeDocker, "web", ActionRemove)

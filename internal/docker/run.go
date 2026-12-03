@@ -1,6 +1,7 @@
 package docker
 
 import (
+	"context"
 	"net"
 	"regexp"
 	"strconv"
@@ -10,13 +11,17 @@ import (
 	"davish/internal/shellx"
 )
 
-// PullCommand is the docker pull line for ref, typed into a terminal so
-// the progress shows there.
-func PullCommand(ref string) (string, error) {
+// PullCommand is the pull line for ref with the server's runtime, typed
+// into a terminal so the progress shows there.
+func (s *Service) PullCommand(ctx context.Context, serverID, ref string) (string, error) {
+	return pullCommand(s.runtime(ctx, serverID), ref)
+}
+
+func pullCommand(rt Runtime, ref string) (string, error) {
 	if err := CheckImage(ref); err != nil {
 		return "", err
 	}
-	return shellx.Cmd("docker", "pull", ref).String(), nil
+	return rt.cmd("pull", ref).String(), nil
 }
 
 // PortMap publishes a container port.
@@ -65,14 +70,25 @@ var (
 	absPath    = regexp.MustCompile(`^/[^\x00\n:]*$`)
 )
 
-// PlanRun builds the docker run line for spec. Ports bind to 127.0.0.1
-// unless another address is given.
-func PlanRun(spec RunSpec) (RunPlan, error) {
+// PlanRun builds the run line for spec with the server's runtime.
+func (s *Service) PlanRun(ctx context.Context, serverID string, spec RunSpec) (RunPlan, error) {
+	return planRun(s.runtime(ctx, serverID), spec)
+}
+
+// PlanDockerRun builds the docker run line for spec, for the Deploy app,
+// which deploys with docker.
+func PlanDockerRun(spec RunSpec) (RunPlan, error) {
+	return planRun(RuntimeDocker, spec)
+}
+
+// planRun builds the run line for spec. Ports bind to 127.0.0.1 unless
+// another address is given.
+func planRun(rt Runtime, spec RunSpec) (RunPlan, error) {
 	bad := func(msg string) (RunPlan, error) { return RunPlan{}, apperr.New(apperr.InvalidInput, msg) }
 	if err := CheckImage(spec.Image); err != nil {
 		return RunPlan{}, err
 	}
-	args := []string{"docker", "run", "-d"}
+	args := []string{rt.Bin, "run", "-d"}
 	if spec.Name != "" {
 		if !objectName.MatchString(spec.Name) {
 			return bad("not a container name")

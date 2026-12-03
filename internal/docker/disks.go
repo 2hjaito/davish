@@ -5,8 +5,6 @@ import (
 	"encoding/json"
 	"sort"
 	"strings"
-
-	"davish/internal/shellx"
 )
 
 // DiskUse is where Docker keeps its data and what each container mounts,
@@ -29,8 +27,12 @@ type ContainerMount struct {
 	Dest   string `json:"dest"`
 }
 
-// infoFormat prints the version and root folder on one line.
-const infoFormat = "{{.ServerVersion}}\t{{.DockerRootDir}}"
+// infoFormat prints the version and root folder on one line; Podman names
+// them otherwise (ADR 0039).
+const (
+	infoFormat       = "{{.ServerVersion}}\t{{.DockerRootDir}}"
+	podmanInfoFormat = "{{.Version.Version}}\t{{.Store.GraphRoot}}"
+)
 
 // mountsFormat prints one line per container: name, compose project, mounts.
 const mountsFormat = `{{.Name}}` + "\t" + `{{index .Config.Labels "com.docker.compose.project"}}` + "\t" + `{{json .Mounts}}`
@@ -38,10 +40,12 @@ const mountsFormat = `{{.Name}}` + "\t" + `{{index .Config.Labels "com.docker.co
 // DiskUse reads docker info and the mounts of every container, running or
 // not, in two read-only commands that go to the command log like the rest.
 func (s *Service) DiskUse(ctx context.Context, serverID string) (DiskUse, error) {
-	if err := notYetOnPodman(s.runtime(ctx, serverID)); err != nil {
-		return DiskUse{}, err
+	rt := s.runtime(ctx, serverID)
+	format := infoFormat
+	if rt.Podman {
+		format = podmanInfoFormat
 	}
-	res, err := s.read(ctx, serverID, shellx.Cmd("docker", "info", "--format", infoFormat), readTimeout)
+	res, err := s.read(ctx, serverID, rt.cmd("info", "--format", format), readTimeout)
 	if err != nil {
 		return DiskUse{}, err
 	}
@@ -51,7 +55,7 @@ func (s *Service) DiskUse(ctx context.Context, serverID string) (DiskUse, error)
 	out := DiskUse{Mounts: []ContainerMount{}}
 	out.Version, out.RootDir, _ = strings.Cut(strings.TrimSpace(string(res.Stdout)), "\t")
 
-	ids, err := s.read(ctx, serverID, shellx.Cmd("docker", "ps", "-aq", "--no-trunc"), readTimeout)
+	ids, err := s.read(ctx, serverID, rt.cmd("ps", "-aq", "--no-trunc"), readTimeout)
 	if err != nil {
 		return DiskUse{}, err
 	}
@@ -63,7 +67,7 @@ func (s *Service) DiskUse(ctx context.Context, serverID string) (DiskUse, error)
 		return out, nil
 	}
 	args := append([]string{"inspect", "--format", mountsFormat}, list...)
-	res, err = s.read(ctx, serverID, shellx.Cmd("docker", args...), readTimeout)
+	res, err = s.read(ctx, serverID, rt.cmd(args...), readTimeout)
 	if err != nil {
 		return DiskUse{}, err
 	}

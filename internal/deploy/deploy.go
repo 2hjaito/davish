@@ -133,7 +133,7 @@ func Make(spec Spec) (Plan, error) {
 			shellx.Cmd("sudo", "systemctl", "daemon-reload").String(),
 		}, undo...)
 	case RunContainer:
-		run, err := docker.PlanRun(docker.RunSpec{
+		run, err := docker.PlanDockerRun(docker.RunSpec{
 			Name:    spec.Name,
 			Image:   spec.Image,
 			Restart: "unless-stopped",

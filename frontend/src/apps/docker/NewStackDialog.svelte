@@ -64,7 +64,7 @@
     const folder = plan.path.replace(/\/compose\.yaml$/, '')
     const project = (folder.split('/').pop() ?? '').toLowerCase().replace(/[^a-z0-9_-]/g, '')
     try {
-      const cmd = await backend.composeCommand(project, folder, plan.path, 'up')
+      const cmd = await backend.composeCommand(serverID, project, folder, plan.path, 'up')
       openTerminalAt(serverID, folder, cmd)
       onclose()
     } catch (e) {

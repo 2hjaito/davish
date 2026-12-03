@@ -22,16 +22,40 @@ var composeActions = map[string][]string{
 
 var projectName = regexp.MustCompile(`^[a-z0-9][a-z0-9_-]{0,63}$`)
 
-// ComposeCommand is the docker compose line for action on a project,
-// typed into a terminal. Without the project's folder only down and
-// restart work, by project name.
-func ComposeCommand(project, dir, file, action string) (string, error) {
+// ComposeCommand is the compose line for action on a project with the
+// server's runtime, typed into a terminal.
+func (s *Service) ComposeCommand(ctx context.Context, serverID, project, dir, file, action string) (string, error) {
+	return composeCommand(s.runtime(ctx, serverID), project, dir, file, action)
+}
+
+// composeCommand is the compose line for action on a project. Without the
+// project's folder only down and restart work with docker, by project
+// name.
+//
+// Podman hands "podman compose" to docker-compose or podman-compose, and
+// podman-compose takes neither --project-directory nor a project without
+// its file, and writes the file relative to the folder (ADR 0039). So the
+// line goes into the project's folder first, and needs it.
+func composeCommand(rt Runtime, project, dir, file, action string) (string, error) {
 	verb, ok := composeActions[action]
 	if !ok {
 		return "", apperr.New(apperr.InvalidInput, "unknown compose action")
 	}
 	if !projectName.MatchString(project) {
 		return "", apperr.New(apperr.InvalidInput, "not a compose project")
+	}
+	if rt.Podman {
+		if dir == "" || !absPath.MatchString(dir) {
+			return "", apperr.New(apperr.InvalidInput, "the project's folder is unknown")
+		}
+		args := []string{"compose", "-p", project}
+		if file != "" {
+			if strings.HasPrefix(file, "-") || strings.ContainsAny(file, "\x00\n") {
+				return "", apperr.New(apperr.InvalidInput, "not a compose file")
+			}
+			args = append(args, "-f", file)
+		}
+		return shellx.Cmd("cd", dir).String() + " && " + rt.cmd(append(args, verb...)...).String(), nil
 	}
 	args := []string{"compose"}
 	switch {
@@ -49,7 +73,7 @@ func ComposeCommand(project, dir, file, action string) (string, error) {
 	default:
 		return "", apperr.New(apperr.InvalidInput, "the project's folder is unknown")
 	}
-	return shellx.Cmd("docker", append(args, verb...)...).String(), nil
+	return rt.cmd(append(args, verb...)...).String(), nil
 }
 
 //go:embed stacks/*.yaml
@@ -87,9 +111,6 @@ func PlanStack(dir, template string) (StackPlan, error) {
 
 // CreateStack runs command, which must be what PlanStack gives.
 func (s *Service) CreateStack(ctx context.Context, serverID, dir, template, command string) error {
-	if err := notYetOnPodman(s.runtime(ctx, serverID)); err != nil {
-		return err
-	}
 	p, err := PlanStack(dir, template)
 	if err != nil {
 		return err

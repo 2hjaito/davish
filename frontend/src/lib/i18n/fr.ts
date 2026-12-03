@@ -2863,8 +2863,6 @@ const fr = {
   docker: {
     runtime: {
       label: 'Moteur de conteneurs',
-      later:
-        'Podman\u00a0: volumes, espace disque, nouveaux conteneurs et stacks, et actions compose ne sont pas encore là.',
     },
     justNow: 'à l’instant',
     ago: (n: number, unit: AgoUnit, about: boolean) =>
@@ -3877,7 +3875,6 @@ const fr = {
     CMD_FAILED: 'La commande a échoué sur le serveur.',
     CMD_TIMEOUT:
       'Le serveur n’a pas répondu à temps, Davish a donc cessé d’attendre. Réessayez, ou ouvrez le Terminal pour voir si la commande se bloque (par exemple Docker ne répond pas).',
-    PODMAN_UNSUPPORTED: 'Ce n’est pas encore disponible avec Podman.',
     OLLAMA_NO_FORWARDING:
       'Le SSH de ce serveur n’autorise pas la redirection de ports (AllowTcpForwarding), dont l’app Ollama a besoin.',
     OLLAMA_UNREACHABLE:

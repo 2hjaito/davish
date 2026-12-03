@@ -2873,8 +2873,6 @@ const de = {
   docker: {
     runtime: {
       label: 'Container-Engine',
-      later:
-        'Podman: Volumes, Speicherbelegung, neue Container und Stacks sowie Compose-Aktionen gibt es noch nicht.',
     },
     justNow: 'gerade eben',
     ago: (n: number, unit: AgoUnit, about: boolean) =>
@@ -3887,7 +3885,6 @@ const de = {
     CMD_FAILED: 'Der Befehl ist auf dem Server fehlgeschlagen.',
     CMD_TIMEOUT:
       'Der Server hat nicht rechtzeitig geantwortet, daher hat Davish aufgehört zu warten. Versuche es erneut oder öffne das Terminal, um zu sehen, ob der Befehl hängt (zum Beispiel weil Docker nicht antwortet).',
-    PODMAN_UNSUPPORTED: 'Das gibt es mit Podman noch nicht.',
     OLLAMA_NO_FORWARDING:
       'SSH auf diesem Server erlaubt keine Portweiterleitung (AllowTcpForwarding), die die Ollama-App braucht.',
     OLLAMA_UNREACHABLE:

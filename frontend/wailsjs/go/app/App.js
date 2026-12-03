@@ -214,8 +214,8 @@ export function DockerAct(arg1, arg2, arg3) {
   return window['go']['app']['App']['DockerAct'](arg1, arg2, arg3);
 }
 
-export function DockerComposeCommand(arg1, arg2, arg3, arg4) {
-  return window['go']['app']['App']['DockerComposeCommand'](arg1, arg2, arg3, arg4);
+export function DockerComposeCommand(arg1, arg2, arg3, arg4, arg5) {
+  return window['go']['app']['App']['DockerComposeCommand'](arg1, arg2, arg3, arg4, arg5);
 }
 
 export function DockerCreate(arg1, arg2, arg3) {
@@ -258,20 +258,20 @@ export function DockerPlanImage(arg1, arg2) {
   return window['go']['app']['App']['DockerPlanImage'](arg1, arg2);
 }
 
-export function DockerPlanRun(arg1) {
-  return window['go']['app']['App']['DockerPlanRun'](arg1);
+export function DockerPlanRun(arg1, arg2) {
+  return window['go']['app']['App']['DockerPlanRun'](arg1, arg2);
 }
 
 export function DockerPlanStack(arg1, arg2) {
   return window['go']['app']['App']['DockerPlanStack'](arg1, arg2);
 }
 
-export function DockerPlanVolume(arg1) {
-  return window['go']['app']['App']['DockerPlanVolume'](arg1);
+export function DockerPlanVolume(arg1, arg2) {
+  return window['go']['app']['App']['DockerPlanVolume'](arg1, arg2);
 }
 
-export function DockerPullCommand(arg1) {
-  return window['go']['app']['App']['DockerPullCommand'](arg1);
+export function DockerPullCommand(arg1, arg2) {
+  return window['go']['app']['App']['DockerPullCommand'](arg1, arg2);
 }
 
 export function DockerRemoveImage(arg1, arg2, arg3) {
