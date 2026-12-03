@@ -3,9 +3,13 @@
 package conn
 
 import (
+	"errors"
 	"os/exec"
 	"syscall"
 )
+
+// pipeGone reports a write to a proxy whose end of the pipe is closed.
+func pipeGone(err error) bool { return errors.Is(err, syscall.EPIPE) }
 
 // proxyShell is how OpenSSH runs a ProxyCommand: through the system shell,
 // so pipes, redirections and arguments behave exactly as they do in ssh.

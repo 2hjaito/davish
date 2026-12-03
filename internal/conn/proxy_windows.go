@@ -2,7 +2,18 @@
 
 package conn
 
-import "os/exec"
+import (
+	"errors"
+	"os/exec"
+
+	"golang.org/x/sys/windows"
+)
+
+// pipeGone reports a write to a proxy whose end of the pipe is closed:
+// "the pipe has been ended" or "the pipe is being closed".
+func pipeGone(err error) bool {
+	return errors.Is(err, windows.ERROR_BROKEN_PIPE) || errors.Is(err, windows.ERROR_NO_DATA)
+}
 
 // proxyShell is the closest Windows has to ssh's "/bin/sh -c": run the
 // command through cmd.exe, as Windows OpenSSH itself does.
