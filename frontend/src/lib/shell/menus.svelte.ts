@@ -14,6 +14,8 @@ export type Combo = string
 export interface MenuItem {
   label: string
   run: () => void
+  /** The command (lib/keys/commands.ts) whose keys run this item. */
+  command?: string
   combo?: Combo
   disabled?: boolean
   checked?: boolean
@@ -67,23 +69,31 @@ interface Contribution {
   refresh?: () => void
 }
 
-class AppMenus {
+/** What the components of each window added, in the order they added it. */
+export class PerWindow<T> {
   // Raw, replaced on each change: a deep $state would hand back proxies of
-  // the contributions, which removal could then never find by identity.
-  #byWindow = $state.raw<Record<string, Contribution[]>>({})
+  // what was added, which removal could then never find by identity.
+  #byWindow = $state.raw<Record<string, T[]>>({})
 
-  add(winId: string, c: Contribution): () => void {
-    this.#byWindow = { ...this.#byWindow, [winId]: [...(this.#byWindow[winId] ?? []), c] }
+  /** Adds x to winId's and returns what removes it again. */
+  add(winId: string, x: T): () => void {
+    this.#byWindow = { ...this.#byWindow, [winId]: [...(this.#byWindow[winId] ?? []), x] }
     return () => {
       const { [winId]: mine = [], ...others } = this.#byWindow
-      const rest = mine.filter((x) => x !== c)
+      const rest = mine.filter((y) => y !== x)
       this.#byWindow = rest.length ? { ...others, [winId]: rest } : others
     }
   }
 
+  of(winId: string): readonly T[] {
+    return this.#byWindow[winId] ?? []
+  }
+}
+
+class AppMenus extends PerWindow<Contribution> {
   items(winId: string): MenuEntry[] {
     const out: MenuEntry[] = []
-    for (const c of this.#byWindow[winId] ?? []) {
+    for (const c of this.of(winId)) {
       const items = c.items()
       if (items.length && out.length) out.push(null)
       out.push(...items)
@@ -92,7 +102,7 @@ class AppMenus {
   }
 
   refresh(winId: string): (() => void) | undefined {
-    return (this.#byWindow[winId] ?? []).find((c) => c.refresh)?.refresh
+    return this.of(winId).find((c) => c.refresh)?.refresh
   }
 }
 
