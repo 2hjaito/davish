@@ -1025,6 +1025,15 @@ const ko = {
     about: 'Davish 정보',
     changelog: '버전 및 변경 기록',
   },
+  keyboard: {
+    labels: {
+      toggleConnection: '서버 연결 또는 연결 끊기',
+      go: (app: string) => `${app} 열기`,
+      selectServer: (n: number) => `${n}번 서버로 전환`,
+      newServerTab: '서버에서 새 탭',
+      copyToServer: '다른 서버로 복사',
+    },
+  },
   help: {
     button: '이 앱의 도움말',
     does: '이 앱이 하는 일',

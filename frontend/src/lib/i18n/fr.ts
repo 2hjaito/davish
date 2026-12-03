@@ -1062,6 +1062,15 @@ const fr = {
     about: 'À propos de Davish',
     changelog: 'Version et historique des changements',
   },
+  keyboard: {
+    labels: {
+      toggleConnection: 'Connecter ou déconnecter le serveur',
+      go: (app: string) => `Ouvrir ${app}`,
+      selectServer: (n: number) => `Passer au serveur ${n}`,
+      newServerTab: 'Nouvel onglet sur le serveur',
+      copyToServer: 'Copier vers un autre serveur',
+    },
+  },
   help: {
     button: 'Aide pour cette app',
     does: 'À quoi sert cette app',

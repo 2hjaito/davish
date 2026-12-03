@@ -1062,6 +1062,15 @@ const de = {
     about: 'Über Davish',
     changelog: 'Version und Änderungen',
   },
+  keyboard: {
+    labels: {
+      toggleConnection: 'Server verbinden oder trennen',
+      go: (app: string) => `${app} öffnen`,
+      selectServer: (n: number) => `Zu Server ${n} wechseln`,
+      newServerTab: 'Neuer Tab auf dem Server',
+      copyToServer: 'Auf einen anderen Server kopieren',
+    },
+  },
   help: {
     button: 'Hilfe zu dieser App',
     does: 'Was diese App macht',
