@@ -310,6 +310,7 @@
         label: `${t.git.addFolder}…`,
         command: 'git.addFolder',
         run: () => (editingFolders = true),
+        disabled: !connected,
       },
     ],
     refresh,
