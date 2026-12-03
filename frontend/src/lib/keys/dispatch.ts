@@ -17,6 +17,8 @@ export interface KeyContext {
   inEditor: boolean
   /** The editor already handled the key (defaultPrevented). */
   editorHandled: boolean
+  /** In an open native dialog or a popup menu: only Global commands run. */
+  inModal: boolean
   /** Pressed with AltGr, which types characters on many layouts. */
   altGraph: boolean
 }
@@ -42,6 +44,8 @@ export function candidates(
   const mine: CommandDef[] = []
   const global: CommandDef[] = []
   for (const cmd of holders(key)) {
+    // A dialog or menu is modal: the app behind it is not what the key is for.
+    if (ctx.inModal && cmd.group !== 'global') continue
     if (ctx.inTextField && cmd.whileTyping === false) continue
     // Inside a terminal, the rest goes to the shell; ⌘ never does.
     if (ctx.inTerminal && !c.cmd && cmd.group !== 'terminal') continue
