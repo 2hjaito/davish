@@ -42,3 +42,16 @@ export function recordKey(
   if (key === null) return { kind: 'ignore' }
   return { kind: 'pending', key, refusal: whyNot(key, os) }
 }
+
+/**
+ * A plain Tab or Shift+Tab while recording moves the focus between the
+ * recorder's own controls instead of being recorded, so the buttons can be
+ * reached from the keyboard. Any other key, ⌘Tab and ⌃Tab included, is
+ * for recordKey.
+ */
+export function tabMove(
+  e: Pick<KeyboardEvent, 'key' | 'metaKey' | 'ctrlKey' | 'altKey' | 'shiftKey'>,
+): 'forward' | 'back' | null {
+  if (e.key !== 'Tab' || e.metaKey || e.ctrlKey || e.altKey) return null
+  return e.shiftKey ? 'back' : 'forward'
+}

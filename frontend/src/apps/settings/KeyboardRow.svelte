@@ -13,7 +13,7 @@
   import { whyNotFor } from '../../lib/keys/rules'
   import Icon from '../../lib/ui/Icon.svelte'
   import { groupName } from './keyboardGroups'
-  import { recordKey } from './recorder'
+  import { recordKey, tabMove } from './recorder'
 
   interface Props {
     command: CommandDef
@@ -41,6 +41,10 @@
   /** The keys pressed so far while recording. */
   let pending = $state<string | null>(null)
   let keysButton = $state<HTMLButtonElement>()
+  let captureInput = $state<HTMLInputElement>()
+  let removeButton = $state<HTMLButtonElement>()
+  /** Why this row's last save failed, until the next action on the row. */
+  let failed = $state('')
 
   const refusal = $derived(pending ? whyNotFor(command, pending, os) : null)
   const map = $derived(new Map(COMMANDS.map((c) => [c.id, bindings.keys(c.id)])))
@@ -67,6 +71,7 @@
   })
 
   function start() {
+    failed = ''
     pending = null
     onrecord()
   }
@@ -78,11 +83,16 @@
   }
 
   async function save(run: () => Promise<void>) {
+    failed = ''
+    onerror('')
     try {
       await run()
     } catch (err) {
       // A file that stopped parsing shows its own banner.
-      if (!bindings.syntax) onerror(toUserError(err).message)
+      if (!bindings.syntax) {
+        failed = toUserError(err).message
+        onerror(failed)
+      }
     }
   }
 
@@ -99,7 +109,40 @@
     await save(() => bindings.set(id, []))
   }
 
+  /** Keys on the action buttons: Escape cancels, Shift+Tab from Remove goes back to the field. */
+  function onactionkey(e: KeyboardEvent) {
+    if (e.key === 'Escape' && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey) {
+      e.preventDefault()
+      e.stopPropagation()
+      finish()
+    } else if (tabMove(e) === 'back' && e.target === removeButton) {
+      e.preventDefault()
+      e.stopPropagation()
+      captureInput?.focus()
+    }
+  }
+
+  /** The recorder stays open while the focus moves among its own controls. */
+  function onfocusout(e: FocusEvent) {
+    // Only the recorder's own controls count: the keys button that opened it
+    // fires this too as it goes away.
+    if (!recording || !(e.target instanceof Element) || !e.target.closest('.capture, .recorder'))
+      return
+    const next = e.relatedTarget
+    if (next instanceof Node && e.currentTarget instanceof Node && e.currentTarget.contains(next))
+      return
+    ondone()
+  }
+
   function onkeydown(e: KeyboardEvent) {
+    // Tab reaches Remove, Cancel and Keep instead of being recorded.
+    if (tabMove(e) === 'forward') {
+      e.preventDefault()
+      e.stopPropagation()
+      removeButton?.focus()
+      return
+    }
+    if (tabMove(e) === 'back') return
     const step = recordKey(e, os)
     if (step.kind === 'keep') void keep()
     else if (step.kind === 'cancel') finish()
@@ -107,7 +150,9 @@
   }
 </script>
 
-<div class="item">
+<!-- Focus events only: the keys are handled on the controls themselves. -->
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div class="item" {onfocusout}>
   <div class="line">
     <span class="head">
       <span class="label">{label}</span>
@@ -118,6 +163,7 @@
       <!-- Focus moves here when recording starts, as a dialog's field would. -->
       <!-- svelte-ignore a11y_autofocus -->
       <input
+        bind:this={captureInput}
         class="input capture"
         readonly
         autofocus
@@ -125,7 +171,6 @@
         placeholder={t.keyboard.record}
         value={pending ? keyLabel(pending, os) : ''}
         {onkeydown}
-        onblur={ondone}
       />
     {:else}
       <button
@@ -154,10 +199,11 @@
       {/if}
     </span>
   </div>
+  {#if failed}<p class="failed">{failed}</p>{/if}
   {#if recording}
     <!-- Clicks here keep the focus in the recorder, so its keys stay its own. -->
     <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <div class="recorder" onmousedown={(e) => e.preventDefault()}>
+    <div class="recorder" onmousedown={(e) => e.preventDefault()} onkeydown={onactionkey}>
       <div class="notes" aria-live="polite">
         {#if refusal}
           <p class="refused">{t.keyboard.reasons[refusal]}</p>
@@ -167,7 +213,9 @@
         {/each}
       </div>
       <div class="actions">
-        <button type="button" class="btn" onclick={() => void remove()}>{t.keyboard.remove}</button>
+        <button bind:this={removeButton} type="button" class="btn" onclick={() => void remove()}
+          >{t.keyboard.remove}</button
+        >
         <button type="button" class="btn" onclick={finish}>{t.keyboard.cancel}</button>
         <button
           type="button"
@@ -294,6 +342,13 @@
 
   .reset:disabled {
     opacity: 0.35;
+  }
+
+  .failed {
+    margin: 0;
+    padding: 0 0 8px;
+    color: var(--danger);
+    font-size: var(--text-sm);
   }
 
   .recorder {
