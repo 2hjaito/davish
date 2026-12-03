@@ -1055,6 +1055,8 @@ const ko = {
         keys: [
           '; 다음 단축 이름: 자주 쓰는 명령 제안, ↑↓ 선택, Tab 또는 Enter로 입력',
           `${isMac ? '⌘⇧P' : 'Ctrl+Shift+P'}: 저장된 명령 삽입, ${isMac ? '⌘⇧K' : 'Ctrl+Shift+K'}: 선택 영역을 명령으로 저장`,
+          '⌘T: 서버에서 새 탭',
+          '⌘⇧W: 탭 닫기',
           '⌘C / ⌘V: 복사, 붙여넣기',
           'macOS 외에는 Ctrl+Shift+C / V 또는 오른쪽 클릭',
         ],

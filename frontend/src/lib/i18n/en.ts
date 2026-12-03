@@ -1053,6 +1053,8 @@ const en = {
         keys: [
           '; then a short name: suggests saved commands, ↑↓ to pick, Tab or Enter to type',
           `${isMac ? '⌘⇧P' : 'Ctrl+Shift+P'}: insert a saved command, ${isMac ? '⌘⇧K' : 'Ctrl+Shift+K'}: save the selection as a command`,
+          '⌘T: new tab on the server',
+          '⌘⇧W: close the tab',
           '⌘C / ⌘V: copy, paste',
           'Ctrl+Shift+C / V or right-click outside macOS',
         ],

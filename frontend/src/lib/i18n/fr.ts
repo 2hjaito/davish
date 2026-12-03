@@ -1092,6 +1092,8 @@ const fr = {
         keys: [
           '; puis un raccourci : propose les commandes enregistrées, ↑↓ pour choisir, Tab ou Entrée pour taper',
           `${isMac ? '⌘⇧P' : 'Ctrl+Shift+P'} : insérer une commande enregistrée, ${isMac ? '⌘⇧K' : 'Ctrl+Shift+K'} : enregistrer la sélection comme commande`,
+          '⌘T\u00a0: nouvel onglet sur le serveur',
+          '⌘⇧W\u00a0: fermer l’onglet',
           '⌘C / ⌘V\u00a0: copier, coller',
           'Ctrl+Shift+C / V ou clic droit hors macOS',
         ],
