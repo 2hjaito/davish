@@ -49,6 +49,8 @@
     openFilesAt,
     openTransfers,
   } from '../../lib/wm/intents.svelte'
+  import { isPicture } from '../../lib/api/media'
+  import { openFileInViewer } from '../viewer/requests.svelte'
   import TitleBar from '../../lib/wm/TitleBar.svelte'
   import type { AppProps } from '../types'
   import { actionForKey } from './actions'
@@ -533,7 +535,7 @@
     try {
       const dir = hasRuntime ? (await filesStat(win.serverID, hit.path)).dir : mockIsDir(hit.path)
       if (dir) await go(hit.path)
-      else openFileInEditor(win.serverID, hit.path)
+      else openFile(hit.path)
     } catch (e) {
       notifications.add({
         id: `search-open-${win.serverID}-${hit.path}`,
@@ -569,9 +571,15 @@
     }
   }
 
+  /** Pictures open in the Viewer, everything else in the Editor. */
+  function openFile(path: string) {
+    if (isPicture(path)) openFileInViewer(win.serverID, path)
+    else openFileInEditor(win.serverID, path)
+  }
+
   function openEntry(e: Entry) {
     if (e.dir) void go(e.path)
-    else openFileInEditor(win.serverID, e.path)
+    else openFile(e.path)
   }
 
   /** "Open with sudo": shows the command first; nothing runs before. */

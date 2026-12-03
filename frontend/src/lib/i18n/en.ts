@@ -158,6 +158,7 @@ const en = {
     docker: 'Docker',
     logs: 'Logs',
     editor: 'Editor',
+    viewer: 'Viewer',
     settings: 'Settings',
     transfers: 'Transfers',
     audit: 'Command log',
@@ -1159,6 +1160,15 @@ const en = {
         ],
         keys: ['⌘S: save', '⌘F: find'],
         runs: ['SFTP to read, write a temporary file, then rename it'],
+      },
+      viewer: {
+        does: 'Look at pictures on the server without downloading them: PNG, JPEG, GIF, WebP, AVIF, BMP, ICO and SVG.',
+        actions: [
+          'Opens when you double-click a picture in Files',
+          'Goes through the other pictures in the same folder',
+        ],
+        keys: ['← →: previous / next picture'],
+        runs: ['SFTP to read the picture while it is shown; nothing is written to disk'],
       },
       servers: {
         does: 'Every server at a glance: connected or not, CPU, RAM, disk /, load, uptime, network and its latest alert.',
@@ -2201,6 +2211,16 @@ const en = {
       'Fold line': 'Fold line',
       'Unfold line': 'Unfold line',
     },
+  },
+  viewer: {
+    emptyTitle: 'No picture open',
+    emptyHint: 'Double-click a picture in Files.',
+    cannotShow: (name: string) =>
+      `Cannot show ${name}: the file is gone, cannot be read, or is not a picture this system can draw.`,
+    disconnected: 'The server is not connected. The picture comes back when it reconnects.',
+    prev: 'Previous picture',
+    next: 'Next picture',
+    count: (i: number, n: number) => `${i} of ${n}`,
   },
   transfers: {
     uploadFailed: (name: string) => `Uploading “${name}” failed`,

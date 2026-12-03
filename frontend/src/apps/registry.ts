@@ -16,6 +16,7 @@ import {
   DATABASE_SIZE,
   TERMINAL_SIZE,
   TRANSFERS_SIZE,
+  VIEWER_SIZE,
 } from '../lib/wm/intents.svelte'
 import type { Platform } from '../lib/api/servers'
 import type { AppDef, AppId, AppProps } from './types'
@@ -165,6 +166,18 @@ export const apps: AppDef[] = [
     theme: 'light',
     size: EDITOR_SIZE,
     load: () => import('./editor/EditorApp.svelte'),
+    layout: false,
+  },
+  {
+    // Pictures from Files; opened from there, not the Dock.
+    id: 'viewer',
+    platforms: EVERYWHERE,
+    label: t.apps.viewer,
+    icon: 'camera',
+    theme: 'dark',
+    size: VIEWER_SIZE,
+    load: () => import('./viewer/ViewerApp.svelte'),
+    dock: false,
     layout: false,
   },
   {

@@ -14,6 +14,11 @@
   const uid = $props.id()
   const ref = (name: string) => `${uid}-${name}`
   const url = (name: string) => `url(#${ref(name)})`
+
+  // The Viewer's artwork loads on first use (apps/viewer/icon.ts) and
+  // replaces the plain square drawn until then.
+  const drawViewer = (g: SVGGElement) =>
+    void import('../../apps/viewer/icon').then((m) => (g.innerHTML = m.viewerIcon(uid)))
 </script>
 
 <!--
@@ -247,6 +252,10 @@
       <path d="M25.5 44h13L32 57Z" fill="#ffe0c2" stroke="#ffe0c2" stroke-linejoin="round" />
       <path d="M29.6 52.2h4.8L32 57Z" fill="#2b2b33" />
     </g>
+  {:else if id === 'viewer'}
+    <!-- Drawn in its own chunk, loaded on first use: the Viewer opens from
+         Files, never from the first screen. -->
+    <g use:drawViewer><rect width="64" height="64" fill="#6a3df0" /></g>
   {:else if id === 'settings'}
     <defs>
       <linearGradient id={ref('bg')} x1="0" y1="0" x2="0" y2="1">

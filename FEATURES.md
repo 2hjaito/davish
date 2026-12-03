@@ -66,6 +66,10 @@ CodeMirror 6 with highlighting for nginx, YAML, JSON, shell, env and config file
 
 Settings → Editor sets the font size, wrapping of long lines, line numbers, marks for spaces and tabs (to spot a tab in a YAML file) and what the Tab key inserts (2 spaces, 4 spaces or a tab), next to the backup choice.
 
+## Viewer
+
+Double-click a picture in Files (PNG, JPEG, GIF, WebP, AVIF, BMP, ICO or SVG) and it opens in the Viewer instead of the Editor; ← and → go through the other pictures in the same folder. Nothing is downloaded to disk: Davish reads the picture over SFTP while it is shown, through a link that reaches that one file only and stops working when the app locks, the server disconnects or the picture is closed. Video and audio are not supported yet.
+
 ## Logs
 
 Follow a unit's journal, a file or a container. Filter, pause, highlight errors, and click a file path to open it in the Editor at that line. A log you may not read is followed again as root through `sudo`.

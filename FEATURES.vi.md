@@ -66,6 +66,10 @@ CodeMirror 6, tô màu cho nginx, YAML, JSON, shell, env và file cấu hình. L
 
 Cài đặt → Editor chọn cỡ chữ, xuống dòng khi dòng dài, số dòng, dấu cho khoảng trắng và tab (để thấy tab lẫn trong file YAML) và phím Tab chèn gì (2 dấu cách, 4 dấu cách hoặc Tab), cùng lựa chọn sao lưu.
 
+## Xem ảnh
+
+Bấm đúp vào một ảnh trong Files (PNG, JPEG, GIF, WebP, AVIF, BMP, ICO hoặc SVG) là ảnh mở trong cửa sổ Xem ảnh thay vì Editor; ← và → chuyển qua các ảnh khác trong cùng thư mục. Không có gì được tải xuống đĩa: Davish đọc ảnh qua SFTP trong lúc đang xem, bằng một liên kết chỉ tới đúng file đó và hết hiệu lực khi app khóa, server ngắt kết nối hoặc ảnh được đóng. Video và âm thanh chưa được hỗ trợ.
+
 ## Logs
 
 Theo dõi journal của dịch vụ, một file hoặc một container. Lọc, tạm dừng, tô dòng lỗi, bấm đường dẫn file để mở trong Editor đúng dòng. Log không đọc được thì được theo dõi lại bằng root qua `sudo`.
