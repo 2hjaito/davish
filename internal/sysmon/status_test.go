@@ -2,10 +2,12 @@ package sysmon
 
 import (
 	"context"
+	"errors"
 	"io"
 	"log/slog"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -184,5 +186,32 @@ func TestSetStatusClearsOnlyWhatIsSet(t *testing.T) {
 	}
 	if got := rec.all(); len(got) != 1 {
 		t.Fatalf("events = %v, want only the error", got)
+	}
+}
+
+// cancelledClients answers Unknown once the wait is cancelled, like the real
+// detector, and counts the clients asked for.
+type cancelledClients struct{ asked *atomic.Int32 }
+
+func (c cancelledClients) Client(string) (*ssh.Client, error) {
+	c.asked.Add(1)
+	return nil, errors.New("no client")
+}
+
+func (c cancelledClients) WaitPlatform(ctx context.Context, _ string) platform.OS {
+	<-ctx.Done()
+	return platform.Unknown
+}
+
+// Closing while the OS is still being detected must not start a collector
+// with the Linux scripts that Unknown takes.
+func TestCloseDuringDetectionStartsNothing(t *testing.T) {
+	c := cancelledClients{asked: &atomic.Int32{}}
+	s := New(c, &recorder{}, slog.New(slog.NewTextHandler(io.Discard, nil)), Options{RetryEvery: time.Millisecond})
+	s.Watch("srv")
+	time.Sleep(10 * time.Millisecond)
+	s.Close()
+	if n := c.asked.Load(); n != 0 {
+		t.Fatalf("asked for a client %d times after the watcher was gone", n)
 	}
 }

@@ -36,6 +36,9 @@ func ready(t *testing.T) (*security.Service, string, *conn.Manager) {
 	t.Cleanup(func() {
 		testsshd.Exec(t, "sh", "-c", "rm -f "+dropInFile+" /etc/ssh/sshd_config.d/00-aaa-yes.conf; kill -HUP $(cat /run/sshd.pid)")
 	})
+	// The cleanup of the test before reloads sshd, which refuses new
+	// connections for a moment, and every test here starts with a key login.
+	waitForKeyLogin(t, m, id)
 	return s, id, m
 }
 
@@ -144,9 +147,10 @@ func TestCheckKeyLoginNeedsAKey(t *testing.T) {
 // file that turned them on, and undoing it brings them back.
 func TestDisablePasswordWhenItIsOn(t *testing.T) {
 	ctx := context.Background()
-	s, id, _ := ready(t)
+	s, id, m := ready(t)
 	const conf = "/etc/ssh/sshd_config.d/davish-test.conf"
 	testsshd.Exec(t, "sh", "-c", "sed -i 's/^PasswordAuthentication no/PasswordAuthentication yes/' "+conf+"; kill -HUP $(cat /run/sshd.pid)")
+	waitForKeyLogin(t, m, id)
 	t.Cleanup(func() {
 		testsshd.Exec(t, "sh", "-c", "sed -i 's/^PasswordAuthentication yes/PasswordAuthentication no/' "+conf+"; kill -HUP $(cat /run/sshd.pid)")
 	})
