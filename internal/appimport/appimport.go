@@ -192,16 +192,19 @@ func prepare(found Sessions, localUser string) Sessions {
 		Sessions: make([]Session, 0, len(found.Sessions)),
 		Skipped:  append(make([]Skipped, 0, len(found.Skipped)), found.Skipped...),
 	}
+	seen := map[string]bool{}
 	for _, s := range found.Sessions {
 		s = fit(s, localUser)
-		if skip := refused(s); skip != nil {
+		if skip := refused(&s); skip != nil {
 			out.Skipped = append(out.Skipped, *skip)
 			continue
 		}
+		s.ID = uniqueID(s.ID, seen)
 		out.Sessions = append(out.Sessions, s)
 	}
 	for _, h := range found.Hops {
-		if h = fit(h, localUser); refused(h) == nil {
+		if h = fit(h, localUser); refused(&h) == nil {
+			h.ID = uniqueID(h.ID, seen)
 			out.Hops = append(out.Hops, h)
 		}
 	}
@@ -226,15 +229,46 @@ func fit(s Session, localUser string) Session {
 	return s
 }
 
-// refused says why the store would not save s, nil when it would.
-func refused(s Session) *Skipped {
+// uniqueID keeps the first use of an id and gives each later one the suffix
+// "#2", "#3"… in file order, so a hand-edited file with repeated ids stays
+// listable and importable; jumps that name the id keep pointing at the first.
+func uniqueID(id string, seen map[string]bool) string {
+	out := id
+	for n := 2; seen[out]; n++ {
+		out = id + "#" + strconv.Itoa(n)
+	}
+	seen[out] = true
+	return out
+}
+
+// refused says why the store would not save s, nil when it would. A proxy
+// command the store refuses is dropped from s with NoteProxy instead: the
+// host itself is fine.
+func refused(s *Session) *Skipped {
 	switch {
 	case !store.ValidHost(s.Address):
 		return &Skipped{Name: s.Name, Reason: SkipBadHost, Detail: s.Address}
 	case !store.ValidUser(s.User):
 		return &Skipped{Name: s.Name, Reason: SkipBadUser, Detail: s.User}
+	case s.Port < 1 || s.Port > 65535:
+		// Checked here so the detail names the port, not only the host.
+		return &Skipped{Name: s.Name, Reason: SkipBadHost, Detail: s.Address + ":" + strconv.Itoa(s.Port)}
 	}
-	return nil
+	srv := store.Server{Name: s.Name, Host: s.Address, Port: s.Port, User: s.User, Group: s.Group,
+		Auth: store.AuthAgent, ProxyCommand: s.ProxyCommand}
+	if store.Check(srv) == nil {
+		return nil
+	}
+	if s.ProxyCommand != "" {
+		srv.ProxyCommand = ""
+		if store.Check(srv) == nil {
+			s.ProxyCommand = ""
+			// Clip: never write into the reader's backing array.
+			s.Notes = append(slices.Clip(s.Notes), NoteProxy)
+			return nil
+		}
+	}
+	return &Skipped{Name: s.Name, Reason: SkipBadHost, Detail: s.Address}
 }
 
 // route is one session or hop as jumps see it.

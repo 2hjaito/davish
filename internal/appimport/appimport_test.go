@@ -340,3 +340,77 @@ func TestImportLongChain(t *testing.T) {
 		t.Errorf("chain = %+v", added)
 	}
 }
+
+func TestPrepareDuplicateIDs(t *testing.T) {
+	found := Sessions{Sessions: []Session{
+		{ID: "a", Name: "one", Address: "web1", User: "u", Port: 22},
+		{ID: "a", Name: "two", Address: "web2", User: "u", Port: 22},
+		{ID: "a", Name: "three", Address: "web3", User: "u", Port: 22},
+	}}
+	l := List(found, nil, "me")
+	var ids []string
+	for _, c := range l.Sessions {
+		ids = append(ids, c.ID)
+	}
+	if want := []string{"a", "a#2", "a#3"}; !slices.Equal(ids, want) {
+		t.Fatalf("ids = %v, want %v", ids, want)
+	}
+	s := &memSaver{}
+	added, err := Import(context.Background(), s, found, []string{"a#3"}, "me")
+	if err != nil || len(added) != 1 || added[0].Host != "web3" {
+		t.Fatalf("added %+v, err %v", added, err)
+	}
+}
+
+func TestPrepareDuplicateHopID(t *testing.T) {
+	found := Sessions{
+		Sessions: []Session{
+			{ID: "a", Name: "one", Address: "web1", User: "u", Port: 22},
+			{ID: "b", Name: "two", Address: "web2", User: "u", Port: 22, Jump: []string{"a"}},
+		},
+		Hops: []Session{{ID: "a", Name: "hop", Address: "hop1", User: "u", Port: 22}},
+	}
+	p := prepare(found, "me")
+	if len(p.Hops) != 1 || p.Hops[0].ID != "a#2" {
+		t.Fatalf("hops %+v", p.Hops)
+	}
+	if p.Sessions[1].Via != "one" {
+		t.Errorf("via = %q, want the first session", p.Sessions[1].Via)
+	}
+}
+
+func TestPrepareBadPort(t *testing.T) {
+	found := Sessions{Sessions: []Session{{ID: "a", Name: "web", Address: "web1", User: "u", Port: 70000}}}
+	l := List(found, nil, "me")
+	if len(l.Sessions) != 0 || len(l.Skipped) != 1 {
+		t.Fatalf("got %+v", l)
+	}
+	if sk := l.Skipped[0]; sk.Name != "web" || sk.Reason != SkipBadHost || sk.Detail != "web1:70000" {
+		t.Errorf("skipped %+v", sk)
+	}
+}
+
+func TestPrepareBadProxyCommand(t *testing.T) {
+	found := Sessions{Sessions: []Session{{ID: "a", Name: "web", Address: "web1", User: "u", Port: 22,
+		ProxyCommand: strings.Repeat("x", 3000)}}}
+	l := List(found, nil, "me")
+	if len(l.Sessions) != 1 {
+		t.Fatalf("got %+v", l)
+	}
+	c := l.Sessions[0]
+	if c.ProxyCommand != "" || !slices.Contains(c.Notes, NoteProxy) {
+		t.Errorf("proxy %q, notes %v", c.ProxyCommand, c.Notes)
+	}
+}
+
+func TestPrepareBadHopPort(t *testing.T) {
+	found := Sessions{
+		Sessions: []Session{{ID: "a", Name: "web", Address: "web1", User: "u", Port: 22, Jump: []string{"h"}}},
+		Hops:     []Session{{ID: "h", Name: "hop", Address: "hop1", User: "u", Port: 70000}},
+	}
+	l := List(found, nil, "me")
+	c := byID(t, l, "a")
+	if !slices.Contains(c.Notes, NoteJumpMissing) || c.Via != "" {
+		t.Errorf("got %+v", c)
+	}
+}
