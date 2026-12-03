@@ -95,10 +95,35 @@ func TestLoadNotArray(t *testing.T) {
 	}
 }
 
+func TestLoadNull(t *testing.T) {
+	dir := t.TempDir()
+	writeFile(t, dir, "null")
+	f, err := New(dir).Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if f.Error == nil || f.Error.Line != 1 || f.Error.Column != 1 || !strings.Contains(f.Error.Message, "list") {
+		t.Fatalf("got %+v", f.Error)
+	}
+}
+
+func TestSaveTooLarge(t *testing.T) {
+	dir := t.TempDir()
+	s := New(dir)
+	// Valid JSON, so only the size cap can reject it.
+	text := "[" + strings.Repeat(" ", MaxBytes) + "]"
+	if err := s.Save(text); !isInvalid(err) {
+		t.Fatalf("Save(%d bytes): %v", len(text), err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, file)); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("file should be absent: %v", err)
+	}
+}
+
 func TestSaveRejects(t *testing.T) {
 	dir := t.TempDir()
 	s := New(dir)
-	for _, text := range []string{"{}", "not json", strings.Repeat(" ", MaxBytes+1)} {
+	for _, text := range []string{"{}", "not json", "null", " null\n"} {
 		if err := s.Save(text); !isInvalid(err) {
 			t.Fatalf("Save(%.10q): %v", text, err)
 		}

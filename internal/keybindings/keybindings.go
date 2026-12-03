@@ -106,11 +106,12 @@ func (s *Store) Ensure() (string, error) {
 func check(data []byte) *SyntaxError {
 	var items []json.RawMessage
 	err := json.Unmarshal(data, &items)
-	if err == nil {
+	// A top-level null unmarshals into a nil slice without error; it is not a list.
+	if err == nil && items != nil {
 		return nil
 	}
 	var syn *json.SyntaxError
-	if errors.As(err, &syn) {
+	if err != nil && errors.As(err, &syn) {
 		// Offset counts the bytes read, so the offending byte is the one
 		// before it; at the end of input there is none, and the position is
 		// just past the last byte.
