@@ -1038,6 +1038,7 @@ const vi = {
           `${isMac ? '⌘⇧P' : 'Ctrl+Shift+P'}: chèn lệnh đã lưu, ${isMac ? '⌘⇧K' : 'Ctrl+Shift+K'}: lưu đoạn đang chọn thành lệnh`,
           '⌘C / ⌘V: copy, dán',
           'Ctrl+Shift+C / V hoặc chuột phải ngoài macOS',
+          `${isMac ? '⌥' : 'Shift'} + kéo: bôi đen chữ khi một chương trình đang dùng chuột (tmux, vim, htop)`,
         ],
         runs: ['Shell đăng nhập của user (giống ssh)'],
       },
@@ -1445,6 +1446,10 @@ const vi = {
     show: 'Xem',
     newer: (v: string, cur: string) => `Davish ${v} đã có (bạn đang dùng ${cur}).`,
     upToDate: (cur: string) => `Bạn đang dùng bản mới nhất (${cur}).`,
+    move: (from: string, to: string) =>
+      `Davish sẽ chuyển sang ${to}, cài cho riêng bạn, để từ nay tự cập nhật được. Bản ở ${from} sau đó được gỡ: Windows hỏi quyền một lần. Danh sách server, khóa và cài đặt giữ nguyên.`,
+    readyMove: (v: string) =>
+      `Đã tải Davish ${v}. Khởi động lại sẽ chạy bộ cài: chuyển Davish và hỏi Windows quyền gỡ bản cũ.`,
     unsigned: 'Bản này chưa được ký để tự cập nhật; mở trang phát hành để tải.',
     downloading: (pct: number) => `Đang tải và kiểm tra chữ ký… ${pct}%`,
     ready: (v: string) =>
@@ -1747,6 +1752,40 @@ const vi = {
     puttySkips: {
       protocol: 'Không phải SSH (Telnet, serial, raw hoặc rlogin)',
       noHost: 'Không có tên host',
+    },
+    tabTabby: 'Tabby',
+    tabVoltius: 'Voltius',
+    tabbyLead:
+      'Các profile đã lưu trong Tabby; group của Tabby thành group. Davish chỉ đọc file: mật khẩu Tabby đã lưu vẫn nằm trong keychain của bạn.',
+    tabbyNotFound:
+      'Không thấy config.yaml của Tabby: hãy chọn file đó (Tabby bản portable để nó trong data/ cạnh ứng dụng).',
+    tabbyEmpty: 'File này không có profile SSH nào.',
+    tabbyChooseTitle: 'Chọn config.yaml của Tabby',
+    voltiusLead:
+      'File xuất từ Voltius (Settings → Import/Export → Export, JSON). Thư mục thành group. Bản xuất thường chứa mật khẩu và khóa ở dạng văn bản thuần: xóa file khi xong, hoặc xuất bản có mã hóa.',
+    voltiusNoFile: 'Chưa chọn file xuất',
+    voltiusChooseTitle: 'Chọn file xuất của Voltius',
+    voltiusEmpty: 'Không có kết nối SSH nào trong file xuất này.',
+    voltiusPassphrase: 'File xuất này được mã hóa. Passphrase của nó:',
+    voltiusOpen: 'Mở',
+    appNotes: {
+      password: 'Mật khẩu của nó không được nhập: sẽ hỏi khi kết nối.',
+      keyInApp: (app: string) =>
+        `Khóa của nó nằm lại trong ${app}: Davish thử SSH agent và các khóa trong ~/.ssh.`,
+      keyMissing: 'Không thấy file khóa nó chỉ tới: chọn file khác trong Sửa server.',
+      moreKeys: 'Chỉ dùng file khóa đầu tiên của nó.',
+      proxy: 'Proxy của nó không được nhập: đặt jump host trong Sửa server nếu cần.',
+      tunnel: 'Chuyển tiếp cổng của nó không được nhập: mở trong Cổng.',
+      knock: 'Port knocking của nó không được nhập.',
+      netbird: 'Đăng nhập NetBird của nó không được nhập.',
+      jumpMissing:
+        'Không tìm thấy jump host của nó: nó kết nối trực tiếp cho tới khi bạn đặt jump host trong Sửa server.',
+    },
+    appSkips: {
+      protocol: 'Không phải SSH',
+      noHost: 'Không có tên host',
+      badHost: (v: string) => `Davish không dùng được “${v}” làm tên host`,
+      badUser: (v: string) => `Davish không dùng được “${v}” làm tên user`,
     },
     ansibleLead:
       'Inventory dạng INI (ví dụ /etc/ansible/hosts). Davish chỉ đọc file: group chỉ để chọn cho nhanh, không được lưu; mật khẩu trong file không bao giờ được đọc. Host dùng template ({{ }}), giá trị Vault hoặc kết nối không phải SSH được bỏ qua.',
@@ -3767,6 +3806,13 @@ const vi = {
       'Sau khi đổi, key không đăng nhập được nên Davish đã hoàn tác. Nếu đăng nhập mật khẩu vẫn đang tắt, hãy xóa /etc/ssh/sshd_config.d/00-davish-no-password.conf rồi reload sshd.',
     INVENTORY_YAML_UNSUPPORTED:
       'Inventory này là YAML (hoặc JSON). Hiện Davish chỉ đọc inventory dạng INI.',
+    IMPORT_CONFIG_ENCRYPTED:
+      'Tabby mã hóa config này bằng vault của nó. Hãy tắt mã hóa config trong phần Vault của Tabby rồi nhập lại.',
+    IMPORT_CONFIG_OLD:
+      'Config Tabby này từ phiên bản cũ. Hãy mở nó một lần trong Tabby bản hiện tại, rồi nhập.',
+    IMPORT_FORMAT_UNKNOWN: 'Davish không nhập được file này ở đây.',
+    IMPORT_PASSPHRASE_NEEDED: 'File xuất này được mã hóa: hãy nhập passphrase.',
+    IMPORT_PASSPHRASE_WRONG: 'Sai passphrase, hoặc file bị hỏng.',
     INVENTORY_SCRIPT_UNSUPPORTED:
       'Inventory này là một script. Davish không chạy nó; hãy chọn file inventory dạng INI.',
     UPDATE_DOWNLOAD_FAILED:

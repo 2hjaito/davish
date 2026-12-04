@@ -141,8 +141,18 @@ func (im *importer) hopHost(hop Hop) Host {
 }
 
 func (im *importer) save(h Host, jumpID string) (string, error) {
+	if h.User == "" {
+		// Like ssh: no user means the local one (PuTTY and FinalShell
+		// sessions often name none).
+		h.User = im.user
+	}
+	name := h.Alias
+	if h.Name != "" {
+		name = h.Name
+	}
 	srv := store.Server{
-		Name:         h.Alias,
+		Name:         name,
+		Group:        h.Group,
 		Host:         h.HostName,
 		Port:         h.Port,
 		User:         h.User,
@@ -152,6 +162,8 @@ func (im *importer) save(h Host, jumpID string) (string, error) {
 	}
 	if h.IdentityFile != "" {
 		srv.Auth, srv.KeyPath = store.AuthKey, h.IdentityFile
+	} else if h.AskPassword {
+		srv.Auth = store.AuthPassword
 	}
 	saved, err := im.saver.Save(im.ctx, srv)
 	if err != nil {

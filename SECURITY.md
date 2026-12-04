@@ -15,7 +15,7 @@ Only the latest release is supported.
 - **`sudo` passwords** are never saved. When a command needs root and `sudo` asks for a password, Davish asks for it once per server and session and keeps it in memory only: never on disk, in the keychain, in a log or in the command log. It hands the password to `sudo` on its standard input, never on the command line. It is forgotten after 15 minutes unused (5 minutes, 1 hour or the whole session, in Settings → Security), when you disconnect or the connection drops, when the app locks, or when you choose "Forget sudo password". You can always run the command in a terminal yourself and type the password there instead, and Settings → Security → Type sudo passwords in Davish turns the prompt off altogether: Davish then only uses root or `sudo` without a password, and offers the terminal for the rest.
 - **The lock password** is hashed with argon2id; only the hash is kept, in the keychain.
 - Removing a server also removes its secrets from the keychain.
-- **Importing from ~/.ssh/config, an Ansible inventory or PuTTY** only reads them. From PuTTY, Davish reads a session's host, user, port, key path, proxy method and port forwardings, never its proxy password, and never writes to PuTTY's settings.
+- **Importing from ~/.ssh/config, an Ansible inventory, PuTTY, Tabby or Voltius** only reads them. From PuTTY, Davish reads a session's host, user, port, key path, proxy method and port forwardings, never its proxy password, and never writes to PuTTY's settings. From Tabby, Davish reads config.yaml and never the passwords Tabby keeps in the keychain. From Voltius, it reads an exported file; an encrypted one is decrypted in memory with the passphrase the user types, which is not kept, and only host details are read out: the passwords and keys in the file are never decoded into a field, kept or used.
 - **Saved commands** are kept in plain text in Davish's settings on your computer. When one looks like it holds a password, token or key, Davish warns you before you save it; leave the secret out and type it when you run the command.
 
 ## What Davish runs on your server
@@ -44,7 +44,7 @@ The Ollama app talks to Ollama's API through your existing SSH connection, a for
 ## Network and telemetry
 
 - No telemetry, analytics or crash reporting.
-- Besides your servers, Davish talks to one place: the GitHub Releases API, to check for updates. Updates are verified against a signature before they are installed.
+- Besides your servers, Davish talks to one place: the GitHub Releases API, to check for updates. Updates are verified against a signature before they are installed. On Windows, a copy an older installer put in Program Files updates by running the new `setup.exe`, checked the same way; it installs Davish for the current user and uninstalls the old copy with that copy's own uninstaller, after Windows asks for permission.
 
 ## Out of scope
 

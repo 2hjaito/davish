@@ -176,6 +176,15 @@ func swap(target, fresh string) error {
 	return nil
 }
 
+// start runs name without waiting for it.
+func start(name string, args ...string) error {
+	cmd := exec.Command(name, args...) //nolint:gosec // our own verified download
+	if err := cmd.Start(); err != nil {
+		return err
+	}
+	return cmd.Process.Release()
+}
+
 // launch starts the new app without waiting for it.
 func launch(goos, target string) error {
 	var cmd *exec.Cmd

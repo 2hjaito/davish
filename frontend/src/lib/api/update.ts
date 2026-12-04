@@ -18,6 +18,8 @@ export interface UpdateStatus {
   current: string
   latest?: Release
   available: boolean
+  /** Windows: the update moves Davish out of a folder it cannot write to (ADR 0040). */
+  move?: { from: string; to: string }
 }
 
 export interface UpdateProgress {

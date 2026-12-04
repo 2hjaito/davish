@@ -69,7 +69,7 @@ Không cài gì lên server.
 - [Ổ đĩa](FEATURES.vi.md#ổ-đĩa): nặng ở đâu dạng cây, phần chưa đo được và lý do, xóa và dọn dẹp
 - [An ninh](FEATURES.vi.md#an-ninh): đăng nhập sai theo giờ và theo IP, user bị nhắm, phiên đang mở, ufw, fail2ban
 - [Khóa SSH](FEATURES.vi.md#khóa-ssh): authorized_keys, deploy key, key trên máy
-- [~/.ssh/config, Ansible và ProxyJump](FEATURES.vi.md#sshconfig-ansible-và-proxyjump): nhập host từ ssh config, inventory INI hoặc PuTTY, kết nối qua bastion
+- [~/.ssh/config, Ansible và ProxyJump](FEATURES.vi.md#sshconfig-ansible-và-proxyjump): nhập host từ ssh config, inventory INI, PuTTY, Tabby hoặc Voltius, kết nối qua bastion
 
 **Desktop**
 
@@ -106,7 +106,7 @@ sudo apt install ./Davish-…-linux-amd64.deb   # Debian, Ubuntu (tải file .de
 ```
 
 - **macOS 12 trở lên.** Mở `Davish-…-macos-universal.pkg` để cài vào Applications. App chưa được ký nên macOS sẽ chặn lần đầu: bấm **Done**, mở **Cài đặt hệ thống → Quyền riêng tư & Bảo mật**, bấm **Vẫn mở** ở dòng nhắc tới Davish (làm lại cho `Davish.app` nếu bị chặn). Hoặc chạy `xattr -dr com.apple.quarantine` trên file đó.
-- **Windows 10 trở lên.** Chạy `Davish-…-windows-amd64-setup.exe`, hoặc `Davish-…-windows-arm64-setup.exe` trên máy ARM (Snapdragon); bộ cài tự cài WebView2 runtime nếu máy chưa có. SmartScreen có thể cảnh báo nhà phát hành không xác định: chọn **More info** → **Run anyway**.
+- **Windows 10 trở lên.** Chạy `Davish-…-windows-amd64-setup.exe`, hoặc `Davish-…-windows-arm64-setup.exe` trên máy ARM (Snapdragon); bộ cài đặt Davish cho riêng bạn vào `%LOCALAPPDATA%\Programs\Davish`, không cần quyền admin, nhờ vậy app tự cập nhật được, và tự cài WebView2 runtime nếu máy chưa có. SmartScreen có thể cảnh báo nhà phát hành không xác định: chọn **More info** → **Run anyway**.
 - **Linux** có GTK 3 và WebKitGTK 4.1. Cửa sổ được vẽ bằng GPU, đúng mặc định của WebKitGTK, trừ driver NVIDIA độc quyền: ở đó GPU vẫn tắt cho tới khi được thử. Muốn thử thì chạy Davish với `DAVISH_WEBVIEW_GPU=always` (Davish sẽ đặt `WEBKIT_DISABLE_DMABUF_RENDERER=1`, cách sửa quen thuộc cho lỗi cửa sổ trắng, trừ khi bạn tự đặt) rồi báo kết quả ở [#185](https://github.com/2hjaito/davish/issues/185). Máy nào bị cửa sổ trắng hoặc nháy thì chạy với `DAVISH_WEBVIEW_GPU=never`; log của app (`~/.cache/davish/logs`) có dòng `linux webview gpu` ghi chế độ đã chọn và lý do.
 
 ### Server cần gì

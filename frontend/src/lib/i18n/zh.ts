@@ -1018,6 +1018,7 @@ const zh = {
           `${isMac ? '⌘⇧P' : 'Ctrl+Shift+P'}：插入已保存的命令，${isMac ? '⌘⇧K' : 'Ctrl+Shift+K'}：将所选内容存为命令`,
           '⌘C / ⌘V：复制、粘贴',
           'macOS 以外用 Ctrl+Shift+C / V 或右键',
+          `${isMac ? '⌥' : 'Shift'} + 拖动：程序在用鼠标时（tmux、vim、htop）也能选中文字`,
         ],
         runs: ['用户的登录 shell（和 ssh 一样）'],
       },
@@ -1419,6 +1420,10 @@ const zh = {
     show: '查看',
     newer: (v: string, cur: string) => `Davish ${v} 已发布（你在用 ${cur}）。`,
     upToDate: (cur: string) => `你在用最新版本（${cur}）。`,
+    move: (from: string, to: string) =>
+      `Davish 将移到 ${to}，仅为你安装，以后即可自动更新。随后会卸载 ${from} 中的旧副本：Windows 会请求一次权限。你的服务器、密钥和设置都会保留。`,
+    readyMove: (v: string) =>
+      `Davish ${v} 已下载。重启将运行安装程序：移动 Davish，并请求 Windows 权限卸载旧副本。`,
     unsigned: '这个版本没有自动更新所需的签名；请打开发布页面下载。',
     downloading: (pct: number) => `正在下载并校验签名… ${pct}%`,
     ready: (v: string) => `Davish ${v} 已安装。重启后生效；当前的 SSH 会话会关闭。`,
@@ -1709,6 +1714,39 @@ const zh = {
       keyMissing: '找不到其指定的密钥文件：请在“编辑服务器”中另选一个。',
     },
     puttySkips: { protocol: '不是 SSH（Telnet、串口、raw 或 rlogin）', noHost: '没有主机名' },
+    tabTabby: 'Tabby',
+    tabVoltius: 'Voltius',
+    tabbyLead:
+      'Tabby 中保存的配置；其分组会成为分组。Davish 只读取该文件：Tabby 保存的密码仍留在你的钥匙串中。',
+    tabbyNotFound:
+      '找不到 Tabby 的 config.yaml：请手动选择（便携版 Tabby 会把它放在应用旁的 data/ 中）。',
+    tabbyEmpty: '此文件中没有 SSH 配置。',
+    tabbyChooseTitle: '选择 Tabby 的 config.yaml',
+    voltiusLead:
+      '从 Voltius 导出的文件（Settings → Import/Export → Export，JSON）。文件夹会成为分组。普通导出以明文保存密码和密钥：用完请删除，或改用加密导出。',
+    voltiusNoFile: '尚未选择导出文件',
+    voltiusChooseTitle: '选择 Voltius 导出文件',
+    voltiusEmpty: '此导出中没有 SSH 连接。',
+    voltiusPassphrase: '此导出已加密。其口令：',
+    voltiusOpen: '打开',
+    appNotes: {
+      password: '不导入其密码：连接时会询问。',
+      keyInApp: (app: string) =>
+        `其密钥仍保留在 ${app} 中：Davish 会尝试你的 SSH agent 和 ~/.ssh 中的密钥。`,
+      keyMissing: '找不到其指定的密钥文件：请在“编辑服务器”中另选一个。',
+      moreKeys: '只使用其第一个密钥文件。',
+      proxy: '不导入其代理：如需跳板机，请在“编辑服务器”中设置。',
+      tunnel: '不导入其端口转发：请在“端口”中打开。',
+      knock: '不导入其端口敲门设置。',
+      netbird: '不导入其 NetBird 登录。',
+      jumpMissing: '找不到其跳板机：在“编辑服务器”中设置之前，将直接连接。',
+    },
+    appSkips: {
+      protocol: '不是 SSH',
+      noHost: '没有主机名',
+      badHost: (v: string) => `Davish 无法将“${v}”用作主机名`,
+      badUser: (v: string) => `Davish 无法将“${v}”用作用户名`,
+    },
     ansibleLead:
       'INI 格式的 inventory（例如 /etc/ansible/hosts）。Davish 只读取该文件：分组仅用于选择，不会保存；文件中的密码从不读取。使用模板（{{ }}）、Vault 值或非 SSH 连接的主机会被跳过。',
     noFile: '尚未选择 inventory',
@@ -3668,6 +3706,12 @@ const zh = {
       '更改后密钥无法登录，Davish 已撤销。如果密码登录仍是关闭的，请删除 /etc/ssh/sshd_config.d/00-davish-no-password.conf 并重新加载 sshd。',
     INVENTORY_YAML_UNSUPPORTED:
       '此 inventory 为 YAML（或 JSON）格式。Davish 目前只读取 INI 格式的 inventory。',
+    IMPORT_CONFIG_ENCRYPTED:
+      'Tabby 用其保险库加密了此配置。请在 Tabby 的保险库设置中关闭配置加密后再导入。',
+    IMPORT_CONFIG_OLD: '此 Tabby 配置来自旧版本。请先在当前版本的 Tabby 中打开一次，然后再导入。',
+    IMPORT_FORMAT_UNKNOWN: 'Davish 无法在此导入该文件。',
+    IMPORT_PASSPHRASE_NEEDED: '此导出已加密：请输入其口令。',
+    IMPORT_PASSPHRASE_WRONG: '口令错误，或文件已损坏。',
     INVENTORY_SCRIPT_UNSUPPORTED:
       '此 inventory 是一个脚本。Davish 不会运行它；请选择 INI 格式的 inventory 文件。',
     UPDATE_DOWNLOAD_FAILED:

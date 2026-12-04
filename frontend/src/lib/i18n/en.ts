@@ -1055,6 +1055,7 @@ const en = {
           `${isMac ? '⌘⇧P' : 'Ctrl+Shift+P'}: insert a saved command, ${isMac ? '⌘⇧K' : 'Ctrl+Shift+K'}: save the selection as a command`,
           '⌘C / ⌘V: copy, paste',
           'Ctrl+Shift+C / V or right-click outside macOS',
+          `${isMac ? '⌥' : 'Shift'} + drag: select text while a program uses the mouse (tmux, vim, htop)`,
         ],
         runs: ['The user’s login shell (like ssh)'],
       },
@@ -1465,6 +1466,10 @@ const en = {
     show: 'Show',
     newer: (v: string, cur: string) => `Davish ${v} is out (you have ${cur}).`,
     upToDate: (cur: string) => `You have the latest version (${cur}).`,
+    move: (from: string, to: string) =>
+      `Davish moves to ${to}, installed for you only, so it can update itself from now on. The copy in ${from} is then uninstalled: Windows asks for permission once. Your servers, keys and settings stay.`,
+    readyMove: (v: string) =>
+      `Davish ${v} is downloaded. Restart runs its installer, which moves Davish and asks Windows for permission to remove the old copy.`,
     unsigned: 'This release is not signed for self-update; open the release page to download it.',
     downloading: (pct: number) => `Downloading and checking the signature… ${pct}%`,
     ready: (v: string) =>
@@ -1764,6 +1769,40 @@ const en = {
       keyMissing: 'The key file it names is not there: pick another in Edit server.',
     },
     puttySkips: { protocol: 'Not SSH (Telnet, serial, raw or rlogin)', noHost: 'No host name' },
+    tabTabby: 'Tabby',
+    tabVoltius: 'Voltius',
+    tabbyLead:
+      'Profiles saved in Tabby; its groups become groups. Davish only reads the file: passwords Tabby saved stay in your keychain.',
+    tabbyNotFound:
+      'Tabby’s config.yaml was not found: choose it (a portable Tabby keeps it in data/ next to the app).',
+    tabbyEmpty: 'No SSH profiles in this file.',
+    tabbyChooseTitle: 'Choose Tabby’s config.yaml',
+    voltiusLead:
+      'A file exported from Voltius (Settings → Import/Export → Export, JSON). Folders become groups. A plain export holds your passwords and keys in clear text: delete it when you are done, or export it encrypted.',
+    voltiusNoFile: 'No export chosen',
+    voltiusChooseTitle: 'Choose a Voltius export',
+    voltiusEmpty: 'No SSH connections in this export.',
+    voltiusPassphrase: 'This export is encrypted. Its passphrase:',
+    voltiusOpen: 'Open',
+    appNotes: {
+      password: 'Its password is not imported: asked when it connects.',
+      keyInApp: (app: string) =>
+        `Its key stays in ${app}: Davish tries your SSH agent and ~/.ssh keys.`,
+      keyMissing: 'The key file it names is not there: pick another in Edit server.',
+      moreKeys: 'Only its first key file is used.',
+      proxy: 'Its proxy is not imported: set a jump host in Edit server if it needs one.',
+      tunnel: 'Its port forwardings are not imported: open them in Ports.',
+      knock: 'Its port knocking is not imported.',
+      netbird: 'Its NetBird login is not imported.',
+      jumpMissing:
+        'Its jump host could not be found: it connects directly until you set one in Edit server.',
+    },
+    appSkips: {
+      protocol: 'Not SSH',
+      noHost: 'No host name',
+      badHost: (v: string) => `Davish cannot use “${v}” as a host name`,
+      badUser: (v: string) => `Davish cannot use “${v}” as a user name`,
+    },
     ansibleLead:
       'An INI inventory (such as /etc/ansible/hosts). Davish only reads the file: groups help you choose and are not saved, and passwords in it are never read. Hosts with templates ({{ }}), Vault values or a non-SSH connection are skipped.',
     noFile: 'No inventory chosen',
@@ -3804,6 +3843,13 @@ const en = {
       'After the change the key could not log in, so Davish undid it. If password login is still off, remove /etc/ssh/sshd_config.d/00-davish-no-password.conf and reload sshd.',
     INVENTORY_YAML_UNSUPPORTED:
       'This inventory is YAML (or JSON). Davish only reads INI inventories for now.',
+    IMPORT_CONFIG_ENCRYPTED:
+      'Tabby encrypts this config with its vault. Turn off config encryption in Tabby’s Vault settings to import it.',
+    IMPORT_CONFIG_OLD:
+      'This Tabby config is from an old version. Open it once in a current Tabby, then import it.',
+    IMPORT_FORMAT_UNKNOWN: 'This is not a file Davish can import here.',
+    IMPORT_PASSPHRASE_NEEDED: 'This export is encrypted: type its passphrase.',
+    IMPORT_PASSPHRASE_WRONG: 'Wrong passphrase, or the file is damaged.',
     INVENTORY_SCRIPT_UNSUPPORTED:
       'This inventory is a script. Davish does not run it; choose an INI inventory file.',
     UPDATE_DOWNLOAD_FAILED:

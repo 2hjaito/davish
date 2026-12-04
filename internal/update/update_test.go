@@ -454,3 +454,144 @@ func TestAssetSuffixFollowsTheArchitecture(t *testing.T) {
 		}
 	}
 }
+
+// releaseWith serves one release holding files, all in a checksum list
+// signed by priv.
+func releaseWith(t *testing.T, version string, files map[string][]byte, priv ed25519.PrivateKey) *httptest.Server {
+	t.Helper()
+	var sums strings.Builder
+	for name, body := range files {
+		sum := sha256.Sum256(body)
+		sums.WriteString(hex.EncodeToString(sum[:]) + "  " + name + "\n")
+	}
+	all := map[string][]byte{sumsName: []byte(sums.String())}
+	all[sigName] = []byte(base64.StdEncoding.EncodeToString(ed25519.Sign(priv, all[sumsName])))
+	for k, v := range files {
+		all[k] = v
+	}
+	mux := http.NewServeMux()
+	var srv *httptest.Server
+	mux.HandleFunc("/repos/o/r/releases/latest", func(w http.ResponseWriter, _ *http.Request) {
+		var assets []map[string]any
+		for name, body := range all {
+			assets = append(assets, map[string]any{"name": name, "browser_download_url": srv.URL + "/a/" + name, "url": srv.URL + "/api/" + name, "size": len(body)})
+		}
+		json.NewEncoder(w).Encode(map[string]any{"tag_name": "v" + version, "html_url": srv.URL + "/page", "assets": assets}) //nolint:errcheck,gosec // test server
+	})
+	for name, body := range all {
+		mux.HandleFunc("/a/"+name, func(w http.ResponseWriter, _ *http.Request) { w.Write(body) }) //nolint:errcheck,gosec // test server
+	}
+	srv = httptest.NewServer(mux)
+	t.Cleanup(srv.Close)
+	return srv
+}
+
+// An app an older installer put in Program Files cannot write beside
+// itself: the update downloads the new installer, says where Davish moves,
+// and Restart runs the installer to do it (ADR 0040, #409).
+func TestWindowsUpdateInAFolderItCannotWriteRunsTheInstaller(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("a read-only folder does not stop writes on Windows; the installer job tests this there")
+	}
+	pub, priv, _ := ed25519.GenerateKey(rand.Reader)
+	setup := []byte("MZ installer")
+	srv := releaseWith(t, "1.2.0", map[string][]byte{
+		"Davish-v1.2.0-windows-amd64.zip":       zipOf(t, map[string]string{"Davish.exe": "new"}, nil),
+		"Davish-v1.2.0-windows-amd64-setup.exe": setup,
+		"Davish-v1.2.0-windows-arm64-setup.exe": []byte("other arch"),
+	}, priv)
+	dir := filepath.Join(t.TempDir(), "Program Files", "Davish")
+	os.MkdirAll(dir, 0o755) //nolint:errcheck,gosec
+	exe := filepath.Join(dir, "Davish.exe")
+	os.WriteFile(exe, []byte("old"), 0o755)    //nolint:errcheck,gosec
+	os.Chmod(dir, 0o555)                       //nolint:errcheck,gosec
+	t.Cleanup(func() { os.Chmod(dir, 0o755) }) //nolint:errcheck,gosec
+
+	var ran []string
+	s := New("1.1.0", &progress{}, slog.New(slog.NewTextHandler(io.Discard, nil)), Options{
+		API: srv.URL, Repo: "o/r", GOOS: "windows", GOARCH: "amd64", Retry: []time.Duration{time.Millisecond},
+		PublicKey: base64.StdEncoding.EncodeToString(pub), LocalAppData: `C:\Users\me\AppData\Local`,
+		Executable: func() (string, error) { return exe, nil },
+		Start:      func(name string, args ...string) error { ran = append([]string{name}, args...); return nil },
+	})
+	resolved, _ := filepath.EvalSymlinks(dir)
+	st, err := s.Check(context.Background())
+	if err != nil || st.Move == nil || st.Move.From != resolved || st.Move.To != filepath.Join(`C:\Users\me\AppData\Local`, "Programs", "Davish") {
+		t.Fatalf("check = %+v, %v", st.Move, err)
+	}
+	if err := s.Install(context.Background(), "1.2.0"); err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := os.ReadFile(exe); string(b) != "old" { //nolint:gosec // test temp dir
+		t.Errorf("the app was changed in place: %q", b)
+	}
+	if err := s.Restart(); err != nil {
+		t.Fatal(err)
+	}
+	if len(ran) != 3 || filepath.Base(ran[0]) != "Davish-v1.2.0-windows-amd64-setup.exe" || ran[1] != "/S" || ran[2] != "/UPDATE" {
+		t.Fatalf("ran %q", ran)
+	}
+	if b, _ := os.ReadFile(ran[0]); string(b) != string(setup) { //nolint:gosec // test temp dir
+		t.Errorf("installer = %q", b)
+	}
+	os.RemoveAll(filepath.Dir(ran[0])) //nolint:errcheck,gosec
+}
+
+// A writable folder (the per-user install, a portable copy) updates in
+// place as before, with no move and no installer.
+func TestWindowsUpdateInAWritableFolderSwapsInPlace(t *testing.T) {
+	pub, priv, _ := ed25519.GenerateKey(rand.Reader)
+	srv := releaseWith(t, "1.2.0", map[string][]byte{
+		"Davish-v1.2.0-windows-amd64.zip":       zipOf(t, map[string]string{"Davish.exe": "new"}, nil),
+		"Davish-v1.2.0-windows-amd64-setup.exe": []byte("MZ"),
+	}, priv)
+	exe := filepath.Join(t.TempDir(), "Davish.exe")
+	os.WriteFile(exe, []byte("old"), 0o755) //nolint:errcheck,gosec
+	started := false
+	s := New("1.1.0", &progress{}, slog.New(slog.NewTextHandler(io.Discard, nil)), Options{
+		API: srv.URL, Repo: "o/r", GOOS: "windows", GOARCH: "amd64", Retry: []time.Duration{time.Millisecond},
+		PublicKey: base64.StdEncoding.EncodeToString(pub), LocalAppData: `C:\x`,
+		Executable: func() (string, error) { return exe, nil },
+		Start:      func(string, ...string) error { started = true; return nil },
+	})
+	st, err := s.Check(context.Background())
+	if err != nil || st.Move != nil {
+		t.Fatalf("check = %+v, %v", st.Move, err)
+	}
+	if err := s.Install(context.Background(), "1.2.0"); err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := os.ReadFile(exe); string(b) != "new" { //nolint:gosec // test temp dir
+		t.Errorf("app = %q", b)
+	}
+	if started {
+		t.Error("an installer ran for a folder Davish can write to")
+	}
+}
+
+// With no installer for its architecture, an app in a folder it cannot
+// write to says so, as before.
+func TestWindowsUpdateWithoutInstallerStillSaysNoWrite(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("a read-only folder does not stop writes on Windows")
+	}
+	pub, priv, _ := ed25519.GenerateKey(rand.Reader)
+	srv := releaseWith(t, "1.2.0", map[string][]byte{
+		"Davish-v1.2.0-windows-arm64.zip":       zipOf(t, map[string]string{"Davish.exe": "new"}, nil),
+		"Davish-v1.2.0-windows-amd64-setup.exe": []byte("MZ"),
+	}, priv)
+	dir := filepath.Join(t.TempDir(), "ro")
+	os.MkdirAll(dir, 0o755) //nolint:errcheck,gosec
+	exe := filepath.Join(dir, "Davish.exe")
+	os.WriteFile(exe, []byte("old"), 0o755)    //nolint:errcheck,gosec
+	os.Chmod(dir, 0o555)                       //nolint:errcheck,gosec
+	t.Cleanup(func() { os.Chmod(dir, 0o755) }) //nolint:errcheck,gosec
+	s := New("1.1.0", &progress{}, slog.New(slog.NewTextHandler(io.Discard, nil)), Options{
+		API: srv.URL, Repo: "o/r", GOOS: "windows", GOARCH: "arm64", Retry: []time.Duration{time.Millisecond},
+		PublicKey: base64.StdEncoding.EncodeToString(pub), LocalAppData: `C:\x`,
+		Executable: func() (string, error) { return exe, nil },
+	})
+	if err := s.Install(context.Background(), "1.2.0"); code(err) != apperr.UpdateNoWrite {
+		t.Fatalf("err = %v", err)
+	}
+}

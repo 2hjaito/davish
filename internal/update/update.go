@@ -62,6 +62,11 @@ type Options struct {
 	// Retry is how long to wait before each new try of a download that
 	// failed on GitHub's side; default 3s, so two tries per link.
 	Retry []time.Duration
+	// LocalAppData is %LOCALAPPDATA% on Windows, where the installer puts
+	// Davish for the current user (ADR 0040); default from the environment.
+	LocalAppData string
+	// Start runs a program without waiting; default exec. Tests record it.
+	Start func(name string, args ...string) error
 }
 
 // Release is a published version.
@@ -75,6 +80,18 @@ type Release struct {
 	Size   int64 `json:"size"`
 
 	asset, sums, sig source
+	// setup is the Windows installer of this architecture, for an app in a
+	// folder it cannot write to (ADR 0040).
+	setup     source
+	setupSize int64
+}
+
+// Move is how an update moves Davish on Windows: an older installer put it
+// in Program Files, where it cannot write. The new installer installs it
+// in To for this user and uninstalls the copy in From (ADR 0040).
+type Move struct {
+	From string `json:"from"`
+	To   string `json:"to"`
 }
 
 // source is where a release file downloads from: its github.com link, and
@@ -88,6 +105,9 @@ type Status struct {
 	Current   string   `json:"current"`
 	Latest    *Release `json:"latest,omitempty"`
 	Available bool     `json:"available"`
+	// Move is set when installing it moves Davish, for the dialog to say
+	// which folder is uninstalled before the user agrees.
+	Move *Move `json:"move,omitempty"`
 }
 
 // Progress is the update:progress payload.
@@ -106,8 +126,10 @@ type Service struct {
 
 	// mu keeps one install at a time and guards ready.
 	mu sync.Mutex
-	// ready is the path of the swapped-in app, waiting for Restart.
-	ready string
+	// ready is the path of the swapped-in app, waiting for Restart, or of
+	// the downloaded installer when viaSetup is set.
+	ready    string
+	viaSetup bool
 }
 
 // New creates the service for the running version (from wails.json).
@@ -136,6 +158,12 @@ func New(current string, emit Emitter, log *slog.Logger, opts Options) *Service 
 	if opts.Retry == nil {
 		opts.Retry = []time.Duration{3 * time.Second}
 	}
+	if opts.LocalAppData == "" {
+		opts.LocalAppData = os.Getenv("LOCALAPPDATA")
+	}
+	if opts.Start == nil {
+		opts.Start = start
+	}
 	opts.Dev = opts.Dev || devBuild
 	key, _ := base64.StdEncoding.DecodeString(opts.PublicKey)
 	return &Service{current: current, opts: opts, pub: ed25519.PublicKey(key), emit: emit, log: log}
@@ -153,7 +181,34 @@ func (s *Service) Check(ctx context.Context) (Status, error) {
 	}
 	st.Latest = rel
 	st.Available = Newer(rel.Version, s.current)
+	if st.Available {
+		st.Move = s.move(rel)
+	}
 	return st, nil
+}
+
+// move says where Davish goes when it cannot update in place: on Windows,
+// in a folder it cannot write to, when the release has an installer.
+func (s *Service) move(rel *Release) *Move {
+	if s.opts.GOOS != "windows" || rel.setup.url == "" || s.opts.LocalAppData == "" {
+		return nil
+	}
+	target, err := s.target()
+	if err != nil || writable(filepath.Dir(target)) {
+		return nil
+	}
+	return &Move{From: filepath.Dir(target), To: filepath.Join(s.opts.LocalAppData, "Programs", "Davish")}
+}
+
+// writable reports whether a file can be created in dir.
+func writable(dir string) bool {
+	f, err := os.CreateTemp(dir, ".davish-write-")
+	if err != nil {
+		return false
+	}
+	f.Close()           //nolint:errcheck,gosec // only a probe
+	os.Remove(f.Name()) //nolint:errcheck,gosec // only a probe
+	return true
 }
 
 func (s *Service) latest(ctx context.Context) (*Release, error) {
@@ -187,6 +242,7 @@ func (s *Service) latest(ctx context.Context) (*Release, error) {
 	}
 	rel := &Release{Version: strings.TrimPrefix(r.TagName, "v"), Notes: r.Body, URL: r.HTMLURL}
 	suffix := assetSuffix(s.opts.GOOS, s.opts.GOARCH)
+	setup := setupSuffix(s.opts.GOOS, s.opts.GOARCH)
 	for _, a := range r.Assets {
 		src := source{url: a.URL, api: a.API}
 		switch {
@@ -196,6 +252,8 @@ func (s *Service) latest(ctx context.Context) (*Release, error) {
 			rel.sig = src
 		case strings.HasSuffix(a.Name, suffix) && strings.HasPrefix(a.Name, "Davish-"):
 			rel.asset, rel.Size = src, a.Size
+		case setup != "" && strings.HasSuffix(a.Name, setup) && strings.HasPrefix(a.Name, "Davish-"):
+			rel.setup, rel.setupSize = src, a.Size
 		}
 	}
 	rel.Signed = rel.sums.url != "" && rel.sig.url != "" && rel.asset.url != ""
@@ -216,6 +274,17 @@ func assetSuffix(goos, goarch string) string {
 		return "-windows-amd64.zip"
 	}
 	return "-linux-amd64.tar.gz"
+}
+
+// setupSuffix names the Windows installer of an architecture; "" elsewhere.
+func setupSuffix(goos, goarch string) string {
+	if goos != "windows" {
+		return ""
+	}
+	if goarch == "arm64" {
+		return "-windows-arm64-setup.exe"
+	}
+	return "-windows-amd64-setup.exe"
 }
 
 // Newer reports whether version a is above b ("1.10.0" > "1.9.2").
@@ -290,6 +359,9 @@ func (s *Service) install(ctx context.Context, version string) error {
 		s.log.Warn("update signature rejected", "version", rel.Version)
 		return apperr.New(apperr.UpdateBadSignature, "checksum list signature does not verify")
 	}
+	if mv := s.move(rel); mv != nil {
+		return s.installSetup(ctx, rel, sums, mv)
+	}
 	assetName := rel.asset.url[strings.LastIndex(rel.asset.url, "/")+1:]
 	want := checksum(sums, assetName)
 	if want == "" {
@@ -326,8 +398,35 @@ func (s *Service) install(ctx context.Context, version string) error {
 	if err := swap(target, fresh); err != nil {
 		return apperr.Wrap(apperr.UpdateNoWrite, "cannot replace the app", err)
 	}
-	s.ready = target
+	s.ready, s.viaSetup = target, false
+	if s.opts.GOOS == "windows" {
+		// An install by the per-user installer: Windows Settings shows this version.
+		setInstalledVersion(target, rel.Version, s.log)
+	}
 	s.log.Info("update installed", "from", s.current, "to", rel.Version)
+	return nil
+}
+
+// installSetup downloads the release's Windows installer for Restart to
+// run: the app sits in a folder it cannot write to (ADR 0040).
+func (s *Service) installSetup(ctx context.Context, rel *Release, sums []byte, mv *Move) error {
+	name := rel.setup.url[strings.LastIndex(rel.setup.url, "/")+1:]
+	want := checksum(sums, name)
+	if want == "" {
+		return apperr.New(apperr.UpdateBadSignature, "the installer is not in the signed checksum list")
+	}
+	// The user's temp folder: the app's own folder is the one it cannot write.
+	stage, err := os.MkdirTemp("", "davish-setup-")
+	if err != nil {
+		return apperr.Wrap(apperr.UpdateNoWrite, "cannot write the installer", err)
+	}
+	path := filepath.Join(stage, name)
+	if err := s.download(ctx, rel.setup, path, rel.setupSize, want); err != nil {
+		os.RemoveAll(stage) //nolint:errcheck,gosec // best effort
+		return err
+	}
+	s.ready, s.viaSetup = path, true
+	s.log.Info("update installer ready", "from", s.current, "to", rel.Version, "move_from", mv.From, "move_to", mv.To)
 	return nil
 }
 
@@ -511,10 +610,18 @@ func (s *Service) Ready() bool {
 // Restart starts the new app; the caller quits right after.
 func (s *Service) Restart() error {
 	s.mu.Lock()
-	target := s.ready
+	target, viaSetup := s.ready, s.viaSetup
 	s.mu.Unlock()
 	if target == "" {
 		return apperr.New(apperr.InvalidInput, "no update is waiting")
+	}
+	if viaSetup {
+		// The installer waits for this app to quit, moves Davish, uninstalls
+		// the old copy and starts the new one (build/windows/installer).
+		if err := s.opts.Start(target, "/S", "/UPDATE"); err != nil {
+			return fmt.Errorf("start the installer: %w", err)
+		}
+		return nil
 	}
 	if err := launch(s.opts.GOOS, target); err != nil {
 		return fmt.Errorf("start the new version: %w", err)
@@ -549,6 +656,9 @@ func Cleanup(goos string, exe func() (string, error)) {
 	}
 	os.RemoveAll(target + ".old") //nolint:errcheck,gosec // best effort
 	stages, _ := filepath.Glob(filepath.Join(filepath.Dir(target), ".davish-update-*"))
+	// Installers an update downloaded on Windows (ADR 0040).
+	setups, _ := filepath.Glob(filepath.Join(os.TempDir(), "davish-setup-*"))
+	stages = append(stages, setups...)
 	for _, d := range stages {
 		if fi, err := os.Stat(d); err == nil && fi.IsDir() && time.Since(fi.ModTime()) > staleStage {
 			os.RemoveAll(d) //nolint:errcheck,gosec // best effort

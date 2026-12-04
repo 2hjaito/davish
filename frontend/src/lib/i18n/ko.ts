@@ -1057,6 +1057,7 @@ const ko = {
           `${isMac ? '⌘⇧P' : 'Ctrl+Shift+P'}: 저장된 명령 삽입, ${isMac ? '⌘⇧K' : 'Ctrl+Shift+K'}: 선택 영역을 명령으로 저장`,
           '⌘C / ⌘V: 복사, 붙여넣기',
           'macOS 외에는 Ctrl+Shift+C / V 또는 오른쪽 클릭',
+          `${isMac ? '⌥' : 'Shift'} + 드래그: 프로그램이 마우스를 쓰는 중에도 텍스트 선택 (tmux, vim, htop)`,
         ],
         runs: ['사용자의 로그인 셸(ssh와 동일)'],
       },
@@ -1467,6 +1468,10 @@ const ko = {
     show: '보기',
     newer: (v: string, cur: string) => `Davish ${v} 버전이 나왔습니다(현재 ${cur}).`,
     upToDate: (cur: string) => `최신 버전(${cur})을 사용 중입니다.`,
+    move: (from: string, to: string) =>
+      `Davish가 ${to}(으)로 옮겨져 사용자 전용으로 설치되며, 이후로는 스스로 업데이트할 수 있습니다. 그다음 ${from}의 이전 사본이 제거되며 Windows가 한 번 권한을 묻습니다. 서버, 키, 설정은 그대로 유지됩니다.`,
+    readyMove: (v: string) =>
+      `Davish ${v}을(를) 내려받았습니다. 다시 시작하면 설치 프로그램이 실행되어 Davish를 옮기고 이전 사본 제거 권한을 Windows에 요청합니다.`,
     unsigned: '이 릴리스는 자동 업데이트용 서명이 없습니다. 릴리스 페이지를 열어 내려받으세요.',
     downloading: (pct: number) => `내려받고 서명을 확인하는 중… ${pct}%`,
     ready: (v: string) =>
@@ -1768,6 +1773,39 @@ const ko = {
     puttySkips: {
       protocol: 'SSH가 아님 (Telnet, 시리얼, raw 또는 rlogin)',
       noHost: '호스트 이름 없음',
+    },
+    tabTabby: 'Tabby',
+    tabVoltius: 'Voltius',
+    tabbyLead:
+      'Tabby에 저장된 프로필입니다. Tabby의 그룹은 그룹이 됩니다. Davish는 파일을 읽기만 하며, Tabby가 저장한 비밀번호는 키체인에 그대로 남습니다.',
+    tabbyNotFound:
+      'Tabby의 config.yaml을 찾지 못했습니다. 직접 선택하세요(포터블 Tabby는 앱 옆의 data/에 둡니다).',
+    tabbyEmpty: '이 파일에 SSH 프로필이 없습니다.',
+    tabbyChooseTitle: 'Tabby의 config.yaml 선택',
+    voltiusLead:
+      'Voltius에서 내보낸 파일입니다(Settings → Import/Export → Export, JSON). 폴더는 그룹이 됩니다. 암호화하지 않은 내보내기에는 비밀번호와 키가 평문으로 들어 있습니다. 끝나면 삭제하거나 암호화해서 내보내세요.',
+    voltiusNoFile: '선택한 내보내기 파일이 없습니다',
+    voltiusChooseTitle: 'Voltius 내보내기 파일 선택',
+    voltiusEmpty: '이 내보내기에 SSH 연결이 없습니다.',
+    voltiusPassphrase: '이 내보내기는 암호화되어 있습니다. 암호문구:',
+    voltiusOpen: '열기',
+    appNotes: {
+      password: '비밀번호는 가져오지 않습니다. 연결할 때 물어봅니다.',
+      keyInApp: (app: string) =>
+        `키는 ${app}에 그대로 둡니다. Davish는 SSH 에이전트와 ~/.ssh의 키를 시도합니다.`,
+      keyMissing: '지정된 키 파일이 없습니다. 서버 편집에서 다른 파일을 고르세요.',
+      moreKeys: '첫 번째 키 파일만 사용합니다.',
+      proxy: '프록시는 가져오지 않습니다. 필요하면 서버 편집에서 점프 호스트를 설정하세요.',
+      tunnel: '포트 포워딩은 가져오지 않습니다. 포트에서 여세요.',
+      knock: '포트 노킹은 가져오지 않습니다.',
+      netbird: 'NetBird 로그인은 가져오지 않습니다.',
+      jumpMissing: '점프 호스트를 찾지 못했습니다. 서버 편집에서 설정하기 전에는 직접 연결합니다.',
+    },
+    appSkips: {
+      protocol: 'SSH가 아님',
+      noHost: '호스트 이름 없음',
+      badHost: (v: string) => `Davish에서 “${v}”을(를) 호스트 이름으로 쓸 수 없습니다`,
+      badUser: (v: string) => `Davish에서 “${v}”을(를) 사용자 이름으로 쓸 수 없습니다`,
     },
     ansibleLead:
       'INI 형식의 인벤토리(예: /etc/ansible/hosts)입니다. Davish는 파일을 읽기만 합니다. 그룹은 선택을 돕는 용도이며 저장하지 않고, 파일 안의 비밀번호는 읽지 않습니다. 템플릿({{ }}), Vault 값, SSH가 아닌 연결을 쓰는 호스트는 건너뜁니다.',
@@ -3797,6 +3835,13 @@ const ko = {
       '변경 후 키 로그인이 되지 않아 Davish가 되돌렸습니다. 비밀번호 로그인이 여전히 꺼져 있으면 /etc/ssh/sshd_config.d/00-davish-no-password.conf를 삭제하고 sshd를 다시 불러오세요.',
     INVENTORY_YAML_UNSUPPORTED:
       '이 인벤토리는 YAML(또는 JSON) 형식입니다. Davish는 아직 INI 인벤토리만 읽습니다.',
+    IMPORT_CONFIG_ENCRYPTED:
+      'Tabby가 이 설정을 볼트로 암호화했습니다. 가져오려면 Tabby의 볼트 설정에서 설정 암호화를 끄세요.',
+    IMPORT_CONFIG_OLD:
+      '이 Tabby 설정은 오래된 버전의 것입니다. 최신 Tabby에서 한 번 연 다음 가져오세요.',
+    IMPORT_FORMAT_UNKNOWN: 'Davish에서 가져올 수 없는 파일입니다.',
+    IMPORT_PASSPHRASE_NEEDED: '이 내보내기는 암호화되어 있습니다. 암호문구를 입력하세요.',
+    IMPORT_PASSPHRASE_WRONG: '암호문구가 틀렸거나 파일이 손상되었습니다.',
     INVENTORY_SCRIPT_UNSUPPORTED:
       '이 인벤토리는 스크립트입니다. Davish는 실행하지 않습니다. INI 인벤토리 파일을 선택하세요.',
     UPDATE_DOWNLOAD_FAILED:

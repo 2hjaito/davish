@@ -1,6 +1,7 @@
 <script lang="ts">
-  // Import servers from ~/.ssh/config, an Ansible inventory (INI) or PuTTY's
-  // saved sessions. All are only read; nothing on any server is touched.
+  // Import servers from ~/.ssh/config, an Ansible inventory (INI), PuTTY's
+  // saved sessions, Tabby's config or a Voltius export. All are only read;
+  // nothing on any server is touched.
   import { untrack } from 'svelte'
   import { SvelteSet } from 'svelte/reactivity'
   import { toUserError } from '../api/errors'
@@ -10,7 +11,14 @@
     listConfigHosts,
     listInventory,
     listPutty,
+    listTabby,
+    listVoltius,
     pickInventory,
+    pickTabbyConfig,
+    pickVoltiusExport,
+    tabbyConfigPath,
+    voltiusForget,
+    type AppListing,
     type ConfigHost,
     type InventoryListing,
     type PuttyListing,
@@ -19,12 +27,14 @@
   import { servers } from '../stores/servers.svelte'
   import { ui } from '../stores/ui.svelte'
   import Dialog from '../ui/Dialog.svelte'
+  import AppSessionList from './AppSessionList.svelte'
+  import { mockTabby, mockVoltius } from './appimport'
   import { address, groupCounts, issueText, mockInventory, visibleHosts } from './inventory'
 
   const ISSUES_URL = 'https://github.com/2hjaito/davish/issues/new'
   const d = t.importDialog
 
-  type Source = 'ssh' | 'ansible' | 'putty'
+  type Source = 'ssh' | 'ansible' | 'putty' | 'tabby' | 'voltius'
   let source = $state<Source>('ssh')
 
   let hosts = $state<ConfigHost[] | null>(null)
@@ -50,6 +60,27 @@
   const puttyFree = $derived((putty?.sessions ?? []).filter((s) => !s.exists))
   const hasPutty = $derived(!!putty && putty.sessions.length + putty.skipped.length > 0)
 
+  // The Tabby tab: its config.yaml, found or chosen (#355).
+  let tabby = $state.raw<AppListing | null>(null)
+  /** The file shown and listed; '' lists the config found on this computer. */
+  let tabbyPath = $state('')
+  let tabbyLoading = $state(false)
+  let tabbyError = $state('')
+  /** The tab was listed once; reopening the dialog lists it again. */
+  let tabbyRead = false
+  const tabbyPicked = new SvelteSet<string>()
+
+  // The Voltius tab: an export the user chooses, maybe encrypted (#355).
+  let voltius = $state.raw<AppListing | null>(null)
+  let voltiusPath = $state('')
+  let voltiusLoading = $state(false)
+  let voltiusError = $state('')
+  /** Only ever here, in this field: never logged, stored or sent anywhere but Go. */
+  let passphrase = $state('')
+  let needPassphrase = $state(false)
+  let passphraseError = $state('')
+  const voltiusPicked = new SvelteSet<string>()
+
   const shown = $derived(visibleHosts(inv?.hosts ?? [], group))
   const shownFree = $derived(shown.filter((h) => !h.exists))
   const counts = $derived(groupCounts(inv?.hosts ?? []))
@@ -62,7 +93,9 @@
     chosen.clear()
     picked.clear()
     puttyPicked.clear()
+    tabbyPicked.clear()
     untrack(() => invPath && void loadInventory(invPath))
+    untrack(() => tabbyRead && void loadTabby(tabbyPath))
     if (hasRuntime)
       listPutty()
         .then((l) => (putty = l))
@@ -123,38 +156,174 @@
     }
   }
 
+  /** Keeps only the picks still listed and not saved yet. */
+  function keepFree(set: SvelteSet<string>, l: AppListing) {
+    const free = new Set(l.sessions.filter((s) => !s.exists).map((s) => s.id))
+    for (const id of [...set]) if (!free.has(id)) set.delete(id)
+  }
+
+  async function showTabby() {
+    source = 'tabby'
+    error = ''
+    if (!tabbyRead) await loadTabby('')
+  }
+
+  async function chooseTabby() {
+    if (!hasRuntime) return
+    const p = await pickTabbyConfig(d.tabbyChooseTitle).catch(() => '')
+    if (p) await loadTabby(p)
+  }
+
+  async function loadTabby(p: string) {
+    tabbyRead = true
+    // The browser preview has no Tabby config to read.
+    if (!hasRuntime) {
+      tabby = mockTabby()
+      tabbyPath = tabby.path
+      return
+    }
+    tabbyPath = p
+    tabbyLoading = true
+    tabbyError = ''
+    try {
+      const next = await listTabby(p)
+      tabby = next
+      tabbyPath = next.path
+      keepFree(tabbyPicked, next)
+    } catch (err) {
+      tabby = null
+      tabbyPicked.clear()
+      tabbyError = toUserError(err).message
+      // The config found could not be read: still show which file it was.
+      if (!p) tabbyPath = await tabbyConfigPath().catch(() => '')
+    } finally {
+      tabbyLoading = false
+    }
+  }
+
+  function showVoltius() {
+    source = 'voltius'
+    error = ''
+    // The browser preview has no export to read.
+    if (!hasRuntime && !voltius) {
+      voltius = mockVoltius()
+      voltiusPath = voltius.path
+    }
+  }
+
+  async function chooseVoltius() {
+    if (!hasRuntime) return
+    const p = await pickVoltiusExport(d.voltiusChooseTitle).catch(() => '')
+    if (!p) return
+    voltiusPath = p
+    voltius = null
+    voltiusPicked.clear()
+    passphrase = ''
+    needPassphrase = false
+    await loadVoltius('')
+  }
+
+  async function openVoltius() {
+    if (passphrase && !voltiusLoading) await loadVoltius(passphrase)
+  }
+
+  async function loadVoltius(pass: string) {
+    voltiusLoading = true
+    voltiusError = ''
+    passphraseError = ''
+    error = ''
+    try {
+      const next = await listVoltius(voltiusPath, pass)
+      // Go keeps the decrypted export until the import; the field need not.
+      passphrase = ''
+      needPassphrase = false
+      voltius = next
+      keepFree(voltiusPicked, next)
+    } catch (err) {
+      const ue = toUserError(err)
+      voltius = null
+      if (ue.code === 'IMPORT_PASSPHRASE_NEEDED') {
+        needPassphrase = true
+      } else if (ue.code === 'IMPORT_PASSPHRASE_WRONG') {
+        needPassphrase = true
+        passphraseError = ue.message
+      } else {
+        // Not about the passphrase: do not keep what was typed.
+        passphrase = ''
+        needPassphrase = false
+        voltiusPicked.clear()
+        voltiusError = ue.message
+      }
+    } finally {
+      voltiusLoading = false
+    }
+  }
+
   function toggle(set: SvelteSet<string>, key: string, on: boolean) {
     if (on) set.add(key)
     else set.delete(key)
   }
 
   function close() {
+    // A decrypted export is not kept once the dialog is gone.
+    passphrase = ''
+    voltius = null
+    voltiusPicked.clear()
+    if (hasRuntime) void voltiusForget().catch(() => {})
     ui.importDialog = false
   }
 
-  const count = $derived(
-    source === 'ssh' ? chosen.size : source === 'putty' ? puttyPicked.size : picked.size,
-  )
+  /** What is picked in a tab: names, or ids for Tabby and Voltius. */
+  function picksOf(s: Source): SvelteSet<string> {
+    switch (s) {
+      case 'ssh':
+        return chosen
+      case 'ansible':
+        return picked
+      case 'putty':
+        return puttyPicked
+      case 'tabby':
+        return tabbyPicked
+      case 'voltius':
+        return voltiusPicked
+    }
+  }
+
+  // A Voltius export waiting for its passphrase is not listed: nothing to import.
+  const count = $derived(source === 'voltius' && !voltius ? 0 : picksOf(source).size)
 
   async function submit() {
     // The browser preview cannot save servers.
     if (!hasRuntime) return close()
     busy = true
     error = ''
-    const want = new Set(source === 'ssh' ? chosen : source === 'putty' ? puttyPicked : picked)
+    const from = source
+    const want = new Set(picksOf(from))
     try {
       const added =
-        source === 'ssh'
+        from === 'ssh'
           ? await servers.importHosts([...want])
-          : source === 'putty'
+          : from === 'putty'
             ? await servers.importPutty([...want])
-            : await servers.importInventory(invPath, [...want])
+            : from === 'tabby'
+              ? await servers.importTabby(tabby?.path ?? tabbyPath, [...want])
+              : from === 'voltius'
+                ? await servers.importVoltius(voltiusPath, [...want])
+                : await servers.importInventory(invPath, [...want])
       close()
       // Open the last imported host the user picked; its jump hosts came first.
-      const last = added.findLast((s) => want.has(s.name)) ?? added.at(-1)
+      // Tabby and Voltius are picked by id, not by name: their last one is it.
+      const byName = from !== 'tabby' && from !== 'voltius'
+      const last = (byName ? added.findLast((s) => want.has(s.name)) : undefined) ?? added.at(-1)
       if (last) servers.select(last.id)
     } catch (err) {
-      error = toUserError(err).message
+      const ue = toUserError(err)
+      // Go let go of the export (changed, or kept too long): ask again.
+      if (from === 'voltius' && ue.code === 'IMPORT_PASSPHRASE_NEEDED') {
+        voltius = null
+        needPassphrase = true
+      }
+      error = ue.message
     } finally {
       busy = false
     }
@@ -189,6 +358,15 @@
         }}>{d.tabPutty}</button
       >
     {/if}
+    <button
+      type="button"
+      role="radio"
+      aria-checked={source === 'tabby'}
+      onclick={() => void showTabby()}>{d.tabTabby}</button
+    >
+    <button type="button" role="radio" aria-checked={source === 'voltius'} onclick={showVoltius}
+      >{d.tabVoltius}</button
+    >
   </div>
 
   {#if source === 'ssh'}
@@ -286,6 +464,71 @@
           {/each}
         </ul>
       </details>
+    {/if}
+  {:else if source === 'tabby'}
+    <p class="lead">{d.tabbyLead}</p>
+    <div class="file">
+      <!-- Not "not found" while the first look for it runs. -->
+      <span class="path mono" title={tabbyPath}
+        >{tabbyPath || (tabbyLoading ? '…' : d.tabbyNotFound)}</span
+      >
+      <button
+        type="button"
+        class="btn"
+        disabled={!hasRuntime || tabbyLoading}
+        onclick={() => void chooseTabby()}>{d.choose}</button
+      >
+    </div>
+    {#if tabbyError}
+      <p class="error" role="alert">{tabbyError}</p>
+    {:else if tabby}
+      {#if tabby.path && tabby.sessions.length === 0}
+        <p class="muted">{d.tabbyEmpty}</p>
+      {/if}
+      <AppSessionList listing={tabby} picked={tabbyPicked} app="Tabby" />
+    {/if}
+  {:else if source === 'voltius'}
+    <p class="lead">{d.voltiusLead}</p>
+    <div class="file">
+      <span class="path mono" title={voltiusPath}>{voltiusPath || d.voltiusNoFile}</span>
+      <button
+        type="button"
+        class="btn"
+        disabled={!hasRuntime || voltiusLoading}
+        onclick={() => void chooseVoltius()}>{d.choose}</button
+      >
+    </div>
+    {#if needPassphrase}
+      <form
+        class="pass"
+        onsubmit={(e) => {
+          e.preventDefault()
+          void openVoltius()
+        }}
+      >
+        <label>
+          <span>{d.voltiusPassphrase}</span>
+          <input
+            class="input"
+            type="password"
+            autocomplete="off"
+            aria-invalid={passphraseError ? 'true' : undefined}
+            bind:value={passphrase}
+            {@attach (el) => el.focus()}
+          />
+        </label>
+        <button type="submit" class="btn" disabled={!passphrase || voltiusLoading}
+          >{d.voltiusOpen}</button
+        >
+      </form>
+      {#if passphraseError}<p class="error" role="alert">{passphraseError}</p>{/if}
+    {:else if voltiusError}
+      <p class="error" role="alert">{voltiusError}</p>
+    {:else if voltius}
+      {#if voltius.sessions.length === 0}
+        <p class="muted">{d.voltiusEmpty}</p>
+      {/if}
+      <AppSessionList listing={voltius} picked={voltiusPicked} app="Voltius" />
     {/if}
   {:else}
     <p class="lead">{d.ansibleLead}</p>
@@ -547,6 +790,22 @@
 
   .link {
     margin-bottom: 8px;
+  }
+
+  .pass {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .pass label {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    font-size: var(--text-sm);
+    color: var(--fg-muted);
   }
 
   .spacer {
