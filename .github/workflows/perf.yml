@@ -55,9 +55,14 @@ jobs:
         env:
           UBUNTU_MIRROR: http://azure.archive.ubuntu.com/ubuntu
 
+      # The input goes through the environment, never into the script, and
+      # must be a small number.
       - name: Measure
+        env:
+          RUNS: ${{ inputs.runs || '3' }}
         run: |
-          xvfb-run -a -s "-screen 0 1920x1080x24" scripts/perf-linux.sh build/bin/Davish "${{ inputs.runs || '3' }}" | tee perf-linux.jsonl
+          [[ "$RUNS" =~ ^[1-9][0-9]?$ ]] || { echo "runs must be a number from 1 to 99"; exit 1; }
+          xvfb-run -a -s "-screen 0 1920x1080x24" scripts/perf-linux.sh build/bin/Davish "$RUNS" | tee perf-linux.jsonl
 
       - uses: actions/upload-artifact@v4
         with:
@@ -93,8 +98,11 @@ jobs:
 
       - name: Measure
         shell: pwsh
+        env:
+          RUNS: ${{ inputs.runs || '3' }}
         run: |
-          ./scripts/perf-windows.ps1 -Binary build\bin\Davish.exe -Runs ${{ inputs.runs || '3' }} | Tee-Object -FilePath perf-windows.jsonl
+          if ($env:RUNS -notmatch '^[1-9][0-9]?$') { Write-Error "runs must be a number from 1 to 99"; exit 1 }
+          ./scripts/perf-windows.ps1 -Binary build\bin\Davish.exe -Runs ([int]$env:RUNS) | Tee-Object -FilePath perf-windows.jsonl
 
       - uses: actions/upload-artifact@v4
         with:

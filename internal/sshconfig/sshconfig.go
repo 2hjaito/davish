@@ -26,6 +26,14 @@ type Host struct {
 	// ProxyCommand is ssh's ProxyCommand, kept as written (tokens like %h
 	// and %p are expanded when the connection is dialed), "" for none.
 	ProxyCommand string `json:"proxyCommand,omitempty"`
+
+	// Set by imports from other apps, never read from ~/.ssh/config.
+	// Name is the server's name when it differs from Alias, which must then
+	// be unique; Group is its folder in All servers; AskPassword saves it
+	// with password login, asked for when it connects.
+	Name        string `json:"-"`
+	Group       string `json:"-"`
+	AskPassword bool   `json:"-"`
 }
 
 // block is one Host or Match section: its patterns and settings in file

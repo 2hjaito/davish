@@ -26,6 +26,7 @@ import {security} from '../models';
 import {conn} from '../models';
 import {svc} from '../models';
 import {shortcut} from '../models';
+import {appimport} from '../models';
 import {transfer} from '../models';
 import {update} from '../models';
 
@@ -269,6 +270,10 @@ export function ImportPuttySessions(arg1:Array<string>):Promise<Array<app.Server
 
 export function ImportSSHHosts(arg1:Array<string>):Promise<Array<app.ServerView>>;
 
+export function ImportTabbyProfiles(arg1:string,arg2:Array<string>):Promise<Array<app.ServerView>>;
+
+export function ImportVoltiusConnections(arg1:string,arg2:Array<string>):Promise<Array<app.ServerView>>;
+
 export function KeysAdd(arg1:string,arg2:string,arg3:string):Promise<void>;
 
 export function KeysAuthorized(arg1:string):Promise<sshkeys.Authorized>;
@@ -469,6 +474,12 @@ export function SudoSetPassword(arg1:string,arg2:string):Promise<void>;
 
 export function SudoState(arg1:string):Promise<string>;
 
+export function TabbyConfigPath():Promise<string>;
+
+export function TabbyPickConfig(arg1:string):Promise<string>;
+
+export function TabbyProfiles(arg1:string):Promise<appimport.Listing>;
+
 export function TermClose(arg1:string):Promise<void>;
 
 export function TermResize(arg1:string,arg2:number,arg3:number):Promise<void>;
@@ -512,6 +523,12 @@ export function UpdateInstall(arg1:string):Promise<void>;
 export function UpdateRestart():Promise<void>;
 
 export function UpdateVersion():Promise<string>;
+
+export function VoltiusConnections(arg1:string,arg2:string):Promise<appimport.Listing>;
+
+export function VoltiusForget():Promise<void>;
+
+export function VoltiusPickExport(arg1:string):Promise<string>;
 
 export function WallpaperClear():Promise<void>;
 

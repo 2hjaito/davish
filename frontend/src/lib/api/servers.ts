@@ -155,6 +155,83 @@ export async function importPutty(names: string[]): Promise<ServerInfo[]> {
   return (await App.ImportPuttySessions(names)).map(info)
 }
 
+/** What was left out of a Tabby profile or a Voltius connection (internal/appimport). */
+export type AppNote =
+  | 'password'
+  | 'keyInApp'
+  | 'keyMissing'
+  | 'moreKeys'
+  | 'proxy'
+  | 'tunnel'
+  | 'knock'
+  | 'netbird'
+  | 'jumpMissing'
+
+/** A Tabby profile or a Voltius connection, as the import dialog lists it. */
+export interface AppSession {
+  /** The app's own id, which the dialog picks by: names may repeat across groups. */
+  id: string
+  name: string
+  /** Its folder, nested ones joined with " / "; '' or absent at the top. */
+  group?: string
+  address: string
+  user: string
+  port: number
+  keyFile?: string
+  /** It logs in with a password, which is never read; Davish asks when it connects. */
+  password?: boolean
+  proxyCommand?: string
+  /** The names of the hosts it connects through. */
+  via?: string
+  notes?: AppNote[]
+  exists: boolean
+}
+
+export interface AppSkipped {
+  name: string
+  reason: 'protocol' | 'noHost' | 'badHost' | 'badUser'
+  /** The host or user Davish refused, for badHost and badUser. */
+  detail?: string
+}
+
+export interface AppListing {
+  /** The file that was read; '' when Tabby's config was not found. */
+  path: string
+  sessions: AppSession[]
+  skipped: AppSkipped[]
+}
+
+/** Tabby's config.yaml on this computer, '' when there is none. */
+export const tabbyConfigPath = (): Promise<string> => App.TabbyConfigPath()
+
+/** Asks for a Tabby config file; '' when canceled. */
+export const pickTabbyConfig = (title: string): Promise<string> => App.TabbyPickConfig(title)
+
+/** The SSH profiles in a Tabby config; '' reads the one found on this computer (#355). */
+export const listTabby = async (path: string): Promise<AppListing> =>
+  (await App.TabbyProfiles(path)) as AppListing
+
+export async function importTabby(path: string, ids: string[]): Promise<ServerInfo[]> {
+  return (await App.ImportTabbyProfiles(path, ids)).map(info)
+}
+
+/** Asks for a Voltius export; '' when canceled. */
+export const pickVoltiusExport = (title: string): Promise<string> => App.VoltiusPickExport(title)
+
+/**
+ * The SSH connections in a Voltius export (#355). An encrypted one rejects
+ * with IMPORT_PASSPHRASE_NEEDED until its passphrase is given.
+ */
+export const listVoltius = async (path: string, passphrase: string): Promise<AppListing> =>
+  (await App.VoltiusConnections(path, passphrase)) as AppListing
+
+export async function importVoltius(path: string, ids: string[]): Promise<ServerInfo[]> {
+  return (await App.ImportVoltiusConnections(path, ids)).map(info)
+}
+
+/** Drops the export Go keeps between listing and importing. */
+export const voltiusForget = (): Promise<void> => App.VoltiusForget()
+
 export const deleteServer = (id: string): Promise<void> => App.DeleteServer(id)
 export const reorderServers = (ids: string[]): Promise<void> => App.ReorderServers(ids)
 export const connect = (id: string): Promise<void> => App.Connect(id)

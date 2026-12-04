@@ -85,6 +85,17 @@ const (
 	InventoryYAMLUnsupported   Code = "INVENTORY_YAML_UNSUPPORTED"
 	InventoryScriptUnsupported Code = "INVENTORY_SCRIPT_UNSUPPORTED"
 
+	// Another app's config that cannot be imported: Tabby's file is encrypted
+	// with a vault password, or is from before Tabby 1.0 (version < 3).
+	ImportConfigEncrypted Code = "IMPORT_CONFIG_ENCRYPTED"
+	ImportConfigOld       Code = "IMPORT_CONFIG_OLD"
+	// The file is not in the format the import expects.
+	ImportFormatUnknown Code = "IMPORT_FORMAT_UNKNOWN"
+	// A Voltius export is encrypted and needs its passphrase, or the
+	// passphrase does not open it (or the file is damaged).
+	ImportPassphraseNeeded Code = "IMPORT_PASSPHRASE_NEEDED" //nolint:gosec // an error code, not a credential
+	ImportPassphraseWrong  Code = "IMPORT_PASSPHRASE_WRONG"  //nolint:gosec // an error code, not a credential
+
 	// The server's SSH refuses port forwarding (AllowTcpForwarding no), so
 	// Davish cannot reach Ollama through it.
 	OllamaNoForwarding Code = "OLLAMA_NO_FORWARDING"
