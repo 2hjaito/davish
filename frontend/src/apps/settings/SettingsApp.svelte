@@ -1760,7 +1760,7 @@
 
   .mascot-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
     gap: 8px;
     padding: 4px 0;
   }
@@ -1792,8 +1792,8 @@
   }
 
   .mascot-pic {
-    width: 40px;
-    height: 40px;
+    width: 56px;
+    height: 56px;
   }
 
   .mascot-pic.off {

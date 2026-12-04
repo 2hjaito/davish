@@ -30,6 +30,10 @@ export const DEFAULT_MASCOT: MascotId = 'cat'
 export const mascotSrc = (id: MascotId, mood: Mood) =>
   `${import.meta.env.BASE_URL}mascots/${id}/${id}-${MOODS.indexOf(mood) + 1}-${mood}.svg`
 
+/** The same, normal mood with its eyes shut; the bar swaps to it to blink. */
+export const blinkSrc = (id: MascotId) =>
+  `${import.meta.env.BASE_URL}mascots/${id}/${id}-2-normal-blink.svg`
+
 export const isMascot = (v: unknown): v is MascotId => MASCOTS.includes(v as MascotId)
 
 /** The mood a load has on its own, with no memory of the one before. */

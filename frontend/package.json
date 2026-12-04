@@ -12,6 +12,7 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "icons": "node scripts/gen-icons.mjs",
+    "mascots": "node scripts/gen-mascot-blinks.mjs",
     "budget": "node scripts/bundle-budget.mjs"
   },
   "devDependencies": {

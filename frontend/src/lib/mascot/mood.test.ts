@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { Sample } from '../stores/metrics.svelte'
 import { firstMockTick } from '../stores/mockMetrics'
 import {
+  blinkSrc,
   isMascot,
   mascotSrc,
   MASCOTS,
@@ -122,5 +123,10 @@ describe('mascotSrc', () => {
     expect(mascotSrc('owl', 'normal')).toMatch(/mascots\/owl\/owl-2-normal\.svg$/)
     expect(mascotSrc('frog', 'high')).toMatch(/mascots\/frog\/frog-3-high\.svg$/)
     expect(mascotSrc('penguin', 'overload')).toMatch(/mascots\/penguin\/penguin-4-overload\.svg$/)
+  })
+
+  it('has a picture with the eyes shut next to the normal one', () => {
+    expect(blinkSrc('cat')).toMatch(/mascots\/cat\/cat-2-normal-blink\.svg$/)
+    expect(blinkSrc('owl')).toMatch(/mascots\/owl\/owl-2-normal-blink\.svg$/)
   })
 })
