@@ -24,6 +24,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Tab Terminal hiện đúng thư mục đang đứng**: tab lấy đường dẫn từ thư mục shell báo, không còn kẹt ở `~`. Mỗi tab hiện càng nhiều thư mục cuối càng tốt trong phần chỗ của nó (`/prod/server/api/app`, rồi `…/api/app`, ít nhất là `app`); đóng bớt tab hoặc kéo rộng cửa sổ thì nhãn dài ra lại, nhiều tab quá thì dải tab cuộn ngang. Rê chuột vào tab vẫn thấy đầy đủ.
 - Menu bar không còn hiện tốc độ đọc/ghi ổ "0 B/s" trên server không đếm được ổ nào (không có `/sys/block`); ô đó giờ được ẩn.
 - **Bôi đen chữ trong Terminal khi một chương trình đang dùng chuột** (#414): khi trên server có tmux hay screen bật chuột, vim, htop hay mc, cú kéo chuột được gửi cho chương trình đó. Trên Windows và Linux, Shift + kéo vẫn bôi đen được, còn trên macOS thì không có cách nào, nên không copy được gì. Giờ ⌥ Option + kéo bôi đen được ở đó, còn trong shell thường ⌥ Option + kéo vẫn chọn theo khối như trước. Phần trợ giúp của Terminal và trang Terminal trong tài liệu ghi cả hai.
+- **Terminal khi tắt tăng tốc GPU**: mũi tên và đầu tròn của prompt giờ cao kín hàng như các khối màu bên cạnh, không còn thấp hơn khiến các khối lòi ra phía trên và phía dưới.
 
 ## [1.15.4] - 2026-12-02
 

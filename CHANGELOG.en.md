@@ -24,6 +24,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 - **Terminal tabs show the folder they are in**: a tab takes its path from the folder the shell reports, instead of staying at `~`. Each tab shows as many of the last folders as fit in its share of the bar (`/prod/server/api/app`, then `…/api/app`, at least `app`); closing tabs or widening the window brings the longer path back, and more tabs than fit scroll sideways. Hovering a tab still shows it all.
 - The menu bar no longer shows a steady "0 B/s" disk speed on a server where no disk is counted (no `/sys/block`); that reading is left out instead.
 - **Selecting text in Terminal while a program uses the mouse** (#414): with tmux or screen set to use the mouse, vim, htop or mc on the server, a drag goes to that program. Shift-drag still selected text on Windows and Linux, but on macOS nothing could, so nothing could be copied. Option-drag now selects text there, while Option-drag in a plain shell still makes a block selection. Terminal's help and its page in the docs name both.
+- **Terminal without GPU acceleration**: the prompt's arrows and round caps now fill the row like the coloured blocks beside them, instead of stopping short so the blocks stuck out above and below each one.
 
 ## [1.15.4] - 2026-12-02
 
