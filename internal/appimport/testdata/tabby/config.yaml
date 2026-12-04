@@ -1,0 +1,94 @@
+version: 8
+profileDefaults:
+  ssh:
+    options:
+      user: ops
+groups:
+  - id: g-prod
+    name: Production
+    defaults:
+      ssh:
+        options:
+          user: deploy
+  - id: g-web
+    name: Web
+    parentGroupId: g-prod
+profiles:
+  - id: ssh:custom:bastion:1111
+    type: ssh
+    name: bastion
+    group: g-prod
+    options:
+      host: bastion.example.com
+      port: 2222
+  - id: ssh:custom:web-1:2222
+    type: ssh
+    name: web-1
+    group: g-web
+    options:
+      host: " web1.internal "
+      user: www
+      auth: publicKey
+      privateKeys:
+        - file://KEYPATH
+        - vault://abc
+      jumpHost: ssh:custom:bastion:1111
+      forwardedPorts:
+        - type: local
+          host: 127.0.0.1
+          port: 8080
+          targetAddress: 127.0.0.1
+          targetPort: 80
+  - id: ssh:2f0c
+    type: ssh
+    name: legacy-db
+    group: Old Servers
+    options:
+      host: 10.0.0.5
+      user: admin
+      auth: password
+      port: null
+      password: SECRET-MARKER-tabby
+  - id: ssh:custom:vaulted:3333
+    type: ssh
+    name: vaulted
+    options:
+      host: vaulted.example.com
+      privateKeys:
+        - vault://k1
+      socksProxyHost: 127.0.0.1
+  - id: ssh:custom:lost:4444
+    type: ssh
+    name: lost-key
+    options:
+      host: lost.example.com
+      privateKeys:
+        - 'file://C:\Users\x\.ssh\id_rsa'
+  - id: ssh:custom:via-proxy:5555
+    type: ssh
+    name: via-proxy
+    options:
+      host: inner.example.com
+      proxyCommand: cloudflared access ssh --hostname %h
+      jumpHost: ssh:custom:bastion:1111
+  - id: ssh:custom:broken:6666
+    type: ssh
+    name: broken-jump
+    options:
+      host: lonely.example.com
+      jumpHost: openssh-config:abcdef
+  - id: ssh:custom:nohost:7777
+    type: ssh
+    name: no-host
+    options:
+      host: ""
+  - id: serial:1
+    type: serial
+    name: console
+    options: {}
+  - id: ssh:template
+    type: ssh
+    name: template
+    isTemplate: true
+    options:
+      host: tmpl.example.com

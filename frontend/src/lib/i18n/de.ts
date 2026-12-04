@@ -1096,6 +1096,7 @@ const de = {
           `${isMac ? '⌘⇧W' : 'Ctrl+Shift+W'}: Tab schließen`,
           '⌘C / ⌘V: kopieren, einfügen',
           'Ctrl+Shift+C / V oder Rechtsklick (nicht unter macOS)',
+          `${isMac ? '⌥' : 'Shift'} + Ziehen: Text markieren, während ein Programm die Maus nutzt (tmux, vim, htop)`,
         ],
         runs: ['Die Login-Shell des Benutzers (wie bei ssh)'],
       },
@@ -1824,6 +1825,41 @@ const de = {
     puttySkips: {
       protocol: 'Kein SSH (Telnet, seriell, raw oder rlogin)',
       noHost: 'Kein Hostname',
+    },
+    tabTabby: 'Tabby',
+    tabVoltius: 'Voltius',
+    tabbyLead:
+      'In Tabby gespeicherte Profile; seine Gruppen werden zu Gruppen. Davish liest die Datei nur: Passwörter, die Tabby gespeichert hat, bleiben in deinem Schlüsselbund.',
+    tabbyNotFound:
+      'Tabbys config.yaml wurde nicht gefunden: Wähle sie aus (ein portables Tabby legt sie in data/ neben der App ab).',
+    tabbyEmpty: 'Keine SSH-Profile in dieser Datei.',
+    tabbyChooseTitle: 'Tabbys config.yaml wählen',
+    voltiusLead:
+      'Eine aus Voltius exportierte Datei (Settings → Import/Export → Export, JSON). Ordner werden zu Gruppen. Ein unverschlüsselter Export enthält deine Passwörter und Schlüssel im Klartext: Lösche ihn, wenn du fertig bist, oder exportiere ihn verschlüsselt.',
+    voltiusNoFile: 'Kein Export gewählt',
+    voltiusChooseTitle: 'Voltius-Export wählen',
+    voltiusEmpty: 'Keine SSH-Verbindungen in diesem Export.',
+    voltiusPassphrase: 'Dieser Export ist verschlüsselt. Seine Passphrase:',
+    voltiusOpen: 'Öffnen',
+    appNotes: {
+      password: 'Sein Passwort wird nicht übernommen: Es wird beim Verbinden abgefragt.',
+      keyInApp: (app: string) =>
+        `Sein Schlüssel bleibt in ${app}: Davish probiert deinen SSH-Agent und die Schlüssel in ~/.ssh.`,
+      keyMissing: 'Die genannte Schlüsseldatei fehlt: Wähle in Server bearbeiten eine andere.',
+      moreKeys: 'Nur seine erste Schlüsseldatei wird verwendet.',
+      proxy:
+        'Sein Proxy wird nicht übernommen: Lege bei Bedarf in Server bearbeiten einen Jump-Host fest.',
+      tunnel: 'Seine Portweiterleitungen werden nicht übernommen: Öffne sie in Ports.',
+      knock: 'Sein Port-Knocking wird nicht übernommen.',
+      netbird: 'Seine NetBird-Anmeldung wird nicht übernommen.',
+      jumpMissing:
+        'Sein Jump-Host wurde nicht gefunden: Es verbindet sich direkt, bis du in Server bearbeiten einen festlegst.',
+    },
+    appSkips: {
+      protocol: 'Kein SSH',
+      noHost: 'Kein Hostname',
+      badHost: (v: string) => `Davish kann „${v}“ nicht als Hostnamen verwenden`,
+      badUser: (v: string) => `Davish kann „${v}“ nicht als Benutzernamen verwenden`,
     },
     ansibleLead:
       'Ein INI-Inventar (etwa /etc/ansible/hosts). Davish liest die Datei nur: Gruppen helfen dir bei der Auswahl und werden nicht gespeichert, Passwörter darin werden nie gelesen. Hosts mit Templates ({{ }}), Vault-Werten oder einer Verbindung ohne SSH werden übersprungen.',
@@ -3941,6 +3977,13 @@ const de = {
       'Nach der Änderung war mit dem Schlüssel keine Anmeldung möglich, daher hat Davish sie rückgängig gemacht. Falls die Passwort-Anmeldung noch ausgeschaltet ist, entferne /etc/ssh/sshd_config.d/00-davish-no-password.conf und lade sshd neu.',
     INVENTORY_YAML_UNSUPPORTED:
       'Dieses Inventar ist YAML (oder JSON). Davish liest vorerst nur INI-Inventare.',
+    IMPORT_CONFIG_ENCRYPTED:
+      'Tabby verschlüsselt diese Konfiguration mit seinem Tresor. Schalte die Konfigurationsverschlüsselung in Tabbys Tresor-Einstellungen aus, um sie zu importieren.',
+    IMPORT_CONFIG_OLD:
+      'Diese Tabby-Konfiguration stammt aus einer alten Version. Öffne sie einmal in einem aktuellen Tabby und importiere sie dann.',
+    IMPORT_FORMAT_UNKNOWN: 'Diese Datei kann Davish hier nicht importieren.',
+    IMPORT_PASSPHRASE_NEEDED: 'Dieser Export ist verschlüsselt: Gib seine Passphrase ein.',
+    IMPORT_PASSPHRASE_WRONG: 'Falsche Passphrase, oder die Datei ist beschädigt.',
     INVENTORY_SCRIPT_UNSUPPORTED:
       'Dieses Inventar ist ein Skript. Davish führt es nicht aus; wähle eine INI-Inventardatei.',
     UPDATE_DOWNLOAD_FAILED:

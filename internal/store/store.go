@@ -435,16 +435,27 @@ var (
 	hexColor = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
 )
 
+// ValidHost reports whether host is a hostname or IP literal Save accepts.
+func ValidHost(host string) bool {
+	return net.ParseIP(host) != nil || hostname.MatchString(host)
+}
+
+// ValidUser reports whether user is a login name Save accepts.
+func ValidUser(user string) bool { return username.MatchString(user) }
+
+// Check runs the validation Save applies, after normalizing, without saving.
+func Check(srv Server) error { return validate(normalize(srv)) }
+
 func validate(srv Server) error {
 	invalid := func(msg string) error { return apperr.New(apperr.InvalidInput, msg) }
 	switch {
 	case srv.Name == "" || len(srv.Name) > 64:
 		return invalid("name must be 1-64 characters")
-	case net.ParseIP(srv.Host) == nil && !hostname.MatchString(srv.Host):
+	case !ValidHost(srv.Host):
 		return invalid("host must be a hostname or IP address")
 	case srv.Port < 1 || srv.Port > 65535:
 		return invalid("port must be 1-65535")
-	case !username.MatchString(srv.User):
+	case !ValidUser(srv.User):
 		return invalid("user is not a valid login name")
 	case srv.Auth != AuthAgent && srv.Auth != AuthKey && srv.Auth != AuthPassword:
 		return invalid("unknown auth method")

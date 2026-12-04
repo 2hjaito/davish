@@ -1096,6 +1096,7 @@ const fr = {
           `${isMac ? '⌘⇧W' : 'Ctrl+Shift+W'}\u00a0: fermer l’onglet`,
           '⌘C / ⌘V\u00a0: copier, coller',
           'Ctrl+Shift+C / V ou clic droit hors macOS',
+          `${isMac ? '⌥' : 'Shift'} + glisser\u00a0: sélectionner du texte quand un programme utilise la souris (tmux, vim, htop)`,
         ],
         runs: ['Le shell de connexion de l’utilisateur (comme ssh)'],
       },
@@ -1822,6 +1823,43 @@ const fr = {
     puttySkips: {
       protocol: 'Pas du SSH (Telnet, série, raw ou rlogin)',
       noHost: 'Aucun nom d’hôte',
+    },
+    tabTabby: 'Tabby',
+    tabVoltius: 'Voltius',
+    tabbyLead:
+      'Profils enregistrés dans Tabby\u00a0; ses groupes deviennent des groupes. Davish se contente de lire le fichier\u00a0: les mots de passe enregistrés par Tabby restent dans votre trousseau.',
+    tabbyNotFound:
+      'Le config.yaml de Tabby est introuvable\u00a0: choisissez-le (un Tabby portable le garde dans data/, à côté de l’application).',
+    tabbyEmpty: 'Aucun profil SSH dans ce fichier.',
+    tabbyChooseTitle: 'Choisir le config.yaml de Tabby',
+    voltiusLead:
+      'Un fichier exporté depuis Voltius (Settings → Import/Export → Export, JSON). Les dossiers deviennent des groupes. Un export non chiffré contient vos mots de passe et vos clés en clair\u00a0: supprimez-le quand vous avez fini, ou exportez-le chiffré.',
+    voltiusNoFile: 'Aucun export choisi',
+    voltiusChooseTitle: 'Choisir un export Voltius',
+    voltiusEmpty: 'Aucune connexion SSH dans cet export.',
+    voltiusPassphrase: 'Cet export est chiffré. Sa phrase secrète\u00a0:',
+    voltiusOpen: 'Ouvrir',
+    appNotes: {
+      password: 'Son mot de passe n’est pas importé\u00a0: il sera demandé à la connexion.',
+      keyInApp: (app: string) =>
+        `Sa clé reste dans ${app}\u00a0: Davish essaie votre agent SSH et les clés de ~/.ssh.`,
+      keyMissing:
+        'Le fichier de clé indiqué est introuvable\u00a0: choisissez-en un autre dans Modifier le serveur.',
+      moreKeys: 'Seul son premier fichier de clé est utilisé.',
+      proxy:
+        'Son proxy n’est pas importé\u00a0: indiquez un hôte de rebond dans Modifier le serveur si besoin.',
+      tunnel: 'Ses redirections de ports ne sont pas importées\u00a0: ouvrez-les dans Ports.',
+      knock: 'Son port knocking n’est pas importé.',
+      netbird: 'Sa connexion NetBird n’est pas importée.',
+      jumpMissing:
+        'Son hôte de rebond est introuvable\u00a0: il se connecte directement tant que vous n’en indiquez pas un dans Modifier le serveur.',
+    },
+    appSkips: {
+      protocol: 'Pas du SSH',
+      noHost: 'Aucun nom d’hôte',
+      badHost: (v: string) => `Davish ne peut pas utiliser «\u00a0${v}\u00a0» comme nom d’hôte`,
+      badUser: (v: string) =>
+        `Davish ne peut pas utiliser «\u00a0${v}\u00a0» comme nom d’utilisateur`,
     },
     ansibleLead:
       'Un inventaire INI (comme /etc/ansible/hosts). Davish ne fait que lire le fichier\u00a0: les groupes servent à choisir et ne sont pas enregistrés, et les mots de passe qu’il contient ne sont jamais lus. Les hôtes avec des modèles ({{ }}), des valeurs Vault ou une connexion autre que SSH sont ignorés.',
@@ -3932,6 +3970,13 @@ const fr = {
       'Après la modification, la clé n’a pas pu ouvrir de session, Davish l’a donc annulée. Si la connexion par mot de passe est toujours désactivée, supprimez /etc/ssh/sshd_config.d/00-davish-no-password.conf et rechargez sshd.',
     INVENTORY_YAML_UNSUPPORTED:
       'Cet inventaire est en YAML (ou JSON). Davish ne lit pour l’instant que les inventaires INI.',
+    IMPORT_CONFIG_ENCRYPTED:
+      'Tabby chiffre cette configuration avec son coffre. Désactivez le chiffrement de la configuration dans les réglages du coffre de Tabby pour l’importer.',
+    IMPORT_CONFIG_OLD:
+      'Cette configuration Tabby provient d’une ancienne version. Ouvrez-la une fois dans un Tabby récent, puis importez-la.',
+    IMPORT_FORMAT_UNKNOWN: 'Davish ne peut pas importer ce fichier ici.',
+    IMPORT_PASSPHRASE_NEEDED: 'Cet export est chiffré\u00a0: saisissez sa phrase secrète.',
+    IMPORT_PASSPHRASE_WRONG: 'Phrase secrète incorrecte, ou fichier endommagé.',
     INVENTORY_SCRIPT_UNSUPPORTED:
       'Cet inventaire est un script. Davish ne l’exécute pas\u00a0; choisissez un fichier d’inventaire INI.',
     UPDATE_DOWNLOAD_FAILED:

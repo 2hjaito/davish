@@ -482,6 +482,14 @@ export function ImportSSHHosts(arg1) {
   return window['go']['app']['App']['ImportSSHHosts'](arg1);
 }
 
+export function ImportTabbyProfiles(arg1, arg2) {
+  return window['go']['app']['App']['ImportTabbyProfiles'](arg1, arg2);
+}
+
+export function ImportVoltiusConnections(arg1, arg2) {
+  return window['go']['app']['App']['ImportVoltiusConnections'](arg1, arg2);
+}
+
 export function KeysAdd(arg1, arg2, arg3) {
   return window['go']['app']['App']['KeysAdd'](arg1, arg2, arg3);
 }
@@ -866,6 +874,18 @@ export function SudoState(arg1) {
   return window['go']['app']['App']['SudoState'](arg1);
 }
 
+export function TabbyConfigPath() {
+  return window['go']['app']['App']['TabbyConfigPath']();
+}
+
+export function TabbyPickConfig(arg1) {
+  return window['go']['app']['App']['TabbyPickConfig'](arg1);
+}
+
+export function TabbyProfiles(arg1) {
+  return window['go']['app']['App']['TabbyProfiles'](arg1);
+}
+
 export function TermClose(arg1) {
   return window['go']['app']['App']['TermClose'](arg1);
 }
@@ -952,6 +972,18 @@ export function UpdateRestart() {
 
 export function UpdateVersion() {
   return window['go']['app']['App']['UpdateVersion']();
+}
+
+export function VoltiusConnections(arg1, arg2) {
+  return window['go']['app']['App']['VoltiusConnections'](arg1, arg2);
+}
+
+export function VoltiusForget() {
+  return window['go']['app']['App']['VoltiusForget']();
+}
+
+export function VoltiusPickExport(arg1) {
+  return window['go']['app']['App']['VoltiusPickExport'](arg1);
 }
 
 export function WallpaperClear() {
