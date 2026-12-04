@@ -89,9 +89,11 @@
     flex-shrink: 0;
   }
 
+  /* The character fills only the upper part of its picture, so the picture
+     sits lower than the slot's middle: its feet end just above the name. */
   .layer {
     position: absolute;
-    inset: -7px;
+    inset: -4px -7px -10px;
     transform-origin: 50% 70%;
   }
 
