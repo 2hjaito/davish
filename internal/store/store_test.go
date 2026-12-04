@@ -532,3 +532,30 @@ func TestConfirmProxy(t *testing.T) {
 		t.Errorf("unknown server: err = %v", err)
 	}
 }
+
+func TestValidHostUser(t *testing.T) {
+	for h, want := range map[string]bool{
+		"web1.example.com": true, "10.0.0.5": true, "2001:db8::1": true,
+		"web_01.internal": false, "box:2222": false, "fe80::1%en0": false, "[2001:db8::1]": false, "": false,
+	} {
+		if got := ValidHost(h); got != want {
+			t.Errorf("ValidHost(%q) = %v, want %v", h, got, want)
+		}
+	}
+	for u, want := range map[string]bool{
+		"deploy": true, "a.b@corp": true, "_svc": true,
+		"1admin": false, "John Doe": false, "": false,
+	} {
+		if got := ValidUser(u); got != want {
+			t.Errorf("ValidUser(%q) = %v, want %v", u, got, want)
+		}
+	}
+	srv := Server{Name: "x", Host: "web_01", Port: 22, User: "me", Auth: AuthAgent}
+	if got := codeOf(Check(srv)); got != apperr.InvalidInput {
+		t.Errorf("Check(bad host) code = %v, want INVALID_INPUT", got)
+	}
+	srv.Host = " web1 "
+	if err := Check(srv); err != nil {
+		t.Errorf("Check(padded host) = %v, want nil", err)
+	}
+}

@@ -1805,6 +1805,40 @@ const es = {
       protocol: 'No es SSH (Telnet, serie, raw o rlogin)',
       noHost: 'Sin nombre de host',
     },
+    tabTabby: 'Tabby',
+    tabVoltius: 'Voltius',
+    tabbyLead:
+      'Perfiles guardados en Tabby; sus grupos se convierten en grupos. Davish solo lee el archivo: las contraseñas que Tabby guardó siguen en tu llavero.',
+    tabbyNotFound:
+      'No se encontró el config.yaml de Tabby: elígelo (un Tabby portátil lo guarda en data/, junto a la aplicación).',
+    tabbyEmpty: 'No hay perfiles SSH en este archivo.',
+    tabbyChooseTitle: 'Elige el config.yaml de Tabby',
+    voltiusLead:
+      'Un archivo exportado desde Voltius (Settings → Import/Export → Export, JSON). Las carpetas se convierten en grupos. Una exportación sin cifrar guarda tus contraseñas y claves en texto claro: bórrala cuando termines, o expórtala cifrada.',
+    voltiusNoFile: 'No se ha elegido ninguna exportación',
+    voltiusChooseTitle: 'Elige una exportación de Voltius',
+    voltiusEmpty: 'No hay conexiones SSH en esta exportación.',
+    voltiusPassphrase: 'Esta exportación está cifrada. Su frase de contraseña:',
+    voltiusOpen: 'Abrir',
+    appNotes: {
+      password: 'Su contraseña no se importa: se pedirá al conectar.',
+      keyInApp: (app: string) =>
+        `Su clave se queda en ${app}: Davish prueba tu agente SSH y las claves de ~/.ssh.`,
+      keyMissing: 'El archivo de clave que indica no está: elige otro en Editar servidor.',
+      moreKeys: 'Solo se usa su primer archivo de clave.',
+      proxy: 'Su proxy no se importa: pon un host de salto en Editar servidor si lo necesita.',
+      tunnel: 'Sus redirecciones de puertos no se importan: ábrelas en Puertos.',
+      knock: 'Su port knocking no se importa.',
+      netbird: 'Su inicio de sesión de NetBird no se importa.',
+      jumpMissing:
+        'No se encontró su host de salto: se conecta directamente hasta que pongas uno en Editar servidor.',
+    },
+    appSkips: {
+      protocol: 'No es SSH',
+      noHost: 'Sin nombre de host',
+      badHost: (v: string) => `Davish no puede usar «${v}» como nombre de host`,
+      badUser: (v: string) => `Davish no puede usar «${v}» como nombre de usuario`,
+    },
     ansibleLead:
       'Un inventario INI (como /etc/ansible/hosts). Davish solo lee el archivo: los grupos sirven para elegir y no se guardan, y nunca se leen las contraseñas que contenga. Se omiten los hosts con plantillas ({{ }}), valores de Vault o una conexión que no es SSH.',
     noFile: 'No se ha elegido ningún inventario',
@@ -3900,6 +3934,13 @@ const es = {
       'Tras el cambio la clave no pudo entrar, así que Davish lo deshizo. Si el acceso con contraseña sigue desactivado, elimina /etc/ssh/sshd_config.d/00-davish-no-password.conf y recarga sshd.',
     INVENTORY_YAML_UNSUPPORTED:
       'Este inventario es YAML (o JSON). Por ahora Davish solo lee inventarios INI.',
+    IMPORT_CONFIG_ENCRYPTED:
+      'Tabby cifra esta configuración con su bóveda. Desactiva el cifrado de la configuración en los ajustes de la bóveda de Tabby para importarla.',
+    IMPORT_CONFIG_OLD:
+      'Esta configuración de Tabby es de una versión antigua. Ábrela una vez en un Tabby actual y luego impórtala.',
+    IMPORT_FORMAT_UNKNOWN: 'Davish no puede importar este archivo aquí.',
+    IMPORT_PASSPHRASE_NEEDED: 'Esta exportación está cifrada: escribe su frase de contraseña.',
+    IMPORT_PASSPHRASE_WRONG: 'Frase de contraseña incorrecta, o el archivo está dañado.',
     INVENTORY_SCRIPT_UNSUPPORTED:
       'Este inventario es un script. Davish no lo ejecuta; elige un archivo de inventario INI.',
     UPDATE_DOWNLOAD_FAILED:
