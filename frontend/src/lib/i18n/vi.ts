@@ -1036,6 +1036,8 @@ const vi = {
         keys: [
           '; rồi tên tắt: gợi ý lệnh hay dùng, ↑↓ chọn, Tab hoặc Enter để gõ',
           `${isMac ? '⌘⇧P' : 'Ctrl+Shift+P'}: chèn lệnh đã lưu, ${isMac ? '⌘⇧K' : 'Ctrl+Shift+K'}: lưu đoạn đang chọn thành lệnh`,
+          `${isMac ? '⌘T' : 'Ctrl+T'}: tab mới trên server`,
+          `${isMac ? '⌘⇧W' : 'Ctrl+Shift+W'}: đóng tab`,
           '⌘C / ⌘V: copy, dán',
           'Ctrl+Shift+C / V hoặc chuột phải ngoài macOS',
           `${isMac ? '⌥' : 'Shift'} + kéo: bôi đen chữ khi một chương trình đang dùng chuột (tmux, vim, htop)`,
