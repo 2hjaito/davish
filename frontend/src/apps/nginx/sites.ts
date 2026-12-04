@@ -27,6 +27,15 @@ export function visible(list: readonly NginxSite[], f: Filter, query: string): N
   )
 }
 
+/**
+ * The state line of a site: conf.d files are always on; nginx.conf and
+ * nginx-proxy-manager's hosts in a container are on while nginx loads them.
+ */
+export function stateLabel(s: NginxSite): 'alwaysOn' | 'on' | 'off' {
+  if (s.kind === 'conf' && s.path.startsWith('/etc/nginx/conf.d/')) return 'alwaysOn'
+  return s.enabled ? 'on' : 'off'
+}
+
 /** The first real server name, for the list: "_" and empty names say nothing. */
 export function mainName(s: NginxSite): string {
   for (const v of s.servers) for (const n of v.names) if (n && n !== '_') return n

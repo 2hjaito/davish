@@ -4,6 +4,7 @@ import type {
   CreateResult,
   EditPlan,
   NewSite,
+  NginxContainer,
   NginxReload,
   NginxSite,
   NginxTest,
@@ -105,7 +106,15 @@ let sites: NginxSite[] = [
 
 const delay = <T>(v: T, ms = 150) => new Promise<T>((r) => setTimeout(() => r(v), ms))
 
-export const mockList = () => delay(sites.map((s) => ({ ...s })))
+/** With ?nginx-docker the demo server has no nginx of its own: it runs in containers (#370). */
+const inDocker = typeof location !== 'undefined' && location.search.includes('nginx-docker')
+
+export const mockList = () =>
+  inDocker
+    ? delay(null).then(() =>
+        Promise.reject({ code: 'CMD_MISSING', message: 'nginx is not installed' }),
+      )
+    : delay(sites.map((s) => ({ ...s })))
 
 export function mockPlanToggle(name: string, enable: boolean): Promise<TogglePlan> {
   const command = enable
@@ -262,3 +271,101 @@ export function mockPlanEdit(path: string, edit: SiteEdit): Promise<EditPlan> {
 
 export const mockEdit = (plan: EditPlan): Promise<CreateResult> =>
   delay({ created: true, test: okTest, needsRoot: false, sudo: plan.sudo }, 500)
+
+// The demo's nginx containers (the Docker demo lists them): an official image
+// whose sites are mounted from the server, and nginx-proxy-manager.
+const confSite = (
+  name: string,
+  path: string,
+  names: string[],
+  over: Partial<NginxSite> = {},
+): NginxSite => ({
+  name,
+  path,
+  kind: 'conf',
+  enabled: true,
+  toggleable: false,
+  servers: [
+    {
+      names,
+      listen: ['80'],
+      ssl: false,
+      certs: [],
+      proxyPass: names[0] === '_' ? [] : ['http://app:3000'],
+      line: 1,
+    },
+  ],
+  upstreams: [],
+  certs: [],
+  ...over,
+})
+
+const containers: Record<string, NginxContainer> = {
+  'docs-web': {
+    container: 'docs-web',
+    image: 'nginx:1.27-alpine',
+    managed: false,
+    sites: [
+      confSite('default.conf', '/etc/nginx/conf.d/default.conf', ['localhost']),
+      confSite('docs.conf', '/etc/nginx/conf.d/docs.conf', ['docs.davitek.com'], {
+        hostPath: '/srv/docs/nginx/conf.d/docs.conf',
+      }),
+      confSite('nginx.conf', '/etc/nginx/nginx.conf', ['_'], {
+        hostPath: '/srv/docs/nginx/nginx.conf',
+        fileMount: true,
+      }),
+    ],
+    test: 'docker exec docs-web nginx -t',
+    reload: 'docker exec docs-web nginx -t && docker exec docs-web nginx -s reload',
+  },
+  'proxy-manager': {
+    container: 'proxy-manager',
+    image: 'jc21/nginx-proxy-manager:2.11.3',
+    managed: true,
+    sites: [
+      confSite('default.conf', '/etc/nginx/conf.d/default.conf', ['_']),
+      confSite('proxy_host/1.conf', '/data/nginx/proxy_host/1.conf', ['cloud.dangth.dev']),
+      confSite('proxy_host/2.conf', '/data/nginx/proxy_host/2.conf', ['photos.dangth.dev']),
+      confSite('redirection_host/1.conf', '/data/nginx/redirection_host/1.conf', [
+        'www.dangth.dev',
+      ]),
+    ],
+    test: 'docker exec proxy-manager nginx -t',
+    reload: 'docker exec proxy-manager nginx -t && docker exec proxy-manager nginx -s reload',
+  },
+}
+
+export const mockContainerList = (name: string): Promise<NginxContainer> => {
+  const c = containers[name]
+  return c
+    ? delay(structuredClone(c), 300)
+    : Promise.reject({ code: 'NOT_FOUND', message: 'no such container' })
+}
+
+export const mockContainerFile = (path: string): Promise<string> =>
+  delay(
+    path.endsWith('default.conf')
+      ? 'server {\n    listen       80;\n    server_name  localhost;\n\n    location / {\n        root   /usr/share/nginx/html;\n        index  index.html index.htm;\n    }\n}\n'
+      : `# ${path}\nserver {\n    listen 80;\n    location / {\n        proxy_pass http://app:3000;\n    }\n}\n`,
+  )
+
+const containerTest: NginxTest = {
+  ...okTest,
+  output: `2026/12/03 10:00:00 [notice] 31#31: using the "epoll" event method\n${okTest.output}`,
+}
+
+export const mockContainerTest = () => delay(containerTest, 400)
+
+export const mockContainerReload = (command: string): Promise<NginxReload> =>
+  delay(
+    {
+      test: containerTest,
+      reloaded: true,
+      needsRoot: false,
+      sudo: command
+        .split(' && ')
+        .map((x) => `sudo ${x}`)
+        .join(' && '),
+    },
+    500,
+  )

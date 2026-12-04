@@ -6,8 +6,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pkg/sftp"
-
 	"davish/internal/events"
 )
 
@@ -53,9 +51,12 @@ func newCertWatch(emit Emitter) *certWatch {
 	return &certWatch{emit: emit, now: time.Now, fired: map[string]int64{}}
 }
 
-// check reads the certificates of servers and notifies those that expire
-// within ExpiryWarning.
-func (w *certWatch) check(sc *sftp.Client, serverID string, servers []Server) []Cert {
+// readBytes reads a file, from the server or out of a container.
+type readBytes func(p string) ([]byte, error)
+
+// check reads the certificates of servers with read and notifies those
+// that expire within ExpiryWarning.
+func (w *certWatch) check(read readBytes, serverID string, servers []Server) []Cert {
 	seen := map[string]bool{}
 	certs := []Cert{}
 	for _, s := range servers {
@@ -64,7 +65,7 @@ func (w *certWatch) check(sc *sftp.Client, serverID string, servers []Server) []
 				continue
 			}
 			seen[p] = true
-			c := readCert(sc, p)
+			c := readCert(read, p)
 			certs = append(certs, c)
 			w.notify(serverID, c)
 		}
@@ -98,14 +99,14 @@ func (w *certWatch) notify(serverID string, c Cert) {
 	})
 }
 
-func readCert(sc *sftp.Client, p string) Cert {
+func readCert(read readBytes, p string) Cert {
 	c := Cert{Path: p, Names: []string{}}
-	text, err := readFile(sc, p)
+	data, err := read(p)
 	if err != nil {
 		c.Error = "unreadable"
 		return c
 	}
-	cert, err := parseCert([]byte(text))
+	cert, err := parseCert(data)
 	if err != nil {
 		c.Error = "invalid"
 		return c

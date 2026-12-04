@@ -113,3 +113,31 @@ func (a *App) NginxEdit(serverID, sitePath string, edit nginx.SiteEdit, backup, 
 	}
 	return a.nginx.Edit(a.change(), serverID, sitePath, edit, backup, command)
 }
+
+// NginxContainerList reads the nginx config of a container, for a server
+// whose nginx runs in Docker or Podman.
+func (a *App) NginxContainerList(serverID, container string) (nginx.ContainerConfig, error) {
+	return a.nginx.ContainerList(a.ctx, serverID, container)
+}
+
+// NginxContainerFile returns a file of the container, to show it read-only.
+func (a *App) NginxContainerFile(serverID, container, path string) (string, error) {
+	return a.nginx.ContainerFile(a.ctx, serverID, container, path)
+}
+
+// NginxContainerTest runs nginx -t in the container.
+func (a *App) NginxContainerTest(serverID, container string) (nginx.TestResult, error) {
+	if err := a.lock.Check(); err != nil {
+		return nginx.TestResult{}, err
+	}
+	return a.nginx.ContainerTest(a.ctx, serverID, container)
+}
+
+// NginxContainerReload runs the confirmed command of NginxContainerList's
+// Reload: nginx -t, then a reload if it passes, in the container.
+func (a *App) NginxContainerReload(serverID, container, command string) (nginx.ReloadResult, error) {
+	if err := a.lock.Check(); err != nil {
+		return nginx.ReloadResult{}, err
+	}
+	return a.nginx.ContainerReload(a.change(), serverID, container, command)
+}

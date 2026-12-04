@@ -1267,7 +1267,7 @@ const zh = {
         does: '站点、server 块、upstream；启用/停用站点，重载前测试配置，TLS 证书到期时间。',
         actions: [
           '服务器没有 nginx：把适合其 Linux 的安装命令输入到终端',
-          'nginx 运行在 Docker 容器中：说明这一点，并改为在 Docker 中打开该容器',
+          'nginx 运行在 Docker 或 Podman 容器中：显示其站点，并在容器内测试和重载；从服务器挂载的文件在编辑器中打开，其余只读',
           '启用/停用站点',
           '测试配置（nginx -t）',
           '删除站点，以及只有它使用的证书',
@@ -1279,6 +1279,7 @@ const zh = {
         runs: [
           'nginx -T、nginx -t',
           'docker ps -a，仅在没有 /etc/nginx 的服务器上，用于查找 nginx 容器',
+          '容器中的 nginx：用 docker inspect 和 docker cp <container>:/etc/nginx - 读取，docker exec <container> nginx -t，测试通过后 nginx -s reload（需确认）；Docker 应用使用 Podman 时改用 podman',
           'systemctl reload nginx（需确认）',
           '新建站点：printf | tee、ln -s、nginx -t、reload；测试失败则重新停用（需确认）',
           '用 openssl x509 读取证书到期时间',
@@ -3434,11 +3435,20 @@ const zh = {
     offline: '服务器未连接',
     offlineHint: '连接服务器后即可管理 nginx。',
     container: {
-      title: (n: number) =>
-        n === 1 ? 'Nginx 运行在一个 Docker 容器中' : `Nginx 运行在 ${n} 个 Docker 容器中`,
-      body: 'Nginx 应用管理直接安装在服务器上的 nginx，而这台服务器上没有。再安装一个可能会启动第二个 nginx，与 Docker 争用 80 和 443 端口。请在 Docker 应用中管理这个 nginx。',
+      section: (_n: number) => '容器',
       open: '在 Docker 中打开',
       installAnyway: '仍在服务器上安装 nginx',
+      onServer: '在服务器上：',
+      showFile: '查看文件',
+      readOnly: (c: string) => `只读，来自容器 ${c}。`,
+      notes: {
+        inside:
+          '此文件只存在于容器中，容器重建时修改会丢失，因此以只读方式显示。要修改它，请从服务器挂载。',
+        fileMount:
+          '此文件是从服务器单独挂载的。编辑器会把它保存为一个新文件，容器重启后才能看到：保存后请在 Docker 中重启容器。',
+        managed:
+          'nginx-proxy-manager 根据自己的设置生成此文件，并会覆盖对它的修改。请在它的网页界面中修改主机。',
+      },
     },
     noMatch: '没有匹配的站点。',
     noSelection: '选择一个站点查看详情',

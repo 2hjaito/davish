@@ -1310,7 +1310,7 @@ const en = {
         does: 'Sites, server blocks, upstreams; enable/disable sites, test the config before reload, TLS certificate expiry.',
         actions: [
           'No nginx on the server: types the install command for its Linux into a terminal',
-          'nginx in a Docker container: says so and opens the container in Docker instead',
+          'nginx in a Docker or Podman container: its sites, then test and reload there; files mounted from the server open in the Editor, the rest read-only',
           'Enable/disable a site',
           'Test the config (nginx -t)',
           'Delete a site, with certificates only it uses',
@@ -1322,6 +1322,7 @@ const en = {
         runs: [
           'nginx -T, nginx -t',
           'docker ps -a, only on a server without /etc/nginx, to find an nginx container',
+          'nginx in a container: docker inspect and docker cp <container>:/etc/nginx - to read it, docker exec <container> nginx -t, and nginx -s reload once the test passes (with confirmation); podman where the Docker app uses Podman',
           'systemctl reload nginx (with confirmation)',
           'New site: printf | tee, ln -s, nginx -t, reload; turned off again if the test fails (with confirmation)',
           'openssl x509 to read certificate expiry',
@@ -3557,11 +3558,20 @@ const en = {
     offline: 'Server not connected',
     offlineHint: 'Connect the server to manage nginx.',
     container: {
-      title: (n: number) =>
-        n === 1 ? 'Nginx runs in a Docker container' : 'Nginx runs in Docker containers',
-      body: 'The Nginx app manages an nginx installed on the server itself, and this server has none. Installing one could start a second nginx that competes with Docker for ports 80 and 443. Manage this nginx in the Docker app.',
+      section: (n: number) => (n === 1 ? 'Container' : 'Containers'),
       open: 'Open in Docker',
       installAnyway: 'Install nginx on the server anyway',
+      onServer: 'On the server:',
+      showFile: 'Show file',
+      readOnly: (c: string) => `Read-only, from the container ${c}.`,
+      notes: {
+        inside:
+          'This file lives only in the container, so a change would be lost when the container is recreated. It is shown read-only; to change it, mount it from the server.',
+        fileMount:
+          'This file is mounted from the server on its own. The Editor saves it as a new file, which the container sees only after it restarts: restart it in Docker after saving.',
+        managed:
+          'nginx-proxy-manager writes this file from its own settings and overwrites changes to it. Change the host in its web interface.',
+      },
     },
     noMatch: 'No sites match.',
     noSelection: 'Select a site to see its details',

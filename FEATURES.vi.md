@@ -149,7 +149,7 @@ Site, server block và upstream; bật/tắt site, `nginx -t` trước mỗi l�
 
 **Site mới…** dựng reverse proxy (tới một cổng hoặc container, có tùy chọn WebSocket), thư mục tĩnh hoặc PHP-FPM (tự tìm socket php-fpm đã cài). Bạn thấy và sửa được cấu hình sinh ra cùng lệnh chính xác trước khi chạy; site chỉ được bật khi `nginx -t` qua, lỗi thì tắt lại và hiện lỗi của nginx.
 
-Khi server không có nginx riêng nhưng có một container Docker đang chạy nginx (image `nginx`, `nginx-proxy-manager` hay `nginx-unprivileged`), app báo điều đó và mở container ấy trong Docker, thay vì mời cài thêm một nginx thứ hai tranh cổng 80 và 443 với nó. Vẫn có **Vẫn cài nginx lên server**, cho container không dùng hai cổng đó.
+Khi server không có nginx riêng nhưng có một container Docker hoặc Podman đang chạy nginx (image `nginx`, `nginx-proxy-manager` hay `nginx-unprivileged`), app quản lý nginx đó thay vì mời cài thêm một nginx thứ hai tranh cổng 80 và 443 với nó: site, server block và chứng chỉ, đọc bằng `docker cp`, còn `nginx -t` và reload chạy ngay trong container. File được bind mount hoặc volume đặt trên server mở trong Editor; file chỉ nằm trong container, và host do nginx-proxy-manager ghi, hiện chỉ đọc. Có nhiều container nginx thì chọn ở thanh bên. Vẫn có **Vẫn cài nginx lên server**, cho container không dùng hai cổng đó.
 
 **Bật HTTPS…** kiểm tra (từ máy bạn) từng tên miền đã trỏ về server chưa, cảnh báo tên nào chưa, rồi mở Terminal với `sudo certbot --nginx -d …` gõ sẵn (tùy chọn chuyển HTTP sang HTTPS).
 

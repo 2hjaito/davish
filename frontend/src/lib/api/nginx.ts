@@ -33,6 +33,13 @@ export interface NginxSite {
   upstreams: string[]
   certs: NginxCert[]
   error?: string
+  /**
+   * nginx in a container: where a mount puts the file on the server, to edit
+   * it there. Unset for a file only in the container, shown read-only.
+   */
+  hostPath?: string
+  /** hostPath is mounted on its own: the container sees a save after a restart. */
+  fileMount?: boolean
 }
 
 export interface TogglePlan {
@@ -64,6 +71,8 @@ export interface NginxIssue {
   message: string
   file?: string
   line?: number
+  /** nginx in a container: where file lives on the server, if a mount puts it there. */
+  hostPath?: string
 }
 
 export interface NginxTest {
@@ -112,6 +121,39 @@ export const nginxRemove = (serverID: string, plan: RemovePlan): Promise<void> =
   App.NginxRemove(serverID, plan.path, plan.withCerts, plan.command)
 
 export const nginxCheckCerts = (serverID: string): Promise<void> => App.NginxCheckCerts(serverID)
+
+/** The nginx of a container (internal/nginx.ContainerConfig). */
+export interface NginxContainer {
+  container: string
+  image: string
+  /** nginx-proxy-manager writes the files from its own database: never edited. */
+  managed: boolean
+  sites: NginxSite[]
+  /** Exactly what nginxContainerTest and nginxContainerReload run. */
+  test: string
+  reload: string
+}
+
+export const nginxContainerList = (serverID: string, container: string): Promise<NginxContainer> =>
+  App.NginxContainerList(serverID, container) as Promise<NginxContainer>
+
+/** A file of the container, to show read-only. */
+export const nginxContainerFile = (
+  serverID: string,
+  container: string,
+  path: string,
+): Promise<string> => App.NginxContainerFile(serverID, container, path)
+
+export const nginxContainerTest = (serverID: string, container: string): Promise<NginxTest> =>
+  App.NginxContainerTest(serverID, container) as Promise<NginxTest>
+
+/** Runs command, a container's reload as confirmed; FS_STALE when it changed since. */
+export const nginxContainerReload = (
+  serverID: string,
+  container: string,
+  command: string,
+): Promise<NginxReload> =>
+  App.NginxContainerReload(serverID, container, command) as Promise<NginxReload>
 
 /** The new site form (internal/nginx.NewSite). */
 export interface NewSite {

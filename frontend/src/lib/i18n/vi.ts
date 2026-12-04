@@ -1290,7 +1290,7 @@ const vi = {
         does: 'Site, server block, upstream; bật/tắt site, kiểm tra cấu hình trước khi reload, hạn chứng chỉ TLS.',
         actions: [
           'Server chưa cài nginx: gõ sẵn lệnh cài theo bản Linux vào Terminal',
-          'nginx chạy trong container Docker: báo điều đó và mở container trong Docker thay vì gõ lệnh cài',
+          'nginx chạy trong container Docker hoặc Podman: xem các site, rồi test và reload ngay trong container; file mount từ server mở trong Editor, còn lại chỉ đọc',
           'Bật/tắt site',
           'Kiểm tra cấu hình (nginx -t)',
           'Xóa site, kèm chứng chỉ chỉ site đó dùng',
@@ -1302,6 +1302,7 @@ const vi = {
         runs: [
           'nginx -T, nginx -t',
           'docker ps -a, chỉ trên server không có /etc/nginx, để tìm container nginx',
+          'nginx trong container: docker inspect và docker cp <container>:/etc/nginx - để đọc, docker exec <container> nginx -t, và nginx -s reload khi test qua (có xác nhận); dùng podman nếu app Docker dùng Podman',
           'systemctl reload nginx (có xác nhận)',
           'Site mới: printf | tee, ln -s, nginx -t, reload; kiểm tra lỗi thì tắt lại (có xác nhận)',
           'openssl x509 để đọc hạn chứng chỉ',
@@ -3521,13 +3522,20 @@ const vi = {
     offline: 'Server chưa kết nối',
     offlineHint: 'Kết nối server để quản lý nginx.',
     container: {
-      title: (n: number) =>
-        n === 1
-          ? 'Nginx đang chạy trong container Docker'
-          : 'Nginx đang chạy trong các container Docker',
-      body: 'App Nginx quản lý nginx cài trực tiếp trên server, mà server này không có. Cài thêm có thể chạy một nginx thứ hai tranh cổng 80 và 443 với Docker. Hãy quản lý nginx này trong app Docker.',
+      section: (n: number) => (n === 1 ? 'Container' : 'Các container'),
       open: 'Mở trong Docker',
       installAnyway: 'Vẫn cài nginx lên server',
+      onServer: 'Trên server:',
+      showFile: 'Xem file',
+      readOnly: (c: string) => `Chỉ đọc, lấy từ container ${c}.`,
+      notes: {
+        inside:
+          'File này chỉ nằm trong container, nên thay đổi sẽ mất khi container được tạo lại. File được hiển thị chỉ đọc; muốn sửa, hãy mount nó từ server.',
+        fileMount:
+          'File này được mount riêng từ server. Editor lưu nó thành một file mới, và container chỉ thấy file đó sau khi khởi động lại: hãy khởi động lại container trong Docker sau khi lưu.',
+        managed:
+          'nginx-proxy-manager tạo file này từ cài đặt của nó và ghi đè mọi thay đổi. Hãy sửa host trong giao diện web của nó.',
+      },
     },
     noMatch: 'Không có site nào khớp.',
     noSelection: 'Chọn một site để xem chi tiết',
