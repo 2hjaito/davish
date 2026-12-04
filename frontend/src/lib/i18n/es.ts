@@ -1080,6 +1080,7 @@ const es = {
           `${isMac ? '⌘⇧P' : 'Ctrl+Shift+P'}: insertar un comando guardado, ${isMac ? '⌘⇧K' : 'Ctrl+Shift+K'}: guardar la selección como comando`,
           '⌘C / ⌘V: copiar, pegar',
           'Ctrl+Mayús+C / V o clic derecho fuera de macOS',
+          `${isMac ? '⌥' : 'Mayús'} + arrastrar: seleccionar texto mientras un programa usa el ratón (tmux, vim, htop)`,
         ],
         runs: ['La shell de inicio del usuario (como ssh)'],
       },
