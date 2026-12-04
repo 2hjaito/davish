@@ -59,10 +59,22 @@ export const ringPct = (pct: number) => String(Math.round(clamp01(pct / 100) * 1
 /** Load in at most three characters, so it fits in the ring. */
 export const ringLoad = (v: number) => (v < 9.95 ? v.toFixed(1) : String(Math.round(v)))
 
+/** A trickle, 0 on the mascot's scale, and a link kept full, 100; the speeds between sit on a log scale. */
+export const NET_QUIET_BPS = 10 * 1024
+export const NET_FULL_BPS = 100 * 1024 * 1024
+
+/** A network speed in bytes per second as 0 to 100, so a mascot can follow it like a load. */
+export function netShare(bps: number): number {
+  if (!(bps > NET_QUIET_BPS)) return 0
+  const share = Math.log(bps / NET_QUIET_BPS) / Math.log(NET_FULL_BPS / NET_QUIET_BPS)
+  return Math.min(100, share * 100)
+}
+
 /**
- * The share a reading fills, 0 to 100, as the ring shows it; null for the
- * readings that are not a share (network, load, disk I/O, uptime) and where
- * the server has nothing to measure (no GPU, no swap). A mascot follows it.
+ * The share a reading fills, 0 to 100, as its ring shows it (network on the
+ * log scale above, load as load per core); null for the readings that are
+ * not one (disk I/O, uptime) and where the server has nothing to measure (no
+ * GPU, no swap). A mascot follows it.
  */
 export function statPct(id: StatId, s: Sample): number | null {
   switch (id) {
@@ -72,6 +84,10 @@ export function statPct(id: StatId, s: Sample): number | null {
       return s.memTotal > 0 ? (s.memUsed / s.memTotal) * 100 : 0
     case 'disk':
       return s.diskPct
+    case 'net':
+      return netShare(s.rxBps + s.txBps)
+    case 'load':
+      return (s.load1 / Math.max(1, s.cores.length)) * 100
     case 'gpu':
       return s.gpus[0]?.util ?? null
     case 'swap':

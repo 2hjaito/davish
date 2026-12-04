@@ -989,7 +989,7 @@ const es = {
         high: 'alta',
         overload: 'sobrecargado',
       },
-      aria: (label: string, state: string, pct: number) => `${label}: ${state}, ${pct}%`,
+      aria: (label: string, state: string, value: string) => `${label}: ${state}, ${value}`,
     },
     stats: {
       names: {
@@ -2503,7 +2503,7 @@ const es = {
     menubar: 'Barra de menús',
     mascotTitle: 'Mascota de carga',
     mascotHint:
-      'Un personaje en la barra de menús cuyo ánimo sigue la carga de cada lectura (CPU, RAM, disco, GPU, swap). Desactivada, vuelven los anillos.',
+      'Un personaje en la barra de menús cuyo ánimo sigue la carga de cada lectura. Desactivada, vuelven los anillos.',
     mascotEach: 'Mascota para cada lectura',
     mascotEachHint: 'Elige una por lectura. La selección de arriba las cambia todas a la vez.',
     mascotOff: 'Desactivada',

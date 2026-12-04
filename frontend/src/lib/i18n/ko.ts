@@ -968,7 +968,7 @@ const ko = {
         high: '높음',
         overload: '과부하',
       },
-      aria: (label: string, state: string, pct: number) => `${label}: ${state}, ${pct}%`,
+      aria: (label: string, state: string, value: string) => `${label}: ${state}, ${value}`,
     },
     stats: {
       names: {
@@ -2452,7 +2452,7 @@ const ko = {
     menubar: '메뉴 막대',
     mascotTitle: '부하 마스코트',
     mascotHint:
-      '메뉴 막대의 작은 캐릭터가 각 항목(CPU, RAM, 디스크, GPU, 스왑)의 부하에 따라 표정을 바꿉니다. 끄면 원형 게이지로 돌아갑니다.',
+      '메뉴 막대의 작은 캐릭터가 각 항목의 부하에 따라 표정을 바꿉니다. 끄면 원형 게이지로 돌아갑니다.',
     mascotEach: '항목별 마스코트',
     mascotEachHint: '항목마다 따로 고를 수 있습니다. 위의 선택은 모두 한 번에 바꿉니다.',
     mascotOff: '끄기',

@@ -1003,7 +1003,7 @@ const de = {
         high: 'hoch',
         overload: 'überlastet',
       },
-      aria: (label: string, state: string, pct: number) => `${label}: ${state}, ${pct} %`,
+      aria: (label: string, state: string, value: string) => `${label}: ${state}, ${value}`,
     },
     stats: {
       names: {
@@ -2535,7 +2535,7 @@ const de = {
     menubar: 'Menüleiste',
     mascotTitle: 'Last-Maskottchen',
     mascotHint:
-      'Eine kleine Figur in der Menüleiste, deren Stimmung der Auslastung jeder Anzeige folgt (CPU, RAM, Datenträger, GPU, Swap). Aus bringt die Ringe zurück.',
+      'Eine kleine Figur in der Menüleiste, deren Stimmung der Auslastung jeder Anzeige folgt. Aus bringt die Ringe zurück.',
     mascotEach: 'Maskottchen pro Anzeige',
     mascotEachHint: 'Wähle je Anzeige eines. Die Auswahl oben setzt alle auf einmal.',
     mascotOff: 'Aus',

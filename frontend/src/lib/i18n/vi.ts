@@ -948,7 +948,7 @@ const vi = {
         high: 'cao',
         overload: 'quá tải',
       },
-      aria: (label: string, state: string, pct: number) => `${label}: ${state}, ${pct}%`,
+      aria: (label: string, state: string, value: string) => `${label}: ${state}, ${value}`,
     },
     stats: {
       names: {
@@ -2424,7 +2424,7 @@ const vi = {
     menubar: 'Thanh menu',
     mascotTitle: 'Linh vật báo tải',
     mascotHint:
-      'Một linh vật nhỏ trên menu bar, đổi biểu cảm theo mức tải của từng chỉ số (CPU, RAM, ổ đĩa, GPU, swap). Tắt để quay lại ô tròn.',
+      'Một linh vật nhỏ trên menu bar, đổi biểu cảm theo mức tải của từng chỉ số. Tắt để quay lại ô tròn.',
     mascotEach: 'Linh vật cho từng chỉ số',
     mascotEachHint:
       'Chọn riêng cho CPU, RAM, ổ đĩa, GPU và swap. Lưới ở trên đặt cùng một con cho tất cả.',

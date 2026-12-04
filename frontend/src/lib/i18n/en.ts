@@ -964,7 +964,7 @@ const en = {
         high: 'high',
         overload: 'overloaded',
       },
-      aria: (label: string, state: string, pct: number) => `${label}: ${state}, ${pct}%`,
+      aria: (label: string, state: string, value: string) => `${label}: ${state}, ${value}`,
     },
     stats: {
       names: {
@@ -2453,7 +2453,7 @@ const en = {
     menubar: 'Menu bar',
     mascotTitle: 'Load mascot',
     mascotHint:
-      'A small character in the menu bar whose mood follows the load of each reading (CPU, RAM, Disk, GPU, Swap). Off brings the rings back.',
+      'A small character in the menu bar whose mood follows the load of each reading. Off brings the rings back.',
     mascotEach: 'Mascot for each reading',
     mascotEachHint: 'Pick one per reading. The choice above sets them all at once.',
     mascotOff: 'Off',

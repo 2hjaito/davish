@@ -1,3 +1,4 @@
+import { allMascots } from '../mascot/mood'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -294,13 +295,7 @@ describe('menubarMascots', () => {
 
   it('is the cat for every reading until another is chosen', () => {
     try {
-      expect(settings.menubarMascots).toEqual({
-        cpu: 'cat',
-        mem: 'cat',
-        disk: 'cat',
-        gpu: 'cat',
-        swap: 'cat',
-      })
+      expect(settings.menubarMascots).toEqual(allMascots('cat'))
     } finally {
       reset()
     }
@@ -310,13 +305,7 @@ describe('menubarMascots', () => {
     try {
       settings.setMascot('mem', 'owl')
       settings.setMascot('gpu', 'off')
-      expect(settings.menubarMascots).toEqual({
-        cpu: 'cat',
-        mem: 'owl',
-        disk: 'cat',
-        gpu: 'off',
-        swap: 'cat',
-      })
+      expect(settings.menubarMascots).toEqual({ ...allMascots('cat'), mem: 'owl', gpu: 'off' })
     } finally {
       reset()
     }
@@ -325,7 +314,7 @@ describe('menubarMascots', () => {
   it('sets them all at once', () => {
     try {
       settings.setAllMascots('frog')
-      expect(Object.values(settings.menubarMascots)).toEqual(Array(5).fill('frog'))
+      expect(settings.menubarMascots).toEqual(allMascots('frog'))
     } finally {
       reset()
     }
@@ -334,13 +323,7 @@ describe('menubarMascots', () => {
   it('falls back to the cat for a name from another version or a missing reading', () => {
     try {
       settings.set('menubarMascots', { cpu: 'dragon', mem: 'owl' } as never)
-      expect(settings.menubarMascots).toEqual({
-        cpu: 'cat',
-        mem: 'owl',
-        disk: 'cat',
-        gpu: 'cat',
-        swap: 'cat',
-      })
+      expect(settings.menubarMascots).toEqual({ ...allMascots('cat'), mem: 'owl' })
     } finally {
       reset()
     }

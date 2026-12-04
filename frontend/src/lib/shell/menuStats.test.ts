@@ -5,6 +5,7 @@ import { firstMockTick } from '../stores/mockMetrics'
 import {
   DEFAULT_STATS,
   ringLoad,
+  netShare,
   ringPct,
   STAT_IDS,
   statPct,
@@ -100,8 +101,32 @@ describe('statPct', () => {
     expect(statPct('gpu', sample({ gpus: [gpu] }))).toBe(40)
     expect(statPct('swap', sample({ swapTotal: 0 }))).toBeNull()
     expect(statPct('mem', sample({ memTotal: 0 }))).toBe(0)
-    for (const id of ['net', 'load', 'io', 'uptime'] as const) {
+    for (const id of ['io', 'uptime'] as const) {
       expect(statPct(id, sample())).toBeNull()
     }
+  })
+
+  it('gives load as load per core, and network on the log scale', () => {
+    const cores = sample().cores.length
+    expect(statPct('load', sample({ load1: cores / 2 }))).toBe(50)
+    expect(statPct('load', sample({ load1: cores * 2 }))).toBe(200)
+    expect(statPct('net', sample({ rxBps: 0, txBps: 0 }))).toBe(0)
+    expect(statPct('net', sample({ rxBps: 60 * 1024 * 1024, txBps: 60 * 1024 * 1024 }))).toBe(100)
+  })
+})
+
+describe('netShare', () => {
+  it('is 0 for a trickle and for nothing, 100 for a full link and above', () => {
+    expect(netShare(0)).toBe(0)
+    expect(netShare(Number.NaN)).toBe(0)
+    expect(netShare(10 * 1024)).toBe(0)
+    expect(netShare(100 * 1024 * 1024)).toBeCloseTo(100, 6)
+    expect(netShare(10 * 1024 * 1024 * 1024)).toBe(100)
+  })
+
+  it('puts 1 MB/s in the middle and rises with the speed', () => {
+    expect(netShare(1024 * 1024)).toBeGreaterThan(49)
+    expect(netShare(1024 * 1024)).toBeLessThan(51)
+    expect(netShare(2e6)).toBeGreaterThan(netShare(1e6))
   })
 })

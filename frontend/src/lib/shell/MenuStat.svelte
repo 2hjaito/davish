@@ -75,7 +75,7 @@
   class:wide={!view.inner}
   role="img"
   aria-label={shown
-    ? t.menubar.mascot.aria(view.label, t.menubar.mascot.states[mood], Math.round(avg ?? 0))
+    ? t.menubar.mascot.aria(view.label, t.menubar.mascot.states[mood], view.text)
     : `${view.label}: ${view.text}`}
   onmouseenter={show}
   onmouseleave={hide}

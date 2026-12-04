@@ -928,7 +928,7 @@ const zh = {
         high: '偏高',
         overload: '过载',
       },
-      aria: (label: string, state: string, pct: number) => `${label}：${state}，${pct}%`,
+      aria: (label: string, state: string, value: string) => `${label}：${state}，${value}`,
     },
     stats: {
       names: {
@@ -2367,8 +2367,7 @@ const zh = {
     wallpaperHidden: '当前预设隐藏了图片。请在“性能”中打开“壁纸图片”。',
     menubar: '菜单栏',
     mascotTitle: '负载吉祥物',
-    mascotHint:
-      '菜单栏里的小角色，表情随各项读数（CPU、内存、磁盘、GPU、交换空间）的负载变化。关闭后恢复圆环。',
+    mascotHint: '菜单栏里的小角色，表情随各项读数的负载变化。关闭后恢复圆环。',
     mascotEach: '每项读数的吉祥物',
     mascotEachHint: '为每项读数单独选择。上面的选择会一次设置全部。',
     mascotOff: '关闭',

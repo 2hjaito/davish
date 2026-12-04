@@ -143,7 +143,7 @@ describe('mascotFor', () => {
 
   it('gives null where the ring stays: off, or a reading that is not a share', () => {
     expect(mascotFor(choices, 'gpu')).toBeNull()
-    for (const id of ['net', 'load', 'io', 'uptime', 'nope']) {
+    for (const id of ['io', 'uptime', 'nope']) {
       expect(mascotFor(choices, id)).toBeNull()
     }
   })

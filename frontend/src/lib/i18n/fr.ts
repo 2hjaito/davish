@@ -1003,7 +1003,7 @@ const fr = {
         high: 'élevée',
         overload: 'surchargé',
       },
-      aria: (label: string, state: string, pct: number) => `${label} : ${state}, ${pct} %`,
+      aria: (label: string, state: string, value: string) => `${label} : ${state}, ${value}`,
     },
     stats: {
       names: {
@@ -2526,7 +2526,7 @@ const fr = {
     menubar: 'Barre des menus',
     mascotTitle: 'Mascotte de charge',
     mascotHint:
-      'Un petit personnage dans la barre des menus dont l’humeur suit la charge de chaque mesure (CPU, RAM, disque, GPU, swap). Désactivée, les anneaux reviennent.',
+      'Un petit personnage dans la barre des menus dont l’humeur suit la charge de chaque mesure. Désactivée, les anneaux reviennent.',
     mascotEach: 'Mascotte pour chaque mesure',
     mascotEachHint: 'Choisissez-en une par mesure. Le choix ci-dessus les change toutes d’un coup.',
     mascotOff: 'Désactivée',

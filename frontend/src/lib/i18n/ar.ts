@@ -968,7 +968,7 @@ const ar = {
         high: 'مرتفع',
         overload: 'محمّل فوق طاقته',
       },
-      aria: (label: string, state: string, pct: number) => `${label}: ${state}، ${ltr(`${pct}%`)}`,
+      aria: (label: string, state: string, value: string) => `${label}: ${state}، ${ltr(value)}`,
     },
     stats: {
       names: {
@@ -2451,7 +2451,7 @@ const ar = {
     menubar: 'شريط القوائم',
     mascotTitle: 'تميمة الحمل',
     mascotHint:
-      'شخصية صغيرة في شريط القوائم يتغير تعبيرها حسب حمل كل قراءة (المعالج، الذاكرة، القرص، GPU، المبادلة). عند الإيقاف تعود الحلقات.',
+      'شخصية صغيرة في شريط القوائم يتغير تعبيرها حسب حمل كل قراءة. عند الإيقاف تعود الحلقات.',
     mascotEach: 'تميمة لكل قراءة',
     mascotEachHint: 'اختر واحدة لكل قراءة. الاختيار أعلاه يضبطها كلها دفعة واحدة.',
     mascotOff: 'إيقاف',
