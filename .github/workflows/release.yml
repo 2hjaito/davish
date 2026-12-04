@@ -122,6 +122,10 @@ jobs:
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    # The update signing key lives only in this environment, which is limited
+    # to v* tags and waits for the maintainer's approval, so no other branch,
+    # tag or workflow can read it.
+    environment: release
     permissions:
       contents: write
     steps:
@@ -132,9 +136,12 @@ jobs:
           path: dist
           merge-multiple: true
 
+      # No build cache here: the signing step runs Go with the key in its
+      # environment, so it builds from source only.
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
+          cache: false
 
       # The checksum list, signed with the key the in-app updater trusts
       # (.claude/docs/adr/0009-self-update.md). No key, no release: an unsigned one
