@@ -12,6 +12,7 @@
   import { settings } from '../../lib/stores/settings.svelte'
   import PopupMenu from '../../lib/ui/PopupMenu.svelte'
   import { TypedTail } from './abbrev'
+  import { separatorMask, splitSeparators } from './powerline'
   import { DAVISH_ANSI, schemeFor, schemeTheme } from './schemes'
 
   interface Props {
@@ -173,15 +174,53 @@
    * xterm 6 internals; if they move, xterm paints the selection as before.
    */
   function keepCellColors(t: Terminal) {
-    type Internals = {
-      _core?: {
-        _renderService?: {
-          _renderer?: { value?: { _rowFactory?: { handleSelectionChanged?: unknown } } }
-        }
-      }
-    }
-    const rows = (t as unknown as Internals)._core?._renderService?._renderer?.value?._rowFactory
+    const rows = rowFactory(t)
     if (typeof rows?.handleSelectionChanged === 'function') rows.handleSelectionChanged = () => {}
+  }
+
+  /**
+   * The DOM renderer takes powerline separators from the font, as tall as the
+   * text, while the coloured cells beside them fill the row that lineHeight
+   * makes taller. Each separator gets a span of its own that paints the
+   * full-height shape in the cell's text colour (powerline.ts, CSS). Reaches
+   * into xterm 6 internals like keepCellColors; if they move, the font's
+   * glyphs show as before.
+   */
+  function drawSeparators(t: Terminal) {
+    const rows = rowFactory(t)
+    const create = rows?.createRow
+    // An own createRow is this wrapper, from an earlier call.
+    if (!rows || typeof create !== 'function' || Object.hasOwn(rows, 'createRow')) return
+    rows.createRow = (...args) => {
+      const spans = create.apply(rows, args)
+      for (const span of spans) {
+        const parts = splitSeparators(span.textContent ?? '')
+        if (parts) span.replaceChildren(...parts.map((part) => separator(span, part)))
+      }
+      return spans
+    }
+  }
+
+  function separator(span: HTMLSpanElement, part: string): Node | string {
+    const mask = separatorMask(part)
+    if (!mask) return part
+    const s = span.ownerDocument.createElement('span')
+    s.className = 'pl'
+    s.style.setProperty('--pl', mask)
+    s.textContent = part
+    return s
+  }
+
+  /** The DOM renderer's row builder (xterm 6 internals); undefined under WebGL. */
+  function rowFactory(t: Terminal) {
+    type Rows = {
+      handleSelectionChanged?: unknown
+      createRow?: (...args: unknown[]) => HTMLSpanElement[]
+    }
+    type Internals = {
+      _core?: { _renderService?: { _renderer?: { value?: { _rowFactory?: Rows } } } }
+    }
+    return (t as unknown as Internals)._core?._renderService?._renderer?.value?._rowFactory
   }
 
   /** The selection layer is not redrawn on resize, so the selection is made again. */
@@ -221,6 +260,7 @@
     t.options.allowTransparency = true
     t.options.theme = theme(false)
     keepCellColors(t)
+    drawSeparators(t)
     fitCursor(t)
   }
 
@@ -254,6 +294,7 @@
     t.onCursorMove(tell)
     t.open(host)
     keepCellColors(t)
+    drawSeparators(t)
     paintCursor()
     t.onResize(() => requestAnimationFrame(() => reselect(t)))
     setRenderer(
@@ -444,6 +485,17 @@
         var(--cursor-color, var(--fg-on-dark))
       )
       no-repeat left center / 2px var(--cursor-h);
+  }
+
+  /*
+   * A powerline separator from drawSeparators: the cell's text colour, cut to
+   * the separator's shape and stretched over the full row. The font's glyph
+   * inside is the same colour, so only the shape shows.
+   */
+  .host :global(.xterm-rows .pl) {
+    background: currentColor;
+    -webkit-mask: var(--pl) 0 0 / 100% 100% no-repeat;
+    mask: var(--pl) 0 0 / 100% 100% no-repeat;
   }
 
   /* The selection layer goes under the rows: cells with a background of their own stay on top. */
