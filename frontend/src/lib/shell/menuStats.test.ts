@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest'
 
 import type { Sample } from '../stores/metrics.svelte'
 import { firstMockTick } from '../stores/mockMetrics'
-import { DEFAULT_STATS, ringLoad, ringPct, STAT_IDS, statView, statViews } from './menuStats'
+import {
+  DEFAULT_STATS,
+  ringLoad,
+  ringPct,
+  STAT_IDS,
+  statPct,
+  statView,
+  statViews,
+} from './menuStats'
 
 const sample = (over: Partial<Sample> = {}): Sample => ({ ...firstMockTick(), at: 0, ...over })
 
@@ -69,6 +77,31 @@ describe('statView', () => {
       const v = statView(id, sample({ gpus: [] }))
       if (!v) continue
       expect(Boolean(v.chart)).toBe(id !== 'uptime')
+    }
+  })
+})
+
+describe('statPct', () => {
+  it('gives the share the ring fills for readings that are one', () => {
+    expect(statPct('cpu', sample({ cpu: 72 }))).toBe(72)
+    expect(statPct('disk', sample({ diskPct: 41 }))).toBe(41)
+    expect(statPct('mem', sample({ memUsed: 1, memTotal: 4 }))).toBe(25)
+    expect(statPct('swap', sample({ swapUsed: 1, swapTotal: 2 }))).toBe(50)
+  })
+
+  it('agrees with the ring', () => {
+    const s = sample({ cpu: 66 })
+    expect((statPct('cpu', s) ?? 0) / 100).toBe(statView('cpu', s)?.ring)
+  })
+
+  it('is null where there is nothing to measure or no share', () => {
+    const gpu = { index: 0, name: 'L4', util: 40, memUsed: 1, memTotal: 2, temp: 50, power: 30 }
+    expect(statPct('gpu', sample({ gpus: [] }))).toBeNull()
+    expect(statPct('gpu', sample({ gpus: [gpu] }))).toBe(40)
+    expect(statPct('swap', sample({ swapTotal: 0 }))).toBeNull()
+    expect(statPct('mem', sample({ memTotal: 0 }))).toBe(0)
+    for (const id of ['net', 'load', 'io', 'uptime'] as const) {
+      expect(statPct(id, sample())).toBeNull()
     }
   })
 })

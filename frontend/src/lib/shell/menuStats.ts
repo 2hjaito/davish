@@ -59,6 +59,28 @@ export const ringPct = (pct: number) => String(Math.round(clamp01(pct / 100) * 1
 /** Load in at most three characters, so it fits in the ring. */
 export const ringLoad = (v: number) => (v < 9.95 ? v.toFixed(1) : String(Math.round(v)))
 
+/**
+ * The share a reading fills, 0 to 100, as the ring shows it; null for the
+ * readings that are not a share (network, load, disk I/O, uptime) and where
+ * the server has nothing to measure (no GPU, no swap). A mascot follows it.
+ */
+export function statPct(id: StatId, s: Sample): number | null {
+  switch (id) {
+    case 'cpu':
+      return s.cpu
+    case 'mem':
+      return s.memTotal > 0 ? (s.memUsed / s.memTotal) * 100 : 0
+    case 'disk':
+      return s.diskPct
+    case 'gpu':
+      return s.gpus[0]?.util ?? null
+    case 'swap':
+      return s.swapTotal > 0 ? (s.swapUsed / s.swapTotal) * 100 : null
+    default:
+      return null
+  }
+}
+
 /** The view of one reading; null when the server has nothing to show for it. */
 export function statView(id: StatId, s: Sample): StatView | null {
   const m = t.menubar.stats
