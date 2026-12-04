@@ -10,6 +10,7 @@ import {
   type StoredPerf,
 } from '../perf'
 import { DEFAULT_STATS, STAT_IDS, type StatId } from '../shell/statIds'
+import { DEFAULT_MASCOT, isMascot, type MascotId } from '../mascot/mood'
 import { load, save } from './persist'
 
 export const WALLPAPER_ACCENTS = [
@@ -204,6 +205,8 @@ interface SettingsData extends StoredPerf {
   /** Null until the first launch of a build that has the setting. */
   startup: StartupView | null
   menubarStats: StatId[]
+  /** The character that stands for a load in the menu bar; 'off' keeps the rings. */
+  menubarMascot: MascotId | 'off'
   alertMem: number
   alertDisk: number
   alertHold: number
@@ -249,6 +252,7 @@ const defaults: SettingsData = {
   dockTransparent: false,
   startup: null,
   menubarStats: [...DEFAULT_STATS],
+  menubarMascot: DEFAULT_MASCOT,
   alertMem: ALERTS.defaults.mem,
   alertDisk: ALERTS.defaults.disk,
   alertHold: ALERTS.defaults.hold,
@@ -487,6 +491,11 @@ class Settings {
   get menubarStats(): StatId[] {
     const ids = this.#data.menubarStats
     return Array.isArray(ids) ? STAT_IDS.filter((id) => ids.includes(id)) : [...DEFAULT_STATS]
+  }
+  /** The mascot for the loads in the menu bar, or 'off' for the rings; anything else is the default. */
+  get menubarMascot(): MascotId | 'off' {
+    const v = this.#data.menubarMascot
+    return v === 'off' || isMascot(v) ? v : DEFAULT_MASCOT
   }
   get alertMem() {
     return clampPct(this.#data.alertMem, ALERTS.defaults.mem)

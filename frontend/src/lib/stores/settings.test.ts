@@ -288,3 +288,26 @@ describe('sudoPrompt', () => {
     expect(settings.sudoPrompt).toBe(true)
   })
 })
+
+describe('menubarMascot', () => {
+  it('is the cat until another is chosen, and off keeps the rings', () => {
+    try {
+      expect(settings.menubarMascot).toBe('cat')
+      settings.set('menubarMascot', 'owl')
+      expect(settings.menubarMascot).toBe('owl')
+      settings.set('menubarMascot', 'off')
+      expect(settings.menubarMascot).toBe('off')
+    } finally {
+      settings.set('menubarMascot', 'cat')
+    }
+  })
+
+  it('falls back to the cat for a name from another version', () => {
+    try {
+      settings.set('menubarMascot', 'dragon' as never)
+      expect(settings.menubarMascot).toBe('cat')
+    } finally {
+      settings.set('menubarMascot', 'cat')
+    }
+  })
+})

@@ -35,6 +35,7 @@
   const m = $derived(watchedId ? metrics.latest(watchedId) : undefined)
   const hist = $derived(watchedId ? metrics.history(watchedId) : [])
   const views = $derived(m ? statViews(settings.menubarStats, m) : [])
+  const mascot = $derived(settings.menubarMascot === 'off' ? null : settings.menubarMascot)
 
   $effect(() => {
     const timer = setInterval(() => (now = new Date()), 1000)
@@ -84,7 +85,7 @@
           <span class="local" title={t.menubar.localTitle}>{t.menubar.local}</span>
         {/if}
         {#each views as view (view.id)}
-          <MenuStat {view} history={hist} end={m.at} />
+          <MenuStat {view} history={hist} end={m.at} {mascot} />
         {/each}
       </div>
     {/if}

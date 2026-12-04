@@ -38,6 +38,7 @@
   import PopupMenu from '../../lib/ui/PopupMenu.svelte'
   import { getWindowContext } from '../../lib/wm/context'
   import TitleBar from '../../lib/wm/TitleBar.svelte'
+  import { MASCOTS, mascotSrc } from '../../lib/mascot/mood'
   import { STAT_IDS, type StatId } from '../../lib/shell/statIds'
   import { relaunch } from '../../lib/api/update'
   import { hasRuntime } from '../../lib/api/runtime'
@@ -914,6 +915,31 @@
             )}
           {/each}
         </div>
+        <h3>{t.settings.mascotTitle}</h3>
+        <p class="intro">{t.settings.mascotHint}</p>
+        <div class="card">
+          <div class="mascot-grid" role="radiogroup" aria-label={t.settings.mascotTitle}>
+            <button
+              class="mascot-opt"
+              role="radio"
+              aria-checked={settings.menubarMascot === 'off'}
+              onclick={() => settings.set('menubarMascot', 'off')}
+            >
+              <span class="mascot-pic off">{t.settings.mascotOff}</span>
+            </button>
+            {#each MASCOTS as id (id)}
+              <button
+                class="mascot-opt"
+                role="radio"
+                aria-checked={settings.menubarMascot === id}
+                onclick={() => settings.set('menubarMascot', id)}
+              >
+                <img class="mascot-pic" src={mascotSrc(id, 'normal')} alt="" draggable="false" />
+                <span>{t.settings.mascotNames[id]}</span>
+              </button>
+            {/each}
+          </div>
+        </div>
       {:else if pane === 'dock'}
         <div class="card">
           <div class="row">
@@ -1730,6 +1756,50 @@
     min-width: 36px;
     text-align: center;
     font-variant-numeric: tabular-nums;
+  }
+
+  .mascot-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    gap: 8px;
+    padding: 4px 0;
+  }
+
+  .mascot-opt {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 4px 6px;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    background: var(--fill-soft);
+    font-size: var(--text-xs);
+    color: var(--fg-muted);
+    transition:
+      transform var(--dur-fast) var(--ease-spring),
+      border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .mascot-opt:hover {
+    transform: translateY(-1px);
+  }
+
+  .mascot-opt[aria-checked='true'] {
+    border-color: var(--accent);
+    color: var(--fg);
+    font-weight: 600;
+  }
+
+  .mascot-pic {
+    width: 40px;
+    height: 40px;
+  }
+
+  .mascot-pic.off {
+    display: grid;
+    place-items: center;
+    font-size: var(--text-sm);
   }
 
   .swatches {

@@ -961,6 +961,15 @@ const ar = {
     maximize: 'تكبير',
     restore: 'استعادة الحجم',
     close: 'إغلاق Davish',
+    mascot: {
+      states: {
+        idle: 'خامل',
+        normal: 'عادي',
+        high: 'مرتفع',
+        overload: 'محمّل فوق طاقته',
+      },
+      aria: (label: string, state: string, pct: number) => `${label}: ${state}، ${ltr(`${pct}%`)}`,
+    },
     stats: {
       names: {
         cpu: 'CPU',
@@ -2440,6 +2449,18 @@ const ar = {
     wallpaperDimHint: 'يعتّم الصورة لتظل الأيقونات والنصوص واضحة.',
     wallpaperHidden: 'يخفي الوضع الحالي الصورة. فعّل «صورة الخلفية» من قسم الأداء.',
     menubar: 'شريط القوائم',
+    mascotTitle: 'تميمة الحمل',
+    mascotHint:
+      'شخصية صغيرة في شريط القوائم يتغير تعبيرها حسب حمل كل قراءة (المعالج، الذاكرة، القرص، GPU، المبادلة). عند الإيقاف تعود الحلقات.',
+    mascotOff: 'إيقاف',
+    mascotNames: {
+      cat: 'قطة',
+      chick: 'كتكوت',
+      frog: 'ضفدع',
+      dracula: 'دراكولا',
+      owl: 'بومة',
+      penguin: 'بطريق',
+    },
     menubarStats: 'القراءات في شريط القوائم',
     menubarStatsHint:
       'مرّر المؤشر فوق قراءة لعرض آخر 15 دقيقة. يظهر معالج الرسومات وذاكرة التبديل إذا كانا متوفرين على الخادم.',

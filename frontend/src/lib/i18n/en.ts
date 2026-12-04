@@ -957,6 +957,15 @@ const en = {
     maximize: 'Maximize',
     restore: 'Restore down',
     close: 'Close Davish',
+    mascot: {
+      states: {
+        idle: 'idle',
+        normal: 'normal',
+        high: 'high',
+        overload: 'overloaded',
+      },
+      aria: (label: string, state: string, pct: number) => `${label}: ${state}, ${pct}%`,
+    },
     stats: {
       names: {
         cpu: 'CPU',
@@ -2442,6 +2451,18 @@ const en = {
     wallpaperHidden:
       'The current preset hides the picture. Turn on Wallpaper picture in Performance.',
     menubar: 'Menu bar',
+    mascotTitle: 'Load mascot',
+    mascotHint:
+      'A small character in the menu bar whose mood follows the load of each reading (CPU, RAM, Disk, GPU, Swap). Off brings the rings back.',
+    mascotOff: 'Off',
+    mascotNames: {
+      cat: 'Cat',
+      chick: 'Chick',
+      frog: 'Frog',
+      dracula: 'Dracula',
+      owl: 'Owl',
+      penguin: 'Penguin',
+    },
     menubarStats: 'Readings in the menu bar',
     menubarStatsHint:
       'Hover a reading to see its last 15 minutes. GPU and Swap show only when the server has them.',

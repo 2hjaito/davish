@@ -1,19 +1,39 @@
 <script lang="ts">
+  import { untrack } from 'svelte'
+
   import { t } from '../i18n'
+  import Mascot from '../mascot/Mascot.svelte'
+  import { type MascotId, type Mood, nextMood, windowAverage } from '../mascot/mood'
   import type { Sample } from '../stores/metrics.svelte'
   import TimeChart from '../ui/charts/TimeChart.svelte'
   import Icon from '../ui/Icon.svelte'
   import { HISTORY_MS } from '../stores/metrics.svelte'
-  import type { StatView } from './menuStats'
+  import { statPct, type StatView } from './menuStats'
 
   interface Props {
     view: StatView
     history: Sample[]
     /** When the latest sample arrived; the chart ends there. */
     end: number
+    /** The character drawn in place of the ring, or null for the ring. */
+    mascot?: MascotId | null
   }
 
-  let { view, history, end }: Props = $props()
+  let { view, history, end, mascot = null }: Props = $props()
+
+  // A mascot stands for the readings that are a share of something, as an
+  // average of the last few seconds; the others keep their ring.
+  const avg = $derived(mascot ? windowAverage(history, (s) => statPct(view.id, s)) : null)
+  const shown = $derived(mascot !== null && avg !== null ? mascot : null)
+  let mood = $state<Mood>(untrack(() => nextMood(null, avg ?? 0)))
+  $effect(() => {
+    const a = avg
+    if (a !== null)
+      mood = nextMood(
+        untrack(() => mood),
+        a,
+      )
+  })
 
   // A ring in the bar with the number in it; on hover, the value large
   // with the last 15 minutes under it, like the Monitor's cards.
@@ -54,23 +74,29 @@
   class="stat {view.level}"
   class:wide={!view.inner}
   role="img"
-  aria-label="{view.label}: {view.text}"
+  aria-label={shown
+    ? t.menubar.mascot.aria(view.label, t.menubar.mascot.states[mood], Math.round(avg ?? 0))
+    : `${view.label}: ${view.text}`}
   onmouseenter={show}
   onmouseleave={hide}
 >
-  <span class="ring">
-    <svg viewBox="0 0 18 18" aria-hidden="true">
-      <circle class="track" cx="9" cy="9" r={R} stroke-dasharray="{ARC} {C}" />
-      {#if view.ring !== null}
-        <circle class="fill" cx="9" cy="9" r={R} stroke-dasharray="{ARC * view.ring} {C}" />
+  {#if shown}
+    <Mascot mascot={shown} {mood} />
+  {:else}
+    <span class="ring">
+      <svg viewBox="0 0 18 18" aria-hidden="true">
+        <circle class="track" cx="9" cy="9" r={R} stroke-dasharray="{ARC} {C}" />
+        {#if view.ring !== null}
+          <circle class="fill" cx="9" cy="9" r={R} stroke-dasharray="{ARC * view.ring} {C}" />
+        {/if}
+      </svg>
+      {#if view.inner}
+        <span class="inner" class:long={view.inner.length > 2}>{view.inner}</span>
+      {:else}
+        <Icon name={view.icon} size={9} strokeWidth={2.4} />
       {/if}
-    </svg>
-    {#if view.inner}
-      <span class="inner" class:long={view.inner.length > 2}>{view.inner}</span>
-    {:else}
-      <Icon name={view.icon} size={9} strokeWidth={2.4} />
-    {/if}
-  </span>
+    </span>
+  {/if}
   <span class="label" dir="auto">{view.inner ? view.short : view.text}</span>
 </span>
 
