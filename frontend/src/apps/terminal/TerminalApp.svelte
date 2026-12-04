@@ -15,7 +15,8 @@
     termWrite,
   } from '../../lib/api/terminal'
   import { t } from '../../lib/i18n'
-  import { useAppMenu } from '../../lib/shell/menus.svelte'
+  import { comboLabel, useAppMenu } from '../../lib/shell/menus.svelte'
+  import { shortcut } from '../../lib/shell/platform'
   import { snippets } from '../../lib/stores/snippets.svelte'
   import { deploys, DEPLOY_OSC, parseMark } from '../../lib/stores/deploys.svelte'
   import { servers } from '../../lib/stores/servers.svelte'
@@ -495,8 +496,18 @@
   let addMenu = $state<{ x: number; y: number } | null>(null)
   let addButton = $state<HTMLButtonElement>()
 
+  // ⌘T opens a tab on the window's server, the first choice under "+", and
+  // ⌘⇧W closes the active one (the last closes the window, as its × would).
+  // On macOS they pass the terminal to the menu bar like ⌘⇧P; elsewhere
+  // Ctrl stays the shell's inside the terminal (Desktop.svelte).
   useAppMenu(() => [
+    {
+      label: t.terminal.newServerTab(server?.name ?? win.serverID),
+      combo: 'T',
+      run: () => newTab(),
+    },
     { label: t.terminal.newLocalTab, run: () => newTab(undefined, true) },
+    { label: t.terminal.closeTab, combo: 'shift+W', run: () => closeTab(activeId) },
     null,
     { label: t.snippets.pickMenu, combo: 'shift+P', run: pick },
     { label: t.snippets.keepMenu, combo: 'shift+K', run: () => keep() },
@@ -519,7 +530,12 @@
             {label(tab, share)}
           </button>
           {#if tabs.length > 1}
-            <button class="close" aria-label={t.terminal.closeTab} onclick={() => closeTab(tab.id)}>
+            <button
+              class="close"
+              aria-label={t.terminal.closeTab}
+              title="{t.terminal.closeTab} ({shortcut('⇧W')})"
+              onclick={() => closeTab(tab.id)}
+            >
               <Icon name="close" size={10} strokeWidth={2.5} />
             </button>
           {/if}
@@ -529,6 +545,7 @@
     <button
       class="add"
       aria-label={t.terminal.newTab}
+      title="{t.terminal.newTab} ({shortcut('T')})"
       aria-haspopup="menu"
       bind:this={addButton}
       onclick={(e) => {
@@ -569,7 +586,11 @@
     label={t.terminal.newTab}
     anchor={addButton}
     actions={[
-      { label: t.terminal.newServerTab(server?.name ?? win.serverID), run: () => newTab() },
+      {
+        label: t.terminal.newServerTab(server?.name ?? win.serverID),
+        keys: comboLabel('T'),
+        run: () => newTab(),
+      },
       { label: t.terminal.newLocalTab, run: () => newTab(undefined, true) },
     ]}
     onclose={() => (addMenu = null)}

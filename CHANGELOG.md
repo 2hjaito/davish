@@ -5,6 +5,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 ## [Unreleased]
 
 ### Thêm
+- **Terminal: ⌘T mở tab, ⌘⇧W đóng tab**: ⌘T mở tab mới trên server của cửa sổ, ⌘⇧W đóng tab đang chọn (tab cuối thì đóng cửa sổ). Cả hai có trong menu Terminal, và chú thích của nút "+" và nút × hiện phím tắt. Trên Windows và Linux, Ctrl+T và Ctrl+Shift+W vẫn đi tới shell khi đang gõ trong terminal.
 - **Kết nối tất cả trong Tất cả server** (#282): một nút nối mọi server đang hiện mà chưa kết nối (theo bộ lọc), bốn cái một lúc, có nút Dừng và tiến độ. Không tự kết nối khi mở app. Server có host key mới, lệnh proxy cần xác nhận hay mật khẩu chưa lưu không bật hộp thoại dồn dập mà được liệt kê khi chạy xong, mỗi cái một nút.
 - **Podman trong app Docker** (#289): server có Podman giờ chạy được trong app Docker, có công tắc Docker | Podman khi có cả hai: container, log và chi tiết, start, stop, restart, xóa, image, volume, dung lượng ổ, tạo container và network, copy thành `podman run`, và stack compose. Hộp xác nhận hiện đúng dòng `podman …`. Server có gói `podman-docker` (lệnh `docker` là Podman) trước đây không hiện container nào, giờ cũng đọc đúng.
 - **ProxyCommand từ khối `Match host`** (#373): nhập từ `~/.ssh/config` giờ cũng lấy `ProxyCommand` từ khối `Match host`, như Coder, Devpod và Devsy viết, so với `HostName` của host như ssh. Chỉ tiêu chí `host` được xét: `exec` và các tiêu chí khác không bao giờ chạy, các thiết lập khác trong khối bị bỏ qua.
