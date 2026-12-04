@@ -10,7 +10,15 @@ import {
   type StoredPerf,
 } from '../perf'
 import { DEFAULT_STATS, STAT_IDS, type StatId } from '../shell/statIds'
-import { DEFAULT_MASCOT, isMascot, type MascotId } from '../mascot/mood'
+import {
+  allMascots,
+  DEFAULT_MASCOTS,
+  isMascotChoice,
+  MASCOT_STATS,
+  type MascotChoice,
+  type MascotChoices,
+  type MascotStat,
+} from '../mascot/mood'
 import { load, save } from './persist'
 
 export const WALLPAPER_ACCENTS = [
@@ -205,8 +213,8 @@ interface SettingsData extends StoredPerf {
   /** Null until the first launch of a build that has the setting. */
   startup: StartupView | null
   menubarStats: StatId[]
-  /** The character that stands for a load in the menu bar; 'off' keeps the rings. */
-  menubarMascot: MascotId | 'off'
+  /** The character that stands for each load in the menu bar; 'off' keeps that ring. */
+  menubarMascots: MascotChoices
   alertMem: number
   alertDisk: number
   alertHold: number
@@ -252,7 +260,7 @@ const defaults: SettingsData = {
   dockTransparent: false,
   startup: null,
   menubarStats: [...DEFAULT_STATS],
-  menubarMascot: DEFAULT_MASCOT,
+  menubarMascots: { ...DEFAULT_MASCOTS },
   alertMem: ALERTS.defaults.mem,
   alertDisk: ALERTS.defaults.disk,
   alertHold: ALERTS.defaults.hold,
@@ -492,10 +500,21 @@ class Settings {
     const ids = this.#data.menubarStats
     return Array.isArray(ids) ? STAT_IDS.filter((id) => ids.includes(id)) : [...DEFAULT_STATS]
   }
-  /** The mascot for the loads in the menu bar, or 'off' for the rings; anything else is the default. */
-  get menubarMascot(): MascotId | 'off' {
-    const v = this.#data.menubarMascot
-    return v === 'off' || isMascot(v) ? v : DEFAULT_MASCOT
+  /** The mascot of each reading in the menu bar, or 'off' for its ring; anything else is the default. */
+  get menubarMascots(): MascotChoices {
+    const raw: Partial<Record<MascotStat, unknown>> = this.#data.menubarMascots ?? {}
+    const out = { ...DEFAULT_MASCOTS }
+    for (const stat of MASCOT_STATS) {
+      const v = raw[stat]
+      if (isMascotChoice(v)) out[stat] = v
+    }
+    return out
+  }
+  setMascot(stat: MascotStat, choice: MascotChoice) {
+    this.set('menubarMascots', { ...this.menubarMascots, [stat]: choice })
+  }
+  setAllMascots(choice: MascotChoice) {
+    this.set('menubarMascots', allMascots(choice))
   }
   get alertMem() {
     return clampPct(this.#data.alertMem, ALERTS.defaults.mem)

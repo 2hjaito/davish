@@ -289,25 +289,60 @@ describe('sudoPrompt', () => {
   })
 })
 
-describe('menubarMascot', () => {
-  it('is the cat until another is chosen, and off keeps the rings', () => {
+describe('menubarMascots', () => {
+  const reset = () => settings.setAllMascots('cat')
+
+  it('is the cat for every reading until another is chosen', () => {
     try {
-      expect(settings.menubarMascot).toBe('cat')
-      settings.set('menubarMascot', 'owl')
-      expect(settings.menubarMascot).toBe('owl')
-      settings.set('menubarMascot', 'off')
-      expect(settings.menubarMascot).toBe('off')
+      expect(settings.menubarMascots).toEqual({
+        cpu: 'cat',
+        mem: 'cat',
+        disk: 'cat',
+        gpu: 'cat',
+        swap: 'cat',
+      })
     } finally {
-      settings.set('menubarMascot', 'cat')
+      reset()
     }
   })
 
-  it('falls back to the cat for a name from another version', () => {
+  it('sets one reading without touching the others, and off keeps its ring', () => {
     try {
-      settings.set('menubarMascot', 'dragon' as never)
-      expect(settings.menubarMascot).toBe('cat')
+      settings.setMascot('mem', 'owl')
+      settings.setMascot('gpu', 'off')
+      expect(settings.menubarMascots).toEqual({
+        cpu: 'cat',
+        mem: 'owl',
+        disk: 'cat',
+        gpu: 'off',
+        swap: 'cat',
+      })
     } finally {
-      settings.set('menubarMascot', 'cat')
+      reset()
+    }
+  })
+
+  it('sets them all at once', () => {
+    try {
+      settings.setAllMascots('frog')
+      expect(Object.values(settings.menubarMascots)).toEqual(Array(5).fill('frog'))
+    } finally {
+      reset()
+    }
+  })
+
+  it('falls back to the cat for a name from another version or a missing reading', () => {
+    try {
+      settings.set('menubarMascots', { cpu: 'dragon', mem: 'owl' } as never)
+      expect(settings.menubarMascots).toEqual({
+        cpu: 'cat',
+        mem: 'owl',
+        disk: 'cat',
+        gpu: 'cat',
+        swap: 'cat',
+      })
+    } finally {
+      reset()
     }
   })
 })

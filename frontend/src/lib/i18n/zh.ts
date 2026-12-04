@@ -2369,6 +2369,8 @@ const zh = {
     mascotTitle: '负载吉祥物',
     mascotHint:
       '菜单栏里的小角色，表情随各项读数（CPU、内存、磁盘、GPU、交换空间）的负载变化。关闭后恢复圆环。',
+    mascotEach: '每项读数的吉祥物',
+    mascotEachHint: '为每项读数单独选择。上面的选择会一次设置全部。',
     mascotOff: '关闭',
     mascotNames: {
       cat: '猫',

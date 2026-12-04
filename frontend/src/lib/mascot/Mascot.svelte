@@ -105,7 +105,8 @@
   }
 
   .art.swap {
-    animation: mascot-swap 420ms ease-out;
+    /* --dur-slow is 0 with reduced motion, from Settings or the OS. */
+    animation: mascot-swap calc(var(--dur-slow) * 1.4) ease-out;
   }
 
   @keyframes mascot-swap {
@@ -117,17 +118,6 @@
     }
     100% {
       transform: rotate(0) scale(1);
-    }
-  }
-
-  /* Reduced motion, from Settings or the OS: faces change, nothing moves. */
-  :global(:root[data-reduce-motion='true']) .art {
-    animation: none;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .art {
-      animation: none;
     }
   }
 </style>

@@ -36,6 +36,33 @@ export const blinkSrc = (id: MascotId) =>
 
 export const isMascot = (v: unknown): v is MascotId => MASCOTS.includes(v as MascotId)
 
+/** The readings a mascot can stand for: the ones that are a share of something. */
+export const MASCOT_STATS = ['cpu', 'mem', 'disk', 'gpu', 'swap'] as const
+
+export type MascotStat = (typeof MASCOT_STATS)[number]
+
+/** A mascot, or 'off' for the reading's ring. */
+export type MascotChoice = MascotId | 'off'
+
+/** Every reading showing the same choice. */
+export function allMascots(choice: MascotChoice): MascotChoices {
+  return Object.fromEntries(MASCOT_STATS.map((s) => [s, choice])) as MascotChoices
+}
+
+/** What each of those readings shows. */
+export type MascotChoices = Record<MascotStat, MascotChoice>
+
+export const isMascotChoice = (v: unknown): v is MascotChoice => v === 'off' || isMascot(v)
+
+export const DEFAULT_MASCOTS = allMascots(DEFAULT_MASCOT)
+
+/** The mascot for a reading, or null where it keeps its ring (off, or not a share). */
+export function mascotFor(choices: MascotChoices, id: string): MascotId | null {
+  const stat = MASCOT_STATS.find((s) => s === id)
+  const choice = stat ? choices[stat] : 'off'
+  return choice === 'off' ? null : choice
+}
+
 /** The mood a load has on its own, with no memory of the one before. */
 export function moodAt(pct: number): Mood {
   if (pct >= MOOD_FROM.overload) return 'overload'

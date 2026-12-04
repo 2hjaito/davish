@@ -38,7 +38,7 @@
   import PopupMenu from '../../lib/ui/PopupMenu.svelte'
   import { getWindowContext } from '../../lib/wm/context'
   import TitleBar from '../../lib/wm/TitleBar.svelte'
-  import { MASCOTS, mascotSrc } from '../../lib/mascot/mood'
+  import { MASCOT_STATS, MASCOTS, mascotSrc } from '../../lib/mascot/mood'
   import { STAT_IDS, type StatId } from '../../lib/shell/statIds'
   import { relaunch } from '../../lib/api/update'
   import { hasRuntime } from '../../lib/api/runtime'
@@ -140,6 +140,12 @@
 
   const fonts = Object.keys(MONO_FAMILIES) as MonoFont[]
   const dockSizes = Object.keys(DOCK_SIZES) as DockSize[]
+
+  // What the grid shows as chosen: the one every reading has, if they agree.
+  const allMascots = $derived.by(() => {
+    const m = settings.menubarMascots
+    return MASCOT_STATS.every((s) => m[s] === m.cpu) ? m.cpu : null
+  })
 
   function toggleStat(id: StatId, on: boolean) {
     const now = settings.menubarStats
@@ -922,8 +928,8 @@
             <button
               class="mascot-opt"
               role="radio"
-              aria-checked={settings.menubarMascot === 'off'}
-              onclick={() => settings.set('menubarMascot', 'off')}
+              aria-checked={allMascots === 'off'}
+              onclick={() => settings.setAllMascots('off')}
             >
               <span class="mascot-pic off">{t.settings.mascotOff}</span>
             </button>
@@ -931,14 +937,47 @@
               <button
                 class="mascot-opt"
                 role="radio"
-                aria-checked={settings.menubarMascot === id}
-                onclick={() => settings.set('menubarMascot', id)}
+                aria-checked={allMascots === id}
+                onclick={() => settings.setAllMascots(id)}
               >
                 <img class="mascot-pic" src={mascotSrc(id, 'normal')} alt="" draggable="false" />
                 <span>{t.settings.mascotNames[id]}</span>
               </button>
             {/each}
           </div>
+        </div>
+        <h3>{t.settings.mascotEach}</h3>
+        <p class="intro">{t.settings.mascotEachHint}</p>
+        <div class="card">
+          {#each MASCOT_STATS as stat (stat)}
+            <div class="row">
+              <span>{t.menubar.stats.names[stat]}</span>
+              <div class="mascot-pick" role="radiogroup" aria-label={t.menubar.stats.names[stat]}>
+                <button
+                  class="mascot-mini"
+                  role="radio"
+                  aria-checked={settings.menubarMascots[stat] === 'off'}
+                  aria-label={t.settings.mascotOff}
+                  title={t.settings.mascotOff}
+                  onclick={() => settings.setMascot(stat, 'off')}
+                >
+                  <span class="mascot-ring"></span>
+                </button>
+                {#each MASCOTS as id (id)}
+                  <button
+                    class="mascot-mini"
+                    role="radio"
+                    aria-checked={settings.menubarMascots[stat] === id}
+                    aria-label={t.settings.mascotNames[id]}
+                    title={t.settings.mascotNames[id]}
+                    onclick={() => settings.setMascot(stat, id)}
+                  >
+                    <img src={mascotSrc(id, 'normal')} alt="" draggable="false" />
+                  </button>
+                {/each}
+              </div>
+            </div>
+          {/each}
         </div>
       {:else if pane === 'dock'}
         <div class="card">
@@ -1789,6 +1828,43 @@
     border-color: var(--accent);
     color: var(--fg);
     font-weight: 600;
+  }
+
+  .mascot-pick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    justify-content: flex-end;
+  }
+
+  .mascot-mini {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 9px;
+    background: var(--fill-soft);
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .mascot-mini[aria-checked='true'] {
+    border-color: var(--accent);
+  }
+
+  .mascot-mini img {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* The ring, drawn in CSS: the reading's own gauge. */
+  .mascot-ring {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2.5px solid var(--ok);
+    border-bottom-color: var(--fill-track);
   }
 
   .mascot-pic {

@@ -2425,6 +2425,9 @@ const vi = {
     mascotTitle: 'Linh vật báo tải',
     mascotHint:
       'Một linh vật nhỏ trên menu bar, đổi biểu cảm theo mức tải của từng chỉ số (CPU, RAM, ổ đĩa, GPU, swap). Tắt để quay lại ô tròn.',
+    mascotEach: 'Linh vật cho từng chỉ số',
+    mascotEachHint:
+      'Chọn riêng cho CPU, RAM, ổ đĩa, GPU và swap. Lưới ở trên đặt cùng một con cho tất cả.',
     mascotOff: 'Tắt',
     mascotNames: {
       cat: 'Mèo',

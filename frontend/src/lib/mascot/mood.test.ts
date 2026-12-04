@@ -4,7 +4,9 @@ import type { Sample } from '../stores/metrics.svelte'
 import { firstMockTick } from '../stores/mockMetrics'
 import {
   blinkSrc,
+  DEFAULT_MASCOTS,
   isMascot,
+  mascotFor,
   mascotSrc,
   MASCOTS,
   type Mood,
@@ -128,5 +130,21 @@ describe('mascotSrc', () => {
   it('has a picture with the eyes shut next to the normal one', () => {
     expect(blinkSrc('cat')).toMatch(/mascots\/cat\/cat-2-normal-blink\.svg$/)
     expect(blinkSrc('owl')).toMatch(/mascots\/owl\/owl-2-normal-blink\.svg$/)
+  })
+})
+
+describe('mascotFor', () => {
+  const choices = { ...DEFAULT_MASCOTS, mem: 'owl', gpu: 'off' } as const
+
+  it('gives the mascot chosen for a reading', () => {
+    expect(mascotFor(choices, 'cpu')).toBe('cat')
+    expect(mascotFor(choices, 'mem')).toBe('owl')
+  })
+
+  it('gives null where the ring stays: off, or a reading that is not a share', () => {
+    expect(mascotFor(choices, 'gpu')).toBeNull()
+    for (const id of ['net', 'load', 'io', 'uptime', 'nope']) {
+      expect(mascotFor(choices, id)).toBeNull()
+    }
   })
 })

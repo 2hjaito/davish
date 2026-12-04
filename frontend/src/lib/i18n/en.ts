@@ -2454,6 +2454,8 @@ const en = {
     mascotTitle: 'Load mascot',
     mascotHint:
       'A small character in the menu bar whose mood follows the load of each reading (CPU, RAM, Disk, GPU, Swap). Off brings the rings back.',
+    mascotEach: 'Mascot for each reading',
+    mascotEachHint: 'Pick one per reading. The choice above sets them all at once.',
     mascotOff: 'Off',
     mascotNames: {
       cat: 'Cat',

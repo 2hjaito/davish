@@ -63,6 +63,7 @@ function words(p: Pane): string[] {
         s.menubarStats,
         ...STAT_IDS.map((id) => t.menubar.stats.names[id]),
         s.mascotTitle,
+        s.mascotEach,
         ...MASCOTS.map((id) => s.mascotNames[id]),
       ]
     case 'dock':

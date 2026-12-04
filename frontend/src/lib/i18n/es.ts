@@ -2504,6 +2504,8 @@ const es = {
     mascotTitle: 'Mascota de carga',
     mascotHint:
       'Un personaje en la barra de menús cuyo ánimo sigue la carga de cada lectura (CPU, RAM, disco, GPU, swap). Desactivada, vuelven los anillos.',
+    mascotEach: 'Mascota para cada lectura',
+    mascotEachHint: 'Elige una por lectura. La selección de arriba las cambia todas a la vez.',
     mascotOff: 'Desactivada',
     mascotNames: {
       cat: 'Gato',
