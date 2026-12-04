@@ -1038,6 +1038,7 @@ const vi = {
           `${isMac ? '⌘⇧P' : 'Ctrl+Shift+P'}: chèn lệnh đã lưu, ${isMac ? '⌘⇧K' : 'Ctrl+Shift+K'}: lưu đoạn đang chọn thành lệnh`,
           '⌘C / ⌘V: copy, dán',
           'Ctrl+Shift+C / V hoặc chuột phải ngoài macOS',
+          `${isMac ? '⌥' : 'Shift'} + kéo: bôi đen chữ khi một chương trình đang dùng chuột (tmux, vim, htop)`,
         ],
         runs: ['Shell đăng nhập của user (giống ssh)'],
       },

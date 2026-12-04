@@ -1094,6 +1094,7 @@ const fr = {
           `${isMac ? '⌘⇧P' : 'Ctrl+Shift+P'} : insérer une commande enregistrée, ${isMac ? '⌘⇧K' : 'Ctrl+Shift+K'} : enregistrer la sélection comme commande`,
           '⌘C / ⌘V\u00a0: copier, coller',
           'Ctrl+Shift+C / V ou clic droit hors macOS',
+          `${isMac ? '⌥' : 'Shift'} + glisser\u00a0: sélectionner du texte quand un programme utilise la souris (tmux, vim, htop)`,
         ],
         runs: ['Le shell de connexion de l’utilisateur (comme ssh)'],
       },

@@ -1057,6 +1057,7 @@ const ko = {
           `${isMac ? '⌘⇧P' : 'Ctrl+Shift+P'}: 저장된 명령 삽입, ${isMac ? '⌘⇧K' : 'Ctrl+Shift+K'}: 선택 영역을 명령으로 저장`,
           '⌘C / ⌘V: 복사, 붙여넣기',
           'macOS 외에는 Ctrl+Shift+C / V 또는 오른쪽 클릭',
+          `${isMac ? '⌥' : 'Shift'} + 드래그: 프로그램이 마우스를 쓰는 중에도 텍스트 선택 (tmux, vim, htop)`,
         ],
         runs: ['사용자의 로그인 셸(ssh와 동일)'],
       },

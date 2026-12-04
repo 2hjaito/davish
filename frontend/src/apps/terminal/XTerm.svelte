@@ -140,6 +140,18 @@
   }
 
   /**
+   * A program that reads the mouse (tmux or screen with the mouse on, vim,
+   * htop, mc) takes plain drags. Off macOS, Shift-drag still selects text. On
+   * macOS xterm's way is Option-drag, but only with macOptionClickForcesSelection,
+   * which also takes away Option-drag's block selection in a plain shell. So it
+   * is set on each press, before xterm sees it: on while a program has the
+   * mouse. Without it nothing could be selected there, so nothing copied (#414).
+   */
+  function forceSelection() {
+    if (term) term.options.macOptionClickForcesSelection = term.modes.mouseTrackingMode !== 'none'
+  }
+
+  /**
    * The cursor fills the whole row, which lineHeight makes taller than the
    * text. Keep the row height but paint only the glyph's own height (see CSS).
    * Only the DOM renderer has these rows; WebGL paints the full-height cursor.
@@ -265,9 +277,12 @@
     ro.observe(host)
     const h = host
     h.addEventListener('contextmenu', openMenu)
+    // Capture: the host is around xterm's element, so this runs before xterm's own handlers.
+    if (isMac) h.addEventListener('mousedown', forceSelection, true)
 
     return () => {
       h.removeEventListener('contextmenu', openMenu)
+      h.removeEventListener('mousedown', forceSelection, true)
       ro.disconnect()
       t.dispose()
       term = undefined

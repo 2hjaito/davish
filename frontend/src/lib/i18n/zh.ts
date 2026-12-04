@@ -1018,6 +1018,7 @@ const zh = {
           `${isMac ? '⌘⇧P' : 'Ctrl+Shift+P'}：插入已保存的命令，${isMac ? '⌘⇧K' : 'Ctrl+Shift+K'}：将所选内容存为命令`,
           '⌘C / ⌘V：复制、粘贴',
           'macOS 以外用 Ctrl+Shift+C / V 或右键',
+          `${isMac ? '⌥' : 'Shift'} + 拖动：程序在用鼠标时（tmux、vim、htop）也能选中文字`,
         ],
         runs: ['用户的登录 shell（和 ssh 一样）'],
       },
