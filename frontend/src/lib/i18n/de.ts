@@ -1092,8 +1092,8 @@ const de = {
         keys: [
           '; und ein Kurzname: schlägt gespeicherte Befehle vor, ↑↓ wählen, Tab oder Enter tippen',
           `${isMac ? '⌘⇧P' : 'Ctrl+Shift+P'}: gespeicherten Befehl einfügen, ${isMac ? '⌘⇧K' : 'Ctrl+Shift+K'}: Auswahl als Befehl speichern`,
-          '⌘T: neuer Tab auf dem Server',
-          '⌘⇧W: Tab schließen',
+          `${isMac ? '⌘T' : 'Ctrl+T'}: neuer Tab auf dem Server`,
+          `${isMac ? '⌘⇧W' : 'Ctrl+Shift+W'}: Tab schließen`,
           '⌘C / ⌘V: kopieren, einfügen',
           'Ctrl+Shift+C / V oder Rechtsklick (nicht unter macOS)',
         ],

@@ -1078,8 +1078,8 @@ const es = {
         keys: [
           '; y un atajo: sugiere comandos guardados, ↑↓ para elegir, Tab o Enter para escribir',
           `${isMac ? '⌘⇧P' : 'Ctrl+Shift+P'}: insertar un comando guardado, ${isMac ? '⌘⇧K' : 'Ctrl+Shift+K'}: guardar la selección como comando`,
-          '⌘T: nueva pestaña en el servidor',
-          '⌘⇧W: cerrar la pestaña',
+          `${isMac ? '⌘T' : 'Ctrl+T'}: nueva pestaña en el servidor`,
+          `${isMac ? '⌘⇧W' : 'Ctrl+Shift+W'}: cerrar la pestaña`,
           '⌘C / ⌘V: copiar, pegar',
           'Ctrl+Mayús+C / V o clic derecho fuera de macOS',
         ],

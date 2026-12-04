@@ -1016,8 +1016,8 @@ const zh = {
         keys: [
           '; 加简称：提示常用命令，↑↓ 选择，Tab 或 Enter 输入',
           `${isMac ? '⌘⇧P' : 'Ctrl+Shift+P'}：插入已保存的命令，${isMac ? '⌘⇧K' : 'Ctrl+Shift+K'}：将所选内容存为命令`,
-          '⌘T：在服务器上新建标签页',
-          '⌘⇧W：关闭标签页',
+          `${isMac ? '⌘T' : 'Ctrl+T'}：在服务器上新建标签页`,
+          `${isMac ? '⌘⇧W' : 'Ctrl+Shift+W'}：关闭标签页`,
           '⌘C / ⌘V：复制、粘贴',
           'macOS 以外用 Ctrl+Shift+C / V 或右键',
         ],
