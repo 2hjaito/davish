@@ -1207,14 +1207,15 @@ const de = {
         runs: ['SFTP zum Lesen, Schreiben in eine temporäre Datei, dann Umbenennen'],
       },
       viewer: {
-        does: 'Bilder auf dem Server ansehen, ohne sie herunterzuladen: PNG, JPEG, GIF, WebP, AVIF, BMP, ICO und SVG.',
+        does: 'Bilder auf dem Server ansehen und MP4-Videos abspielen, ohne sie herunterzuladen. Bilder: PNG, JPEG, GIF, WebP, AVIF, BMP, ICO und SVG. Ob ein Video abspielt, hängt von den Decodern dieses Systems ab.',
         actions: [
-          'Öffnet sich per Doppelklick auf ein Bild in Dateien',
-          'Blättert durch die anderen Bilder im selben Ordner',
+          'Öffnet sich per Doppelklick auf ein Bild oder ein MP4-Video in Dateien',
+          'Blättert durch die anderen Bilder und Videos im selben Ordner',
+          'Pausiert, wenn Davish sperrt, und macht nach dem Entsperren an derselben Sekunde weiter',
         ],
-        keys: ['← →: vorheriges / nächstes Bild'],
+        keys: ['← →: vorherige / nächste Datei', 'Leertaste: abspielen / pausieren'],
         runs: [
-          'SFTP zum Lesen des Bildes, solange es angezeigt wird; nichts wird auf die Festplatte geschrieben',
+          'SFTP zum Lesen der Datei, solange sie angezeigt wird, höchstens 8 MB auf einmal; nichts wird auf die Festplatte geschrieben',
         ],
       },
       servers: {
@@ -2420,14 +2421,16 @@ const de = {
     },
   },
   viewer: {
-    emptyTitle: 'Kein Bild geöffnet',
-    emptyHint: 'Doppelklicke in Dateien auf ein Bild.',
+    emptyTitle: 'Keine Datei geöffnet',
+    emptyHint: 'Doppelklicke in Dateien auf ein Bild oder ein MP4-Video.',
     cannotShow: (name: string) =>
       `${name} kann nicht angezeigt werden: Die Datei fehlt, ist nicht lesbar oder kein Bild, das dieses System darstellen kann.`,
+    cannotPlay: (name: string) =>
+      `${name} kann hier nicht abgespielt werden: Dieses System hat keinen Decoder für das Format. Lade die Datei herunter, um sie woanders abzuspielen.`,
     disconnected:
-      'Der Server ist nicht verbunden. Das Bild erscheint wieder, sobald er neu verbunden ist.',
-    prev: 'Vorheriges Bild',
-    next: 'Nächstes Bild',
+      'Der Server ist nicht verbunden. Die Datei erscheint wieder, sobald er neu verbunden ist.',
+    prev: 'Vorherige Datei',
+    next: 'Nächste Datei',
     count: (i: number, n: number) => `${i} von ${n}`,
   },
   transfers: {

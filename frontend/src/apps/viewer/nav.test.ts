@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Entry } from '../../lib/api/files'
-import { pictureSiblings, stepIn } from './nav'
+import { mediaSiblings, stepIn } from './nav'
 
 const entry = (name: string, dir = false): Entry => ({
   name,
@@ -15,16 +15,18 @@ const entry = (name: string, dir = false): Entry => ({
   gid: 0,
 })
 
-describe('pictureSiblings', () => {
-  it('keeps pictures only, in the name order Files shows', () => {
+describe('mediaSiblings', () => {
+  it('keeps pictures and MP4 video, in the name order Files shows', () => {
     const list = [
       entry('img10.png'),
       entry('notes.txt'),
       entry('Img2.JPG'),
       entry('shots.png', true),
+      entry('clip.mp4'),
+      entry('song.flac'),
       entry('a.svg'),
     ]
-    expect(pictureSiblings(list)).toEqual(['/p/a.svg', '/p/Img2.JPG', '/p/img10.png'])
+    expect(mediaSiblings(list)).toEqual(['/p/a.svg', '/p/clip.mp4', '/p/Img2.JPG', '/p/img10.png'])
   })
 })
 

@@ -1193,13 +1193,16 @@ const es = {
         runs: ['SFTP para leer, escribir un archivo temporal y luego renombrarlo'],
       },
       viewer: {
-        does: 'Mira las imágenes del servidor sin descargarlas: PNG, JPEG, GIF, WebP, AVIF, BMP, ICO y SVG.',
+        does: 'Mira las imágenes y reproduce los vídeos MP4 del servidor sin descargarlos. Imágenes: PNG, JPEG, GIF, WebP, AVIF, BMP, ICO y SVG. Que un vídeo se reproduzca depende de los decodificadores de este sistema.',
         actions: [
-          'Se abre al hacer doble clic en una imagen en Archivos',
-          'Recorre las demás imágenes de la misma carpeta',
+          'Se abre al hacer doble clic en una imagen o un vídeo MP4 en Archivos',
+          'Recorre las demás imágenes y vídeos de la misma carpeta',
+          'Se pausa cuando Davish se bloquea y vuelve al mismo segundo al desbloquear',
         ],
-        keys: ['← →: imagen anterior / siguiente'],
-        runs: ['SFTP para leer la imagen mientras se muestra; no se escribe nada en disco'],
+        keys: ['← →: archivo anterior / siguiente', 'Espacio: reproducir / pausar'],
+        runs: [
+          'SFTP para leer el archivo mientras se muestra, como mucho 8 MB cada vez; no se escribe nada en disco',
+        ],
       },
       servers: {
         does: 'Todos los servidores de un vistazo: conectado o no, CPU, RAM, disco /, carga, tiempo activo, red y su última alerta.',
@@ -2388,13 +2391,15 @@ const es = {
     },
   },
   viewer: {
-    emptyTitle: 'Ninguna imagen abierta',
-    emptyHint: 'Haz doble clic en una imagen en Archivos.',
+    emptyTitle: 'Ningún archivo abierto',
+    emptyHint: 'Haz doble clic en una imagen o un vídeo MP4 en Archivos.',
     cannotShow: (name: string) =>
       `No se puede mostrar ${name}: el archivo ya no está, no se puede leer o no es una imagen que este sistema sepa dibujar.`,
-    disconnected: 'El servidor no está conectado. La imagen vuelve cuando se reconecte.',
-    prev: 'Imagen anterior',
-    next: 'Imagen siguiente',
+    cannotPlay: (name: string) =>
+      `No se puede reproducir ${name} aquí: este sistema no tiene decodificador para su formato. Descárgalo para reproducirlo en otro sitio.`,
+    disconnected: 'El servidor no está conectado. El archivo vuelve cuando se reconecte.',
+    prev: 'Archivo anterior',
+    next: 'Archivo siguiente',
     count: (i: number, n: number) => `${i} de ${n}`,
   },
   transfers: {

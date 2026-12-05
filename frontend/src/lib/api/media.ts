@@ -1,21 +1,44 @@
-// Pictures read from a server for the Viewer (internal/media).
+// Pictures and video read from a server for the Viewer (internal/media).
 import * as App from '../../../wailsjs/go/app/App'
 
 import { hasRuntime } from './runtime'
 
-// As internal/media's table: what every webview Davish runs on can show.
-const PICTURES = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'bmp', 'ico', 'svg'])
+export type MediaKind = 'picture' | 'video'
 
-/** Whether the Viewer shows path, by its extension. A dotfile such as ".png" has none. */
-export function isPicture(path: string): boolean {
-  const name = path.slice(path.lastIndexOf('/') + 1)
-  const dot = name.lastIndexOf('.')
-  return dot > 0 && PICTURES.has(name.slice(dot + 1).toLowerCase())
+// As internal/media's table. Pictures are what every webview Davish runs on
+// can draw; video is MP4 only for now, and whether it plays depends on the
+// system.
+const KINDS: Record<string, MediaKind> = {
+  png: 'picture',
+  jpg: 'picture',
+  jpeg: 'picture',
+  gif: 'picture',
+  webp: 'picture',
+  avif: 'picture',
+  bmp: 'picture',
+  ico: 'picture',
+  svg: 'picture',
+  mp4: 'video',
 }
 
-/** A URL the webview loads serverID's picture from, valid until mediaRelease, a lock or a disconnect. */
+/** What the Viewer shows path as, by its extension; null when it does not open it. A dotfile such as ".png" has none. */
+export function mediaKind(path: string): MediaKind | null {
+  const name = path.slice(path.lastIndexOf('/') + 1)
+  const dot = name.lastIndexOf('.')
+  if (dot <= 0) return null
+  return KINDS[name.slice(dot + 1).toLowerCase()] ?? null
+}
+
+/** Whether the Viewer opens path. */
+export function isMedia(path: string): boolean {
+  return mediaKind(path) !== null
+}
+
+/** A URL the webview loads serverID's file from, valid until mediaRelease, a lock or a disconnect. */
 export function mediaURL(serverID: string, path: string): Promise<string> {
-  if (!hasRuntime) return Promise.resolve(demoPicture(path))
+  // The browser preview has no server: video fails into the Viewer's message.
+  if (!hasRuntime)
+    return Promise.resolve(mediaKind(path) === 'picture' ? demoPicture(path) : 'data:,')
   return App.MediaURL(serverID, path)
 }
 
