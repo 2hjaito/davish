@@ -1,6 +1,7 @@
 <script lang="ts">
   import { formatClock } from '../format'
   import { lang, t } from '../i18n'
+  import { bindings } from '../keys/bindings.svelte'
   import { LOCAL_ID, metrics } from '../stores/metrics.svelte'
   import { servers } from '../stores/servers.svelte'
   import { ui } from '../stores/ui.svelte'
@@ -9,7 +10,7 @@
   import { buildMenus } from './menuModel.svelte'
   import NotificationMenu from './NotificationMenu.svelte'
   import { toggleMaximizeWindow } from '../api/runtime'
-  import { hasNativeTrafficLights, needsWindowControls, shortcut } from './platform'
+  import { hasNativeTrafficLights, needsWindowControls } from './platform'
   import ServerPicker from './ServerPicker.svelte'
   import MenuStat from './MenuStat.svelte'
   import { statViews } from './menuStats'
@@ -90,8 +91,8 @@
     {/if}
     <button
       class="mbtn search"
-      aria-label={t.menubar.search(shortcut('K'))}
-      title={t.menubar.search(shortcut('K'))}
+      aria-label={t.menubar.search(bindings.label('global.spotlight'))}
+      title={t.menubar.search(bindings.label('global.spotlight'))}
       aria-expanded={ui.spotlight}
       onclick={() => ui.toggleSpotlight()}
     >

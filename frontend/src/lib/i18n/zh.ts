@@ -38,8 +38,11 @@ const zh = {
     ],
     add: '通过 SSH 添加服务器…',
     import: '或从 ~/.ssh/config、Ansible 导入',
-    foot: (mod: string) =>
-      `服务器数量不限，每台都是一个工作区（${mod}1…${mod}9）。按 ${mod}K 打开 Spotlight，查找应用、服务、容器和文件夹。`,
+    foot: (servers: string, spotlight: string) =>
+      `服务器数量不限，每台都是一个工作区${servers && `（${servers}）`}。` +
+      (spotlight
+        ? `按 ${spotlight} 打开 Spotlight，查找应用、服务、容器和文件夹。`
+        : '在 Spotlight 中查找应用、服务、容器和文件夹。'),
   },
   widgets: {
     disk: {
@@ -914,7 +917,7 @@ const zh = {
     ram: '内存',
     disk: '磁盘',
     network: '网络',
-    search: (key: string) => `搜索（${key}）`,
+    search: (key: string) => (key ? `搜索（${key}）` : '搜索'),
     notifications: (n: number) => (n > 0 ? `通知：${n} 条警报` : '通知'),
     windowControls: '窗口',
     minimize: '最小化',
@@ -984,6 +987,55 @@ const zh = {
     about: '关于 Davish',
     changelog: '版本与更新日志',
   },
+  keyboard: {
+    labels: {
+      toggleConnection: '连接或断开服务器',
+      go: (app: string) => `打开 ${app}`,
+      selectServer: (n: number) => `切换到服务器 ${n}`,
+      newServerTab: '在服务器上新建标签页',
+      copyToServer: '复制到另一台服务器',
+    },
+    search: '搜索命令',
+    byKeys: '按下按键来搜索',
+    pressKeys: '按下按键…',
+    noMatch: '没有找到命令',
+    global: '全局',
+    terminalNote: '在终端中输入时，只有终端的快捷键有效；其他按键会发送给 shell。',
+    editorNote: '在编辑器中，编辑器可能会自己使用这些按键。',
+    change: (command: string) => `更改“${command}”的按键`,
+    unbound: '无按键',
+    record: '按下新的按键…',
+    cancel: '取消',
+    remove: '移除',
+    alsoUsedBy: (command: string) =>
+      `“${command}”也在使用这些按键。在这里保留后，它将不再使用这些按键。`,
+    takesPlaceOf: (command: string, app: string) => `在${app}中代替“${command}”`,
+    givesWay: (command: string, app: string) => `在${app}中，这些按键会改为运行“${command}”`,
+    changed: '已更改',
+    reset: '恢复默认',
+    resetAll: '全部还原',
+    resetAllTitle: '还原所有快捷键？',
+    resetAllBody: '每个命令都会恢复默认按键，keybindings.json 会被清空，包括手动写入的条目。',
+    show: '显示 keybindings.json',
+    appOnly: '仅在 Davish 应用中可用',
+    syntax: (line: number, column: number) => `keybindings.json 第 ${line} 行第 ${column} 列有错误`,
+    syntaxHint: '修复之前，上次可用的快捷键继续生效，且无法在此更改。“全部还原”会清空该文件。',
+    skipped: 'keybindings.json 中被跳过的条目',
+    entry: (n: number) => `第 ${n} 条`,
+    reasons: {
+      unknownCommand: '这台电脑上的 Davish 没有这个命令',
+      badKey: 'Davish 无法识别这个按键',
+      platform: '快捷键不能使用 Windows 键或 Super 键',
+      typing: isMac ? '这个键会输入文字：请加上 ⌘ 或 ⌃' : '这个键会输入文字：请加上 Ctrl 或 Alt',
+      navigation: isMac
+        ? '这个键用于在列表和输入框中移动：请加上 ⌘、⌃ 或 ⌥'
+        : '这个键用于在列表和输入框中移动：请加上 Ctrl 或 Alt',
+      reserved: isMac ? 'macOS 或文字编辑已占用这个键' : '系统或文字编辑已占用这个键',
+      shell: isMac
+        ? '在终端中这个键会发送给 shell：请加上 ⌘、⌃ 或 ⌥'
+        : '在终端中这个键会发送给 shell：请加上 Ctrl 或 Alt',
+    },
+  },
   help: {
     button: '这个应用的帮助',
     does: '这个应用做什么',
@@ -1015,11 +1067,13 @@ const zh = {
         ],
         keys: [
           '; 加简称：提示常用命令，↑↓ 选择，Tab 或 Enter 输入',
-          `${isMac ? '⌘⇧P' : 'Ctrl+Shift+P'}：插入已保存的命令，${isMac ? '⌘⇧K' : 'Ctrl+Shift+K'}：将所选内容存为命令`,
-          `${isMac ? '⌘T' : 'Ctrl+T'}：在服务器上新建标签页`,
-          `${isMac ? '⌘⇧W' : 'Ctrl+Shift+W'}：关闭标签页`,
-          '⌘C / ⌘V：复制、粘贴',
-          'macOS 以外用 Ctrl+Shift+C / V 或右键',
+          { command: 'terminal.insertSnippet' },
+          { command: 'terminal.saveSnippet' },
+          { command: 'terminal.newTab' },
+          { command: 'terminal.closeTab' },
+          { command: 'terminal.copy' },
+          { command: 'terminal.paste' },
+          isMac ? '⌘C / ⌘V：复制、粘贴' : '右键：复制、粘贴',
           `${isMac ? '⌥' : 'Shift'} + 拖动：程序在用鼠标时（tmux、vim、htop）也能选中文字`,
         ],
         runs: ['用户的登录 shell（和 ssh 一样）'],
@@ -1041,11 +1095,11 @@ const zh = {
         ],
         keys: [
           '回车：打开',
-          '⌘⌫ / Delete：删除',
-          '⌘⌥S：搜索',
-          '⌘⌥L：路径',
-          '⌘⌥P：添加到桌面',
-          '⌘⇧N：新建文件夹',
+          { command: 'files.delete' },
+          { command: 'files.copyToServer' },
+          { command: 'files.transfers' },
+          { command: 'files.addToDesktop' },
+          { command: 'files.newFolder' },
         ],
         runs: [
           '用 SFTP 读写',
@@ -1122,7 +1176,7 @@ const zh = {
           '文件在服务器上被修改时发出警告',
           '显示确切命令后通过 sudo 以 root 身份保存（保留所有者、权限和备份），或在终端中用 sudoedit',
         ],
-        keys: ['⌘S：保存', '⌘F：查找'],
+        keys: [{ command: 'editor.save' }, { command: 'editor.find' }],
         runs: ['用 SFTP 读取，写入临时文件后再重命名'],
       },
       viewer: {
@@ -1142,7 +1196,7 @@ const zh = {
           '在多台服务器上运行命令：每台一个终端标签页，最多同时 4 台；提问的标签页会被带到前面。确认时列出每台服务器名称和确切命令；3 台及以上，或删除/停止某些内容的命令，需要输入服务器数量。更新软件包使用每台服务器的包管理器并带 sudo -n',
           '全部连接：当前显示且未连接的服务器，每次 4 个，可停止；新的主机密钥、待确认的代理命令或未保存的密码会列出供你处理，而不是逐个弹窗询问',
         ],
-        keys: ['⌘O（Ctrl+O）：打开所有服务器'],
+        keys: [{ command: 'global.allServers' }],
         runs: [
           '与监视器相同的 /proc 读取，针对每台已连接的服务器，仅在窗口打开时',
           '运行命令：在每台服务器的终端会话中运行你输入的确切命令；每台服务器在命令日志中一行。Davish 从不为此输入 sudo 密码',
@@ -1154,7 +1208,7 @@ const zh = {
           '简称：在终端输入 ;名称，从列表中选择后按 Tab 得到命令',
           '用标签筛选；命令中的 {{名称}} 会在输入前询问取值',
           '把命令输入到终端但不运行',
-          '在 Spotlight（⌘K）中查找已保存的命令',
+          '在 Spotlight 中查找已保存的命令',
           '从命令日志保存命令',
         ],
         keys: [],
@@ -1309,7 +1363,7 @@ const zh = {
           '跳转到 localhost:<其他端口> 时仍留在服务器上',
           '登录 cookie 由 Davish 保存，页面的 JS 无法读取',
         ],
-        keys: ['⌘R：重新加载'],
+        keys: [{ command: 'global.refresh' }],
         runs: ['经 SSH 的 direct-tcpip，不运行命令'],
       },
       security: {
@@ -1380,7 +1434,10 @@ const zh = {
           '打开部署时：读取 package.json、pm2 jlist、systemctl show、docker ps（只读）',
         ],
       },
-    } as Record<string, { does: string; actions: string[]; keys: string[]; runs: string[] }>,
+    } as Record<
+      string,
+      { does: string; actions: string[]; keys: (string | { command: string })[]; runs: string[] }
+    >,
   },
   tour: {
     skip: '跳过',
@@ -1390,7 +1447,10 @@ const zh = {
     steps: [
       {
         title: '选择服务器',
-        body: `每台服务器都是独立的工作区。在这里或用 ${isMac ? '⌘1…⌘9' : 'Ctrl+1…Ctrl+9'} 切换服务器。`,
+        body: (servers: string) =>
+          servers
+            ? `每台服务器都是独立的工作区。在这里或用 ${servers} 切换服务器。`
+            : '每台服务器都是独立的工作区。在这里切换服务器。',
       },
       {
         title: '指标',
@@ -2254,6 +2314,7 @@ const zh = {
   },
   settings: {
     general: '通用',
+    keyboard: '键盘',
     security: '安全',
     account: '账户',
     accountHint: '个人资料、应用锁',
@@ -3268,7 +3329,10 @@ const zh = {
     pickTitle: '插入已保存的命令',
     keepTitle: '存为常用命令',
     pickPlaceholder: '按名称、命令或标签搜索',
-    pickEmpty: (keys: string) => `还没有保存的命令。在终端中选中一条命令，然后按 ${keys} 保存。`,
+    pickEmpty: (keys: string) =>
+      keys
+        ? `还没有保存的命令。在终端中选中一条命令，然后按 ${keys} 保存。`
+        : '还没有保存的命令。在终端中选中一条命令，然后选择“终端 → 将所选内容存为命令”。',
     pickHint: (copy: string) => `↑↓ 选择 · Enter 输入到提示符，不运行 · ${copy} 复制 · Esc 关闭`,
     fillTitle: (name: string) => `填写“${name}”`,
     fillHint: '值按原样输入，不加引号。按 Enter 前请检查整行。',

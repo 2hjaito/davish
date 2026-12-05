@@ -490,6 +490,18 @@ export function ImportVoltiusConnections(arg1, arg2) {
   return window['go']['app']['App']['ImportVoltiusConnections'](arg1, arg2);
 }
 
+export function KeybindingsLoad() {
+  return window['go']['app']['App']['KeybindingsLoad']();
+}
+
+export function KeybindingsReveal() {
+  return window['go']['app']['App']['KeybindingsReveal']();
+}
+
+export function KeybindingsSave(arg1) {
+  return window['go']['app']['App']['KeybindingsSave'](arg1);
+}
+
 export function KeysAdd(arg1, arg2, arg3) {
   return window['go']['app']['App']['KeysAdd'](arg1, arg2, arg3);
 }

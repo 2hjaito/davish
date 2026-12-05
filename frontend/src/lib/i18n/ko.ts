@@ -39,8 +39,11 @@ const ko = {
     ],
     add: 'SSH로 서버 추가…',
     import: '또는 ~/.ssh/config, Ansible에서 가져오기',
-    foot: (mod: string) =>
-      `서버는 원하는 만큼 추가할 수 있으며, 서버마다 워크스페이스가 하나씩 생깁니다(${mod}1…${mod}9). ${mod}K로 Spotlight를 열어 앱, 서비스, 컨테이너, 폴더를 찾으세요.`,
+    foot: (servers: string, spotlight: string) =>
+      `서버는 원하는 만큼 추가할 수 있으며, 서버마다 워크스페이스가 하나씩 생깁니다${servers && `(${servers})`}. ` +
+      (spotlight
+        ? `${spotlight} 키로 Spotlight를 열어 앱, 서비스, 컨테이너, 폴더를 찾으세요.`
+        : 'Spotlight에서 앱, 서비스, 컨테이너, 폴더를 찾으세요.'),
   },
   widgets: {
     disk: {
@@ -954,7 +957,7 @@ const ko = {
     ram: 'RAM',
     disk: '디스크',
     network: '네트워크',
-    search: (key: string) => `검색(${key})`,
+    search: (key: string) => (key ? `검색(${key})` : '검색'),
     notifications: (n: number) => (n > 0 ? `알림: ${n}개` : '알림'),
     windowControls: '창',
     minimize: '최소화',
@@ -1023,6 +1026,64 @@ const ko = {
     about: 'Davish 정보',
     changelog: '버전 및 변경 기록',
   },
+  keyboard: {
+    labels: {
+      toggleConnection: '서버 연결 또는 연결 끊기',
+      go: (app: string) => `${app} 열기`,
+      selectServer: (n: number) => `${n}번 서버로 전환`,
+      newServerTab: '서버에서 새 탭',
+      copyToServer: '다른 서버로 복사',
+    },
+    search: '명령 검색',
+    byKeys: '키를 눌러 검색',
+    pressKeys: '키를 누르세요…',
+    noMatch: '찾은 명령이 없습니다',
+    global: '전역',
+    terminalNote:
+      '터미널에서 입력하는 동안에는 터미널 단축키만 작동하며, 다른 키는 셸로 전달됩니다.',
+    editorNote: '편집기에서는 편집기가 이 키를 직접 사용할 수도 있습니다.',
+    change: (command: string) => `${command} 명령의 키 변경`,
+    unbound: '키 없음',
+    record: '새 키를 누르세요…',
+    cancel: '취소',
+    remove: '제거',
+    alsoUsedBy: (command: string) =>
+      `${command} 명령도 이 키를 사용합니다. 여기에 유지하면 그 명령에서는 키가 빠집니다.`,
+    takesPlaceOf: (command: string, app: string) => `${app}에서는 ${command} 명령 대신 실행됩니다`,
+    givesWay: (command: string, app: string) =>
+      `${app}에서는 이 키가 대신 ${command} 명령을 실행합니다`,
+    changed: '변경됨',
+    reset: '기본값으로 재설정',
+    resetAll: '모두 재설정',
+    resetAllTitle: '모든 단축키를 재설정할까요?',
+    resetAllBody:
+      '모든 명령이 기본 키로 돌아가고 keybindings.json 파일이 비워집니다. 직접 작성한 항목도 지워집니다.',
+    show: 'keybindings.json 보기',
+    appOnly: 'Davish 앱에서만 사용할 수 있습니다',
+    syntax: (line: number, column: number) =>
+      `keybindings.json 파일의 ${line}행 ${column}열에 오류가 있습니다`,
+    syntaxHint:
+      "고칠 때까지 마지막으로 작동한 단축키가 그대로 유지되며 여기서 바꿀 수 없습니다. '모두 재설정'은 파일을 비웁니다.",
+    skipped: 'keybindings.json에서 건너뛴 항목',
+    entry: (n: number) => `${n}번 항목`,
+    reasons: {
+      unknownCommand: '이 컴퓨터의 Davish에는 없는 명령입니다',
+      badKey: 'Davish가 읽을 수 없는 키입니다',
+      platform: '단축키에는 Windows 키나 Super 키를 쓸 수 없습니다',
+      typing: isMac
+        ? '이 키는 글자를 입력합니다. ⌘ 또는 ⌃ 키를 함께 누르세요'
+        : '이 키는 글자를 입력합니다. Ctrl 또는 Alt 키를 함께 누르세요',
+      navigation: isMac
+        ? '이 키는 목록과 입력란에서 이동할 때 씁니다. ⌘, ⌃ 또는 ⌥ 키를 함께 누르세요'
+        : '이 키는 목록과 입력란에서 이동할 때 씁니다. Ctrl 또는 Alt 키를 함께 누르세요',
+      reserved: isMac
+        ? 'macOS나 텍스트 편집에서 이미 쓰는 키입니다'
+        : '시스템이나 텍스트 편집에서 이미 쓰는 키입니다',
+      shell: isMac
+        ? '터미널 안에서는 이 키가 셸로 전달됩니다. ⌘, ⌃ 또는 ⌥ 키를 함께 누르세요'
+        : '터미널 안에서는 이 키가 셸로 전달됩니다. Ctrl 또는 Alt 키를 함께 누르세요',
+    },
+  },
   help: {
     button: '이 앱의 도움말',
     does: '이 앱이 하는 일',
@@ -1054,11 +1115,13 @@ const ko = {
         ],
         keys: [
           '; 다음 단축 이름: 자주 쓰는 명령 제안, ↑↓ 선택, Tab 또는 Enter로 입력',
-          `${isMac ? '⌘⇧P' : 'Ctrl+Shift+P'}: 저장된 명령 삽입, ${isMac ? '⌘⇧K' : 'Ctrl+Shift+K'}: 선택 영역을 명령으로 저장`,
-          `${isMac ? '⌘T' : 'Ctrl+T'}: 서버에서 새 탭`,
-          `${isMac ? '⌘⇧W' : 'Ctrl+Shift+W'}: 탭 닫기`,
-          '⌘C / ⌘V: 복사, 붙여넣기',
-          'macOS 외에는 Ctrl+Shift+C / V 또는 오른쪽 클릭',
+          { command: 'terminal.insertSnippet' },
+          { command: 'terminal.saveSnippet' },
+          { command: 'terminal.newTab' },
+          { command: 'terminal.closeTab' },
+          { command: 'terminal.copy' },
+          { command: 'terminal.paste' },
+          isMac ? '⌘C / ⌘V: 복사, 붙여넣기' : '오른쪽 클릭: 복사, 붙여넣기',
           `${isMac ? '⌥' : 'Shift'} + 드래그: 프로그램이 마우스를 쓰는 중에도 텍스트 선택 (tmux, vim, htop)`,
         ],
         runs: ['사용자의 로그인 셸(ssh와 동일)'],
@@ -1080,11 +1143,11 @@ const ko = {
         ],
         keys: [
           'Enter: 열기',
-          '⌘⌫ / Delete: 삭제',
-          '⌘⌥S: 검색',
-          '⌘⌥L: 경로',
-          '⌘⌥P: 데스크톱에 추가',
-          '⌘⇧N: 새 폴더',
+          { command: 'files.delete' },
+          { command: 'files.copyToServer' },
+          { command: 'files.transfers' },
+          { command: 'files.addToDesktop' },
+          { command: 'files.newFolder' },
         ],
         runs: [
           '읽기와 쓰기는 SFTP',
@@ -1164,7 +1227,7 @@ const ko = {
           '서버에서 파일이 바뀌면 경고',
           '정확한 명령을 보여준 뒤 sudo로 root 권한 저장(소유자, 권한, 백업 유지). 터미널에서 sudoedit도 사용 가능',
         ],
-        keys: ['⌘S: 저장', '⌘F: 찾기'],
+        keys: [{ command: 'editor.save' }, { command: 'editor.find' }],
         runs: ['SFTP로 읽고, 임시 파일에 쓴 뒤 이름 변경'],
       },
       viewer: {
@@ -1187,7 +1250,7 @@ const ko = {
           '여러 서버에서 명령 실행: 서버마다 터미널 탭에서 실행하며 동시에 최대 4개입니다. 입력을 요구하는 탭은 앞으로 나옵니다. 모든 서버 이름과 정확한 명령을 확인받고, 서버가 3대 이상이거나 삭제 또는 중지하는 명령이면 개수를 입력해야 합니다. 패키지 업데이트는 서버별 패키지 관리자를 sudo -n으로 사용합니다',
           '모두 연결: 표시된 서버 중 연결되지 않은 서버를 한 번에 4개씩, 중지 가능; 새 호스트 키, 확인할 프록시 명령, 저장되지 않은 비밀번호는 묻지 않고 목록으로 보여 줍니다',
         ],
-        keys: ['⌘O(Ctrl+O): 모든 서버 열기'],
+        keys: [{ command: 'global.allServers' }],
         runs: [
           '지도: 해당 서버의 nginx 사이트, 수신 포트, 컨테이너, 디스크를 열 때 읽습니다(읽기 전용)',
           '창이 열려 있는 동안 연결된 서버마다 모니터와 같은 방식으로 /proc 읽기',
@@ -1200,7 +1263,7 @@ const ko = {
           '단축 이름: 터미널에서 ;이름 입력, 목록에서 고른 뒤 Tab으로 명령 입력',
           '태그로 필터링; 명령의 {{이름}}은 입력 전에 값을 묻습니다',
           '명령을 실행하지 않고 터미널에 입력',
-          'Spotlight(⌘K)에서 저장한 명령 찾기',
+          'Spotlight에서 저장한 명령 찾기',
           '명령 기록의 명령 저장',
         ],
         keys: [],
@@ -1357,7 +1420,7 @@ const ko = {
           'localhost:<다른 포트>로의 리디렉션도 서버 안에서 처리',
           '로그인 쿠키는 Davish가 보관하며 페이지의 JS는 읽을 수 없음',
         ],
-        keys: ['⌘R: 새로 고침'],
+        keys: [{ command: 'global.refresh' }],
         runs: ['SSH의 direct-tcpip 사용, 명령 없음'],
       },
       security: {
@@ -1428,7 +1491,10 @@ const ko = {
           '배포를 열 때 package.json, pm2 jlist, systemctl show, docker ps 읽기(읽기 전용)',
         ],
       },
-    } as Record<string, { does: string; actions: string[]; keys: string[]; runs: string[] }>,
+    } as Record<
+      string,
+      { does: string; actions: string[]; keys: (string | { command: string })[]; runs: string[] }
+    >,
   },
   tour: {
     skip: '건너뛰기',
@@ -1438,7 +1504,10 @@ const ko = {
     steps: [
       {
         title: '서버 선택',
-        body: `서버마다 별도의 워크스페이스가 있습니다. 여기서 또는 ${isMac ? '⌘1…⌘9' : 'Ctrl+1…Ctrl+9'} 키로 서버를 전환하세요.`,
+        body: (servers: string) =>
+          servers
+            ? `서버마다 별도의 워크스페이스가 있습니다. 여기서 또는 ${servers} 키로 서버를 전환하세요.`
+            : '서버마다 별도의 워크스페이스가 있습니다. 여기서 서버를 전환하세요.',
       },
       {
         title: '지표',
@@ -2331,6 +2400,7 @@ const ko = {
   },
   settings: {
     general: '일반',
+    keyboard: '키보드',
     security: '보안',
     account: '계정',
     accountHint: '프로필, 앱 잠금',
@@ -3379,7 +3449,9 @@ const ko = {
     keepTitle: '자주 쓰는 명령으로 저장',
     pickPlaceholder: '이름, 명령 또는 태그로 검색',
     pickEmpty: (keys: string) =>
-      `저장된 명령이 아직 없습니다. 터미널에서 명령을 선택하고 ${keys}를 눌러 저장하세요.`,
+      keys
+        ? `저장된 명령이 아직 없습니다. 터미널에서 명령을 선택하고 ${keys} 키를 눌러 저장하세요.`
+        : '저장된 명령이 아직 없습니다. 터미널에서 명령을 선택한 다음 터미널 메뉴에서 “선택 영역을 명령으로 저장”을 고르세요.',
     pickHint: (copy: string) =>
       `↑↓ 선택 · Enter 프롬프트에 입력, 실행하지 않음 · ${copy} 복사 · Esc 닫기`,
     fillTitle: (name: string) => `“${name}” 값 입력`,

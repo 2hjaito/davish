@@ -15,8 +15,9 @@
     termWrite,
   } from '../../lib/api/terminal'
   import { t } from '../../lib/i18n'
-  import { comboLabel, useAppMenu } from '../../lib/shell/menus.svelte'
-  import { shortcut } from '../../lib/shell/platform'
+  import { bindings, titled } from '../../lib/keys/bindings.svelte'
+  import { useCommands } from '../../lib/keys/handlers.svelte'
+  import { useAppMenu } from '../../lib/shell/menus.svelte'
   import { snippets } from '../../lib/stores/snippets.svelte'
   import { deploys, DEPLOY_OSC, parseMark } from '../../lib/stores/deploys.svelte'
   import { servers } from '../../lib/stores/servers.svelte'
@@ -496,22 +497,34 @@
   let addMenu = $state<{ x: number; y: number } | null>(null)
   let addButton = $state<HTMLButtonElement>()
 
-  // ⌘T opens a tab on the window's server, the first choice under "+", and
-  // ⌘⇧W closes the active one (the last closes the window, as its × would).
-  // On macOS they pass the terminal to the menu bar like ⌘⇧P; elsewhere
-  // Ctrl stays the shell's inside the terminal (Desktop.svelte).
+  // New tab opens one on the window's server, the first choice under "+",
+  // and Close tab closes the active one (the last closes the window, as its
+  // × would). Inside the shell only Terminal commands take keys
+  // (lib/keys/dispatch.ts), so these still work there.
   useAppMenu(() => [
     {
       label: t.terminal.newServerTab(server?.name ?? win.serverID),
-      combo: 'T',
+      command: 'terminal.newTab',
       run: () => newTab(),
     },
-    { label: t.terminal.newLocalTab, run: () => newTab(undefined, true) },
-    { label: t.terminal.closeTab, combo: 'shift+W', run: () => closeTab(activeId) },
+    {
+      label: t.terminal.newLocalTab,
+      command: 'terminal.newLocalTab',
+      run: () => newTab(undefined, true),
+    },
+    { label: t.terminal.closeTab, command: 'terminal.closeTab', run: () => closeTab(activeId) },
     null,
-    { label: t.snippets.pickMenu, combo: 'shift+P', run: pick },
-    { label: t.snippets.keepMenu, combo: 'shift+K', run: () => keep() },
+    { label: t.snippets.pickMenu, command: 'terminal.insertSnippet', run: pick },
+    { label: t.snippets.keepMenu, command: 'terminal.saveSnippet', run: () => keep() },
   ])
+
+  // No key by default; as the folder button beside the tabs, while it is enabled.
+  useCommands({
+    'terminal.openInFiles': {
+      run: () => void openInFiles(),
+      when: () => online && !activeTab?.local,
+    },
+  })
 </script>
 
 <TitleBar>
@@ -533,7 +546,7 @@
             <button
               class="close"
               aria-label={t.terminal.closeTab}
-              title="{t.terminal.closeTab} ({shortcut('⇧W')})"
+              title={titled(t.terminal.closeTab, 'terminal.closeTab')}
               onclick={() => closeTab(tab.id)}
             >
               <Icon name="close" size={10} strokeWidth={2.5} />
@@ -545,7 +558,7 @@
     <button
       class="add"
       aria-label={t.terminal.newTab}
-      title="{t.terminal.newTab} ({shortcut('T')})"
+      title={titled(t.terminal.newTab, 'terminal.newTab')}
       aria-haspopup="menu"
       bind:this={addButton}
       onclick={(e) => {
@@ -570,7 +583,7 @@
     <button
       class="add"
       aria-label={t.terminal.openInFiles}
-      title={t.terminal.openInFiles}
+      title={titled(t.terminal.openInFiles, 'terminal.openInFiles')}
       disabled={!online || activeTab?.local}
       onclick={() => void openInFiles()}
     >
@@ -588,10 +601,14 @@
     actions={[
       {
         label: t.terminal.newServerTab(server?.name ?? win.serverID),
-        keys: comboLabel('T'),
+        keys: bindings.label('terminal.newTab'),
         run: () => newTab(),
       },
-      { label: t.terminal.newLocalTab, run: () => newTab(undefined, true) },
+      {
+        label: t.terminal.newLocalTab,
+        keys: bindings.label('terminal.newLocalTab'),
+        run: () => newTab(undefined, true),
+      },
     ]}
     onclose={() => (addMenu = null)}
   />
