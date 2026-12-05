@@ -152,15 +152,109 @@ func TestURLEscapesName(t *testing.T) {
 	}
 }
 
-func TestURLRefusesNonPictures(t *testing.T) {
+func TestURLRefusesUnknownTypes(t *testing.T) {
 	s, _ := newServer(t, nil)
-	for _, p := range []string{"/x.mp4", "/x.txt", "/x.heic", "/noext", "rel.png", "/a/../b.png", "/.png"} {
+	for _, p := range []string{"/x.txt", "/x.heic", "/noext", "rel.png", "/a/../b.png", "/.png", "/.mp4", "/s.mp3", "/v.mkv"} {
 		if _, err := s.URL("a", p); err == nil {
 			t.Errorf("%q: no error", p)
 		}
 	}
-	if _, err := s.URL("a", "/A/B.JPG"); err != nil {
-		t.Errorf("upper-case extension: %v", err)
+	for _, p := range []string{"/A/B.JPG", "/v.mp4", "/V.MP4"} {
+		if _, err := s.URL("a", p); err != nil {
+			t.Errorf("%q: %v", p, err)
+		}
+	}
+}
+
+func TestContentTypeMedia(t *testing.T) {
+	for p, want := range map[string]string{
+		"/v.mp4": "video/mp4", "/X.MP4": "video/mp4", "/.mp4": "",
+		// MP4 first (#356); the other video formats and audio come after
+		// they have been tried on every system.
+		"/v.m4v": "", "/v.mov": "", "/v.webm": "", "/v.mkv": "", "/a.mp3": "", "/a.flac": "",
+		"/x.heic": "", "/x.avi": "",
+	} {
+		if got := ContentType(p); got != want {
+			t.Errorf("%s: got %q, want %q", p, got, want)
+		}
+	}
+}
+
+func TestCapRange(t *testing.T) {
+	for in, want := range map[string]string{
+		"":                "",
+		"bytes=0-":        "bytes=0-8388607",
+		"bytes=100-":      "bytes=100-8388707",
+		"bytes=0-99":      "bytes=0-99",
+		"bytes=0-8388607": "bytes=0-8388607",
+		"bytes=0-9999999": "bytes=0-8388607",
+		"bytes=5-9999999": "bytes=5-8388612",
+		"bytes=-500":      "bytes=-500",
+		"bytes=0-1,5-9":   "bytes=0-1,5-9",
+		"bytes=x-":        "bytes=x-",
+		"bytes=9-3":       "bytes=9-3",
+		"items=0-":        "items=0-",
+	} {
+		r := httptest.NewRequest(http.MethodGet, "/media/t/v.mp4", nil)
+		if in != "" {
+			r.Header.Set("Range", in)
+		}
+		capRange(r)
+		if got := r.Header.Get("Range"); got != want {
+			t.Errorf("%q: got %q, want %q", in, got, want)
+		}
+	}
+}
+
+// big is a video longer than one Chunk.
+const bigLen = 9 << 20
+
+func bigServer(t *testing.T) (*Server, string) {
+	t.Helper()
+	s, _ := newServer(t, map[string]string{"/v.mp4": strings.Repeat("v", bigLen)})
+	return s, mustURL(t, s, "a", "/v.mp4")
+}
+
+func rangeGet(s *Server, url, rng string) *httptest.ResponseRecorder {
+	r := httptest.NewRequest(http.MethodGet, url, nil)
+	if rng != "" {
+		r.Header.Set("Range", rng)
+	}
+	w := httptest.NewRecorder()
+	s.ServeHTTP(w, r)
+	return w
+}
+
+func TestServeCapsOpenRange(t *testing.T) {
+	s, u := bigServer(t)
+	w := rangeGet(s, u, "bytes=0-")
+	if w.Code != http.StatusPartialContent {
+		t.Fatalf("code %d", w.Code)
+	}
+	if got := w.Header().Get("Content-Range"); got != "bytes 0-8388607/9437184" {
+		t.Errorf("Content-Range %q", got)
+	}
+	if w.Body.Len() != Chunk {
+		t.Errorf("body %d bytes", w.Body.Len())
+	}
+	if got := w.Header().Get("Content-Type"); got != "video/mp4" {
+		t.Errorf("Content-Type %q", got)
+	}
+}
+
+func TestServeLastByte(t *testing.T) {
+	s, u := bigServer(t)
+	w := rangeGet(s, u, "bytes=9437183-")
+	if w.Code != http.StatusPartialContent || w.Body.Len() != 1 {
+		t.Fatalf("got %d, %d bytes", w.Code, w.Body.Len())
+	}
+}
+
+func TestServeWholeWithoutRange(t *testing.T) {
+	s, u := bigServer(t)
+	w := rangeGet(s, u, "")
+	if w.Code != http.StatusOK || w.Body.Len() != bigLen {
+		t.Fatalf("got %d, %d bytes", w.Code, w.Body.Len())
 	}
 }
 
