@@ -996,6 +996,15 @@ const fr = {
     maximize: 'Agrandir',
     restore: 'Restaurer la taille',
     close: 'Fermer Davish',
+    mascot: {
+      states: {
+        idle: 'au repos',
+        normal: 'normale',
+        high: 'élevée',
+        overload: 'surchargé',
+      },
+      aria: (label: string, state: string, value: string) => `${label} : ${state}, ${value}`,
+    },
     stats: {
       names: {
         cpu: 'CPU',
@@ -2516,6 +2525,20 @@ const fr = {
     wallpaperHidden:
       'Le préréglage actuel masque l’image. Activez Image du fond d’écran dans Performances.',
     menubar: 'Barre des menus',
+    mascotTitle: 'Mascotte de charge',
+    mascotHint:
+      'Un petit personnage dans la barre des menus dont l’humeur suit la charge de chaque mesure. Désactivée, les anneaux reviennent.',
+    reorder: 'Glisser pour changer l’ordre',
+    mascotPick: 'Choisir une mascotte',
+    mascotOff: 'Désactivée',
+    mascotNames: {
+      cat: 'Chat',
+      chick: 'Poussin',
+      frog: 'Grenouille',
+      dracula: 'Dracula',
+      owl: 'Hibou',
+      penguin: 'Manchot',
+    },
     menubarStats: 'Indicateurs de la barre des menus',
     menubarStatsHint:
       'Survolez un indicateur pour voir ses 15 dernières minutes. GPU et Swap n’apparaissent que si le serveur en dispose.',

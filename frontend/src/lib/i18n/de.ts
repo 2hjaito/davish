@@ -996,6 +996,15 @@ const de = {
     maximize: 'Maximieren',
     restore: 'Verkleinern',
     close: 'Davish schließen',
+    mascot: {
+      states: {
+        idle: 'im Leerlauf',
+        normal: 'normal',
+        high: 'hoch',
+        overload: 'überlastet',
+      },
+      aria: (label: string, state: string, value: string) => `${label}: ${state}, ${value}`,
+    },
     stats: {
       names: {
         cpu: 'CPU',
@@ -2525,6 +2534,20 @@ const de = {
     wallpaperHidden:
       'Die aktuelle Voreinstellung blendet das Bild aus. Schalte unter Leistung „Bild als Hintergrund“ ein.',
     menubar: 'Menüleiste',
+    mascotTitle: 'Last-Maskottchen',
+    mascotHint:
+      'Eine kleine Figur in der Menüleiste, deren Stimmung der Auslastung jeder Anzeige folgt. Aus bringt die Ringe zurück.',
+    reorder: 'Ziehen, um die Reihenfolge zu ändern',
+    mascotPick: 'Maskottchen wählen',
+    mascotOff: 'Aus',
+    mascotNames: {
+      cat: 'Katze',
+      chick: 'Küken',
+      frog: 'Frosch',
+      dracula: 'Dracula',
+      owl: 'Eule',
+      penguin: 'Pinguin',
+    },
     menubarStats: 'Messwerte in der Menüleiste',
     menubarStatsHint:
       'Fahre mit dem Zeiger über einen Messwert, um seine letzten 15 Minuten zu sehen. GPU und Swap erscheinen nur, wenn der Server sie hat.',

@@ -921,6 +921,15 @@ const zh = {
     maximize: '最大化',
     restore: '还原',
     close: '关闭 Davish',
+    mascot: {
+      states: {
+        idle: '空闲',
+        normal: '正常',
+        high: '偏高',
+        overload: '过载',
+      },
+      aria: (label: string, state: string, value: string) => `${label}：${state}，${value}`,
+    },
     stats: {
       names: {
         cpu: 'CPU',
@@ -2358,6 +2367,19 @@ const zh = {
     wallpaperDimHint: '压暗图片，让图标和文字更易读。',
     wallpaperHidden: '当前预设隐藏了图片。请在“性能”中打开“壁纸图片”。',
     menubar: '菜单栏',
+    mascotTitle: '负载吉祥物',
+    mascotHint: '菜单栏里的小角色，表情随各项读数的负载变化。关闭后恢复圆环。',
+    reorder: '拖动以调整顺序',
+    mascotPick: '选择吉祥物',
+    mascotOff: '关闭',
+    mascotNames: {
+      cat: '猫',
+      chick: '小鸡',
+      frog: '青蛙',
+      dracula: '德古拉',
+      owl: '猫头鹰',
+      penguin: '企鹅',
+    },
     menubarStats: '菜单栏中的指标',
     menubarStatsHint: '把鼠标移到指标上可查看最近 15 分钟的图表。GPU 和 Swap 只在服务器有时显示。',
     dock: '程序坞',
