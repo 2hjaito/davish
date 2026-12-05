@@ -111,6 +111,12 @@ func (s *Service) UseRuntime(serverID, bin string) error {
 	return nil
 }
 
+// Bin is the command the app runs containers with on the server, docker
+// or podman, for other apps that reach into a container (the Nginx app).
+func (s *Service) Bin(ctx context.Context, serverID string) string {
+	return s.runtime(ctx, serverID).Bin
+}
+
 // runtime is the runtime to run a command with on the server, asking the
 // server once when the app has not yet.
 func (s *Service) runtime(ctx context.Context, serverID string) Runtime {

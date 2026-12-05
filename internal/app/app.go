@@ -144,6 +144,7 @@ func New(version string) (*App, error) {
 	a.cron.UseRoot(a.sudo)
 	a.nginx = nginx.New(runner, a.conns, emitter{a})
 	a.nginx.UseRoot(a.sudo)
+	a.nginx.UseEngine(a.docker)
 	a.keys = sshkeys.New(a.conns, runner)
 	a.packages = packages.New(runner, emitter{a})
 	a.fleet = fleet.New(a.terms, a.audit, emitter{a}, log)

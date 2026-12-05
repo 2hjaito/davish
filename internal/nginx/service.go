@@ -3,9 +3,7 @@ package nginx
 import (
 	"context"
 	"io"
-	"os"
 	"path"
-	"sort"
 	"strings"
 
 	"github.com/pkg/sftp"
@@ -62,14 +60,23 @@ type Site struct {
 	Certs      []Cert   `json:"certs"`
 	// Error is set when the file could not be read.
 	Error string `json:"error,omitempty"`
+	// HostPath is where the file of nginx in a container lives on the
+	// server, when a mount puts it there: it is edited there. Empty for a
+	// file only in the container, shown read-only.
+	HostPath string `json:"hostPath,omitempty"`
+	// FileMount is set when HostPath is mounted on its own: a save that
+	// writes a new file, as the Editor's does, reaches the container only
+	// once it restarts.
+	FileMount bool `json:"fileMount,omitempty"`
 }
 
 // Service manages nginx on each server.
 type Service struct {
-	run   Runner
-	conns Conns
-	certs *certWatch
-	root  Root
+	run    Runner
+	conns  Conns
+	certs  *certWatch
+	root   Root
+	engine Engine
 }
 
 // New creates the service.
@@ -87,54 +94,16 @@ func (s *Service) List(_ context.Context, serverID string) ([]Site, error) {
 	if _, err := sc.Stat("/etc/nginx"); err != nil {
 		return nil, apperr.New(apperr.CmdMissing, "nginx is not installed on the server")
 	}
-	sites := map[string]*Site{}
-	for _, name := range dirNames(sc, DirAvailable) {
-		sites[name] = &Site{Name: name, Path: path.Join(DirAvailable, name), Kind: KindSite, Toggleable: true}
+	out := listSites(sftpFS{sc})
+	read := func(p string) ([]byte, error) {
+		text, err := readFile(sc, p)
+		return []byte(text), err
 	}
-	for _, name := range dirNames(sc, DirEnabled) {
-		p := path.Join(DirEnabled, name)
-		fi, err := sc.Lstat(p)
-		if err != nil {
-			continue
-		}
-		site := sites[name]
-		if fi.Mode()&os.ModeSymlink != 0 {
-			target, err := sc.ReadLink(p)
-			if err == nil && site != nil && resolve(DirEnabled, target) == site.Path {
-				site.Enabled = true
-				continue
-			}
-			// A link to somewhere else: shown as its own site, read
-			// through the link.
-		}
-		sites["enabled:"+name] = &Site{Name: name, Path: p, Kind: KindSite, Enabled: true}
-	}
-	for _, name := range dirNames(sc, DirConfD) {
-		if strings.HasSuffix(name, ".conf") {
-			sites["conf:"+name] = &Site{Name: name, Path: path.Join(DirConfD, name), Kind: KindConf, Enabled: true}
+	for i := range out {
+		if out[i].Enabled {
+			out[i].Certs = s.certs.check(read, serverID, out[i].Servers)
 		}
 	}
-
-	out := make([]Site, 0, len(sites))
-	for _, site := range sites {
-		site.Servers, site.Upstreams, site.Certs = []Server{}, []string{}, []Cert{}
-		if text, err := readFile(sc, site.Path); err != nil {
-			site.Error = "unreadable"
-		} else {
-			p := Parse(text)
-			site.Servers, site.Upstreams = p.Servers, p.Upstreams
-		}
-		if site.Enabled {
-			site.Certs = s.certs.check(sc, serverID, site.Servers)
-		}
-		out = append(out, *site)
-	}
-	sort.Slice(out, func(i, j int) bool {
-		if out[i].Name != out[j].Name {
-			return out[i].Name < out[j].Name
-		}
-		return out[i].Path < out[j].Path
-	})
 	return out, nil
 }
 
