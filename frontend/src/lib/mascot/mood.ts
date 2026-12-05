@@ -37,7 +37,7 @@ export const blinkSrc = (id: MascotId) =>
 export const isMascot = (v: unknown): v is MascotId => MASCOTS.includes(v as MascotId)
 
 /** The readings a mascot can stand for, in bar order: a share of something, or a rate put on a scale. */
-export const MASCOT_STATS = ['cpu', 'mem', 'disk', 'net', 'load', 'gpu', 'swap'] as const
+export const MASCOT_STATS = ['cpu', 'mem', 'disk', 'net', 'load', 'io', 'gpu', 'swap'] as const
 
 export type MascotStat = (typeof MASCOT_STATS)[number]
 

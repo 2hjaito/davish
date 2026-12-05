@@ -14,7 +14,7 @@ import { t } from '../i18n'
 import type { Sample } from '../stores/metrics.svelte'
 import { type ChartSeries, level, type Level } from '../ui/charts/scale'
 import type { IconName } from '../ui/icons'
-import { STAT_IDS, type StatId } from './statIds'
+import type { StatId } from './statIds'
 
 export { DEFAULT_STATS, STAT_IDS, type StatId } from './statIds'
 
@@ -63,17 +63,25 @@ export const ringLoad = (v: number) => (v < 9.95 ? v.toFixed(1) : String(Math.ro
 export const NET_QUIET_BPS = 10 * 1024
 export const NET_FULL_BPS = 100 * 1024 * 1024
 
+/** The same for the disks: a trickle of reads and writes, and a disk kept busy. */
+export const IO_QUIET_BPS = 1024 * 1024
+export const IO_FULL_BPS = 200 * 1024 * 1024
+
+/** A speed in bytes per second as 0 to 100 between a quiet and a full one, on a log scale. */
+function rateShare(bps: number, quiet: number, full: number): number {
+  if (!(bps > quiet)) return 0
+  return Math.min(100, (Math.log(bps / quiet) / Math.log(full / quiet)) * 100)
+}
+
 /** A network speed in bytes per second as 0 to 100, so a mascot can follow it like a load. */
 export function netShare(bps: number): number {
-  if (!(bps > NET_QUIET_BPS)) return 0
-  const share = Math.log(bps / NET_QUIET_BPS) / Math.log(NET_FULL_BPS / NET_QUIET_BPS)
-  return Math.min(100, share * 100)
+  return rateShare(bps, NET_QUIET_BPS, NET_FULL_BPS)
 }
 
 /**
  * The share a reading fills, 0 to 100, as its ring shows it (network on the
- * log scale above, load as load per core); null for the readings that are
- * not one (disk I/O, uptime) and where the server has nothing to measure (no
+ * log scale above, load as load per core, disk I/O the same way); null for
+ * uptime, which is not a load, and where the server has nothing to measure (no
  * GPU, no swap). A mascot follows it.
  */
 export function statPct(id: StatId, s: Sample): number | null {
@@ -88,6 +96,11 @@ export function statPct(id: StatId, s: Sample): number | null {
       return netShare(s.rxBps + s.txBps)
     case 'load':
       return (s.load1 / Math.max(1, s.cores.length)) * 100
+    case 'io':
+      // No disk counted: nothing to follow, the same as in the bar.
+      return s.disks.length === 0
+        ? null
+        : rateShare(s.readBps + s.writeBps, IO_QUIET_BPS, IO_FULL_BPS)
     case 'gpu':
       return s.gpus[0]?.util ?? null
     case 'swap':
@@ -286,9 +299,10 @@ export function statView(id: StatId, s: Sample): StatView | null {
   }
 }
 
-/** The views to draw, in bar order, skipping readings the server lacks. */
-export function statViews(ids: readonly StatId[], s: Sample): StatView[] {
-  return STAT_IDS.filter((id) => ids.includes(id))
+/** The views to draw, in the given order, skipping readings the server lacks. */
+export function statViews(ids: readonly StatId[], s: Sample, order: readonly StatId[]): StatView[] {
+  return order
+    .filter((id) => ids.includes(id))
     .map((id) => statView(id, s))
     .filter((v): v is StatView => v !== null)
 }

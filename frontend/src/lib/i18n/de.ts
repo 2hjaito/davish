@@ -2536,8 +2536,8 @@ const de = {
     mascotTitle: 'Last-Maskottchen',
     mascotHint:
       'Eine kleine Figur in der Menüleiste, deren Stimmung der Auslastung jeder Anzeige folgt. Aus bringt die Ringe zurück.',
-    mascotEach: 'Maskottchen pro Anzeige',
-    mascotEachHint: 'Wähle je Anzeige eines. Die Auswahl oben setzt alle auf einmal.',
+    reorder: 'Ziehen, um die Reihenfolge zu ändern',
+    mascotPick: 'Maskottchen wählen',
     mascotOff: 'Aus',
     mascotNames: {
       cat: 'Katze',

@@ -2504,8 +2504,8 @@ const es = {
     mascotTitle: 'Mascota de carga',
     mascotHint:
       'Un personaje en la barra de menús cuyo ánimo sigue la carga de cada lectura. Desactivada, vuelven los anillos.',
-    mascotEach: 'Mascota para cada lectura',
-    mascotEachHint: 'Elige una por lectura. La selección de arriba las cambia todas a la vez.',
+    reorder: 'Arrastra para cambiar el orden',
+    mascotPick: 'Elegir una mascota',
     mascotOff: 'Desactivada',
     mascotNames: {
       cat: 'Gato',

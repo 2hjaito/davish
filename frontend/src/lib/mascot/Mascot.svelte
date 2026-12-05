@@ -84,8 +84,8 @@
   .mascot {
     position: relative;
     display: block;
-    width: 24px;
-    height: 24px;
+    width: 20px;
+    height: 20px;
     flex-shrink: 0;
   }
 
@@ -93,7 +93,7 @@
      sits lower than the slot's middle: its feet end just above the name. */
   .layer {
     position: absolute;
-    inset: -4px -7px -10px;
+    inset: -3px -6px -8px;
     transform-origin: 50% 70%;
   }
 

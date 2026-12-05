@@ -2527,8 +2527,8 @@ const fr = {
     mascotTitle: 'Mascotte de charge',
     mascotHint:
       'Un petit personnage dans la barre des menus dont l’humeur suit la charge de chaque mesure. Désactivée, les anneaux reviennent.',
-    mascotEach: 'Mascotte pour chaque mesure',
-    mascotEachHint: 'Choisissez-en une par mesure. Le choix ci-dessus les change toutes d’un coup.',
+    reorder: 'Glisser pour changer l’ordre',
+    mascotPick: 'Choisir une mascotte',
     mascotOff: 'Désactivée',
     mascotNames: {
       cat: 'Chat',

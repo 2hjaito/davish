@@ -2454,8 +2454,8 @@ const en = {
     mascotTitle: 'Load mascot',
     mascotHint:
       'A small character in the menu bar whose mood follows the load of each reading. Off brings the rings back.',
-    mascotEach: 'Mascot for each reading',
-    mascotEachHint: 'Pick one per reading. The choice above sets them all at once.',
+    reorder: 'Drag to change the order',
+    mascotPick: 'Choose a mascot',
     mascotOff: 'Off',
     mascotNames: {
       cat: 'Cat',

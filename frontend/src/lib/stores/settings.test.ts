@@ -1,4 +1,5 @@
 import { allMascots } from '../mascot/mood'
+import { STAT_IDS } from '../shell/statIds'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -324,6 +325,37 @@ describe('menubarMascots', () => {
     try {
       settings.set('menubarMascots', { cpu: 'dragon', mem: 'owl' } as never)
       expect(settings.menubarMascots).toEqual({ ...allMascots('cat'), mem: 'owl' })
+    } finally {
+      reset()
+    }
+  })
+})
+
+describe('menubarOrder', () => {
+  const reset = () => settings.set('menubarOrder', [...STAT_IDS])
+
+  it('is the bar order until the user moves a reading', () => {
+    expect(settings.menubarOrder).toEqual([...STAT_IDS])
+  })
+
+  it('keeps a saved order and puts readings it lacks at the end', () => {
+    try {
+      settings.set('menubarOrder', ['net', 'cpu'] as never)
+      expect(settings.menubarOrder).toEqual([
+        'net',
+        'cpu',
+        ...STAT_IDS.filter((id) => id !== 'net' && id !== 'cpu'),
+      ])
+    } finally {
+      reset()
+    }
+  })
+
+  it('drops ids from other versions and repeats', () => {
+    try {
+      settings.set('menubarOrder', ['mem', 'dragon', 'mem', 'cpu'] as never)
+      expect(settings.menubarOrder.slice(0, 2)).toEqual(['mem', 'cpu'])
+      expect(settings.menubarOrder).toHaveLength(STAT_IDS.length)
     } finally {
       reset()
     }

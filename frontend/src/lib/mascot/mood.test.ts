@@ -139,11 +139,12 @@ describe('mascotFor', () => {
   it('gives the mascot chosen for a reading', () => {
     expect(mascotFor(choices, 'cpu')).toBe('cat')
     expect(mascotFor(choices, 'mem')).toBe('owl')
+    expect(mascotFor(choices, 'io')).toBe('cat')
   })
 
   it('gives null where the ring stays: off, or a reading that is not a share', () => {
     expect(mascotFor(choices, 'gpu')).toBeNull()
-    for (const id of ['io', 'uptime', 'nope']) {
+    for (const id of ['uptime', 'nope']) {
       expect(mascotFor(choices, id)).toBeNull()
     }
   })

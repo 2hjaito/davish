@@ -35,7 +35,7 @@
   const watchedId = $derived(serverId || LOCAL_ID)
   const m = $derived(watchedId ? metrics.latest(watchedId) : undefined)
   const hist = $derived(watchedId ? metrics.history(watchedId) : [])
-  const views = $derived(m ? statViews(settings.menubarStats, m) : [])
+  const views = $derived(m ? statViews(settings.menubarStats, m, settings.menubarOrder) : [])
   const mascots = $derived(settings.menubarMascots)
 
   $effect(() => {

@@ -2368,8 +2368,8 @@ const zh = {
     menubar: '菜单栏',
     mascotTitle: '负载吉祥物',
     mascotHint: '菜单栏里的小角色，表情随各项读数的负载变化。关闭后恢复圆环。',
-    mascotEach: '每项读数的吉祥物',
-    mascotEachHint: '为每项读数单独选择。上面的选择会一次设置全部。',
+    reorder: '拖动以调整顺序',
+    mascotPick: '选择吉祥物',
     mascotOff: '关闭',
     mascotNames: {
       cat: '猫',
