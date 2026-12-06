@@ -12,6 +12,7 @@
   import { filesList } from '../../lib/api/files'
   import { mediaRelease, mediaURL } from '../../lib/api/media'
   import { t } from '../../lib/i18n'
+  import { isLinux } from '../../lib/shell/platform'
   import { servers } from '../../lib/stores/servers.svelte'
   import Empty from '../../lib/ui/Empty.svelte'
   import Icon from '../../lib/ui/Icon.svelte'
@@ -27,6 +28,9 @@
   const media = new Media({
     url: (path) => mediaURL(win.serverID, path),
     release: (url) => void mediaRelease(url),
+    // WebKitGTK's player only streams http(s), blob and file URLs, so it
+    // cannot read a video from wails:// whatever codecs are installed.
+    playsVideo: !isLinux,
   })
   /** The files ← and → go through in the shown file's folder. */
   let siblings = $state<string[]>([])
@@ -165,6 +169,8 @@
     <Empty icon="camera" title={t.viewer.emptyTitle} hint={t.viewer.emptyHint} />
   {:else if !connected}
     <Empty icon="warning" title={name} hint={t.viewer.disconnected} />
+  {:else if media.noVideo}
+    <Empty icon="warning" title={name} hint={t.viewer.noVideoHere(name)} />
   {:else if media.error}
     <Empty icon="warning" title={name} hint={media.error} />
   {:else if media.unsupported}

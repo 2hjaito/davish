@@ -68,7 +68,7 @@ Cài đặt → Editor chọn cỡ chữ, xuống dòng khi dòng dài, số dò
 
 ## Xem ảnh
 
-Bấm đúp vào một ảnh (PNG, JPEG, GIF, WebP, AVIF, BMP, ICO hoặc SVG) hoặc một video MP4 trong Files là file mở trong cửa sổ Xem ảnh thay vì Editor; ← và → chuyển qua các ảnh và video khác trong cùng thư mục, phím Space để phát / tạm dừng. Không có gì được tải xuống đĩa: Davish đọc file qua SFTP trong lúc đang xem, mỗi lần tối đa 8 MB, bằng một liên kết chỉ tới đúng file đó và hết hiệu lực khi app khóa, server ngắt kết nối hoặc file được đóng. Khi Davish khóa, file đang phát dừng ngay và sau khi mở khóa quay lại đúng giây đó, ở trạng thái tạm dừng. Video có phát được hay không tùy bộ giải mã của hệ thống, và video hệ thống không giải mã được thì báo rõ thay vì để cửa sổ trống. Các định dạng video khác và âm thanh chưa được hỗ trợ.
+Bấm đúp vào một ảnh (PNG, JPEG, GIF, WebP, AVIF, BMP, ICO hoặc SVG) hoặc một video MP4 trong Files là file mở trong cửa sổ Xem ảnh thay vì Editor; ← và → chuyển qua các ảnh và video khác trong cùng thư mục, phím Space để phát / tạm dừng. Không có gì được tải xuống đĩa: Davish đọc file qua SFTP trong lúc đang xem, mỗi lần tối đa 8 MB, bằng một liên kết chỉ tới đúng file đó và hết hiệu lực khi app khóa, server ngắt kết nối hoặc file được đóng. Khi Davish khóa, file đang phát dừng ngay và sau khi mở khóa quay lại đúng giây đó, ở trạng thái tạm dừng. Video có phát được hay không tùy bộ giải mã của hệ thống, và video hệ thống không giải mã được thì báo rõ thay vì để cửa sổ trống. Trên Linux video chưa phát được: WebKitGTK không phát trực tiếp video từ app, nên cửa sổ Xem ảnh báo rõ điều đó. Các định dạng video khác và âm thanh chưa được hỗ trợ.
 
 ## Logs
 

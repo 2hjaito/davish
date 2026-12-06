@@ -2320,6 +2320,8 @@ const vi = {
       `Không hiển thị được ${name}: file không còn, không đọc được hoặc không phải ảnh mà hệ thống này vẽ được.`,
     cannotPlay: (name: string) =>
       `Không phát được ${name} ở đây: hệ thống này không có bộ giải mã cho định dạng của nó. Hãy tải về để phát ở nơi khác.`,
+    noVideoHere: (name: string) =>
+      `Không phát được ${name}: cửa sổ Xem ảnh chưa phát video trên Linux. Hãy tải về để phát ở nơi khác.`,
     disconnected: 'Server chưa được kết nối. File sẽ hiện lại khi kết nối lại.',
     prev: 'File trước',
     next: 'File sau',

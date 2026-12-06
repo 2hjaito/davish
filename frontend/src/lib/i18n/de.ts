@@ -2427,6 +2427,8 @@ const de = {
       `${name} kann nicht angezeigt werden: Die Datei fehlt, ist nicht lesbar oder kein Bild, das dieses System darstellen kann.`,
     cannotPlay: (name: string) =>
       `${name} kann hier nicht abgespielt werden: Dieses System hat keinen Decoder für das Format. Lade die Datei herunter, um sie woanders abzuspielen.`,
+    noVideoHere: (name: string) =>
+      `${name} kann nicht abgespielt werden: Der Bildbetrachter spielt unter Linux noch keine Videos ab. Lade die Datei herunter, um sie woanders abzuspielen.`,
     disconnected:
       'Der Server ist nicht verbunden. Die Datei erscheint wieder, sobald er neu verbunden ist.',
     prev: 'Vorherige Datei',

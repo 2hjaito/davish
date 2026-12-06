@@ -369,3 +369,40 @@ describe('Media: video', () => {
     expect(m.unsupported).toBe(false)
   })
 })
+
+describe('Media: a webview that cannot play video', () => {
+  it('asks for no URL for a video and says so, but still shows pictures', async () => {
+    const b = { ...backend(), playsVideo: false }
+    const m = new Media(b)
+    void m.show('/clip.mp4')
+    await settle()
+    expect(b.pending).toHaveLength(0)
+    expect(m.url).toBeNull()
+    expect(m.noVideo).toBe(true)
+
+    void m.show('/a.png')
+    expect(m.noVideo).toBe(false)
+    const u = b.answer()
+    await settle()
+    expect(m.url).toBe(u)
+  })
+
+  it('asks for no URL for a video on unlock or reconnect either', async () => {
+    const b = { ...backend(), playsVideo: false }
+    const m = new Media(b)
+    void m.show('/clip.mp4')
+    m.locked(0)
+    m.unlocked()
+    m.disconnected()
+    m.reconnected()
+    await settle()
+    expect(b.pending).toHaveLength(0)
+    expect(m.noVideo).toBe(true)
+  })
+
+  it('plays video when the backend does not say otherwise', () => {
+    const m = new Media(backend())
+    void m.show('/clip.mp4')
+    expect(m.noVideo).toBe(false)
+  })
+})

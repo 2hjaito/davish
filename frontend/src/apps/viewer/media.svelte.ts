@@ -8,6 +8,8 @@ import { mediaKind } from '../../lib/api/media'
 export interface MediaBackend {
   url(path: string): Promise<string>
   release(url: string): void
+  /** False where the webview cannot play video at all (WebKitGTK cannot stream it from wails://). */
+  playsVideo?: boolean
 }
 
 /** What the element told about a failure: MediaError code, time, whether metadata had loaded, whether it was playing. */
@@ -32,6 +34,10 @@ export class Media {
   broken = $state(false)
   /** This system cannot play the file's format. */
   unsupported = $state(false)
+  /** The file is a video and this webview plays no video; no URL is asked for. */
+  get noVideo(): boolean {
+    return this.kind === 'video' && this.#backend.playsVideo === false
+  }
   /** The second to seek to once the element has metadata; 0 for the start. */
   resumeAt = $state(0)
   /** Whether the element starts playing on its own. */
@@ -171,7 +177,7 @@ export class Media {
     this.error = null
     this.broken = false
     const path = this.path
-    if (!path || !this.#online || this.#locked) return
+    if (!path || !this.#online || this.#locked || this.noVideo) return
     try {
       const url = await this.#backend.url(path)
       if (mine === this.#asked) this.url = url

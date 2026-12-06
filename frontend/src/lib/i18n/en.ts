@@ -2352,6 +2352,8 @@ const en = {
       `Cannot show ${name}: the file is gone, cannot be read, or is not a picture this system can draw.`,
     cannotPlay: (name: string) =>
       `Cannot play ${name} here: this system has no decoder for its format. Download it to play it elsewhere.`,
+    noVideoHere: (name: string) =>
+      `Cannot play ${name}: the Viewer does not play video on Linux yet. Download it to play it elsewhere.`,
     disconnected: 'The server is not connected. The file comes back when it reconnects.',
     prev: 'Previous file',
     next: 'Next file',
