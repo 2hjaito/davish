@@ -45,7 +45,6 @@
   import HostKeyDialog from './HostKeyDialog.svelte'
   import ProxyConfirmDialog from './ProxyConfirmDialog.svelte'
   import SudoDialog from './SudoDialog.svelte'
-  import HelpDialog from './HelpDialog.svelte'
   import Tour from './Tour.svelte'
   import UpdateDialog from './UpdateDialog.svelte'
   import { updates } from '../stores/updates.svelte'
@@ -277,6 +276,13 @@
     if (b && label && !b.textContent?.trim()) b.setAttribute('title', label)
   }
 
+  // Help loads the first time it opens, then stays: Dialog closes its native
+  // dialog itself, which hands the focus back to where it was.
+  let helpLoaded = $state(false)
+  $effect(() => {
+    if (ui.help) helpLoaded = true
+  })
+
   // Every shortcut runs a command (lib/keys): the focused app's, a menu
   // item's, or one of these. keybindings.json is read again each time Davish
   // comes back to the front, so a hand edit applies on return.
@@ -401,7 +407,9 @@
     <!-- Loaded on first use; it is not needed to start. -->
     {#await import('./PortableDialog.svelte') then m}<m.default />{/await}
   {/if}
-  <HelpDialog />
+  {#if ui.help || helpLoaded}
+    {#await import('./HelpDialog.svelte') then m}<m.default />{/await}
+  {/if}
   <Tour />
   <UpdateDialog />
   {#if isDemo}
