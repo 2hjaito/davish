@@ -261,6 +261,21 @@ Coming from PuTTY? When this computer has PuTTY sessions (the registry on Window
 
 Use Tabby or Voltius? The import dialog also has a **Tabby** tab, which reads Tabby's `config.yaml` (found on its own, or chosen for a portable Tabby), and a **Voltius** tab, which reads a file exported from Voltius, plain or encrypted: Davish asks for its passphrase, decrypts it in memory and does not keep it. Folders become groups and jump hosts come along. Davish only reads and never changes either app's settings, copies a key or keeps a password: a host that logs in with a password is asked for it when it connects, and one whose key stays inside the app tries your SSH agent and `~/.ssh` keys. Entries Davish cannot use are listed with the reason before anything is saved, and what a server does not take along (a proxy, port forwards, port knocking, NetBird) is said under it. A Tabby config encrypted with Tabby's vault, or a very old one, is refused with a message.
 
+## Export and import your setup
+
+Moving to a new computer should not mean adding every server again. **File → Export setup to an encrypted file…** saves your servers (name, address, user, group, tag, jump host, key path and proxy command) and a few appearance settings, such as the theme and the Terminal and Editor looks, into one `.davish` file sealed with a passphrase you choose (at least 8 characters). It works with no account and no server in between: the file is yours to copy by hand, and without the passphrase it opens for nobody. Davish cannot recover a lost passphrase.
+
+Passwords, key passphrases and private keys are never in the file, and neither are the settings that guard the app (the lock, the sudo prompt, updates), so a file cannot switch those off. The file is encrypted with Argon2id and XChaCha20-Poly1305 and its header is authenticated too: a wrong passphrase or a file that was changed after it was written is refused, and a file from a newer Davish says so instead of guessing.
+
+![Importing a setup: the preview lists what changes before anything does](assets/screenshots/en/export-import.jpg)
+
+**Import setup from an encrypted file…** asks for the file and its passphrase, then lists exactly what it would add, update, remove, keep and skip. Nothing changes until you confirm, and if your servers change in between, Davish refuses and shows the new list instead of doing something you did not see.
+
+- **Merge** (the default) adds what is missing and updates a server only when the file's copy is provably newer than yours. It removes nothing.
+- **Replace** makes your servers match the file. The servers the file does not list are removed from this computer together with their saved passwords and passphrases; the button is red and every server it would remove is named in the list.
+
+What a file brings is checked again as if you had typed it: a record that is not a valid server is listed and skipped, and one bad record does not stop the others. A proxy command that arrives in a file is never trusted; it is listed under "To check after importing", and Davish asks you to confirm it the first time you connect. A server that uses a key needs the key at the same path on the new computer, and one that uses a password asks for it again.
+
 ## Spotlight & Launchpad
 
 A real menu bar (File, View, Go, Window, Help and the focused app's own commands) with every shortcut listed under `⌘/`, and a `?` on each app explaining what it does and which commands it runs. `⌘K` (or the magnifier in the menu bar) to open an app, a service, a container, a folder, a `/path`, or `> a command` typed into a terminal. Launchpad (`⌘⇧A`) starts with the five apps you opened last, then every app in groups (files & terminal, monitoring, web & containers, security & access, development, system), with a tab per group and a search across all of them; `+` pins an app to the Dock, `−` takes it off, and one button puts the Dock back as it came.
