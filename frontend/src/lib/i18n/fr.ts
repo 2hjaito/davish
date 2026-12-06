@@ -1036,6 +1036,8 @@ const fr = {
   menu: {
     addServer: 'Ajouter un serveur…',
     importServers: 'Importer depuis ~/.ssh/config ou Ansible…',
+    exportSetup: 'Exporter la configuration vers un fichier chiffré…',
+    importSetup: 'Importer la configuration depuis un fichier chiffré…',
     connect: (name: string) => `Se connecter à ${name}`,
     disconnect: (name: string) => `Déconnecter ${name}`,
     newTerminal: 'Nouveau Terminal',
@@ -1795,6 +1797,63 @@ const fr = {
       sort: { alerts: 'Alertes d’abord', name: 'Par nom' },
       filter: 'Filtrer les serveurs',
     },
+  },
+  portableDialog: {
+    exportTitle: 'Exporter la configuration',
+    importTitle: 'Importer la configuration',
+    exportLead:
+      'Enregistre vos serveurs et quelques réglages d’apparence dans un fichier scellé par une phrase secrète, à ouvrir sur un autre ordinateur.',
+    contents:
+      'Inclus : serveurs, groupes, étiquettes, rebonds, commandes proxy. Jamais inclus : mots de passe, phrases secrètes de clés et clés privées.',
+    passphrase: 'Phrase secrète',
+    passphraseConfirm: 'Répétez la phrase secrète',
+    passphraseHint: 'Au moins 8 caractères.',
+    mismatch: 'Les deux phrases secrètes diffèrent.',
+    lostWarning:
+      'Davish ne peut pas récupérer cette phrase secrète. Sans elle, le fichier ne s’ouvre pas.',
+    export: 'Exporter…',
+    saved: (path: string) => `Enregistré dans ${path}`,
+    cancel: 'Annuler',
+    close: 'Fermer',
+    importLead:
+      'Choisissez un fichier .davish et saisissez sa phrase secrète. Rien ne change tant que vous n’avez pas confirmé l’aperçu.',
+    chooseFile: 'Choisir un fichier…',
+    noFile: 'Aucun fichier choisi',
+    chooseTitle: 'Choisir un export Davish',
+    preview: 'Aperçu',
+    modeLabel: 'Quand un serveur est déjà là',
+    merge: 'Fusionner',
+    mergeHelp:
+      'Ajoute ce qui manque et ne met à jour un serveur que si la copie du fichier est plus récente. Ne supprime rien.',
+    overwrite: 'Remplacer',
+    overwriteHelp:
+      'Aligne vos serveurs sur le fichier. Les serveurs absents du fichier sont supprimés.',
+    sections: {
+      add: 'Seront ajoutés',
+      update: 'Seront mis à jour',
+      remove: 'Seront supprimés',
+      keep: 'Laissés tels qu’ici',
+      skip: 'Impossibles à importer',
+      notes: 'À vérifier après l’import',
+      same: 'Déjà identiques',
+    },
+    removeWarn:
+      'Ces serveurs ne sont pas dans le fichier. Remplacer les supprime de cet ordinateur, avec leurs mots de passe et phrases secrètes enregistrés :',
+    reasons: {
+      localNewer: 'la copie de cet ordinateur est plus récente',
+      noStamp: 'impossible de savoir quelle copie est plus récente',
+      invalid: 'serveur non valide',
+      duplicate: 'présent deux fois dans le fichier',
+      deleted: 'marqué supprimé dans le fichier',
+      jumpLoop: 'ses rebonds forment une boucle, le rebond a été retiré',
+      jumpMissing: 'son serveur de rebond n’est pas là, le rebond a été retiré',
+      proxyConfirm: 'exécute une commande proxy du fichier : confirmez-la avant de vous connecter',
+    },
+    settings: (n: number) => `Réglages d’apparence à écrire : ${n}`,
+    nothing: 'Rien à importer : cet ordinateur correspond déjà au fichier.',
+    applyMerge: 'Importer',
+    applyOverwrite: 'Remplacer mes serveurs',
+    done: (a: number, u: number, r: number) => `${a} ajoutés, ${u} mis à jour, ${r} supprimés.`,
   },
   importDialog: {
     title: 'Importer des serveurs',
@@ -3985,6 +4044,9 @@ const fr = {
     IMPORT_FORMAT_UNKNOWN: 'Davish ne peut pas importer ce fichier ici.',
     IMPORT_PASSPHRASE_NEEDED: 'Cet export est chiffré\u00a0: saisissez sa phrase secrète.',
     IMPORT_PASSPHRASE_WRONG: 'Phrase secrète incorrecte, ou fichier endommagé.',
+    IMPORT_FILE_NEWER:
+      'Ce fichier vient d’une version plus récente de Davish. Mettez Davish à jour pour l’ouvrir.',
+    EXPORT_PASSPHRASE_WEAK: 'La phrase secrète doit faire au moins 8 caractères.',
     INVENTORY_SCRIPT_UNSUPPORTED:
       'Cet inventaire est un script. Davish ne l’exécute pas\u00a0; choisissez un fichier d’inventaire INI.',
     UPDATE_DOWNLOAD_FAILED:

@@ -397,6 +397,10 @@
     <!-- Loaded on first use; it is not needed to start. -->
     {#await import('./ImportDialog.svelte') then m}<m.default />{/await}
   {/if}
+  {#if ui.portableDialog}
+    <!-- Loaded on first use; it is not needed to start. -->
+    {#await import('./PortableDialog.svelte') then m}<m.default />{/await}
+  {/if}
   <HelpDialog />
   <Tour />
   <UpdateDialog />

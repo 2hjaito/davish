@@ -1022,6 +1022,8 @@ const es = {
   menu: {
     addServer: 'Añadir servidor…',
     importServers: 'Importar desde ~/.ssh/config o Ansible…',
+    exportSetup: 'Exportar configuración a un archivo cifrado…',
+    importSetup: 'Importar configuración desde un archivo cifrado…',
     connect: (name: string) => `Conectar ${name}`,
     disconnect: (name: string) => `Desconectar ${name}`,
     newTerminal: 'Nuevo Terminal',
@@ -1779,6 +1781,62 @@ const es = {
       sort: { alerts: 'Alertas primero', name: 'Por nombre' },
       filter: 'Filtrar servidores',
     },
+  },
+  portableDialog: {
+    exportTitle: 'Exportar configuración',
+    importTitle: 'Importar configuración',
+    exportLead:
+      'Guarda tus servidores y algunos ajustes de aspecto en un archivo protegido con una frase de contraseña, para abrirlo en otro equipo.',
+    contents:
+      'Incluye: servidores, grupos, etiquetas, saltos y comandos proxy. Nunca incluye: contraseñas, frases de contraseña de claves ni claves privadas.',
+    passphrase: 'Frase de contraseña',
+    passphraseConfirm: 'Repite la frase de contraseña',
+    passphraseHint: 'Al menos 8 caracteres.',
+    mismatch: 'Las dos frases no coinciden.',
+    lostWarning: 'Davish no puede recuperar esta frase. Sin ella no se puede abrir el archivo.',
+    export: 'Exportar…',
+    saved: (path: string) => `Guardado en ${path}`,
+    cancel: 'Cancelar',
+    close: 'Cerrar',
+    importLead:
+      'Elige un archivo .davish y escribe su frase de contraseña. No cambia nada hasta que confirmes la vista previa.',
+    chooseFile: 'Elegir archivo…',
+    noFile: 'Ningún archivo elegido',
+    chooseTitle: 'Elige una exportación de Davish',
+    preview: 'Vista previa',
+    modeLabel: 'Cuando un servidor ya está aquí',
+    merge: 'Combinar',
+    mergeHelp:
+      'Añade lo que falta y actualiza un servidor solo si la copia del archivo es más reciente. No elimina nada.',
+    overwrite: 'Reemplazar',
+    overwriteHelp:
+      'Hace que tus servidores coincidan con el archivo. Los servidores que el archivo no lista se eliminan.',
+    sections: {
+      add: 'Se añadirán',
+      update: 'Se actualizarán',
+      remove: 'Se eliminarán',
+      keep: 'Se dejan como están aquí',
+      skip: 'No se pueden importar',
+      notes: 'A revisar tras importar',
+      same: 'Ya son iguales',
+    },
+    removeWarn:
+      'Estos servidores no están en el archivo. Reemplazar los elimina de este equipo, junto con sus contraseñas y frases guardadas:',
+    reasons: {
+      localNewer: 'la copia de este equipo es más reciente',
+      noStamp: 'no se sabe qué copia es más reciente',
+      invalid: 'no es un servidor válido',
+      duplicate: 'aparece dos veces en el archivo',
+      deleted: 'marcado como eliminado en el archivo',
+      jumpLoop: 'sus saltos forman un bucle, así que se quitó el salto',
+      jumpMissing: 'su servidor de salto no está aquí, así que se quitó el salto',
+      proxyConfirm: 'ejecuta un comando proxy del archivo: confírmalo antes de conectar',
+    },
+    settings: (n: number) => `Ajustes de aspecto que se escribirán: ${n}`,
+    nothing: 'Nada que importar: este equipo ya coincide con el archivo.',
+    applyMerge: 'Importar',
+    applyOverwrite: 'Reemplazar mis servidores',
+    done: (a: number, u: number, r: number) => `Añadidos ${a}, actualizados ${u}, eliminados ${r}.`,
   },
   importDialog: {
     title: 'Importar servidores',
@@ -3951,6 +4009,9 @@ const es = {
     IMPORT_FORMAT_UNKNOWN: 'Davish no puede importar este archivo aquí.',
     IMPORT_PASSPHRASE_NEEDED: 'Esta exportación está cifrada: escribe su frase de contraseña.',
     IMPORT_PASSPHRASE_WRONG: 'Frase de contraseña incorrecta, o el archivo está dañado.',
+    IMPORT_FILE_NEWER:
+      'Este archivo viene de una versión más reciente de Davish. Actualiza Davish para abrirlo.',
+    EXPORT_PASSPHRASE_WEAK: 'La frase de contraseña debe tener al menos 8 caracteres.',
     INVENTORY_SCRIPT_UNSUPPORTED:
       'Este inventario es un script. Davish no lo ejecuta; elige un archivo de inventario INI.',
     UPDATE_DOWNLOAD_FAILED:
