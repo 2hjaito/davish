@@ -96,6 +96,11 @@ const (
 	ImportPassphraseNeeded Code = "IMPORT_PASSPHRASE_NEEDED" //nolint:gosec // an error code, not a credential
 	ImportPassphraseWrong  Code = "IMPORT_PASSPHRASE_WRONG"  //nolint:gosec // an error code, not a credential
 
+	// A .davish file from a newer Davish than this one (ADR 0041).
+	ImportFileNewer Code = "IMPORT_FILE_NEWER"
+	// The export passphrase is too short.
+	ExportPassphraseWeak Code = "EXPORT_PASSPHRASE_WEAK" //nolint:gosec // an error code, not a credential
+
 	// The server's SSH refuses port forwarding (AllowTcpForwarding no), so
 	// Davish cannot reach Ollama through it.
 	OllamaNoForwarding Code = "OLLAMA_NO_FORWARDING"
