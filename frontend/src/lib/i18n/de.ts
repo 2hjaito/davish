@@ -1036,6 +1036,8 @@ const de = {
   menu: {
     addServer: 'Server hinzufügen…',
     importServers: 'Aus ~/.ssh/config oder Ansible importieren…',
+    exportSetup: 'Einrichtung in verschlüsselte Datei exportieren…',
+    importSetup: 'Einrichtung aus verschlüsselter Datei importieren…',
     connect: (name: string) => `${name} verbinden`,
     disconnect: (name: string) => `${name} trennen`,
     newTerminal: 'Neues Terminal',
@@ -1797,6 +1799,63 @@ const de = {
       sort: { alerts: 'Warnungen zuerst', name: 'Nach Name' },
       filter: 'Server filtern',
     },
+  },
+  portableDialog: {
+    exportTitle: 'Einrichtung exportieren',
+    importTitle: 'Einrichtung importieren',
+    exportLead:
+      'Speichert Ihre Server und einige Darstellungseinstellungen in einer mit einer Passphrase verschlüsselten Datei.',
+    contents: 'Nie enthalten: Passwörter, Schlüssel-Passphrasen, private Schlüssel.',
+    passphrase: 'Passphrase',
+    passphraseConfirm: 'Passphrase wiederholen',
+    passphraseHint: 'Mindestens 8 Zeichen.',
+    mismatch: 'Die beiden Passphrasen sind verschieden.',
+    lostWarning:
+      'Davish kann diese Passphrase nicht wiederherstellen. Ohne sie lässt sich die Datei nicht öffnen.',
+    export: 'Exportieren…',
+    saved: (path: string) => `Gespeichert unter ${path}`,
+    cancel: 'Abbrechen',
+    close: 'Schließen',
+    importLead:
+      'Wählen Sie eine .davish-Datei und ihre Passphrase. Erst nach Bestätigung ändert sich etwas.',
+    chooseFile: 'Datei wählen…',
+    noFile: 'Keine Datei gewählt',
+    chooseTitle: 'Davish-Export wählen',
+    preview: 'Vorschau',
+    modeLabel: 'Wenn ein Server schon vorhanden ist',
+    merge: 'Zusammenführen',
+    mergeHelp:
+      'Ergänzt Fehlendes; aktualisiert einen Server nur, wenn die Kopie in der Datei neuer ist. Entfernt nichts.',
+    overwrite: 'Ersetzen',
+    overwriteHelp:
+      'Gleicht Ihre Server mit der Datei ab. Server, die nicht in der Datei stehen, werden entfernt.',
+    sections: {
+      add: 'Wird hinzugefügt',
+      update: 'Wird aktualisiert',
+      remove: 'Wird entfernt',
+      keep: 'Bleibt wie hier',
+      skip: 'Nicht importierbar',
+      notes: 'Nach dem Import prüfen',
+      same: 'Bereits identisch',
+    },
+    removeWarn:
+      'Nicht in der Datei. Ersetzen entfernt sie von diesem Rechner, samt gespeicherten Passwörtern:',
+    reasons: {
+      localNewer: 'die Kopie auf diesem Rechner ist neuer',
+      noStamp: 'unklar, welche Kopie neuer ist',
+      invalid: 'kein gültiger Server',
+      duplicate: 'zweimal in der Datei',
+      deleted: 'in der Datei als gelöscht markiert',
+      jumpLoop: 'Sprungschleife, Sprung entfernt',
+      jumpMissing: 'Sprungserver fehlt, Sprung entfernt',
+      proxyConfirm: 'Proxy-Befehl aus der Datei: vor dem Verbinden bestätigen',
+    },
+    settings: (n: number) => `Darstellungseinstellungen zu schreiben: ${n}`,
+    nothing: 'Nichts zu importieren: Dieser Rechner stimmt bereits mit der Datei überein.',
+    applyMerge: 'Importieren',
+    applyOverwrite: 'Meine Server ersetzen',
+    done: (a: number, u: number, r: number) =>
+      `${a} hinzugefügt, ${u} aktualisiert, ${r} entfernt.`,
   },
   importDialog: {
     title: 'Server importieren',
@@ -3994,6 +4053,9 @@ const de = {
     IMPORT_FORMAT_UNKNOWN: 'Diese Datei kann Davish hier nicht importieren.',
     IMPORT_PASSPHRASE_NEEDED: 'Dieser Export ist verschlüsselt: Gib seine Passphrase ein.',
     IMPORT_PASSPHRASE_WRONG: 'Falsche Passphrase, oder die Datei ist beschädigt.',
+    IMPORT_FILE_NEWER:
+      'Diese Datei stammt von einer neueren Davish-Version. Aktualisieren Sie Davish, um sie zu öffnen.',
+    EXPORT_PASSPHRASE_WEAK: 'Die Passphrase muss mindestens 8 Zeichen haben.',
     INVENTORY_SCRIPT_UNSUPPORTED:
       'Dieses Inventar ist ein Skript. Davish führt es nicht aus; wähle eine INI-Inventardatei.',
     UPDATE_DOWNLOAD_FAILED:

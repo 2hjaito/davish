@@ -36,6 +36,7 @@ Không cài gì lên server.
 - **Tự cập nhật.** Có bản mới thì hiện thay đổi kèm Cập nhật, Để sau, Bỏ qua bản này; Davish tự tải, kiểm chữ ký rồi khởi động lại vào bản mới. Không phải cài lại.
 - **Tiếng Việt, tiếng Anh, tiếng Trung giản thể, tiếng Tây Ban Nha, tiếng Đức, tiếng Hàn hoặc tiếng Pháp.** Chọn ngôn ngữ trong Cài đặt; lần đầu Davish theo ngôn ngữ của máy.
 - **Dùng luôn `~/.ssh/config` và Ansible inventory.** Nhập host một lần, kèm key, `ProxyJump` và `ProxyCommand`, cả một group Ansible một lúc; Davish chỉ đọc file. Server sau bastion kết nối qua nó, mỗi bậc kiểm tra host key riêng, cả chuỗi tự kết nối lại.
+- **Mang cấu hình theo mình.** Xuất server, nhóm và thẻ ra một file khóa bằng passphrase rồi nhập vào máy khác, không cần tài khoản hay server trung gian. Nhập sẽ cho xem chính xác cái gì được thêm, cập nhật hay xóa trước khi đổi gì; mật khẩu và khóa riêng không bao giờ nằm trong file.
 
 ## Tính năng
 
@@ -70,6 +71,7 @@ Không cài gì lên server.
 - [An ninh](FEATURES.vi.md#an-ninh): đăng nhập sai theo giờ và theo IP, user bị nhắm, phiên đang mở, ufw, fail2ban
 - [Khóa SSH](FEATURES.vi.md#khóa-ssh): authorized_keys, deploy key, key trên máy
 - [~/.ssh/config, Ansible và ProxyJump](FEATURES.vi.md#sshconfig-ansible-và-proxyjump): nhập host từ ssh config, inventory INI, PuTTY, Tabby hoặc Voltius, kết nối qua bastion
+- [Xuất và nhập cấu hình](FEATURES.vi.md#xuất-và-nhập-cấu-hình): server, nhóm và thẻ trong một file `.davish` mã hóa, xem trước trước khi đổi gì
 
 **Desktop**
 

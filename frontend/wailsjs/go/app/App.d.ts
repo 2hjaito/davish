@@ -13,6 +13,7 @@ import {fs} from '../models';
 import {docker} from '../models';
 import {fleet} from '../models';
 import {git} from '../models';
+import {portable} from '../models';
 import {sshkeys} from '../models';
 import {lock} from '../models';
 import {logs} from '../models';
@@ -182,6 +183,10 @@ export function DockerUseRuntime(arg1:string,arg2:string):Promise<void>;
 
 export function DockerVolumes(arg1:string):Promise<Array<docker.Volume>>;
 
+export function ExportEncrypted(arg1:string,arg2:string):Promise<string>;
+
+export function ExportFileName():Promise<string>;
+
 export function FilesAccess(arg1:string,arg2:string):Promise<fs.Access>;
 
 export function FilesCancelSearch(arg1:string):Promise<void>;
@@ -265,6 +270,12 @@ export function GitRun(arg1:string,arg2:string,arg3:string,arg4:string,arg5:stri
 export function GitStatus(arg1:string,arg2:string):Promise<git.Status>;
 
 export function ImportAnsibleHosts(arg1:string,arg2:Array<string>):Promise<Array<app.ServerView>>;
+
+export function ImportApply(arg1:string,arg2:string,arg3:string,arg4:string):Promise<portable.Plan>;
+
+export function ImportPickFile(arg1:string):Promise<string>;
+
+export function ImportPreview(arg1:string,arg2:string,arg3:string):Promise<portable.Plan>;
 
 export function ImportPuttySessions(arg1:Array<string>):Promise<Array<app.ServerView>>;
 

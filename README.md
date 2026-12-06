@@ -36,6 +36,7 @@ Nothing to install on the server.
 - **Updates itself.** A new version shows its changes with Update, Later and Skip this version; Davish downloads it, checks its signature and restarts into it. No reinstalling.
 - **English, Vietnamese, Simplified Chinese, Spanish, German, Korean or French.** Pick the language in Settings; the first time, Davish follows your system's. Arabic is also available as a preview, with a right-to-left layout and English fallback for untranslated text. Spanish corrections are welcome in [#124](https://github.com/2hjaito/davish/issues/124).
 - **Your `~/.ssh/config` works, and so does your Ansible inventory.** Import their hosts in one go, keys, `ProxyJump` and `ProxyCommand` included, a whole Ansible group at a time; Davish only reads the files. Servers behind a bastion connect through it, each hop with its own host key check, and the whole chain reconnects on its own.
+- **Take your setup with you.** Export your servers, groups and tags to one file sealed with a passphrase and import it on another computer, no account and no server in between. Import shows exactly what it will add, update or remove before it changes anything; passwords and private keys never go in the file.
 
 ## Features
 
@@ -70,6 +71,7 @@ Nothing to install on the server.
 - [Security](FEATURES.md#security): failed logins per hour and by address, users targeted, open sessions, ufw, fail2ban
 - [SSH keys](FEATURES.md#ssh-keys): authorized_keys, deploy keys, your own keys
 - [~/.ssh/config, Ansible and ProxyJump](FEATURES.md#sshconfig-ansible-and-proxyjump): import hosts from ssh config, an INI inventory, PuTTY, Tabby or Voltius, connect through a bastion
+- [Export and import your setup](FEATURES.md#export-and-import-your-setup): servers, groups and tags in one encrypted `.davish` file, with a preview before anything changes
 
 **The desktop**
 

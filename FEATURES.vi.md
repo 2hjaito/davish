@@ -259,6 +259,21 @@ Nhập server từ `~/.ssh/config` một lần, kèm key và `ProxyJump`; Davish
 
 Dùng Tabby hay Voltius? Hộp nhập còn có tab **Tabby**, đọc `config.yaml` của Tabby (tự tìm thấy, hoặc bạn chọn file cho bản Tabby portable), và tab **Voltius**, đọc file xuất từ Voltius, dạng thường hoặc đã mã hóa: Davish hỏi passphrase, giải mã trong bộ nhớ và không lưu lại. Thư mục thành nhóm, host nhảy (jump host) đi kèm. Davish chỉ đọc, không bao giờ sửa cài đặt của hai app, chép key hay lưu mật khẩu: host đăng nhập bằng mật khẩu sẽ được hỏi khi kết nối, còn host có key nằm trong app thì thử SSH agent và các key trong `~/.ssh`. Mục Davish không dùng được được liệt kê kèm lý do trước khi lưu bất cứ thứ gì; thứ gì không mang theo được (proxy, chuyển tiếp cổng, port knocking, NetBird) thì ghi ngay dưới server đó. File cấu hình Tabby mã hóa bằng vault của Tabby, hoặc bản rất cũ, bị từ chối kèm thông báo.
 
+## Xuất và nhập cấu hình
+
+Đổi máy không nên là thêm lại từng server. **Tệp → Xuất cấu hình ra file mã hóa…** lưu danh sách server (tên, địa chỉ, người dùng, nhóm, thẻ, máy nhảy, đường dẫn key và lệnh proxy) cùng vài cài đặt giao diện, như giao diện sáng tối và kiểu Terminal, Editor, vào một file `.davish` khóa bằng passphrase bạn đặt (ít nhất 8 ký tự). Không cần tài khoản, không cần server trung gian: file do bạn tự chép đi, và không có passphrase thì không ai mở được. Davish không khôi phục được passphrase đã mất.
+
+Mật khẩu, passphrase của khóa và khóa riêng không bao giờ có trong file, cả những cài đặt bảo vệ app (khóa app, hỏi sudo, cập nhật), nên một file không thể tắt chúng đi. File được mã hóa bằng Argon2id và XChaCha20-Poly1305, phần đầu file cũng được xác thực: sai passphrase hoặc file bị sửa sau khi tạo đều bị từ chối, và file từ bản Davish mới hơn thì báo rõ thay vì đoán.
+
+![Nhập cấu hình: bản xem trước liệt kê cái gì sẽ đổi trước khi đổi](assets/screenshots/export-import.jpg)
+
+**Nhập cấu hình từ file mã hóa…** hỏi file và passphrase, rồi liệt kê chính xác cái gì sẽ thêm, cập nhật, xóa, giữ nguyên và bỏ qua. Chưa có gì đổi cho tới khi bạn xác nhận, và nếu danh sách server của bạn đổi giữa chừng, Davish từ chối và hiện danh sách mới thay vì làm điều bạn chưa thấy.
+
+- **Gộp** (mặc định) thêm cái còn thiếu và chỉ cập nhật server khi bản trong file chắc chắn mới hơn bản của bạn. Không xóa gì.
+- **Thay thế** làm danh sách server khớp với file. Server không có trong file bị xóa khỏi máy này cùng mật khẩu và passphrase đã lưu; nút màu đỏ và danh sách ghi tên từng server sẽ bị xóa.
+
+Những gì file mang tới được kiểm tra lại như thể bạn tự gõ: mục không phải server hợp lệ được liệt kê và bỏ qua, một mục hỏng không làm hỏng các mục khác. Lệnh proxy đến từ file không bao giờ được tin: nó nằm ở mục "Cần kiểm tra sau khi nhập", và Davish hỏi xác nhận ở lần kết nối đầu. Server dùng key cần có key ở cùng đường dẫn trên máy mới, server dùng mật khẩu thì nhập lại mật khẩu.
+
 ## Spotlight & Launchpad
 
 `⌘K` (hoặc kính lúp trên menu bar) để mở app, dịch vụ, container, thư mục, một `/đường/dẫn`, hoặc `> một lệnh` gõ sẵn vào Terminal. Launchpad (`⌘⇧A`) mở đầu bằng 5 app bạn mở gần nhất, rồi tới mọi app chia theo nhóm (tệp & terminal, giám sát, web & container, bảo mật & truy cập, phát triển, hệ thống), mỗi nhóm một tab, ô tìm kiếm tìm trên mọi nhóm; `+` ghim app vào Dock, `−` bỏ ra, và một nút đưa Dock về như lúc mới cài.
