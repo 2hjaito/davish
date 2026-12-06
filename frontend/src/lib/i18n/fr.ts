@@ -1802,9 +1802,8 @@ const fr = {
     exportTitle: 'Exporter la configuration',
     importTitle: 'Importer la configuration',
     exportLead:
-      'Enregistre vos serveurs et quelques réglages d’apparence dans un fichier scellé par une phrase secrète, à ouvrir sur un autre ordinateur.',
-    contents:
-      'Inclus : serveurs, groupes, étiquettes, rebonds, commandes proxy. Jamais inclus : mots de passe, phrases secrètes de clés et clés privées.',
+      'Enregistre vos serveurs et quelques réglages d’apparence dans un fichier scellé par une phrase secrète.',
+    contents: 'Jamais inclus : mots de passe, phrases secrètes de clés, clés privées.',
     passphrase: 'Phrase secrète',
     passphraseConfirm: 'Répétez la phrase secrète',
     passphraseHint: 'Au moins 8 caractères.',
@@ -1816,7 +1815,7 @@ const fr = {
     cancel: 'Annuler',
     close: 'Fermer',
     importLead:
-      'Choisissez un fichier .davish et saisissez sa phrase secrète. Rien ne change tant que vous n’avez pas confirmé l’aperçu.',
+      'Choisissez un fichier .davish et sa phrase secrète. Rien ne change avant votre confirmation.',
     chooseFile: 'Choisir un fichier…',
     noFile: 'Aucun fichier choisi',
     chooseTitle: 'Choisir un export Davish',
@@ -1824,10 +1823,9 @@ const fr = {
     modeLabel: 'Quand un serveur est déjà là',
     merge: 'Fusionner',
     mergeHelp:
-      'Ajoute ce qui manque et ne met à jour un serveur que si la copie du fichier est plus récente. Ne supprime rien.',
+      'Ajoute ce qui manque ; ne met à jour un serveur que si la copie du fichier est plus récente. Ne supprime rien.',
     overwrite: 'Remplacer',
-    overwriteHelp:
-      'Aligne vos serveurs sur le fichier. Les serveurs absents du fichier sont supprimés.',
+    overwriteHelp: 'Aligne vos serveurs sur le fichier. Ceux qui n’y figurent pas sont supprimés.',
     sections: {
       add: 'Seront ajoutés',
       update: 'Seront mis à jour',
@@ -1838,16 +1836,16 @@ const fr = {
       same: 'Déjà identiques',
     },
     removeWarn:
-      'Ces serveurs ne sont pas dans le fichier. Remplacer les supprime de cet ordinateur, avec leurs mots de passe et phrases secrètes enregistrés :',
+      'Absents du fichier. Remplacer les supprime de cet ordinateur, avec leurs mots de passe enregistrés :',
     reasons: {
       localNewer: 'la copie de cet ordinateur est plus récente',
       noStamp: 'impossible de savoir quelle copie est plus récente',
       invalid: 'serveur non valide',
       duplicate: 'présent deux fois dans le fichier',
       deleted: 'marqué supprimé dans le fichier',
-      jumpLoop: 'ses rebonds forment une boucle, le rebond a été retiré',
-      jumpMissing: 'son serveur de rebond n’est pas là, le rebond a été retiré',
-      proxyConfirm: 'exécute une commande proxy du fichier : confirmez-la avant de vous connecter',
+      jumpLoop: 'boucle de rebonds, rebond retiré',
+      jumpMissing: 'serveur de rebond absent, rebond retiré',
+      proxyConfirm: 'commande proxy du fichier : confirmez avant de vous connecter',
     },
     settings: (n: number) => `Réglages d’apparence à écrire : ${n}`,
     nothing: 'Rien à importer : cet ordinateur correspond déjà au fichier.',

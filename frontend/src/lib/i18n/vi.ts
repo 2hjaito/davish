@@ -1734,10 +1734,8 @@ const vi = {
   portableDialog: {
     exportTitle: 'Xuất cấu hình',
     importTitle: 'Nhập cấu hình',
-    exportLead:
-      'Lưu danh sách server và vài cài đặt giao diện vào một file, khóa bằng passphrase, để mở trên máy khác.',
-    contents:
-      'Có trong file: server, nhóm, thẻ, máy nhảy, lệnh proxy. Không bao giờ có: mật khẩu, passphrase của khóa và khóa riêng.',
+    exportLead: 'Lưu danh sách server và vài cài đặt giao diện vào một file khóa bằng passphrase.',
+    contents: 'Không bao giờ có: mật khẩu, passphrase của khóa, khóa riêng.',
     passphrase: 'Passphrase',
     passphraseConfirm: 'Nhập lại passphrase',
     passphraseHint: 'Ít nhất 8 ký tự.',
@@ -1747,16 +1745,14 @@ const vi = {
     saved: (path: string) => `Đã lưu vào ${path}`,
     cancel: 'Hủy',
     close: 'Đóng',
-    importLead:
-      'Chọn file .davish và nhập passphrase của nó. Chưa có gì thay đổi cho tới khi bạn xác nhận bản xem trước.',
+    importLead: 'Chọn file .davish và passphrase của nó. Chưa có gì đổi cho tới khi bạn xác nhận.',
     chooseFile: 'Chọn file…',
     noFile: 'Chưa chọn file',
     chooseTitle: 'Chọn file xuất của Davish',
     preview: 'Xem trước',
     modeLabel: 'Khi server đã có sẵn ở đây',
     merge: 'Gộp',
-    mergeHelp:
-      'Thêm cái còn thiếu và chỉ cập nhật server khi bản trong file mới hơn. Không xóa gì.',
+    mergeHelp: 'Thêm cái còn thiếu; chỉ cập nhật server khi bản trong file mới hơn. Không xóa gì.',
     overwrite: 'Thay thế',
     overwriteHelp: 'Làm danh sách server khớp với file. Server không có trong file sẽ bị xóa.',
     sections: {
@@ -1768,17 +1764,16 @@ const vi = {
       notes: 'Cần kiểm tra sau khi nhập',
       same: 'Đã giống nhau',
     },
-    removeWarn:
-      'Các server này không có trong file. Thay thế sẽ xóa chúng khỏi máy này, cùng mật khẩu và passphrase đã lưu:',
+    removeWarn: 'Không có trong file. Thay thế sẽ xóa chúng khỏi máy này, cùng mật khẩu đã lưu:',
     reasons: {
       localNewer: 'bản trên máy này mới hơn',
       noStamp: 'không biết bản nào mới hơn',
       invalid: 'không phải server hợp lệ',
       duplicate: 'xuất hiện hai lần trong file',
       deleted: 'được đánh dấu đã xóa trong file',
-      jumpLoop: 'các máy nhảy của nó chạy vòng, nên đã bỏ máy nhảy',
-      jumpMissing: 'máy nhảy của nó không có ở đây, nên đã bỏ máy nhảy',
-      proxyConfirm: 'chạy một lệnh proxy từ file: hãy xác nhận trước khi kết nối',
+      jumpLoop: 'máy nhảy chạy vòng, đã bỏ',
+      jumpMissing: 'thiếu máy nhảy, đã bỏ',
+      proxyConfirm: 'lệnh proxy từ file: xác nhận trước khi kết nối',
     },
     settings: (n: number) => `Sẽ ghi ${n} cài đặt giao diện`,
     nothing: 'Không có gì để nhập: máy này đã khớp với file.',

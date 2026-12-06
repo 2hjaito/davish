@@ -1754,9 +1754,8 @@ const en = {
     exportTitle: 'Export setup',
     importTitle: 'Import setup',
     exportLead:
-      'Saves your servers and a few look settings into one file, sealed with a passphrase, to open on another computer.',
-    contents:
-      'Included: servers, groups, tags, jump hosts, proxy commands. Never included: passwords, key passphrases and private keys.',
+      'Saves your servers and a few look settings into one file sealed with a passphrase.',
+    contents: 'Never included: passwords, key passphrases, private keys.',
     passphrase: 'Passphrase',
     passphraseConfirm: 'Repeat the passphrase',
     passphraseHint: 'At least 8 characters.',
@@ -1766,8 +1765,7 @@ const en = {
     saved: (path: string) => `Saved to ${path}`,
     cancel: 'Cancel',
     close: 'Close',
-    importLead:
-      'Choose a .davish file and type its passphrase. Nothing changes until you confirm the preview.',
+    importLead: 'Choose a .davish file and its passphrase. Nothing changes until you confirm.',
     chooseFile: 'Choose file…',
     noFile: 'No file chosen',
     chooseTitle: 'Choose a Davish export',
@@ -1775,9 +1773,9 @@ const en = {
     modeLabel: 'When a server is already here',
     merge: 'Merge',
     mergeHelp:
-      'Adds what is missing and updates a server only when the file’s copy is newer. Removes nothing.',
+      'Adds what is missing; updates a server only if the file’s copy is newer. Removes nothing.',
     overwrite: 'Replace',
-    overwriteHelp: 'Makes your servers match the file. Servers the file does not list are removed.',
+    overwriteHelp: 'Makes your servers match the file. Servers not in the file are removed.',
     sections: {
       add: 'Will be added',
       update: 'Will be updated',
@@ -1788,16 +1786,16 @@ const en = {
       same: 'Already the same',
     },
     removeWarn:
-      'These servers are not in the file. Replacing removes them from this computer, with their saved passwords and passphrases:',
+      'Not in the file. Replacing removes them from this computer, with their saved passwords:',
     reasons: {
       localNewer: 'this computer’s copy is newer',
       noStamp: 'cannot tell which copy is newer',
       invalid: 'not a valid server',
       duplicate: 'listed twice in the file',
       deleted: 'marked deleted in the file',
-      jumpLoop: 'its jump servers loop, so the jump was dropped',
-      jumpMissing: 'its jump server is not here, so the jump was dropped',
-      proxyConfirm: 'runs a proxy command from the file: confirm it before connecting',
+      jumpLoop: 'jump loop, jump dropped',
+      jumpMissing: 'jump server missing, jump dropped',
+      proxyConfirm: 'proxy command from the file: confirm before connecting',
     },
     settings: (n: number) => `Look settings to write: ${n}`,
     nothing: 'Nothing to import: this computer already matches the file.',

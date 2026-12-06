@@ -1786,9 +1786,8 @@ const es = {
     exportTitle: 'Exportar configuración',
     importTitle: 'Importar configuración',
     exportLead:
-      'Guarda tus servidores y algunos ajustes de aspecto en un archivo protegido con una frase de contraseña, para abrirlo en otro equipo.',
-    contents:
-      'Incluye: servidores, grupos, etiquetas, saltos y comandos proxy. Nunca incluye: contraseñas, frases de contraseña de claves ni claves privadas.',
+      'Guarda tus servidores y algunos ajustes de aspecto en un archivo protegido con una frase de contraseña.',
+    contents: 'Nunca incluye: contraseñas, frases de claves ni claves privadas.',
     passphrase: 'Frase de contraseña',
     passphraseConfirm: 'Repite la frase de contraseña',
     passphraseHint: 'Al menos 8 caracteres.',
@@ -1798,8 +1797,7 @@ const es = {
     saved: (path: string) => `Guardado en ${path}`,
     cancel: 'Cancelar',
     close: 'Cerrar',
-    importLead:
-      'Elige un archivo .davish y escribe su frase de contraseña. No cambia nada hasta que confirmes la vista previa.',
+    importLead: 'Elige un archivo .davish y su frase. No cambia nada hasta que confirmes.',
     chooseFile: 'Elegir archivo…',
     noFile: 'Ningún archivo elegido',
     chooseTitle: 'Elige una exportación de Davish',
@@ -1807,10 +1805,10 @@ const es = {
     modeLabel: 'Cuando un servidor ya está aquí',
     merge: 'Combinar',
     mergeHelp:
-      'Añade lo que falta y actualiza un servidor solo si la copia del archivo es más reciente. No elimina nada.',
+      'Añade lo que falta; actualiza un servidor solo si la copia del archivo es más reciente. No elimina nada.',
     overwrite: 'Reemplazar',
     overwriteHelp:
-      'Hace que tus servidores coincidan con el archivo. Los servidores que el archivo no lista se eliminan.',
+      'Hace que tus servidores coincidan con el archivo. Los que no estén en él se eliminan.',
     sections: {
       add: 'Se añadirán',
       update: 'Se actualizarán',
@@ -1821,16 +1819,16 @@ const es = {
       same: 'Ya son iguales',
     },
     removeWarn:
-      'Estos servidores no están en el archivo. Reemplazar los elimina de este equipo, junto con sus contraseñas y frases guardadas:',
+      'No están en el archivo. Reemplazar los elimina de este equipo, con sus contraseñas guardadas:',
     reasons: {
       localNewer: 'la copia de este equipo es más reciente',
       noStamp: 'no se sabe qué copia es más reciente',
       invalid: 'no es un servidor válido',
       duplicate: 'aparece dos veces en el archivo',
       deleted: 'marcado como eliminado en el archivo',
-      jumpLoop: 'sus saltos forman un bucle, así que se quitó el salto',
-      jumpMissing: 'su servidor de salto no está aquí, así que se quitó el salto',
-      proxyConfirm: 'ejecuta un comando proxy del archivo: confírmalo antes de conectar',
+      jumpLoop: 'bucle de saltos, salto quitado',
+      jumpMissing: 'falta el servidor de salto, salto quitado',
+      proxyConfirm: 'comando proxy del archivo: confirma antes de conectar',
     },
     settings: (n: number) => `Ajustes de aspecto que se escribirán: ${n}`,
     nothing: 'Nada que importar: este equipo ya coincide con el archivo.',

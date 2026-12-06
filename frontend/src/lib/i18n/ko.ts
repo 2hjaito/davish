@@ -1755,10 +1755,8 @@ const ko = {
   portableDialog: {
     exportTitle: '설정 내보내기',
     importTitle: '설정 가져오기',
-    exportLead:
-      '서버와 몇 가지 화면 설정을 암호문구로 봉인한 파일 하나에 저장해 다른 컴퓨터에서 열 수 있게 합니다.',
-    contents:
-      '포함: 서버, 그룹, 태그, 점프 호스트, 프록시 명령. 절대 포함되지 않음: 비밀번호, 키 암호문구, 개인 키.',
+    exportLead: '서버와 몇 가지 화면 설정을 암호문구로 봉인한 파일 하나에 저장합니다.',
+    contents: '절대 포함되지 않음: 비밀번호, 키 암호문구, 개인 키.',
     passphrase: '암호문구',
     passphraseConfirm: '암호문구 다시 입력',
     passphraseHint: '8자 이상.',
@@ -1768,8 +1766,7 @@ const ko = {
     saved: (path: string) => `${path}에 저장했습니다`,
     cancel: '취소',
     close: '닫기',
-    importLead:
-      '.davish 파일을 고르고 암호문구를 입력하세요. 미리보기를 확인하기 전에는 아무것도 바뀌지 않습니다.',
+    importLead: '.davish 파일과 암호문구를 입력하세요. 확인하기 전에는 아무것도 바뀌지 않습니다.',
     chooseFile: '파일 선택…',
     noFile: '선택한 파일 없음',
     chooseTitle: 'Davish 내보내기 파일 선택',
@@ -1777,7 +1774,7 @@ const ko = {
     modeLabel: '서버가 이미 있을 때',
     merge: '병합',
     mergeHelp:
-      '없는 것을 추가하고, 파일의 사본이 더 새로울 때만 서버를 갱신합니다. 아무것도 삭제하지 않습니다.',
+      '없는 것을 추가하고, 파일의 사본이 더 새로울 때만 서버를 갱신합니다. 삭제는 없습니다.',
     overwrite: '교체',
     overwriteHelp: '서버 목록을 파일과 같게 맞춥니다. 파일에 없는 서버는 삭제됩니다.',
     sections: {
@@ -1789,17 +1786,16 @@ const ko = {
       notes: '가져온 뒤 확인할 것',
       same: '이미 동일',
     },
-    removeWarn:
-      '이 서버들은 파일에 없습니다. 교체하면 저장된 비밀번호와 암호문구와 함께 이 컴퓨터에서 삭제됩니다:',
+    removeWarn: '파일에 없습니다. 교체하면 저장된 비밀번호와 함께 이 컴퓨터에서 삭제됩니다:',
     reasons: {
       localNewer: '이 컴퓨터의 사본이 더 새롭습니다',
       noStamp: '어느 사본이 더 새로운지 알 수 없습니다',
       invalid: '올바른 서버가 아닙니다',
       duplicate: '파일에 두 번 나옵니다',
       deleted: '파일에서 삭제됨으로 표시되어 있습니다',
-      jumpLoop: '점프 서버가 순환하여 점프를 제거했습니다',
-      jumpMissing: '점프 서버가 여기에 없어 점프를 제거했습니다',
-      proxyConfirm: '파일에 있는 프록시 명령을 실행합니다: 연결하기 전에 확인하세요',
+      jumpLoop: '점프 순환, 점프 제거됨',
+      jumpMissing: '점프 서버 없음, 점프 제거됨',
+      proxyConfirm: '파일의 프록시 명령: 연결하기 전에 확인하세요',
     },
     settings: (n: number) => `화면 설정 ${n}개를 기록합니다`,
     nothing: '가져올 것이 없습니다: 이 컴퓨터는 이미 파일과 같습니다.',

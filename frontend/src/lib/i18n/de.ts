@@ -1804,9 +1804,8 @@ const de = {
     exportTitle: 'Einrichtung exportieren',
     importTitle: 'Einrichtung importieren',
     exportLead:
-      'Speichert Ihre Server und einige Darstellungseinstellungen in einer mit einer Passphrase verschlüsselten Datei, die Sie auf einem anderen Rechner öffnen können.',
-    contents:
-      'Enthalten: Server, Gruppen, Tags, Sprungserver, Proxy-Befehle. Nie enthalten: Passwörter, Schlüssel-Passphrasen und private Schlüssel.',
+      'Speichert Ihre Server und einige Darstellungseinstellungen in einer mit einer Passphrase verschlüsselten Datei.',
+    contents: 'Nie enthalten: Passwörter, Schlüssel-Passphrasen, private Schlüssel.',
     passphrase: 'Passphrase',
     passphraseConfirm: 'Passphrase wiederholen',
     passphraseHint: 'Mindestens 8 Zeichen.',
@@ -1818,7 +1817,7 @@ const de = {
     cancel: 'Abbrechen',
     close: 'Schließen',
     importLead:
-      'Wählen Sie eine .davish-Datei und geben Sie ihre Passphrase ein. Erst nach Ihrer Bestätigung der Vorschau ändert sich etwas.',
+      'Wählen Sie eine .davish-Datei und ihre Passphrase. Erst nach Bestätigung ändert sich etwas.',
     chooseFile: 'Datei wählen…',
     noFile: 'Keine Datei gewählt',
     chooseTitle: 'Davish-Export wählen',
@@ -1826,7 +1825,7 @@ const de = {
     modeLabel: 'Wenn ein Server schon vorhanden ist',
     merge: 'Zusammenführen',
     mergeHelp:
-      'Ergänzt Fehlendes und aktualisiert einen Server nur, wenn die Kopie in der Datei neuer ist. Entfernt nichts.',
+      'Ergänzt Fehlendes; aktualisiert einen Server nur, wenn die Kopie in der Datei neuer ist. Entfernt nichts.',
     overwrite: 'Ersetzen',
     overwriteHelp:
       'Gleicht Ihre Server mit der Datei ab. Server, die nicht in der Datei stehen, werden entfernt.',
@@ -1840,16 +1839,16 @@ const de = {
       same: 'Bereits identisch',
     },
     removeWarn:
-      'Diese Server stehen nicht in der Datei. Ersetzen entfernt sie von diesem Rechner, samt gespeicherten Passwörtern und Passphrasen:',
+      'Nicht in der Datei. Ersetzen entfernt sie von diesem Rechner, samt gespeicherten Passwörtern:',
     reasons: {
       localNewer: 'die Kopie auf diesem Rechner ist neuer',
       noStamp: 'unklar, welche Kopie neuer ist',
       invalid: 'kein gültiger Server',
       duplicate: 'zweimal in der Datei',
       deleted: 'in der Datei als gelöscht markiert',
-      jumpLoop: 'die Sprungserver bilden eine Schleife, der Sprung wurde entfernt',
-      jumpMissing: 'der Sprungserver fehlt hier, der Sprung wurde entfernt',
-      proxyConfirm: 'führt einen Proxy-Befehl aus der Datei aus: vor dem Verbinden bestätigen',
+      jumpLoop: 'Sprungschleife, Sprung entfernt',
+      jumpMissing: 'Sprungserver fehlt, Sprung entfernt',
+      proxyConfirm: 'Proxy-Befehl aus der Datei: vor dem Verbinden bestätigen',
     },
     settings: (n: number) => `Darstellungseinstellungen zu schreiben: ${n}`,
     nothing: 'Nichts zu importieren: Dieser Rechner stimmt bereits mit der Datei überein.',
