@@ -113,6 +113,8 @@ export const COMMANDS: readonly CommandDef[] = [
   // File
   global('addServer', () => t.menu.addServer),
   global('importServers', () => t.menu.importServers),
+  global('exportSetup', () => t.menu.exportSetup),
+  global('importSetup', () => t.menu.importSetup),
   // Not ⌘0: the Windows webview keeps Ctrl+0 for its zoom (#209).
   global('allServers', () => t.servers.overview.open, mod('o')),
   global('toggleConnection', () => t.keyboard.labels.toggleConnection),
