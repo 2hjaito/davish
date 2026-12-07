@@ -161,6 +161,7 @@
   useAppMenu(() =>
     actions.map((a) => ({
       label: `${t.services.actions[a]} ${shortName(unit.name)}…`,
+      command: `services.${a}`,
       disabled: busy !== null || !canDo(active, a),
       run: () => void ask(a),
     })),

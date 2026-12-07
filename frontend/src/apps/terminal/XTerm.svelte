@@ -8,10 +8,13 @@
 
   import { copyText, readClipboard } from '../../lib/api/clipboard'
   import { t as i18n } from '../../lib/i18n'
+  import { bindings } from '../../lib/keys/bindings.svelte'
+  import { attachCommands, resolve } from '../../lib/keys/handlers.svelte'
   import { isMac } from '../../lib/shell/platform'
   import { settings } from '../../lib/stores/settings.svelte'
   import PopupMenu from '../../lib/ui/PopupMenu.svelte'
   import { TypedTail } from './abbrev'
+  import { shellKeys } from './keyGate'
   import { separatorMask, splitSeparators } from './powerline'
   import { DAVISH_ANSI, schemeFor, schemeTheme } from './schemes'
 
@@ -19,9 +22,9 @@
     /** Whether this terminal is the visible tab; hidden ones keep their buffer. */
     active: boolean
     onready: (term: Terminal) => void
-    /** Opens the saved-command picker. */
+    /** Opens the saved-command picker, from the right-click menu. */
     onpick?: () => void
-    /** Saves the selected text (maybe '') as a command. */
+    /** Saves the selected text (maybe '') as a command, from the right-click menu. */
     onkeep?: (selection: string) => void
     /**
      * Tab after word, the text typed just before the cursor; true when it
@@ -92,33 +95,19 @@
     })
   }
 
-  // Ctrl+Shift+C/V on Windows and Linux, where plain Ctrl+C must reach the shell.
-  // macOS uses ⌘C/⌘V through the native Edit menu. preventDefault matters:
-  // WebView2 reads Ctrl+Shift+V as "paste as plain text" and would fire a
-  // paste event that xterm handles too, pasting twice.
-  // Ctrl+Shift+P and K open the saved-command picker and form there too;
-  // on macOS ⌘⇧P/K reach the menu bar's Terminal menu instead.
-  function clipboardKeys(e: KeyboardEvent): boolean {
-    if (e.type === 'keydown' && onkey?.(e)) {
+  // A key bound to a command (New tab, Copy, the saved-command picker) never
+  // reaches the shell: it bubbles on to Desktop, which runs the command.
+  const forShell = shellKeys((e) => resolve(e) !== null)
+
+  /** What xterm asks about each key event; false keeps it from the shell. */
+  function keyEvent(e: KeyboardEvent): boolean {
+    if (!forShell(e)) return false
+    if (e.type !== 'keydown') return true
+    if (onkey?.(e)) {
       e.preventDefault()
       return false
     }
-    if (e.type === 'keydown' && e.key === 'Tab' && expand(e)) return false
-    if (isMac || e.type !== 'keydown' || !e.ctrlKey || !e.shiftKey || e.altKey) return true
-    const key = e.code === 'KeyP' ? 'p' : e.code === 'KeyK' ? 'k' : e.key.toLowerCase()
-    if ((key === 'c' && term?.hasSelection()) || key === 'v') {
-      e.preventDefault()
-      if (key === 'c') copy()
-      else paste()
-      return false
-    }
-    if ((key === 'p' && onpick) || (key === 'k' && onkeep)) {
-      e.preventDefault()
-      if (key === 'p') onpick?.()
-      else onkeep?.(selection())
-      return false
-    }
-    return true
+    return !(e.key === 'Tab' && expand(e))
   }
 
   /**
@@ -284,7 +273,7 @@
     })
     const f = new FitAddon()
     t.loadAddon(f)
-    t.attachCustomKeyEventHandler(clipboardKeys)
+    t.attachCustomKeyEventHandler(keyEvent)
     const tell = () => onword?.(t.buffer.active.type === 'normal' ? typed.word() : '')
     t.onData((data) => {
       typed.feed(data)
@@ -330,6 +319,21 @@
       fit = undefined
       webgl = undefined
     }
+  })
+
+  // Copy and paste keys on Windows and Linux (Ctrl+Shift+C/V by default),
+  // where plain Ctrl+C must reach the shell; macOS uses ⌘C/⌘V through the
+  // native Edit menu. They act on this view in any window: the Terminal and
+  // the run output in All servers. With nothing selected, the copy key goes
+  // to the shell. Desktop prevents the default of a key it runs, which
+  // matters: WebView2 reads Ctrl+Shift+V as "paste as plain text" and would
+  // fire a paste event that xterm handles too, pasting twice.
+  $effect(() => {
+    if (!host) return
+    return attachCommands(host, {
+      'terminal.copy': { run: copy, when: () => !!term?.hasSelection() },
+      'terminal.paste': paste,
+    })
   })
 
   $effect(() => {
@@ -431,17 +435,26 @@
     y={menu.y}
     label={i18n.terminal.menu}
     actions={[
-      { label: i18n.terminal.copy, disabled: !menu.selection, run: copy },
-      { label: i18n.terminal.paste, run: paste },
+      {
+        label: i18n.terminal.copy,
+        keys: bindings.label('terminal.copy'),
+        disabled: !menu.selection,
+        run: copy,
+      },
+      { label: i18n.terminal.paste, keys: bindings.label('terminal.paste'), run: paste },
       null,
       { label: i18n.terminal.selectAll, run: () => term?.selectAll() },
       ...(onpick && onkeep
         ? [
             null,
-            { label: i18n.snippets.pickMenu, keys: 'Ctrl+Shift+P', run: onpick },
+            {
+              label: i18n.snippets.pickMenu,
+              keys: bindings.label('terminal.insertSnippet'),
+              run: onpick,
+            },
             {
               label: i18n.snippets.keepMenu,
-              keys: 'Ctrl+Shift+K',
+              keys: bindings.label('terminal.saveSnippet'),
               run: () => onkeep(selection()),
             },
           ]

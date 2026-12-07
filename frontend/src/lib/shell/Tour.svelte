@@ -2,6 +2,7 @@
   import { untrack } from 'svelte'
 
   import { t } from '../i18n'
+  import { serverKeys } from '../keys/bindings.svelte'
   import { load, save } from '../stores/persist'
   import { servers } from '../stores/servers.svelte'
   import { ui } from '../stores/ui.svelte'
@@ -28,7 +29,14 @@
   let index = $state(0)
   let box = $state<Box | null>(null)
 
-  const steps = $derived(t.tour.steps.map((s, i) => ({ ...s, target: TARGETS[i] ?? '' })))
+  // The first step names the server keys (⌘1…⌘9) as they are bound now.
+  const steps = $derived(
+    t.tour.steps.map((s, i) => ({
+      title: s.title,
+      body: typeof s.body === 'string' ? s.body : s.body(serverKeys()),
+      target: TARGETS[i] ?? '',
+    })),
+  )
 
   // First run: once there is a server to look at, and never again after
   // it is finished or skipped. Help → Hướng dẫn nhanh shows it again.

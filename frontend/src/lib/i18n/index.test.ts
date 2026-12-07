@@ -130,6 +130,35 @@ describe('i18n', () => {
     expect(reload).toHaveBeenCalledOnce()
   })
 
+  // App help names a shortcut through its command, so the line follows the
+  // keys someone chose. Only macOS's native ⌘C / ⌘V stays written out.
+  describe.each([
+    ['macOS', 'Macintosh'],
+    ['Windows', 'Windows NT 10.0'],
+  ])('app help on %s', (_os, userAgent) => {
+    it('writes no shortcut by hand and names only known commands', async () => {
+      vi.stubGlobal('navigator', { language: 'vi-VN', userAgent })
+      const i18n = await fresh()
+      const { commandById } = await import('../keys/commands')
+      for (const lang of i18n.LANGS) {
+        await i18n.loadLang(lang)
+        const written: string[] = []
+        for (const [app, h] of Object.entries(i18n.t.help.apps)) {
+          for (const line of [h.does, ...h.actions, ...h.keys, ...h.runs]) {
+            if (typeof line !== 'string') {
+              expect(commandById(line.command), `${lang} ${app}: ${line.command}`).toBeDefined()
+              continue
+            }
+            if (/⌘|Ctrl\+/.test(line)) written.push(`${app}: ${line}`)
+          }
+        }
+        expect(written, lang).toEqual(
+          userAgent === 'Macintosh' ? [expect.stringMatching(/^terminal: ⌘C \/ ⌘V/)] : [],
+        )
+      }
+    })
+  })
+
   it('does nothing for the current language', async () => {
     const i18n = await fresh()
     await i18n.loadLang('en')

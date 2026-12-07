@@ -9,7 +9,7 @@
 
   import { copyText } from '../../lib/api/clipboard'
   import { t } from '../../lib/i18n'
-  import { comboLabel } from '../../lib/shell/menus.svelte'
+  import { bindings } from '../../lib/keys/bindings.svelte'
   import { isMac } from '../../lib/shell/platform'
   import { snippets } from '../../lib/stores/snippets.svelte'
   import Icon from '../../lib/ui/Icon.svelte'
@@ -249,7 +249,7 @@
       {#if rows.length === 0}
         <p class="none">
           {snippets.list.length === 0 && query === ''
-            ? s.pickEmpty(comboLabel('shift+K'))
+            ? s.pickEmpty(bindings.label('terminal.saveSnippet'))
             : s.noMatch}
         </p>
       {:else}

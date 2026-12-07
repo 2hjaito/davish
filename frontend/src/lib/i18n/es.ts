@@ -39,8 +39,11 @@ const es = {
     ],
     add: 'Añadir un servidor por SSH…',
     import: 'o importar desde ~/.ssh/config o Ansible',
-    foot: (mod: string) =>
-      `Añade tantos servidores como quieras; cada uno es un espacio de trabajo (${mod}1…${mod}9). ${mod}K abre Spotlight para buscar apps, servicios, contenedores y carpetas.`,
+    foot: (servers: string, spotlight: string) =>
+      `Añade tantos servidores como quieras; cada uno es un espacio de trabajo${servers && ` (${servers})`}. ` +
+      (spotlight
+        ? `${spotlight} abre Spotlight para buscar apps, servicios, contenedores y carpetas.`
+        : 'Spotlight busca apps, servicios, contenedores y carpetas.'),
   },
   widgets: {
     disk: {
@@ -974,7 +977,7 @@ const es = {
     ram: 'RAM',
     disk: 'Disco',
     network: 'Red',
-    search: (key: string) => `Buscar (${key})`,
+    search: (key: string) => (key ? `Buscar (${key})` : 'Buscar'),
     notifications: (n: number) =>
       n > 0 ? `Notificaciones: ${n} ${n === 1 ? 'alerta' : 'alertas'}` : 'Notificaciones',
     windowControls: 'Ventana',
@@ -1048,6 +1051,64 @@ const es = {
     about: 'Acerca de Davish',
     changelog: 'Versión y novedades',
   },
+  keyboard: {
+    labels: {
+      toggleConnection: 'Conectar o desconectar el servidor',
+      go: (app: string) => `Abrir ${app}`,
+      selectServer: (n: number) => `Cambiar al servidor ${n}`,
+      newServerTab: 'Nueva pestaña en el servidor',
+      copyToServer: 'Copiar a otro servidor',
+    },
+    search: 'Buscar comandos',
+    byKeys: 'Buscar pulsando teclas',
+    pressKeys: 'Pulsa unas teclas…',
+    noMatch: 'No se encontraron comandos',
+    global: 'Global',
+    terminalNote:
+      'Mientras escribes en el terminal, solo funcionan los atajos de Terminal; las demás teclas van al shell.',
+    editorNote: 'En Editor, el editor puede usar estas teclas por sí mismo.',
+    change: (command: string) => `Cambiar las teclas de ${command}`,
+    unbound: 'Sin teclas',
+    record: 'Pulsa las nuevas teclas…',
+    cancel: 'Cancelar',
+    remove: 'Quitar',
+    alsoUsedBy: (command: string) =>
+      `También las usa ${command}, que las pierde si las conservas aquí.`,
+    takesPlaceOf: (command: string, app: string) => `Sustituye a ${command} en ${app}`,
+    givesWay: (command: string, app: string) =>
+      `En ${app}, estas teclas ejecutan ${command} en su lugar`,
+    changed: 'Cambiado',
+    reset: 'Restablecer el valor predeterminado',
+    resetAll: 'Restablecer todo',
+    resetAllTitle: '¿Restablecer todos los atajos?',
+    resetAllBody:
+      'Cada comando vuelve a sus teclas predeterminadas y keybindings.json se vacía, incluidas las entradas escritas a mano.',
+    show: 'Mostrar keybindings.json',
+    appOnly: 'Solo en la app de Davish',
+    syntax: (line: number, column: number) =>
+      `keybindings.json tiene un error en la línea ${line}, columna ${column}`,
+    syntaxHint:
+      'Hasta que se corrija, siguen los atajos que funcionaron por última vez y no se pueden cambiar aquí. «Restablecer todo» vacía el archivo.',
+    skipped: 'Entradas omitidas en keybindings.json',
+    entry: (n: number) => `Entrada ${n}`,
+    reasons: {
+      unknownCommand: 'Davish no tiene este comando en este equipo',
+      badKey: 'No es una tecla que Davish sepa leer',
+      platform: 'Los atajos no pueden usar la tecla Windows ni Super',
+      typing: isMac
+        ? 'Esta tecla escribe texto: añade ⌘ o ⌃'
+        : 'Esta tecla escribe texto: añade Ctrl o Alt',
+      navigation: isMac
+        ? 'Esta tecla sirve para moverse por listas y campos: añade ⌘, ⌃ o ⌥'
+        : 'Esta tecla sirve para moverse por listas y campos: añade Ctrl o Alt',
+      reserved: isMac
+        ? 'macOS o la edición de texto ya usa esta tecla'
+        : 'El sistema o la edición de texto ya usa esta tecla',
+      shell: isMac
+        ? 'En el terminal, esta tecla va al shell: añade ⌘, ⌃ o ⌥'
+        : 'En el terminal, esta tecla va al shell: añade Ctrl o Alt',
+    },
+  },
   help: {
     button: 'Ayuda de esta app',
     does: 'Qué hace esta app',
@@ -1079,11 +1140,13 @@ const es = {
         ],
         keys: [
           '; y un atajo: sugiere comandos guardados, ↑↓ para elegir, Tab o Enter para escribir',
-          `${isMac ? '⌘⇧P' : 'Ctrl+Shift+P'}: insertar un comando guardado, ${isMac ? '⌘⇧K' : 'Ctrl+Shift+K'}: guardar la selección como comando`,
-          `${isMac ? '⌘T' : 'Ctrl+T'}: nueva pestaña en el servidor`,
-          `${isMac ? '⌘⇧W' : 'Ctrl+Shift+W'}: cerrar la pestaña`,
-          '⌘C / ⌘V: copiar, pegar',
-          'Ctrl+Mayús+C / V o clic derecho fuera de macOS',
+          { command: 'terminal.insertSnippet' },
+          { command: 'terminal.saveSnippet' },
+          { command: 'terminal.newTab' },
+          { command: 'terminal.closeTab' },
+          { command: 'terminal.copy' },
+          { command: 'terminal.paste' },
+          isMac ? '⌘C / ⌘V: copiar, pegar' : 'Clic derecho: copiar, pegar',
           `${isMac ? '⌥' : 'Mayús'} + arrastrar: seleccionar texto mientras un programa usa el ratón (tmux, vim, htop)`,
         ],
         runs: ['La shell de inicio del usuario (como ssh)'],
@@ -1105,11 +1168,11 @@ const es = {
         ],
         keys: [
           'Intro: abrir',
-          '⌘⌫ / Supr: eliminar',
-          '⌘⌥S: buscar',
-          '⌘⌥L: ruta',
-          '⌘⌥P: añadir al escritorio',
-          '⌘⇧N: nueva carpeta',
+          { command: 'files.delete' },
+          { command: 'files.copyToServer' },
+          { command: 'files.transfers' },
+          { command: 'files.addToDesktop' },
+          { command: 'files.newFolder' },
         ],
         runs: [
           'SFTP para leer y escribir',
@@ -1189,7 +1252,7 @@ const es = {
           'Avisa cuando el archivo cambió en el servidor',
           'Guarda como root con sudo tras mostrar el comando exacto (conserva propietario, permisos y copia), o con sudoedit en la Terminal',
         ],
-        keys: ['⌘S: guardar', '⌘F: buscar'],
+        keys: [{ command: 'editor.save' }, { command: 'editor.find' }],
         runs: ['SFTP para leer, escribir un archivo temporal y luego renombrarlo'],
       },
       viewer: {
@@ -1215,7 +1278,7 @@ const es = {
           'Ejecutar un comando en varios servidores: cada uno en su pestaña de terminal, como mucho 4 a la vez; la pestaña que pregunta algo pasa al frente. Se confirma con el nombre de cada servidor y el comando exacto; con 3 servidores o más, o un comando que borra o detiene algo, hay que escribir el número. Actualizar paquetes usa el gestor de cada servidor con sudo -n',
           'Conectar todos: los servidores mostrados que están caídos, de 4 en 4, con Detener; una clave de host nueva, un comando proxy por confirmar o una contraseña sin guardar se listan para ti en vez de preguntarse',
         ],
-        keys: ['⌘O (Ctrl+O): abrir Todos los servidores'],
+        keys: [{ command: 'global.allServers' }],
         runs: [
           'Para el mapa: los sitios de nginx, puertos en escucha, contenedores y discos de ese servidor, leídos al abrirlo (solo lectura)',
           'La misma lectura de /proc que Monitor, para cada servidor conectado, mientras la ventana está abierta',
@@ -1228,7 +1291,7 @@ const es = {
           'Atajos: escribe ;nombre en la Terminal, elige de la lista y pulsa Tab para obtener el comando',
           'Etiquetas para filtrar; {{nombre}} en un comando se pregunta antes de escribirlo',
           'Escribe un comando en Terminal sin ejecutarlo',
-          'Encuentra comandos guardados en Spotlight (⌘K)',
+          'Encuentra comandos guardados en Spotlight',
           'Guarda un comando desde el Registro de comandos',
         ],
         keys: [],
@@ -1388,7 +1451,7 @@ const es = {
           'Las redirecciones a localhost:<otro puerto> se quedan en el servidor',
           'Davish guarda las cookies de sesión; el JS de la página no puede leerlas',
         ],
-        keys: ['⌘R: recargar'],
+        keys: [{ command: 'global.refresh' }],
         runs: ['direct-tcpip por SSH, sin comandos'],
       },
       security: {
@@ -1459,7 +1522,10 @@ const es = {
           'Al abrir Desplegar: lee package.json, pm2 jlist, systemctl show, docker ps (solo lectura)',
         ],
       },
-    } as Record<string, { does: string; actions: string[]; keys: string[]; runs: string[] }>,
+    } as Record<
+      string,
+      { does: string; actions: string[]; keys: (string | { command: string })[]; runs: string[] }
+    >,
   },
   tour: {
     skip: 'Omitir',
@@ -1469,7 +1535,10 @@ const es = {
     steps: [
       {
         title: 'Elige un servidor',
-        body: `Cada servidor es su propio espacio de trabajo. Cambia de servidor aquí o con ${isMac ? '⌘1…⌘9' : 'Ctrl+1…Ctrl+9'}.`,
+        body: (servers: string) =>
+          servers
+            ? `Cada servidor es su propio espacio de trabajo. Cambia de servidor aquí o con ${servers}.`
+            : 'Cada servidor es su propio espacio de trabajo. Cambia de servidor aquí.',
       },
       {
         title: 'Métricas',
@@ -2437,6 +2506,7 @@ const es = {
   },
   settings: {
     general: 'General',
+    keyboard: 'Teclado',
     security: 'Seguridad',
     account: 'Cuenta',
     accountHint: 'Perfil, bloqueo de la app',
@@ -3524,7 +3594,9 @@ const es = {
     keepTitle: 'Guardar como comando',
     pickPlaceholder: 'Busca por nombre, comando o etiqueta',
     pickEmpty: (keys: string) =>
-      `Aún no hay comandos guardados. Selecciona un comando en la Terminal y pulsa ${keys} para guardarlo.`,
+      keys
+        ? `Aún no hay comandos guardados. Selecciona un comando en la Terminal y pulsa ${keys} para guardarlo.`
+        : 'Aún no hay comandos guardados. Selecciona un comando en la Terminal y elige Terminal → Guardar selección.',
     pickHint: (copy: string) =>
       `↑↓ elegir · Enter lo escribe en el prompt, sin ejecutarlo · ${copy} copia · Esc cierra`,
     fillTitle: (name: string) => `Completa “${name}”`,
