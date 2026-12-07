@@ -73,7 +73,7 @@
   } from './listing'
   import { cameFrom, type FolderView, lastDir, rememberDir } from './memory'
   import { mockHome, mockIsDir, mockList } from './mockFs'
-  import { insideAny, listUnder, rootListing, type SudoIO } from './rootTrees'
+  import { folderOpensAt, insideAny, listUnder, rootListing, type SudoIO } from './rootTrees'
   import { contentAllowed, mockSearch, modeOf, type Scope, SCOPES, searchToken } from './search'
   import SearchResults from './SearchResults.svelte'
   import { type DropTarget, dropTargetAt, homes } from './remotes.svelte'
@@ -106,6 +106,8 @@
    * only read when listing.
    */
   const trees: string[] = []
+  /** Whether the folder on screen was listed as root: its links open where they point. */
+  let listedAsRoot = false
   /** Listing through sudo waits for the user to see the command. */
   let rootAsk = $state.raw<{ dir: string; plan: RootReadPlan } | null>(null)
   let query = $state('')
@@ -266,6 +268,7 @@
     const id = win.serverID
     const mine = ++seq
     loading = true
+    let asRoot = preloaded !== undefined
     try {
       const entries =
         preloaded ??
@@ -273,7 +276,10 @@
           ? mockList(path)
           : await listUnder(path, trees, {
               list: (dir) => filesList(id, dir),
-              listAsRoot: rootListing(sudoIO(id), ask),
+              listAsRoot: (dir) => {
+                asRoot = true
+                return rootListing(sudoIO(id), ask)(dir)
+              },
             }))
       if (mine !== seq) return false
       const from = cwd
@@ -290,6 +296,7 @@
       if (selected !== null && !entries.some((e) => e.path === selected)) selected = null
       cwd = path
       listing = entries
+      listedAsRoot = asRoot
       fetchedAt = new Date()
       error = ''
       denied = null
@@ -571,25 +578,27 @@
   }
 
   function openEntry(e: Entry) {
-    if (e.dir) void go(e.path)
+    if (e.dir) void go(folderOpensAt(e, listedAsRoot))
     else openFile(e.path)
   }
 
   /**
    * "Open with sudo": shows the command first; nothing runs before. A
-   * folder inside one already confirmed in this window opens at once.
+   * folder inside one already confirmed in this window opens at once. A
+   * link opens where it points, as root lists no link.
    */
-  async function askRootOpen(e: Pick<Entry, 'dir' | 'path'>) {
+  async function askRootOpen(e: Pick<Entry, 'dir' | 'path' | 'kind' | 'target'>) {
     if (!e.dir) {
       openFileInEditor(win.serverID, e.path, undefined, true)
       return
     }
-    if (insideAny(e.path, trees)) {
-      await openAsRoot(e.path)
+    const dir = folderOpensAt(e, true)
+    if (insideAny(dir, trees)) {
+      await openAsRoot(dir)
       return
     }
     try {
-      rootAsk = { dir: e.path, plan: await filesPlanListAsRoot(e.path) }
+      rootAsk = { dir, plan: await filesPlanListAsRoot(dir) }
     } catch (err) {
       error = toUserError(err).message
     }
@@ -864,7 +873,7 @@
         <Icon name="warning" size={14} strokeWidth={2.2} />
         <span>{error}</span>
         {#if denied !== null}
-          <button onclick={() => void askRootOpen({ dir: true, path: denied ?? '' })}
+          <button onclick={() => void askRootOpen({ dir: true, path: denied ?? '', kind: 'dir' })}
             >{t.files.openWithSudo}</button
           >
         {/if}

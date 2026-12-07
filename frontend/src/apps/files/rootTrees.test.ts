@@ -1,7 +1,14 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import type { Entry } from '../../lib/api/files'
-import { insideAny, listUnder, rootListing, type SudoIO, type TreeIO } from './rootTrees'
+import {
+  folderOpensAt,
+  insideAny,
+  listUnder,
+  rootListing,
+  type SudoIO,
+  type TreeIO,
+} from './rootTrees'
 
 const entry = (name: string): Entry => ({
   name,
@@ -128,5 +135,44 @@ describe('rootListing', () => {
     const io = fakeSudo(() => Promise.resolve(rootEntries))
     expect(await rootListing(io, false)('/root/a')).toEqual(rootEntries)
     expect(io.withSudo).not.toHaveBeenCalled()
+  })
+})
+
+describe('folderOpensAt', () => {
+  /** A link to a folder in /root, as a root listing gives it. */
+  const link = (target: string): Entry => ({
+    ...entry('etc-link'),
+    path: '/root/etc-link',
+    kind: 'link',
+    dir: true,
+    target,
+  })
+
+  it('opens a link listed as root where it points', () => {
+    expect(folderOpensAt(link('/etc'), true)).toBe('/etc')
+  })
+
+  it('reads a relative link from the folder that holds it', () => {
+    expect(folderOpensAt(link('backups/daily'), true)).toBe('/root/backups/daily')
+    expect(folderOpensAt(link('../srv/./www/'), true)).toBe('/srv/www')
+  })
+
+  it('stops at / however far a link climbs', () => {
+    expect(folderOpensAt(link('../../../etc'), true)).toBe('/etc')
+    expect(folderOpensAt(link('//'), true)).toBe('/')
+  })
+
+  it('leaves a link listed the usual way at its own path', () => {
+    expect(folderOpensAt(link('/etc'), false)).toBe('/root/etc-link')
+  })
+
+  it('opens a folder that is no link at its own path', () => {
+    const dir: Entry = { ...entry('.ssh'), path: '/root/.ssh', kind: 'dir', dir: true }
+    expect(folderOpensAt(dir, true)).toBe('/root/.ssh')
+  })
+
+  it('opens a link whose target is unknown at its own path', () => {
+    expect(folderOpensAt({ ...link(''), target: undefined }, true)).toBe('/root/etc-link')
+    expect(folderOpensAt(link(''), true)).toBe('/root/etc-link')
   })
 })

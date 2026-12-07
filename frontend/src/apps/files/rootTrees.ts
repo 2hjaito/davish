@@ -5,7 +5,7 @@
 
 import { toUserError } from '../../lib/api/errors'
 import type { Entry } from '../../lib/api/files'
-import { within } from './listing'
+import { parentPath, within } from './listing'
 
 export interface TreeIO {
   /** The usual listing, as the SSH user. */
@@ -35,6 +35,23 @@ export function rootListing(io: SudoIO, ask: boolean): TreeIO['listAsRoot'] {
     const run = async () => void (entries = await io.list(dir))
     return (await io.withSudo(await io.command(dir), run)) ? entries : null
   }
+}
+
+/**
+ * Where opening the folder e goes. A root listing never follows a link
+ * (find -P lists nothing for one), so a link in a folder listed as root
+ * opens where it points, read from the folder that holds it; that place
+ * then lists like any other, asking again outside the confirmed folders.
+ * The usual listing follows links itself, so there e opens at its path.
+ */
+export function folderOpensAt(e: Pick<Entry, 'path' | 'kind' | 'target'>, asRoot: boolean): string {
+  if (!asRoot || e.kind !== 'link' || !e.target) return e.path
+  const parts = e.target.startsWith('/') ? [] : parentPath(e.path).split('/')
+  for (const part of e.target.split('/')) {
+    if (part === '..') parts.pop()
+    else if (part !== '' && part !== '.') parts.push(part)
+  }
+  return '/' + parts.filter(Boolean).join('/')
 }
 
 /** Whether path is one of the confirmed folders or below one. */
