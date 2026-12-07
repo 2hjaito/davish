@@ -1,6 +1,7 @@
 package fs
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 )
@@ -33,6 +34,15 @@ func TestParseListRootDir(t *testing.T) {
 	got := parseList("/", []byte("f\tf\t1\t1.0\t644\t0\t0\tx\x00\x00"))
 	if len(got) != 1 || got[0].Path != "/x" {
 		t.Errorf("got %+v", got)
+	}
+}
+
+// An empty folder is an empty list, not null: the app reads null from a
+// root listing as nothing to show.
+func TestParseListEmptyIsAList(t *testing.T) {
+	got, err := json.Marshal(parseList("/root/empty", nil))
+	if err != nil || string(got) != "[]" {
+		t.Errorf("got %s, %v; want []", got, err)
 	}
 }
 
