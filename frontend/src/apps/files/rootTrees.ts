@@ -14,6 +14,29 @@ export interface TreeIO {
   listAsRoot: (dir: string) => Promise<Entry[] | null>
 }
 
+export interface SudoIO {
+  /** The command as it runs with sudo, for the password prompt. */
+  command: (dir: string) => Promise<string>
+  /** The root listing itself; SUDO_PASSWORD_REQUIRED once the password is gone. */
+  list: (dir: string) => Promise<Entry[]>
+  /** withSudo for this server: false when the user cancelled the prompt. */
+  withSudo: (command: string, act: () => Promise<unknown>) => Promise<boolean>
+}
+
+/**
+ * The root half of a TreeIO. ask is false for reloads nobody asked for
+ * (the server came back, an upload landed): they never open the password
+ * prompt, so a password that is gone shows the banner instead.
+ */
+export function rootListing(io: SudoIO, ask: boolean): TreeIO['listAsRoot'] {
+  return async (dir) => {
+    if (!ask) return io.list(dir)
+    let entries: Entry[] = []
+    const run = async () => void (entries = await io.list(dir))
+    return (await io.withSudo(await io.command(dir), run)) ? entries : null
+  }
+}
+
 /** Whether path is one of the confirmed folders or below one. */
 export function insideAny(path: string, trees: readonly string[]): boolean {
   return trees.some((tree) => within(path, tree))

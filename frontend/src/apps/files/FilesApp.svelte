@@ -73,7 +73,7 @@
   } from './listing'
   import { cameFrom, type FolderView, lastDir, rememberDir } from './memory'
   import { mockHome, mockIsDir, mockList } from './mockFs'
-  import { insideAny, listUnder } from './rootTrees'
+  import { insideAny, listUnder, rootListing, type SudoIO } from './rootTrees'
   import { contentAllowed, mockSearch, modeOf, type Scope, SCOPES, searchToken } from './search'
   import SearchResults from './SearchResults.svelte'
   import { type DropTarget, dropTargetAt, homes } from './remotes.svelte'
@@ -254,8 +254,15 @@
   /**
    * Lists path and shows it; false when it could not be listed. quiet keeps
    * a failure off screen, for guesses like the last folder of a past run.
+   * ask is false for a reload nobody asked for: it never opens the sudo
+   * password prompt.
    */
-  async function show(path: string, quiet = false, preloaded?: Entry[]): Promise<boolean> {
+  async function show(
+    path: string,
+    quiet = false,
+    preloaded?: Entry[],
+    ask = true,
+  ): Promise<boolean> {
     const id = win.serverID
     const mine = ++seq
     loading = true
@@ -266,7 +273,7 @@
           ? mockList(path)
           : await listUnder(path, trees, {
               list: (dir) => filesList(id, dir),
-              listAsRoot: (dir) => listAsRoot(id, dir),
+              listAsRoot: rootListing(sudoIO(id), ask),
             }))
       if (mine !== seq) return false
       const from = cwd
@@ -327,12 +334,13 @@
     await show(home)
   }
 
-  function reload() {
+  /** ask is false when nobody asked (the server came back, an upload landed). */
+  function reload(ask = true) {
     if (cwd === null) void start()
     else if (asked) {
       void go(asked)
       asked = null
-    } else void show(cwd)
+    } else void show(cwd, false, undefined, ask)
   }
 
   /** After a change on the server: list again, then select path if given. */
@@ -366,14 +374,14 @@
 
   // Load on open and again whenever the server comes back.
   $effect(() => {
-    if (connected) untrack(reload)
+    if (connected) untrack(() => reload(false))
   })
 
   // Uploads that finish in the folder on screen show up without a refresh.
   let seen: number | undefined
   $effect(() => {
     const n = cwd === null ? undefined : transfers.landed[landingKey(win.serverID, cwd)]
-    if (n !== undefined && seen !== undefined && n !== seen) untrack(reload)
+    if (n !== undefined && seen !== undefined && n !== seen) untrack(() => reload(false))
     seen = n
   })
 
@@ -593,19 +601,20 @@
     if (ask) void openAsRoot(ask.dir)
   }
 
-  /** Lists dir through sudo, asking for the password if it is gone; null when cancelled. */
-  async function listAsRoot(serverID: string, dir: string): Promise<Entry[] | null> {
-    const plan = await filesPlanListAsRoot(dir)
-    let entries: Entry[] = []
-    const run = async () => void (entries = await filesListAsRoot(serverID, dir))
-    return (await withSudo(serverID, plan.sudo, run)) ? entries : null
+  /** Listing as root on serverID, through the one sudo password prompt. */
+  function sudoIO(serverID: string): SudoIO {
+    return {
+      command: async (dir) => (await filesPlanListAsRoot(dir)).sudo,
+      list: (dir) => filesListAsRoot(serverID, dir),
+      withSudo: (command, act) => withSudo(serverID, command, act),
+    }
   }
 
   /** Lists dir as root and shows it; folders below it then list as root without asking. */
   async function openAsRoot(dir: string) {
     const from = cwd
     try {
-      const entries = await listAsRoot(win.serverID, dir)
+      const entries = await rootListing(sudoIO(win.serverID), true)(dir)
       if (!entries) return
       if (!insideAny(dir, trees)) trees.push(dir)
       if ((await show(dir, false, entries)) && from !== null && from !== dir) {
@@ -808,7 +817,7 @@
         aria-label={t.files.refresh}
         title={t.files.refresh}
         disabled={!connected || loading}
-        onclick={reload}
+        onclick={() => reload()}
       >
         <Icon name="refresh" size={14} strokeWidth={2.2} />
       </button>
@@ -859,7 +868,7 @@
             >{t.files.openWithSudo}</button
           >
         {/if}
-        <button onclick={reload}>{t.files.retry}</button>
+        <button onclick={() => reload()}>{t.files.retry}</button>
       </div>
     {/if}
 

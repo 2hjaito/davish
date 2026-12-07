@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import type { Entry } from '../../lib/api/files'
-import { insideAny, listUnder, type TreeIO } from './rootTrees'
+import { insideAny, listUnder, rootListing, type SudoIO, type TreeIO } from './rootTrees'
 
 const entry = (name: string): Entry => ({
   name,
@@ -88,5 +88,45 @@ describe('listUnder', () => {
       () => Promise.reject(noSudo),
     )
     await expect(listUnder('/root/.ssh', ['/root'], io)).rejects.toBe(noSudo)
+  })
+})
+
+describe('rootListing', () => {
+  const gone = { code: 'SUDO_PASSWORD_REQUIRED', message: 'no password' }
+
+  /** withSudo as the prompt runs it: act, and act again once answered (true). */
+  function fakeSudo(list: () => Promise<Entry[]>, answer = true) {
+    return {
+      command: vi.fn((dir: string) => Promise.resolve('sudo find ' + dir)),
+      list: vi.fn(list),
+      withSudo: vi.fn(async (_command: string, act: () => Promise<unknown>) => {
+        if (!answer) return false
+        await act()
+        return true
+      }),
+    } satisfies SudoIO
+  }
+
+  it('goes through the password prompt when the user asked for the folder', async () => {
+    const io = fakeSudo(() => Promise.resolve(rootEntries))
+    expect(await rootListing(io, true)('/root/a')).toEqual(rootEntries)
+    expect(io.withSudo).toHaveBeenCalledWith('sudo find /root/a', expect.any(Function))
+  })
+
+  it('gives null when the password prompt is cancelled', async () => {
+    const io = fakeSudo(() => Promise.resolve(rootEntries), false)
+    expect(await rootListing(io, true)('/root/a')).toBeNull()
+  })
+
+  it('never opens the password prompt for a reload nobody asked for', async () => {
+    const io = fakeSudo(() => Promise.reject(gone))
+    await expect(rootListing(io, false)('/root/a')).rejects.toBe(gone)
+    expect(io.withSudo).not.toHaveBeenCalled()
+  })
+
+  it('still lists as root in a reload while the password is kept', async () => {
+    const io = fakeSudo(() => Promise.resolve(rootEntries))
+    expect(await rootListing(io, false)('/root/a')).toEqual(rootEntries)
+    expect(io.withSudo).not.toHaveBeenCalled()
   })
 })
