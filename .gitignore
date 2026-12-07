@@ -86,9 +86,8 @@ desktop.ini
 CLAUDE.local.md
 .claude/
 
-# ---------- Kept private: project plans and agent instructions ----------
+# ---------- Kept private: project plans (CLAUDE.md is public; personal notes go in CLAUDE.local.md) ----------
 /.claude/docs/
-/CLAUDE.md
 
 # Daily review state and reports (.claude/AGENT_REVIEW.md)
 /.review/

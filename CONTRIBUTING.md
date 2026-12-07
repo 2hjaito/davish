@@ -25,7 +25,11 @@ make test-integration
 
 Never point tests or scripts at a real server; use the test sshd in `test/sshd/`.
 
-Commits follow Conventional Commits (`feat(git): add the Git app`), in English. Text shown in the UI goes in `frontend/src/lib/i18n/vi.ts`.
+Commits follow Conventional Commits (`feat(git): add the Git app`), in English. Text shown in the UI goes in every language file in `frontend/src/lib/i18n/`.
+
+CI also checks the size of the built JS. Run `npm run build && npm run budget` in `frontend/` with Node 26 before you push, and do not raise the limits in `bundle-budget.mjs` yourself: if you need the room, put the measured numbers in the pull request and the maintainer decides.
+
+If you use an AI coding assistant, `CLAUDE.md` holds the rules it should follow. Keep your own notes for it in `CLAUDE.local.md`, which git ignores; if you already have an untracked `CLAUDE.md` in the repo, rename it to that before you pull.
 
 ## Security issues
 
