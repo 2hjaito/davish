@@ -31,6 +31,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - Menu bar không còn hiện tốc độ đọc/ghi ổ "0 B/s" trên server không đếm được ổ nào (không có `/sys/block`); ô đó giờ được ẩn.
 - **Bôi đen chữ trong Terminal khi một chương trình đang dùng chuột** (#414): khi trên server có tmux hay screen bật chuột, vim, htop hay mc, cú kéo chuột được gửi cho chương trình đó. Trên Windows và Linux, Shift + kéo vẫn bôi đen được, còn trên macOS thì không có cách nào, nên không copy được gì. Giờ ⌥ Option + kéo bôi đen được ở đó, còn trong shell thường ⌥ Option + kéo vẫn chọn theo khối như trước. Phần trợ giúp của Terminal và trang Terminal trong tài liệu ghi cả hai.
 - **Terminal khi tắt tăng tốc GPU**: mũi tên và đầu tròn của prompt giờ cao kín hàng như các khối màu bên cạnh, không còn thấp hơn khiến các khối lòi ra phía trên và phía dưới.
+- **Terminal khi tắt tăng tốc GPU: biểu tượng đứng đúng cột** (#412): biểu tượng từ font Symbols Nerd Font đi kèm (biểu tượng thư mục của prompt, các đầu tròn) đẩy phần còn lại của dòng sang phải ở terminal đầu tiên sau khi mở app, nên mũi tên cuối prompt lệch khỏi cột của nó. Sau khi bật rồi tắt tăng tốc GPU, dòng về đúng chỗ nhưng biểu tượng bị cắt mất ở chỗ ô kế bên có màu nền riêng. Giờ biểu tượng giữ dòng đúng lưới và được vẽ trọn vẹn đè lên ô kế bên, như khi bật tăng tốc GPU.
 
 ## [1.15.4] - 2026-12-02
 
