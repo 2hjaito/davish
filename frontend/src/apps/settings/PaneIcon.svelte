@@ -23,6 +23,7 @@
   // shape on a rich vertical gradient. Colors are artwork, not tokens.
   const BG: Record<Exclude<Pane, 'account' | 'about'>, [string, string]> = {
     general: ['#f5f6f9', '#b3b7c2'],
+    keyboard: ['#9aa4b8', '#4f586c'],
     appearance: ['#8a93ff', '#3a3fd0'],
     performance: ['#ffbe4d', '#f06a00'],
     menubar: ['#6ad3ff', '#1a8ae0'],
@@ -57,7 +58,17 @@
         </linearGradient>
       </defs>
       <rect width="64" height="64" fill={url('bg')} />
-      {#if pane === 'appearance'}
+      {#if pane === 'keyboard'}
+        <!-- A keyboard: two rows of keys over a space bar. -->
+        <rect x="8" y="18" width="48" height="28" rx="5" fill="#fff" />
+        {#each [12, 19, 26, 33, 40, 47] as x (x)}
+          <rect {x} y="23" width="5" height="5" rx="1.2" fill="#4f586c" />
+        {/each}
+        {#each [15.5, 22.5, 29.5, 36.5, 43.5] as x (x)}
+          <rect {x} y="30" width="5" height="5" rx="1.2" fill="#4f586c" />
+        {/each}
+        <rect x="20" y="37" width="24" height="4" rx="1.2" fill="#4f586c" />
+      {:else if pane === 'appearance'}
         <!-- Light and dark halves of one disc. -->
         <circle cx="32" cy="32" r="20" fill="#fff" />
         <path d="M32 12a20 20 0 0 1 0 40Z" fill="#1d1f27" />

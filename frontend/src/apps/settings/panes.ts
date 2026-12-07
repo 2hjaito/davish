@@ -6,6 +6,7 @@ import { STAT_IDS } from '../../lib/shell/statIds'
 export const PANES = [
   'account',
   'general',
+  'keyboard',
   'appearance',
   'performance',
   'menubar',
@@ -32,6 +33,10 @@ function words(p: Pane): string[] {
       return [s.profileName, s.avatarPick, s.lock, s.lockAfter, s.lockChange]
     case 'general':
       return [s.language, s.startup, ...Object.values(s.startups)]
+    case 'keyboard': {
+      const k = t.keyboard
+      return [t.menu.shortcuts, k.search, k.byKeys, k.show, k.resetAll, k.skipped]
+    }
     case 'appearance':
       return [
         s.theme,
@@ -94,8 +99,9 @@ function words(p: Pane): string[] {
   }
 }
 
-const fold = (s: string) =>
-  s.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd').toLowerCase()
+/** s without case or accents, for searching. */
+export const fold = (s: string) =>
+  s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/đ/g, 'd')
 
 /** The panes whose name or rows contain query, ignoring case and accents. */
 export function searchPanes(query: string): Pane[] {

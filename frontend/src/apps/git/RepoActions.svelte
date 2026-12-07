@@ -100,9 +100,15 @@
   // The menu bar reads these after Git drops the status of the repository
   // it leaves, while this component is going away: status can be null then.
   useAppMenu(() => [
-    { label: `${t.git.fetch}…`, disabled: busy, run: () => void plan('fetch') },
+    {
+      label: `${t.git.fetch}…`,
+      command: 'git.fetch',
+      disabled: busy,
+      run: () => void plan('fetch'),
+    },
     {
       label: `${t.git.pull}…`,
+      command: 'git.pull',
       disabled: busy || !(status as Status | null)?.upstream,
       run: () => void plan('pull'),
     },

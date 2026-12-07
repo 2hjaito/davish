@@ -14,6 +14,7 @@ import {docker} from '../models';
 import {fleet} from '../models';
 import {git} from '../models';
 import {portable} from '../models';
+import {keybindings} from '../models';
 import {sshkeys} from '../models';
 import {lock} from '../models';
 import {logs} from '../models';
@@ -284,6 +285,12 @@ export function ImportSSHHosts(arg1:Array<string>):Promise<Array<app.ServerView>
 export function ImportTabbyProfiles(arg1:string,arg2:Array<string>):Promise<Array<app.ServerView>>;
 
 export function ImportVoltiusConnections(arg1:string,arg2:Array<string>):Promise<Array<app.ServerView>>;
+
+export function KeybindingsLoad():Promise<keybindings.File>;
+
+export function KeybindingsReveal():Promise<void>;
+
+export function KeybindingsSave(arg1:string):Promise<void>;
 
 export function KeysAdd(arg1:string,arg2:string,arg3:string):Promise<void>;
 

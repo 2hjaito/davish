@@ -18,18 +18,6 @@ import { openAudit, openServers, openTerminalAt, openTransfers } from '../wm/int
 import { wm } from '../wm/windowManager.svelte'
 import { appMenus, type Menu, type MenuEntry } from './menus.svelte'
 
-/** Shortcuts of the Go menu, by app. */
-export const GO_KEYS: Record<string, string> = {
-  terminal: 'shift+T',
-  files: 'shift+F',
-  monitor: 'shift+M',
-  services: 'shift+S',
-  docker: 'shift+D',
-  logs: 'shift+L',
-  editor: 'shift+E',
-  git: 'shift+G',
-}
-
 /** Copies the version, platform and recent log, for a support message. */
 async function copySupport() {
   const info = await diagSupportInfo()
@@ -51,7 +39,11 @@ export function openApp(appId: string) {
   if (app) wm.openOrFocus(app.id, servers.activeId, { title: app.label, size: app.size })
 }
 
-/** The app menu, for the focused window, then File, View, Go, Window and Help. */
+/**
+ * The app menu, for the focused window, then File, View, Go, Window and
+ * Help. Each item names the command (lib/keys/commands.ts) whose keys run
+ * it, but the windows listed in Window.
+ */
 export function buildMenus(): Menu[] {
   const m = t.menu
   const server = servers.active
@@ -67,6 +59,7 @@ export function buildMenus(): Menu[] {
     if (items.length) items.push(null)
     items.push({
       label: m.appHelp(focusedApp.label),
+      command: 'global.appHelp',
       run: () => (ui.help = { kind: 'app', appId: focusedApp.id }),
     })
     menus.push({ id: 'app', label: focusedApp.label, bold: true, items })
@@ -77,29 +70,45 @@ export function buildMenus(): Menu[] {
       id: 'file',
       label: t.menubar.menus.file,
       items: [
-        { label: m.addServer, run: () => ui.addServer() },
-        { label: m.importServers, run: () => (ui.importDialog = true) },
-        { label: m.exportSetup, run: () => (ui.portableDialog = 'export') },
-        { label: m.importSetup, run: () => (ui.portableDialog = 'import') },
+        { label: m.addServer, command: 'global.addServer', run: () => ui.addServer() },
         {
-          // Asked for in #178: All servers from the keyboard. Not ⌘0: the
-          // Windows webview keeps Ctrl+0 for its zoom and never passes it
-          // on (#209); ⌘⇧S is Services (#202).
+          label: m.importServers,
+          command: 'global.importServers',
+          run: () => (ui.importDialog = true),
+        },
+        {
+          label: m.exportSetup,
+          command: 'global.exportSetup',
+          run: () => (ui.portableDialog = 'export'),
+        },
+        {
+          label: m.importSetup,
+          command: 'global.importSetup',
+          run: () => (ui.portableDialog = 'import'),
+        },
+        {
+          // Asked for in #178: All servers from the keyboard.
           label: t.servers.overview.open,
-          combo: 'O',
+          command: 'global.allServers',
           disabled: servers.list.length === 0,
           run: () => openServers(servers.activeId || servers.list[0]?.id || ''),
         },
         null,
         server && online
-          ? { label: m.disconnect(server.name), run: () => void servers.disconnect(server.id) }
+          ? {
+              label: m.disconnect(server.name),
+              command: 'global.toggleConnection',
+              run: () => void servers.disconnect(server.id),
+            }
           : {
               label: m.connect(server?.name ?? ''),
+              command: 'global.toggleConnection',
               disabled: !server,
               run: () => server && void servers.reconnect(server.id),
             },
         {
           label: t.sudo.forget,
+          command: 'global.forgetSudo',
           disabled: !server || !online,
           run: () =>
             server &&
@@ -115,9 +124,15 @@ export function buildMenus(): Menu[] {
             ),
         },
         null,
-        { label: m.newTerminal, disabled: !server, run: () => openTerminalAt(id, undefined) },
+        {
+          label: m.newTerminal,
+          command: 'global.newTerminal',
+          disabled: !server,
+          run: () => openTerminalAt(id, undefined),
+        },
         {
           label: m.openPath,
+          command: 'global.openPath',
           disabled: !server,
           run: () => {
             ui.spotlightSeed = '/'
@@ -127,13 +142,13 @@ export function buildMenus(): Menu[] {
         null,
         {
           label: m.closeWindow,
-          combo: 'W',
+          command: 'global.closeWindow',
           disabled: !focused,
           run: () => focused && wm.close(focused.id),
         },
         {
           label: m.lock,
-          combo: 'L',
+          command: 'global.lock',
           disabled: !appLock.state.enabled,
           run: () => appLock.lock(),
         },
@@ -143,27 +158,37 @@ export function buildMenus(): Menu[] {
       id: 'view',
       label: t.menubar.menus.view,
       items: [
-        { label: m.spotlight, combo: 'K', run: () => (ui.spotlight = !ui.spotlight) },
-        { label: m.launchpad, combo: 'shift+A', run: () => (ui.launchpad = !ui.launchpad) },
+        {
+          label: m.spotlight,
+          command: 'global.spotlight',
+          run: () => (ui.spotlight = !ui.spotlight),
+        },
+        {
+          label: m.launchpad,
+          command: 'global.launchpad',
+          run: () => (ui.launchpad = !ui.launchpad),
+        },
         null,
         {
           label: m.refresh,
-          combo: 'R',
+          command: 'global.refresh',
           disabled: !focused || !appMenus.refresh(focused.id),
           run: () => focused && appMenus.refresh(focused.id)?.(),
         },
         null,
-        { label: m.audit, run: () => openAudit(id) },
-        { label: m.transfers, run: () => openTransfers(id) },
+        { label: m.audit, command: 'global.audit', run: () => openAudit(id) },
+        { label: m.transfers, command: 'global.transfers', run: () => openTransfers(id) },
         null,
         {
           label: ui.widgetEdit ? t.widgets.done : t.widgets.edit,
+          command: 'global.editWidgets',
           disabled: !server || !settings.knobs.widgets,
           run: () => (ui.widgetEdit = !ui.widgetEdit),
         },
         ...WIDGET_KINDS.filter((kind) => widgetAvailable(kind, servers.platformOf(id))).map(
           (kind) => ({
             label: t.widgets.add(widgetDefs[kind].label()),
+            command: `global.addWidget.${kind}`,
             disabled: !server || !settings.knobs.widgets,
             run: () => addWidget(id, kind),
           }),
@@ -179,13 +204,13 @@ export function buildMenus(): Menu[] {
           .filter((a) => a.id !== 'settings')
           .map((a) => ({
             label: a.label,
-            combo: GO_KEYS[a.id],
+            command: `go.${a.id}`,
             disabled: !server,
             checked: focused?.appId === a.id,
             run: () => openApp(a.id),
           })),
         null,
-        { label: t.apps.settings, combo: ',', run: () => openApp('settings') },
+        { label: t.apps.settings, command: 'global.settings', run: () => openApp('settings') },
       ],
     },
     {
@@ -194,29 +219,38 @@ export function buildMenus(): Menu[] {
       items: [
         {
           label: m.minimize,
-          combo: 'M',
+          command: 'global.minimize',
           disabled: !focused,
           run: () => focused && wm.minimize(focused.id),
         },
-        { label: m.zoom, disabled: !focused, run: () => focused && wm.toggleMaximize(focused.id) },
+        {
+          label: m.zoom,
+          command: 'global.zoom',
+          disabled: !focused,
+          run: () => focused && wm.toggleMaximize(focused.id),
+        },
         {
           label: m.snapLeft,
+          command: 'global.snapLeft',
           disabled: !focused,
           run: () => focused && wm.snap(focused.id, 'left'),
         },
         {
           label: m.snapRight,
+          command: 'global.snapRight',
           disabled: !focused,
           run: () => focused && wm.snap(focused.id, 'right'),
         },
         null,
         {
           label: m.bringAll,
+          command: 'global.bringAllToFront',
           disabled: windows.length === 0,
           run: () => [...windows].sort((a, b) => a.z - b.z).forEach((w) => wm.focus(w.id)),
         },
         {
           label: m.closeAll,
+          command: 'global.closeAllWindows',
           disabled: windows.length === 0,
           run: () => windows.forEach((w) => wm.close(w.id)),
         },
@@ -234,13 +268,30 @@ export function buildMenus(): Menu[] {
       id: 'help',
       label: t.menubar.menus.help,
       items: [
-        { label: m.tour, run: () => (ui.tour = true) },
-        { label: m.shortcuts, combo: '/', run: () => (ui.help = { kind: 'shortcuts' }) },
+        { label: m.tour, command: 'global.tour', run: () => (ui.tour = true) },
+        {
+          label: m.shortcuts,
+          command: 'global.shortcuts',
+          run: () => (ui.help = { kind: 'shortcuts' }),
+        },
         null,
-        { label: t.update.check, run: () => void updates.check(true) },
-        { label: t.diag.help, disabled: !hasRuntime, run: () => void copySupport() },
-        { label: m.about, run: () => (ui.help = { kind: 'about' }) },
-        { label: m.changelog, run: () => (ui.help = { kind: 'about' }) },
+        {
+          label: t.update.check,
+          command: 'global.checkUpdates',
+          run: () => void updates.check(true),
+        },
+        {
+          label: t.diag.help,
+          command: 'global.copySupport',
+          disabled: !hasRuntime,
+          run: () => void copySupport(),
+        },
+        { label: m.about, command: 'global.about', run: () => (ui.help = { kind: 'about' }) },
+        {
+          label: m.changelog,
+          command: 'global.changelog',
+          run: () => (ui.help = { kind: 'about' }),
+        },
       ],
     },
   )

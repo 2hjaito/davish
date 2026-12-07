@@ -73,34 +73,6 @@ export const FORMATS: { id: ArchiveFormat; label: string }[] = [
   { id: 'tar', label: 'TAR' },
 ]
 
-/** Keys that need no modifier, so they work on any keyboard layout. */
-interface KeyInfo {
-  key: string
-  code: string
-  primary: boolean
-  shift: boolean
-  alt: boolean
-}
-
-/**
- * The action a key press asks for. Option changes e.key on macOS, so
- * Option shortcuts match the physical key.
- */
-export function actionForKey(k: KeyInfo): ActionId | null {
-  if (!k.primary && !k.alt && !k.shift && k.key === 'F2') return 'rename'
-  if (!k.primary && !k.alt && !k.shift && k.key === 'Delete') return 'delete'
-  if (!k.primary || k.shift) return null
-  if (k.alt) {
-    if (k.code === 'KeyC') return 'copyPath'
-    if (k.code === 'KeyZ') return 'compress'
-    if (k.code === 'KeyP') return 'desktop'
-    return null
-  }
-  if (k.key === 'Backspace') return 'delete'
-  if (k.key.toLowerCase() === 't') return 'terminal'
-  return null
-}
-
 /** Why newName cannot be used, or null when it can. */
 export function renameProblem(oldName: string, newName: string): 'empty' | 'slash' | 'same' | null {
   const n = newName.trim()
