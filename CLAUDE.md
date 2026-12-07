@@ -62,6 +62,5 @@ CI fails when the built JS grows past the limits in `frontend/scripts/bundle-bud
 
 - Conventional Commits in English: `feat(git): add the Git app`, `fix(files): …`.
 - One change per pull request, small enough to review. Add a line to `CHANGELOG.md` (and `CHANGELOG.en.md`) for anything a user would notice.
-- You are the author. Do not add `Co-Authored-By` lines for an AI assistant, or "generated with" lines, to commits or descriptions.
 - Say in the description what you did **not** try, for example a platform you have no machine for.
 - Security problems: do not open a public issue or pull request. Follow `SECURITY.md`.
