@@ -50,7 +50,7 @@
     openFilesAt,
     openTransfers,
   } from '../../lib/wm/intents.svelte'
-  import { isPicture } from '../../lib/api/media'
+  import { isMedia } from '../../lib/api/media'
   import { openFileInViewer } from '../viewer/requests.svelte'
   import TitleBar from '../../lib/wm/TitleBar.svelte'
   import type { AppProps } from '../types'
@@ -552,9 +552,9 @@
     }
   }
 
-  /** Pictures open in the Viewer, everything else in the Editor. */
+  /** Pictures and video open in the Viewer, everything else in the Editor. */
   function openFile(path: string) {
-    if (isPicture(path)) openFileInViewer(win.serverID, path)
+    if (isMedia(path)) openFileInViewer(win.serverID, path)
     else openFileInEditor(win.serverID, path)
   }
 

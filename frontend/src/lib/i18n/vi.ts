@@ -1215,13 +1215,14 @@ const vi = {
         runs: ['SFTP để đọc, ghi file tạm rồi đổi tên'],
       },
       viewer: {
-        does: 'Xem ảnh trên server mà không cần tải về: PNG, JPEG, GIF, WebP, AVIF, BMP, ICO và SVG.',
+        does: 'Xem ảnh và phát video MP4 trên server mà không cần tải về. Ảnh: PNG, JPEG, GIF, WebP, AVIF, BMP, ICO và SVG. Video có phát được hay không tùy bộ giải mã của hệ thống này.',
         actions: [
-          'Mở khi bấm đúp vào một ảnh trong Files',
-          'Xem lần lượt các ảnh khác trong cùng thư mục',
+          'Mở khi bấm đúp vào một ảnh hoặc video MP4 trong Files',
+          'Xem lần lượt các ảnh và video khác trong cùng thư mục',
+          'Tạm dừng khi Davish khóa và tiếp tục đúng giây đó sau khi mở khóa',
         ],
-        keys: ['← →: ảnh trước / ảnh sau'],
-        runs: ['SFTP để đọc ảnh trong lúc đang xem; không ghi gì xuống đĩa'],
+        keys: ['← →: file trước / file sau', 'Space: phát / tạm dừng'],
+        runs: ['SFTP để đọc file trong lúc đang xem, mỗi lần tối đa 8 MB; không ghi gì xuống đĩa'],
       },
       servers: {
         does: 'Mọi server trong một màn hình: đã kết nối chưa, CPU, RAM, ổ /, load, thời gian chạy, mạng và cảnh báo mới nhất.',
@@ -2393,13 +2394,17 @@ const vi = {
     },
   },
   viewer: {
-    emptyTitle: 'Chưa mở ảnh nào',
-    emptyHint: 'Bấm đúp vào một ảnh trong Files.',
+    emptyTitle: 'Chưa mở file nào',
+    emptyHint: 'Bấm đúp vào một ảnh hoặc video MP4 trong Files.',
     cannotShow: (name: string) =>
       `Không hiển thị được ${name}: file không còn, không đọc được hoặc không phải ảnh mà hệ thống này vẽ được.`,
-    disconnected: 'Server chưa được kết nối. Ảnh sẽ hiện lại khi kết nối lại.',
-    prev: 'Ảnh trước',
-    next: 'Ảnh sau',
+    cannotPlay: (name: string) =>
+      `Không phát được ${name} ở đây: hệ thống này không có bộ giải mã cho định dạng của nó. Hãy tải về để phát ở nơi khác.`,
+    noVideoHere: (name: string) =>
+      `Không phát được ${name}: cửa sổ Xem ảnh chưa phát video trên Linux. Hãy tải về để phát ở nơi khác.`,
+    disconnected: 'Server chưa được kết nối. File sẽ hiện lại khi kết nối lại.',
+    prev: 'File trước',
+    next: 'File sau',
     count: (i: number, n: number) => `${i} / ${n}`,
   },
   transfers: {

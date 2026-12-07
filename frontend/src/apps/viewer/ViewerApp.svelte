@@ -1,14 +1,18 @@
 <script lang="ts">
-  // Shows a server's pictures, opened from Files; ← and → go through the
-  // other pictures in the same folder. Go streams each one over SFTP at a
-  // URL that names that one file (internal/media). Go forgets every URL
-  // on lock and a server's URLs on disconnect: the window asks for a new
-  // one when the server is back, or when the picture fails to load once.
+  // Shows a server's pictures and MP4 video, opened from Files; ← and →
+  // go through the others in the same folder. Go streams each one over SFTP
+  // at a URL that names that one file (internal/media), in ranges of at most
+  // 8 MB. Go forgets every URL on lock and a server's URLs on disconnect:
+  // playback pauses at once on lock, and the window asks for a new URL on
+  // unlock, when the server is back, or when the file fails to load once,
+  // picking up at the same second.
   import { untrack } from 'svelte'
 
+  import { onLockState } from '../../lib/api/events'
   import { filesList } from '../../lib/api/files'
   import { mediaRelease, mediaURL } from '../../lib/api/media'
   import { t } from '../../lib/i18n'
+  import { isLinux } from '../../lib/shell/platform'
   import { servers } from '../../lib/stores/servers.svelte'
   import Empty from '../../lib/ui/Empty.svelte'
   import Icon from '../../lib/ui/Icon.svelte'
@@ -16,22 +20,33 @@
   import TitleBar from '../../lib/wm/TitleBar.svelte'
   import { wm } from '../../lib/wm/windowManager.svelte'
   import type { AppProps } from '../types'
-  import { pictureSiblings, stepIn } from './nav'
-  import { Picture } from './picture.svelte'
+  import { mediaSiblings, stepIn } from './nav'
+  import { Media } from './media.svelte'
 
   let { win }: AppProps = $props()
 
-  const pic = new Picture({
+  const media = new Media({
     url: (path) => mediaURL(win.serverID, path),
     release: (url) => void mediaRelease(url),
+    // WebKitGTK's player only streams http(s), blob and file URLs, so it
+    // cannot read a video from wails:// whatever codecs are installed.
+    playsVideo: !isLinux,
   })
-  /** The pictures in the shown picture's folder, for ← and →. */
+  /** The files ← and → go through in the shown file's folder. */
   let siblings = $state<string[]>([])
+  /** The <video> on screen, if any. */
+  let player = $state<HTMLVideoElement | null>(null)
+  let hasMetadata = false
+  /**
+   * The player's last second. A disconnect unmounts the player in the same
+   * flush that tells the window, so its position is kept as it plays.
+   */
+  let lastTime = 0
 
   const server = $derived(servers.list.find((s) => s.id === win.serverID))
   const connected = $derived(server?.state === 'connected')
-  const name = $derived(pic.path ? pic.path.slice(pic.path.lastIndexOf('/') + 1) : '')
-  const index = $derived(pic.path ? siblings.indexOf(pic.path) : -1)
+  const name = $derived(media.path ? media.path.slice(media.path.lastIndexOf('/') + 1) : '')
+  const index = $derived(media.path ? siblings.indexOf(media.path) : -1)
   const canStep = $derived(siblings.length > 1 && index >= 0)
 
   const folder = (p: string) => p.slice(0, p.lastIndexOf('/')) || '/'
@@ -39,43 +54,92 @@
   async function loadSiblings(p: string) {
     let list: string[]
     try {
-      list = pictureSiblings(await filesList(win.serverID, folder(p)))
+      list = mediaSiblings(await filesList(win.serverID, folder(p)))
     } catch {
       list = [p]
     }
     // Another folder may have been opened meanwhile.
-    if (pic.path && folder(pic.path) === folder(p)) siblings = list
+    if (media.path && folder(media.path) === folder(p)) siblings = list
   }
 
   function open(p: string) {
-    void pic.show(p)
+    void media.show(p)
     void loadSiblings(p)
   }
 
   function step(by: 1 | -1) {
-    const next = pic.path ? stepIn(siblings, pic.path, by) : null
-    if (next) void pic.show(next)
+    const next = media.path ? stepIn(siblings, media.path, by) : null
+    if (next) void media.show(next)
   }
 
   function onKey(e: KeyboardEvent) {
     if (wm.focused(win.serverID)?.id !== win.id) return
     const target = e.target as HTMLElement | null
-    if (target?.closest('input, textarea, select, [contenteditable]')) return
+    // A focused player seeks with ← and → and plays with Space itself; a
+    // focused button clicks with Space.
+    if (target?.closest('input, textarea, select, button, [contenteditable], video')) return
     if (e.key === 'ArrowLeft') step(-1)
     else if (e.key === 'ArrowRight') step(1)
+    else if (e.key === ' ' && player) void (player.paused ? player.play() : player.pause())
     else return
     e.preventDefault()
   }
 
-  // Go forgets the server's URLs when it disconnects; ask again when it is back.
+  function onMetadata() {
+    hasMetadata = true
+    media.loaded()
+    if (player && media.resumeAt > 0) player.currentTime = media.resumeAt
+    media.resumed()
+  }
+
+  function onPlayerError() {
+    const el = player
+    media.failed({
+      code: el?.error?.code,
+      at: el?.currentTime ?? 0,
+      afterMetadata: hasMetadata,
+      playing: el ? !el.paused : false,
+    })
+  }
+
+  function onTime() {
+    if (!player || !hasMetadata) return
+    lastTime = player.currentTime
+    media.progressed(lastTime)
+  }
+
+  // Every new element starts without metadata or a position.
+  $effect(() => {
+    void media.url
+    hasMetadata = false
+    lastTime = 0
+  })
+
+  // Go forgets the server's URLs when it disconnects; ask again when it is
+  // back, paused where it was.
   let wasConnected = untrack(() => connected)
-  if (!wasConnected) pic.disconnected()
+  if (!wasConnected) media.disconnected()
   $effect(() => {
     const now = connected
     if (now === wasConnected) return
     wasConnected = now
-    untrack(() => (now ? pic.reconnected() : pic.disconnected()))
+    untrack(() => (now ? media.reconnected() : media.disconnected(lastTime)))
   })
+
+  // Go forgets every URL on lock: stop the sound at once, and come back
+  // paused at the same second. Lock state events also carry retry timers,
+  // so only a change of locked counts.
+  let wasLocked = false
+  $effect(() =>
+    onLockState((s) => {
+      if (s.locked === wasLocked) return
+      wasLocked = s.locked
+      if (s.locked) {
+        player?.pause()
+        media.locked(player?.currentTime ?? 0)
+      } else media.unlocked()
+    }),
+  )
 
   // The picture asked for before this window existed, then any asked for later.
   const first = untrack(() => viewerRequests.take(win.serverID).at(-1))
@@ -88,7 +152,7 @@
     })
   })
 
-  $effect(() => () => pic.dispose())
+  $effect(() => () => media.dispose())
 </script>
 
 <svelte:window onkeydown={onKey} />
@@ -101,17 +165,42 @@
 </TitleBar>
 
 <div class="body">
-  {#if !pic.path}
+  {#if !media.path}
     <Empty icon="camera" title={t.viewer.emptyTitle} hint={t.viewer.emptyHint} />
   {:else if !connected}
     <Empty icon="warning" title={name} hint={t.viewer.disconnected} />
-  {:else if pic.error}
-    <Empty icon="warning" title={name} hint={pic.error} />
-  {:else if pic.broken}
+  {:else if media.noVideo}
+    <Empty icon="warning" title={name} hint={t.viewer.noVideoHere(name)} />
+  {:else if media.error}
+    <Empty icon="warning" title={name} hint={media.error} />
+  {:else if media.unsupported}
+    <Empty icon="warning" title={name} hint={t.viewer.cannotPlay(name)} />
+  {:else if media.broken}
     <Empty icon="warning" title={name} hint={t.viewer.cannotShow(name)} />
-  {:else if pic.url}
-    {#key pic.url}
-      <img src={pic.url} alt={name} onload={() => pic.loaded()} onerror={() => pic.failed()} />
+  {:else if media.url}
+    {#key media.url}
+      {#if media.kind === 'video'}
+        <!-- A server's video has no caption track to give it. -->
+        <!-- svelte-ignore a11y_media_has_caption -->
+        <video
+          bind:this={player}
+          src={media.url}
+          controls
+          autoplay={media.autoplay}
+          playsinline
+          preload="metadata"
+          onloadedmetadata={onMetadata}
+          ontimeupdate={onTime}
+          onerror={onPlayerError}
+        ></video>
+      {:else}
+        <img
+          src={media.url}
+          alt={name}
+          onload={() => media.loaded()}
+          onerror={() => media.failed()}
+        />
+      {/if}
     {/key}
   {/if}
 
@@ -163,7 +252,8 @@
     color: #ddd;
   }
 
-  img {
+  img,
+  video {
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;

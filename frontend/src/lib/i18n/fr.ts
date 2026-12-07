@@ -1270,13 +1270,16 @@ const fr = {
         runs: ['SFTP pour lire, écrire un fichier temporaire, puis le renommer'],
       },
       viewer: {
-        does: 'Regardez les images du serveur sans les télécharger : PNG, JPEG, GIF, WebP, AVIF, BMP, ICO et SVG.',
+        does: 'Regardez les images et lisez les vidéos MP4 du serveur sans les télécharger. Images : PNG, JPEG, GIF, WebP, AVIF, BMP, ICO et SVG. La lecture d’une vidéo dépend des décodeurs de ce système.',
         actions: [
-          'S’ouvre d’un double-clic sur une image dans Fichiers',
-          'Passe d’une image à l’autre dans le même dossier',
+          'S’ouvre d’un double-clic sur une image ou une vidéo MP4 dans Fichiers',
+          'Passe d’une image ou d’une vidéo à l’autre dans le même dossier',
+          'Se met en pause quand Davish se verrouille et reprend à la même seconde après le déverrouillage',
         ],
-        keys: ['← → : image précédente / suivante'],
-        runs: ['SFTP pour lire l’image tant qu’elle est affichée ; rien n’est écrit sur le disque'],
+        keys: ['← → : fichier précédent / suivant', 'Espace : lecture / pause'],
+        runs: [
+          'SFTP pour lire le fichier tant qu’il est affiché, 8 Mo au plus à la fois ; rien n’est écrit sur le disque',
+        ],
       },
       servers: {
         does: 'Tous les serveurs d’un coup d’œil\u00a0: connecté ou non, CPU, RAM, disque /, charge, disponibilité, réseau et dernière alerte.',
@@ -2483,13 +2486,17 @@ const fr = {
     },
   },
   viewer: {
-    emptyTitle: 'Aucune image ouverte',
-    emptyHint: 'Double-cliquez sur une image dans Fichiers.',
+    emptyTitle: 'Aucun fichier ouvert',
+    emptyHint: 'Double-cliquez sur une image ou une vidéo MP4 dans Fichiers.',
     cannotShow: (name: string) =>
       `Impossible d’afficher ${name} : le fichier n’existe plus, ne peut pas être lu ou n’est pas une image que ce système sait dessiner.`,
-    disconnected: 'Le serveur n’est pas connecté. L’image revient quand il se reconnecte.',
-    prev: 'Image précédente',
-    next: 'Image suivante',
+    cannotPlay: (name: string) =>
+      `Impossible de lire ${name} ici : ce système n’a pas de décodeur pour son format. Téléchargez-le pour le lire ailleurs.`,
+    noVideoHere: (name: string) =>
+      `Impossible de lire ${name} : la Visionneuse ne lit pas encore de vidéo sous Linux. Téléchargez-le pour le lire ailleurs.`,
+    disconnected: 'Le serveur n’est pas connecté. Le fichier revient quand il se reconnecte.',
+    prev: 'Fichier précédent',
+    next: 'Fichier suivant',
     count: (i: number, n: number) => `${i} sur ${n}`,
   },
   transfers: {

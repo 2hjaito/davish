@@ -68,7 +68,7 @@ Settings → Editor sets the font size, wrapping of long lines, line numbers, ma
 
 ## Viewer
 
-Double-click a picture in Files (PNG, JPEG, GIF, WebP, AVIF, BMP, ICO or SVG) and it opens in the Viewer instead of the Editor; ← and → go through the other pictures in the same folder. Nothing is downloaded to disk: Davish reads the picture over SFTP while it is shown, through a link that reaches that one file only and stops working when the app locks, the server disconnects or the picture is closed. Video and audio are not supported yet.
+Double-click a picture (PNG, JPEG, GIF, WebP, AVIF, BMP, ICO or SVG) or an MP4 video in Files and it opens in the Viewer instead of the Editor; ← and → go through the other pictures and videos in the same folder, and Space plays and pauses. Nothing is downloaded to disk: Davish reads the file over SFTP while it is shown, at most 8 MB at a time, through a link that reaches that one file only and stops working when the app locks, the server disconnects or the file is closed. Playback pauses the moment Davish locks and comes back paused at the same second after unlocking. Whether a video plays depends on the system's decoders, and one the system cannot decode says so instead of a blank window. On Linux video does not play yet: WebKitGTK cannot stream it from the app, so the Viewer says so. Other video formats and audio are not supported yet.
 
 ## Logs
 
