@@ -31,6 +31,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 - The menu bar no longer shows a steady "0 B/s" disk speed on a server where no disk is counted (no `/sys/block`); that reading is left out instead.
 - **Selecting text in Terminal while a program uses the mouse** (#414): with tmux or screen set to use the mouse, vim, htop or mc on the server, a drag goes to that program. Shift-drag still selected text on Windows and Linux, but on macOS nothing could, so nothing could be copied. Option-drag now selects text there, while Option-drag in a plain shell still makes a block selection. Terminal's help and its page in the docs name both.
 - **Terminal without GPU acceleration**: the prompt's arrows and round caps now fill the row like the coloured blocks beside them, instead of stopping short so the blocks stuck out above and below each one.
+- **Terminal without GPU acceleration: icons stay in their column** (#412): an icon from the bundled Symbols Nerd Font (the prompt's folder icon, its round caps) pushed the rest of its line to the right on the first terminal after launch, so the prompt's end arrow sat off its column. After turning GPU acceleration on and off, the line was back in place but the icon was cut off where the next cell has a colour of its own. Icons now keep the line on the grid and are drawn whole over the next cell, as with GPU acceleration.
 
 ## [1.15.4] - 2026-12-02
 

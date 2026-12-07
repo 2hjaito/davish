@@ -168,14 +168,19 @@
   }
 
   /**
-   * The DOM renderer takes powerline separators from the font, as tall as the
-   * text, while the coloured cells beside them fill the row that lineHeight
-   * makes taller. Each separator gets a span of its own that paints the
-   * full-height shape in the cell's text colour (powerline.ts, CSS). Reaches
-   * into xterm 6 internals like keepCellColors; if they move, the font's
-   * glyphs show as before.
+   * Two changes to the rows the DOM renderer builds, reaching into xterm 6
+   * internals like keepCellColors; if they move, rows show as before.
+   * - Powerline separators come from the font, as tall as the text, while the
+   *   coloured cells beside them fill the row that lineHeight makes taller.
+   *   Each separator gets a span of its own that paints the full-height shape
+   *   in the cell's text colour (powerline.ts, CSS).
+   * - A glyph wider than its cell (a Nerd Font icon) gets a negative
+   *   letter-spacing that keeps the line on the grid, but it still reaches
+   *   into the next cell, whose background is painted after it and hides that
+   *   part (#412). Its span is lifted over the cells after it (CSS), as WebGL
+   *   draws every glyph over the backgrounds.
    */
-  function drawSeparators(t: Terminal) {
+  function fixRows(t: Terminal) {
     const rows = rowFactory(t)
     const create = rows?.createRow
     // An own createRow is this wrapper, from an earlier call.
@@ -183,6 +188,8 @@
     rows.createRow = (...args) => {
       const spans = create.apply(rows, args)
       for (const span of spans) {
+        // More than half a pixel: the row's own spacing evens out rounding.
+        if (parseFloat(span.style.letterSpacing) < -0.5) span.classList.add('spill')
         const parts = splitSeparators(span.textContent ?? '')
         if (parts) span.replaceChildren(...parts.map((part) => separator(span, part)))
       }
@@ -249,7 +256,7 @@
     t.options.allowTransparency = true
     t.options.theme = theme(false)
     keepCellColors(t)
-    drawSeparators(t)
+    fixRows(t)
     fitCursor(t)
   }
 
@@ -283,7 +290,7 @@
     t.onCursorMove(tell)
     t.open(host)
     keepCellColors(t)
-    drawSeparators(t)
+    fixRows(t)
     paintCursor()
     t.onResize(() => requestAnimationFrame(() => reselect(t)))
     setRenderer(
@@ -293,8 +300,13 @@
     term = t
     fit = f
 
-    // Measure after the bundled font is ready, or cell widths come out wrong.
-    void document.fonts.ready.then(() => {
+    // Measure after the bundled fonts are ready, or cell widths come out wrong.
+    // The Symbols font loads only when one of its characters is first drawn
+    // (fonts.css), and the DOM renderer keeps the width it measured with the
+    // fallback until then: an icon would push the rest of its line off the
+    // grid (#412). Load it before the shell writes anything.
+    const symbols = document.fonts.load("12px 'Symbols Nerd Font Mono'", '\uf07b').catch(() => [])
+    void Promise.all([document.fonts.ready, symbols]).then(() => {
       if (term !== t) return
       f.fit()
       fitCursor(t)
@@ -501,7 +513,15 @@
   }
 
   /*
-   * A powerline separator from drawSeparators: the cell's text colour, cut to
+   * A glyph wider than its cell, from fixRows: painted after the cells that
+   * follow, so their backgrounds no longer hide the part that reaches into them.
+   */
+  .host :global(.xterm-rows .spill) {
+    position: relative;
+  }
+
+  /*
+   * A powerline separator from fixRows: the cell's text colour, cut to
    * the separator's shape and stretched over the full row. The font's glyph
    * inside is the same colour, so only the shape shows.
    */
