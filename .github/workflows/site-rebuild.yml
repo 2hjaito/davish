@@ -1,0 +1,44 @@
+name: site-rebuild
+
+# davish.app lives in daeviz/davish-web and shows parts of this repo: the
+# changelogs, the screenshots and icons, the latest release's downloads.
+# When those change, or a release is published, ask it to rebuild
+# (repository_dispatch "app-changed"). It also rebuilds once a day, so a
+# missed request only delays the site.
+#
+# Needs the SITE_DISPATCH_TOKEN secret: a fine-grained token with
+# "Contents: Read and write" on daeviz/davish-web only. Without it the job
+# warns and passes. A release made with GITHUB_TOKEN does not trigger other
+# workflows, hence workflow_run instead of the release event.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "CHANGELOG*.md"
+      - "assets/screenshots/**"
+      - "assets/social-preview*.png"
+      - "assets/icon/**"
+      - "assets/logo.svg"
+  workflow_run:
+    workflows: [release]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dispatch:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Ask davish-web to rebuild
+        env:
+          GH_TOKEN: ${{ secrets.SITE_DISPATCH_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::SITE_DISPATCH_TOKEN is not set: davish.app picks this up on its daily build."
+            exit 0
+          fi
+          gh api repos/daeviz/davish-web/dispatches -f event_type=app-changed
