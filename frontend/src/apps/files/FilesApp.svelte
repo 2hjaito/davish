@@ -73,6 +73,7 @@
   } from './listing'
   import { cameFrom, type FolderView, lastDir, rememberDir } from './memory'
   import { mockHome, mockIsDir, mockList } from './mockFs'
+  import { insideAny, listUnder } from './rootTrees'
   import { contentAllowed, mockSearch, modeOf, type Scope, SCOPES, searchToken } from './search'
   import SearchResults from './SearchResults.svelte'
   import { type DropTarget, dropTargetAt, homes } from './remotes.svelte'
@@ -99,8 +100,12 @@
   let error = $state('')
   /** The folder whose listing was refused: sudo may be able to list it. */
   let denied = $state<string | null>(null)
-  /** The folder listed through sudo, which reloads keep listing that way. */
-  let rootView = $state<string | null>(null)
+  /**
+   * The folders confirmed through "List as root" in this window; inside
+   * them a refused folder lists as root without asking again. Not reactive:
+   * only read when listing.
+   */
+  const trees: string[] = []
   /** Listing through sudo waits for the user to see the command. */
   let rootAsk = $state.raw<{ dir: string; plan: RootReadPlan } | null>(null)
   let query = $state('')
@@ -254,15 +259,15 @@
     const id = win.serverID
     const mine = ++seq
     loading = true
-    const viaSudo = preloaded !== undefined || (rootView === path && path === cwd)
     try {
       const entries =
         preloaded ??
         (!hasRuntime
           ? mockList(path)
-          : viaSudo
-            ? await filesListAsRoot(id, path)
-            : await filesList(id, path))
+          : await listUnder(path, trees, {
+              list: (dir) => filesList(id, dir),
+              listAsRoot: (dir) => listAsRoot(id, dir),
+            }))
       if (mine !== seq) return false
       const from = cwd
       const arriving = path !== from
@@ -281,7 +286,6 @@
       fetchedAt = new Date()
       error = ''
       denied = null
-      rootView = viaSudo ? path : null
       rememberDir(id, path)
       if (arriving) {
         await tick()
@@ -563,10 +567,17 @@
     else openFile(e.path)
   }
 
-  /** "Open with sudo": shows the command first; nothing runs before. */
+  /**
+   * "Open with sudo": shows the command first; nothing runs before. A
+   * folder inside one already confirmed in this window opens at once.
+   */
   async function askRootOpen(e: Pick<Entry, 'dir' | 'path'>) {
     if (!e.dir) {
       openFileInEditor(win.serverID, e.path, undefined, true)
+      return
+    }
+    if (insideAny(e.path, trees)) {
+      await openAsRoot(e.path)
       return
     }
     try {
@@ -576,16 +587,28 @@
     }
   }
 
-  async function confirmRootList() {
+  function confirmRootList() {
     const ask = rootAsk
     rootAsk = null
-    if (!ask) return
+    if (ask) void openAsRoot(ask.dir)
+  }
+
+  /** Lists dir through sudo, asking for the password if it is gone; null when cancelled. */
+  async function listAsRoot(serverID: string, dir: string): Promise<Entry[] | null> {
+    const plan = await filesPlanListAsRoot(dir)
+    let entries: Entry[] = []
+    const run = async () => void (entries = await filesListAsRoot(serverID, dir))
+    return (await withSudo(serverID, plan.sudo, run)) ? entries : null
+  }
+
+  /** Lists dir as root and shows it; folders below it then list as root without asking. */
+  async function openAsRoot(dir: string) {
     const from = cwd
     try {
-      let entries: Entry[] | null = null
-      const run = async () => void (entries = await filesListAsRoot(win.serverID, ask.dir))
-      if (!(await withSudo(win.serverID, ask.plan.sudo, run))) return
-      if (entries && (await show(ask.dir, false, entries)) && from !== null && from !== ask.dir) {
+      const entries = await listAsRoot(win.serverID, dir)
+      if (!entries) return
+      if (!insideAny(dir, trees)) trees.push(dir)
+      if ((await show(dir, false, entries)) && from !== null && from !== dir) {
         back.push(from)
         forward = []
       }
@@ -923,7 +946,7 @@
   action={t.files.rootListAction}
   tone="primary"
   onclose={() => (rootAsk = null)}
-  onconfirm={() => void confirmRootList()}
+  onconfirm={confirmRootList}
 />
 
 <FileActions
