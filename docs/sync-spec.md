@@ -1,6 +1,6 @@
 # Davish sync specification
 
-**Status: draft 1, for review.** Nothing in this document is implemented except what section 3 marks as shipped. The client (`2hjaito/davish`) and the server (`daeviz/davish-api`) both follow this file; a change to the wire format or the cryptography changes it first.
+**Status: draft 2, for review.** Nothing in this document is implemented except what section 3 marks as shipped. The client (`2hjaito/davish`) and the server (`daeviz/davish-api`) both follow this file; a change to the wire format or the cryptography changes it first.
 
 ## 1. Goals and non-goals
 
@@ -47,6 +47,55 @@ Whatever is added later follows the rule of ADR 0027: **an allowlist, never a bl
 
 **Overlap to settle.** ADR 0027 (milestone M55, not implemented) proposes a separate, unencrypted settings export with parts for appearance, saved commands, per-server desktops and servers. The `.davish` export of ADR 0041 is encrypted and carries servers and the settings allowlist. They describe the same job for different scopes; they should become one file and one set of rules. Open question 9.
 
+### 3.2 From local to an account, and back
+
+A person who already uses Davish has servers, settings and saved commands on this computer and **no account**. That is not a second kind of account; it is the normal state, and it must stay complete (section 1). Getting from there to a synced account must never ask the user to sign out of anything, to start over, or to lose something.
+
+**Principles**
+
+1. **The app stays open and usable.** Linking runs from **Settings → Account** (and from a card on the welcome page); the browser step of 4.3 happens beside the app, which keeps working. Canceling at any step changes nothing.
+2. **Nothing is written before the user has seen it.** The link ends in the same kind of preview as the `.davish` import: counts and names of what will be uploaded, added here, updated and left alone, with a "Show what will be sent" view (8.6).
+3. **Nothing is deleted.** Linking never removes a local server, setting or saved command, and there is **no option to replace this computer's data with the account's**. Where both sides hold the same record, the normal rule of 8.4 applies (the later edit wins and the other copy goes to history).
+4. **A backup comes first.** Before the first write to local data the client copies `servers.json` and `settings.json` to `*.bak-<time>` (the last three are kept), and Settings → Account has **Restore from backup**. A restore changes this computer only; what was already uploaded stays in the account and is merged again at the next sync.
+5. **Two accounts are never mixed by accident** (see "Another account" below).
+
+**The entry: create or link**
+
+The Account pane offers **Create account** and **Sign in**, both opening davish.app in the browser with the device code of 4.3 (the page offers e-mail and password, GitHub and Google, see 4.6). When the browser confirms, the app learns which case it is in from the server's answer to `GET /v1/keys` and a count of the account's records:
+
+| Account on the server | This computer | What happens |
+|---|---|---|
+| **new** (no key envelopes) | has data | Set the passphrase and recovery key (6.1), then upload everything. Nothing local changes. |
+| **new** | empty | Set the passphrase and recovery key; nothing to upload. |
+| **has data** | empty | Ask for the passphrase (6.2), pull everything. |
+| **has data** | has data | Ask for the passphrase, pull, and **show the merge preview** below. |
+
+**The merge preview** (both sides have data) lists, by record id:
+
+- *Only on this computer*: will be uploaded.
+- *Only in the account*: will be added here.
+- *On both, identical*: nothing to do.
+- *On both, different*: the later edit wins; the other copy goes to history. Each line says which side is newer.
+- *Probably the same server under two ids* (same host, user and port, different ids, typical when two computers each added the same server): the user chooses per pair **Join them** or **Keep both**. Nothing is joined without that answer.
+
+The only choices are **Merge** and **Not now** (keep this computer unlinked; nothing changes). There is deliberately no "use the account's data and drop mine".
+
+**Joining two ids.** The surviving id is the account's, since other computers know it. The client first **copies** every local thing keyed by the old id to the new one: the keychain entries (saved password and key passphrase), per-server settings such as `logs:<id>`, the desktop layout, and jump-host references in other servers. It deletes the old entries only after every copy succeeded. A failure at any step leaves both ids in place and reports it.
+
+**Order of operations, so a crash is safe.** The link is a short saga, persisted step by step in a local `link_state` file and resumable:
+
+1. keys (set up or unwrap), 2. pull, 3. preview and confirmation, 4. backup, 5. write the merged result locally, 6. push what is only here (with an `op_id`, so a retry is harmless), 7. mark the device linked and store the account id.
+
+Until step 5 the only change on this computer is the backup. After a crash, the next start offers to continue or to cancel.
+
+**Another account**
+
+The device remembers the id of the account it last synced with (`link_state.last_account`). If someone signs in as a different account, the records on this computer came from the first one, and the client **does not merge silently**: it names both accounts and asks whether to merge this computer's data into the new account (the same preview as above) or to keep this computer unlinked. This protects a shared computer from carrying one person's servers into another person's account, and protects a person who signs in with the wrong account from uploading everything into it.
+
+**Signing out** (and **Turn off sync**) stops all traffic, deletes the tokens and the cached vault key from the keychain, and **keeps every local server, setting and saved command** as ordinary local data. v1 never removes local data when signing out; a "remove everything that came from sync from this computer" option, for a computer that is being handed over, is a later feature and would follow the rules for destructive actions (list the servers and saved passwords it removes, name them, ask once).
+
+**Deleting the account** (section 10) is separate: it removes the account's data on the server and leaves this computer as it is.
+
 ## 4. Accounts and authentication
 
 ### 4.1 Login password
@@ -85,6 +134,21 @@ Session cookie, `HttpOnly`, `Secure`, `SameSite=Lax`, with CSRF protection on ev
 | forgot-password, per account and per IP | 3 per hour |
 | device code, per IP | 20 per hour |
 | sync push and pull, per device | 120 per minute |
+
+### 4.6 Sign in with GitHub or Google
+
+Both use OAuth 2.0 authorization code with PKCE, **on the website** (4.2); the app still gets its own tokens through the device flow of 4.3 and never sees a provider token. A provider only proves who someone is.
+
+- **Identity key.** An account is linked to a provider by the provider's stable subject id (`identities(user_id, provider, subject, email, email_verified)`), never by e-mail alone.
+- **Linking to an existing account** happens only when the provider reports the e-mail as **verified** and it equals the account's e-mail **and** the person proves they own the account (signs in to it, or clicks a code sent to that e-mail). Otherwise anyone who can create a provider account with someone else's e-mail could take over the Davish account. For GitHub only the primary, verified e-mail is used.
+- **Scopes** are the least that give an e-mail: `read:user user:email` for GitHub, `openid email` for Google. Provider tokens are discarded right after the one request that reads the profile.
+- An account made with a provider has **no login password** until the user sets one. **The passphrase is separate and still required for sync**: signing in with GitHub or Google never gives the ability to decrypt.
+- Losing access to the provider account is recoverable through the verified e-mail; losing the **passphrase and recovery key** is not (6.5).
+- Open question 10: whether to add other providers (Apple, Microsoft) later.
+
+### 4.7 E-mail
+
+E-mail is sent for verification, password reset, a new-device notice and a security notice (a refresh token reused, a password changed). Nothing else: no marketing, no tracking pixels. The sender domain needs SPF, DKIM and DMARC before the first public beta. Messages carry a one-time code or a link that expires (verification 24 hours, reset 30 minutes) and never contain a token that works without the page it opens. Sending goes through one provider behind a small interface, so Resend, SES or an SMTP relay can be swapped; a failing provider must not make registration or login fail in a way that leaks whether an e-mail exists (4.1).
 
 ## 5. Cryptography
 
@@ -287,7 +351,7 @@ GET    /v1/health
 GET    /v1/version                      min_client, current_api
 POST   /v1/auth/register | login | logout | refresh | verify-email | forgot-password
 POST   /v1/auth/device/code | /v1/auth/device/token
-GET    /v1/auth/oauth/github            (later: sign in with GitHub)
+GET    /v1/auth/oauth/github | google   and their /callback (4.6)
 GET    /v1/account       DELETE /v1/account
 GET    /v1/devices       DELETE /v1/devices/:id       POST /v1/devices/pair (v1.1)
 GET    /v1/keys          PUT /v1/keys
@@ -324,6 +388,8 @@ Limits stated plainly: a hostile server **can** deny service, withhold or roll b
 - **Conflict**: two clients editing one record offline; delete against edit; a stale epoch; an expired cursor; a retried push with the same `op_id`.
 - **Mock server** in the client repo first, so the client work does not wait for the backend.
 - **Property**: any push order of the same set of edits converges to the same final records on two clients.
+- **Linking** (3.2): a crash after each of the seven steps resumes or cancels with no loss; canceling at any step leaves local data and the backup untouched; **no link path ever removes a local record** (a test with local-only servers and saved passwords checks they are all still there); joining two ids copies the keychain entries before deleting the old ones and keeps both ids if a copy fails; signing in as a different account does not merge without the question; a restore from backup changes only this computer.
+- **OAuth** (4.6): an unverified provider e-mail never links to an existing account; the same e-mail with a different provider subject needs proof of the account first.
 - **Security contract** (section 9): a record that carries `ProxyTrust`, a command, a setting outside the allowlist or an invalid id is rejected or neutralised.
 
 ## 15. Open questions
@@ -337,3 +403,23 @@ Limits stated plainly: a hostile server **can** deny service, withhold or roll b
 7. **Padding buckets** (section 11): confirm the sizes and that the cost in bandwidth is acceptable.
 8. **Retention**: confirm 90 days of tombstones, 30 days and 20 versions of history.
 9. **One export, not two**: merge ADR 0027 (M55) into the `.davish` format of ADR 0041, or keep the unencrypted per-part export as a separate feature, and decide which record types the file carries.
+10. **More OAuth providers** (Apple, Microsoft) than GitHub and Google, and whether the first beta needs both.
+11. **Remove synced data on sign-out** for a computer that is being handed over (3.2): in v1 or later.
+12. **Prompting to link**: whether the welcome page card is enough, or the app should also suggest linking after the user has added some number of servers.
+
+## 16. Server configuration
+
+What `davish-api` needs from its environment; the repository ships a `.env.example` with these names and no values. Secrets come from environment variables or a secret manager and are never committed. **Staging and production use separate values everywhere**, including separate OAuth applications, so a test can never touch production data.
+
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | PostgreSQL connection. |
+| `PUBLIC_URL`, `WEB_URL` | The API's and the website's public origins; used for redirect URIs, cookies and links in e-mail. |
+| `SESSION_SECRET`, `TOKEN_PEPPER` | Keys for session cookies and for hashing tokens at rest. Rotatable. |
+| `MAIL_PROVIDER`, `MAIL_API_KEY`, `MAIL_FROM` | The e-mail provider (4.7) and the sender address. |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | The GitHub OAuth application; its callback is `${PUBLIC_URL}/v1/auth/oauth/github/callback`. |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | The Google OAuth client; callback `${PUBLIC_URL}/v1/auth/oauth/google/callback`. |
+| `RATE_LIMIT_*` | The limits of 4.5, so they can change without a release. |
+| `LOG_LEVEL` | Logging never records bodies, tokens or passwords (section 11). |
+
+Each provider is optional at start-up: with no GitHub or Google variables set, those buttons are not offered, so a developer can run the server with only a database and a mail sink (a local mailbox that writes to the log).
