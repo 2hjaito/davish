@@ -66,10 +66,11 @@ describe('previewOf', () => {
     expect(previewOf(file(PREVIEW_TEXT_MAX), null)).toBe('text')
     expect(previewOf(file(PREVIEW_TEXT_MAX + 1), null)).toBe('tooLarge')
   })
-  it('shows nothing for a folder, an empty file or a video', () => {
+  it('shows nothing for a folder, an empty file, a video or audio', () => {
     expect(previewOf({ dir: true, size: 4096 }, null)).toBe('none')
     expect(previewOf(file(0), null)).toBe('none')
     expect(previewOf(file(10), 'video')).toBe('none')
+    expect(previewOf(file(10), 'audio')).toBe('none')
   })
 })
 

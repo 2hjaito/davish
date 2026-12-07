@@ -2,6 +2,7 @@
 // the listing already holds, so opening the pane asks nothing of the server
 // (the owner's name is read from /etc/passwd over SFTP, as Permissions does).
 import type { Entry } from '../../lib/api/files'
+import type { MediaKind } from '../../lib/api/media'
 import { type Accounts, filesAccounts } from '../../lib/api/perm'
 
 /** The mode as ls writes it and in octal, with setuid, setgid and sticky when set. */
@@ -41,13 +42,10 @@ export type Preview = 'picture' | 'text' | 'tooLarge' | 'none'
 /**
  * What the pane may show of a selected row: a picture the Viewer opens, the
  * first lines of a small file, or nothing. Folders and empty files have no
- * preview; a video neither.
+ * preview; video and audio neither.
  */
-export function previewOf(
-  e: Pick<Entry, 'dir' | 'size'>,
-  media: 'picture' | 'video' | null,
-): Preview {
-  if (e.dir || e.size === 0 || media === 'video') return 'none'
+export function previewOf(e: Pick<Entry, 'dir' | 'size'>, media: MediaKind | null): Preview {
+  if (e.dir || e.size === 0 || media === 'video' || media === 'audio') return 'none'
   if (media === 'picture') return e.size <= PREVIEW_PICTURE_MAX ? 'picture' : 'tooLarge'
   return e.size <= PREVIEW_TEXT_MAX ? 'text' : 'tooLarge'
 }

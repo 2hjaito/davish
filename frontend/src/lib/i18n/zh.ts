@@ -1333,10 +1333,10 @@ const zh = {
         runs: ['用 SFTP 读取，写入临时文件后再重命名'],
       },
       viewer: {
-        does: '无需下载即可查看服务器上的图片并播放 MP4 视频。图片：PNG、JPEG、GIF、WebP、AVIF、BMP、ICO 和 SVG。视频能否播放取决于此系统的解码器。',
+        does: '无需下载即可查看服务器上的图片并播放视频和音频。图片：PNG、JPEG、GIF、WebP、AVIF、BMP、ICO 和 SVG。视频和音频能否播放取决于此系统能解码的格式；MP4（H.264）最稳妥。',
         actions: [
-          '在文件中双击图片或 MP4 视频时打开',
-          '浏览同一文件夹中的其他图片和视频',
+          '在文件中双击图片、视频或音频文件时打开',
+          '浏览同一文件夹中的其他图片、视频和音频',
           'Davish 锁定时暂停，解锁后回到同一秒',
         ],
         keys: ['← →：上一个 / 下一个文件', '空格：播放 / 暂停'],
@@ -2712,13 +2712,14 @@ const zh = {
   },
   viewer: {
     emptyTitle: '没有打开的文件',
-    emptyHint: '在文件中双击一张图片或一个 MP4 视频。',
+    emptyHint: '在文件中双击一张图片、一个视频或音频文件。',
     cannotShow: (name: string) =>
       `无法显示 ${name}：文件已不存在、无法读取，或不是此系统能显示的图片。`,
     cannotPlay: (name: string) =>
       `无法在此播放 ${name}：此系统没有该格式的解码器。请下载后在别处播放。`,
-    noVideoHere: (name: string) =>
-      `无法播放 ${name}：查看器暂不支持在 Linux 上播放视频。请下载后在别处播放。`,
+    cannotRead: (name: string) => `无法播放 ${name}：文件已不存在或无法读取。`,
+    noPlaybackHere: (name: string) =>
+      `无法播放 ${name}：查看器暂不支持在 Linux 上播放视频和音频。请下载后在别处播放。`,
     disconnected: '服务器未连接。重新连接后文件会重新显示。',
     prev: '上一个文件',
     next: '下一个文件',

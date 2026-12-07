@@ -1370,10 +1370,10 @@ const vi = {
         runs: ['SFTP để đọc, ghi file tạm rồi đổi tên'],
       },
       viewer: {
-        does: 'Xem ảnh và phát video MP4 trên server mà không cần tải về. Ảnh: PNG, JPEG, GIF, WebP, AVIF, BMP, ICO và SVG. Video có phát được hay không tùy bộ giải mã của hệ thống này.',
+        does: 'Xem ảnh và phát video, âm thanh trên server mà không cần tải về. Ảnh: PNG, JPEG, GIF, WebP, AVIF, BMP, ICO và SVG. Video và âm thanh phát được ở những định dạng mà hệ thống này giải mã được; MP4 (H.264) là chắc chắn nhất.',
         actions: [
-          'Mở khi bấm đúp vào một ảnh hoặc video MP4 trong Files',
-          'Xem lần lượt các ảnh và video khác trong cùng thư mục',
+          'Mở khi bấm đúp vào một ảnh, video hoặc file âm thanh trong Files',
+          'Xem lần lượt các ảnh, video và âm thanh khác trong cùng thư mục',
           'Tạm dừng khi Davish khóa và tiếp tục đúng giây đó sau khi mở khóa',
         ],
         keys: ['← →: file trước / file sau', 'Space: phát / tạm dừng'],
@@ -2789,13 +2789,14 @@ const vi = {
   },
   viewer: {
     emptyTitle: 'Chưa mở file nào',
-    emptyHint: 'Bấm đúp vào một ảnh hoặc video MP4 trong Files.',
+    emptyHint: 'Bấm đúp vào một ảnh, video hoặc file âm thanh trong Files.',
     cannotShow: (name: string) =>
       `Không hiển thị được ${name}: file không còn, không đọc được hoặc không phải ảnh mà hệ thống này vẽ được.`,
     cannotPlay: (name: string) =>
       `Không phát được ${name} ở đây: hệ thống này không có bộ giải mã cho định dạng của nó. Hãy tải về để phát ở nơi khác.`,
-    noVideoHere: (name: string) =>
-      `Không phát được ${name}: cửa sổ Xem ảnh chưa phát video trên Linux. Hãy tải về để phát ở nơi khác.`,
+    cannotRead: (name: string) => `Không phát được ${name}: file không còn hoặc không đọc được.`,
+    noPlaybackHere: (name: string) =>
+      `Không phát được ${name}: cửa sổ Xem ảnh chưa phát video và âm thanh trên Linux. Hãy tải về để phát ở nơi khác.`,
     disconnected: 'Server chưa được kết nối. File sẽ hiện lại khi kết nối lại.',
     prev: 'File trước',
     next: 'File sau',

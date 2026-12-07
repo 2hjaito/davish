@@ -1384,10 +1384,10 @@ const en = {
         runs: ['SFTP to read, write a temporary file, then rename it'],
       },
       viewer: {
-        does: 'Look at pictures and play MP4 videos on the server without downloading them. Pictures: PNG, JPEG, GIF, WebP, AVIF, BMP, ICO and SVG. Whether a video plays depends on the decoders this system has.',
+        does: 'Look at pictures and play video and audio on the server without downloading them. Pictures: PNG, JPEG, GIF, WebP, AVIF, BMP, ICO and SVG. Video and audio play in the formats this system can decode; MP4 (H.264) is the safest.',
         actions: [
-          'Opens when you double-click a picture or an MP4 video in Files',
-          'Goes through the other pictures and videos in the same folder',
+          'Opens when you double-click a picture, video or audio file in Files',
+          'Goes through the other pictures, video and audio in the same folder',
           'Pauses when Davish locks and comes back at the same second after unlocking',
         ],
         keys: ['← →: previous / next file', 'Space: play / pause'],
@@ -2809,13 +2809,14 @@ const en = {
   },
   viewer: {
     emptyTitle: 'No file open',
-    emptyHint: 'Double-click a picture or an MP4 video in Files.',
+    emptyHint: 'Double-click a picture, video or audio file in Files.',
     cannotShow: (name: string) =>
       `Cannot show ${name}: the file is gone, cannot be read, or is not a picture this system can draw.`,
     cannotPlay: (name: string) =>
       `Cannot play ${name} here: this system has no decoder for its format. Download it to play it elsewhere.`,
-    noVideoHere: (name: string) =>
-      `Cannot play ${name}: the Viewer does not play video on Linux yet. Download it to play it elsewhere.`,
+    cannotRead: (name: string) => `Cannot play ${name}: the file is gone or cannot be read.`,
+    noPlaybackHere: (name: string) =>
+      `Cannot play ${name}: the Viewer does not play video or audio on Linux yet. Download it to play it elsewhere.`,
     disconnected: 'The server is not connected. The file comes back when it reconnects.',
     prev: 'Previous file',
     next: 'Next file',
