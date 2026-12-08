@@ -1919,6 +1919,14 @@ const ko = {
       'Tabby의 config.yaml을 찾지 못했습니다. 직접 선택하세요(포터블 Tabby는 앱 옆의 data/에 둡니다).',
     tabbyEmpty: '이 파일에 SSH 프로필이 없습니다.',
     tabbyChooseTitle: 'Tabby의 config.yaml 선택',
+    tabFinalShell: 'FinalShell',
+    finalShellLead:
+      'FinalShell에 저장된 연결이며 폴더는 그룹이 됩니다. 읽기만 하며 비밀번호나 키는 읽지 않습니다.',
+    finalShellNotFound:
+      '찾지 못했습니다. FinalShell 데이터 폴더를 선택하세요(Windows에서는 설치 위치).',
+    finalShellEmpty: 'SSH 연결이 없습니다.',
+    finalShellChooseTitle: 'FinalShell 데이터 폴더 선택',
+    chooseFolder: '폴더 선택…',
     voltiusLead:
       'Voltius에서 내보낸 파일입니다(Settings → Import/Export → Export, JSON). 폴더는 그룹이 됩니다. 암호화하지 않은 내보내기에는 비밀번호와 키가 평문으로 들어 있습니다. 끝나면 삭제하거나 암호화해서 내보내세요.',
     voltiusNoFile: '선택한 내보내기 파일이 없습니다',

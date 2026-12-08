@@ -155,7 +155,7 @@ export async function importPutty(names: string[]): Promise<ServerInfo[]> {
   return (await App.ImportPuttySessions(names)).map(info)
 }
 
-/** What was left out of a Tabby profile or a Voltius connection (internal/appimport). */
+/** What was left out of a Tabby profile, a Voltius or a FinalShell connection (internal/appimport). */
 export type AppNote =
   | 'password'
   | 'keyInApp'
@@ -195,7 +195,7 @@ export interface AppSkipped {
 }
 
 export interface AppListing {
-  /** The file that was read; '' when Tabby's config was not found. */
+  /** The file or folder that was read; '' when Tabby's config or FinalShell's folder was not found. */
   path: string
   sessions: AppSession[]
   skipped: AppSkipped[]
@@ -231,6 +231,21 @@ export async function importVoltius(path: string, ids: string[]): Promise<Server
 
 /** Drops the export Go keeps between listing and importing. */
 export const voltiusForget = (): Promise<void> => App.VoltiusForget()
+
+/** FinalShell's data folder on this computer, '' when there is none. */
+export const finalShellDir = (): Promise<string> => App.FinalShellDir()
+
+/** Asks for FinalShell's data folder; '' when canceled. */
+export const pickFinalShellFolder = (title: string): Promise<string> =>
+  App.FinalShellPickFolder(title)
+
+/** The SSH connections in FinalShell's data folder; '' reads the one found on this computer. */
+export const listFinalShell = async (dir: string): Promise<AppListing> =>
+  (await App.FinalShellSessions(dir)) as AppListing
+
+export async function importFinalShell(dir: string, ids: string[]): Promise<ServerInfo[]> {
+  return (await App.ImportFinalShellSessions(dir, ids)).map(info)
+}
 
 export const deleteServer = (id: string): Promise<void> => App.DeleteServer(id)
 export const reorderServers = (ids: string[]): Promise<void> => App.ReorderServers(ids)

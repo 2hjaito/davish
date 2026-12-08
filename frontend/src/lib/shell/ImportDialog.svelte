@@ -1,6 +1,7 @@
 <script lang="ts">
   // Import servers from ~/.ssh/config, an Ansible inventory (INI), PuTTY's
-  // saved sessions, Tabby's config or a Voltius export. All are only read;
+  // saved sessions, Tabby's config, a Voltius export or FinalShell's data
+  // folder. All are only read;
   // nothing on any server is touched.
   import { untrack } from 'svelte'
   import { SvelteSet } from 'svelte/reactivity'
@@ -11,8 +12,11 @@
     listConfigHosts,
     listInventory,
     listPutty,
+    finalShellDir,
+    listFinalShell,
     listTabby,
     listVoltius,
+    pickFinalShellFolder,
     pickInventory,
     pickTabbyConfig,
     pickVoltiusExport,
@@ -28,13 +32,13 @@
   import { ui } from '../stores/ui.svelte'
   import Dialog from '../ui/Dialog.svelte'
   import AppSessionList from './AppSessionList.svelte'
-  import { mockTabby, mockVoltius } from './appimport'
+  import { mockFinalShell, mockTabby, mockVoltius } from './appimport'
   import { address, groupCounts, issueText, mockInventory, visibleHosts } from './inventory'
 
   const ISSUES_URL = 'https://github.com/2hjaito/davish/issues/new'
   const d = t.importDialog
 
-  type Source = 'ssh' | 'ansible' | 'putty' | 'tabby' | 'voltius'
+  type Source = 'ssh' | 'ansible' | 'putty' | 'tabby' | 'voltius' | 'finalshell'
   let source = $state<Source>('ssh')
 
   let hosts = $state<ConfigHost[] | null>(null)
@@ -81,6 +85,16 @@
   let passphraseError = $state('')
   const voltiusPicked = new SvelteSet<string>()
 
+  // The FinalShell tab: its data folder, found or chosen.
+  let finalShell = $state.raw<AppListing | null>(null)
+  /** The folder shown and listed; '' lists the one found on this computer. */
+  let finalShellPath = $state('')
+  let finalShellLoading = $state(false)
+  let finalShellError = $state('')
+  /** The tab was listed once; reopening the dialog lists it again. */
+  let finalShellRead = false
+  const finalShellPicked = new SvelteSet<string>()
+
   const shown = $derived(visibleHosts(inv?.hosts ?? [], group))
   const shownFree = $derived(shown.filter((h) => !h.exists))
   const counts = $derived(groupCounts(inv?.hosts ?? []))
@@ -94,8 +108,10 @@
     picked.clear()
     puttyPicked.clear()
     tabbyPicked.clear()
+    finalShellPicked.clear()
     untrack(() => invPath && void loadInventory(invPath))
     untrack(() => tabbyRead && void loadTabby(tabbyPath))
+    untrack(() => finalShellRead && void loadFinalShell(finalShellPath))
     if (hasRuntime)
       listPutty()
         .then((l) => (putty = l))
@@ -201,6 +217,45 @@
     }
   }
 
+  async function showFinalShell() {
+    source = 'finalshell'
+    error = ''
+    if (!finalShellRead) await loadFinalShell('')
+  }
+
+  async function chooseFinalShell() {
+    if (!hasRuntime) return
+    const p = await pickFinalShellFolder(d.finalShellChooseTitle).catch(() => '')
+    if (p) await loadFinalShell(p)
+  }
+
+  async function loadFinalShell(p: string) {
+    finalShellRead = true
+    // The browser preview has no FinalShell folder to read.
+    if (!hasRuntime) {
+      finalShell = mockFinalShell()
+      finalShellPath = finalShell.path
+      return
+    }
+    finalShellPath = p
+    finalShellLoading = true
+    finalShellError = ''
+    try {
+      const next = await listFinalShell(p)
+      finalShell = next
+      finalShellPath = next.path
+      keepFree(finalShellPicked, next)
+    } catch (err) {
+      finalShell = null
+      finalShellPicked.clear()
+      finalShellError = toUserError(err).message
+      // The folder found could not be read: still show which one it was.
+      if (!p) finalShellPath = await finalShellDir().catch(() => '')
+    } finally {
+      finalShellLoading = false
+    }
+  }
+
   function showVoltius() {
     source = 'voltius'
     error = ''
@@ -273,7 +328,7 @@
     ui.importDialog = false
   }
 
-  /** What is picked in a tab: names, or ids for Tabby and Voltius. */
+  /** What is picked in a tab: names, or ids for Tabby, Voltius and FinalShell. */
   function picksOf(s: Source): SvelteSet<string> {
     switch (s) {
       case 'ssh':
@@ -286,6 +341,8 @@
         return tabbyPicked
       case 'voltius':
         return voltiusPicked
+      case 'finalshell':
+        return finalShellPicked
     }
   }
 
@@ -309,11 +366,13 @@
               ? await servers.importTabby(tabby?.path ?? tabbyPath, [...want])
               : from === 'voltius'
                 ? await servers.importVoltius(voltiusPath, [...want])
-                : await servers.importInventory(invPath, [...want])
+                : from === 'finalshell'
+                  ? await servers.importFinalShell(finalShell?.path ?? finalShellPath, [...want])
+                  : await servers.importInventory(invPath, [...want])
       close()
       // Open the last imported host the user picked; its jump hosts came first.
-      // Tabby and Voltius are picked by id, not by name: their last one is it.
-      const byName = from !== 'tabby' && from !== 'voltius'
+      // Tabby, Voltius and FinalShell are picked by id, not by name: their last one is it.
+      const byName = from !== 'tabby' && from !== 'voltius' && from !== 'finalshell'
       const last = (byName ? added.findLast((s) => want.has(s.name)) : undefined) ?? added.at(-1)
       if (last) servers.select(last.id)
     } catch (err) {
@@ -366,6 +425,12 @@
     >
     <button type="button" role="radio" aria-checked={source === 'voltius'} onclick={showVoltius}
       >{d.tabVoltius}</button
+    >
+    <button
+      type="button"
+      role="radio"
+      aria-checked={source === 'finalshell'}
+      onclick={() => void showFinalShell()}>{d.tabFinalShell}</button
     >
   </div>
 
@@ -486,6 +551,28 @@
         <p class="muted">{d.tabbyEmpty}</p>
       {/if}
       <AppSessionList listing={tabby} picked={tabbyPicked} app="Tabby" />
+    {/if}
+  {:else if source === 'finalshell'}
+    <p class="lead">{d.finalShellLead}</p>
+    <div class="file">
+      <!-- Not "not found" while the first look for it runs. -->
+      <span class="path mono" title={finalShellPath}
+        >{finalShellPath || (finalShellLoading ? '…' : d.finalShellNotFound)}</span
+      >
+      <button
+        type="button"
+        class="btn"
+        disabled={!hasRuntime || finalShellLoading}
+        onclick={() => void chooseFinalShell()}>{d.chooseFolder}</button
+      >
+    </div>
+    {#if finalShellError}
+      <p class="error" role="alert">{finalShellError}</p>
+    {:else if finalShell}
+      {#if finalShell.path && finalShell.sessions.length === 0}
+        <p class="muted">{d.finalShellEmpty}</p>
+      {/if}
+      <AppSessionList listing={finalShell} picked={finalShellPicked} app="FinalShell" />
     {/if}
   {:else if source === 'voltius'}
     <p class="lead">{d.voltiusLead}</p>

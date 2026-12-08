@@ -11,6 +11,7 @@ import {diag} from '../models';
 import {disk} from '../models';
 import {fs} from '../models';
 import {docker} from '../models';
+import {appimport} from '../models';
 import {fleet} from '../models';
 import {git} from '../models';
 import {portable} from '../models';
@@ -28,7 +29,6 @@ import {security} from '../models';
 import {conn} from '../models';
 import {svc} from '../models';
 import {shortcut} from '../models';
-import {appimport} from '../models';
 import {transfer} from '../models';
 import {update} from '../models';
 
@@ -232,6 +232,12 @@ export function FilesStat(arg1:string,arg2:string):Promise<fs.Entry>;
 
 export function FilesWrite(arg1:string,arg2:string,arg3:Array<number>):Promise<fs.Entry>;
 
+export function FinalShellDir():Promise<string>;
+
+export function FinalShellPickFolder(arg1:string):Promise<string>;
+
+export function FinalShellSessions(arg1:string):Promise<appimport.Listing>;
+
 export function FleetCheck(arg1:string,arg2:number):Promise<fleet.Check>;
 
 export function FleetPlanUpdate(arg1:Array<string>):Promise<fleet.Update>;
@@ -273,6 +279,8 @@ export function GitStatus(arg1:string,arg2:string):Promise<git.Status>;
 export function ImportAnsibleHosts(arg1:string,arg2:Array<string>):Promise<Array<app.ServerView>>;
 
 export function ImportApply(arg1:string,arg2:string,arg3:string,arg4:string):Promise<portable.Plan>;
+
+export function ImportFinalShellSessions(arg1:string,arg2:Array<string>):Promise<Array<app.ServerView>>;
 
 export function ImportPickFile(arg1:string):Promise<string>;
 

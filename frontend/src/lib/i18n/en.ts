@@ -1913,6 +1913,14 @@ const en = {
       'Tabby’s config.yaml was not found: choose it (a portable Tabby keeps it in data/ next to the app).',
     tabbyEmpty: 'No SSH profiles in this file.',
     tabbyChooseTitle: 'Choose Tabby’s config.yaml',
+    tabFinalShell: 'FinalShell',
+    finalShellLead:
+      'Connections saved in FinalShell; folders become groups. Only read: no password or key is read.',
+    finalShellNotFound:
+      'Not found: choose FinalShell’s data folder (on Windows, where it is installed).',
+    finalShellEmpty: 'No SSH connections here.',
+    finalShellChooseTitle: 'Choose FinalShell’s data folder',
+    chooseFolder: 'Choose folder…',
     voltiusLead:
       'A file exported from Voltius (Settings → Import/Export → Export, JSON). Folders become groups. A plain export holds your passwords and keys in clear text: delete it when you are done, or export it encrypted.',
     voltiusNoFile: 'No export chosen',

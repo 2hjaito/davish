@@ -1921,6 +1921,13 @@ const ar = {
       'لم يُعثر على ملف config.yaml الخاص بـ Tabby: اختره بنفسك (تحتفظ نسخة Tabby المحمولة به في data/ بجوار التطبيق).',
     tabbyEmpty: 'لا توجد ملفات تعريف SSH في هذا الملف.',
     tabbyChooseTitle: 'اختيار ملف config.yaml الخاص بـ Tabby',
+    tabFinalShell: 'FinalShell',
+    finalShellLead:
+      'اتصالات FinalShell المحفوظة؛ المجلدات تصبح مجموعات. قراءة فقط: لا تُقرأ كلمات المرور أو المفاتيح.',
+    finalShellNotFound: 'لم يُعثر عليه: اختر مجلد بيانات FinalShell (على Windows مكان التثبيت).',
+    finalShellEmpty: 'لا توجد اتصالات SSH هنا.',
+    finalShellChooseTitle: 'اختر مجلد بيانات FinalShell',
+    chooseFolder: 'اختيار مجلد…',
     voltiusLead:
       'ملف مُصدَّر من Voltius (Settings → Import/Export → Export، JSON). تصبح المجلدات مجموعات. يحتوي التصدير غير المشفّر على كلمات المرور والمفاتيح كنص صريح: احذفه عند الانتهاء، أو صدّره مشفّرًا.',
     voltiusNoFile: 'لم يُحدَّد ملف تصدير',

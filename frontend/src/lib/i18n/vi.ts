@@ -1906,6 +1906,14 @@ const vi = {
       'Không thấy config.yaml của Tabby: hãy chọn file đó (Tabby bản portable để nó trong data/ cạnh ứng dụng).',
     tabbyEmpty: 'File này không có profile SSH nào.',
     tabbyChooseTitle: 'Chọn config.yaml của Tabby',
+    tabFinalShell: 'FinalShell',
+    finalShellLead:
+      'Kết nối lưu trong FinalShell; thư mục thành nhóm. Chỉ đọc: không đọc mật khẩu hay khóa.',
+    finalShellNotFound:
+      'Không thấy: hãy chọn thư mục dữ liệu của FinalShell (trên Windows là nơi cài).',
+    finalShellEmpty: 'Không có kết nối SSH nào.',
+    finalShellChooseTitle: 'Chọn thư mục dữ liệu của FinalShell',
+    chooseFolder: 'Chọn thư mục…',
     voltiusLead:
       'File xuất từ Voltius (Settings → Import/Export → Export, JSON). Thư mục thành group. Bản xuất thường chứa mật khẩu và khóa ở dạng văn bản thuần: xóa file khi xong, hoặc xuất bản có mã hóa.',
     voltiusNoFile: 'Chưa chọn file xuất',

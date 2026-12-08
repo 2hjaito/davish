@@ -402,6 +402,18 @@ export function FilesWrite(arg1, arg2, arg3) {
   return window['go']['app']['App']['FilesWrite'](arg1, arg2, arg3);
 }
 
+export function FinalShellDir() {
+  return window['go']['app']['App']['FinalShellDir']();
+}
+
+export function FinalShellPickFolder(arg1) {
+  return window['go']['app']['App']['FinalShellPickFolder'](arg1);
+}
+
+export function FinalShellSessions(arg1) {
+  return window['go']['app']['App']['FinalShellSessions'](arg1);
+}
+
 export function FleetCheck(arg1, arg2) {
   return window['go']['app']['App']['FleetCheck'](arg1, arg2);
 }
@@ -484,6 +496,10 @@ export function ImportAnsibleHosts(arg1, arg2) {
 
 export function ImportApply(arg1, arg2, arg3, arg4) {
   return window['go']['app']['App']['ImportApply'](arg1, arg2, arg3, arg4);
+}
+
+export function ImportFinalShellSessions(arg1, arg2) {
+  return window['go']['app']['App']['ImportFinalShellSessions'](arg1, arg2);
 }
 
 export function ImportPickFile(arg1) {

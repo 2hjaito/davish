@@ -1953,6 +1953,14 @@ const es = {
       'No se encontró el config.yaml de Tabby: elígelo (un Tabby portátil lo guarda en data/, junto a la aplicación).',
     tabbyEmpty: 'No hay perfiles SSH en este archivo.',
     tabbyChooseTitle: 'Elige el config.yaml de Tabby',
+    tabFinalShell: 'FinalShell',
+    finalShellLead:
+      'Conexiones guardadas en FinalShell; las carpetas pasan a ser grupos. Solo lectura: no se lee ninguna contraseña ni clave.',
+    finalShellNotFound:
+      'No encontrado: elige la carpeta de datos de FinalShell (en Windows, donde está instalado).',
+    finalShellEmpty: 'No hay conexiones SSH aquí.',
+    finalShellChooseTitle: 'Elige la carpeta de datos de FinalShell',
+    chooseFolder: 'Elegir carpeta…',
     voltiusLead:
       'Un archivo exportado desde Voltius (Settings → Import/Export → Export, JSON). Las carpetas se convierten en grupos. Una exportación sin cifrar guarda tus contraseñas y claves en texto claro: bórrala cuando termines, o expórtala cifrada.',
     voltiusNoFile: 'No se ha elegido ninguna exportación',

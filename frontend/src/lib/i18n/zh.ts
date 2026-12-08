@@ -1850,6 +1850,12 @@ const zh = {
       '找不到 Tabby 的 config.yaml：请手动选择（便携版 Tabby 会把它放在应用旁的 data/ 中）。',
     tabbyEmpty: '此文件中没有 SSH 配置。',
     tabbyChooseTitle: '选择 Tabby 的 config.yaml',
+    tabFinalShell: 'FinalShell',
+    finalShellLead: 'FinalShell 中保存的连接，文件夹变为分组。只读取：不读取任何密码或密钥。',
+    finalShellNotFound: '未找到：请选择 FinalShell 的数据文件夹（Windows 上为安装目录）。',
+    finalShellEmpty: '这里没有 SSH 连接。',
+    finalShellChooseTitle: '选择 FinalShell 的数据文件夹',
+    chooseFolder: '选择文件夹…',
     voltiusLead:
       '从 Voltius 导出的文件（Settings → Import/Export → Export，JSON）。文件夹会成为分组。普通导出以明文保存密码和密钥：用完请删除，或改用加密导出。',
     voltiusNoFile: '尚未选择导出文件',
