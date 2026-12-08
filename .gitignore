@@ -86,18 +86,16 @@ desktop.ini
 CLAUDE.local.md
 .claude/
 
-# ---------- Kept private: project plans and agent instructions ----------
+# ---------- Kept private: project plans (CLAUDE.md is public; personal notes go in CLAUDE.local.md) ----------
 /.claude/docs/
-/CLAUDE.md
 
 # Daily review state and reports (.claude/AGENT_REVIEW.md)
 /.review/
 
-# Landing page build (site/, ADR 0025)
+# site/ moved to daeviz/davish-web; what an old checkout built there stays ignored
 site/dist/
 site/src/generated/
 site/.astro/
-# Blog posts fetched from daeviz/blog-davish at build (ADR 0036)
 site/.blog
 
 promo

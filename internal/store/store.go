@@ -17,6 +17,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"time"
 	"unicode"
 	"unicode/utf8"
 
@@ -75,6 +76,12 @@ type Server struct {
 	// it when the server connects (SetDistro); Save never takes it from the
 	// caller, so editing a server keeps it.
 	Distro string `json:"distro,omitempty"`
+	// UpdatedAt (RFC 3339, UTC) and Version say when and how often the user
+	// changed this server. Save sets them; an import keeps the ones it
+	// carries. They let a merge tell which copy of a server is newer
+	// (ADR 0041). Servers saved before they existed have neither.
+	UpdatedAt string `json:"updatedAt,omitempty"`
+	Version   int    `json:"version,omitempty"`
 }
 
 // file is the on-disk layout of servers.json. Slice order is display order.
@@ -180,6 +187,12 @@ func proxyTrust(old *Server, srv Server, typed bool) string {
 	return ""
 }
 
+// stamp is the UpdatedAt and Version of a server saved now, after one that
+// had version prev.
+func stamp(prev int) (string, int) {
+	return time.Now().UTC().Format(time.RFC3339), prev + 1
+}
+
 // SaveWith is Save with where it comes from; see SaveOptions.
 func (s *Store) SaveWith(ctx context.Context, srv Server, opts SaveOptions) (Server, error) {
 	if err := ctx.Err(); err != nil {
@@ -201,6 +214,7 @@ func (s *Store) SaveWith(ctx context.Context, srv Server, opts SaveOptions) (Ser
 			return Server{}, err
 		}
 		srv.ProxyTrust = proxyTrust(nil, srv, opts.ProxyTyped)
+		srv.UpdatedAt, srv.Version = stamp(0)
 		f.Servers = append(f.Servers, srv)
 	} else {
 		i := slices.IndexFunc(f.Servers, func(x Server) bool { return x.ID == srv.ID })
@@ -209,6 +223,7 @@ func (s *Store) SaveWith(ctx context.Context, srv Server, opts SaveOptions) (Ser
 		}
 		srv.Distro = f.Servers[i].Distro
 		srv.ProxyTrust = proxyTrust(&f.Servers[i], srv, opts.ProxyTyped)
+		srv.UpdatedAt, srv.Version = stamp(f.Servers[i].Version)
 		f.Servers[i] = srv
 	}
 	if err := s.write(f); err != nil {

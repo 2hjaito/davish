@@ -36,6 +36,7 @@
 - **自动更新。** 有新版本时会显示更新内容，可选择更新、稍后或跳过此版本；Davish 自动下载、校验签名并重启到新版本，无需重新安装。
 - **简体中文、英文、越南文、西班牙文、德文、韩文或法文界面。** 在设置中选择语言；首次启动时跟随系统语言。中文翻译刚刚加入，欢迎在 [Issues](https://github.com/2hjaito/davish/issues) 中指出不通顺的地方。
 - **直接使用你的 `~/.ssh/config` 和 Ansible inventory。** 一次导入其中的主机，包括密钥、`ProxyJump` 和 `ProxyCommand`，也可以一次导入整个 Ansible 分组；Davish 只读取这些文件。堡垒机后面的服务器会经由堡垒机连接，每一跳都单独校验主机密钥，整条链路断开后会自动重连。
+- **带着你的配置走。** 把服务器、分组和标签导出到一个用口令加密的文件，再导入另一台电脑，无需账号，也无需中间服务器。导入会先精确列出将添加、更新或删除的内容，确认后才会改动；密码和私钥绝不会写入文件。
 
 ## 功能
 
@@ -70,6 +71,7 @@
 - [安全](FEATURES.md#security)：按小时和按 IP 统计的失败登录、被尝试的用户、当前会话、ufw、fail2ban
 - [SSH 密钥](FEATURES.md#ssh-keys)：authorized_keys、部署密钥、本机密钥
 - [~/.ssh/config、Ansible 与 ProxyJump](FEATURES.md#sshconfig-ansible-and-proxyjump)：从 ssh config、INI inventory、PuTTY、Tabby 或 Voltius 导入主机，经由堡垒机连接
+- [导出与导入配置](FEATURES.md#export-and-import-your-setup)：把服务器、分组和标签放进一个加密的 `.davish` 文件，改动前先预览
 
 **桌面**
 

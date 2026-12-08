@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { isPicture } from './media'
+import { isMedia, mediaKind } from './media'
 
-describe('isPicture', () => {
+describe('mediaKind', () => {
   it('knows the picture types every webview shows, in any case', () => {
     for (const p of [
       '/a/B.JPG',
@@ -14,10 +14,36 @@ describe('isPicture', () => {
       '/x.ico',
       '/x.svg',
     ])
-      expect(isPicture(p), p).toBe(true)
+      expect(mediaKind(p), p).toBe('picture')
   })
-  it('leaves out video, audio, HEIC and files without an extension', () => {
-    for (const p of ['/x.mp4', '/x.mp3', '/x.heic', '/x.txt', '/noext', '/dir.png/file', '/.png'])
-      expect(isPicture(p), p).toBe(false)
+  it('knows MP4 video, as internal/media does', () => {
+    for (const p of ['/v.mp4', '/V.MP4']) expect(mediaKind(p), p).toBe('video')
+  })
+  it('leaves out HEIC, other video, audio, other files and files without an extension', () => {
+    for (const p of [
+      '/x.heic',
+      '/x.avi',
+      '/v.m4v',
+      '/v.mov',
+      '/v.webm',
+      '/v.mkv',
+      '/a.mp3',
+      '/a.flac',
+      '/x.txt',
+      '/noext',
+      '/dir.png/file',
+      '/.png',
+      '/.mp4',
+    ])
+      expect(mediaKind(p), p).toBeNull()
+  })
+})
+
+describe('isMedia', () => {
+  it('is true for anything the Viewer opens', () => {
+    expect(isMedia('/x.png')).toBe(true)
+    expect(isMedia('/x.mp4')).toBe(true)
+    expect(isMedia('/x.flac')).toBe(false)
+    expect(isMedia('/x.txt')).toBe(false)
   })
 })

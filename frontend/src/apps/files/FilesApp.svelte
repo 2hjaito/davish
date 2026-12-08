@@ -33,7 +33,8 @@
   } from '../../lib/api/transfer'
   import { formatPct } from '../../lib/format'
   import { t } from '../../lib/i18n'
-  import { hasPrimaryModifier, shortcut } from '../../lib/shell/platform'
+  import { titled } from '../../lib/keys/bindings.svelte'
+  import { useCommands } from '../../lib/keys/handlers.svelte'
   import { load, save } from '../../lib/stores/persist'
   import { notifications } from '../../lib/stores/notifications.svelte'
   import { servers } from '../../lib/stores/servers.svelte'
@@ -49,11 +50,11 @@
     openFilesAt,
     openTransfers,
   } from '../../lib/wm/intents.svelte'
-  import { isPicture } from '../../lib/api/media'
+  import { isMedia } from '../../lib/api/media'
   import { openFileInViewer } from '../viewer/requests.svelte'
   import TitleBar from '../../lib/wm/TitleBar.svelte'
   import type { AppProps } from '../types'
-  import { actionForKey } from './actions'
+  import type { ActionId } from './actions'
   import CopyToDialog from './CopyToDialog.svelte'
   import FileActions from './FileActions.svelte'
   import FileList from './FileList.svelte'
@@ -72,6 +73,7 @@
   } from './listing'
   import { cameFrom, type FolderView, lastDir, rememberDir } from './memory'
   import { mockHome, mockIsDir, mockList } from './mockFs'
+  import { folderOpensAt, insideAny, listUnder, rootListing, type SudoIO } from './rootTrees'
   import { contentAllowed, mockSearch, modeOf, type Scope, SCOPES, searchToken } from './search'
   import SearchResults from './SearchResults.svelte'
   import { type DropTarget, dropTargetAt, homes } from './remotes.svelte'
@@ -98,8 +100,14 @@
   let error = $state('')
   /** The folder whose listing was refused: sudo may be able to list it. */
   let denied = $state<string | null>(null)
-  /** The folder listed through sudo, which reloads keep listing that way. */
-  let rootView = $state<string | null>(null)
+  /**
+   * The folders confirmed through "List as root" in this window; inside
+   * them a refused folder lists as root without asking again. Not reactive:
+   * only read when listing.
+   */
+  const trees: string[] = []
+  /** Whether the folder on screen was listed as root: its links open where they point. */
+  let listedAsRoot = false
   /** Listing through sudo waits for the user to see the command. */
   let rootAsk = $state.raw<{ dir: string; plan: RootReadPlan } | null>(null)
   let query = $state('')
@@ -248,20 +256,31 @@
   /**
    * Lists path and shows it; false when it could not be listed. quiet keeps
    * a failure off screen, for guesses like the last folder of a past run.
+   * ask is false for a reload nobody asked for: it never opens the sudo
+   * password prompt.
    */
-  async function show(path: string, quiet = false, preloaded?: Entry[]): Promise<boolean> {
+  async function show(
+    path: string,
+    quiet = false,
+    preloaded?: Entry[],
+    ask = true,
+  ): Promise<boolean> {
     const id = win.serverID
     const mine = ++seq
     loading = true
-    const viaSudo = preloaded !== undefined || (rootView === path && path === cwd)
+    let asRoot = preloaded !== undefined
     try {
       const entries =
         preloaded ??
         (!hasRuntime
           ? mockList(path)
-          : viaSudo
-            ? await filesListAsRoot(id, path)
-            : await filesList(id, path))
+          : await listUnder(path, trees, {
+              list: (dir) => filesList(id, dir),
+              listAsRoot: (dir) => {
+                asRoot = true
+                return rootListing(sudoIO(id), ask)(dir)
+              },
+            }))
       if (mine !== seq) return false
       const from = cwd
       const arriving = path !== from
@@ -277,10 +296,10 @@
       if (selected !== null && !entries.some((e) => e.path === selected)) selected = null
       cwd = path
       listing = entries
+      listedAsRoot = asRoot
       fetchedAt = new Date()
       error = ''
       denied = null
-      rootView = viaSudo ? path : null
       rememberDir(id, path)
       if (arriving) {
         await tick()
@@ -322,12 +341,13 @@
     await show(home)
   }
 
-  function reload() {
+  /** ask is false when nobody asked (the server came back, an upload landed). */
+  function reload(ask = true) {
     if (cwd === null) void start()
     else if (asked) {
       void go(asked)
       asked = null
-    } else void show(cwd)
+    } else void show(cwd, false, undefined, ask)
   }
 
   /** After a change on the server: list again, then select path if given. */
@@ -343,26 +363,6 @@
     flash = text
     clearTimeout(flashTimer)
     flashTimer = setTimeout(() => (flash = ''), 2500)
-  }
-
-  /** Shortcuts for the drag menu's actions; false when the key is not one. */
-  function actionKey(e: KeyboardEvent): boolean {
-    // Typing in the search box or a dialog never touches files.
-    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)
-      return false
-    const id = actionForKey({
-      key: e.key,
-      code: e.code,
-      primary: hasPrimaryModifier(e),
-      shift: e.shiftKey,
-      alt: e.altKey,
-    })
-    if (!id || !connected) return false
-    const entry = listing.find((x) => x.path === selected) ?? null
-    if (!entry && id !== 'terminal') return false
-    e.preventDefault()
-    actions?.act(id, entry)
-    return true
   }
 
   // Another window asked to show a folder here (a sidebar entry of another
@@ -381,14 +381,14 @@
 
   // Load on open and again whenever the server comes back.
   $effect(() => {
-    if (connected) untrack(reload)
+    if (connected) untrack(() => reload(false))
   })
 
   // Uploads that finish in the folder on screen show up without a refresh.
   let seen: number | undefined
   $effect(() => {
     const n = cwd === null ? undefined : transfers.landed[landingKey(win.serverID, cwd)]
-    if (n !== undefined && seen !== undefined && n !== seen) untrack(reload)
+    if (n !== undefined && seen !== undefined && n !== seen) untrack(() => reload(false))
     seen = n
   })
 
@@ -571,40 +571,62 @@
     }
   }
 
-  /** Pictures open in the Viewer, everything else in the Editor. */
+  /** Pictures and video open in the Viewer, everything else in the Editor. */
   function openFile(path: string) {
-    if (isPicture(path)) openFileInViewer(win.serverID, path)
+    if (isMedia(path)) openFileInViewer(win.serverID, path)
     else openFileInEditor(win.serverID, path)
   }
 
   function openEntry(e: Entry) {
-    if (e.dir) void go(e.path)
+    if (e.dir) void go(folderOpensAt(e, listedAsRoot))
     else openFile(e.path)
   }
 
-  /** "Open with sudo": shows the command first; nothing runs before. */
-  async function askRootOpen(e: Pick<Entry, 'dir' | 'path'>) {
+  /**
+   * "Open with sudo": shows the command first; nothing runs before. A
+   * folder inside one already confirmed in this window opens at once. A
+   * link opens where it points, as root lists no link.
+   */
+  async function askRootOpen(e: Pick<Entry, 'dir' | 'path' | 'kind' | 'target'>) {
     if (!e.dir) {
       openFileInEditor(win.serverID, e.path, undefined, true)
       return
     }
+    const dir = folderOpensAt(e, true)
+    if (insideAny(dir, trees)) {
+      await openAsRoot(dir)
+      return
+    }
     try {
-      rootAsk = { dir: e.path, plan: await filesPlanListAsRoot(e.path) }
+      rootAsk = { dir, plan: await filesPlanListAsRoot(dir) }
     } catch (err) {
       error = toUserError(err).message
     }
   }
 
-  async function confirmRootList() {
+  function confirmRootList() {
     const ask = rootAsk
     rootAsk = null
-    if (!ask) return
+    if (ask) void openAsRoot(ask.dir)
+  }
+
+  /** Listing as root on serverID, through the one sudo password prompt. */
+  function sudoIO(serverID: string): SudoIO {
+    return {
+      command: async (dir) => (await filesPlanListAsRoot(dir)).sudo,
+      list: (dir) => filesListAsRoot(serverID, dir),
+      withSudo: (command, act) => withSudo(serverID, command, act),
+    }
+  }
+
+  /** Lists dir as root and shows it; folders below it then list as root without asking. */
+  async function openAsRoot(dir: string) {
     const from = cwd
     try {
-      let entries: Entry[] | null = null
-      const run = async () => void (entries = await filesListAsRoot(win.serverID, ask.dir))
-      if (!(await withSudo(win.serverID, ask.plan.sudo, run))) return
-      if (entries && (await show(ask.dir, false, entries)) && from !== null && from !== ask.dir) {
+      const entries = await rootListing(sudoIO(win.serverID), true)(dir)
+      if (!entries) return
+      if (!insideAny(dir, trees)) trees.push(dir)
+      if ((await show(dir, false, entries)) && from !== null && from !== dir) {
         back.push(from)
         forward = []
       }
@@ -615,40 +637,6 @@
 
   function sortBy(key: SortKey) {
     order = nextOrder(order, key)
-  }
-
-  function onkeydown(e: KeyboardEvent) {
-    if (actionKey(e)) return
-    // ⌘⌥S: copy the selection to another server, as dragging it there does.
-    if (hasPrimaryModifier(e) && e.altKey && !e.shiftKey && e.code === 'KeyS') {
-      const entry = listing.find((x) => x.path === selected)
-      if (entry && connected) {
-        e.preventDefault()
-        copying = entry
-      }
-      return
-    }
-    // ⌘⌥L like Safari's downloads; code, since Option changes e.key on macOS.
-    if (hasPrimaryModifier(e) && e.altKey && !e.shiftKey && e.code === 'KeyL') {
-      e.preventDefault()
-      openTransfers(win.serverID)
-      return
-    }
-    if (!hasPrimaryModifier(e) || e.altKey) return
-    const actions: Record<string, () => void> = e.shiftKey
-      ? { u: () => void pickAndUpload(true) }
-      : {
-          ArrowUp: () => cwd !== null && void go(parentPath(cwd)),
-          '[': () => void goBack(),
-          ']': () => void goForward(),
-          f: () => search?.focus(),
-          u: () => void pickAndUpload(false),
-          d: () => void download(),
-        }
-    const action = actions[e.key.toLowerCase()] ?? actions[e.key]
-    if (!action) return
-    e.preventDefault()
-    action()
   }
 
   /**
@@ -686,23 +674,56 @@
     () => [
       {
         label: t.files.newFile,
+        command: 'files.newFile',
         run: () => actions?.create('file'),
         disabled: !connected || cwd === null,
       },
       {
         label: t.files.newFolder,
+        command: 'files.newFolder',
         run: () => actions?.create('folder'),
-        combo: 'shift+N',
         disabled: !connected || cwd === null,
       },
     ],
     () => void reload(),
   )
+
+  const selectedEntry = () => listing.find((x) => x.path === selected) ?? null
+  /** An item action on the selected entry, as the drag menu runs it. */
+  const onEntry = (id: ActionId) => ({
+    run: () => actions?.act(id, selectedEntry()),
+    when: () => connected && selectedEntry() !== null,
+  })
+
+  useCommands({
+    'files.back': () => void goBack(),
+    'files.forward': () => void goForward(),
+    'files.up': { run: () => cwd !== null && void go(parentPath(cwd)), when: () => cwd !== null },
+    'files.search': () => search?.focus(),
+    'files.upload': () => void pickAndUpload(false),
+    'files.uploadFolder': () => void pickAndUpload(true),
+    'files.download': () => void download(),
+    'files.transfers': () => openTransfers(win.serverID),
+    'files.copyToServer': {
+      run: () => {
+        copying = selectedEntry()
+      },
+      when: () => connected && selectedEntry() !== null,
+    },
+    'files.rename': onEntry('rename'),
+    'files.delete': onEntry('delete'),
+    'files.copyPath': onEntry('copyPath'),
+    'files.compress': onEntry('compress'),
+    'files.addToDesktop': onEntry('desktop'),
+    // Works with nothing selected: it opens in the folder on screen.
+    'files.openTerminal': {
+      run: () => actions?.act('terminal', selectedEntry()),
+      when: () => connected,
+    },
+  })
 </script>
 
-<!-- Shortcuts for the whole window; every one also has a button. -->
-<!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="files" {onkeydown} bind:this={root}>
+<div class="files" bind:this={root}>
   <nav class="sidebar" aria-label={t.files.places}>
     <TitleBar bare />
     <div class="places">
@@ -755,7 +776,7 @@
       <div class="nav">
         <button
           aria-label={t.files.back}
-          title="{t.files.back} ({shortcut('[')})"
+          title={titled(t.files.back, 'files.back')}
           disabled={back.length === 0}
           onclick={() => void goBack()}
         >
@@ -763,7 +784,7 @@
         </button>
         <button
           aria-label={t.files.forward}
-          title="{t.files.forward} ({shortcut(']')})"
+          title={titled(t.files.forward, 'files.forward')}
           disabled={forward.length === 0}
           onclick={() => void goForward()}
         >
@@ -771,7 +792,7 @@
         </button>
         <button
           aria-label={t.files.up}
-          title="{t.files.up} ({shortcut('↑')})"
+          title={titled(t.files.up, 'files.up')}
           disabled={cwd === null || cwd === '/'}
           onclick={() => cwd !== null && void go(parentPath(cwd))}
         >
@@ -782,7 +803,10 @@
       <button
         class="tool"
         aria-label={t.files.upload}
-        title="{t.files.upload} ({shortcut('U')}) · {t.files.uploadFolder} ({shortcut('⇧U')})"
+        title="{titled(t.files.upload, 'files.upload')} · {titled(
+          t.files.uploadFolder,
+          'files.uploadFolder',
+        )}"
         disabled={!canTransfer}
         onclick={(e) => void pickAndUpload(e.altKey)}
       >
@@ -791,7 +815,7 @@
       <button
         class="tool"
         aria-label={t.files.download}
-        title="{t.files.download} ({shortcut('D')})"
+        title={titled(t.files.download, 'files.download')}
         disabled={!canTransfer || selected === null}
         onclick={() => void download()}
       >
@@ -802,7 +826,7 @@
         aria-label={t.files.refresh}
         title={t.files.refresh}
         disabled={!connected || loading}
-        onclick={reload}
+        onclick={() => reload()}
       >
         <Icon name="refresh" size={14} strokeWidth={2.2} />
       </button>
@@ -849,11 +873,11 @@
         <Icon name="warning" size={14} strokeWidth={2.2} />
         <span>{error}</span>
         {#if denied !== null}
-          <button onclick={() => void askRootOpen({ dir: true, path: denied ?? '' })}
+          <button onclick={() => void askRootOpen({ dir: true, path: denied ?? '', kind: 'dir' })}
             >{t.files.openWithSudo}</button
           >
         {/if}
-        <button onclick={reload}>{t.files.retry}</button>
+        <button onclick={() => reload()}>{t.files.retry}</button>
       </div>
     {/if}
 
@@ -922,7 +946,7 @@
       {:else if busy.count > 0}
         <button
           class="count busy"
-          title="{t.transfers.open} ({shortcut('⌥L')})"
+          title={titled(t.transfers.open, 'files.transfers')}
           onclick={() => openTransfers(win.serverID)}
           >{t.files.transferring(busy.count, formatPct(busy.fraction * 100))}</button
         >
@@ -940,7 +964,7 @@
   action={t.files.rootListAction}
   tone="primary"
   onclose={() => (rootAsk = null)}
-  onconfirm={() => void confirmRootList()}
+  onconfirm={confirmRootList}
 />
 
 <FileActions

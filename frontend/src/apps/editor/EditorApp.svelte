@@ -19,6 +19,7 @@
   } from '../../lib/api/files'
   import { hasRuntime } from '../../lib/api/runtime'
   import { t } from '../../lib/i18n'
+  import { useCommands } from '../../lib/keys/handlers.svelte'
   import { servers } from '../../lib/stores/servers.svelte'
   import ConfirmCommand from '../../lib/ui/ConfirmCommand.svelte'
   import Dialog from '../../lib/ui/Dialog.svelte'
@@ -347,6 +348,17 @@
     if (activeId === id) activeId = tabs[Math.min(i, tabs.length - 1)]?.id ?? null
   }
 
+  // Save and Find act on the open tab. CodeEditor's key handler runs them
+  // from inside CodeMirror, Desktop's dispatcher from the rest of the window.
+  const onActive = (run: (tab: Tab) => void) => ({
+    run: () => active && run(active),
+    when: () => active !== undefined,
+  })
+  useCommands({
+    'editor.save': onActive((tab) => void save(tab)),
+    'editor.find': onActive((tab) => views[tab.id]?.find()),
+  })
+
   // Files asked for before this window existed, then any asked for later.
   for (const req of untrack(() => editorRequests.take(win.serverID))) open(req)
   $effect(() => {
@@ -431,7 +443,6 @@
                 tab.notice = undefined
               }
             }}
-            onsave={() => void save(tab)}
           />
         {/key}
       {/if}

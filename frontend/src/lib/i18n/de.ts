@@ -39,8 +39,11 @@ const de = {
     ],
     add: 'Server über SSH hinzufügen…',
     import: 'oder aus ~/.ssh/config oder Ansible importieren',
-    foot: (mod: string) =>
-      `Füge so viele Server hinzu, wie du möchtest; jeder ist ein eigener Arbeitsbereich (${mod}1…${mod}9). ${mod}K öffnet Spotlight, um Apps, Dienste, Container und Ordner zu finden.`,
+    foot: (servers: string, spotlight: string) =>
+      `Füge so viele Server hinzu, wie du möchtest; jeder ist ein eigener Arbeitsbereich${servers && ` (${servers})`}. ` +
+      (spotlight
+        ? `${spotlight} öffnet Spotlight, um Apps, Dienste, Container und Ordner zu finden.`
+        : 'Spotlight findet Apps, Dienste, Container und Ordner.'),
   },
   widgets: {
     disk: {
@@ -986,7 +989,7 @@ const de = {
     ram: 'RAM',
     disk: 'Datenträger',
     network: 'Netzwerk',
-    search: (key: string) => `Suchen (${key})`,
+    search: (key: string) => (key ? `Suchen (${key})` : 'Suchen'),
     notifications: (n: number) =>
       n > 0
         ? `Benachrichtigungen: ${n} ${n === 1 ? 'Warnung' : 'Warnungen'}`
@@ -1045,6 +1048,8 @@ const de = {
   menu: {
     addServer: 'Server hinzufügen…',
     importServers: 'Aus ~/.ssh/config oder Ansible importieren…',
+    exportSetup: 'Einrichtung in verschlüsselte Datei exportieren…',
+    importSetup: 'Einrichtung aus verschlüsselter Datei importieren…',
     connect: (name: string) => `${name} verbinden`,
     disconnect: (name: string) => `${name} trennen`,
     newTerminal: 'Neues Terminal',
@@ -1068,6 +1073,64 @@ const de = {
     appHelp: (app: string) => `Hilfe zu ${app}`,
     about: 'Über Davish',
     changelog: 'Version und Änderungen',
+  },
+  keyboard: {
+    labels: {
+      toggleConnection: 'Server verbinden oder trennen',
+      go: (app: string) => `${app} öffnen`,
+      selectServer: (n: number) => `Zu Server ${n} wechseln`,
+      newServerTab: 'Neuer Tab auf dem Server',
+      copyToServer: 'Auf einen anderen Server kopieren',
+    },
+    search: 'Befehle suchen',
+    byKeys: 'Durch Drücken der Tasten suchen',
+    pressKeys: 'Tasten drücken…',
+    noMatch: 'Keine Befehle gefunden',
+    global: 'Global',
+    terminalNote:
+      'Beim Tippen im Terminal wirken nur die Kürzel des Terminals; andere Tasten gehen an die Shell.',
+    editorNote: 'Im Editor kann der Editor diese Tasten selbst verwenden.',
+    change: (command: string) => `Tasten für ${command} ändern`,
+    unbound: 'Keine Tasten',
+    record: 'Neue Tasten drücken…',
+    cancel: 'Abbrechen',
+    remove: 'Entfernen',
+    alsoUsedBy: (command: string) =>
+      `Auch belegt von ${command}. Behältst du sie hier, verliert ${command} sie.`,
+    takesPlaceOf: (command: string, app: string) => `Ersetzt ${command} in ${app}`,
+    givesWay: (command: string, app: string) =>
+      `In ${app} führen diese Tasten stattdessen ${command} aus`,
+    changed: 'Geändert',
+    reset: 'Auf Standard zurücksetzen',
+    resetAll: 'Alle zurücksetzen',
+    resetAllTitle: 'Alle Tastenkürzel zurücksetzen?',
+    resetAllBody:
+      'Jeder Befehl erhält wieder seine Standardtasten, und keybindings.json wird geleert, auch von Hand geschriebene Einträge.',
+    show: 'keybindings.json zeigen',
+    appOnly: 'Nur in der Davish-App',
+    syntax: (line: number, column: number) =>
+      `keybindings.json hat einen Fehler in Zeile ${line}, Spalte ${column}`,
+    syntaxHint:
+      'Bis er behoben ist, bleiben die zuletzt funktionierenden Kürzel aktiv und lassen sich hier nicht ändern. „Alle zurücksetzen“ leert die Datei.',
+    skipped: 'Übersprungene Einträge in keybindings.json',
+    entry: (n: number) => `Eintrag ${n}`,
+    reasons: {
+      unknownCommand: 'Diesen Befehl hat Davish auf diesem Computer nicht',
+      badKey: 'Keine Taste, die Davish lesen kann',
+      platform: 'Kürzel können die Windows- oder Super-Taste nicht verwenden',
+      typing: isMac
+        ? 'Diese Taste tippt Text: ⌘ oder ⌃ dazunehmen'
+        : 'Diese Taste tippt Text: Ctrl oder Alt dazunehmen',
+      navigation: isMac
+        ? 'Diese Taste bewegt durch Listen und Felder: ⌘, ⌃ oder ⌥ dazunehmen'
+        : 'Diese Taste bewegt durch Listen und Felder: Ctrl oder Alt dazunehmen',
+      reserved: isMac
+        ? 'macOS oder die Textbearbeitung belegt diese Taste'
+        : 'Das System oder die Textbearbeitung belegt diese Taste',
+      shell: isMac
+        ? 'Im Terminal geht diese Taste an die Shell: ⌘, ⌃ oder ⌥ dazunehmen'
+        : 'Im Terminal geht diese Taste an die Shell: Ctrl oder Alt dazunehmen',
+    },
   },
   help: {
     button: 'Hilfe zu dieser App',
@@ -1100,11 +1163,13 @@ const de = {
         ],
         keys: [
           '; und ein Kurzname: schlägt gespeicherte Befehle vor, ↑↓ wählen, Tab oder Enter tippen',
-          `${isMac ? '⌘⇧P' : 'Ctrl+Shift+P'}: gespeicherten Befehl einfügen, ${isMac ? '⌘⇧K' : 'Ctrl+Shift+K'}: Auswahl als Befehl speichern`,
-          `${isMac ? '⌘T' : 'Ctrl+T'}: neuer Tab auf dem Server`,
-          `${isMac ? '⌘⇧W' : 'Ctrl+Shift+W'}: Tab schließen`,
-          '⌘C / ⌘V: kopieren, einfügen',
-          'Ctrl+Shift+C / V oder Rechtsklick (nicht unter macOS)',
+          { command: 'terminal.insertSnippet' },
+          { command: 'terminal.saveSnippet' },
+          { command: 'terminal.newTab' },
+          { command: 'terminal.closeTab' },
+          { command: 'terminal.copy' },
+          { command: 'terminal.paste' },
+          isMac ? '⌘C / ⌘V: kopieren, einfügen' : 'Rechtsklick: kopieren, einfügen',
           `${isMac ? '⌥' : 'Shift'} + Ziehen: Text markieren, während ein Programm die Maus nutzt (tmux, vim, htop)`,
         ],
         runs: ['Die Login-Shell des Benutzers (wie bei ssh)'],
@@ -1126,11 +1191,11 @@ const de = {
         ],
         keys: [
           'Enter: öffnen',
-          '⌘⌫ / Delete: löschen',
-          '⌘⌥S: suchen',
-          '⌘⌥L: Pfad',
-          '⌘⌥P: zum Schreibtisch hinzufügen',
-          '⌘⇧N: neuer Ordner',
+          { command: 'files.delete' },
+          { command: 'files.copyToServer' },
+          { command: 'files.transfers' },
+          { command: 'files.addToDesktop' },
+          { command: 'files.newFolder' },
         ],
         runs: [
           'SFTP zum Lesen und Schreiben',
@@ -1210,18 +1275,19 @@ const de = {
           'Warnt, wenn sich die Datei auf dem Server geändert hat',
           'Speichert als root über sudo, nachdem der genaue Befehl angezeigt wurde (Besitzer, Rechte und Backup bleiben erhalten), oder mit sudoedit im Terminal',
         ],
-        keys: ['⌘S: speichern', '⌘F: suchen'],
+        keys: [{ command: 'editor.save' }, { command: 'editor.find' }],
         runs: ['SFTP zum Lesen, Schreiben in eine temporäre Datei, dann Umbenennen'],
       },
       viewer: {
-        does: 'Bilder auf dem Server ansehen, ohne sie herunterzuladen: PNG, JPEG, GIF, WebP, AVIF, BMP, ICO und SVG.',
+        does: 'Bilder auf dem Server ansehen und MP4-Videos abspielen, ohne sie herunterzuladen. Bilder: PNG, JPEG, GIF, WebP, AVIF, BMP, ICO und SVG. Ob ein Video abspielt, hängt von den Decodern dieses Systems ab.',
         actions: [
-          'Öffnet sich per Doppelklick auf ein Bild in Dateien',
-          'Blättert durch die anderen Bilder im selben Ordner',
+          'Öffnet sich per Doppelklick auf ein Bild oder ein MP4-Video in Dateien',
+          'Blättert durch die anderen Bilder und Videos im selben Ordner',
+          'Pausiert, wenn Davish sperrt, und macht nach dem Entsperren an derselben Sekunde weiter',
         ],
-        keys: ['← →: vorheriges / nächstes Bild'],
+        keys: ['← →: vorherige / nächste Datei', 'Leertaste: abspielen / pausieren'],
         runs: [
-          'SFTP zum Lesen des Bildes, solange es angezeigt wird; nichts wird auf die Festplatte geschrieben',
+          'SFTP zum Lesen der Datei, solange sie angezeigt wird, höchstens 8 MB auf einmal; nichts wird auf die Festplatte geschrieben',
         ],
       },
       servers: {
@@ -1235,7 +1301,7 @@ const de = {
           'Einen Befehl auf mehreren Servern ausführen: jeder in einem eigenen Terminal-Tab, höchstens 4 gleichzeitig; ein Tab, der etwas fragt, kommt nach vorn. Bestätigt wird mit jedem Servernamen und dem genauen Befehl; bei 3 oder mehr Servern oder einem Befehl, der etwas entfernt oder stoppt, tippst du die Anzahl ein. „Pakete aktualisieren“ nutzt den Paketmanager des jeweiligen Servers mit sudo -n',
           'Alle verbinden: die angezeigten, nicht verbundenen Server, je 4 auf einmal, mit Anhalten; ein neuer Host-Schlüssel, ein zu bestätigender Proxy-Befehl oder ein fehlendes Passwort wird für dich aufgelistet statt abgefragt',
         ],
-        keys: ['⌘O (Ctrl+O): Alle Server öffnen'],
+        keys: [{ command: 'global.allServers' }],
         runs: [
           'Für die Karte: nginx-Sites, lauschende Ports, Container und Datenträger dieses Servers, beim Öffnen gelesen (nur lesend)',
           'Dieselbe /proc-Abfrage wie Monitor, für jeden verbundenen Server, solange das Fenster offen ist',
@@ -1248,7 +1314,7 @@ const de = {
           'Kurznamen: ;Name im Terminal tippen, aus der Liste wählen, dann Tab für den Befehl',
           'Tags zum Filtern; {{name}} in einem Befehl wird vor dem Tippen abgefragt',
           'Einen Befehl ins Terminal eintippen, ohne ihn auszuführen',
-          'Gespeicherte Befehle in Spotlight finden (⌘K)',
+          'Gespeicherte Befehle in Spotlight finden',
           'Einen Befehl aus dem Befehlsprotokoll speichern',
         ],
         keys: [],
@@ -1410,7 +1476,7 @@ const de = {
           'Weiterleitungen auf localhost:<anderer Port> bleiben auf dem Server',
           'Login-Cookies verwaltet Davish; das JS der Seite kann sie nicht lesen',
         ],
-        keys: ['⌘R: neu laden'],
+        keys: [{ command: 'global.refresh' }],
         runs: ['direct-tcpip über SSH, keine Befehle'],
       },
       security: {
@@ -1481,7 +1547,10 @@ const de = {
           'Beim Öffnen von Bereitstellen: liest package.json, pm2 jlist, systemctl show, docker ps (nur lesend)',
         ],
       },
-    } as Record<string, { does: string; actions: string[]; keys: string[]; runs: string[] }>,
+    } as Record<
+      string,
+      { does: string; actions: string[]; keys: (string | { command: string })[]; runs: string[] }
+    >,
   },
   tour: {
     skip: 'Überspringen',
@@ -1491,7 +1560,10 @@ const de = {
     steps: [
       {
         title: 'Server wählen',
-        body: `Jeder Server ist ein eigener Arbeitsbereich. Wechsle den Server hier oder mit ${isMac ? '⌘1…⌘9' : 'Ctrl+1…Ctrl+9'}.`,
+        body: (servers: string) =>
+          servers
+            ? `Jeder Server ist ein eigener Arbeitsbereich. Wechsle den Server hier oder mit ${servers}.`
+            : 'Jeder Server ist ein eigener Arbeitsbereich. Wechsle den Server hier.',
       },
       {
         title: 'Messwerte',
@@ -1806,6 +1878,63 @@ const de = {
       sort: { alerts: 'Warnungen zuerst', name: 'Nach Name' },
       filter: 'Server filtern',
     },
+  },
+  portableDialog: {
+    exportTitle: 'Einrichtung exportieren',
+    importTitle: 'Einrichtung importieren',
+    exportLead:
+      'Speichert Ihre Server und einige Darstellungseinstellungen in einer mit einer Passphrase verschlüsselten Datei.',
+    contents: 'Nie enthalten: Passwörter, Schlüssel-Passphrasen, private Schlüssel.',
+    passphrase: 'Passphrase',
+    passphraseConfirm: 'Passphrase wiederholen',
+    passphraseHint: 'Mindestens 8 Zeichen.',
+    mismatch: 'Die beiden Passphrasen sind verschieden.',
+    lostWarning:
+      'Davish kann diese Passphrase nicht wiederherstellen. Ohne sie lässt sich die Datei nicht öffnen.',
+    export: 'Exportieren…',
+    saved: (path: string) => `Gespeichert unter ${path}`,
+    cancel: 'Abbrechen',
+    close: 'Schließen',
+    importLead:
+      'Wählen Sie eine .davish-Datei und ihre Passphrase. Erst nach Bestätigung ändert sich etwas.',
+    chooseFile: 'Datei wählen…',
+    noFile: 'Keine Datei gewählt',
+    chooseTitle: 'Davish-Export wählen',
+    preview: 'Vorschau',
+    modeLabel: 'Wenn ein Server schon vorhanden ist',
+    merge: 'Zusammenführen',
+    mergeHelp:
+      'Ergänzt Fehlendes; aktualisiert einen Server nur, wenn die Kopie in der Datei neuer ist. Entfernt nichts.',
+    overwrite: 'Ersetzen',
+    overwriteHelp:
+      'Gleicht Ihre Server mit der Datei ab. Server, die nicht in der Datei stehen, werden entfernt.',
+    sections: {
+      add: 'Wird hinzugefügt',
+      update: 'Wird aktualisiert',
+      remove: 'Wird entfernt',
+      keep: 'Bleibt wie hier',
+      skip: 'Nicht importierbar',
+      notes: 'Nach dem Import prüfen',
+      same: 'Bereits identisch',
+    },
+    removeWarn:
+      'Nicht in der Datei. Ersetzen entfernt sie von diesem Rechner, samt gespeicherten Passwörtern:',
+    reasons: {
+      localNewer: 'die Kopie auf diesem Rechner ist neuer',
+      noStamp: 'unklar, welche Kopie neuer ist',
+      invalid: 'kein gültiger Server',
+      duplicate: 'zweimal in der Datei',
+      deleted: 'in der Datei als gelöscht markiert',
+      jumpLoop: 'Sprungschleife, Sprung entfernt',
+      jumpMissing: 'Sprungserver fehlt, Sprung entfernt',
+      proxyConfirm: 'Proxy-Befehl aus der Datei: vor dem Verbinden bestätigen',
+    },
+    settings: (n: number) => `Darstellungseinstellungen zu schreiben: ${n}`,
+    nothing: 'Nichts zu importieren: Dieser Rechner stimmt bereits mit der Datei überein.',
+    applyMerge: 'Importieren',
+    applyOverwrite: 'Meine Server ersetzen',
+    done: (a: number, u: number, r: number) =>
+      `${a} hinzugefügt, ${u} aktualisiert, ${r} entfernt.`,
   },
   importDialog: {
     title: 'Server importieren',
@@ -2370,14 +2499,18 @@ const de = {
     },
   },
   viewer: {
-    emptyTitle: 'Kein Bild geöffnet',
-    emptyHint: 'Doppelklicke in Dateien auf ein Bild.',
+    emptyTitle: 'Keine Datei geöffnet',
+    emptyHint: 'Doppelklicke in Dateien auf ein Bild oder ein MP4-Video.',
     cannotShow: (name: string) =>
       `${name} kann nicht angezeigt werden: Die Datei fehlt, ist nicht lesbar oder kein Bild, das dieses System darstellen kann.`,
+    cannotPlay: (name: string) =>
+      `${name} kann hier nicht abgespielt werden: Dieses System hat keinen Decoder für das Format. Lade die Datei herunter, um sie woanders abzuspielen.`,
+    noVideoHere: (name: string) =>
+      `${name} kann nicht abgespielt werden: Der Bildbetrachter spielt unter Linux noch keine Videos ab. Lade die Datei herunter, um sie woanders abzuspielen.`,
     disconnected:
-      'Der Server ist nicht verbunden. Das Bild erscheint wieder, sobald er neu verbunden ist.',
-    prev: 'Vorheriges Bild',
-    next: 'Nächstes Bild',
+      'Der Server ist nicht verbunden. Die Datei erscheint wieder, sobald er neu verbunden ist.',
+    prev: 'Vorherige Datei',
+    next: 'Nächste Datei',
     count: (i: number, n: number) => `${i} von ${n}`,
   },
   transfers: {
@@ -2413,6 +2546,7 @@ const de = {
   },
   settings: {
     general: 'Allgemein',
+    keyboard: 'Tastatur',
     security: 'Sicherheit',
     account: 'Account',
     accountHint: 'Profil, App-Sperre',
@@ -3518,7 +3652,9 @@ const de = {
     keepTitle: 'Als Befehl speichern',
     pickPlaceholder: 'Nach Name, Befehl oder Tag suchen',
     pickEmpty: (keys: string) =>
-      `Noch keine gespeicherten Befehle. Markiere einen Befehl im Terminal und drücke ${keys}, um ihn zu speichern.`,
+      keys
+        ? `Noch keine gespeicherten Befehle. Markiere einen Befehl im Terminal und drücke ${keys}, um ihn zu speichern.`
+        : 'Noch keine gespeicherten Befehle. Markiere einen Befehl im Terminal und wähle dann Terminal → Auswahl speichern.',
     pickHint: (copy: string) =>
       `↑↓ wählen · Enter tippt ihn am Prompt, ohne Ausführen · ${copy} kopiert · Esc schließt`,
     fillTitle: (name: string) => `„${name}“ ausfüllen`,
@@ -4017,6 +4153,9 @@ const de = {
     IMPORT_FORMAT_UNKNOWN: 'Diese Datei kann Davish hier nicht importieren.',
     IMPORT_PASSPHRASE_NEEDED: 'Dieser Export ist verschlüsselt: Gib seine Passphrase ein.',
     IMPORT_PASSPHRASE_WRONG: 'Falsche Passphrase, oder die Datei ist beschädigt.',
+    IMPORT_FILE_NEWER:
+      'Diese Datei stammt von einer neueren Davish-Version. Aktualisieren Sie Davish, um sie zu öffnen.',
+    EXPORT_PASSPHRASE_WEAK: 'Die Passphrase muss mindestens 8 Zeichen haben.',
     INVENTORY_SCRIPT_UNSUPPORTED:
       'Dieses Inventar ist ein Skript. Davish führt es nicht aus; wähle eine INI-Inventardatei.',
     UPDATE_DOWNLOAD_FAILED:

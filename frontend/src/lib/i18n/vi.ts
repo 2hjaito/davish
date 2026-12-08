@@ -41,8 +41,12 @@ const vi = {
     ],
     add: 'Thêm server qua SSH…',
     import: 'hoặc nhập từ ~/.ssh/config, Ansible',
-    foot: (mod: string) =>
-      `Có thể thêm nhiều server; mỗi server là một workspace (${mod}1…${mod}9). ${mod}K mở Spotlight để tìm app, dịch vụ, container, thư mục.`,
+    /** servers: "⌘1…⌘9", spotlight: "⌘K"; either is '' when it has no keys. */
+    foot: (servers: string, spotlight: string) =>
+      `Có thể thêm nhiều server; mỗi server là một workspace${servers && ` (${servers})`}. ` +
+      (spotlight
+        ? `${spotlight} mở Spotlight để tìm app, dịch vụ, container, thư mục.`
+        : 'Spotlight tìm app, dịch vụ, container, thư mục.'),
   },
   widgets: {
     disk: {
@@ -934,7 +938,8 @@ const vi = {
     ram: 'RAM',
     disk: 'Disk',
     network: 'Mạng',
-    search: (key: string) => `Tìm kiếm (${key})`,
+    /** key is '' when Spotlight has no keys. */
+    search: (key: string) => (key ? `Tìm kiếm (${key})` : 'Tìm kiếm'),
     notifications: (n: number) => (n > 0 ? `Thông báo: ${n} cảnh báo` : 'Thông báo'),
     windowControls: 'Cửa sổ',
     minimize: 'Thu nhỏ',
@@ -989,6 +994,8 @@ const vi = {
   menu: {
     addServer: 'Thêm server…',
     importServers: 'Nhập từ ~/.ssh/config hoặc Ansible…',
+    exportSetup: 'Xuất cấu hình ra file mã hóa…',
+    importSetup: 'Nhập cấu hình từ file mã hóa…',
     connect: (name: string) => `Kết nối ${name}`,
     disconnect: (name: string) => `Ngắt kết nối ${name}`,
     newTerminal: 'Terminal mới',
@@ -1012,6 +1019,65 @@ const vi = {
     appHelp: (app: string) => `Trợ giúp ${app}`,
     about: 'Về Davish',
     changelog: 'Phiên bản & nhật ký thay đổi',
+  },
+  keyboard: {
+    /** Names of commands whose menu item has none of its own (Settings → Keyboard). */
+    labels: {
+      toggleConnection: 'Kết nối hoặc ngắt kết nối server',
+      go: (app: string) => `Mở ${app}`,
+      selectServer: (n: number) => `Chuyển sang server thứ ${n}`,
+      newServerTab: 'Tab mới trên server',
+      copyToServer: 'Copy sang server khác',
+    },
+    search: 'Tìm lệnh',
+    byKeys: 'Tìm bằng cách bấm phím',
+    pressKeys: 'Bấm tổ hợp phím…',
+    noMatch: 'Không có lệnh nào',
+    global: 'Toàn app',
+    terminalNote:
+      'Khi đang gõ trong terminal, chỉ phím tắt của Terminal có tác dụng; các phím khác đi vào shell.',
+    editorNote: 'Trong Editor, trình soạn thảo có thể tự dùng các phím này.',
+    change: (command: string) => `Đổi phím của ${command}`,
+    unbound: 'Chưa có phím',
+    record: 'Bấm phím mới…',
+    cancel: 'Hủy',
+    remove: 'Bỏ phím',
+    alsoUsedBy: (command: string) =>
+      `${command} cũng đang dùng phím này. Giữ phím ở đây thì lệnh đó sẽ mất phím.`,
+    takesPlaceOf: (command: string, app: string) => `Thay cho ${command} trong ${app}`,
+    givesWay: (command: string, app: string) => `Trong ${app}, phím này chạy ${command}`,
+    changed: 'Đã đổi',
+    reset: 'Về phím mặc định',
+    resetAll: 'Đặt lại tất cả',
+    resetAllTitle: 'Đặt lại mọi phím tắt?',
+    resetAllBody:
+      'Mọi lệnh trở về phím mặc định và keybindings.json bị làm trống, kể cả những mục bạn tự viết.',
+    show: 'Hiện keybindings.json',
+    appOnly: 'Chỉ có trong app Davish',
+    syntax: (line: number, column: number) =>
+      `keybindings.json bị lỗi ở dòng ${line}, cột ${column}`,
+    syntaxHint:
+      'Khi chưa sửa, các phím tắt dùng được lần cuối vẫn giữ nguyên và không đổi được ở đây. Đặt lại tất cả sẽ làm trống file.',
+    skipped: 'Mục bị bỏ qua trong keybindings.json',
+    entry: (n: number) => `Mục ${n}`,
+    /** Why a key or an entry of keybindings.json cannot be used. */
+    reasons: {
+      unknownCommand: 'Davish trên máy này không có lệnh này',
+      badKey: 'Không đọc được phím này',
+      platform: 'Phím tắt không dùng được phím Windows hay Super',
+      typing: isMac
+        ? 'Phím này gõ ra chữ: thêm ⌘ hoặc ⌃'
+        : 'Phím này gõ ra chữ: thêm Ctrl hoặc Alt',
+      navigation: isMac
+        ? 'Phím này để di chuyển trong danh sách và ô nhập: thêm ⌘, ⌃ hoặc ⌥'
+        : 'Phím này để di chuyển trong danh sách và ô nhập: thêm Ctrl hoặc Alt',
+      reserved: isMac
+        ? 'macOS hoặc việc sửa chữ đã giữ phím này'
+        : 'Hệ thống hoặc việc sửa chữ đã giữ phím này',
+      shell: isMac
+        ? 'Trong terminal, phím này đi vào shell: thêm ⌘, ⌃ hoặc ⌥'
+        : 'Trong terminal, phím này đi vào shell: thêm Ctrl hoặc Alt',
+    },
   },
   help: {
     button: 'Trợ giúp app này',
@@ -1044,11 +1110,14 @@ const vi = {
         ],
         keys: [
           '; rồi tên tắt: gợi ý lệnh hay dùng, ↑↓ chọn, Tab hoặc Enter để gõ',
-          `${isMac ? '⌘⇧P' : 'Ctrl+Shift+P'}: chèn lệnh đã lưu, ${isMac ? '⌘⇧K' : 'Ctrl+Shift+K'}: lưu đoạn đang chọn thành lệnh`,
-          `${isMac ? '⌘T' : 'Ctrl+T'}: tab mới trên server`,
-          `${isMac ? '⌘⇧W' : 'Ctrl+Shift+W'}: đóng tab`,
-          '⌘C / ⌘V: copy, dán',
-          'Ctrl+Shift+C / V hoặc chuột phải ngoài macOS',
+          { command: 'terminal.insertSnippet' },
+          { command: 'terminal.saveSnippet' },
+          { command: 'terminal.newTab' },
+          { command: 'terminal.closeTab' },
+          { command: 'terminal.copy' },
+          { command: 'terminal.paste' },
+          // macOS's own Edit menu copies and pastes; elsewhere the right-click menu does.
+          isMac ? '⌘C / ⌘V: copy, dán' : 'Chuột phải: copy, dán',
           `${isMac ? '⌥' : 'Shift'} + kéo: bôi đen chữ khi một chương trình đang dùng chuột (tmux, vim, htop)`,
         ],
         runs: ['Shell đăng nhập của user (giống ssh)'],
@@ -1070,11 +1139,11 @@ const vi = {
         ],
         keys: [
           'Enter: mở',
-          '⌘⌫ / Delete: xóa',
-          '⌘⌥S: tìm',
-          '⌘⌥L: đường dẫn',
-          '⌘⌥P: thêm vào màn hình chính',
-          '⌘⇧N: thư mục mới',
+          { command: 'files.delete' },
+          { command: 'files.copyToServer' },
+          { command: 'files.transfers' },
+          { command: 'files.addToDesktop' },
+          { command: 'files.newFolder' },
         ],
         runs: [
           'SFTP để đọc, ghi',
@@ -1151,17 +1220,18 @@ const vi = {
           'Báo khi file bị đổi trên server',
           'Lưu bằng quyền root qua sudo sau khi hiện đúng lệnh (giữ owner, quyền và bản sao lưu), hoặc bằng sudoedit trong Terminal',
         ],
-        keys: ['⌘S: lưu', '⌘F: tìm'],
+        keys: [{ command: 'editor.save' }, { command: 'editor.find' }],
         runs: ['SFTP để đọc, ghi file tạm rồi đổi tên'],
       },
       viewer: {
-        does: 'Xem ảnh trên server mà không cần tải về: PNG, JPEG, GIF, WebP, AVIF, BMP, ICO và SVG.',
+        does: 'Xem ảnh và phát video MP4 trên server mà không cần tải về. Ảnh: PNG, JPEG, GIF, WebP, AVIF, BMP, ICO và SVG. Video có phát được hay không tùy bộ giải mã của hệ thống này.',
         actions: [
-          'Mở khi bấm đúp vào một ảnh trong Files',
-          'Xem lần lượt các ảnh khác trong cùng thư mục',
+          'Mở khi bấm đúp vào một ảnh hoặc video MP4 trong Files',
+          'Xem lần lượt các ảnh và video khác trong cùng thư mục',
+          'Tạm dừng khi Davish khóa và tiếp tục đúng giây đó sau khi mở khóa',
         ],
-        keys: ['← →: ảnh trước / ảnh sau'],
-        runs: ['SFTP để đọc ảnh trong lúc đang xem; không ghi gì xuống đĩa'],
+        keys: ['← →: file trước / file sau', 'Space: phát / tạm dừng'],
+        runs: ['SFTP để đọc file trong lúc đang xem, mỗi lần tối đa 8 MB; không ghi gì xuống đĩa'],
       },
       servers: {
         does: 'Mọi server trong một màn hình: đã kết nối chưa, CPU, RAM, ổ /, load, thời gian chạy, mạng và cảnh báo mới nhất.',
@@ -1174,7 +1244,7 @@ const vi = {
           'Chạy một lệnh trên nhiều server: mỗi server một tab terminal, tối đa 4 server cùng lúc; tab nào hỏi lại thì được đưa lên. Xác nhận kèm đủ tên server và đúng lệnh; từ 3 server trở lên, hoặc lệnh xóa/dừng thứ gì đó, phải gõ số server. Cập nhật package dùng trình quản lý package của từng server với sudo -n',
           'Kết nối tất cả: các server đang hiện mà chưa kết nối, 4 cái một lúc, có nút Dừng; host key mới, lệnh proxy cần xác nhận hay mật khẩu chưa lưu được liệt kê để bạn xử lý chứ không hỏi dồn',
         ],
-        keys: ['⌘O (Ctrl+O): mở Tất cả server'],
+        keys: [{ command: 'global.allServers' }],
         runs: [
           'Cùng cách đọc /proc như Monitor, cho từng server đã kết nối, khi cửa sổ đang mở',
           'Chạy lệnh: đúng lệnh bạn gõ, trên từng server, trong một phiên terminal; mỗi server một dòng trong Nhật ký lệnh. Davish không bao giờ tự nhập mật khẩu sudo cho việc này',
@@ -1186,7 +1256,7 @@ const vi = {
           'Tên tắt: gõ ;tên trong Terminal, chọn trong danh sách rồi Tab để có lệnh',
           'Nhãn để lọc; {{tên}} trong lệnh được hỏi giá trị trước khi gõ',
           'Gõ sẵn lệnh vào Terminal, không tự chạy',
-          'Tìm lệnh đã lưu trong Spotlight (⌘K)',
+          'Tìm lệnh đã lưu trong Spotlight',
           'Lưu một lệnh từ Nhật ký lệnh',
         ],
         keys: [],
@@ -1347,7 +1417,7 @@ const vi = {
           'Redirect tới localhost:<cổng khác> vẫn ở lại server',
           'Cookie đăng nhập do Davish giữ, JS của trang không đọc được',
         ],
-        keys: ['⌘R: tải lại'],
+        keys: [{ command: 'global.refresh' }],
         runs: ['direct-tcpip qua SSH, không chạy lệnh'],
       },
       security: {
@@ -1418,7 +1488,16 @@ const vi = {
           'Khi mở Deploy: đọc package.json, pm2 jlist, systemctl show, docker ps (chỉ đọc)',
         ],
       },
-    } as Record<string, { does: string; actions: string[]; keys: string[]; runs: string[] }>,
+    } as Record<
+      string,
+      {
+        does: string
+        actions: string[]
+        /** { command } shows that command's current keys and name (HelpDialog). */
+        keys: (string | { command: string })[]
+        runs: string[]
+      }
+    >,
   },
   tour: {
     skip: 'Bỏ qua',
@@ -1428,7 +1507,11 @@ const vi = {
     steps: [
       {
         title: 'Chọn server',
-        body: `Mỗi server là một workspace riêng. Đổi server ở đây hoặc bằng ${isMac ? '⌘1…⌘9' : 'Ctrl+1…Ctrl+9'}.`,
+        /** servers: "⌘1…⌘9", or '' when they have no keys. */
+        body: (servers: string) =>
+          servers
+            ? `Mỗi server là một workspace riêng. Đổi server ở đây hoặc bằng ${servers}.`
+            : 'Mỗi server là một workspace riêng. Đổi server ở đây.',
       },
       { title: 'Chỉ số', body: 'CPU, RAM, ổ đĩa và mạng của server đang chọn, cập nhật mỗi giây.' },
       {
@@ -1737,6 +1820,56 @@ const vi = {
       sort: { alerts: 'Cảnh báo trước', name: 'Theo tên' },
       filter: 'Lọc server',
     },
+  },
+  portableDialog: {
+    exportTitle: 'Xuất cấu hình',
+    importTitle: 'Nhập cấu hình',
+    exportLead: 'Lưu danh sách server và vài cài đặt giao diện vào một file khóa bằng passphrase.',
+    contents: 'Không bao giờ có: mật khẩu, passphrase của khóa, khóa riêng.',
+    passphrase: 'Passphrase',
+    passphraseConfirm: 'Nhập lại passphrase',
+    passphraseHint: 'Ít nhất 8 ký tự.',
+    mismatch: 'Hai passphrase không giống nhau.',
+    lostWarning: 'Davish không thể khôi phục passphrase này. Mất nó thì không mở được file.',
+    export: 'Xuất…',
+    saved: (path: string) => `Đã lưu vào ${path}`,
+    cancel: 'Hủy',
+    close: 'Đóng',
+    importLead: 'Chọn file .davish và passphrase của nó. Chưa có gì đổi cho tới khi bạn xác nhận.',
+    chooseFile: 'Chọn file…',
+    noFile: 'Chưa chọn file',
+    chooseTitle: 'Chọn file xuất của Davish',
+    preview: 'Xem trước',
+    modeLabel: 'Khi server đã có sẵn ở đây',
+    merge: 'Gộp',
+    mergeHelp: 'Thêm cái còn thiếu; chỉ cập nhật server khi bản trong file mới hơn. Không xóa gì.',
+    overwrite: 'Thay thế',
+    overwriteHelp: 'Làm danh sách server khớp với file. Server không có trong file sẽ bị xóa.',
+    sections: {
+      add: 'Sẽ thêm',
+      update: 'Sẽ cập nhật',
+      remove: 'Sẽ xóa',
+      keep: 'Giữ nguyên như ở đây',
+      skip: 'Không nhập được',
+      notes: 'Cần kiểm tra sau khi nhập',
+      same: 'Đã giống nhau',
+    },
+    removeWarn: 'Không có trong file. Thay thế sẽ xóa chúng khỏi máy này, cùng mật khẩu đã lưu:',
+    reasons: {
+      localNewer: 'bản trên máy này mới hơn',
+      noStamp: 'không biết bản nào mới hơn',
+      invalid: 'không phải server hợp lệ',
+      duplicate: 'xuất hiện hai lần trong file',
+      deleted: 'được đánh dấu đã xóa trong file',
+      jumpLoop: 'máy nhảy chạy vòng, đã bỏ',
+      jumpMissing: 'thiếu máy nhảy, đã bỏ',
+      proxyConfirm: 'lệnh proxy từ file: xác nhận trước khi kết nối',
+    },
+    settings: (n: number) => `Sẽ ghi ${n} cài đặt giao diện`,
+    nothing: 'Không có gì để nhập: máy này đã khớp với file.',
+    applyMerge: 'Nhập',
+    applyOverwrite: 'Thay danh sách server của tôi',
+    done: (a: number, u: number, r: number) => `Đã thêm ${a}, cập nhật ${u}, xóa ${r}.`,
   },
   importDialog: {
     title: 'Nhập server',
@@ -2270,13 +2403,17 @@ const vi = {
     },
   },
   viewer: {
-    emptyTitle: 'Chưa mở ảnh nào',
-    emptyHint: 'Bấm đúp vào một ảnh trong Files.',
+    emptyTitle: 'Chưa mở file nào',
+    emptyHint: 'Bấm đúp vào một ảnh hoặc video MP4 trong Files.',
     cannotShow: (name: string) =>
       `Không hiển thị được ${name}: file không còn, không đọc được hoặc không phải ảnh mà hệ thống này vẽ được.`,
-    disconnected: 'Server chưa được kết nối. Ảnh sẽ hiện lại khi kết nối lại.',
-    prev: 'Ảnh trước',
-    next: 'Ảnh sau',
+    cannotPlay: (name: string) =>
+      `Không phát được ${name} ở đây: hệ thống này không có bộ giải mã cho định dạng của nó. Hãy tải về để phát ở nơi khác.`,
+    noVideoHere: (name: string) =>
+      `Không phát được ${name}: cửa sổ Xem ảnh chưa phát video trên Linux. Hãy tải về để phát ở nơi khác.`,
+    disconnected: 'Server chưa được kết nối. File sẽ hiện lại khi kết nối lại.',
+    prev: 'File trước',
+    next: 'File sau',
     count: (i: number, n: number) => `${i} / ${n}`,
   },
   transfers: {
@@ -2312,6 +2449,7 @@ const vi = {
   },
   settings: {
     general: 'Chung',
+    keyboard: 'Bàn phím',
     security: 'Bảo mật',
     account: 'Tài khoản',
     accountHint: 'Hồ sơ, khóa app',
@@ -3372,8 +3510,11 @@ const vi = {
     pickTitle: 'Chèn lệnh đã lưu',
     keepTitle: 'Lưu thành lệnh hay dùng',
     pickPlaceholder: 'Tìm theo tên, lệnh hoặc nhãn',
+    /** keys is '' when saving a selection has no keys. */
     pickEmpty: (keys: string) =>
-      `Chưa có lệnh nào. Chọn một lệnh trong Terminal rồi bấm ${keys} để lưu.`,
+      keys
+        ? `Chưa có lệnh nào. Chọn một lệnh trong Terminal rồi bấm ${keys} để lưu.`
+        : 'Chưa có lệnh nào. Chọn một lệnh trong Terminal rồi vào Terminal → Lưu lệnh đang chọn.',
     pickHint: (copy: string) =>
       `↑↓ chọn · Enter gõ vào dòng lệnh, chưa chạy · ${copy} sao chép · Esc đóng`,
     fillTitle: (name: string) => `Điền giá trị cho “${name}”`,
@@ -3846,6 +3987,8 @@ const vi = {
     IMPORT_FORMAT_UNKNOWN: 'Davish không nhập được file này ở đây.',
     IMPORT_PASSPHRASE_NEEDED: 'File xuất này được mã hóa: hãy nhập passphrase.',
     IMPORT_PASSPHRASE_WRONG: 'Sai passphrase, hoặc file bị hỏng.',
+    IMPORT_FILE_NEWER: 'File này tạo bởi bản Davish mới hơn. Hãy cập nhật Davish để mở.',
+    EXPORT_PASSPHRASE_WEAK: 'Passphrase phải có ít nhất 8 ký tự.',
     INVENTORY_SCRIPT_UNSUPPORTED:
       'Inventory này là một script. Davish không chạy nó; hãy chọn file inventory dạng INI.',
     UPDATE_DOWNLOAD_FAILED:

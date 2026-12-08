@@ -27,6 +27,7 @@ import (
 	"davish/internal/fleet"
 	"davish/internal/fs"
 	"davish/internal/git"
+	"davish/internal/keybindings"
 	"davish/internal/localmon"
 	"davish/internal/lock"
 	"davish/internal/logs"
@@ -55,39 +56,40 @@ type App struct {
 	// nil until Startup, and EventsEmit aborts the process on any other ctx.
 	wails atomic.Pointer[context.Context]
 
-	store     *store.Store
-	settings  *store.Settings
-	wallpaper *wallpaper.Store
-	secrets   *store.Secrets
-	conns     *conn.Manager
-	terms     *term.Service
-	sysmon    *sysmon.Service
-	files     *fs.Service
-	media     *media.Server
-	transfers *transfer.Service
-	audit     *audit.Log
-	shortcuts *shortcut.Service
-	services  *svc.Service
-	sudo      *sudo.Keeper
-	docker    *docker.Service
-	logs      *logs.Service
-	logSearch *logs.Searcher
-	cron      *cron.Service
-	nginx     *nginx.Service
-	lock      *lock.Service
-	keys      *sshkeys.Service
-	packages  *packages.Service
-	fleet     *fleet.Service
-	git       *git.Service
-	databases *database.Service
-	ollama    *ollama.Service
-	ports     *ports.Lister
-	tunnels   *ports.Tunnels
-	browser   *ports.Browser
-	disk      *disk.Service
-	security  *security.Service
-	updates   *update.Service
-	diag      *diag.Service
+	store       *store.Store
+	settings    *store.Settings
+	wallpaper   *wallpaper.Store
+	keybindings *keybindings.Store
+	secrets     *store.Secrets
+	conns       *conn.Manager
+	terms       *term.Service
+	sysmon      *sysmon.Service
+	files       *fs.Service
+	media       *media.Server
+	transfers   *transfer.Service
+	audit       *audit.Log
+	shortcuts   *shortcut.Service
+	services    *svc.Service
+	sudo        *sudo.Keeper
+	docker      *docker.Service
+	logs        *logs.Service
+	logSearch   *logs.Searcher
+	cron        *cron.Service
+	nginx       *nginx.Service
+	lock        *lock.Service
+	keys        *sshkeys.Service
+	packages    *packages.Service
+	fleet       *fleet.Service
+	git         *git.Service
+	databases   *database.Service
+	ollama      *ollama.Service
+	ports       *ports.Lister
+	tunnels     *ports.Tunnels
+	browser     *ports.Browser
+	disk        *disk.Service
+	security    *security.Service
+	updates     *update.Service
+	diag        *diag.Service
 	// logFile is the app log, nil when it could not be opened.
 	logFile *applog.Writer
 	log     *slog.Logger
@@ -122,6 +124,7 @@ func New(version string) (*App, error) {
 		}, lock.Options{})
 	a.settings = store.NewSettings(dir, log)
 	a.wallpaper = wallpaper.New(dir)
+	a.keybindings = keybindings.New(dir)
 	hostKeys := conn.NewHostKeys(filepath.Join(dir, "known_hosts"))
 	a.conns = conn.NewManager(a.store, a.secrets, hostKeys, emitter{a}, log, conn.Options{})
 	a.terms = term.New(a.conns, emitter{a}, log)

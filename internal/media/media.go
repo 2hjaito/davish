@@ -1,16 +1,17 @@
-// Package media serves a server's pictures to the webview.
+// Package media serves a server's pictures and video to the webview.
 //
 // The webview cannot read SFTP, and the file bindings carry whole files as
 // base64, capped at fs.MaxRead. So the app's own asset server answers
-// /media/<token>/<name> by reading the file over SFTP as the <img> asks for
-// it. http.ServeContent answers Range and conditional requests, so the same
-// route can stream larger media later.
+// /media/<token>/<name> by reading the file over SFTP as the <img> or
+// <video> asks for it. http.ServeContent answers Range requests, so a
+// video seeks by fetching only the part it needs, at most Chunk at a time.
 //
 // What a token can reach:
 //   - A token names one file on one server, chosen in Go by URL. The page
 //     cannot ask for any other path: the name after the token is only there
 //     so the URL reads well, and is never looked at.
-//   - Only picture types are registered, and only GET and HEAD are answered.
+//   - Only the picture and video types below are registered, and only
+//     GET and HEAD are answered.
 //   - Nothing is served while the app is locked, and locking forgets every
 //     token. A server's tokens are forgotten as soon as it is no longer
 //     connected, and a token is forgotten when the Viewer stops showing it.
@@ -24,6 +25,7 @@ import (
 	"log/slog"
 	"net/http"
 	"path"
+	"strconv"
 	"strings"
 	"sync"
 
@@ -72,8 +74,8 @@ func New(conns Conns, gate Gate, log *slog.Logger) *Server {
 	return &Server{conns: conns, gate: gate, log: log, tokens: map[string]target{}}
 }
 
-// URL registers serverID's picture at p and returns the URL the webview
-// loads it from.
+// URL registers serverID's file at p and returns the URL the webview loads
+// it from.
 func (s *Server) URL(serverID, p string) (string, error) {
 	// Read before the gate: s.mu is not held across Check, since the lock
 	// service publishes its state, and so calls Observe, under its own mutex.
@@ -87,7 +89,7 @@ func (s *Server) URL(serverID, p string) (string, error) {
 		return "", err
 	}
 	if ContentType(p) == "" {
-		return "", apperr.New(apperr.InvalidInput, "not a picture the viewer can show")
+		return "", apperr.New(apperr.InvalidInput, "not a file the viewer can open")
 	}
 	b := make([]byte, 16)
 	if _, err := rand.Read(b); err != nil {
@@ -194,14 +196,17 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	h.Set("Cache-Control", "no-store")
 	h.Set("X-Content-Type-Options", "nosniff")
 	h.Set("Content-Security-Policy", "sandbox")
+	capRange(r)
 	// ServeContent answers Range, conditional requests and HEAD; *sftp.File
 	// seeks without reading what it skips.
 	http.ServeContent(w, r, fi.Name(), fi.ModTime(), f)
 }
 
 // types are set here rather than guessed from the system's table, which
-// differs between macOS, Linux and Windows. Only what every webview Davish
-// runs on can show.
+// differs between macOS, Linux and Windows. The pictures are those every
+// webview Davish runs on can draw. Video is MP4 only for now (#356): whether
+// it plays depends on the system's decoders, and the Viewer says when it
+// cannot. Other video formats and audio come once tried on every system.
 var types = map[string]string{
 	".png":  "image/png",
 	".jpg":  "image/jpeg",
@@ -212,10 +217,11 @@ var types = map[string]string{
 	".bmp":  "image/bmp",
 	".ico":  "image/x-icon",
 	".svg":  "image/svg+xml",
+	".mp4":  "video/mp4",
 }
 
 // ContentType is the MIME type for p's extension, or "" when it is not a
-// picture the viewer shows. A dotfile such as ".png" has no extension.
+// file the viewer opens. A dotfile such as ".png" has no extension.
 func ContentType(p string) string {
 	base := path.Base(p)
 	ext := path.Ext(base)
@@ -223,6 +229,36 @@ func ContentType(p string) string {
 		return ""
 	}
 	return types[strings.ToLower(ext)]
+}
+
+// Chunk is the most one Range request gets.
+const Chunk = 8 << 20
+
+// capRange shortens a single Range longer than Chunk, open-ended ("bytes=N-",
+// how a <video> asks for the rest of the file) or not, to Chunk bytes from
+// its start. Wails on Windows holds a whole response in memory before
+// WebView2 sees any of it, so a 2 GB video would otherwise be read in full
+// before playing. It also means a response still streaming when the app
+// locks ends within one Chunk. Players take a shorter 206 than they asked
+// for and ask again from where it ended. Suffix ranges ("bytes=-N"), several
+// ranges and requests without Range are left alone.
+func capRange(r *http.Request) {
+	spec, ok := strings.CutPrefix(r.Header.Get("Range"), "bytes=")
+	if !ok || strings.Contains(spec, ",") {
+		return
+	}
+	first, last, _ := strings.Cut(spec, "-")
+	start, err := strconv.ParseInt(first, 10, 64)
+	if err != nil || start < 0 {
+		return
+	}
+	if last != "" {
+		end, err := strconv.ParseInt(last, 10, 64)
+		if err != nil || end < start || end-start < Chunk {
+			return
+		}
+	}
+	r.Header.Set("Range", "bytes="+first+"-"+strconv.FormatInt(start+Chunk-1, 10))
 }
 
 func tokenOf(urlPath string) string {

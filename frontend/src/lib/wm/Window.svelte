@@ -202,6 +202,7 @@
   class:moving
   aria-label={t.window.label(win.title)}
   aria-hidden={win.minimized}
+  data-window={win.id}
   style:translate="{px(frame.x)}px {px(frame.y)}px"
   style:width="{frame.w}px"
   style:height="{frame.h}px"

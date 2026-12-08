@@ -39,8 +39,11 @@ const fr = {
     ],
     add: 'Ajouter un serveur via SSH…',
     import: 'ou importer depuis ~/.ssh/config ou Ansible',
-    foot: (mod: string) =>
-      `Ajoutez autant de serveurs que vous voulez\u00a0; chacun est un espace de travail (${mod}1…${mod}9). ${mod}K ouvre Spotlight pour trouver apps, services, conteneurs et dossiers.`,
+    foot: (servers: string, spotlight: string) =>
+      `Ajoutez autant de serveurs que vous voulez\u00a0; chacun est un espace de travail${servers && ` (${servers})`}. ` +
+      (spotlight
+        ? `${spotlight} ouvre Spotlight pour trouver apps, services, conteneurs et dossiers.`
+        : 'Spotlight trouve apps, services, conteneurs et dossiers.'),
   },
   widgets: {
     disk: {
@@ -988,7 +991,7 @@ const fr = {
     ram: 'RAM',
     disk: 'Disque',
     network: 'Réseau',
-    search: (key: string) => `Rechercher (${key})`,
+    search: (key: string) => (key ? `Rechercher (${key})` : 'Rechercher'),
     notifications: (n: number) =>
       n > 0 ? `Notifications\u00a0: ${n} ${n < 2 ? 'alerte' : 'alertes'}` : 'Notifications',
     windowControls: 'Fenêtre',
@@ -1045,6 +1048,8 @@ const fr = {
   menu: {
     addServer: 'Ajouter un serveur…',
     importServers: 'Importer depuis ~/.ssh/config ou Ansible…',
+    exportSetup: 'Exporter la configuration vers un fichier chiffré…',
+    importSetup: 'Importer la configuration depuis un fichier chiffré…',
     connect: (name: string) => `Se connecter à ${name}`,
     disconnect: (name: string) => `Déconnecter ${name}`,
     newTerminal: 'Nouveau Terminal',
@@ -1068,6 +1073,64 @@ const fr = {
     appHelp: (app: string) => `Aide ${app}`,
     about: 'À propos de Davish',
     changelog: 'Version et historique des changements',
+  },
+  keyboard: {
+    labels: {
+      toggleConnection: 'Connecter ou déconnecter le serveur',
+      go: (app: string) => `Ouvrir ${app}`,
+      selectServer: (n: number) => `Passer au serveur ${n}`,
+      newServerTab: 'Nouvel onglet sur le serveur',
+      copyToServer: 'Copier vers un autre serveur',
+    },
+    search: 'Rechercher une commande',
+    byKeys: 'Rechercher en appuyant sur des touches',
+    pressKeys: 'Appuyez sur des touches…',
+    noMatch: 'Aucune commande trouvée',
+    global: 'Global',
+    terminalNote:
+      'Pendant la saisie dans le terminal, seuls les raccourcis du Terminal fonctionnent\u00a0; les autres touches vont au shell.',
+    editorNote: 'Dans l’Éditeur, l’éditeur peut utiliser ces touches lui-même.',
+    change: (command: string) => `Modifier les touches de ${command}`,
+    unbound: 'Aucune touche',
+    record: 'Appuyez sur les nouvelles touches…',
+    cancel: 'Annuler',
+    remove: 'Retirer',
+    alsoUsedBy: (command: string) =>
+      `Déjà utilisées par ${command}, qui les perd si vous les gardez ici.`,
+    takesPlaceOf: (command: string, app: string) => `Remplace ${command} dans ${app}`,
+    givesWay: (command: string, app: string) =>
+      `Dans ${app}, ces touches lancent plutôt ${command}`,
+    changed: 'Modifié',
+    reset: 'Rétablir la valeur par défaut',
+    resetAll: 'Tout réinitialiser',
+    resetAllTitle: 'Réinitialiser tous les raccourcis\u00a0?',
+    resetAllBody:
+      'Chaque commande retrouve ses touches par défaut et keybindings.json est vidé, y compris les entrées écrites à la main.',
+    show: 'Afficher keybindings.json',
+    appOnly: 'Uniquement dans l’app Davish',
+    syntax: (line: number, column: number) =>
+      `keybindings.json contient une erreur ligne ${line}, colonne ${column}`,
+    syntaxHint:
+      'Tant qu’elle n’est pas corrigée, les raccourcis qui fonctionnaient restent actifs et ne peuvent pas être modifiés ici. «\u00a0Tout réinitialiser\u00a0» vide le fichier.',
+    skipped: 'Entrées ignorées dans keybindings.json',
+    entry: (n: number) => `Entrée ${n}`,
+    reasons: {
+      unknownCommand: 'Davish n’a pas cette commande sur cet ordinateur',
+      badKey: 'Une touche que Davish ne sait pas lire',
+      platform: 'Les raccourcis ne peuvent pas utiliser la touche Windows ou Super',
+      typing: isMac
+        ? 'Cette touche tape du texte\u00a0: ajoutez ⌘ ou ⌃'
+        : 'Cette touche tape du texte\u00a0: ajoutez Ctrl ou Alt',
+      navigation: isMac
+        ? 'Cette touche sert à se déplacer dans les listes et les champs\u00a0: ajoutez ⌘, ⌃ ou ⌥'
+        : 'Cette touche sert à se déplacer dans les listes et les champs\u00a0: ajoutez Ctrl ou Alt',
+      reserved: isMac
+        ? 'macOS ou l’édition de texte utilise déjà cette touche'
+        : 'Le système ou l’édition de texte utilise déjà cette touche',
+      shell: isMac
+        ? 'Dans le terminal, cette touche va au shell\u00a0: ajoutez ⌘, ⌃ ou ⌥'
+        : 'Dans le terminal, cette touche va au shell\u00a0: ajoutez Ctrl ou Alt',
+    },
   },
   help: {
     button: 'Aide pour cette app',
@@ -1100,11 +1163,13 @@ const fr = {
         ],
         keys: [
           '; puis un raccourci : propose les commandes enregistrées, ↑↓ pour choisir, Tab ou Entrée pour taper',
-          `${isMac ? '⌘⇧P' : 'Ctrl+Shift+P'} : insérer une commande enregistrée, ${isMac ? '⌘⇧K' : 'Ctrl+Shift+K'} : enregistrer la sélection comme commande`,
-          `${isMac ? '⌘T' : 'Ctrl+T'}\u00a0: nouvel onglet sur le serveur`,
-          `${isMac ? '⌘⇧W' : 'Ctrl+Shift+W'}\u00a0: fermer l’onglet`,
-          '⌘C / ⌘V\u00a0: copier, coller',
-          'Ctrl+Shift+C / V ou clic droit hors macOS',
+          { command: 'terminal.insertSnippet' },
+          { command: 'terminal.saveSnippet' },
+          { command: 'terminal.newTab' },
+          { command: 'terminal.closeTab' },
+          { command: 'terminal.copy' },
+          { command: 'terminal.paste' },
+          isMac ? '⌘C / ⌘V\u00a0: copier, coller' : 'Clic droit\u00a0: copier, coller',
           `${isMac ? '⌥' : 'Shift'} + glisser\u00a0: sélectionner du texte quand un programme utilise la souris (tmux, vim, htop)`,
         ],
         runs: ['Le shell de connexion de l’utilisateur (comme ssh)'],
@@ -1126,11 +1191,11 @@ const fr = {
         ],
         keys: [
           'Entrée\u00a0: ouvrir',
-          '⌘⌫ / Suppr\u00a0: supprimer',
-          '⌘⌥S\u00a0: rechercher',
-          '⌘⌥L\u00a0: chemin',
-          '⌘⌥P\u00a0: ajouter au bureau',
-          '⌘⇧N\u00a0: nouveau dossier',
+          { command: 'files.delete' },
+          { command: 'files.copyToServer' },
+          { command: 'files.transfers' },
+          { command: 'files.addToDesktop' },
+          { command: 'files.newFolder' },
         ],
         runs: [
           'SFTP pour lire et écrire',
@@ -1210,17 +1275,20 @@ const fr = {
           'Avertit quand le fichier a changé sur le serveur',
           'Enregistre en tant que root via sudo après avoir affiché la commande exacte (propriétaire, permissions et sauvegarde conservés), ou avec sudoedit dans Terminal',
         ],
-        keys: ['⌘S\u00a0: enregistrer', '⌘F\u00a0: rechercher'],
+        keys: [{ command: 'editor.save' }, { command: 'editor.find' }],
         runs: ['SFTP pour lire, écrire un fichier temporaire, puis le renommer'],
       },
       viewer: {
-        does: 'Regardez les images du serveur sans les télécharger : PNG, JPEG, GIF, WebP, AVIF, BMP, ICO et SVG.',
+        does: 'Regardez les images et lisez les vidéos MP4 du serveur sans les télécharger. Images : PNG, JPEG, GIF, WebP, AVIF, BMP, ICO et SVG. La lecture d’une vidéo dépend des décodeurs de ce système.',
         actions: [
-          'S’ouvre d’un double-clic sur une image dans Fichiers',
-          'Passe d’une image à l’autre dans le même dossier',
+          'S’ouvre d’un double-clic sur une image ou une vidéo MP4 dans Fichiers',
+          'Passe d’une image ou d’une vidéo à l’autre dans le même dossier',
+          'Se met en pause quand Davish se verrouille et reprend à la même seconde après le déverrouillage',
         ],
-        keys: ['← → : image précédente / suivante'],
-        runs: ['SFTP pour lire l’image tant qu’elle est affichée ; rien n’est écrit sur le disque'],
+        keys: ['← → : fichier précédent / suivant', 'Espace : lecture / pause'],
+        runs: [
+          'SFTP pour lire le fichier tant qu’il est affiché, 8 Mo au plus à la fois ; rien n’est écrit sur le disque',
+        ],
       },
       servers: {
         does: 'Tous les serveurs d’un coup d’œil\u00a0: connecté ou non, CPU, RAM, disque /, charge, disponibilité, réseau et dernière alerte.',
@@ -1233,7 +1301,7 @@ const fr = {
           'Exécuter une commande sur plusieurs serveurs\u00a0: chacun dans son propre onglet de terminal, 4 à la fois au maximum\u00a0; un onglet qui pose une question passe au premier plan. Confirmé avec le nom de chaque serveur et la commande exacte\u00a0; à partir de 3 serveurs, ou pour une commande qui supprime ou arrête quelque chose, il faut saisir le nombre. Mettre à jour les paquets utilise le gestionnaire de paquets de chaque serveur avec sudo -n',
           'Tout connecter\u00a0: les serveurs affichés qui ne sont pas connectés, 4 à la fois, avec Arrêter\u00a0; une nouvelle clé d’hôte, une commande proxy à confirmer ou un mot de passe non enregistré est listé pour vous au lieu d’être demandé',
         ],
-        keys: ['⌘O (Ctrl+O)\u00a0: ouvrir Tous les serveurs'],
+        keys: [{ command: 'global.allServers' }],
         runs: [
           'Pour la carte\u00a0: les sites nginx de ce serveur, ports en écoute, conteneurs et disques, lus à l’ouverture (lecture seule)',
           'La même lecture de /proc que Moniteur, pour chaque serveur connecté, tant que la fenêtre est ouverte',
@@ -1246,7 +1314,7 @@ const fr = {
           'Raccourcis : tapez ;nom dans le Terminal, choisissez dans la liste, puis Tab pour obtenir la commande',
           'Étiquettes pour filtrer ; {{nom}} dans une commande est demandé avant d’être tapé',
           'Saisir une commande dans Terminal sans l’exécuter',
-          'Retrouver les commandes enregistrées dans Spotlight (⌘K)',
+          'Retrouver les commandes enregistrées dans Spotlight',
           'Enregistrer une commande depuis le Journal des commandes',
         ],
         keys: [],
@@ -1408,7 +1476,7 @@ const fr = {
           'Les redirections vers localhost:<un autre port> restent sur le serveur',
           'Les cookies de connexion sont conservés par Davish\u00a0; le JS de la page ne peut pas les lire',
         ],
-        keys: ['⌘R\u00a0: recharger'],
+        keys: [{ command: 'global.refresh' }],
         runs: ['direct-tcpip via SSH, aucune commande'],
       },
       security: {
@@ -1479,7 +1547,10 @@ const fr = {
           'À l’ouverture de Déployer\u00a0: lit package.json, pm2 jlist, systemctl show, docker ps (lecture seule)',
         ],
       },
-    } as Record<string, { does: string; actions: string[]; keys: string[]; runs: string[] }>,
+    } as Record<
+      string,
+      { does: string; actions: string[]; keys: (string | { command: string })[]; runs: string[] }
+    >,
   },
   tour: {
     skip: 'Passer',
@@ -1489,7 +1560,10 @@ const fr = {
     steps: [
       {
         title: 'Choisir un serveur',
-        body: `Chaque serveur a son propre espace de travail. Changez de serveur ici ou avec ${isMac ? '⌘1…⌘9' : 'Ctrl+1…Ctrl+9'}.`,
+        body: (servers: string) =>
+          servers
+            ? `Chaque serveur a son propre espace de travail. Changez de serveur ici ou avec ${servers}.`
+            : 'Chaque serveur a son propre espace de travail. Changez de serveur ici.',
       },
       {
         title: 'Indicateurs',
@@ -1804,6 +1878,61 @@ const fr = {
       sort: { alerts: 'Alertes d’abord', name: 'Par nom' },
       filter: 'Filtrer les serveurs',
     },
+  },
+  portableDialog: {
+    exportTitle: 'Exporter la configuration',
+    importTitle: 'Importer la configuration',
+    exportLead:
+      'Enregistre vos serveurs et quelques réglages d’apparence dans un fichier scellé par une phrase secrète.',
+    contents: 'Jamais inclus : mots de passe, phrases secrètes de clés, clés privées.',
+    passphrase: 'Phrase secrète',
+    passphraseConfirm: 'Répétez la phrase secrète',
+    passphraseHint: 'Au moins 8 caractères.',
+    mismatch: 'Les deux phrases secrètes diffèrent.',
+    lostWarning:
+      'Davish ne peut pas récupérer cette phrase secrète. Sans elle, le fichier ne s’ouvre pas.',
+    export: 'Exporter…',
+    saved: (path: string) => `Enregistré dans ${path}`,
+    cancel: 'Annuler',
+    close: 'Fermer',
+    importLead:
+      'Choisissez un fichier .davish et sa phrase secrète. Rien ne change avant votre confirmation.',
+    chooseFile: 'Choisir un fichier…',
+    noFile: 'Aucun fichier choisi',
+    chooseTitle: 'Choisir un export Davish',
+    preview: 'Aperçu',
+    modeLabel: 'Quand un serveur est déjà là',
+    merge: 'Fusionner',
+    mergeHelp:
+      'Ajoute ce qui manque ; ne met à jour un serveur que si la copie du fichier est plus récente. Ne supprime rien.',
+    overwrite: 'Remplacer',
+    overwriteHelp: 'Aligne vos serveurs sur le fichier. Ceux qui n’y figurent pas sont supprimés.',
+    sections: {
+      add: 'Seront ajoutés',
+      update: 'Seront mis à jour',
+      remove: 'Seront supprimés',
+      keep: 'Laissés tels qu’ici',
+      skip: 'Impossibles à importer',
+      notes: 'À vérifier après l’import',
+      same: 'Déjà identiques',
+    },
+    removeWarn:
+      'Absents du fichier. Remplacer les supprime de cet ordinateur, avec leurs mots de passe enregistrés :',
+    reasons: {
+      localNewer: 'la copie de cet ordinateur est plus récente',
+      noStamp: 'impossible de savoir quelle copie est plus récente',
+      invalid: 'serveur non valide',
+      duplicate: 'présent deux fois dans le fichier',
+      deleted: 'marqué supprimé dans le fichier',
+      jumpLoop: 'boucle de rebonds, rebond retiré',
+      jumpMissing: 'serveur de rebond absent, rebond retiré',
+      proxyConfirm: 'commande proxy du fichier : confirmez avant de vous connecter',
+    },
+    settings: (n: number) => `Réglages d’apparence à écrire : ${n}`,
+    nothing: 'Rien à importer : cet ordinateur correspond déjà au fichier.',
+    applyMerge: 'Importer',
+    applyOverwrite: 'Remplacer mes serveurs',
+    done: (a: number, u: number, r: number) => `${a} ajoutés, ${u} mis à jour, ${r} supprimés.`,
   },
   importDialog: {
     title: 'Importer des serveurs',
@@ -2366,13 +2495,17 @@ const fr = {
     },
   },
   viewer: {
-    emptyTitle: 'Aucune image ouverte',
-    emptyHint: 'Double-cliquez sur une image dans Fichiers.',
+    emptyTitle: 'Aucun fichier ouvert',
+    emptyHint: 'Double-cliquez sur une image ou une vidéo MP4 dans Fichiers.',
     cannotShow: (name: string) =>
       `Impossible d’afficher ${name} : le fichier n’existe plus, ne peut pas être lu ou n’est pas une image que ce système sait dessiner.`,
-    disconnected: 'Le serveur n’est pas connecté. L’image revient quand il se reconnecte.',
-    prev: 'Image précédente',
-    next: 'Image suivante',
+    cannotPlay: (name: string) =>
+      `Impossible de lire ${name} ici : ce système n’a pas de décodeur pour son format. Téléchargez-le pour le lire ailleurs.`,
+    noVideoHere: (name: string) =>
+      `Impossible de lire ${name} : la Visionneuse ne lit pas encore de vidéo sous Linux. Téléchargez-le pour le lire ailleurs.`,
+    disconnected: 'Le serveur n’est pas connecté. Le fichier revient quand il se reconnecte.',
+    prev: 'Fichier précédent',
+    next: 'Fichier suivant',
     count: (i: number, n: number) => `${i} sur ${n}`,
   },
   transfers: {
@@ -2408,6 +2541,7 @@ const fr = {
   },
   settings: {
     general: 'Général',
+    keyboard: 'Clavier',
     security: 'Sécurité',
     account: 'Compte',
     accountHint: 'Profil, verrouillage de l’app',
@@ -3514,7 +3648,9 @@ const fr = {
     keepTitle: 'Enregistrer comme commande',
     pickPlaceholder: 'Chercher par nom, commande ou étiquette',
     pickEmpty: (keys: string) =>
-      `Aucune commande enregistrée. Sélectionnez une commande dans le Terminal et appuyez sur ${keys} pour l’enregistrer.`,
+      keys
+        ? `Aucune commande enregistrée. Sélectionnez une commande dans le Terminal et appuyez sur ${keys} pour l’enregistrer.`
+        : 'Aucune commande enregistrée. Sélectionnez une commande dans le Terminal puis choisissez Terminal → Enregistrer la sélection.',
     pickHint: (copy: string) =>
       `↑↓ choisir · Entrée la tape à l’invite, sans la lancer · ${copy} copie · Échap ferme`,
     fillTitle: (name: string) => `Compléter « ${name} »`,
@@ -4008,6 +4144,9 @@ const fr = {
     IMPORT_FORMAT_UNKNOWN: 'Davish ne peut pas importer ce fichier ici.',
     IMPORT_PASSPHRASE_NEEDED: 'Cet export est chiffré\u00a0: saisissez sa phrase secrète.',
     IMPORT_PASSPHRASE_WRONG: 'Phrase secrète incorrecte, ou fichier endommagé.',
+    IMPORT_FILE_NEWER:
+      'Ce fichier vient d’une version plus récente de Davish. Mettez Davish à jour pour l’ouvrir.',
+    EXPORT_PASSPHRASE_WEAK: 'La phrase secrète doit faire au moins 8 caractères.',
     INVENTORY_SCRIPT_UNSUPPORTED:
       'Cet inventaire est un script. Davish ne l’exécute pas\u00a0; choisissez un fichier d’inventaire INI.',
     UPDATE_DOWNLOAD_FAILED:

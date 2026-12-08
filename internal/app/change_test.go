@@ -17,6 +17,7 @@ func TestActionBindingsMarkChanges(t *testing.T) {
 	except := map[string]string{
 		"SaveServer":        "local settings, nothing runs on a server",
 		"SettingsSave":      "local settings",
+		"ImportApply":       "writes local config from a .davish file, nothing runs on a server",
 		"KeysPlanAdd":       "plan only",
 		"DockerPlanRun":     "plan only",
 		"TerminalWrite":     "keystrokes, not a command",

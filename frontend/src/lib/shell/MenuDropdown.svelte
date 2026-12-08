@@ -1,8 +1,9 @@
 <script lang="ts">
   import { tick } from 'svelte'
 
+  import { bindings } from '../keys/bindings.svelte'
   import Icon from '../ui/Icon.svelte'
-  import { comboLabel, type Menu, type MenuItem } from './menus.svelte'
+  import type { Menu, MenuItem } from './menus.svelte'
   import Popover from './Popover.svelte'
 
   interface Props {
@@ -87,6 +88,7 @@
       {#if it === null}
         <div class="divider"></div>
       {:else}
+        {@const key = it.command ? bindings.label(it.command) : ''}
         <button
           role="menuitem"
           class="item"
@@ -99,7 +101,7 @@
             {#if it.checked}<Icon name="check" size={12} strokeWidth={2.6} />{/if}
           </span>
           <span class="text">{it.label}</span>
-          {#if it.combo}<span class="key" dir="ltr">{comboLabel(it.combo)}</span>{/if}
+          {#if key}<span class="key" dir="ltr">{key}</span>{/if}
         </button>
       {/if}
     {/each}

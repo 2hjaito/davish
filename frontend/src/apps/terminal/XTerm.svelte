@@ -8,10 +8,13 @@
 
   import { copyText, readClipboard } from '../../lib/api/clipboard'
   import { t as i18n } from '../../lib/i18n'
+  import { bindings } from '../../lib/keys/bindings.svelte'
+  import { attachCommands, resolve } from '../../lib/keys/handlers.svelte'
   import { isMac } from '../../lib/shell/platform'
   import { settings } from '../../lib/stores/settings.svelte'
   import PopupMenu from '../../lib/ui/PopupMenu.svelte'
   import { TypedTail } from './abbrev'
+  import { shellKeys } from './keyGate'
   import { separatorMask, splitSeparators } from './powerline'
   import { DAVISH_ANSI, schemeFor, schemeTheme } from './schemes'
 
@@ -19,9 +22,9 @@
     /** Whether this terminal is the visible tab; hidden ones keep their buffer. */
     active: boolean
     onready: (term: Terminal) => void
-    /** Opens the saved-command picker. */
+    /** Opens the saved-command picker, from the right-click menu. */
     onpick?: () => void
-    /** Saves the selected text (maybe '') as a command. */
+    /** Saves the selected text (maybe '') as a command, from the right-click menu. */
     onkeep?: (selection: string) => void
     /**
      * Tab after word, the text typed just before the cursor; true when it
@@ -92,33 +95,19 @@
     })
   }
 
-  // Ctrl+Shift+C/V on Windows and Linux, where plain Ctrl+C must reach the shell.
-  // macOS uses ⌘C/⌘V through the native Edit menu. preventDefault matters:
-  // WebView2 reads Ctrl+Shift+V as "paste as plain text" and would fire a
-  // paste event that xterm handles too, pasting twice.
-  // Ctrl+Shift+P and K open the saved-command picker and form there too;
-  // on macOS ⌘⇧P/K reach the menu bar's Terminal menu instead.
-  function clipboardKeys(e: KeyboardEvent): boolean {
-    if (e.type === 'keydown' && onkey?.(e)) {
+  // A key bound to a command (New tab, Copy, the saved-command picker) never
+  // reaches the shell: it bubbles on to Desktop, which runs the command.
+  const forShell = shellKeys((e) => resolve(e) !== null)
+
+  /** What xterm asks about each key event; false keeps it from the shell. */
+  function keyEvent(e: KeyboardEvent): boolean {
+    if (!forShell(e)) return false
+    if (e.type !== 'keydown') return true
+    if (onkey?.(e)) {
       e.preventDefault()
       return false
     }
-    if (e.type === 'keydown' && e.key === 'Tab' && expand(e)) return false
-    if (isMac || e.type !== 'keydown' || !e.ctrlKey || !e.shiftKey || e.altKey) return true
-    const key = e.code === 'KeyP' ? 'p' : e.code === 'KeyK' ? 'k' : e.key.toLowerCase()
-    if ((key === 'c' && term?.hasSelection()) || key === 'v') {
-      e.preventDefault()
-      if (key === 'c') copy()
-      else paste()
-      return false
-    }
-    if ((key === 'p' && onpick) || (key === 'k' && onkeep)) {
-      e.preventDefault()
-      if (key === 'p') onpick?.()
-      else onkeep?.(selection())
-      return false
-    }
-    return true
+    return !(e.key === 'Tab' && expand(e))
   }
 
   /**
@@ -179,14 +168,19 @@
   }
 
   /**
-   * The DOM renderer takes powerline separators from the font, as tall as the
-   * text, while the coloured cells beside them fill the row that lineHeight
-   * makes taller. Each separator gets a span of its own that paints the
-   * full-height shape in the cell's text colour (powerline.ts, CSS). Reaches
-   * into xterm 6 internals like keepCellColors; if they move, the font's
-   * glyphs show as before.
+   * Two changes to the rows the DOM renderer builds, reaching into xterm 6
+   * internals like keepCellColors; if they move, rows show as before.
+   * - Powerline separators come from the font, as tall as the text, while the
+   *   coloured cells beside them fill the row that lineHeight makes taller.
+   *   Each separator gets a span of its own that paints the full-height shape
+   *   in the cell's text colour (powerline.ts, CSS).
+   * - A glyph wider than its cell (a Nerd Font icon) gets a negative
+   *   letter-spacing that keeps the line on the grid, but it still reaches
+   *   into the next cell, whose background is painted after it and hides that
+   *   part (#412). Its span is lifted over the cells after it (CSS), as WebGL
+   *   draws every glyph over the backgrounds.
    */
-  function drawSeparators(t: Terminal) {
+  function fixRows(t: Terminal) {
     const rows = rowFactory(t)
     const create = rows?.createRow
     // An own createRow is this wrapper, from an earlier call.
@@ -194,6 +188,8 @@
     rows.createRow = (...args) => {
       const spans = create.apply(rows, args)
       for (const span of spans) {
+        // More than half a pixel: the row's own spacing evens out rounding.
+        if (parseFloat(span.style.letterSpacing) < -0.5) span.classList.add('spill')
         const parts = splitSeparators(span.textContent ?? '')
         if (parts) span.replaceChildren(...parts.map((part) => separator(span, part)))
       }
@@ -260,7 +256,7 @@
     t.options.allowTransparency = true
     t.options.theme = theme(false)
     keepCellColors(t)
-    drawSeparators(t)
+    fixRows(t)
     fitCursor(t)
   }
 
@@ -284,7 +280,7 @@
     })
     const f = new FitAddon()
     t.loadAddon(f)
-    t.attachCustomKeyEventHandler(clipboardKeys)
+    t.attachCustomKeyEventHandler(keyEvent)
     const tell = () => onword?.(t.buffer.active.type === 'normal' ? typed.word() : '')
     t.onData((data) => {
       typed.feed(data)
@@ -294,7 +290,7 @@
     t.onCursorMove(tell)
     t.open(host)
     keepCellColors(t)
-    drawSeparators(t)
+    fixRows(t)
     paintCursor()
     t.onResize(() => requestAnimationFrame(() => reselect(t)))
     setRenderer(
@@ -304,8 +300,13 @@
     term = t
     fit = f
 
-    // Measure after the bundled font is ready, or cell widths come out wrong.
-    void document.fonts.ready.then(() => {
+    // Measure after the bundled fonts are ready, or cell widths come out wrong.
+    // The Symbols font loads only when one of its characters is first drawn
+    // (fonts.css), and the DOM renderer keeps the width it measured with the
+    // fallback until then: an icon would push the rest of its line off the
+    // grid (#412). Load it before the shell writes anything.
+    const symbols = document.fonts.load("12px 'Symbols Nerd Font Mono'", '\uf07b').catch(() => [])
+    void Promise.all([document.fonts.ready, symbols]).then(() => {
       if (term !== t) return
       f.fit()
       fitCursor(t)
@@ -330,6 +331,21 @@
       fit = undefined
       webgl = undefined
     }
+  })
+
+  // Copy and paste keys on Windows and Linux (Ctrl+Shift+C/V by default),
+  // where plain Ctrl+C must reach the shell; macOS uses ⌘C/⌘V through the
+  // native Edit menu. They act on this view in any window: the Terminal and
+  // the run output in All servers. With nothing selected, the copy key goes
+  // to the shell. Desktop prevents the default of a key it runs, which
+  // matters: WebView2 reads Ctrl+Shift+V as "paste as plain text" and would
+  // fire a paste event that xterm handles too, pasting twice.
+  $effect(() => {
+    if (!host) return
+    return attachCommands(host, {
+      'terminal.copy': { run: copy, when: () => !!term?.hasSelection() },
+      'terminal.paste': paste,
+    })
   })
 
   $effect(() => {
@@ -431,17 +447,26 @@
     y={menu.y}
     label={i18n.terminal.menu}
     actions={[
-      { label: i18n.terminal.copy, disabled: !menu.selection, run: copy },
-      { label: i18n.terminal.paste, run: paste },
+      {
+        label: i18n.terminal.copy,
+        keys: bindings.label('terminal.copy'),
+        disabled: !menu.selection,
+        run: copy,
+      },
+      { label: i18n.terminal.paste, keys: bindings.label('terminal.paste'), run: paste },
       null,
       { label: i18n.terminal.selectAll, run: () => term?.selectAll() },
       ...(onpick && onkeep
         ? [
             null,
-            { label: i18n.snippets.pickMenu, keys: 'Ctrl+Shift+P', run: onpick },
+            {
+              label: i18n.snippets.pickMenu,
+              keys: bindings.label('terminal.insertSnippet'),
+              run: onpick,
+            },
             {
               label: i18n.snippets.keepMenu,
-              keys: 'Ctrl+Shift+K',
+              keys: bindings.label('terminal.saveSnippet'),
               run: () => onkeep(selection()),
             },
           ]
@@ -488,7 +513,15 @@
   }
 
   /*
-   * A powerline separator from drawSeparators: the cell's text colour, cut to
+   * A glyph wider than its cell, from fixRows: painted after the cells that
+   * follow, so their backgrounds no longer hide the part that reaches into them.
+   */
+  .host :global(.xterm-rows .spill) {
+    position: relative;
+  }
+
+  /*
+   * A powerline separator from fixRows: the cell's text colour, cut to
    * the separator's shape and stretched over the full row. The font's glyph
    * inside is the same colour, so only the shape shows.
    */

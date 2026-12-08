@@ -68,7 +68,7 @@ Settings → Editor sets the font size, wrapping of long lines, line numbers, ma
 
 ## Viewer
 
-Double-click a picture in Files (PNG, JPEG, GIF, WebP, AVIF, BMP, ICO or SVG) and it opens in the Viewer instead of the Editor; ← and → go through the other pictures in the same folder. Nothing is downloaded to disk: Davish reads the picture over SFTP while it is shown, through a link that reaches that one file only and stops working when the app locks, the server disconnects or the picture is closed. Video and audio are not supported yet.
+Double-click a picture (PNG, JPEG, GIF, WebP, AVIF, BMP, ICO or SVG) or an MP4 video in Files and it opens in the Viewer instead of the Editor; ← and → go through the other pictures and videos in the same folder, and Space plays and pauses. Nothing is downloaded to disk: Davish reads the file over SFTP while it is shown, at most 8 MB at a time, through a link that reaches that one file only and stops working when the app locks, the server disconnects or the file is closed. Playback pauses the moment Davish locks and comes back paused at the same second after unlocking. Whether a video plays depends on the system's decoders, and one the system cannot decode says so instead of a blank window. On Linux video does not play yet: WebKitGTK cannot stream it from the app, so the Viewer says so. Other video formats and audio are not supported yet.
 
 ## Logs
 
@@ -260,6 +260,21 @@ Already use Ansible? The **Ansible inventory** tab reads an INI inventory (it fi
 Coming from PuTTY? When this computer has PuTTY sessions (the registry on Windows, `~/.putty/sessions` on Linux and macOS), the import dialog gets a **PuTTY** tab that lists them: host, user, port and the key file, `.ppk` included. Davish only reads them and never changes PuTTY's settings or copies a key. Telnet and serial sessions are skipped with the reason, and what a server does not take along (a proxy, port forwardings, a key file that is not there) is said under it. A proxy password PuTTY may keep is never read.
 
 Use Tabby or Voltius? The import dialog also has a **Tabby** tab, which reads Tabby's `config.yaml` (found on its own, or chosen for a portable Tabby), and a **Voltius** tab, which reads a file exported from Voltius, plain or encrypted: Davish asks for its passphrase, decrypts it in memory and does not keep it. Folders become groups and jump hosts come along. Davish only reads and never changes either app's settings, copies a key or keeps a password: a host that logs in with a password is asked for it when it connects, and one whose key stays inside the app tries your SSH agent and `~/.ssh` keys. Entries Davish cannot use are listed with the reason before anything is saved, and what a server does not take along (a proxy, port forwards, port knocking, NetBird) is said under it. A Tabby config encrypted with Tabby's vault, or a very old one, is refused with a message.
+
+## Export and import your setup
+
+Moving to a new computer should not mean adding every server again. **File → Export setup to an encrypted file…** saves your servers (name, address, user, group, tag, jump host, key path and proxy command) and a few appearance settings, such as the theme and the Terminal and Editor looks, into one `.davish` file sealed with a passphrase you choose (at least 8 characters). It works with no account and no server in between: the file is yours to copy by hand, and without the passphrase it opens for nobody. Davish cannot recover a lost passphrase.
+
+Passwords, key passphrases and private keys are never in the file, and neither are the settings that guard the app (the lock, the sudo prompt, updates), so a file cannot switch those off. The file is encrypted with Argon2id and XChaCha20-Poly1305 and its header is authenticated too: a wrong passphrase or a file that was changed after it was written is refused, and a file from a newer Davish says so instead of guessing.
+
+![Importing a setup: the preview lists what changes before anything does](assets/screenshots/en/export-import.jpg)
+
+**Import setup from an encrypted file…** asks for the file and its passphrase, then lists exactly what it would add, update, remove, keep and skip. Nothing changes until you confirm, and if your servers change in between, Davish refuses and shows the new list instead of doing something you did not see.
+
+- **Merge** (the default) adds what is missing and updates a server only when the file's copy is provably newer than yours. It removes nothing.
+- **Replace** makes your servers match the file. The servers the file does not list are removed from this computer together with their saved passwords and passphrases; the button is red and every server it would remove is named in the list.
+
+What a file brings is checked again as if you had typed it: a record that is not a valid server is listed and skipped, and one bad record does not stop the others. A proxy command that arrives in a file is never trusted; it is listed under "To check after importing", and Davish asks you to confirm it the first time you connect. A server that uses a key needs the key at the same path on the new computer, and one that uses a password asks for it again.
 
 ## Spotlight & Launchpad
 

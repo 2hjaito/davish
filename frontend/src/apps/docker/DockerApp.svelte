@@ -289,7 +289,7 @@
   }
 
   useAppMenu(
-    () => (page ? [{ label: d.table.back, run: () => (page = null) }] : []),
+    () => (page ? [{ label: d.table.back, command: 'docker.back', run: () => (page = null) }] : []),
     () => void refresh(),
   )
 </script>

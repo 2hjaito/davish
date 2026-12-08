@@ -39,8 +39,11 @@ const ko = {
     ],
     add: 'SSH로 서버 추가…',
     import: '또는 ~/.ssh/config, Ansible에서 가져오기',
-    foot: (mod: string) =>
-      `서버는 원하는 만큼 추가할 수 있으며, 서버마다 워크스페이스가 하나씩 생깁니다(${mod}1…${mod}9). ${mod}K로 Spotlight를 열어 앱, 서비스, 컨테이너, 폴더를 찾으세요.`,
+    foot: (servers: string, spotlight: string) =>
+      `서버는 원하는 만큼 추가할 수 있으며, 서버마다 워크스페이스가 하나씩 생깁니다${servers && `(${servers})`}. ` +
+      (spotlight
+        ? `${spotlight} 키로 Spotlight를 열어 앱, 서비스, 컨테이너, 폴더를 찾으세요.`
+        : 'Spotlight에서 앱, 서비스, 컨테이너, 폴더를 찾으세요.'),
   },
   widgets: {
     disk: {
@@ -954,7 +957,7 @@ const ko = {
     ram: 'RAM',
     disk: '디스크',
     network: '네트워크',
-    search: (key: string) => `검색(${key})`,
+    search: (key: string) => (key ? `검색(${key})` : '검색'),
     notifications: (n: number) => (n > 0 ? `알림: ${n}개` : '알림'),
     windowControls: '창',
     minimize: '최소화',
@@ -1008,6 +1011,8 @@ const ko = {
   menu: {
     addServer: '서버 추가…',
     importServers: '~/.ssh/config 또는 Ansible에서 가져오기…',
+    exportSetup: '설정을 암호화된 파일로 내보내기…',
+    importSetup: '암호화된 파일에서 설정 가져오기…',
     connect: (name: string) => `${name} 연결`,
     disconnect: (name: string) => `${name} 연결 끊기`,
     newTerminal: '새 터미널',
@@ -1031,6 +1036,64 @@ const ko = {
     appHelp: (app: string) => `${app} 도움말`,
     about: 'Davish 정보',
     changelog: '버전 및 변경 기록',
+  },
+  keyboard: {
+    labels: {
+      toggleConnection: '서버 연결 또는 연결 끊기',
+      go: (app: string) => `${app} 열기`,
+      selectServer: (n: number) => `${n}번 서버로 전환`,
+      newServerTab: '서버에서 새 탭',
+      copyToServer: '다른 서버로 복사',
+    },
+    search: '명령 검색',
+    byKeys: '키를 눌러 검색',
+    pressKeys: '키를 누르세요…',
+    noMatch: '찾은 명령이 없습니다',
+    global: '전역',
+    terminalNote:
+      '터미널에서 입력하는 동안에는 터미널 단축키만 작동하며, 다른 키는 셸로 전달됩니다.',
+    editorNote: '편집기에서는 편집기가 이 키를 직접 사용할 수도 있습니다.',
+    change: (command: string) => `${command} 명령의 키 변경`,
+    unbound: '키 없음',
+    record: '새 키를 누르세요…',
+    cancel: '취소',
+    remove: '제거',
+    alsoUsedBy: (command: string) =>
+      `${command} 명령도 이 키를 사용합니다. 여기에 유지하면 그 명령에서는 키가 빠집니다.`,
+    takesPlaceOf: (command: string, app: string) => `${app}에서는 ${command} 명령 대신 실행됩니다`,
+    givesWay: (command: string, app: string) =>
+      `${app}에서는 이 키가 대신 ${command} 명령을 실행합니다`,
+    changed: '변경됨',
+    reset: '기본값으로 재설정',
+    resetAll: '모두 재설정',
+    resetAllTitle: '모든 단축키를 재설정할까요?',
+    resetAllBody:
+      '모든 명령이 기본 키로 돌아가고 keybindings.json 파일이 비워집니다. 직접 작성한 항목도 지워집니다.',
+    show: 'keybindings.json 보기',
+    appOnly: 'Davish 앱에서만 사용할 수 있습니다',
+    syntax: (line: number, column: number) =>
+      `keybindings.json 파일의 ${line}행 ${column}열에 오류가 있습니다`,
+    syntaxHint:
+      "고칠 때까지 마지막으로 작동한 단축키가 그대로 유지되며 여기서 바꿀 수 없습니다. '모두 재설정'은 파일을 비웁니다.",
+    skipped: 'keybindings.json에서 건너뛴 항목',
+    entry: (n: number) => `${n}번 항목`,
+    reasons: {
+      unknownCommand: '이 컴퓨터의 Davish에는 없는 명령입니다',
+      badKey: 'Davish가 읽을 수 없는 키입니다',
+      platform: '단축키에는 Windows 키나 Super 키를 쓸 수 없습니다',
+      typing: isMac
+        ? '이 키는 글자를 입력합니다. ⌘ 또는 ⌃ 키를 함께 누르세요'
+        : '이 키는 글자를 입력합니다. Ctrl 또는 Alt 키를 함께 누르세요',
+      navigation: isMac
+        ? '이 키는 목록과 입력란에서 이동할 때 씁니다. ⌘, ⌃ 또는 ⌥ 키를 함께 누르세요'
+        : '이 키는 목록과 입력란에서 이동할 때 씁니다. Ctrl 또는 Alt 키를 함께 누르세요',
+      reserved: isMac
+        ? 'macOS나 텍스트 편집에서 이미 쓰는 키입니다'
+        : '시스템이나 텍스트 편집에서 이미 쓰는 키입니다',
+      shell: isMac
+        ? '터미널 안에서는 이 키가 셸로 전달됩니다. ⌘, ⌃ 또는 ⌥ 키를 함께 누르세요'
+        : '터미널 안에서는 이 키가 셸로 전달됩니다. Ctrl 또는 Alt 키를 함께 누르세요',
+    },
   },
   help: {
     button: '이 앱의 도움말',
@@ -1063,11 +1126,13 @@ const ko = {
         ],
         keys: [
           '; 다음 단축 이름: 자주 쓰는 명령 제안, ↑↓ 선택, Tab 또는 Enter로 입력',
-          `${isMac ? '⌘⇧P' : 'Ctrl+Shift+P'}: 저장된 명령 삽입, ${isMac ? '⌘⇧K' : 'Ctrl+Shift+K'}: 선택 영역을 명령으로 저장`,
-          `${isMac ? '⌘T' : 'Ctrl+T'}: 서버에서 새 탭`,
-          `${isMac ? '⌘⇧W' : 'Ctrl+Shift+W'}: 탭 닫기`,
-          '⌘C / ⌘V: 복사, 붙여넣기',
-          'macOS 외에는 Ctrl+Shift+C / V 또는 오른쪽 클릭',
+          { command: 'terminal.insertSnippet' },
+          { command: 'terminal.saveSnippet' },
+          { command: 'terminal.newTab' },
+          { command: 'terminal.closeTab' },
+          { command: 'terminal.copy' },
+          { command: 'terminal.paste' },
+          isMac ? '⌘C / ⌘V: 복사, 붙여넣기' : '오른쪽 클릭: 복사, 붙여넣기',
           `${isMac ? '⌥' : 'Shift'} + 드래그: 프로그램이 마우스를 쓰는 중에도 텍스트 선택 (tmux, vim, htop)`,
         ],
         runs: ['사용자의 로그인 셸(ssh와 동일)'],
@@ -1089,11 +1154,11 @@ const ko = {
         ],
         keys: [
           'Enter: 열기',
-          '⌘⌫ / Delete: 삭제',
-          '⌘⌥S: 검색',
-          '⌘⌥L: 경로',
-          '⌘⌥P: 데스크톱에 추가',
-          '⌘⇧N: 새 폴더',
+          { command: 'files.delete' },
+          { command: 'files.copyToServer' },
+          { command: 'files.transfers' },
+          { command: 'files.addToDesktop' },
+          { command: 'files.newFolder' },
         ],
         runs: [
           '읽기와 쓰기는 SFTP',
@@ -1173,17 +1238,20 @@ const ko = {
           '서버에서 파일이 바뀌면 경고',
           '정확한 명령을 보여준 뒤 sudo로 root 권한 저장(소유자, 권한, 백업 유지). 터미널에서 sudoedit도 사용 가능',
         ],
-        keys: ['⌘S: 저장', '⌘F: 찾기'],
+        keys: [{ command: 'editor.save' }, { command: 'editor.find' }],
         runs: ['SFTP로 읽고, 임시 파일에 쓴 뒤 이름 변경'],
       },
       viewer: {
-        does: '서버의 사진을 내려받지 않고 봅니다: PNG, JPEG, GIF, WebP, AVIF, BMP, ICO, SVG.',
+        does: '서버의 사진을 보고 MP4 동영상을 내려받지 않고 재생합니다. 사진: PNG, JPEG, GIF, WebP, AVIF, BMP, ICO, SVG. 동영상 재생 여부는 이 시스템의 디코더에 따라 다릅니다.',
         actions: [
-          '파일 탐색기에서 사진을 더블클릭하면 열립니다',
-          '같은 폴더의 다른 사진으로 넘겨 봅니다',
+          '파일 탐색기에서 사진이나 MP4 동영상을 더블클릭하면 열립니다',
+          '같은 폴더의 다른 사진과 동영상으로 넘겨 봅니다',
+          'Davish가 잠기면 일시 정지하고, 잠금 해제 후 같은 초에서 다시 시작합니다',
         ],
-        keys: ['← →: 이전 / 다음 사진'],
-        runs: ['표시하는 동안 SFTP로 사진을 읽습니다. 디스크에는 아무것도 쓰지 않습니다'],
+        keys: ['← →: 이전 / 다음 파일', 'Space: 재생 / 일시 정지'],
+        runs: [
+          '표시하는 동안 SFTP로 파일을 한 번에 최대 8 MB씩 읽습니다. 디스크에는 아무것도 쓰지 않습니다',
+        ],
       },
       servers: {
         does: '모든 서버를 한눈에 봅니다: 연결 여부, CPU, RAM, 디스크 /, 부하, 가동 시간, 네트워크, 최근 경고.',
@@ -1196,7 +1264,7 @@ const ko = {
           '여러 서버에서 명령 실행: 서버마다 터미널 탭에서 실행하며 동시에 최대 4개입니다. 입력을 요구하는 탭은 앞으로 나옵니다. 모든 서버 이름과 정확한 명령을 확인받고, 서버가 3대 이상이거나 삭제 또는 중지하는 명령이면 개수를 입력해야 합니다. 패키지 업데이트는 서버별 패키지 관리자를 sudo -n으로 사용합니다',
           '모두 연결: 표시된 서버 중 연결되지 않은 서버를 한 번에 4개씩, 중지 가능; 새 호스트 키, 확인할 프록시 명령, 저장되지 않은 비밀번호는 묻지 않고 목록으로 보여 줍니다',
         ],
-        keys: ['⌘O(Ctrl+O): 모든 서버 열기'],
+        keys: [{ command: 'global.allServers' }],
         runs: [
           '지도: 해당 서버의 nginx 사이트, 수신 포트, 컨테이너, 디스크를 열 때 읽습니다(읽기 전용)',
           '창이 열려 있는 동안 연결된 서버마다 모니터와 같은 방식으로 /proc 읽기',
@@ -1209,7 +1277,7 @@ const ko = {
           '단축 이름: 터미널에서 ;이름 입력, 목록에서 고른 뒤 Tab으로 명령 입력',
           '태그로 필터링; 명령의 {{이름}}은 입력 전에 값을 묻습니다',
           '명령을 실행하지 않고 터미널에 입력',
-          'Spotlight(⌘K)에서 저장한 명령 찾기',
+          'Spotlight에서 저장한 명령 찾기',
           '명령 기록의 명령 저장',
         ],
         keys: [],
@@ -1366,7 +1434,7 @@ const ko = {
           'localhost:<다른 포트>로의 리디렉션도 서버 안에서 처리',
           '로그인 쿠키는 Davish가 보관하며 페이지의 JS는 읽을 수 없음',
         ],
-        keys: ['⌘R: 새로 고침'],
+        keys: [{ command: 'global.refresh' }],
         runs: ['SSH의 direct-tcpip 사용, 명령 없음'],
       },
       security: {
@@ -1437,7 +1505,10 @@ const ko = {
           '배포를 열 때 package.json, pm2 jlist, systemctl show, docker ps 읽기(읽기 전용)',
         ],
       },
-    } as Record<string, { does: string; actions: string[]; keys: string[]; runs: string[] }>,
+    } as Record<
+      string,
+      { does: string; actions: string[]; keys: (string | { command: string })[]; runs: string[] }
+    >,
   },
   tour: {
     skip: '건너뛰기',
@@ -1447,7 +1518,10 @@ const ko = {
     steps: [
       {
         title: '서버 선택',
-        body: `서버마다 별도의 워크스페이스가 있습니다. 여기서 또는 ${isMac ? '⌘1…⌘9' : 'Ctrl+1…Ctrl+9'} 키로 서버를 전환하세요.`,
+        body: (servers: string) =>
+          servers
+            ? `서버마다 별도의 워크스페이스가 있습니다. 여기서 또는 ${servers} 키로 서버를 전환하세요.`
+            : '서버마다 별도의 워크스페이스가 있습니다. 여기서 서버를 전환하세요.',
       },
       {
         title: '지표',
@@ -1758,6 +1832,57 @@ const ko = {
       sort: { alerts: '경고 우선', name: '이름순' },
       filter: '서버 필터',
     },
+  },
+  portableDialog: {
+    exportTitle: '설정 내보내기',
+    importTitle: '설정 가져오기',
+    exportLead: '서버와 몇 가지 화면 설정을 암호문구로 봉인한 파일 하나에 저장합니다.',
+    contents: '절대 포함되지 않음: 비밀번호, 키 암호문구, 개인 키.',
+    passphrase: '암호문구',
+    passphraseConfirm: '암호문구 다시 입력',
+    passphraseHint: '8자 이상.',
+    mismatch: '두 암호문구가 다릅니다.',
+    lostWarning: 'Davish는 이 암호문구를 복구할 수 없습니다. 잃어버리면 파일을 열 수 없습니다.',
+    export: '내보내기…',
+    saved: (path: string) => `${path}에 저장했습니다`,
+    cancel: '취소',
+    close: '닫기',
+    importLead: '.davish 파일과 암호문구를 입력하세요. 확인하기 전에는 아무것도 바뀌지 않습니다.',
+    chooseFile: '파일 선택…',
+    noFile: '선택한 파일 없음',
+    chooseTitle: 'Davish 내보내기 파일 선택',
+    preview: '미리보기',
+    modeLabel: '서버가 이미 있을 때',
+    merge: '병합',
+    mergeHelp:
+      '없는 것을 추가하고, 파일의 사본이 더 새로울 때만 서버를 갱신합니다. 삭제는 없습니다.',
+    overwrite: '교체',
+    overwriteHelp: '서버 목록을 파일과 같게 맞춥니다. 파일에 없는 서버는 삭제됩니다.',
+    sections: {
+      add: '추가됨',
+      update: '갱신됨',
+      remove: '삭제됨',
+      keep: '이 컴퓨터 그대로 둠',
+      skip: '가져올 수 없음',
+      notes: '가져온 뒤 확인할 것',
+      same: '이미 동일',
+    },
+    removeWarn: '파일에 없습니다. 교체하면 저장된 비밀번호와 함께 이 컴퓨터에서 삭제됩니다:',
+    reasons: {
+      localNewer: '이 컴퓨터의 사본이 더 새롭습니다',
+      noStamp: '어느 사본이 더 새로운지 알 수 없습니다',
+      invalid: '올바른 서버가 아닙니다',
+      duplicate: '파일에 두 번 나옵니다',
+      deleted: '파일에서 삭제됨으로 표시되어 있습니다',
+      jumpLoop: '점프 순환, 점프 제거됨',
+      jumpMissing: '점프 서버 없음, 점프 제거됨',
+      proxyConfirm: '파일의 프록시 명령: 연결하기 전에 확인하세요',
+    },
+    settings: (n: number) => `화면 설정 ${n}개를 기록합니다`,
+    nothing: '가져올 것이 없습니다: 이 컴퓨터는 이미 파일과 같습니다.',
+    applyMerge: '가져오기',
+    applyOverwrite: '내 서버 교체',
+    done: (a: number, u: number, r: number) => `추가 ${a}, 갱신 ${u}, 삭제 ${r}.`,
   },
   importDialog: {
     title: '서버 가져오기',
@@ -2298,13 +2423,17 @@ const ko = {
     },
   },
   viewer: {
-    emptyTitle: '열린 사진 없음',
-    emptyHint: '파일 탐색기에서 사진을 더블클릭하세요.',
+    emptyTitle: '열린 파일 없음',
+    emptyHint: '파일 탐색기에서 사진이나 MP4 동영상을 더블클릭하세요.',
     cannotShow: (name: string) =>
       `${name}을(를) 표시할 수 없습니다: 파일이 없거나, 읽을 수 없거나, 이 시스템이 표시할 수 있는 사진이 아닙니다.`,
-    disconnected: '서버가 연결되어 있지 않습니다. 다시 연결되면 사진이 다시 표시됩니다.',
-    prev: '이전 사진',
-    next: '다음 사진',
+    cannotPlay: (name: string) =>
+      `여기서 ${name}을(를) 재생할 수 없습니다: 이 시스템에 해당 형식의 디코더가 없습니다. 내려받아 다른 곳에서 재생하세요.`,
+    noVideoHere: (name: string) =>
+      `${name}을(를) 재생할 수 없습니다: 뷰어는 아직 Linux에서 동영상을 재생하지 않습니다. 내려받아 다른 곳에서 재생하세요.`,
+    disconnected: '서버가 연결되어 있지 않습니다. 다시 연결되면 파일이 다시 표시됩니다.',
+    prev: '이전 파일',
+    next: '다음 파일',
     count: (i: number, n: number) => `${i} / ${n}`,
   },
   transfers: {
@@ -2340,6 +2469,7 @@ const ko = {
   },
   settings: {
     general: '일반',
+    keyboard: '키보드',
     security: '보안',
     account: '계정',
     accountHint: '프로필, 앱 잠금',
@@ -3402,7 +3532,9 @@ const ko = {
     keepTitle: '자주 쓰는 명령으로 저장',
     pickPlaceholder: '이름, 명령 또는 태그로 검색',
     pickEmpty: (keys: string) =>
-      `저장된 명령이 아직 없습니다. 터미널에서 명령을 선택하고 ${keys}를 눌러 저장하세요.`,
+      keys
+        ? `저장된 명령이 아직 없습니다. 터미널에서 명령을 선택하고 ${keys} 키를 눌러 저장하세요.`
+        : '저장된 명령이 아직 없습니다. 터미널에서 명령을 선택한 다음 터미널 메뉴에서 “선택 영역을 명령으로 저장”을 고르세요.',
     pickHint: (copy: string) =>
       `↑↓ 선택 · Enter 프롬프트에 입력, 실행하지 않음 · ${copy} 복사 · Esc 닫기`,
     fillTitle: (name: string) => `“${name}” 값 입력`,
@@ -3875,6 +4007,9 @@ const ko = {
     IMPORT_FORMAT_UNKNOWN: 'Davish에서 가져올 수 없는 파일입니다.',
     IMPORT_PASSPHRASE_NEEDED: '이 내보내기는 암호화되어 있습니다. 암호문구를 입력하세요.',
     IMPORT_PASSPHRASE_WRONG: '암호문구가 틀렸거나 파일이 손상되었습니다.',
+    IMPORT_FILE_NEWER:
+      '이 파일은 더 새로운 Davish에서 만들어졌습니다. Davish를 업데이트한 뒤 여세요.',
+    EXPORT_PASSPHRASE_WEAK: '암호문구는 8자 이상이어야 합니다.',
     INVENTORY_SCRIPT_UNSUPPORTED:
       '이 인벤토리는 스크립트입니다. Davish는 실행하지 않습니다. INI 인벤토리 파일을 선택하세요.',
     UPDATE_DOWNLOAD_FAILED:

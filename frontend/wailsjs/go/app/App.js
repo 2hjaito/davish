@@ -306,6 +306,14 @@ export function DockerVolumes(arg1) {
   return window['go']['app']['App']['DockerVolumes'](arg1);
 }
 
+export function ExportEncrypted(arg1, arg2) {
+  return window['go']['app']['App']['ExportEncrypted'](arg1, arg2);
+}
+
+export function ExportFileName() {
+  return window['go']['app']['App']['ExportFileName']();
+}
+
 export function FilesAccess(arg1, arg2) {
   return window['go']['app']['App']['FilesAccess'](arg1, arg2);
 }
@@ -474,6 +482,18 @@ export function ImportAnsibleHosts(arg1, arg2) {
   return window['go']['app']['App']['ImportAnsibleHosts'](arg1, arg2);
 }
 
+export function ImportApply(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['ImportApply'](arg1, arg2, arg3, arg4);
+}
+
+export function ImportPickFile(arg1) {
+  return window['go']['app']['App']['ImportPickFile'](arg1);
+}
+
+export function ImportPreview(arg1, arg2, arg3) {
+  return window['go']['app']['App']['ImportPreview'](arg1, arg2, arg3);
+}
+
 export function ImportPuttySessions(arg1) {
   return window['go']['app']['App']['ImportPuttySessions'](arg1);
 }
@@ -488,6 +508,18 @@ export function ImportTabbyProfiles(arg1, arg2) {
 
 export function ImportVoltiusConnections(arg1, arg2) {
   return window['go']['app']['App']['ImportVoltiusConnections'](arg1, arg2);
+}
+
+export function KeybindingsLoad() {
+  return window['go']['app']['App']['KeybindingsLoad']();
+}
+
+export function KeybindingsReveal() {
+  return window['go']['app']['App']['KeybindingsReveal']();
+}
+
+export function KeybindingsSave(arg1) {
+  return window['go']['app']['App']['KeybindingsSave'](arg1);
 }
 
 export function KeysAdd(arg1, arg2, arg3) {

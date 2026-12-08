@@ -68,7 +68,7 @@ Cài đặt → Editor chọn cỡ chữ, xuống dòng khi dòng dài, số dò
 
 ## Xem ảnh
 
-Bấm đúp vào một ảnh trong Files (PNG, JPEG, GIF, WebP, AVIF, BMP, ICO hoặc SVG) là ảnh mở trong cửa sổ Xem ảnh thay vì Editor; ← và → chuyển qua các ảnh khác trong cùng thư mục. Không có gì được tải xuống đĩa: Davish đọc ảnh qua SFTP trong lúc đang xem, bằng một liên kết chỉ tới đúng file đó và hết hiệu lực khi app khóa, server ngắt kết nối hoặc ảnh được đóng. Video và âm thanh chưa được hỗ trợ.
+Bấm đúp vào một ảnh (PNG, JPEG, GIF, WebP, AVIF, BMP, ICO hoặc SVG) hoặc một video MP4 trong Files là file mở trong cửa sổ Xem ảnh thay vì Editor; ← và → chuyển qua các ảnh và video khác trong cùng thư mục, phím Space để phát / tạm dừng. Không có gì được tải xuống đĩa: Davish đọc file qua SFTP trong lúc đang xem, mỗi lần tối đa 8 MB, bằng một liên kết chỉ tới đúng file đó và hết hiệu lực khi app khóa, server ngắt kết nối hoặc file được đóng. Khi Davish khóa, file đang phát dừng ngay và sau khi mở khóa quay lại đúng giây đó, ở trạng thái tạm dừng. Video có phát được hay không tùy bộ giải mã của hệ thống, và video hệ thống không giải mã được thì báo rõ thay vì để cửa sổ trống. Trên Linux video chưa phát được: WebKitGTK không phát trực tiếp video từ app, nên cửa sổ Xem ảnh báo rõ điều đó. Các định dạng video khác và âm thanh chưa được hỗ trợ.
 
 ## Logs
 
@@ -258,6 +258,21 @@ Nhập server từ `~/.ssh/config` một lần, kèm key và `ProxyJump`; Davish
 Đang dùng PuTTY? Khi máy này có session PuTTY (registry trên Windows, `~/.putty/sessions` trên Linux và macOS), hộp nhập có thêm tab **PuTTY** liệt kê chúng: host, user, cổng và file key, kể cả `.ppk`. Davish chỉ đọc, không bao giờ sửa cài đặt của PuTTY hay chép key. Session Telnet, serial được bỏ qua kèm lý do; thứ gì không mang theo được (proxy, chuyển tiếp cổng, file key không còn) thì ghi ngay dưới server đó. Mật khẩu proxy PuTTY có thể lưu không bao giờ được đọc.
 
 Dùng Tabby hay Voltius? Hộp nhập còn có tab **Tabby**, đọc `config.yaml` của Tabby (tự tìm thấy, hoặc bạn chọn file cho bản Tabby portable), và tab **Voltius**, đọc file xuất từ Voltius, dạng thường hoặc đã mã hóa: Davish hỏi passphrase, giải mã trong bộ nhớ và không lưu lại. Thư mục thành nhóm, host nhảy (jump host) đi kèm. Davish chỉ đọc, không bao giờ sửa cài đặt của hai app, chép key hay lưu mật khẩu: host đăng nhập bằng mật khẩu sẽ được hỏi khi kết nối, còn host có key nằm trong app thì thử SSH agent và các key trong `~/.ssh`. Mục Davish không dùng được được liệt kê kèm lý do trước khi lưu bất cứ thứ gì; thứ gì không mang theo được (proxy, chuyển tiếp cổng, port knocking, NetBird) thì ghi ngay dưới server đó. File cấu hình Tabby mã hóa bằng vault của Tabby, hoặc bản rất cũ, bị từ chối kèm thông báo.
+
+## Xuất và nhập cấu hình
+
+Đổi máy không nên là thêm lại từng server. **Tệp → Xuất cấu hình ra file mã hóa…** lưu danh sách server (tên, địa chỉ, người dùng, nhóm, thẻ, máy nhảy, đường dẫn key và lệnh proxy) cùng vài cài đặt giao diện, như giao diện sáng tối và kiểu Terminal, Editor, vào một file `.davish` khóa bằng passphrase bạn đặt (ít nhất 8 ký tự). Không cần tài khoản, không cần server trung gian: file do bạn tự chép đi, và không có passphrase thì không ai mở được. Davish không khôi phục được passphrase đã mất.
+
+Mật khẩu, passphrase của khóa và khóa riêng không bao giờ có trong file, cả những cài đặt bảo vệ app (khóa app, hỏi sudo, cập nhật), nên một file không thể tắt chúng đi. File được mã hóa bằng Argon2id và XChaCha20-Poly1305, phần đầu file cũng được xác thực: sai passphrase hoặc file bị sửa sau khi tạo đều bị từ chối, và file từ bản Davish mới hơn thì báo rõ thay vì đoán.
+
+![Nhập cấu hình: bản xem trước liệt kê cái gì sẽ đổi trước khi đổi](assets/screenshots/export-import.jpg)
+
+**Nhập cấu hình từ file mã hóa…** hỏi file và passphrase, rồi liệt kê chính xác cái gì sẽ thêm, cập nhật, xóa, giữ nguyên và bỏ qua. Chưa có gì đổi cho tới khi bạn xác nhận, và nếu danh sách server của bạn đổi giữa chừng, Davish từ chối và hiện danh sách mới thay vì làm điều bạn chưa thấy.
+
+- **Gộp** (mặc định) thêm cái còn thiếu và chỉ cập nhật server khi bản trong file chắc chắn mới hơn bản của bạn. Không xóa gì.
+- **Thay thế** làm danh sách server khớp với file. Server không có trong file bị xóa khỏi máy này cùng mật khẩu và passphrase đã lưu; nút màu đỏ và danh sách ghi tên từng server sẽ bị xóa.
+
+Những gì file mang tới được kiểm tra lại như thể bạn tự gõ: mục không phải server hợp lệ được liệt kê và bỏ qua, một mục hỏng không làm hỏng các mục khác. Lệnh proxy đến từ file không bao giờ được tin: nó nằm ở mục "Cần kiểm tra sau khi nhập", và Davish hỏi xác nhận ở lần kết nối đầu. Server dùng key cần có key ở cùng đường dẫn trên máy mới, server dùng mật khẩu thì nhập lại mật khẩu.
 
 ## Spotlight & Launchpad
 

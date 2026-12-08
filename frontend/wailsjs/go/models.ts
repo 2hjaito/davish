@@ -204,6 +204,8 @@ export namespace app {
 	    proxyTrust?: string;
 	    controlPath?: string;
 	    distro?: string;
+	    updatedAt?: string;
+	    version?: number;
 	    password: string;
 	    passphrase: string;
 	    proxyTyped: boolean;
@@ -229,6 +231,8 @@ export namespace app {
 	        this.proxyTrust = source["proxyTrust"];
 	        this.controlPath = source["controlPath"];
 	        this.distro = source["distro"];
+	        this.updatedAt = source["updatedAt"];
+	        this.version = source["version"];
 	        this.password = source["password"];
 	        this.passphrase = source["passphrase"];
 	        this.proxyTyped = source["proxyTyped"];
@@ -250,6 +254,8 @@ export namespace app {
 	    proxyTrust?: string;
 	    controlPath?: string;
 	    distro?: string;
+	    updatedAt?: string;
+	    version?: number;
 	    hasPassword: boolean;
 	    hasPassphrase: boolean;
 	    state: string;
@@ -275,6 +281,8 @@ export namespace app {
 	        this.proxyTrust = source["proxyTrust"];
 	        this.controlPath = source["controlPath"];
 	        this.distro = source["distro"];
+	        this.updatedAt = source["updatedAt"];
+	        this.version = source["version"];
 	        this.hasPassword = source["hasPassword"];
 	        this.hasPassphrase = source["hasPassphrase"];
 	        this.state = source["state"];
@@ -2829,6 +2837,61 @@ export namespace git {
 
 }
 
+export namespace keybindings {
+	
+	export class SyntaxError {
+	    line: number;
+	    column: number;
+	    message: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new SyntaxError(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.line = source["line"];
+	        this.column = source["column"];
+	        this.message = source["message"];
+	    }
+	}
+	export class File {
+	    text: string;
+	    exists: boolean;
+	    error?: SyntaxError;
+	
+	    static createFrom(source: any = {}) {
+	        return new File(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.text = source["text"];
+	        this.exists = source["exists"];
+	        this.error = this.convertValues(source["error"], SyntaxError);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+
+}
+
 export namespace lock {
 	
 	export class State {
@@ -3739,6 +3802,77 @@ export namespace packages {
 	        this.canInstall = source["canInstall"];
 	        this.installed = source["installed"];
 	    }
+	}
+
+}
+
+export namespace portable {
+	
+	export class Item {
+	    id: string;
+	    name: string;
+	    host: string;
+	    reason?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Item(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.name = source["name"];
+	        this.host = source["host"];
+	        this.reason = source["reason"];
+	    }
+	}
+	export class Plan {
+	    mode: string;
+	    add: Item[];
+	    update: Item[];
+	    remove: Item[];
+	    same: Item[];
+	    keep: Item[];
+	    skip: Item[];
+	    notes: Item[];
+	    settings: string[];
+	    fingerprint: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Plan(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.mode = source["mode"];
+	        this.add = this.convertValues(source["add"], Item);
+	        this.update = this.convertValues(source["update"], Item);
+	        this.remove = this.convertValues(source["remove"], Item);
+	        this.same = this.convertValues(source["same"], Item);
+	        this.keep = this.convertValues(source["keep"], Item);
+	        this.skip = this.convertValues(source["skip"], Item);
+	        this.notes = this.convertValues(source["notes"], Item);
+	        this.settings = source["settings"];
+	        this.fingerprint = source["fingerprint"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
 	}
 
 }
