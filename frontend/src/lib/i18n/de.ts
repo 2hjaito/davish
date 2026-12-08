@@ -141,6 +141,7 @@ const de = {
   },
   common: {
     resizeSplit: 'Ziehen, um die Breite der Liste zu ändern',
+    resizeSidebar: 'Ziehen, um die Seitenleiste breiter oder schmaler zu machen',
     cancel: 'Abbrechen',
     refresh: 'Aktualisieren',
     needsRoot: 'Diese Aktion braucht root-Rechte auf dem Server.',
@@ -821,6 +822,7 @@ const de = {
     },
     clone: {
       more: 'Mehr',
+      button: 'Klonen',
       title: {
         clone: 'Repository klonen…',
         init: 'Neues Repository (git init)…',

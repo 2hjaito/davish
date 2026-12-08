@@ -355,42 +355,46 @@
     {/if}
   {/snippet}
   {#snippet actions()}
-    <button
-      class="tool"
-      aria-label={t.git.addFolder}
-      title={titled(t.git.addFolder, 'git.addFolder')}
-      disabled={!connected}
-      onclick={() => (editingFolders = true)}
-    >
-      <Icon name="plus" size={15} strokeWidth={2.2} />
-    </button>
-    <button
-      class="tool"
-      aria-label={t.git.clone.title.clone}
-      title={titled(t.git.clone.title.clone, 'git.clone')}
-      disabled={!connected}
-      onclick={() => (cloneMode = 'clone')}
-    >
-      <Icon name="download" size={15} strokeWidth={2.2} />
-    </button>
-    <ActionMenu
-      tool
-      label={t.git.clone.more}
-      actions={[
-        {
-          label: t.git.clone.title.init,
-          keys: bindings.label('git.init'),
-          disabled: !connected,
-          run: () => (cloneMode = 'init'),
-        },
-        {
-          label: t.git.clone.title.remote,
-          keys: bindings.label('git.setRemote'),
-          disabled: !connected || !repo,
-          run: () => (cloneMode = 'remote'),
-        },
-      ]}
-    />
+    <div class="btn-group">
+      <button
+        type="button"
+        class="btn-sm"
+        title={titled(t.git.addFolder, 'git.addFolder')}
+        disabled={!connected}
+        onclick={() => (editingFolders = true)}
+      >
+        <Icon name="plus" size={13} />
+        {t.git.addFolder}
+      </button>
+      <button
+        type="button"
+        class="btn-sm"
+        title={titled(t.git.clone.title.clone, 'git.clone')}
+        disabled={!connected}
+        onclick={() => (cloneMode = 'clone')}
+      >
+        <Icon name="download" size={13} />
+        {t.git.clone.button}
+      </button>
+      <ActionMenu
+        small
+        label={t.git.clone.more}
+        actions={[
+          {
+            label: t.git.clone.title.init,
+            keys: bindings.label('git.init'),
+            disabled: !connected,
+            run: () => (cloneMode = 'init'),
+          },
+          {
+            label: t.git.clone.title.remote,
+            keys: bindings.label('git.setRemote'),
+            disabled: !connected || !repo,
+            run: () => (cloneMode = 'remote'),
+          },
+        ]}
+      />
+    </div>
   {/snippet}
   {#snippet placeholder()}
     {#if !connected}

@@ -116,28 +116,33 @@
 </script>
 
 <div class="actions">
-  <button type="button" class="btn" disabled={busy} onclick={() => void plan('fetch')}>
-    <Icon name="download" size={13} />
-    {t.git.fetch}
-  </button>
-  <button
-    type="button"
-    class="btn"
-    disabled={busy || !status.upstream}
-    title={status.upstream ? '' : t.errors.GIT_NO_UPSTREAM}
-    onclick={() => void plan('pull')}
-  >
-    <Icon name="arrowDown" size={13} />
-    {t.git.pull}
-  </button>
-  <button type="button" class="btn" disabled={busy} onclick={() => void pickBranch()}>
+  <div class="btn-group">
+    <button type="button" class="btn-sm" disabled={busy} onclick={() => void plan('fetch')}>
+      <Icon name="download" size={13} />
+      {t.git.fetch}
+    </button>
+    <button
+      type="button"
+      class="btn-sm"
+      disabled={busy || !status.upstream}
+      title={status.upstream ? '' : t.errors.GIT_NO_UPSTREAM}
+      onclick={() => void plan('pull')}
+    >
+      <Icon name="arrowDown" size={13} />
+      {t.git.pull}
+      {#if status.upstream && status.behind > 0}
+        <span class="btn-count">{status.behind}</span>
+      {/if}
+    </button>
+  </div>
+  <button type="button" class="btn-sm" disabled={busy} onclick={() => void pickBranch()}>
     <Icon name="gitBranch" size={13} />
     {t.git.switchBranch}
   </button>
   {#if status.install}
     <button
       type="button"
-      class="btn"
+      class="btn-sm"
       title={t.git.installHint}
       onclick={() => openTerminalAt(serverID, dir, status.install)}
     >
@@ -145,7 +150,7 @@
       {t.git.install(status.install)}
     </button>
   {/if}
-  <button type="button" class="btn btn-primary" onclick={() => (deploying = true)}>
+  <button type="button" class="btn-sm btn-primary" onclick={() => (deploying = true)}>
     <Icon name="play" size={13} />
     {t.git.deploy.open}
   </button>
@@ -166,7 +171,7 @@
       <div class="actions">
         <button
           type="button"
-          class="btn btn-primary"
+          class="btn-sm btn-primary"
           onclick={() =>
             openSelected('keys', serverID, 'server', {
               title: t.apps.keys,
@@ -226,12 +231,6 @@
   .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .actions .btn {
-    display: inline-flex;
-    align-items: center;
     gap: 6px;
   }
 

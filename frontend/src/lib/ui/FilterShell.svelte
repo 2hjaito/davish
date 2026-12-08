@@ -21,7 +21,7 @@
   import { load, save } from '../stores/persist'
   import TitleBar from '../wm/TitleBar.svelte'
   import Icon from './Icon.svelte'
-  import { splitRatio, storedRatio } from './split'
+  import { sidebarWidth, splitRatio, storedRatio, storedSidebar } from './split'
 
   // The Finder layout of Services and Docker: filters in a translucent
   // sidebar, then a toolbar with search over a list and its detail.
@@ -96,55 +96,77 @@
     return q ? filters.filter((f) => fold(f.label).includes(q)) : filters
   })
 
-  // The line between list and detail drags; a double click puts it back.
+  // Two lines drag: the sidebar's edge (one width per app) and the one
+  // between list and detail. A double click puts either back.
+  type Edge = 'side' | 'split'
   const storeKey = $derived(`split:${splitKey ?? ctx.win.appId}`)
+  const sideKey = $derived(`sidebar:${ctx.win.appId}`)
   let ratio = $derived(storedRatio(load<unknown>(storeKey, null)))
+  let sideW = $derived(storedSidebar(load<unknown>(sideKey, null)))
+  let shell = $state<HTMLDivElement>()
+  let nav = $state<HTMLElement>()
   let split = $state<HTMLDivElement>()
   let listEl = $state<HTMLDivElement>()
-  let resizing = $state(false)
+  let dragging = $state<Edge | null>(null)
 
-  function setRatio(x: number) {
-    const box = split?.getBoundingClientRect()
+  function moveTo(edge: Edge, x: number) {
+    const box = (edge === 'side' ? shell : split)?.getBoundingClientRect()
     if (!box) return
     const offset = lang === 'ar' ? box.right - x : x - box.left
-    const r = splitRatio(offset, box.width)
-    if (r !== null) ratio = r
+    if (edge === 'side') sideW = sidebarWidth(offset) ?? sideW
+    else ratio = splitRatio(offset, box.width) ?? ratio
   }
 
-  function onresizedown(e: PointerEvent) {
+  function keep(edge: Edge) {
+    if (edge === 'side') save(sideKey, sideW)
+    else save(storeKey, ratio)
+  }
+
+  function ondown(e: PointerEvent, edge: Edge) {
     if (e.button !== 0) return
     e.preventDefault()
     ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
-    resizing = true
+    dragging = edge
   }
 
-  function onresizemove(e: PointerEvent) {
-    if (resizing) setRatio(e.clientX)
+  function onmove(e: PointerEvent) {
+    if (dragging) moveTo(dragging, e.clientX)
   }
 
-  function onresizeup() {
-    if (!resizing) return
-    resizing = false
-    save(storeKey, ratio)
+  function onup() {
+    if (!dragging) return
+    keep(dragging)
+    dragging = null
   }
 
-  function onresizekey(e: KeyboardEvent) {
+  function onkey(e: KeyboardEvent, edge: Edge) {
     const step = e.key === 'ArrowLeft' ? -20 : e.key === 'ArrowRight' ? 20 : 0
-    const list = listEl?.getBoundingClientRect()
-    if (!step || !list) return
+    const box = (edge === 'side' ? nav : listEl)?.getBoundingClientRect()
+    if (!step || !box) return
     e.preventDefault()
-    setRatio((lang === 'ar' ? list.left : list.right) + step)
-    save(storeKey, ratio)
+    moveTo(edge, (lang === 'ar' ? box.left : box.right) + step)
+    keep(edge)
   }
 
-  function resetSplit() {
-    ratio = null
-    save(storeKey, null)
+  function reset(edge: Edge) {
+    if (edge === 'side') sideW = null
+    else ratio = null
+    keep(edge)
   }
 </script>
 
-<div class="shell" class:blurred={!ctx.focused}>
-  <nav class="sidebar" aria-label={sidebarLabel}>
+<div
+  class="shell"
+  class:blurred={!ctx.focused}
+  class:resizing={dragging === 'side'}
+  bind:this={shell}
+>
+  <nav
+    class="sidebar"
+    aria-label={sidebarLabel}
+    style:width={sideW === null ? undefined : `${sideW}px`}
+    bind:this={nav}
+  >
     <TitleBar bare />
     {#if filterSearchLabel}
       <label class="side-search">
@@ -186,15 +208,13 @@
       {/each}
     </div>
   </nav>
+  {@render separator('side', t.common.resizeSidebar, sideW ?? undefined)}
 
   <div class="main">
     <!-- Pointer handlers here only add window dragging, as on the title bar. -->
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="toolbar" onpointerdown={ctx.startDrag} ondblclick={ctx.toggleMaximize}>
       <h2 class="title">{title}</h2>
-      <span class="spacer"></span>
-      <!-- svelte-ignore a11y_no_static_element_interactions -->
-      <span class="actions" onpointerdown={(e) => e.stopPropagation()}>{@render actions?.()}</span>
       {#if !page}
         <label class="search" onpointerdown={(e) => e.stopPropagation()}>
           <Icon name="search" size={13} strokeWidth={2.2} />
@@ -207,16 +227,21 @@
           />
         </label>
       {/if}
-      <button
-        class="tool"
-        aria-label={t.common.refresh}
-        title={t.common.refresh}
-        class:spin={refreshing}
-        onpointerdown={(e) => e.stopPropagation()}
-        onclick={onrefresh}
-      >
-        <Icon name="refresh" size={14} strokeWidth={2.2} />
-      </button>
+      <span class="end">
+        <!-- svelte-ignore a11y_no_static_element_interactions -->
+        <span class="actions" onpointerdown={(e) => e.stopPropagation()}>{@render actions?.()}</span
+        >
+        <button
+          class="tool"
+          aria-label={t.common.refresh}
+          title={t.common.refresh}
+          class:spin={refreshing}
+          onpointerdown={(e) => e.stopPropagation()}
+          onclick={onrefresh}
+        >
+          <Icon name="refresh" size={14} strokeWidth={2.2} />
+        </button>
+      </span>
     </div>
 
     {#if page}
@@ -224,7 +249,7 @@
     {:else if !ready}
       {@render placeholder()}
     {:else}
-      <div class="split" class:resizing bind:this={split}>
+      <div class="split" class:resizing={dragging === 'split'} bind:this={split}>
         <div
           class="list"
           class:full={!detail}
@@ -236,29 +261,37 @@
           {#if footer}<p class="footer">{footer}</p>{/if}
         </div>
         {#if detail}
-          <!-- A focusable separator is a widget (ARIA); Svelte does not know it. -->
-          <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
-          <div
-            class="resizer"
-            role="separator"
-            aria-orientation="vertical"
-            aria-label={t.common.resizeSplit}
-            aria-valuenow={Math.round((ratio ?? 0) * 100) || undefined}
-            title={t.common.resizeSplit}
-            tabindex="0"
-            onpointerdown={onresizedown}
-            onpointermove={onresizemove}
-            onpointerup={onresizeup}
-            onpointercancel={onresizeup}
-            ondblclick={resetSplit}
-            onkeydown={onresizekey}
-          ></div>
+          {@render separator(
+            'split',
+            t.common.resizeSplit,
+            Math.round((ratio ?? 0) * 100) || undefined,
+          )}
           <div class="detail">{@render detail()}</div>
         {/if}
       </div>
     {/if}
   </div>
 </div>
+
+{#snippet separator(edge: Edge, label: string, value: number | undefined)}
+  <!-- A focusable separator is a widget (ARIA); Svelte does not know it. -->
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
+  <div
+    class="resizer"
+    role="separator"
+    aria-orientation="vertical"
+    aria-label={label}
+    aria-valuenow={value}
+    title={label}
+    tabindex="0"
+    onpointerdown={(e) => ondown(e, edge)}
+    onpointermove={onmove}
+    onpointerup={onup}
+    onpointercancel={onup}
+    ondblclick={() => reset(edge)}
+    onkeydown={(e) => onkey(e, edge)}
+  ></div>
+{/snippet}
 
 <style>
   .shell {
@@ -389,7 +422,9 @@
     border-bottom: 1px solid var(--divider-soft);
   }
 
+  /* Title and buttons share what the search leaves, so it sits in the middle. */
   .title {
+    flex: 1 1 0;
     min-width: 0;
     margin: 0;
     font-size: var(--text-lg);
@@ -399,8 +434,13 @@
     text-overflow: ellipsis;
   }
 
-  .spacer {
-    flex: 1;
+  .end {
+    flex: 1 1 0;
+    min-width: max-content;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
   }
 
   .actions {
@@ -427,7 +467,7 @@
   }
 
   .search {
-    flex: 0 1 180px;
+    flex: 0 1 320px;
     min-width: 72px;
     display: flex;
     align-items: center;
@@ -473,6 +513,7 @@
     display: flex;
   }
 
+  .shell.resizing,
   .split.resizing {
     cursor: col-resize;
     -webkit-user-select: none;
@@ -524,16 +565,21 @@
   .resizer::after {
     content: '';
     position: absolute;
-    inset: 0 -1px 0 -2px;
+    inset: 0 -1px;
     background: var(--accent);
     opacity: 0;
     transition: opacity var(--dur-fast) var(--ease-out);
   }
 
+  /* A light hint on hover, a little stronger while held. */
   .resizer:hover::after,
-  .resizer:focus-visible::after,
-  .resizing .resizer::after {
-    opacity: 1;
+  .resizer:focus-visible::after {
+    opacity: 0.4;
+  }
+
+  .shell.resizing > .resizer::after,
+  .split.resizing > .resizer::after {
+    opacity: 0.65;
   }
 
   .error {

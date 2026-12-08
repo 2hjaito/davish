@@ -139,6 +139,7 @@ const es = {
   },
   common: {
     resizeSplit: 'Arrastra para cambiar el ancho de la lista',
+    resizeSidebar: 'Arrastra para cambiar el ancho de la barra lateral',
     cancel: 'Cancelar',
     refresh: 'Actualizar',
     needsRoot: 'Esta acción necesita root en el servidor.',
@@ -812,6 +813,7 @@ const es = {
     },
     clone: {
       more: 'Más',
+      button: 'Clonar',
       title: {
         clone: 'Clonar un repositorio…',
         init: 'Nuevo repositorio (git init)…',

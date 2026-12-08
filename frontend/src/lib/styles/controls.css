@@ -28,6 +28,81 @@
   color: var(--fg-on-accent);
 }
 
+/* A compact outlined button for the actions in a side panel, where the
+   filled dialog buttons are too heavy. */
+.btn-sm {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border: 0;
+  border-radius: var(--control-radius);
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--divider);
+  color: var(--fg);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  transition: background var(--dur-fast) var(--ease-out);
+}
+
+.btn-sm:hover:not(:disabled) {
+  background: var(--row-hover);
+  filter: none;
+}
+
+.btn-sm:disabled {
+  opacity: 0.5;
+}
+
+.btn-sm.btn-primary {
+  background: var(--accent);
+  box-shadow: none;
+  color: var(--fg-on-accent);
+}
+
+.btn-sm.btn-primary:hover:not(:disabled) {
+  background: var(--accent);
+  filter: brightness(0.95);
+}
+
+/* Small buttons joined under one outline, split by thin lines. */
+.btn-group {
+  display: inline-flex;
+  border-radius: var(--control-radius);
+  box-shadow: inset 0 0 0 1px var(--divider);
+}
+
+.btn-group > .btn-sm {
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.btn-group > .btn-sm:first-child {
+  border-start-start-radius: var(--control-radius);
+  border-end-start-radius: var(--control-radius);
+}
+
+.btn-group > .btn-sm:last-child {
+  border-start-end-radius: var(--control-radius);
+  border-end-end-radius: var(--control-radius);
+}
+
+.btn-group > .btn-sm + .btn-sm {
+  border-inline-start: 1px solid var(--divider);
+}
+
+/* A count inside a small button, such as commits waiting to be pulled. */
+.btn-count {
+  min-width: 16px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--text-xxs);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
 .field {
   display: flex;
   flex-direction: column;

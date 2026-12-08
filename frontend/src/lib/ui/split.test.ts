@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { splitRatio, storedRatio } from './split'
+import { sidebarWidth, splitRatio, storedRatio, storedSidebar } from './split'
 
 describe('splitRatio', () => {
   it('follows the pointer inside the limits', () => {
@@ -23,5 +23,23 @@ describe('storedRatio', () => {
     expect(storedRatio('0.4')).toBeNull()
     expect(storedRatio(2)).toBeNull()
     expect(storedRatio(null)).toBeNull()
+  })
+})
+
+describe('sidebarWidth', () => {
+  it('follows the pointer inside the limits', () => {
+    expect(sidebarWidth(240.4)).toBe(240)
+    expect(sidebarWidth(20)).toBe(150)
+    expect(sidebarWidth(900)).toBe(420)
+    expect(sidebarWidth(Number.NaN)).toBeNull()
+  })
+})
+
+describe('storedSidebar', () => {
+  it('drops junk', () => {
+    expect(storedSidebar(260)).toBe(260)
+    expect(storedSidebar(40)).toBeNull()
+    expect(storedSidebar('260')).toBeNull()
+    expect(storedSidebar(null)).toBeNull()
   })
 })

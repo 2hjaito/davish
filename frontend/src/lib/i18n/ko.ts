@@ -138,6 +138,7 @@ const ko = {
   },
   common: {
     resizeSplit: '드래그해서 목록 크기 조절',
+    resizeSidebar: '드래그해 사이드바 너비 조절',
     cancel: '취소',
     refresh: '새로 고침',
     needsRoot: '이 작업은 서버의 root 권한이 필요합니다.',
@@ -793,6 +794,7 @@ const ko = {
     },
     clone: {
       more: '더 보기',
+      button: 'Clone',
       title: {
         clone: '저장소 clone…',
         init: '새 저장소(git init)…',

@@ -129,6 +129,7 @@ const en = {
   },
   common: {
     resizeSplit: 'Drag to resize the list',
+    resizeSidebar: 'Drag to resize the sidebar',
     cancel: 'Cancel',
     refresh: 'Refresh',
     needsRoot: 'This action needs root on the server.',
@@ -790,6 +791,7 @@ const en = {
     },
     clone: {
       more: 'More',
+      button: 'Clone',
       title: {
         clone: 'Clone a repository…',
         init: 'New repository (git init)…',

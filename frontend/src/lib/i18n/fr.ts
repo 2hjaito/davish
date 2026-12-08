@@ -140,6 +140,7 @@ const fr = {
   },
   common: {
     resizeSplit: 'Faites glisser pour redimensionner la liste',
+    resizeSidebar: 'Faites glisser pour redimensionner la barre latérale',
     cancel: 'Annuler',
     refresh: 'Actualiser',
     needsRoot: 'Cette action nécessite root sur le serveur.',
@@ -823,6 +824,7 @@ const fr = {
     },
     clone: {
       more: 'Plus',
+      button: 'Cloner',
       title: {
         clone: 'Cloner un dépôt…',
         init: 'Nouveau dépôt (git init)…',

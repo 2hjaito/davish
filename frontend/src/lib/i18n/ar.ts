@@ -133,6 +133,7 @@ const ar = {
   },
   common: {
     resizeSplit: 'اسحب لتغيير حجم القائمة',
+    resizeSidebar: 'اسحب لتغيير عرض الشريط الجانبي',
     cancel: 'إلغاء',
     refresh: 'تحديث',
     needsRoot: 'يتطلب هذا الإجراء صلاحيات المستخدم الجذر على الخادم.',
@@ -792,6 +793,7 @@ const ar = {
     },
     clone: {
       more: 'المزيد',
+      button: 'استنساخ',
       title: {
         clone: 'استنساخ مستودع…',
         init: 'مستودع جديد (git init)…',
