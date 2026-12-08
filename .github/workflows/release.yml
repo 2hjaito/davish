@@ -234,8 +234,8 @@ jobs:
           done
 
   # winget keeps every package in microsoft/winget-pkgs, so a new version is a
-  # pull request there, opened from the token owner's fork. The first version
-  # (Daeviz.Davish 1.15.3) was submitted by hand; this only updates it.
+  # pull request there, opened from the token owner's fork. This only updates
+  # a package that exists; the first version goes in through winget-new.yml.
   winget:
     needs: release
     runs-on: ubuntu-24.04
