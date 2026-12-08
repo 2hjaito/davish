@@ -741,7 +741,6 @@ const vi = {
     branchCurrent: 'đang dùng',
     branchRemote: 'trên remote',
     install: (cmd: string) => `Cài dependency (${cmd})`,
-    installHint: 'Mở Terminal tại repo với lệnh điền sẵn, bạn tự nhấn Enter để chạy và xem output.',
     deploy: {
       open: 'Deploy…',
       title: (repo: string) => `Triển khai ${repo}`,

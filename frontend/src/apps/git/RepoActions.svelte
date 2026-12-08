@@ -3,6 +3,7 @@
   import { toUserError } from '../../lib/api/errors'
   import type { Branch, GitOp, OpResult, Status } from '../../lib/api/git'
   import { t } from '../../lib/i18n'
+  import ActionMenu from '../../lib/ui/ActionMenu.svelte'
   import ConfirmCommand from '../../lib/ui/ConfirmCommand.svelte'
   import Dialog from '../../lib/ui/Dialog.svelte'
   import Icon from '../../lib/ui/Icon.svelte'
@@ -139,21 +140,22 @@
     <Icon name="gitBranch" size={13} />
     {t.git.switchBranch}
   </button>
-  {#if status.install}
-    <button
-      type="button"
-      class="btn-sm"
-      title={t.git.installHint}
-      onclick={() => openTerminalAt(serverID, dir, status.install)}
-    >
-      <Icon name="terminal" size={13} />
-      {t.git.install(status.install)}
-    </button>
-  {/if}
   <button type="button" class="btn-sm btn-primary" onclick={() => (deploying = true)}>
     <Icon name="play" size={13} />
     {t.git.deploy.open}
   </button>
+  {#if status.install}
+    <ActionMenu
+      small
+      label={t.git.clone.more}
+      actions={[
+        {
+          label: t.git.install(status.install),
+          run: () => openTerminalAt(serverID, dir, status.install),
+        },
+      ]}
+    />
+  {/if}
 </div>
 
 <DeployDialog {serverID} {dir} open={deploying} onclose={() => (deploying = false)} />

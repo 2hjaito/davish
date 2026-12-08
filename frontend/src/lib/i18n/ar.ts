@@ -752,7 +752,6 @@ const ar = {
     branchCurrent: 'الحالي',
     branchRemote: 'في المستودع البعيد',
     install: (cmd: string) => `تثبيت التبعيات (${cmd})`,
-    installHint: 'يفتح الطرفية في المستودع بالأمر مكتوبًا. اضغط Enter لتشغيله ومتابعة المخرجات.',
     deploy: {
       open: 'نشر…',
       title: (repo: string) => `نشر ${repo}`,

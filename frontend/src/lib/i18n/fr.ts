@@ -778,8 +778,6 @@ const fr = {
     branchCurrent: 'actuelle',
     branchRemote: 'sur le dépôt distant',
     install: (cmd: string) => `Installer les dépendances (${cmd})`,
-    installHint:
-      'Ouvre Terminal dans le dépôt avec la commande saisie\u00a0; appuyez vous-même sur Entrée pour l’exécuter et suivre la sortie.',
     deploy: {
       open: 'Déployer…',
       title: (repo: string) => `Déployer ${repo}`,

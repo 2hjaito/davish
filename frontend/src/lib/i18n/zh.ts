@@ -721,7 +721,6 @@ const zh = {
     branchCurrent: '当前',
     branchRemote: '在远程',
     install: (cmd: string) => `安装依赖（${cmd}）`,
-    installHint: '在仓库中打开终端并输入好命令；由你按回车运行并查看输出。',
     deploy: {
       open: '部署…',
       title: (repo: string) => `部署 ${repo}`,

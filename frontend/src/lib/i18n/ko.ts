@@ -752,8 +752,6 @@ const ko = {
     branchCurrent: '현재',
     branchRemote: '원격 저장소에 있음',
     install: (cmd: string) => `의존성 설치(${cmd})`,
-    installHint:
-      '저장소에서 명령이 입력된 터미널을 엽니다. 직접 Enter를 눌러 실행하고 출력을 확인하세요.',
     deploy: {
       open: '배포…',
       title: (repo: string) => `${repo} 배포`,

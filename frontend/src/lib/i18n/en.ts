@@ -748,8 +748,6 @@ const en = {
     branchCurrent: 'current',
     branchRemote: 'on the remote',
     install: (cmd: string) => `Install dependencies (${cmd})`,
-    installHint:
-      'Opens Terminal in the repo with the command typed in; press Enter yourself to run it and watch the output.',
     deploy: {
       open: 'Deploy…',
       title: (repo: string) => `Deploy ${repo}`,

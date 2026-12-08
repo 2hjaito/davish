@@ -778,8 +778,6 @@ const de = {
     branchCurrent: 'aktuell',
     branchRemote: 'auf dem Remote',
     install: (cmd: string) => `Abhängigkeiten installieren (${cmd})`,
-    installHint:
-      'Öffnet das Terminal im Repo mit eingetipptem Befehl; drücke selbst Enter, um ihn auszuführen und die Ausgabe zu sehen.',
     deploy: {
       open: 'Bereitstellen…',
       title: (repo: string) => `${repo} bereitstellen`,

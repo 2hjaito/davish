@@ -769,8 +769,6 @@ const es = {
     branchCurrent: 'actual',
     branchRemote: 'en el remoto',
     install: (cmd: string) => `Instalar dependencias (${cmd})`,
-    installHint:
-      'Abre Terminal en el repositorio con el comando escrito; pulsa Intro tú mismo para ejecutarlo y ver la salida.',
     deploy: {
       open: 'Desplegar…',
       title: (repo: string) => `Desplegar ${repo}`,
