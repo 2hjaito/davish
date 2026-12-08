@@ -2641,8 +2641,12 @@ const en = {
     editorIndents: { '2': '2 spaces', '4': '4 spaces', tab: 'Tab' },
     termFont: 'Font',
     termFontHint:
-      'A font installed on this computer, for Terminal only. Leave empty to use the monospace font below.',
+      'A font installed on this computer, for Terminal only. Leave empty to use the monospace font from Appearance.',
     termFontPlaceholder: 'Default',
+    systemFont: 'Installed font',
+    systemFontHint:
+      'A font installed on this computer for monospace text in Terminal, Editor and Logs. Leave empty to use the system default.',
+    systemFontPlaceholder: 'System default',
     termCursor: 'Cursor',
     termCursors: { bar: 'Bar', block: 'Block', underline: 'Underline' },
     termBlink: 'Blinking cursor',

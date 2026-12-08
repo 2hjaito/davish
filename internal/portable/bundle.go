@@ -76,7 +76,7 @@ type Bundle struct {
 // hardware (GPU) stays on its machine, and a file must not be able to switch
 // those off.
 var settingKeys = []string{
-	"theme", "wallpaperDim", "wallpaperAccent", "outlineFill", "monoFont",
+	"theme", "wallpaperDim", "wallpaperAccent", "outlineFill", "monoFont", "systemMonoFont",
 	"windowDrag", "filesShowHidden",
 	"dockTransparent", "dockSize", "dockPosition", "dockAutohide",
 	"terminalScheme", "terminalFont", "terminalFontSize", "terminalScrollback",

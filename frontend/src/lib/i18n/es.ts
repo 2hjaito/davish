@@ -2698,8 +2698,12 @@ const es = {
     editorIndents: { '2': '2 espacios', '4': '4 espacios', tab: 'Tab' },
     termFont: 'Fuente',
     termFontHint:
-      'Una fuente instalada en este equipo, solo para Terminal. Déjalo vacío para usar la fuente monoespaciada de abajo.',
+      'Una fuente instalada en este equipo, solo para Terminal. Déjalo vacío para usar la fuente monoespaciada de Apariencia.',
     termFontPlaceholder: 'Predeterminada',
+    systemFont: 'Fuente instalada',
+    systemFontHint:
+      'Una fuente instalada en este equipo para texto monoespaciado en Terminal, Editor y Registros. Déjalo vacío para usar la fuente predeterminada del sistema.',
+    systemFontPlaceholder: 'Predeterminada del sistema',
     termCursor: 'Cursor',
     termCursors: { bar: 'Barra', block: 'Bloque', underline: 'Subrayado' },
     termBlink: 'Cursor parpadeante',

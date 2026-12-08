@@ -2722,8 +2722,12 @@ const fr = {
     editorIndents: { '2': '2 espaces', '4': '4 espaces', tab: 'Tab' },
     termFont: 'Police',
     termFontHint:
-      'Une police installée sur cet ordinateur, pour Terminal uniquement. Laissez vide pour utiliser la police à chasse fixe ci-dessous.',
+      'Une police installée sur cet ordinateur, pour Terminal uniquement. Laissez vide pour utiliser la police à chasse fixe d’Apparence.',
     termFontPlaceholder: 'Par défaut',
+    systemFont: 'Police installée',
+    systemFontHint:
+      'Une police installée sur cet ordinateur pour le texte à chasse fixe dans Terminal, Éditeur et Journaux. Laissez vide pour utiliser la police système par défaut.',
+    systemFontPlaceholder: 'Police système',
     termCursor: 'Curseur',
     termCursors: { bar: 'Barre', block: 'Bloc', underline: 'Souligné' },
     termBlink: 'Curseur clignotant',

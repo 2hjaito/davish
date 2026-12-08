@@ -2620,8 +2620,12 @@ const vi = {
     editorIndents: { '2': '2 dấu cách', '4': '4 dấu cách', tab: 'Tab' },
     termFont: 'Font chữ',
     termFontHint:
-      'Một font đã cài trên máy này, chỉ cho Terminal. Để trống để dùng font mono bên dưới.',
+      'Một font đã cài trên máy này, chỉ cho Terminal. Để trống để dùng font mono trong Giao diện.',
     termFontPlaceholder: 'Mặc định',
+    systemFont: 'Font đã cài',
+    systemFontHint:
+      'Font đã cài trên máy này cho chữ mono trong Terminal, Editor và Logs. Để trống để dùng font mặc định của hệ thống.',
+    systemFontPlaceholder: 'Mặc định hệ thống',
     termCursor: 'Con trỏ',
     termCursors: { bar: 'Thanh', block: 'Khối', underline: 'Gạch chân' },
     termBlink: 'Con trỏ nhấp nháy',

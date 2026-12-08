@@ -206,6 +206,7 @@ interface SettingsData extends StoredPerf {
   terminalPrompt: boolean
   terminalAbbrev: boolean
   monoFont: MonoFont
+  systemMonoFont: string
   dockSize: DockSize
   dockAutohide: boolean
   dockPosition: DockPosition
@@ -256,6 +257,7 @@ const defaults: SettingsData = {
   terminalPrompt: true,
   terminalAbbrev: true,
   monoFont: 'jetbrains',
+  systemMonoFont: '',
   dockSize: 'medium',
   dockAutohide: false,
   dockPosition: 'bottom',
@@ -444,14 +446,14 @@ class Settings {
   get terminalBlink() {
     return this.#data.terminalBlink === true
   }
-  /** The family the person named for Terminal only; empty for the app's monospace font. */
+  /** The family the person named for Terminal only; empty uses the app's monospace font. */
   get terminalFont() {
     return cleanFontName(this.#data.terminalFont)
   }
-  /** The CSS font-family of Terminal: the named font if installed, then monoFamily. */
+  /** The CSS font-family of Terminal: its override first, then monoFamily. */
   get terminalFontFamily() {
-    const name = this.terminalFont
-    return name ? `'${name}', ${this.monoFamily}` : this.monoFamily
+    const custom = this.terminalFont
+    return custom ? `'${custom}', ${this.monoFamily}` : this.monoFamily
   }
   get terminalScrollback(): TerminalScrollback {
     return clampScrollback(this.#data.terminalScrollback)
@@ -462,9 +464,15 @@ class Settings {
   get monoFont(): MonoFont {
     return this.#data.monoFont in MONO_FAMILIES ? this.#data.monoFont : 'jetbrains'
   }
-  /** The CSS font-family of monoFont. */
+  /** The installed family chosen for the System monospace option. */
+  get systemMonoFont() {
+    return cleanFontName(this.#data.systemMonoFont)
+  }
+  /** The CSS font-family of the global monospace setting. */
   get monoFamily() {
-    return MONO_FAMILIES[this.monoFont]
+    const custom = this.monoFont === 'system' ? this.systemMonoFont : ''
+    const fallback = MONO_FAMILIES[this.monoFont]
+    return custom ? `'${custom}', ${fallback}` : fallback
   }
   get dockSize(): DockSize {
     return this.#data.dockSize in DOCK_SIZES ? this.#data.dockSize : 'medium'
