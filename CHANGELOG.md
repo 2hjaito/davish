@@ -4,6 +4,8 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ## [Unreleased]
 
+## [1.16.0] - 2026-12-08
+
 ### Thêm
 - **Nhập server từ FinalShell**: hộp nhập có thêm tab FinalShell, tự tìm thư mục dữ liệu ở chỗ quen thuộc (`~/Library/FinalShell` trên macOS, `~/.finalshell` trên Linux, `%LOCALAPPDATA%\finalshell` trên Windows) hoặc để bạn chọn. Thư mục trong FinalShell thành nhóm trong All servers. Davish chỉ đọc: không bao giờ đọc mật khẩu hay khóa FinalShell giữ, dù có mã hóa hay không, và server đăng nhập bằng mật khẩu sẽ hỏi mật khẩu khi kết nối. Kết nối remote desktop bị bỏ qua, có ghi lý do.
 - **Giao diện tiếng Bồ Đào Nha (Brazil), bản xem trước** (#430, cảm ơn @karlmarxmint): Cài đặt → Chung → Ngôn ngữ có Português (Brasil), và máy dùng tiếng Bồ Đào Nha (pt-BR, pt-PT…) sẽ tự chọn nó ở lần mở đầu tiên. Mọi chuỗi do AI (Claude) dịch từ bản tiếng Anh, chưa qua người dịch chuyên nghiệp, nên có chỗ câu chữ còn vụng; người nói tiếng Bồ Đào Nha cứ góp ý sửa.

@@ -4,6 +4,8 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+## [1.16.0] - 2026-12-08
+
 ### Added
 - **Import servers from FinalShell**: the import dialog gets a FinalShell tab that finds its data folder in the usual place (`~/Library/FinalShell` on macOS, `~/.finalshell` on Linux, `%LOCALAPPDATA%\finalshell` on Windows) or lets you choose it. FinalShell's folders become groups in All servers. Davish only reads: it never reads a password or key FinalShell keeps, encrypted or not, and a server that logs in with a password asks for it when it connects. Remote desktop connections are skipped with the reason.
 - **Brazilian Portuguese interface, as a preview**: Settings → General → Language has Português (Brasil), and a Portuguese system (pt-BR, pt-PT…) picks it on first launch. Every string was translated by an AI (Claude) from the English text and has not been reviewed by a professional translator, so some wording may be awkward; corrections from Portuguese speakers are welcome.
