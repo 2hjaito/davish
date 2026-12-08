@@ -138,6 +138,7 @@ const ko = {
   },
   common: {
     resizeSplit: '드래그해서 목록 크기 조절',
+    resizeSidebar: '드래그해 사이드바 너비 조절',
     cancel: '취소',
     refresh: '새로 고침',
     needsRoot: '이 작업은 서버의 root 권한이 필요합니다.',
@@ -751,8 +752,6 @@ const ko = {
     branchCurrent: '현재',
     branchRemote: '원격 저장소에 있음',
     install: (cmd: string) => `의존성 설치(${cmd})`,
-    installHint:
-      '저장소에서 명령이 입력된 터미널을 엽니다. 직접 Enter를 눌러 실행하고 출력을 확인하세요.',
     deploy: {
       open: '배포…',
       title: (repo: string) => `${repo} 배포`,
@@ -793,6 +792,7 @@ const ko = {
     },
     clone: {
       more: '더 보기',
+      button: 'Clone',
       title: {
         clone: '저장소 clone…',
         init: '새 저장소(git init)…',

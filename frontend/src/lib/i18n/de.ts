@@ -141,6 +141,7 @@ const de = {
   },
   common: {
     resizeSplit: 'Ziehen, um die Breite der Liste zu ändern',
+    resizeSidebar: 'Ziehen, um die Seitenleiste breiter oder schmaler zu machen',
     cancel: 'Abbrechen',
     refresh: 'Aktualisieren',
     needsRoot: 'Diese Aktion braucht root-Rechte auf dem Server.',
@@ -777,8 +778,6 @@ const de = {
     branchCurrent: 'aktuell',
     branchRemote: 'auf dem Remote',
     install: (cmd: string) => `Abhängigkeiten installieren (${cmd})`,
-    installHint:
-      'Öffnet das Terminal im Repo mit eingetipptem Befehl; drücke selbst Enter, um ihn auszuführen und die Ausgabe zu sehen.',
     deploy: {
       open: 'Bereitstellen…',
       title: (repo: string) => `${repo} bereitstellen`,
@@ -821,6 +820,7 @@ const de = {
     },
     clone: {
       more: 'Mehr',
+      button: 'Klonen',
       title: {
         clone: 'Repository klonen…',
         init: 'Neues Repository (git init)…',

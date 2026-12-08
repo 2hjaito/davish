@@ -129,6 +129,7 @@ const en = {
   },
   common: {
     resizeSplit: 'Drag to resize the list',
+    resizeSidebar: 'Drag to resize the sidebar',
     cancel: 'Cancel',
     refresh: 'Refresh',
     needsRoot: 'This action needs root on the server.',
@@ -747,8 +748,6 @@ const en = {
     branchCurrent: 'current',
     branchRemote: 'on the remote',
     install: (cmd: string) => `Install dependencies (${cmd})`,
-    installHint:
-      'Opens Terminal in the repo with the command typed in; press Enter yourself to run it and watch the output.',
     deploy: {
       open: 'Deploy…',
       title: (repo: string) => `Deploy ${repo}`,
@@ -790,6 +789,7 @@ const en = {
     },
     clone: {
       more: 'More',
+      button: 'Clone',
       title: {
         clone: 'Clone a repository…',
         init: 'New repository (git init)…',

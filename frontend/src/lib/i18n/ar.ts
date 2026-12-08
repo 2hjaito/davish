@@ -133,6 +133,7 @@ const ar = {
   },
   common: {
     resizeSplit: 'اسحب لتغيير حجم القائمة',
+    resizeSidebar: 'اسحب لتغيير عرض الشريط الجانبي',
     cancel: 'إلغاء',
     refresh: 'تحديث',
     needsRoot: 'يتطلب هذا الإجراء صلاحيات المستخدم الجذر على الخادم.',
@@ -751,7 +752,6 @@ const ar = {
     branchCurrent: 'الحالي',
     branchRemote: 'في المستودع البعيد',
     install: (cmd: string) => `تثبيت التبعيات (${cmd})`,
-    installHint: 'يفتح الطرفية في المستودع بالأمر مكتوبًا. اضغط Enter لتشغيله ومتابعة المخرجات.',
     deploy: {
       open: 'نشر…',
       title: (repo: string) => `نشر ${repo}`,
@@ -792,6 +792,7 @@ const ar = {
     },
     clone: {
       more: 'المزيد',
+      button: 'استنساخ',
       title: {
         clone: 'استنساخ مستودع…',
         init: 'مستودع جديد (git init)…',

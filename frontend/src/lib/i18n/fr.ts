@@ -140,6 +140,7 @@ const fr = {
   },
   common: {
     resizeSplit: 'Faites glisser pour redimensionner la liste',
+    resizeSidebar: 'Faites glisser pour redimensionner la barre latérale',
     cancel: 'Annuler',
     refresh: 'Actualiser',
     needsRoot: 'Cette action nécessite root sur le serveur.',
@@ -777,8 +778,6 @@ const fr = {
     branchCurrent: 'actuelle',
     branchRemote: 'sur le dépôt distant',
     install: (cmd: string) => `Installer les dépendances (${cmd})`,
-    installHint:
-      'Ouvre Terminal dans le dépôt avec la commande saisie\u00a0; appuyez vous-même sur Entrée pour l’exécuter et suivre la sortie.',
     deploy: {
       open: 'Déployer…',
       title: (repo: string) => `Déployer ${repo}`,
@@ -823,6 +822,7 @@ const fr = {
     },
     clone: {
       more: 'Plus',
+      button: 'Cloner',
       title: {
         clone: 'Cloner un dépôt…',
         init: 'Nouveau dépôt (git init)…',

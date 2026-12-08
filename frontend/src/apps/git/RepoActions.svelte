@@ -3,6 +3,7 @@
   import { toUserError } from '../../lib/api/errors'
   import type { Branch, GitOp, OpResult, Status } from '../../lib/api/git'
   import { t } from '../../lib/i18n'
+  import ActionMenu from '../../lib/ui/ActionMenu.svelte'
   import ConfirmCommand from '../../lib/ui/ConfirmCommand.svelte'
   import Dialog from '../../lib/ui/Dialog.svelte'
   import Icon from '../../lib/ui/Icon.svelte'
@@ -116,39 +117,45 @@
 </script>
 
 <div class="actions">
-  <button type="button" class="btn" disabled={busy} onclick={() => void plan('fetch')}>
-    <Icon name="download" size={13} />
-    {t.git.fetch}
-  </button>
-  <button
-    type="button"
-    class="btn"
-    disabled={busy || !status.upstream}
-    title={status.upstream ? '' : t.errors.GIT_NO_UPSTREAM}
-    onclick={() => void plan('pull')}
-  >
-    <Icon name="arrowDown" size={13} />
-    {t.git.pull}
-  </button>
-  <button type="button" class="btn" disabled={busy} onclick={() => void pickBranch()}>
+  <div class="btn-group">
+    <button type="button" class="btn-sm" disabled={busy} onclick={() => void plan('fetch')}>
+      <Icon name="download" size={13} />
+      {t.git.fetch}
+    </button>
+    <button
+      type="button"
+      class="btn-sm"
+      disabled={busy || !status.upstream}
+      title={status.upstream ? '' : t.errors.GIT_NO_UPSTREAM}
+      onclick={() => void plan('pull')}
+    >
+      <Icon name="arrowDown" size={13} />
+      {t.git.pull}
+      {#if status.upstream && status.behind > 0}
+        <span class="btn-count">{status.behind}</span>
+      {/if}
+    </button>
+  </div>
+  <button type="button" class="btn-sm" disabled={busy} onclick={() => void pickBranch()}>
     <Icon name="gitBranch" size={13} />
     {t.git.switchBranch}
   </button>
-  {#if status.install}
-    <button
-      type="button"
-      class="btn"
-      title={t.git.installHint}
-      onclick={() => openTerminalAt(serverID, dir, status.install)}
-    >
-      <Icon name="terminal" size={13} />
-      {t.git.install(status.install)}
-    </button>
-  {/if}
-  <button type="button" class="btn btn-primary" onclick={() => (deploying = true)}>
+  <button type="button" class="btn-sm btn-primary" onclick={() => (deploying = true)}>
     <Icon name="play" size={13} />
     {t.git.deploy.open}
   </button>
+  {#if status.install}
+    <ActionMenu
+      small
+      label={t.git.clone.more}
+      actions={[
+        {
+          label: t.git.install(status.install),
+          run: () => openTerminalAt(serverID, dir, status.install),
+        },
+      ]}
+    />
+  {/if}
 </div>
 
 <DeployDialog {serverID} {dir} open={deploying} onclose={() => (deploying = false)} />
@@ -166,7 +173,7 @@
       <div class="actions">
         <button
           type="button"
-          class="btn btn-primary"
+          class="btn-sm btn-primary"
           onclick={() =>
             openSelected('keys', serverID, 'server', {
               title: t.apps.keys,
@@ -226,12 +233,6 @@
   .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .actions .btn {
-    display: inline-flex;
-    align-items: center;
     gap: 6px;
   }
 

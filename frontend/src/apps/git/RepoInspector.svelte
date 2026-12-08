@@ -90,11 +90,11 @@
       {/if}
     </dl>
     <div class="actions">
-      <button type="button" class="btn" onclick={() => openFilesAt(serverID, dir)}>
+      <button type="button" class="btn-sm" onclick={() => openFilesAt(serverID, dir)}>
         <Icon name="files" size={13} />
         {t.git.openFiles}
       </button>
-      <button type="button" class="btn" onclick={() => openTerminalAt(serverID, dir)}>
+      <button type="button" class="btn-sm" onclick={() => openTerminalAt(serverID, dir)}>
         <Icon name="terminal" size={13} />
         {t.git.openTerminal}
       </button>
@@ -194,12 +194,6 @@
   .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .actions .btn {
-    display: inline-flex;
-    align-items: center;
     gap: 6px;
   }
 

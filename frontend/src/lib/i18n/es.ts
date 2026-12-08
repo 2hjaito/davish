@@ -139,6 +139,7 @@ const es = {
   },
   common: {
     resizeSplit: 'Arrastra para cambiar el ancho de la lista',
+    resizeSidebar: 'Arrastra para cambiar el ancho de la barra lateral',
     cancel: 'Cancelar',
     refresh: 'Actualizar',
     needsRoot: 'Esta acción necesita root en el servidor.',
@@ -768,8 +769,6 @@ const es = {
     branchCurrent: 'actual',
     branchRemote: 'en el remoto',
     install: (cmd: string) => `Instalar dependencias (${cmd})`,
-    installHint:
-      'Abre Terminal en el repositorio con el comando escrito; pulsa Intro tú mismo para ejecutarlo y ver la salida.',
     deploy: {
       open: 'Desplegar…',
       title: (repo: string) => `Desplegar ${repo}`,
@@ -812,6 +811,7 @@ const es = {
     },
     clone: {
       more: 'Más',
+      button: 'Clonar',
       title: {
         clone: 'Clonar un repositorio…',
         init: 'Nuevo repositorio (git init)…',

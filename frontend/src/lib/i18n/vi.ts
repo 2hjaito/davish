@@ -141,6 +141,7 @@ const vi = {
   },
   common: {
     resizeSplit: 'Kéo để đổi độ rộng danh sách',
+    resizeSidebar: 'Kéo để đổi độ rộng thanh bên',
     cancel: 'Hủy',
     refresh: 'Làm mới',
     needsRoot: 'Server cần quyền root cho thao tác này.',
@@ -740,7 +741,6 @@ const vi = {
     branchCurrent: 'đang dùng',
     branchRemote: 'trên remote',
     install: (cmd: string) => `Cài dependency (${cmd})`,
-    installHint: 'Mở Terminal tại repo với lệnh điền sẵn, bạn tự nhấn Enter để chạy và xem output.',
     deploy: {
       open: 'Deploy…',
       title: (repo: string) => `Triển khai ${repo}`,
@@ -780,6 +780,7 @@ const vi = {
     },
     clone: {
       more: 'Thêm',
+      button: 'Clone',
       title: { clone: 'Clone repo…', init: 'Repo mới (git init)…', remote: 'Đặt remote…' },
       url: 'URL repo (SSH hoặc HTTPS)',
       urlOptional: 'URL remote (không bắt buộc)',

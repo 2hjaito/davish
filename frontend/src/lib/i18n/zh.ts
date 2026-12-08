@@ -134,6 +134,7 @@ const zh = {
   },
   common: {
     resizeSplit: '拖动以调整列表宽度',
+    resizeSidebar: '拖动以调整侧栏宽度',
     cancel: '取消',
     refresh: '刷新',
     needsRoot: '此操作需要服务器的 root 权限。',
@@ -720,7 +721,6 @@ const zh = {
     branchCurrent: '当前',
     branchRemote: '在远程',
     install: (cmd: string) => `安装依赖（${cmd}）`,
-    installHint: '在仓库中打开终端并输入好命令；由你按回车运行并查看输出。',
     deploy: {
       open: '部署…',
       title: (repo: string) => `部署 ${repo}`,
@@ -760,6 +760,7 @@ const zh = {
     },
     clone: {
       more: '更多',
+      button: '克隆',
       title: {
         clone: '克隆仓库…',
         init: '新建仓库（git init）…',
