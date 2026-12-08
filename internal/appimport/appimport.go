@@ -1,5 +1,5 @@
 // Package appimport reads the SSH connections other apps keep, Tabby's
-// config.yaml and Voltius's exports, so they can be added as servers the way
+// config.yaml, Voltius's exports and FinalShell's data folder, so they can be added as servers the way
 // ~/.ssh/config and PuTTY sessions are (#355). It only reads: it never writes
 // to another app's files, never copies a key, and never decodes a password,
 // even from an export it decrypts. Each reader fills a Sessions; List and

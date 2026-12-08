@@ -103,6 +103,55 @@ func (a *App) VoltiusForget() {
 	voltiusMemo.Clear()
 }
 
+// FinalShellDir is FinalShell's data folder on this machine, "" when there
+// is none.
+func (a *App) FinalShellDir() string {
+	return appimport.FinalShellDir(importHome())
+}
+
+// FinalShellPickFolder asks the user for FinalShell's data folder; "" when
+// canceled.
+func (a *App) FinalShellPickFolder(title string) (string, error) {
+	if err := a.lock.Check(); err != nil {
+		return "", err
+	}
+	return runtime.OpenDirectoryDialog(a.ctx, runtime.OpenDialogOptions{Title: title})
+}
+
+// FinalShellSessions lists the SSH connections in FinalShell's data folder
+// dir (its usual place when dir is empty), marking those already saved.
+// Passwords and the keys FinalShell keeps are never read.
+func (a *App) FinalShellSessions(dir string) (appimport.Listing, error) {
+	if err := a.lock.Check(); err != nil {
+		return appimport.Listing{}, err
+	}
+	found, err := appimport.LoadFinalShell(a.finalShellDir(dir))
+	if err != nil {
+		return appimport.Listing{}, err
+	}
+	return a.listImport(found)
+}
+
+// ImportFinalShellSessions saves the chosen connections (by FinalShell's id)
+// and returns the servers added.
+func (a *App) ImportFinalShellSessions(dir string, ids []string) ([]ServerView, error) {
+	if err := a.lock.Check(); err != nil {
+		return nil, err
+	}
+	found, err := appimport.LoadFinalShell(a.finalShellDir(dir))
+	if err != nil {
+		return nil, err
+	}
+	return a.importFound(found, ids)
+}
+
+func (a *App) finalShellDir(dir string) string {
+	if dir == "" {
+		return appimport.FinalShellDir(importHome())
+	}
+	return dir
+}
+
 func (a *App) tabbyPath(path string) string {
 	if path == "" {
 		return appimport.TabbyConfigPath(importHome())

@@ -1,4 +1,4 @@
-// Helpers for the Tabby and Voltius tabs of the import dialog (#355).
+// Helpers for the Tabby, Voltius and FinalShell tabs of the import dialog (#355).
 import type { AppListing, AppNote, AppSession, AppSkipped } from '../api/servers'
 import { t } from '../i18n'
 
@@ -105,5 +105,29 @@ export function mockVoltius(): AppListing {
       { name: 'Router (Telnet)', reason: 'protocol' },
       { name: 'old laptop', reason: 'badUser', detail: 'john doe' },
     ],
+  }
+}
+
+/** A sample FinalShell folder for the browser preview, which cannot read files. */
+export function mockFinalShell(): AppListing {
+  return {
+    path: '~/Library/FinalShell',
+    sessions: [
+      session('f1', 'web-hk', {
+        group: 'Production',
+        address: '203.0.113.21',
+        user: 'root',
+        password: true,
+        notes: ['password'],
+      }),
+      session('f2', 'db-hk', {
+        group: 'Production / DB',
+        address: '203.0.113.22',
+        user: 'root',
+        notes: ['keyInApp'],
+      }),
+      session('f3', 'test-box', { address: '192.168.1.50', exists: true }),
+    ],
+    skipped: [{ name: 'Office desktop', reason: 'protocol' }],
   }
 }

@@ -1971,6 +1971,14 @@ const fr = {
       'Le config.yaml de Tabby est introuvable\u00a0: choisissez-le (un Tabby portable le garde dans data/, à côté de l’application).',
     tabbyEmpty: 'Aucun profil SSH dans ce fichier.',
     tabbyChooseTitle: 'Choisir le config.yaml de Tabby',
+    tabFinalShell: 'FinalShell',
+    finalShellLead:
+      'Connexions enregistrées dans FinalShell ; les dossiers deviennent des groupes. Lecture seule : aucun mot de passe ni clé n’est lu.',
+    finalShellNotFound:
+      'Introuvable : choisissez le dossier de données de FinalShell (sous Windows, son dossier d’installation).',
+    finalShellEmpty: 'Aucune connexion SSH ici.',
+    finalShellChooseTitle: 'Choisissez le dossier de données de FinalShell',
+    chooseFolder: 'Choisir un dossier…',
     voltiusLead:
       'Un fichier exporté depuis Voltius (Settings → Import/Export → Export, JSON). Les dossiers deviennent des groupes. Un export non chiffré contient vos mots de passe et vos clés en clair\u00a0: supprimez-le quand vous avez fini, ou exportez-le chiffré.',
     voltiusNoFile: 'Aucun export choisi',
