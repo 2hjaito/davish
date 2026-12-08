@@ -73,6 +73,7 @@
   } from './listing'
   import { cameFrom, type FolderView, lastDir, rememberDir } from './memory'
   import { mockHome, mockIsDir, mockList } from './mockFs'
+  import { folderOpensAt, insideAny, listUnder, rootListing, type SudoIO } from './rootTrees'
   import { contentAllowed, mockSearch, modeOf, type Scope, SCOPES, searchToken } from './search'
   import SearchResults from './SearchResults.svelte'
   import { type DropTarget, dropTargetAt, homes } from './remotes.svelte'
@@ -99,8 +100,14 @@
   let error = $state('')
   /** The folder whose listing was refused: sudo may be able to list it. */
   let denied = $state<string | null>(null)
-  /** The folder listed through sudo, which reloads keep listing that way. */
-  let rootView = $state<string | null>(null)
+  /**
+   * The folders confirmed through "List as root" in this window; inside
+   * them a refused folder lists as root without asking again. Not reactive:
+   * only read when listing.
+   */
+  const trees: string[] = []
+  /** Whether the folder on screen was listed as root: its links open where they point. */
+  let listedAsRoot = false
   /** Listing through sudo waits for the user to see the command. */
   let rootAsk = $state.raw<{ dir: string; plan: RootReadPlan } | null>(null)
   let query = $state('')
@@ -249,20 +256,31 @@
   /**
    * Lists path and shows it; false when it could not be listed. quiet keeps
    * a failure off screen, for guesses like the last folder of a past run.
+   * ask is false for a reload nobody asked for: it never opens the sudo
+   * password prompt.
    */
-  async function show(path: string, quiet = false, preloaded?: Entry[]): Promise<boolean> {
+  async function show(
+    path: string,
+    quiet = false,
+    preloaded?: Entry[],
+    ask = true,
+  ): Promise<boolean> {
     const id = win.serverID
     const mine = ++seq
     loading = true
-    const viaSudo = preloaded !== undefined || (rootView === path && path === cwd)
+    let asRoot = preloaded !== undefined
     try {
       const entries =
         preloaded ??
         (!hasRuntime
           ? mockList(path)
-          : viaSudo
-            ? await filesListAsRoot(id, path)
-            : await filesList(id, path))
+          : await listUnder(path, trees, {
+              list: (dir) => filesList(id, dir),
+              listAsRoot: (dir) => {
+                asRoot = true
+                return rootListing(sudoIO(id), ask)(dir)
+              },
+            }))
       if (mine !== seq) return false
       const from = cwd
       const arriving = path !== from
@@ -278,10 +296,10 @@
       if (selected !== null && !entries.some((e) => e.path === selected)) selected = null
       cwd = path
       listing = entries
+      listedAsRoot = asRoot
       fetchedAt = new Date()
       error = ''
       denied = null
-      rootView = viaSudo ? path : null
       rememberDir(id, path)
       if (arriving) {
         await tick()
@@ -323,12 +341,13 @@
     await show(home)
   }
 
-  function reload() {
+  /** ask is false when nobody asked (the server came back, an upload landed). */
+  function reload(ask = true) {
     if (cwd === null) void start()
     else if (asked) {
       void go(asked)
       asked = null
-    } else void show(cwd)
+    } else void show(cwd, false, undefined, ask)
   }
 
   /** After a change on the server: list again, then select path if given. */
@@ -362,14 +381,14 @@
 
   // Load on open and again whenever the server comes back.
   $effect(() => {
-    if (connected) untrack(reload)
+    if (connected) untrack(() => reload(false))
   })
 
   // Uploads that finish in the folder on screen show up without a refresh.
   let seen: number | undefined
   $effect(() => {
     const n = cwd === null ? undefined : transfers.landed[landingKey(win.serverID, cwd)]
-    if (n !== undefined && seen !== undefined && n !== seen) untrack(reload)
+    if (n !== undefined && seen !== undefined && n !== seen) untrack(() => reload(false))
     seen = n
   })
 
@@ -559,33 +578,55 @@
   }
 
   function openEntry(e: Entry) {
-    if (e.dir) void go(e.path)
+    if (e.dir) void go(folderOpensAt(e, listedAsRoot))
     else openFile(e.path)
   }
 
-  /** "Open with sudo": shows the command first; nothing runs before. */
-  async function askRootOpen(e: Pick<Entry, 'dir' | 'path'>) {
+  /**
+   * "Open with sudo": shows the command first; nothing runs before. A
+   * folder inside one already confirmed in this window opens at once. A
+   * link opens where it points, as root lists no link.
+   */
+  async function askRootOpen(e: Pick<Entry, 'dir' | 'path' | 'kind' | 'target'>) {
     if (!e.dir) {
       openFileInEditor(win.serverID, e.path, undefined, true)
       return
     }
+    const dir = folderOpensAt(e, true)
+    if (insideAny(dir, trees)) {
+      await openAsRoot(dir)
+      return
+    }
     try {
-      rootAsk = { dir: e.path, plan: await filesPlanListAsRoot(e.path) }
+      rootAsk = { dir, plan: await filesPlanListAsRoot(dir) }
     } catch (err) {
       error = toUserError(err).message
     }
   }
 
-  async function confirmRootList() {
+  function confirmRootList() {
     const ask = rootAsk
     rootAsk = null
-    if (!ask) return
+    if (ask) void openAsRoot(ask.dir)
+  }
+
+  /** Listing as root on serverID, through the one sudo password prompt. */
+  function sudoIO(serverID: string): SudoIO {
+    return {
+      command: async (dir) => (await filesPlanListAsRoot(dir)).sudo,
+      list: (dir) => filesListAsRoot(serverID, dir),
+      withSudo: (command, act) => withSudo(serverID, command, act),
+    }
+  }
+
+  /** Lists dir as root and shows it; folders below it then list as root without asking. */
+  async function openAsRoot(dir: string) {
     const from = cwd
     try {
-      let entries: Entry[] | null = null
-      const run = async () => void (entries = await filesListAsRoot(win.serverID, ask.dir))
-      if (!(await withSudo(win.serverID, ask.plan.sudo, run))) return
-      if (entries && (await show(ask.dir, false, entries)) && from !== null && from !== ask.dir) {
+      const entries = await rootListing(sudoIO(win.serverID), true)(dir)
+      if (!entries) return
+      if (!insideAny(dir, trees)) trees.push(dir)
+      if ((await show(dir, false, entries)) && from !== null && from !== dir) {
         back.push(from)
         forward = []
       }
@@ -785,7 +826,7 @@
         aria-label={t.files.refresh}
         title={t.files.refresh}
         disabled={!connected || loading}
-        onclick={reload}
+        onclick={() => reload()}
       >
         <Icon name="refresh" size={14} strokeWidth={2.2} />
       </button>
@@ -832,11 +873,11 @@
         <Icon name="warning" size={14} strokeWidth={2.2} />
         <span>{error}</span>
         {#if denied !== null}
-          <button onclick={() => void askRootOpen({ dir: true, path: denied ?? '' })}
+          <button onclick={() => void askRootOpen({ dir: true, path: denied ?? '', kind: 'dir' })}
             >{t.files.openWithSudo}</button
           >
         {/if}
-        <button onclick={reload}>{t.files.retry}</button>
+        <button onclick={() => reload()}>{t.files.retry}</button>
       </div>
     {/if}
 
@@ -923,7 +964,7 @@
   action={t.files.rootListAction}
   tone="primary"
   onclose={() => (rootAsk = null)}
-  onconfirm={() => void confirmRootList()}
+  onconfirm={confirmRootList}
 />
 
 <FileActions
