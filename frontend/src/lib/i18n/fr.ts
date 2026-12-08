@@ -2574,6 +2574,7 @@ const fr = {
       ko: '한국어',
       fr: 'Français',
       ar: 'العربية',
+      pt: 'Português (Brasil)',
     },
     langRestart:
       'Davish va redémarrer\u00a0: les terminaux en cours et les transferts s’arrêtent, et les serveurs se reconnectent d’eux-mêmes.',
