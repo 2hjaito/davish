@@ -987,6 +987,15 @@ const pt = {
     maximize: 'Maximizar',
     restore: 'Restaurar',
     close: 'Fechar o Davish',
+    mascot: {
+      states: {
+        idle: 'ocioso',
+        normal: 'normal',
+        high: 'alto',
+        overload: 'sobrecarregado',
+      },
+      aria: (label: string, state: string, value: string) => `${label}: ${state}, ${value}`,
+    },
     stats: {
       names: {
         cpu: 'CPU',
@@ -2632,6 +2641,20 @@ const pt = {
     wallpaperDimHint: 'Escurece a imagem para que ícones e textos continuem legíveis.',
     wallpaperHidden: 'O modo atual oculta a imagem. Ative Imagem de papel de parede em Desempenho.',
     menubar: 'Barra de menus',
+    mascotTitle: 'Mascote de carga',
+    mascotHint:
+      'Um pequeno personagem na barra de menus cujo humor acompanha a carga de cada leitura. Desligado traz os anéis de volta.',
+    reorder: 'Arraste para mudar a ordem',
+    mascotPick: 'Escolha um mascote',
+    mascotOff: 'Desligado',
+    mascotNames: {
+      cat: 'Gato',
+      chick: 'Pintinho',
+      frog: 'Sapo',
+      dracula: 'Drácula',
+      owl: 'Coruja',
+      penguin: 'Pinguim',
+    },
     menubarStats: 'Leituras na barra de menus',
     menubarStatsHint:
       'Passe o ponteiro sobre uma leitura para ver os últimos 15 minutos. GPU e Swap só aparecem quando o servidor os tem.',

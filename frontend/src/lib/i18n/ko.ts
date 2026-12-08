@@ -964,6 +964,15 @@ const ko = {
     maximize: '최대화',
     restore: '이전 크기로 복원',
     close: 'Davish 닫기',
+    mascot: {
+      states: {
+        idle: '유휴',
+        normal: '보통',
+        high: '높음',
+        overload: '과부하',
+      },
+      aria: (label: string, state: string, value: string) => `${label}: ${state}, ${value}`,
+    },
     stats: {
       names: {
         cpu: 'CPU',
@@ -2573,6 +2582,20 @@ const ko = {
     wallpaperDimHint: '아이콘과 글자가 잘 보이도록 사진을 어둡게 합니다.',
     wallpaperHidden: '현재 프리셋에서는 사진을 숨깁니다. 성능에서 배경화면 사진을 켜세요.',
     menubar: '메뉴 막대',
+    mascotTitle: '부하 마스코트',
+    mascotHint:
+      '메뉴 막대의 작은 캐릭터가 각 항목의 부하에 따라 표정을 바꿉니다. 끄면 원형 게이지로 돌아갑니다.',
+    reorder: '끌어서 순서 바꾸기',
+    mascotPick: '마스코트 고르기',
+    mascotOff: '끄기',
+    mascotNames: {
+      cat: '고양이',
+      chick: '병아리',
+      frog: '개구리',
+      dracula: '드라큘라',
+      owl: '부엉이',
+      penguin: '펭귄',
+    },
     menubarStats: '메뉴 막대의 측정값',
     menubarStatsHint:
       '측정값에 포인터를 올리면 최근 15분 기록이 표시됩니다. GPU와 스왑은 서버에 있을 때만 표시합니다.',

@@ -12,6 +12,7 @@
   import { toggleMaximizeWindow } from '../api/runtime'
   import { hasNativeTrafficLights, needsWindowControls } from './platform'
   import ServerPicker from './ServerPicker.svelte'
+  import { mascotFor } from '../mascot/mood'
   import MenuStat from './MenuStat.svelte'
   import { statViews } from './menuStats'
   import { settings } from '../stores/settings.svelte'
@@ -35,7 +36,8 @@
   const watchedId = $derived(serverId || LOCAL_ID)
   const m = $derived(watchedId ? metrics.latest(watchedId) : undefined)
   const hist = $derived(watchedId ? metrics.history(watchedId) : [])
-  const views = $derived(m ? statViews(settings.menubarStats, m) : [])
+  const views = $derived(m ? statViews(settings.menubarStats, m, settings.menubarOrder) : [])
+  const mascots = $derived(settings.menubarMascots)
 
   $effect(() => {
     const timer = setInterval(() => (now = new Date()), 1000)
@@ -85,7 +87,7 @@
           <span class="local" title={t.menubar.localTitle}>{t.menubar.local}</span>
         {/if}
         {#each views as view (view.id)}
-          <MenuStat {view} history={hist} end={m.at} />
+          <MenuStat {view} history={hist} end={m.at} mascot={mascotFor(mascots, view.id)} />
         {/each}
       </div>
     {/if}

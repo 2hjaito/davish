@@ -946,6 +946,15 @@ const vi = {
     maximize: 'Phóng to',
     restore: 'Thu về kích thước cũ',
     close: 'Đóng Davish',
+    mascot: {
+      states: {
+        idle: 'nhàn rỗi',
+        normal: 'bình thường',
+        high: 'cao',
+        overload: 'quá tải',
+      },
+      aria: (label: string, state: string, value: string) => `${label}: ${state}, ${value}`,
+    },
     stats: {
       names: {
         cpu: 'CPU',
@@ -2553,6 +2562,20 @@ const vi = {
     wallpaperDimHint: 'Làm tối ảnh để icon và chữ dễ đọc.',
     wallpaperHidden: 'Preset hiện tại đang ẩn ảnh. Bật Ảnh nền trong mục Hiệu năng.',
     menubar: 'Thanh menu',
+    mascotTitle: 'Linh vật báo tải',
+    mascotHint:
+      'Một linh vật nhỏ trên menu bar, đổi biểu cảm theo mức tải của từng chỉ số. Tắt để quay lại ô tròn.',
+    reorder: 'Kéo để đổi thứ tự',
+    mascotPick: 'Chọn linh vật',
+    mascotOff: 'Tắt',
+    mascotNames: {
+      cat: 'Mèo',
+      chick: 'Gà con',
+      frog: 'Ếch',
+      dracula: 'Dracula',
+      owl: 'Cú',
+      penguin: 'Cánh cụt',
+    },
     menubarStats: 'Số liệu trên thanh menu',
     menubarStatsHint:
       'Rê chuột vào một số liệu để xem biểu đồ 15 phút. GPU và Swap chỉ hiện khi server có.',

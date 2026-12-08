@@ -1,6 +1,7 @@
 // The panes of Settings, in sidebar order, and the words each one answers
 // to in the sidebar search.
 import { t } from '../../lib/i18n'
+import { MASCOTS } from '../../lib/mascot/mood'
 import { STAT_IDS } from '../../lib/shell/statIds'
 
 export const PANES = [
@@ -63,7 +64,13 @@ function words(p: Pane): string[] {
         s.perfNoCompositing,
       ]
     case 'menubar':
-      return [s.menubarStats, ...STAT_IDS.map((id) => t.menubar.stats.names[id])]
+      return [
+        s.menubarStats,
+        ...STAT_IDS.map((id) => t.menubar.stats.names[id]),
+        s.mascotTitle,
+        s.reorder,
+        ...MASCOTS.map((id) => s.mascotNames[id]),
+      ]
     case 'dock':
       return [s.dockSize, s.dockPosition, s.dockTransparent, s.dockAutohide]
     case 'terminal':

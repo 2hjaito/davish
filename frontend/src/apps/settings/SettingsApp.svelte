@@ -38,7 +38,9 @@
   import PopupMenu from '../../lib/ui/PopupMenu.svelte'
   import { getWindowContext } from '../../lib/wm/context'
   import TitleBar from '../../lib/wm/TitleBar.svelte'
-  import { STAT_IDS, type StatId } from '../../lib/shell/statIds'
+  import { type MascotStat, MASCOT_STATS, MASCOTS, mascotSrc } from '../../lib/mascot/mood'
+  import { moveItem } from '../../lib/shell/dockItems'
+  import { type StatId } from '../../lib/shell/statIds'
   import { relaunch } from '../../lib/api/update'
   import { hasRuntime } from '../../lib/api/runtime'
   import { sudoForget } from '../../lib/api/sudo'
@@ -140,6 +142,84 @@
 
   const fonts = Object.keys(MONO_FAMILIES) as MonoFont[]
   const dockSizes = Object.keys(DOCK_SIZES) as DockSize[]
+
+  // The menu bar list: drag a row by its handle. The row follows the
+  // pointer and the ones it passes slide aside (transforms only, the order
+  // is saved on release), or focus the handle and press the arrow keys.
+  interface Drag {
+    id: StatId
+    from: number
+    to: number
+    /** Where the dragged row is, relative to where it sits in the list. */
+    dy: number
+    /** One row's height, with its divider: what the others slide by. */
+    h: number
+    startY: number
+    settling: boolean
+  }
+  let drag = $state<Drag | null>(null)
+  const order = $derived(settings.menubarOrder)
+
+  function dragStart(e: PointerEvent, id: StatId) {
+    if (e.button !== 0 || drag) return
+    const grip = e.currentTarget
+    const row = grip instanceof HTMLElement ? grip.closest('[data-stat]') : null
+    if (!(grip instanceof HTMLElement) || !(row instanceof HTMLElement)) return
+    grip.setPointerCapture(e.pointerId)
+    const from = order.indexOf(id)
+    drag = {
+      id,
+      from,
+      to: from,
+      dy: 0,
+      h: row.offsetHeight + 1,
+      startY: e.clientY,
+      settling: false,
+    }
+  }
+
+  function dragMove(e: PointerEvent) {
+    if (!drag || drag.settling) return
+    const last = order.length - 1
+    const dy = Math.min(
+      Math.max(e.clientY - drag.startY, -drag.from * drag.h),
+      (last - drag.from) * drag.h,
+    )
+    const to = Math.min(Math.max(Math.round(drag.from + dy / drag.h), 0), last)
+    drag = { ...drag, dy, to }
+  }
+
+  function dragEnd(save: boolean) {
+    const d = drag
+    if (!d || d.settling) return
+    const to = save ? d.to : d.from
+    // The row glides into its slot, then the order is saved.
+    drag = { ...d, dy: (to - d.from) * d.h, settling: true }
+    setTimeout(() => {
+      if (to !== d.from) settings.set('menubarOrder', moveItem(order, d.from, to))
+      drag = null
+    }, 150)
+  }
+
+  /** How far a row is drawn from where it sits: the dragged one follows the pointer, the ones it passes move a row. */
+  function shift(id: StatId, i: number): number {
+    if (!drag) return 0
+    if (id === drag.id) return drag.dy
+    if (drag.from < drag.to && i > drag.from && i <= drag.to) return -drag.h
+    if (drag.from > drag.to && i >= drag.to && i < drag.from) return drag.h
+    return 0
+  }
+
+  function nudge(e: KeyboardEvent, id: StatId) {
+    const d = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0
+    if (!d) return
+    e.preventDefault()
+    const from = order.indexOf(id)
+    const to = from + d
+    if (to >= 0 && to < order.length) settings.set('menubarOrder', moveItem(order, from, to))
+  }
+
+  const hasMascot = (id: StatId): id is MascotStat => MASCOT_STATS.some((s) => s === id)
 
   function toggleStat(id: StatId, on: boolean) {
     const now = settings.menubarStats
@@ -906,15 +986,71 @@
         </div>
       {:else if pane === 'menubar'}
         <p class="intro">{t.settings.menubarStatsHint}</p>
+        <p class="intro">{t.settings.mascotHint}</p>
         <h3>{t.settings.menubarStats}</h3>
-        <div class="card">
-          {#each STAT_IDS as id (id)}
-            {@render toggle(
-              t.menubar.stats.names[id],
-              '',
-              settings.menubarStats.includes(id),
-              (on) => toggleStat(id, on),
-            )}
+        <div class="card readings">
+          {#each order as id, i (id)}
+            <div
+              class="reading"
+              class:dragging={drag?.id === id}
+              class:settling={drag?.settling}
+              data-stat={id}
+              style:transform={drag ? `translateY(${shift(id, i)}px)` : undefined}
+            >
+              <button
+                class="grip"
+                aria-label={t.settings.reorder}
+                title={t.settings.reorder}
+                onpointerdown={(e) => dragStart(e, id)}
+                onpointermove={dragMove}
+                onpointerup={() => dragEnd(true)}
+                onpointercancel={() => dragEnd(false)}
+                onkeydown={(e) => nudge(e, id)}
+              >
+                <svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true">
+                  {#each [2, 7, 12] as y (y)}
+                    <circle cx="2.5" cy={y} r="1.3" />
+                    <circle cx="7.5" cy={y} r="1.3" />
+                  {/each}
+                </svg>
+              </button>
+              <span class="name">{t.menubar.stats.names[id]}</span>
+              {#if hasMascot(id)}
+                {@const choice = settings.menubarMascots[id]}
+                <div class="mascot-pick" role="radiogroup" aria-label={t.menubar.stats.names[id]}>
+                  <button
+                    class="mascot-mini"
+                    role="radio"
+                    aria-checked={choice === 'off'}
+                    aria-label={t.settings.mascotOff}
+                    title={t.settings.mascotOff}
+                    onclick={() => settings.setMascot(id, 'off')}
+                  >
+                    <span class="mascot-ring"></span>
+                  </button>
+                  {#each MASCOTS as m (m)}
+                    <button
+                      class="mascot-mini"
+                      role="radio"
+                      aria-checked={choice === m}
+                      aria-label={t.settings.mascotNames[m]}
+                      title={t.settings.mascotNames[m]}
+                      onclick={() => settings.setMascot(id, m)}
+                    >
+                      <img src={mascotSrc(m, 'normal')} alt="" draggable="false" />
+                    </button>
+                  {/each}
+                </div>
+              {/if}
+              <input
+                type="checkbox"
+                class="switch"
+                role="switch"
+                aria-label={t.menubar.stats.names[id]}
+                checked={settings.menubarStats.includes(id)}
+                onchange={(e) => toggleStat(id, e.currentTarget.checked)}
+              />
+            </div>
           {/each}
         </div>
       {:else if pane === 'dock'}
@@ -1733,6 +1869,109 @@
     min-width: 36px;
     text-align: center;
     font-variant-numeric: tabular-nums;
+  }
+
+  .reading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 5px 0;
+  }
+
+  .reading + .reading {
+    border-top: 1px solid var(--divider-soft);
+  }
+
+  /* Rows slide aside while one is dragged; the dragged one has no delay,
+     it is held by the pointer. */
+  .readings .reading {
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  .readings .reading.dragging {
+    position: relative;
+    z-index: 2;
+    transition: none;
+    border-radius: 8px;
+    background: var(--fill-soft);
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.18);
+  }
+
+  .readings .reading.dragging.settling {
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  .readings .reading.dragging :global(*) {
+    cursor: grabbing;
+  }
+
+  .name {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .grip {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--fg-muted);
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .grip:hover {
+    background: var(--fill-soft-hover, var(--fill-track));
+  }
+
+  .grip:active {
+    cursor: grabbing;
+  }
+
+  .grip circle {
+    fill: currentColor;
+  }
+
+  .mascot-pick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    justify-content: flex-end;
+  }
+
+  .mascot-mini {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 9px;
+    background: var(--fill-soft);
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .mascot-mini[aria-checked='true'] {
+    border-color: var(--accent);
+  }
+
+  .mascot-mini img {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* The ring, drawn in CSS: the reading's own gauge. */
+  .mascot-ring {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2.5px solid var(--ok);
+    border-bottom-color: var(--fill-track);
   }
 
   .swatches {
