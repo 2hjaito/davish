@@ -66,6 +66,10 @@ describe('i18n', () => {
     expect(savedLang()).toBe('ar')
     system('ar-EG')
     expect(savedLang()).toBe('ar')
+    system('pt-BR')
+    expect(savedLang()).toBe('pt')
+    system('pt-PT')
+    expect(savedLang()).toBe('pt')
   })
 
   it('prefers the saved choice, and the URL over both', async () => {
@@ -110,6 +114,9 @@ describe('i18n', () => {
     expect(i18n.t.serverDialog.confirmDelete('demo-vps')).toContain('demo-vps')
     expect(i18n.t.cron.dayNames).toHaveLength(7)
     expect(i18n.t.docker.ago(2, 'day', false)).toBe('قبل يومين')
+    await i18n.loadLang('pt')
+    expect(i18n.locale).toBe('pt-BR')
+    expect(i18n.t.apps.settings).toBe('Configurações')
   })
 
   it('saves the new language and restarts Davish', async () => {

@@ -329,4 +329,4 @@ The Dock sits at the bottom by default; Settings → Dock moves it to the left, 
 
 ## Language
 
-The whole interface comes in English, Vietnamese, Simplified Chinese, Spanish (Spain), German, Korean and French: menus, dialogs, help, error messages, the dates and numbers. The first time, Davish follows your system's language; after that, pick one in Settings → General → Language. Davish restarts to switch, and your servers reconnect on their own.
+The whole interface comes in English, Vietnamese, Simplified Chinese, Spanish (Spain), German, Korean and French: menus, dialogs, help, error messages, the dates and numbers. The first time, Davish follows your system's language; after that, pick one in Settings → General → Language. Davish restarts to switch, and your servers reconnect on their own. Arabic and Brazilian Portuguese are there as previews: Arabic falls back to English for text not yet translated, and Brazilian Portuguese was translated by an AI and not yet reviewed by a professional translator.
