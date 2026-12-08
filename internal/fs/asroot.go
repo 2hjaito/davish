@@ -91,7 +91,7 @@ func (s *Service) ListAsRoot(ctx context.Context, serverID, dir string) ([]Entry
 // limit is dropped.
 func parseList(dir string, out []byte) []Entry {
 	fields := bytes.Split(out, []byte{0})
-	var list []Entry
+	list := make([]Entry, 0, len(fields)/2) // never nil: the app reads null as nothing to show
 	for i := 0; i+1 < len(fields); i += 2 {
 		meta, target := string(fields[i]), string(fields[i+1])
 		parts := strings.SplitN(meta, "\t", 8)
