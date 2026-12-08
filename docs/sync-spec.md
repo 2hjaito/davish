@@ -1,6 +1,6 @@
 # Davish sync specification
 
-**Status: draft 2, for review.** Nothing in this document is implemented except what section 3 marks as shipped. The client (`2hjaito/davish`) and the server (`daeviz/davish-api`) both follow this file; a change to the wire format or the cryptography changes it first.
+**Status: draft 3, for review.** Draft 3 settles the questions the client needs before code (record ids, record contents, deletions that arrive by sync) and hardens the keys against a leaked database and a stolen account: a Secret Key mixed into the passphrase (5.1), pinned keys with a proof for every re-key (5.7) and optional two-step verification (4.8). Nothing in this document is implemented except what section 3 marks as shipped. The client (`2hjaito/davish`) and the server (`daeviz/davish-api`) both follow this file; a change to the wire format or the cryptography changes it first.
 
 ## 1. Goals and non-goals
 
@@ -10,6 +10,14 @@ Goals
 - **End-to-end encrypted.** The server stores blobs it cannot read and cannot alter without the client noticing.
 - **Per-record sync.** Servers, settings and so on sync one record at a time, never whole files.
 - **A small server.** No server-side business logic that needs plaintext.
+
+Requirements set by the maintainer (2026-12-08), which every section must meet:
+
+- **A stolen account never exposes keys or servers.** Someone who takes over the account, the e-mail or the server's database cannot read servers, settings or saved commands, cannot obtain a private key, password or key passphrase (they never leave the computer), and cannot make a device encrypt under a key they chose.
+- **Optional, and without cost when unused.** Not signing in changes nothing: no request goes to the sync API, no keychain entry of sync is read.
+- **Linking an existing account works like an operating system's account pane**: Settings → Account → Sign in, confirmed in the browser where the person is already signed in to davish.app.
+- **Never slower.** Signing in, unlocking and syncing never block the interface or lengthen the start of the app.
+- **Slow and sure.** Each part ships alone, tested against a real `davish-api`, and the cryptography and auth are reviewed by someone outside the project before a public beta.
 
 Non-goals for v1
 
@@ -24,7 +32,10 @@ Non-goals for v1
 | **Account** | An email and a login password on the server. It identifies the owner of blobs; it does not grant the ability to read them. |
 | **Passphrase** | A secret only the client knows. It protects the vault key. It is **not** the login password and is never sent to the server. |
 | **Vault key (VK)** | 32 random bytes made on the first device. Everything synced is encrypted under keys derived from it. |
+| **Secret Key** | 128 random bits made on the first device and kept in each device's keychain. It is mixed with the passphrase (5.1), so a copy of the server's database cannot be used to guess the passphrase. Never sent to the server. |
 | **Recovery key** | A second way to unwrap the VK, shown once when sync is turned on. |
+| **Emergency Kit** | The page shown once when sync is turned on, holding the Secret Key and the recovery key, to print or save and keep offline. |
+| **K_id** | 32 random bytes kept next to the VK in the envelopes; it makes record ids (5.5). |
 | **Device** | One installation of the app, with an id, a name and refresh tokens. |
 | **Record** | One synced item: a server, a setting, a saved command. |
 | **Epoch** | A counter of the VK's generation. It rises when the VK is replaced (section 6.4). |
@@ -67,8 +78,10 @@ The Account pane offers **Create account** and **Sign in**, both opening davish.
 |---|---|---|
 | **new** (no key envelopes) | has data | Set the passphrase and recovery key (6.1), then upload everything. Nothing local changes. |
 | **new** | empty | Set the passphrase and recovery key; nothing to upload. |
-| **has data** | empty | Ask for the passphrase (6.2), pull everything. |
-| **has data** | has data | Ask for the passphrase, pull, and **show the merge preview** below. |
+| **has data** | empty | Ask for the passphrase and Secret Key (6.2), pull everything. |
+| **has data** | has data | Ask for the passphrase and Secret Key, pull, and **show the merge preview** below. |
+
+Setting the passphrase (the first two rows) also makes the Secret Key and shows the Emergency Kit (6.1).
 
 **The merge preview** (both sides have data) lists, by record id:
 
@@ -150,6 +163,18 @@ Both use OAuth 2.0 authorization code with PKCE, **on the website** (4.2); the a
 
 E-mail is sent for verification, password reset, a new-device notice and a security notice (a refresh token reused, a password changed). Nothing else: no marketing, no tracking pixels. The sender domain needs SPF, DKIM and DMARC before the first public beta. Messages carry a one-time code or a link that expires (verification 24 hours, reset 30 minutes) and never contain a token that works without the page it opens. Sending goes through one provider behind a small interface, so Resend, SES or an SMTP relay can be swapped; a failing provider must not make registration or login fail in a way that leaks whether an e-mail exists (4.1).
 
+### 4.8 Two-step verification
+
+Optional, turned on by the user on davish.app. It protects the account (who may sign in, revoke devices or delete data); it never takes part in decryption, which stays with the passphrase and the Secret Key.
+
+- **Methods.** TOTP first (RFC 6238: SHA-1, 6 digits, 30-second steps, one step of drift either way, and each step accepted only once: the server keeps the last step used). Passkeys (WebAuthn) later. The TOTP secret is stored encrypted under a server key (`TOTP_KEY`, section 16).
+- **Recovery codes.** Ten single-use codes, shown once when two-step verification is turned on, stored only as keyed hashes.
+- **E-mail is never a second factor** and never a way around one. A code sent by e-mail would make the mailbox the whole account, and a mail outage or an exhausted sending quota must never stop an existing user from signing in (4.7).
+- **When it is asked.** At every sign-in on the website (password, GitHub or Google), and again before a sensitive action when the last check is more than five minutes old: deleting the account, revoking all devices, changing the e-mail, turning two-step verification off, making new recovery codes, replacing key envelopes outside a re-key.
+- **The app never asks for it.** The device flow (4.3) is approved on the website, inside a session that already passed the check; the app's own tokens then refresh without it.
+- **Lost authenticator and recovery codes.** Davish does not turn two-step verification off on request, since a support desk that can be talked into it is a hole. Local data on the person's computers is unaffected and the synced data stays encrypted. The page that turns it on says so.
+- TOTP attempts count against the login limits of 4.5.
+
 ## 5. Cryptography
 
 All primitives are from `golang.org/x/crypto` (already required by the app) or the Go standard library. The only new construction is the key hierarchy below; no primitive is invented.
@@ -157,29 +182,38 @@ All primitives are from `golang.org/x/crypto` (already required by the app) or t
 ### 5.1 Key hierarchy
 
 ```
-passphrase ──Argon2id(salt, t, m, p)──► KEK_p ─┐
-                                               ├─ wraps ─► VK (32 random bytes)
-recovery key ──HKDF-SHA256──────────► KEK_r ─┘
+passphrase ──Argon2id(salt, t, m, p)───────────────────────────► P (32 bytes)
+Secret Key ──HKDF-SHA256(salt = user_id, info = "davish/secret-key/v1")──► S (32 bytes)
+P ‖ S ──HKDF-SHA256(info = "davish/kek/v1")──► KEK_p ─┐
+                                                      ├─ each wraps ─► VK ‖ K_id
+recovery key ──HKDF-SHA256(info = "davish/recovery/v1")──► KEK_r ─┘
 
 VK ──HKDF-SHA256(info = "davish/record/v1/" + epoch)──► K_rec   (encrypts records)
-VK ──HKDF-SHA256(info = "davish/pair/v1")────────────► K_pair  (reserved)
+VK ──HKDF-SHA256(info = "davish/rotate/v1")───────────► K_rot   (proves a re-key, 5.7)
+VK ──HKDF-SHA256(info = "davish/fingerprint/v1")──────► FP      (16 bytes, pinned, 5.7)
+VK ──HKDF-SHA256(info = "davish/pair/v1")─────────────► K_pair  (reserved)
+K_id: 32 random bytes made once, kept across re-keys, makes record ids (5.5)
 ```
 
 - **KEK_p**: Argon2id with the parameters stored in the envelope, minimum t=3, m=64 MiB, p=4 at creation; a client refuses to open an envelope whose parameters exceed the caps in `internal/vault` (m ≤ 512 MiB, t ≤ 10, p ≤ 16).
+- **Secret Key** (after 1Password's two-secret key derivation): 16 random bytes made on the first device, shown as `DK1-` and 26 base32 characters in groups, with a check character. It is kept in the keychain of each device, never sent to the server and never derivable from anything the server holds. Because KEK_p needs both P and S, a copy of the passphrase envelope cannot be attacked offline by guessing the passphrase: the attacker would also have to guess 128 random bits. Binding `user_id` as the HKDF salt means a Secret Key from another account mixes to a different S.
 - **Recovery key**: 32 random bytes, shown as 52 base32 characters in groups of 4 plus a 4-character check, **once**. High entropy, so KEK_r = HKDF-SHA256 over it, with no password hashing needed.
 - **VK** never leaves a client unwrapped and is never sent to the server in any form the server can open.
 
 ### 5.2 Key envelopes
 
-An envelope is the VK sealed with XChaCha20-Poly1305 under a KEK:
+An envelope is the VK and K_id sealed with XChaCha20-Poly1305 under a KEK:
 
 ```
 envelope = { kind: "passphrase" | "recovery",
              epoch,                    // the VK generation it opens
              kdf: { alg, salt, t, m, p },   // passphrase only
-             nonce, wrapped }          // wrapped = AEAD(KEK, nonce, VK, AAD)
-AAD = "davish/envelope/v1" | user_id | kind | epoch | kdf params | salt
+             nonce, wrapped,           // wrapped = AEAD(KEK, nonce, VK ‖ K_id, AAD): 64 bytes + tag
+             rotation }                // epoch > 1 only, see 5.7
+AAD = "davish/envelope/v2" | user_id | kind | epoch | kdf params | salt
 ```
+
+The passphrase envelope's AAD label moves to `v2` because KEK_p now includes the Secret Key; no `v1` envelope exists in production, so nothing is migrated.
 
 Binding `user_id`, `kind` and `epoch` as additional data stops the server from handing one user's envelope to another, or an old epoch's to a new one. `internal/vault` gains an optional `context` argument that is appended to the AAD it already authenticates; the `.davish` export passes none.
 
@@ -189,7 +223,7 @@ Binding `user_id`, `kind` and `epoch` as additional data stops the server from h
 ciphertext = XChaCha20-Poly1305(K_rec, nonce, plaintext, AAD)
 nonce      = 24 random bytes per encryption (never reused, never derived)
 AAD        = "davish/record/v1" | user_id | record_id | version | epoch
-plaintext  = JSON { type, data, updatedAt, deviceId }
+plaintext  = JSON { type, localId, data, updatedAt, deviceId }   (5.6)
 ```
 
 - The record **type, the host name and every field are inside the plaintext**. The server sees only: an opaque id, a size, a version, an epoch, a deleted flag and timestamps (section 11).
@@ -200,41 +234,85 @@ plaintext  = JSON { type, data, updatedAt, deviceId }
 
 A revoked or stolen device already holds the VK and every record it downloaded. Re-keying (6.4) protects what is written **after** the revocation; it cannot un-read what the device saw. The UI says so.
 
+### 5.5 Record ids
+
+The server accepts only lower-case UUIDs; the app names servers with 16 hex characters, settings with their key and saved commands with the frontend's id. A record id is therefore derived, not stored:
+
+```
+mac = HMAC-SHA256(K_id, "davish/id/v1" ‖ 0x00 ‖ type ‖ 0x00 ‖ local_id)
+id  = mac[0:16] with the version nibble set to 8 and the variant bits to 10 (RFC 9562 UUIDv8), as lower-case text
+```
+
+- Every device holding K_id computes the same id for the same local item, so a setting edited on two computers is one record, and a server keeps its identity when sync is turned on.
+- The server cannot tell a setting from a server, and the same setting in two accounts has two unrelated ids.
+- K_id survives re-keys (6.4), so ids never change. A revoked device keeps K_id; it can recognise ids of records it already knew but read nothing new.
+- The plaintext carries `type` and the local id (5.6). After decrypting, the client recomputes the id and **skips the record if it does not match**.
+
+### 5.6 What each record holds
+
+`plaintext = { type, localId, data, updatedAt, deviceId }`, as JSON, padded to the size buckets of section 11.
+
+| type | `localId` | `data` |
+|---|---|---|
+| `server` | the 16-hex store id | the fields of `portable.Record`, without `version`/`updatedAt` (they are outside) and **never** `ProxyTrust`, the control socket path or the detected distribution |
+| `setting` | the key | `{ key, value }`, and only keys on the allowlist of `internal/portable` |
+| `snippet` | the frontend id | `{ id, name, command, tags, alias, server? }` |
+
+An unknown `type` is skipped. Unknown fields inside a known type are dropped, never stored, so a newer client cannot smuggle data through an older one. Every record is validated as in section 9 before it reaches the store.
+
+### 5.7 Pinned keys and proof of a re-key
+
+Nothing a device has not checked for itself may become the key it encrypts with. Otherwise a stolen account or a hostile server could replace the envelopes with ones for a key it chose and read whatever is written next.
+
+- After the first unlock a device stores the pair `(epoch, FP)` in its local sync state. This is not a secret.
+- Within the pinned epoch the device keeps using the VK cached in its keychain and never takes a key from the envelopes. Whenever it does open an envelope (an unlock, a passphrase changed on another device), the payload at the pinned epoch must give the pinned FP.
+- A **higher epoch** is accepted only when both hold:
+  1. its envelope opens with this person's passphrase and Secret Key (or recovery key), and
+  2. its `rotation` field verifies under the **old** key: `rotation = HMAC-SHA256(K_rot(old VK), "davish/rotate/v1" ‖ user_id ‖ old_epoch ‖ new_epoch ‖ FP_new)`.
+- A **lower epoch** than the pinned one is a rollback and is refused.
+- **On any failure** the client stops syncing, shows a red status in Settings → Account and the menu, writes nothing locally and pushes nothing. It never offers "set up sync again" as the way out, since that is exactly what an attacker would want; it tells the person to check from another of their devices.
+- A device that has never been linked has no pin. It trusts the first envelopes it can open with the passphrase and Secret Key; nobody without both can make such an envelope.
+
+Limit: a person whose device was fully compromised (its keychain read **and** the passphrase typed while watched) can be impersonated, as in 5.4.
+
 ## 6. Keys API and lifecycle
 
 ### 6.1 Turning sync on (first device)
 
 1. The user signs in (device flow), chooses a passphrase and sees a strength hint. Davish does not enforce rules beyond a minimum length of 10 and rejects the most common passwords.
-2. The client makes the VK, the recovery key and both envelopes, and `PUT /v1/keys` with `epoch: 1`.
-3. The recovery key is shown with the warning in 6.5. Sync starts only after the user confirms they saved it.
+2. The client makes the VK, K_id, the Secret Key, the recovery key and both envelopes, stores the Secret Key in the keychain, pins `(1, FP)` and `PUT /v1/keys` with `epoch: 1` and `expected_version: 0`, so it can never overwrite keys that already exist.
+3. The **Emergency Kit** (Secret Key and recovery key) is shown with the warning in 6.5, to print or save. Sync starts only after the user confirms they kept it.
 4. The first push uploads local records (section 8.5).
 
 ### 6.2 Adding a device
 
 Two ways, both ending with the new device holding the VK:
 
-- **Passphrase.** The device signs in, `GET /v1/keys`, derives KEK_p, opens the passphrase envelope. The new device then **appears in the Devices list of every other device** so an unexpected one is noticed.
+- **Passphrase and Secret Key.** The device signs in, `GET /v1/keys`, asks for the passphrase and the Secret Key (typed from the Emergency Kit, or shown on a signed-in device under Settings → Account after its passphrase is entered again), derives KEK_p, opens the passphrase envelope and pins the key (5.7). The new device then **appears in the Devices list of every other device** so an unexpected one is noticed.
 - **Approval from an existing device** (v1.1, not required for the first release). The new device makes an ephemeral X25519 key pair and a pairing session. Key transfer must not rely on the server relaying a public key that the user only compares as a 6-digit number: an attacker controlling the relay could try about a million key pairs until the digits match. Therefore:
   - preferred: a **QR code** shown by the old device that carries a 128-bit secret, which authenticates the exchange (the relay cannot forge it);
   - the short **6-digit code** may be used only with a PAKE (CPace), where guessing is limited to one try per session.
 
-  The old device then sends the VK sealed to the new device's key. Open question 2: which CPace implementation to use (a new dependency).
+  The old device then sends the VK, K_id and the Secret Key sealed to the new device's key. Open question 2: which CPace implementation to use (a new dependency).
 
 ### 6.3 Passphrase change
 
-The client unwraps the VK, makes a new passphrase envelope with a new salt, and `PUT /v1/keys` with compare-and-swap on the **envelope version**. The VK and the epoch do not change; no record is rewritten.
+The client unwraps the VK, makes a new passphrase envelope with a new salt and the same Secret Key, and `PUT /v1/keys` with compare-and-swap on the **envelope version**. The VK and the epoch do not change; no record is rewritten.
+
+**Secret Key lost** with no signed-in device left: the person opens the recovery envelope with the recovery key, then sets a passphrase again. The client makes a **new Secret Key** and a new Emergency Kit and replaces the passphrase envelope; the VK, K_id and epoch stay. Other devices keep working with their cached VK and ask for the new Secret Key at their next unlock.
 
 ### 6.4 Re-key (after a device is revoked, or on request)
 
-1. Make VK′ and `epoch + 1`.
+1. Make VK′ and `epoch + 1`; keep K_id. Compute the `rotation` proof of 5.7 with the old VK and put it in both new envelopes.
 2. Re-encrypt **every record** under K_rec′ and push them in one atomic batch together with the new envelopes (`PUT /v1/keys` and the pushes are one transaction on the server).
-3. Other devices notice the new epoch on their next pull (their records no longer match their epoch), fetch the envelope and unwrap it with the passphrase. A device that cannot (a revoked one) stays on the old epoch and receives nothing it can read.
+3. Other devices notice the new epoch on their next pull (their records no longer match their epoch), fetch the envelope, unwrap it with the passphrase and the Secret Key from their keychain, and check the rotation proof against their pinned key (5.7) before using VK′. A device that cannot (a revoked one) stays on the old epoch and receives nothing it can read.
 
 The server rejects a push whose epoch is not the current one with `409 stale_epoch`.
 
 ### 6.5 What the user is told, in the UI, in these words or close
 
 - Davish **cannot recover your data** if you lose both the passphrase and the recovery key.
+- Keep the **Emergency Kit** offline. A new computer needs the passphrase **and** the Secret Key; a computer that is already signed in can show the Secret Key again after you type the passphrase.
 - The server cannot read your servers. It sees that you have an account, how many devices and records, and when you sync.
 - Passwords, key passphrases and private keys are not synced.
 
@@ -264,7 +342,7 @@ records(id uuid, user_id, version bigint, epoch int, ciphertext bytea, nonce byt
 record_versions(record_id, version, ciphertext, nonce, epoch, created_at)   -- history
 ```
 
-- `id` is a client-made UUID; ids already used by the app (16 hex characters) map to UUIDs by a fixed, documented rule, so a server that exists before sync keeps its identity.
+- `id` is the derived UUID of 5.5, so a server that exists before sync keeps its identity.
 - `version` is per record and assigned **only by the server**: it is the previous version plus one.
 - `seq` is a per-user, strictly increasing number assigned at every write. It is the pull cursor.
 - `deleted` is plaintext because the server must purge tombstones. A tombstone keeps its row and carries a sealed plaintext like any record.
@@ -312,6 +390,20 @@ Local records are pushed with `base_version: 0`. If the account already has reco
 - Errors back off exponentially up to 15 minutes. Offline is not an error the user is shown; a persistent failure shows a quiet status in the menu.
 - Sync is **off by default** and a beta switch in Settings. Turning it off stops all traffic and keeps local data; signing out removes the tokens.
 - **Show what will be sent.** A screen lists the ciphertext batch (ids, sizes, versions) so the user can verify that nothing readable is there.
+- **Nothing runs when sync is not used.** With no account linked, or sync turned off, the client creates no HTTP client for the sync API, reads no keychain entry of sync and runs no timer.
+- **Nothing of sync is on the start-up path.** Keychain reads and network calls start after the first window is drawn; Argon2id runs only when the user unlocks, off the interface thread, with progress. The start time with sync on, off and never used must not differ beyond measurement noise.
+- **Beta flag.** Until the client is complete for a beta, sync can be turned on only with `DAVISH_SYNC_BETA=1`; a release build offers no other way. Then Settings shows a "Sync (beta)" switch.
+- **No keychain** (a Linux desktop without Secret Service): tokens and the Secret Key are not stored. The person signs in and types the passphrase and Secret Key at each start; a line says why.
+
+### 8.7 Deletions that arrive by sync
+
+A tombstone deletes something on this computer, so it follows the project's rules for destructive actions.
+
+- A tombstone removes only a local item whose record id this device already received from **this** account. Nothing is ever deleted because it looks the same (host, user, name).
+- Deletions applied by one pull are listed by name in a notice with **Undo**. Undo restores the local copy from history and pushes it back as a new version.
+- If one pull would delete **more than 3 servers, or more than 20 % of the servers** on this computer (the same for saved commands), the client applies none of them, lists them all and asks: **Delete these** or **Keep them** (keep pushes them back).
+- The passwords and key passphrases a deleted server had in the keychain are kept for 30 days under its old id, so Undo brings them back; then they are removed.
+- The wording never promises more than the code does (no "safe", no "nothing is lost").
 
 ## 9. What a synced record may do
 
@@ -328,7 +420,7 @@ These rules are the security contract of the client (roadmap section 8) and are 
 
 ## 10. Account deletion and export
 
-- `DELETE /v1/account` deletes the user, devices, tokens, keys, records and history in one transaction, after a fresh login and a typed confirmation. Backups age out within 35 days; this is stated in the privacy policy.
+- `DELETE /v1/account` deletes the user, devices, tokens, keys, records and history in one transaction, after a fresh login, the two-step check of 4.8 when it is on, and a typed confirmation. An e-mail tells the owner it happened. Backups age out within 35 days; this is stated in the privacy policy.
 - A user can always leave with their data: **Export** (`.davish`) works with no account and with sync off.
 
 ## 11. What the server sees
@@ -352,7 +444,9 @@ GET    /v1/version                      min_client, current_api
 POST   /v1/auth/register | login | logout | refresh | verify-email | forgot-password
 POST   /v1/auth/device/code | /v1/auth/device/token
 GET    /v1/auth/oauth/github | google   and their /callback (4.6)
-GET    /v1/account       DELETE /v1/account
+GET    /v1/account       DELETE /v1/account       PUT /v1/account/profile (also with a device token, after the beta)
+POST   /v1/account/2fa/totp | /v1/account/2fa/totp/confirm | /v1/account/2fa/recovery-codes    DELETE /v1/account/2fa
+POST   /v1/auth/login/2fa                (second step of a login that answered second_factor_required)
 GET    /v1/devices       DELETE /v1/devices/:id       POST /v1/devices/pair (v1.1)
 GET    /v1/keys          PUT /v1/keys
 GET    /v1/sync/pull     POST /v1/sync/push
@@ -368,12 +462,13 @@ GET    /v1/records/:id/history
 
 | Threat | Result |
 |---|---|
-| Server database is read | Email, device names and timing leak. Records and envelopes are opaque. A leaked passphrase envelope is open to an offline guess of the passphrase, limited by Argon2id; the recovery key resists guessing. |
+| Server database is read | Email, device names and timing leak. Records and envelopes are opaque. A leaked passphrase envelope **cannot be attacked by guessing the passphrase**: opening it also needs the 128-bit Secret Key, which never reaches the server (5.1). The recovery envelope resists guessing. |
 | Server is written to | Records cannot be altered (AEAD). A record swapped for another id, version, epoch or user fails to authenticate. The server can **withhold** or **roll back** records; rollback to an older version is visible as a lower version and is logged by the client. Deleting everything is detectable by the user. |
 | Server serves malicious data | Sizes bounded, JSON validated, store validation applied, no record runs anything (section 9). |
-| Account password stolen | The attacker can sign in and download blobs but cannot decrypt without the passphrase or the recovery key. They can delete data and lock the user out of the account; history and the user's other devices retain copies. |
-| Passphrase stolen without the account | Useless without the blobs, which need a login. |
-| Both stolen | Full access. This is why a new device is announced on all others and appears in the Devices list. |
+| Account password stolen | With two-step verification on, the password alone does not sign in (4.8). Without it, the attacker can download blobs but cannot decrypt without the passphrase **and** Secret Key, or the recovery key. They can push deletions: clients apply them only under the rules of 8.7, history keeps 30 days, and the user's other devices keep their copies. |
+| Keys substituted (by a stolen account or a hostile server) | A replaced envelope, a lower epoch or a new epoch without a valid rotation proof stops sync on every linked device, which writes and pushes nothing (5.7). |
+| Passphrase stolen without the account | Useless without the blobs, which need a login, and without the Secret Key. |
+| Account, passphrase and Secret Key all stolen | Full access. This is why a new device is announced on all others, by e-mail and in the Devices list. |
 | Device stolen | Revoke it and re-key (6.4). It keeps what it already had (5.4). |
 | Brute force on login | Per-account and per-IP limits, growing delay, no account enumeration. |
 | Compromise of `davish-api` itself | Attacker with server code execution can serve malicious blobs (rejected as above), steal tokens (revoke all, notify, force sign-in) and read logs (they hold no secrets). A page **"If davish-api is compromised"** lists what Davish does and what users do. |
@@ -390,19 +485,25 @@ Limits stated plainly: a hostile server **can** deny service, withhold or roll b
 - **Property**: any push order of the same set of edits converges to the same final records on two clients.
 - **Linking** (3.2): a crash after each of the seven steps resumes or cancels with no loss; canceling at any step leaves local data and the backup untouched; **no link path ever removes a local record** (a test with local-only servers and saved passwords checks they are all still there); joining two ids copies the keychain entries before deleting the old ones and keeps both ids if a copy fails; signing in as a different account does not merge without the question; a restore from backup changes only this computer.
 - **OAuth** (4.6): an unverified provider e-mail never links to an existing account; the same e-mail with a different provider subject needs proof of the account first.
+- **Secret Key** (5.1): an envelope opens only with both the passphrase and the Secret Key; a wrong Secret Key fails with the same error as a wrong passphrase; a Secret Key of another account fails.
+- **Pinned keys** (5.7): a substituted envelope, a lower epoch, a new epoch with no rotation proof or a wrong one each stop sync with nothing written and nothing pushed; a correct re-key is accepted on every other device.
+- **Record ids** (5.5): fixed vectors; the same local id under two types gives two ids; another K_id gives other ids; a record whose recomputed id differs is skipped.
+- **Deletions** (8.7): a tree of local servers, saved passwords and saved commands where only some are tombstoned keeps every other item; the thresholds stop and ask; Undo restores the keychain entries; nothing is deleted by a host match.
+- **Not used means not running** (8.6): with sync off or never linked, a test transport that fails on any request sees none, and no keychain entry of sync is read; the start time is measured with sync on, off and never used.
+- **Two-step verification** (4.8): a TOTP code is accepted once; codes outside the window fail; a recovery code works once; no path lets an e-mail stand in for the second step; sign-in of an existing account works while the mail provider fails.
 - **Security contract** (section 9): a record that carries `ProxyTrust`, a command, a setting outside the allowlist or an invalid id is rejected or neutralised.
 
 ## 15. Open questions
 
-1. **OPAQUE** for the login password (4.1), or plain Argon2id over TLS for v1.
-2. **PAKE library** for the 6-digit pairing code (6.2): which, and accept the dependency, or ship only the QR path first.
+1. **OPAQUE** for the login password (4.1), or plain Argon2id over TLS for v1. Less pressing in draft 3: the login password never decrypts, and two-step verification covers a stolen password.
+2. ~~PAKE library for the 6-digit pairing code~~ **Settled (draft 3):** v1 adds devices with the passphrase and Secret Key or the recovery key; the QR path comes in v1.1; the 6-digit code waits for a CPace implementation and its own ADR.
 3. **Hybrid logical clock** instead of clamped client time (8.4).
-4. **Who reviews** the cryptography and the auth module before the first public beta (roadmap phase 9).
+4. **Who reviews** the cryptography and the auth module before the first public beta (roadmap phase 9). Settled that someone outside the project must; who is open.
 5. **Quotas** for a free account (records, bytes, devices) and what Pro adds.
 6. **Email provider** (Resend or SES) and its data-processing terms.
 7. **Padding buckets** (section 11): confirm the sizes and that the cost in bandwidth is acceptable.
 8. **Retention**: confirm 90 days of tombstones, 30 days and 20 versions of history.
-9. **One export, not two**: merge ADR 0027 (M55) into the `.davish` format of ADR 0041, or keep the unencrypted per-part export as a separate feature, and decide which record types the file carries.
+9. **One export, not two**: merge ADR 0027 (M55) into the `.davish` format of ADR 0041, or keep the unencrypted per-part export as a separate feature. Settled that it does not block the client: sync uses the allowlist of `.davish`; the merge is decided after the beta.
 10. **More OAuth providers** (Apple, Microsoft) than GitHub and Google, and whether the first beta needs both.
 11. **Remove synced data on sign-out** for a computer that is being handed over (3.2): in v1 or later.
 12. **Prompting to link**: whether the welcome page card is enough, or the app should also suggest linking after the user has added some number of servers.
@@ -420,6 +521,7 @@ What `davish-api` needs from its environment; the repository ships a `.env.examp
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | The GitHub OAuth application; its callback is `${PUBLIC_URL}/v1/auth/oauth/github/callback`. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | The Google OAuth client; callback `${PUBLIC_URL}/v1/auth/oauth/google/callback`. |
 | `RATE_LIMIT_*` | The limits of 4.5, so they can change without a release. |
+| `TOTP_KEY` | Encrypts TOTP secrets at rest (4.8). Rotatable. |
 | `LOG_LEVEL` | Logging never records bodies, tokens or passwords (section 11). |
 
 Each provider is optional at start-up: with no GitHub or Google variables set, those buttons are not offered, so a developer can run the server with only a database and a mail sink (a local mailbox that writes to the log).
