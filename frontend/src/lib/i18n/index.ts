@@ -8,7 +8,7 @@ import type vi from './vi'
 
 export type { AgoUnit } from './vi'
 
-export const LANGS = ['vi', 'en', 'zh', 'es', 'de', 'ko', 'fr', 'ar'] as const
+export const LANGS = ['vi', 'en', 'zh', 'es', 'de', 'ko', 'fr', 'ar', 'pt'] as const
 
 export type Lang = (typeof LANGS)[number]
 
@@ -39,6 +39,7 @@ const LOCALES: Record<Lang, string> = {
   ko: 'ko-KR',
   fr: 'fr-FR',
   ar: 'ar',
+  pt: 'pt-BR',
 }
 
 const LOADERS = {
@@ -50,6 +51,7 @@ const LOADERS = {
   ko: () => import('./ko'),
   fr: () => import('./fr'),
   ar: () => import('./ar'),
+  pt: () => import('./pt'),
 } satisfies Record<Lang, () => Promise<{ default: Messages }>>
 
 /** Every user-facing string, in the current language. */

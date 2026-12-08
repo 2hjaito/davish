@@ -2579,6 +2579,7 @@ const de = {
       ko: '한국어',
       fr: 'Français',
       ar: 'العربية',
+      pt: 'Português (Brasil)',
     },
     langRestart:
       'Davish wird neu gestartet: Laufende Terminals und Übertragungen werden beendet, und die Server verbinden sich von selbst neu.',
