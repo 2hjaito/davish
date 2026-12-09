@@ -2539,6 +2539,32 @@ const pt = {
     openFolder: 'Abrir pasta',
     route: (from: string, to: string) => `${from} → ${to}`,
   },
+  sync: {
+    title: 'Conta davish.app',
+    beta: 'Beta',
+    intro:
+      'Vincule este computador à sua conta davish.app. A sincronização de servidores, configurações e comandos salvos, com criptografia de ponta a ponta, chega nas próximas etapas da beta. Sem conta, o Davish funciona como antes e nada sai deste computador.',
+    signIn: 'Entrar',
+    create: 'Criar conta',
+    waiting: 'Confirme este código em davish.app',
+    codeHint: 'Confirme apenas se o navegador mostrar este mesmo código.',
+    openAgain: 'Abrir a página de novo',
+    signedInAs: (email: string) => `Conectado como ${email}`,
+    devices: (n: number) => (n === 1 ? '1 dispositivo conectado' : `${n} dispositivos conectados`),
+    signOut: 'Sair',
+    signOutHint:
+      'Sair mantém todos os servidores, configurações e comandos salvos neste computador.',
+    noKeychain:
+      'Este computador não tem chaveiro, então o login não pode ser mantido: entre de novo na próxima vez que abrir o Davish.',
+    errors: {
+      denied: 'O login foi recusado em davish.app.',
+      expired: 'O código expirou. Entre de novo.',
+      signed_out: 'Este computador foi desconectado de davish.app. Entre de novo.',
+      network: 'Não foi possível acessar davish.app. Verifique a conexão e tente de novo.',
+      bad_server: 'davish.app respondeu algo inesperado, então o Davish parou.',
+      rate_limited: 'Tentativas demais. Aguarde um pouco e tente de novo.',
+    },
+  },
   settings: {
     general: 'Geral',
     keyboard: 'Teclado',

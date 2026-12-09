@@ -2487,6 +2487,31 @@ const en = {
     openFolder: 'Open folder',
     route: (from: string, to: string) => `${from} → ${to}`,
   },
+  sync: {
+    title: 'davish.app account',
+    beta: 'Beta',
+    intro:
+      'Link this computer to your davish.app account. Syncing servers, settings and saved commands, end-to-end encrypted, comes in later steps of the beta. Without an account Davish works as before and nothing leaves this computer.',
+    signIn: 'Sign in',
+    create: 'Create account',
+    waiting: 'Confirm this code on davish.app',
+    codeHint: 'Confirm only if the browser shows this same code.',
+    openAgain: 'Open the page again',
+    signedInAs: (email: string) => `Signed in as ${email}`,
+    devices: (n: number) => (n === 1 ? '1 device signed in' : `${n} devices signed in`),
+    signOut: 'Sign out',
+    signOutHint: 'Signing out keeps every server, setting and saved command on this computer.',
+    noKeychain:
+      'This computer has no keychain, so the sign-in cannot be kept: sign in again next time Davish starts.',
+    errors: {
+      denied: 'The sign-in was refused on davish.app.',
+      expired: 'The code expired. Sign in again.',
+      signed_out: 'This computer was signed out of davish.app. Sign in again.',
+      network: 'davish.app could not be reached. Check the connection and try again.',
+      bad_server: 'davish.app answered something unexpected, so Davish stopped.',
+      rate_limited: 'Too many attempts. Wait a moment and try again.',
+    },
+  },
   settings: {
     general: 'General',
     keyboard: 'Keyboard',

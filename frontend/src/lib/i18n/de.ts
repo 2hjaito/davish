@@ -2566,6 +2566,32 @@ const de = {
     openFolder: 'Ordner öffnen',
     route: (from: string, to: string) => `${from} → ${to}`,
   },
+  sync: {
+    title: 'davish.app-Konto',
+    beta: 'Beta',
+    intro:
+      'Verbinde diesen Computer mit deinem davish.app-Konto. Das Ende-zu-Ende-verschlüsselte Synchronisieren von Servern, Einstellungen und gespeicherten Befehlen folgt in späteren Schritten der Beta. Ohne Konto funktioniert Davish wie bisher und nichts verlässt diesen Computer.',
+    signIn: 'Anmelden',
+    create: 'Konto erstellen',
+    waiting: 'Bestätige diesen Code auf davish.app',
+    codeHint: 'Bestätige nur, wenn der Browser genau diesen Code zeigt.',
+    openAgain: 'Seite erneut öffnen',
+    signedInAs: (email: string) => `Angemeldet als ${email}`,
+    devices: (n: number) => (n === 1 ? '1 Gerät angemeldet' : `${n} Geräte angemeldet`),
+    signOut: 'Abmelden',
+    signOutHint:
+      'Beim Abmelden bleiben alle Server, Einstellungen und gespeicherten Befehle auf diesem Computer erhalten.',
+    noKeychain:
+      'Dieser Computer hat keinen Schlüsselbund, daher kann die Anmeldung nicht gespeichert werden: Melde dich beim nächsten Start von Davish erneut an.',
+    errors: {
+      denied: 'Die Anmeldung wurde auf davish.app abgelehnt.',
+      expired: 'Der Code ist abgelaufen. Melde dich erneut an.',
+      signed_out: 'Dieser Computer wurde von davish.app abgemeldet. Melde dich erneut an.',
+      network: 'davish.app ist nicht erreichbar. Prüfe die Verbindung und versuche es erneut.',
+      bad_server: 'davish.app hat etwas Unerwartetes geantwortet, daher hat Davish angehalten.',
+      rate_limited: 'Zu viele Versuche. Warte kurz und versuche es erneut.',
+    },
+  },
   settings: {
     general: 'Allgemein',
     keyboard: 'Tastatur',

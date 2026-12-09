@@ -2489,6 +2489,31 @@ const ko = {
     openFolder: '폴더 열기',
     route: (from: string, to: string) => `${from} → ${to}`,
   },
+  sync: {
+    title: 'davish.app 계정',
+    beta: '베타',
+    intro:
+      '이 컴퓨터를 davish.app 계정에 연결합니다. 서버, 설정, 저장된 명령의 종단 간 암호화 동기화는 베타의 다음 단계에서 제공됩니다. 계정 없이도 Davish는 그대로 동작하며 어떤 데이터도 이 컴퓨터를 떠나지 않습니다.',
+    signIn: '로그인',
+    create: '계정 만들기',
+    waiting: 'davish.app에서 이 코드를 확인하세요',
+    codeHint: '브라우저에 같은 코드가 보일 때만 확인하세요.',
+    openAgain: '페이지 다시 열기',
+    signedInAs: (email: string) => `${email}(으)로 로그인됨`,
+    devices: (n: number) => (n === 1 ? '기기 1대 로그인됨' : `기기 ${n}대 로그인됨`),
+    signOut: '로그아웃',
+    signOutHint: '로그아웃해도 이 컴퓨터의 서버, 설정, 저장된 명령은 모두 그대로 남습니다.',
+    noKeychain:
+      '이 컴퓨터에는 키체인이 없어 로그인을 유지할 수 없습니다. 다음에 Davish를 열 때 다시 로그인하세요.',
+    errors: {
+      denied: 'davish.app에서 로그인이 거부되었습니다.',
+      expired: '코드가 만료되었습니다. 다시 로그인하세요.',
+      signed_out: '이 컴퓨터가 davish.app에서 로그아웃되었습니다. 다시 로그인하세요.',
+      network: 'davish.app에 연결할 수 없습니다. 연결을 확인한 뒤 다시 시도하세요.',
+      bad_server: 'davish.app이 예상하지 못한 응답을 보내 Davish가 중단했습니다.',
+      rate_limited: '시도가 너무 많습니다. 잠시 후 다시 시도하세요.',
+    },
+  },
   settings: {
     general: '일반',
     keyboard: '키보드',

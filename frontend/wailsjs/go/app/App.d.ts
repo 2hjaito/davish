@@ -29,6 +29,7 @@ import {sshconfig} from '../models';
 import {security} from '../models';
 import {svc} from '../models';
 import {shortcut} from '../models';
+import {sync} from '../models';
 import {transfer} from '../models';
 import {update} from '../models';
 
@@ -503,6 +504,16 @@ export function SudoForgetAfter(arg1:number):Promise<void>;
 export function SudoSetPassword(arg1:string,arg2:string):Promise<void>;
 
 export function SudoState(arg1:string):Promise<string>;
+
+export function SyncCancelSignIn():Promise<void>;
+
+export function SyncRefresh():Promise<sync.Status>;
+
+export function SyncSignIn():Promise<sync.Status>;
+
+export function SyncSignOut():Promise<void>;
+
+export function SyncStatus():Promise<sync.Status>;
 
 export function TabbyConfigPath():Promise<string>;
 

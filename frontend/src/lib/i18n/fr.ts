@@ -2561,6 +2561,32 @@ const fr = {
     openFolder: 'Ouvrir le dossier',
     route: (from: string, to: string) => `${from} → ${to}`,
   },
+  sync: {
+    title: 'Compte davish.app',
+    beta: 'Bêta',
+    intro:
+      'Reliez cet ordinateur à votre compte davish.app. La synchronisation chiffrée de bout en bout des serveurs, réglages et commandes enregistrées arrivera dans les prochaines étapes de la bêta. Sans compte, Davish fonctionne comme avant et rien ne quitte cet ordinateur.',
+    signIn: 'Se connecter',
+    create: 'Créer un compte',
+    waiting: 'Confirmez ce code sur davish.app',
+    codeHint: 'Ne confirmez que si le navigateur affiche ce même code.',
+    openAgain: 'Rouvrir la page',
+    signedInAs: (email: string) => `Connecté en tant que ${email}`,
+    devices: (n: number) => (n === 1 ? '1 appareil connecté' : `${n} appareils connectés`),
+    signOut: 'Se déconnecter',
+    signOutHint:
+      'La déconnexion conserve tous les serveurs, réglages et commandes enregistrées de cet ordinateur.',
+    noKeychain:
+      'Cet ordinateur n’a pas de trousseau, la connexion ne peut donc pas être gardée : reconnectez-vous au prochain démarrage de Davish.',
+    errors: {
+      denied: 'La connexion a été refusée sur davish.app.',
+      expired: 'Le code a expiré. Reconnectez-vous.',
+      signed_out: 'Cet ordinateur a été déconnecté de davish.app. Reconnectez-vous.',
+      network: 'Impossible de joindre davish.app. Vérifiez la connexion et réessayez.',
+      bad_server: 'davish.app a répondu quelque chose d’inattendu, Davish s’est donc arrêté.',
+      rate_limited: 'Trop de tentatives. Patientez un instant puis réessayez.',
+    },
+  },
   settings: {
     general: 'Général',
     keyboard: 'Clavier',
