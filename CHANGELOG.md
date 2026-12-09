@@ -8,6 +8,9 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Kéo được mép thanh bên trong Git, Services, Docker và các app cùng bố cục**: kéo viền giữa thanh bên và danh sách để nới rộng tới 420px hoặc thu hẹp còn 150px (phím ← → khi viền đang focus); mỗi app nhớ độ rộng riêng, nhấp đúp để trả về mặc định. Ô tìm kiếm nằm giữa thanh công cụ và rộng hơn, và vạch xanh khi rê chuột lên viền nhạt hơn.
 - **Nút gọn trong app Git**: các nút của panel chi tiết và thanh công cụ là nút viền mảnh, thấp hơn; Fetch và Pull chung một cụm, Pull hiện số commit đang chậm so với remote; Cài dependency chuyển vào menu ⋯ cạnh Deploy; thanh công cụ có cụm Thêm thư mục | Clone | ⋯ kèm chữ thay vì chỉ có icon.
 
+### Sửa
+- **Terminal báo `__davish_mark: command not found` sau mỗi lệnh**: sau khi bấm Deploy trong app Git hoặc chạy một lối tắt script, mọi lệnh gõ tiếp trong tab đó in ra dòng lỗi này. Nguyên nhân là prompt của Terminal và dấu tiến độ của Deploy dùng chung một tên hàm, và Deploy xóa hàm đó khi chạy xong. Tab mở sau khi cập nhật không còn lỗi; tab đang lỗi thì mở tab mới, hoặc gõ `trap - DEBUG`.
+
 ## [1.16.0] - 2026-12-08
 
 ### Thêm

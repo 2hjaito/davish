@@ -52,7 +52,7 @@ __davish_muted='164;169;182'
 # Start of the running command, in microseconds. The DEBUG trap fires before
 # each command line and before the prompt function; only the first counts.
 __davish_t0=
-__davish_mark() {
+__davish_clock() {
 	[ -n "$__davish_t0" ] && return
 	if [ -n "${EPOCHREALTIME:-}" ]; then
 		__davish_t0=${EPOCHREALTIME/[.,]/}
@@ -60,7 +60,7 @@ __davish_mark() {
 		__davish_t0=$((SECONDS * 1000000))
 	fi
 }
-trap '__davish_mark' DEBUG
+trap '__davish_clock' DEBUG
 
 __davish_duration() {
 	local us=$1 s
