@@ -2084,6 +2084,7 @@ const de = {
     confirmDeleteButton: 'Löschen',
   },
   connError: {
+    viewNewKey: 'Neuen Schlüssel ansehen…',
     title: (name: string) => `Verbindung zu „${name}“ fehlgeschlagen`,
     hint: 'Im Feld unten steht, was schiefgelaufen ist. Kopiere es und schick es mit deinem Fehlerbericht: Es enthält kein Passwort, keinen Schlüssel, keinen Host- und keinen Benutzernamen.',
     copy: 'Fehler kopieren',
@@ -2104,6 +2105,18 @@ const de = {
     fingerprint: 'Fingerabdruck',
     accept: 'Vertrauen und verbinden',
     reject: 'Abbrechen',
+    changed: {
+      title: (name: string) => `Der Host-Schlüssel von ${name} hat sich geändert`,
+      warn: 'Der Schlüssel, den der Server gerade vorgelegt hat, weicht von dem ab, den Davish gespeichert hat. Der Server wurde vielleicht neu installiert oder sein Schlüssel ersetzt, es könnte aber auch jemand dazwischen die Verbindung mitlesen. Ersetze ihn nur, wenn du weißt, warum er sich geändert hat, und den neuen Fingerabdruck mit dem auf dem Server selbst verglichen hast.',
+      check: 'Auf dem Server gibt dieser Befehl den echten Fingerabdruck zum Vergleich aus:',
+      host: 'Server',
+      remove: 'Wird aus Davishs known_hosts entfernt',
+      add: 'Neuer Schlüssel des Servers',
+      type: (host: string) => `Gib ${host} zur Bestätigung ein`,
+      replace: 'Schlüssel ersetzen und verbinden',
+      loading: 'Schlüssel werden gelesen…',
+      none: 'Davish hat keinen anderen Schlüssel für diesen Server gespeichert.',
+    },
   },
   proxyConfirm: {
     title: (name: string) => `Diesen Befehl ausführen, um ${name} zu erreichen?`,

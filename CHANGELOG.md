@@ -8,6 +8,9 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Kéo được mép thanh bên trong Git, Services, Docker và các app cùng bố cục**: kéo viền giữa thanh bên và danh sách để nới rộng tới 420px hoặc thu hẹp còn 150px (phím ← → khi viền đang focus); mỗi app nhớ độ rộng riêng, nhấp đúp để trả về mặc định. Ô tìm kiếm nằm giữa thanh công cụ và rộng hơn, và vạch xanh khi rê chuột lên viền nhạt hơn.
 - **Nút gọn trong app Git**: các nút của panel chi tiết và thanh công cụ là nút viền mảnh, thấp hơn; Fetch và Pull chung một cụm, Pull hiện số commit đang chậm so với remote; Cài dependency chuyển vào menu ⋯ cạnh Deploy; thanh công cụ có cụm Thêm thư mục | Clone | ⋯ kèm chữ thay vì chỉ có icon.
 
+### Sửa
+- **Thay host key đã đổi ngay trong app** (#447, cảm ơn @tian2992): khi host key của server đổi, Davish vẫn từ chối kết nối, nhưng hộp lỗi giờ có nút **Xem key mới…**: nó cho thấy vân tay key cũ sẽ bị xóa khỏi known_hosts riêng của Davish, vân tay key mới server đưa ra, lệnh để so trên server, và chỉ thay khi bạn gõ đúng tên host. Trước đây phải tự sửa `~/.config/davish/known_hosts`; xóa key trong `~/.ssh/known_hosts` không có tác dụng với Davish. Dòng `@revoked` và key của host khác không bao giờ bị đụng.
+
 ## [1.16.0] - 2026-12-08
 
 ### Thêm

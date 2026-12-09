@@ -2070,6 +2070,7 @@ const pt = {
     confirmDeleteButton: 'Excluir',
   },
   connError: {
+    viewNewKey: 'Ver a chave nova…',
     title: (name: string) => `Não foi possível conectar a “${name}”`,
     hint: 'A caixa abaixo diz o que deu errado. Copie e envie junto com o seu relato do problema: ela não contém senha, chave, host nem nome de usuário.',
     copy: 'Copiar erro',
@@ -2090,6 +2091,18 @@ const pt = {
     fingerprint: 'Impressão digital',
     accept: 'Confiar e conectar',
     reject: 'Cancelar',
+    changed: {
+      title: (name: string) => `A chave de host de ${name} mudou`,
+      warn: 'A chave que o servidor acabou de apresentar é diferente da que o Davish salvou. O servidor pode ter sido reinstalado ou ter a chave trocada, mas também pode haver alguém no meio lendo a conexão. Substitua apenas se souber por que a chave mudou e tiver comparado a impressão digital nova com a do próprio servidor.',
+      check: 'No servidor, este comando mostra a impressão digital real para comparar:',
+      host: 'Servidor',
+      remove: 'Será removida do known_hosts do Davish',
+      add: 'Chave nova apresentada pelo servidor',
+      type: (host: string) => `Digite ${host} para confirmar`,
+      replace: 'Substituir chave e conectar',
+      loading: 'Lendo as chaves…',
+      none: 'O Davish não guarda nenhuma outra chave para este servidor.',
+    },
   },
   proxyConfirm: {
     title: (name: string) => `Executar este comando para chegar a ${name}?`,

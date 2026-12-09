@@ -2015,6 +2015,7 @@ const vi = {
     confirmDeleteButton: 'Xóa',
   },
   connError: {
+    viewNewKey: 'Xem key mới…',
     title: (name: string) => `Không kết nối được “${name}”`,
     hint: 'Ô bên dưới ghi rõ lỗi gì. Sao chép rồi gửi kèm khi báo lỗi: trong đó không có mật khẩu, key, địa chỉ server hay tên user.',
     copy: 'Sao chép lỗi',
@@ -2035,6 +2036,18 @@ const vi = {
     fingerprint: 'Fingerprint',
     accept: 'Tin tưởng và kết nối',
     reject: 'Hủy',
+    changed: {
+      title: (name: string) => `Host key của ${name} đã đổi`,
+      warn: 'Key server vừa đưa ra khác key Davish đã lưu. Có thể server được cài lại hoặc đổi key, nhưng cũng có thể có người đứng giữa đang đọc trộm kết nối. Chỉ thay khi bạn biết vì sao key đổi và đã so vân tay mới với vân tay trên chính server.',
+      check: 'Trên server, lệnh này in vân tay thật để so:',
+      host: 'Server',
+      remove: 'Sẽ xóa khỏi known_hosts của Davish',
+      add: 'Key mới server đưa ra',
+      type: (host: string) => `Gõ ${host} để xác nhận`,
+      replace: 'Thay key và kết nối',
+      loading: 'Đang đọc key…',
+      none: 'Davish không giữ key nào khác cho server này.',
+    },
   },
   proxyConfirm: {
     title: (name: string) => `Chạy lệnh này để kết nối tới ${name}?`,

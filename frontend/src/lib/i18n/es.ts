@@ -2062,6 +2062,7 @@ const es = {
     confirmDeleteButton: 'Eliminar',
   },
   connError: {
+    viewNewKey: 'Ver la clave nueva…',
     title: (name: string) => `No se pudo conectar a “${name}”`,
     hint: 'El recuadro de abajo explica qué falló. Cópialo y envíalo con tu informe de error: no contiene contraseñas, claves, host ni nombre de usuario.',
     copy: 'Copiar error',
@@ -2082,6 +2083,18 @@ const es = {
     fingerprint: 'Huella',
     accept: 'Confiar y conectar',
     reject: 'Cancelar',
+    changed: {
+      title: (name: string) => `La clave de host de ${name} cambió`,
+      warn: 'La clave que acaba de presentar el servidor no coincide con la que guardó Davish. Puede que el servidor se haya reinstalado o cambiado su clave, pero también podría haber alguien en medio leyendo la conexión. Reemplázala solo si sabes por qué cambió y comparaste la huella nueva con la del propio servidor.',
+      check: 'En el servidor, esto muestra la huella real para comparar:',
+      host: 'Servidor',
+      remove: 'Se quitará del known_hosts de Davish',
+      add: 'Clave nueva que presentó el servidor',
+      type: (host: string) => `Escribe ${host} para confirmar`,
+      replace: 'Reemplazar clave y conectar',
+      loading: 'Leyendo las claves…',
+      none: 'Davish no guarda ninguna otra clave para este servidor.',
+    },
   },
   proxyConfirm: {
     title: (name: string) => `¿Ejecutar este comando para llegar a ${name}?`,
