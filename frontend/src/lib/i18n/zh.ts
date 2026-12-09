@@ -1983,6 +1983,7 @@ const zh = {
     note: '如果命令发生变化，Davish 会再次询问。',
   },
   notifications: {
+    clearAll: '全部清除',
     showDisk: '查看磁盘',
     title: '通知',
     empty: '没有通知',

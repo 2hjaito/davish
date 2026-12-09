@@ -2090,6 +2090,7 @@ const es = {
     note: 'Davish vuelve a preguntar si el comando cambia.',
   },
   notifications: {
+    clearAll: 'Borrar todo',
     showDisk: 'Mostrar disco',
     title: 'Notificaciones',
     empty: 'No hay notificaciones',

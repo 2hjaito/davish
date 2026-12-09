@@ -2043,6 +2043,7 @@ const vi = {
     note: 'Davish sẽ hỏi lại nếu lệnh thay đổi.',
   },
   notifications: {
+    clearAll: 'Xóa tất cả',
     showDisk: 'Xem ổ đĩa',
     title: 'Thông báo',
     empty: 'Không có thông báo',
