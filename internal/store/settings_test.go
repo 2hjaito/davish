@@ -94,3 +94,41 @@ func TestSettingsKeys(t *testing.T) {
 		}
 	}
 }
+
+func TestSettingsUpdateAndReplace(t *testing.T) {
+	dir := t.TempDir()
+	s := NewSettings(dir, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	if err := s.Set("a", `1`); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Set("b", `2`); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Update(map[string]string{"c": `{ "x" : 3 }`, "b": `20`}, []string{"a", "missing"}); err != nil {
+		t.Fatal(err)
+	}
+	// A fresh reader sees the same file.
+	all, err := NewSettings(dir, slog.New(slog.NewTextHandler(io.Discard, nil))).All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(all) != 2 || all["b"] != `20` || all["c"] != `{"x":3}` {
+		t.Errorf("after update: %v", all)
+	}
+	// One bad value refuses the whole change.
+	if err := s.Update(map[string]string{"d": `1`, "bad key!": `1`}, nil); err == nil {
+		t.Error("a bad key was accepted")
+	}
+	if err := s.Update(map[string]string{"d": `{nope`}, nil); err == nil {
+		t.Error("a bad value was accepted")
+	}
+	if all, _ := s.All(); len(all) != 2 {
+		t.Errorf("a refused update wrote: %v", all)
+	}
+	if err := s.Replace(map[string]string{"z": `true`}); err != nil {
+		t.Fatal(err)
+	}
+	if all, _ := s.All(); len(all) != 1 || all["z"] != `true` {
+		t.Errorf("after replace: %v", all)
+	}
+}
