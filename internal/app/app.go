@@ -42,6 +42,7 @@ import (
 	"davish/internal/store"
 	"davish/internal/sudo"
 	"davish/internal/svc"
+	davsync "davish/internal/sync"
 	"davish/internal/sysmon"
 	"davish/internal/term"
 	"davish/internal/transfer"
@@ -90,6 +91,8 @@ type App struct {
 	security    *security.Service
 	updates     *update.Service
 	diag        *diag.Service
+	// sync is the davish.app sign-in; idle unless sync is turned on.
+	sync *davsync.Auth
 	// logFile is the app log, nil when it could not be opened.
 	logFile *applog.Writer
 	log     *slog.Logger
@@ -176,6 +179,7 @@ func New(version string) (*App, error) {
 	if a.transfers, err = transfer.New(a.conns, emitter{a}, log, transfer.Options{}); err != nil {
 		return nil, err
 	}
+	a.sync = a.newSyncAuth()
 	return a, nil
 }
 
@@ -188,6 +192,7 @@ func (a *App) Startup(ctx context.Context) {
 
 // Shutdown is called by Wails before the process exits.
 func (a *App) Shutdown(_ context.Context) {
+	a.sync.Close()
 	a.lock.Close()
 	a.sysmon.Close()
 	a.logs.Close()

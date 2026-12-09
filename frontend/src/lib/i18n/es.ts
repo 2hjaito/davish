@@ -2521,6 +2521,33 @@ const es = {
     openFolder: 'Abrir carpeta',
     route: (from: string, to: string) => `${from} → ${to}`,
   },
+  sync: {
+    title: 'Cuenta de davish.app',
+    beta: 'Beta',
+    intro:
+      'Vincula este equipo a tu cuenta de davish.app. La sincronización de servidores, ajustes y comandos guardados, cifrada de extremo a extremo, llegará en próximos pasos de la beta. Sin cuenta, Davish funciona igual que antes y nada sale de este equipo.',
+    signIn: 'Iniciar sesión',
+    create: 'Crear cuenta',
+    waiting: 'Confirma este código en davish.app',
+    codeHint: 'Confírmalo solo si el navegador muestra este mismo código.',
+    openAgain: 'Abrir la página de nuevo',
+    signedInAs: (email: string) => `Sesión iniciada como ${email}`,
+    devices: (n: number) =>
+      n === 1 ? '1 dispositivo con sesión iniciada' : `${n} dispositivos con sesión iniciada`,
+    signOut: 'Cerrar sesión',
+    signOutHint:
+      'Al cerrar sesión se conservan todos los servidores, ajustes y comandos guardados de este equipo.',
+    noKeychain:
+      'Este equipo no tiene llavero, así que la sesión no se puede guardar: vuelve a iniciar sesión la próxima vez que abras Davish.',
+    errors: {
+      denied: 'El inicio de sesión se rechazó en davish.app.',
+      expired: 'El código caducó. Vuelve a iniciar sesión.',
+      signed_out: 'Este equipo se desconectó de davish.app. Vuelve a iniciar sesión.',
+      network: 'No se pudo conectar con davish.app. Revisa la conexión y vuelve a intentarlo.',
+      bad_server: 'davish.app respondió algo inesperado, así que Davish se detuvo.',
+      rate_limited: 'Demasiados intentos. Espera un momento y vuelve a intentarlo.',
+    },
+  },
   settings: {
     general: 'General',
     keyboard: 'Teclado',

@@ -233,6 +233,18 @@
   // The account picture: a file from this computer, cropped square and
   // shrunk (as a shortcut icon), kept only in settings.json.
   let avatarMsg = $state('')
+  // The davish.app card (sync beta). Asking costs nothing: with sync off the
+  // backend answers at once without the keychain or the network, and the
+  // card's code is never loaded.
+  async function loadSyncCard() {
+    const sync = await import('../../lib/api/sync')
+    const status = await sync.syncStatus().catch(() => null)
+    if (!status || status.state === 'off') return null
+    const m = await import('./SyncAccount.svelte')
+    return { Card: m.default, status }
+  }
+  const syncCard = $derived(pane === 'account' ? loadSyncCard() : null)
+
   let editingName = $state(false)
   // The picture's menu (Choose…, Remove), under the picture like macOS.
   let avatarMenu = $state<{ x: number; y: number } | null>(null)
@@ -616,6 +628,12 @@
           />
         {/if}
         <p class="intro">{t.settings.profileHint}</p>
+        {#await syncCard then card}
+          {#if card}
+            {@const Card = card.Card}
+            <Card initial={card.status} />
+          {/if}
+        {/await}
 
         <h3>{t.settings.lock}</h3>
         <div class="card">

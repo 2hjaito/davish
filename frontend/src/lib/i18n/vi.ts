@@ -2456,6 +2456,32 @@ const vi = {
     openFolder: 'Mở thư mục',
     route: (from: string, to: string) => `${from} → ${to}`,
   },
+  sync: {
+    title: 'Tài khoản davish.app',
+    beta: 'Beta',
+    intro:
+      'Liên kết máy này với tài khoản davish.app. Đồng bộ server, cài đặt và lệnh đã lưu (mã hóa đầu-cuối) sẽ có ở các bước sau của bản beta. Không đăng nhập thì Davish vẫn dùng như cũ, không gì rời khỏi máy.',
+    signIn: 'Đăng nhập',
+    create: 'Tạo tài khoản',
+    waiting: 'Xác nhận mã này trên davish.app',
+    codeHint: 'Chỉ xác nhận khi trình duyệt hiện đúng mã này.',
+    openAgain: 'Mở lại trang',
+    signedInAs: (email: string) => `Đã đăng nhập: ${email}`,
+    devices: (n: number) =>
+      n === 1 ? '1 thiết bị đang đăng nhập' : `${n} thiết bị đang đăng nhập`,
+    signOut: 'Đăng xuất',
+    signOutHint: 'Đăng xuất vẫn giữ nguyên mọi server, cài đặt và lệnh đã lưu trên máy này.',
+    noKeychain:
+      'Máy này không có keychain nên không lưu được phiên đăng nhập: lần mở Davish sau phải đăng nhập lại.',
+    errors: {
+      denied: 'Lần đăng nhập đã bị từ chối trên davish.app.',
+      expired: 'Mã đã hết hạn. Hãy đăng nhập lại.',
+      signed_out: 'Máy này đã bị đăng xuất khỏi davish.app. Hãy đăng nhập lại.',
+      network: 'Không kết nối được davish.app. Kiểm tra mạng rồi thử lại.',
+      bad_server: 'davish.app trả lời điều không mong đợi nên Davish đã dừng.',
+      rate_limited: 'Thử quá nhiều lần. Đợi một lát rồi thử lại.',
+    },
+  },
   settings: {
     general: 'Chung',
     keyboard: 'Bàn phím',

@@ -4690,6 +4690,37 @@ export namespace svc {
 
 }
 
+export namespace sync {
+	
+	export class Status {
+	    state: string;
+	    userCode?: string;
+	    verifyUrl?: string;
+	    email?: string;
+	    name?: string;
+	    devices?: number;
+	    error?: string;
+	    noKeychain?: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new Status(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.state = source["state"];
+	        this.userCode = source["userCode"];
+	        this.verifyUrl = source["verifyUrl"];
+	        this.email = source["email"];
+	        this.name = source["name"];
+	        this.devices = source["devices"];
+	        this.error = source["error"];
+	        this.noKeychain = source["noKeychain"];
+	    }
+	}
+
+}
+
 export namespace sysmon {
 	
 	export class Part {

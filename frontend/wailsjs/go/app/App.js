@@ -938,6 +938,26 @@ export function SudoState(arg1) {
   return window['go']['app']['App']['SudoState'](arg1);
 }
 
+export function SyncCancelSignIn() {
+  return window['go']['app']['App']['SyncCancelSignIn']();
+}
+
+export function SyncRefresh() {
+  return window['go']['app']['App']['SyncRefresh']();
+}
+
+export function SyncSignIn() {
+  return window['go']['app']['App']['SyncSignIn']();
+}
+
+export function SyncSignOut() {
+  return window['go']['app']['App']['SyncSignOut']();
+}
+
+export function SyncStatus() {
+  return window['go']['app']['App']['SyncStatus']();
+}
+
 export function TabbyConfigPath() {
   return window['go']['app']['App']['TabbyConfigPath']();
 }
