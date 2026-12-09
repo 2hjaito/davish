@@ -93,6 +93,8 @@ type App struct {
 	diag        *diag.Service
 	// sync is the davish.app sign-in; idle unless sync is turned on.
 	sync *davsync.Auth
+	// syncKeys turns sync on and unlocks it on this computer.
+	syncKeys *davsync.Keys
 	// logFile is the app log, nil when it could not be opened.
 	logFile *applog.Writer
 	log     *slog.Logger
@@ -180,6 +182,7 @@ func New(version string) (*App, error) {
 		return nil, err
 	}
 	a.sync = a.newSyncAuth()
+	a.syncKeys = davsync.NewKeys(a.sync)
 	return a, nil
 }
 

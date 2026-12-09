@@ -2505,6 +2505,56 @@ const ko = {
     signOutHint: '로그아웃해도 이 컴퓨터의 서버, 설정, 저장된 명령은 모두 그대로 남습니다.',
     noKeychain:
       '이 컴퓨터에는 키체인이 없어 로그인을 유지할 수 없습니다. 다음에 Davish를 열 때 다시 로그인하세요.',
+    keys: {
+      title: '암호화된 동기화',
+      noneIntro:
+        '동기화를 켜서 계정의 암호 문구를 설정하세요. 데이터는 이 컴퓨터를 떠나기 전에 암호화되며 서버는 읽을 수 없습니다.',
+      turnOn: '동기화 켜기…',
+      passphrase: '암호 문구',
+      passphraseHint:
+        '10자 이상, davish.app 로그인 비밀번호와 다르게. Davish는 암호 문구를 어디에도 보내지 않습니다.',
+      repeat: '암호 문구 다시 입력',
+      mismatch: '두 암호 문구가 다릅니다.',
+      create: '키 만들기',
+      working: '처리 중…',
+      kitTitle: '비상 키트',
+      kitIntro:
+        '한 번만 표시됩니다. 이 컴퓨터가 아닌 안전한 곳에 보관하세요: 종이에 인쇄하거나 비밀번호 관리자에 저장하세요.',
+      secretKey: 'Secret Key',
+      secretKeyHint: '새 컴퓨터를 추가할 때 암호 문구와 함께 필요합니다.',
+      recoveryKey: '복구 키',
+      recoveryKeyHint: '암호 문구를 잊었을 때 계정을 엽니다.',
+      warning: '암호 문구와 복구 키를 모두 잃으면 Davish는 데이터를 복구할 수 없습니다.',
+      copy: '복사',
+      copied: '복사됨',
+      save: '파일로 저장…',
+      saveTitle: '비상 키트 저장',
+      saved: (path: string) => `저장됨: ${path}`,
+      confirm: '비상 키트를 안전한 곳에 보관했습니다',
+      done: '완료',
+      lockedIntro:
+        '이 계정은 동기화가 켜져 있습니다. 암호 문구와 비상 키트의 Secret Key로 이 컴퓨터에서 잠금을 해제하세요.',
+      unlock: '잠금 해제',
+      useRecovery: '복구 키 사용',
+      usePassphrase: '암호 문구와 Secret Key 사용',
+      unlocked: '이 컴퓨터에서 동기화 잠금이 해제되었습니다.',
+      unlockedHint: '아직 동기화되는 데이터는 없습니다: 베타의 다음 단계에서 제공됩니다.',
+      fileHead: 'Davish 비상 키트',
+      fileMade: (date: string, email: string) => `${date}에 ${email}용으로 생성`,
+      fileKeep:
+        '이 파일은 컴퓨터가 아닌 안전한 곳에 보관하세요. 이 Secret Key와 암호 문구, 또는 복구 키를 가진 사람은 동기화된 데이터를 열 수 있습니다.',
+      errors: {
+        passphrase_short: '암호 문구는 10자 이상이어야 합니다.',
+        passphrase_common: '너무 흔한 암호 문구입니다. 자신만의 문장을 고르세요.',
+        keys_exist: '다른 컴퓨터에서 동기화를 켰습니다. 비상 키트로 잠금을 해제하세요.',
+        wrong_unlock: '암호 문구, Secret Key 또는 복구 키가 올바르지 않습니다.',
+        key_typo: '키를 잘못 입력했습니다. 글자를 하나씩 확인하세요.',
+        key_changed:
+          '계정의 키가 이 컴퓨터가 전에 본 것과 달라 Davish가 동기화를 멈췄습니다. 다른 컴퓨터에서 확인하세요.',
+        new_epoch:
+          '계정의 키가 바뀌었고 이 버전의 Davish는 아직 따라갈 수 없습니다. Davish를 업데이트하세요.',
+      },
+    },
     errors: {
       denied: 'davish.app에서 로그인이 거부되었습니다.',
       expired: '코드가 만료되었습니다. 다시 로그인하세요.',

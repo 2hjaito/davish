@@ -2578,6 +2578,60 @@ const fr = {
       'La déconnexion conserve tous les serveurs, réglages et commandes enregistrées de cet ordinateur.',
     noKeychain:
       'Cet ordinateur n’a pas de trousseau, la connexion ne peut donc pas être gardée : reconnectez-vous au prochain démarrage de Davish.',
+    keys: {
+      title: 'Synchronisation chiffrée',
+      noneIntro:
+        'Activez la synchronisation pour définir une phrase secrète pour le compte. Les données sont chiffrées sur cet ordinateur avant de le quitter ; le serveur ne peut pas les lire.',
+      turnOn: 'Activer la synchronisation…',
+      passphrase: 'Phrase secrète',
+      passphraseHint:
+        'Au moins 10 caractères, différente de votre mot de passe davish.app. Davish n’envoie jamais la phrase secrète.',
+      repeat: 'Répéter la phrase secrète',
+      mismatch: 'Les deux phrases secrètes diffèrent.',
+      create: 'Créer les clés',
+      working: 'En cours…',
+      kitTitle: 'Kit de secours',
+      kitIntro:
+        'Affiché une seule fois. Conservez-le en lieu sûr, hors de cet ordinateur : sur papier ou dans un gestionnaire de mots de passe.',
+      secretKey: 'Secret Key',
+      secretKeyHint: 'Nécessaire avec la phrase secrète pour ajouter un nouvel ordinateur.',
+      recoveryKey: 'Clé de récupération',
+      recoveryKeyHint: 'Ouvre le compte si vous oubliez la phrase secrète.',
+      warning:
+        'Davish ne peut pas récupérer vos données si vous perdez à la fois la phrase secrète et la clé de récupération.',
+      copy: 'Copier',
+      copied: 'Copié',
+      save: 'Enregistrer dans un fichier…',
+      saveTitle: 'Enregistrer le kit de secours',
+      saved: (path: string) => `Enregistré : ${path}`,
+      confirm: 'J’ai conservé le kit de secours en lieu sûr',
+      done: 'Terminé',
+      lockedIntro:
+        'La synchronisation est activée pour ce compte. Déverrouillez-la sur cet ordinateur avec votre phrase secrète et la Secret Key du kit de secours.',
+      unlock: 'Déverrouiller',
+      useRecovery: 'Utiliser la clé de récupération',
+      usePassphrase: 'Utiliser la phrase secrète et la Secret Key',
+      unlocked: 'La synchronisation est déverrouillée sur cet ordinateur.',
+      unlockedHint:
+        'Rien n’est encore synchronisé : cela arrive dans les prochaines étapes de la bêta.',
+      fileHead: 'Kit de secours Davish',
+      fileMade: (date: string, email: string) => `Créé le ${date} pour ${email}`,
+      fileKeep:
+        'Conservez ce fichier en lieu sûr, hors de votre ordinateur. Toute personne ayant cette Secret Key et votre phrase secrète, ou la clé de récupération, peut ouvrir vos données synchronisées.',
+      errors: {
+        passphrase_short: 'La phrase secrète doit contenir au moins 10 caractères.',
+        passphrase_common:
+          'Cette phrase secrète est trop courante. Choisissez une phrase bien à vous.',
+        keys_exist:
+          'La synchronisation a été activée depuis un autre ordinateur. Déverrouillez-la avec le kit de secours.',
+        wrong_unlock: 'La phrase secrète, la Secret Key ou la clé de récupération est incorrecte.',
+        key_typo: 'La clé n’a pas été saisie correctement. Vérifiez chaque caractère.',
+        key_changed:
+          'La clé du compte diffère de celle que cet ordinateur avait vue, Davish a donc arrêté la synchronisation. Vérifiez depuis un autre de vos ordinateurs.',
+        new_epoch:
+          'Le compte a changé de clé et cette version de Davish ne peut pas encore suivre. Mettez Davish à jour.',
+      },
+    },
     errors: {
       denied: 'La connexion a été refusée sur davish.app.',
       expired: 'Le code a expiré. Reconnectez-vous.',

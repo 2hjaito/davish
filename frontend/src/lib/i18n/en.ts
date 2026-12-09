@@ -2503,6 +2503,57 @@ const en = {
     signOutHint: 'Signing out keeps every server, setting and saved command on this computer.',
     noKeychain:
       'This computer has no keychain, so the sign-in cannot be kept: sign in again next time Davish starts.',
+    keys: {
+      title: 'Encrypted sync',
+      noneIntro:
+        'Turn sync on to set a passphrase for the account. Data is encrypted on this computer before it leaves; the server cannot read it.',
+      turnOn: 'Turn on sync…',
+      passphrase: 'Passphrase',
+      passphraseHint:
+        'At least 10 characters, not your davish.app sign-in password. Davish never sends the passphrase anywhere.',
+      repeat: 'Repeat passphrase',
+      mismatch: 'The two passphrases differ.',
+      create: 'Create keys',
+      working: 'Working…',
+      kitTitle: 'Emergency Kit',
+      kitIntro:
+        'Shown once. Keep it somewhere safe, off this computer: on paper or in a password manager.',
+      secretKey: 'Secret Key',
+      secretKeyHint: 'Needed with the passphrase to add a new computer.',
+      recoveryKey: 'Recovery key',
+      recoveryKeyHint: 'Opens the account if you forget the passphrase.',
+      warning:
+        'Davish cannot recover your data if you lose both the passphrase and the recovery key.',
+      copy: 'Copy',
+      copied: 'Copied',
+      save: 'Save to file…',
+      saveTitle: 'Save Emergency Kit',
+      saved: (path: string) => `Saved: ${path}`,
+      confirm: 'I have kept the Emergency Kit somewhere safe',
+      done: 'Done',
+      lockedIntro:
+        'Sync is on for this account. Unlock it on this computer with your passphrase and the Secret Key from the Emergency Kit.',
+      unlock: 'Unlock',
+      useRecovery: 'Use the recovery key',
+      usePassphrase: 'Use the passphrase and Secret Key',
+      unlocked: 'Sync is unlocked on this computer.',
+      unlockedHint: 'Nothing syncs yet: that comes in later steps of the beta.',
+      fileHead: 'Davish Emergency Kit',
+      fileMade: (date: string, email: string) => `Made on ${date} for ${email}`,
+      fileKeep:
+        'Keep this file somewhere safe, off your computer. Anyone with this Secret Key and your passphrase, or with the recovery key, can open your synced data.',
+      errors: {
+        passphrase_short: 'The passphrase needs at least 10 characters.',
+        passphrase_common: 'This passphrase is too common. Choose a phrase of your own.',
+        keys_exist: 'Sync was turned on from another computer. Unlock it with the Emergency Kit.',
+        wrong_unlock: 'The passphrase, Secret Key or recovery key is wrong.',
+        key_typo: 'The key was not typed correctly. Check each character.',
+        key_changed:
+          "The account's key differs from the one this computer saw before, so Davish stopped sync. Check from another of your computers.",
+        new_epoch:
+          'The account was re-keyed and this version of Davish cannot follow yet. Update Davish.',
+      },
+    },
     errors: {
       denied: 'The sign-in was refused on davish.app.',
       expired: 'The code expired. Sign in again.',
