@@ -2,12 +2,13 @@
 // Go keeps it in a file of its own (internal/wallpaper) and this store holds
 // the data URL once it is needed. Nothing is read until something asks.
 import { wallpaperClear, wallpaperGet, wallpaperSet } from '../api/wallpaper'
-import { sampleBarLuminance } from '../wallpaperTone'
+import { samplePictureLuma } from '../wallpaperTone'
 
 class WallpaperImage {
   #url = $state('')
   #loaded = $state(false)
   #luma = $state<number | null>(null)
+  #deskLuma = $state<number | null>(null)
   #loading: Promise<void> | null = null
 
   /** The picture as a data URL; "" before it loads or when there is none. */
@@ -33,8 +34,18 @@ class WallpaperImage {
     return this.#luma
   }
 
+  /**
+   * How bright the whole picture is, 0 to 1, for the desktop icons' labels;
+   * null like luma.
+   */
+  get deskLuma() {
+    return this.#deskLuma
+  }
+
   async #measure(url: string) {
-    this.#luma = url ? await sampleBarLuminance(url) : null
+    const l = url ? await samplePictureLuma(url) : null
+    this.#luma = l?.bar ?? null
+    this.#deskLuma = l?.desk ?? null
   }
 
   /** Reads the picture once; later calls share that read. */
@@ -64,6 +75,7 @@ class WallpaperImage {
     await wallpaperClear()
     this.#url = ''
     this.#luma = null
+    this.#deskLuma = null
     this.#loaded = true
   }
 }

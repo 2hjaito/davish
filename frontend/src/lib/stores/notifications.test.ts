@@ -137,6 +137,21 @@ suite('banners', () => {
     vi.useRealTimers()
   })
 
+  it('clears every notification, banner and banner timer at once', () => {
+    vi.useFakeTimers()
+    notifications.list = []
+    notifications.bannerIds = []
+    notifications.add(note('x', 'error'))
+    notifications.add(note('y'))
+    notifications.add(note('z', 'warn'))
+    expect(vi.getTimerCount()).toBe(3)
+    notifications.clear()
+    expect(notifications.list).toEqual([])
+    expect(notifications.bannerIds).toEqual([])
+    expect(vi.getTimerCount()).toBe(0)
+    vi.useRealTimers()
+  })
+
   it('shows at most a few, newest first, and re-shows a replaced one', () => {
     notifications.list = []
     notifications.bannerIds = []

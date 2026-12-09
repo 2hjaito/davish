@@ -2084,6 +2084,7 @@ const fr = {
     confirmDeleteButton: 'Supprimer',
   },
   connError: {
+    viewNewKey: 'Voir la nouvelle clé…',
     title: (name: string) => `Connexion à « ${name} » impossible`,
     hint: 'La zone ci-dessous indique ce qui a échoué. Copiez-la et joignez-la à votre rapport de bug\u00a0: elle ne contient aucun mot de passe, clé, hôte ni nom d’utilisateur.',
     copy: 'Copier l’erreur',
@@ -2104,6 +2105,18 @@ const fr = {
     fingerprint: 'Empreinte',
     accept: 'Faire confiance et se connecter',
     reject: 'Annuler',
+    changed: {
+      title: (name: string) => `La clé d’hôte de ${name} a changé`,
+      warn: 'La clé que le serveur vient de présenter diffère de celle que Davish a enregistrée. Le serveur a peut-être été réinstallé ou sa clé remplacée, mais quelqu’un pourrait aussi lire la connexion au milieu. Ne la remplacez que si vous savez pourquoi elle a changé et avez comparé la nouvelle empreinte avec celle du serveur lui-même.',
+      check: 'Sur le serveur, cette commande affiche la vraie empreinte à comparer :',
+      host: 'Serveur',
+      remove: 'Sera retirée du known_hosts de Davish',
+      add: 'Nouvelle clé présentée par le serveur',
+      type: (host: string) => `Tapez ${host} pour confirmer`,
+      replace: 'Remplacer la clé et se connecter',
+      loading: 'Lecture des clés…',
+      none: 'Davish ne garde aucune autre clé pour ce serveur.',
+    },
   },
   proxyConfirm: {
     title: (name: string) => `Exécuter cette commande pour joindre ${name}\u00a0?`,
@@ -2112,6 +2125,7 @@ const fr = {
     note: 'Davish redemande si la commande change.',
   },
   notifications: {
+    clearAll: 'Tout effacer',
     showDisk: 'Afficher le disque',
     title: 'Notifications',
     empty: 'Aucune notification',
@@ -2546,6 +2560,86 @@ const fr = {
     copyFailed: (name: string) => `Échec de la copie de « ${name} »`,
     openFolder: 'Ouvrir le dossier',
     route: (from: string, to: string) => `${from} → ${to}`,
+  },
+  sync: {
+    title: 'Compte davish.app',
+    beta: 'Bêta',
+    intro:
+      'Reliez cet ordinateur à votre compte davish.app. La synchronisation chiffrée de bout en bout des serveurs, réglages et commandes enregistrées arrivera dans les prochaines étapes de la bêta. Sans compte, Davish fonctionne comme avant et rien ne quitte cet ordinateur.',
+    signIn: 'Se connecter',
+    create: 'Créer un compte',
+    waiting: 'Confirmez ce code sur davish.app',
+    codeHint: 'Ne confirmez que si le navigateur affiche ce même code.',
+    openAgain: 'Rouvrir la page',
+    signedInAs: (email: string) => `Connecté en tant que ${email}`,
+    devices: (n: number) => (n === 1 ? '1 appareil connecté' : `${n} appareils connectés`),
+    signOut: 'Se déconnecter',
+    signOutHint:
+      'La déconnexion conserve tous les serveurs, réglages et commandes enregistrées de cet ordinateur.',
+    noKeychain:
+      'Cet ordinateur n’a pas de trousseau, la connexion ne peut donc pas être gardée : reconnectez-vous au prochain démarrage de Davish.',
+    keys: {
+      title: 'Synchronisation chiffrée',
+      noneIntro:
+        'Activez la synchronisation pour définir une phrase secrète pour le compte. Les données sont chiffrées sur cet ordinateur avant de le quitter ; le serveur ne peut pas les lire.',
+      turnOn: 'Activer la synchronisation…',
+      passphrase: 'Phrase secrète',
+      passphraseHint:
+        'Au moins 10 caractères, différente de votre mot de passe davish.app. Davish n’envoie jamais la phrase secrète.',
+      repeat: 'Répéter la phrase secrète',
+      mismatch: 'Les deux phrases secrètes diffèrent.',
+      create: 'Créer les clés',
+      working: 'En cours…',
+      kitTitle: 'Kit de secours',
+      kitIntro:
+        'Affiché une seule fois. Conservez-le en lieu sûr, hors de cet ordinateur : sur papier ou dans un gestionnaire de mots de passe.',
+      secretKey: 'Secret Key',
+      secretKeyHint: 'Nécessaire avec la phrase secrète pour ajouter un nouvel ordinateur.',
+      recoveryKey: 'Clé de récupération',
+      recoveryKeyHint: 'Ouvre le compte si vous oubliez la phrase secrète.',
+      warning:
+        'Davish ne peut pas récupérer vos données si vous perdez à la fois la phrase secrète et la clé de récupération.',
+      copy: 'Copier',
+      copied: 'Copié',
+      save: 'Enregistrer dans un fichier…',
+      saveTitle: 'Enregistrer le kit de secours',
+      saved: (path: string) => `Enregistré : ${path}`,
+      confirm: 'J’ai conservé le kit de secours en lieu sûr',
+      done: 'Terminé',
+      lockedIntro:
+        'La synchronisation est activée pour ce compte. Déverrouillez-la sur cet ordinateur avec votre phrase secrète et la Secret Key du kit de secours.',
+      unlock: 'Déverrouiller',
+      useRecovery: 'Utiliser la clé de récupération',
+      usePassphrase: 'Utiliser la phrase secrète et la Secret Key',
+      unlocked: 'La synchronisation est déverrouillée sur cet ordinateur.',
+      unlockedHint:
+        'Rien n’est encore synchronisé : cela arrive dans les prochaines étapes de la bêta.',
+      fileHead: 'Kit de secours Davish',
+      fileMade: (date: string, email: string) => `Créé le ${date} pour ${email}`,
+      fileKeep:
+        'Conservez ce fichier en lieu sûr, hors de votre ordinateur. Toute personne ayant cette Secret Key et votre phrase secrète, ou la clé de récupération, peut ouvrir vos données synchronisées.',
+      errors: {
+        passphrase_short: 'La phrase secrète doit contenir au moins 10 caractères.',
+        passphrase_common:
+          'Cette phrase secrète est trop courante. Choisissez une phrase bien à vous.',
+        keys_exist:
+          'La synchronisation a été activée depuis un autre ordinateur. Déverrouillez-la avec le kit de secours.',
+        wrong_unlock: 'La phrase secrète, la Secret Key ou la clé de récupération est incorrecte.',
+        key_typo: 'La clé n’a pas été saisie correctement. Vérifiez chaque caractère.',
+        key_changed:
+          'La clé du compte diffère de celle que cet ordinateur avait vue, Davish a donc arrêté la synchronisation. Vérifiez depuis un autre de vos ordinateurs.',
+        new_epoch:
+          'Le compte a changé de clé et cette version de Davish ne peut pas encore suivre. Mettez Davish à jour.',
+      },
+    },
+    errors: {
+      denied: 'La connexion a été refusée sur davish.app.',
+      expired: 'Le code a expiré. Reconnectez-vous.',
+      signed_out: 'Cet ordinateur a été déconnecté de davish.app. Reconnectez-vous.',
+      network: 'Impossible de joindre davish.app. Vérifiez la connexion et réessayez.',
+      bad_server: 'davish.app a répondu quelque chose d’inattendu, Davish s’est donc arrêté.',
+      rate_limited: 'Trop de tentatives. Patientez un instant puis réessayez.',
+    },
   },
   settings: {
     general: 'Général',

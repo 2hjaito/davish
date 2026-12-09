@@ -2022,6 +2022,7 @@ const en = {
     confirmDeleteButton: 'Delete',
   },
   connError: {
+    viewNewKey: 'View the new key…',
     title: (name: string) => `Could not connect to “${name}”`,
     hint: 'The box below says what went wrong. Copy it and send it with your bug report: it holds no password, key, host or user name.',
     copy: 'Copy error',
@@ -2042,6 +2043,18 @@ const en = {
     fingerprint: 'Fingerprint',
     accept: 'Trust and connect',
     reject: 'Cancel',
+    changed: {
+      title: (name: string) => `The host key of ${name} changed`,
+      warn: 'The key the server just presented differs from the one Davish saved. The server may have been reinstalled or its key replaced, but someone in the middle could also be reading the connection. Replace it only if you know why the key changed and you compared the new fingerprint with the one on the server itself.',
+      check: 'On the server, this prints the real fingerprint to compare:',
+      host: 'Server',
+      remove: "Will be removed from Davish's known_hosts",
+      add: 'New key the server presented',
+      type: (host: string) => `Type ${host} to confirm`,
+      replace: 'Replace key and connect',
+      loading: 'Reading the keys…',
+      none: 'Davish holds no other key for this server.',
+    },
   },
   proxyConfirm: {
     title: (name: string) => `Run this command to reach ${name}?`,
@@ -2050,6 +2063,7 @@ const en = {
     note: 'Davish asks again if the command changes.',
   },
   notifications: {
+    clearAll: 'Clear all',
     showDisk: 'Show disk',
     title: 'Notifications',
     empty: 'No notifications',
@@ -2472,6 +2486,82 @@ const en = {
     copyFailed: (name: string) => `Copying “${name}” failed`,
     openFolder: 'Open folder',
     route: (from: string, to: string) => `${from} → ${to}`,
+  },
+  sync: {
+    title: 'davish.app account',
+    beta: 'Beta',
+    intro:
+      'Link this computer to your davish.app account. Syncing servers, settings and saved commands, end-to-end encrypted, comes in later steps of the beta. Without an account Davish works as before and nothing leaves this computer.',
+    signIn: 'Sign in',
+    create: 'Create account',
+    waiting: 'Confirm this code on davish.app',
+    codeHint: 'Confirm only if the browser shows this same code.',
+    openAgain: 'Open the page again',
+    signedInAs: (email: string) => `Signed in as ${email}`,
+    devices: (n: number) => (n === 1 ? '1 device signed in' : `${n} devices signed in`),
+    signOut: 'Sign out',
+    signOutHint: 'Signing out keeps every server, setting and saved command on this computer.',
+    noKeychain:
+      'This computer has no keychain, so the sign-in cannot be kept: sign in again next time Davish starts.',
+    keys: {
+      title: 'Encrypted sync',
+      noneIntro:
+        'Turn sync on to set a passphrase for the account. Data is encrypted on this computer before it leaves; the server cannot read it.',
+      turnOn: 'Turn on sync…',
+      passphrase: 'Passphrase',
+      passphraseHint:
+        'At least 10 characters, not your davish.app sign-in password. Davish never sends the passphrase anywhere.',
+      repeat: 'Repeat passphrase',
+      mismatch: 'The two passphrases differ.',
+      create: 'Create keys',
+      working: 'Working…',
+      kitTitle: 'Emergency Kit',
+      kitIntro:
+        'Shown once. Keep it somewhere safe, off this computer: on paper or in a password manager.',
+      secretKey: 'Secret Key',
+      secretKeyHint: 'Needed with the passphrase to add a new computer.',
+      recoveryKey: 'Recovery key',
+      recoveryKeyHint: 'Opens the account if you forget the passphrase.',
+      warning:
+        'Davish cannot recover your data if you lose both the passphrase and the recovery key.',
+      copy: 'Copy',
+      copied: 'Copied',
+      save: 'Save to file…',
+      saveTitle: 'Save Emergency Kit',
+      saved: (path: string) => `Saved: ${path}`,
+      confirm: 'I have kept the Emergency Kit somewhere safe',
+      done: 'Done',
+      lockedIntro:
+        'Sync is on for this account. Unlock it on this computer with your passphrase and the Secret Key from the Emergency Kit.',
+      unlock: 'Unlock',
+      useRecovery: 'Use the recovery key',
+      usePassphrase: 'Use the passphrase and Secret Key',
+      unlocked: 'Sync is unlocked on this computer.',
+      unlockedHint: 'Nothing syncs yet: that comes in later steps of the beta.',
+      fileHead: 'Davish Emergency Kit',
+      fileMade: (date: string, email: string) => `Made on ${date} for ${email}`,
+      fileKeep:
+        'Keep this file somewhere safe, off your computer. Anyone with this Secret Key and your passphrase, or with the recovery key, can open your synced data.',
+      errors: {
+        passphrase_short: 'The passphrase needs at least 10 characters.',
+        passphrase_common: 'This passphrase is too common. Choose a phrase of your own.',
+        keys_exist: 'Sync was turned on from another computer. Unlock it with the Emergency Kit.',
+        wrong_unlock: 'The passphrase, Secret Key or recovery key is wrong.',
+        key_typo: 'The key was not typed correctly. Check each character.',
+        key_changed:
+          "The account's key differs from the one this computer saw before, so Davish stopped sync. Check from another of your computers.",
+        new_epoch:
+          'The account was re-keyed and this version of Davish cannot follow yet. Update Davish.',
+      },
+    },
+    errors: {
+      denied: 'The sign-in was refused on davish.app.',
+      expired: 'The code expired. Sign in again.',
+      signed_out: 'This computer was signed out of davish.app. Sign in again.',
+      network: 'davish.app could not be reached. Check the connection and try again.',
+      bad_server: 'davish.app answered something unexpected, so Davish stopped.',
+      rate_limited: 'Too many attempts. Wait a moment and try again.',
+    },
   },
   settings: {
     general: 'General',

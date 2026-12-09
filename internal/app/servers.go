@@ -125,6 +125,25 @@ func (a *App) AcceptHostKey(id, fingerprint string) error {
 	return nil
 }
 
+// HostKeyChange shows the key a server presented when it no longer matched
+// the pinned one, and the pinned keys a replacement would remove.
+func (a *App) HostKeyChange(id string) (conn.HostKeyChange, error) {
+	return a.conns.HostKeyChange(id)
+}
+
+// ReplaceHostKey removes the pinned keys the person saw (old) and trusts the
+// new key, then connects. Both lists must still match what was shown.
+func (a *App) ReplaceHostKey(id, fingerprint string, old []string) error {
+	if err := a.lock.Check(); err != nil {
+		return err
+	}
+	if err := a.conns.ReplaceHostKey(id, fingerprint, old); err != nil {
+		return err
+	}
+	_ = a.conns.Connect(a.ctx, id) //nolint:errcheck // reported through conn:status
+	return nil
+}
+
 // view is s as the server list shows it. A keychain that cannot be read
 // leaves the password and passphrase marks off instead of failing the whole
 // list (store.Secrets.Saved); the log says so once per run.

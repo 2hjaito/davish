@@ -2062,6 +2062,7 @@ const es = {
     confirmDeleteButton: 'Eliminar',
   },
   connError: {
+    viewNewKey: 'Ver la clave nueva…',
     title: (name: string) => `No se pudo conectar a “${name}”`,
     hint: 'El recuadro de abajo explica qué falló. Cópialo y envíalo con tu informe de error: no contiene contraseñas, claves, host ni nombre de usuario.',
     copy: 'Copiar error',
@@ -2082,6 +2083,18 @@ const es = {
     fingerprint: 'Huella',
     accept: 'Confiar y conectar',
     reject: 'Cancelar',
+    changed: {
+      title: (name: string) => `La clave de host de ${name} cambió`,
+      warn: 'La clave que acaba de presentar el servidor no coincide con la que guardó Davish. Puede que el servidor se haya reinstalado o cambiado su clave, pero también podría haber alguien en medio leyendo la conexión. Reemplázala solo si sabes por qué cambió y comparaste la huella nueva con la del propio servidor.',
+      check: 'En el servidor, esto muestra la huella real para comparar:',
+      host: 'Servidor',
+      remove: 'Se quitará del known_hosts de Davish',
+      add: 'Clave nueva que presentó el servidor',
+      type: (host: string) => `Escribe ${host} para confirmar`,
+      replace: 'Reemplazar clave y conectar',
+      loading: 'Leyendo las claves…',
+      none: 'Davish no guarda ninguna otra clave para este servidor.',
+    },
   },
   proxyConfirm: {
     title: (name: string) => `¿Ejecutar este comando para llegar a ${name}?`,
@@ -2090,6 +2103,7 @@ const es = {
     note: 'Davish vuelve a preguntar si el comando cambia.',
   },
   notifications: {
+    clearAll: 'Borrar todo',
     showDisk: 'Mostrar disco',
     title: 'Notificaciones',
     empty: 'No hay notificaciones',
@@ -2520,6 +2534,85 @@ const es = {
     copyFailed: (name: string) => `No se pudo copiar «${name}»`,
     openFolder: 'Abrir carpeta',
     route: (from: string, to: string) => `${from} → ${to}`,
+  },
+  sync: {
+    title: 'Cuenta de davish.app',
+    beta: 'Beta',
+    intro:
+      'Vincula este equipo a tu cuenta de davish.app. La sincronización de servidores, ajustes y comandos guardados, cifrada de extremo a extremo, llegará en próximos pasos de la beta. Sin cuenta, Davish funciona igual que antes y nada sale de este equipo.',
+    signIn: 'Iniciar sesión',
+    create: 'Crear cuenta',
+    waiting: 'Confirma este código en davish.app',
+    codeHint: 'Confírmalo solo si el navegador muestra este mismo código.',
+    openAgain: 'Abrir la página de nuevo',
+    signedInAs: (email: string) => `Sesión iniciada como ${email}`,
+    devices: (n: number) =>
+      n === 1 ? '1 dispositivo con sesión iniciada' : `${n} dispositivos con sesión iniciada`,
+    signOut: 'Cerrar sesión',
+    signOutHint:
+      'Al cerrar sesión se conservan todos los servidores, ajustes y comandos guardados de este equipo.',
+    noKeychain:
+      'Este equipo no tiene llavero, así que la sesión no se puede guardar: vuelve a iniciar sesión la próxima vez que abras Davish.',
+    keys: {
+      title: 'Sincronización cifrada',
+      noneIntro:
+        'Activa la sincronización para poner una frase de contraseña a la cuenta. Los datos se cifran en este equipo antes de salir; el servidor no puede leerlos.',
+      turnOn: 'Activar sincronización…',
+      passphrase: 'Frase de contraseña',
+      passphraseHint:
+        'Al menos 10 caracteres, distinta de tu contraseña de davish.app. Davish nunca la envía a ningún sitio.',
+      repeat: 'Repite la frase',
+      mismatch: 'Las dos frases no coinciden.',
+      create: 'Crear claves',
+      working: 'Trabajando…',
+      kitTitle: 'Kit de emergencia',
+      kitIntro:
+        'Se muestra una sola vez. Guárdalo en un lugar seguro fuera de este equipo: en papel o en un gestor de contraseñas.',
+      secretKey: 'Secret Key',
+      secretKeyHint: 'Necesaria junto con la frase para añadir un equipo nuevo.',
+      recoveryKey: 'Clave de recuperación',
+      recoveryKeyHint: 'Abre la cuenta si olvidas la frase.',
+      warning:
+        'Davish no puede recuperar tus datos si pierdes la frase y la clave de recuperación.',
+      copy: 'Copiar',
+      copied: 'Copiado',
+      save: 'Guardar en archivo…',
+      saveTitle: 'Guardar kit de emergencia',
+      saved: (path: string) => `Guardado: ${path}`,
+      confirm: 'He guardado el kit de emergencia en un lugar seguro',
+      done: 'Listo',
+      lockedIntro:
+        'La sincronización está activa en esta cuenta. Desbloquéala en este equipo con tu frase y la Secret Key del kit de emergencia.',
+      unlock: 'Desbloquear',
+      useRecovery: 'Usar la clave de recuperación',
+      usePassphrase: 'Usar la frase y la Secret Key',
+      unlocked: 'La sincronización está desbloqueada en este equipo.',
+      unlockedHint: 'Todavía no se sincroniza nada: llegará en próximos pasos de la beta.',
+      fileHead: 'Kit de emergencia de Davish',
+      fileMade: (date: string, email: string) => `Creado el ${date} para ${email}`,
+      fileKeep:
+        'Guarda este archivo en un lugar seguro, fuera de tu equipo. Quien tenga esta Secret Key y tu frase, o la clave de recuperación, puede abrir tus datos sincronizados.',
+      errors: {
+        passphrase_short: 'La frase necesita al menos 10 caracteres.',
+        passphrase_common: 'Esta frase es demasiado común. Elige una propia.',
+        keys_exist:
+          'La sincronización se activó desde otro equipo. Desbloquéala con el kit de emergencia.',
+        wrong_unlock: 'La frase, la Secret Key o la clave de recuperación no es correcta.',
+        key_typo: 'La clave no se escribió bien. Revisa cada carácter.',
+        key_changed:
+          'La clave de la cuenta es distinta de la que este equipo vio antes, así que Davish detuvo la sincronización. Compruébalo desde otro de tus equipos.',
+        new_epoch:
+          'La cuenta cambió de clave y esta versión de Davish aún no puede seguirla. Actualiza Davish.',
+      },
+    },
+    errors: {
+      denied: 'El inicio de sesión se rechazó en davish.app.',
+      expired: 'El código caducó. Vuelve a iniciar sesión.',
+      signed_out: 'Este equipo se desconectó de davish.app. Vuelve a iniciar sesión.',
+      network: 'No se pudo conectar con davish.app. Revisa la conexión y vuelve a intentarlo.',
+      bad_server: 'davish.app respondió algo inesperado, así que Davish se detuvo.',
+      rate_limited: 'Demasiados intentos. Espera un momento y vuelve a intentarlo.',
+    },
   },
   settings: {
     general: 'General',

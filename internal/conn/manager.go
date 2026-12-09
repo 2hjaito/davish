@@ -119,10 +119,13 @@ type Manager struct {
 	stop context.CancelFunc
 	wg   sync.WaitGroup
 
-	// mu guards conns and pending.
+	// mu guards conns, pending and changed.
 	mu      sync.Mutex
 	conns   map[string]*link
 	pending map[string]pendingKey
+	// changed holds the key a server showed when it no longer matched the
+	// pinned one, until the person replaces it or gives up.
+	changed map[string]pendingKey
 }
 
 // link is one server's connection and the goroutine supervising it.
@@ -160,6 +163,7 @@ func NewManager(servers ServerSource, secrets SecretSource, hostKeys *HostKeys, 
 		stop:     stop,
 		conns:    map[string]*link{},
 		pending:  map[string]pendingKey{},
+		changed:  map[string]pendingKey{},
 	}
 	if m.opts.DetectPlatform == nil {
 		m.opts.DetectPlatform = m.detectPlatform
@@ -547,6 +551,54 @@ func (m *Manager) TrustHostKey(id, fingerprint string) error {
 	return nil
 }
 
+// HostKeyChange is what the server showed when its key no longer matched,
+// and the keys Davish has pinned for it: the person compares them before
+// anything is replaced.
+type HostKeyChange struct {
+	ServerID    string      `json:"serverID"`
+	Host        string      `json:"host"`
+	KeyType     string      `json:"keyType"`
+	Fingerprint string      `json:"fingerprint"`
+	Old         []PinnedKey `json:"old"`
+}
+
+// HostKeyChange returns the refused key of server id with the pinned ones it
+// would replace. It only reads.
+func (m *Manager) HostKeyChange(id string) (HostKeyChange, error) {
+	m.mu.Lock()
+	p, ok := m.changed[id]
+	m.mu.Unlock()
+	if !ok {
+		return HostKeyChange{}, apperr.New(apperr.ConnHostKeyUnknown, "no changed host key to show; connect again")
+	}
+	old, err := m.hostKeys.Pinned(p.addr)
+	if err != nil {
+		return HostKeyChange{}, err
+	}
+	return HostKeyChange{
+		ServerID: id, Host: p.addr, KeyType: p.key.Type(), Fingerprint: Fingerprint(p.key), Old: old,
+	}, nil
+}
+
+// ReplaceHostKey removes the pinned keys the person was shown (old) and pins
+// the refused key, only if both still match what HostKeyChange returned.
+func (m *Manager) ReplaceHostKey(id, fingerprint string, old []string) error {
+	m.mu.Lock()
+	p, ok := m.changed[id]
+	m.mu.Unlock()
+	if !ok || Fingerprint(p.key) != fingerprint {
+		return apperr.New(apperr.ConnHostKeyUnknown, "no matching changed host key")
+	}
+	if err := m.hostKeys.Replace(p.addr, old, p.key); err != nil {
+		return err
+	}
+	m.mu.Lock()
+	delete(m.changed, id)
+	m.mu.Unlock()
+	m.log.Warn("host key replaced by the user", "server", id, "fingerprint", fingerprint)
+	return nil
+}
+
 // Close disconnects everything and waits for background work to stop.
 func (m *Manager) Close() {
 	m.stop()
@@ -881,6 +933,11 @@ func (m *Manager) handshakeError(id, addr string, res *hostKeyResult, err error)
 	switch {
 	case res.changed:
 		m.log.Warn("host key changed, refusing", "server", id)
+		if res.presented != nil {
+			m.mu.Lock()
+			m.changed[id] = pendingKey{addr: addr, key: res.presented}
+			m.mu.Unlock()
+		}
 		return apperr.New(apperr.ConnHostKeyChanged, "host key changed")
 	case res.unknown != nil:
 		m.mu.Lock()

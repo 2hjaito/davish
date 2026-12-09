@@ -14,6 +14,7 @@ import {docker} from '../models';
 import {appimport} from '../models';
 import {fleet} from '../models';
 import {git} from '../models';
+import {conn} from '../models';
 import {portable} from '../models';
 import {keybindings} from '../models';
 import {sshkeys} from '../models';
@@ -26,9 +27,9 @@ import {packages} from '../models';
 import {puttyimport} from '../models';
 import {sshconfig} from '../models';
 import {security} from '../models';
-import {conn} from '../models';
 import {svc} from '../models';
 import {shortcut} from '../models';
+import {sync} from '../models';
 import {transfer} from '../models';
 import {update} from '../models';
 
@@ -276,6 +277,8 @@ export function GitRun(arg1:string,arg2:string,arg3:string,arg4:string,arg5:stri
 
 export function GitStatus(arg1:string,arg2:string):Promise<git.Status>;
 
+export function HostKeyChange(arg1:string):Promise<conn.HostKeyChange>;
+
 export function ImportAnsibleHosts(arg1:string,arg2:Array<string>):Promise<Array<app.ServerView>>;
 
 export function ImportApply(arg1:string,arg2:string,arg3:string,arg4:string):Promise<portable.Plan>;
@@ -450,6 +453,8 @@ export function Relaunch():Promise<void>;
 
 export function ReorderServers(arg1:Array<string>):Promise<void>;
 
+export function ReplaceHostKey(arg1:string,arg2:string,arg3:Array<string>):Promise<void>;
+
 export function SSHConfigHosts():Promise<Array<sshconfig.Candidate>>;
 
 export function SaveServer(arg1:app.ServerInput):Promise<app.ServerView>;
@@ -499,6 +504,26 @@ export function SudoForgetAfter(arg1:number):Promise<void>;
 export function SudoSetPassword(arg1:string,arg2:string):Promise<void>;
 
 export function SudoState(arg1:string):Promise<string>;
+
+export function SyncCancelSignIn():Promise<void>;
+
+export function SyncKeysStatus():Promise<app.SyncKeysResult>;
+
+export function SyncRefresh():Promise<sync.Status>;
+
+export function SyncSaveKit(arg1:string,arg2:string):Promise<string>;
+
+export function SyncSetUp(arg1:string):Promise<app.SyncKeysResult>;
+
+export function SyncSignIn():Promise<sync.Status>;
+
+export function SyncSignOut():Promise<void>;
+
+export function SyncStatus():Promise<sync.Status>;
+
+export function SyncUnlock(arg1:string,arg2:string):Promise<app.SyncKeysResult>;
+
+export function SyncUnlockRecovery(arg1:string):Promise<app.SyncKeysResult>;
 
 export function TabbyConfigPath():Promise<string>;
 

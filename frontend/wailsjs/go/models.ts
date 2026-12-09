@@ -306,6 +306,40 @@ export namespace app {
 	        this.logTail = source["logTail"];
 	    }
 	}
+	export class SyncKeysResult {
+	    state?: string;
+	    kit?: sync.EmergencyKit;
+	    error?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new SyncKeysResult(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.state = source["state"];
+	        this.kit = this.convertValues(source["kit"], sync.EmergencyKit);
+	        this.error = source["error"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
 
 }
 
@@ -451,6 +485,59 @@ export namespace audit {
 }
 
 export namespace conn {
+	
+	export class PinnedKey {
+	    type: string;
+	    fingerprint: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new PinnedKey(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.type = source["type"];
+	        this.fingerprint = source["fingerprint"];
+	    }
+	}
+	export class HostKeyChange {
+	    serverID: string;
+	    host: string;
+	    keyType: string;
+	    fingerprint: string;
+	    old: PinnedKey[];
+	
+	    static createFrom(source: any = {}) {
+	        return new HostKeyChange(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.serverID = source["serverID"];
+	        this.host = source["host"];
+	        this.keyType = source["keyType"];
+	        this.fingerprint = source["fingerprint"];
+	        this.old = this.convertValues(source["old"], PinnedKey);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
 	
 	export class ProxyPlan {
 	    command: string;
@@ -4685,6 +4772,51 @@ export namespace svc {
 	        this.active = source["active"];
 	        this.sub = source["sub"];
 	        this.description = source["description"];
+	    }
+	}
+
+}
+
+export namespace sync {
+	
+	export class EmergencyKit {
+	    secretKey: string;
+	    recoveryKey: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new EmergencyKit(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.secretKey = source["secretKey"];
+	        this.recoveryKey = source["recoveryKey"];
+	    }
+	}
+	export class Status {
+	    state: string;
+	    userCode?: string;
+	    verifyUrl?: string;
+	    email?: string;
+	    name?: string;
+	    devices?: number;
+	    error?: string;
+	    noKeychain?: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new Status(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.state = source["state"];
+	        this.userCode = source["userCode"];
+	        this.verifyUrl = source["verifyUrl"];
+	        this.email = source["email"];
+	        this.name = source["name"];
+	        this.devices = source["devices"];
+	        this.error = source["error"];
+	        this.noKeychain = source["noKeychain"];
 	    }
 	}
 
