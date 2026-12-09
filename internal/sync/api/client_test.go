@@ -200,11 +200,11 @@ func TestRefreshRotatesAndReuseRevokes(t *testing.T) {
 	// The spent token again: a copy exists somewhere, so the device is out.
 	_, err = c.Refresh(ctx, first.RefreshToken)
 	wantCode(t, err, api.ErrDeviceRevoked)
-	// Its tokens are gone: the device must sign in again.
+	// Every token it holds now says so: the device must sign in again.
 	_, err = c.Refresh(ctx, second.RefreshToken)
-	wantCode(t, err, api.ErrInvalidToken)
+	wantCode(t, err, api.ErrDeviceRevoked)
 	_, err = c.Account(ctx, second.AccessToken)
-	wantCode(t, err, api.ErrInvalidToken)
+	wantCode(t, err, api.ErrDeviceRevoked)
 	if !api.IsAuth(err) {
 		t.Fatal("a revoked device is an auth error")
 	}
@@ -249,7 +249,7 @@ func TestAccountDevicesAndRevoke(t *testing.T) {
 		t.Fatal(err)
 	}
 	_, err = c.Keys(ctx, other.AccessToken)
-	wantCode(t, err, api.ErrInvalidToken)
+	wantCode(t, err, api.ErrDeviceRevoked)
 
 	err = c.RevokeDevice(ctx, tok.AccessToken, "9d1f6c2a-6b1e-4c3d-9e4f-0a1b2c3d4e5f")
 	wantCode(t, err, api.ErrNotFound)

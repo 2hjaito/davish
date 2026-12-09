@@ -138,10 +138,9 @@ func TestRealAPIRoundTrip(t *testing.T) {
 	if err := c.RevokeDevice(ctx, next.AccessToken, next.DeviceID); err != nil {
 		t.Fatalf("sign out: %v", err)
 	}
-	// davish-api deletes the tokens on sign-out, so this is invalid_token
-	// (spec 7 says device_revoked; either one means "sign in again").
-	if _, err := c.Keys(ctx, next.AccessToken); !errors.Is(err, api.ErrInvalidToken) {
-		t.Fatalf("after sign out = %v, want invalid_token", err)
+	// A revoked device's token answers device_revoked (spec 4.4, 7).
+	if _, err := c.Keys(ctx, next.AccessToken); !errors.Is(err, api.ErrDeviceRevoked) {
+		t.Fatalf("after sign out = %v, want device_revoked", err)
 	}
 }
 
