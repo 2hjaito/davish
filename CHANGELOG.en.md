@@ -14,6 +14,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ### Fixed
 - **Terminal printed `__davish_mark: command not found` after every command**: after Deploy in the Git app or a script shortcut, every command typed next in that tab printed this line. The Terminal prompt and Deploy's progress marks used the same function name, and Deploy removed it when done. Tabs opened after the update are fine; in a tab that shows it, open a new tab or type `trap - DEBUG`.
+- **Replace a changed host key from the app** (#447, thanks @tian2992): when a server's host key changes, Davish still refuses to connect, but the error now has **View the new key…**, which shows the fingerprints of the old keys it would remove from Davish's own known_hosts, the new key the server presented, the command to compare it on the server, and replaces only after you type the host name. Before, you had to edit `~/.config/davish/known_hosts` by hand; removing the key from `~/.ssh/known_hosts` did nothing for Davish. `@revoked` lines and other hosts' keys are never touched.
 
 ## [1.16.0] - 2026-12-08
 

@@ -2026,6 +2026,7 @@ const ko = {
     confirmDeleteButton: '삭제',
   },
   connError: {
+    viewNewKey: '새 키 보기…',
     title: (name: string) => `“${name}” 서버에 연결하지 못했습니다`,
     hint: '아래 상자에 문제 내용이 있습니다. 복사해서 버그 보고와 함께 보내세요. 비밀번호, 키, 호스트, 사용자 이름은 들어 있지 않습니다.',
     copy: '오류 복사',
@@ -2046,6 +2047,18 @@ const ko = {
     fingerprint: '지문',
     accept: '신뢰하고 연결',
     reject: '취소',
+    changed: {
+      title: (name: string) => `${name}의 호스트 키가 바뀌었습니다`,
+      warn: '서버가 방금 보낸 키가 Davish에 저장된 키와 다릅니다. 서버를 다시 설치했거나 키를 바꿨을 수도 있지만, 누군가 중간에서 연결을 엿보고 있을 수도 있습니다. 키가 바뀐 이유를 알고, 새 지문을 서버에 있는 지문과 직접 비교한 경우에만 교체하세요.',
+      check: '서버에서 이 명령은 비교할 실제 지문을 출력합니다:',
+      host: '서버',
+      remove: 'Davish의 known_hosts에서 삭제됨',
+      add: '서버가 보낸 새 키',
+      type: (host: string) => `확인하려면 ${host}을(를) 입력하세요`,
+      replace: '키 교체 후 연결',
+      loading: '키를 읽는 중…',
+      none: 'Davish에 이 서버의 다른 키가 저장되어 있지 않습니다.',
+    },
   },
   proxyConfirm: {
     title: (name: string) => `${name}에 연결하기 위해 이 명령을 실행할까요?`,

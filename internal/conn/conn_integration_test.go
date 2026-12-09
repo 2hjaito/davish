@@ -213,6 +213,45 @@ func TestHostKeyChangedIsRefused(t *testing.T) {
 	}
 }
 
+func TestHostKeyChangedThenReplaced(t *testing.T) {
+	e := setup(t, testServer(), conn.Options{})
+	pub, _, _ := ed25519.GenerateKey(rand.Reader)
+	old, _ := ssh.NewPublicKey(pub)
+	pin(t, e.hostKeys, old)
+	ctx := context.Background()
+
+	if _, err := e.m.HostKeyChange(e.id); err == nil {
+		t.Fatal("a change was offered before the server showed one")
+	}
+	if err := e.m.Connect(ctx, e.id); code(err) != apperr.ConnHostKeyChanged {
+		t.Fatalf("err = %v; want CONN_HOSTKEY_CHANGED", err)
+	}
+	ch, err := e.m.HostKeyChange(e.id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	real := conn.Fingerprint(testsshd.HostKey(t))
+	if ch.Fingerprint != real || len(ch.Old) != 1 || ch.Old[0].Fingerprint != conn.Fingerprint(old) {
+		t.Fatalf("change = %+v", ch)
+	}
+
+	if err := e.m.ReplaceHostKey(e.id, "SHA256:forged", []string{ch.Old[0].Fingerprint}); err == nil {
+		t.Fatal("replaced with a fingerprint the server never showed")
+	}
+	if err := e.m.ReplaceHostKey(e.id, real, nil); code(err) != apperr.FSStale {
+		t.Fatalf("replace without the old keys shown = %v; want FS_STALE", err)
+	}
+	if err := e.m.ReplaceHostKey(e.id, real, []string{ch.Old[0].Fingerprint}); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.m.Connect(ctx, e.id); err != nil {
+		t.Fatalf("connect after replacing: %v", err)
+	}
+	if got := run(t, e.m, e.id, "whoami"); got != testsshd.User {
+		t.Errorf("whoami = %q", got)
+	}
+}
+
 func TestWrongKeyFailsAuth(t *testing.T) {
 	_, priv, _ := ed25519.GenerateKey(rand.Reader)
 	block, _ := ssh.MarshalPrivateKey(priv, "")

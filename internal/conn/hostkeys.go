@@ -3,6 +3,9 @@ package conn
 import (
 	"bufio"
 	"bytes"
+	"crypto/hmac"
+	"crypto/sha1" //nolint:gosec // OpenSSH's hashed host names are HMAC-SHA1
+	"encoding/base64"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -10,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"sync"
 
 	"golang.org/x/crypto/ssh"
@@ -37,6 +41,9 @@ func NewHostKeys(path string) *HostKeys {
 type hostKeyResult struct {
 	unknown ssh.PublicKey // set when the host is not in the file
 	changed bool          // set when the host is known with a different key
+	// presented is the key the server showed when it changed, so the person
+	// can compare it before replacing the old one.
+	presented ssh.PublicKey
 }
 
 // callback checks the presented key against the file. An unknown host and a
@@ -58,7 +65,7 @@ func (h *HostKeys) callback(res *hostKeyResult) (ssh.HostKeyCallback, error) {
 			res.unknown = key
 			return errHostKeyUnknown
 		case errors.As(err, &ke):
-			res.changed = true
+			res.changed, res.presented = true, key
 			return errHostKeyChanged
 		}
 		return err
@@ -139,4 +146,149 @@ func (h *HostKeys) ensureFile() error {
 // Fingerprint is the SHA256 fingerprint shown to the user, as ssh-keygen -l.
 func Fingerprint(key ssh.PublicKey) string {
 	return ssh.FingerprintSHA256(key)
+}
+
+// PinnedKey is one key Davish's known_hosts holds for a host.
+type PinnedKey struct {
+	Type        string `json:"type"`
+	Fingerprint string `json:"fingerprint"`
+}
+
+// entryFor reports whether the parsed line pins a key for addr (already
+// normalized) and is one Replace may change. Lines with a marker
+// (@revoked, @cert-authority) are never touched: a revocation must outlive
+// any replacement.
+func entryFor(marker string, hosts []string, addr string) (match bool, others []string) {
+	if marker != "" {
+		return false, nil
+	}
+	for _, h := range hosts {
+		if h == addr || hashedMatch(h, addr) {
+			match = true
+			continue
+		}
+		others = append(others, h)
+	}
+	return match, others
+}
+
+// hashedMatch checks a hashed host name ("|1|salt|hash", HashKnownHosts).
+func hashedMatch(pattern, addr string) bool {
+	parts := strings.Split(pattern, "|")
+	if len(parts) != 4 || parts[0] != "" || parts[1] != "1" {
+		return false
+	}
+	salt, err1 := base64.StdEncoding.DecodeString(parts[2])
+	want, err2 := base64.StdEncoding.DecodeString(parts[3])
+	if err1 != nil || err2 != nil {
+		return false
+	}
+	mac := hmac.New(sha1.New, salt)
+	mac.Write([]byte(addr))
+	return hmac.Equal(mac.Sum(nil), want)
+}
+
+// Pinned lists the keys pinned for addr (host:port), the exact entries
+// Replace would remove. It only reads.
+func (h *HostKeys) Pinned(addr string) ([]PinnedKey, error) {
+	data, err := os.ReadFile(h.path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, apperr.Wrap(apperr.Internal, "cannot read Davish's known_hosts", fmt.Errorf("read known_hosts: %w", err))
+	}
+	want := knownhosts.Normalize(addr)
+	var out []PinnedKey
+	for _, line := range strings.SplitAfter(string(data), "\n") {
+		marker, hosts, key, _, _, err := ssh.ParseKnownHosts([]byte(line))
+		if err != nil {
+			continue
+		}
+		if ok, _ := entryFor(marker, hosts, want); ok {
+			out = append(out, PinnedKey{Type: key.Type(), Fingerprint: Fingerprint(key)})
+		}
+	}
+	return out, nil
+}
+
+// Replace removes the keys pinned for addr and pins key instead. shown is the
+// list of fingerprints the person saw as "will be removed"; if the file holds
+// anything else for addr now, nothing is written (FS_STALE). Other hosts'
+// lines stay byte for byte; a line naming addr among other hosts loses only
+// addr. The file is replaced atomically.
+func (h *HostKeys) Replace(addr string, shown []string, key ssh.PublicKey) error {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	data, err := os.ReadFile(h.path)
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return apperr.Wrap(apperr.Internal, "cannot read Davish's known_hosts", fmt.Errorf("read known_hosts: %w", err))
+	}
+	want := knownhosts.Normalize(addr)
+	var b strings.Builder
+	var removed []string
+	for _, line := range strings.SplitAfter(string(data), "\n") {
+		marker, hosts, old, _, _, perr := ssh.ParseKnownHosts([]byte(line))
+		match, others := false, []string(nil)
+		if perr == nil {
+			match, others = entryFor(marker, hosts, want)
+		}
+		if !match {
+			b.WriteString(line)
+			continue
+		}
+		removed = append(removed, Fingerprint(old))
+		if len(others) > 0 {
+			b.WriteString(knownhosts.Line(others, old) + "\n")
+		}
+	}
+	if !sameSet(removed, shown) {
+		return apperr.New(apperr.FSStale, "the saved host keys changed since they were shown")
+	}
+	out := b.String()
+	if out != "" && !strings.HasSuffix(out, "\n") {
+		out += "\n"
+	}
+	out += knownhosts.Line([]string{want}, key) + "\n"
+	return writeAtomic(h.path, []byte(out))
+}
+
+func sameSet(a, b []string) bool {
+	a, b = slices.Clone(a), slices.Clone(b)
+	slices.Sort(a)
+	slices.Sort(b)
+	return slices.Equal(slices.Compact(a), slices.Compact(b)) && len(a) > 0
+}
+
+// writeAtomic writes data next to path, then renames it over path, so a crash
+// never leaves a half-written known_hosts.
+func writeAtomic(path string, data []byte) error {
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return fmt.Errorf("create config dir: %w", err)
+	}
+	f, err := os.CreateTemp(filepath.Dir(path), ".known_hosts-*")
+	if err != nil {
+		return fmt.Errorf("write known_hosts: %w", err)
+	}
+	tmp := f.Name()
+	defer os.Remove(tmp) //nolint:errcheck // gone after the rename
+	if err := f.Chmod(0o600); err != nil {
+		f.Close() //nolint:errcheck,gosec // already failing
+		return fmt.Errorf("write known_hosts: %w", err)
+	}
+	if _, err := f.Write(data); err != nil {
+		f.Close() //nolint:errcheck,gosec // already failing
+		return fmt.Errorf("write known_hosts: %w", err)
+	}
+	if err := f.Sync(); err != nil {
+		f.Close() //nolint:errcheck,gosec // already failing
+		return fmt.Errorf("write known_hosts: %w", err)
+	}
+	if err := f.Close(); err != nil {
+		return fmt.Errorf("write known_hosts: %w", err)
+	}
+	if err := os.Rename(tmp, path); err != nil {
+		return fmt.Errorf("write known_hosts: %w", err)
+	}
+	return nil
 }
