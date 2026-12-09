@@ -13,6 +13,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Nút gọn trong app Git**: các nút của panel chi tiết và thanh công cụ là nút viền mảnh, thấp hơn; Fetch và Pull chung một cụm, Pull hiện số commit đang chậm so với remote; Cài dependency chuyển vào menu ⋯ cạnh Deploy; thanh công cụ có cụm Thêm thư mục | Clone | ⋯ kèm chữ thay vì chỉ có icon.
 
 ### Sửa
+- **Tên icon trên desktop khó đọc trên ảnh nền tối**: menu bar đã tự đổi chữ trắng trên ảnh tối, nhưng tên các icon trên desktop vẫn giữ màu theo theme nên chữ đen trên nền tối. Giờ tên icon theo độ sáng của cả bức ảnh: chữ sáng kèm bóng mờ trên ảnh tối, chữ tối kèm viền sáng trên ảnh sáng.
 - **Terminal báo `__davish_mark: command not found` sau mỗi lệnh**: sau khi bấm Deploy trong app Git hoặc chạy một lối tắt script, mọi lệnh gõ tiếp trong tab đó in ra dòng lỗi này. Nguyên nhân là prompt của Terminal và dấu tiến độ của Deploy dùng chung một tên hàm, và Deploy xóa hàm đó khi chạy xong. Tab mở sau khi cập nhật không còn lỗi; tab đang lỗi thì mở tab mới, hoặc gõ `trap - DEBUG`.
 - **Thay host key đã đổi ngay trong app** (#447, cảm ơn @tian2992): khi host key của server đổi, Davish vẫn từ chối kết nối, nhưng hộp lỗi giờ có nút **Xem key mới…**: nó cho thấy vân tay key cũ sẽ bị xóa khỏi known_hosts riêng của Davish, vân tay key mới server đưa ra, lệnh để so trên server, và chỉ thay khi bạn gõ đúng tên host. Trước đây phải tự sửa `~/.config/davish/known_hosts`; xóa key trong `~/.ssh/known_hosts` không có tác dụng với Davish. Dòng `@revoked` và key của host khác không bao giờ bị đụng.
 
