@@ -2067,6 +2067,7 @@ const ko = {
     note: '명령이 바뀌면 다시 확인합니다.',
   },
   notifications: {
+    clearAll: '모두 지우기',
     showDisk: '디스크 보기',
     title: '알림',
     empty: '알림이 없습니다',

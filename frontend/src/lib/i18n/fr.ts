@@ -2125,6 +2125,7 @@ const fr = {
     note: 'Davish redemande si la commande change.',
   },
   notifications: {
+    clearAll: 'Tout effacer',
     showDisk: 'Afficher le disque',
     title: 'Notifications',
     empty: 'Aucune notification',

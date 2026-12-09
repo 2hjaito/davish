@@ -2063,6 +2063,7 @@ const en = {
     note: 'Davish asks again if the command changes.',
   },
   notifications: {
+    clearAll: 'Clear all',
     showDisk: 'Show disk',
     title: 'Notifications',
     empty: 'No notifications',

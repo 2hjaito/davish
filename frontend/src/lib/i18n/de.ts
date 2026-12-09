@@ -2125,6 +2125,7 @@ const de = {
     note: 'Davish fragt erneut, wenn sich der Befehl ändert.',
   },
   notifications: {
+    clearAll: 'Alle löschen',
     showDisk: 'Datenträger anzeigen',
     title: 'Benachrichtigungen',
     empty: 'Keine Benachrichtigungen',

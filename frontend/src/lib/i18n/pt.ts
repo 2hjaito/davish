@@ -2111,6 +2111,7 @@ const pt = {
     note: 'O Davish pergunta de novo se o comando mudar.',
   },
   notifications: {
+    clearAll: 'Limpar tudo',
     showDisk: 'Mostrar disco',
     title: 'Notificações',
     empty: 'Nenhuma notificação',

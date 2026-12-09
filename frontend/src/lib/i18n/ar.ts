@@ -2070,6 +2070,7 @@ const ar = {
     note: 'يطلب Davish التأكيد مجددًا إذا تغيّر الأمر.',
   },
   notifications: {
+    clearAll: 'مسح الكل',
     showDisk: 'عرض القرص',
     title: 'الإشعارات',
     empty: 'لا توجد إشعارات',
