@@ -25,7 +25,14 @@
     width={300}
     align="end"
   >
-    <div class="header">{t.notifications.title}</div>
+    <div class="header">
+      <span>{t.notifications.title}</span>
+      {#if notifications.list.length > 1}
+        <button class="clear" onclick={() => notifications.clear()}
+          >{t.notifications.clearAll}</button
+        >
+      {/if}
+    </div>
     {#each notifications.list as n (n.id)}
       <div class="item">
         <span class="icon {n.level}"><Icon name={levelIcon(n.level)} size={14} /></span>
@@ -72,12 +79,31 @@
   }
 
   .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
     padding: 6px 10px 4px;
     font-size: var(--text-xs);
     font-weight: 600;
     color: var(--fg-muted);
     letter-spacing: 0.04em;
     text-transform: uppercase;
+  }
+
+  .clear {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
+  .clear:hover {
+    text-decoration: underline;
   }
 
   .item {

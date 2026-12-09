@@ -6,6 +6,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ### Added
 - **Comments on davish.app**: every blog post, changelog release and docs page now has comments, with a Davish account. Anyone can read them; to write one, sign in, confirm your e-mail address and choose a username on your account page. A comment shows your username, name and picture, never your e-mail address. Reply one level deep, edit and delete your own, report someone else's (three reports from different accounts hide it). The account server now also keeps each comment's text, page and times; deleting the account deletes the text of your comments, and the data export on the account page lists them ([Privacy](https://davish.app/privacy/)).
+- **Clear all notifications** (#440, thanks @tian2992): the notifications menu in the menu bar has **Clear all** when it holds two or more, which empties the list and the banners in the corner. It only clears Davish's notifications; nothing changes on a server.
 
 ### Changed
 - **Drag the sidebar's edge in Git, Services, Docker and the apps with the same layout**: drag the line between the sidebar and the list to make the sidebar as wide as 420px or as narrow as 150px (← → when the line has focus); each app keeps its own width, and a double click puts it back. The search sits in the middle of the toolbar and is wider, and the blue line shown on hover is lighter.

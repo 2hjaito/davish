@@ -150,6 +150,14 @@ class Notifications {
     this.hideBanner(id)
   }
 
+  /** Empties the list and the banners at once (#440). Nothing on a server changes. */
+  clear() {
+    for (const timer of this.#timers.values()) clearTimeout(timer)
+    this.#timers.clear()
+    this.list = []
+    this.bannerIds = []
+  }
+
   /** Takes the banner away; the notification stays in the list. */
   hideBanner(id: string) {
     clearTimeout(this.#timers.get(id))
