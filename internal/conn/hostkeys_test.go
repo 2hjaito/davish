@@ -9,6 +9,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -145,7 +146,8 @@ func TestReplaceKeepsEverythingElse(t *testing.T) {
 	if err := check("srv.example:22", fakeAddr{}, f.revoked); !errors.As(err, &ke) {
 		t.Errorf("revoked key no longer revoked: %v", err)
 	}
-	if info, err := os.Stat(f.path); err != nil || info.Mode().Perm() != 0o600 {
+	// Windows has no Unix modes (access follows the folder's ACL).
+	if info, err := os.Stat(f.path); err != nil || (runtime.GOOS != "windows" && info.Mode().Perm() != 0o600) {
 		t.Errorf("mode = %v, %v; want 0600", info.Mode(), err)
 	}
 	if left, _ := filepath.Glob(filepath.Join(filepath.Dir(f.path), ".known_hosts-*")); len(left) != 0 {
