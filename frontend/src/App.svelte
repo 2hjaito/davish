@@ -30,11 +30,15 @@
     const mode = wallpaperMode(knobs, wallpaperImage.has)
     root.dataset.perfWallpaper = mode
     // Over a picture the menu bar follows the picture, not the theme: light
-    // text for a dark one, dark text for a bright one (tokens.css).
-    const luma = wallpaperImage.luma
-    if (mode === 'image' && luma !== null)
-      root.dataset.barTone = toneOf(luma, settings.wallpaperDim)
-    else delete root.dataset.barTone
+    // text for a dark one, dark text for a bright one (tokens.css). The
+    // desktop icons' labels do the same from the whole picture's brightness.
+    for (const [key, luma] of [
+      ['barTone', wallpaperImage.luma],
+      ['deskTone', wallpaperImage.deskLuma],
+    ] as const) {
+      if (mode === 'image' && luma !== null) root.dataset[key] = toneOf(luma, settings.wallpaperDim)
+      else delete root.dataset[key]
+    }
     root.dataset.reduceMotion = String(!knobs.motion)
     const accent = settings.wallpaperAccent
     root.style.setProperty('--wallpaper-accent', accent)

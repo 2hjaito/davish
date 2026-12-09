@@ -43,26 +43,38 @@ export function toneOf(luma: number, dim = 0): Tone {
   return shown < TONE_THRESHOLD ? 'dark' : 'light'
 }
 
+/** How bright a picture is where it shows: behind the menu bar and overall. */
+export interface PictureLuma {
+  /** The top strip the menu bar covers. */
+  bar: number
+  /** The whole picture, behind the desktop icons' labels. */
+  desk: number
+}
+
 /**
- * The mean luminance of the top strip of a picture, read from a 64 px copy
- * of that strip: nothing is kept and it costs nothing after the one read.
- * Null where the picture cannot be read.
+ * The mean luminance of the top strip of a picture and of the whole picture,
+ * each read from a small copy (64 px wide): nothing is kept and it costs
+ * nothing after the one read. Null where the picture cannot be read.
  */
-export async function sampleBarLuminance(dataURL: string): Promise<number | null> {
+export async function samplePictureLuma(dataURL: string): Promise<PictureLuma | null> {
   try {
     const img = new Image()
     img.src = dataURL
     await img.decode()
     if (!img.naturalWidth || !img.naturalHeight) return null
-    const w = 64
-    const h = 6
     const c = document.createElement('canvas')
-    c.width = w
-    c.height = h
     const g = c.getContext('2d', { willReadFrequently: true })
     if (!g) return null
-    g.drawImage(img, 0, 0, img.naturalWidth, img.naturalHeight * BAR_STRIP, 0, 0, w, h)
-    return meanLuminance(g.getImageData(0, 0, w, h).data)
+    const read = (sh: number, w: number, h: number) => {
+      c.width = w
+      c.height = h
+      g.drawImage(img, 0, 0, img.naturalWidth, sh, 0, 0, w, h)
+      return meanLuminance(g.getImageData(0, 0, w, h).data)
+    }
+    return {
+      bar: read(img.naturalHeight * BAR_STRIP, 64, 6),
+      desk: read(img.naturalHeight, 64, 36),
+    }
   } catch {
     return null
   }

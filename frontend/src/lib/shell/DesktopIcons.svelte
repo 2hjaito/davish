@@ -407,6 +407,25 @@
     text-align: center;
   }
 
+  /*
+   * Over a picture the label follows the picture, not the theme, as the menu
+   * bar does: light text on a dark picture, dark text on a bright one, each
+   * with a soft halo so a busy patch under one icon stays legible.
+   */
+  :global(:root[data-desk-tone='dark']) .name {
+    color: #f4f6fa;
+    text-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.7),
+      0 0 6px rgba(0, 0, 0, 0.45);
+  }
+
+  :global(:root[data-desk-tone='light']) .name {
+    color: #15161a;
+    text-shadow:
+      0 0 2px rgba(255, 255, 255, 0.8),
+      0 0 6px rgba(255, 255, 255, 0.5);
+  }
+
   .stop {
     position: absolute;
     top: 0;
