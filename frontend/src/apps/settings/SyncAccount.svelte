@@ -15,6 +15,7 @@
     type SyncStatus,
   } from '../../lib/api/sync'
   import { t } from '../../lib/i18n'
+  import SyncKeys from './SyncKeys.svelte'
 
   let { initial }: { initial: SyncStatus } = $props()
 
@@ -113,7 +114,10 @@
     <div class="row"><small class="warn" role="alert">{failure || errorText}</small></div>
   {/if}
 </div>
-{#if status.state === 'signed-in'}<p class="intro">{t.sync.signOutHint}</p>{/if}
+{#if status.state === 'signed-in'}
+  <p class="intro">{t.sync.signOutHint}</p>
+  <SyncKeys email={status.email} />
+{/if}
 
 <style>
   h3 {

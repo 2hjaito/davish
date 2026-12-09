@@ -2583,6 +2583,59 @@ const de = {
       'Beim Abmelden bleiben alle Server, Einstellungen und gespeicherten Befehle auf diesem Computer erhalten.',
     noKeychain:
       'Dieser Computer hat keinen Schlüsselbund, daher kann die Anmeldung nicht gespeichert werden: Melde dich beim nächsten Start von Davish erneut an.',
+    keys: {
+      title: 'Verschlüsselte Synchronisierung',
+      noneIntro:
+        'Schalte die Synchronisierung ein, um eine Passphrase für das Konto festzulegen. Daten werden auf diesem Computer verschlüsselt, bevor sie ihn verlassen; der Server kann sie nicht lesen.',
+      turnOn: 'Synchronisierung einschalten…',
+      passphrase: 'Passphrase',
+      passphraseHint:
+        'Mindestens 10 Zeichen, nicht dein Anmeldepasswort von davish.app. Davish sendet die Passphrase nie irgendwohin.',
+      repeat: 'Passphrase wiederholen',
+      mismatch: 'Die beiden Passphrasen stimmen nicht überein.',
+      create: 'Schlüssel erstellen',
+      working: 'Wird ausgeführt…',
+      kitTitle: 'Notfall-Kit',
+      kitIntro:
+        'Wird nur einmal angezeigt. Bewahre es sicher und nicht auf diesem Computer auf: auf Papier oder in einem Passwortmanager.',
+      secretKey: 'Secret Key',
+      secretKeyHint:
+        'Wird zusammen mit der Passphrase gebraucht, um einen neuen Computer hinzuzufügen.',
+      recoveryKey: 'Wiederherstellungsschlüssel',
+      recoveryKeyHint: 'Öffnet das Konto, wenn du die Passphrase vergisst.',
+      warning:
+        'Davish kann deine Daten nicht wiederherstellen, wenn du die Passphrase und den Wiederherstellungsschlüssel verlierst.',
+      copy: 'Kopieren',
+      copied: 'Kopiert',
+      save: 'In Datei speichern…',
+      saveTitle: 'Notfall-Kit speichern',
+      saved: (path: string) => `Gespeichert: ${path}`,
+      confirm: 'Ich habe das Notfall-Kit sicher aufbewahrt',
+      done: 'Fertig',
+      lockedIntro:
+        'Für dieses Konto ist die Synchronisierung eingeschaltet. Entsperre sie auf diesem Computer mit deiner Passphrase und dem Secret Key aus dem Notfall-Kit.',
+      unlock: 'Entsperren',
+      useRecovery: 'Wiederherstellungsschlüssel verwenden',
+      usePassphrase: 'Passphrase und Secret Key verwenden',
+      unlocked: 'Die Synchronisierung ist auf diesem Computer entsperrt.',
+      unlockedHint: 'Noch wird nichts synchronisiert: Das kommt in späteren Schritten der Beta.',
+      fileHead: 'Davish Notfall-Kit',
+      fileMade: (date: string, email: string) => `Erstellt am ${date} für ${email}`,
+      fileKeep:
+        'Bewahre diese Datei sicher und nicht auf deinem Computer auf. Wer diesen Secret Key und deine Passphrase oder den Wiederherstellungsschlüssel hat, kann deine synchronisierten Daten öffnen.',
+      errors: {
+        passphrase_short: 'Die Passphrase braucht mindestens 10 Zeichen.',
+        passphrase_common: 'Diese Passphrase ist zu verbreitet. Wähle einen eigenen Satz.',
+        keys_exist:
+          'Die Synchronisierung wurde auf einem anderen Computer eingeschaltet. Entsperre sie mit dem Notfall-Kit.',
+        wrong_unlock: 'Passphrase, Secret Key oder Wiederherstellungsschlüssel ist falsch.',
+        key_typo: 'Der Schlüssel wurde nicht richtig eingegeben. Prüfe jedes Zeichen.',
+        key_changed:
+          'Der Schlüssel des Kontos weicht von dem ab, den dieser Computer zuvor gesehen hat, daher hat Davish die Synchronisierung angehalten. Prüfe es von einem anderen deiner Computer aus.',
+        new_epoch:
+          'Das Konto hat einen neuen Schlüssel, dem diese Davish-Version noch nicht folgen kann. Aktualisiere Davish.',
+      },
+    },
     errors: {
       denied: 'Die Anmeldung wurde auf davish.app abgelehnt.',
       expired: 'Der Code ist abgelaufen. Melde dich erneut an.',

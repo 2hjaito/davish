@@ -2556,6 +2556,58 @@ const pt = {
       'Sair mantém todos os servidores, configurações e comandos salvos neste computador.',
     noKeychain:
       'Este computador não tem chaveiro, então o login não pode ser mantido: entre de novo na próxima vez que abrir o Davish.',
+    keys: {
+      title: 'Sincronização criptografada',
+      noneIntro:
+        'Ative a sincronização para definir uma frase-senha para a conta. Os dados são criptografados neste computador antes de sair; o servidor não consegue lê-los.',
+      turnOn: 'Ativar sincronização…',
+      passphrase: 'Frase-senha',
+      passphraseHint:
+        'Pelo menos 10 caracteres, diferente da sua senha do davish.app. O Davish nunca envia a frase-senha para lugar nenhum.',
+      repeat: 'Repita a frase-senha',
+      mismatch: 'As duas frases-senha são diferentes.',
+      create: 'Criar chaves',
+      working: 'Trabalhando…',
+      kitTitle: 'Kit de emergência',
+      kitIntro:
+        'Mostrado só uma vez. Guarde em um lugar seguro, fora deste computador: em papel ou em um gerenciador de senhas.',
+      secretKey: 'Secret Key',
+      secretKeyHint: 'Necessária junto com a frase-senha para adicionar um computador novo.',
+      recoveryKey: 'Chave de recuperação',
+      recoveryKeyHint: 'Abre a conta se você esquecer a frase-senha.',
+      warning:
+        'O Davish não consegue recuperar seus dados se você perder a frase-senha e a chave de recuperação.',
+      copy: 'Copiar',
+      copied: 'Copiado',
+      save: 'Salvar em arquivo…',
+      saveTitle: 'Salvar kit de emergência',
+      saved: (path: string) => `Salvo: ${path}`,
+      confirm: 'Guardei o kit de emergência em um lugar seguro',
+      done: 'Pronto',
+      lockedIntro:
+        'A sincronização está ativa nesta conta. Desbloqueie neste computador com sua frase-senha e a Secret Key do kit de emergência.',
+      unlock: 'Desbloquear',
+      useRecovery: 'Usar a chave de recuperação',
+      usePassphrase: 'Usar a frase-senha e a Secret Key',
+      unlocked: 'A sincronização está desbloqueada neste computador.',
+      unlockedHint: 'Nada é sincronizado ainda: isso chega nas próximas etapas da beta.',
+      fileHead: 'Kit de emergência do Davish',
+      fileMade: (date: string, email: string) => `Criado em ${date} para ${email}`,
+      fileKeep:
+        'Guarde este arquivo em um lugar seguro, fora do seu computador. Quem tiver esta Secret Key e sua frase-senha, ou a chave de recuperação, pode abrir seus dados sincronizados.',
+      errors: {
+        passphrase_short: 'A frase-senha precisa de pelo menos 10 caracteres.',
+        passphrase_common: 'Esta frase-senha é comum demais. Escolha uma frase sua.',
+        keys_exist:
+          'A sincronização foi ativada em outro computador. Desbloqueie com o kit de emergência.',
+        wrong_unlock: 'A frase-senha, a Secret Key ou a chave de recuperação está errada.',
+        key_typo: 'A chave não foi digitada corretamente. Confira cada caractere.',
+        key_changed:
+          'A chave da conta é diferente da que este computador viu antes, então o Davish parou a sincronização. Verifique em outro computador seu.',
+        new_epoch:
+          'A conta trocou de chave e esta versão do Davish ainda não consegue acompanhar. Atualize o Davish.',
+      },
+    },
     errors: {
       denied: 'O login foi recusado em davish.app.',
       expired: 'O código expirou. Entre de novo.',

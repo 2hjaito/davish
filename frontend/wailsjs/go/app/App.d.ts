@@ -507,13 +507,23 @@ export function SudoState(arg1:string):Promise<string>;
 
 export function SyncCancelSignIn():Promise<void>;
 
+export function SyncKeysStatus():Promise<app.SyncKeysResult>;
+
 export function SyncRefresh():Promise<sync.Status>;
+
+export function SyncSaveKit(arg1:string,arg2:string):Promise<string>;
+
+export function SyncSetUp(arg1:string):Promise<app.SyncKeysResult>;
 
 export function SyncSignIn():Promise<sync.Status>;
 
 export function SyncSignOut():Promise<void>;
 
 export function SyncStatus():Promise<sync.Status>;
+
+export function SyncUnlock(arg1:string,arg2:string):Promise<app.SyncKeysResult>;
+
+export function SyncUnlockRecovery(arg1:string):Promise<app.SyncKeysResult>;
 
 export function TabbyConfigPath():Promise<string>;
 

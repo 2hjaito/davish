@@ -28,9 +28,13 @@ type Keyring interface {
 const (
 	keyService = "davish"
 	keyDevice  = "sync:refresh"
-	// keyVault is the cached vault key (slice S3); signing out removes it
-	// already, so no build ever leaves one behind.
+	// keyVault is the cached vault key and id key of this device (keys.go).
 	keyVault = "sync:vk"
+	// keySecret is this device's copy of the Secret Key (spec 5.1).
+	keySecret = "sync:secret"
+	// keyPin is the pinned (epoch, fingerprint) of the vault key (spec 5.7).
+	// It is not a secret, but it lives with the keys so it goes with them.
+	keyPin = "sync:pin"
 )
 
 // The states Status reports, as the frontend reads them (event sync:status).
@@ -413,6 +417,22 @@ func (a *Auth) tokenNet(ctx context.Context) (string, error) {
 	return a.access, nil
 }
 
+// session is what the keys code needs to call the API: the client, a valid
+// access token and the account id.
+func (a *Auth) session(ctx context.Context) (*api.Client, string, string, error) {
+	tok, err := a.Token(ctx)
+	if err != nil {
+		return nil, "", "", err
+	}
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	c, err := a.clientLocked()
+	if err != nil {
+		return nil, "", "", err
+	}
+	return c, tok, a.dev.UserID, nil
+}
+
 // ErrNotSignedIn means there is no account on this device.
 var ErrNotSignedIn = errors.New("sync: not signed in")
 
@@ -510,7 +530,7 @@ func (a *Auth) SignOut(ctx context.Context) error {
 func (a *Auth) forgetLocked() error {
 	a.dev, a.access, a.expiry = stored{}, "", time.Time{}
 	var errs []error
-	for _, k := range []string{keyDevice, keyVault} {
+	for _, k := range []string{keyDevice, keyVault, keySecret, keyPin} {
 		if err := a.cfg.Keyring.Delete(keyService, k); err != nil && !isMissing(err) {
 			errs = append(errs, fmt.Errorf("remove %s: %w", k, err))
 		}

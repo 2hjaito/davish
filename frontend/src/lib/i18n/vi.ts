@@ -2487,6 +2487,55 @@ const vi = {
     signOutHint: 'Đăng xuất vẫn giữ nguyên mọi server, cài đặt và lệnh đã lưu trên máy này.',
     noKeychain:
       'Máy này không có keychain nên không lưu được phiên đăng nhập: lần mở Davish sau phải đăng nhập lại.',
+    keys: {
+      title: 'Đồng bộ mã hóa',
+      noneIntro:
+        'Bật sync để đặt passphrase cho tài khoản. Dữ liệu được mã hóa trên máy trước khi gửi đi; server không đọc được.',
+      turnOn: 'Bật sync…',
+      passphrase: 'Passphrase',
+      passphraseHint:
+        'Ít nhất 10 ký tự, khác mật khẩu đăng nhập davish.app. Davish không bao giờ gửi passphrase đi.',
+      repeat: 'Nhập lại passphrase',
+      mismatch: 'Hai passphrase chưa khớp.',
+      create: 'Tạo khóa',
+      working: 'Đang làm…',
+      kitTitle: 'Bộ khẩn cấp',
+      kitIntro:
+        'Chỉ hiện một lần. Cất ở nơi an toàn, ngoài máy này: in ra giấy hoặc lưu trong trình quản lý mật khẩu.',
+      secretKey: 'Secret Key',
+      secretKeyHint: 'Cần cùng passphrase khi thêm máy mới.',
+      recoveryKey: 'Recovery key',
+      recoveryKeyHint: 'Mở được tài khoản khi quên passphrase.',
+      warning: 'Davish không khôi phục được dữ liệu nếu bạn mất cả passphrase lẫn recovery key.',
+      copy: 'Sao chép',
+      copied: 'Đã sao chép',
+      save: 'Lưu ra file…',
+      saveTitle: 'Lưu Bộ khẩn cấp',
+      saved: (path: string) => `Đã lưu: ${path}`,
+      confirm: 'Tôi đã cất Bộ khẩn cấp ở nơi an toàn',
+      done: 'Xong',
+      lockedIntro:
+        'Tài khoản đã bật sync. Mở khóa trên máy này bằng passphrase và Secret Key trong Bộ khẩn cấp.',
+      unlock: 'Mở khóa',
+      useRecovery: 'Dùng recovery key',
+      usePassphrase: 'Dùng passphrase và Secret Key',
+      unlocked: 'Sync đã mở khóa trên máy này.',
+      unlockedHint: 'Dữ liệu chưa được đồng bộ: phần đó đến ở các bước sau của bản beta.',
+      fileHead: 'Bộ khẩn cấp Davish',
+      fileMade: (date: string, email: string) => `Tạo lúc ${date} cho ${email}`,
+      fileKeep:
+        'Giữ file này ở nơi an toàn, ngoài máy tính. Ai có Secret Key này và passphrase của bạn, hoặc có recovery key, sẽ mở được dữ liệu đã đồng bộ.',
+      errors: {
+        passphrase_short: 'Passphrase cần ít nhất 10 ký tự.',
+        passphrase_common: 'Passphrase này quá phổ biến. Hãy chọn một câu của riêng bạn.',
+        keys_exist: 'Tài khoản đã bật sync từ máy khác. Hãy mở khóa bằng Bộ khẩn cấp.',
+        wrong_unlock: 'Passphrase, Secret Key hoặc recovery key không đúng.',
+        key_typo: 'Khóa gõ chưa đúng. Kiểm tra lại từng ký tự.',
+        key_changed:
+          'Khóa của tài khoản khác với lần trước trên máy này, nên Davish dừng sync. Hãy kiểm tra từ một máy khác của bạn.',
+        new_epoch: 'Tài khoản vừa đổi khóa và bản Davish này chưa theo được. Hãy cập nhật Davish.',
+      },
+    },
     errors: {
       denied: 'Lần đăng nhập đã bị từ chối trên davish.app.',
       expired: 'Mã đã hết hạn. Hãy đăng nhập lại.',

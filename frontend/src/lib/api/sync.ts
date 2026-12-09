@@ -53,3 +53,48 @@ export const syncSignOut = (): Promise<void> => App.SyncSignOut()
 export function onSyncStatus(handler: (s: SyncStatus) => void): () => void {
   return hasRuntime ? EventsOn('sync:status', handler) : () => {}
 }
+
+export type KeysState = 'none' | 'locked' | 'unlocked'
+
+/** A key flow's failure; see KeyErrorCode in internal/sync/keys.go. */
+export type KeysError =
+  | ''
+  | 'passphrase_short'
+  | 'passphrase_common'
+  | 'keys_exist'
+  | 'wrong_unlock'
+  | 'key_typo'
+  | 'key_changed'
+  | 'new_epoch'
+  | SyncError
+
+export interface EmergencyKit {
+  secretKey: string
+  recoveryKey: string
+}
+
+export interface KeysResult {
+  state?: KeysState
+  /** Only right after turning sync on; shown once. */
+  kit?: EmergencyKit
+  error?: KeysError
+}
+
+/** Whether the account has keys and this computer holds them. */
+export const syncKeysStatus = (): Promise<KeysResult> => App.SyncKeysStatus() as Promise<KeysResult>
+
+/** Turns sync on; the answer carries the Emergency Kit. */
+export const syncSetUp = (passphrase: string): Promise<KeysResult> =>
+  App.SyncSetUp(passphrase) as Promise<KeysResult>
+
+/** Opens the keys here with the passphrase and the Secret Key. */
+export const syncUnlock = (passphrase: string, secretKey: string): Promise<KeysResult> =>
+  App.SyncUnlock(passphrase, secretKey) as Promise<KeysResult>
+
+/** Opens the keys here with the recovery key. */
+export const syncUnlockRecovery = (recoveryKey: string): Promise<KeysResult> =>
+  App.SyncUnlockRecovery(recoveryKey) as Promise<KeysResult>
+
+/** Asks where to save the Emergency Kit text; '' when canceled. */
+export const syncSaveKit = (title: string, text: string): Promise<string> =>
+  App.SyncSaveKit(title, text)
