@@ -1,35 +1,163 @@
 # Asks every outside contributor to sign CLA.md once, by a comment on their
-# pull request. Signatures are kept on the cla-signatures branch.
+# pull request. Signatures are kept on the cla-signatures branch, in the same
+# signatures/cla.json the earlier CLA Assistant action wrote, so nobody has to
+# sign again.
+#
+# This replaced contributor-assistant/github-action: that repository is
+# archived, and since 2026-12-03 every pull_request_target run of it ended in
+# startup_failure with an empty lockfile, so no contributor was asked to sign.
+#
+# Runs no code from the pull request: no checkout, only the GitHub API. Logins
+# and commit names come from GitHub and are only compared, stored or shown as
+# text.
 name: CLA
 
 on:
   issue_comment:
     types: [created]
   pull_request_target:
-    types: [opened, synchronize, closed]
+    types: [opened, synchronize, reopened]
 
 permissions:
-  actions: write
-  contents: write
-  pull-requests: write
-  statuses: write
+  contents: write # signatures/cla.json on the cla-signatures branch
+  pull-requests: write # the comment asking to sign
+  issues: write # the same comment, through the issues API
+  statuses: write # the CLA status on the pull request's head commit
+
+concurrency:
+  # One run per pull request at a time, so two signatures never race on the file.
+  group: cla-${{ github.event.pull_request.number || github.event.issue.number }}
 
 jobs:
   cla:
     runs-on: ubuntu-latest
     if: >-
-      (github.event.comment.body == 'recheck' ||
-       github.event.comment.body == 'I have read the CLA Document and I hereby sign the CLA') ||
-      github.event_name == 'pull_request_target'
+      github.event_name == 'pull_request_target' ||
+      (github.event.issue.pull_request &&
+       (github.event.comment.body == 'recheck' ||
+        github.event.comment.body == 'I have read the CLA Document and I hereby sign the CLA'))
     steps:
-      # Runs no code from the pull request: it only reads comments. Pinned to
-      # the commit of v2.6.1: the repository is archived, and a tag can be
-      # moved to other code that would run with this job's write access.
-      - uses: contributor-assistant/github-action@ca4a40a7d1004f18d9960b404b97e5f30a505a08 # v2.6.1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
-          path-to-document: https://github.com/${{ github.repository }}/blob/main/CLA.md
-          path-to-signatures: signatures/cla.json
-          branch: cla-signatures
-          allowlist: 2hjaito,dependabot[bot]
+          script: |
+            const SENTENCE = 'I have read the CLA Document and I hereby sign the CLA'
+            const ALLOW = new Set(['2hjaito', 'dependabot[bot]'])
+            const MARK = '<!-- davish-cla -->'
+            const BRANCH = 'cla-signatures'
+            const FILE = 'signatures/cla.json'
+            const { owner, repo } = context.repo
+
+            const number = context.eventName === 'pull_request_target'
+              ? context.payload.pull_request.number
+              : context.payload.issue.number
+            const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: number })
+            if (pr.state !== 'open') return
+
+            // Who has to sign: every GitHub account that authored a commit.
+            // A commit whose e-mail is linked to no account cannot be signed
+            // for, so it keeps the check red until the e-mail is linked.
+            const commits = await github.paginate(github.rest.pulls.listCommits, {
+              owner, repo, pull_number: number, per_page: 100,
+            })
+            const authors = new Map()
+            const unlinked = new Set()
+            for (const c of commits) {
+              const a = c.author
+              if (a && a.login) {
+                if (!ALLOW.has(a.login) && a.type !== 'Bot' && !a.login.endsWith('[bot]')) {
+                  authors.set(a.id, a.login)
+                }
+              } else {
+                unlinked.add(plain(c.commit.author && c.commit.author.name))
+              }
+            }
+
+            async function load() {
+              try {
+                const { data } = await github.rest.repos.getContent({ owner, repo, path: FILE, ref: BRANCH })
+                return { sha: data.sha, doc: JSON.parse(Buffer.from(data.content, 'base64').toString('utf8')) }
+              } catch (e) {
+                if (e.status === 404) return { sha: undefined, doc: { signedContributors: [] } }
+                throw e
+              }
+            }
+            let { sha, doc } = await load()
+            const signedIds = () => new Set(doc.signedContributors.map((s) => s.id))
+
+            // A signature counts only from a commit author, on this pull
+            // request, with the exact sentence.
+            const comment = context.payload.comment
+            if (comment && comment.body.trim() === SENTENCE && authors.has(comment.user.id) &&
+                !signedIds().has(comment.user.id)) {
+              for (let attempt = 0; attempt < 3; attempt++) {
+                doc.signedContributors.push({
+                  name: comment.user.login,
+                  id: comment.user.id,
+                  comment_id: comment.id,
+                  created_at: comment.created_at,
+                  repoId: context.payload.repository.id,
+                  pullRequestNo: number,
+                })
+                try {
+                  await github.rest.repos.createOrUpdateFileContents({
+                    owner, repo, path: FILE, branch: BRANCH, sha,
+                    message: `@${comment.user.login} has signed the CLA in #${number}`,
+                    content: Buffer.from(JSON.stringify(doc, null, 2) + '\n').toString('base64'),
+                  })
+                  break
+                } catch (e) {
+                  if (e.status !== 409 || attempt === 2) throw e
+                  ;({ sha, doc } = await load()) // someone else signed meanwhile
+                  if (signedIds().has(comment.user.id)) break
+                }
+              }
+            }
+
+            const signed = signedIds()
+            const missing = [...authors].filter(([id]) => !signed.has(id)).map(([, login]) => login)
+            const ok = missing.length === 0 && unlinked.size === 0
+
+            await github.rest.repos.createCommitStatus({
+              owner, repo, sha: pr.head.sha, context: 'CLA',
+              state: ok ? 'success' : 'failure',
+              description: ok ? 'All commit authors have signed the CLA' : 'Waiting for the CLA to be signed',
+              target_url: `https://github.com/${owner}/${repo}/blob/main/CLA.md`,
+            })
+
+            // One comment per pull request, updated in place.
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner, repo, issue_number: number, per_page: 100,
+            })
+            const mine = comments.find((c) => c.user && c.user.type === 'Bot' && c.body.includes(MARK))
+            if (authors.size === 0 && unlinked.size === 0 && !mine) return // nobody outside the project
+
+            let body
+            if (ok) {
+              body = `${MARK}\nEvery commit author has signed the Contributor License Agreement. Thank you!`
+            } else {
+              const lines = [
+                MARK,
+                `Thank you for the pull request! Before it can be merged, each author of its commits signs the [Contributor License Agreement](https://github.com/${owner}/${repo}/blob/main/CLA.md) once. Please read it, then post a comment with exactly this sentence:`,
+                '',
+                '```',
+                SENTENCE,
+                '```',
+                '',
+              ]
+              if (missing.length) lines.push(`Still to sign: ${missing.map((l) => '@' + l).join(', ')}`)
+              if (unlinked.size) {
+                lines.push(`Commits by an e-mail that no GitHub account claims: ${[...unlinked].map((n) => '`' + n + '`').join(', ')}. Add that e-mail to your GitHub account, then comment \`recheck\`.`)
+              }
+              body = lines.join('\n')
+            }
+            if (mine) {
+              if (mine.body !== body) await github.rest.issues.updateComment({ owner, repo, comment_id: mine.id, body })
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number: number, body })
+            }
+
+            // A name from a commit is text anyone can write: keep it short and
+            // free of anything that would leave its code span.
+            function plain(name) {
+              return String(name || 'unknown').replace(/[`\r\n<>@]/g, '').slice(0, 60) || 'unknown'
+            }
