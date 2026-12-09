@@ -2022,6 +2022,7 @@ const en = {
     confirmDeleteButton: 'Delete',
   },
   connError: {
+    viewNewKey: 'View the new key…',
     title: (name: string) => `Could not connect to “${name}”`,
     hint: 'The box below says what went wrong. Copy it and send it with your bug report: it holds no password, key, host or user name.',
     copy: 'Copy error',
@@ -2042,6 +2043,18 @@ const en = {
     fingerprint: 'Fingerprint',
     accept: 'Trust and connect',
     reject: 'Cancel',
+    changed: {
+      title: (name: string) => `The host key of ${name} changed`,
+      warn: 'The key the server just presented differs from the one Davish saved. The server may have been reinstalled or its key replaced, but someone in the middle could also be reading the connection. Replace it only if you know why the key changed and you compared the new fingerprint with the one on the server itself.',
+      check: 'On the server, this prints the real fingerprint to compare:',
+      host: 'Server',
+      remove: "Will be removed from Davish's known_hosts",
+      add: 'New key the server presented',
+      type: (host: string) => `Type ${host} to confirm`,
+      replace: 'Replace key and connect',
+      loading: 'Reading the keys…',
+      none: 'Davish holds no other key for this server.',
+    },
   },
   proxyConfirm: {
     title: (name: string) => `Run this command to reach ${name}?`,
@@ -2050,6 +2063,7 @@ const en = {
     note: 'Davish asks again if the command changes.',
   },
   notifications: {
+    clearAll: 'Clear all',
     showDisk: 'Show disk',
     title: 'Notifications',
     empty: 'No notifications',

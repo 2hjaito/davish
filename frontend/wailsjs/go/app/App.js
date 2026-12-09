@@ -490,6 +490,10 @@ export function GitStatus(arg1, arg2) {
   return window['go']['app']['App']['GitStatus'](arg1, arg2);
 }
 
+export function HostKeyChange(arg1) {
+  return window['go']['app']['App']['HostKeyChange'](arg1);
+}
+
 export function ImportAnsibleHosts(arg1, arg2) {
   return window['go']['app']['App']['ImportAnsibleHosts'](arg1, arg2);
 }
@@ -836,6 +840,10 @@ export function Relaunch() {
 
 export function ReorderServers(arg1) {
   return window['go']['app']['App']['ReorderServers'](arg1);
+}
+
+export function ReplaceHostKey(arg1, arg2, arg3) {
+  return window['go']['app']['App']['ReplaceHostKey'](arg1, arg2, arg3);
 }
 
 export function SSHConfigHosts() {

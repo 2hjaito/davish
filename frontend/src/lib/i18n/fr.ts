@@ -2084,6 +2084,7 @@ const fr = {
     confirmDeleteButton: 'Supprimer',
   },
   connError: {
+    viewNewKey: 'Voir la nouvelle clé…',
     title: (name: string) => `Connexion à « ${name} » impossible`,
     hint: 'La zone ci-dessous indique ce qui a échoué. Copiez-la et joignez-la à votre rapport de bug\u00a0: elle ne contient aucun mot de passe, clé, hôte ni nom d’utilisateur.',
     copy: 'Copier l’erreur',
@@ -2104,6 +2105,18 @@ const fr = {
     fingerprint: 'Empreinte',
     accept: 'Faire confiance et se connecter',
     reject: 'Annuler',
+    changed: {
+      title: (name: string) => `La clé d’hôte de ${name} a changé`,
+      warn: 'La clé que le serveur vient de présenter diffère de celle que Davish a enregistrée. Le serveur a peut-être été réinstallé ou sa clé remplacée, mais quelqu’un pourrait aussi lire la connexion au milieu. Ne la remplacez que si vous savez pourquoi elle a changé et avez comparé la nouvelle empreinte avec celle du serveur lui-même.',
+      check: 'Sur le serveur, cette commande affiche la vraie empreinte à comparer :',
+      host: 'Serveur',
+      remove: 'Sera retirée du known_hosts de Davish',
+      add: 'Nouvelle clé présentée par le serveur',
+      type: (host: string) => `Tapez ${host} pour confirmer`,
+      replace: 'Remplacer la clé et se connecter',
+      loading: 'Lecture des clés…',
+      none: 'Davish ne garde aucune autre clé pour ce serveur.',
+    },
   },
   proxyConfirm: {
     title: (name: string) => `Exécuter cette commande pour joindre ${name}\u00a0?`,
@@ -2112,6 +2125,7 @@ const fr = {
     note: 'Davish redemande si la commande change.',
   },
   notifications: {
+    clearAll: 'Tout effacer',
     showDisk: 'Afficher le disque',
     title: 'Notifications',
     empty: 'Aucune notification',

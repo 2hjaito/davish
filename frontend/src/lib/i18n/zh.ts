@@ -1955,6 +1955,7 @@ const zh = {
     confirmDeleteButton: '删除',
   },
   connError: {
+    viewNewKey: '查看新密钥…',
     title: (name: string) => `无法连接到“${name}”`,
     hint: '下方说明了出错原因。复制后随错误报告一起发送：其中不含密码、密钥、主机或用户名。',
     copy: '复制错误',
@@ -1975,6 +1976,18 @@ const zh = {
     fingerprint: '指纹',
     accept: '信任并连接',
     reject: '取消',
+    changed: {
+      title: (name: string) => `${name} 的主机密钥已更改`,
+      warn: '服务器刚提供的密钥与 Davish 保存的不同。可能是服务器重装或更换了密钥，但也可能有人在中间窃听连接。只有在你知道密钥为何更改、并已将新指纹与服务器本身上的指纹核对后，才进行替换。',
+      check: '在服务器上，此命令会打印真实指纹以供核对：',
+      host: '服务器',
+      remove: '将从 Davish 的 known_hosts 中删除',
+      add: '服务器提供的新密钥',
+      type: (host: string) => `输入 ${host} 以确认`,
+      replace: '替换密钥并连接',
+      loading: '正在读取密钥…',
+      none: 'Davish 没有为此服务器保存其他密钥。',
+    },
   },
   proxyConfirm: {
     title: (name: string) => `运行此命令以连接 ${name}？`,
@@ -1983,6 +1996,7 @@ const zh = {
     note: '如果命令发生变化，Davish 会再次询问。',
   },
   notifications: {
+    clearAll: '全部清除',
     showDisk: '查看磁盘',
     title: '通知',
     empty: '没有通知',
