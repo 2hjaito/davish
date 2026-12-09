@@ -19,7 +19,7 @@ import {
   type MascotChoices,
   type MascotStat,
 } from '../mascot/mood'
-import { load, save } from './persist'
+import { initPersist, load, save } from './persist'
 
 export const WALLPAPER_ACCENTS = [
   '#8fb2ff',
@@ -317,6 +317,12 @@ class Settings {
   #bootWebKit = { noDmabuf: false, noCompositing: false }
 
   constructor() {
+    const knobs = this.#read()
+    this.#bootWebKit = { noDmabuf: knobs.noDmabuf, noCompositing: knobs.noCompositing }
+  }
+
+  /** Takes the stored settings as the ones in use; returns their knobs. */
+  #read(): Knobs {
     const raw = load<StoredPerf | null>('settings', null)
     const migrated = migratePerf(raw)
     const base = raw && typeof raw === 'object' ? { ...defaults, ...raw } : { ...defaults }
@@ -326,10 +332,17 @@ class Settings {
       perfLater: migrated.later,
       ...fields(migrated.knobs),
     }
-    this.#bootWebKit = {
-      noDmabuf: migrated.knobs.noDmabuf,
-      noCompositing: migrated.knobs.noCompositing,
-    }
+    return migrated.knobs
+  }
+
+  /**
+   * Picks up settings Go wrote into settings.json (an import), so the next
+   * change does not write the old ones back over them. The WebKit flags this
+   * process started with stay as they were.
+   */
+  async reload() {
+    await initPersist()
+    this.#read()
   }
 
   get theme(): Theme {
