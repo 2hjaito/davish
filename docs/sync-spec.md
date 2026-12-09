@@ -196,8 +196,8 @@ K_id: 32 random bytes made once, kept across re-keys, makes record ids (5.5)
 ```
 
 - **KEK_p**: Argon2id with the parameters stored in the envelope, minimum t=3, m=64 MiB, p=4 at creation; a client refuses to open an envelope whose parameters exceed the caps in `internal/vault` (m ≤ 512 MiB, t ≤ 10, p ≤ 16).
-- **Secret Key** (after 1Password's two-secret key derivation): 16 random bytes made on the first device, shown as `DK1-` and 26 base32 characters in groups, with a check character. It is kept in the keychain of each device, never sent to the server and never derivable from anything the server holds. Because KEK_p needs both P and S, a copy of the passphrase envelope cannot be attacked offline by guessing the passphrase: the attacker would also have to guess 128 random bits. Binding `user_id` as the HKDF salt means a Secret Key from another account mixes to a different S.
-- **Recovery key**: 32 random bytes, shown as 52 base32 characters in groups of 4 plus a 4-character check, **once**. High entropy, so KEK_r = HKDF-SHA256 over it, with no password hashing needed.
+- **Secret Key** (after 1Password's two-secret key derivation): 16 random bytes made on the first device, shown as `DK1-XXXXX-XXXXX-XXXXX-XXXXX-XXXXXX-C`: 26 characters of Crockford base32 (no I, L, O, U; reading back accepts O for 0, I and L for 1, any case, spaces and dashes) and one check character from SHA-256 of a label and the key. It is kept in the keychain of each device, never sent to the server and never derivable from anything the server holds. Because KEK_p needs both P and S, a copy of the passphrase envelope cannot be attacked offline by guessing the passphrase: the attacker would also have to guess 128 random bits. Binding `user_id` as the HKDF salt means a Secret Key from another account mixes to a different S.
+- **Recovery key**: 32 random bytes, shown as 52 Crockford base32 characters in groups of 4 plus a 4-character check, **once**. High entropy, so KEK_r = HKDF-SHA256 over it, with no password hashing needed.
 - **VK** never leaves a client unwrapped and is never sent to the server in any form the server can open.
 
 ### 5.2 Key envelopes
@@ -212,6 +212,8 @@ envelope = { kind: "passphrase" | "recovery",
              rotation }                // epoch > 1 only, see 5.7
 AAD = "davish/envelope/v2" | user_id | kind | epoch | kdf params | salt
 ```
+
+Exact encoding (draft 3.1, `internal/vault/keys.go`): the AAD is the label, then each field with its length so that no two different envelopes share it, `"davish/envelope/v2" ‖ lp(user_id) ‖ lp(kind) ‖ u32(epoch) ‖ lp(alg) ‖ u32(t) ‖ u32(m) ‖ u32(p) ‖ lp(salt)`, where `lp` is a 2-byte big-endian length then the bytes and `u32` is big-endian; a recovery envelope has an empty `alg` and salt and zero costs. Fixed inputs and outputs are in `internal/vault/testdata/keys_vectors.json` for any other client.
 
 The passphrase envelope's AAD label moves to `v2` because KEK_p now includes the Secret Key; no `v1` envelope exists in production, so nothing is migrated.
 
