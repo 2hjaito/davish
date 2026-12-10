@@ -2728,8 +2728,12 @@ const ko = {
     editorIndents: { '2': '공백 2칸', '4': '공백 4칸', tab: '탭' },
     termFont: '글꼴',
     termFontHint:
-      '이 컴퓨터에 설치된 글꼴이며 터미널에만 적용합니다. 아래의 고정폭 글꼴을 사용하려면 비워 두세요.',
+      '이 컴퓨터에 설치된 글꼴이며 터미널에만 적용합니다. 모양 설정의 고정폭 글꼴을 사용하려면 비워 두세요.',
     termFontPlaceholder: '기본값',
+    systemFont: '설치된 글꼴',
+    systemFontHint:
+      '터미널, 편집기, 로그의 고정폭 텍스트에 사용할 이 컴퓨터에 설치된 글꼴입니다. 시스템 기본 글꼴을 쓰려면 비워 두세요.',
+    systemFontPlaceholder: '시스템 기본값',
     termCursor: '커서',
     termCursors: { bar: '막대', block: '블록', underline: '밑줄' },
     termBlink: '커서 깜박임',

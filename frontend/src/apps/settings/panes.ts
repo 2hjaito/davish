@@ -46,6 +46,7 @@ function words(p: Pane): string[] {
         s.wallpaperPicture,
         s.wallpaperDim,
         s.monoFont,
+        s.systemFont,
       ]
     case 'performance':
       return [
