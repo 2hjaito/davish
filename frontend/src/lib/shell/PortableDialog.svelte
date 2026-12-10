@@ -15,6 +15,7 @@
   } from '../api/portable'
   import { t } from '../i18n'
   import { servers } from '../stores/servers.svelte'
+  import { settings } from '../stores/settings.svelte'
   import { ui } from '../stores/ui.svelte'
   import Dialog from '../ui/Dialog.svelte'
 
@@ -111,6 +112,7 @@
     try {
       const done = await applyImport(path, passphrase, mode, plan.fingerprint)
       await servers.reload()
+      if (done.settings.length > 0) await settings.reload()
       const msg = d.done(done.add.length, done.update.length, done.remove.length)
       // Stay open to show the result; the passphrase and the file go now.
       reset()

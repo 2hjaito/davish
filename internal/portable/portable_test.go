@@ -83,13 +83,17 @@ func TestEncodeDecodeRoundTrip(t *testing.T) {
 	srv := store.Server{ID: "0123456789abcdef", Name: "a", Host: "a.example.com", Port: 22, User: "u",
 		Auth: store.AuthKey, KeyPath: "~/.ssh/id", ControlPath: "/tmp/sock", Distro: "ubuntu",
 		ProxyCommand: "nc %h %p", ProxyTrust: "trusted-hash", UpdatedAt: "2030-01-01T00:00:00Z", Version: 4}
-	b := Build([]store.Server{srv}, map[string]string{"theme": `"dark"`, "lockAfter": `5`, "terminalGpu": `true`}, time.Unix(0, 0))
+	b := Build([]store.Server{srv}, map[string]string{
+		SettingsKey: `{"theme":"dark","lockAfter":5,"terminalGpu":true}`,
+		// A top-level key of the same name is some other state, not a setting.
+		"editorWrap": `true`,
+	}, time.Unix(0, 0))
 	raw, err := Encode(b)
 	if err != nil {
 		t.Fatal(err)
 	}
 	// What stays on its machine must not be in the file at all.
-	for _, leak := range []string{"trusted-hash", "/tmp/sock", "ubuntu", "lockAfter", "terminalGpu"} {
+	for _, leak := range []string{"trusted-hash", "/tmp/sock", "ubuntu", "lockAfter", "terminalGpu", "editorWrap"} {
 		if contains(raw, leak) {
 			t.Errorf("file carries %q", leak)
 		}
@@ -358,7 +362,7 @@ func mustServers(t *testing.T, e env) []store.Server {
 func TestSettingsAllowlist(t *testing.T) {
 	ctx := context.Background()
 	e := newEnv(t)
-	if err := e.set.Set("theme", `"light"`); err != nil {
+	if err := e.set.Set(SettingsKey, `{"theme":"light"}`); err != nil {
 		t.Fatal(err)
 	}
 	b := bundle()
@@ -384,6 +388,9 @@ func TestSettingsAllowlist(t *testing.T) {
 	all, _ := e.set.All()
 	if _, ok := all["lockAfter"]; ok {
 		t.Error("lockAfter came from a file")
+	}
+	if all[SettingsKey] != `{"theme":"light"}` {
+		t.Errorf("a refused import wrote settings: %s", all[SettingsKey])
 	}
 }
 

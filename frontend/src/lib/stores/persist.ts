@@ -12,8 +12,11 @@ let cache: Map<string, unknown> | null = null
 // Writes go out one at a time so an older value never lands after a newer one.
 let writing: Promise<void> = Promise.resolve()
 
+/** Reads settings.json into memory. Called again after Go wrote the file (an
+ * import), it first lets the saves on their way land, then reads it afresh. */
 export async function initPersist(): Promise<void> {
   if (!hasRuntime) return
+  await writing
   let stored: Record<string, string> = {}
   try {
     stored = await settingsLoad()

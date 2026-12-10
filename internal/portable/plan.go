@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"slices"
 	"sort"
 	"strings"
@@ -72,6 +73,9 @@ type Plan struct {
 	put      []store.Server
 	remove   []string
 	settings map[string]string
+	// settingsObj is the SettingsKey object as it was when the plan was
+	// made; Apply writes the picked fields into it.
+	settingsObj string
 }
 
 func item(id, name, host, reason string) Item {
@@ -79,7 +83,8 @@ func item(id, name, host, reason string) Item {
 }
 
 // NewPlan works out what importing b would do to local, which is what the
-// store holds now, and to localSettings.
+// store holds now, and to localSettings, which is settings.json as
+// Settings.All returns it.
 func NewPlan(b Bundle, local []store.Server, localSettings map[string]string, mode Mode) Plan {
 	p := Plan{Mode: mode}
 	byID := make(map[string]store.Server, len(local))
@@ -143,7 +148,8 @@ func NewPlan(b Bundle, local []store.Server, localSettings map[string]string, mo
 		}
 	}
 	p.put = fixJumps(accepted, local, p.remove, &p.Notes)
-	p.settings = pickSettings(b.Settings, localSettings, mode)
+	p.settings = pickSettings(b.Settings, TravellingSettings(localSettings), mode)
+	p.settingsObj = localSettings[SettingsKey]
 	for k := range p.settings {
 		p.Settings = append(p.Settings, k)
 	}
@@ -240,7 +246,7 @@ func fixJumps(put []store.Server, local []store.Server, remove []string, notes *
 // pickSettings is the settings an import writes: only keys that travel, with
 // a value that is JSON of a sane size. Merge fills in what is missing;
 // Overwrite replaces.
-func pickSettings(in map[string]json.RawMessage, local map[string]string, mode Mode) map[string]string {
+func pickSettings(in, local map[string]json.RawMessage, mode Mode) map[string]string {
 	out := map[string]string{}
 	for k, v := range in {
 		if !Travels(k) || len(v) > maxSettingLength || !json.Valid(v) {
@@ -249,7 +255,7 @@ func pickSettings(in map[string]json.RawMessage, local map[string]string, mode M
 		if _, has := local[k]; has && mode == Merge {
 			continue
 		}
-		if cur, has := local[k]; has && cur == string(v) {
+		if cur, has := local[k]; has && string(cur) == string(v) {
 			continue
 		}
 		out[k] = string(v)
@@ -273,6 +279,27 @@ func (p Plan) fingerprint() string {
 	sort.Strings(lines)
 	sum := sha256.Sum256([]byte(string(p.Mode) + "\n" + strings.Join(lines, "\n")))
 	return hex.EncodeToString(sum[:])
+}
+
+// mergeSettings is the SettingsKey object with the picked fields written in;
+// every other field stays as it is. An object that is missing or damaged is
+// one the frontend already ignores, so it is started afresh.
+func mergeSettings(obj string, picked map[string]string) (string, error) {
+	fields := map[string]json.RawMessage{}
+	if err := json.Unmarshal([]byte(obj), &fields); err != nil || fields == nil {
+		fields = map[string]json.RawMessage{}
+	}
+	for k, v := range picked {
+		fields[k] = json.RawMessage(v)
+	}
+	out, err := json.Marshal(fields)
+	if err != nil {
+		return "", fmt.Errorf("portable: settings: %w", err)
+	}
+	if len(out) > maxSettingLength {
+		return "", apperr.New(apperr.InvalidInput, "the settings would grow too large")
+	}
+	return string(out), nil
 }
 
 // Empty reports that applying the plan changes nothing.
@@ -322,11 +349,19 @@ func Apply(ctx context.Context, t Target, st SettingsTarget, b Bundle, mode Mode
 	if mode == Overwrite && len(p.put) == 0 && len(p.Same) == 0 {
 		return Plan{}, apperr.New(apperr.InvalidInput, "the file has no servers to replace yours with")
 	}
+	// Worked out before anything is written, so a settings object that
+	// cannot take the fields stops the import as a whole.
+	var settings string
+	if len(p.settings) > 0 {
+		if settings, err = mergeSettings(p.settingsObj, p.settings); err != nil {
+			return Plan{}, err
+		}
+	}
 	if err := t.ApplyImport(ctx, p.put, p.remove); err != nil {
 		return Plan{}, err
 	}
-	for _, k := range p.Settings {
-		if err := st.Set(k, p.settings[k]); err != nil {
+	if settings != "" {
+		if err := st.Set(SettingsKey, settings); err != nil {
 			return Plan{}, err
 		}
 	}

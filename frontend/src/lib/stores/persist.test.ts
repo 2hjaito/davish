@@ -85,6 +85,17 @@ describe('persist with settings.json', () => {
     expect([...saved.keys()]).toEqual(['settings'])
   })
 
+  it('reads the file again after Go rewrote it, once the saves on their way land', async () => {
+    stored = { settings: '{"theme":"light"}' }
+    const { load, save, initPersist } = await fresh()
+    save('settings', { theme: 'light', dockSize: 'small' })
+    // An import merges into the file behind the frontend's back.
+    stored = { settings: '{"theme":"dark","dockSize":"small"}' }
+    await initPersist()
+    expect(saved.get('settings')).toBe('{"theme":"light","dockSize":"small"}')
+    expect(load('settings', {})).toEqual({ theme: 'dark', dockSize: 'small' })
+  })
+
   it('does not migrate over existing settings', async () => {
     stored = { settings: '{"reduceGlass":false}' }
     localStorage.setItem('davish:settings', '{"reduceGlass":true}')

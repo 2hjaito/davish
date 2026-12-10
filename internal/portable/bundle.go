@@ -121,7 +121,8 @@ func RecordOf(s store.Server) Record {
 }
 
 // Build collects what the user has into a bundle. settings holds JSON text by
-// key, as Settings.All returns it.
+// key, as Settings.All returns it; the ones that travel are fields of its
+// SettingsKey object.
 func Build(servers []store.Server, settings map[string]string, now time.Time) Bundle {
 	b := Bundle{
 		Format:     Format,
@@ -132,13 +133,8 @@ func Build(servers []store.Server, settings map[string]string, now time.Time) Bu
 	for _, s := range servers {
 		b.Servers = append(b.Servers, RecordOf(s))
 	}
-	for _, k := range settingKeys {
-		if v, ok := settings[k]; ok && json.Valid([]byte(v)) && len(v) <= maxSettingLength {
-			if b.Settings == nil {
-				b.Settings = map[string]json.RawMessage{}
-			}
-			b.Settings[k] = json.RawMessage(v)
-		}
+	if picked := TravellingSettings(settings); len(picked) > 0 {
+		b.Settings = picked
 	}
 	return b
 }
