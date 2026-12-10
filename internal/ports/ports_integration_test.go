@@ -97,34 +97,69 @@ func TestBrowserProxy(t *testing.T) {
 		t.Fatal(err)
 	}
 	base := "http://127.0.0.1:" + strconv.Itoa(site.LocalPort)
-	get := func(path string, hdr map[string]string) (int, string) {
+	// No redirects followed: a page in the user's browser answers its token
+	// with one, and its s….localhost name need not resolve here.
+	client := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	get := func(path string, hdr map[string]string) (int, string, *http.Response) {
 		req, _ := http.NewRequest("GET", base+path, nil)
+		if site.External {
+			req.Host = site.Host
+		}
 		for k, v := range hdr {
+			if k == "Host" {
+				req.Host = v
+				continue
+			}
 			req.Header.Set(k, v)
 		}
-		resp, err := http.DefaultClient.Do(req)
+		resp, err := client.Do(req)
 		if err != nil {
 			t.Fatal(err)
 		}
 		defer resp.Body.Close()
 		body, _ := io.ReadAll(resp.Body)
-		return resp.StatusCode, string(body)
+		return resp.StatusCode, string(body), resp
+	}
+	nginx := func(code int, body string) bool {
+		return code == 200 && strings.Contains(body, "/__davish/nav.js") && strings.Contains(strings.ToLower(body), "nginx")
 	}
 
-	// The first load carries the token; nginx's page comes with nav.js.
-	code, body := get("/?__davish="+site.Token, nil)
-	if code != 200 || !strings.Contains(body, "/__davish/nav.js") || !strings.Contains(strings.ToLower(body), "nginx") {
-		t.Fatalf("token load: %d %q", code, body)
+	if site.External {
+		// Linux: the token works once, for a cookie and a redirect to the
+		// same address without it; then only the cookie lets a request in.
+		code, body, resp := get("/?__davish="+site.Token, nil)
+		cookies := resp.Cookies()
+		if code != 303 || len(cookies) != 1 || !cookies[0].HttpOnly {
+			t.Fatalf("token load: %d %q %v", code, body, cookies)
+		}
+		jar := map[string]string{"Cookie": cookies[0].Name + "=" + cookies[0].Value}
+		if code, body, _ := get("/", jar); !nginx(code, body) {
+			t.Fatalf("with the cookie: %d %q", code, body)
+		}
+		if code, _, _ := get("/?__davish="+site.Token, nil); code != 403 {
+			t.Errorf("spent token: %d", code)
+		}
+		if code, _, _ := get("/", map[string]string{"Referer": "http://" + site.Host + "/"}); code != 403 {
+			t.Errorf("a same-site Referer without the cookie: %d", code)
+		}
+		if code, _, _ := get("/", map[string]string{"Cookie": jar["Cookie"], "Host": "127.0.0.1:" + strconv.Itoa(site.LocalPort)}); code != 403 {
+			t.Errorf("the cookie at another host name: %d", code)
+		}
+	} else {
+		// The first load carries the token; nginx's page comes with nav.js.
+		if code, body, _ := get("/?__davish="+site.Token, nil); !nginx(code, body) {
+			t.Fatalf("token load: %d %q", code, body)
+		}
+		// Anything else from the page has the page as Referer.
+		if code, _, _ := get("/__davish/nav.js", map[string]string{"Referer": base + "/"}); code != 200 {
+			t.Errorf("nav.js with referer: %d", code)
+		}
 	}
-	// Anything else from the page has the page as Referer.
-	if code, _ := get("/__davish/nav.js", map[string]string{"Referer": base + "/"}); code != 200 {
-		t.Errorf("nav.js with referer: %d", code)
-	}
-	// No token, no same-origin Referer: refused.
-	if code, _ := get("/", nil); code != 403 {
+	// No token, no cookie, no same-origin Referer: refused.
+	if code, _, _ := get("/", nil); code != 403 {
 		t.Errorf("no token: %d", code)
 	}
-	if code, _ := get("/", map[string]string{"Referer": "https://evil.example/"}); code != 403 {
+	if code, _, _ := get("/", map[string]string{"Referer": "https://evil.example/"}); code != 403 {
 		t.Errorf("foreign referer: %d", code)
 	}
 	if len(b.Sites()) != 1 {
