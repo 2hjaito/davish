@@ -61,15 +61,24 @@ func sqliteLine(prefix []string, file string) string {
 const sqliteSafe = "PRAGMA trusted_schema=OFF;\n"
 
 // fileOwner is the user ID that owns file, and false when the file cannot
-// be looked at (it is not there, or a folder above it is closed).
-func (s *Service) fileOwner(ctx context.Context, serverID, file string) (string, bool, error) {
+// be looked at (it is not there, or a folder above it is closed). With
+// root, stat runs through sudo -n, for a file in a folder only root may
+// open; needsRoot is then set when sudo wants a password.
+func (s *Service) fileOwner(ctx context.Context, serverID, file string, root bool) (uid string, found, needsRoot bool, err error) {
 	f := shellx.Quote(file)
-	res, err := s.run.RunInput(ctx, serverID, app, "stat -c %u -- "+f+" 2>/dev/null || stat -f %u -- "+f+" 2>/dev/null", nil)
-	if err != nil {
-		return "", false, err
+	sudo := ""
+	if root {
+		sudo = "sudo -n "
 	}
-	uid := strings.TrimSpace(string(res.Stdout))
-	return uid, res.Exit == 0 && uid != "", nil
+	res, err := s.run.RunInput(ctx, serverID, app, sudo+"stat -c %u -- "+f+" 2>/dev/null || "+sudo+"stat -f %u -- "+f, nil)
+	if err != nil {
+		return "", false, false, err
+	}
+	uid = strings.TrimSpace(string(res.Stdout))
+	if res.Exit == 0 && uid != "" {
+		return uid, true, false, nil
+	}
+	return "", false, root && strings.Contains(string(res.Stderr), "sudo:"), nil
 }
 
 // runSQLite runs sql on file as the user, then through sudo -n when the
@@ -80,12 +89,24 @@ func (s *Service) runSQLite(ctx context.Context, serverID, file, sql string) (st
 	var last audit.Result
 	for _, p := range [][]string{{}, {"sudo", "-n"}} {
 		if len(p) > 0 {
-			uid, found, err := s.fileOwner(ctx, serverID, file)
+			uid, found, _, err := s.fileOwner(ctx, serverID, file, false)
 			if err != nil {
 				return "", false, err
 			}
 			if !found {
-				return "", false, apperr.New(apperr.NotFound, "no such SQLite file, or it cannot be opened")
+				// A folder above it may be closed to the user: ask root, who
+				// only looks at the owner here.
+				var needsRoot bool
+				uid, found, needsRoot, err = s.fileOwner(ctx, serverID, file, true)
+				if err != nil {
+					return "", false, err
+				}
+				if needsRoot {
+					return "", false, apperr.New(apperr.CmdNeedsRoot, "only root may read this file")
+				}
+				if !found {
+					return "", false, apperr.New(apperr.NotFound, "no such SQLite file, or it cannot be opened")
+				}
 			}
 			if uid != "0" {
 				return "", false, apperr.New(apperr.FSPermissionDenied, "your user cannot read this file, and only a file owned by root is opened through sudo")
