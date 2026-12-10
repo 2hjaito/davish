@@ -1,6 +1,6 @@
 # Davish sync specification
 
-**Status: draft 3.2, for review.** Draft 3 settles the questions the client needs before code (record ids, record contents, deletions that arrive by sync) and hardens the keys against a leaked database and a stolen account: a Secret Key mixed into the passphrase (5.1), pinned keys with a proof for every re-key (5.7) and optional two-step verification (4.8). Nothing in this document is implemented except what section 3 marks as shipped. The client (`2hjaito/davish`) and the server (`daeviz/davish-api`) both follow this file; a change to the wire format or the cryptography changes it first.
+**Status: draft 3.3, for review.** Draft 3 settles the questions the client needs before code (record ids, record contents, deletions that arrive by sync) and hardens the keys against a leaked database and a stolen account: a Secret Key mixed into the passphrase (5.1), pinned keys with a proof for every re-key (5.7) and optional two-step verification (4.8). Nothing in this document is implemented except what section 3 marks as shipped. The client (`2hjaito/davish`) and the server (`daeviz/davish-api`) both follow this file; a change to the wire format or the cryptography changes it first.
 
 ## 1. Goals and non-goals
 
@@ -100,6 +100,16 @@ The only choices are **Merge** and **Not now** (keep this computer unlinked; not
 1. keys (set up or unwrap), 2. pull, 3. preview and confirmation, 4. backup, 5. write the merged result locally, 6. push what is only here (with an `op_id`, so a retry is harmless), 7. mark the device linked and store the account id.
 
 Until step 5 the only change on this computer is the backup. After a crash, the next start offers to continue or to cancel.
+
+How the client keeps that promise (draft 3.3, `internal/sync/link`):
+
+- **Every run works the plan out again.** A first run and a run after a crash both pull the whole account, read the local files as they are now and do what is still missing; a step that already happened is found done (an account record already written here is "identical"). Only what cannot be worked out again is stored in `link_state`: the pairs chosen to join, the fingerprint of the preview the person confirmed, the step reached, and a sealed batch that may have reached the server. Before step 5, a run whose outcome differs from the confirmed fingerprint writes nothing and goes back to the preview. From step 5 on, the person's Merge stands: a record another device added meanwhile is merged by the same rules, and is written here before the link is marked done, so the stored cursor never claims a record this computer does not have.
+- **A batch is stored before it is sent**, with its `op_id`, and sent again byte for byte after a crash or a lost answer, so the server replays its first answer (8.3).
+- **Writes are whole files.** settings.json is changed in one write per step, servers.json in one, so a crash leaves each as it was before or after a step, never between.
+- **Joining** copies the saved passwords to the account's id first (never over a different one: a pair whose copy fails, or meets another password, stays two servers and the result names it). Then settings.json gets a copy of everything kept for the old id under the new id: keys with the id as a `:` part (`logs:<id>`), object fields named by the id or starting with `<id>:` (per-server maps, `<id>:<folder>` histories), and strings equal to the id (a saved command's `serverID`, a jump host). Then servers.json loses the old id, and only then its passwords and its entries in settings.json; that last clean-up runs the copy again first, whatever step a crash stopped at.
+- **The backup** is three files with one stamp: `servers.json.bak-<stamp>`, `settings.json.bak-<stamp>` and `link.json.bak-<stamp>`, which names the account and the joins (stamp `YYYYMMDDTHHMMSSZ`, files readable by the user only). Pruning removes the files of older stamps and nothing whose name is not exactly one of these. **Restore** lists the servers it would remove (with "has saved passwords"), add and change, and the settings keys it would change; it first copies a joined server's passwords back to its old id, then makes servers.json and settings.json the backup's. It changes nothing in the account.
+- **A tombstone in the account against a local item** under the same id: linking never deletes, so the local copy is uploaded again (the preview marks it). A local item without an edit time (settings and saved commands carry none on this computer before sync) never wins a difference: the account's copy is written here and the local one stays in the backup.
+- A local item that another device's checks would refuse (9) stays here and is listed as not uploaded; an account record this version cannot open or does not know is counted and left untouched.
 
 **Another account**
 

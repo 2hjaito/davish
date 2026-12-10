@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io/fs"
 	"log/slog"
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -84,6 +85,80 @@ func (s *Settings) Set(key, value string) error {
 	}
 	s.ui[key] = buf.Bytes()
 	data, err := json.MarshalIndent(settingsLayout{Version: settingsVersion, UI: s.ui}, "", "  ")
+	if err != nil {
+		return fmt.Errorf("encode %s: %w", settingsFile, err)
+	}
+	return writeAtomic(s.dir, settingsFile, data)
+}
+
+// Update sets several keys and deletes others in one write of the file, so
+// a crash leaves either all of the change or none of it. Values are JSON
+// text, checked as Set checks them; a key in both set and del is set.
+func (s *Settings) Update(set map[string]string, del []string) error {
+	clean := make(map[string]json.RawMessage, len(set))
+	for k, v := range set {
+		c, err := checkSetting(k, v)
+		if err != nil {
+			return err
+		}
+		clean[k] = c
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if err := s.loadLocked(); err != nil {
+		return err
+	}
+	next := maps.Clone(s.ui)
+	for _, k := range del {
+		delete(next, k)
+	}
+	maps.Copy(next, clean)
+	if err := s.writeLocked(next); err != nil {
+		return err
+	}
+	s.ui = next
+	return nil
+}
+
+// Replace makes the file hold exactly all, as a restore from a backup does.
+func (s *Settings) Replace(all map[string]string) error {
+	next := make(map[string]json.RawMessage, len(all))
+	for k, v := range all {
+		c, err := checkSetting(k, v)
+		if err != nil {
+			return err
+		}
+		next[k] = c
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if err := s.loadLocked(); err != nil {
+		return err
+	}
+	if err := s.writeLocked(next); err != nil {
+		return err
+	}
+	s.ui = next
+	return nil
+}
+
+// checkSetting is a key and a value Set accepts, the value compacted.
+func checkSetting(key, value string) (json.RawMessage, error) {
+	if !settingKey.MatchString(key) {
+		return nil, apperr.New(apperr.InvalidInput, "invalid setting key")
+	}
+	if len(value) > maxSettingValue || !json.Valid([]byte(value)) {
+		return nil, apperr.New(apperr.InvalidInput, "setting value must be JSON under 64 KiB")
+	}
+	var buf bytes.Buffer
+	if err := json.Compact(&buf, []byte(value)); err != nil {
+		return nil, apperr.Wrap(apperr.InvalidInput, "setting value must be JSON", err)
+	}
+	return buf.Bytes(), nil
+}
+
+func (s *Settings) writeLocked(ui map[string]json.RawMessage) error {
+	data, err := json.MarshalIndent(settingsLayout{Version: settingsVersion, UI: ui}, "", "  ")
 	if err != nil {
 		return fmt.Errorf("encode %s: %w", settingsFile, err)
 	}
