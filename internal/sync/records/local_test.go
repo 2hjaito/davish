@@ -145,7 +145,7 @@ func TestFromSnippets(t *testing.T) {
 // fails TestEverySettingIsClassified until it is placed here.
 var settingsFields = map[string]bool{
 	// Looks and habits.
-	"theme": true, "wallpaperDim": true, "wallpaperAccent": true, "outlineFill": true, "monoFont": true,
+	"theme": true, "wallpaperDim": true, "wallpaperAccent": true, "outlineFill": true, "monoFont": true, "systemMonoFont": true,
 	"windowDrag": true, "filesShowHidden": true,
 	"dockTransparent": true, "dockSize": true, "dockPosition": true, "dockAutohide": true,
 	"terminalScheme": true, "terminalFont": true, "terminalFontSize": true, "terminalScrollback": true,
