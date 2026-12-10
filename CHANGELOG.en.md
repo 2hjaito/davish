@@ -4,12 +4,23 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+## [1.16.1] - 2026-12-10
+
+### Security
+- **Security fixes: please update** (thanks @cytostatic, who found the issues and wrote most of the fixes): this release fixes eight security issues, one of them critical on Linux. The details will be published as GitHub security advisories once most people have updated.
+
 ### Added
 - **Custom system monospace font** (#445): after choosing System font in Settings → Appearance, you can enter the name of an installed font for Terminal, Editor and Logs. The choice and font name are saved; the separate custom font in Settings → Terminal still overrides the global choice there only.
 - **Comments on davish.app**: every blog post, changelog release and docs page now has comments, with a Davish account. Anyone can read them; to write one, sign in, confirm your e-mail address and choose a username on your account page. A comment shows your username, name and picture, never your e-mail address. Reply one level deep, edit and delete your own, report someone else's (three reports from different accounts hide it). The account server now also keeps each comment's text, page and times; deleting the account deletes the text of your comments, and the data export on the account page lists them ([Privacy](https://davish.app/privacy/)).
 - **Clear all notifications** (#440, thanks @tian2992): the notifications menu in the menu bar has **Clear all** when it holds two or more, which empties the list and the banners in the corner. It only clears Davish's notifications; nothing changes on a server.
 
 ### Changed
+- **On Linux, the Browser opens server pages in your default browser**, through the same proxy on this computer, each page at an address of its own (`s….localhost`); Davish's window no longer shows them. macOS and Windows are unchanged.
+- **The app lock now protects saved passwords**: with the lock on, saved server passwords are encrypted with a key that only the lock password opens. Touch ID unlocks once the lock password has been typed after Davish started. If the lock's keychain item is deleted, type the saved passwords again.
+- **Host keys from OpenSSH**: Davish also trusts the host keys in `~/.ssh/known_hosts` (and `/etc/ssh/ssh_known_hosts` on macOS and Linux), read only, and refuses a key OpenSSH marks `@revoked`. A key that differs from OpenSSH's entry is refused, and the log names the line to remove with `ssh-keygen -R`.
+- **Folder uploads and copies** into a folder other users can rename things in are refused; upload the files one by one, or into a folder only you can change.
+- **Downloads on macOS** carry the quarantine mark, as a browser's downloads do.
+- **A proxy command is always confirmed** before it first runs, however the server was saved.
 - **Drag the sidebar's edge in Git, Services, Docker and the apps with the same layout**: drag the line between the sidebar and the list to make the sidebar as wide as 420px or as narrow as 150px (← → when the line has focus); each app keeps its own width, and a double click puts it back. The search sits in the middle of the toolbar and is wider, and the blue line shown on hover is lighter.
 - **Compact buttons in the Git app**: the detail panel and the toolbar use thin outlined, shorter buttons; Fetch and Pull share one group and Pull shows how many commits the branch is behind its remote; Install dependencies moves into the ⋯ menu beside Deploy; the toolbar has Add folder | Clone | ⋯ with text instead of icons alone.
 
