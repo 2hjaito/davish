@@ -2537,7 +2537,7 @@ const en = {
       useRecovery: 'Use the recovery key',
       usePassphrase: 'Use the passphrase and Secret Key',
       unlocked: 'Sync is unlocked on this computer.',
-      unlockedHint: 'Nothing syncs yet: that comes in later steps of the beta.',
+      unlockedHint: 'Link this computer below to merge its data with the account.',
       fileHead: 'Davish Emergency Kit',
       fileMade: (date: string, email: string) => `Made on ${date} for ${email}`,
       fileKeep:
@@ -2552,6 +2552,77 @@ const en = {
           "The account's key differs from the one this computer saw before, so Davish stopped sync. Check from another of your computers.",
         new_epoch:
           'The account was re-keyed and this version of Davish cannot follow yet. Update Davish.',
+      },
+    },
+    link: {
+      title: 'This computer and the account',
+      intro:
+        "Linking merges what is on this computer with the account. Davish shows every change first, and keeps a backup of this computer's servers and settings before it writes anything.",
+      start: 'Link this computer…',
+      checking: 'Reading the account…',
+      linkedTo: (email: string) => `This computer is linked with ${email}.`,
+      linkedHint: 'Ongoing sync comes in a later step of the beta.',
+      unfinished: (email: string) => `A link with ${email} did not finish.`,
+      unfinishedHint:
+        'Go on to finish it, or cancel it: what it already wrote here stays, and its backup is kept.',
+      resume: 'Go on',
+      cancelLink: 'Cancel link',
+      previewTitle: 'What linking will do',
+      otherAccount: (before: string, now: string) =>
+        `This computer was linked with ${before} before. Linking with ${now} merges this computer's data into that account too.`,
+      otherAccountConfirm: 'Yes, link with this account',
+      upload: 'Only on this computer: will be uploaded',
+      add: 'Only in the account: will be added here',
+      differ: 'On both but different: the later edit wins',
+      same: 'Already the same',
+      kept: 'Stays on this computer, not uploaded',
+      keptDeleted: 'deleted in the account',
+      keptInvalid: 'other devices could not read it',
+      newerHere: 'newer here',
+      newerAccount: 'newer in the account',
+      unreadable: (n: number) =>
+        n === 1
+          ? '1 item in the account could not be read and stays there untouched.'
+          : `${n} items in the account could not be read and stay there untouched.`,
+      pairsTitle: 'Probably the same server',
+      pairsHint:
+        "Same host, user and port under two names. Join keeps the account's copy and moves this computer's saved passwords and settings to it.",
+      join: 'Join',
+      keepBoth: 'Keep both',
+      nothing: 'Nothing to change: this computer and the account already match.',
+      types: { server: 'Server', setting: 'Setting', snippet: 'Saved command' },
+      merge: 'Link',
+      working: 'Linking…',
+      result: (uploaded: number, added: number, updated: number, joined: number) =>
+        `Linked: ${uploaded} uploaded, ${added} added, ${updated} updated, ${joined} joined.`,
+      notJoined:
+        'These stayed two servers, because their saved passwords differ or the keychain failed:',
+      restart: 'Restart Davish so every window uses the joined servers.',
+      restartNow: 'Restart now',
+      backups: 'Backups from before linking',
+      restore: 'Restore…',
+      restoreTitle: (when: string) => `Restore the backup of ${when}`,
+      restoreHint: 'Only this computer changes. The account keeps everything.',
+      restoreRemove: 'Removed from this computer',
+      restoreSecrets: 'with its saved passwords',
+      restoreAdd: 'Put back',
+      restoreChange: 'Changed back',
+      restoreSettings: (n: number) =>
+        n === 1 ? '1 setting changes back' : `${n} settings change back`,
+      restoreNothing: 'This backup matches this computer now: nothing to restore.',
+      restoreApply: 'Restore',
+      restored: 'Restored.',
+      errors: {
+        changed: 'The account or this computer changed since the preview. Here is the new one.',
+        other_account: 'Confirm linking with this account first.',
+        undecided: 'Choose Join or Keep both for every pair.',
+        other_link: 'A link with another account did not finish. Cancel it first.',
+        busy: 'The account kept changing while uploading. Everything so far is kept: try again in a moment.',
+        nothing_to_resume: 'There is no link to go on with.',
+        no_backup: 'That backup is gone.',
+        keys_not_held: 'Unlock sync on this computer first.',
+        failed:
+          "Linking stopped because this computer's data could not be read or written. The log has the details.",
       },
     },
     errors: {

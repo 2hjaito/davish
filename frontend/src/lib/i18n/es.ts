@@ -2587,7 +2587,7 @@ const es = {
       useRecovery: 'Usar la clave de recuperación',
       usePassphrase: 'Usar la frase y la Secret Key',
       unlocked: 'La sincronización está desbloqueada en este equipo.',
-      unlockedHint: 'Todavía no se sincroniza nada: llegará en próximos pasos de la beta.',
+      unlockedHint: 'Vincula este equipo abajo para combinar sus datos con la cuenta.',
       fileHead: 'Kit de emergencia de Davish',
       fileMade: (date: string, email: string) => `Creado el ${date} para ${email}`,
       fileKeep:
@@ -2603,6 +2603,77 @@ const es = {
           'La clave de la cuenta es distinta de la que este equipo vio antes, así que Davish detuvo la sincronización. Compruébalo desde otro de tus equipos.',
         new_epoch:
           'La cuenta cambió de clave y esta versión de Davish aún no puede seguirla. Actualiza Davish.',
+      },
+    },
+    link: {
+      title: 'Este equipo y la cuenta',
+      intro:
+        'Vincular combina lo que hay en este equipo con la cuenta. Davish muestra antes cada cambio y guarda una copia de los servidores y ajustes de este equipo antes de escribir nada.',
+      start: 'Vincular este equipo…',
+      checking: 'Leyendo la cuenta…',
+      linkedTo: (email: string) => `Este equipo está vinculado con ${email}.`,
+      linkedHint: 'La sincronización continua llegará en un paso posterior de la beta.',
+      unfinished: (email: string) => `Un vínculo con ${email} no terminó.`,
+      unfinishedHint:
+        'Continúa para terminarlo o cancélalo: lo que ya escribió aquí se queda y su copia de seguridad se conserva.',
+      resume: 'Continuar',
+      cancelLink: 'Cancelar vínculo',
+      previewTitle: 'Lo que hará el vínculo',
+      otherAccount: (before: string, now: string) =>
+        `Este equipo estuvo vinculado con ${before}. Vincularlo con ${now} también combina los datos de este equipo en esa cuenta.`,
+      otherAccountConfirm: 'Sí, vincular con esta cuenta',
+      upload: 'Solo en este equipo: se subirá',
+      add: 'Solo en la cuenta: se añadirá aquí',
+      differ: 'En ambos pero distinto: gana la edición más reciente',
+      same: 'Ya son iguales',
+      kept: 'Se queda en este equipo, no se sube',
+      keptDeleted: 'borrado en la cuenta',
+      keptInvalid: 'otros dispositivos no podrían leerlo',
+      newerHere: 'más reciente aquí',
+      newerAccount: 'más reciente en la cuenta',
+      unreadable: (n: number) =>
+        n === 1
+          ? '1 elemento de la cuenta no se pudo leer y se queda allí sin cambios.'
+          : `${n} elementos de la cuenta no se pudieron leer y se quedan allí sin cambios.`,
+      pairsTitle: 'Probablemente el mismo servidor',
+      pairsHint:
+        'Mismo host, usuario y puerto con dos nombres. Unir conserva la copia de la cuenta y le pasa las contraseñas guardadas y los ajustes de este equipo.',
+      join: 'Unir',
+      keepBoth: 'Conservar ambos',
+      nothing: 'Nada que cambiar: este equipo y la cuenta ya coinciden.',
+      types: { server: 'Servidor', setting: 'Ajuste', snippet: 'Comando guardado' },
+      merge: 'Vincular',
+      working: 'Vinculando…',
+      result: (uploaded: number, added: number, updated: number, joined: number) =>
+        `Vinculado: ${uploaded} subidos, ${added} añadidos, ${updated} actualizados, ${joined} unidos.`,
+      notJoined:
+        'Estos siguen siendo dos servidores, porque sus contraseñas guardadas difieren o el llavero falló:',
+      restart: 'Reinicia Davish para que todas las ventanas usen los servidores unidos.',
+      restartNow: 'Reiniciar ahora',
+      backups: 'Copias de antes de vincular',
+      restore: 'Restaurar…',
+      restoreTitle: (when: string) => `Restaurar la copia de ${when}`,
+      restoreHint: 'Solo cambia este equipo. La cuenta lo conserva todo.',
+      restoreRemove: 'Se quita de este equipo',
+      restoreSecrets: 'con sus contraseñas guardadas',
+      restoreAdd: 'Se recupera',
+      restoreChange: 'Vuelve a como estaba',
+      restoreSettings: (n: number) =>
+        n === 1 ? '1 ajuste vuelve a como estaba' : `${n} ajustes vuelven a como estaban`,
+      restoreNothing: 'Esta copia coincide con el equipo ahora: nada que restaurar.',
+      restoreApply: 'Restaurar',
+      restored: 'Restaurado.',
+      errors: {
+        changed: 'La cuenta o este equipo cambiaron desde la vista previa. Aquí está la nueva.',
+        other_account: 'Confirma primero el vínculo con esta cuenta.',
+        undecided: 'Elige Unir o Conservar ambos para cada pareja.',
+        other_link: 'Un vínculo con otra cuenta no terminó. Cancélalo primero.',
+        busy: 'La cuenta siguió cambiando mientras se subía. Todo lo hecho se conserva: inténtalo de nuevo en un momento.',
+        nothing_to_resume: 'No hay ningún vínculo que continuar.',
+        no_backup: 'Esa copia ya no existe.',
+        keys_not_held: 'Desbloquea primero la sincronización en este equipo.',
+        failed:
+          'El vínculo se detuvo porque no se pudieron leer o escribir los datos de este equipo. El registro tiene los detalles.',
       },
     },
     errors: {

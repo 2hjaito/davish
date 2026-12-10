@@ -2612,8 +2612,7 @@ const fr = {
       useRecovery: 'Utiliser la clé de récupération',
       usePassphrase: 'Utiliser la phrase secrète et la Secret Key',
       unlocked: 'La synchronisation est déverrouillée sur cet ordinateur.',
-      unlockedHint:
-        'Rien n’est encore synchronisé : cela arrive dans les prochaines étapes de la bêta.',
+      unlockedHint: 'Liez cet ordinateur ci-dessous pour fusionner ses données avec le compte.',
       fileHead: 'Kit de secours Davish',
       fileMade: (date: string, email: string) => `Créé le ${date} pour ${email}`,
       fileKeep:
@@ -2630,6 +2629,77 @@ const fr = {
           'La clé du compte diffère de celle que cet ordinateur avait vue, Davish a donc arrêté la synchronisation. Vérifiez depuis un autre de vos ordinateurs.',
         new_epoch:
           'Le compte a changé de clé et cette version de Davish ne peut pas encore suivre. Mettez Davish à jour.',
+      },
+    },
+    link: {
+      title: 'Cet ordinateur et le compte',
+      intro:
+        'La liaison fusionne ce qui se trouve sur cet ordinateur avec le compte. Davish montre d’abord chaque changement et sauvegarde les serveurs et réglages de cet ordinateur avant d’écrire quoi que ce soit.',
+      start: 'Lier cet ordinateur…',
+      checking: 'Lecture du compte…',
+      linkedTo: (email: string) => `Cet ordinateur est lié à ${email}.`,
+      linkedHint: 'La synchronisation continue arrivera dans une étape ultérieure de la bêta.',
+      unfinished: (email: string) => `Une liaison avec ${email} n’est pas terminée.`,
+      unfinishedHint:
+        'Continuez pour la terminer, ou annulez-la : ce qu’elle a déjà écrit ici reste, et sa sauvegarde est conservée.',
+      resume: 'Continuer',
+      cancelLink: 'Annuler la liaison',
+      previewTitle: 'Ce que fera la liaison',
+      otherAccount: (before: string, now: string) =>
+        `Cet ordinateur était lié à ${before} auparavant. Le lier à ${now} fusionne aussi les données de cet ordinateur dans ce compte.`,
+      otherAccountConfirm: 'Oui, lier à ce compte',
+      upload: 'Seulement sur cet ordinateur : sera envoyé',
+      add: 'Seulement dans le compte : sera ajouté ici',
+      differ: 'Des deux côtés mais différent : la modification la plus récente l’emporte',
+      same: 'Déjà identiques',
+      kept: 'Reste sur cet ordinateur, non envoyé',
+      keptDeleted: 'supprimé dans le compte',
+      keptInvalid: 'les autres appareils ne pourraient pas le lire',
+      newerHere: 'plus récent ici',
+      newerAccount: 'plus récent dans le compte',
+      unreadable: (n: number) =>
+        n === 1
+          ? '1 élément du compte n’a pas pu être lu et y reste intact.'
+          : `${n} éléments du compte n’ont pas pu être lus et y restent intacts.`,
+      pairsTitle: 'Probablement le même serveur',
+      pairsHint:
+        'Même hôte, utilisateur et port sous deux noms. Fusionner garde la copie du compte et y déplace les mots de passe enregistrés et les réglages de cet ordinateur.',
+      join: 'Fusionner',
+      keepBoth: 'Garder les deux',
+      nothing: 'Rien à changer : cet ordinateur et le compte correspondent déjà.',
+      types: { server: 'Serveur', setting: 'Réglage', snippet: 'Commande enregistrée' },
+      merge: 'Lier',
+      working: 'Liaison…',
+      result: (uploaded: number, added: number, updated: number, joined: number) =>
+        `Lié : ${uploaded} envoyés, ${added} ajoutés, ${updated} mis à jour, ${joined} fusionnés.`,
+      notJoined:
+        'Ceux-ci restent deux serveurs, car leurs mots de passe enregistrés diffèrent ou le trousseau a échoué :',
+      restart: 'Redémarrez Davish pour que toutes les fenêtres utilisent les serveurs fusionnés.',
+      restartNow: 'Redémarrer maintenant',
+      backups: 'Sauvegardes d’avant la liaison',
+      restore: 'Restaurer…',
+      restoreTitle: (when: string) => `Restaurer la sauvegarde du ${when}`,
+      restoreHint: 'Seul cet ordinateur change. Le compte garde tout.',
+      restoreRemove: 'Retiré de cet ordinateur',
+      restoreSecrets: 'avec ses mots de passe enregistrés',
+      restoreAdd: 'Remis en place',
+      restoreChange: 'Remis comme avant',
+      restoreSettings: (n: number) =>
+        n === 1 ? '1 réglage revient comme avant' : `${n} réglages reviennent comme avant`,
+      restoreNothing: 'Cette sauvegarde correspond déjà à cet ordinateur : rien à restaurer.',
+      restoreApply: 'Restaurer',
+      restored: 'Restauré.',
+      errors: {
+        changed: 'Le compte ou cet ordinateur a changé depuis l’aperçu. Voici le nouveau.',
+        other_account: 'Confirmez d’abord la liaison avec ce compte.',
+        undecided: 'Choisissez Fusionner ou Garder les deux pour chaque paire.',
+        other_link: 'Une liaison avec un autre compte n’est pas terminée. Annulez-la d’abord.',
+        busy: 'Le compte n’a pas cessé de changer pendant l’envoi. Tout ce qui est fait est conservé : réessayez dans un instant.',
+        nothing_to_resume: 'Aucune liaison à poursuivre.',
+        no_backup: 'Cette sauvegarde n’existe plus.',
+        keys_not_held: 'Déverrouillez d’abord la synchronisation sur cet ordinateur.',
+        failed:
+          'La liaison s’est arrêtée car les données de cet ordinateur n’ont pas pu être lues ou écrites. Le journal donne les détails.',
       },
     },
     errors: {
