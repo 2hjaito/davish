@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"testing"
 	"time"
@@ -106,8 +107,10 @@ func TestBackupCopiesBeforeTheFirstWrite(t *testing.T) {
 	if after[settingsFile+".bak-"+res.Backup] != before[settingsFile] {
 		t.Error("the settings backup is not the file as it was")
 	}
-	if fi, err := os.Stat(filepath.Join(b.dir, serversFile+".bak-"+res.Backup)); err != nil || fi.Mode().Perm() != 0o600 {
-		t.Errorf("backup mode = %v, %v", fi.Mode(), err)
+	if fi, err := os.Stat(filepath.Join(b.dir, serversFile+".bak-"+res.Backup)); err != nil {
+		t.Fatal(err)
+	} else if runtime.GOOS != "windows" && fi.Mode().Perm() != 0o600 {
+		t.Errorf("backup mode = %v", fi.Mode())
 	}
 }
 
