@@ -23,6 +23,7 @@ import {
   TERMINAL_FONT,
   TERMINAL_SCHEMES,
   TERMINAL_SCROLLBACK,
+  MONO_FAMILIES,
   WALLPAPER_ACCENTS,
 } from './settings.svelte'
 
@@ -159,13 +160,27 @@ describe('cleanFontName', () => {
   })
 })
 
-describe('terminalFontFamily', () => {
-  it('is the app monospace font until a name is set, then the name first', () => {
+describe('monospace font families', () => {
+  it('keeps the Terminal font as a Terminal-only override', () => {
     settings.set('terminalFont', '')
-    expect(settings.terminalFontFamily).toBe(settings.monoFamily)
+    settings.set('systemMonoFont', '')
+    const fallback = settings.monoFamily
+    expect(settings.terminalFontFamily).toBe(fallback)
     settings.set('terminalFont', 'Fira Code')
-    expect(settings.terminalFontFamily).toBe(`'Fira Code', ${settings.monoFamily}`)
+    expect(settings.monoFamily).toBe(fallback)
+    expect(settings.terminalFontFamily).toBe(`'Fira Code', ${fallback}`)
     settings.set('terminalFont', '')
+  })
+
+  it('uses the selected system font globally only with the System choice', () => {
+    settings.set('systemMonoFont', 'Hack Nerd Font Mono')
+    settings.set('monoFont', 'jetbrains')
+    const bundled = settings.monoFamily
+    expect(settings.monoFamily).toBe(bundled)
+    settings.set('monoFont', 'system')
+    expect(settings.monoFamily).toBe(`'Hack Nerd Font Mono', ${MONO_FAMILIES.system}`)
+    settings.set('monoFont', 'jetbrains')
+    settings.set('systemMonoFont', '')
   })
 })
 

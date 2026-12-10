@@ -257,21 +257,10 @@ func (s *Server) revokeLocked(id string) {
 	if d == nil || d.Revoked != nil {
 		return
 	}
-	// Like davish-api: the tokens are deleted at once, so the device's next
-	// request answers invalid_token (a reused refresh token answers
-	// device_revoked first, in refreshTokens).
+	// Like davish-api (#31): the tokens stay, and every request with one,
+	// access or refresh, answers device_revoked (spec 4.4).
 	now := time.Now()
 	d.Revoked = &now
-	for tok, dev := range s.access {
-		if dev == id {
-			delete(s.access, tok)
-		}
-	}
-	for tok, rt := range s.refresh {
-		if rt.deviceID == id {
-			delete(s.refresh, tok)
-		}
-	}
 }
 
 // --- device flow ---

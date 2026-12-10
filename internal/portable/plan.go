@@ -158,6 +158,11 @@ func NewPlan(b Bundle, local []store.Server, localSettings map[string]string, mo
 	return p
 }
 
+// ServerOf is the server a record describes, with nothing of this machine:
+// no ProxyTrust, no control socket, no distribution. It is what sync checks
+// with store.CheckImport, as an import does.
+func ServerOf(r Record) store.Server { return overlay(store.Server{}, r) }
+
 // overlay is the server a record becomes: the record's fields on top of the
 // local copy, so what is only true here (control socket, distro, trust)
 // survives an update.

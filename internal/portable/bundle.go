@@ -76,7 +76,7 @@ type Bundle struct {
 // hardware (GPU) stays on its machine, and a file must not be able to switch
 // those off.
 var settingKeys = []string{
-	"theme", "wallpaperDim", "wallpaperAccent", "outlineFill", "monoFont",
+	"theme", "wallpaperDim", "wallpaperAccent", "outlineFill", "monoFont", "systemMonoFont",
 	"windowDrag", "filesShowHidden",
 	"dockTransparent", "dockSize", "dockPosition", "dockAutohide",
 	"terminalScheme", "terminalFont", "terminalFontSize", "terminalScrollback",
@@ -94,8 +94,8 @@ func Travels(key string) bool { return slices.Contains(settingKeys, key) }
 const SettingsKey = "settings"
 
 // TravellingSettings picks, from settings.json as Settings.All returns it, the
-// fields of the SettingsKey object that travel, each as JSON text. A missing
-// or damaged object gives none.
+// fields of the SettingsKey object that travel, each as compact JSON text. A
+// missing or damaged object gives none.
 func TravellingSettings(all map[string]string) map[string]json.RawMessage {
 	var obj map[string]json.RawMessage
 	if json.Unmarshal([]byte(all[SettingsKey]), &obj) != nil {
@@ -110,8 +110,8 @@ func TravellingSettings(all map[string]string) map[string]json.RawMessage {
 	return out
 }
 
-// record turns a saved server into its travelling form.
-func record(s store.Server) Record {
+// RecordOf turns a saved server into its travelling form.
+func RecordOf(s store.Server) Record {
 	return Record{
 		ID: s.ID, Name: s.Name, Host: s.Host, Port: s.Port, User: s.User,
 		Auth: s.Auth, KeyPath: s.KeyPath, Color: s.Color, Tag: s.Tag,
@@ -131,7 +131,7 @@ func Build(servers []store.Server, settings map[string]string, now time.Time) Bu
 		Servers:    make([]Record, 0, len(servers)),
 	}
 	for _, s := range servers {
-		b.Servers = append(b.Servers, record(s))
+		b.Servers = append(b.Servers, RecordOf(s))
 	}
 	if picked := TravellingSettings(settings); len(picked) > 0 {
 		b.Settings = picked
