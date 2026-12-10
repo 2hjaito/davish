@@ -203,6 +203,9 @@ const vi = {
     badAddress: 'Chỉ mở được localhost:<cổng> của server, qua http.',
     offline: 'Server chưa kết nối',
     offlineHint: 'Trình duyệt dùng kết nối SSH của server.',
+    outside: 'Đã mở trong trình duyệt của bạn',
+    outsideHint: 'Trên Linux, trang mở trong trình duyệt mặc định, qua cùng proxy trên máy này.',
+    openAgain: 'Mở lại',
   },
   security: {
     offline: 'Server chưa kết nối',
@@ -2051,7 +2054,7 @@ const vi = {
   },
   proxyConfirm: {
     title: (name: string) => `Chạy lệnh này để kết nối tới ${name}?`,
-    body: 'Server này được kết nối qua một lệnh chạy trên máy này, như ssh làm với ProxyCommand. Lệnh không được gõ ở đây (ví dụ nhập từ file cấu hình), nên Davish hỏi một lần. Đây là dòng sẽ chạy:',
+    body: 'Server này được kết nối qua một lệnh chạy trên máy này, như ssh làm với ProxyCommand. Davish hỏi một lần trước khi chạy lệnh lần đầu, dù bạn tự gõ hay nhập từ file cấu hình. Đây là dòng sẽ chạy:',
     action: 'Chạy và nhớ',
     note: 'Davish sẽ hỏi lại nếu lệnh thay đổi.',
   },
@@ -2239,6 +2242,7 @@ const vi = {
     copy: 'Sao chép',
     paste: 'Dán',
     selectAll: 'Chọn tất cả',
+    inputRefused: 'Không gõ lệnh này: có ký tự điều khiển',
     mockBanner:
       '\x1b[33mPhiên mô phỏng:\x1b[0m không có kết nối SSH thật. Gõ \x1b[1mhelp\x1b[0m để xem lệnh.',
   },
@@ -2782,6 +2786,9 @@ const vi = {
       'Hỏi GitHub Releases lúc mở app và mỗi 6 giờ. Đây là kết nối ra Internet duy nhất ngoài SSH; không gửi thông tin gì về bạn.',
     version: (v: string) => `Davish ${v}`,
     checkNow: 'Kiểm tra ngay',
+    gitAvatars: 'Ảnh tác giả trong Git',
+    gitAvatarsHint:
+      'Tải ảnh của tác giả commit và tài khoản GitHub của bạn từ GitHub và Gravatar; hai nơi này sẽ thấy tên tài khoản GitHub hoặc mã băm của email. Tắt thì Git chỉ hiện chữ viết tắt và Davish không kết nối tới đó.',
     lockAfters: { 0: 'Không', 5: '5 phút', 15: '15 phút', 30: '30 phút', 60: '1 giờ' },
     sudoPrompt: 'Nhập mật khẩu sudo trong Davish',
     sudoPromptHint:
@@ -4002,6 +4009,8 @@ const vi = {
   errors: {
     INTERNAL: 'Đã có lỗi xảy ra.',
     CONN_HOSTKEY_CHANGED: 'Host key của server đã thay đổi. Kết nối bị từ chối để bảo vệ bạn.',
+    CONN_HOSTKEY_OPENSSH:
+      'known_hosts của OpenSSH từ chối khoá của server này: nó giữ một khoá khác cho host, hoặc đánh dấu khoá này @revoked. Log ghi rõ dòng nào. Nếu server đã cài lại, xoá dòng cũ bằng ssh-keygen -R rồi kết nối lại.',
     CONN_AUTH_FAILED: 'Xác thực thất bại. Kiểm tra user, key hoặc mật khẩu.',
     CONN_HOSTKEY_UNKNOWN: 'Server này chưa từng kết nối. Hãy kiểm tra và chấp nhận host key.',
     CONN_UNREACHABLE: 'Không kết nối được tới server. Kiểm tra host, port và mạng.',
@@ -4028,8 +4037,12 @@ const vi = {
     FS_TOO_LARGE: 'File quá lớn để mở trực tiếp. Hãy tải về.',
     FS_STALE: 'File hoặc thư mục đã thay đổi từ lúc bạn xác nhận. Hãy thử lại.',
     FS_CHANGED: 'File đã bị thay đổi trên server từ lúc bạn mở.',
+    FS_REPLACED:
+      'Có người đã thay file trong lúc Davish đang đặt nó vào vị trí, nên file có thể không chứa nội dung bạn đã gửi. Hãy kiểm tra ai khác có thể thay đổi thư mục này.',
     FS_PROTECTED:
       'Davish không làm việc này bằng quyền root: đường dẫn là phần sống còn của hệ thống, hoặc đi qua link hay thư mục mà user khác sở hữu hoặc ghi được, người đó có thể đổi hướng root sang chỗ khác. Nếu chắc chắn, hãy dùng sudoedit hoặc sudo trong Terminal.',
+    FS_SHARED_FOLDER:
+      'Người dùng khác có thể đổi tên các mục trong thư mục này hoặc trên đường dẫn tới nó, nên Davish không tạo thư mục ở đó: họ có thể chuyển nội dung Davish ghi sang chỗ khác. Hãy tải lên hoặc sao chép từng tệp một, hoặc vào thư mục mà chỉ bạn mới thay đổi được.',
     CMD_NEEDS_ROOT: 'Lệnh này cần quyền root.',
     CMD_MISSING: 'Server chưa cài chương trình cần cho thao tác này (ví dụ zip).',
     CMD_TOO_OLD:
@@ -4062,6 +4075,8 @@ const vi = {
     GIT_REMOTE_FAILED: 'Không kết nối được tới remote.',
     UPDATE_UNAVAILABLE: 'Không kiểm tra được bản cập nhật (GitHub không trả lời).',
     UPDATE_UNSIGNED: 'Bản này chưa được ký để tự cập nhật. Hãy tải từ trang phát hành.',
+    UPDATE_VERSION_MISMATCH:
+      'File của bản phát hành này thuộc phiên bản khác nên Davish không cài đặt.',
     UPDATE_BAD_SIGNATURE:
       'File tải về không khớp chữ ký nên không được cài. Hãy tải từ trang phát hành.',
     UPDATE_NO_WRITE:

@@ -6,7 +6,7 @@ import (
 )
 
 func TestParseDU(t *testing.T) {
-	out := "4\t/var/empty\n2048\t/var/log\n1048576\t/var/lib\n1052680\t/var\nexit:124\n"
+	out := "4\t/var/empty\x002048\t/var/log\x001048576\t/var/lib\x001052680\t/var\x00exit:124\x00"
 	u := parseDU([]byte(out), "/var")
 	if u.Size != 1052680<<10 || !u.Partial {
 		t.Fatalf("usage = %+v", u)
@@ -17,14 +17,14 @@ func TestParseDU(t *testing.T) {
 			t.Errorf("entry %d = %s, want %s", i, e.Path, want[i])
 		}
 	}
-	if parseDU([]byte("8\t/\nexit:1\n"), "/").Partial {
+	if parseDU([]byte("8\t/\x00exit:1\x00"), "/").Partial {
 		t.Error("a permission error is not a timeout")
 	}
 }
 
 func TestUsageLine(t *testing.T) {
 	got := usageLine("/srv/my site")
-	want := `timeout 30 du -x -d 1 -k -- '/srv/my site' 2>/dev/null; echo "exit:$?"`
+	want := `timeout 30 du -x -d 1 -k -0 -- '/srv/my site' 2>/dev/null; printf 'exit:%s\0' "$?"`
 	if got != want {
 		t.Errorf("line = %s", got)
 	}
@@ -130,5 +130,25 @@ func TestCleanRefusesOtherCommand(t *testing.T) {
 	s := New(nil, nil)
 	if err := s.Clean(t.Context(), "x", "docker", "rm -rf /"); err == nil {
 		t.Fatal("ran a command that was not confirmed")
+	}
+}
+
+// A folder named with a new line used to read as two lines of du's output:
+// the second, written by the folder's owner, was an entry with a size and a
+// path of their choosing at the top of the list.
+func TestParseDUIgnoresANameWithANewLine(t *testing.T) {
+	forged := "evil\n9999999999\t/etc/passwd"
+	out := "4\t/srv/" + forged + "\x002048\t/srv/log\x008\t/srv\x00exit:0\x00"
+	u := parseDU([]byte(out), "/srv")
+	if len(u.Entries) != 2 {
+		t.Fatalf("entries = %+v", u.Entries)
+	}
+	for _, e := range u.Entries {
+		if e.Path == "/etc/passwd" || e.Size == 9999999999<<10 {
+			t.Errorf("forged entry: %+v", e)
+		}
+	}
+	if u.Entries[1].Path != "/srv/"+forged {
+		t.Errorf("the real name was not kept whole: %q", u.Entries[1].Path)
 	}
 }

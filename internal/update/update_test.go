@@ -595,3 +595,30 @@ func TestWindowsUpdateWithoutInstallerStillSaysNoWrite(t *testing.T) {
 		t.Fatalf("err = %v", err)
 	}
 }
+
+// Someone who can publish a release but cannot sign may tag a new version
+// over an old signed archive. The archive's name carries its own version and
+// is in the signed list, so it no longer matches the tag.
+func TestRefusesAnOldSignedArchiveUnderANewerTag(t *testing.T) {
+	pub, priv, _ := ed25519.GenerateKey(rand.Reader)
+	srv := fakeGitHub(t, "99.0.0", "Davish-v1.2.0-linux-amd64.tar.gz", tarGz(t, map[string]string{"Davish": "old"}), priv, false)
+	dir := t.TempDir()
+	exe := filepath.Join(dir, "Davish")
+	os.WriteFile(exe, []byte("mine"), 0o755) //nolint:errcheck,gosec
+	s, _ := service(t, srv, pub, "linux", exe)
+
+	st, err := s.Check(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if st.Latest != nil && st.Latest.Signed {
+		t.Errorf("a mismatched archive was called signed: %+v", st.Latest)
+	}
+	err = s.Install(context.Background(), "99.0.0")
+	if code(err) != apperr.UpdateVersionMismatch {
+		t.Fatalf("err = %v, want UPDATE_VERSION_MISMATCH", err)
+	}
+	if b, _ := os.ReadFile(exe); string(b) != "mine" { //nolint:gosec // test temp dir
+		t.Errorf("app changed: %q", b)
+	}
+}

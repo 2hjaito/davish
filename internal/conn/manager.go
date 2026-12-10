@@ -15,6 +15,7 @@ import (
 
 	"github.com/pkg/sftp"
 	"golang.org/x/crypto/ssh"
+	"golang.org/x/crypto/ssh/knownhosts"
 
 	"davish/internal/apperr"
 	"davish/internal/events"
@@ -244,6 +245,20 @@ func (m *Manager) Disconnect(id string) {
 		l.client.Close() //nolint:errcheck,gosec // closing anyway
 	}
 	m.publish(id, StateDisconnected, nil)
+}
+
+// DisconnectAll disconnects every server and stops reconnecting them; the
+// Manager stays usable, unlike after Close.
+func (m *Manager) DisconnectAll() {
+	m.mu.Lock()
+	ids := make([]string, 0, len(m.conns))
+	for id := range m.conns {
+		ids = append(ids, id)
+	}
+	m.mu.Unlock()
+	for _, id := range ids {
+		m.Disconnect(id)
+	}
 }
 
 // Client returns the live client, or CONN_NOT_CONNECTED.
@@ -932,12 +947,28 @@ func (m *Manager) dialVia(ctx context.Context, target, id string, depth int) (*s
 func (m *Manager) handshakeError(id, addr string, res *hostKeyResult, err error) error {
 	switch {
 	case res.changed:
-		m.log.Warn("host key changed, refusing", "server", id)
-		if res.presented != nil {
-			m.mu.Lock()
-			m.changed[id] = pendingKey{addr: addr, key: res.presented}
-			m.mu.Unlock()
+		// The dialog has no place for a file name; the log says which
+		// OpenSSH entry refused the key and how to drop a stale one.
+		entry := fmt.Sprintf("%s:%d", res.fromFile, res.fromLine)
+		switch {
+		case res.revoked:
+			m.log.Warn("host key is revoked in OpenSSH's known_hosts, refusing", "server", id, "entry", entry)
+		case res.fromFile != "":
+			m.log.Warn("host key differs from OpenSSH's known_hosts, refusing; if the server was reinstalled, remove the entry",
+				"server", id, "entry", entry,
+				"remove", fmt.Sprintf(`ssh-keygen -R "%s" -f "%s"`, knownhosts.Normalize(lowerHost(addr)), res.fromFile))
+		default:
+			m.log.Warn("host key changed, refusing", "server", id)
 		}
+		// Only a key Davish's own file refused can be replaced from the
+		// dialog: Replace writes that file, never OpenSSH's, so a refusal by
+		// OpenSSH's file gets its own code and the dialog offers no replace.
+		if res.presented == nil {
+			return apperr.New(apperr.ConnHostKeyOpenSSH, "OpenSSH's known_hosts refuses the host key")
+		}
+		m.mu.Lock()
+		m.changed[id] = pendingKey{addr: addr, key: res.presented}
+		m.mu.Unlock()
 		return apperr.New(apperr.ConnHostKeyChanged, "host key changed")
 	case res.unknown != nil:
 		m.mu.Lock()

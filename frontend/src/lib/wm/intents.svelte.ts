@@ -59,6 +59,12 @@ export interface TerminalRequest {
   deploy?: string
   /** Press Enter after input: the user already confirmed it in a dialog. */
   run?: boolean
+  /**
+   * input is the user's own text (a saved command, or a line typed in
+   * Spotlight), typed as written, new lines included. Text Davish builds from what a server returns is never own:
+   * it goes through typeInput's check (GHSA-rxw6-gjr8-wqrr).
+   */
+  own?: boolean
 }
 
 /** Folders waiting for a terminal tab; the Terminal app takes them. */
@@ -88,6 +94,16 @@ export function openTerminalAt(
   run?: boolean,
 ) {
   terminalRequests.list.push({ serverID, dir, input, deploy, run })
+  focusTerminal(serverID)
+}
+
+/**
+ * Types the user's own command (a saved command, or a line typed in
+ * Spotlight) at the prompt of a new tab, as written: a saved command may hold
+ * several lines. Never for text built from a server's answer.
+ */
+export function typeOwnCommand(serverID: string, command: string) {
+  terminalRequests.list.push({ serverID, input: command, own: true })
   focusTerminal(serverID)
 }
 

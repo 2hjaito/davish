@@ -11,6 +11,15 @@ import (
 var safe = regexp.MustCompile(`^[A-Za-z0-9_@%+=:,./-]+$`)
 
 // Quote returns s as a single shell word.
+//
+// Runs of ordinary characters sit in single quotes. A single quote is
+// written outside them as \'. So is a backslash that is followed by a quote,
+// by another backslash or by nothing, as \\: POSIX shells and fish read
+// those the same, while inside single quotes fish still treats \' and \\
+// as escapes, so a name ending in a backslash would run past the closing
+// quote there. sshd hands a command to the user's login shell, which can be
+// fish. Any other backslash stays in the quotes, where both read it as is,
+// so a systemd unit such as a\x2db.service stays readable.
 func Quote(s string) string {
 	if s == "" {
 		return "''"
@@ -18,9 +27,31 @@ func Quote(s string) string {
 	if safe.MatchString(s) {
 		return s
 	}
-	// Inside single quotes nothing is special except the quote itself,
-	// which is closed, escaped, and reopened.
-	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
+	runes := []rune(s)
+	var b strings.Builder
+	open := false
+	for i, r := range runes {
+		outside := r == '\'' ||
+			(r == '\\' && (i+1 == len(runes) || runes[i+1] == '\'' || runes[i+1] == '\\'))
+		if outside {
+			if open {
+				b.WriteByte('\'')
+				open = false
+			}
+			b.WriteByte('\\')
+			b.WriteRune(r)
+			continue
+		}
+		if !open {
+			b.WriteByte('\'')
+			open = true
+		}
+		b.WriteRune(r)
+	}
+	if open {
+		b.WriteByte('\'')
+	}
+	return b.String()
 }
 
 // Command is a program and its arguments, quoted only when rendered.

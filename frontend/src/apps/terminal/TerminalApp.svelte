@@ -20,6 +20,7 @@
   import { useAppMenu } from '../../lib/shell/menus.svelte'
   import { snippets } from '../../lib/stores/snippets.svelte'
   import { deploys, DEPLOY_OSC, parseMark } from '../../lib/stores/deploys.svelte'
+  import { notifications } from '../../lib/stores/notifications.svelte'
   import { servers } from '../../lib/stores/servers.svelte'
   import { settings } from '../../lib/stores/settings.svelte'
   import Icon from '../../lib/ui/Icon.svelte'
@@ -38,6 +39,7 @@
   import DeployProgress from './DeployProgress.svelte'
   import { MockShell } from './mockShell'
   import { schemeFor } from './schemes'
+  import { mayType } from './typeInput'
   import XTerm from './XTerm.svelte'
 
   let { win }: AppProps = $props()
@@ -59,6 +61,8 @@
     deploy?: string
     /** startInput was confirmed in a dialog: press Enter after it. */
     startRun?: boolean
+    /** startInput is the user's own text, typed as written (TerminalRequest.own). */
+    startOwn?: boolean
     /** The shell says its folder by OSC 7, so titles need not be read for it. */
     osc7?: boolean
     /** Title the remote shell sets (bash sets "user@host: cwd" for xterm). */
@@ -81,6 +85,7 @@
     startInput: req?.input,
     deploy: req?.deploy,
     startRun: req?.run,
+    startOwn: req?.own,
   })
   // A window opened to show a folder starts there instead of at home.
   const asked = untrack(() => terminalRequests.take(win.serverID))
@@ -284,14 +289,29 @@
   // when the shell has finished drawing its prompt.
   // eslint-disable-next-line svelte/prefer-svelte-reactivity -- bookkeeping, never rendered
   const quiet = new Map<number, ReturnType<typeof setTimeout>>()
+  /** A line with a control character is not typed: say so, since the tab would just open empty. */
+  function refuseInput() {
+    notifications.add({
+      id: 'terminal-input-refused',
+      level: 'warn',
+      title: t.terminal.inputRefused,
+      body: '',
+      serverID: win.serverID,
+      at: Date.now(),
+    })
+  }
+
   function typeWhenQuiet(tab: Tab, ms: number) {
     clearTimeout(quiet.get(tab.id))
     quiet.set(
       tab.id,
       setTimeout(() => {
         quiet.delete(tab.id)
-        if (tab.startInput) send(tab, tab.startInput + (tab.startRun ? '\r' : ''))
+        const input = tab.startInput
         tab.startInput = undefined
+        if (!input) return
+        if (mayType(input, tab.startOwn)) send(tab, input + (tab.startRun ? '\r' : ''))
+        else refuseInput()
       }, ms),
     )
   }

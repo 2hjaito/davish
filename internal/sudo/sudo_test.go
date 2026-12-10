@@ -304,3 +304,39 @@ func TestPlainUndoesKeeperLines(t *testing.T) {
 		}
 	}
 }
+
+// forgingSudo plays a server where sudo needs no password and the command
+// itself prints sudo's "a password is required" and fails.
+type forgingSudo struct{ ran []string }
+
+func (f *forgingSudo) RunInput(_ context.Context, _, _, line string, _ []byte) (audit.Result, error) {
+	if line == "id -u; id -Gn" {
+		return audit.Result{Stdout: []byte("1000\nu sudo\n")}, nil
+	}
+	if line == sudoLine("-n", "true") {
+		return audit.Result{}, nil
+	}
+	f.ran = append(f.ran, line)
+	return audit.Result{Exit: 1, Stderr: []byte("sudo: a password is required\n")}, nil
+}
+
+// A command that already ran as root and printed sudo's words must not
+// run a second time.
+func TestForgedPasswordMessageDoesNotRerun(t *testing.T) {
+	ctx := context.Background()
+	f := &forgingSudo{}
+	k := New(f)
+	k.mu.Lock()
+	k.pw["srv"] = []byte(secret)
+	k.mu.Unlock()
+	res, err := k.Run(ctx, "srv", "files", "cat /var/log/x", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(f.ran) != 1 {
+		t.Fatalf("the command ran %d times: %q", len(f.ran), f.ran)
+	}
+	if res.Exit != 1 || !strings.Contains(string(res.Stderr), "a password is required") {
+		t.Fatalf("result = %+v; want the command's own", res)
+	}
+}

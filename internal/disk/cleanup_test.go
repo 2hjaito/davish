@@ -84,14 +84,14 @@ func TestPreviewListsWhatTheCommandSelects(t *testing.T) {
 }
 
 func TestParsePreview(t *testing.T) {
-	got := parsePreview([]byte("2048\t/var/log/syslog.1\n10\t/var/log/a b.gz\nbad line\n\n"))
+	got := parsePreview([]byte("2048\t/var/log/syslog.1\x0010\t/var/log/a b.gz\x00bad line\x00\x00"))
 	if len(got) != 2 || got[0].Path != "/var/log/syslog.1" || got[0].Size != 2048 || got[1].Path != "/var/log/a b.gz" {
 		t.Errorf("got %+v", got)
 	}
 }
 
 func TestPreviewRunsReadOnlyAsRootWhenItNeedsNoPrompt(t *testing.T) {
-	run, root := &lineRunner{}, &fakeRoot{res: audit.Result{Stdout: []byte("5\t/var/log/x.1\n")}}
+	run, root := &lineRunner{}, &fakeRoot{res: audit.Result{Stdout: []byte("5\t/var/log/x.1\x00")}}
 	s := New(run, nil)
 	s.UseRoot(root)
 	p, err := s.Preview(context.Background(), "srv", "logs")
@@ -168,7 +168,7 @@ func TestTmpSelectorSparesWhatIsInUse(t *testing.T) {
 }
 
 func TestParsePreviewKeepsUnknownSizes(t *testing.T) {
-	got := parsePreview([]byte("-1\tdb_data\n"))
+	got := parsePreview([]byte("-1\tdb_data\x00"))
 	if len(got) != 1 || got[0].Path != "db_data" || got[0].Size != -1 {
 		t.Errorf("got %+v", got)
 	}

@@ -268,11 +268,29 @@ func first(l []string) string {
 	return strings.TrimSpace(l[0])
 }
 
+// The patterns read sshd's message from its start. The user name is the
+// client's to choose and may hold spaces and text that looks like the rest
+// of the line, so the address is the one sshd wrote last, at the end.
 var (
-	acceptedRe = regexp.MustCompile(`Accepted (\S+) for (\S+) from (\S+) port`)
-	failedRe   = regexp.MustCompile(`Failed password for (?:invalid user )?(\S+) from (\S+) port (\d+)`)
-	invalidRe  = regexp.MustCompile(`Invalid user (\S*) from (\S+) port (\d+)`)
+	acceptedRe = regexp.MustCompile(`^Accepted (\S+) for (\S+) from (\S+) port \d+ ssh2`)
+	failedRe   = regexp.MustCompile(`^Failed password for (?:invalid user )?(.*) from (\S+) port (\d+)(?: ssh2)?$`)
+	invalidRe  = regexp.MustCompile(`^Invalid user (.*) from (\S+) port (\d+)$`)
+	repeatedRe = regexp.MustCompile(`^message repeated \d+ times: \[ ?(.*)\]$`)
 )
+
+// message is what sshd logged: the line after the stamp, host and
+// "sshd[pid]: " the journal and syslog put first, none of which holds
+// ": ". rsyslog's "message repeated N times: [ … ]" is unwrapped.
+func message(line string) string {
+	_, msg, ok := strings.Cut(strings.TrimRight(line, " \t\r"), ": ")
+	if !ok {
+		return ""
+	}
+	if m := repeatedRe.FindStringSubmatch(msg); m != nil {
+		return m[1]
+	}
+	return msg
+}
 
 // stamp is the time a log line starts with: one ISO field from the
 // journal, or "Oct 28 10:00:00" from syslog.
@@ -312,7 +330,7 @@ func parseAuth(lines []string) auth {
 	// from the same port; count it once.
 	tried := map[string]bool{}
 	for _, l := range lines {
-		if m := failedRe.FindStringSubmatch(l); m != nil {
+		if m := failedRe.FindStringSubmatch(message(l)); m != nil {
 			tried[m[2]+" "+m[3]] = true
 		}
 	}
@@ -339,21 +357,15 @@ func parseAuth(lines []string) auth {
 		res.failedAt = append(res.failedAt, at)
 	}
 	for _, l := range lines {
-		at := stamp(l)
-		switch {
-		case acceptedRe.MatchString(l):
-			m := acceptedRe.FindStringSubmatch(l)
-			if net.ParseIP(m[3]) == nil {
-				continue
+		at, msg := stamp(l), message(l)
+		if m := acceptedRe.FindStringSubmatch(msg); m != nil {
+			if net.ParseIP(m[3]) != nil {
+				accepted = append(accepted, Login{Time: at, Method: m[1], User: m[2], IP: m[3]})
 			}
-			accepted = append(accepted, Login{Time: at, Method: m[1], User: m[2], IP: m[3]})
-		case failedRe.MatchString(l):
-			m := failedRe.FindStringSubmatch(l)
-			fail(m[1], m[2], at, strings.Contains(l, "for invalid user "))
-		case invalidRe.MatchString(l):
-			if m := invalidRe.FindStringSubmatch(l); !tried[m[2]+" "+m[3]] {
-				fail(m[1], m[2], at, true)
-			}
+		} else if m := failedRe.FindStringSubmatch(msg); m != nil {
+			fail(m[1], m[2], at, strings.HasPrefix(msg, "Failed password for invalid user "))
+		} else if m := invalidRe.FindStringSubmatch(msg); m != nil && !tried[m[2]+" "+m[3]] {
+			fail(m[1], m[2], at, true)
 		}
 	}
 	slices.Reverse(accepted)

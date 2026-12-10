@@ -45,15 +45,20 @@ func withPrefix(prefix []string, args ...string) string {
 // prints the file's path. The dump goes to a file before gzip, since sh
 // has no pipefail and a failed dump must not leave a good-looking file.
 func dumpLine(prefix []string, kind, db, stamp string) string {
-	args := append(append([]string{}, dumpTools[kind]...), db)
-	return dumpLineWith(withPrefix(prefix, args...), db, stamp)
+	return dumpLineWith(withPrefix(prefix, dumpArgs(kind, db)...), db, stamp)
+}
+
+// dumpArgs is the dump tool and its options, then the database after "--",
+// so a name is never read as an option.
+func dumpArgs(kind, db string) []string {
+	return append(append(append([]string{}, dumpTools[kind]...), "--"), db)
 }
 
 // dumpLineWith is dumpLine with the dump tool's own line.
 func dumpLineWith(tool, db, stamp string) string {
-	f := `"$HOME/db-backups/` + db + "-" + stamp + `.sql"`
+	f := `"$HOME/db-backups/"` + shellx.Quote(db+"-"+stamp+".sql")
 	return "mkdir -p " + dumpDir + " && " + tool + " > " + f +
-		" && gzip -- " + f + ` && echo "$HOME/db-backups/` + db + "-" + stamp + `.sql.gz"`
+		" && gzip -- " + f + " && echo " + f + ".gz"
 }
 
 // Dump writes db to a compressed file in ~/db-backups and returns its path.
@@ -76,7 +81,7 @@ func (s *Service) Dump(ctx context.Context, serverID, kind, db string) (string, 
 	if isRoot(prefix) {
 		// The dump tool runs as root; the file is the user's, in their
 		// home, written by their own shell.
-		root, pw, err := s.rootLine(ctx, serverID, kind, append(append([]string{}, dumpTools[kind]...), db)...)
+		root, pw, err := s.rootLine(ctx, serverID, kind, dumpArgs(kind, db)...)
 		if err != nil {
 			return "", err
 		}

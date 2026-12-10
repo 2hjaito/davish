@@ -3,6 +3,7 @@ package store
 import (
 	"errors"
 	"fmt"
+	"sync"
 
 	"github.com/zalando/go-keyring"
 
@@ -68,6 +69,9 @@ func (OSKeyring) Delete(service, user string) error {
 // key "davish:<serverID>:<kind>". Secret values never appear in errors.
 type Secrets struct {
 	kr Keyring
+
+	mu  sync.RWMutex
+	key []byte // data key that seals secrets; nil while none is set
 }
 
 // NewSecrets wraps kr.
@@ -96,10 +100,9 @@ func (s *Secrets) Set(serverID string, kind SecretKind, value string) error {
 	if value == "" {
 		return apperr.New(apperr.InvalidInput, "secret must not be empty")
 	}
-	if err := s.kr.Set(keychainService, account(serverID, kind), value); err != nil {
-		return apperr.Wrap(apperr.KeychainUnavailable, "cannot save to the keychain", err)
-	}
-	return nil
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.putLocked(s.key, serverID, kind, value)
 }
 
 // Get returns the secret, or ErrNoSecret.
@@ -107,23 +110,26 @@ func (s *Secrets) Get(serverID string, kind SecretKind) (string, error) {
 	if err := checkKind(kind); err != nil {
 		return "", err
 	}
-	v, err := s.kr.Get(keychainService, account(serverID, kind))
-	if errors.Is(err, ErrNoSecret) {
-		return "", ErrNoSecret
-	}
-	if err != nil {
-		return "", apperr.Wrap(apperr.KeychainUnavailable, "cannot read the keychain", err)
-	}
-	return v, nil
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.getLocked(serverID, kind)
 }
 
 // Has reports whether a secret is stored, for the UI's hasSecret flag.
 func (s *Secrets) Has(serverID string, kind SecretKind) (bool, error) {
-	_, err := s.Get(serverID, kind)
+	if err := checkKind(kind); err != nil {
+		return false, err
+	}
+	// A sealed value counts as present without being opened, so the server
+	// list works while the app is locked.
+	_, err := s.kr.Get(keychainService, account(serverID, kind))
 	if errors.Is(err, ErrNoSecret) {
 		return false, nil
 	}
-	return err == nil, err
+	if err != nil {
+		return false, apperr.Wrap(apperr.KeychainUnavailable, "cannot read the keychain", err)
+	}
+	return true, nil
 }
 
 // Saved reports whether a password and a passphrase are stored for the

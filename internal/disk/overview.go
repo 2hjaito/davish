@@ -1,8 +1,6 @@
 package disk
 
 import (
-	"bufio"
-	"bytes"
 	"cmp"
 	"context"
 	"path"
@@ -71,30 +69,36 @@ const (
 // overviewScript measures the mount in $1. Fixed text: the mount is an
 // argument, never part of the script. The C locale keeps du's messages in
 // the plain quotes duUnreadable reads.
-var overviewScript = `export LC_ALL=C; m="$1"; dev=$(stat -c %d -- "$m")
-echo --df--; df -kP -- "$m"
-echo --du--; timeout ` + strconv.Itoa(int(overviewTimeout/time.Second)) + ` du -x -d ` + strconv.Itoa(overviewDepth) + ` -k -- "$m" 2>&1; echo "exit:$?"
-echo --files--; timeout ` + strconv.Itoa(int(overviewTimeout/time.Second)) + ` find "$m" -xdev -type f -size +` + strconv.Itoa(minFile>>20) + `M -printf '%s\t%p\n' 2>/dev/null | sort -rn | head -n ` + strconv.Itoa(maxFiles) + `
-echo --deleted--; find /proc/[0-9]*/fd -lname '*(deleted)' 2>/dev/null | while read -r f; do
+//
+// Everything it prints ends with NUL, section names included: a folder or a
+// file can be named with a new line, and a name read as two lines forges an
+// entry, or a section, with a path and size of its owner's choosing. du's
+// messages go to a file of their own and come back as one record.
+var overviewScript = `export LC_ALL=C; m="$1"; dev=$(stat -c %d -- "$m"); e=$(mktemp 2>/dev/null) || e=/dev/null
+printf '%s\0' --df--; printf '%s\0' "$(df -kP -- "$m")"
+printf '%s\0' --du--; timeout ` + strconv.Itoa(int(overviewTimeout/time.Second)) + ` du -x -d ` + strconv.Itoa(overviewDepth) + ` -k -0 -- "$m" 2>"$e"; printf 'exit:%s\0' "$?"
+printf '%s\0' --duerr--; printf '%s\0' "$(cat "$e" 2>/dev/null)"; [ "$e" = /dev/null ] || rm -f "$e"
+printf '%s\0' --files--; timeout ` + strconv.Itoa(int(overviewTimeout/time.Second)) + ` find "$m" -xdev -type f -size +` + strconv.Itoa(minFile>>20) + `M -printf '%s\t%p\0' 2>/dev/null | sort -z -rn | head -z -n ` + strconv.Itoa(maxFiles) + `
+printf '%s\0' --deleted--; find /proc/[0-9]*/fd -lname '*(deleted)' 2>/dev/null | while read -r f; do
   set -- $(stat -L -c '%s %d' -- "$f" 2>/dev/null) || continue
   [ "$2" = "$dev" ] || continue
   p=${f#/proc/}; p=${p%%/*}
-  printf '%s\t%s\t%s\t%s\n' "$1" "$p" "$(cat /proc/$p/comm 2>/dev/null)" "$(readlink -- "$f")"
-done | sort -rn | head -n 50; true`
+  printf '%s\t%s\t%s\t%s\0' "$1" "$p" "$(cat /proc/$p/comm 2>/dev/null)" "$(readlink -- "$f")"
+done | sort -z -rn | head -z -n 50; true`
 
 // overviewLine runs overviewScript as root when sudo needs no password,
 // as the user otherwise, and says which on the first line.
 func overviewLine(mount string) string {
 	script := shellx.Quote(overviewScript)
 	m := shellx.Quote(mount)
-	return `if sudo -n true 2>/dev/null; then echo as:root; sudo -n sh -c ` + script + ` sh ` + m +
-		`; else echo as:user; sh -c ` + script + ` sh ` + m + `; fi`
+	return `if sudo -n true 2>/dev/null; then printf 'as:root\\0'; sudo -n sh -c ` + script + ` sh ` + m +
+		`; else printf 'as:user\\0'; sh -c ` + script + ` sh ` + m + `; fi`
 }
 
 // rootOverviewLine is overviewLine's root branch, for sudo.Keeper, which
 // runs it as root itself.
 func rootOverviewLine(mount string) string {
-	return `echo as:root; sh -c ` + shellx.Quote(overviewScript) + ` sh ` + shellx.Quote(mount)
+	return `printf 'as:root\\0'; sh -c ` + shellx.Quote(overviewScript) + ` sh ` + shellx.Quote(mount)
 }
 
 // Overview measures the filesystem mounted at mount. token names the scan
@@ -146,31 +150,26 @@ func parseOverview(out []byte, mount string) Overview {
 	o := Overview{Dirs: []Entry{}, Files: []Entry{}, Unreadable: []string{}, Deleted: []DeletedFile{}}
 	cur := ""
 	var df []byte
-	sc := bufio.NewScanner(bytes.NewReader(out))
-	sc.Buffer(make([]byte, 64<<10), 1<<20)
-	for sc.Scan() {
-		line := strings.TrimRight(sc.Text(), "\r")
-		switch line {
+	for _, rec := range records(out) {
+		switch rec {
 		case "as:root":
 			o.Root = true
 			continue
-		case "--df--", "--du--", "--files--", "--deleted--":
-			cur = strings.Trim(line, "-")
+		case "as:user":
+			continue
+		case "--df--", "--du--", "--duerr--", "--files--", "--deleted--":
+			cur = strings.Trim(rec, "-")
 			continue
 		}
 		switch cur {
 		case "df":
-			df = append(append(df, line...), '\n')
+			df = append(append(df, rec...), '\n')
 		case "du":
-			if code, ok := strings.CutPrefix(line, "exit:"); ok {
+			if code, ok := strings.CutPrefix(rec, "exit:"); ok {
 				o.Partial = code == "124"
 				continue
 			}
-			if dir, ok := duUnreadable(line); ok {
-				o.Unreadable = append(o.Unreadable, dir)
-				continue
-			}
-			kb, p, ok := strings.Cut(line, "\t")
+			kb, p, ok := strings.Cut(rec, "\t")
 			n, err := strconv.ParseInt(kb, 10, 64)
 			if !ok || err != nil {
 				continue
@@ -180,14 +179,21 @@ func parseOverview(out []byte, mount string) Overview {
 			} else if n<<10 >= minDir && len(o.Dirs) < maxDirs*4 {
 				o.Dirs = append(o.Dirs, Entry{Path: p, Size: n << 10})
 			}
+		case "duerr":
+			// du's own messages, one per line.
+			for line := range strings.Lines(rec) {
+				if dir, ok := duUnreadable(strings.TrimRight(line, "\r\n")); ok {
+					o.Unreadable = append(o.Unreadable, dir)
+				}
+			}
 		case "files":
-			n, p, ok := strings.Cut(line, "\t")
+			n, p, ok := strings.Cut(rec, "\t")
 			b, err := strconv.ParseInt(n, 10, 64)
 			if ok && err == nil {
 				o.Files = append(o.Files, Entry{Path: p, Size: b})
 			}
 		case "deleted":
-			f := strings.SplitN(line, "\t", 4)
+			f := strings.SplitN(rec, "\t", 4)
 			if len(f) != 4 {
 				continue
 			}

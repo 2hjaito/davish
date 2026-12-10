@@ -3,6 +3,7 @@ package puttyimport
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"testing"
 
@@ -109,5 +110,26 @@ func TestListMarksSavedServers(t *testing.T) {
 	}
 	if l.Skipped == nil {
 		t.Error("skipped must be a list, not null, for the frontend")
+	}
+}
+
+// A key path on another machine is not looked at while listing: on Windows
+// that look alone sends the login hash there. It reads as missing, though
+// the file named is there: "//" on Unix still opens the local file, and so
+// does an NT path on Windows.
+func TestNetworkKeyIsNotLookedAt(t *testing.T) {
+	key := filepath.Join(t.TempDir(), "web.ppk")
+	if err := os.WriteFile(key, []byte("PuTTY-User-Key-File-3: ssh-ed25519\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	remote := "/" + key
+	if runtime.GOOS == "windows" {
+		remote = `\??\` + key
+	}
+	for _, path := range []string{remote, `\\host\share\web.ppk`} {
+		got, skip := parse("s", settings(map[string]string{"HostName": "web.example.com", "PublicKeyFile": path}))
+		if skip != nil || got.KeyFile != path || !slices.Equal(got.Notes, []string{NoteKeyMissing}) {
+			t.Errorf("%q: got %+v, %+v; want the key noted as missing", path, got, skip)
+		}
 	}
 }

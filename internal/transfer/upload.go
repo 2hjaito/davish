@@ -12,6 +12,7 @@ import (
 
 	"davish/internal/apperr"
 	"davish/internal/fs"
+	"davish/internal/platform"
 	"davish/internal/shellx"
 )
 
@@ -163,17 +164,17 @@ func remoteExists(sc *sftp.Client, dir string) func(string) (bool, error) {
 // name is new; a new name is never allowed to replace anything.
 func uploadFile(ctx context.Context, sc *sftp.Client, local string, fi os.FileInfo, dir, name string, replaceMode *os.FileMode, m *meter) error {
 	m.setTotal(fi.Size())
-	tmp := path.Join(dir, partName(name))
-	dst := path.Join(dir, name)
-	// A leftover from an interrupted upload is ours to replace.
-	if err := sc.Remove(tmp); err != nil && !errors.Is(err, os.ErrNotExist) {
+	part, err := newPart(name)
+	if err != nil {
 		return err
 	}
+	tmp := path.Join(dir, part)
+	dst := path.Join(dir, name)
 	mode := fi.Mode().Perm()
 	if replaceMode != nil {
 		mode = *replaceMode
 	}
-	err := putFile(ctx, sc, local, tmp, fi.Size(), mode, m)
+	put, err := putFile(ctx, sc, local, tmp, fi.Size(), mode, m, true)
 	if err == nil {
 		if replaceMode != nil {
 			err = sc.PosixRename(tmp, dst)
@@ -181,36 +182,46 @@ func uploadFile(ctx context.Context, sc *sftp.Client, local string, fi os.FileIn
 			err = sc.Rename(tmp, dst) // refuses to overwrite
 		}
 	}
+	if err == nil {
+		err = verifyPlaced(sc, dst, put)
+	}
 	if err != nil {
 		sc.Remove(tmp) //nolint:errcheck,gosec // best effort cleanup
 	}
 	return err
 }
 
-// putFile copies local to a remote path that must not exist yet.
-func putFile(ctx context.Context, sc *sftp.Client, local, remote string, size int64, mode os.FileMode, m *meter) error {
+// putFile copies local to a remote path that must not exist yet. With stat
+// it returns what the open file looked like just before it was closed (one
+// more round trip), for a caller that checks the file after renaming it.
+func putFile(ctx context.Context, sc *sftp.Client, local, remote string, size int64, mode os.FileMode, m *meter, stat bool) (os.FileInfo, error) {
 	if err := ctx.Err(); err != nil {
-		return err
+		return nil, err
 	}
 	src, err := os.Open(local) //nolint:gosec // the user picked this file
 	if err != nil {
-		return err
+		return nil, err
 	}
 	defer src.Close() //nolint:errcheck // read only
 
 	// O_EXCL: never write through a link someone planted at this name.
 	dst, err := sc.OpenFile(remote, os.O_WRONLY|os.O_CREATE|os.O_EXCL)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	_, err = dst.ReadFrom(&countingReader{r: src, size: size, m: m})
+	if err == nil {
+		// On the open file, not by path: the name could be a link by now.
+		err = dst.Chmod(mode)
+	}
+	var fi os.FileInfo
+	if err == nil && stat {
+		fi, err = dst.Stat()
+	}
 	if cerr := dst.Close(); err == nil {
 		err = cerr
 	}
-	if err != nil {
-		return err
-	}
-	return sc.Chmod(remote, mode)
+	return fi, err
 }
 
 // localEntry is one item inside a local folder being uploaded.
@@ -252,47 +263,58 @@ func walkLocal(root string) ([]localEntry, int64, error) {
 // uploadDir builds the folder under a hidden name and renames it into
 // place at the end, so a canceled upload leaves nothing half done.
 func (s *Service) uploadDir(ctx context.Context, sc *sftp.Client, local, dir, name string, m *meter) error {
+	// Build folders only where no other user can rename things on the way,
+	// and only under the real path that was checked: every folder of it is
+	// a real folder no one else can change, so no step below, all by path,
+	// can be sent elsewhere.
+	at, err := fs.TrustedDir(sc, dir)
+	if err != nil {
+		return err
+	}
 	entries, total, err := walkLocal(local)
 	if err != nil {
 		return err
 	}
 	m.setTotal(total)
 
-	tmp := path.Join(dir, partName(name))
-	if _, err := sc.Lstat(tmp); err == nil {
-		if err := sc.RemoveAll(tmp); err != nil {
-			return err
-		}
-	}
-	if err := sc.Mkdir(tmp); err != nil {
+	part, err := newPart(name)
+	if err != nil {
 		return err
+	}
+	tmp := path.Join(at, part)
+	uid, err := makePart(sc, tmp, !platform.WindowsPath(at))
+	if err != nil {
+		return err
+	}
+	rels := make([]string, len(entries))
+	var dirs []dirMode
+	for i, e := range entries {
+		rels[i] = e.rel
+		if e.mode.IsDir() {
+			dirs = append(dirs, dirMode{e.rel, e.mode})
+		}
 	}
 	err = s.fillRemoteDir(ctx, sc, local, tmp, entries, m)
 	if err == nil {
-		err = sc.Rename(tmp, path.Join(dir, name)) // refuses to overwrite
+		// Modes last: a read-only folder could not have been filled. They are
+		// set under the part name, before the rename, never by the final path.
+		top := iofs.FileMode(0o755)
+		if fi, serr := os.Stat(local); serr == nil {
+			top = fi.Mode()
+		}
+		err = setModes(sc, tmp, uid, top, dirs, func(e error) {
+			s.log.Warn("upload chmod failed", "app", "transfer", "op", "upload", "err", e)
+		})
+	}
+	if err == nil {
+		err = sc.Rename(tmp, path.Join(at, name)) // refuses to overwrite
 	}
 	if err != nil {
-		if rerr := sc.RemoveAll(tmp); rerr != nil {
+		if rerr := removePart(sc, tmp, uid, rels); rerr != nil {
 			s.log.Warn("upload cleanup failed", "app", "transfer", "op", "upload", "err", rerr)
 		}
-		return err
 	}
-	// Modes last: a read-only folder could not have been filled.
-	dst := path.Join(dir, name)
-	setMode := func(p string, mode iofs.FileMode) {
-		if err := sc.Chmod(p, mode.Perm()); err != nil {
-			s.log.Warn("upload chmod failed", "app", "transfer", "op", "upload", "err", err)
-		}
-	}
-	if fi, err := os.Stat(local); err == nil {
-		setMode(dst, fi.Mode())
-	}
-	for _, e := range entries {
-		if e.mode.IsDir() {
-			setMode(path.Join(dst, e.rel), e.mode)
-		}
-	}
-	return nil
+	return err
 }
 
 func (s *Service) fillRemoteDir(ctx context.Context, sc *sftp.Client, local, tmp string, entries []localEntry, m *meter) error {
@@ -309,7 +331,7 @@ func (s *Service) fillRemoteDir(ctx context.Context, sc *sftp.Client, local, tmp
 			}
 		case e.mode.IsRegular():
 			src := filepath.Join(local, filepath.FromSlash(e.rel))
-			if err := putFile(ctx, sc, src, remote, e.size, e.mode.Perm(), m); err != nil {
+			if _, err := putFile(ctx, sc, src, remote, e.size, e.mode.Perm(), m, false); err != nil {
 				return err
 			}
 		case e.mode&iofs.ModeSymlink != 0:

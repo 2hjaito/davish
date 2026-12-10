@@ -156,3 +156,24 @@ func code(err error) apperr.Code {
 	}
 	return ""
 }
+
+// DisconnectAll is what "Forgot password?" runs: every server goes, none
+// reconnects, and the Manager stays usable.
+func TestDisconnectAllEndsEveryLinkAndKeepsTheManagerUsable(t *testing.T) {
+	emit := &statusLog{}
+	m := NewManager(oneServer{ID: "a"}, passphraseOnly(""), NewHostKeys(filepath.Join(t.TempDir(), "known_hosts")),
+		emit, slog.New(slog.NewTextHandler(io.Discard, nil)), Options{})
+	t.Cleanup(m.Close)
+	canceled := map[string]bool{}
+	for _, id := range []string{"a", "b"} {
+		m.conns[id] = &link{cancel: func() { canceled[id] = true }}
+	}
+	m.DisconnectAll()
+	if !canceled["a"] || !canceled["b"] || len(m.conns) != 0 {
+		t.Fatalf("canceled %v, %d links left", canceled, len(m.conns))
+	}
+	if m.State("a") != StateDisconnected || m.State("b") != StateDisconnected {
+		t.Error("a server is not reported disconnected")
+	}
+	m.DisconnectAll() // nothing left: no panic
+}

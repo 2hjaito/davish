@@ -12,6 +12,7 @@ import (
 	"gopkg.in/yaml.v3"
 
 	"davish/internal/apperr"
+	"davish/internal/keyfile"
 )
 
 // maxTabbyFile bounds the config read; a real one is a few hundred KB.
@@ -238,7 +239,9 @@ func tabbyKeys(s *Session, keys *yaml.Node) {
 	}
 }
 
-// fileExists checks a key path as written, with "~/" meaning home.
+// fileExists checks a key path as written, with "~/" meaning home. A path
+// on another machine is not looked at, and reads as missing: on Windows the
+// look alone would send the login hash there.
 func fileExists(p string) bool {
 	if rest, ok := strings.CutPrefix(p, "~/"); ok {
 		home, err := os.UserHomeDir()
@@ -246,6 +249,9 @@ func fileExists(p string) bool {
 			return false
 		}
 		p = filepath.Join(home, rest)
+	}
+	if !keyfile.IsLocalPath(p) {
+		return false
 	}
 	_, err := os.Stat(p)
 	return err == nil

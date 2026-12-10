@@ -7,17 +7,26 @@ import (
 
 // DiskMounts lists the server's filesystems.
 func (a *App) DiskMounts(serverID string) ([]disk.Mount, error) {
+	if err := a.lock.Check(); err != nil {
+		return nil, err
+	}
 	return a.disk.Mounts(a.ctx, serverID)
 }
 
 // DiskUsage measures the children of one folder; token names it for DiskCancel.
 func (a *App) DiskUsage(serverID, dir, token string) (disk.Usage, error) {
+	if err := a.lock.Check(); err != nil {
+		return disk.Usage{}, err
+	}
 	return a.disk.Usage(a.ctx, serverID, dir, token)
 }
 
 // DiskOverview measures where a filesystem's space goes; token names it
 // for DiskCancel.
 func (a *App) DiskOverview(serverID, mount, token string) (disk.Overview, error) {
+	if err := a.lock.Check(); err != nil {
+		return disk.Overview{}, err
+	}
 	return a.disk.Overview(a.ctx, serverID, mount, token)
 }
 
@@ -28,6 +37,9 @@ func (a *App) DiskCancel(token string) {
 
 // DiskCleanups lists what could be cleaned and how much it would free.
 func (a *App) DiskCleanups(serverID string) ([]disk.Cleanup, error) {
+	if err := a.lock.Check(); err != nil {
+		return nil, err
+	}
 	return a.disk.Cleanups(a.ctx, serverID)
 }
 
@@ -42,6 +54,9 @@ func (a *App) DiskClean(serverID, id, command string) error {
 // DiskPlanRemove is the delete command for a file or folder found by the
 // Disk app; system folders are refused.
 func (a *App) DiskPlanRemove(serverID, path string) (fs.RemovePlan, error) {
+	if err := a.lock.Check(); err != nil {
+		return fs.RemovePlan{}, err
+	}
 	return a.disk.PlanRemove(a.ctx, serverID, path)
 }
 
@@ -68,5 +83,8 @@ func (a *App) DiskTruncate(serverID, path, command string) error {
 
 // DiskPreview lists, without removing anything, what a cleanup would remove.
 func (a *App) DiskPreview(serverID, id string) (disk.Preview, error) {
+	if err := a.lock.Check(); err != nil {
+		return disk.Preview{}, err
+	}
 	return a.disk.Preview(a.ctx, serverID, id)
 }

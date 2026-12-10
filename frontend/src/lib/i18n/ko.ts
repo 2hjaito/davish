@@ -200,6 +200,9 @@ const ko = {
     badAddress: '서버의 localhost:<포트>만 http로 열 수 있습니다.',
     offline: '서버가 연결되지 않았습니다',
     offlineHint: '브라우저는 서버의 SSH 연결을 사용합니다.',
+    outside: '브라우저에서 열었습니다',
+    outsideHint: 'Linux에서는 이 컴퓨터의 같은 프록시를 거쳐 기본 브라우저에서 페이지가 열립니다.',
+    openAgain: '다시 열기',
   },
   security: {
     offline: '서버가 연결되지 않았습니다',
@@ -2062,7 +2065,7 @@ const ko = {
   },
   proxyConfirm: {
     title: (name: string) => `${name}에 연결하기 위해 이 명령을 실행할까요?`,
-    body: '이 서버는 ssh의 ProxyCommand처럼 이 컴퓨터에서 실행하는 명령을 거쳐 연결합니다. 여기에서 직접 입력한 명령이 아니므로(예: 가져오기) 한 번 확인합니다. 실행할 줄은 다음과 같습니다:',
+    body: '이 서버는 ssh의 ProxyCommand처럼 이 컴퓨터에서 실행하는 명령을 거쳐 연결합니다. 직접 입력했든 가져왔든, 처음 실행하기 전에 한 번 확인합니다. 실행할 줄은 다음과 같습니다:',
     action: '실행하고 기억하기',
     note: '명령이 바뀌면 다시 확인합니다.',
   },
@@ -2255,6 +2258,7 @@ const ko = {
     copy: '복사',
     paste: '붙여넣기',
     selectAll: '모두 선택',
+    inputRefused: '명령을 입력하지 않았습니다: 제어 문자가 있습니다',
     mockBanner:
       '\x1b[33m모의 세션:\x1b[0m 실제 SSH 연결이 아닙니다. \x1b[1mhelp\x1b[0m 명령으로 사용 가능한 명령을 확인하세요.',
   },
@@ -2801,6 +2805,9 @@ const ko = {
       '앱을 열 때와 6시간마다 GitHub Releases에 확인합니다. SSH 외의 유일한 인터넷 연결이며 사용자 정보는 보내지 않습니다.',
     version: (v: string) => `Davish ${v}`,
     checkNow: '지금 확인',
+    gitAvatars: 'Git 작성자 사진',
+    gitAvatarsHint:
+      '커밋 작성자와 내 GitHub 계정의 사진을 GitHub와 Gravatar에서 불러옵니다. 이때 GitHub 계정 이름이나 이메일의 해시가 전달됩니다. 끄면 Git은 이니셜만 표시하고 Davish는 이들에 연결하지 않습니다.',
     lockAfters: { 0: '안 함', 5: '5분', 15: '15분', 30: '30분', 60: '1시간' },
     sudoPrompt: 'Davish에서 sudo 비밀번호 입력',
     sudoPromptHint:
@@ -4021,6 +4028,8 @@ const ko = {
   errors: {
     INTERNAL: '문제가 발생했습니다.',
     CONN_HOSTKEY_CHANGED: '서버의 호스트 키가 변경되었습니다. 보호를 위해 연결을 거부했습니다.',
+    CONN_HOSTKEY_OPENSSH:
+      'OpenSSH known_hosts가 이 서버의 키를 거부했습니다. 호스트에 다른 키가 저장되어 있거나 이 키가 @revoked로 표시되어 있습니다. 로그에 해당 줄이 나옵니다. 서버를 다시 설치했다면 ssh-keygen -R로 이전 항목을 지운 뒤 다시 연결하세요.',
     CONN_AUTH_FAILED: '인증에 실패했습니다. 사용자, 키 또는 비밀번호를 확인하세요.',
     CONN_HOSTKEY_UNKNOWN: '연결한 적이 없는 서버입니다. 호스트 키를 확인하고 수락하세요.',
     CONN_UNREACHABLE: '서버에 접속하지 못했습니다. 호스트, 포트, 네트워크를 확인하세요.',
@@ -4047,8 +4056,12 @@ const ko = {
     FS_TOO_LARGE: '파일이 너무 커서 바로 열 수 없습니다. 대신 다운로드하세요.',
     FS_STALE: '확인한 이후에 파일이나 폴더가 변경되었습니다. 다시 시도하세요.',
     FS_CHANGED: '파일을 연 이후에 서버에서 파일이 변경되었습니다.',
+    FS_REPLACED:
+      'Davish가 파일을 제자리에 놓는 동안 누군가 파일을 교체했으므로 보낸 내용이 들어 있지 않을 수 있습니다. 이 폴더를 변경할 수 있는 다른 사용자가 누구인지 확인하세요.',
     FS_PROTECTED:
       'Davish는 이 작업을 root로 하지 않습니다. 경로가 시스템의 중요한 부분이거나, 다른 사용자가 소유했거나 쓸 수 있는 링크나 폴더를 거치므로 그 사용자가 root의 작업 대상을 바꿀 수 있습니다. 확실하다면 터미널에서 sudoedit나 sudo를 사용하세요.',
+    FS_SHARED_FOLDER:
+      '다른 사용자가 이 폴더나 이 폴더로 가는 경로에서 항목 이름을 바꿀 수 있으므로 Davish는 그곳에 폴더를 만들지 않습니다. 그 사용자가 Davish가 쓰는 내용을 다른 곳으로 보낼 수 있기 때문입니다. 파일을 하나씩 업로드하거나 복사하거나, 나만 변경할 수 있는 폴더에 넣으세요.',
     CMD_NEEDS_ROOT: '이 명령은 root 권한이 필요합니다.',
     CMD_MISSING: '이 작업에 필요한 프로그램이 서버에 없습니다(예: zip).',
     CMD_TOO_OLD:
@@ -4080,6 +4093,7 @@ const ko = {
     GIT_REMOTE_FAILED: '원격 저장소에 접속하지 못했습니다.',
     UPDATE_UNAVAILABLE: '업데이트를 확인하지 못했습니다(GitHub가 응답하지 않음).',
     UPDATE_UNSIGNED: '이 릴리스는 자동 업데이트용 서명이 없습니다. 릴리스 페이지에서 내려받으세요.',
+    UPDATE_VERSION_MISMATCH: '이 릴리스의 파일은 다른 버전용이라 Davish가 설치하지 않았습니다.',
     UPDATE_BAD_SIGNATURE:
       '내려받은 파일이 서명과 일치하지 않아 설치하지 않았습니다. 릴리스 페이지에서 내려받으세요.',
     UPDATE_NO_WRITE:

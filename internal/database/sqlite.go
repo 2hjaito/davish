@@ -2,6 +2,7 @@ package database
 
 import (
 	"context"
+	"encoding/hex"
 	"path"
 	"regexp"
 	"slices"
@@ -53,12 +54,44 @@ func sqliteLine(prefix []string, file string) string {
 	return withPrefix(prefix, "timeout", "30", "sqlite3", "-readonly", "-batch", "-noheader", "-separator", "\t", file)
 }
 
+// sqliteSafe starts every script. A database file can hold views, triggers
+// and generated columns that call functions of the sqlite3 shell, such as
+// edit() or writefile(); with trusted_schema off they may not (SQLite 3.31
+// and later; an older one ignores the pragma).
+const sqliteSafe = "PRAGMA trusted_schema=OFF;\n"
+
+// fileOwner is the user ID that owns file, and false when the file cannot
+// be looked at (it is not there, or a folder above it is closed).
+func (s *Service) fileOwner(ctx context.Context, serverID, file string) (string, bool, error) {
+	f := shellx.Quote(file)
+	res, err := s.run.RunInput(ctx, serverID, app, "stat -c %u -- "+f+" 2>/dev/null || stat -f %u -- "+f+" 2>/dev/null", nil)
+	if err != nil {
+		return "", false, err
+	}
+	uid := strings.TrimSpace(string(res.Stdout))
+	return uid, res.Exit == 0 && uid != "", nil
+}
+
 // runSQLite runs sql on file as the user, then through sudo -n when the
-// user may not read it.
+// user may not read it. Only a file owned by root is opened that way: the
+// file of anyone else is theirs to fill with what they like, and reading it
+// as root would let them aim at root.
 func (s *Service) runSQLite(ctx context.Context, serverID, file, sql string) (string, bool, error) {
 	var last audit.Result
 	for _, p := range [][]string{{}, {"sudo", "-n"}} {
-		res, err := s.run.RunInput(ctx, serverID, app, sqliteLine(p, file), []byte(sql))
+		if len(p) > 0 {
+			uid, found, err := s.fileOwner(ctx, serverID, file)
+			if err != nil {
+				return "", false, err
+			}
+			if !found {
+				return "", false, apperr.New(apperr.NotFound, "no such SQLite file, or it cannot be opened")
+			}
+			if uid != "0" {
+				return "", false, apperr.New(apperr.FSPermissionDenied, "your user cannot read this file, and only a file owned by root is opened through sudo")
+			}
+		}
+		res, err := s.run.RunInput(ctx, serverID, app, sqliteLine(p, file), []byte(sqliteSafe+sql))
 		if err != nil {
 			return "", false, err
 		}
@@ -96,8 +129,11 @@ func (s *Service) InspectSQLite(ctx context.Context, serverID, file string) (SQL
 	if err := checkSQLitePath(file); err != nil {
 		return SQLiteInfo{}, err
 	}
+	// Names come back as hex: a table can be named with a new line, which
+	// would make one name look like two lines of output, and the second
+	// could be the name of a view that runs code.
 	out, root, err := s.runSQLite(ctx, serverID, file, "PRAGMA journal_mode;\nPRAGMA page_count;\nPRAGMA page_size;\n"+
-		"SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name;\n")
+		"SELECT hex(name) FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name;\n")
 	if err != nil {
 		return SQLiteInfo{}, err
 	}
@@ -110,15 +146,20 @@ func (s *Service) InspectSQLite(ctx context.Context, serverID, file string) (SQL
 	pages, _ := strconv.ParseInt(lines[1], 10, 64)
 	size, _ := strconv.ParseInt(lines[2], 10, 64)
 	info.Size = pages * size
-	var count strings.Builder
-	for _, n := range lines[3:] {
-		if n == "" {
+	var names []string
+	for _, h := range lines[3:] {
+		raw, err := hex.DecodeString(strings.TrimSpace(h))
+		if err != nil || len(raw) == 0 || strings.ContainsRune(string(raw), 0) {
 			continue
 		}
-		if count.Len() > 0 {
+		names = append(names, string(raw))
+	}
+	var count strings.Builder
+	for i, n := range names {
+		if i > 0 {
 			count.WriteString(" UNION ALL ")
 		}
-		count.WriteString("SELECT " + quoteText(n) + ", count(*) FROM " + quoteIdent(n))
+		count.WriteString("SELECT " + strconv.Itoa(i) + ", count(*) FROM " + quoteIdent(n))
 	}
 	if count.Len() == 0 {
 		return info, nil
@@ -128,12 +169,13 @@ func (s *Service) InspectSQLite(ctx context.Context, serverID, file string) (SQL
 		return SQLiteInfo{}, err
 	}
 	for l := range strings.Lines(out) {
-		name, rows, ok := strings.Cut(strings.TrimRight(l, "\r\n"), "\t")
-		if !ok {
+		idx, rows, ok := strings.Cut(strings.TrimRight(l, "\r\n"), "\t")
+		i, err := strconv.Atoi(idx)
+		if !ok || err != nil || i < 0 || i >= len(names) {
 			continue
 		}
 		n, _ := strconv.ParseInt(rows, 10, 64)
-		info.Tables = append(info.Tables, SQLiteTable{Name: name, Rows: n})
+		info.Tables = append(info.Tables, SQLiteTable{Name: names[i], Rows: n})
 	}
 	return info, nil
 }

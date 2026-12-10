@@ -36,18 +36,25 @@ type Found struct {
 // findLine only reads: the running processes, /etc/mongod.conf, and the
 // files named like SQLite databases in the usual places, kept when they
 // start with SQLite's header. It looks through sudo -n when sudo needs no
-// password, so files only root can read show too; it stops after 20s and
-// 300 files.
+// password, so files only root can read show too, but only those root owns
+// (the file of another user is not opened as root, see runSQLite); it stops
+// after 20s and 300 files.
 const findLine = `S=; sudo -n true 2>/dev/null && S="sudo -n"
 echo '#ps'; ps -eo comm= 2>/dev/null | sort -u
 echo '#mongod.conf'; cat /etc/mongod.conf 2>/dev/null
 echo '#sqlite3'; command -v sqlite3
 echo '#files'
-$S timeout 20 find /var/lib /opt /srv /home /root -maxdepth 6 \( -path /var/lib/docker -o -path /var/lib/containerd -o -name node_modules -o -name .git -o -name .cache \) -prune -o -type f \( -name '*.db' -o -name '*.sqlite' -o -name '*.sqlite3' \) -size +0 -print 2>/dev/null | head -n 300 | while IFS= read -r f; do
-  if [ -r "$f" ]; then w=ok; elif [ -n "$S" ]; then w=root; else continue; fi
+$S timeout 20 find /var/lib /opt /srv /home /root -maxdepth 6 \( -path /var/lib/docker -o -path /var/lib/containerd -o -name node_modules -o -name .git -o -name .cache -o ` + skipNewlineNames + ` \) -prune -o -type f \( -name '*.db' -o -name '*.sqlite' -o -name '*.sqlite3' \) -size +0 -print 2>/dev/null | head -n 300 | while IFS= read -r f; do
+  if [ -r "$f" ]; then w=ok; elif [ -n "$S" ] && [ "$($S stat -c %u "$f" 2>/dev/null)" = 0 ]; then w=root; else continue; fi
   [ "$($S head -c 15 "$f" 2>/dev/null)" = "SQLite format 3" ] && printf '%s\t%s\t%s\n' "$w" "$($S stat -c %s "$f")" "$f"
 done
 true`
+
+// skipNewlineNames is a find test for a path with a new line in it. The
+// listing is read a line at a time and printed a line at a time, so such a
+// name would split into several paths, and could carry a fake "ok<TAB>size<TAB>path"
+// line or a section marker. Nobody names a database that way; they are left out.
+const skipNewlineNames = "-path '*\n*'"
 
 // Find looks for database servers and SQLite files on the server. It
 // changes nothing.

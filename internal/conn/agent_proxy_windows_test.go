@@ -109,6 +109,39 @@ func TestAgentPipeThroughRelay(t *testing.T) {
 	}
 }
 
+// A pipe is used only when its server runs as this user (or LocalSystem):
+// one served by another user is refused before anything is sent to it.
+func TestAgentPipeOwnerChecked(t *testing.T) {
+	pipe, _ := servePipeAgent(t)
+	f, err := openAgentPipe(pipe)
+	if err != nil {
+		t.Fatalf("a pipe this user serves was refused: %v", err)
+	}
+	defer f.Close() //nolint:errcheck,gosec // test cleanup
+	// The same pipe, judged for someone else: its server is not them.
+	other, err := windows.StringToSid("S-1-5-21-1-2-3-1001")
+	if err != nil {
+		t.Fatal(err)
+	}
+	rc, err := f.SyscallConn()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var checked error
+	if err := rc.Control(func(h uintptr) { checked = checkPipeServer(windows.Handle(h), other) }); err != nil {
+		t.Fatal(err)
+	}
+	if checked == nil {
+		t.Fatal("a pipe served by another user was accepted")
+	}
+	// The relay checks the pipe it opens too, and accepts this one.
+	c, err := dialAgentPipe(pipe)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = c.Close()
+}
+
 // The relay is a child of the app, which is the whole point.
 func TestAgentRelayIsChild(t *testing.T) {
 	pipe, _ := servePipeAgent(t)

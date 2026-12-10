@@ -137,7 +137,8 @@ func trusted(sc *sftp.Client, p string, refused func(string) bool) error {
 
 // sharedDir tells a folder others may write: writable by everyone, or by
 // a group other than root's, and not sticky. In a sticky folder only an
-// entry's owner may rename it, and the owners are checked.
+// entry's owner may rename it, and the owners are checked. (Saving as
+// root; uploads and copies use sharedFor, which knows the login.)
 func sharedDir(mode, gid uint32) bool {
 	return mode&sISVTX == 0 && (mode&0o002 != 0 || (mode&0o020 != 0 && gid != 0))
 }

@@ -1,7 +1,9 @@
 package audit
 
 import (
+	"bytes"
 	"context"
+	"log/slog"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -127,5 +129,45 @@ func TestRunnerSendsTheLineWithThePathSetup(t *testing.T) {
 	}
 	if e := log.Entries(); len(e) != 1 || e[0].Command != "docker ps" {
 		t.Fatalf("log = %+v, want the line as written", e)
+	}
+}
+
+// "Copy details" puts recent log lines into messages people paste into
+// public issues, so a token in a clone URL must not reach the log.
+func TestCloneLogHasNoToken(t *testing.T) {
+	srv := fakessh.Start(t, func(ch ssh.Channel, req *ssh.Request) {
+		if req.WantReply {
+			req.Reply(req.Type == "exec", nil) //nolint:errcheck,gosec // the client may be gone
+		}
+		if req.Type == "exec" {
+			fakessh.Exit(ch, 0)
+		}
+	})
+	var buf bytes.Buffer
+	r := NewRunner(oneClient{srv.Dial(t)}, New(&recorder{}))
+	r.LogTo(slog.New(slog.NewTextHandler(&buf, nil)))
+
+	line := "git clone -- 'https://ghp_SECRETTOKEN:x-oauth@github.com/o/r.git' /srv/r" //nolint:gosec // test fixture, not a credential
+	if _, err := r.RunLine(context.Background(), "s", "git", line); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(buf.String(), "SECRETTOKEN") || strings.Contains(buf.String(), "x-oauth") {
+		t.Fatalf("log has the token: %s", buf.String())
+	}
+	if !strings.Contains(buf.String(), "github.com/o/r.git") {
+		t.Fatalf("log lost the URL: %s", buf.String())
+	}
+}
+
+func TestRedactURL(t *testing.T) {
+	for in, want := range map[string]string{
+		"git clone https://tok@host/a.git":   "git clone https://***@host/a.git",
+		"git clone 'https://u:p@host/a.git'": "git clone 'https://***@host/a.git'",
+		"git clone ssh://git@host/a.git":     "git clone ssh://***@host/a.git",
+		"ls /srv/a@b":                        "ls /srv/a@b",
+	} {
+		if got := redactURL(in); got != want {
+			t.Errorf("redactURL(%q) = %q, want %q", in, got, want)
+		}
 	}
 }

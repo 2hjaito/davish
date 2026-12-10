@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -251,6 +252,31 @@ func TestTabbyCandidates(t *testing.T) {
 		got := tabbyCandidates(c.goos, "/h", c.env)
 		if !slices.Equal(got, c.want) {
 			t.Errorf("%s: %q, want %q", c.goos, got, c.want)
+		}
+	}
+}
+
+// A key path on another machine is not looked at while listing: on Windows
+// that look alone sends the login hash there. It reads as missing, though
+// the file named is there: "//" on Unix still opens the local file, and so
+// does an NT path on Windows.
+func TestTabbyNetworkKeyIsNotLookedAt(t *testing.T) {
+	key := filepath.Join(t.TempDir(), "id_test")
+	if err := os.WriteFile(key, []byte("not a key"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	remote := "/" + key
+	if runtime.GOOS == "windows" {
+		remote = `\??\` + key
+	}
+	for _, path := range []string{remote, `\\host\share\key`} {
+		p := writeTabby(t, "version: 8\nprofiles:\n  - id: a\n    type: ssh\n    name: a\n    options:\n      host: h.example.com\n      privateKeys:\n        - 'file://"+path+"'\n")
+		got, err := LoadTabby(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if s := byName(t, got, "a"); s.KeyFile != path || !slices.Contains(s.Notes, NoteKeyMissing) {
+			t.Errorf("%q: got %+v; want the key noted as missing", path, s)
 		}
 	}
 }

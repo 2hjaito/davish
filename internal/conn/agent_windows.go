@@ -15,6 +15,8 @@ import (
 	"sync"
 	"syscall"
 	"time"
+
+	"golang.org/x/sys/windows"
 )
 
 // InitAgentEnv is a no-op on Windows, where GUI apps inherit user environment
@@ -73,7 +75,109 @@ func dialAgentPipe(pipe string) (io.ReadWriteCloser, error) {
 	if c, err := startAgentProxy(pipe); err == nil || !errors.Is(err, errProxyStart) {
 		return c, err
 	}
-	return os.OpenFile(pipe, os.O_RDWR, 0) //nolint:gosec // the agent's named pipe
+	f, err := openAgentPipe(pipe)
+	if err != nil {
+		return nil, err
+	}
+	return f, nil
+}
+
+// openAgentPipe opens an agent's named pipe once checkPipeServer accepts
+// who serves it.
+func openAgentPipe(pipe string) (*os.File, error) {
+	f, err := os.OpenFile(pipe, os.O_RDWR, 0) //nolint:gosec // the agent's named pipe
+	if err != nil {
+		return nil, err
+	}
+	err = withHandle(f, func(h windows.Handle) error {
+		me, err := windows.GetCurrentProcessToken().GetTokenUser()
+		if err != nil {
+			return err
+		}
+		return checkPipeServer(h, me.User.Sid)
+	})
+	if err != nil {
+		_ = f.Close()
+		return nil, err
+	}
+	return f, nil
+}
+
+func withHandle(f *os.File, fn func(windows.Handle) error) error {
+	rc, err := f.SyscallConn()
+	if err != nil {
+		return err
+	}
+	var ferr error
+	if err := rc.Control(func(h uintptr) { ferr = fn(windows.Handle(h)) }); err != nil {
+		return err
+	}
+	return ferr
+}
+
+// checkPipeServer refuses a pipe that a process of another user serves:
+// it would see what Davish asks the agent to sign and could answer with
+// keys of its own. The server must run as me, or as LocalSystem, as the
+// OpenSSH Authentication Agent service does. A user may not read the
+// token of a service's process; such a pipe is accepted only when its
+// owner is LocalSystem or Administrators, which only an administrator
+// can make it.
+func checkPipeServer(h windows.Handle, me *windows.SID) error {
+	var pid uint32
+	if err := windows.GetNamedPipeServerProcessId(h, &pid); err != nil {
+		return fmt.Errorf("ssh agent pipe: no server process: %w", err)
+	}
+	user, err := processUser(pid)
+	if errors.Is(err, windows.ERROR_ACCESS_DENIED) {
+		owner, err := pipeOwner(h)
+		if err != nil {
+			return fmt.Errorf("ssh agent pipe: no owner: %w", err)
+		}
+		if owner.IsWellKnown(windows.WinLocalSystemSid) || owner.IsWellKnown(windows.WinBuiltinAdministratorsSid) {
+			return nil
+		}
+		return fmt.Errorf("ssh agent pipe belongs to another user (%s)", owner)
+	}
+	if err != nil {
+		return fmt.Errorf("ssh agent pipe: server process %d: %w", pid, err)
+	}
+	if user.Equals(me) || user.IsWellKnown(windows.WinLocalSystemSid) {
+		return nil
+	}
+	return fmt.Errorf("ssh agent pipe is served by another user (%s)", user)
+}
+
+// processUser is the user process pid runs as.
+func processUser(pid uint32) (*windows.SID, error) {
+	p, err := windows.OpenProcess(windows.PROCESS_QUERY_LIMITED_INFORMATION, false, pid)
+	if err != nil {
+		return nil, err
+	}
+	defer windows.CloseHandle(p) //nolint:errcheck // query only
+	var tok windows.Token
+	if err := windows.OpenProcessToken(p, windows.TOKEN_QUERY, &tok); err != nil {
+		return nil, err
+	}
+	defer tok.Close() //nolint:errcheck // query only
+	u, err := tok.GetTokenUser()
+	if err != nil {
+		return nil, err
+	}
+	return u.User.Sid.Copy()
+}
+
+// pipeOwner is the owner in the pipe's security descriptor: whoever made
+// its first instance, unless they named another they may.
+func pipeOwner(h windows.Handle) (*windows.SID, error) {
+	sd, err := windows.GetSecurityInfo(h, windows.SE_KERNEL_OBJECT, windows.OWNER_SECURITY_INFORMATION)
+	if err != nil {
+		return nil, err
+	}
+	owner, _, err := sd.Owner()
+	if err != nil {
+		return nil, err
+	}
+	return owner.Copy()
 }
 
 var errProxyStart = errors.New("ssh agent relay did not start")
@@ -228,7 +332,7 @@ func RunAgentProxy(args []string) bool {
 		fmt.Fprintf(os.Stderr, "not a named pipe: %s\n", pipe)
 		os.Exit(2)
 	}
-	c, err := os.OpenFile(pipe, os.O_RDWR, 0) //nolint:gosec // the agent's named pipe, given by the parent Davish
+	c, err := openAgentPipe(pipe)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)

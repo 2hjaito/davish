@@ -3,7 +3,7 @@
 
   import { toUserError } from '../../lib/api/errors'
   import { browserOpen, browserSites, type Site } from '../../lib/api/ports'
-  import { hasRuntime } from '../../lib/api/runtime'
+  import { hasRuntime, openURL } from '../../lib/api/runtime'
   import { t } from '../../lib/i18n'
   import { useAppMenu } from '../../lib/shell/menus.svelte'
   import { servers } from '../../lib/stores/servers.svelte'
@@ -21,6 +21,10 @@
 
   let address = $state('')
   let src = $state('')
+  // On Linux pages open in the user's own browser, never in a frame of this
+  // window (ADR 0008): the address last opened there. Opening it again asks
+  // for a new URL, as the token in each works once.
+  let outside = $state('')
   // The preview and demo mode have no server: a sample page instead.
   let srcdoc = $state('')
   const demo = !hasRuntime
@@ -51,8 +55,16 @@
     try {
       const site = await browserOpen(win.serverID, a.port)
       sites = [...sites.filter((s) => s.localPort !== site.localPort), site]
-      address = displayAddress(frameURL(site.localPort, a.path, site.token), a.port)
-      src = frameURL(site.localPort, a.path, site.token)
+      const url = frameURL(site.host, a.path, site.token)
+      address = displayAddress(url, a.port)
+      if (site.external) {
+        src = ''
+        outside = address
+        openURL(url)
+        return
+      }
+      outside = ''
+      src = url
     } catch (e) {
       error = toUserError(e).message
     }
@@ -138,6 +150,12 @@
 <div class="body">
   {#if !connected}
     <Empty icon="server" title={b.offline} hint={b.offlineHint} />
+  {:else if outside}
+    {#if error}<p class="error">{error}</p>{/if}
+    <div class="outside">
+      <Empty icon="globe2" title={b.outside} hint={b.outsideHint} />
+      <button class="btn" onclick={() => void go(outside)}>{b.openAgain}</button>
+    </div>
   {:else if !src}
     <Empty icon="globe2" title={error || b.start} hint={b.hint} />
   {:else}
@@ -219,6 +237,20 @@
     width: 100%;
     border: 0;
     background: #fff;
+  }
+
+  .outside {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding-bottom: 24px;
+  }
+
+  .outside :global(.empty) {
+    flex: 0;
   }
 
   .error {

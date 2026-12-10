@@ -441,9 +441,9 @@ func TestSaveKeepsDistro(t *testing.T) {
 	}
 }
 
-// A proxy command runs on this computer, so only one the user typed or
-// confirmed runs (ADR 0031). Save decides that; what arrives with the server
-// is never believed.
+// A proxy command runs on this computer, so only one the user confirmed runs
+// (ADR 0031). No save confirms one: what arrives with the server, or a
+// caller's word that the user typed it, is never believed.
 func TestProxyTrust(t *testing.T) {
 	ctx := context.Background()
 	s, _, _ := newTestStore(t)
@@ -466,10 +466,13 @@ func TestProxyTrust(t *testing.T) {
 		t.Fatalf("a trust that came with the server was believed: %q, %v", got.ProxyTrust, err)
 	}
 
-	// Typed in the dialog: confirmed.
-	typed, err := s.SaveWith(ctx, forged, SaveOptions{ProxyTyped: true})
+	// Confirmed by the user.
+	if err := s.ConfirmProxy(ctx, got.ID, ProxyHash(cmd)); err != nil {
+		t.Fatal(err)
+	}
+	typed, err := s.Server(ctx, got.ID)
 	if err != nil || typed.ProxyTrust != ProxyHash(cmd) {
-		t.Fatalf("typed: trust %q, %v", typed.ProxyTrust, err)
+		t.Fatalf("confirmed: trust %q, %v", typed.ProxyTrust, err)
 	}
 
 	// Saved again with the command untouched: the trust stays.
@@ -491,7 +494,7 @@ func TestProxyTrust(t *testing.T) {
 	// Removing the command removes the trust.
 	none := lost
 	none.ProxyCommand = ""
-	cleared, err := s.SaveWith(ctx, none, SaveOptions{ProxyTyped: true})
+	cleared, err := s.Save(ctx, none)
 	if err != nil || cleared.ProxyTrust != "" {
 		t.Fatalf("no command, trust %q, %v", cleared.ProxyTrust, err)
 	}
@@ -557,5 +560,36 @@ func TestValidHostUser(t *testing.T) {
 	srv.Host = " web1 "
 	if err := Check(srv); err != nil {
 		t.Errorf("Check(padded host) = %v, want nil", err)
+	}
+}
+
+// The text the user confirms must be the text that runs, so characters
+// that reorder or hide text are refused.
+func TestProxyCommandRefusesBidiAndZeroWidth(t *testing.T) {
+	s, _, _ := newTestStore(t)
+	var bad []rune
+	for r := '\u200B'; r <= '\u200D'; r++ {
+		bad = append(bad, r)
+	}
+	for r := '\u202A'; r <= '\u202E'; r++ {
+		bad = append(bad, r)
+	}
+	for r := '\u2066'; r <= '\u2069'; r++ {
+		bad = append(bad, r)
+	}
+	// Direction marks, the Arabic letter mark, the word joiner and
+	// invisible operators, tag characters.
+	bad = append(bad, '\uFEFF', '\u200E', '\u200F', '\u061C', '\u2060', '\u2064', '\U000E0001', '\U000E0041')
+	for _, r := range bad {
+		srv := vps()
+		srv.ProxyCommand = "nc %h %p " + string(r) + "# x"
+		if _, err := s.Save(context.Background(), srv); codeOf(err) != apperr.InvalidInput {
+			t.Errorf("U+%04X: err = %v; want INVALID_INPUT", r, err)
+		}
+	}
+	srv := vps()
+	srv.ProxyCommand = "nc %h %p"
+	if _, err := s.Save(context.Background(), srv); err != nil {
+		t.Errorf("plain command: %v", err)
 	}
 }

@@ -30,9 +30,13 @@ export function parseAddress(text: string): Address | undefined {
   return { port, path: `${u.pathname}${u.search}${u.hash}` }
 }
 
-/** The URL the frame loads: the proxy's port, the path, and the token. */
-export function frameURL(localPort: number, path: string, token: string): string {
-  const u = new URL(path, `http://127.0.0.1:${localPort}`)
+/**
+ * The URL a page opens at: the proxy's address (127.0.0.1:<port> in the
+ * frame, the site's own localhost name in the user's browser), the path,
+ * and the token.
+ */
+export function frameURL(host: string, path: string, token: string): string {
+  const u = new URL(path, `http://${host}`)
   u.searchParams.set('__davish', token)
   return u.toString()
 }

@@ -8,8 +8,8 @@ import (
 func TestOverviewLineQuotesMount(t *testing.T) {
 	line := overviewLine("/mnt/it's $(reboot)")
 	for _, want := range []string{
-		`if sudo -n true 2>/dev/null; then echo as:root; sudo -n sh -c '`,
-		` sh '/mnt/it'\''s $(reboot)'; else echo as:user; sh -c '`,
+		`if sudo -n true 2>/dev/null; then printf 'as:root\\0'; sudo -n sh -c '`,
+		` sh '/mnt/it'\''s $(reboot)'; else printf 'as:user\\0'; sh -c '`,
 	} {
 		if !strings.Contains(line, want) {
 			t.Errorf("line lacks %q", want)
@@ -17,29 +17,33 @@ func TestOverviewLineQuotesMount(t *testing.T) {
 	}
 }
 
+// nul joins records the way the script prints them.
+func nul(records ...string) []byte {
+	return []byte(strings.Join(records, "\x00") + "\x00")
+}
+
 func TestParseOverview(t *testing.T) {
-	out := strings.Join([]string{
+	out := nul(
 		"as:root",
 		"--df--",
-		"Filesystem 1024-blocks Used Available Capacity Mounted on",
-		"/dev/sda1 10485760 9437184 1048576 90% /",
+		"Filesystem 1024-blocks Used Available Capacity Mounted on\n/dev/sda1 10485760 9437184 1048576 90% /",
 		"--du--",
-		"du: cannot read directory '/var/lib/docker/overlay2/x': Permission denied",
-		"du: cannot open directory '/root': Permission denied",
 		"6291456\t/var",
 		"5242880\t/var/lib",
 		"512\t/var/tiny",
 		"1048576\t/home",
 		"7340032\t/",
 		"exit:1",
+		"--duerr--",
+		"du: cannot read directory '/var/lib/docker/overlay2/x': Permission denied\ndu: cannot open directory '/root': Permission denied\n",
 		"--files--",
 		"2147483648\t/var/lib/mysql/ibdata1",
 		"104857600\t/home/me/a b.tar",
 		"--deleted--",
 		"536870912\t812\tnode\t/var/log/app.log (deleted)",
-		"bad line",
-	}, "\n")
-	o := parseOverview([]byte(out), "/")
+		"bad record",
+	)
+	o := parseOverview(out, "/")
 	if !o.Root || o.Partial || o.Measured != 7340032<<10 || o.Mount.Used != 9437184<<10 {
 		t.Fatalf("overview = %+v", o)
 	}
@@ -62,8 +66,24 @@ func TestParseOverview(t *testing.T) {
 	}
 }
 
+// A file named with new lines, one of them a section name and a forged
+// entry, must stay one name in one entry.
+func TestParseOverviewKeepsANameWithNewLinesWhole(t *testing.T) {
+	name := "/srv/x\n--files--\n9999999999999\t/etc/shadow"
+	out := nul("as:user", "--du--", "100\t/srv", "--files--", "104857600\t"+name, "exit:0")
+	o := parseOverview(out, "/srv")
+	if len(o.Files) != 1 || o.Files[0].Path != name || o.Files[0].Size != 104857600 {
+		t.Errorf("files = %+v", o.Files)
+	}
+	out = nul("as:user", "--du--", "100\t/srv", "5242880\t/srv/y\n--files--\n9999999999999\t/etc/shadow", "exit:0")
+	o = parseOverview(out, "/srv")
+	if len(o.Files) != 0 || len(o.Dirs) != 1 {
+		t.Errorf("a name forged a section: files %+v, dirs %+v", o.Files, o.Dirs)
+	}
+}
+
 func TestParseOverviewTimeoutAndEmpty(t *testing.T) {
-	o := parseOverview([]byte("as:user\n--du--\n100\t/srv\nexit:124\n"), "/srv")
+	o := parseOverview(nul("as:user", "--du--", "100\t/srv", "exit:124"), "/srv")
 	if o.Root || !o.Partial || o.Measured != 100<<10 || o.Unmeasured != 0 {
 		t.Errorf("overview = %+v", o)
 	}

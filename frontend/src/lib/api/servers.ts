@@ -47,8 +47,6 @@ export interface ServerDraft {
   group: string
   jumpID: string
   proxyCommand: string
-  /** The user typed or changed the proxy command here, which makes it theirs to run (ADR 0031). */
-  proxyTyped?: boolean
   controlPath: string
   password: string
   passphrase: string

@@ -4,6 +4,9 @@ import "davish/internal/database"
 
 // DatabaseList returns the MariaDB/MySQL, PostgreSQL and MongoDB databases.
 func (a *App) DatabaseList(serverID string) ([]database.Engine, error) {
+	if err := a.lock.Check(); err != nil {
+		return nil, err
+	}
 	return a.databases.List(a.ctx, serverID)
 }
 
@@ -45,11 +48,17 @@ func (a *App) DatabaseDump(serverID, kind, db string) (string, error) {
 
 // DatabaseDumps lists a database's dumps in ~/db-backups, newest first.
 func (a *App) DatabaseDumps(serverID, kind, db string) ([]string, error) {
+	if err := a.lock.Check(); err != nil {
+		return nil, err
+	}
 	return a.databases.Dumps(a.ctx, serverID, kind, db)
 }
 
 // DatabaseRestoreCommand is the line that loads a dump into a database.
 func (a *App) DatabaseRestoreCommand(serverID, kind, db, file string) (string, error) {
+	if err := a.lock.Check(); err != nil {
+		return "", err
+	}
 	return a.databases.RestoreCommand(a.ctx, serverID, kind, db, file)
 }
 
@@ -72,17 +81,26 @@ func (a *App) DatabaseMongoConnect(serverID, uri string) error {
 
 // DatabaseMongoForget removes the server's MongoDB login from the keychain.
 func (a *App) DatabaseMongoForget(serverID string) error {
+	if err := a.lock.Check(); err != nil {
+		return err
+	}
 	return a.databases.ForgetMongo(serverID)
 }
 
 // DatabaseFind looks for database servers and SQLite files on the server,
 // changing nothing.
 func (a *App) DatabaseFind(serverID string) (database.Found, error) {
+	if err := a.lock.Check(); err != nil {
+		return database.Found{}, err
+	}
 	return a.databases.Find(a.ctx, serverID)
 }
 
 // DatabaseSQLite reads the tables of a SQLite file on the server.
 func (a *App) DatabaseSQLite(serverID, file string) (database.SQLiteInfo, error) {
+	if err := a.lock.Check(); err != nil {
+		return database.SQLiteInfo{}, err
+	}
 	return a.databases.InspectSQLite(a.ctx, serverID, file)
 }
 
@@ -102,5 +120,8 @@ func (a *App) DatabaseSQLiteRestoreLine(file, backup string) (string, error) {
 
 // DatabaseSQLiteRows reads one page of a SQLite table, read-only.
 func (a *App) DatabaseSQLiteRows(serverID, file, table string, offset int, q database.SQLiteQuery) (database.SQLiteRows, error) {
+	if err := a.lock.Check(); err != nil {
+		return database.SQLiteRows{}, err
+	}
 	return a.databases.RowsSQLite(a.ctx, serverID, file, table, offset, q)
 }

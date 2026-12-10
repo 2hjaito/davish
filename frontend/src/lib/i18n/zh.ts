@@ -194,6 +194,9 @@ const zh = {
     badAddress: '只能通过 http 打开服务器的 localhost:<端口>。',
     offline: '服务器未连接',
     offlineHint: '浏览器使用服务器的 SSH 连接。',
+    outside: '已在浏览器中打开',
+    outsideHint: '在 Linux 上，页面通过本机上的同一个代理，在默认浏览器中打开。',
+    openAgain: '再次打开',
   },
   security: {
     offline: '服务器未连接',
@@ -1991,7 +1994,7 @@ const zh = {
   },
   proxyConfirm: {
     title: (name: string) => `运行此命令以连接 ${name}？`,
-    body: '此服务器通过一条在本机上运行的命令连接，和 ssh 处理 ProxyCommand 的方式一样。该命令不是在这里输入的（例如来自导入），所以 Davish 会先询问一次。将运行的命令行如下：',
+    body: '此服务器通过一条在本机上运行的命令连接，和 ssh 处理 ProxyCommand 的方式一样。无论是你自己输入的还是来自导入，Davish 在第一次运行前都会询问一次。将运行的命令行如下：',
     action: '运行并记住',
     note: '如果命令发生变化，Davish 会再次询问。',
   },
@@ -2176,6 +2179,7 @@ const zh = {
     copy: '复制',
     paste: '粘贴',
     selectAll: '全选',
+    inputRefused: '未输入该命令：含有控制字符',
     mockBanner:
       '\x1b[33m模拟会话：\x1b[0m没有真实的 SSH 连接。输入 \x1b[1mhelp\x1b[0m 查看可用命令。',
   },
@@ -2691,6 +2695,9 @@ const zh = {
       '应用打开时及每 6 小时询问一次 GitHub Releases。这是除 SSH 之外唯一的联网，不会发送任何关于你的信息。',
     version: (v: string) => `Davish ${v}`,
     checkNow: '立即检查',
+    gitAvatars: 'Git 作者头像',
+    gitAvatarsHint:
+      '从 GitHub 和 Gravatar 加载提交作者和你的 GitHub 账户的头像，它们会因此看到 GitHub 用户名或邮箱的哈希值。关闭时 Git 只显示姓名缩写，Davish 不会连接它们。',
     lockAfters: { 0: '从不', 5: '5 分钟', 15: '15 分钟', 30: '30 分钟', 60: '1 小时' },
     sudoPrompt: '在 Davish 中输入 sudo 密码',
     sudoPromptHint:
@@ -3884,6 +3891,8 @@ const zh = {
   errors: {
     INTERNAL: '出了点问题。',
     CONN_HOSTKEY_CHANGED: '服务器的主机密钥变了。为保护你，连接已被拒绝。',
+    CONN_HOSTKEY_OPENSSH:
+      '你的 OpenSSH known_hosts 拒绝了此服务器的密钥：它为该主机保存了另一个密钥，或将此密钥标记为 @revoked。日志会写明是哪一行。如果服务器已重装，请用 ssh-keygen -R 删除旧条目，然后重新连接。',
     CONN_AUTH_FAILED: '认证失败。请检查用户、密钥或密码。',
     CONN_HOSTKEY_UNKNOWN: '从未连接过这台服务器。请核对并接受它的主机密钥。',
     CONN_UNREACHABLE: '无法连接到服务器。请检查主机、端口和网络。',
@@ -3909,8 +3918,12 @@ const zh = {
     FS_TOO_LARGE: '文件太大，无法直接打开。请下载后查看。',
     FS_STALE: '自你确认后文件或文件夹已发生变化。请再试一次。',
     FS_CHANGED: '自你打开后，文件在服务器上已被修改。',
+    FS_REPLACED:
+      'Davish 放置文件时有人替换了该文件，因此它可能不包含你发送的内容。请检查还有谁能修改此文件夹。',
     FS_PROTECTED:
       'Davish 不会以 root 身份执行此操作：该路径是系统的关键部分，或经过其他用户拥有或可写入的链接或文件夹，对方可能把 root 引到别处。如果确定，请在终端中使用 sudoedit 或 sudo。',
+    FS_SHARED_FOLDER:
+      '其他用户可以重命名此文件夹或通往它的路径上的内容，因此 Davish 不会在那里创建文件夹：他们可能把它写入的内容转到别处。请逐个上传或复制文件，或放到只有你能修改的文件夹中。',
     CMD_NEEDS_ROOT: '这条命令需要 root 权限。',
     CMD_MISSING: '服务器缺少此操作需要的程序（例如 zip）。',
     CMD_TOO_OLD: '服务器上此操作需要的程序版本过旧。请在 Packages 中更新它。',
@@ -3940,6 +3953,7 @@ const zh = {
     GIT_REMOTE_FAILED: '无法连接到远程。',
     UPDATE_UNAVAILABLE: '无法检查更新（GitHub 没有响应）。',
     UPDATE_UNSIGNED: '这个版本没有自动更新所需的签名。请从发布页面下载。',
+    UPDATE_VERSION_MISMATCH: '这个版本的文件属于另一个版本，所以 Davish 没有安装。',
     UPDATE_BAD_SIGNATURE: '下载的文件与签名不符，所以没有安装。请从发布页面下载。',
     UPDATE_NO_WRITE: 'Davish 无法写入其安装文件夹。请从发布页面下载新版本。',
     UPDATE_BROKEN:

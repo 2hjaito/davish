@@ -1,6 +1,9 @@
 // Author avatars: the GitHub picture of a noreply address, else the
 // Gravatar of the email, over initials drawn from the name that stay
-// when no picture loads or the machine is offline.
+// when no picture loads or the machine is offline. Pictures are asked for
+// only while Settings → Security → Git author pictures is on.
+
+import { settings } from '../../lib/stores/settings.svelte'
 
 /** Number of --graph-N colors an avatar can take. */
 export const AVATAR_COLORS = 7
@@ -49,8 +52,21 @@ export async function gravatar(email: string): Promise<string | null> {
 const candidates = new Map<string, Promise<string[]>>()
 const failed = new Set<string>()
 
+/**
+ * The pictures to try for an author, best first: src (such as a GitHub
+ * account's), then the email's. None while Git author pictures is off, so
+ * nothing asks GitHub or Gravatar.
+ */
+export async function avatarPictures(email: string, src = ''): Promise<string[]> {
+  if (!settings.gitAvatars) return []
+  const first = src ? [src] : []
+  if (!email.trim()) return first
+  return [...first, ...(await avatarUrls(email))]
+}
+
 /** The pictures to try for an email, best first; asked once per email. */
 export function avatarUrls(email: string): Promise<string[]> {
+  if (!settings.gitAvatars) return Promise.resolve([])
   const key = email.trim().toLowerCase()
   let urls = candidates.get(key)
   if (!urls) {

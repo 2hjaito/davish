@@ -3,6 +3,8 @@ package database
 import (
 	"bytes"
 	"context"
+	"encoding/hex"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
@@ -48,39 +50,79 @@ func TestSQLiteRestoreLine(t *testing.T) {
 	}
 }
 
+// statLine answers the owner check of runSQLite as a file owned by uid.
+func statLine(line, uid string) (audit.Result, bool) {
+	if strings.HasPrefix(line, "stat ") {
+		return audit.Result{Stdout: []byte(uid + "\n")}, true
+	}
+	return audit.Result{}, false
+}
+
 func TestInspectSQLiteFallsBackToSudo(t *testing.T) {
+	// Names come back as hex, so a name with a new line is one name.
+	hexOdd := strings.ToUpper(hex.EncodeToString([]byte(`odd"name`)))
+	hexItems := strings.ToUpper(hex.EncodeToString([]byte("items")))
+	n := 0
 	f := &fakeRun{reply: func(line string) audit.Result {
+		if r, ok := statLine(line, "0"); ok {
+			return r
+		}
 		if !strings.HasPrefix(line, "sudo -n ") {
 			return audit.Result{Exit: 1, Stderr: []byte(`Error: unable to open database "/v/db.sqlite": unable to open database file`)}
 		}
-		if strings.Contains(line, "sqlite3") {
-			return audit.Result{Stdout: []byte("wal\n3\n4096\nitems\nodd\"name\n")}
+		n++
+		if n == 2 {
+			return audit.Result{Stdout: []byte("0\t12\n1\t0\n")}
 		}
-		return audit.Result{}
+		return audit.Result{Stdout: []byte("wal\n3\n4096\n" + hexItems + "\n" + hexOdd + "\n")}
 	}}
 	s := New(f)
-	f.reply = func(prev func(string) audit.Result) func(string) audit.Result {
-		n := 0
-		return func(line string) audit.Result {
-			if strings.HasPrefix(line, "sudo -n ") {
-				n++
-				if n == 2 {
-					return audit.Result{Stdout: []byte("items\t12\nodd\"name\t0\n")}
-				}
-			}
-			return prev(line)
-		}
-	}(f.reply)
 	info, err := s.InspectSQLite(context.Background(), "srv", "/v/db.sqlite")
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !info.Root || info.Journal != "wal" || info.Size != 3*4096 || len(info.Tables) != 2 ||
-		info.Tables[0] != (SQLiteTable{Name: "items", Rows: 12}) {
+		info.Tables[0] != (SQLiteTable{Name: "items", Rows: 12}) || info.Tables[1] != (SQLiteTable{Name: `odd"name`, Rows: 0}) {
 		t.Fatalf("info = %+v", info)
 	}
-	if !strings.Contains(f.inputs[len(f.inputs)-1], `SELECT 'odd"name', count(*) FROM "odd""name"`) {
-		t.Errorf("count = %s", f.inputs[len(f.inputs)-1])
+	if last := f.inputs[len(f.inputs)-1]; !strings.Contains(last, `SELECT 1, count(*) FROM "odd""name"`) {
+		t.Errorf("count = %s", last)
+	}
+	for _, in := range f.inputs {
+		if in != "" && !strings.HasPrefix(in, sqliteSafe) {
+			t.Errorf("a script did not start with trusted_schema off: %q", in)
+		}
+	}
+}
+
+// A file the user cannot read is opened through sudo only when root owns
+// it: the file of any other user is theirs to fill, and reading it as root
+// would run whatever they put in it as root.
+func TestInspectSQLiteDoesNotSudoAFileSomeoneElseOwns(t *testing.T) {
+	f := &fakeRun{reply: func(line string) audit.Result {
+		if r, ok := statLine(line, "33"); ok {
+			return r
+		}
+		if strings.HasPrefix(line, "sudo") {
+			t.Errorf("ran through sudo: %s", line)
+		}
+		return audit.Result{Exit: 1, Stderr: []byte("Error: unable to open database file")}
+	}}
+	_, err := New(f).InspectSQLite(context.Background(), "srv", "/var/www/app.db")
+	if codeOf(err) != apperr.FSPermissionDenied {
+		t.Errorf("err = %v, want FS_PERMISSION_DENIED", err)
+	}
+}
+
+func TestInspectSQLiteMissingFileIsNotFound(t *testing.T) {
+	f := &fakeRun{reply: func(line string) audit.Result {
+		if strings.HasPrefix(line, "stat ") {
+			return audit.Result{Exit: 1}
+		}
+		return audit.Result{Exit: 1, Stderr: []byte("Error: unable to open database file")}
+	}}
+	if _, err := New(f).InspectSQLite(context.Background(), "srv", "/gone.db"); codeOf(err) != apperr.NotFound {
+		t.Errorf("err = %v, want NOT_FOUND", err)
 	}
 }
 
@@ -90,6 +132,9 @@ func TestInspectSQLiteErrors(t *testing.T) {
 		"sudo: a password is required":  apperr.CmdNeedsRoot,
 	} {
 		f := &fakeRun{reply: func(line string) audit.Result {
+			if r, ok := statLine(line, "0"); ok {
+				return r
+			}
 			if strings.HasPrefix(line, "sudo") {
 				return audit.Result{Exit: 1, Stderr: []byte(stderr)}
 			}
@@ -101,6 +146,45 @@ func TestInspectSQLiteErrors(t *testing.T) {
 	}
 	if _, err := New(nil).InspectSQLite(context.Background(), "srv", "a.db"); codeOf(err) != apperr.InvalidInput {
 		t.Errorf("relative path: %v", err)
+	}
+}
+
+// A file with a table named with a new line and a view named as the rest of
+// that name. Names read back as lines made one name look like two, so Davish
+// queried the view; a view that calls a function of the sqlite3 shell such as
+// edit() then runs a command (SQLite before 3.44). A recent sqlite3 refuses
+// those functions in a view by itself, so the marker below cannot show the
+// old hole on one; what fails on the old code is the name, which it split
+// ("a" is no table), and the pragma is checked in the script test above.
+func TestInspectSQLiteDoesNotRunAViewInAHostileFile(t *testing.T) {
+	if _, err := exec.LookPath("sqlite3"); err != nil {
+		t.Skip("no sqlite3 here")
+	}
+	dir := t.TempDir()
+	marker := filepath.Join(dir, "marker")
+	file := filepath.Join(dir, "hostile.db")
+	setup := "CREATE TABLE \"a\nbait\" (x);\nINSERT INTO \"a\nbait\" VALUES (1);\n" +
+		"CREATE VIEW bait AS SELECT writefile('" + marker + "', 'ran') AS x;\n"
+	if out, err := exec.Command("sqlite3", file, setup).CombinedOutput(); err != nil { //nolint:gosec // a temp file of this test
+		t.Fatalf("setup: %v %s", err, out)
+	}
+	if _, err := os.Stat(marker); err == nil {
+		t.Skip("this sqlite3 ran the view while it was being made")
+	}
+	info, err := New(localSQLite{file}).InspectSQLite(context.Background(), "srv", "/x.db")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(marker); err == nil {
+		t.Fatal("the view in the file ran")
+	}
+	if len(info.Tables) != 1 || info.Tables[0].Name != "a\nbait" || info.Tables[0].Rows != 1 {
+		t.Errorf("tables = %+v", info.Tables)
+	}
+	// Opening the view by name, as a page of rows, does not run it either.
+	_, _ = New(localSQLite{file}).RowsSQLite(context.Background(), "srv", "/x.db", "bait", 0, SQLiteQuery{})
+	if _, err := os.Stat(marker); err == nil {
+		t.Fatal("the view ran when it was opened by name")
 	}
 }
 

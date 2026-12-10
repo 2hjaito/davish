@@ -13,6 +13,13 @@ var quoteCases = []struct {
 	{"path", "/etc/nginx/nginx.conf", "/etc/nginx/nginx.conf"},
 	{"space", "my file.txt", "'my file.txt'"},
 	{"single quote", "it's", `'it'\''s'`},
+	{"only a quote", "'", `\'`},
+	{"quotes in a row", "a''b", `'a'\'\''b'`},
+	{"backslash inside a word stays in the quotes", `a\b`, `'a\b'`},
+	{"systemd escape", `a\x2db.service`, `'a\x2db.service'`},
+	{"trailing backslash", `a\`, `'a'\\`},
+	{"double backslash", `a\\b`, `'a'\\'\b'`},
+	{"backslash then quote", `a\'; touch /tmp/x; '`, `'a'\\\''; touch /tmp/x; '\'`},
 	{"double quote", `say "hi"`, `'say "hi"'`},
 	{"command substitution", "$(rm -rf /)", "'$(rm -rf /)'"},
 	{"backticks", "`id`", "'`id`'"},
@@ -75,5 +82,56 @@ func TestInDir(t *testing.T) {
 	want := "cd -- '/srv/my site' && tar -cf 'a b.tar' -- 'a b'"
 	if got != want {
 		t.Errorf("got %q, want %q", got, want)
+	}
+}
+
+// fishWord reads one word the way fish does: outside quotes a backslash
+// escapes the next character, inside single quotes only \' and \\ are
+// escapes. It reports false when the word does not end where the string
+// does, as when a quote stays open.
+func fishWord(s string) (string, bool) {
+	var b []byte
+	inQuote := false
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		switch {
+		case !inQuote && c == '\'':
+			inQuote = true
+		case inQuote && c == '\'':
+			inQuote = false
+		case c == '\\' && !inQuote:
+			i++
+			if i == len(s) {
+				return "", false
+			}
+			b = append(b, s[i])
+		case c == '\\' && inQuote && i+1 < len(s) && (s[i+1] == '\'' || s[i+1] == '\\'):
+			i++
+			b = append(b, s[i])
+		case !inQuote && (c == ' ' || c == ';' || c == '|' || c == '&'):
+			return "", false
+		default:
+			b = append(b, c)
+		}
+	}
+	return string(b), !inQuote
+}
+
+// TestQuoteFishSeesTheSameWord is the A3 case: under POSIX quoting a name
+// ending in a backslash, or holding a backslash before a quote, ran past its
+// closing quote in fish and let the rest of the name run as commands.
+func TestQuoteFishSeesTheSameWord(t *testing.T) {
+	inputs := []string{
+		"", "plain", "it's", `a\b`, `a\`, `\`, `\\`, `a\'b`, `a\\'b`, "'", "''", `\'`,
+		`x\'; touch /tmp/pwned; '`, "a\nb", `say "hi"`, "$(id)", "tệp.txt",
+	}
+	for _, tt := range quoteCases {
+		inputs = append(inputs, tt.in)
+	}
+	for _, in := range inputs {
+		got, ok := fishWord(Quote(in))
+		if !ok || got != in {
+			t.Errorf("fish read %q as %q (whole word: %v), want %q", Quote(in), got, ok, in)
+		}
 	}
 }

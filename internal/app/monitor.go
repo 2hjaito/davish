@@ -20,16 +20,25 @@ func (a *App) MonitorUnwatch(serverID string) {
 
 // MonitorProcesses lists the busiest processes by sortBy ("cpu" or "mem").
 func (a *App) MonitorProcesses(serverID, sortBy string) (sysmon.ProcessList, error) {
+	if err := a.lock.Check(); err != nil {
+		return sysmon.ProcessList{}, err
+	}
 	return a.sysmon.Processes(a.ctx, serverID, sortBy)
 }
 
 // MonitorGPUProcesses lists the processes on the server's NVIDIA GPUs.
 func (a *App) MonitorGPUProcesses(serverID string) (sysmon.GPUProcessList, error) {
+	if err := a.lock.Check(); err != nil {
+		return sysmon.GPUProcessList{}, err
+	}
 	return a.sysmon.GPUProcesses(a.ctx, serverID)
 }
 
 // MonitorSystemInfo describes the server: OS, kernel, CPU model.
 func (a *App) MonitorSystemInfo(serverID string) (sysmon.SystemInfo, error) {
+	if err := a.lock.Check(); err != nil {
+		return sysmon.SystemInfo{}, err
+	}
 	return a.sysmon.SystemInfo(a.ctx, serverID)
 }
 

@@ -5,6 +5,9 @@ import "davish/internal/logs"
 // LogsStart follows a journal unit, a file or a container and returns the
 // stream ID with its sudo form; lines arrive as logs:line, the end as logs:end.
 func (a *App) LogsStart(serverID string, src logs.Source) (logs.Started, error) {
+	if err := a.lock.Check(); err != nil {
+		return logs.Started{}, err
+	}
 	return a.logs.Start(a.ctx, serverID, src)
 }
 

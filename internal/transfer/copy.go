@@ -2,7 +2,6 @@ package transfer
 
 import (
 	"context"
-	"errors"
 	"io"
 	iofs "io/fs"
 	"os"
@@ -12,6 +11,7 @@ import (
 
 	"davish/internal/apperr"
 	"davish/internal/fs"
+	"davish/internal/platform"
 )
 
 // copyBuffer is how much a server-to-server copy holds in memory at once.
@@ -62,8 +62,10 @@ func (s *Service) copyJob(src, dst *sftp.Client, fromServer, toServer, p, dir st
 	if !fi.IsDir() && !fi.Mode().IsRegular() {
 		return Job{}, nil, apperr.New(apperr.InvalidInput, "only files and folders can be copied")
 	}
+	// No name is shown or written on this computer: a bidi control in one
+	// is the servers' business; leaving the folder is not.
 	name := path.Base(p)
-	if err := safeName(name); err != nil {
+	if err := safePathName(name); err != nil {
 		return Job{}, nil, err
 	}
 	name, err = freeName(name, remoteExists(dst, dir))
@@ -91,14 +93,18 @@ func (s *Service) copyJob(src, dst *sftp.Client, fromServer, toServer, p, dir st
 // copyFileInto writes the file next to its target and renames it into
 // place, refusing to overwrite.
 func copyFileInto(ctx context.Context, src, dst *sftp.Client, from string, fi os.FileInfo, dir, name string, m *meter) error {
-	tmp := path.Join(dir, partName(name))
-	// A leftover from an interrupted copy is ours to replace.
-	if err := dst.Remove(tmp); err != nil && !errors.Is(err, os.ErrNotExist) {
+	part, err := newPart(name)
+	if err != nil {
 		return err
 	}
-	err := copyFile(ctx, src, dst, from, tmp, fi.Size(), fi.Mode().Perm(), m)
+	tmp := path.Join(dir, part)
+	final := path.Join(dir, name)
+	put, err := copyFile(ctx, src, dst, from, tmp, fi, m, true)
 	if err == nil {
-		err = dst.Rename(tmp, path.Join(dir, name)) // refuses to overwrite
+		err = dst.Rename(tmp, final) // refuses to overwrite
+	}
+	if err == nil {
+		err = verifyPlaced(dst, final, put)
 	}
 	if err != nil {
 		dst.Remove(tmp) //nolint:errcheck,gosec // best effort cleanup
@@ -107,74 +113,103 @@ func copyFileInto(ctx context.Context, src, dst *sftp.Client, from string, fi os
 }
 
 // copyFile streams one file between servers to a path that must not exist.
-func copyFile(ctx context.Context, src, dst *sftp.Client, from, to string, size int64, mode os.FileMode, m *meter) error {
+// want is what was seen of the file before: the file opened must still match.
+// With stat it returns what the written file looked like just before it was
+// closed (one more round trip), for a caller that checks the file after
+// renaming it.
+func copyFile(ctx context.Context, src, dst *sftp.Client, from, to string, want os.FileInfo, m *meter, stat bool) (os.FileInfo, error) {
 	if err := ctx.Err(); err != nil {
-		return err
+		return nil, err
 	}
 	in, err := src.Open(from)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	defer in.Close() //nolint:errcheck // read only
+	// What is open now, not what the path names now: a link swapped in after
+	// the walk would be followed by Open.
+	got, err := in.Stat()
+	if err != nil {
+		return nil, err
+	}
+	if err := sameFile(want, got); err != nil {
+		return nil, err
+	}
 	// O_EXCL: never write through a link someone planted at this name.
 	out, err := dst.OpenFile(to, os.O_WRONLY|os.O_CREATE|os.O_EXCL)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	_, err = io.CopyBuffer(out, &countingReader{r: in, size: size, m: m}, make([]byte, copyBuffer))
+	_, err = io.CopyBuffer(out, &countingReader{r: in, size: want.Size(), m: m}, make([]byte, copyBuffer))
+	if err == nil {
+		// On the open file, not by path: the name could be a link by now.
+		err = out.Chmod(want.Mode().Perm())
+	}
+	var fi os.FileInfo
+	if err == nil && stat {
+		fi, err = out.Stat()
+	}
 	if cerr := out.Close(); err == nil {
 		err = cerr
 	}
-	if err != nil {
-		return err
-	}
-	return dst.Chmod(to, mode)
+	return fi, err
 }
 
 // copyDir builds the folder under a hidden name on the destination and
 // renames it into place at the end, so a canceled copy leaves nothing.
 func (s *Service) copyDir(ctx context.Context, src, dst *sftp.Client, from, dir, name string, m *meter) error {
-	entries, total, err := walkRemote(ctx, src, from)
+	// Build folders only where no other user can rename things on the way,
+	// and only under the real path that was checked: every folder of it is
+	// a real folder no one else can change, so no step below, all by path,
+	// can be sent elsewhere.
+	at, err := fs.TrustedDir(dst, dir)
+	if err != nil {
+		return err
+	}
+	entries, total, err := walkRemote(ctx, src, from, safePathName)
 	if err != nil {
 		return err
 	}
 	m.setTotal(total)
 
-	tmp := path.Join(dir, partName(name))
-	if _, err := dst.Lstat(tmp); err == nil {
-		if err := dst.RemoveAll(tmp); err != nil {
-			return err
-		}
-	}
-	if err := dst.Mkdir(tmp); err != nil {
+	part, err := newPart(name)
+	if err != nil {
 		return err
+	}
+	tmp := path.Join(at, part)
+	uid, err := makePart(dst, tmp, !platform.WindowsPath(at))
+	if err != nil {
+		return err
+	}
+	rels := make([]string, len(entries))
+	var dirs []dirMode
+	for i, e := range entries {
+		rels[i] = e.rel
+		if e.mode.IsDir() {
+			dirs = append(dirs, dirMode{e.rel, e.mode})
+		}
 	}
 	err = s.fillCopy(ctx, src, dst, from, tmp, entries, m)
 	if err == nil {
-		err = dst.Rename(tmp, path.Join(dir, name)) // refuses to overwrite
+		// Modes last: a read-only folder could not have been filled. They are
+		// set under the part name, before the rename, never by the final path.
+		top := iofs.FileMode(0o755)
+		if fi, serr := src.Stat(from); serr == nil {
+			top = fi.Mode()
+		}
+		err = setModes(dst, tmp, uid, top, dirs, func(e error) {
+			s.log.Warn("copy chmod failed", "app", "transfer", "op", "copy", "err", e)
+		})
+	}
+	if err == nil {
+		err = dst.Rename(tmp, path.Join(at, name)) // refuses to overwrite
 	}
 	if err != nil {
-		if rerr := dst.RemoveAll(tmp); rerr != nil {
+		if rerr := removePart(dst, tmp, uid, rels); rerr != nil {
 			s.log.Warn("copy cleanup failed", "app", "transfer", "op", "copy", "err", rerr)
 		}
-		return err
 	}
-	// Modes last: a read-only folder could not have been filled.
-	final := path.Join(dir, name)
-	setMode := func(p string, mode iofs.FileMode) {
-		if err := dst.Chmod(p, mode.Perm()); err != nil {
-			s.log.Warn("copy chmod failed", "app", "transfer", "op", "copy", "err", err)
-		}
-	}
-	if fi, err := src.Stat(from); err == nil {
-		setMode(final, fi.Mode())
-	}
-	for _, e := range entries {
-		if e.mode.IsDir() {
-			setMode(path.Join(final, e.rel), e.mode)
-		}
-	}
-	return nil
+	return err
 }
 
 func (s *Service) fillCopy(ctx context.Context, src, dst *sftp.Client, from, tmp string, entries []remoteEntry, m *meter) error {
@@ -190,7 +225,7 @@ func (s *Service) fillCopy(ctx context.Context, src, dst *sftp.Client, from, tmp
 				return err
 			}
 		case e.mode.IsRegular():
-			if err := copyFile(ctx, src, dst, path.Join(from, e.rel), to, e.size, e.mode.Perm(), m); err != nil {
+			if _, err := copyFile(ctx, src, dst, path.Join(from, e.rel), to, e.info, m, false); err != nil {
 				return err
 			}
 		case e.mode&iofs.ModeSymlink != 0:

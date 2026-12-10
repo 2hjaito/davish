@@ -201,6 +201,10 @@ const es = {
     badAddress: 'Solo se puede abrir localhost:<puerto> del servidor, por http.',
     offline: 'Servidor no conectado',
     offlineHint: 'El navegador usa la conexión SSH del servidor.',
+    outside: 'Abierto en tu navegador',
+    outsideHint:
+      'En Linux, las páginas se abren en tu navegador predeterminado, a través del mismo proxy de este equipo.',
+    openAgain: 'Abrir de nuevo',
   },
   security: {
     offline: 'Servidor no conectado',
@@ -2098,7 +2102,7 @@ const es = {
   },
   proxyConfirm: {
     title: (name: string) => `¿Ejecutar este comando para llegar a ${name}?`,
-    body: 'A este servidor se llega mediante un comando que se ejecuta en este equipo, como hace ssh con un ProxyCommand. No se escribió aquí (por ejemplo, vino de una importación), así que Davish pregunta una vez. Esta es la línea que ejecutará:',
+    body: 'A este servidor se llega mediante un comando que se ejecuta en este equipo, como hace ssh con un ProxyCommand. Davish pregunta una vez antes de ejecutarlo por primera vez, lo hayas escrito tú o venga de una importación. Esta es la línea que ejecutará:',
     action: 'Ejecutar y recordar',
     note: 'Davish vuelve a preguntar si el comando cambia.',
   },
@@ -2295,6 +2299,7 @@ const es = {
     copy: 'Copiar',
     paste: 'Pegar',
     selectAll: 'Seleccionar todo',
+    inputRefused: 'Comando no escrito: tiene un carácter de control',
     mockBanner:
       '\x1b[33mSesión simulada:\x1b[0m sin conexión SSH real. Escribe \x1b[1mhelp\x1b[0m para ver los comandos.',
   },
@@ -2864,6 +2869,9 @@ const es = {
       'Consulta GitHub Releases al abrir la app y cada 6 horas. Es la única conexión a Internet aparte de SSH; no se envía nada sobre ti.',
     version: (v: string) => `Davish ${v}`,
     checkNow: 'Comprobar ahora',
+    gitAvatars: 'Fotos de los autores en Git',
+    gitAvatarsHint:
+      'Carga las fotos de los autores de commits y de tu cuenta de GitHub desde GitHub y Gravatar, que ven el usuario de GitHub o un hash del correo. Desactivado, Git muestra iniciales y Davish no se conecta a ellos.',
     lockAfters: { 0: 'Nunca', 5: '5 min', 15: '15 min', 30: '30 min', 60: '1 hora' },
     sudoPrompt: 'Escribir contraseñas de sudo en Davish',
     sudoPromptHint:
@@ -4123,6 +4131,8 @@ const es = {
     INTERNAL: 'Algo ha ido mal.',
     CONN_HOSTKEY_CHANGED:
       'La clave de host del servidor ha cambiado. Se ha rechazado la conexión para protegerte.',
+    CONN_HOSTKEY_OPENSSH:
+      'Tu known_hosts de OpenSSH rechaza la clave de este servidor: guarda otra clave para el host o marca esta como @revoked. El registro indica la línea. Si el servidor se reinstaló, elimina la entrada antigua con ssh-keygen -R y vuelve a conectar.',
     CONN_AUTH_FAILED: 'Error de autenticación. Comprueba el usuario, la clave o la contraseña.',
     CONN_HOSTKEY_UNKNOWN:
       'Nunca te has conectado a este servidor. Comprueba y acepta su clave de host.',
@@ -4150,8 +4160,12 @@ const es = {
     FS_TOO_LARGE: 'El archivo es demasiado grande para abrirlo directamente. Descárgalo.',
     FS_STALE: 'El archivo o la carpeta ha cambiado desde que confirmaste. Inténtalo de nuevo.',
     FS_CHANGED: 'El archivo ha cambiado en el servidor desde que lo abriste.',
+    FS_REPLACED:
+      'Alguien reemplazó el archivo mientras Davish lo colocaba, así que puede que no contenga lo que enviaste. Comprueba quién más puede modificar esta carpeta.',
     FS_PROTECTED:
       'Davish no hace esto como root: la ruta es una parte vital del sistema, o pasa por un enlace o carpeta que otro usuario posee o puede escribir, y podría enviar a root a otro sitio. Si estás seguro, usa sudoedit o sudo en la Terminal.',
+    FS_SHARED_FOLDER:
+      'Otros usuarios pueden renombrar cosas en esta carpeta o en el camino hacia ella, así que Davish no crea una carpeta allí: podrían desviar lo que escribe a otro lugar. Sube o copia los archivos uno por uno, o a una carpeta que solo tú puedas modificar.',
     CMD_NEEDS_ROOT: 'Este comando necesita root.',
     CMD_MISSING: 'Al servidor le falta un programa que esta acción necesita (por ejemplo zip).',
     CMD_TOO_OLD:
@@ -4186,6 +4200,8 @@ const es = {
     UPDATE_UNAVAILABLE: 'No se pudo buscar actualizaciones (GitHub no respondió).',
     UPDATE_UNSIGNED:
       'Esta versión no está firmada para la actualización automática. Descárgala desde la página de la versión.',
+    UPDATE_VERSION_MISMATCH:
+      'El archivo de esta versión corresponde a otra versión, así que Davish no lo instaló.',
     UPDATE_BAD_SIGNATURE:
       'La descarga no coincide con su firma, así que no se ha instalado. Descárgala desde la página de la versión.',
     UPDATE_NO_WRITE:

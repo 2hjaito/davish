@@ -67,8 +67,14 @@ func TestApplyImportNeverTrustsProxy(t *testing.T) {
 	s, _, _ := newTestStore(t)
 	mine := vps()
 	mine.ProxyCommand = "ssh -W %h:%p bastion"
-	saved, err := s.SaveWith(ctx, mine, SaveOptions{ProxyTyped: true})
-	if err != nil || saved.ProxyTrust == "" {
+	saved, err := s.Save(ctx, mine)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.ConfirmProxy(ctx, saved.ID, ProxyHash(mine.ProxyCommand)); err != nil {
+		t.Fatal(err)
+	}
+	if saved, err = s.Server(ctx, saved.ID); err != nil || saved.ProxyTrust == "" {
 		t.Fatalf("setup: %+v %v", saved, err)
 	}
 

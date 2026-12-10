@@ -9,8 +9,11 @@ import (
 )
 
 // DiagRun finds out why a server does not answer commands.
-func (a *App) DiagRun(serverID string) diag.Report {
-	return a.diag.Diagnose(a.ctx, serverID)
+func (a *App) DiagRun(serverID string) (diag.Report, error) {
+	if err := a.lock.Check(); err != nil {
+		return diag.Report{}, err
+	}
+	return a.diag.Diagnose(a.ctx, serverID), nil
 }
 
 // SupportInfo is what a user sends when asking for help.

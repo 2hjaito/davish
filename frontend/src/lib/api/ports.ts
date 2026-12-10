@@ -65,8 +65,12 @@ export interface Site {
   serverID: string
   remotePort: number
   localPort: number
-  /** Must be in the first URL the frame loads. */
+  /** The proxy's address: 127.0.0.1:<port>, or s<id>.localhost:<port> when external. */
+  host: string
+  /** Must be in the first URL the frame loads; when external, it works once. */
   token: string
+  /** Pages open in the user's browser, never in a frame (Linux; ADR 0008). */
+  external: boolean
 }
 
 export const browserOpen = (serverID: string, port: number): Promise<Site> =>

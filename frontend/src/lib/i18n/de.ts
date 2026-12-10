@@ -203,6 +203,10 @@ const de = {
     badAddress: 'Nur localhost:<port> des Servers lässt sich öffnen, und zwar über http.',
     offline: 'Server nicht verbunden',
     offlineHint: 'Der Browser nutzt die SSH-Verbindung des Servers.',
+    outside: 'Im Browser geöffnet',
+    outsideHint:
+      'Unter Linux öffnen sich Seiten im Standardbrowser, über denselben Proxy auf diesem Computer.',
+    openAgain: 'Erneut öffnen',
   },
   security: {
     offline: 'Server nicht verbunden',
@@ -2120,7 +2124,7 @@ const de = {
   },
   proxyConfirm: {
     title: (name: string) => `Diesen Befehl ausführen, um ${name} zu erreichen?`,
-    body: 'Dieser Server wird über einen Befehl erreicht, der auf diesem Computer läuft, so wie ssh es mit einem ProxyCommand macht. Er wurde nicht hier eingegeben (zum Beispiel stammt er aus einem Import), deshalb fragt Davish einmal nach. Diese Zeile wird ausgeführt:',
+    body: 'Dieser Server wird über einen Befehl erreicht, der auf diesem Computer läuft, so wie ssh es mit einem ProxyCommand macht. Davish fragt einmal nach, bevor er zum ersten Mal läuft, egal ob du ihn selbst eingegeben hast oder er aus einem Import stammt. Diese Zeile wird ausgeführt:',
     action: 'Ausführen und merken',
     note: 'Davish fragt erneut, wenn sich der Befehl ändert.',
   },
@@ -2324,6 +2328,7 @@ const de = {
     copy: 'Kopieren',
     paste: 'Einfügen',
     selectAll: 'Alles auswählen',
+    inputRefused: 'Befehl nicht getippt: Er enthält ein Steuerzeichen',
     mockBanner:
       '\x1b[33mSimulierte Sitzung:\x1b[0m keine echte SSH-Verbindung. Tippe \x1b[1mhelp\x1b[0m ein, um die Befehle zu sehen.',
   },
@@ -2896,6 +2901,9 @@ const de = {
       'Fragt GitHub Releases beim Öffnen der App und alle 6 Stunden ab. Das ist die einzige Internetverbindung außer SSH; nichts über dich wird gesendet.',
     version: (v: string) => `Davish ${v}`,
     checkNow: 'Jetzt prüfen',
+    gitAvatars: 'Bilder der Git-Autoren',
+    gitAvatarsHint:
+      'Lädt die Bilder der Commit-Autoren und deines GitHub-Kontos von GitHub und Gravatar, die dabei den GitHub-Namen oder einen Hash der E-Mail-Adresse sehen. Aus zeigt Git Initialen, und Davish kontaktiert sie nicht.',
     lockAfters: { 0: 'Nie', 5: '5 min', 15: '15 min', 30: '30 min', 60: '1 Stunde' },
     sudoPrompt: 'sudo-Passwörter in Davish eingeben',
     sudoPromptHint:
@@ -4165,6 +4173,8 @@ const de = {
     INTERNAL: 'Etwas ist schiefgelaufen.',
     CONN_HOSTKEY_CHANGED:
       'Der Hostschlüssel des Servers hat sich geändert. Die Verbindung wurde zu deinem Schutz abgelehnt.',
+    CONN_HOSTKEY_OPENSSH:
+      'Dein OpenSSH-known_hosts lehnt den Schlüssel dieses Servers ab: Es enthält einen anderen Schlüssel für den Host oder markiert diesen als @revoked. Das Protokoll nennt die Zeile. Wurde der Server neu installiert, entferne den alten Eintrag mit ssh-keygen -R und verbinde dich erneut.',
     CONN_AUTH_FAILED: 'Authentifizierung fehlgeschlagen. Prüfe Benutzer, Schlüssel oder Passwort.',
     CONN_HOSTKEY_UNKNOWN:
       'Mit diesem Server bestand noch nie eine Verbindung. Prüfe und akzeptiere seinen Hostschlüssel.',
@@ -4193,8 +4203,12 @@ const de = {
     FS_STALE:
       'Die Datei oder der Ordner hat sich seit deiner Bestätigung geändert. Versuche es bitte erneut.',
     FS_CHANGED: 'Die Datei wurde auf dem Server geändert, seit du sie geöffnet hast.',
+    FS_REPLACED:
+      'Jemand hat die Datei ersetzt, während Davish sie an ihren Platz gelegt hat, daher enthält sie möglicherweise nicht, was du gesendet hast. Prüfe, wer sonst diesen Ordner ändern kann.',
     FS_PROTECTED:
       'Davish macht das nicht als root: Der Pfad ist ein wichtiger Teil des Systems oder führt über einen Link oder Ordner, der einem anderen Benutzer gehört oder in den er schreiben darf, sodass er root woandershin umleiten könnte. Nutze sudoedit oder sudo im Terminal, wenn du sicher bist.',
+    FS_SHARED_FOLDER:
+      'Andere Benutzer können in diesem Ordner oder auf dem Weg dorthin Dinge umbenennen, daher legt Davish dort keinen Ordner an: Sie könnten das, was es schreibt, woandershin umleiten. Lade oder kopiere die Dateien einzeln, oder in einen Ordner, den nur du ändern kannst.',
     CMD_NEEDS_ROOT: 'Dieser Befehl braucht root.',
     CMD_MISSING: 'Auf dem Server fehlt ein Programm, das diese Aktion braucht (zum Beispiel zip).',
     CMD_TOO_OLD:
@@ -4230,6 +4244,8 @@ const de = {
     UPDATE_UNAVAILABLE: 'Konnte nicht nach Updates suchen (GitHub hat nicht geantwortet).',
     UPDATE_UNSIGNED:
       'Dieses Release ist nicht für die Selbstaktualisierung signiert. Lade es von der Release-Seite herunter.',
+    UPDATE_VERSION_MISMATCH:
+      'Die Datei dieses Releases gehört zu einer anderen Version, deshalb hat Davish sie nicht installiert.',
     UPDATE_BAD_SIGNATURE:
       'Der Download passt nicht zu seiner Signatur und wurde daher nicht installiert. Lade das Update von der Release-Seite herunter.',
     UPDATE_NO_WRITE:

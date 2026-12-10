@@ -21,9 +21,15 @@ describe('parseAddress', () => {
 
 describe('frame and display addresses', () => {
   it('adds the token for the frame and hides it in the bar', () => {
-    const url = frameURL(51000, '/admin?x=1#top', 'tok')
+    const url = frameURL('127.0.0.1:51000', '/admin?x=1#top', 'tok')
     expect(url).toBe('http://127.0.0.1:51000/admin?x=1&__davish=tok#top')
     expect(displayAddress(url, 3000)).toBe('localhost:3000/admin?x=1#top')
     expect(displayAddress('http://127.0.0.1:51000/', 80)).toBe('localhost/')
+  })
+
+  it("opens the user's browser at the site's own localhost name", () => {
+    const url = frameURL('s0123456789abcdef.localhost:51000', '/admin', 'tok')
+    expect(url).toBe('http://s0123456789abcdef.localhost:51000/admin?__davish=tok')
+    expect(displayAddress(url, 3000)).toBe('localhost:3000/admin')
   })
 })

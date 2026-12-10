@@ -51,6 +51,7 @@
   import SleepScreen from './SleepScreen.svelte'
   import { fadeOut } from '../motion'
   import { openApp } from './menuModel.svelte'
+  import { takeUnchecked } from './serverChecks'
 
   // The bar's height lives in tokens.css; windows start under it.
   const MENUBAR_H = parseFloat(
@@ -188,15 +189,13 @@
 
   // TLS certificates nearing expiry notify once a server connects; checked
   // once per server for the app's lifetime (Go keeps what it notified).
-  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- bookkeeping, never rendered
+  // While the app is locked Go refuses the checks; the unlock reruns this.
   const certsChecked = new Set<string>()
   $effect(() => {
     if (!hasRuntime) return
-    for (const s of servers.list) {
-      if (s.state !== 'connected' || certsChecked.has(s.id)) continue
-      certsChecked.add(s.id)
-      void nginxCheckCerts(s.id).catch(() => {})
-      void packagesCheckSecurity(s.id).catch(() => {})
+    for (const id of takeUnchecked(servers.list, certsChecked, appLock.state.locked)) {
+      void nginxCheckCerts(id).catch(() => {})
+      void packagesCheckSecurity(id).catch(() => {})
     }
   })
 

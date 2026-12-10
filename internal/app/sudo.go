@@ -1,6 +1,7 @@
 package app
 
 import (
+	"encoding/json"
 	"time"
 
 	"davish/internal/apperr"
@@ -9,6 +10,9 @@ import (
 // SudoState tells how the server's user reaches root: root, nopassword,
 // password, ready or none. It never asks for a password.
 func (a *App) SudoState(serverID string) (string, error) {
+	if err := a.lock.Check(); err != nil {
+		return "", err
+	}
 	return a.sudo.State(a.ctx, serverID)
 }
 
@@ -17,6 +21,9 @@ func (a *App) SudoState(serverID string) (string, error) {
 func (a *App) SudoSetPassword(serverID, password string) error {
 	if err := a.lock.Check(); err != nil {
 		return err
+	}
+	if !a.sudoPasswordsAllowed() {
+		return apperr.New(apperr.InvalidInput, "typing sudo passwords in Davish is switched off in Settings")
 	}
 	return a.sudo.SetPassword(a.ctx, serverID, []byte(password))
 }
@@ -34,4 +41,20 @@ func (a *App) SudoForgetAfter(minutes int) error {
 	}
 	a.sudo.SetForgetAfter(time.Duration(minutes) * time.Minute)
 	return nil
+}
+
+// sudoPasswordsAllowed reads the "Type sudo passwords in Davish" switch
+// (Settings > Security) from the saved settings; it is on unless saved off.
+func (a *App) sudoPasswordsAllowed() bool {
+	all, err := a.settings.All()
+	if err != nil {
+		return true
+	}
+	var s struct {
+		SudoPrompt *bool `json:"sudoPrompt"`
+	}
+	if json.Unmarshal([]byte(all["settings"]), &s) != nil {
+		return true
+	}
+	return s.SudoPrompt == nil || *s.SudoPrompt
 }

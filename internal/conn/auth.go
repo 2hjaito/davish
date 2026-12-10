@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"io"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -209,16 +210,60 @@ func (m *Manager) defaultKeySigners(srv store.Server) []ssh.Signer {
 	return signers
 }
 
-func (m *Manager) loadKey(srv store.Server) (ssh.Signer, error) {
-	p := expandHome(srv.KeyPath)
-	if fi, err := os.Stat(p); err == nil && fi.IsDir() {
+// maxKeyFile is the largest key file Davish reads, private or public.
+const maxKeyFile = 1 << 20
+
+// checkKeyFile refuses a key path Davish must not open: one off this
+// computer, anything but a plain file, or a file too large to be a key.
+// Every look at a key path the user gave goes through it, the agent
+// fallback's look for a public key too.
+func checkKeyFile(p string) error {
+	if !keyfile.IsLocalPath(p) {
+		// Opening it makes Windows send the login hash to that machine.
+		return apperr.New(apperr.ConnKeyUnreadable, "the key path is on the network; copy the key to this computer and choose that file")
+	}
+	fi, err := os.Stat(p)
+	switch {
+	case err != nil:
+		return apperr.Wrap(apperr.ConnKeyUnreadable, "cannot read the private key", err)
+	case fi.IsDir():
 		// Reading a folder fails with "Incorrect function" on Windows,
 		// which tells the user nothing (#168).
-		return nil, apperr.New(apperr.ConnKeyUnreadable, "the key path is a folder; choose the private key file in it, such as id_ed25519")
+		return apperr.New(apperr.ConnKeyUnreadable, "the key path is a folder; choose the private key file in it, such as id_ed25519")
+	case !fi.Mode().IsRegular():
+		// A device or pipe would block the read for ever.
+		return apperr.New(apperr.ConnKeyUnreadable, "the key path is not a regular file")
+	case fi.Size() > maxKeyFile:
+		return apperr.New(apperr.ConnKeyUnreadable, "the key file is too large to be a private key")
 	}
-	data, err := os.ReadFile(p) //nolint:gosec // the key file the user chose
+	return nil
+}
+
+// readKeyFile reads p after checkKeyFile, and never more than maxKeyFile:
+// a file swapped after the check cannot fill memory.
+func readKeyFile(p string) ([]byte, error) {
+	if err := checkKeyFile(p); err != nil {
+		return nil, err
+	}
+	f, err := os.Open(p) //nolint:gosec // the key file the user chose, checked above
 	if err != nil {
 		return nil, apperr.Wrap(apperr.ConnKeyUnreadable, "cannot read the private key", err)
+	}
+	defer f.Close() //nolint:errcheck // read only
+	data, err := io.ReadAll(io.LimitReader(f, maxKeyFile+1))
+	if err != nil {
+		return nil, apperr.Wrap(apperr.ConnKeyUnreadable, "cannot read the private key", err)
+	}
+	if len(data) > maxKeyFile {
+		return nil, apperr.New(apperr.ConnKeyUnreadable, "the key file is too large to be a private key")
+	}
+	return data, nil
+}
+
+func (m *Manager) loadKey(srv store.Server) (ssh.Signer, error) {
+	data, err := readKeyFile(expandHome(srv.KeyPath))
+	if err != nil {
+		return nil, err
 	}
 	signer, err := keyfile.Parse(data, nil)
 	var missing *ssh.PassphraseMissingError
@@ -304,11 +349,7 @@ func (m *Manager) agentSignerForKey(keyPath string, w *signWatch) (ssh.Signer, f
 // header), or from path+".pub". Returns nil if none yields a public key.
 func readPublicKey(path string) ssh.PublicKey {
 	for _, candidate := range []string{path, path + ".pub"} {
-		fi, err := os.Stat(candidate)
-		if err != nil || fi.IsDir() || fi.Size() > 64<<10 {
-			continue
-		}
-		data, err := os.ReadFile(candidate) //nolint:gosec // user-configured key path or its .pub sibling
+		data, err := readKeyFile(candidate)
 		if err != nil {
 			continue
 		}

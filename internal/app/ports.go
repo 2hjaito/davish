@@ -4,6 +4,9 @@ import "davish/internal/ports"
 
 // PortsList returns the server's listening TCP ports.
 func (a *App) PortsList(serverID string) (ports.List, error) {
+	if err := a.lock.Check(); err != nil {
+		return ports.List{}, err
+	}
 	return a.ports.List(a.ctx, serverID)
 }
 

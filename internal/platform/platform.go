@@ -84,6 +84,12 @@ type Probe struct {
 // serves as /C:/Users/ann.
 var winPath = regexp.MustCompile(`^/[A-Za-z]:([/\\]|$)`)
 
+// WindowsPath tells whether p, as an SFTP server gives it, is a Windows path:
+// Windows OpenSSH serves C:\Users\ann as /C:/Users/ann.
+func WindowsPath(p string) bool {
+	return winPath.MatchString(strings.TrimSpace(p))
+}
+
 // Detect works out the server's OS. It does not depend on the login shell:
 // uname works in every POSIX shell, and the SFTP path shape tells Windows
 // apart when the shell is cmd.exe or PowerShell. Unknown means neither
@@ -100,7 +106,7 @@ func Detect(ctx context.Context, p Probe) OS {
 		}
 	}
 	if ctx.Err() == nil && p.Home != nil {
-		if home, err := p.Home(ctx); err == nil && winPath.MatchString(strings.TrimSpace(home)) {
+		if home, err := p.Home(ctx); err == nil && WindowsPath(home) {
 			return Windows
 		}
 	}

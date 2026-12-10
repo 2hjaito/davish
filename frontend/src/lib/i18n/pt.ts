@@ -202,6 +202,10 @@ const pt = {
     badAddress: 'Só é possível abrir localhost:<porta> do servidor, via http.',
     offline: 'Servidor não conectado',
     offlineHint: 'O navegador usa a conexão SSH do servidor.',
+    outside: 'Aberto no seu navegador',
+    outsideHint:
+      'No Linux, as páginas abrem no seu navegador padrão, pelo mesmo proxy deste computador.',
+    openAgain: 'Abrir de novo',
   },
   security: {
     offline: 'Servidor não conectado',
@@ -2301,6 +2305,7 @@ const pt = {
     copy: 'Copiar',
     paste: 'Colar',
     selectAll: 'Selecionar tudo',
+    inputRefused: 'Comando não digitado: tem um caractere de controle',
     mockBanner:
       '\x1b[33mSessão simulada:\x1b[0m nenhuma conexão SSH real. Digite \x1b[1mhelp\x1b[0m para ver os comandos.',
   },
@@ -2866,6 +2871,9 @@ const pt = {
       'Consulta o GitHub Releases quando o app abre e a cada 6 horas. Esta é a única conexão com a Internet além do SSH; nada sobre você é enviado.',
     version: (v: string) => `Davish ${v}`,
     checkNow: 'Verificar agora',
+    gitAvatars: 'Fotos dos autores no Git',
+    gitAvatarsHint:
+      'Carrega as fotos dos autores de commits e da sua conta do GitHub a partir do GitHub e do Gravatar, que então veem o login do GitHub ou um hash do e-mail. Desligado, o Git mostra iniciais e o Davish não se conecta a eles.',
     lockAfters: { 0: 'Nunca', 5: '5 min', 15: '15 min', 30: '30 min', 60: '1 hora' },
     sudoPrompt: 'Digitar senhas do sudo no Davish',
     sudoPromptHint:
@@ -4119,6 +4127,8 @@ const pt = {
     INTERNAL: 'Algo deu errado.',
     CONN_HOSTKEY_CHANGED:
       'A chave de host do servidor mudou. A conexão foi recusada para proteger você.',
+    CONN_HOSTKEY_OPENSSH:
+      'O known_hosts do OpenSSH recusa a chave deste servidor: ele guarda outra chave para o host ou marca esta como @revoked. O log indica a linha. Se o servidor foi reinstalado, remova a entrada antiga com ssh-keygen -R e conecte de novo.',
     CONN_AUTH_FAILED: 'Falha na autenticação. Verifique o usuário, a chave ou a senha.',
     CONN_HOSTKEY_UNKNOWN:
       'Este servidor nunca foi conectado. Confira e aceite a chave de host dele.',
@@ -4146,8 +4156,12 @@ const pt = {
     FS_TOO_LARGE: 'O arquivo é grande demais para abrir diretamente. Baixe-o.',
     FS_STALE: 'O arquivo ou a pasta mudou desde que você confirmou. Tente de novo.',
     FS_CHANGED: 'O arquivo mudou no servidor desde que você o abriu.',
+    FS_REPLACED:
+      'Alguém substituiu o arquivo enquanto o Davish o colocava no lugar, então ele pode não conter o que você enviou. Veja quem mais pode alterar esta pasta.',
     FS_PROTECTED:
       'O Davish não faz isto como root: o caminho é uma parte vital do sistema, ou passa por um link ou pasta que pertence a outro usuário ou em que outros podem gravar, e que poderia levar o root a outro lugar. Use sudoedit ou sudo no Terminal se tiver certeza.',
+    FS_SHARED_FOLDER:
+      'Outros usuários podem renomear coisas nesta pasta ou no caminho até ela, por isso o Davish não cria uma pasta ali: eles poderiam mandar o que ele grava para outro lugar. Envie ou copie os arquivos um por um, ou para uma pasta que só você pode alterar.',
     CMD_NEEDS_ROOT: 'Este comando precisa de root.',
     CMD_MISSING: 'O servidor não tem um programa de que esta ação precisa (por exemplo, o zip).',
     CMD_TOO_OLD:
@@ -4183,6 +4197,8 @@ const pt = {
     UPDATE_UNAVAILABLE: 'Não foi possível verificar atualizações (o GitHub não respondeu).',
     UPDATE_UNSIGNED:
       'Esta versão não está assinada para autoatualização. Baixe-a na página da versão.',
+    UPDATE_VERSION_MISMATCH:
+      'O arquivo desta versão é de outra versão, por isso o Davish não o instalou.',
     UPDATE_BAD_SIGNATURE:
       'O download não corresponde à assinatura dele, então não foi instalado. Baixe-o na página da versão.',
     UPDATE_NO_WRITE:
