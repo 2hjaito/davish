@@ -1867,6 +1867,10 @@ const zh = {
     voltiusEmpty: '此导出中没有 SSH 连接。',
     voltiusPassphrase: '此导出已加密。其口令：',
     voltiusOpen: '打开',
+    voltiusPasswords: '同时导入密码',
+    voltiusPasswordsHint:
+      '保存在这台电脑的钥匙串中，仅用于本次导入新增的服务器。更改此项会重新读取文件。',
+    passwordTag: '密码',
     appNotes: {
       password: '不导入其密码：连接时会询问。',
       keyInApp: (app: string) =>
@@ -3978,6 +3982,7 @@ const zh = {
     IMPORT_FORMAT_UNKNOWN: 'Davish 无法在此导入该文件。',
     IMPORT_PASSPHRASE_NEEDED: '此导出已加密：请输入其口令。',
     IMPORT_PASSPHRASE_WRONG: '口令错误，或文件已损坏。',
+    IMPORT_PASSWORDS_NOT_SAVED: '服务器已添加，但其密码无法保存到钥匙串：Davish 会在连接时询问。',
     IMPORT_FILE_NEWER: '此文件来自更新版本的 Davish。请更新 Davish 后再打开。',
     EXPORT_PASSPHRASE_WEAK: '口令至少需要 8 个字符。',
     INVENTORY_SCRIPT_UNSUPPORTED:

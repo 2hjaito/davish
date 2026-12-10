@@ -4,6 +4,9 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ## [Unreleased]
 
+### Thêm
+- **Nhập mật khẩu từ file xuất Voltius** (#459): tab Voltius của hộp nhập có ô **Nhập cả mật khẩu**, mặc định tắt. Khi bật, các server đăng nhập bằng mật khẩu mang theo mật khẩu từ file xuất (của chính kết nối, hoặc của identity nó dùng), và mỗi mật khẩu đi thẳng vào mục của server đó trong keychain hệ thống, không bao giờ vào file hay log. Danh sách đánh dấu server nào nhận mật khẩu. Chỉ server do lần nhập này thêm vào mới nhận mật khẩu; server đã có giữ nguyên. Đổi ô này sẽ đọc lại file, nên file mã hóa sẽ hỏi lại passphrase.
+
 ## [1.16.1] - 2026-12-10
 
 ### Bảo mật

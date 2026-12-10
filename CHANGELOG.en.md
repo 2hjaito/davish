@@ -4,6 +4,9 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Added
+- **Import passwords from a Voltius export** (#459): the Voltius tab of the import dialog has an **Import passwords too** box, off by default. Ticked, the servers that log in with a password bring their password from the export (the connection's own, or its identity's), and each one goes straight into that server's entry in the system keychain, never into a file or a log. The list marks which servers get one. Only servers the import adds get a password; servers you already have are left as they are. Changing the box reads the file again, so an encrypted export asks for its passphrase again.
+
 ## [1.16.1] - 2026-12-10
 
 ### Security

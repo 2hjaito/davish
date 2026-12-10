@@ -1979,6 +1979,10 @@ const pt = {
     voltiusEmpty: 'Nenhuma conexão SSH nesta exportação.',
     voltiusPassphrase: 'Esta exportação está criptografada. A frase secreta dela:',
     voltiusOpen: 'Abrir',
+    voltiusPasswords: 'Importar também as senhas',
+    voltiusPasswordsHint:
+      'Salvas no chaveiro deste computador, só para os servidores que esta importação adiciona. Mudar isto lê o arquivo de novo.',
+    passwordTag: 'senha',
     appNotes: {
       password: 'A senha dele não é importada: é pedida quando ele conecta.',
       keyInApp: (app: string) =>
@@ -4228,6 +4232,8 @@ const pt = {
     IMPORT_FORMAT_UNKNOWN: 'Este não é um arquivo que o Davish consiga importar aqui.',
     IMPORT_PASSPHRASE_NEEDED: 'Esta exportação está criptografada: digite a frase secreta dela.',
     IMPORT_PASSPHRASE_WRONG: 'Frase secreta errada, ou o arquivo está danificado.',
+    IMPORT_PASSWORDS_NOT_SAVED:
+      'Os servidores foram adicionados, mas as senhas deles não puderam ser salvas no chaveiro: o Davish pede quando eles conectarem.',
     IMPORT_FILE_NEWER: 'Este arquivo vem de um Davish mais novo. Atualize o Davish para abri-lo.',
     EXPORT_PASSPHRASE_WEAK: 'A frase secreta precisa ter pelo menos 8 caracteres.',
     INVENTORY_SCRIPT_UNSUPPORTED:

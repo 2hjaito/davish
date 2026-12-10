@@ -295,7 +295,7 @@ export function ImportSSHHosts(arg1:Array<string>):Promise<Array<app.ServerView>
 
 export function ImportTabbyProfiles(arg1:string,arg2:Array<string>):Promise<Array<app.ServerView>>;
 
-export function ImportVoltiusConnections(arg1:string,arg2:Array<string>):Promise<Array<app.ServerView>>;
+export function ImportVoltiusConnections(arg1:string,arg2:Array<string>,arg3:boolean):Promise<Array<app.ServerView>>;
 
 export function KeybindingsLoad():Promise<keybindings.File>;
 
@@ -575,7 +575,7 @@ export function UpdateRestart():Promise<void>;
 
 export function UpdateVersion():Promise<string>;
 
-export function VoltiusConnections(arg1:string,arg2:string):Promise<appimport.Listing>;
+export function VoltiusConnections(arg1:string,arg2:string,arg3:boolean):Promise<appimport.Listing>;
 
 export function VoltiusForget():Promise<void>;
 
