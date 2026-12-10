@@ -1,6 +1,6 @@
 # Davish sync specification
 
-**Status: draft 3, for review.** Draft 3 settles the questions the client needs before code (record ids, record contents, deletions that arrive by sync) and hardens the keys against a leaked database and a stolen account: a Secret Key mixed into the passphrase (5.1), pinned keys with a proof for every re-key (5.7) and optional two-step verification (4.8). Nothing in this document is implemented except what section 3 marks as shipped. The client (`2hjaito/davish`) and the server (`daeviz/davish-api`) both follow this file; a change to the wire format or the cryptography changes it first.
+**Status: draft 3.2, for review.** Draft 3 settles the questions the client needs before code (record ids, record contents, deletions that arrive by sync) and hardens the keys against a leaked database and a stolen account: a Secret Key mixed into the passphrase (5.1), pinned keys with a proof for every re-key (5.7) and optional two-step verification (4.8). Nothing in this document is implemented except what section 3 marks as shipped. The client (`2hjaito/davish`) and the server (`daeviz/davish-api`) both follow this file; a change to the wire format or the cryptography changes it first.
 
 ## 1. Goals and non-goals
 
@@ -225,11 +225,14 @@ Binding `user_id`, `kind` and `epoch` as additional data stops the server from h
 ciphertext = XChaCha20-Poly1305(K_rec, nonce, plaintext, AAD)
 nonce      = 24 random bytes per encryption (never reused, never derived)
 AAD        = "davish/record/v1" | user_id | record_id | version | epoch
-plaintext  = JSON { type, localId, data, updatedAt, deviceId }   (5.6)
+plaintext  = JSON { type, localId, data, updatedAt, deviceId, deleted }   (5.6)
 ```
 
+Exact encoding (draft 3.2, `internal/sync/records`): `AAD = "davish/record/v1" ‖ lp(user_id) ‖ lp(record_id) ‖ u64(version) ‖ u32(epoch)`, with `lp` and the big-endian numbers as in 5.2. `K_rec` is that of the record's epoch (5.1). Before sealing, the plaintext JSON is padded: one `0x80` byte, then zero bytes up to the next size bucket of 1, 2, 4, … 64 KiB, and above that to the largest plaintext a record may have (128 KiB less the 16-byte tag). A padded plaintext whose length is not a bucket, or that does not end in `0x80` and zeros, is refused. Fixed inputs and outputs are in `internal/sync/records/testdata/records_vectors.json`.
+
 - The record **type, the host name and every field are inside the plaintext**. The server sees only: an opaque id, a size, a version, an epoch, a deleted flag and timestamps (section 11).
-- `version` in the AAD is the version **this ciphertext is stored under**. Moving an old ciphertext to a new version, to another record id, or to another user makes it fail to open.
+- `version` in the AAD is the version **this ciphertext is stored under**, which the server sets to `base_version + 1` (8.3). Moving an old ciphertext to a new version, to another record id, or to another user makes it fail to open.
+- `deleted` is sealed in the plaintext as well as stored in the clear (8.1), and a client refuses a record whose two flags differ, so the server cannot turn a live record into a tombstone or back.
 - **Failure to decrypt, to authenticate or to validate a record skips that record** and logs a warning with the record id. It never crashes the app and never overwrites local data.
 
 ### 5.4 What cannot be fixed by cryptography
@@ -252,15 +255,15 @@ id  = mac[0:16] with the version nibble set to 8 and the variant bits to 10 (RFC
 
 ### 5.6 What each record holds
 
-`plaintext = { type, localId, data, updatedAt, deviceId }`, as JSON, padded to the size buckets of section 11.
+`plaintext = { type, localId, data, updatedAt, deviceId, deleted }`, as JSON, padded to the size buckets of section 11. `updatedAt` is RFC 3339 and required; `deviceId` is the sending device's id; `deleted` is present only on a tombstone, which carries no `data`.
 
 | type | `localId` | `data` |
 |---|---|---|
 | `server` | the 16-hex store id | the fields of `portable.Record`, without `version`/`updatedAt` (they are outside) and **never** `ProxyTrust`, the control socket path or the detected distribution |
-| `setting` | the key | `{ key, value }`, and only keys on the allowlist of `internal/portable` |
-| `snippet` | the frontend id | `{ id, name, command, tags, alias, server? }` |
+| `setting` | the key | `{ key, value }`, and only keys on the allowlist of `internal/portable`. The keys are fields of the frontend's `settings` object in `settings.json`, not entries of their own |
+| `snippet` | the frontend id | `{ id, name, command, serverID, tags?, alias? }`, as `Snippet` in `apps/snippets/snippets.ts`; `serverID` is `""` for a command of every server. Name at most 200 characters, command at most 16 KiB with no control characters but tab and line breaks, at most 20 tags of 40 characters, alias as the app's own rule |
 
-An unknown `type` is skipped. Unknown fields inside a known type are dropped, never stored, so a newer client cannot smuggle data through an older one. Every record is validated as in section 9 before it reaches the store.
+An unknown `type` is skipped. Unknown fields inside a known type are dropped, never stored, so a newer client cannot smuggle data through an older one. A client runs the same checks on what it sends, so it never pushes a record another device would refuse; a local item that fails them stays on that computer. Every record is validated as in section 9 before it reaches the store.
 
 ### 5.7 Pinned keys and proof of a re-key
 
