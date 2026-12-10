@@ -86,7 +86,7 @@ func TestRemoveCommand(t *testing.T) {
 		{KindOther, false, "/tmp/sock", "rm -- /tmp/sock"},
 		{KindDir, false, "/tmp/empty", "rmdir -- /tmp/empty"},
 		{KindDir, true, "/tmp/full", "rm -r -- /tmp/full"},
-		{KindFile, false, "/tmp/-rf $(reboot)'", `rm -- '/tmp/-rf $(reboot)'\'''`},
+		{KindFile, false, "/tmp/-rf $(reboot)'", `rm -- '/tmp/-rf $(reboot)'\'`},
 	}
 	for _, tt := range tests {
 		if got := removeCommand(tt.kind, tt.nonEmpty, tt.p).String(); got != tt.want {

@@ -208,7 +208,6 @@ export namespace app {
 	    version?: number;
 	    password: string;
 	    passphrase: string;
-	    proxyTyped: boolean;
 	
 	    static createFrom(source: any = {}) {
 	        return new ServerInput(source);
@@ -235,7 +234,6 @@ export namespace app {
 	        this.version = source["version"];
 	        this.password = source["password"];
 	        this.passphrase = source["passphrase"];
-	        this.proxyTyped = source["proxyTyped"];
 	    }
 	}
 	export class ServerView {
@@ -4290,7 +4288,9 @@ export namespace ports {
 	    serverID: string;
 	    remotePort: number;
 	    localPort: number;
+	    host: string;
 	    token: string;
+	    external: boolean;
 	
 	    static createFrom(source: any = {}) {
 	        return new Site(source);
@@ -4301,7 +4301,9 @@ export namespace ports {
 	        this.serverID = source["serverID"];
 	        this.remotePort = source["remotePort"];
 	        this.localPort = source["localPort"];
+	        this.host = source["host"];
 	        this.token = source["token"];
+	        this.external = source["external"];
 	    }
 	}
 	export class Tunnel {

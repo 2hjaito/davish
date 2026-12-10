@@ -100,9 +100,22 @@ const scanTimeout = 30 * time.Second
 
 // usageLine measures dir's direct children on its own filesystem.
 // Unreadable folders are skipped; the exit status tells a timeout apart.
+//
+// Records end with NUL (du -0), not a new line: a folder can be named with a
+// new line, and a name read as two lines forges an entry with a size and a
+// path of the folder's owner's choosing.
 func usageLine(dir string) string {
-	return shellx.Cmd("timeout", strconv.Itoa(int(scanTimeout/time.Second)), "du", "-x", "-d", "1", "-k", "--", dir).String() +
-		` 2>/dev/null; echo "exit:$?"`
+	return shellx.Cmd("timeout", strconv.Itoa(int(scanTimeout/time.Second)), "du", "-x", "-d", "1", "-k", "-0", "--", dir).String() +
+		` 2>/dev/null; printf 'exit:%s\0' "$?"`
+}
+
+// records splits what a script printed into NUL-ended records.
+func records(out []byte) []string {
+	parts := strings.Split(string(out), "\x00")
+	if n := len(parts); n > 0 && parts[n-1] == "" {
+		parts = parts[:n-1]
+	}
+	return parts
 }
 
 // Usage measures dir's children. token names the scan for Cancel.
@@ -133,15 +146,12 @@ func (s *Service) Cancel(token string) {
 
 func parseDU(out []byte, dir string) Usage {
 	u := Usage{Dir: dir}
-	sc := bufio.NewScanner(bytes.NewReader(out))
-	sc.Buffer(make([]byte, 64<<10), 1<<20)
-	for sc.Scan() {
-		line := sc.Text()
-		if code, ok := strings.CutPrefix(line, "exit:"); ok {
+	for _, rec := range records(out) {
+		if code, ok := strings.CutPrefix(rec, "exit:"); ok {
 			u.Partial = code == "124"
 			continue
 		}
-		kb, p, ok := strings.Cut(line, "\t")
+		kb, p, ok := strings.Cut(rec, "\t")
 		if !ok {
 			continue
 		}

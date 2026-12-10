@@ -28,11 +28,10 @@ func TestConnectThroughProxyCommand(t *testing.T) {
 	dir := t.TempDir()
 	secrets := store.NewSecrets(proxyKeyring{})
 	st := store.New(dir, secrets)
-	// Typed in the dialog, so confirmed (ADR 0031).
-	srv, err := st.SaveWith(context.Background(), store.Server{
+	srv, err := saveConfirmed(st, store.Server{
 		Name: "proxied", Host: testsshd.Host, Port: testsshd.Port, User: testsshd.User,
 		Auth: store.AuthKey, KeyPath: testsshd.KeyPath(), ProxyCommand: "nc %h %p",
-	}, store.SaveOptions{ProxyTyped: true})
+	})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -124,11 +123,11 @@ func TestProxyDeathEndsConnectAtOnce(t *testing.T) {
 	dir := t.TempDir()
 	secrets := store.NewSecrets(proxyKeyring{})
 	st := store.New(dir, secrets)
-	srv, err := st.SaveWith(context.Background(), store.Server{
+	srv, err := saveConfirmed(st, store.Server{
 		Name: "dies", Host: testsshd.Host, Port: testsshd.Port, User: testsshd.User,
 		Auth: store.AuthKey, KeyPath: testsshd.KeyPath(),
 		ProxyCommand: "echo relay-refused-token=SECRET123 >&2; exit 3",
-	}, store.SaveOptions{ProxyTyped: true})
+	})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -152,4 +151,18 @@ func TestProxyDeathEndsConnectAtOnce(t *testing.T) {
 	if strings.Contains(logs.String(), "SECRET123") {
 		t.Errorf("what the proxy printed reached the log:\n%s", logs.String())
 	}
+}
+
+// saveConfirmed saves srv with its proxy command confirmed, as after the user
+// said yes to it (ADR 0031).
+func saveConfirmed(st *store.Store, srv store.Server) (store.Server, error) {
+	ctx := context.Background()
+	saved, err := st.Save(ctx, srv)
+	if err != nil {
+		return saved, err
+	}
+	if err := st.ConfirmProxy(ctx, saved.ID, store.ProxyHash(saved.ProxyCommand)); err != nil {
+		return saved, err
+	}
+	return st.Server(ctx, saved.ID)
 }

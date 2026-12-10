@@ -14,6 +14,7 @@ import (
 	"strings"
 
 	"davish/internal/apperr"
+	"davish/internal/keyfile"
 	"davish/internal/sshconfig"
 	"davish/internal/store"
 )
@@ -90,7 +91,11 @@ func parse(name string, get func(key string) string) (Session, *Skipped) {
 	s := Session{Name: name, Address: host, User: user, Port: port}
 	if key := strings.TrimSpace(get("PublicKeyFile")); key != "" {
 		s.KeyFile = key
-		if _, err := os.Stat(key); err != nil {
+		// A path on another machine is not looked at, and reads as missing:
+		// on Windows the look alone would send the login hash there.
+		if !keyfile.IsLocalPath(key) {
+			s.Notes = append(s.Notes, NoteKeyMissing)
+		} else if _, err := os.Stat(key); err != nil {
 			s.Notes = append(s.Notes, NoteKeyMissing)
 		}
 	}

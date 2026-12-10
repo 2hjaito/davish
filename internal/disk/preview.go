@@ -1,8 +1,6 @@
 package disk
 
 import (
-	"bufio"
-	"bytes"
 	"context"
 	"slices"
 	"strconv"
@@ -16,10 +14,12 @@ import (
 const previewLimit = 200
 
 // listBySize turns a find selector into a read-only listing of what it
-// selects: "bytes<tab>path", the largest first. It runs nothing that
-// changes the server.
+// selects: "bytes<tab>path", the largest first, each ending with NUL (a
+// name can hold a new line, and read as two lines it forges an entry in the
+// list the user trusts before they delete). It runs nothing that changes the
+// server.
 func listBySize(sel string) string {
-	return `export LC_ALL=C; ` + sel + ` -printf '%s\t%p\n' 2>/dev/null | sort -rn | head -n ` + strconv.Itoa(previewLimit)
+	return `export LC_ALL=C; ` + sel + ` -printf '%s\t%p\0' 2>/dev/null | sort -z -rn | head -z -n ` + strconv.Itoa(previewLimit)
 }
 
 // previews are the read-only listings of what a cleanup would remove, by
@@ -33,12 +33,13 @@ var previews = map[string]string{
 	// Docker decides what its prune removes; these list the same things by
 	// the filter prune uses, without sizes (-1: unknown).
 	"docker-containers": `docker container ls -a --filter status=exited --filter status=created --filter status=dead` +
-		` --format '{{.Names}}  ({{.Image}}, {{.Status}})' 2>/dev/null | head -n ` + strconv.Itoa(previewLimit) + ` | awk '{print "-1\t" $0}'`,
+		` --format '{{.Names}}  ({{.Image}}, {{.Status}})' 2>/dev/null | head -n ` + strconv.Itoa(previewLimit) + ` | awk '{print "-1\t" $0}' | tr '\n' '\0'`,
 	"docker-volumes": `docker volume ls --filter dangling=true --format '{{.Name}}' 2>/dev/null | head -n ` +
-		strconv.Itoa(previewLimit) + ` | awk '{print "-1\t" $0}'`,
+		strconv.Itoa(previewLimit) + ` | awk '{print "-1\t" $0}' | tr '\n' '\0'`,
 	// The whole folder goes, so list what is in it, by size.
-	"home-cache": `export LC_ALL=C; du -sk "$HOME/.cache"/* "$HOME/.cache"/.[!.]* 2>/dev/null | sort -rn | head -n ` +
-		strconv.Itoa(previewLimit) + ` | awk -F'\t' '{printf "%d\t%s\n", $1*1024, $2}'`,
+	// du -B1 counts bytes, so no awk is needed to turn kilobytes into bytes.
+	"home-cache": `export LC_ALL=C; du -s -B1 -0 "$HOME/.cache"/* "$HOME/.cache"/.[!.]* 2>/dev/null | sort -z -rn | head -z -n ` +
+		strconv.Itoa(previewLimit),
 }
 
 // PreviewFile is one file or folder a cleanup would remove.
@@ -89,10 +90,8 @@ func (s *Service) Preview(ctx context.Context, serverID, id string) (Preview, er
 
 func parsePreview(out []byte) []PreviewFile {
 	var fs []PreviewFile
-	sc := bufio.NewScanner(bytes.NewReader(out))
-	sc.Buffer(nil, 1<<20)
-	for sc.Scan() {
-		size, path, ok := strings.Cut(sc.Text(), "\t")
+	for _, rec := range records(out) {
+		size, path, ok := strings.Cut(rec, "\t")
 		if !ok || path == "" {
 			continue
 		}

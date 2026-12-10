@@ -51,7 +51,7 @@ set -euo pipefail
 # --- web (deploy@10.0.0.5 via jump@203.0.113.1:2200) ---
 
 # 2026-11-16 08:00:00 services
-ssh -t -J jump@203.0.113.1:2200 deploy@10.0.0.5 -- 'sudo sh -c '\''systemctl restart nginx'\'''
+ssh -t -J jump@203.0.113.1:2200 deploy@10.0.0.5 -- 'sudo sh -c '\''systemctl restart nginx'\'
 
 # 2026-11-16 08:00:01 nginx
 # content sent on stdin was not recorded; the command was:
@@ -60,7 +60,7 @@ ssh -t -J jump@203.0.113.1:2200 deploy@10.0.0.5 -- 'sudo sh -c '\''systemctl res
 # --- db (root@db.example.com:2222) ---
 
 # 2026-11-16 08:00:02 services
-ssh -t -p 2222 root@db.example.com -- 'sudo sh -c '\''systemctl restart postgresql'\'''
+ssh -t -p 2222 root@db.example.com -- 'sudo sh -c '\''systemctl restart postgresql'\'
 `
 	if got != want {
 		t.Errorf("script:\n%s\nwant:\n%s", got, want)

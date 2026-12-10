@@ -104,7 +104,7 @@ func TestDumpAsRootWritesAsTheUser(t *testing.T) {
 		t.Fatal(err)
 	}
 	l := run.lines[0]
-	if !strings.Contains(l, "SUDO[mysqldump --single-transaction --routines --triggers shop] > \"$HOME/db-backups/shop-") ||
+	if !strings.Contains(l, "SUDO[mysqldump --single-transaction --routines --triggers -- shop] > \"$HOME/db-backups/\"shop-") ||
 		string(run.ins[0]) != "pw\n" {
 		t.Errorf("dump line %s with %q", l, run.ins[0])
 	}

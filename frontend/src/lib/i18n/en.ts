@@ -191,6 +191,10 @@ const en = {
     badAddress: 'Only localhost:<port> of the server can be opened, over http.',
     offline: 'Server not connected',
     offlineHint: 'The browser uses the server’s SSH connection.',
+    outside: 'Opened in your browser',
+    outsideHint:
+      'On Linux, pages open in your default browser, through the same proxy on this computer.',
+    openAgain: 'Open again',
   },
   security: {
     offline: 'Server not connected',
@@ -2058,7 +2062,7 @@ const en = {
   },
   proxyConfirm: {
     title: (name: string) => `Run this command to reach ${name}?`,
-    body: 'This server is reached through a command that runs on this computer, as ssh does with a ProxyCommand. It was not typed here (it came from an import, say), so Davish asks once. This is the line it will run:',
+    body: 'This server is reached through a command that runs on this computer, as ssh does with a ProxyCommand. Davish asks once before it first runs it, whether you typed it or it came from an import. This is the line it will run:',
     action: 'Run and remember',
     note: 'Davish asks again if the command changes.',
   },
@@ -2251,6 +2255,7 @@ const en = {
     copy: 'Copy',
     paste: 'Paste',
     selectAll: 'Select all',
+    inputRefused: 'Command not typed: it has a control character',
     mockBanner:
       '\x1b[33mSimulated session:\x1b[0m no real SSH connection. Type \x1b[1mhelp\x1b[0m to see the commands.',
   },
@@ -2875,6 +2880,9 @@ const en = {
       'Asks GitHub Releases when the app opens and every 6 hours. This is the only Internet connection besides SSH; nothing about you is sent.',
     version: (v: string) => `Davish ${v}`,
     checkNow: 'Check now',
+    gitAvatars: 'Git author pictures',
+    gitAvatarsHint:
+      'Loads the pictures of commit authors and of your GitHub account from GitHub and Gravatar, which then see the GitHub login or a hash of the email. Off, Git shows initials and Davish does not contact them.',
     lockAfters: { 0: 'Never', 5: '5 min', 15: '15 min', 30: '30 min', 60: '1 hour' },
     sudoPrompt: 'Type sudo passwords in Davish',
     sudoPromptHint:
@@ -4100,6 +4108,8 @@ const en = {
     INTERNAL: 'Something went wrong.',
     CONN_HOSTKEY_CHANGED:
       'The server’s host key changed. The connection was refused to protect you.',
+    CONN_HOSTKEY_OPENSSH:
+      'Your OpenSSH known_hosts refuses this server’s key: it holds a different key for the host, or marks this one @revoked. The log names the line. If the server was reinstalled, remove the old entry with ssh-keygen -R, then connect again.',
     CONN_AUTH_FAILED: 'Authentication failed. Check the user, key or password.',
     CONN_HOSTKEY_UNKNOWN: 'This server has never been connected. Check and accept its host key.',
     CONN_UNREACHABLE: 'Could not reach the server. Check the host, port and network.',
@@ -4126,8 +4136,12 @@ const en = {
     FS_TOO_LARGE: 'The file is too large to open directly. Download it instead.',
     FS_STALE: 'The file or folder changed since you confirmed. Please try again.',
     FS_CHANGED: 'The file changed on the server since you opened it.',
+    FS_REPLACED:
+      'Someone replaced the file while Davish was putting it in place, so it may not hold what you sent. Check who else can change this folder.',
     FS_PROTECTED:
       'Davish does not do this as root: the path is a vital part of the system, or goes through a link or folder another user owns or may write, who could send root elsewhere. Use sudoedit or sudo in Terminal if you are sure.',
+    FS_SHARED_FOLDER:
+      'Other users can rename things in this folder or on the way to it, so Davish does not build a folder there: they could send what it writes somewhere else. Upload or copy the files one by one, or into a folder only you can change.',
     CMD_NEEDS_ROOT: 'This command needs root.',
     CMD_MISSING: 'The server lacks a program this action needs (for example zip).',
     CMD_TOO_OLD:
@@ -4161,6 +4175,8 @@ const en = {
     UPDATE_UNAVAILABLE: 'Could not check for updates (GitHub did not answer).',
     UPDATE_UNSIGNED:
       'This release is not signed for self-update. Download it from the release page.',
+    UPDATE_VERSION_MISMATCH:
+      "This release's file is for another version, so Davish did not install it.",
     UPDATE_BAD_SIGNATURE:
       'The download does not match its signature, so it was not installed. Download it from the release page.',
     UPDATE_NO_WRITE:

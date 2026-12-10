@@ -7,7 +7,7 @@
   import { snippets } from '../../lib/stores/snippets.svelte'
   import Empty from '../../lib/ui/Empty.svelte'
   import Icon from '../../lib/ui/Icon.svelte'
-  import { openTerminalAt } from '../../lib/wm/intents.svelte'
+  import { typeOwnCommand } from '../../lib/wm/intents.svelte'
   import TitleBar from '../../lib/wm/TitleBar.svelte'
   import type { AppProps } from '../types'
   import { ui } from '../../lib/stores/ui.svelte'
@@ -217,7 +217,7 @@
             class="btn type"
             disabled={!connected}
             title={connected ? s.typeHint : s.offline}
-            onclick={() => openTerminalAt(win.serverID, undefined, x.command)}
+            onclick={() => typeOwnCommand(win.serverID, x.command)}
           >
             <Icon name="terminal" size={13} strokeWidth={2.2} />{s.type}
           </button>

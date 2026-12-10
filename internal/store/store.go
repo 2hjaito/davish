@@ -151,20 +151,6 @@ func (s *Store) Server(ctx context.Context, id string) (Server, error) {
 	return all[i], nil
 }
 
-// Save adds srv, or replaces the server with the same ID. A new server gets
-// an ID and goes to the end of the list. It returns the stored server.
-func (s *Store) Save(ctx context.Context, srv Server) (Server, error) {
-	return s.SaveWith(ctx, srv, SaveOptions{})
-}
-
-// SaveOptions says where a save comes from.
-type SaveOptions struct {
-	// ProxyTyped is set when the user typed or changed the proxy command in
-	// the dialog, which is what makes it theirs to run (ADR 0031). An import
-	// or an untouched field leaves it unset.
-	ProxyTyped bool
-}
-
 // ProxyHash is the SHA-256 of a proxy command, in hex: what ProxyTrust holds
 // and what the user confirms.
 func ProxyHash(command string) string {
@@ -173,15 +159,11 @@ func ProxyHash(command string) string {
 }
 
 // proxyTrust works out the ProxyTrust of srv, replacing whatever came with
-// it: the hash of a command the user typed, the trust it already had when
-// the command is unchanged, nothing otherwise.
-func proxyTrust(old *Server, srv Server, typed bool) string {
-	switch {
-	case srv.ProxyCommand == "":
-		return ""
-	case typed:
-		return ProxyHash(srv.ProxyCommand)
-	case old != nil && old.ProxyCommand == srv.ProxyCommand:
+// it: the trust it already had when the command is unchanged, nothing
+// otherwise. A save never confirms a command, whoever says it was typed:
+// only ConfirmProxy does, after the user saw it (ADR 0031).
+func proxyTrust(old *Server, srv Server) string {
+	if srv.ProxyCommand != "" && old != nil && old.ProxyCommand == srv.ProxyCommand {
 		return old.ProxyTrust
 	}
 	return ""
@@ -193,8 +175,9 @@ func stamp(prev int) (string, int) {
 	return time.Now().UTC().Format(time.RFC3339), prev + 1
 }
 
-// SaveWith is Save with where it comes from; see SaveOptions.
-func (s *Store) SaveWith(ctx context.Context, srv Server, opts SaveOptions) (Server, error) {
+// Save adds srv, or replaces the server with the same ID. A new server gets
+// an ID and goes to the end of the list. It returns the stored server.
+func (s *Store) Save(ctx context.Context, srv Server) (Server, error) {
 	if err := ctx.Err(); err != nil {
 		return Server{}, err
 	}
@@ -213,7 +196,7 @@ func (s *Store) SaveWith(ctx context.Context, srv Server, opts SaveOptions) (Ser
 		if srv.ID, err = newID(); err != nil {
 			return Server{}, err
 		}
-		srv.ProxyTrust = proxyTrust(nil, srv, opts.ProxyTyped)
+		srv.ProxyTrust = proxyTrust(nil, srv)
 		srv.UpdatedAt, srv.Version = stamp(0)
 		f.Servers = append(f.Servers, srv)
 	} else {
@@ -222,7 +205,7 @@ func (s *Store) SaveWith(ctx context.Context, srv Server, opts SaveOptions) (Ser
 			return Server{}, apperr.New(apperr.NotFound, "server not found")
 		}
 		srv.Distro = f.Servers[i].Distro
-		srv.ProxyTrust = proxyTrust(&f.Servers[i], srv, opts.ProxyTyped)
+		srv.ProxyTrust = proxyTrust(&f.Servers[i], srv)
 		srv.UpdatedAt, srv.Version = stamp(f.Servers[i].Version)
 		f.Servers[i] = srv
 	}
@@ -488,6 +471,8 @@ func validate(srv Server) error {
 		return invalid("proxy command is too long")
 	case srv.ProxyCommand != "" && strings.ContainsFunc(srv.ProxyCommand, unicode.IsControl):
 		return invalid("proxy command must not contain control characters")
+	case srv.ProxyCommand != "" && strings.ContainsFunc(srv.ProxyCommand, hidesText):
+		return invalid("proxy command must not contain invisible or direction-changing characters")
 	case srv.ProxyCommand != "" && srv.JumpID != "":
 		return invalid("a proxy command and a jump server cannot be combined")
 	case srv.ProxyCommand != "" && srv.ControlPath != "":
@@ -508,4 +493,11 @@ func newID() (string, error) {
 		return "", fmt.Errorf("generate server id: %w", err)
 	}
 	return hex.EncodeToString(b), nil
+}
+
+// hidesText tells a format character (Unicode Cf): zero-width ones,
+// direction marks, embeddings and isolates, word joiners, tag characters.
+// They make the text shown differ from the text that runs.
+func hidesText(r rune) bool {
+	return unicode.Is(unicode.Cf, r)
 }

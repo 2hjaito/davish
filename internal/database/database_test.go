@@ -2,6 +2,8 @@ package database
 
 import (
 	"context"
+	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -96,5 +98,70 @@ func TestDropSQLRefusesSystemDatabases(t *testing.T) {
 	}
 	if sql, err := DropSQL(MySQL, "shop"); err != nil || sql != "DROP DATABASE `shop`;" {
 		t.Errorf("shop: %q, %v", sql, err)
+	}
+}
+
+// psqlRows is what psql prints for a list query over rows: the one
+// column the query joins with ||, each row ended by a newline or, with -0
+// on the command line, a zero byte.
+func psqlRows(t *testing.T, line, sql string, rows []DB) string {
+	t.Helper()
+	_, expr, _ := strings.Cut(sql, "SELECT ")
+	expr, _, ok := strings.Cut(expr, " FROM ")
+	if !ok {
+		t.Fatalf("not a list query: %q", sql)
+	}
+	end := "\n"
+	if strings.Contains(" "+line+" ", " -0 ") {
+		end = "\x00"
+	}
+	var b strings.Builder
+	for _, r := range rows {
+		for term := range strings.SplitSeq(expr, "||") {
+			switch term = strings.TrimSpace(term); {
+			case term == "datname":
+				b.WriteString(r.Name)
+			case term == "pg_database_size(datname)":
+				b.WriteString(strconv.FormatInt(r.Size, 10))
+			case term == "chr(31)":
+				b.WriteString("\x1f")
+			case len(term) >= 2 && term[0] == '\'' && term[len(term)-1] == '\'':
+				b.WriteString(term[1 : len(term)-1])
+			default:
+				t.Fatalf("psqlRows does not know %q", term)
+			}
+		}
+		b.WriteString(end)
+	}
+	return b.String()
+}
+
+// A PostgreSQL name may hold any character but a zero byte: none may
+// make one database read as another.
+func TestPipeInDatabaseNameIsNotSplit(t *testing.T) {
+	rows := []DB{{Name: "prod|1", Size: 7}, {Name: "prod", Size: 5}, {Name: "x\nprod|3", Size: 3}, {Name: "a\x1f9", Size: 2}}
+	f := &fakeRun{}
+	f.reply = func(line string) audit.Result {
+		if strings.HasPrefix(line, "runuser -u postgres -- psql ") {
+			return audit.Result{Stdout: []byte(psqlRows(t, line, f.inputs[len(f.inputs)-1], rows))}
+		}
+		return audit.Result{Exit: 127}
+	}
+	es, err := New(f).List(context.Background(), "srv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []DB{{Name: "a\x1f9", Size: 2}, {Name: "prod", Size: 5}, {Name: "prod|1", Size: 7}, {Name: "x\nprod|3", Size: 3}}
+	if !slices.Equal(es[1].DBs, want) {
+		t.Errorf("postgres = %#v, want %#v", es[1].DBs, want)
+	}
+	// Such a name is never one Drop or Dump acts on.
+	for _, n := range []string{"prod|1", "x\nprod|3", "a\x1f9", "prod\n"} {
+		if _, err := DropSQL(Postgres, n); err == nil {
+			t.Errorf("drop %q allowed", n)
+		}
+		if _, err := New(f).Dump(context.Background(), "srv", Postgres, n); err == nil {
+			t.Errorf("dump %q allowed", n)
+		}
 	}
 }

@@ -84,6 +84,9 @@ type Release struct {
 	// folder it cannot write to (ADR 0040).
 	setup     source
 	setupSize int64
+	// otherVersion is set when the release has an archive for this platform
+	// whose name carries another version than the tag.
+	otherVersion bool
 }
 
 // Move is how an update moves Davish on Windows: an older installer put it
@@ -241,6 +244,12 @@ func (s *Service) latest(ctx context.Context) (*Release, error) {
 		return nil, apperr.Wrap(apperr.UpdateUnavailable, "unexpected answer from GitHub", err)
 	}
 	rel := &Release{Version: strings.TrimPrefix(r.TagName, "v"), Notes: r.Body, URL: r.HTMLURL}
+	// The version is only as trustworthy as the tag, which whoever can
+	// publish a release controls; the signed checksum list is what they
+	// cannot forge, and it names each file Davish-v<version>-.... So the
+	// archive must carry exactly this release's version in its name, or an
+	// old signed archive could be published under a newer tag.
+	prefix := "Davish-v" + rel.Version
 	suffix := assetSuffix(s.opts.GOOS, s.opts.GOARCH)
 	setup := setupSuffix(s.opts.GOOS, s.opts.GOARCH)
 	for _, a := range r.Assets {
@@ -250,10 +259,12 @@ func (s *Service) latest(ctx context.Context) (*Release, error) {
 			rel.sums = src
 		case a.Name == sigName:
 			rel.sig = src
-		case strings.HasSuffix(a.Name, suffix) && strings.HasPrefix(a.Name, "Davish-"):
+		case a.Name == prefix+suffix:
 			rel.asset, rel.Size = src, a.Size
-		case setup != "" && strings.HasSuffix(a.Name, setup) && strings.HasPrefix(a.Name, "Davish-"):
+		case setup != "" && a.Name == prefix+setup:
 			rel.setup, rel.setupSize = src, a.Size
+		case strings.HasPrefix(a.Name, "Davish-") && strings.HasSuffix(a.Name, suffix):
+			rel.otherVersion = true
 		}
 	}
 	rel.Signed = rel.sums.url != "" && rel.sig.url != "" && rel.asset.url != ""
@@ -332,6 +343,9 @@ func (s *Service) install(ctx context.Context, version string) error {
 	}
 	if rel.Version != version || !Newer(rel.Version, s.current) {
 		return apperr.New(apperr.InvalidInput, "that version is no longer the latest")
+	}
+	if rel.asset.url == "" && rel.otherVersion {
+		return apperr.New(apperr.UpdateVersionMismatch, "the release's archive is for another version")
 	}
 	if !rel.Signed {
 		return apperr.New(apperr.UpdateUnsigned, "the release is not signed for updating")

@@ -107,6 +107,25 @@ type App struct {
 	webviewGPU string
 }
 
+// lockOptions adds what seals the saved passwords to the lock's options. The
+// lock calls ServerIDs with its mutex held, so it reads the server store and
+// never the lock.
+func lockOptions(st *store.Store, secrets *store.Secrets, o lock.Options) lock.Options {
+	o.Sealer = secrets
+	o.ServerIDs = func() ([]string, error) {
+		servers, err := st.Servers(context.Background())
+		if err != nil {
+			return nil, err
+		}
+		ids := make([]string, len(servers))
+		for i, s := range servers {
+			ids[i] = s.ID
+		}
+		return ids, nil
+	}
+	return o
+}
+
 // New wires the services with their config under os.UserConfigDir()/davish.
 func New(version string) (*App, error) {
 	dir, err := store.DefaultDir()
@@ -128,11 +147,17 @@ func New(version string) (*App, error) {
 		func() error {
 			a.databases.ForgetLogins()
 			return a.store.ForgetSecrets(context.Background())
-		}, lock.Options{})
+		}, lockOptions(a.store, a.secrets, lock.Options{EndSessions: a.endSessions, MarkerPath: filepath.Join(dir, "lock.on")}))
 	a.settings = store.NewSettings(dir, log)
 	a.wallpaper = wallpaper.New(dir)
 	a.keybindings = keybindings.New(dir)
-	hostKeys := conn.NewHostKeys(filepath.Join(dir, "known_hosts"))
+	// OpenSSH's files are read-only second sources for host keys.
+	home, err := os.UserHomeDir()
+	if err != nil {
+		home = ""
+	}
+	hostKeys := conn.NewHostKeys(filepath.Join(dir, "known_hosts"), opensshKnownHosts(goruntime.GOOS, home)...)
+	hostKeys.LogTo(log)
 	a.conns = conn.NewManager(a.store, a.secrets, hostKeys, emitter{a}, log, conn.Options{})
 	a.terms = term.New(a.conns, emitter{a}, log)
 	a.sysmon = sysmon.New(a.conns, emitter{a}, log, sysmon.Options{Local: localmon.New()})
@@ -214,6 +239,18 @@ func (a *App) Shutdown(_ context.Context) {
 	a.conns.Close()
 }
 
+// endSessions closes what a locked Davish left open: connections, shells,
+// tunnels, Browser proxies and fleet runs. "Forgot password?" runs it
+// before it unlocks, or the person resetting would get back every root
+// shell that was open. The services stay usable, unlike at Shutdown.
+func (a *App) endSessions() {
+	a.fleet.StopAll()
+	a.terms.CloseAll()
+	a.tunnels.Close()
+	a.browser.Close()
+	a.conns.DisconnectAll()
+}
+
 // ErrorFormatter turns binding errors into what the frontend reads, and
 // logs the ones without a code: the UI shows those only as "something went
 // wrong", so the log is the one place their cause survives. It is a plain
@@ -273,4 +310,18 @@ func LogInfo(a *App, msg string, args ...any) {
 // method, so Wails does not bind it.
 func InitAgentEnv(a *App) {
 	conn.InitAgentEnv(a.log)
+}
+
+// opensshKnownHosts lists OpenSSH's known_hosts files on goos: the user's,
+// and the system-wide one where it has a fixed place. Windows has none: a
+// path without a drive letter names a folder on whatever drive is current.
+func opensshKnownHosts(goos, home string) []string {
+	var files []string
+	if home != "" {
+		files = append(files, filepath.Join(home, ".ssh", "known_hosts"))
+	}
+	if goos != "windows" {
+		files = append(files, "/etc/ssh/ssh_known_hosts")
+	}
+	return files
 }

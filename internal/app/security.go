@@ -7,6 +7,9 @@ import (
 
 // SecurityReport reads SSH logins, failed attempts, ufw and fail2ban.
 func (a *App) SecurityReport(serverID string) (security.Report, error) {
+	if err := a.lock.Check(); err != nil {
+		return security.Report{}, err
+	}
 	return a.security.Report(a.ctx, serverID)
 }
 
@@ -27,6 +30,9 @@ func (a *App) SecurityApply(serverID, action, ip, command string) error {
 // SecurityPasswordStatus is what sshd does about password logins and
 // whether turning them off is safe to offer.
 func (a *App) SecurityPasswordStatus(serverID string) (security.PasswordStatus, error) {
+	if err := a.lock.Check(); err != nil {
+		return security.PasswordStatus{}, err
+	}
 	srv, err := a.store.Server(a.ctx, serverID)
 	if err != nil {
 		return security.PasswordStatus{}, err

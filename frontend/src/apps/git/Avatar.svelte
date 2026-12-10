@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { avatarColor, avatarUrls, initials, markFailed } from './avatar'
+  import { avatarColor, avatarPictures, initials, markFailed } from './avatar'
 
   // An author's initials, with their picture over them once it loads.
   interface Props {
@@ -16,15 +16,14 @@
   let urls = $state<string[]>([])
   let loaded = $state(false)
 
+  // avatarPictures reads the setting before it awaits, so turning Git
+  // author pictures on or off runs this again.
   $effect(() => {
-    const want = email
-    const first = src ? [src] : []
-    urls = first
+    urls = []
     loaded = false
-    if (!want) return
     let live = true
-    void avatarUrls(want).then((list) => {
-      if (live) urls = [...first, ...list]
+    void avatarPictures(email, src).then((list) => {
+      if (live) urls = list
     })
     return () => {
       live = false

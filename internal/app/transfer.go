@@ -25,6 +25,9 @@ func (a *App) TransferPickFolder(title string) (string, error) {
 // TransferPlanUpload reports which local paths clash with names in dir,
 // and what replacing each would run.
 func (a *App) TransferPlanUpload(serverID, dir string, locals []string) ([]transfer.UploadItem, error) {
+	if err := a.lock.Check(); err != nil {
+		return nil, err
+	}
 	return a.transfers.PlanUpload(a.ctx, serverID, dir, locals)
 }
 

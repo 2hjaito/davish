@@ -13,6 +13,7 @@ import (
 	"net/url"
 	"slices"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -227,7 +228,7 @@ func (s *Tunnels) httpProxy(t *tunnel, remote string) *http.Server {
 		Transport: transport,
 	}
 	return &http.Server{
-		Handler:           proxy,
+		Handler:           localOnly(t.LocalPort, proxy),
 		ReadHeaderTimeout: 30 * time.Second,
 		ConnState: func(c net.Conn, st http.ConnState) {
 			switch st {
@@ -238,6 +239,44 @@ func (s *Tunnels) httpProxy(t *tunnel, remote string) *http.Server {
 			}
 		},
 	}
+}
+
+// localOnly lets a request through only if it was addressed to this machine
+// by one of its own names and port, and was not made by a page from another
+// site. The listener is on 127.0.0.1, but a page on an attacker's domain can
+// point its name at 127.0.0.1 (DNS rebinding) and reach it from the user's
+// browser; such a request carries the attacker's name as Host and, for a
+// cross-site fetch, as Origin. The tunnel rewrites Host before forwarding, so
+// without this check it would also erase the server's own defence.
+func localOnly(port int, next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !localHost(r.Host, port) {
+			http.Error(w, "Davish: this tunnel only answers to localhost", http.StatusForbidden)
+			return
+		}
+		if o := r.Header.Get("Origin"); o != "" && o != "null" {
+			u, err := url.Parse(o)
+			if err != nil || u.Scheme != "http" || !localHost(u.Host, port) {
+				http.Error(w, "Davish: this tunnel does not answer other sites", http.StatusForbidden)
+				return
+			}
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+// localHost reports whether host is one of this machine's own names with the
+// tunnel's port.
+func localHost(host string, port int) bool {
+	h, p, err := net.SplitHostPort(host)
+	if err != nil || p != strconv.Itoa(port) {
+		return false
+	}
+	switch strings.ToLower(h) {
+	case "127.0.0.1", "localhost", "::1":
+		return true
+	}
+	return false
 }
 
 // Stop closes the tunnel and its connections.

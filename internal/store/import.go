@@ -67,7 +67,7 @@ func (s *Store) ApplyImport(ctx context.Context, put []Server, remove []string) 
 			continue
 		}
 		srv.Distro = f.Servers[i].Distro
-		srv.ProxyTrust = proxyTrust(&f.Servers[i], srv, false)
+		srv.ProxyTrust = proxyTrust(&f.Servers[i], srv)
 		f.Servers[i] = srv
 	}
 	// A jump that points at nothing connects directly.

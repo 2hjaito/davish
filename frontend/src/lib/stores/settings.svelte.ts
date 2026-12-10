@@ -233,6 +233,8 @@ interface SettingsData extends StoredPerf {
   /** Whether Davish asks for a sudo password at all (#284); off, it only uses root or sudo without one. */
   sudoPrompt: boolean
   autoUpdate: boolean
+  /** Git shows authors' pictures from GitHub and Gravatar; off, initials only. */
+  gitAvatars: boolean
 }
 
 /** The choices for forgetting an unused sudo password, in minutes; 0 is never. */
@@ -279,6 +281,7 @@ const defaults: SettingsData = {
   sudoForgetAfter: 15,
   sudoPrompt: true,
   autoUpdate: true,
+  gitAvatars: false,
 }
 
 function fields(
@@ -587,6 +590,14 @@ class Settings {
   /** Look for a new Davish on GitHub on its own (ADR 0009). */
   get autoUpdate() {
     return this.#data.autoUpdate !== false
+  }
+
+  /**
+   * Git asks GitHub and Gravatar for authors' pictures. Off until turned on:
+   * besides the servers, Davish only talks to GitHub Releases on its own.
+   */
+  get gitAvatars() {
+    return this.#data.gitAvatars === true
   }
 
   /** Idle minutes before the app locks; 0 is never. */

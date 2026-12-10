@@ -292,6 +292,13 @@ func (k *Keeper) Run(ctx context.Context, serverID, app, line string, stdin []by
 	case !needsPassword(res.Stderr):
 		return res, nil
 	}
+	// The command's own stderr may say the same words, after it ran as
+	// root; only sudo itself, asked without the command, is believed.
+	if probe, perr := k.run.RunInput(ctx, serverID, app, sudoLine("-n", "true"), nil); perr != nil {
+		return res, perr
+	} else if probe.Exit == 0 {
+		return res, nil
+	}
 	pw := k.password(serverID)
 	if pw == nil {
 		return res, apperr.New(apperr.SudoPasswordRequired, "sudo asks for a password")

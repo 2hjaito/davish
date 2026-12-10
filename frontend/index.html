@@ -3,6 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <!-- Frames only the Browser app's proxy, embeds no plugins, no <base>.
+         Scripts and styles stay with the Wails runtime and Vite. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="frame-src http://127.0.0.1:*; object-src 'none'; base-uri 'none'"
+    />
     <title>Davish</title>
   </head>
   <body>

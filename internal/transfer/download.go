@@ -72,7 +72,7 @@ func (s *Service) downloadJob(sc *sftp.Client, serverID, remote string) (Job, fu
 		if fi.IsDir() {
 			return mapErr("download", s.downloadDir(ctx, sc, remote, dir, name, m))
 		}
-		return mapErr("download", downloadFile(ctx, sc, remote, fi, dir, name, m))
+		return mapErr("download", s.downloadFile(ctx, sc, remote, fi, dir, name, m))
 	}
 	return job, run, nil
 }
@@ -95,14 +95,14 @@ func claim(part, final string) error {
 	return os.Rename(part, final)
 }
 
-func downloadFile(ctx context.Context, sc *sftp.Client, remote string, fi os.FileInfo, dir, name string, m *meter) error {
+func (s *Service) downloadFile(ctx context.Context, sc *sftp.Client, remote string, fi os.FileInfo, dir, name string, m *meter) error {
 	m.setTotal(fi.Size())
 	part := filepath.Join(dir, partName(name))
 	// A leftover from an interrupted download is ours to replace.
 	if err := os.Remove(part); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
-	err := getFile(ctx, sc, remote, part, fi.Mode().Perm(), m)
+	err := s.getFile(ctx, sc, remote, part, fi, m)
 	if err == nil {
 		err = claim(part, filepath.Join(dir, name))
 	}
@@ -113,7 +113,7 @@ func downloadFile(ctx context.Context, sc *sftp.Client, remote string, fi os.Fil
 }
 
 // getFile copies remote to a local path that must not exist yet.
-func getFile(ctx context.Context, sc *sftp.Client, remote, local string, perm os.FileMode, m *meter) error {
+func (s *Service) getFile(ctx context.Context, sc *sftp.Client, remote, local string, want os.FileInfo, m *meter) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
@@ -122,27 +122,64 @@ func getFile(ctx context.Context, sc *sftp.Client, remote, local string, perm os
 		return err
 	}
 	defer src.Close() //nolint:errcheck // read only
-
-	// O_EXCL: never write through a link or over a file already there.
-	dst, err := os.OpenFile(local, os.O_WRONLY|os.O_CREATE|os.O_EXCL, perm) //nolint:gosec // path built from validated names
+	// What is open now, not what the path names now: someone who can write the
+	// folder may have swapped a link in after the walk, to a file only the
+	// session's user can read.
+	got, err := src.Stat()
 	if err != nil {
 		return err
 	}
+	if err := sameFile(want, got); err != nil {
+		return err
+	}
+
+	perm := want.Mode().Perm()
+	// O_EXCL: never write through a link or over a file already there.
+	// The owner may write until the quarantine mark is on: macOS asks for
+	// that to set one.
+	dst, err := os.OpenFile(local, os.O_WRONLY|os.O_CREATE|os.O_EXCL, perm|0o200) //nolint:gosec // path built from validated names
+	if err != nil {
+		return err
+	}
+	s.markDownloaded(local)
 	_, err = src.WriteTo(&countingWriter{w: dst, m: m})
+	if err == nil && perm&0o200 == 0 {
+		err = dropOwnerWrite(dst)
+	}
 	if cerr := dst.Close(); err == nil {
 		err = cerr
 	}
 	return err
 }
 
-// remoteEntry is one item inside a remote folder being downloaded.
-type remoteEntry struct {
-	rel  string // slash separated, relative to the folder; every part checked by safeName
-	mode iofs.FileMode
-	size int64
+// markDownloaded sets the quarantine mark on what a download writes. A file
+// or volume that refuses it does not fail the download, as browsers keep
+// such a file too; the refusal is logged.
+func (s *Service) markDownloaded(p string) {
+	if err := quarantine(p); err != nil {
+		s.log.Warn("cannot set the quarantine mark", "app", "transfer", "op", "download", "err", err)
+	}
 }
 
-func walkRemote(ctx context.Context, sc *sftp.Client, root string) ([]remoteEntry, int64, error) {
+func dropOwnerWrite(f *os.File) error {
+	fi, err := f.Stat()
+	if err != nil {
+		return err
+	}
+	return f.Chmod(fi.Mode().Perm() &^ 0o200)
+}
+
+// remoteEntry is one item inside a remote folder being downloaded.
+type remoteEntry struct {
+	rel  string // slash separated, relative to the folder; every part checked by walkRemote
+	mode iofs.FileMode
+	size int64
+	// info is what the walk saw, to check against the file when it is opened.
+	info os.FileInfo
+}
+
+// walkRemote lists root's entries, refusing the first name check refuses.
+func walkRemote(ctx context.Context, sc *sftp.Client, root string, check func(string) error) ([]remoteEntry, int64, error) {
 	var entries []remoteEntry
 	var total int64
 	w := sc.Walk(root)
@@ -158,12 +195,12 @@ func walkRemote(ctx context.Context, sc *sftp.Client, root string) ([]remoteEntr
 		}
 		rel := strings.TrimPrefix(w.Path(), root+"/")
 		for _, part := range strings.Split(rel, "/") {
-			if err := safeName(part); err != nil {
+			if err := check(part); err != nil {
 				return nil, 0, err
 			}
 		}
 		fi := w.Stat() // not following links
-		e := remoteEntry{rel: rel, mode: fi.Mode()}
+		e := remoteEntry{rel: rel, mode: fi.Mode(), info: fi}
 		if fi.Mode().IsRegular() {
 			e.size = fi.Size()
 			total += e.size
@@ -176,7 +213,7 @@ func walkRemote(ctx context.Context, sc *sftp.Client, root string) ([]remoteEntr
 // downloadDir builds the folder under a hidden name and renames it into
 // place at the end, so a canceled download leaves nothing half done.
 func (s *Service) downloadDir(ctx context.Context, sc *sftp.Client, remote, dir, name string, m *meter) error {
-	entries, total, err := walkRemote(ctx, sc, remote)
+	entries, total, err := walkRemote(ctx, sc, remote, safeName)
 	if err != nil {
 		return err
 	}
@@ -190,6 +227,7 @@ func (s *Service) downloadDir(ctx context.Context, sc *sftp.Client, remote, dir,
 		return err
 	}
 	final := filepath.Join(dir, name)
+	s.markDownloaded(part)
 	err = s.fillLocalDir(ctx, sc, remote, part, entries, m)
 	if err == nil {
 		err = claim(part, final)
@@ -223,8 +261,9 @@ func (s *Service) fillLocalDir(ctx context.Context, sc *sftp.Client, remote, par
 			if err := os.Mkdir(local, 0o750); err != nil {
 				return err
 			}
+			s.markDownloaded(local)
 		case e.mode.IsRegular():
-			if err := getFile(ctx, sc, path.Join(remote, e.rel), local, e.mode.Perm(), m); err != nil {
+			if err := s.getFile(ctx, sc, path.Join(remote, e.rel), local, e.info, m); err != nil {
 				return err
 			}
 		case e.mode&iofs.ModeSymlink != 0:

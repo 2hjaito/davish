@@ -1381,6 +1381,15 @@
             </div>
           {/if}
         </div>
+
+        <div class="card">
+          {@render toggle(
+            t.settings.gitAvatars,
+            t.settings.gitAvatarsHint,
+            settings.gitAvatars,
+            (on) => settings.set('gitAvatars', on),
+          )}
+        </div>
       {/if}
     </div>
   </div>

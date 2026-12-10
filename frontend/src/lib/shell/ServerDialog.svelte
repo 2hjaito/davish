@@ -122,12 +122,9 @@
     busy = true
     error = ''
     try {
-      // A command typed or changed here is the user's to run (ADR 0031); one
-      // left as it was keeps what it had, and an import never counts.
-      const was = (editing ?? source)?.proxyCommand ?? ''
-      const now = draft.proxyCommand.trim()
-      const proxyTyped = now !== '' && now !== was.trim()
-      const saved = await servers.save({ ...$state.snapshot(draft), proxyTyped })
+      // A new or changed proxy command is saved unconfirmed: the user
+      // confirms it before it first runs (ADR 0031).
+      const saved = await servers.save($state.snapshot(draft))
       ui.closeServerDialog()
       // Reconnect so edited credentials take effect at once.
       if (editing) await servers.reconnect(saved.id)

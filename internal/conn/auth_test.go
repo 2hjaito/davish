@@ -11,6 +11,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -229,5 +230,104 @@ func TestExpandHomeSeparator(t *testing.T) {
 	want := filepath.Join(home, ".ssh", "id_ed25519")
 	if got := expandHome(filepath.Join("~", ".ssh", "id_ed25519")); got != want {
 		t.Errorf("expandHome = %q; want %q", got, want)
+	}
+}
+
+func keyErr(t *testing.T, path string) *apperr.Error {
+	t.Helper()
+	done := make(chan error, 1)
+	go func() {
+		_, err := (&Manager{secrets: passphraseOnly("")}).loadKey(store.Server{KeyPath: path})
+		done <- err
+	}()
+	select {
+	case err := <-done:
+		var ae *apperr.Error
+		if !errors.As(err, &ae) || ae.Code != apperr.ConnKeyUnreadable {
+			t.Fatalf("%q: err = %v; want CONN_KEY_UNREADABLE", path, err)
+		}
+		return ae
+	case <-time.After(3 * time.Second):
+		t.Fatalf("%q: loadKey hangs", path)
+	}
+	return nil
+}
+
+// A key path that names another machine's share makes Windows send the
+// login hash to it, so it is never opened.
+func TestKeyPathRefusesNetworkPath(t *testing.T) {
+	paths := []string{`\\host\share\key`, `//host/share/key`, `\\?\UNC\host\share\key`}
+	if runtime.GOOS == "windows" {
+		paths = append(paths, `\??\UNC\host\share\key`, `\\.\UNC\host\share\key`, `\\.\C:\..\UNC\host\share\key`)
+	}
+	for _, p := range paths {
+		if ae := keyErr(t, p); !strings.Contains(ae.Message, "network") {
+			t.Errorf("%q: message %q does not say why", p, ae.Message)
+		}
+	}
+}
+
+// Only a plain file of key size is read: a device or a pipe would hang
+// every connect, and a huge file would fill memory.
+func TestKeyFileMustBeRegular(t *testing.T) {
+	dir := t.TempDir()
+	big := filepath.Join(dir, "big")
+	if err := os.WriteFile(big, bytes.Repeat([]byte("x"), 1<<20+1), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	_ = keyErr(t, big)
+}
+
+// A network key path is refused before anything on it is opened: not the
+// key, and not its .pub on the way to the agent either. The path names a
+// key that is there, so any read of it would find the public key and ask
+// the agent.
+func TestNetworkKeyPathIsNotOpened(t *testing.T) {
+	dials := 0
+	oldDial := agentDial
+	agentDial = func() (io.ReadWriteCloser, error) {
+		dials++
+		return nil, errors.New("no agent in this test")
+	}
+	t.Cleanup(func() { agentDial = oldDial })
+
+	dir, err := filepath.Abs(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	key := filepath.Join(dir, "id_ed25519")
+	pub, priv, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	block, err := ssh.MarshalPrivateKey(priv, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	sshPub, err := ssh.NewPublicKey(pub)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(key, pem.EncodeToMemory(block), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(key+".pub", ssh.MarshalAuthorizedKey(sshPub), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	// The same file, written the way that leaves this computer: "//" on
+	// Unix, where it still opens the local file, and an NT path on Windows,
+	// which reaches past Win32's checks.
+	remote := "/" + key
+	if runtime.GOOS == "windows" {
+		remote = `\??\` + key
+	}
+	_, _, err = (&Manager{secrets: passphraseOnly("")}).authMethods(store.Server{Auth: store.AuthKey, KeyPath: remote}, nil)
+	var ae *apperr.Error
+	if !errors.As(err, &ae) || ae.Code != apperr.ConnKeyUnreadable || !strings.Contains(ae.Message, "network") {
+		t.Fatalf("err = %v; want CONN_KEY_UNREADABLE saying network", err)
+	}
+	if dials != 0 {
+		t.Errorf("the agent was asked %d times: the key's .pub was read", dials)
 	}
 }
