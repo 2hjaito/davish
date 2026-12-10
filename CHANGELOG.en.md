@@ -5,6 +5,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- **Custom system monospace font** (#445): after choosing System font in Settings → Appearance, you can enter the name of an installed font for Terminal, Editor and Logs. The choice and font name are saved; the separate custom font in Settings → Terminal still overrides the global choice there only.
 - **Comments on davish.app**: every blog post, changelog release and docs page now has comments, with a Davish account. Anyone can read them; to write one, sign in, confirm your e-mail address and choose a username on your account page. A comment shows your username, name and picture, never your e-mail address. Reply one level deep, edit and delete your own, report someone else's (three reports from different accounts hide it). The account server now also keeps each comment's text, page and times; deleting the account deletes the text of your comments, and the data export on the account page lists them ([Privacy](https://davish.app/privacy/)).
 - **Clear all notifications** (#440, thanks @tian2992): the notifications menu in the menu bar has **Clear all** when it holds two or more, which empties the list and the banners in the corner. It only clears Davish's notifications; nothing changes on a server.
 

@@ -5,6 +5,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 ## [Unreleased]
 
 ### Thêm
+- **Font mono đã cài trên máy** (#445, cảm ơn @kotsiossp97): sau khi chọn font Hệ thống ở Cài đặt → Giao diện, có thể nhập tên một font đã cài trên máy (ví dụ một Nerd Font) cho Terminal, Editor và Logs. Lựa chọn và tên font được lưu; font riêng ở Cài đặt → Terminal vẫn chỉ áp dụng cho Terminal và được ưu tiên ở đó.
 - **Bình luận trên davish.app**: dưới mỗi bài blog, mỗi phiên bản trong changelog và mỗi trang tài liệu giờ có phần bình luận, dùng tài khoản Davish. Ai cũng đọc được; muốn viết thì đăng nhập, xác nhận e-mail và chọn username trong trang tài khoản. Bình luận hiện username, họ tên và ảnh, không bao giờ hiện e-mail. Trả lời được một cấp, sửa và xóa bình luận của mình, báo cáo bình luận của người khác (bị ba tài khoản báo cáo thì tự ẩn). Máy chủ tài khoản giữ thêm nội dung bình luận, trang và thời điểm viết; xóa tài khoản sẽ xóa nội dung các bình luận, và file xuất dữ liệu ở trang tài khoản có danh sách bình luận ([Quyền riêng tư](https://davish.app/vi/privacy/)).
 - **Xóa tất cả thông báo** (#440, cảm ơn @tian2992): menu thông báo trên menu bar có nút **Xóa tất cả** khi có từ hai thông báo trở lên, dọn cả danh sách lẫn các banner ở góc màn hình. Chỉ dọn thông báo trong Davish, không đổi gì trên server.
 

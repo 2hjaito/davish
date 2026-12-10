@@ -2823,8 +2823,12 @@ const de = {
     editorIndents: { '2': '2 Leerzeichen', '4': '4 Leerzeichen', tab: 'Tab' },
     termFont: 'Schrift',
     termFontHint:
-      'Eine auf diesem Computer installierte Schrift, nur für Terminal. Leer lassen, um die Monospace-Schrift unten zu verwenden.',
+      'Eine auf diesem Computer installierte Schrift, nur für Terminal. Leer lassen, um die Monospace-Schrift aus Darstellung zu verwenden.',
     termFontPlaceholder: 'Standard',
+    systemFont: 'Installierte Schrift',
+    systemFontHint:
+      'Eine auf diesem Computer installierte Schrift für Monospace-Text in Terminal, Editor und Logs. Leer lassen, um die Systemschrift zu verwenden.',
+    systemFontPlaceholder: 'Systemstandard',
     termCursor: 'Cursor',
     termCursors: { bar: 'Strich', block: 'Block', underline: 'Unterstrich' },
     termBlink: 'Blinkender Cursor',

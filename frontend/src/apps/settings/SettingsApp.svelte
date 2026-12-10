@@ -913,6 +913,24 @@
               {/each}
             </div>
           </div>
+          {#if settings.monoFont === 'system'}
+            <label class="row">
+              {@render head(t.settings.systemFont, t.settings.systemFontHint)}
+              <input
+                class="input fontname"
+                type="text"
+                spellcheck="false"
+                autocomplete="off"
+                maxlength="60"
+                placeholder={t.settings.systemFontPlaceholder}
+                value={settings.systemMonoFont}
+                onchange={(e) => {
+                  settings.set('systemMonoFont', cleanFontName(e.currentTarget.value))
+                  e.currentTarget.value = settings.systemMonoFont
+                }}
+              />
+            </label>
+          {/if}
         </div>
       {:else if pane === 'performance'}
         <div class="card">
