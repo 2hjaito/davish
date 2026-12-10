@@ -509,7 +509,21 @@ export function SyncCancelSignIn():Promise<void>;
 
 export function SyncKeysStatus():Promise<app.SyncKeysResult>;
 
+export function SyncLinkCancel():Promise<app.SyncLinkAnswer>;
+
+export function SyncLinkMerge(arg1:string,arg2:Record<string, boolean>,arg3:boolean):Promise<app.SyncLinkAnswer>;
+
+export function SyncLinkPreview():Promise<app.SyncLinkAnswer>;
+
+export function SyncLinkResume():Promise<app.SyncLinkAnswer>;
+
+export function SyncLinkState():Promise<app.SyncLinkAnswer>;
+
 export function SyncRefresh():Promise<sync.Status>;
+
+export function SyncRestore(arg1:string,arg2:string):Promise<app.SyncLinkAnswer>;
+
+export function SyncRestorePlan(arg1:string):Promise<app.SyncLinkAnswer>;
 
 export function SyncSaveKit(arg1:string,arg2:string):Promise<string>;
 

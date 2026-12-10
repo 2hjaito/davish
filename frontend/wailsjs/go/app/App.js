@@ -954,8 +954,36 @@ export function SyncKeysStatus() {
   return window['go']['app']['App']['SyncKeysStatus']();
 }
 
+export function SyncLinkCancel() {
+  return window['go']['app']['App']['SyncLinkCancel']();
+}
+
+export function SyncLinkMerge(arg1, arg2, arg3) {
+  return window['go']['app']['App']['SyncLinkMerge'](arg1, arg2, arg3);
+}
+
+export function SyncLinkPreview() {
+  return window['go']['app']['App']['SyncLinkPreview']();
+}
+
+export function SyncLinkResume() {
+  return window['go']['app']['App']['SyncLinkResume']();
+}
+
+export function SyncLinkState() {
+  return window['go']['app']['App']['SyncLinkState']();
+}
+
 export function SyncRefresh() {
   return window['go']['app']['App']['SyncRefresh']();
+}
+
+export function SyncRestore(arg1, arg2) {
+  return window['go']['app']['App']['SyncRestore'](arg1, arg2);
+}
+
+export function SyncRestorePlan(arg1) {
+  return window['go']['app']['App']['SyncRestorePlan'](arg1);
 }
 
 export function SyncSaveKit(arg1, arg2) {
