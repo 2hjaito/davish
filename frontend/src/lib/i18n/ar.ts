@@ -1939,6 +1939,10 @@ const ar = {
     voltiusEmpty: 'لا توجد اتصالات SSH في هذا التصدير.',
     voltiusPassphrase: 'هذا التصدير مشفّر. عبارة المرور الخاصة به:',
     voltiusOpen: 'فتح',
+    voltiusPasswords: 'استيراد كلمات المرور أيضًا',
+    voltiusPasswordsHint:
+      'تُحفظ في سلسلة المفاتيح على هذا الحاسوب، وللخوادم التي يضيفها هذا الاستيراد فقط. تغيير هذا الخيار يعيد قراءة الملف.',
+    passwordTag: 'كلمة مرور',
     appNotes: {
       password: 'لا تُستورد كلمة المرور الخاصة به: تُطلب عند الاتصال.',
       keyInApp: (app: string) =>
@@ -4122,6 +4126,8 @@ const ar = {
     IMPORT_FORMAT_UNKNOWN: 'لا يستطيع Davish استيراد هذا الملف هنا.',
     IMPORT_PASSPHRASE_NEEDED: 'هذا التصدير مشفّر: اكتب عبارة المرور الخاصة به.',
     IMPORT_PASSPHRASE_WRONG: 'عبارة المرور خاطئة، أو أن الملف تالف.',
+    IMPORT_PASSWORDS_NOT_SAVED:
+      'أُضيفت الخوادم، لكن تعذّر حفظ كلمات مرورها في سلسلة المفاتيح: سيطلبها Davish عند الاتصال.',
     IMPORT_FILE_NEWER: 'هذا الملف من إصدار أحدث من Davish. حدّث Davish لفتحه.',
     EXPORT_PASSPHRASE_WEAK: 'يجب أن تتكوّن عبارة المرور من 8 أحرف على الأقل.',
     INVENTORY_SCRIPT_UNSUPPORTED: 'ملف الجرد سكربت. اختر ملف جرد بصيغة INI ليقرأه Davish.',

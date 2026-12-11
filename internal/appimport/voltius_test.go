@@ -73,7 +73,7 @@ func encryptVoltius(t *testing.T, plain []byte, passphrase string) []byte {
 
 func loadVoltiusFixture(t *testing.T) Sessions {
 	t.Helper()
-	found, err := LoadVoltius(writeFile(t, "export.json", voltiusPlain(t)), "")
+	found, err := LoadVoltius(writeFile(t, "export.json", voltiusPlain(t)), "", false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -140,7 +140,7 @@ func TestLoadVoltiusEncrypted(t *testing.T) {
 	enc := encryptVoltius(t, voltiusPlain(t), voltiusPass)
 	path := writeFile(t, "export.json", enc)
 
-	got, err := LoadVoltius(path, voltiusPass)
+	got, err := LoadVoltius(path, voltiusPass, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -152,17 +152,17 @@ func TestLoadVoltiusEncrypted(t *testing.T) {
 		"wrong-passphrase": apperr.ImportPassphraseWrong,
 		"":                 apperr.ImportPassphraseNeeded,
 	} {
-		_, err := LoadVoltius(path, pass)
+		_, err := LoadVoltius(path, pass, false)
 		if !isCode(err, code) {
 			t.Errorf("passphrase %q: err = %v, want %s", pass, err, code)
 		}
 	}
 	v3 := strings.Replace(string(enc), `"version":2`, `"version":3`, 1)
-	if _, err := LoadVoltius(writeFile(t, "v3.json", []byte(v3)), voltiusPass); !isCode(err, apperr.ImportFormatUnknown) {
+	if _, err := LoadVoltius(writeFile(t, "v3.json", []byte(v3)), voltiusPass, false); !isCode(err, apperr.ImportFormatUnknown) {
 		t.Errorf("version 3: err = %v", err)
 	}
 	bad := strings.Replace(string(enc), `"salt":"`, `"salt":"AA`, 1)
-	if _, err := LoadVoltius(writeFile(t, "bad.json", []byte(bad)), voltiusPass); !isCode(err, apperr.ImportPassphraseWrong) {
+	if _, err := LoadVoltius(writeFile(t, "bad.json", []byte(bad)), voltiusPass, false); !isCode(err, apperr.ImportPassphraseWrong) {
 		t.Errorf("bad salt: err = %v", err)
 	}
 }
@@ -186,7 +186,7 @@ func TestVoltiusNoSecrets(t *testing.T) {
 		}
 	}
 	for _, c := range []struct{ path, pass string }{{plain, ""}, {enc, voltiusPass}} {
-		found, err := LoadVoltius(c.path, c.pass)
+		found, err := LoadVoltius(c.path, c.pass, false)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -198,7 +198,7 @@ func TestVoltiusNoSecrets(t *testing.T) {
 		check("%#v", fmt.Sprintf("%#v", found))
 	}
 	for _, c := range []struct{ path, pass string }{{enc, voltiusPass + "-x"}, {enc, ""}} {
-		_, err := LoadVoltius(c.path, c.pass)
+		_, err := LoadVoltius(c.path, c.pass, false)
 		if err == nil {
 			t.Fatal("expected an error")
 		}
@@ -214,12 +214,12 @@ func TestLoadVoltiusUnknown(t *testing.T) {
 		"v2":       `{"version":2,"connections":[]}`,
 		"cipher":   `{"type":"voltius-encrypted","version":2,"cipher":"aes"}`,
 	} {
-		if _, err := LoadVoltius(writeFile(t, "x.json", []byte(body)), voltiusPass); !isCode(err, apperr.ImportFormatUnknown) {
+		if _, err := LoadVoltius(writeFile(t, "x.json", []byte(body)), voltiusPass, false); !isCode(err, apperr.ImportFormatUnknown) {
 			t.Errorf("%s: err = %v", name, err)
 		}
 	}
 	big := writeFile(t, "big.json", make([]byte, maxVoltiusFile+1))
-	if _, err := LoadVoltius(big, ""); !isCode(err, apperr.InvalidInput) {
+	if _, err := LoadVoltius(big, "", false); !isCode(err, apperr.InvalidInput) {
 		t.Errorf("big: err = %v", err)
 	}
 }
@@ -228,7 +228,7 @@ func TestVoltiusRepeatedEIDHops(t *testing.T) {
 	body := `{"version":1,"connections":[
 	{"_eid":"x","name":"a","host":"a.example","jump_hosts":[{"host":"edge1.example"}]},
 	{"_eid":"x","name":"b","host":"b.example","jump_hosts":[{"host":"edge2.example"}]}]}`
-	found, err := LoadVoltius(writeFile(t, "dup.json", []byte(body)), "")
+	found, err := LoadVoltius(writeFile(t, "dup.json", []byte(body)), "", false)
 	if err != nil {
 		t.Fatal(err)
 	}

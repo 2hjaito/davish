@@ -526,8 +526,8 @@ export function ImportTabbyProfiles(arg1, arg2) {
   return window['go']['app']['App']['ImportTabbyProfiles'](arg1, arg2);
 }
 
-export function ImportVoltiusConnections(arg1, arg2) {
-  return window['go']['app']['App']['ImportVoltiusConnections'](arg1, arg2);
+export function ImportVoltiusConnections(arg1, arg2, arg3) {
+  return window['go']['app']['App']['ImportVoltiusConnections'](arg1, arg2, arg3);
 }
 
 export function KeybindingsLoad() {
@@ -1086,8 +1086,8 @@ export function UpdateVersion() {
   return window['go']['app']['App']['UpdateVersion']();
 }
 
-export function VoltiusConnections(arg1, arg2) {
-  return window['go']['app']['App']['VoltiusConnections'](arg1, arg2);
+export function VoltiusConnections(arg1, arg2, arg3) {
+  return window['go']['app']['App']['VoltiusConnections'](arg1, arg2, arg3);
 }
 
 export function VoltiusForget() {

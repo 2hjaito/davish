@@ -10,7 +10,8 @@ import (
 )
 
 // voltiusMemo keeps a Voltius export between listing and importing, so an
-// encrypted one asks for its passphrase once.
+// encrypted one asks for its passphrase once. It holds the export's
+// passwords only when the user asked to import them (#459).
 var voltiusMemo appimport.Memo
 
 // TabbyConfigPath is Tabby's config.yaml on this machine, "" when there is none.
@@ -68,11 +69,12 @@ func (a *App) VoltiusPickExport(title string) (string, error) {
 
 // VoltiusConnections lists the connections in the Voltius export at path,
 // marking those already saved. An encrypted export needs its passphrase.
-func (a *App) VoltiusConnections(path, passphrase string) (appimport.Listing, error) {
+// withPasswords also reads the passwords, to import with the servers.
+func (a *App) VoltiusConnections(path, passphrase string, withPasswords bool) (appimport.Listing, error) {
 	if err := a.lock.Check(); err != nil {
 		return appimport.Listing{}, err
 	}
-	found, err := appimport.LoadVoltius(path, passphrase)
+	found, err := appimport.LoadVoltius(path, passphrase, withPasswords)
 	if err != nil {
 		return appimport.Listing{}, err
 	}
@@ -81,15 +83,15 @@ func (a *App) VoltiusConnections(path, passphrase string) (appimport.Listing, er
 }
 
 // ImportVoltiusConnections saves the chosen connections and returns the
-// servers added.
-func (a *App) ImportVoltiusConnections(path string, ids []string) ([]ServerView, error) {
+// servers added; withPasswords puts their passwords in the keychain.
+func (a *App) ImportVoltiusConnections(path string, ids []string, withPasswords bool) ([]ServerView, error) {
 	if err := a.lock.Check(); err != nil {
 		return nil, err
 	}
-	found, ok := voltiusMemo.Get(path)
+	found, ok := voltiusMemo.Get(path, withPasswords)
 	if !ok {
 		var err error
-		if found, err = appimport.LoadVoltius(path, ""); err != nil {
+		if found, err = appimport.LoadVoltius(path, "", withPasswords); err != nil {
 			return nil, err
 		}
 	}
@@ -168,7 +170,7 @@ func (a *App) listImport(found appimport.Sessions) (appimport.Listing, error) {
 }
 
 func (a *App) importFound(found appimport.Sessions, ids []string) ([]ServerView, error) {
-	added, err := appimport.Import(a.ctx, a.store, found, ids, localUser())
+	added, err := appimport.Import(a.ctx, a.store, a.secrets, found, ids, localUser())
 	views := make([]ServerView, 0, len(added))
 	for _, s := range added {
 		views = append(views, a.view(s))
