@@ -173,37 +173,6 @@ func TestAnExpiredCursorReadsEverythingAndDeletesNothing(t *testing.T) {
 	}
 }
 
-func TestADeletionFromTheAccountIsNotAppliedYet(t *testing.T) {
-	_, a, b := twoLinked(t)
-	ea, eb := a.engine(nil), b.engine(nil)
-	cycle(t, ea)
-	cycle(t, eb)
-
-	// A tombstone for web, as another device would push it.
-	web := a.byName(t)["web"]
-	codec, _ := a.codec()
-	defer codec.Close()
-	st, _ := readState(a.dir)
-	id := codec.ID(records.TypeServer, web.ID)
-	tomb, err := codec.Seal(records.Item{Type: records.TypeServer, LocalID: web.ID, Deleted: true,
-		UpdatedAt: time.Now().UTC().Format(time.RFC3339), DeviceID: a.device}, st.Versions[id])
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := a.remote.Push(context.Background(), api.Push{OpID: "00000000-0000-4000-8000-000000000001", Epoch: 1, Records: []api.PushItem{tomb}}); err != nil {
-		t.Fatal(err)
-	}
-
-	cycle(t, eb)
-	if _, ok := b.byName(t)["web"]; !ok {
-		t.Fatal("B deleted a server because the account did (that is S7's, with its checks)")
-	}
-	sb, _ := readState(b.dir)
-	if sb.Tombstones[id] == 0 {
-		t.Fatal("B did not note the tombstone")
-	}
-}
-
 func TestAProxyCommandArrivesUnconfirmed(t *testing.T) {
 	_, a, b := twoLinked(t)
 	ea, eb := a.engine(nil), b.engine(nil)

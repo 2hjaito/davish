@@ -56,6 +56,12 @@ type Config struct {
 	Emit func(Status)
 	Now  func() time.Time
 	Log  *slog.Logger
+	// Secrets is where a server's saved passwords are; a server sync
+	// deletes keeps them for parkDays. Nil leaves them alone.
+	Secrets *store.Secrets
+	// OnDeleted is told what a deletion from the account removed here, for
+	// the notice with Undo.
+	OnDeleted func([]Deletion)
 	// PushDelay and PullEvery default to pushDelay and pullEvery; tests
 	// shorten them.
 	PushDelay time.Duration
@@ -75,6 +81,8 @@ const (
 	StateLocked = "locked"
 	// StateSignedOut: this device's session ended or it was revoked.
 	StateSignedOut = "signed-out"
+	// StateDecide: deletions wait for the person (spec 8.7).
+	StateDecide = "needs-decision"
 	// StateNotLinked: the computer has not linked with the account.
 	StateNotLinked = "not-linked"
 	StateStopped   = "stopped"
@@ -239,7 +247,11 @@ func (e *Engine) run(ctx context.Context, failures *int) (stop bool, wait time.D
 	switch {
 	case err == nil:
 		*failures = 0
-		e.set(Status{State: StateIdle, LastSync: e.now().UTC().Format(time.RFC3339)})
+		state := StateIdle
+		if h, herr := HeldNow(e.cfg.Dir); herr == nil && !h.Empty() {
+			state = StateDecide
+		}
+		e.set(Status{State: state, LastSync: e.now().UTC().Format(time.RFC3339)})
 		return false, cmp.Or(e.cfg.PullEvery, pullEvery)
 	case errors.Is(err, ErrNotLinked):
 		e.set(Status{State: StateNotLinked, LastSync: last})

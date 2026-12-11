@@ -1,0 +1,224 @@
+package engine
+
+import (
+	"context"
+	"errors"
+	"testing"
+	"time"
+
+	"davish/internal/store"
+)
+
+// sixLinked is an account with computers A and B, both linked, sharing six
+// servers. "look-alike" has the same host, user and port as "gone": a
+// deletion of one must never touch the other.
+func sixLinked(t *testing.T) (*computer, *computer, *Engine, *Engine) {
+	t.Helper()
+	acc := newAccount(t)
+	a := acc.join(t, "A")
+	for _, n := range []string{"gone", "web", "db", "mail", "cache"} {
+		a.server(t, n, n+".example")
+	}
+	a.save(t, store.Server{Name: "look-alike", Host: "gone.example", Port: 22, User: "deploy", Auth: store.AuthPassword})
+	a.link(t)
+	b := acc.join(t, "B")
+	b.link(t)
+	ea, eb := a.engine(nil), b.engine(nil)
+	ea.cfg.Secrets, eb.cfg.Secrets = a.sec, b.sec
+	cycle(t, ea)
+	cycle(t, eb)
+	if len(b.byName(t)) != 6 {
+		t.Fatalf("B has %d servers", len(b.byName(t)))
+	}
+	return a, b, ea, eb
+}
+
+func TestADeletionRemovesOnlyThatServerAndKeepsItsPassword(t *testing.T) {
+	a, b, ea, eb := sixLinked(t)
+	gone := b.byName(t)["gone"]
+	if err := b.sec.Set(gone.ID, store.SecretPassword, "pw-gone"); err != nil {
+		t.Fatal(err)
+	}
+	var told []Deletion
+	eb.cfg.OnDeleted = func(d []Deletion) { told = append(told, d...) }
+
+	if err := a.st.Delete(context.Background(), a.byName(t)["gone"].ID); err != nil {
+		t.Fatal(err)
+	}
+	cycle(t, ea) // one of six: under the limit, it goes up
+	cycle(t, eb)
+
+	got := b.byName(t)
+	if _, ok := got["gone"]; ok {
+		t.Fatal("B kept the server the account deleted")
+	}
+	for _, n := range []string{"web", "db", "mail", "cache", "look-alike"} {
+		if _, ok := got[n]; !ok {
+			t.Errorf("B lost %q, which nobody deleted", n)
+		}
+	}
+	if v, _ := b.sec.Get(gone.ID, store.SecretPassword); v != "pw-gone" {
+		t.Fatal("the deleted server's password went with it")
+	}
+	if len(told) != 1 || told[0].Name != "gone · gone.example" {
+		t.Fatalf("told = %+v", told)
+	}
+
+	// Undo puts it back with its password, and the account gets it again.
+	if err := Undo(context.Background(), b.dir, b.st, b.set, []string{told[0].ID}); err != nil {
+		t.Fatal(err)
+	}
+	if back, ok := b.byName(t)["gone"]; !ok || back.ID != gone.ID {
+		t.Fatalf("after Undo B has %+v", b.byName(t)["gone"])
+	}
+	if v, _ := b.sec.Get(gone.ID, store.SecretPassword); v != "pw-gone" {
+		t.Fatal("Undo brought the server back without its password")
+	}
+	cycle(t, eb)
+	cycle(t, ea)
+	if _, ok := a.byName(t)["gone"]; !ok {
+		t.Fatal("the server put back did not reach A")
+	}
+}
+
+func TestTooManyDeletionsWaitForThePerson(t *testing.T) {
+	a, b, ea, eb := sixLinked(t)
+	for _, n := range []string{"web", "db"} {
+		if err := a.st.Delete(context.Background(), a.byName(t)[n].ID); err != nil {
+			t.Fatal(err)
+		}
+	}
+	cycle(t, ea)
+	h, _ := HeldNow(a.dir)
+	if len(h.Outgoing) != 2 {
+		t.Fatalf("A's two deletions of six did not wait: %+v", h)
+	}
+	cycle(t, eb)
+	if len(b.byName(t)) != 6 {
+		t.Fatal("a held deletion reached B")
+	}
+
+	// A confirms: they go up; B, losing two of six, holds them in turn.
+	if err := ea.Decide(context.Background(), true); err != nil {
+		t.Fatal(err)
+	}
+	cycle(t, ea)
+	cycle(t, eb)
+	hb, _ := HeldNow(b.dir)
+	if len(hb.Incoming) != 2 || len(b.byName(t)) != 6 {
+		t.Fatalf("B: held %+v, %d servers", hb, len(b.byName(t)))
+	}
+
+	// B keeps them: they go back to the account and A gets them again.
+	if err := eb.Decide(context.Background(), false); err != nil {
+		t.Fatal(err)
+	}
+	cycle(t, eb)
+	cycle(t, ea)
+	for _, n := range []string{"web", "db"} {
+		if _, ok := a.byName(t)[n]; !ok {
+			t.Errorf("A did not get %q back after B kept it", n)
+		}
+	}
+	if h, _ := HeldNow(b.dir); !h.Empty() {
+		t.Fatalf("still held on B: %+v", h)
+	}
+	if err := eb.Decide(context.Background(), true); !errors.Is(err, ErrNothingHeld) {
+		t.Fatalf("decide with nothing held = %v", err)
+	}
+}
+
+func TestALostServersFileDoesNotEmptyTheOtherComputers(t *testing.T) {
+	a, b, ea, eb := sixLinked(t)
+	var ids []string
+	for _, s := range a.byName(t) {
+		ids = append(ids, s.ID)
+	}
+	if err := a.st.RemoveKeepSecrets(context.Background(), ids); err != nil {
+		t.Fatal(err)
+	}
+	cycle(t, ea)
+	if h, _ := HeldNow(a.dir); len(h.Outgoing) != 6 {
+		t.Fatalf("A's empty list did not wait: %+v", h)
+	}
+	cycle(t, eb)
+	if len(b.byName(t)) != 6 {
+		t.Fatal("A's lost file emptied B")
+	}
+	// Putting them back reads them again from the account.
+	if err := ea.Decide(context.Background(), false); err != nil {
+		t.Fatal(err)
+	}
+	cycle(t, ea)
+	if len(a.byName(t)) != 6 {
+		t.Fatalf("A got %d servers back", len(a.byName(t)))
+	}
+}
+
+func TestAnEditAfterTheDeletionBringsItBack(t *testing.T) {
+	a, b, ea, eb := sixLinked(t)
+	if err := a.st.Delete(context.Background(), a.byName(t)["mail"].ID); err != nil {
+		t.Fatal(err)
+	}
+	cycle(t, ea)
+	time.Sleep(1100 * time.Millisecond)
+	m := b.byName(t)["mail"]
+	m.Host = "mail2.example"
+	b.save(t, m) // later than the deletion
+	cycle(t, eb)
+	if _, ok := b.byName(t)["mail"]; !ok {
+		t.Fatal("B deleted a server it edited after the deletion")
+	}
+	cycle(t, ea)
+	if got := a.byName(t)["mail"]; got.Host != "mail2.example" {
+		t.Fatalf("A's mail = %+v, want B's later edit back", got)
+	}
+}
+
+func TestADeletedServersPasswordsGoAfterThirtyDays(t *testing.T) {
+	a, b, ea, eb := sixLinked(t)
+	gone := b.byName(t)["gone"]
+	if err := b.sec.Set(gone.ID, store.SecretPassword, "pw"); err != nil {
+		t.Fatal(err)
+	}
+	if err := a.st.Delete(context.Background(), a.byName(t)["gone"].ID); err != nil {
+		t.Fatal(err)
+	}
+	cycle(t, ea)
+	cycle(t, eb)
+	if v, _ := b.sec.Get(gone.ID, store.SecretPassword); v != "pw" {
+		t.Fatal("removed too early")
+	}
+	eb.cfg.Now = func() time.Time { return time.Now().Add((parkDays + 1) * 24 * time.Hour) }
+	cycle(t, eb)
+	if v, _ := b.sec.Get(gone.ID, store.SecretPassword); v != "" {
+		t.Fatal("the password of a server deleted 31 days ago is still there")
+	}
+}
+
+func TestTheDeletionLimit(t *testing.T) {
+	servers := func(n int) []Deletion {
+		d := make([]Deletion, n)
+		for i := range d {
+			d[i].Type = "server"
+		}
+		return d
+	}
+	for _, c := range []struct {
+		dels, total int
+		held        bool
+	}{
+		{1, 6, false},   // a sixth
+		{2, 6, true},    // over a fifth
+		{1, 2, true},    // half
+		{3, 100, false}, // three of many
+		{4, 100, true},  // more than three
+	} {
+		if got := tooMany(servers(c.dels), map[string]int{"server": c.total}); got != c.held {
+			t.Errorf("%d of %d servers held = %v, want %v", c.dels, c.total, got, c.held)
+		}
+	}
+	if tooMany([]Deletion{{Type: "setting"}, {Type: "setting"}}, map[string]int{"setting": 2}) {
+		t.Error("settings are held; only servers and saved commands are")
+	}
+}
