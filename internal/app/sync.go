@@ -308,3 +308,21 @@ func (a *App) SyncStop() error {
 	a.syncer.Stop()
 	return nil
 }
+
+// SyncHistory lists the copies that lost a sync conflict on this computer,
+// newest first: names and times, nothing more of their content.
+func (a *App) SyncHistory() ([]engine.HistoryItem, error) {
+	if err := a.lock.Check(); err != nil {
+		return nil, err
+	}
+	return a.syncer.History()
+}
+
+// SyncHistoryRestore puts the copy of record id kept at lostAt back on this
+// computer; sync then sends it as a new edit.
+func (a *App) SyncHistoryRestore(id, lostAt string) error {
+	if err := a.lock.Check(); err != nil {
+		return err
+	}
+	return a.syncer.Restore(a.ctx, id, lostAt)
+}

@@ -2701,6 +2701,14 @@ const fr = {
       restoreNothing: 'Cette sauvegarde correspond déjà à cet ordinateur : rien à restaurer.',
       restoreApply: 'Restaurer',
       restored: 'Restauré.',
+      historyTitle: 'Copies remplacées par la synchronisation',
+      historyHint:
+        'Quand cet ordinateur et un autre ont modifié la même chose, la modification la plus récente a été gardée ; l’autre copie reste ici 30 jours.',
+      historyHere: 'la copie de cet ordinateur',
+      historyAccount: 'la copie du compte',
+      historyConfirm: (name: string) =>
+        `Remettre cette copie de ${name} sur cet ordinateur ? Elle remplace l’actuelle, et la synchronisation l’envoie à vos autres ordinateurs.`,
+      historyRestored: 'Restauré ; la synchronisation l’envoie.',
       errors: {
         changed: 'Le compte ou cet ordinateur a changé depuis l’aperçu. Voici le nouveau.',
         other_account: 'Confirmez d’abord la liaison avec ce compte.',

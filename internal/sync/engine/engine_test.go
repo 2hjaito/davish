@@ -382,3 +382,38 @@ func TestAFastClockCannotWinForEver(t *testing.T) {
 	}
 	t.Fatal("the setting did not reach the account")
 }
+
+func TestALosingCopyCanBeRestoredAndGoesUp(t *testing.T) {
+	_, a, b := twoLinked(t)
+	ea, eb := a.engine(nil), b.engine(nil)
+	cycle(t, ea)
+	cycle(t, eb)
+	wa := a.byName(t)["web"]
+	wa.Host = "from-a.example"
+	a.save(t, wa)
+	time.Sleep(1100 * time.Millisecond)
+	wb := b.byName(t)["web"]
+	wb.Host = "from-b.example"
+	b.save(t, wb)
+	cycle(t, ea)
+	cycle(t, eb) // B keeps its own; A's copy goes to B's history
+
+	list, err := History(b.dir)
+	if err != nil || len(list) != 1 || list[0].Name != "web · from-a.example" || list[0].Side != "account" {
+		t.Fatalf("history = %+v, %v", list, err)
+	}
+	if err := Restore(context.Background(), b.dir, b.st, b.set, list[0].ID, list[0].LostAt); err != nil {
+		t.Fatal(err)
+	}
+	if h := b.byName(t)["web"].Host; h != "from-a.example" {
+		t.Fatalf("after the restore B's web = %s", h)
+	}
+	cycle(t, eb)
+	cycle(t, ea)
+	if h := a.byName(t)["web"].Host; h != "from-a.example" {
+		t.Fatalf("the restored copy did not reach A: %s", h)
+	}
+	if err := Restore(context.Background(), b.dir, b.st, b.set, list[0].ID, "2000-01-01T00:00:00Z"); !errors.Is(err, ErrNoHistory) {
+		t.Fatalf("restore of a copy that is not there = %v", err)
+	}
+}

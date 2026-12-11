@@ -2622,6 +2622,14 @@ const ko = {
       restoreNothing: '이 백업은 현재 컴퓨터와 같습니다. 복원할 것이 없습니다.',
       restoreApply: '복원',
       restored: '복원했습니다.',
+      historyTitle: '동기화로 교체된 사본',
+      historyHint:
+        '이 컴퓨터와 다른 컴퓨터가 같은 항목을 바꿨을 때 나중 변경이 유지되었습니다. 다른 사본은 30일 동안 여기에 남습니다.',
+      historyHere: '이 컴퓨터의 사본',
+      historyAccount: '계정의 사본',
+      historyConfirm: (name: string) =>
+        `${name}의 이 사본을 이 컴퓨터로 되돌릴까요? 현재 것을 대체하고, 동기화가 다른 컴퓨터로 보냅니다.`,
+      historyRestored: '복원했습니다. 동기화가 전송합니다.',
       errors: {
         changed: '미리 보기 이후 계정이나 이 컴퓨터가 바뀌었습니다. 새 미리 보기입니다.',
         other_account: '먼저 이 계정과의 연결을 확인하세요.',

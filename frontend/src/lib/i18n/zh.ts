@@ -2527,6 +2527,14 @@ const zh = {
       restoreNothing: '这个备份与这台电脑当前一致：没有可恢复的内容。',
       restoreApply: '恢复',
       restored: '已恢复。',
+      historyTitle: '同步替换掉的副本',
+      historyHint:
+        '当这台电脑和另一台修改了同一项内容时，保留较晚的修改；另一份副本在这里保留 30 天。',
+      historyHere: '这台电脑的副本',
+      historyAccount: '账户的副本',
+      historyConfirm: (name: string) =>
+        `要把 ${name} 的这份副本放回这台电脑吗？它会替换当前的版本，同步会把它发送到你的其他电脑。`,
+      historyRestored: '已恢复；同步会把它发送出去。',
       errors: {
         changed: '自预览以来账户或这台电脑发生了变化。这是新的预览。',
         other_account: '请先确认与这个账户关联。',

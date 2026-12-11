@@ -15,15 +15,16 @@ import (
 func TestActionBindingsMarkChanges(t *testing.T) {
 	acts := regexp.MustCompile(`(Act|Apply|Remove|Create|Edit|Toggle|Reload|Clean|Truncate|Drop|Dump|Restore|Backup|Add|Rename|Mkdir|Compress|Save|SaveAsRoot|Write)$|^GitRun$`)
 	except := map[string]string{
-		"SaveServer":        "local settings, nothing runs on a server",
-		"SettingsSave":      "local settings",
-		"ImportApply":       "writes local config from a .davish file, nothing runs on a server",
-		"KeysPlanAdd":       "plan only",
-		"DockerPlanRun":     "plan only",
-		"TerminalWrite":     "keystrokes, not a command",
-		"TransferUpload":    "SFTP, not in the Command log",
-		"DatabaseCreateSQL": "builds the statement only",
-		"SyncRestore":       "puts this computer's own config back from a link backup, nothing runs on a server",
+		"SaveServer":         "local settings, nothing runs on a server",
+		"SettingsSave":       "local settings",
+		"ImportApply":        "writes local config from a .davish file, nothing runs on a server",
+		"KeysPlanAdd":        "plan only",
+		"DockerPlanRun":      "plan only",
+		"TerminalWrite":      "keystrokes, not a command",
+		"TransferUpload":     "SFTP, not in the Command log",
+		"DatabaseCreateSQL":  "builds the statement only",
+		"SyncRestore":        "puts this computer's own config back from a link backup, nothing runs on a server",
+		"SyncHistoryRestore": "puts a copy kept by sync back in this computer's config, nothing runs on a server",
 	}
 	fn := regexp.MustCompile(`(?s)\nfunc \(a \*App\) ([A-Z]\w*)\(.*?\n}\n`)
 	files, err := filepath.Glob("*.go")

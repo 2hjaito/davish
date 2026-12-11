@@ -958,6 +958,14 @@ export function SyncEngineStatus() {
   return window['go']['app']['App']['SyncEngineStatus']();
 }
 
+export function SyncHistory() {
+  return window['go']['app']['App']['SyncHistory']();
+}
+
+export function SyncHistoryRestore(arg1, arg2) {
+  return window['go']['app']['App']['SyncHistoryRestore'](arg1, arg2);
+}
+
 export function SyncKeysStatus() {
   return window['go']['app']['App']['SyncKeysStatus']();
 }

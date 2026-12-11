@@ -2675,6 +2675,14 @@ const es = {
       restoreNothing: 'Esta copia coincide con el equipo ahora: nada que restaurar.',
       restoreApply: 'Restaurar',
       restored: 'Restaurado.',
+      historyTitle: 'Copias que la sincronización reemplazó',
+      historyHint:
+        'Cuando este equipo y otro cambiaron lo mismo, se conservó el cambio más reciente; la otra copia queda aquí 30 días.',
+      historyHere: 'la copia de este equipo',
+      historyAccount: 'la copia de la cuenta',
+      historyConfirm: (name: string) =>
+        `¿Devolver esta copia de ${name} a este equipo? Reemplaza la actual y la sincronización la envía a tus otros equipos.`,
+      historyRestored: 'Restaurado; la sincronización lo enviará.',
       errors: {
         changed: 'La cuenta o este equipo cambiaron desde la vista previa. Aquí está la nueva.',
         other_account: 'Confirma primero el vínculo con esta cuenta.',

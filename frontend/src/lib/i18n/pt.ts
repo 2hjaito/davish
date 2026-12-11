@@ -2679,6 +2679,14 @@ const pt = {
       restoreNothing: 'Este backup coincide com o computador agora: nada a restaurar.',
       restoreApply: 'Restaurar',
       restored: 'Restaurado.',
+      historyTitle: 'Cópias que a sincronização substituiu',
+      historyHint:
+        'Quando este computador e outro mudaram a mesma coisa, ficou a mudança mais recente; a outra cópia fica aqui por 30 dias.',
+      historyHere: 'a cópia deste computador',
+      historyAccount: 'a cópia da conta',
+      historyConfirm: (name: string) =>
+        `Devolver esta cópia de ${name} a este computador? Ela substitui a atual, e a sincronização a envia para seus outros computadores.`,
+      historyRestored: 'Restaurado; a sincronização envia.',
       errors: {
         changed: 'A conta ou este computador mudou desde a prévia. Aqui está a nova.',
         other_account: 'Confirme primeiro o vínculo com esta conta.',

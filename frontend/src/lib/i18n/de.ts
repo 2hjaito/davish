@@ -2707,6 +2707,14 @@ const de = {
       restoreNothing: 'Diese Sicherung entspricht dem aktuellen Stand: nichts wiederherzustellen.',
       restoreApply: 'Wiederherstellen',
       restored: 'Wiederhergestellt.',
+      historyTitle: 'Von der Synchronisierung ersetzte Kopien',
+      historyHint:
+        'Wenn dieser und ein anderer Computer dasselbe geändert haben, blieb die spätere Änderung; die andere Kopie bleibt hier 30 Tage.',
+      historyHere: 'Kopie dieses Computers',
+      historyAccount: 'Kopie des Kontos',
+      historyConfirm: (name: string) =>
+        `Diese Kopie von ${name} auf diesem Computer wiederherstellen? Sie ersetzt die aktuelle, und die Synchronisierung schickt sie an deine anderen Computer.`,
+      historyRestored: 'Wiederhergestellt; die Synchronisierung schickt sie weiter.',
       errors: {
         changed:
           'Das Konto oder dieser Computer hat sich seit der Vorschau geändert. Hier ist die neue.',

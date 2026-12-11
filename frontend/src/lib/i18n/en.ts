@@ -2623,6 +2623,14 @@ const en = {
       restoreNothing: 'This backup matches this computer now: nothing to restore.',
       restoreApply: 'Restore',
       restored: 'Restored.',
+      historyTitle: 'Copies sync replaced',
+      historyHint:
+        'When this computer and another changed the same thing, the later change was kept; the other copy is here for 30 days.',
+      historyHere: "this computer's copy",
+      historyAccount: "the account's copy",
+      historyConfirm: (name: string) =>
+        `Put this copy of ${name} back on this computer? It replaces the current one, and sync sends it to your other computers.`,
+      historyRestored: 'Restored; sync sends it on.',
       errors: {
         changed: 'The account or this computer changed since the preview. Here is the new one.',
         other_account: 'Confirm linking with this account first.',

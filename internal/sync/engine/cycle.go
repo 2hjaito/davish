@@ -294,10 +294,15 @@ func (e *Engine) keep(lost []HistoryEntry) error {
 	return writeJSON(e.cfg.Dir, historyFile, h)
 }
 
-// write brings the account's items into this computer's stores: servers in
-// one write, settings and saved commands in another.
+// write brings the account's items into this computer's stores.
 func (e *Engine) write(ctx context.Context, items map[string]records.Opened) error {
-	servers, err := e.cfg.Store.Servers(ctx)
+	return writeItems(ctx, e.cfg.Store, e.cfg.Settings, items)
+}
+
+// writeItems brings items into the stores: servers in one write, settings
+// and saved commands in another.
+func writeItems(ctx context.Context, st *store.Store, set *store.Settings, items map[string]records.Opened) error {
+	servers, err := st.Servers(ctx)
 	if err != nil {
 		return err
 	}
@@ -332,13 +337,12 @@ func (e *Engine) write(ctx context.Context, items map[string]records.Opened) err
 		}
 	}
 	if len(fields) > 0 || len(snippets) > 0 {
-		all, err := e.cfg.Settings.All()
+		all, err := set.All()
 		if err != nil {
 			return err
 		}
-		set := settingWrites(all, fields, snippets)
-		if len(set) > 0 {
-			if err := e.cfg.Settings.Update(set, nil); err != nil {
+		if w := settingWrites(all, fields, snippets); len(w) > 0 {
+			if err := set.Update(w, nil); err != nil {
 				return err
 			}
 		}
@@ -346,7 +350,7 @@ func (e *Engine) write(ctx context.Context, items map[string]records.Opened) err
 	if len(put) > 0 {
 		// ApplyImport checks each server as an import does and never
 		// carries a proxy command's trust (ADR 0031).
-		if err := e.cfg.Store.ApplyImport(ctx, put, nil); err != nil {
+		if err := st.ApplyImport(ctx, put, nil); err != nil {
 			return err
 		}
 	}

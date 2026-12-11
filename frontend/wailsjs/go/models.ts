@@ -2098,6 +2098,30 @@ export namespace docker {
 
 export namespace engine {
 	
+	export class HistoryItem {
+	    id: string;
+	    type: string;
+	    localId: string;
+	    name: string;
+	    side: string;
+	    updatedAt: string;
+	    lostAt: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new HistoryItem(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.type = source["type"];
+	        this.localId = source["localId"];
+	        this.name = source["name"];
+	        this.side = source["side"];
+	        this.updatedAt = source["updatedAt"];
+	        this.lostAt = source["lostAt"];
+	    }
+	}
 	export class Status {
 	    state: string;
 	    lastSync?: string;

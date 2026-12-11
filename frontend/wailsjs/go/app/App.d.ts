@@ -512,6 +512,10 @@ export function SyncCancelSignIn():Promise<void>;
 
 export function SyncEngineStatus():Promise<engine.Status>;
 
+export function SyncHistory():Promise<Array<engine.HistoryItem>>;
+
+export function SyncHistoryRestore(arg1:string,arg2:string):Promise<void>;
+
 export function SyncKeysStatus():Promise<app.SyncKeysResult>;
 
 export function SyncLinkCancel():Promise<app.SyncLinkAnswer>;

@@ -2604,6 +2604,14 @@ const vi = {
       restoreNothing: 'Bản sao lưu này đã khớp với máy hiện tại: không có gì để khôi phục.',
       restoreApply: 'Khôi phục',
       restored: 'Đã khôi phục.',
+      historyTitle: 'Bản bị thay khi đồng bộ',
+      historyHint:
+        'Khi máy này và một máy khác cùng sửa một thứ, bản sửa sau được giữ; bản còn lại nằm ở đây 30 ngày.',
+      historyHere: 'bản của máy này',
+      historyAccount: 'bản của tài khoản',
+      historyConfirm: (name: string) =>
+        `Đưa bản này của ${name} trở lại máy này? Nó thay cho bản hiện tại, và đồng bộ sẽ gửi nó tới các máy khác của bạn.`,
+      historyRestored: 'Đã khôi phục; đồng bộ sẽ gửi đi.',
       errors: {
         changed:
           'Tài khoản hoặc máy này đã thay đổi kể từ lúc xem trước. Đây là bản xem trước mới.',
