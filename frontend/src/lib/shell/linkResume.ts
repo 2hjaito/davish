@@ -6,10 +6,11 @@
 // which offers to go on or cancel (sync S5, spec 3.2); that check reads
 // link_state.json only. Then the background engine starts if this computer
 // can sync, and the window's focus asks it for a pull (S6).
-import { syncLinkState, syncStart, syncWake } from '../api/sync'
+import { onSyncEngine, syncEngineStatus, syncLinkState, syncStart, syncWake } from '../api/sync'
 import { t } from '../i18n'
 import { notifications } from '../stores/notifications.svelte'
 import { settings } from '../stores/settings.svelte'
+import { syncDot } from '../stores/syncDot.svelte'
 import { ui } from '../stores/ui.svelte'
 import { openApp } from './menuModel.svelte'
 
@@ -26,6 +27,10 @@ export async function startSync(): Promise<void> {
   if (!focusHooked) {
     focusHooked = true
     window.addEventListener('focus', () => void syncWake().catch(() => {}))
+    onSyncEngine((s) => syncDot.set(s))
+    void syncEngineStatus()
+      .then((s) => syncDot.set(s))
+      .catch(() => {})
   }
 }
 

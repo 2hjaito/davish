@@ -933,6 +933,12 @@ const vi = {
     done: 'Xong.',
   },
   menubar: {
+    sync: {
+      failing: 'Đồng bộ liên tục lỗi. Mở Cài đặt → Tài khoản.',
+      locked: 'Cần mở khoá đồng bộ lại. Mở Cài đặt → Tài khoản.',
+      'signed-out': 'Đã bị đăng xuất khỏi davish.app. Mở Cài đặt → Tài khoản.',
+      offline: 'Đã lâu không kết nối được davish.app; đồng bộ sẽ tự thử lại.',
+    },
     label: 'Menu chính',
     local: 'Máy này',
     localTitle: 'Đây là số liệu của máy này. Kết nối một server để xem số liệu của server đó.',

@@ -972,6 +972,13 @@ const es = {
     done: 'Hecho.',
   },
   menubar: {
+    sync: {
+      failing: 'La sincronización sigue fallando. Abre Ajustes → Cuenta.',
+      locked: 'La sincronización necesita desbloquearse de nuevo. Abre Ajustes → Cuenta.',
+      'signed-out': 'Se cerró la sesión de davish.app. Abre Ajustes → Cuenta.',
+      offline:
+        'Hace un rato que no se puede llegar a davish.app; la sincronización lo reintentará sola.',
+    },
     label: 'Menú principal',
     local: 'Este equipo',
     localTitle: 'Estos datos son de este equipo. Conecta un servidor para ver los suyos.',

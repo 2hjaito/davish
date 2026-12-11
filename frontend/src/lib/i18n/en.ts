@@ -947,6 +947,12 @@ const en = {
     done: 'Done.',
   },
   menubar: {
+    sync: {
+      failing: 'Sync keeps failing. Open Settings → Account.',
+      locked: 'Sync needs unlocking again. Open Settings → Account.',
+      'signed-out': 'Signed out of davish.app. Open Settings → Account.',
+      offline: 'davish.app has not been reachable for a while; sync tries again on its own.',
+    },
     label: 'Main menu',
     local: 'This computer',
     localTitle: 'These numbers are from this computer. Connect a server to see its own.',

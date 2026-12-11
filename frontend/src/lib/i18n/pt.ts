@@ -974,6 +974,12 @@ const pt = {
     done: 'Concluído.',
   },
   menubar: {
+    sync: {
+      failing: 'A sincronização continua falhando. Abra Ajustes → Conta.',
+      locked: 'A sincronização precisa ser desbloqueada de novo. Abra Ajustes → Conta.',
+      'signed-out': 'Você saiu do davish.app. Abra Ajustes → Conta.',
+      offline: 'O davish.app está inacessível há um tempo; a sincronização tenta de novo sozinha.',
+    },
     label: 'Menu principal',
     local: 'Este computador',
     localTitle: 'Estes números são deste computador. Conecte um servidor para ver os dele.',

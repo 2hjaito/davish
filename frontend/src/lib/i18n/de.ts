@@ -983,6 +983,13 @@ const de = {
     done: 'Fertig.',
   },
   menubar: {
+    sync: {
+      failing: 'Die Synchronisierung schlägt wiederholt fehl. Öffne Einstellungen → Konto.',
+      locked: 'Die Synchronisierung muss erneut entsperrt werden. Öffne Einstellungen → Konto.',
+      'signed-out': 'Von davish.app abgemeldet. Öffne Einstellungen → Konto.',
+      offline:
+        'davish.app ist seit einer Weile nicht erreichbar; die Synchronisierung versucht es selbst erneut.',
+    },
     label: 'Hauptmenü',
     local: 'Dieser Computer',
     localTitle:

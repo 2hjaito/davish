@@ -912,6 +912,12 @@ const zh = {
     done: '完成。',
   },
   menubar: {
+    sync: {
+      failing: '同步一直失败。打开 设置 → 账户。',
+      locked: '需要重新解锁同步。打开 设置 → 账户。',
+      'signed-out': '已退出 davish.app。打开 设置 → 账户。',
+      offline: '已有一段时间无法连接 davish.app；同步会自动重试。',
+    },
     label: '主菜单',
     local: '本机',
     localTitle: '这些是本机的数据。连接服务器即可查看该服务器的数据。',

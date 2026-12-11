@@ -985,6 +985,13 @@ const fr = {
     done: 'Terminé.',
   },
   menubar: {
+    sync: {
+      failing: 'La synchronisation échoue encore. Ouvrez Réglages → Compte.',
+      locked: 'La synchronisation doit être déverrouillée à nouveau. Ouvrez Réglages → Compte.',
+      'signed-out': 'Déconnecté de davish.app. Ouvrez Réglages → Compte.',
+      offline:
+        'davish.app est injoignable depuis un moment ; la synchronisation réessaie d’elle-même.',
+    },
     label: 'Menu principal',
     local: 'Cet ordinateur',
     localTitle:
