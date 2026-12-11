@@ -4,6 +4,9 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Security
+- **Built with Go 1.27.5**, which fixes excessive CPU use in Go's HTTP/2 code when a peer sends many trailers ([GO-2026-7052](https://pkg.go.dev/vuln/GO-2026-7052)); Davish's Browser proxy and port tunnels serve HTTP on this computer.
+
 ### Fixed
 - **The drag menu in Files hid the ZIP choice**: the box with the file name and the hint sat over the outer ring, so of Compress's ZIP, GZ and TAR the one straight below the menu could not be seen, and the hint ran past both edges of its box. The box now moves below the ring while the ring is open (#464), and the hint wraps inside it.
 
