@@ -153,7 +153,7 @@ var settingsFields = map[string]bool{
 	"editorWrap": true, "editorWhitespace": true, "editorLineNumbers": true, "editorIndent": true,
 	"editorFontSize": true, "editorBackup": true,
 	// Guards of the app: a record must not be able to switch them off.
-	"lockAfter": false, "sudoForgetAfter": false, "sudoPrompt": false, "autoUpdate": false, "gitAvatars": false,
+	"lockAfter": false, "sudoForgetAfter": false, "sudoPrompt": false, "autoUpdate": false, "gitAvatars": false, "accountOff": false,
 	// Follow this machine's hardware or start-up.
 	"terminalGpu": false, "startup": false, "reduceGlass": false, "reduceMotion": false,
 	"perfPreset": false, "perfLater": false, "perfBlur": false, "perfShadow": false, "perfOpaque": false,

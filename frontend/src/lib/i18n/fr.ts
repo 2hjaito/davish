@@ -985,6 +985,13 @@ const fr = {
     done: 'Terminé.',
   },
   menubar: {
+    sync: {
+      failing: 'La synchronisation échoue encore. Ouvrez Réglages → Compte.',
+      locked: 'La synchronisation doit être déverrouillée à nouveau. Ouvrez Réglages → Compte.',
+      'signed-out': 'Déconnecté de davish.app. Ouvrez Réglages → Compte.',
+      offline:
+        'davish.app est injoignable depuis un moment ; la synchronisation réessaie d’elle-même.',
+    },
     label: 'Menu principal',
     local: 'Cet ordinateur',
     localTitle:
@@ -2694,6 +2701,14 @@ const fr = {
       restoreNothing: 'Cette sauvegarde correspond déjà à cet ordinateur : rien à restaurer.',
       restoreApply: 'Restaurer',
       restored: 'Restauré.',
+      historyTitle: 'Copies remplacées par la synchronisation',
+      historyHint:
+        'Quand cet ordinateur et un autre ont modifié la même chose, la modification la plus récente a été gardée ; l’autre copie reste ici 30 jours.',
+      historyHere: 'la copie de cet ordinateur',
+      historyAccount: 'la copie du compte',
+      historyConfirm: (name: string) =>
+        `Remettre cette copie de ${name} sur cet ordinateur ? Elle remplace l’actuelle, et la synchronisation l’envoie à vos autres ordinateurs.`,
+      historyRestored: 'Restauré ; la synchronisation l’envoie.',
       errors: {
         changed: 'Le compte ou cet ordinateur a changé depuis l’aperçu. Voici le nouveau.',
         other_account: 'Confirmez d’abord la liaison avec ce compte.',
@@ -2967,6 +2982,9 @@ const fr = {
     gitAvatars: 'Photos des auteurs Git',
     gitAvatarsHint:
       'Charge les photos des auteurs de commits et de votre compte GitHub depuis GitHub et Gravatar, qui voient alors l’identifiant GitHub ou une empreinte de l’e-mail. Désactivé, Git affiche les initiales et Davish ne les contacte pas.',
+    accountFeatures: 'Compte davish.app',
+    accountFeaturesHint:
+      'Connexion, synchronisation et tout ce qui communique avec davish.app. Désactivé, les Réglages n’affichent plus la carte Compte et Davish ne contacte pas davish.app ; une connexion déjà faite reste dans le trousseau jusqu’à ce que vous le réactiviez ou vous déconnectiez.',
     lockAfters: { 0: 'Jamais', 5: '5 min', 15: '15 min', 30: '30 min', 60: '1 heure' },
     sudoPrompt: 'Saisir les mots de passe sudo dans Davish',
     sudoPromptHint:

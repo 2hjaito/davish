@@ -983,6 +983,13 @@ const de = {
     done: 'Fertig.',
   },
   menubar: {
+    sync: {
+      failing: 'Die Synchronisierung schlägt wiederholt fehl. Öffne Einstellungen → Konto.',
+      locked: 'Die Synchronisierung muss erneut entsperrt werden. Öffne Einstellungen → Konto.',
+      'signed-out': 'Von davish.app abgemeldet. Öffne Einstellungen → Konto.',
+      offline:
+        'davish.app ist seit einer Weile nicht erreichbar; die Synchronisierung versucht es selbst erneut.',
+    },
     label: 'Hauptmenü',
     local: 'Dieser Computer',
     localTitle:
@@ -2700,6 +2707,14 @@ const de = {
       restoreNothing: 'Diese Sicherung entspricht dem aktuellen Stand: nichts wiederherzustellen.',
       restoreApply: 'Wiederherstellen',
       restored: 'Wiederhergestellt.',
+      historyTitle: 'Von der Synchronisierung ersetzte Kopien',
+      historyHint:
+        'Wenn dieser und ein anderer Computer dasselbe geändert haben, blieb die spätere Änderung; die andere Kopie bleibt hier 30 Tage.',
+      historyHere: 'Kopie dieses Computers',
+      historyAccount: 'Kopie des Kontos',
+      historyConfirm: (name: string) =>
+        `Diese Kopie von ${name} auf diesem Computer wiederherstellen? Sie ersetzt die aktuelle, und die Synchronisierung schickt sie an deine anderen Computer.`,
+      historyRestored: 'Wiederhergestellt; die Synchronisierung schickt sie weiter.',
       errors: {
         changed:
           'Das Konto oder dieser Computer hat sich seit der Vorschau geändert. Hier ist die neue.',
@@ -2978,6 +2993,9 @@ const de = {
     gitAvatars: 'Bilder der Git-Autoren',
     gitAvatarsHint:
       'Lädt die Bilder der Commit-Autoren und deines GitHub-Kontos von GitHub und Gravatar, die dabei den GitHub-Namen oder einen Hash der E-Mail-Adresse sehen. Aus zeigt Git Initialen, und Davish kontaktiert sie nicht.',
+    accountFeatures: 'davish.app-Konto',
+    accountFeaturesHint:
+      'Anmeldung, Synchronisierung und alles andere, was mit davish.app spricht. Aus zeigt Einstellungen keine Konto-Karte und Davish kontaktiert davish.app nicht; eine bestehende Anmeldung bleibt im Schlüsselbund, bis du es wieder einschaltest oder dich abmeldest.',
     lockAfters: { 0: 'Nie', 5: '5 min', 15: '15 min', 30: '30 min', 60: '1 Stunde' },
     sudoPrompt: 'sudo-Passwörter in Davish eingeben',
     sudoPromptHint:

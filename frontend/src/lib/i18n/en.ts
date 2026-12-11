@@ -947,6 +947,12 @@ const en = {
     done: 'Done.',
   },
   menubar: {
+    sync: {
+      failing: 'Sync keeps failing. Open Settings → Account.',
+      locked: 'Sync needs unlocking again. Open Settings → Account.',
+      'signed-out': 'Signed out of davish.app. Open Settings → Account.',
+      offline: 'davish.app has not been reachable for a while; sync tries again on its own.',
+    },
     label: 'Main menu',
     local: 'This computer',
     localTitle: 'These numbers are from this computer. Connect a server to see its own.',
@@ -2617,6 +2623,14 @@ const en = {
       restoreNothing: 'This backup matches this computer now: nothing to restore.',
       restoreApply: 'Restore',
       restored: 'Restored.',
+      historyTitle: 'Copies sync replaced',
+      historyHint:
+        'When this computer and another changed the same thing, the later change was kept; the other copy is here for 30 days.',
+      historyHere: "this computer's copy",
+      historyAccount: "the account's copy",
+      historyConfirm: (name: string) =>
+        `Put this copy of ${name} back on this computer? It replaces the current one, and sync sends it to your other computers.`,
+      historyRestored: 'Restored; sync sends it on.',
       errors: {
         changed: 'The account or this computer changed since the preview. Here is the new one.',
         other_account: 'Confirm linking with this account first.',
@@ -2883,6 +2897,9 @@ const en = {
     gitAvatars: 'Git author pictures',
     gitAvatarsHint:
       'Loads the pictures of commit authors and of your GitHub account from GitHub and Gravatar, which then see the GitHub login or a hash of the email. Off, Git shows initials and Davish does not contact them.',
+    accountFeatures: 'davish.app account',
+    accountFeaturesHint:
+      'Sign-in, sync and anything else that talks to davish.app. Off, Settings shows no Account card and Davish does not contact davish.app; a sign-in already made stays in the keychain until you turn this on again or sign out.',
     lockAfters: { 0: 'Never', 5: '5 min', 15: '15 min', 30: '30 min', 60: '1 hour' },
     sudoPrompt: 'Type sudo passwords in Davish',
     sudoPromptHint:

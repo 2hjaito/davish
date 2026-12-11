@@ -5,6 +5,8 @@
   // written; the backend refuses a merge whose preview moved (fingerprint).
   import { toUserError } from '../../lib/api/errors'
   import {
+    syncHistory,
+    syncHistoryRestore,
     syncLinkCancel,
     syncLinkMerge,
     syncLinkPreview,
@@ -12,6 +14,7 @@
     syncLinkState,
     syncRestore,
     syncRestorePlan,
+    type HistoryItem,
     type LinkAnswer,
     type LinkEntry,
     type LinkPreview,
@@ -69,6 +72,30 @@
   async function refresh() {
     const a = await call(syncLinkState)
     if (a?.state) linkState = a.state
+    if (a?.state?.linked) history = await syncHistory().catch(() => [])
+  }
+
+  // Copies that lost a conflict here (spec 8.4). Restoring one replaces the
+  // current item on this computer, so the row asks first and says so.
+  let history = $state.raw<HistoryItem[]>([])
+  let confirming = $state('')
+  const key = (h: HistoryItem) => h.id + '|' + h.lostAt
+
+  async function restoreCopy(h: HistoryItem) {
+    busy = true
+    error = ''
+    try {
+      await flushPersist()
+      await syncHistoryRestore(h.id, h.lostAt)
+      await servers.reload()
+      await settings.reload()
+      confirming = ''
+      note = l.historyRestored
+    } catch (e) {
+      error = toUserError(e).message
+    } finally {
+      busy = false
+    }
   }
 
   async function showPreview() {
@@ -330,6 +357,47 @@
             <button class="btn" onclick={() => void relaunch()}>{l.restartNow}</button>
           </div>
         {/if}
+      </div>
+    {/if}
+    {#if linkState.linked && history.length > 0}
+      <div class="row column">
+        <strong class="sub">{l.historyTitle}</strong>
+        <small>{l.historyHint}</small>
+        <ul class="backups">
+          {#each history.slice(0, 20) as h (key(h))}
+            <li>
+              <span>
+                {l.types[h.type] ?? h.type}: {h.name}
+                <small>
+                  ({h.side === 'account' ? l.historyAccount : l.historyHere}, {when(
+                    h.lostAt.replace(/[-:]/g, ''),
+                  )})
+                </small>
+              </span>
+              {#if confirming === key(h)}
+                <span class="actions">
+                  <button class="btn" disabled={busy} onclick={() => (confirming = '')}>
+                    {t.common.cancel}
+                  </button>
+                  <button
+                    class="btn btn-primary"
+                    disabled={busy}
+                    onclick={() => void restoreCopy(h)}
+                  >
+                    {l.restoreApply}
+                  </button>
+                </span>
+              {:else}
+                <button class="btn" disabled={busy} onclick={() => (confirming = key(h))}>
+                  {l.restore}
+                </button>
+              {/if}
+            </li>
+            {#if confirming === key(h)}
+              <li><small class="warn">{l.historyConfirm(h.name)}</small></li>
+            {/if}
+          {/each}
+        </ul>
       </div>
     {/if}
     {#if linkState.backups.length > 0}

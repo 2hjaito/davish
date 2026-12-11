@@ -972,6 +972,13 @@ const es = {
     done: 'Hecho.',
   },
   menubar: {
+    sync: {
+      failing: 'La sincronización sigue fallando. Abre Ajustes → Cuenta.',
+      locked: 'La sincronización necesita desbloquearse de nuevo. Abre Ajustes → Cuenta.',
+      'signed-out': 'Se cerró la sesión de davish.app. Abre Ajustes → Cuenta.',
+      offline:
+        'Hace un rato que no se puede llegar a davish.app; la sincronización lo reintentará sola.',
+    },
     label: 'Menú principal',
     local: 'Este equipo',
     localTitle: 'Estos datos son de este equipo. Conecta un servidor para ver los suyos.',
@@ -2668,6 +2675,14 @@ const es = {
       restoreNothing: 'Esta copia coincide con el equipo ahora: nada que restaurar.',
       restoreApply: 'Restaurar',
       restored: 'Restaurado.',
+      historyTitle: 'Copias que la sincronización reemplazó',
+      historyHint:
+        'Cuando este equipo y otro cambiaron lo mismo, se conservó el cambio más reciente; la otra copia queda aquí 30 días.',
+      historyHere: 'la copia de este equipo',
+      historyAccount: 'la copia de la cuenta',
+      historyConfirm: (name: string) =>
+        `¿Devolver esta copia de ${name} a este equipo? Reemplaza la actual y la sincronización la envía a tus otros equipos.`,
+      historyRestored: 'Restaurado; la sincronización lo enviará.',
       errors: {
         changed: 'La cuenta o este equipo cambiaron desde la vista previa. Aquí está la nueva.',
         other_account: 'Confirma primero el vínculo con esta cuenta.',
@@ -2943,6 +2958,9 @@ const es = {
     gitAvatars: 'Fotos de los autores en Git',
     gitAvatarsHint:
       'Carga las fotos de los autores de commits y de tu cuenta de GitHub desde GitHub y Gravatar, que ven el usuario de GitHub o un hash del correo. Desactivado, Git muestra iniciales y Davish no se conecta a ellos.',
+    accountFeatures: 'Cuenta de davish.app',
+    accountFeaturesHint:
+      'Inicio de sesión, sincronización y todo lo demás que habla con davish.app. Desactivado, Ajustes no muestra la tarjeta de Cuenta y Davish no contacta con davish.app; una sesión ya iniciada sigue en el llavero hasta que lo actives de nuevo o cierres la sesión.',
     lockAfters: { 0: 'Nunca', 5: '5 min', 15: '15 min', 30: '30 min', 60: '1 hora' },
     sudoPrompt: 'Escribir contraseñas de sudo en Davish',
     sudoPromptHint:

@@ -951,6 +951,12 @@ const ko = {
     done: '완료했습니다.',
   },
   menubar: {
+    sync: {
+      failing: '동기화가 계속 실패합니다. 설정 → 계정을 여세요.',
+      locked: '동기화 잠금을 다시 해제해야 합니다. 설정 → 계정을 여세요.',
+      'signed-out': 'davish.app에서 로그아웃되었습니다. 설정 → 계정을 여세요.',
+      offline: '한동안 davish.app에 연결할 수 없습니다. 동기화가 알아서 다시 시도합니다.',
+    },
     label: '기본 메뉴',
     local: '이 컴퓨터',
     localTitle: '이 컴퓨터의 수치입니다. 서버에 연결하면 그 서버의 수치가 표시됩니다.',
@@ -2616,6 +2622,14 @@ const ko = {
       restoreNothing: '이 백업은 현재 컴퓨터와 같습니다. 복원할 것이 없습니다.',
       restoreApply: '복원',
       restored: '복원했습니다.',
+      historyTitle: '동기화로 교체된 사본',
+      historyHint:
+        '이 컴퓨터와 다른 컴퓨터가 같은 항목을 바꿨을 때 나중 변경이 유지되었습니다. 다른 사본은 30일 동안 여기에 남습니다.',
+      historyHere: '이 컴퓨터의 사본',
+      historyAccount: '계정의 사본',
+      historyConfirm: (name: string) =>
+        `${name}의 이 사본을 이 컴퓨터로 되돌릴까요? 현재 것을 대체하고, 동기화가 다른 컴퓨터로 보냅니다.`,
+      historyRestored: '복원했습니다. 동기화가 전송합니다.',
       errors: {
         changed: '미리 보기 이후 계정이나 이 컴퓨터가 바뀌었습니다. 새 미리 보기입니다.',
         other_account: '먼저 이 계정과의 연결을 확인하세요.',
@@ -2878,6 +2892,9 @@ const ko = {
     gitAvatars: 'Git 작성자 사진',
     gitAvatarsHint:
       '커밋 작성자와 내 GitHub 계정의 사진을 GitHub와 Gravatar에서 불러옵니다. 이때 GitHub 계정 이름이나 이메일의 해시가 전달됩니다. 끄면 Git은 이니셜만 표시하고 Davish는 이들에 연결하지 않습니다.',
+    accountFeatures: 'davish.app 계정',
+    accountFeaturesHint:
+      '로그인, 동기화 등 davish.app과 통신하는 모든 기능입니다. 끄면 설정에 계정 카드가 보이지 않고 Davish가 davish.app에 연결하지 않습니다. 이미 한 로그인은 다시 켜거나 로그아웃할 때까지 키체인에 남습니다.',
     lockAfters: { 0: '안 함', 5: '5분', 15: '15분', 30: '30분', 60: '1시간' },
     sudoPrompt: 'Davish에서 sudo 비밀번호 입력',
     sudoPromptHint:

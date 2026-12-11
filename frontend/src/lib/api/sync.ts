@@ -249,3 +249,31 @@ export const syncEngineStatus = (): Promise<EngineStatus> =>
 export function onSyncEngine(handler: (s: EngineStatus) => void): () => void {
   return hasRuntime ? EventsOn('sync:engine', handler) : () => {}
 }
+
+/** Whether this build and run offer account features at all (the beta, and
+ * not taken out by DAVISH_NO_ACCOUNT or the build); environment only. */
+export const syncAvailable = (): Promise<boolean> =>
+  hasRuntime ? App.SyncAvailable() : Promise.resolve(false)
+
+/** Stops the engine, as when the account features are turned off. */
+export const syncStop = (): Promise<void> => (hasRuntime ? App.SyncStop() : Promise.resolve())
+
+/** A copy that lost a sync conflict on this computer; names and times only. */
+export interface HistoryItem {
+  id: string
+  type: LinkEntryType
+  localId: string
+  name: string
+  /** Where the losing copy came from. */
+  side: 'here' | 'account'
+  updatedAt: string
+  lostAt: string
+}
+
+/** The copies sync replaced on this computer, newest first. */
+export const syncHistory = (): Promise<HistoryItem[]> =>
+  hasRuntime ? (App.SyncHistory() as Promise<HistoryItem[]>) : Promise.resolve([])
+
+/** Puts a kept copy back on this computer; sync sends it on as a new edit. */
+export const syncHistoryRestore = (id: string, lostAt: string): Promise<void> =>
+  App.SyncHistoryRestore(id, lostAt)

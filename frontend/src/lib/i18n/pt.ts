@@ -974,6 +974,12 @@ const pt = {
     done: 'Concluído.',
   },
   menubar: {
+    sync: {
+      failing: 'A sincronização continua falhando. Abra Ajustes → Conta.',
+      locked: 'A sincronização precisa ser desbloqueada de novo. Abra Ajustes → Conta.',
+      'signed-out': 'Você saiu do davish.app. Abra Ajustes → Conta.',
+      offline: 'O davish.app está inacessível há um tempo; a sincronização tenta de novo sozinha.',
+    },
     label: 'Menu principal',
     local: 'Este computador',
     localTitle: 'Estes números são deste computador. Conecte um servidor para ver os dele.',
@@ -2673,6 +2679,14 @@ const pt = {
       restoreNothing: 'Este backup coincide com o computador agora: nada a restaurar.',
       restoreApply: 'Restaurar',
       restored: 'Restaurado.',
+      historyTitle: 'Cópias que a sincronização substituiu',
+      historyHint:
+        'Quando este computador e outro mudaram a mesma coisa, ficou a mudança mais recente; a outra cópia fica aqui por 30 dias.',
+      historyHere: 'a cópia deste computador',
+      historyAccount: 'a cópia da conta',
+      historyConfirm: (name: string) =>
+        `Devolver esta cópia de ${name} a este computador? Ela substitui a atual, e a sincronização a envia para seus outros computadores.`,
+      historyRestored: 'Restaurado; a sincronização envia.',
       errors: {
         changed: 'A conta ou este computador mudou desde a prévia. Aqui está a nova.',
         other_account: 'Confirme primeiro o vínculo com esta conta.',
@@ -2947,6 +2961,9 @@ const pt = {
     gitAvatars: 'Fotos dos autores no Git',
     gitAvatarsHint:
       'Carrega as fotos dos autores de commits e da sua conta do GitHub a partir do GitHub e do Gravatar, que então veem o login do GitHub ou um hash do e-mail. Desligado, o Git mostra iniciais e o Davish não se conecta a eles.',
+    accountFeatures: 'Conta do davish.app',
+    accountFeaturesHint:
+      'Login, sincronização e tudo o mais que fala com o davish.app. Desligado, os Ajustes não mostram o cartão da Conta e o Davish não contata o davish.app; um login já feito fica no chaveiro até você ligar de novo ou sair.',
     lockAfters: { 0: 'Nunca', 5: '5 min', 15: '15 min', 30: '30 min', 60: '1 hora' },
     sudoPrompt: 'Digitar senhas do sudo no Davish',
     sudoPromptHint:

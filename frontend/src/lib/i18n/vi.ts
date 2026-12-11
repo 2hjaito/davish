@@ -933,6 +933,12 @@ const vi = {
     done: 'Xong.',
   },
   menubar: {
+    sync: {
+      failing: 'Đồng bộ liên tục lỗi. Mở Cài đặt → Tài khoản.',
+      locked: 'Cần mở khoá đồng bộ lại. Mở Cài đặt → Tài khoản.',
+      'signed-out': 'Đã bị đăng xuất khỏi davish.app. Mở Cài đặt → Tài khoản.',
+      offline: 'Đã lâu không kết nối được davish.app; đồng bộ sẽ tự thử lại.',
+    },
     label: 'Menu chính',
     local: 'Máy này',
     localTitle: 'Đây là số liệu của máy này. Kết nối một server để xem số liệu của server đó.',
@@ -2598,6 +2604,14 @@ const vi = {
       restoreNothing: 'Bản sao lưu này đã khớp với máy hiện tại: không có gì để khôi phục.',
       restoreApply: 'Khôi phục',
       restored: 'Đã khôi phục.',
+      historyTitle: 'Bản bị thay khi đồng bộ',
+      historyHint:
+        'Khi máy này và một máy khác cùng sửa một thứ, bản sửa sau được giữ; bản còn lại nằm ở đây 30 ngày.',
+      historyHere: 'bản của máy này',
+      historyAccount: 'bản của tài khoản',
+      historyConfirm: (name: string) =>
+        `Đưa bản này của ${name} trở lại máy này? Nó thay cho bản hiện tại, và đồng bộ sẽ gửi nó tới các máy khác của bạn.`,
+      historyRestored: 'Đã khôi phục; đồng bộ sẽ gửi đi.',
       errors: {
         changed:
           'Tài khoản hoặc máy này đã thay đổi kể từ lúc xem trước. Đây là bản xem trước mới.',
@@ -2861,6 +2875,9 @@ const vi = {
     gitAvatars: 'Ảnh tác giả trong Git',
     gitAvatarsHint:
       'Tải ảnh của tác giả commit và tài khoản GitHub của bạn từ GitHub và Gravatar; hai nơi này sẽ thấy tên tài khoản GitHub hoặc mã băm của email. Tắt thì Git chỉ hiện chữ viết tắt và Davish không kết nối tới đó.',
+    accountFeatures: 'Tài khoản davish.app',
+    accountFeaturesHint:
+      'Đăng nhập, đồng bộ và mọi thứ khác liên lạc với davish.app. Tắt thì Cài đặt không còn thẻ Tài khoản và Davish không liên lạc với davish.app; phiên đăng nhập đã có vẫn nằm trong keychain cho tới khi bạn bật lại hoặc đăng xuất.',
     lockAfters: { 0: 'Không', 5: '5 phút', 15: '15 phút', 30: '30 phút', 60: '1 giờ' },
     sudoPrompt: 'Nhập mật khẩu sudo trong Davish',
     sudoPromptHint:

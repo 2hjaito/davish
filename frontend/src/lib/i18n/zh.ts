@@ -912,6 +912,12 @@ const zh = {
     done: '完成。',
   },
   menubar: {
+    sync: {
+      failing: '同步一直失败。打开 设置 → 账户。',
+      locked: '需要重新解锁同步。打开 设置 → 账户。',
+      'signed-out': '已退出 davish.app。打开 设置 → 账户。',
+      offline: '已有一段时间无法连接 davish.app；同步会自动重试。',
+    },
     label: '主菜单',
     local: '本机',
     localTitle: '这些是本机的数据。连接服务器即可查看该服务器的数据。',
@@ -2521,6 +2527,14 @@ const zh = {
       restoreNothing: '这个备份与这台电脑当前一致：没有可恢复的内容。',
       restoreApply: '恢复',
       restored: '已恢复。',
+      historyTitle: '同步替换掉的副本',
+      historyHint:
+        '当这台电脑和另一台修改了同一项内容时，保留较晚的修改；另一份副本在这里保留 30 天。',
+      historyHere: '这台电脑的副本',
+      historyAccount: '账户的副本',
+      historyConfirm: (name: string) =>
+        `要把 ${name} 的这份副本放回这台电脑吗？它会替换当前的版本，同步会把它发送到你的其他电脑。`,
+      historyRestored: '已恢复；同步会把它发送出去。',
       errors: {
         changed: '自预览以来账户或这台电脑发生了变化。这是新的预览。',
         other_account: '请先确认与这个账户关联。',
@@ -2765,6 +2779,9 @@ const zh = {
     gitAvatars: 'Git 作者头像',
     gitAvatarsHint:
       '从 GitHub 和 Gravatar 加载提交作者和你的 GitHub 账户的头像，它们会因此看到 GitHub 用户名或邮箱的哈希值。关闭时 Git 只显示姓名缩写，Davish 不会连接它们。',
+    accountFeatures: 'davish.app 账户',
+    accountFeaturesHint:
+      '登录、同步以及其他所有与 davish.app 通信的功能。关闭后，设置中不再显示“账户”卡片，Davish 也不会联系 davish.app；已有的登录会保留在钥匙串中，直到你重新打开或退出登录。',
     lockAfters: { 0: '从不', 5: '5 分钟', 15: '15 分钟', 30: '30 分钟', 60: '1 小时' },
     sudoPrompt: '在 Davish 中输入 sudo 密码',
     sudoPromptHint:
