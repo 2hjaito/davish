@@ -129,12 +129,12 @@ func (r tokenRemote) Push(ctx context.Context, in api.Push) ([]api.PushResult, e
 	return r.c.Push(ctx, r.token, in)
 }
 
-// account is one account on a fake API; join signs a new computer in.
+// account is one account; join signs a new computer in. srv is set for the
+// fake API, nil against a real one.
 type account struct {
-	srv      *fakeapi.Server
-	userID   string
-	keys     vault.Keys
-	enrolled bool
+	srv    *fakeapi.Server
+	keys   vault.Keys
+	signIn func(t *testing.T, name string) (remote link.Remote, user, device string)
 }
 
 func newAccount(t *testing.T) *account {
@@ -145,7 +145,32 @@ func newAccount(t *testing.T) *account {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return &account{srv: srv, userID: srv.AddUser("a@example.com"), keys: keys}
+	userID := srv.AddUser("a@example.com")
+	enrolled := false
+	return &account{srv: srv, keys: keys, signIn: func(t *testing.T, name string) (link.Remote, string, string) {
+		t.Helper()
+		ctx := context.Background()
+		c, err := api.New(srv.URL, api.Options{UserAgent: "Davish/test"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		code, err := c.DeviceCode(ctx, api.DeviceInfo{Name: name, OS: "darwin", AppVersion: "1.17.0"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := srv.Approve(code.UserCode, userID); err != nil {
+			t.Fatal(err)
+		}
+		tok, err := c.DeviceToken(ctx, code.DeviceCode)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !enrolled {
+			putEnvelopes(t, c, tok.AccessToken)
+			enrolled = true
+		}
+		return tokenRemote{c, tok.AccessToken}, tok.User.ID, tok.DeviceID
+	}}
 }
 
 func randomBytes(n int) []byte {
@@ -154,38 +179,25 @@ func randomBytes(n int) []byte {
 	return b
 }
 
+// putEnvelopes gives the account an epoch, as turning sync on does (S3).
+func putEnvelopes(t *testing.T, c *api.Client, token string) {
+	t.Helper()
+	pass := &api.Envelope{Kind: "passphrase", Epoch: 1, Nonce: randomBytes(api.NonceLen), Wrapped: randomBytes(80),
+		KDF: &api.KDF{Alg: "argon2id", Salt: randomBytes(16), T: 3, M: 65536, P: 4}}
+	rec := &api.Envelope{Kind: "recovery", Epoch: 1, Nonce: randomBytes(api.NonceLen), Wrapped: randomBytes(80)}
+	if _, err := c.PutKeys(context.Background(), token, api.PutKeys{Epoch: 1, Passphrase: pass, Recovery: rec}); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func (a *account) join(t *testing.T, name string) *computer {
 	t.Helper()
-	ctx := context.Background()
-	c, err := api.New(a.srv.URL, api.Options{UserAgent: "Davish/test"})
-	if err != nil {
-		t.Fatal(err)
-	}
-	code, err := c.DeviceCode(ctx, api.DeviceInfo{Name: name, OS: "darwin", AppVersion: "1.17.0"})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := a.srv.Approve(code.UserCode, a.userID); err != nil {
-		t.Fatal(err)
-	}
-	tok, err := c.DeviceToken(ctx, code.DeviceCode)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !a.enrolled {
-		pass := &api.Envelope{Kind: "passphrase", Epoch: 1, Nonce: randomBytes(api.NonceLen), Wrapped: randomBytes(80),
-			KDF: &api.KDF{Alg: "argon2id", Salt: randomBytes(16), T: 3, M: 65536, P: 4}}
-		rec := &api.Envelope{Kind: "recovery", Epoch: 1, Nonce: randomBytes(api.NonceLen), Wrapped: randomBytes(80)}
-		if _, err := c.PutKeys(ctx, tok.AccessToken, api.PutKeys{Epoch: 1, Passphrase: pass, Recovery: rec}); err != nil {
-			t.Fatal(err)
-		}
-		a.enrolled = true
-	}
+	remote, user, device := a.signIn(t, name)
 	dir := filepath.Join(t.TempDir(), "davish")
 	sec := store.NewSecrets(&memRing{m: map[string]string{}})
 	return &computer{
 		dir: dir, st: store.New(dir, sec), set: store.NewSettings(dir, discard), sec: sec,
-		remote: tokenRemote{c, tok.AccessToken}, user: tok.User.ID, device: tok.DeviceID, keys: a.keys,
+		remote: remote, user: user, device: device, keys: a.keys,
 	}
 }
 

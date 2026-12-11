@@ -12,6 +12,7 @@ import (
 	"davish/internal/store"
 	davsync "davish/internal/sync"
 	"davish/internal/sync/api"
+	"davish/internal/sync/engine"
 	"davish/internal/sync/link"
 )
 
@@ -81,6 +82,7 @@ func (a *App) SyncSignOut() error {
 	if err := a.lock.Check(); err != nil {
 		return err
 	}
+	a.syncer.Stop()
 	return a.sync.SignOut(a.ctx)
 }
 
@@ -126,7 +128,11 @@ func (a *App) SyncUnlock(passphrase, secretKey string) (SyncKeysResult, error) {
 	if err := a.lock.Check(); err != nil {
 		return SyncKeysResult{}, err
 	}
-	return a.keysResult(davsync.KeysUnlocked, nil, a.syncKeys.Unlock(a.ctx, passphrase, secretKey)), nil
+	err := a.syncKeys.Unlock(a.ctx, passphrase, secretKey)
+	if err == nil {
+		a.syncer.Restart()
+	}
+	return a.keysResult(davsync.KeysUnlocked, nil, err), nil
 }
 
 // SyncUnlockRecovery opens the account's keys with the recovery key.
@@ -134,7 +140,11 @@ func (a *App) SyncUnlockRecovery(recoveryKey string) (SyncKeysResult, error) {
 	if err := a.lock.Check(); err != nil {
 		return SyncKeysResult{}, err
 	}
-	return a.keysResult(davsync.KeysUnlocked, nil, a.syncKeys.UnlockWithRecovery(a.ctx, recoveryKey)), nil
+	err := a.syncKeys.UnlockWithRecovery(a.ctx, recoveryKey)
+	if err == nil {
+		a.syncer.Restart()
+	}
+	return a.keysResult(davsync.KeysUnlocked, nil, err), nil
 }
 
 // SyncSaveKit asks where to save the Emergency Kit and writes text there,
@@ -207,6 +217,9 @@ func (a *App) SyncLinkMerge(fingerprint string, joins map[string]bool, otherAcco
 		return SyncLinkAnswer{}, err
 	}
 	r, err := a.syncLink.Merge(a.ctx, fingerprint, joins, otherAccount)
+	if err == nil {
+		a.syncer.Restart()
+	}
 	return a.linkAnswer(SyncLinkAnswer{Result: &r}, err), nil
 }
 
@@ -216,6 +229,9 @@ func (a *App) SyncLinkResume() (SyncLinkAnswer, error) {
 		return SyncLinkAnswer{}, err
 	}
 	r, err := a.syncLink.Resume(a.ctx)
+	if err == nil {
+		a.syncer.Restart()
+	}
 	return a.linkAnswer(SyncLinkAnswer{Result: &r}, err), nil
 }
 
@@ -246,4 +262,30 @@ func (a *App) SyncRestore(stamp, fingerprint string) (SyncLinkAnswer, error) {
 	}
 	p, err := a.syncLink.Restore(a.ctx, stamp, fingerprint)
 	return a.linkAnswer(SyncLinkAnswer{Restore: &p}, err), nil
+}
+
+// SyncStart starts the background engine if this computer can sync. The
+// frontend calls it once the app is unlocked and the window drawn, so sync
+// is never on the start-up path (spec 8.6).
+func (a *App) SyncStart() error {
+	if err := a.lock.Check(); err != nil {
+		return err
+	}
+	a.syncer.Start(a.ctx)
+	return nil
+}
+
+// SyncWake asks the engine for a pull now, as when the window gets focus.
+// It does nothing while Davish is locked or sync is not running.
+func (a *App) SyncWake() {
+	if a.lock.Check() != nil {
+		return
+	}
+	a.syncer.Wake()
+}
+
+// SyncEngineStatus is the engine's state for the menu bar. It reads memory
+// only.
+func (a *App) SyncEngineStatus() engine.Status {
+	return a.syncer.Status()
 }

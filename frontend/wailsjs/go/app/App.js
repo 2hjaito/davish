@@ -950,6 +950,10 @@ export function SyncCancelSignIn() {
   return window['go']['app']['App']['SyncCancelSignIn']();
 }
 
+export function SyncEngineStatus() {
+  return window['go']['app']['App']['SyncEngineStatus']();
+}
+
 export function SyncKeysStatus() {
   return window['go']['app']['App']['SyncKeysStatus']();
 }
@@ -1002,6 +1006,10 @@ export function SyncSignOut() {
   return window['go']['app']['App']['SyncSignOut']();
 }
 
+export function SyncStart() {
+  return window['go']['app']['App']['SyncStart']();
+}
+
 export function SyncStatus() {
   return window['go']['app']['App']['SyncStatus']();
 }
@@ -1012,6 +1020,10 @@ export function SyncUnlock(arg1, arg2) {
 
 export function SyncUnlockRecovery(arg1) {
   return window['go']['app']['App']['SyncUnlockRecovery'](arg1);
+}
+
+export function SyncWake() {
+  return window['go']['app']['App']['SyncWake']();
 }
 
 export function TabbyConfigPath() {

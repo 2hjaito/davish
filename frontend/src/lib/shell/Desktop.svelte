@@ -166,13 +166,14 @@
     return transfers.init(notify, notify)
   })
 
-  // A davish.app link that did not finish says so once, after the unlock;
-  // the check reads one local file and loads apart from the first bundle.
+  // Sync starts after the unlock, never at start: an unfinished davish.app
+  // link says so, then the engine runs if this computer can sync. It loads
+  // apart from the first bundle.
   let linkChecked = false
   $effect(() => {
     if (linkChecked || isDemo || appLock.state.locked) return
     linkChecked = true
-    setTimeout(() => void import('./linkResume').then((m) => m.checkUnfinishedLink()), 2000)
+    setTimeout(() => void import('./linkResume').then((m) => m.startSync()), 2000)
   })
 
   $effect(() => audit.init())
