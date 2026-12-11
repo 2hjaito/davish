@@ -4,6 +4,9 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ## [Unreleased]
 
+### Bảo mật
+- **Build bằng Go 1.27.5**, bản sửa lỗi tốn CPU quá mức trong phần HTTP/2 của Go khi bên kia gửi nhiều trailer ([GO-2026-7052](https://pkg.go.dev/vuln/GO-2026-7052)); proxy của Browser và tunnel cổng của Davish có phục vụ HTTP trên máy này.
+
 ### Sửa
 - **Menu kéo thả trong Files che mất lựa chọn ZIP**: ô hiện tên file và gợi ý nằm đè lên vòng ngoài, nên trong ba lựa chọn ZIP, GZ và TAR của Nén, lựa chọn nằm ngay dưới menu bị che mất, và dòng gợi ý tràn ra hai bên ô. Giờ ô dời xuống dưới vòng ngoài khi vòng ngoài mở ra (#464), và dòng gợi ý tự xuống dòng bên trong ô.
 
