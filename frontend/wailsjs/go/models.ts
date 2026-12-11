@@ -2096,6 +2096,27 @@ export namespace docker {
 
 }
 
+export namespace engine {
+	
+	export class Status {
+	    state: string;
+	    lastSync?: string;
+	    failures?: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new Status(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.state = source["state"];
+	        this.lastSync = source["lastSync"];
+	        this.failures = source["failures"];
+	    }
+	}
+
+}
+
 export namespace fleet {
 	
 	export class Check {

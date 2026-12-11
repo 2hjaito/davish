@@ -1,13 +1,30 @@
+// Sync after the unlock (spec 8.6): Desktop imports this after start-up,
+// once the app is unlocked, so nothing of sync is on the start-up path (R4).
+//
 // A link of this computer with a davish.app account that did not finish (a
-// crash, a lost connection) says so once the app is unlocked, with a button
-// to Settings → Account, which offers to go on or cancel (sync S5, spec
-// 3.2). The check reads link_state.json only: no network, no keychain, so it
-// costs nothing at start (R4). Desktop imports this after start-up.
-import { syncLinkState } from '../api/sync'
+// crash, a lost connection) says so, with a button to Settings → Account,
+// which offers to go on or cancel (sync S5, spec 3.2); that check reads
+// link_state.json only. Then the background engine starts if this computer
+// can sync, and the window's focus asks it for a pull (S6).
+import { syncLinkState, syncStart, syncWake } from '../api/sync'
 import { t } from '../i18n'
 import { notifications } from '../stores/notifications.svelte'
 import { ui } from '../stores/ui.svelte'
 import { openApp } from './menuModel.svelte'
+
+let focusHooked = false
+
+/** Starts sync after the unlock: the unfinished-link notice, then the engine. */
+export async function startSync(): Promise<void> {
+  await checkUnfinishedLink()
+  void syncStart().catch(() => {
+    // Locked again before it ran: the next unlock starts it.
+  })
+  if (!focusHooked) {
+    focusHooked = true
+    window.addEventListener('focus', () => void syncWake().catch(() => {}))
+  }
+}
 
 export async function checkUnfinishedLink(): Promise<void> {
   let email: string

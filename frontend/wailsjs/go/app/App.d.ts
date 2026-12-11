@@ -29,6 +29,7 @@ import {sshconfig} from '../models';
 import {security} from '../models';
 import {svc} from '../models';
 import {shortcut} from '../models';
+import {engine} from '../models';
 import {sync} from '../models';
 import {transfer} from '../models';
 import {update} from '../models';
@@ -507,6 +508,8 @@ export function SudoState(arg1:string):Promise<string>;
 
 export function SyncCancelSignIn():Promise<void>;
 
+export function SyncEngineStatus():Promise<engine.Status>;
+
 export function SyncKeysStatus():Promise<app.SyncKeysResult>;
 
 export function SyncLinkCancel():Promise<app.SyncLinkAnswer>;
@@ -533,11 +536,15 @@ export function SyncSignIn():Promise<sync.Status>;
 
 export function SyncSignOut():Promise<void>;
 
+export function SyncStart():Promise<void>;
+
 export function SyncStatus():Promise<sync.Status>;
 
 export function SyncUnlock(arg1:string,arg2:string):Promise<app.SyncKeysResult>;
 
 export function SyncUnlockRecovery(arg1:string):Promise<app.SyncKeysResult>;
+
+export function SyncWake():Promise<void>;
 
 export function TabbyConfigPath():Promise<string>;
 

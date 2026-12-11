@@ -43,6 +43,7 @@ import (
 	"davish/internal/sudo"
 	"davish/internal/svc"
 	davsync "davish/internal/sync"
+	"davish/internal/sync/engine"
 	"davish/internal/sysmon"
 	"davish/internal/term"
 	"davish/internal/transfer"
@@ -97,6 +98,8 @@ type App struct {
 	syncKeys *davsync.Keys
 	// syncLink links this computer with the account the first time.
 	syncLink *davsync.Linking
+	// syncer runs the background engine once this computer can sync.
+	syncer *davsync.Syncer
 	// logFile is the app log, nil when it could not be opened.
 	logFile *applog.Writer
 	log     *slog.Logger
@@ -214,6 +217,10 @@ func New(version string) (*App, error) {
 		Auth: a.sync, Keys: a.syncKeys, Dir: dir,
 		Store: a.store, Settings: a.settings, Secrets: a.secrets, Log: log,
 	})
+	a.syncer = davsync.NewSyncer(davsync.SyncerConfig{
+		Auth: a.sync, Keys: a.syncKeys, Dir: dir, Store: a.store, Settings: a.settings, Log: log,
+		Emit: func(s engine.Status) { emitter{a}.Emit("sync:engine", s) },
+	})
 	return a, nil
 }
 
@@ -226,6 +233,7 @@ func (a *App) Startup(ctx context.Context) {
 
 // Shutdown is called by Wails before the process exits.
 func (a *App) Shutdown(_ context.Context) {
+	a.syncer.Stop()
 	a.sync.Close()
 	a.lock.Close()
 	a.sysmon.Close()
