@@ -4,6 +4,9 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Security
+- **Built with Go 1.27.5**, which fixes excessive CPU use in Go's HTTP/2 code when a peer sends many trailers ([GO-2026-7052](https://pkg.go.dev/vuln/GO-2026-7052)); Davish's Browser proxy and port tunnels serve HTTP on this computer.
+
 ### Added
 - **Import passwords from a Voltius export** (#459): the Voltius tab of the import dialog has an **Import passwords too** box, off by default. Ticked, the servers that log in with a password bring their password from the export (the connection's own, or its identity's), and each one goes straight into that server's entry in the system keychain, never into a file or a log. The list marks which servers get one. Only servers the import adds get a password; servers you already have are left as they are. Changing the box reads the file again, so an encrypted export asks for its passphrase again.
 

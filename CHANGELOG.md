@@ -4,6 +4,9 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ## [Unreleased]
 
+### Bảo mật
+- **Build bằng Go 1.27.5**, bản sửa lỗi tốn CPU quá mức trong phần HTTP/2 của Go khi bên kia gửi nhiều trailer ([GO-2026-7052](https://pkg.go.dev/vuln/GO-2026-7052)); proxy của Browser và tunnel cổng của Davish có phục vụ HTTP trên máy này.
+
 ### Thêm
 - **Nhập mật khẩu từ file xuất Voltius** (#459): tab Voltius của hộp nhập có ô **Nhập cả mật khẩu**, mặc định tắt. Khi bật, các server đăng nhập bằng mật khẩu mang theo mật khẩu từ file xuất (của chính kết nối, hoặc của identity nó dùng), và mỗi mật khẩu đi thẳng vào mục của server đó trong keychain hệ thống, không bao giờ vào file hay log. Danh sách đánh dấu server nào nhận mật khẩu. Chỉ server do lần nhập này thêm vào mới nhận mật khẩu; server đã có giữ nguyên. Đổi ô này sẽ đọc lại file, nên file mã hóa sẽ hỏi lại passphrase.
 
