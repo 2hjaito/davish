@@ -532,6 +532,8 @@ export function SyncLinkResume():Promise<app.SyncLinkAnswer>;
 
 export function SyncLinkState():Promise<app.SyncLinkAnswer>;
 
+export function SyncOutbox():Promise<engine.Outbox>;
+
 export function SyncRefresh():Promise<sync.Status>;
 
 export function SyncRestore(arg1:string,arg2:string):Promise<app.SyncLinkAnswer>;

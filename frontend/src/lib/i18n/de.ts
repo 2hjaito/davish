@@ -2658,7 +2658,7 @@ const de = {
       start: 'Diesen Computer verknüpfen…',
       checking: 'Konto wird gelesen…',
       linkedTo: (email: string) => `Dieser Computer ist mit ${email} verknüpft.`,
-      linkedHint: 'Laufende Synchronisierung kommt in einem späteren Schritt der Beta.',
+      linkedHint: 'Dieser Computer synchronisiert im Hintergrund mit dem Konto.',
       unfinished: (email: string) => `Eine Verknüpfung mit ${email} wurde nicht abgeschlossen.`,
       unfinishedHint:
         'Fortsetzen, um sie abzuschließen, oder abbrechen: Was schon hier geschrieben wurde, bleibt, und die Sicherung wird behalten.',
@@ -2732,6 +2732,21 @@ const de = {
       deleteEverywhere: (n: number) => `${n} überall löschen`,
       heldDeleted: 'Gelöscht.',
       heldKept: 'Behalten; die Synchronisierung schickt sie zurück.',
+      outboxOpen: 'Zeigen, was gesendet wird…',
+      outboxTitle: 'Was die Synchronisierung sendet',
+      outboxHint:
+        'Das ist alles, was der Server bekommt: Datensatz-IDs, Versionen, Größen und Geheimtext, den er nicht lesen kann. Die letzte Spalte ist der Eintrag auf diesem Computer, zum Vergleichen; er wird nie gesendet. Jedes Senden verschlüsselt mit neuem Zufall, daher unterscheidet sich der kopierte Geheimtext vom gesendeten.',
+      outboxNext: (n: number) => `Nächster Stapel: ${n}`,
+      outboxNothing: 'Nichts wartet aufs Senden.',
+      outboxRecord: 'Datensatz',
+      outboxVersion: 'Version',
+      outboxSize: 'Größe',
+      outboxCiphertext: 'Geheimtext (Anfang)',
+      outboxPlain: 'Auf diesem Computer (nicht gesendet)',
+      outboxDeletion: 'Löschung',
+      outboxCopy: 'Stapel als JSON kopieren',
+      outboxCopied: 'Kopiert',
+      outboxLast: (when: string) => `Letzter vom Server angenommener Stapel, ${when}`,
       errors: {
         changed:
           'Das Konto oder dieser Computer hat sich seit der Vorschau geändert. Hier ist die neue.',

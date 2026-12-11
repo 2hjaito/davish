@@ -316,3 +316,30 @@ export const syncUndoDeletes = (ids: string[]): Promise<void> => App.SyncUndoDel
 export function onSyncDeleted(handler: (d: SyncDeletion[]) => void): () => void {
   return hasRuntime ? EventsOn('sync:deleted', handler) : () => {}
 }
+
+/** One record as the server receives it: no plaintext. */
+export interface SentItem {
+  id: string
+  baseVersion: number
+  version?: number
+  size: number
+  deleted?: boolean
+  /** The start of its base64. */
+  ciphertext: string
+  nonce: string
+}
+
+export interface OutboxItem extends SentItem {
+  /** This computer's plain item, to compare; never sent. */
+  plain: { type: LinkEntryType; name: string; data?: string }
+}
+
+export interface Outbox {
+  pending: OutboxItem[]
+  /** The next push body as JSON, whole, to copy. */
+  batch: string
+  last?: { opId: string; at: string; epoch: number; records: SentItem[] }
+}
+
+/** What sync sends next and sent last; it sends and writes nothing. */
+export const syncOutbox = (): Promise<Outbox> => App.SyncOutbox() as Promise<Outbox>

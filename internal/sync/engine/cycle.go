@@ -461,47 +461,7 @@ func (e *Engine) push(ctx context.Context, codec *records.Codec, st *State) (con
 	if err != nil {
 		return false, err
 	}
-	e.markDirty(st, here)
-	var ids []string
-	for id, l := range here {
-		if l.hash != st.Hashes[id] {
-			ids = append(ids, id)
-		}
-	}
-	sort.Strings(ids)
-	gone := outgoing(st, here)
-	var allowed, waiting []Deletion
-	for _, d := range gone {
-		if slices.Contains(st.Allowed, d.ID) {
-			allowed = append(allowed, d)
-		} else {
-			waiting = append(waiting, d)
-		}
-	}
-	if len(waiting) > 0 {
-		total := countTypes(here)
-		for _, d := range waiting {
-			total[d.Type]++
-		}
-		if tooMany(waiting, total) {
-			// Too much is gone from this computer at once: the person says
-			// whether the other computers lose it too.
-			if st.Held == nil {
-				st.Held = &Held{}
-			}
-			st.Held.Outgoing = waiting
-		} else {
-			allowed = append(allowed, waiting...)
-			if st.Held != nil {
-				st.Held.Outgoing = nil
-			}
-		}
-	} else if st.Held != nil {
-		st.Held.Outgoing = nil
-	}
-	if st.Held.Empty() {
-		st.Held = nil
-	}
+	ids, allowed := e.pushPlan(st, here)
 
 	var batch []api.PushItem
 	hashes := map[string]string{}
@@ -577,6 +537,21 @@ func (e *Engine) send(ctx context.Context, st *State) (conflict bool, err error)
 	if err != nil {
 		return false, err
 	}
+	sent := &SentBatch{OpID: pd.OpID, At: e.now().UTC().Format(time.RFC3339), Epoch: pd.Epoch}
+	versions := map[string]int64{}
+	for _, r := range results {
+		if r.Status == api.PushOK {
+			versions[r.ID] = r.Version
+		}
+	}
+	for _, it := range pd.Records {
+		if v, ok := versions[it.ID]; ok {
+			sent.Records = append(sent.Records, summarize(it, v))
+		}
+	}
+	if len(sent.Records) > 0 {
+		st.LastSent = sent
+	}
 	for _, r := range results {
 		if r.Status == api.PushOK {
 			st.Versions[r.ID] = r.Version
@@ -639,4 +614,52 @@ func (e *Engine) clamp(at string) string {
 		return limit.Format(time.RFC3339)
 	}
 	return at
+}
+
+// pushPlan is what the next push sends: the local items changed here, and
+// this computer's deletions that may go (under the limit, or confirmed).
+// Deletions over the limit are put in st.Held instead.
+func (e *Engine) pushPlan(st *State, here map[string]local) (ids []string, allowed []Deletion) {
+	e.markDirty(st, here)
+	for id, l := range here {
+		if l.hash != st.Hashes[id] {
+			ids = append(ids, id)
+		}
+	}
+	sort.Strings(ids)
+	gone := outgoing(st, here)
+	var waiting []Deletion
+	for _, d := range gone {
+		if slices.Contains(st.Allowed, d.ID) {
+			allowed = append(allowed, d)
+		} else {
+			waiting = append(waiting, d)
+		}
+	}
+	if len(waiting) > 0 {
+		total := countTypes(here)
+		for _, d := range waiting {
+			total[d.Type]++
+		}
+		if tooMany(waiting, total) {
+			// Too much is gone from this computer at once: the person says
+			// whether the other computers lose it too.
+			if st.Held == nil {
+				st.Held = &Held{}
+			}
+			st.Held.Outgoing = waiting
+		} else {
+			allowed = append(allowed, waiting...)
+			if st.Held != nil {
+				st.Held.Outgoing = nil
+			}
+		}
+	} else if st.Held != nil {
+		st.Held.Outgoing = nil
+	}
+	if st.Held.Empty() {
+		st.Held = nil
+	}
+
+	return ids, allowed
 }
