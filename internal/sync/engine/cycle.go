@@ -443,7 +443,7 @@ func (e *Engine) push(ctx context.Context, codec *records.Codec, st *State) (con
 	for _, id := range ids {
 		l := here[id]
 		it := l.it
-		it.UpdatedAt = e.localTime(id, l, st)
+		it.UpdatedAt = e.clamp(e.localTime(id, l, st))
 		it.DeviceID = e.cfg.Device
 		sealed, err := codec.Seal(it, st.Versions[id])
 		if err != nil {
@@ -500,4 +500,32 @@ func newOpID() (string, error) {
 	b[8] = b[8]&0x3f | 0x80
 	h := hex.EncodeToString(b)
 	return h[0:8] + "-" + h[8:12] + "-" + h[12:16] + "-" + h[16:20] + "-" + h[20:], nil
+}
+
+// clockSkew is how far ahead of the server's time an edit may claim to be
+// (spec 8.4), so a computer whose clock runs fast cannot win every conflict.
+const clockSkew = 5 * time.Minute
+
+// serverClock is a Remote that knows the server's time now.
+type serverClock interface {
+	ServerNow() (time.Time, bool)
+}
+
+// clamp keeps at no later than the server's time plus clockSkew, when the
+// Remote knows it.
+func (e *Engine) clamp(at string) string {
+	sc, ok := e.cfg.Remote.(serverClock)
+	if !ok {
+		return at
+	}
+	now, ok := sc.ServerNow()
+	if !ok {
+		return at
+	}
+	t, err := time.Parse(time.RFC3339, at)
+	limit := now.Add(clockSkew).UTC().Truncate(time.Second)
+	if err != nil || t.After(limit) {
+		return limit.Format(time.RFC3339)
+	}
+	return at
 }

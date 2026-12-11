@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	stdsync "sync"
 	"testing"
+	"time"
 
 	"davish/internal/store"
 	"davish/internal/sync/api"
@@ -124,6 +125,8 @@ type tokenRemote struct {
 func (r tokenRemote) Pull(ctx context.Context, cursor string) (api.PullPage, error) {
 	return r.c.Pull(ctx, r.token, cursor)
 }
+
+func (r tokenRemote) ServerNow() (time.Time, bool) { return r.c.ServerNow() }
 
 func (r tokenRemote) Push(ctx context.Context, in api.Push) ([]api.PushResult, error) {
 	return r.c.Push(ctx, r.token, in)

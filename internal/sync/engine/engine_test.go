@@ -351,3 +351,34 @@ func TestOfflineIsQuietAndBacksOff(t *testing.T) {
 		t.Fatalf("offline shows %+v, want the quiet offline state", s)
 	}
 }
+
+func TestAFastClockCannotWinForEver(t *testing.T) {
+	_, a, _ := twoLinked(t)
+	ea := a.engine(nil)
+	cycle(t, ea)
+	ea.cfg.Now = func() time.Time { return time.Now().Add(24 * time.Hour) }
+	a.setting(t, "theme", "dark")
+	cycle(t, ea)
+
+	codec, _ := a.codec()
+	defer codec.Close()
+	page, err := a.remote.Pull(context.Background(), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range page.Records {
+		o, err := codec.Open(r)
+		if err != nil || o.Type != records.TypeSetting || o.LocalID != "theme" {
+			continue
+		}
+		at, err := time.Parse(time.RFC3339, o.UpdatedAt)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if at.After(time.Now().Add(clockSkew + time.Minute)) {
+			t.Fatalf("a clock a day fast sent %s", o.UpdatedAt)
+		}
+		return
+	}
+	t.Fatal("the setting did not reach the account")
+}
