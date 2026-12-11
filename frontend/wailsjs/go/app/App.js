@@ -998,6 +998,10 @@ export function SyncLinkState() {
   return window['go']['app']['App']['SyncLinkState']();
 }
 
+export function SyncOutbox() {
+  return window['go']['app']['App']['SyncOutbox']();
+}
+
 export function SyncRefresh() {
   return window['go']['app']['App']['SyncRefresh']();
 }

@@ -2555,7 +2555,7 @@ const vi = {
       start: 'Liên kết máy này…',
       checking: 'Đang đọc tài khoản…',
       linkedTo: (email: string) => `Máy này đã liên kết với ${email}.`,
-      linkedHint: 'Đồng bộ liên tục sẽ có ở bước sau của bản beta.',
+      linkedHint: 'Máy này đang đồng bộ với tài khoản ở chế độ nền.',
       unfinished: (email: string) => `Việc liên kết với ${email} chưa xong.`,
       unfinishedHint:
         'Tiếp tục để hoàn tất, hoặc huỷ: những gì đã ghi trên máy này vẫn giữ, và bản sao lưu vẫn còn.',
@@ -2629,6 +2629,21 @@ const vi = {
       deleteEverywhere: (n: number) => `Xoá ${n} mục ở mọi máy`,
       heldDeleted: 'Đã xoá.',
       heldKept: 'Đã giữ lại; đồng bộ sẽ gửi chúng trở lại.',
+      outboxOpen: 'Xem dữ liệu sẽ gửi đi…',
+      outboxTitle: 'Đồng bộ gửi đi những gì',
+      outboxHint:
+        'Đây là tất cả những gì server nhận: ID bản ghi, phiên bản, kích thước và dữ liệu đã mã hoá mà server không đọc được. Cột cuối là mục trên máy này, hiện ra để bạn đối chiếu; nó không bao giờ được gửi đi. Mỗi lần gửi đều mã hoá lại với giá trị ngẫu nhiên mới, nên dữ liệu bạn chép sẽ khác với dữ liệu được gửi.',
+      outboxNext: (n: number) => `Lô kế tiếp: ${n}`,
+      outboxNothing: 'Không có gì đang chờ gửi.',
+      outboxRecord: 'Bản ghi',
+      outboxVersion: 'Phiên bản',
+      outboxSize: 'Kích thước',
+      outboxCiphertext: 'Dữ liệu mã hoá (phần đầu)',
+      outboxPlain: 'Trên máy này (không gửi đi)',
+      outboxDeletion: 'lệnh xoá',
+      outboxCopy: 'Chép JSON của lô',
+      outboxCopied: 'Đã chép',
+      outboxLast: (when: string) => `Lô gần nhất server đã nhận, ${when}`,
       errors: {
         changed:
           'Tài khoản hoặc máy này đã thay đổi kể từ lúc xem trước. Đây là bản xem trước mới.',

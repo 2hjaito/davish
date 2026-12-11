@@ -49,6 +49,9 @@ type State struct {
 	// Parked holds, by server id, when sync deleted that server here: its
 	// saved passwords stay in the keychain for Undo until parkDays pass.
 	Parked map[string]string `json:"parked,omitempty"`
+	// LastSent sums up the last batch the server accepted, for "Show what
+	// was sent".
+	LastSent *SentBatch `json:"lastSent,omitempty"`
 	// Pending is a sealed batch about to be sent or sent without an answer:
 	// it goes again unchanged, so its op_id replays instead of applying
 	// twice (spec 8.3).
@@ -233,4 +236,24 @@ func writeJSON(dir, name string, v any) error {
 		return fmt.Errorf("sync: write %s: %w", name, err)
 	}
 	return nil
+}
+
+// SentBatch is what one push carried, as the server saw it: no plaintext.
+type SentBatch struct {
+	OpID    string     `json:"opId"`
+	At      string     `json:"at"`
+	Epoch   int        `json:"epoch"`
+	Records []SentItem `json:"records"`
+}
+
+// SentItem is one record of a batch as the server receives it. Ciphertext
+// is the start of its base64 only; Size is its whole length in bytes.
+type SentItem struct {
+	ID          string `json:"id"`
+	BaseVersion int64  `json:"baseVersion"`
+	Version     int64  `json:"version,omitempty"`
+	Size        int    `json:"size"`
+	Deleted     bool   `json:"deleted,omitempty"`
+	Ciphertext  string `json:"ciphertext"`
+	Nonce       string `json:"nonce"`
 }
