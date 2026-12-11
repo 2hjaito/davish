@@ -946,6 +946,10 @@ export function SudoState(arg1) {
   return window['go']['app']['App']['SudoState'](arg1);
 }
 
+export function SyncAvailable() {
+  return window['go']['app']['App']['SyncAvailable']();
+}
+
 export function SyncCancelSignIn() {
   return window['go']['app']['App']['SyncCancelSignIn']();
 }
@@ -1012,6 +1016,10 @@ export function SyncStart() {
 
 export function SyncStatus() {
   return window['go']['app']['App']['SyncStatus']();
+}
+
+export function SyncStop() {
+  return window['go']['app']['App']['SyncStop']();
 }
 
 export function SyncUnlock(arg1, arg2) {

@@ -38,3 +38,22 @@ func TestSyncSwitchesNeverTravel(t *testing.T) {
 		}
 	}
 }
+
+func TestNoAccountWinsOverTheBeta(t *testing.T) {
+	t.Setenv(EnvBeta, "1")
+	t.Setenv(EnvNoAccount, "1")
+	if BetaEnabled() || !AccountsRemoved() {
+		t.Fatal("DAVISH_NO_ACCOUNT=1 left sync available")
+	}
+	t.Setenv(EnvNoAccount, "")
+	old := NoAccount
+	NoAccount = "1"
+	t.Cleanup(func() { NoAccount = old })
+	if BetaEnabled() || !AccountsRemoved() {
+		t.Fatal("a build with NoAccount=1 left sync available")
+	}
+	NoAccount = ""
+	if !BetaEnabled() || AccountsRemoved() {
+		t.Fatal("with neither, the beta should be on")
+	}
+}

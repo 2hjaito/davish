@@ -2947,6 +2947,9 @@ const pt = {
     gitAvatars: 'Fotos dos autores no Git',
     gitAvatarsHint:
       'Carrega as fotos dos autores de commits e da sua conta do GitHub a partir do GitHub e do Gravatar, que então veem o login do GitHub ou um hash do e-mail. Desligado, o Git mostra iniciais e o Davish não se conecta a eles.',
+    accountFeatures: 'Conta do davish.app',
+    accountFeaturesHint:
+      'Login, sincronização e tudo o mais que fala com o davish.app. Desligado, os Ajustes não mostram o cartão da Conta e o Davish não contata o davish.app; um login já feito fica no chaveiro até você ligar de novo ou sair.',
     lockAfters: { 0: 'Nunca', 5: '5 min', 15: '15 min', 30: '30 min', 60: '1 hora' },
     sudoPrompt: 'Digitar senhas do sudo no Davish',
     sudoPromptHint:

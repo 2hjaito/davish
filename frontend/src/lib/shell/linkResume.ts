@@ -9,6 +9,7 @@
 import { syncLinkState, syncStart, syncWake } from '../api/sync'
 import { t } from '../i18n'
 import { notifications } from '../stores/notifications.svelte'
+import { settings } from '../stores/settings.svelte'
 import { ui } from '../stores/ui.svelte'
 import { openApp } from './menuModel.svelte'
 
@@ -16,6 +17,8 @@ let focusHooked = false
 
 /** Starts sync after the unlock: the unfinished-link notice, then the engine. */
 export async function startSync(): Promise<void> {
+  // Turned off in Settings → Security: nothing of the account runs (#460).
+  if (settings.accountOff) return
   await checkUnfinishedLink()
   void syncStart().catch(() => {
     // Locked again before it ran: the next unlock starts it.

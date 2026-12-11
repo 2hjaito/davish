@@ -249,3 +249,11 @@ export const syncEngineStatus = (): Promise<EngineStatus> =>
 export function onSyncEngine(handler: (s: EngineStatus) => void): () => void {
   return hasRuntime ? EventsOn('sync:engine', handler) : () => {}
 }
+
+/** Whether this build and run offer account features at all (the beta, and
+ * not taken out by DAVISH_NO_ACCOUNT or the build); environment only. */
+export const syncAvailable = (): Promise<boolean> =>
+  hasRuntime ? App.SyncAvailable() : Promise.resolve(false)
+
+/** Stops the engine, as when the account features are turned off. */
+export const syncStop = (): Promise<void> => (hasRuntime ? App.SyncStop() : Promise.resolve())

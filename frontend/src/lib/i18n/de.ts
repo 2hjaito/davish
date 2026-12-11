@@ -2978,6 +2978,9 @@ const de = {
     gitAvatars: 'Bilder der Git-Autoren',
     gitAvatarsHint:
       'Lädt die Bilder der Commit-Autoren und deines GitHub-Kontos von GitHub und Gravatar, die dabei den GitHub-Namen oder einen Hash der E-Mail-Adresse sehen. Aus zeigt Git Initialen, und Davish kontaktiert sie nicht.',
+    accountFeatures: 'davish.app-Konto',
+    accountFeaturesHint:
+      'Anmeldung, Synchronisierung und alles andere, was mit davish.app spricht. Aus zeigt Einstellungen keine Konto-Karte und Davish kontaktiert davish.app nicht; eine bestehende Anmeldung bleibt im Schlüsselbund, bis du es wieder einschaltest oder dich abmeldest.',
     lockAfters: { 0: 'Nie', 5: '5 min', 15: '15 min', 30: '30 min', 60: '1 Stunde' },
     sudoPrompt: 'sudo-Passwörter in Davish eingeben',
     sudoPromptHint:

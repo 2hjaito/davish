@@ -2875,6 +2875,9 @@ const ar = {
     gitAvatars: 'صور مؤلفي Git',
     gitAvatarsHint:
       'يحمّل صور مؤلفي الإيداعات وحسابك على GitHub من GitHub وGravatar، فيريان اسم حساب GitHub أو بصمة البريد الإلكتروني. عند الإيقاف يعرض Git الأحرف الأولى ولا يتصل Davish بهما.',
+    accountFeatures: 'حساب davish.app',
+    accountFeaturesHint:
+      'تسجيل الدخول والمزامنة وكل ما يتصل بـ davish.app. عند الإيقاف لا تعرض الإعدادات بطاقة الحساب ولا يتصل Davish بـ davish.app؛ ويبقى تسجيل الدخول الحالي في سلسلة المفاتيح حتى تعيد التشغيل أو تسجّل الخروج.',
     lockAfters: { 0: 'أبدًا', 5: '5 دقائق', 15: '15 دقيقة', 30: '30 دقيقة', 60: 'ساعة واحدة' },
     sudoPrompt: 'إدخال كلمات مرور sudo في Davish',
     sudoPromptHint:

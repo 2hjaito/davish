@@ -235,6 +235,8 @@ interface SettingsData extends StoredPerf {
   autoUpdate: boolean
   /** Git shows authors' pictures from GitHub and Gravatar; off, initials only. */
   gitAvatars: boolean
+  /** davish.app account features turned off on this computer (#460). */
+  accountOff: boolean
 }
 
 /** The choices for forgetting an unused sudo password, in minutes; 0 is never. */
@@ -282,6 +284,7 @@ const defaults: SettingsData = {
   sudoPrompt: true,
   autoUpdate: true,
   gitAvatars: false,
+  accountOff: false,
 }
 
 function fields(
@@ -598,6 +601,11 @@ class Settings {
    */
   get gitAvatars() {
     return this.#data.gitAvatars === true
+  }
+
+  /** Sign-in, sync and the Account card are off on this computer. */
+  get accountOff() {
+    return this.#data.accountOff === true
   }
 
   /** Idle minutes before the app locks; 0 is never. */

@@ -2765,6 +2765,9 @@ const zh = {
     gitAvatars: 'Git 作者头像',
     gitAvatarsHint:
       '从 GitHub 和 Gravatar 加载提交作者和你的 GitHub 账户的头像，它们会因此看到 GitHub 用户名或邮箱的哈希值。关闭时 Git 只显示姓名缩写，Davish 不会连接它们。',
+    accountFeatures: 'davish.app 账户',
+    accountFeaturesHint:
+      '登录、同步以及其他所有与 davish.app 通信的功能。关闭后，设置中不再显示“账户”卡片，Davish 也不会联系 davish.app；已有的登录会保留在钥匙串中，直到你重新打开或退出登录。',
     lockAfters: { 0: '从不', 5: '5 分钟', 15: '15 分钟', 30: '30 分钟', 60: '1 小时' },
     sudoPrompt: '在 Davish 中输入 sudo 密码',
     sudoPromptHint:
