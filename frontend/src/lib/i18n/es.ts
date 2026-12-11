@@ -978,6 +978,8 @@ const es = {
       'signed-out': 'Se cerró la sesión de davish.app. Abre Ajustes → Cuenta.',
       offline:
         'Hace un rato que no se puede llegar a davish.app; la sincronización lo reintentará sola.',
+      'needs-decision':
+        'La sincronización espera tu decisión sobre unos borrados. Abre Ajustes → Cuenta.',
     },
     label: 'Menú principal',
     local: 'Este equipo',
@@ -2683,6 +2685,21 @@ const es = {
       historyConfirm: (name: string) =>
         `¿Devolver esta copia de ${name} a este equipo? Reemplaza la actual y la sincronización la envía a tus otros equipos.`,
       historyRestored: 'Restaurado; la sincronización lo enviará.',
+      deletedTitle: (n: number) => `${n} borrados por la sincronización`,
+      undo: 'Deshacer',
+      undoFailed: 'No se pudo deshacer',
+      heldIncomingTitle: (n: number) => `Borrados en la cuenta: ${n}`,
+      heldIncomingHint:
+        'Otro equipo borró estos y siguen aquí. La sincronización solo borra tantos si tú lo dices.',
+      heldOutgoingTitle: (n: number) => `Ya no están en este equipo: ${n}`,
+      heldOutgoingHint:
+        'Ya no están aquí pero siguen en la cuenta. La sincronización solo borra tantos en tus otros equipos si tú lo dices.',
+      keepThem: 'Conservarlos',
+      putBack: 'Devolverlos aquí',
+      deleteHere: (n: number) => `Borrar ${n} aquí`,
+      deleteEverywhere: (n: number) => `Borrar ${n} en todas partes`,
+      heldDeleted: 'Borrados.',
+      heldKept: 'Conservados; la sincronización los envía de vuelta.',
       errors: {
         changed: 'La cuenta o este equipo cambiaron desde la vista previa. Aquí está la nueva.',
         other_account: 'Confirma primero el vínculo con esta cuenta.',

@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"sort"
 	"time"
 
@@ -122,6 +123,7 @@ func (e *Engine) Cycle(ctx context.Context) error {
 		return ErrNotLinked
 	}
 	st.Account = e.cfg.Account
+	e.unpark(ctx, &st)
 	if st.Pending != nil {
 		if _, err := e.send(ctx, &st); err != nil {
 			return err
@@ -146,9 +148,25 @@ func (e *Engine) Cycle(ctx context.Context) error {
 // fingerprint of items that already match the account (after a link).
 func (e *Engine) markDirty(st *State, here map[string]local) {
 	now := e.now().UTC().Format(time.RFC3339)
+	heldIn := map[string]bool{}
+	if st.Held != nil {
+		for _, d := range st.Held.Incoming {
+			heldIn[d.ID] = true
+		}
+	}
 	for id, l := range here {
+		st.Refs[id] = Ref{Type: l.it.Type, LocalID: l.it.LocalID}
 		known, ok := st.Hashes[id]
 		switch {
+		case heldIn[id]:
+			// The account deleted it and the person has not decided yet:
+			// neither applied nor sent back.
+		case !ok && st.Tombstones[id] > 0:
+			// The account deleted it and it is here again (kept, put back
+			// with Undo, or made anew): it goes up as a new version.
+			if st.DirtyAt[id] == "" {
+				st.DirtyAt[id] = now
+			}
 		case !ok && st.Versions[id] > 0 && st.DirtyAt[id] == "":
 			// Linked, never seen by the engine: the link made both sides
 			// alike, so this is the item as the account has it.
@@ -195,6 +213,7 @@ func (e *Engine) pull(ctx context.Context, codec *records.Codec, st *State) erro
 		}
 	}
 	apply := map[string]records.Opened{}
+	var dels []Deletion
 	var lost []HistoryEntry
 	now := e.now().UTC().Format(time.RFC3339)
 	for _, o := range got {
@@ -204,8 +223,17 @@ func (e *Engine) pull(ctx context.Context, codec *records.Codec, st *State) erro
 		}
 		st.Versions[o.ID] = o.Version
 		if o.Deleted {
-			// Deletions that arrive are S7's: the local item stays.
 			st.Tombstones[o.ID] = o.Version
+			l, ok := here[o.ID]
+			// Only what this device received from this account before is
+			// deleted, never what merely looks the same (spec 8.7).
+			if !ok || seen == 0 {
+				continue
+			}
+			if l.hash != st.Hashes[o.ID] && !e.accountWins(o, l, st) {
+				continue // edited here after the deletion: it goes back up
+			}
+			dels = append(dels, Deletion{ID: o.ID, Type: l.it.Type, LocalID: l.it.LocalID, Name: nameOf(l), Version: o.Version})
 			continue
 		}
 		delete(st.Tombstones, o.ID)
@@ -242,6 +270,26 @@ func (e *Engine) pull(ctx context.Context, codec *records.Codec, st *State) erro
 				st.Hashes[id] = l.hash
 			}
 			delete(st.DirtyAt, id)
+		}
+	}
+	if len(dels) > 0 {
+		if st.Held != nil {
+			// Already waiting: what this pull adds waits with them.
+			for _, d := range dels {
+				if !slices.ContainsFunc(st.Held.Incoming, func(x Deletion) bool { return x.ID == d.ID }) {
+					st.Held.Incoming = append(st.Held.Incoming, d)
+				}
+			}
+		} else if tooMany(dels, countTypes(here)) {
+			st.Held = &Held{Incoming: dels}
+		} else {
+			after, err := e.locals(ctx, codec)
+			if err != nil {
+				return err
+			}
+			if err := e.deleteHere(ctx, st, after, dels); err != nil {
+				return err
+			}
 		}
 	}
 	st.Cursor = cursor
@@ -421,8 +469,43 @@ func (e *Engine) push(ctx context.Context, codec *records.Codec, st *State) (con
 		}
 	}
 	sort.Strings(ids)
+	gone := outgoing(st, here)
+	var allowed, waiting []Deletion
+	for _, d := range gone {
+		if slices.Contains(st.Allowed, d.ID) {
+			allowed = append(allowed, d)
+		} else {
+			waiting = append(waiting, d)
+		}
+	}
+	if len(waiting) > 0 {
+		total := countTypes(here)
+		for _, d := range waiting {
+			total[d.Type]++
+		}
+		if tooMany(waiting, total) {
+			// Too much is gone from this computer at once: the person says
+			// whether the other computers lose it too.
+			if st.Held == nil {
+				st.Held = &Held{}
+			}
+			st.Held.Outgoing = waiting
+		} else {
+			allowed = append(allowed, waiting...)
+			if st.Held != nil {
+				st.Held.Outgoing = nil
+			}
+		}
+	} else if st.Held != nil {
+		st.Held.Outgoing = nil
+	}
+	if st.Held.Empty() {
+		st.Held = nil
+	}
+
 	var batch []api.PushItem
 	hashes := map[string]string{}
+	deleted := map[string]bool{}
 	size := 0
 	flush := func() error {
 		if len(batch) == 0 {
@@ -432,7 +515,7 @@ func (e *Engine) push(ctx context.Context, codec *records.Codec, st *State) (con
 		if err != nil {
 			return err
 		}
-		st.Pending = &Pending{OpID: opID, Epoch: codec.Epoch(), Records: batch, Hashes: hashes}
+		st.Pending = &Pending{OpID: opID, Epoch: codec.Epoch(), Records: batch, Hashes: hashes, Deleted: deleted}
 		if err := writeState(e.cfg.Dir, *st); err != nil {
 			return err
 		}
@@ -441,7 +524,7 @@ func (e *Engine) push(ctx context.Context, codec *records.Codec, st *State) (con
 			return err
 		}
 		conflict = conflict || c
-		batch, hashes, size = nil, map[string]string{}, 0
+		batch, hashes, deleted, size = nil, map[string]string{}, map[string]bool{}, 0
 		return nil
 	}
 	for _, id := range ids {
@@ -463,10 +546,28 @@ func (e *Engine) push(ctx context.Context, codec *records.Codec, st *State) (con
 		hashes[sealed.ID] = l.hash
 		size += len(sealed.Ciphertext)
 	}
+	for _, d := range allowed {
+		it := records.Item{Type: d.Type, LocalID: d.LocalID, Deleted: true,
+			UpdatedAt: e.clamp(e.now().UTC().Format(time.RFC3339)), DeviceID: e.cfg.Device}
+		sealed, err := codec.Seal(it, st.Versions[d.ID])
+		if err != nil {
+			e.log().Warn("sync deletion not sealed", "op", "push", "type", d.Type, "err", err)
+			continue
+		}
+		if len(batch) == api.MaxPushRecords || size+len(sealed.Ciphertext) > batchBytes {
+			if err := flush(); err != nil {
+				return false, err
+			}
+		}
+		batch = append(batch, sealed)
+		deleted[sealed.ID] = true
+		size += len(sealed.Ciphertext)
+	}
 	if err := flush(); err != nil {
 		return false, err
 	}
-	return conflict, nil
+	// Held deletions and the dirty times are kept even when nothing went.
+	return conflict, writeState(e.cfg.Dir, *st)
 }
 
 // send uploads st.Pending and records the answer.
@@ -479,10 +580,16 @@ func (e *Engine) send(ctx context.Context, st *State) (conflict bool, err error)
 	for _, r := range results {
 		if r.Status == api.PushOK {
 			st.Versions[r.ID] = r.Version
+			delete(st.DirtyAt, r.ID)
+			if pd.Deleted[r.ID] {
+				st.Tombstones[r.ID] = r.Version
+				delete(st.Hashes, r.ID)
+				st.Allowed = slices.DeleteFunc(st.Allowed, func(x string) bool { return x == r.ID })
+				continue
+			}
 			if h, ok := pd.Hashes[r.ID]; ok {
 				st.Hashes[r.ID] = h
 			}
-			delete(st.DirtyAt, r.ID)
 			delete(st.Tombstones, r.ID)
 			continue
 		}

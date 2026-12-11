@@ -989,6 +989,8 @@ const de = {
       'signed-out': 'Von davish.app abgemeldet. Öffne Einstellungen → Konto.',
       offline:
         'davish.app ist seit einer Weile nicht erreichbar; die Synchronisierung versucht es selbst erneut.',
+      'needs-decision':
+        'Die Synchronisierung wartet auf deine Entscheidung zu Löschungen. Öffne Einstellungen → Konto.',
     },
     label: 'Hauptmenü',
     local: 'Dieser Computer',
@@ -2715,6 +2717,21 @@ const de = {
       historyConfirm: (name: string) =>
         `Diese Kopie von ${name} auf diesem Computer wiederherstellen? Sie ersetzt die aktuelle, und die Synchronisierung schickt sie an deine anderen Computer.`,
       historyRestored: 'Wiederhergestellt; die Synchronisierung schickt sie weiter.',
+      deletedTitle: (n: number) => `${n} von der Synchronisierung gelöscht`,
+      undo: 'Rückgängig',
+      undoFailed: 'Rückgängig machen hat nicht geklappt',
+      heldIncomingTitle: (n: number) => `Im Konto gelöscht: ${n}`,
+      heldIncomingHint:
+        'Ein anderer Computer hat diese gelöscht, und sie sind noch hier. So viele löscht die Synchronisierung nur, wenn du es sagst.',
+      heldOutgoingTitle: (n: number) => `Nicht mehr auf diesem Computer: ${n}`,
+      heldOutgoingHint:
+        'Diese sind nicht mehr hier, aber noch im Konto. So viele löscht die Synchronisierung auf deinen anderen Computern nur, wenn du es sagst.',
+      keepThem: 'Behalten',
+      putBack: 'Hierher zurückholen',
+      deleteHere: (n: number) => `${n} hier löschen`,
+      deleteEverywhere: (n: number) => `${n} überall löschen`,
+      heldDeleted: 'Gelöscht.',
+      heldKept: 'Behalten; die Synchronisierung schickt sie zurück.',
       errors: {
         changed:
           'Das Konto oder dieser Computer hat sich seit der Vorschau geändert. Hier ist die neue.',

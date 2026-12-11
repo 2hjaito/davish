@@ -218,8 +218,9 @@ func New(version string) (*App, error) {
 		Store: a.store, Settings: a.settings, Secrets: a.secrets, Log: log,
 	})
 	a.syncer = davsync.NewSyncer(davsync.SyncerConfig{
-		Auth: a.sync, Keys: a.syncKeys, Dir: dir, Store: a.store, Settings: a.settings, Log: log,
-		Emit: func(s engine.Status) { emitter{a}.Emit("sync:engine", s) },
+		Auth: a.sync, Keys: a.syncKeys, Dir: dir, Store: a.store, Settings: a.settings, Secrets: a.secrets, Log: log,
+		Emit:    func(s engine.Status) { emitter{a}.Emit("sync:engine", s) },
+		Deleted: func(d []engine.Deletion) { emitter{a}.Emit("sync:deleted", d) },
 	})
 	return a, nil
 }

@@ -13,6 +13,7 @@ import (
 	"testing"
 	"time"
 
+	"davish/internal/store"
 	"davish/internal/sync/api"
 	"davish/internal/sync/link"
 	"davish/internal/vault"
@@ -130,5 +131,42 @@ func TestTwoComputersRealAPI(t *testing.T) {
 		if h := c.byName(t)["web"].Host; h != "from-b.example" {
 			t.Errorf("%s's web = %s, want B's later edit", name, h)
 		}
+	}
+}
+
+// TestADeletionRealAPI: on a real davish-api, a server deleted on A leaves
+// B, and only that one, with its password kept.
+func TestADeletionRealAPI(t *testing.T) {
+	acc := realAccount(t)
+	a := acc.join(t, "A")
+	for _, n := range []string{"gone", "web", "db", "mail", "cache"} {
+		a.server(t, n, n+".example")
+	}
+	a.save(t, store.Server{Name: "look-alike", Host: "gone.example", Port: 22, User: "deploy", Auth: store.AuthPassword})
+	a.link(t)
+	b := acc.join(t, "B")
+	b.link(t)
+	ea, eb := a.engine(nil), b.engine(nil)
+	eb.cfg.Secrets = b.sec
+	cycle(t, ea)
+	cycle(t, eb)
+	gone := b.byName(t)["gone"]
+	if err := b.sec.Set(gone.ID, store.SecretPassword, "pw"); err != nil {
+		t.Fatal(err)
+	}
+	if err := a.st.Delete(context.Background(), a.byName(t)["gone"].ID); err != nil {
+		t.Fatal(err)
+	}
+	cycle(t, ea)
+	cycle(t, eb)
+	got := b.byName(t)
+	if _, ok := got["gone"]; ok || len(got) != 5 {
+		t.Fatalf("B after the deletion: %d servers, gone there %v", len(got), ok)
+	}
+	if _, ok := got["look-alike"]; !ok {
+		t.Fatal("the look-alike went too")
+	}
+	if v, _ := b.sec.Get(gone.ID, store.SecretPassword); v != "pw" {
+		t.Fatal("the password went with the server")
 	}
 }

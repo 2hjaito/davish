@@ -134,3 +134,51 @@ func TestApplyImportClearsDanglingJump(t *testing.T) {
 		t.Fatalf("servers = %+v; want one server with no jump", got)
 	}
 }
+
+// A deletion by sync removes only the servers named, keeps every other one
+// and the removed ones' saved passwords (INCIDENT-296: a tree that also
+// holds what must stay).
+func TestRemoveKeepSecretsTouchesOnlyWhatItNames(t *testing.T) {
+	ctx := context.Background()
+	s, kr, _ := newTestStore(t)
+	gone, err := s.Save(ctx, srvWithID("", "gone"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	stay, err := s.Save(ctx, srvWithID("", "stay"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	jumper := srvWithID("", "jumper")
+	jumper.JumpID = gone.ID
+	if jumper, err = s.Save(ctx, jumper); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.secrets.Set(gone.ID, SecretPassword, "pw-gone"); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.secrets.Set(stay.ID, SecretPassword, "pw-stay"); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.RemoveKeepSecrets(ctx, []string{gone.ID, "0000000000000000"}); err != nil {
+		t.Fatal(err)
+	}
+	got, _ := s.Servers(ctx)
+	names := map[string]Server{}
+	for _, x := range got {
+		names[x.Name] = x
+	}
+	if _, ok := names["gone"]; ok || len(got) != 2 {
+		t.Fatalf("servers after = %+v", got)
+	}
+	if names["jumper"].JumpID != "" {
+		t.Fatal("a server still jumps through the removed one")
+	}
+	if v, _ := s.secrets.Get(gone.ID, SecretPassword); v != "pw-gone" {
+		t.Fatal("the removed server's password is gone")
+	}
+	if v, _ := s.secrets.Get(stay.ID, SecretPassword); v != "pw-stay" {
+		t.Fatal("another server's password changed")
+	}
+	_ = kr
+}
