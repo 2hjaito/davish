@@ -956,6 +956,7 @@ const ko = {
       locked: '동기화 잠금을 다시 해제해야 합니다. 설정 → 계정을 여세요.',
       'signed-out': 'davish.app에서 로그아웃되었습니다. 설정 → 계정을 여세요.',
       offline: '한동안 davish.app에 연결할 수 없습니다. 동기화가 알아서 다시 시도합니다.',
+      'needs-decision': '동기화가 삭제에 대한 결정을 기다립니다. 설정 → 계정을 여세요.',
     },
     label: '기본 메뉴',
     local: '이 컴퓨터',
@@ -2630,6 +2631,21 @@ const ko = {
       historyConfirm: (name: string) =>
         `${name}의 이 사본을 이 컴퓨터로 되돌릴까요? 현재 것을 대체하고, 동기화가 다른 컴퓨터로 보냅니다.`,
       historyRestored: '복원했습니다. 동기화가 전송합니다.',
+      deletedTitle: (n: number) => `동기화가 ${n}개를 삭제함`,
+      undo: '실행 취소',
+      undoFailed: '실행 취소하지 못했습니다',
+      heldIncomingTitle: (n: number) => `계정에서 삭제됨: ${n}`,
+      heldIncomingHint:
+        '다른 컴퓨터가 이 항목을 삭제했지만 아직 여기에 있습니다. 동기화는 이만큼을 동의할 때만 삭제합니다.',
+      heldOutgoingTitle: (n: number) => `이 컴퓨터에서 사라짐: ${n}`,
+      heldOutgoingHint:
+        '이 항목은 여기에 없지만 계정에는 남아 있습니다. 동기화는 다른 컴퓨터에서 이만큼을 동의할 때만 삭제합니다.',
+      keepThem: '유지',
+      putBack: '이 컴퓨터로 되돌리기',
+      deleteHere: (n: number) => `여기서 ${n}개 삭제`,
+      deleteEverywhere: (n: number) => `모든 곳에서 ${n}개 삭제`,
+      heldDeleted: '삭제했습니다.',
+      heldKept: '유지했습니다. 동기화가 다시 보냅니다.',
       errors: {
         changed: '미리 보기 이후 계정이나 이 컴퓨터가 바뀌었습니다. 새 미리 보기입니다.',
         other_account: '먼저 이 계정과의 연결을 확인하세요.',

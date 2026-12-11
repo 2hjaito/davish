@@ -954,8 +954,16 @@ export function SyncCancelSignIn() {
   return window['go']['app']['App']['SyncCancelSignIn']();
 }
 
+export function SyncDecide(arg1) {
+  return window['go']['app']['App']['SyncDecide'](arg1);
+}
+
 export function SyncEngineStatus() {
   return window['go']['app']['App']['SyncEngineStatus']();
+}
+
+export function SyncHeld() {
+  return window['go']['app']['App']['SyncHeld']();
 }
 
 export function SyncHistory() {
@@ -1028,6 +1036,10 @@ export function SyncStatus() {
 
 export function SyncStop() {
   return window['go']['app']['App']['SyncStop']();
+}
+
+export function SyncUndoDeletes(arg1) {
+  return window['go']['app']['App']['SyncUndoDeletes'](arg1);
 }
 
 export function SyncUnlock(arg1, arg2) {

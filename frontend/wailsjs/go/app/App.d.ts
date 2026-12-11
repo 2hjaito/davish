@@ -510,7 +510,11 @@ export function SyncAvailable():Promise<boolean>;
 
 export function SyncCancelSignIn():Promise<void>;
 
+export function SyncDecide(arg1:boolean):Promise<void>;
+
 export function SyncEngineStatus():Promise<engine.Status>;
+
+export function SyncHeld():Promise<engine.Held>;
 
 export function SyncHistory():Promise<Array<engine.HistoryItem>>;
 
@@ -547,6 +551,8 @@ export function SyncStart():Promise<void>;
 export function SyncStatus():Promise<sync.Status>;
 
 export function SyncStop():Promise<void>;
+
+export function SyncUndoDeletes(arg1:Array<string>):Promise<void>;
 
 export function SyncUnlock(arg1:string,arg2:string):Promise<app.SyncKeysResult>;
 

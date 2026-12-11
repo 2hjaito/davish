@@ -8,7 +8,7 @@ import type { EngineStatus } from '../api/sync'
  * backoff (15 s doubling). */
 const OFFLINE_SHOWN_AFTER = 6
 
-export type SyncDot = '' | 'failing' | 'locked' | 'signed-out' | 'offline'
+export type SyncDot = '' | 'failing' | 'locked' | 'signed-out' | 'offline' | 'needs-decision'
 
 class SyncDotStore {
   state = $state<SyncDot>('')
@@ -19,6 +19,7 @@ class SyncDotStore {
       case 'failing':
       case 'locked':
       case 'signed-out':
+      case 'needs-decision':
         this.state = s.state
         return
       case 'offline':

@@ -979,6 +979,7 @@ const pt = {
       locked: 'A sincronização precisa ser desbloqueada de novo. Abra Ajustes → Conta.',
       'signed-out': 'Você saiu do davish.app. Abra Ajustes → Conta.',
       offline: 'O davish.app está inacessível há um tempo; a sincronização tenta de novo sozinha.',
+      'needs-decision': 'A sincronização espera sua decisão sobre exclusões. Abra Ajustes → Conta.',
     },
     label: 'Menu principal',
     local: 'Este computador',
@@ -2687,6 +2688,21 @@ const pt = {
       historyConfirm: (name: string) =>
         `Devolver esta cópia de ${name} a este computador? Ela substitui a atual, e a sincronização a envia para seus outros computadores.`,
       historyRestored: 'Restaurado; a sincronização envia.',
+      deletedTitle: (n: number) => `${n} apagados pela sincronização`,
+      undo: 'Desfazer',
+      undoFailed: 'Não deu para desfazer',
+      heldIncomingTitle: (n: number) => `Apagados na conta: ${n}`,
+      heldIncomingHint:
+        'Outro computador apagou estes, e eles ainda estão aqui. A sincronização só apaga tantos quando você disser.',
+      heldOutgoingTitle: (n: number) => `Não estão mais neste computador: ${n}`,
+      heldOutgoingHint:
+        'Estes não estão mais aqui, mas ainda estão na conta. A sincronização só apaga tantos nos seus outros computadores quando você disser.',
+      keepThem: 'Manter',
+      putBack: 'Trazer de volta para cá',
+      deleteHere: (n: number) => `Apagar ${n} aqui`,
+      deleteEverywhere: (n: number) => `Apagar ${n} em todo lugar`,
+      heldDeleted: 'Apagados.',
+      heldKept: 'Mantidos; a sincronização os envia de volta.',
       errors: {
         changed: 'A conta ou este computador mudou desde a prévia. Aqui está a nova.',
         other_account: 'Confirme primeiro o vínculo com esta conta.',

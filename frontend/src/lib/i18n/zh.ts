@@ -917,6 +917,7 @@ const zh = {
       locked: '需要重新解锁同步。打开 设置 → 账户。',
       'signed-out': '已退出 davish.app。打开 设置 → 账户。',
       offline: '已有一段时间无法连接 davish.app；同步会自动重试。',
+      'needs-decision': '同步正在等你决定如何处理删除。打开 设置 → 账户。',
     },
     label: '主菜单',
     local: '本机',
@@ -2535,6 +2536,21 @@ const zh = {
       historyConfirm: (name: string) =>
         `要把 ${name} 的这份副本放回这台电脑吗？它会替换当前的版本，同步会把它发送到你的其他电脑。`,
       historyRestored: '已恢复；同步会把它发送出去。',
+      deletedTitle: (n: number) => `同步删除了 ${n} 项`,
+      undo: '撤销',
+      undoFailed: '撤销失败',
+      heldIncomingTitle: (n: number) => `已在账户中删除：${n}`,
+      heldIncomingHint:
+        '另一台电脑删除了这些项，它们仍在这里。只有你同意时，同步才会一次删除这么多。',
+      heldOutgoingTitle: (n: number) => `已不在这台电脑上：${n}`,
+      heldOutgoingHint:
+        '这些已不在这里，但仍在账户中。只有你同意时，同步才会在你的其他电脑上删除这么多。',
+      keepThem: '保留',
+      putBack: '放回这台电脑',
+      deleteHere: (n: number) => `在这台电脑上删除 ${n} 项`,
+      deleteEverywhere: (n: number) => `在所有电脑上删除 ${n} 项`,
+      heldDeleted: '已删除。',
+      heldKept: '已保留；同步会把它们发送回去。',
       errors: {
         changed: '自预览以来账户或这台电脑发生了变化。这是新的预览。',
         other_account: '请先确认与这个账户关联。',

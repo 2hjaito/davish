@@ -938,6 +938,8 @@ const vi = {
       locked: 'Cần mở khoá đồng bộ lại. Mở Cài đặt → Tài khoản.',
       'signed-out': 'Đã bị đăng xuất khỏi davish.app. Mở Cài đặt → Tài khoản.',
       offline: 'Đã lâu không kết nối được davish.app; đồng bộ sẽ tự thử lại.',
+      'needs-decision':
+        'Đồng bộ đang chờ bạn quyết định về các mục bị xoá. Mở Cài đặt → Tài khoản.',
     },
     label: 'Menu chính',
     local: 'Máy này',
@@ -2612,6 +2614,21 @@ const vi = {
       historyConfirm: (name: string) =>
         `Đưa bản này của ${name} trở lại máy này? Nó thay cho bản hiện tại, và đồng bộ sẽ gửi nó tới các máy khác của bạn.`,
       historyRestored: 'Đã khôi phục; đồng bộ sẽ gửi đi.',
+      deletedTitle: (n: number) => `Đồng bộ đã xoá ${n} mục`,
+      undo: 'Hoàn tác',
+      undoFailed: 'Không hoàn tác được',
+      heldIncomingTitle: (n: number) => `Đã bị xoá trong tài khoản: ${n}`,
+      heldIncomingHint:
+        'Một máy khác đã xoá những mục này, và chúng vẫn còn ở đây. Đồng bộ chỉ xoá nhiều như vậy khi bạn đồng ý.',
+      heldOutgoingTitle: (n: number) => `Không còn trên máy này: ${n}`,
+      heldOutgoingHint:
+        'Những mục này không còn ở đây nhưng vẫn còn trong tài khoản. Đồng bộ chỉ xoá nhiều như vậy trên các máy khác của bạn khi bạn đồng ý.',
+      keepThem: 'Giữ lại',
+      putBack: 'Đưa trở lại máy này',
+      deleteHere: (n: number) => `Xoá ${n} mục trên máy này`,
+      deleteEverywhere: (n: number) => `Xoá ${n} mục ở mọi máy`,
+      heldDeleted: 'Đã xoá.',
+      heldKept: 'Đã giữ lại; đồng bộ sẽ gửi chúng trở lại.',
       errors: {
         changed:
           'Tài khoản hoặc máy này đã thay đổi kể từ lúc xem trước. Đây là bản xem trước mới.',

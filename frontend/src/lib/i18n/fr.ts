@@ -991,6 +991,8 @@ const fr = {
       'signed-out': 'Déconnecté de davish.app. Ouvrez Réglages → Compte.',
       offline:
         'davish.app est injoignable depuis un moment ; la synchronisation réessaie d’elle-même.',
+      'needs-decision':
+        'La synchronisation attend votre décision sur des suppressions. Ouvrez Réglages → Compte.',
     },
     label: 'Menu principal',
     local: 'Cet ordinateur',
@@ -2709,6 +2711,21 @@ const fr = {
       historyConfirm: (name: string) =>
         `Remettre cette copie de ${name} sur cet ordinateur ? Elle remplace l’actuelle, et la synchronisation l’envoie à vos autres ordinateurs.`,
       historyRestored: 'Restauré ; la synchronisation l’envoie.',
+      deletedTitle: (n: number) => `${n} supprimés par la synchronisation`,
+      undo: 'Annuler',
+      undoFailed: 'L’annulation n’a pas marché',
+      heldIncomingTitle: (n: number) => `Supprimés dans le compte : ${n}`,
+      heldIncomingHint:
+        'Un autre ordinateur les a supprimés, et ils sont encore ici. La synchronisation n’en supprime autant que si vous le dites.',
+      heldOutgoingTitle: (n: number) => `Disparus de cet ordinateur : ${n}`,
+      heldOutgoingHint:
+        'Ils ne sont plus ici mais toujours dans le compte. La synchronisation n’en supprime autant sur vos autres ordinateurs que si vous le dites.',
+      keepThem: 'Les garder',
+      putBack: 'Les remettre ici',
+      deleteHere: (n: number) => `En supprimer ${n} ici`,
+      deleteEverywhere: (n: number) => `En supprimer ${n} partout`,
+      heldDeleted: 'Supprimés.',
+      heldKept: 'Gardés ; la synchronisation les renvoie.',
       errors: {
         changed: 'Le compte ou cet ordinateur a changé depuis l’aperçu. Voici le nouveau.',
         other_account: 'Confirmez d’abord la liaison avec ce compte.',

@@ -952,6 +952,8 @@ const en = {
       locked: 'Sync needs unlocking again. Open Settings → Account.',
       'signed-out': 'Signed out of davish.app. Open Settings → Account.',
       offline: 'davish.app has not been reachable for a while; sync tries again on its own.',
+      'needs-decision':
+        'Sync is waiting for you to decide about deletions. Open Settings → Account.',
     },
     label: 'Main menu',
     local: 'This computer',
@@ -2631,6 +2633,21 @@ const en = {
       historyConfirm: (name: string) =>
         `Put this copy of ${name} back on this computer? It replaces the current one, and sync sends it to your other computers.`,
       historyRestored: 'Restored; sync sends it on.',
+      deletedTitle: (n: number) => `${n} deleted by sync`,
+      undo: 'Undo',
+      undoFailed: 'Undo did not work',
+      heldIncomingTitle: (n: number) => `Deleted in the account: ${n}`,
+      heldIncomingHint:
+        'Another computer deleted these, and they are still here. Sync deletes this many only when you say so.',
+      heldOutgoingTitle: (n: number) => `Gone from this computer: ${n}`,
+      heldOutgoingHint:
+        'These are no longer here but are still in the account. Sync deletes this many on your other computers only when you say so.',
+      keepThem: 'Keep them',
+      putBack: 'Put them back here',
+      deleteHere: (n: number) => `Delete ${n} here`,
+      deleteEverywhere: (n: number) => `Delete ${n} everywhere`,
+      heldDeleted: 'Deleted.',
+      heldKept: 'Kept; sync sends them back.',
       errors: {
         changed: 'The account or this computer changed since the preview. Here is the new one.',
         other_account: 'Confirm linking with this account first.',
