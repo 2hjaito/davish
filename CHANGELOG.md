@@ -7,6 +7,9 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 ### Thêm
 - **Nhập mật khẩu từ file xuất Voltius** (#459): tab Voltius của hộp nhập có ô **Nhập cả mật khẩu**, mặc định tắt. Khi bật, các server đăng nhập bằng mật khẩu mang theo mật khẩu từ file xuất (của chính kết nối, hoặc của identity nó dùng), và mỗi mật khẩu đi thẳng vào mục của server đó trong keychain hệ thống, không bao giờ vào file hay log. Danh sách đánh dấu server nào nhận mật khẩu. Chỉ server do lần nhập này thêm vào mới nhận mật khẩu; server đã có giữ nguyên. Đổi ô này sẽ đọc lại file, nên file mã hóa sẽ hỏi lại passphrase.
 
+### Sửa
+- **Menu kéo thả trong Files che mất lựa chọn ZIP**: ô hiện tên file và gợi ý nằm đè lên vòng ngoài, nên trong ba lựa chọn ZIP, GZ và TAR của Nén, lựa chọn nằm ngay dưới menu bị che mất, và dòng gợi ý tràn ra hai bên ô. Giờ ô dời xuống dưới vòng ngoài khi vòng ngoài mở ra (#464), và dòng gợi ý tự xuống dòng bên trong ô.
+
 ## [1.16.1] - 2026-12-10
 
 ### Bảo mật
