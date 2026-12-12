@@ -12,6 +12,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ### Sửa
 - **Xoá server trên Linux không có keyring lại báo lỗi**: trên desktop không có Secret Service (i3, sway, máy không giao diện), server đã bị xoá nhưng Davish báo không dọn được keychain, và xoá lần nữa thì báo không tìm thấy server. Keychain không tồn tại thì không thể có mật khẩu nào được lưu, nên đây không còn là lỗi; keychain có mà không xoá được mật khẩu thì vẫn báo như cũ.
+- **Linux: thông báo rõ ràng thay cho "panic: failed to init GTK"** (#471): khi được mở mà không có phiên giao diện (qua SSH, từ màn hình console, qua `sudo`), Davish giờ báo là cần một phiên giao diện và cách truyền màn hình vào, và log của app ghi lại loại phiên nó tìm thấy.
 - **Tailscale SSH và các server không cần khoá** (#432): ở chế độ đăng nhập Tự động mà không có khoá nào trong SSH agent hay `~/.ssh`, Davish bỏ cuộc trước khi kết nối. Giờ Davish vẫn kết nối và để server quyết định, như lệnh `ssh`, nên host dùng Tailscale SSH (cho vào theo danh tính trong tailnet) chạy được. Server đòi khoá thì vẫn báo "không có khoá trong SSH agent" như trước.
 - **Menu kéo thả trong Files che mất lựa chọn ZIP**: ô hiện tên file và gợi ý nằm đè lên vòng ngoài, nên trong ba lựa chọn ZIP, GZ và TAR của Nén, lựa chọn nằm ngay dưới menu bị che mất, và dòng gợi ý tràn ra hai bên ô. Giờ ô dời xuống dưới vòng ngoài khi vòng ngoài mở ra (#464), và dòng gợi ý tự xuống dòng bên trong ô.
 

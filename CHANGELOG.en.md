@@ -12,6 +12,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ### Fixed
 - **Deleting a server on Linux without a keyring said it failed**: on a desktop with no Secret Service (i3, sway, a headless box), the server was deleted but Davish reported that it could not clean the keychain, and deleting again said the server was not found. Nothing can have been saved in a keychain that is not there, so this is no longer an error; a keychain that is there and cannot remove a password still says so.
+- **Linux: a clear message instead of "panic: failed to init GTK"** (#471): started with no graphical session (over SSH, from a text console, through `sudo`), Davish now says it needs one and how to pass the display through, and the app log records which session it found.
 - **Tailscale SSH and other servers that need no key** (#432): with Automatic login and no key in the SSH agent or `~/.ssh`, Davish gave up before connecting. It now connects and lets the server decide, as `ssh` does, so a Tailscale SSH host (which lets you in on who you are on your tailnet) works. A server that wants a key still gets the same "no SSH agent keys" message.
 - **The drag menu in Files hid the ZIP choice**: the box with the file name and the hint sat over the outer ring, so of Compress's ZIP, GZ and TAR the one straight below the menu could not be seen, and the hint ran past both edges of its box. The box now moves below the ring while the ring is open (#464), and the hint wraps inside it.
 
