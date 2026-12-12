@@ -85,7 +85,7 @@ func (s *Store) ApplyImport(ctx context.Context, put []Server, remove []string) 
 	}
 	var errs []error
 	for _, id := range remove {
-		if err := s.secrets.DeleteAll(id); err != nil {
+		if err := s.secrets.Forget(id); err != nil {
 			errs = append(errs, err)
 		}
 	}
