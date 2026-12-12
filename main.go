@@ -76,7 +76,7 @@ func main() {
 		app.LogInfo(a, "linux display", "session", os.Getenv("XDG_SESSION_TYPE"),
 			"x11", os.Getenv("DISPLAY") != "", "wayland", os.Getenv("WAYLAND_DISPLAY") != "",
 			"gdk_backend", os.Getenv("GDK_BACKEND"))
-		if !platform.DisplayKnown(os.Getenv) {
+		if !generatingBindings && !platform.DisplayKnown(os.Getenv) {
 			// GTK would panic with "failed to init GTK" (#471).
 			app.LogInfo(a, "no graphical session, not starting")
 			fmt.Fprintln(os.Stderr, platform.NoDisplay)
