@@ -4,6 +4,8 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+## [1.16.2] - 2026-12-12
+
 ### Security
 - **Built with Go 1.27.5**, which fixes excessive CPU use in Go's HTTP/2 code when a peer sends many trailers ([GO-2026-7052](https://pkg.go.dev/vuln/GO-2026-7052)); Davish's Browser proxy and port tunnels serve HTTP on this computer.
 

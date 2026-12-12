@@ -4,6 +4,8 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ## [Unreleased]
 
+## [1.16.2] - 2026-12-12
+
 ### Bảo mật
 - **Build bằng Go 1.27.5**, bản sửa lỗi tốn CPU quá mức trong phần HTTP/2 của Go khi bên kia gửi nhiều trailer ([GO-2026-7052](https://pkg.go.dev/vuln/GO-2026-7052)); proxy của Browser và tunnel cổng của Davish có phục vụ HTTP trên máy này.
 
