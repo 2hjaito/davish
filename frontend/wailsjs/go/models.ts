@@ -338,6 +338,44 @@ export namespace app {
 		    return a;
 		}
 	}
+	export class SyncLinkAnswer {
+	    state?: sync.LinkState;
+	    preview?: link.Preview;
+	    result?: link.Result;
+	    restore?: link.RestorePlan;
+	    error?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new SyncLinkAnswer(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.state = this.convertValues(source["state"], sync.LinkState);
+	        this.preview = this.convertValues(source["preview"], link.Preview);
+	        this.result = this.convertValues(source["result"], link.Result);
+	        this.restore = this.convertValues(source["restore"], link.RestorePlan);
+	        this.error = source["error"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
 
 }
 
@@ -2979,6 +3017,215 @@ export namespace keybindings {
 
 }
 
+export namespace link {
+	
+	export class Entry {
+	    type: string;
+	    localId: string;
+	    name: string;
+	    host?: string;
+	    newer?: string;
+	    note?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Entry(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.type = source["type"];
+	        this.localId = source["localId"];
+	        this.name = source["name"];
+	        this.host = source["host"];
+	        this.newer = source["newer"];
+	        this.note = source["note"];
+	    }
+	}
+	export class Pair {
+	    here: Entry;
+	    account: Entry;
+	
+	    static createFrom(source: any = {}) {
+	        return new Pair(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.here = this.convertValues(source["here"], Entry);
+	        this.account = this.convertValues(source["account"], Entry);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class Preview {
+	    account: string;
+	    email?: string;
+	    previousAccount?: string;
+	    previousEmail?: string;
+	    upload: Entry[];
+	    add: Entry[];
+	    same: Entry[];
+	    differ: Entry[];
+	    pairs: Pair[];
+	    kept: Entry[];
+	    unreadable: number;
+	    fingerprint: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Preview(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.account = source["account"];
+	        this.email = source["email"];
+	        this.previousAccount = source["previousAccount"];
+	        this.previousEmail = source["previousEmail"];
+	        this.upload = this.convertValues(source["upload"], Entry);
+	        this.add = this.convertValues(source["add"], Entry);
+	        this.same = this.convertValues(source["same"], Entry);
+	        this.differ = this.convertValues(source["differ"], Entry);
+	        this.pairs = this.convertValues(source["pairs"], Pair);
+	        this.kept = this.convertValues(source["kept"], Entry);
+	        this.unreadable = source["unreadable"];
+	        this.fingerprint = source["fingerprint"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class RestoreItem {
+	    id: string;
+	    name: string;
+	    host: string;
+	    hasSecrets?: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new RestoreItem(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.name = source["name"];
+	        this.host = source["host"];
+	        this.hasSecrets = source["hasSecrets"];
+	    }
+	}
+	export class RestorePlan {
+	    stamp: string;
+	    remove: RestoreItem[];
+	    add: RestoreItem[];
+	    change: RestoreItem[];
+	    settings: string[];
+	    fingerprint: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new RestorePlan(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.stamp = source["stamp"];
+	        this.remove = this.convertValues(source["remove"], RestoreItem);
+	        this.add = this.convertValues(source["add"], RestoreItem);
+	        this.change = this.convertValues(source["change"], RestoreItem);
+	        this.settings = source["settings"];
+	        this.fingerprint = source["fingerprint"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class Result {
+	    uploaded: number;
+	    added: number;
+	    updated: number;
+	    joined: number;
+	    notJoined: Pair[];
+	    backup: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Result(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.uploaded = source["uploaded"];
+	        this.added = source["added"];
+	        this.updated = source["updated"];
+	        this.joined = source["joined"];
+	        this.notJoined = this.convertValues(source["notJoined"], Pair);
+	        this.backup = source["backup"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+
+}
+
 export namespace lock {
 	
 	export class State {
@@ -4795,6 +5042,26 @@ export namespace sync {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.secretKey = source["secretKey"];
 	        this.recoveryKey = source["recoveryKey"];
+	    }
+	}
+	export class LinkState {
+	    linked: boolean;
+	    inProgress: boolean;
+	    email?: string;
+	    lastEmail?: string;
+	    backups: string[];
+	
+	    static createFrom(source: any = {}) {
+	        return new LinkState(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.linked = source["linked"];
+	        this.inProgress = source["inProgress"];
+	        this.email = source["email"];
+	        this.lastEmail = source["lastEmail"];
+	        this.backups = source["backups"];
 	    }
 	}
 	export class Status {

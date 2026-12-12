@@ -2599,7 +2599,7 @@ const pt = {
       useRecovery: 'Usar a chave de recuperação',
       usePassphrase: 'Usar a frase-senha e a Secret Key',
       unlocked: 'A sincronização está desbloqueada neste computador.',
-      unlockedHint: 'Nada é sincronizado ainda: isso chega nas próximas etapas da beta.',
+      unlockedHint: 'Vincule este computador abaixo para juntar os dados dele com a conta.',
       fileHead: 'Kit de emergência do Davish',
       fileMade: (date: string, email: string) => `Criado em ${date} para ${email}`,
       fileKeep:
@@ -2615,6 +2615,79 @@ const pt = {
           'A chave da conta é diferente da que este computador viu antes, então o Davish parou a sincronização. Verifique em outro computador seu.',
         new_epoch:
           'A conta trocou de chave e esta versão do Davish ainda não consegue acompanhar. Atualize o Davish.',
+      },
+    },
+    link: {
+      title: 'Este computador e a conta',
+      intro:
+        'Vincular junta o que está neste computador com a conta. O Davish mostra antes cada mudança e faz backup dos servidores e configurações deste computador antes de gravar qualquer coisa.',
+      start: 'Vincular este computador…',
+      checking: 'Lendo a conta…',
+      linkedTo: (email: string) => `Este computador está vinculado a ${email}.`,
+      linkedHint: 'A sincronização contínua chega numa etapa posterior do beta.',
+      unfinished: (email: string) => `Um vínculo com ${email} não terminou.`,
+      unfinishedHint:
+        'Continue para terminá-lo ou cancele: o que ele já gravou aqui fica, e o backup é mantido.',
+      resume: 'Continuar',
+      cancelLink: 'Cancelar vínculo',
+      previewTitle: 'O que o vínculo vai fazer',
+      otherAccount: (before: string, now: string) =>
+        `Este computador já foi vinculado a ${before}. Vincular a ${now} também junta os dados deste computador nessa conta.`,
+      otherAccountConfirm: 'Sim, vincular a esta conta',
+      upload: 'Só neste computador: será enviado',
+      add: 'Só na conta: será adicionado aqui',
+      differ: 'Nos dois mas diferente: vale a edição mais recente',
+      same: 'Já iguais',
+      kept: 'Fica neste computador, não é enviado',
+      keptDeleted: 'apagado na conta',
+      keptInvalid: 'outros dispositivos não conseguiriam ler',
+      newerHere: 'mais recente aqui',
+      newerAccount: 'mais recente na conta',
+      unreadable: (n: number) =>
+        n === 1
+          ? '1 item da conta não pôde ser lido e fica lá sem mudanças.'
+          : `${n} itens da conta não puderam ser lidos e ficam lá sem mudanças.`,
+      pairsTitle: 'Provavelmente o mesmo servidor',
+      pairsHint:
+        'Mesmo host, usuário e porta com dois nomes. Juntar mantém a cópia da conta e passa para ela as senhas salvas e as configurações deste computador.',
+      join: 'Juntar',
+      keepBoth: 'Manter os dois',
+      nothing: 'Nada a mudar: este computador e a conta já coincidem.',
+      types: { server: 'Servidor', setting: 'Configuração', snippet: 'Comando salvo' },
+      merge: 'Vincular',
+      working: 'Vinculando…',
+      result: (uploaded: number, added: number, updated: number, joined: number) =>
+        `Vinculado: ${uploaded} enviados, ${added} adicionados, ${updated} atualizados, ${joined} juntados.`,
+      notJoined:
+        'Estes continuam como dois servidores, porque as senhas salvas diferem ou o chaveiro falhou:',
+      restart: 'Reinicie o Davish para que todas as janelas usem os servidores juntados.',
+      restartNow: 'Reiniciar agora',
+      backups: 'Backups de antes do vínculo',
+      restore: 'Restaurar…',
+      restoreTitle: (when: string) => `Restaurar o backup de ${when}`,
+      restoreHint: 'Só este computador muda. A conta guarda tudo.',
+      restoreRemove: 'Removido deste computador',
+      restoreSecrets: 'com as senhas salvas',
+      restoreAdd: 'Volta',
+      restoreChange: 'Volta a ser como era',
+      restoreSettings: (n: number) =>
+        n === 1
+          ? '1 configuração volta a ser como era'
+          : `${n} configurações voltam a ser como eram`,
+      restoreNothing: 'Este backup coincide com o computador agora: nada a restaurar.',
+      restoreApply: 'Restaurar',
+      restored: 'Restaurado.',
+      errors: {
+        changed: 'A conta ou este computador mudou desde a prévia. Aqui está a nova.',
+        other_account: 'Confirme primeiro o vínculo com esta conta.',
+        undecided: 'Escolha Juntar ou Manter os dois para cada par.',
+        other_link: 'Um vínculo com outra conta não terminou. Cancele-o primeiro.',
+        busy: 'A conta não parou de mudar durante o envio. Tudo até agora foi mantido: tente de novo daqui a pouco.',
+        nothing_to_resume: 'Não há vínculo para continuar.',
+        no_backup: 'Esse backup não existe mais.',
+        keys_not_held: 'Desbloqueie primeiro a sincronização neste computador.',
+        failed:
+          'O vínculo parou porque os dados deste computador não puderam ser lidos ou gravados. O log tem os detalhes.',
       },
     },
     errors: {

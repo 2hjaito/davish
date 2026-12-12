@@ -2627,7 +2627,8 @@ const de = {
       useRecovery: 'Wiederherstellungsschlüssel verwenden',
       usePassphrase: 'Passphrase und Secret Key verwenden',
       unlocked: 'Die Synchronisierung ist auf diesem Computer entsperrt.',
-      unlockedHint: 'Noch wird nichts synchronisiert: Das kommt in späteren Schritten der Beta.',
+      unlockedHint:
+        'Verknüpfe diesen Computer unten, um seine Daten mit dem Konto zusammenzuführen.',
       fileHead: 'Davish Notfall-Kit',
       fileMade: (date: string, email: string) => `Erstellt am ${date} für ${email}`,
       fileKeep:
@@ -2643,6 +2644,79 @@ const de = {
           'Der Schlüssel des Kontos weicht von dem ab, den dieser Computer zuvor gesehen hat, daher hat Davish die Synchronisierung angehalten. Prüfe es von einem anderen deiner Computer aus.',
         new_epoch:
           'Das Konto hat einen neuen Schlüssel, dem diese Davish-Version noch nicht folgen kann. Aktualisiere Davish.',
+      },
+    },
+    link: {
+      title: 'Dieser Computer und das Konto',
+      intro:
+        'Beim Verknüpfen wird zusammengeführt, was auf diesem Computer und im Konto liegt. Davish zeigt vorher jede Änderung und sichert die Server und Einstellungen dieses Computers, bevor etwas geschrieben wird.',
+      start: 'Diesen Computer verknüpfen…',
+      checking: 'Konto wird gelesen…',
+      linkedTo: (email: string) => `Dieser Computer ist mit ${email} verknüpft.`,
+      linkedHint: 'Laufende Synchronisierung kommt in einem späteren Schritt der Beta.',
+      unfinished: (email: string) => `Eine Verknüpfung mit ${email} wurde nicht abgeschlossen.`,
+      unfinishedHint:
+        'Fortsetzen, um sie abzuschließen, oder abbrechen: Was schon hier geschrieben wurde, bleibt, und die Sicherung wird behalten.',
+      resume: 'Fortsetzen',
+      cancelLink: 'Verknüpfung abbrechen',
+      previewTitle: 'Was die Verknüpfung tut',
+      otherAccount: (before: string, now: string) =>
+        `Dieser Computer war zuvor mit ${before} verknüpft. Eine Verknüpfung mit ${now} führt die Daten dieses Computers auch in dieses Konto zusammen.`,
+      otherAccountConfirm: 'Ja, mit diesem Konto verknüpfen',
+      upload: 'Nur auf diesem Computer: wird hochgeladen',
+      add: 'Nur im Konto: wird hier hinzugefügt',
+      differ: 'Auf beiden, aber verschieden: die spätere Änderung gewinnt',
+      same: 'Bereits gleich',
+      kept: 'Bleibt auf diesem Computer, wird nicht hochgeladen',
+      keptDeleted: 'im Konto gelöscht',
+      keptInvalid: 'andere Geräte könnten es nicht lesen',
+      newerHere: 'hier neuer',
+      newerAccount: 'im Konto neuer',
+      unreadable: (n: number) =>
+        n === 1
+          ? '1 Eintrag im Konto konnte nicht gelesen werden und bleibt dort unverändert.'
+          : `${n} Einträge im Konto konnten nicht gelesen werden und bleiben dort unverändert.`,
+      pairsTitle: 'Wahrscheinlich derselbe Server',
+      pairsHint:
+        'Gleicher Host, Benutzer und Port unter zwei Namen. Zusammenführen behält die Kopie des Kontos und überträgt die gespeicherten Passwörter und Einstellungen dieses Computers darauf.',
+      join: 'Zusammenführen',
+      keepBoth: 'Beide behalten',
+      nothing: 'Nichts zu ändern: Dieser Computer und das Konto stimmen bereits überein.',
+      types: { server: 'Server', setting: 'Einstellung', snippet: 'Gespeicherter Befehl' },
+      merge: 'Verknüpfen',
+      working: 'Wird verknüpft…',
+      result: (uploaded: number, added: number, updated: number, joined: number) =>
+        `Verknüpft: ${uploaded} hochgeladen, ${added} hinzugefügt, ${updated} aktualisiert, ${joined} zusammengeführt.`,
+      notJoined:
+        'Diese bleiben zwei Server, weil ihre gespeicherten Passwörter verschieden sind oder der Schlüsselbund fehlschlug:',
+      restart: 'Starte Davish neu, damit alle Fenster die zusammengeführten Server verwenden.',
+      restartNow: 'Jetzt neu starten',
+      backups: 'Sicherungen von vor der Verknüpfung',
+      restore: 'Wiederherstellen…',
+      restoreTitle: (when: string) => `Sicherung vom ${when} wiederherstellen`,
+      restoreHint: 'Nur dieser Computer ändert sich. Das Konto behält alles.',
+      restoreRemove: 'Wird von diesem Computer entfernt',
+      restoreSecrets: 'mit seinen gespeicherten Passwörtern',
+      restoreAdd: 'Wird zurückgeholt',
+      restoreChange: 'Wird zurückgesetzt',
+      restoreSettings: (n: number) =>
+        n === 1 ? '1 Einstellung wird zurückgesetzt' : `${n} Einstellungen werden zurückgesetzt`,
+      restoreNothing: 'Diese Sicherung entspricht dem aktuellen Stand: nichts wiederherzustellen.',
+      restoreApply: 'Wiederherstellen',
+      restored: 'Wiederhergestellt.',
+      errors: {
+        changed:
+          'Das Konto oder dieser Computer hat sich seit der Vorschau geändert. Hier ist die neue.',
+        other_account: 'Bestätige zuerst die Verknüpfung mit diesem Konto.',
+        undecided: 'Wähle für jedes Paar Zusammenführen oder Beide behalten.',
+        other_link:
+          'Eine Verknüpfung mit einem anderen Konto wurde nicht abgeschlossen. Brich sie zuerst ab.',
+        busy: 'Das Konto änderte sich beim Hochladen ständig. Alles Bisherige bleibt erhalten: versuche es gleich noch einmal.',
+        nothing_to_resume: 'Es gibt keine Verknüpfung zum Fortsetzen.',
+        no_backup: 'Diese Sicherung gibt es nicht mehr.',
+        keys_not_held: 'Entsperre zuerst die Synchronisierung auf diesem Computer.',
+        failed:
+          'Die Verknüpfung wurde gestoppt, weil die Daten dieses Computers nicht gelesen oder geschrieben werden konnten. Details stehen im Protokoll.',
       },
     },
     errors: {

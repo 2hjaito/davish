@@ -2528,7 +2528,7 @@ const vi = {
       useRecovery: 'Dùng recovery key',
       usePassphrase: 'Dùng passphrase và Secret Key',
       unlocked: 'Sync đã mở khóa trên máy này.',
-      unlockedHint: 'Dữ liệu chưa được đồng bộ: phần đó đến ở các bước sau của bản beta.',
+      unlockedHint: 'Liên kết máy này ở bên dưới để gộp dữ liệu của nó với tài khoản.',
       fileHead: 'Bộ khẩn cấp Davish',
       fileMade: (date: string, email: string) => `Tạo lúc ${date} cho ${email}`,
       fileKeep:
@@ -2542,6 +2542,78 @@ const vi = {
         key_changed:
           'Khóa của tài khoản khác với lần trước trên máy này, nên Davish dừng sync. Hãy kiểm tra từ một máy khác của bạn.',
         new_epoch: 'Tài khoản vừa đổi khóa và bản Davish này chưa theo được. Hãy cập nhật Davish.',
+      },
+    },
+    link: {
+      title: 'Máy này và tài khoản',
+      intro:
+        'Liên kết sẽ gộp dữ liệu trên máy này với tài khoản. Davish cho xem mọi thay đổi trước, và sao lưu server cùng cài đặt của máy này trước khi ghi bất cứ thứ gì.',
+      start: 'Liên kết máy này…',
+      checking: 'Đang đọc tài khoản…',
+      linkedTo: (email: string) => `Máy này đã liên kết với ${email}.`,
+      linkedHint: 'Đồng bộ liên tục sẽ có ở bước sau của bản beta.',
+      unfinished: (email: string) => `Việc liên kết với ${email} chưa xong.`,
+      unfinishedHint:
+        'Tiếp tục để hoàn tất, hoặc huỷ: những gì đã ghi trên máy này vẫn giữ, và bản sao lưu vẫn còn.',
+      resume: 'Tiếp tục',
+      cancelLink: 'Huỷ liên kết',
+      previewTitle: 'Liên kết sẽ làm gì',
+      otherAccount: (before: string, now: string) =>
+        `Máy này trước đây đã liên kết với ${before}. Liên kết với ${now} sẽ gộp dữ liệu của máy này vào cả tài khoản đó.`,
+      otherAccountConfirm: 'Đúng, liên kết với tài khoản này',
+      upload: 'Chỉ có trên máy này: sẽ được tải lên',
+      add: 'Chỉ có trong tài khoản: sẽ được thêm vào máy này',
+      differ: 'Có ở cả hai nhưng khác nhau: bản sửa sau cùng được giữ',
+      same: 'Đã giống nhau',
+      kept: 'Giữ trên máy này, không tải lên',
+      keptDeleted: 'đã bị xoá trong tài khoản',
+      keptInvalid: 'thiết bị khác không đọc được',
+      newerHere: 'mới hơn ở máy này',
+      newerAccount: 'mới hơn trong tài khoản',
+      unreadable: (n: number) =>
+        n === 1
+          ? '1 mục trong tài khoản không đọc được và được giữ nguyên ở đó.'
+          : `${n} mục trong tài khoản không đọc được và được giữ nguyên ở đó.`,
+      pairsTitle: 'Có lẽ là cùng một server',
+      pairsHint:
+        'Cùng host, user và port nhưng mang hai tên. Gộp sẽ giữ bản của tài khoản và chuyển mật khẩu đã lưu cùng cài đặt của máy này sang đó.',
+      join: 'Gộp',
+      keepBoth: 'Giữ cả hai',
+      nothing: 'Không có gì thay đổi: máy này và tài khoản đã khớp nhau.',
+      types: { server: 'Server', setting: 'Cài đặt', snippet: 'Lệnh đã lưu' },
+      merge: 'Liên kết',
+      working: 'Đang liên kết…',
+      result: (uploaded: number, added: number, updated: number, joined: number) =>
+        `Đã liên kết: tải lên ${uploaded}, thêm ${added}, cập nhật ${updated}, gộp ${joined}.`,
+      notJoined:
+        'Những server sau vẫn là hai server, vì mật khẩu đã lưu khác nhau hoặc keychain bị lỗi:',
+      restart: 'Khởi động lại Davish để mọi cửa sổ dùng server đã gộp.',
+      restartNow: 'Khởi động lại ngay',
+      backups: 'Bản sao lưu trước khi liên kết',
+      restore: 'Khôi phục…',
+      restoreTitle: (when: string) => `Khôi phục bản sao lưu lúc ${when}`,
+      restoreHint: 'Chỉ máy này thay đổi. Tài khoản vẫn giữ mọi thứ.',
+      restoreRemove: 'Xoá khỏi máy này',
+      restoreSecrets: 'kèm mật khẩu đã lưu',
+      restoreAdd: 'Đưa trở lại',
+      restoreChange: 'Đổi về như cũ',
+      restoreSettings: (n: number) =>
+        n === 1 ? '1 cài đặt đổi về như cũ' : `${n} cài đặt đổi về như cũ`,
+      restoreNothing: 'Bản sao lưu này đã khớp với máy hiện tại: không có gì để khôi phục.',
+      restoreApply: 'Khôi phục',
+      restored: 'Đã khôi phục.',
+      errors: {
+        changed:
+          'Tài khoản hoặc máy này đã thay đổi kể từ lúc xem trước. Đây là bản xem trước mới.',
+        other_account: 'Hãy xác nhận liên kết với tài khoản này trước.',
+        undecided: 'Hãy chọn Gộp hoặc Giữ cả hai cho mọi cặp.',
+        other_link: 'Một lần liên kết với tài khoản khác chưa xong. Hãy huỷ nó trước.',
+        busy: 'Tài khoản liên tục thay đổi trong lúc tải lên. Mọi thứ đến giờ vẫn được giữ: thử lại sau ít phút.',
+        nothing_to_resume: 'Không có lần liên kết nào để tiếp tục.',
+        no_backup: 'Bản sao lưu đó không còn nữa.',
+        keys_not_held: 'Hãy mở khoá sync trên máy này trước.',
+        failed:
+          'Liên kết dừng lại vì không đọc hoặc ghi được dữ liệu của máy này. Log có chi tiết.',
       },
     },
     errors: {

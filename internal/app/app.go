@@ -95,6 +95,8 @@ type App struct {
 	sync *davsync.Auth
 	// syncKeys turns sync on and unlocks it on this computer.
 	syncKeys *davsync.Keys
+	// syncLink links this computer with the account the first time.
+	syncLink *davsync.Linking
 	// logFile is the app log, nil when it could not be opened.
 	logFile *applog.Writer
 	log     *slog.Logger
@@ -208,6 +210,10 @@ func New(version string) (*App, error) {
 	}
 	a.sync = a.newSyncAuth()
 	a.syncKeys = davsync.NewKeys(a.sync)
+	a.syncLink = davsync.NewLinking(davsync.LinkingConfig{
+		Auth: a.sync, Keys: a.syncKeys, Dir: dir,
+		Store: a.store, Settings: a.settings, Secrets: a.secrets, Log: log,
+	})
 	return a, nil
 }
 

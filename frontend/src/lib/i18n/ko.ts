@@ -2546,7 +2546,7 @@ const ko = {
       useRecovery: '복구 키 사용',
       usePassphrase: '암호 문구와 Secret Key 사용',
       unlocked: '이 컴퓨터에서 동기화 잠금이 해제되었습니다.',
-      unlockedHint: '아직 동기화되는 데이터는 없습니다: 베타의 다음 단계에서 제공됩니다.',
+      unlockedHint: '아래에서 이 컴퓨터를 연결해 데이터를 계정과 병합하세요.',
       fileHead: 'Davish 비상 키트',
       fileMade: (date: string, email: string) => `${date}에 ${email}용으로 생성`,
       fileKeep:
@@ -2561,6 +2561,76 @@ const ko = {
           '계정의 키가 이 컴퓨터가 전에 본 것과 달라 Davish가 동기화를 멈췄습니다. 다른 컴퓨터에서 확인하세요.',
         new_epoch:
           '계정의 키가 바뀌었고 이 버전의 Davish는 아직 따라갈 수 없습니다. Davish를 업데이트하세요.',
+      },
+    },
+    link: {
+      title: '이 컴퓨터와 계정',
+      intro:
+        '연결하면 이 컴퓨터의 내용과 계정이 병합됩니다. Davish는 모든 변경을 먼저 보여 주고, 무엇이든 쓰기 전에 이 컴퓨터의 서버와 설정을 백업합니다.',
+      start: '이 컴퓨터 연결…',
+      checking: '계정을 읽는 중…',
+      linkedTo: (email: string) => `이 컴퓨터는 ${email}과(와) 연결되어 있습니다.`,
+      linkedHint: '지속적인 동기화는 베타의 다음 단계에서 제공됩니다.',
+      unfinished: (email: string) => `${email}과(와)의 연결이 끝나지 않았습니다.`,
+      unfinishedHint:
+        '계속해서 마치거나 취소하세요. 이미 이 컴퓨터에 쓴 내용은 남고 백업도 보관됩니다.',
+      resume: '계속',
+      cancelLink: '연결 취소',
+      previewTitle: '연결하면 일어나는 일',
+      otherAccount: (before: string, now: string) =>
+        `이 컴퓨터는 이전에 ${before}과(와) 연결되어 있었습니다. ${now}과(와) 연결하면 이 컴퓨터의 데이터가 그 계정에도 병합됩니다.`,
+      otherAccountConfirm: '네, 이 계정과 연결합니다',
+      upload: '이 컴퓨터에만 있음: 업로드됩니다',
+      add: '계정에만 있음: 이 컴퓨터에 추가됩니다',
+      differ: '양쪽에 있지만 다름: 나중에 수정한 쪽이 적용됩니다',
+      same: '이미 같음',
+      kept: '이 컴퓨터에 남고 업로드되지 않음',
+      keptDeleted: '계정에서 삭제됨',
+      keptInvalid: '다른 기기에서 읽을 수 없음',
+      newerHere: '이 컴퓨터가 더 최신',
+      newerAccount: '계정이 더 최신',
+      unreadable: (n: number) =>
+        n === 1
+          ? '계정의 항목 1개를 읽을 수 없어 그대로 계정에 남겨 둡니다.'
+          : `계정의 항목 ${n}개를 읽을 수 없어 그대로 계정에 남겨 둡니다.`,
+      pairsTitle: '같은 서버일 가능성이 높음',
+      pairsHint:
+        '호스트, 사용자, 포트가 같지만 이름이 두 개입니다. 병합하면 계정의 사본을 유지하고 이 컴퓨터에 저장된 비밀번호와 설정을 그쪽으로 옮깁니다.',
+      join: '병합',
+      keepBoth: '둘 다 유지',
+      nothing: '바꿀 것이 없습니다. 이 컴퓨터와 계정이 이미 같습니다.',
+      types: { server: '서버', setting: '설정', snippet: '저장된 명령' },
+      merge: '연결',
+      working: '연결하는 중…',
+      result: (uploaded: number, added: number, updated: number, joined: number) =>
+        `연결됨: 업로드 ${uploaded}, 추가 ${added}, 업데이트 ${updated}, 병합 ${joined}.`,
+      notJoined: '저장된 비밀번호가 다르거나 키체인 오류로 다음 서버는 둘로 남았습니다:',
+      restart: '모든 창이 병합된 서버를 쓰도록 Davish를 다시 시작하세요.',
+      restartNow: '지금 다시 시작',
+      backups: '연결 전 백업',
+      restore: '복원…',
+      restoreTitle: (when: string) => `${when} 백업 복원`,
+      restoreHint: '이 컴퓨터만 바뀝니다. 계정에는 모든 것이 남아 있습니다.',
+      restoreRemove: '이 컴퓨터에서 제거됨',
+      restoreSecrets: '저장된 비밀번호 포함',
+      restoreAdd: '되돌려 놓음',
+      restoreChange: '원래대로 바뀜',
+      restoreSettings: (n: number) =>
+        n === 1 ? '설정 1개가 원래대로 바뀜' : `설정 ${n}개가 원래대로 바뀜`,
+      restoreNothing: '이 백업은 현재 컴퓨터와 같습니다. 복원할 것이 없습니다.',
+      restoreApply: '복원',
+      restored: '복원했습니다.',
+      errors: {
+        changed: '미리 보기 이후 계정이나 이 컴퓨터가 바뀌었습니다. 새 미리 보기입니다.',
+        other_account: '먼저 이 계정과의 연결을 확인하세요.',
+        undecided: '모든 쌍에 대해 병합 또는 둘 다 유지를 선택하세요.',
+        other_link: '다른 계정과의 연결이 끝나지 않았습니다. 먼저 취소하세요.',
+        busy: '업로드하는 동안 계정이 계속 바뀌었습니다. 지금까지의 내용은 유지됩니다. 잠시 후 다시 시도하세요.',
+        nothing_to_resume: '계속할 연결이 없습니다.',
+        no_backup: '그 백업은 더 이상 없습니다.',
+        keys_not_held: '먼저 이 컴퓨터에서 동기화 잠금을 해제하세요.',
+        failed:
+          '이 컴퓨터의 데이터를 읽거나 쓸 수 없어 연결이 중단되었습니다. 자세한 내용은 로그에 있습니다.',
       },
     },
     errors: {
