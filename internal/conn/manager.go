@@ -236,13 +236,19 @@ func (m *Manager) Disconnect(id string) {
 	m.mu.Lock()
 	l, ok := m.conns[id]
 	delete(m.conns, id)
+	var client *ssh.Client
+	if ok {
+		// Read under the lock: supervise swaps l.client when the link
+		// drops or comes back.
+		client = l.client
+	}
 	m.mu.Unlock()
 	if !ok {
 		return
 	}
 	l.cancel()
-	if l.client != nil {
-		l.client.Close() //nolint:errcheck,gosec // closing anyway
+	if client != nil {
+		client.Close() //nolint:errcheck,gosec // closing anyway
 	}
 	m.publish(id, StateDisconnected, nil)
 }
