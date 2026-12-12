@@ -4,12 +4,32 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ## [Unreleased]
 
+### Bảo mật
+- **Build bằng Go 1.27.5**, bản sửa lỗi tốn CPU quá mức trong phần HTTP/2 của Go khi bên kia gửi nhiều trailer ([GO-2026-7052](https://pkg.go.dev/vuln/GO-2026-7052)); proxy của Browser và tunnel cổng của Davish có phục vụ HTTP trên máy này.
+
+### Thêm
+- **Nhập mật khẩu từ file xuất Voltius** (#459): tab Voltius của hộp nhập có ô **Nhập cả mật khẩu**, mặc định tắt. Khi bật, các server đăng nhập bằng mật khẩu mang theo mật khẩu từ file xuất (của chính kết nối, hoặc của identity nó dùng), và mỗi mật khẩu đi thẳng vào mục của server đó trong keychain hệ thống, không bao giờ vào file hay log. Danh sách đánh dấu server nào nhận mật khẩu. Chỉ server do lần nhập này thêm vào mới nhận mật khẩu; server đã có giữ nguyên. Đổi ô này sẽ đọc lại file, nên file mã hóa sẽ hỏi lại passphrase.
+
+### Sửa
+- **Menu kéo thả trong Files che mất lựa chọn ZIP**: ô hiện tên file và gợi ý nằm đè lên vòng ngoài, nên trong ba lựa chọn ZIP, GZ và TAR của Nén, lựa chọn nằm ngay dưới menu bị che mất, và dòng gợi ý tràn ra hai bên ô. Giờ ô dời xuống dưới vòng ngoài khi vòng ngoài mở ra (#464), và dòng gợi ý tự xuống dòng bên trong ô.
+
+## [1.16.1] - 2026-12-10
+
+### Bảo mật
+- **Bản vá bảo mật, nên cập nhật ngay** (cảm ơn @cytostatic đã tìm ra lỗi và viết phần lớn bản vá): bản này sửa tám lỗi bảo mật, trong đó một lỗi nghiêm trọng trên Linux. Chi tiết sẽ được công bố trong GitHub security advisory khi phần lớn người dùng đã cập nhật.
+
 ### Thêm
 - **Font mono đã cài trên máy** (#445, cảm ơn @kotsiossp97): sau khi chọn font Hệ thống ở Cài đặt → Giao diện, có thể nhập tên một font đã cài trên máy (ví dụ một Nerd Font) cho Terminal, Editor và Logs. Lựa chọn và tên font được lưu; font riêng ở Cài đặt → Terminal vẫn chỉ áp dụng cho Terminal và được ưu tiên ở đó.
 - **Bình luận trên davish.app**: dưới mỗi bài blog, mỗi phiên bản trong changelog và mỗi trang tài liệu giờ có phần bình luận, dùng tài khoản Davish. Ai cũng đọc được; muốn viết thì đăng nhập, xác nhận e-mail và chọn username trong trang tài khoản. Bình luận hiện username, họ tên và ảnh, không bao giờ hiện e-mail. Trả lời được một cấp, sửa và xóa bình luận của mình, báo cáo bình luận của người khác (bị ba tài khoản báo cáo thì tự ẩn). Máy chủ tài khoản giữ thêm nội dung bình luận, trang và thời điểm viết; xóa tài khoản sẽ xóa nội dung các bình luận, và file xuất dữ liệu ở trang tài khoản có danh sách bình luận ([Quyền riêng tư](https://davish.app/vi/privacy/)).
 - **Xóa tất cả thông báo** (#440, cảm ơn @tian2992): menu thông báo trên menu bar có nút **Xóa tất cả** khi có từ hai thông báo trở lên, dọn cả danh sách lẫn các banner ở góc màn hình. Chỉ dọn thông báo trong Davish, không đổi gì trên server.
 
 ### Đổi
+- **Trên Linux, Browser mở trang của server bằng trình duyệt mặc định**, qua cùng proxy trên máy này, mỗi trang ở một địa chỉ riêng (`s….localhost`); cửa sổ Davish không còn hiện các trang đó. macOS và Windows không đổi.
+- **Khóa app giờ bảo vệ cả mật khẩu đã lưu**: khi bật khóa, mật khẩu server đã lưu được mã hóa bằng khóa mà chỉ mật khẩu khóa app mở được. Touch ID mở khóa được sau khi đã gõ mật khẩu khóa app một lần kể từ lúc mở Davish. Nếu mục keychain của khóa bị xóa, hãy gõ lại các mật khẩu đã lưu.
+- **Host key từ OpenSSH**: Davish tin thêm các host key trong `~/.ssh/known_hosts` (và `/etc/ssh/ssh_known_hosts` trên macOS và Linux), chỉ đọc, và từ chối khóa mà OpenSSH đánh dấu `@revoked`. Khóa khác với dòng của OpenSSH bị từ chối, và log ghi dòng cần xóa bằng `ssh-keygen -R`.
+- **Tải lên hoặc chép cả thư mục** vào thư mục mà người dùng khác đổi tên được đồ bên trong sẽ bị từ chối; hãy tải từng file, hoặc vào thư mục chỉ bạn thay đổi được.
+- **File tải về trên macOS** mang dấu quarantine, như file trình duyệt tải về.
+- **Proxy command luôn được hỏi xác nhận** trước lần chạy đầu, dù server được lưu bằng cách nào.
 - **Kéo được mép thanh bên trong Git, Services, Docker và các app cùng bố cục**: kéo viền giữa thanh bên và danh sách để nới rộng tới 420px hoặc thu hẹp còn 150px (phím ← → khi viền đang focus); mỗi app nhớ độ rộng riêng, nhấp đúp để trả về mặc định. Ô tìm kiếm nằm giữa thanh công cụ và rộng hơn, và vạch xanh khi rê chuột lên viền nhạt hơn.
 - **Nút gọn trong app Git**: các nút của panel chi tiết và thanh công cụ là nút viền mảnh, thấp hơn; Fetch và Pull chung một cụm, Pull hiện số commit đang chậm so với remote; Cài dependency chuyển vào menu ⋯ cạnh Deploy; thanh công cụ có cụm Thêm thư mục | Clone | ⋯ kèm chữ thay vì chỉ có icon.
 

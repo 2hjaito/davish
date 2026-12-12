@@ -84,7 +84,7 @@ func TestPrepareTrimsLikeTheStore(t *testing.T) {
 	if c.User != "deploy" || c.KeyFile != "" {
 		t.Errorf("got %+v", c)
 	}
-	added, err := Import(context.Background(), &memSaver{}, found, []string{"a"}, "me")
+	added, err := Import(context.Background(), &memSaver{}, nil, found, []string{"a"}, "me")
 	if err != nil || len(added) != 1 || added[0].User != "deploy" || added[0].Auth != store.AuthAgent {
 		t.Errorf("added %+v, err %v", added, err)
 	}
@@ -223,7 +223,7 @@ func TestImportChainAndHop(t *testing.T) {
 		Hops: []Session{{ID: "hop/c2/0", Name: "edge.example.com", Address: "edge.example.com", User: "edge-ops", Port: 22}},
 	}
 	s := &memSaver{}
-	added, err := Import(context.Background(), s, found, []string{"c2"}, "me")
+	added, err := Import(context.Background(), s, nil, found, []string{"c2"}, "me")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -248,7 +248,7 @@ func TestImportDuplicateEndpoint(t *testing.T) {
 		{ID: "b", Name: "web (copy)", Address: "web1", User: "deploy", Port: 22},
 	}}
 	s := &memSaver{}
-	added, err := Import(context.Background(), s, found, []string{"a", "b"}, "me")
+	added, err := Import(context.Background(), s, nil, found, []string{"a", "b"}, "me")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -266,7 +266,7 @@ func TestImportFitsNameAndGroup(t *testing.T) {
 		{ID: "c", Name: "", Address: "c.example.com", User: "u", Port: 22, Group: FolderPath([]string{"Ops\x1b", "\u009bEdge\x00"})},
 	}}
 	s := &memSaver{}
-	added, err := Import(context.Background(), s, found, []string{"a", "b", "c"}, "me")
+	added, err := Import(context.Background(), s, nil, found, []string{"a", "b", "c"}, "me")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -303,7 +303,7 @@ func TestImportUnknownID(t *testing.T) {
 	}}
 	for _, id := range []string{"zzz", "bad"} {
 		s := &memSaver{}
-		_, err := Import(context.Background(), s, found, []string{"a", id}, "me")
+		_, err := Import(context.Background(), s, nil, found, []string{"a", id}, "me")
 		var ae *apperr.Error
 		if !errors.As(err, &ae) || ae.Code != apperr.NotFound || !strings.Contains(ae.Message, id) {
 			t.Errorf("%s: err = %v", id, err)
@@ -326,7 +326,7 @@ func TestImportLongChain(t *testing.T) {
 		found.Sessions = append(found.Sessions, s)
 	}
 	s := &memSaver{}
-	added, err := Import(context.Background(), s, found, []string{"s0", "s1"}, "me")
+	added, err := Import(context.Background(), s, nil, found, []string{"s0", "s1"}, "me")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -356,7 +356,7 @@ func TestPrepareDuplicateIDs(t *testing.T) {
 		t.Fatalf("ids = %v, want %v", ids, want)
 	}
 	s := &memSaver{}
-	added, err := Import(context.Background(), s, found, []string{"a#3"}, "me")
+	added, err := Import(context.Background(), s, nil, found, []string{"a#3"}, "me")
 	if err != nil || len(added) != 1 || added[0].Host != "web3" {
 		t.Fatalf("added %+v, err %v", added, err)
 	}
@@ -416,7 +416,7 @@ func TestImportReusesSavedJumpHost(t *testing.T) {
 		{ID: "w", Name: "web", Address: "web1", User: "root", Port: 22, Jump: []string{"b"}},
 	}}
 	s := &memSaver{list: []store.Server{{ID: "saved-b", Name: "my bastion", Host: "bastion.example.com", Port: 22, User: "admin"}}}
-	added, err := Import(context.Background(), s, found, []string{"w"}, "me")
+	added, err := Import(context.Background(), s, nil, found, []string{"w"}, "me")
 	if err != nil {
 		t.Fatal(err)
 	}

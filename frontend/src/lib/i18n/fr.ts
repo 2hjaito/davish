@@ -1990,6 +1990,10 @@ const fr = {
     voltiusEmpty: 'Aucune connexion SSH dans cet export.',
     voltiusPassphrase: 'Cet export est chiffré. Sa phrase secrète\u00a0:',
     voltiusOpen: 'Ouvrir',
+    voltiusPasswords: 'Importer aussi les mots de passe',
+    voltiusPasswordsHint:
+      'Enregistrés dans le trousseau de cet ordinateur, seulement pour les serveurs que cet import ajoute. Changer ce réglage relit le fichier.',
+    passwordTag: 'mot de passe',
     appNotes: {
       password: 'Son mot de passe n’est pas importé\u00a0: il sera demandé à la connexion.',
       keyInApp: (app: string) =>
@@ -4337,6 +4341,8 @@ const fr = {
     IMPORT_FORMAT_UNKNOWN: 'Davish ne peut pas importer ce fichier ici.',
     IMPORT_PASSPHRASE_NEEDED: 'Cet export est chiffré\u00a0: saisissez sa phrase secrète.',
     IMPORT_PASSPHRASE_WRONG: 'Phrase secrète incorrecte, ou fichier endommagé.',
+    IMPORT_PASSWORDS_NOT_SAVED:
+      'Les serveurs ont été ajoutés, mais leurs mots de passe n’ont pas pu être enregistrés dans le trousseau\u00a0: Davish les demandera à la connexion.',
     IMPORT_FILE_NEWER:
       'Ce fichier vient d’une version plus récente de Davish. Mettez Davish à jour pour l’ouvrir.',
     EXPORT_PASSPHRASE_WEAK: 'La phrase secrète doit faire au moins 8 caractères.',

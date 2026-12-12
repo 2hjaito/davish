@@ -1937,6 +1937,10 @@ const ko = {
     voltiusEmpty: '이 내보내기에 SSH 연결이 없습니다.',
     voltiusPassphrase: '이 내보내기는 암호화되어 있습니다. 암호문구:',
     voltiusOpen: '열기',
+    voltiusPasswords: '비밀번호도 가져오기',
+    voltiusPasswordsHint:
+      '이 컴퓨터의 키체인에 저장되며, 이번 가져오기로 추가되는 서버에만 적용됩니다. 바꾸면 파일을 다시 읽습니다.',
+    passwordTag: '비밀번호',
     appNotes: {
       password: '비밀번호는 가져오지 않습니다. 연결할 때 물어봅니다.',
       keyInApp: (app: string) =>
@@ -4193,6 +4197,8 @@ const ko = {
     IMPORT_FORMAT_UNKNOWN: 'Davish에서 가져올 수 없는 파일입니다.',
     IMPORT_PASSPHRASE_NEEDED: '이 내보내기는 암호화되어 있습니다. 암호문구를 입력하세요.',
     IMPORT_PASSPHRASE_WRONG: '암호문구가 틀렸거나 파일이 손상되었습니다.',
+    IMPORT_PASSWORDS_NOT_SAVED:
+      '서버는 추가되었지만 비밀번호를 키체인에 저장하지 못했습니다. 연결할 때 Davish가 물어봅니다.',
     IMPORT_FILE_NEWER:
       '이 파일은 더 새로운 Davish에서 만들어졌습니다. Davish를 업데이트한 뒤 여세요.',
     EXPORT_PASSPHRASE_WEAK: '암호문구는 8자 이상이어야 합니다.',
