@@ -21,6 +21,7 @@ import (
 	"davish/internal/app"
 	"davish/internal/conn"
 	"davish/internal/perf"
+	"davish/internal/platform"
 	"davish/internal/store"
 )
 
@@ -70,6 +71,17 @@ func main() {
 	}
 	app.InitAgentEnv(a)
 	if runtime.GOOS == "linux" {
+		// Which session the window opens in: a report of a window that
+		// never shows starts here. Only whether each is set, not its value.
+		app.LogInfo(a, "linux display", "session", os.Getenv("XDG_SESSION_TYPE"),
+			"x11", os.Getenv("DISPLAY") != "", "wayland", os.Getenv("WAYLAND_DISPLAY") != "",
+			"gdk_backend", os.Getenv("GDK_BACKEND"))
+		if !platform.DisplayKnown(os.Getenv) {
+			// GTK would panic with "failed to init GTK" (#471).
+			app.LogInfo(a, "no graphical session, not starting")
+			fmt.Fprintln(os.Stderr, platform.NoDisplay)
+			os.Exit(1)
+		}
 		// A blank-window report starts from this line in the app log.
 		app.LogInfo(a, "linux webview gpu", "policy", gpu.Policy, "reason", gpu.Reason)
 		// The Auto performance check offers Light when the CPU paints.
