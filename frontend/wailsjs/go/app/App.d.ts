@@ -512,6 +512,8 @@ export function SyncCancelSignIn():Promise<void>;
 
 export function SyncDecide(arg1:boolean):Promise<void>;
 
+export function SyncDevices():Promise<app.SyncDevicesResult>;
+
 export function SyncEngineStatus():Promise<engine.Status>;
 
 export function SyncHeld():Promise<engine.Held>;
@@ -536,9 +538,13 @@ export function SyncOutbox():Promise<engine.Outbox>;
 
 export function SyncRefresh():Promise<sync.Status>;
 
+export function SyncRekey(arg1:string,arg2:string):Promise<app.SyncKeysResult>;
+
 export function SyncRestore(arg1:string,arg2:string):Promise<app.SyncLinkAnswer>;
 
 export function SyncRestorePlan(arg1:string):Promise<app.SyncLinkAnswer>;
+
+export function SyncRevokeDevice(arg1:string):Promise<string>;
 
 export function SyncSaveKit(arg1:string,arg2:string):Promise<string>;
 

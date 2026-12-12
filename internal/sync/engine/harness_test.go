@@ -60,9 +60,12 @@ type computer struct {
 	user   string
 	device string
 	keys   vault.Keys
+	epoch  int // 0 is 1
 }
 
-func (c *computer) codec() (*records.Codec, error) { return records.NewCodec(c.keys, c.user, 1) }
+func (c *computer) codec() (*records.Codec, error) {
+	return records.NewCodec(c.keys, c.user, max(c.epoch, 1))
+}
 
 func (c *computer) save(t *testing.T, s store.Server) store.Server {
 	t.Helper()

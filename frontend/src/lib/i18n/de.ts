@@ -2628,6 +2628,8 @@ const de = {
       done: 'Fertig',
       lockedIntro:
         'Für dieses Konto ist die Synchronisierung eingeschaltet. Entsperre sie auf diesem Computer mit deiner Passphrase und dem Secret Key aus dem Notfall-Kit.',
+      rekeyedIntro:
+        'Die Schlüssel des Kontos wurden auf einem anderen Computer geändert. Gib deine Passphrase ein, um auf diesem weiter zu synchronisieren.',
       unlock: 'Entsperren',
       useRecovery: 'Wiederherstellungsschlüssel verwenden',
       usePassphrase: 'Passphrase und Secret Key verwenden',
@@ -2648,8 +2650,44 @@ const de = {
         key_changed:
           'Der Schlüssel des Kontos weicht von dem ab, den dieser Computer zuvor gesehen hat, daher hat Davish die Synchronisierung angehalten. Prüfe es von einem anderen deiner Computer aus.',
         new_epoch:
-          'Das Konto hat einen neuen Schlüssel, dem diese Davish-Version noch nicht folgen kann. Aktualisiere Davish.',
+          'Die Schlüssel des Kontos haben sich seit der letzten Synchronisierung dieses Computers mehr als einmal geändert, daher kann er sie nicht prüfen. Melde diesen Computer ab und wieder an und entsperre ihn dann mit dem Emergency Kit.',
+        secret_key_needed:
+          'Dieser Computer speichert keinen Secret Key. Gib den aus dem Emergency Kit ein.',
+        not_unlocked: 'Entsperre zuerst die Synchronisierung auf diesem Computer.',
+        record_unreadable:
+          'Ein Eintrag des Kontos lässt sich mit seinem Schlüssel nicht öffnen, daher wurden die Schlüssel nicht geändert.',
+        rekeyed_elsewhere:
+          'Die Schlüssel wurden gerade auf einem anderen Computer geändert. Entsperre die Synchronisierung zuerst damit.',
+        revoke_self: 'Um diesen Computer aus dem Konto zu entfernen, melde dich ab.',
       },
+    },
+    deviceList: {
+      title: 'Geräte',
+      thisComputer: 'Dieser Computer',
+      lastSeen: (when: string) => `zuletzt gesehen ${when}`,
+      revoked: 'Abgemeldet',
+      revoke: 'Abmelden…',
+      none: 'Keine Geräte.',
+      confirmTitle: (name: string) => `„${name}“ abmelden?`,
+      confirmEffect: (name: string) =>
+        `„${name}“ wird sofort vom Konto abgemeldet und synchronisiert nicht mehr. Er behält die Server, Einstellungen und gespeicherten Befehle, die er schon hat: Auf diesem Computer wird nichts gelöscht.`,
+      confirmRekey:
+        'Danach kannst du die Schlüssel des Kontos ändern, damit er nichts mehr lesen kann, was ab dann synchronisiert wird.',
+      confirmRekeyLocked:
+        'Damit er nicht lesen kann, was ab dann synchronisiert wird, entsperre die Synchronisierung auf diesem Computer und ändere die Schlüssel des Kontos.',
+      confirmButton: 'Abmelden',
+      rekeyHint:
+        'Neue Schlüssel hindern einen abgemeldeten Computer daran, zu lesen, was als Nächstes synchronisiert wird.',
+      rekeyOpen: 'Schlüssel ändern…',
+      rekeyTitle: 'Schlüssel des Kontos ändern',
+      rekeyAfterRevoke: (name: string) =>
+        `„${name}“ ist abgemeldet. Ändere die Schlüssel jetzt, damit er nicht lesen kann, was ab jetzt synchronisiert wird.`,
+      rekeyEffect:
+        'Alle Einträge werden mit neuen Schlüsseln neu verschlüsselt. Deine anderen Computer fragen einmal nach der Passphrase. Du bekommst einen neuen Wiederherstellungsschlüssel, der alte funktioniert nicht mehr; der Secret Key bleibt gleich. Ein abgemeldeter Computer behält, was er schon heruntergeladen hat.',
+      rekeyButton: 'Schlüssel ändern',
+      rekeyLater: 'Später',
+      rekeyKitIntro:
+        'Wird nur einmal angezeigt. Der Wiederherstellungsschlüssel ist neu: Ersetze dein altes Emergency Kit durch dieses. Der Secret Key hat sich nicht geändert.',
     },
     link: {
       title: 'Dieser Computer und das Konto',

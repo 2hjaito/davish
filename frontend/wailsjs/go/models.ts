@@ -304,6 +304,38 @@ export namespace app {
 	        this.logTail = source["logTail"];
 	    }
 	}
+	export class SyncDevicesResult {
+	    devices: sync.Device[];
+	    error?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new SyncDevicesResult(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.devices = this.convertValues(source["devices"], sync.Device);
+	        this.error = source["error"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
 	export class SyncKeysResult {
 	    state?: string;
 	    kit?: sync.EmergencyKit;
@@ -5283,6 +5315,32 @@ export namespace svc {
 
 export namespace sync {
 	
+	export class Device {
+	    id: string;
+	    name: string;
+	    os: string;
+	    appVersion: string;
+	    createdAt: string;
+	    lastSeenAt: string;
+	    revoked: boolean;
+	    current: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new Device(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.name = source["name"];
+	        this.os = source["os"];
+	        this.appVersion = source["appVersion"];
+	        this.createdAt = source["createdAt"];
+	        this.lastSeenAt = source["lastSeenAt"];
+	        this.revoked = source["revoked"];
+	        this.current = source["current"];
+	    }
+	}
 	export class EmergencyKit {
 	    secretKey: string;
 	    recoveryKey: string;

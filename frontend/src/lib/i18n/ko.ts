@@ -2545,6 +2545,8 @@ const ko = {
       done: '완료',
       lockedIntro:
         '이 계정은 동기화가 켜져 있습니다. 암호 문구와 비상 키트의 Secret Key로 이 컴퓨터에서 잠금을 해제하세요.',
+      rekeyedIntro:
+        '다른 컴퓨터에서 계정의 키가 바뀌었습니다. 이 컴퓨터에서 계속 동기화하려면 암호 문구를 입력하세요.',
       unlock: '잠금 해제',
       useRecovery: '복구 키 사용',
       usePassphrase: '암호 문구와 Secret Key 사용',
@@ -2563,8 +2565,41 @@ const ko = {
         key_changed:
           '계정의 키가 이 컴퓨터가 전에 본 것과 달라 Davish가 동기화를 멈췄습니다. 다른 컴퓨터에서 확인하세요.',
         new_epoch:
-          '계정의 키가 바뀌었고 이 버전의 Davish는 아직 따라갈 수 없습니다. Davish를 업데이트하세요.',
+          '이 컴퓨터가 마지막으로 동기화한 뒤 계정의 키가 두 번 이상 바뀌어 확인할 수 없습니다. 이 컴퓨터에서 로그아웃했다가 다시 로그인한 뒤 Emergency Kit으로 잠금을 해제하세요.',
+        secret_key_needed:
+          '이 컴퓨터에는 Secret Key가 저장되어 있지 않습니다. Emergency Kit의 Secret Key를 입력하세요.',
+        not_unlocked: '먼저 이 컴퓨터에서 동기화 잠금을 해제하세요.',
+        record_unreadable: '계정의 레코드 하나가 해당 키로 열리지 않아 키를 바꾸지 않았습니다.',
+        rekeyed_elsewhere:
+          '방금 다른 컴퓨터에서 키가 바뀌었습니다. 먼저 새 키로 동기화 잠금을 해제하세요.',
+        revoke_self: '이 컴퓨터를 계정에서 제거하려면 로그아웃하세요.',
       },
+    },
+    deviceList: {
+      title: '기기',
+      thisComputer: '이 컴퓨터',
+      lastSeen: (when: string) => `마지막 활동 ${when}`,
+      revoked: '로그아웃됨',
+      revoke: '로그아웃…',
+      none: '기기가 없습니다.',
+      confirmTitle: (name: string) => `“${name}”을(를) 로그아웃할까요?`,
+      confirmEffect: (name: string) =>
+        `“${name}”은(는) 즉시 계정에서 로그아웃되고 동기화를 멈춥니다. 이미 가진 서버, 설정, 저장된 명령은 그대로 남습니다. 그 컴퓨터에서 아무것도 삭제되지 않습니다.`,
+      confirmRekey: '그다음 계정의 키를 바꾸면 그때부터 동기화되는 내용은 읽을 수 없게 됩니다.',
+      confirmRekeyLocked:
+        '그때부터 동기화되는 내용을 읽지 못하게 하려면 이 컴퓨터에서 동기화 잠금을 해제하고 계정의 키를 바꾸세요.',
+      confirmButton: '로그아웃시키기',
+      rekeyHint: '새 키를 쓰면 로그아웃된 컴퓨터는 이후 동기화되는 내용을 읽을 수 없습니다.',
+      rekeyOpen: '키 바꾸기…',
+      rekeyTitle: '계정의 키 바꾸기',
+      rekeyAfterRevoke: (name: string) =>
+        `“${name}”이(가) 로그아웃되었습니다. 지금부터 동기화되는 내용을 읽지 못하도록 키를 바꾸세요.`,
+      rekeyEffect:
+        '모든 레코드가 새 키로 다시 암호화됩니다. 다른 컴퓨터들은 암호 문구를 한 번 묻습니다. 새 복구 키를 받게 되며 이전 복구 키는 더 이상 쓸 수 없습니다. Secret Key는 그대로입니다. 로그아웃된 컴퓨터는 이미 내려받은 내용을 그대로 가지고 있습니다.',
+      rekeyButton: '키 바꾸기',
+      rekeyLater: '나중에',
+      rekeyKitIntro:
+        '한 번만 표시됩니다. 복구 키가 새로 바뀌었으니 이전 Emergency Kit을 이것으로 바꾸세요. Secret Key는 바뀌지 않았습니다.',
     },
     link: {
       title: '이 컴퓨터와 계정',
