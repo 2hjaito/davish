@@ -28,6 +28,8 @@ type signWatch struct {
 	until   atomic.Int64 // unix nano: when the handshake runs out while nothing signs
 	expired atomic.Bool  // the cap ran out while the agent was still signing
 	failed  atomic.Bool  // the agent answered a signing request with an error
+	// noKeys: automatic login found no key, so only "none" was tried.
+	noKeys bool
 }
 
 func (w *signWatch) begin() {
