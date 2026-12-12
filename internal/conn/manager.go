@@ -930,6 +930,11 @@ func (m *Manager) dialVia(ctx context.Context, target, id string, depth int) (*s
 			m.log.Warn("ssh agent did not sign the login", "server", target)
 			return nil, apperr.Wrap(apperr.ConnAgentSignFailed, "the SSH agent did not sign the login", err)
 		}
+		if watch.noKeys && !res.changed && res.unknown == nil && strings.Contains(err.Error(), "unable to authenticate") {
+			// Only "none" was tried and the server wants a key: say there
+			// is none here, not that the login failed.
+			return nil, apperr.New(apperr.ConnAgentUnavailable, "no SSH agent keys and no default key in ~/.ssh")
+		}
 		return nil, m.handshakeError(target, addr, &res, err)
 	}
 	client := ssh.NewClient(c, chans, reqs)

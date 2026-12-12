@@ -31,8 +31,13 @@ func (m *Manager) authMethods(srv store.Server, w *signWatch) ([]ssh.AuthMethod,
 		signers, release := m.agentSigners(w)
 		signers = appendUniqueSigners(signers, m.defaultKeySigners(srv))
 		if len(signers) == 0 {
+			// No key to offer, but the handshake still tries "none" first:
+			// Tailscale SSH and similar servers let a client in on who it is
+			// on the network, with no key or password (#432). A server that
+			// refuses gets the same "no keys" error as before.
 			release()
-			return nil, noop, apperr.New(apperr.ConnAgentUnavailable, "no SSH agent keys and no default key in ~/.ssh")
+			w.noKeys = true
+			return nil, noop, nil
 		}
 		return []ssh.AuthMethod{ssh.PublicKeys(signers...)}, release, nil
 
