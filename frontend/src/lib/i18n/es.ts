@@ -2597,6 +2597,8 @@ const es = {
       done: 'Listo',
       lockedIntro:
         'La sincronización está activa en esta cuenta. Desbloquéala en este equipo con tu frase y la Secret Key del kit de emergencia.',
+      rekeyedIntro:
+        'Las claves de la cuenta se cambiaron en otro ordenador. Escribe tu frase de contraseña para seguir sincronizando en este.',
       unlock: 'Desbloquear',
       useRecovery: 'Usar la clave de recuperación',
       usePassphrase: 'Usar la frase y la Secret Key',
@@ -2616,8 +2618,44 @@ const es = {
         key_changed:
           'La clave de la cuenta es distinta de la que este equipo vio antes, así que Davish detuvo la sincronización. Compruébalo desde otro de tus equipos.',
         new_epoch:
-          'La cuenta cambió de clave y esta versión de Davish aún no puede seguirla. Actualiza Davish.',
+          'Las claves de la cuenta cambiaron más de una vez desde la última sincronización de este ordenador, así que no puede comprobarlas. Cierra la sesión en este ordenador, vuelve a iniciarla y desbloquéalo con el Emergency Kit.',
+        secret_key_needed:
+          'Este ordenador no guarda ninguna Secret Key. Escribe la del Emergency Kit.',
+        not_unlocked: 'Primero desbloquea la sincronización en este ordenador.',
+        record_unreadable:
+          'Un registro de la cuenta no se abre con su clave, así que las claves no se cambiaron.',
+        rekeyed_elsewhere:
+          'Las claves se acaban de cambiar en otro ordenador. Desbloquea primero la sincronización con ellas.',
+        revoke_self: 'Para quitar este ordenador de la cuenta, cierra la sesión.',
       },
+    },
+    deviceList: {
+      title: 'Dispositivos',
+      thisComputer: 'Este ordenador',
+      lastSeen: (when: string) => `visto por última vez ${when}`,
+      revoked: 'Sesión cerrada',
+      revoke: 'Cerrar sesión…',
+      none: 'No hay dispositivos.',
+      confirmTitle: (name: string) => `¿Cerrar la sesión de «${name}»?`,
+      confirmEffect: (name: string) =>
+        `«${name}» sale de la cuenta al instante y deja de sincronizar. Conserva los servidores, ajustes y comandos guardados que ya tiene: no se borra nada en ese ordenador.`,
+      confirmRekey:
+        'Después puedes cambiar las claves de la cuenta para que no pueda leer nada de lo que se sincronice desde entonces.',
+      confirmRekeyLocked:
+        'Para que no pueda leer lo que se sincronice desde entonces, desbloquea la sincronización en este ordenador y cambia las claves de la cuenta.',
+      confirmButton: 'Cerrar su sesión',
+      rekeyHint:
+        'Unas claves nuevas impiden que un ordenador sin sesión lea lo que se sincronice después.',
+      rekeyOpen: 'Cambiar claves…',
+      rekeyTitle: 'Cambiar las claves de la cuenta',
+      rekeyAfterRevoke: (name: string) =>
+        `«${name}» ya no tiene sesión. Cambia las claves ahora para que no pueda leer lo que se sincronice a partir de ahora.`,
+      rekeyEffect:
+        'Todos los registros se cifran de nuevo con claves nuevas. Tus otros ordenadores pedirán la frase de contraseña una vez. Recibes una clave de recuperación nueva y la antigua deja de funcionar; la Secret Key no cambia. Un ordenador sin sesión conserva lo que ya descargó.',
+      rekeyButton: 'Cambiar claves',
+      rekeyLater: 'Más tarde',
+      rekeyKitIntro:
+        'Se muestra una sola vez. La clave de recuperación es nueva: sustituye tu Emergency Kit anterior por este. La Secret Key no ha cambiado.',
     },
     link: {
       title: 'Este equipo y la cuenta',

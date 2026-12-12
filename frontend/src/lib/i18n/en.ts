@@ -2546,6 +2546,8 @@ const en = {
       done: 'Done',
       lockedIntro:
         'Sync is on for this account. Unlock it on this computer with your passphrase and the Secret Key from the Emergency Kit.',
+      rekeyedIntro:
+        "The account's keys were changed on another computer. Enter your passphrase to keep syncing on this one.",
       unlock: 'Unlock',
       useRecovery: 'Use the recovery key',
       usePassphrase: 'Use the passphrase and Secret Key',
@@ -2564,8 +2566,43 @@ const en = {
         key_changed:
           "The account's key differs from the one this computer saw before, so Davish stopped sync. Check from another of your computers.",
         new_epoch:
-          'The account was re-keyed and this version of Davish cannot follow yet. Update Davish.',
+          "The account's keys changed more than once since this computer last synced, so it cannot check them. Sign this computer out and in again, then unlock it with the Emergency Kit.",
+        secret_key_needed:
+          'This computer keeps no Secret Key. Type the one from the Emergency Kit.',
+        not_unlocked: 'Unlock sync on this computer first.',
+        record_unreadable:
+          'A record of the account does not open with its key, so the keys were not changed.',
+        rekeyed_elsewhere:
+          'The keys were just changed on another computer. Unlock sync with them first.',
+        revoke_self: 'To remove this computer from the account, sign out.',
       },
+    },
+    deviceList: {
+      title: 'Devices',
+      thisComputer: 'This computer',
+      lastSeen: (when: string) => `last seen ${when}`,
+      revoked: 'Signed out',
+      revoke: 'Sign out…',
+      none: 'No devices.',
+      confirmTitle: (name: string) => `Sign out “${name}”?`,
+      confirmEffect: (name: string) =>
+        `“${name}” is signed out of the account at once and stops syncing. It keeps the servers, settings and saved commands it already has: nothing is deleted from that computer.`,
+      confirmRekey:
+        "Afterwards you can change the account's keys, so that it cannot read anything synced from then on.",
+      confirmRekeyLocked:
+        "To keep it from reading what is synced from then on, unlock sync on this computer and change the account's keys.",
+      confirmButton: 'Sign it out',
+      rekeyHint: 'New keys stop a signed-out computer from reading what is synced next.',
+      rekeyOpen: 'Change keys…',
+      rekeyTitle: "Change the account's keys",
+      rekeyAfterRevoke: (name: string) =>
+        `“${name}” is signed out. Change the keys now so that it cannot read what is synced from now on.`,
+      rekeyEffect:
+        'Every record is encrypted again with new keys. Your other computers ask for the passphrase once. You get a new recovery key and the old one stops working; the Secret Key stays the same. A signed-out computer keeps what it already downloaded.',
+      rekeyButton: 'Change keys',
+      rekeyLater: 'Later',
+      rekeyKitIntro:
+        'Shown once. The recovery key is new: replace your old Emergency Kit with this one. The Secret Key has not changed.',
     },
     link: {
       title: 'This computer and the account',

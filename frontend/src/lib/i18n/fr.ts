@@ -2622,6 +2622,8 @@ const fr = {
       done: 'Terminé',
       lockedIntro:
         'La synchronisation est activée pour ce compte. Déverrouillez-la sur cet ordinateur avec votre phrase secrète et la Secret Key du kit de secours.',
+      rekeyedIntro:
+        'Les clés du compte ont été changées sur un autre ordinateur. Saisissez votre phrase secrète pour continuer à synchroniser sur celui-ci.',
       unlock: 'Déverrouiller',
       useRecovery: 'Utiliser la clé de récupération',
       usePassphrase: 'Utiliser la phrase secrète et la Secret Key',
@@ -2642,8 +2644,44 @@ const fr = {
         key_changed:
           'La clé du compte diffère de celle que cet ordinateur avait vue, Davish a donc arrêté la synchronisation. Vérifiez depuis un autre de vos ordinateurs.',
         new_epoch:
-          'Le compte a changé de clé et cette version de Davish ne peut pas encore suivre. Mettez Davish à jour.',
+          'Les clés du compte ont changé plus d’une fois depuis la dernière synchronisation de cet ordinateur, il ne peut donc pas les vérifier. Déconnectez cet ordinateur, reconnectez-le, puis déverrouillez-le avec l’Emergency Kit.',
+        secret_key_needed:
+          'Cet ordinateur ne garde aucune Secret Key. Saisissez celle de l’Emergency Kit.',
+        not_unlocked: 'Déverrouillez d’abord la synchronisation sur cet ordinateur.',
+        record_unreadable:
+          'Un enregistrement du compte ne s’ouvre pas avec sa clé, les clés n’ont donc pas été changées.',
+        rekeyed_elsewhere:
+          'Les clés viennent d’être changées sur un autre ordinateur. Déverrouillez d’abord la synchronisation avec elles.',
+        revoke_self: 'Pour retirer cet ordinateur du compte, déconnectez-vous.',
       },
+    },
+    deviceList: {
+      title: 'Appareils',
+      thisComputer: 'Cet ordinateur',
+      lastSeen: (when: string) => `vu pour la dernière fois ${when}`,
+      revoked: 'Déconnecté',
+      revoke: 'Déconnecter…',
+      none: 'Aucun appareil.',
+      confirmTitle: (name: string) => `Déconnecter « ${name} » ?`,
+      confirmEffect: (name: string) =>
+        `« ${name} » est déconnecté du compte immédiatement et cesse de synchroniser. Il garde les serveurs, réglages et commandes enregistrées qu’il possède déjà : rien n’est supprimé sur cet ordinateur.`,
+      confirmRekey:
+        'Ensuite, vous pourrez changer les clés du compte pour qu’il ne puisse plus lire ce qui sera synchronisé à partir de là.',
+      confirmRekeyLocked:
+        'Pour l’empêcher de lire ce qui sera synchronisé à partir de là, déverrouillez la synchronisation sur cet ordinateur et changez les clés du compte.',
+      confirmButton: 'Le déconnecter',
+      rekeyHint:
+        'De nouvelles clés empêchent un ordinateur déconnecté de lire ce qui sera synchronisé ensuite.',
+      rekeyOpen: 'Changer les clés…',
+      rekeyTitle: 'Changer les clés du compte',
+      rekeyAfterRevoke: (name: string) =>
+        `« ${name} » est déconnecté. Changez les clés maintenant pour qu’il ne puisse pas lire ce qui sera synchronisé désormais.`,
+      rekeyEffect:
+        'Chaque enregistrement est chiffré à nouveau avec de nouvelles clés. Vos autres ordinateurs demanderont la phrase secrète une fois. Vous recevez une nouvelle clé de récupération et l’ancienne cesse de fonctionner ; la Secret Key reste la même. Un ordinateur déconnecté garde ce qu’il a déjà téléchargé.',
+      rekeyButton: 'Changer les clés',
+      rekeyLater: 'Plus tard',
+      rekeyKitIntro:
+        'Affiché une seule fois. La clé de récupération est nouvelle : remplacez votre ancien Emergency Kit par celui-ci. La Secret Key n’a pas changé.',
     },
     link: {
       title: 'Cet ordinateur et le compte',

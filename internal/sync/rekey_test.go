@@ -63,7 +63,7 @@ func pullAll(t *testing.T, k *Keys) api.PullPage {
 	return page
 }
 
-const stamp = "2026-12-12T08:00:00Z"
+const rekeyStamp = "2026-12-12T08:00:00Z"
 
 // After a re-key the account is at the next epoch with every record sealed
 // again, deleted ones too; another device follows with its passphrase alone
@@ -82,8 +82,8 @@ func TestRekey(t *testing.T) {
 		t.Fatal(err)
 	}
 	setting := records.Item{Type: records.TypeSetting, LocalID: "theme", Data: json.RawMessage(`{"key":"theme","value":"dark"}`),
-		UpdatedAt: stamp, DeviceID: "2c9e7b1a-3d4f-4a5b-9c8d-7e6f5a4b3c2d"}
-	gone := records.Item{Type: records.TypeSetting, LocalID: "dockSize", Deleted: true, UpdatedAt: stamp, DeviceID: setting.DeviceID}
+		UpdatedAt: rekeyStamp, DeviceID: "2c9e7b1a-3d4f-4a5b-9c8d-7e6f5a4b3c2d"}
+	gone := records.Item{Type: records.TypeSetting, LocalID: "dockSize", Deleted: true, UpdatedAt: rekeyStamp, DeviceID: setting.DeviceID}
 	pushItems(t, a, codecOf(t, akr), setting, gone)
 
 	if _, err := a.Rekey(ctx, "not the passphrase", ""); !errors.Is(err, ErrWrongUnlock) {
@@ -127,7 +127,7 @@ func TestRekey(t *testing.T) {
 		}
 		got[o.LocalID] = o
 	}
-	if o := got["theme"]; string(o.Data) != string(setting.Data) || o.UpdatedAt != stamp || o.Deleted {
+	if o := got["theme"]; string(o.Data) != string(setting.Data) || o.UpdatedAt != rekeyStamp || o.Deleted {
 		t.Fatalf("theme came out as %+v", o)
 	}
 	if o := got["dockSize"]; !o.Deleted {

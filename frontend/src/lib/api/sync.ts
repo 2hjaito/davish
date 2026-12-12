@@ -54,7 +54,8 @@ export function onSyncStatus(handler: (s: SyncStatus) => void): () => void {
   return hasRuntime ? EventsOn('sync:status', handler) : () => {}
 }
 
-export type KeysState = 'none' | 'locked' | 'unlocked'
+/** rekeyed: another computer changed the account's keys; the passphrase opens them here. */
+export type KeysState = 'none' | 'locked' | 'unlocked' | 'rekeyed'
 
 /** A key flow's failure; see KeyErrorCode in internal/sync/keys.go. */
 export type KeysError =
@@ -66,6 +67,11 @@ export type KeysError =
   | 'key_typo'
   | 'key_changed'
   | 'new_epoch'
+  | 'secret_key_needed'
+  | 'not_unlocked'
+  | 'record_unreadable'
+  | 'rekeyed_elsewhere'
+  | 'revoke_self'
   | SyncError
 
 export interface EmergencyKit {
@@ -94,6 +100,37 @@ export const syncUnlock = (passphrase: string, secretKey: string): Promise<KeysR
 /** Opens the keys here with the recovery key. */
 export const syncUnlockRecovery = (recoveryKey: string): Promise<KeysResult> =>
   App.SyncUnlockRecovery(recoveryKey) as Promise<KeysResult>
+
+/** One computer signed in to the account (internal/sync/devices.go). */
+export interface Device {
+  id: string
+  name: string
+  os: string
+  appVersion: string
+  createdAt: string
+  lastSeenAt: string
+  revoked: boolean
+  current: boolean
+}
+
+export interface DevicesResult {
+  devices: Device[]
+  error?: KeysError
+}
+
+/** This computer first, then the others; revoked ones last. */
+export const syncDevices = (): Promise<DevicesResult> => App.SyncDevices() as Promise<DevicesResult>
+
+/** Signs another computer out of the account; answers an error code or ''. */
+export const syncRevokeDevice = (id: string): Promise<KeysError> =>
+  App.SyncRevokeDevice(id) as Promise<KeysError>
+
+/**
+ * New keys for the account; the answer carries the new Emergency Kit. An
+ * empty secretKey uses the one this computer keeps.
+ */
+export const syncRekey = (passphrase: string, secretKey: string): Promise<KeysResult> =>
+  App.SyncRekey(passphrase, secretKey) as Promise<KeysResult>
 
 /** Asks where to save the Emergency Kit text; '' when canceled. */
 export const syncSaveKit = (title: string, text: string): Promise<string> =>

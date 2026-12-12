@@ -384,6 +384,8 @@ func KeyErrorCode(err error) string {
 		return "record_unreadable"
 	case errors.Is(err, api.ErrStaleEpoch):
 		return "rekeyed_elsewhere"
+	case errors.Is(err, ErrRevokeSelf):
+		return "revoke_self"
 	}
 	return errorCode(err)
 }

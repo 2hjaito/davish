@@ -2598,6 +2598,8 @@ const pt = {
       done: 'Pronto',
       lockedIntro:
         'A sincronização está ativa nesta conta. Desbloqueie neste computador com sua frase-senha e a Secret Key do kit de emergência.',
+      rekeyedIntro:
+        'As chaves da conta foram alteradas em outro computador. Digite sua frase secreta para continuar sincronizando neste.',
       unlock: 'Desbloquear',
       useRecovery: 'Usar a chave de recuperação',
       usePassphrase: 'Usar a frase-senha e a Secret Key',
@@ -2617,8 +2619,44 @@ const pt = {
         key_changed:
           'A chave da conta é diferente da que este computador viu antes, então o Davish parou a sincronização. Verifique em outro computador seu.',
         new_epoch:
-          'A conta trocou de chave e esta versão do Davish ainda não consegue acompanhar. Atualize o Davish.',
+          'As chaves da conta mudaram mais de uma vez desde a última sincronização deste computador, então ele não consegue verificá-las. Saia da conta neste computador, entre novamente e desbloqueie-o com o Emergency Kit.',
+        secret_key_needed:
+          'Este computador não guarda nenhuma Secret Key. Digite a do Emergency Kit.',
+        not_unlocked: 'Desbloqueie primeiro a sincronização neste computador.',
+        record_unreadable:
+          'Um registro da conta não abre com sua chave, então as chaves não foram alteradas.',
+        rekeyed_elsewhere:
+          'As chaves acabaram de ser alteradas em outro computador. Desbloqueie primeiro a sincronização com elas.',
+        revoke_self: 'Para remover este computador da conta, saia da conta.',
       },
+    },
+    deviceList: {
+      title: 'Dispositivos',
+      thisComputer: 'Este computador',
+      lastSeen: (when: string) => `visto pela última vez ${when}`,
+      revoked: 'Desconectado',
+      revoke: 'Desconectar…',
+      none: 'Nenhum dispositivo.',
+      confirmTitle: (name: string) => `Desconectar “${name}”?`,
+      confirmEffect: (name: string) =>
+        `“${name}” é desconectado da conta na hora e para de sincronizar. Ele mantém os servidores, configurações e comandos salvos que já tem: nada é apagado naquele computador.`,
+      confirmRekey:
+        'Depois você pode alterar as chaves da conta, para que ele não consiga ler nada sincronizado a partir de então.',
+      confirmRekeyLocked:
+        'Para impedir que ele leia o que for sincronizado a partir de então, desbloqueie a sincronização neste computador e altere as chaves da conta.',
+      confirmButton: 'Desconectá-lo',
+      rekeyHint:
+        'Chaves novas impedem que um computador desconectado leia o que for sincronizado depois.',
+      rekeyOpen: 'Alterar chaves…',
+      rekeyTitle: 'Alterar as chaves da conta',
+      rekeyAfterRevoke: (name: string) =>
+        `“${name}” foi desconectado. Altere as chaves agora para que ele não consiga ler o que for sincronizado daqui em diante.`,
+      rekeyEffect:
+        'Todos os registros são criptografados de novo com chaves novas. Seus outros computadores pedirão a frase secreta uma vez. Você recebe uma chave de recuperação nova e a antiga deixa de funcionar; a Secret Key continua a mesma. Um computador desconectado mantém o que já baixou.',
+      rekeyButton: 'Alterar chaves',
+      rekeyLater: 'Depois',
+      rekeyKitIntro:
+        'Mostrado uma única vez. A chave de recuperação é nova: substitua seu Emergency Kit antigo por este. A Secret Key não mudou.',
     },
     link: {
       title: 'Este computador e a conta',

@@ -2453,6 +2453,7 @@ const zh = {
       confirm: '我已将应急包保存在安全的地方',
       done: '完成',
       lockedIntro: '此账户已开启同步。请用口令和应急包中的 Secret Key 在这台电脑上解锁。',
+      rekeyedIntro: '账户的密钥已在另一台电脑上更换。输入密码短语，以便在这台电脑上继续同步。',
       unlock: '解锁',
       useRecovery: '使用恢复密钥',
       usePassphrase: '使用口令和 Secret Key',
@@ -2470,8 +2471,38 @@ const zh = {
         key_typo: '密钥输入有误，请逐个字符检查。',
         key_changed:
           '账户的密钥与这台电脑之前看到的不同，因此 Davish 已停止同步。请在你的其他电脑上检查。',
-        new_epoch: '账户刚更换了密钥，此版本的 Davish 暂时无法跟进。请更新 Davish。',
+        new_epoch:
+          '自这台电脑上次同步以来，账户的密钥已更换不止一次，因此无法校验。请在这台电脑上退出并重新登录，然后用应急包解锁。',
+        secret_key_needed: '这台电脑没有保存 Secret Key。请输入应急包中的 Secret Key。',
+        not_unlocked: '请先在这台电脑上解锁同步。',
+        record_unreadable: '账户中有一条记录无法用其密钥打开，因此密钥未更换。',
+        rekeyed_elsewhere: '密钥刚在另一台电脑上更换。请先用新密钥解锁同步。',
+        revoke_self: '要从账户中移除这台电脑，请退出登录。',
       },
+    },
+    deviceList: {
+      title: '设备',
+      thisComputer: '这台电脑',
+      lastSeen: (when: string) => `最后活动于 ${when}`,
+      revoked: '已退出',
+      revoke: '退出登录…',
+      none: '没有设备。',
+      confirmTitle: (name: string) => `让“${name}”退出登录？`,
+      confirmEffect: (name: string) =>
+        `“${name}”会立即退出账户并停止同步。它会保留已有的服务器、设置和已保存的命令：那台电脑上的任何内容都不会被删除。`,
+      confirmRekey: '之后你可以更换账户的密钥，使它无法读取此后同步的内容。',
+      confirmRekeyLocked: '要让它无法读取此后同步的内容，请在这台电脑上解锁同步并更换账户的密钥。',
+      confirmButton: '让它退出',
+      rekeyHint: '新密钥能阻止已退出的电脑读取之后同步的内容。',
+      rekeyOpen: '更换密钥…',
+      rekeyTitle: '更换账户的密钥',
+      rekeyAfterRevoke: (name: string) =>
+        `“${name}”已退出。现在更换密钥，使它无法读取今后同步的内容。`,
+      rekeyEffect:
+        '所有记录都会用新密钥重新加密。你的其他电脑会询问一次密码短语。你会得到新的恢复密钥，旧的将失效；Secret Key 保持不变。已退出的电脑仍保留它已下载的内容。',
+      rekeyButton: '更换密钥',
+      rekeyLater: '稍后',
+      rekeyKitIntro: '仅显示一次。恢复密钥是新的：请用这份替换旧的应急包。Secret Key 没有改变。',
     },
     link: {
       title: '这台电脑与账户',

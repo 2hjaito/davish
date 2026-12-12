@@ -2528,6 +2528,8 @@ const vi = {
       done: 'Xong',
       lockedIntro:
         'Tài khoản đã bật sync. Mở khóa trên máy này bằng passphrase và Secret Key trong Bộ khẩn cấp.',
+      rekeyedIntro:
+        'Khóa của tài khoản vừa được đổi trên một máy khác. Nhập passphrase để tiếp tục đồng bộ trên máy này.',
       unlock: 'Mở khóa',
       useRecovery: 'Dùng recovery key',
       usePassphrase: 'Dùng passphrase và Secret Key',
@@ -2545,8 +2547,43 @@ const vi = {
         key_typo: 'Khóa gõ chưa đúng. Kiểm tra lại từng ký tự.',
         key_changed:
           'Khóa của tài khoản khác với lần trước trên máy này, nên Davish dừng sync. Hãy kiểm tra từ một máy khác của bạn.',
-        new_epoch: 'Tài khoản vừa đổi khóa và bản Davish này chưa theo được. Hãy cập nhật Davish.',
+        new_epoch:
+          'Khóa của tài khoản đã đổi hơn một lần kể từ lần cuối máy này đồng bộ, nên máy không kiểm tra được. Hãy đăng xuất rồi đăng nhập lại máy này, sau đó mở khóa bằng Emergency Kit.',
+        secret_key_needed: 'Máy này không giữ Secret Key. Hãy nhập Secret Key trong Emergency Kit.',
+        not_unlocked: 'Hãy mở khóa đồng bộ trên máy này trước.',
+        record_unreadable:
+          'Có một bản ghi của tài khoản không mở được bằng khóa của nó, nên khóa chưa được đổi.',
+        rekeyed_elsewhere:
+          'Khóa vừa được đổi trên một máy khác. Hãy mở khóa đồng bộ bằng khóa mới trước.',
+        revoke_self: 'Muốn gỡ máy này khỏi tài khoản thì hãy đăng xuất.',
       },
+    },
+    deviceList: {
+      title: 'Thiết bị',
+      thisComputer: 'Máy này',
+      lastSeen: (when: string) => `hoạt động lần cuối ${when}`,
+      revoked: 'Đã đăng xuất',
+      revoke: 'Đăng xuất…',
+      none: 'Không có thiết bị nào.',
+      confirmTitle: (name: string) => `Đăng xuất “${name}”?`,
+      confirmEffect: (name: string) =>
+        `“${name}” bị đăng xuất khỏi tài khoản ngay lập tức và ngừng đồng bộ. Máy đó vẫn giữ các server, cài đặt và lệnh đã lưu mà nó đang có: không có gì bị xóa trên máy đó.`,
+      confirmRekey:
+        'Sau đó bạn có thể đổi khóa của tài khoản, để máy đó không đọc được những gì đồng bộ từ lúc ấy trở đi.',
+      confirmRekeyLocked:
+        'Để máy đó không đọc được những gì đồng bộ từ lúc ấy trở đi, hãy mở khóa đồng bộ trên máy này rồi đổi khóa của tài khoản.',
+      confirmButton: 'Đăng xuất máy đó',
+      rekeyHint: 'Khóa mới khiến máy đã đăng xuất không đọc được những gì đồng bộ tiếp theo.',
+      rekeyOpen: 'Đổi khóa…',
+      rekeyTitle: 'Đổi khóa của tài khoản',
+      rekeyAfterRevoke: (name: string) =>
+        `“${name}” đã bị đăng xuất. Hãy đổi khóa ngay để máy đó không đọc được những gì đồng bộ từ giờ.`,
+      rekeyEffect:
+        'Mọi bản ghi được mã hóa lại bằng khóa mới. Các máy khác của bạn sẽ hỏi passphrase một lần. Bạn nhận recovery key mới và recovery key cũ hết tác dụng; Secret Key giữ nguyên. Máy đã đăng xuất vẫn giữ những gì nó đã tải về.',
+      rekeyButton: 'Đổi khóa',
+      rekeyLater: 'Để sau',
+      rekeyKitIntro:
+        'Chỉ hiện một lần. Recovery key là mới: hãy thay Emergency Kit cũ bằng bản này. Secret Key không đổi.',
     },
     link: {
       title: 'Máy này và tài khoản',
