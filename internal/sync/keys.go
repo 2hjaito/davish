@@ -32,6 +32,9 @@ const (
 	KeysNone     = "none"     // the account has no keys: sync was never turned on
 	KeysLocked   = "locked"   // the account has keys this device has not opened
 	KeysUnlocked = "unlocked" // this device holds the keys
+	// KeysRekeyed: another device re-keyed the account (spec 6.4); the
+	// passphrase opens the new keys here.
+	KeysRekeyed = "rekeyed"
 )
 
 // Errors of the key flows, with stable codes for the UI (KeyErrorCode).
@@ -41,7 +44,10 @@ var (
 	ErrKeysExist        = errors.New("sync: the account already has keys")
 	ErrWrongUnlock      = errors.New("sync: the passphrase, Secret Key or recovery key is wrong")
 	ErrKeyChanged       = errors.New("sync: the account's key changed; sync stopped")
-	ErrNewEpoch         = errors.New("sync: the account was re-keyed; this version cannot follow yet")
+	ErrNewEpoch         = errors.New("sync: the account was re-keyed and this device cannot check the new keys")
+	ErrNoSecretKey      = errors.New("sync: this device keeps no Secret Key")
+	ErrNotUnlocked      = errors.New("sync: this device does not hold the account's keys")
+	ErrUnreadable       = errors.New("sync: a record of the account does not open with its key")
 )
 
 // MinPassphrase is the shortest passphrase sync accepts, in characters.
@@ -117,6 +123,11 @@ func (k *Keys) Status(ctx context.Context) (string, error) {
 		return "", err
 	}
 	if h, ok := k.held(user); ok && h.Epoch >= 1 {
+		// One more request, so that Settings asks for the passphrase after
+		// a re-key elsewhere; offline, the keys held here are what counts.
+		if env, err := c.Keys(ctx, tok); err == nil && env.Epoch > h.Epoch {
+			return KeysRekeyed, nil
+		}
 		return KeysUnlocked, nil
 	}
 	if _, err := c.Keys(ctx, tok); err != nil {
@@ -183,15 +194,33 @@ func (k *Keys) SetUp(ctx context.Context, passphrase string) (EmergencyKit, erro
 }
 
 // Unlock opens the account's keys on this device with the passphrase and the
-// Secret Key typed from the Emergency Kit (spec 6.2).
+// Secret Key typed from the Emergency Kit (spec 6.2). An empty secretKey
+// uses the one this device keeps, as after a re-key elsewhere (spec 6.4).
 func (k *Keys) Unlock(ctx context.Context, passphrase, secretKey string) error {
-	sk, err := vault.ParseSecretKey(secretKey)
+	sk, err := k.secretKey(secretKey)
 	if err != nil {
 		return err
 	}
-	return k.unlock(ctx, func(env api.Keys, user string) (vault.Keys, error) {
-		return vault.OpenPassphraseEnvelope(fromWire(env.Passphrase), []byte(passphrase), sk, user)
+	return k.unlock(ctx, func(env api.Keys, user string) (vault.Keys, []byte, error) {
+		keys, err := vault.OpenPassphraseEnvelope(fromWire(env.Passphrase), []byte(passphrase), sk, user)
+		return keys, env.Passphrase.Rotation, err
 	}, sk)
+}
+
+// secretKey parses typed, or reads this device's copy when typed is empty.
+func (k *Keys) secretKey(typed string) ([]byte, error) {
+	if typed != "" {
+		return vault.ParseSecretKey(typed)
+	}
+	raw, err := k.kr.Get(keyService, keySecret)
+	if err != nil {
+		return nil, ErrNoSecretKey
+	}
+	sk, err := base64.RawStdEncoding.DecodeString(raw)
+	if err != nil || len(sk) != vault.SecretKeyLen {
+		return nil, ErrNoSecretKey
+	}
+	return sk, nil
 }
 
 // UnlockWithRecovery opens the account's keys with the recovery key. The
@@ -202,12 +231,13 @@ func (k *Keys) UnlockWithRecovery(ctx context.Context, recoveryKey string) error
 	if err != nil {
 		return err
 	}
-	return k.unlock(ctx, func(env api.Keys, user string) (vault.Keys, error) {
-		return vault.OpenRecoveryEnvelope(fromWire(env.Recovery), rk, user)
+	return k.unlock(ctx, func(env api.Keys, user string) (vault.Keys, []byte, error) {
+		keys, err := vault.OpenRecoveryEnvelope(fromWire(env.Recovery), rk, user)
+		return keys, env.Recovery.Rotation, err
 	}, nil)
 }
 
-func (k *Keys) unlock(ctx context.Context, open func(api.Keys, string) (vault.Keys, error), sk []byte) error {
+func (k *Keys) unlock(ctx context.Context, open func(api.Keys, string) (vault.Keys, []byte, error), sk []byte) error {
 	c, tok, user, err := k.auth.session(ctx)
 	if err != nil {
 		return err
@@ -216,20 +246,21 @@ func (k *Keys) unlock(ctx context.Context, open func(api.Keys, string) (vault.Ke
 	if err != nil {
 		return err
 	}
-	keys, err := open(env, user)
+	keys, rotation, err := open(env, user)
 	if err != nil {
 		return ErrWrongUnlock
 	}
-	if err := k.checkPin(user, env.Epoch, keys); err != nil {
+	if err := k.checkPin(user, env.Epoch, keys, rotation); err != nil {
 		return err
 	}
 	return k.keep(user, env.Epoch, keys, sk)
 }
 
-// checkPin applies spec 5.7 for the epochs this slice knows: the same epoch
-// must give the pinned fingerprint, a lower one is a rollback, and a higher
-// one needs the re-key proof of S9, so it is refused for now.
-func (k *Keys) checkPin(user string, epoch int, keys vault.Keys) error {
+// checkPin applies spec 5.7: the same epoch must give the pinned
+// fingerprint, a lower one is a rollback, and the next one is taken only with
+// a rotation proof made with the old key this device holds, and the same
+// K_id. An epoch further on cannot be checked from here (ErrNewEpoch).
+func (k *Keys) checkPin(user string, epoch int, keys vault.Keys, rotation []byte) error {
 	raw, err := k.kr.Get(keyService, keyPin)
 	if err != nil {
 		return nil // never linked here: trust what the passphrase opened
@@ -246,7 +277,17 @@ func (k *Keys) checkPin(user string, epoch int, keys vault.Keys) error {
 	case epoch < p.Epoch:
 		return ErrKeyChanged
 	case epoch > p.Epoch:
-		return ErrNewEpoch
+		h, ok := k.held(user)
+		if !ok || h.Epoch != p.Epoch || epoch != p.Epoch+1 {
+			return ErrNewEpoch
+		}
+		var old [vault.KeyLen]byte
+		copy(old[:], h.VK)
+		defer clear(old[:])
+		if !vault.CheckRotation(rotation, old, user, p.Epoch, epoch, fp) || string(keys.KID[:]) != string(h.KID) {
+			return ErrKeyChanged
+		}
+		return nil
 	case string(fp) != string(p.FP):
 		return ErrKeyChanged
 	}
@@ -335,6 +376,14 @@ func KeyErrorCode(err error) string {
 		return "key_changed"
 	case errors.Is(err, ErrNewEpoch):
 		return "new_epoch"
+	case errors.Is(err, ErrNoSecretKey):
+		return "secret_key_needed"
+	case errors.Is(err, ErrNotUnlocked):
+		return "not_unlocked"
+	case errors.Is(err, ErrUnreadable):
+		return "record_unreadable"
+	case errors.Is(err, api.ErrStaleEpoch):
+		return "rekeyed_elsewhere"
 	}
 	return errorCode(err)
 }

@@ -203,3 +203,47 @@ func TestDerivedKeysDiffer(t *testing.T) {
 		t.Fatal("the fingerprint must be stable")
 	}
 }
+
+func TestRotationProof(t *testing.T) {
+	oldK, err := NewKeys()
+	if err != nil {
+		t.Fatal(err)
+	}
+	newK, err := NewKeys()
+	if err != nil {
+		t.Fatal(err)
+	}
+	fp, err := Fingerprint(newK.VK)
+	if err != nil {
+		t.Fatal(err)
+	}
+	proof, err := RotationProof(oldK.VK, "user-1", 1, 2, fp)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(proof) != RotationLen {
+		t.Fatalf("len = %d", len(proof))
+	}
+	if !CheckRotation(proof, oldK.VK, "user-1", 1, 2, fp) {
+		t.Fatal("a good proof does not check")
+	}
+	otherFP, _ := Fingerprint(oldK.VK)
+	tampered := bytes.Clone(proof)
+	tampered[0] ^= 1
+	for name, ok := range map[string]bool{
+		"made with the new key": CheckRotation(proof, newK.VK, "user-1", 1, 2, fp),
+		"another user":          CheckRotation(proof, oldK.VK, "user-2", 1, 2, fp),
+		"other epochs":          CheckRotation(proof, oldK.VK, "user-1", 2, 3, fp),
+		"another new key":       CheckRotation(proof, oldK.VK, "user-1", 1, 2, otherFP),
+		"changed":               CheckRotation(tampered, oldK.VK, "user-1", 1, 2, fp),
+		"short":                 CheckRotation(proof[:16], oldK.VK, "user-1", 1, 2, fp),
+		"empty":                 CheckRotation(nil, oldK.VK, "user-1", 1, 2, fp),
+	} {
+		if ok {
+			t.Errorf("%s: the proof checks", name)
+		}
+	}
+	if _, err := RotationProof(oldK.VK, "user-1", 1, 3, fp); err == nil {
+		t.Error("a proof that skips an epoch was made")
+	}
+}
