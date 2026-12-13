@@ -8,8 +8,8 @@ import (
 func TestOverviewLineQuotesMount(t *testing.T) {
 	line := overviewLine("/mnt/it's $(reboot)")
 	for _, want := range []string{
-		`if sudo -n true 2>/dev/null; then printf 'as:root\\0'; sudo -n sh -c '`,
-		` sh '/mnt/it'\''s $(reboot)'; else printf 'as:user\\0'; sh -c '`,
+		`if sudo -n true 2>/dev/null; then printf 'as:root\0'; sudo -n sh -c '`,
+		` sh '/mnt/it'\''s $(reboot)'; else printf 'as:user\0'; sh -c '`,
 	} {
 		if !strings.Contains(line, want) {
 			t.Errorf("line lacks %q", want)

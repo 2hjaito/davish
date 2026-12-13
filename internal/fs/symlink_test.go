@@ -60,6 +60,7 @@ func TestLinkAllowed(t *testing.T) {
 }
 
 func TestWriteTargetFollowsALinkToYourOwnFileAndRefusesOneToNothing(t *testing.T) {
+	posixOnly(t)
 	if os.Geteuid() == 0 {
 		t.Skip("root's links are followed, whatever they point to")
 	}
@@ -92,6 +93,7 @@ func TestWriteTargetFollowsALinkToYourOwnFileAndRefusesOneToNothing(t *testing.T
 // Owner and mode go on the open file. tmp is swapped for a link to another
 // file right after it is made; the file the link points to must keep its mode.
 func TestKeepOwnerAndModeActsOnTheOpenFile(t *testing.T) {
+	posixOnly(t)
 	sc := localSFTP(t)
 	dir := t.TempDir()
 	victim := filepath.Join(dir, "victim")
@@ -121,6 +123,7 @@ func TestKeepOwnerAndModeActsOnTheOpenFile(t *testing.T) {
 }
 
 func TestWriteKeepsMode(t *testing.T) {
+	posixOnly(t)
 	sc := localSFTP(t)
 	dir := t.TempDir()
 	p := filepath.Join(dir, "a.conf")
@@ -141,6 +144,7 @@ func TestWriteKeepsMode(t *testing.T) {
 }
 
 func TestBackupKeepsModeAndTimes(t *testing.T) {
+	posixOnly(t)
 	sc := localSFTP(t)
 	p := filepath.Join(realTempDir(t), "app.conf")
 	if err := os.WriteFile(p, []byte("secret"), 0o640); err != nil { //nolint:gosec // a mode or a temp path is what this test is about
@@ -249,6 +253,7 @@ func TestTrustedDirAcceptsAStickyFolder(t *testing.T) {
 // A link you own leads to your own folder: allowed, and the folder is
 // returned, so the build happens there and not through the link.
 func TestTrustedDirFollowsYourOwnLink(t *testing.T) {
+	posixOnly(t)
 	root := realTempDir(t)
 	target := filepath.Join(root, "target")
 	if err := os.Mkdir(target, 0o755); err != nil { //nolint:gosec // a normal folder

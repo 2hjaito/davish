@@ -10,6 +10,7 @@ import (
 
 	"davish/internal/apperr"
 	"davish/internal/audit"
+	"davish/internal/shellx"
 	"davish/internal/sudo"
 	"davish/internal/testsshd"
 )
@@ -118,7 +119,10 @@ func TestAuditMarksForExport(t *testing.T) {
 		t.Fatalf("write entry = %+v", write)
 	}
 	script := audit.Script(log.Entries(), nil, audit.ScriptOptions{})
-	if !strings.Contains(script, `'sudo sh -c '\''systemctl restart davish-ok.service'\'''`) ||
+	// The line is the export's own quoting of what ran: sudo sh -c and the
+	// command, as shellx.Quote writes them.
+	want := shellx.Quote("sudo sh -c " + shellx.Quote("systemctl restart davish-ok.service"))
+	if !strings.Contains(script, want) ||
 		strings.Contains(script, "secret content") || strings.Contains(script, testsshd.SudoPassword) {
 		t.Errorf("script:\n%s", script)
 	}

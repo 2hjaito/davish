@@ -409,6 +409,7 @@ export namespace appimport {
 	    port: number;
 	    keyFile?: string;
 	    password?: boolean;
+	    passwordImported?: boolean;
 	    proxyCommand?: string;
 	    via?: string;
 	    notes?: string[];
@@ -428,6 +429,7 @@ export namespace appimport {
 	        this.port = source["port"];
 	        this.keyFile = source["keyFile"];
 	        this.password = source["password"];
+	        this.passwordImported = source["passwordImported"];
 	        this.proxyCommand = source["proxyCommand"];
 	        this.via = source["via"];
 	        this.notes = source["notes"];
