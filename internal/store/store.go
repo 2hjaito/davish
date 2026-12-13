@@ -287,7 +287,7 @@ func (s *Store) Delete(ctx context.Context, id string) error {
 	}
 	// The config no longer references the server, so a leftover secret would
 	// be unreachable; still report it so the user knows the keychain is dirty.
-	return s.secrets.DeleteAll(id)
+	return s.secrets.Forget(id)
 }
 
 // ForgetSecrets removes the passwords, passphrases and database logins of
@@ -299,7 +299,7 @@ func (s *Store) ForgetSecrets(ctx context.Context) error {
 	}
 	var errs []error
 	for _, srv := range servers {
-		if err := s.secrets.DeleteAll(srv.ID); err != nil {
+		if err := s.secrets.Forget(srv.ID); err != nil {
 			errs = append(errs, err)
 		}
 	}
