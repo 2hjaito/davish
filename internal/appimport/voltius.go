@@ -26,7 +26,8 @@ const (
 
 // The structs below declare only what is read: a password, key, passphrase,
 // note, command or environment variable has no field, so it is never
-// decoded.
+// decoded. Passwords have their own structs (voltiusSecrets), decoded only
+// when the user asks for them.
 type voltiusFolder struct {
 	EID        string `json:"_eid"`
 	Name       string `json:"name"`
@@ -78,6 +79,22 @@ type voltiusBundle struct {
 	} `json:"portForwardingRules"`
 }
 
+// voltiusSecret is the password of a connection or an identity. Nothing
+// else secret is declared: keys, passphrases, TOTP and the rest stay
+// undecoded even then.
+type voltiusSecret struct {
+	EID      string `json:"_eid"`
+	Password string `json:"password"`
+}
+
+// voltiusSecrets is decoded only when passwords are asked for (#459).
+// Connections line up with voltiusBundle.Connections by position, since
+// _eid may be missing.
+type voltiusSecrets struct {
+	Connections []voltiusSecret `json:"connections"`
+	Identities  []voltiusSecret `json:"identities"`
+}
+
 type voltiusEnvelope struct {
 	Type    string      `json:"type"`
 	Version json.Number `json:"version"`
@@ -89,9 +106,10 @@ type voltiusEnvelope struct {
 
 // LoadVoltius reads the SSH connections of a Voltius export at path, plain
 // or encrypted. The passphrase is only used to open an encrypted export,
-// once; neither it nor the decrypted text is kept, and the secrets in the
-// text are never decoded.
-func LoadVoltius(path, passphrase string) (Sessions, error) {
+// once; neither it nor the decrypted text is kept. The secrets in the text
+// are never decoded, except, when withPasswords is set, the password of
+// each connection that logs in with one (#459).
+func LoadVoltius(path, passphrase string, withPasswords bool) (Sessions, error) {
 	data, err := readImportFile(path, "Voltius export", maxVoltiusFile)
 	if err != nil {
 		return Sessions{}, err
@@ -119,7 +137,16 @@ func LoadVoltius(path, passphrase string) (Sessions, error) {
 	if err := json.Unmarshal(data, &b); err != nil || b.Version != "1" || b.Connections == nil {
 		return Sessions{}, errNotVoltius()
 	}
-	return voltiusSessions(path, b), nil
+	var secrets *voltiusSecrets
+	if withPasswords {
+		secrets = &voltiusSecrets{}
+		if err := json.Unmarshal(data, secrets); err != nil {
+			return Sessions{}, errNotVoltius()
+		}
+	}
+	found := voltiusSessions(path, b, secrets)
+	found.Passwords = withPasswords
+	return found, nil
 }
 
 func errNotVoltius() error {
@@ -158,7 +185,9 @@ func openVoltius(data []byte, passphrase string) ([]byte, error) {
 	return plain, nil
 }
 
-func voltiusSessions(path string, b voltiusBundle) Sessions {
+// voltiusSessions turns the bundle into sessions; secrets is nil unless
+// passwords were asked for.
+func voltiusSessions(path string, b voltiusBundle, secrets *voltiusSecrets) Sessions {
 	out := Sessions{Path: path, Sessions: []Session{}, Skipped: []Skipped{}}
 	conns := *b.Connections
 
@@ -192,6 +221,7 @@ func voltiusSessions(path string, b voltiusBundle) Sessions {
 		}
 		return username
 	}
+	passwordOf := voltiusPasswords(b, secrets)
 
 	// hopBase is each session's id made unique the way prepare numbers
 	// repeated ids, so a repeated _eid keeps its own hop ids.
@@ -211,7 +241,11 @@ func voltiusSessions(path string, b voltiusBundle) Sessions {
 		switch c.AuthType {
 		case "password":
 			s.Password = true
-			s.Notes = append(s.Notes, NotePassword)
+			if s.password = passwordOf(i, c.IdentityID); s.password != nil {
+				s.PasswordImported = true
+			} else {
+				s.Notes = append(s.Notes, NotePassword)
+			}
 		case "key":
 			s.Notes = append(s.Notes, NoteKeyInApp)
 		}
@@ -240,6 +274,42 @@ func voltiusSessions(path string, b voltiusBundle) Sessions {
 		out.Sessions = append(out.Sessions, s)
 	}
 	return out
+}
+
+// voltiusPasswords returns the password of the connection at index i, the
+// way Voltius picks it when it connects: an identity in the export wins
+// (even with no password), one left out of it (identityRefs) has none to
+// give, and otherwise it is the connection's own. nil means none, and is
+// all it returns when secrets is nil.
+func voltiusPasswords(b voltiusBundle, secrets *voltiusSecrets) func(i int, identity string) password {
+	if secrets == nil {
+		return func(int, string) password { return nil }
+	}
+	// First entry wins, as for users; an _eid in both lists is the identity's.
+	identities := make(map[string]string, len(secrets.Identities))
+	for _, id := range secrets.Identities {
+		if _, dup := identities[id.EID]; !dup {
+			identities[id.EID] = id.Password
+		}
+	}
+	refs := make(map[string]bool, len(b.IdentityRefs))
+	for _, id := range b.IdentityRefs {
+		refs[id.EID] = true
+	}
+	return func(i int, identity string) password {
+		if identity != "" {
+			if pw, ok := identities[identity]; ok {
+				return newPassword(pw)
+			}
+			if refs[identity] {
+				return nil
+			}
+		}
+		if i < len(secrets.Connections) {
+			return newPassword(secrets.Connections[i].Password)
+		}
+		return nil
+	}
 }
 
 func voltiusID(c voltiusConn, index int) string {

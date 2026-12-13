@@ -210,9 +210,9 @@ class Servers {
   }
 
   /** Imports Voltius connections by id and returns the servers added; throws a UserError. */
-  async importVoltius(path: string, ids: string[]): Promise<Server[]> {
+  async importVoltius(path: string, ids: string[], withPasswords: boolean): Promise<Server[]> {
     try {
-      return await api.importVoltius(path, ids)
+      return await api.importVoltius(path, ids, withPasswords)
     } finally {
       await this.reload()
     }

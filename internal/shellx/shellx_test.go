@@ -2,6 +2,7 @@ package shellx
 
 import (
 	"os/exec"
+	"runtime"
 	"testing"
 )
 
@@ -43,6 +44,11 @@ func TestQuote(t *testing.T) {
 // TestQuoteRoundTrip checks that a real shell sees exactly the original
 // string as one argument.
 func TestQuoteRoundTrip(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		// Quote is for the server's POSIX shell; the sh on a Windows runner is
+		// MSYS, which rewrites backslashes in arguments before sh sees them.
+		t.Skip("MSYS sh rewrites backslashes in arguments")
+	}
 	sh, err := exec.LookPath("sh")
 	if err != nil {
 		t.Skip("sh not available")

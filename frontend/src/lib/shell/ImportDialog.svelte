@@ -83,6 +83,8 @@
   let passphrase = $state('')
   let needPassphrase = $state(false)
   let passphraseError = $state('')
+  /** Import passwords too (#459): off each time the dialog opens. */
+  let voltiusPasswords = $state(false)
   const voltiusPicked = new SvelteSet<string>()
 
   // The FinalShell tab: its data folder, found or chosen.
@@ -261,7 +263,7 @@
     error = ''
     // The browser preview has no export to read.
     if (!hasRuntime && !voltius) {
-      voltius = mockVoltius()
+      voltius = mockVoltius(voltiusPasswords)
       voltiusPath = voltius.path
     }
   }
@@ -278,6 +280,23 @@
     await loadVoltius('')
   }
 
+  // Passwords are read only when asked: a change reads the file again, and an
+  // encrypted one asks for its passphrase again, since it was not kept.
+  async function setVoltiusPasswords(on: boolean) {
+    voltiusPasswords = on
+    if (!hasRuntime) {
+      voltius = mockVoltius(on)
+      return
+    }
+    // Go may hold the passwords of the last listing: let go of them first.
+    await voltiusForget().catch(() => {})
+    if (!voltiusPath) return
+    voltius = null
+    passphrase = ''
+    needPassphrase = false
+    await loadVoltius('')
+  }
+
   async function openVoltius() {
     if (passphrase && !voltiusLoading) await loadVoltius(passphrase)
   }
@@ -288,7 +307,7 @@
     passphraseError = ''
     error = ''
     try {
-      const next = await listVoltius(voltiusPath, pass)
+      const next = await listVoltius(voltiusPath, pass, voltiusPasswords)
       // Go keeps the decrypted export until the import; the field need not.
       passphrase = ''
       needPassphrase = false
@@ -322,6 +341,7 @@
   function close() {
     // A decrypted export is not kept once the dialog is gone.
     passphrase = ''
+    voltiusPasswords = false
     voltius = null
     voltiusPicked.clear()
     if (hasRuntime) void voltiusForget().catch(() => {})
@@ -365,7 +385,7 @@
             : from === 'tabby'
               ? await servers.importTabby(tabby?.path ?? tabbyPath, [...want])
               : from === 'voltius'
-                ? await servers.importVoltius(voltiusPath, [...want])
+                ? await servers.importVoltius(voltiusPath, [...want], voltiusPasswords)
                 : from === 'finalshell'
                   ? await servers.importFinalShell(finalShell?.path ?? finalShellPath, [...want])
                   : await servers.importInventory(invPath, [...want])
@@ -585,6 +605,16 @@
         onclick={() => void chooseVoltius()}>{d.choose}</button
       >
     </div>
+    <label class="check">
+      <input
+        type="checkbox"
+        checked={voltiusPasswords}
+        disabled={voltiusLoading || busy}
+        onchange={(e) => void setVoltiusPasswords(e.currentTarget.checked)}
+      />
+      <span>{d.voltiusPasswords}</span>
+    </label>
+    <p class="hint">{d.voltiusPasswordsHint}</p>
     {#if needPassphrase}
       <form
         class="pass"
@@ -877,6 +907,19 @@
 
   .link {
     margin-bottom: 8px;
+  }
+
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--text-sm);
+  }
+
+  .hint {
+    margin: 2px 0 10px 24px;
+    font-size: var(--text-xs);
+    color: var(--fg-muted);
   }
 
   .pass {

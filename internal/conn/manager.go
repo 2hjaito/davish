@@ -236,13 +236,19 @@ func (m *Manager) Disconnect(id string) {
 	m.mu.Lock()
 	l, ok := m.conns[id]
 	delete(m.conns, id)
+	var client *ssh.Client
+	if ok {
+		// Read under the lock: supervise swaps l.client when the link
+		// drops or comes back.
+		client = l.client
+	}
 	m.mu.Unlock()
 	if !ok {
 		return
 	}
 	l.cancel()
-	if l.client != nil {
-		l.client.Close() //nolint:errcheck,gosec // closing anyway
+	if client != nil {
+		client.Close() //nolint:errcheck,gosec // closing anyway
 	}
 	m.publish(id, StateDisconnected, nil)
 }
@@ -929,6 +935,11 @@ func (m *Manager) dialVia(ctx context.Context, target, id string, depth int) (*s
 			// send them looking at the network (#332).
 			m.log.Warn("ssh agent did not sign the login", "server", target)
 			return nil, apperr.Wrap(apperr.ConnAgentSignFailed, "the SSH agent did not sign the login", err)
+		}
+		if watch.noKeys && !res.changed && res.unknown == nil && strings.Contains(err.Error(), "unable to authenticate") {
+			// Only "none" was tried and the server wants a key: say there
+			// is none here, not that the login failed.
+			return nil, apperr.New(apperr.ConnAgentUnavailable, "no SSH agent keys and no default key in ~/.ssh")
 		}
 		return nil, m.handshakeError(target, addr, &res, err)
 	}

@@ -97,6 +97,11 @@ func TestDownloadNamesTheUnsafeEntry(t *testing.T) {
 // A copy between servers shows no name on this computer, so a bidi
 // control in one does not stop it; a name that leaves the folder does.
 func TestCopyBetweenServersKeepsBidiNames(t *testing.T) {
+	if !posixHost {
+		// pkg/sftp's in-memory server cleans paths with Windows separators
+		// there, so `..\evil` becomes a step up and the fixture cannot exist.
+		t.Skip("the in-memory server cannot hold a name with a backslash on Windows")
+	}
 	src, dst := memClient(t), memClient(t)
 	file, inner := "/invoice\u202Etxt.exe", "x\u202Ey"
 	put(t, src, []string{"/d", "/d2"}, []string{file, "/d/" + inner, `/d2/..\evil`})
