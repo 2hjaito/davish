@@ -1002,6 +1002,10 @@ export function SyncLinkState() {
   return window['go']['app']['App']['SyncLinkState']();
 }
 
+export function SyncNewDevices() {
+  return window['go']['app']['App']['SyncNewDevices']();
+}
+
 export function SyncOutbox() {
   return window['go']['app']['App']['SyncOutbox']();
 }

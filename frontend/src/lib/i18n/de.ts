@@ -2692,6 +2692,9 @@ const de = {
       rekeyLater: 'Später',
       rekeyKitIntro:
         'Wird nur einmal angezeigt. Der Wiederherstellungsschlüssel ist neu: Ersetze dein altes Emergency Kit durch dieses. Der Secret Key hat sich nicht geändert.',
+      newTitle: (name: string) => `Ein neuer Computer hat sich angemeldet: ${name}`,
+      newBody:
+        'Wenn du das nicht warst, melde ihn unter Einstellungen → Konto ab und ändere die Schlüssel des Kontos.',
     },
     link: {
       title: 'Dieser Computer und das Konto',

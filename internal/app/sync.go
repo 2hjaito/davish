@@ -163,6 +163,20 @@ func (a *App) SyncDevices() SyncDevicesResult {
 	return SyncDevicesResult{Devices: list}
 }
 
+// SyncNewDevices returns the computers that signed in to the account since
+// this one last looked, so the frontend can say so (spec 6.2). Offline or
+// signed out, it returns none.
+func (a *App) SyncNewDevices() []davsync.Device {
+	if a.lock.Check() != nil {
+		return []davsync.Device{}
+	}
+	list, err := a.syncer.NewDevices(a.ctx)
+	if err != nil || list == nil {
+		return []davsync.Device{}
+	}
+	return list
+}
+
 // SyncRevokeDevice signs another computer out of the account. It answers
 // the code of what went wrong, or "".
 func (a *App) SyncRevokeDevice(id string) (string, error) {

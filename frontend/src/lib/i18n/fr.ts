@@ -2686,6 +2686,9 @@ const fr = {
       rekeyLater: 'Plus tard',
       rekeyKitIntro:
         'Affiché une seule fois. La clé de récupération est nouvelle : remplacez votre ancien Emergency Kit par celui-ci. La Secret Key n’a pas changé.',
+      newTitle: (name: string) => `Un nouvel ordinateur s’est connecté : ${name}`,
+      newBody:
+        'Si ce n’était pas vous, déconnectez-le dans Réglages → Compte et changez les clés du compte.',
     },
     link: {
       title: 'Cet ordinateur et le compte',

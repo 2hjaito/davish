@@ -2607,6 +2607,9 @@ const en = {
       rekeyLater: 'Later',
       rekeyKitIntro:
         'Shown once. The recovery key is new: replace your old Emergency Kit with this one. The Secret Key has not changed.',
+      newTitle: (name: string) => `A new computer signed in: ${name}`,
+      newBody:
+        "If it was not you, sign it out in Settings → Account and change the account's keys.",
     },
     link: {
       title: 'This computer and the account',

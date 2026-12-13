@@ -2660,6 +2660,9 @@ const es = {
       rekeyLater: 'Más tarde',
       rekeyKitIntro:
         'Se muestra una sola vez. La clave de recuperación es nueva: sustituye tu Emergency Kit anterior por este. La Secret Key no ha cambiado.',
+      newTitle: (name: string) => `Un ordenador nuevo ha iniciado sesión: ${name}`,
+      newBody:
+        'Si no has sido tú, cierra su sesión en Ajustes → Cuenta y cambia las claves de la cuenta.',
     },
     link: {
       title: 'Este equipo y la cuenta',

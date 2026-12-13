@@ -121,6 +121,10 @@ export interface DevicesResult {
 /** This computer first, then the others; revoked ones last. */
 export const syncDevices = (): Promise<DevicesResult> => App.SyncDevices() as Promise<DevicesResult>
 
+/** Computers that signed in since this one last looked; none offline. */
+export const syncNewDevices = (): Promise<Device[]> =>
+  hasRuntime ? (App.SyncNewDevices() as Promise<Device[]>) : Promise.resolve([])
+
 /** Signs another computer out of the account; answers an error code or ''. */
 export const syncRevokeDevice = (id: string): Promise<KeysError> =>
   App.SyncRevokeDevice(id) as Promise<KeysError>

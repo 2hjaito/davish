@@ -2661,6 +2661,9 @@ const pt = {
       rekeyLater: 'Depois',
       rekeyKitIntro:
         'Mostrado uma única vez. A chave de recuperação é nova: substitua seu Emergency Kit antigo por este. A Secret Key não mudou.',
+      newTitle: (name: string) => `Um computador novo entrou na conta: ${name}`,
+      newBody:
+        'Se não foi você, desconecte-o em Configurações → Conta e altere as chaves da conta.',
     },
     link: {
       title: 'Este computador e a conta',
