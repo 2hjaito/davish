@@ -2542,6 +2542,11 @@ const vi = {
         'Dữ liệu đã đồng bộ giữ nguyên, Secret Key và recovery key vẫn dùng được. Các máy khác sẽ hỏi passphrase mới ở lần mở khóa tới.',
       changed: 'Đã đổi passphrase.',
       resetButton: 'Mở khóa và đặt passphrase',
+      lostBoth: 'Mất cả hai?',
+      lostBothText:
+        'Không có passphrase cùng Secret Key, hoặc recovery key, thì không ai mở được dữ liệu đã đồng bộ, kể cả davish.app: dữ liệu được mã hóa bằng khóa chỉ bạn có, và không có cách đặt lại nào lấy lại được.',
+      lostBothHere:
+        'Mọi thứ trên máy này vẫn giữ nguyên, và máy nào còn đang mở khóa thì vẫn tiếp tục đồng bộ.',
       rekeyedIntro:
         'Khóa của tài khoản vừa được đổi trên một máy khác. Nhập passphrase để tiếp tục đồng bộ trên máy này.',
       unlock: 'Mở khóa',

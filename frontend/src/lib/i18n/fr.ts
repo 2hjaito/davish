@@ -2636,6 +2636,11 @@ const fr = {
         'Vos données synchronisées ne changent pas, et la Secret Key et la clé de récupération continuent de fonctionner. Les autres ordinateurs demanderont la nouvelle phrase à leur prochain déverrouillage.',
       changed: 'La phrase secrète a été changée.',
       resetButton: 'Déverrouiller et choisir la phrase',
+      lostBoth: 'Perdu les deux ?',
+      lostBothText:
+        'Sans la phrase secrète et la Secret Key, ou la clé de récupération, personne ne peut ouvrir les données synchronisées, davish.app non plus : elles sont chiffrées avec des clés que vous seul aviez, et aucune réinitialisation ne les récupère.',
+      lostBothHere:
+        'Tout ce qui est sur cet ordinateur reste tel quel, et un ordinateur encore déverrouillé continue de synchroniser.',
       rekeyedIntro:
         'Les clés du compte ont été changées sur un autre ordinateur. Saisissez votre phrase secrète pour continuer à synchroniser sur celui-ci.',
       unlock: 'Déverrouiller',

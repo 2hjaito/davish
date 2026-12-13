@@ -2560,6 +2560,11 @@ const en = {
         'Your synced data stays as it is, and the Secret Key and the recovery key keep working. Other computers ask for the new passphrase next time they unlock.',
       changed: 'The passphrase was changed.',
       resetButton: 'Unlock and set passphrase',
+      lostBoth: 'Lost both?',
+      lostBothText:
+        'Without the passphrase and Secret Key, or the recovery key, nobody can open the synced data, not davish.app either: it is encrypted with keys only you had, and there is no reset that brings it back.',
+      lostBothHere:
+        'Everything on this computer stays as it is, and a computer that is still unlocked keeps syncing.',
       rekeyedIntro:
         "The account's keys were changed on another computer. Enter your passphrase to keep syncing on this one.",
       unlock: 'Unlock',

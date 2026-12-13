@@ -2642,6 +2642,11 @@ const de = {
         'Deine synchronisierten Daten bleiben, wie sie sind, und Secret Key und Wiederherstellungsschlüssel funktionieren weiter. Andere Computer fragen beim nächsten Entsperren nach der neuen Passphrase.',
       changed: 'Die Passphrase wurde geändert.',
       resetButton: 'Entsperren und Passphrase festlegen',
+      lostBoth: 'Beides verloren?',
+      lostBothText:
+        'Ohne Passphrase und Secret Key oder den Wiederherstellungsschlüssel kann niemand die synchronisierten Daten öffnen, auch davish.app nicht: Sie sind mit Schlüsseln verschlüsselt, die nur du hattest, und kein Zurücksetzen holt sie zurück.',
+      lostBothHere:
+        'Alles auf diesem Computer bleibt, wie es ist, und ein Computer, der noch entsperrt ist, synchronisiert weiter.',
       rekeyedIntro:
         'Die Schlüssel des Kontos wurden auf einem anderen Computer geändert. Gib deine Passphrase ein, um auf diesem weiter zu synchronisieren.',
       unlock: 'Entsperren',

@@ -38,6 +38,8 @@
   let changing = $state(false)
   let current = $state('')
   let note = $state('')
+  // What losing both the passphrase and the recovery key means (spec 6.5).
+  let lostBoth = $state(false)
 
   $effect(() => {
     void run(syncKeysStatus)
@@ -210,12 +212,21 @@
         <button type="button" class="btn link" onclick={() => (recovery = !recovery)}>
           {recovery ? k.usePassphrase : k.useRecovery}
         </button>
+        <button type="button" class="btn link" onclick={() => (lostBoth = !lostBoth)}>
+          {k.lostBoth}
+        </button>
         <span class="spacer"></span>
         <button type="submit" class="btn btn-primary" disabled={busy}>
           {busy ? k.working : recovery ? k.resetButton : k.unlock}
         </button>
       </div>
     </form>
+    {#if lostBoth}
+      <div class="row column">
+        <small>{k.lostBothText}</small>
+        <small>{k.lostBothHere}</small>
+      </div>
+    {/if}
   {:else if keysState === 'rekeyed'}
     <form
       class="row column"
