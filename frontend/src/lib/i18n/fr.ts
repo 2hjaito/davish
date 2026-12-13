@@ -3627,7 +3627,7 @@ const fr = {
     tables: {
       open: 'Tables',
       adminNote: (client: string) =>
-        `Davish les lit avec l’accès administrateur du serveur (${client}), donc toutes les tables apparaissent. Rien n’est modifié.`,
+        `Davish les lit comme il liste les bases : en tant que vous, ou avec ${client} quand seul cela permet d’entrer. Rien n’est modifié.`,
       none: 'Aucune table.',
       view: 'vue',
       rows: (n: number) => `environ ${n.toLocaleString()} lignes`,

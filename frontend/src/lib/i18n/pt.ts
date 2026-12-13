@@ -3593,7 +3593,7 @@ const pt = {
     tables: {
       open: 'Tabelas',
       adminNote: (client: string) =>
-        `O Davish as lê com o acesso de administrador do servidor (${client}), então todas as tabelas aparecem. Nada é alterado.`,
+        `O Davish as lê do mesmo jeito que lista os bancos: como você, ou com ${client} quando só assim é possível entrar. Nada é alterado.`,
       none: 'Nenhuma tabela.',
       view: 'view',
       rows: (n: number) => `cerca de ${n.toLocaleString()} linhas`,

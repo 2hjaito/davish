@@ -1,6 +1,6 @@
 <script lang="ts">
   // The tables and views of a MySQL or PostgreSQL database, read-only (M71).
-  // Davish reads them with the server's admin access, so every table shows.
+  // Read the way the databases are listed: as the user, or through sudo.
   import type { DBKind, DBTable } from '../../lib/api/database'
   import { toUserError } from '../../lib/api/errors'
   import { formatBytes } from '../../lib/format'

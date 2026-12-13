@@ -3631,7 +3631,7 @@ const de = {
     tables: {
       open: 'Tabellen',
       adminNote: (client: string) =>
-        `Davish liest sie mit dem Admin-Zugang des Servers (${client}), daher erscheinen alle Tabellen. Es wird nichts geändert.`,
+        `Davish liest sie so, wie es die Datenbanken auflistet: als du, oder mit ${client}, wenn nur das hineinkommt. Es wird nichts geändert.`,
       none: 'Keine Tabellen.',
       view: 'View',
       rows: (n: number) => `etwa ${n.toLocaleString()} Zeilen`,

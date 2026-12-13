@@ -3516,7 +3516,7 @@ const ko = {
     tables: {
       open: '테이블',
       adminNote: (client: string) =>
-        `Davish는 서버의 관리자 권한(${client})으로 읽으므로 모든 테이블이 보입니다. 아무것도 바꾸지 않습니다.`,
+        `Davish는 데이터베이스 목록을 읽을 때와 같은 방식으로 읽습니다. 본인 권한으로, 그게 안 되면 ${client}로 읽습니다. 아무것도 바꾸지 않습니다.`,
       none: '테이블이 없습니다.',
       view: '뷰',
       rows: (n: number) => `약${n.toLocaleString()}행`,

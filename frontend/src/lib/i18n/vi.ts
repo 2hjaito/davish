@@ -3491,7 +3491,7 @@ const vi = {
     tables: {
       open: 'Bảng',
       adminNote: (client: string) =>
-        `Davish đọc bằng quyền quản trị của server (${client}), nên mọi bảng đều hiện ra. Không có gì bị thay đổi.`,
+        `Davish đọc theo cách nó liệt kê database: bằng quyền của bạn, hoặc qua ${client} khi chỉ cách đó vào được. Không có gì bị thay đổi.`,
       none: 'Không có bảng nào.',
       view: 'view',
       rows: (n: number) => `khoảng ${n.toLocaleString()} dòng`,

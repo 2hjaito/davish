@@ -3598,7 +3598,7 @@ const es = {
     tables: {
       open: 'Tablas',
       adminNote: (client: string) =>
-        `Davish las lee con el acceso de administrador del servidor (${client}), así que se ven todas las tablas. No se cambia nada.`,
+        `Davish las lee como lista las bases de datos: como tú, o con ${client} cuando solo así se puede entrar. No se cambia nada.`,
       none: 'No hay tablas.',
       view: 'vista',
       rows: (n: number) => `unas ${n.toLocaleString()} filas`,

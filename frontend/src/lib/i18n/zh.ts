@@ -3393,7 +3393,7 @@ const zh = {
     tables: {
       open: '表',
       adminNote: (client: string) =>
-        `Davish 以服务器的管理员权限（${client}）读取，因此会显示所有表。不会做任何更改。`,
+        `Davish 按列出数据库的方式读取：以你的身份，或在只有这样才能进入时使用 ${client}。不会做任何更改。`,
       none: '没有表。',
       view: '视图',
       rows: (n: number) => `约${n.toLocaleString()} 行`,
