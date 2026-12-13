@@ -45,13 +45,14 @@ func TestChangePassphrase(t *testing.T) {
 	}
 
 	// After a re-key the envelope carries a proof the server keeps.
-	if _, err := a.Rekey(ctx, newPassphrase, ""); err != nil {
+	kit2, err := a.Rekey(ctx, newPassphrase, "")
+	if err != nil {
 		t.Fatal(err)
 	}
 	if err := a.ChangePassphrase(ctx, newPassphrase, testPassphrase, ""); err != nil {
 		t.Fatalf("change after a re-key = %v", err)
 	}
-	if err := b.Unlock(ctx, testPassphrase, ""); err != nil {
+	if err := b.Unlock(ctx, testPassphrase, kit2.SecretKey); err != nil {
 		t.Fatalf("follow the re-key with the changed passphrase = %v", err)
 	}
 }

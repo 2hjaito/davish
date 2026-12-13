@@ -2471,7 +2471,8 @@ const zh = {
       lostBothText:
         '没有密码短语和 Secret Key，也没有恢复密钥时，任何人都无法打开已同步的数据，davish.app 也不能：数据是用只有你拥有的密钥加密的，没有任何重置方式能找回。',
       lostBothHere: '这台电脑上的所有内容保持不变，仍处于解锁状态的电脑会继续同步。',
-      rekeyedIntro: '账户的密钥已在另一台电脑上更换。输入密码短语，以便在这台电脑上继续同步。',
+      rekeyedIntro:
+        '账户的密钥已在另一台电脑上更换。输入密码短语和新应急包中的新 Secret Key，以便在这台电脑上继续同步。',
       unlock: '解锁',
       useRecovery: '使用恢复密钥',
       usePassphrase: '使用口令和 Secret Key',
@@ -2518,10 +2519,11 @@ const zh = {
       rekeyAfterRevoke: (name: string) =>
         `“${name}”已退出。现在更换密钥，使它无法读取今后同步的内容。`,
       rekeyEffect:
-        '所有记录都会用新密钥重新加密。你的其他电脑会询问一次密码短语。你会得到新的恢复密钥，旧的将失效；Secret Key 保持不变。已退出的电脑仍保留它已下载的内容。',
+        '所有记录都会用新密钥重新加密。你会得到新的 Secret Key 和新的恢复密钥，旧的将失效；你的其他电脑会询问一次密码短语和新的 Secret Key。已退出的电脑仍保留它已下载的内容。',
       rekeyButton: '更换密钥',
       rekeyLater: '稍后',
-      rekeyKitIntro: '仅显示一次。恢复密钥是新的：请用这份替换旧的应急包。Secret Key 没有改变。',
+      rekeyKitIntro:
+        '仅显示一次。两个密钥都是新的：请用这份替换旧的应急包，并在其他电脑上使用这个 Secret Key。',
       newTitle: (name: string) => `有新电脑登录：${name}`,
       newBody: '如果不是你本人，请在 设置 → 账户 中让它退出，并更换账户的密钥。',
     },

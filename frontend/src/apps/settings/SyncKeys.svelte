@@ -115,7 +115,8 @@
   }
 
   async function follow() {
-    const ok = await run(() => syncUnlock(pass, needSecret ? secret : ''))
+    // A re-key makes a new Secret Key: the one from the new Emergency Kit.
+    const ok = await run(() => syncUnlock(pass, secret))
     if (ok) {
       pass = secret = ''
       needSecret = false
@@ -240,21 +241,19 @@
         <span>{k.passphrase}</span>
         <input type="password" autocomplete="current-password" bind:value={pass} />
       </label>
-      {#if needSecret}
-        <label class="field">
-          <span>{k.secretKey}</span>
-          <input
-            class="mono"
-            type="text"
-            spellcheck="false"
-            autocomplete="off"
-            placeholder="DK1-"
-            bind:value={secret}
-          />
-        </label>
-      {/if}
+      <label class="field">
+        <span>{k.secretKey}</span>
+        <input
+          class="mono"
+          type="text"
+          spellcheck="false"
+          autocomplete="off"
+          placeholder="DK1-"
+          bind:value={secret}
+        />
+      </label>
       <div class="actions">
-        <button type="submit" class="btn btn-primary" disabled={busy || !pass}>
+        <button type="submit" class="btn btn-primary" disabled={busy || !pass || !secret}>
           {busy ? k.working : k.unlock}
         </button>
       </div>

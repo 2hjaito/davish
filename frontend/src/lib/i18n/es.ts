@@ -2617,7 +2617,7 @@ const es = {
       lostBothHere:
         'Todo lo de este ordenador sigue igual, y un ordenador que siga desbloqueado continúa sincronizando.',
       rekeyedIntro:
-        'Las claves de la cuenta se cambiaron en otro ordenador. Escribe tu frase de contraseña para seguir sincronizando en este.',
+        'Las claves de la cuenta se cambiaron en otro ordenador. Escribe tu frase de contraseña y la Secret Key nueva del Emergency Kit nuevo para seguir sincronizando en este.',
       unlock: 'Desbloquear',
       useRecovery: 'Usar la clave de recuperación',
       usePassphrase: 'Usar la frase y la Secret Key',
@@ -2672,11 +2672,11 @@ const es = {
       rekeyAfterRevoke: (name: string) =>
         `«${name}» ya no tiene sesión. Cambia las claves ahora para que no pueda leer lo que se sincronice a partir de ahora.`,
       rekeyEffect:
-        'Todos los registros se cifran de nuevo con claves nuevas. Tus otros ordenadores pedirán la frase de contraseña una vez. Recibes una clave de recuperación nueva y la antigua deja de funcionar; la Secret Key no cambia. Un ordenador sin sesión conserva lo que ya descargó.',
+        'Todos los registros se cifran de nuevo con claves nuevas. Recibes una Secret Key y una clave de recuperación nuevas, y las antiguas dejan de funcionar; tus otros ordenadores pedirán una vez la frase de contraseña y la Secret Key nueva. Un ordenador sin sesión conserva lo que ya descargó.',
       rekeyButton: 'Cambiar claves',
       rekeyLater: 'Más tarde',
       rekeyKitIntro:
-        'Se muestra una sola vez. La clave de recuperación es nueva: sustituye tu Emergency Kit anterior por este. La Secret Key no ha cambiado.',
+        'Se muestra una sola vez. Las dos claves son nuevas: sustituye tu Emergency Kit anterior por este y usa esta Secret Key en tus otros ordenadores.',
       newTitle: (name: string) => `Un ordenador nuevo ha iniciado sesión: ${name}`,
       newBody:
         'Si no has sido tú, cierra su sesión en Ajustes → Cuenta y cambia las claves de la cuenta.',

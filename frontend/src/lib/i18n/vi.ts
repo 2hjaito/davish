@@ -2548,7 +2548,7 @@ const vi = {
       lostBothHere:
         'Mọi thứ trên máy này vẫn giữ nguyên, và máy nào còn đang mở khóa thì vẫn tiếp tục đồng bộ.',
       rekeyedIntro:
-        'Khóa của tài khoản vừa được đổi trên một máy khác. Nhập passphrase để tiếp tục đồng bộ trên máy này.',
+        'Khóa của tài khoản vừa được đổi trên một máy khác. Nhập passphrase và Secret Key mới trong Emergency Kit mới để tiếp tục đồng bộ trên máy này.',
       unlock: 'Mở khóa',
       useRecovery: 'Dùng recovery key',
       usePassphrase: 'Dùng passphrase và Secret Key',
@@ -2599,11 +2599,11 @@ const vi = {
       rekeyAfterRevoke: (name: string) =>
         `“${name}” đã bị đăng xuất. Hãy đổi khóa ngay để máy đó không đọc được những gì đồng bộ từ giờ.`,
       rekeyEffect:
-        'Mọi bản ghi được mã hóa lại bằng khóa mới. Các máy khác của bạn sẽ hỏi passphrase một lần. Bạn nhận recovery key mới và recovery key cũ hết tác dụng; Secret Key giữ nguyên. Máy đã đăng xuất vẫn giữ những gì nó đã tải về.',
+        'Mọi bản ghi được mã hóa lại bằng khóa mới. Bạn nhận Secret Key mới và recovery key mới, khóa cũ hết tác dụng; các máy khác sẽ hỏi passphrase và Secret Key mới một lần. Máy đã đăng xuất vẫn giữ những gì nó đã tải về.',
       rekeyButton: 'Đổi khóa',
       rekeyLater: 'Để sau',
       rekeyKitIntro:
-        'Chỉ hiện một lần. Recovery key là mới: hãy thay Emergency Kit cũ bằng bản này. Secret Key không đổi.',
+        'Chỉ hiện một lần. Cả hai khóa đều mới: hãy thay Emergency Kit cũ bằng bản này, và dùng Secret Key này trên các máy khác.',
       newTitle: (name: string) => `Một máy mới vừa đăng nhập: ${name}`,
       newBody:
         'Nếu không phải bạn, hãy đăng xuất máy đó trong Cài đặt → Tài khoản rồi đổi khóa của tài khoản.',

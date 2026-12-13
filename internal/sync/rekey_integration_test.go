@@ -68,8 +68,8 @@ func TestRealRekey(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if kit2.RecoveryKey == kit.RecoveryKey || kit2.SecretKey != kit.SecretKey {
-		t.Fatal("the kit after the re-key is not a new recovery key with the same Secret Key")
+	if kit2.RecoveryKey == kit.RecoveryKey || kit2.SecretKey == kit.SecretKey {
+		t.Fatal("the kit after the re-key does not have a new recovery key and Secret Key")
 	}
 	if _, err := lost.auth.Devices(ctx); err == nil {
 		t.Fatal("the signed-out computer still reads the account")
@@ -77,7 +77,7 @@ func TestRealRekey(t *testing.T) {
 	if s, err := b.Status(ctx); err != nil || s != KeysRekeyed {
 		t.Fatalf("the computer that stayed = %s, %v", s, err)
 	}
-	if err := b.Unlock(ctx, testPassphrase, ""); err != nil {
+	if err := b.Unlock(ctx, testPassphrase, kit2.SecretKey); err != nil {
 		t.Fatalf("follow the re-key: %v", err)
 	}
 

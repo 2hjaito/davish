@@ -15,13 +15,15 @@ const rekeyTries = 3
 
 // Rekey moves the account to new keys (spec 6.4), as after a device was
 // revoked: a new VK at the next epoch, the same K_id, every record sealed
-// again, and a new recovery key. The server applies it in one transaction.
+// again, a new Secret Key and a new recovery key. The server applies it in
+// one transaction.
 //
 // The passphrase must open the account's current keys: a re-key does not
-// change it, and one mistyped here would lock out every other device. The
-// Secret Key stays; secretKey is needed only on a device that keeps none
-// (unlocked with the recovery key). The returned kit has the new recovery
-// key; the old one no longer opens anything.
+// change it, and one mistyped here would lock out every other device.
+// secretKey is needed only on a device that keeps none (unlocked with the
+// recovery key). The returned kit has the new Secret Key and recovery key;
+// the old ones no longer open anything, and other computers ask for the new
+// Secret Key once.
 //
 // A device that was revoked keeps what it already downloaded (spec 5.4);
 // what is written after the re-key is sealed with a key it never sees.
@@ -73,7 +75,14 @@ func (k *Keys) Rekey(ctx context.Context, passphrase, secretKey string) (Emergen
 	if err != nil {
 		return EmergencyKit{}, err
 	}
-	pe, err := vault.SealPassphraseEnvelope(next, []byte(passphrase), sk, user, epoch, k.params)
+	// A new Secret Key too: the old epoch's envelopes, which the server
+	// still could serve, then no longer open with what a new computer is
+	// given, so a re-key cannot be rolled back on one.
+	newSK, err := vault.NewSecretKey()
+	if err != nil {
+		return EmergencyKit{}, err
+	}
+	pe, err := vault.SealPassphraseEnvelope(next, []byte(passphrase), newSK, user, epoch, k.params)
 	if err != nil {
 		return EmergencyKit{}, err
 	}
@@ -113,11 +122,11 @@ func (k *Keys) Rekey(ctx context.Context, passphrase, secretKey string) (Emergen
 		return EmergencyKit{}, err
 	}
 
-	kit := EmergencyKit{SecretKey: vault.FormatSecretKey(sk), RecoveryKey: vault.FormatRecoveryKey(rk)}
+	kit := EmergencyKit{SecretKey: vault.FormatSecretKey(newSK), RecoveryKey: vault.FormatRecoveryKey(rk)}
 	// The new keys are on the server; the passphrase opens them even if the
 	// keychain refuses what follows, and the proof lets this device check
 	// them then like any other.
-	if err := k.keep(user, epoch, next, sk); err != nil {
+	if err := k.keep(user, epoch, next, newSK); err != nil {
 		k.auth.cfg.Log.Warn("sync: the keychain refused the new keys; this device asks for the passphrase next time")
 	}
 	return kit, nil
