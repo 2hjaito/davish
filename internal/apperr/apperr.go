@@ -102,6 +102,9 @@ const (
 	// passphrase does not open it (or the file is damaged).
 	ImportPassphraseNeeded Code = "IMPORT_PASSPHRASE_NEEDED" //nolint:gosec // an error code, not a credential
 	ImportPassphraseWrong  Code = "IMPORT_PASSPHRASE_WRONG"  //nolint:gosec // an error code, not a credential
+	// The servers were imported, but the passwords brought along with them
+	// could not be saved in the keychain (#459).
+	ImportPasswordsNotSaved Code = "IMPORT_PASSWORDS_NOT_SAVED" //nolint:gosec // an error code, not a credential
 
 	// A .davish file from a newer Davish than this one (ADR 0041).
 	ImportFileNewer Code = "IMPORT_FILE_NEWER"

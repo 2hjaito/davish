@@ -1925,6 +1925,10 @@ const vi = {
     voltiusEmpty: 'Không có kết nối SSH nào trong file xuất này.',
     voltiusPassphrase: 'File xuất này được mã hóa. Passphrase của nó:',
     voltiusOpen: 'Mở',
+    voltiusPasswords: 'Nhập cả mật khẩu',
+    voltiusPasswordsHint:
+      'Lưu vào keychain của máy này, chỉ cho các server mà lần nhập này thêm vào. Đổi lựa chọn này sẽ đọc lại file.',
+    passwordTag: 'mật khẩu',
     appNotes: {
       password: 'Mật khẩu của nó không được nhập: sẽ hỏi khi kết nối.',
       keyInApp: (app: string) =>
@@ -4177,6 +4181,8 @@ const vi = {
     IMPORT_FORMAT_UNKNOWN: 'Davish không nhập được file này ở đây.',
     IMPORT_PASSPHRASE_NEEDED: 'File xuất này được mã hóa: hãy nhập passphrase.',
     IMPORT_PASSPHRASE_WRONG: 'Sai passphrase, hoặc file bị hỏng.',
+    IMPORT_PASSWORDS_NOT_SAVED:
+      'Đã thêm các server, nhưng không lưu được mật khẩu của chúng vào keychain: Davish sẽ hỏi khi kết nối.',
     IMPORT_FILE_NEWER: 'File này tạo bởi bản Davish mới hơn. Hãy cập nhật Davish để mở.',
     EXPORT_PASSPHRASE_WEAK: 'Passphrase phải có ít nhất 8 ký tự.',
     INVENTORY_SCRIPT_UNSUPPORTED:

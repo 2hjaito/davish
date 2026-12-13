@@ -1932,6 +1932,10 @@ const en = {
     voltiusEmpty: 'No SSH connections in this export.',
     voltiusPassphrase: 'This export is encrypted. Its passphrase:',
     voltiusOpen: 'Open',
+    voltiusPasswords: 'Import passwords too',
+    voltiusPasswordsHint:
+      'Saved in this computer’s keychain, only for the servers this import adds. Changing this reads the file again.',
+    passwordTag: 'password',
     appNotes: {
       password: 'Its password is not imported: asked when it connects.',
       keyInApp: (app: string) =>
@@ -4206,6 +4210,8 @@ const en = {
     IMPORT_FORMAT_UNKNOWN: 'This is not a file Davish can import here.',
     IMPORT_PASSPHRASE_NEEDED: 'This export is encrypted: type its passphrase.',
     IMPORT_PASSPHRASE_WRONG: 'Wrong passphrase, or the file is damaged.',
+    IMPORT_PASSWORDS_NOT_SAVED:
+      'The servers were added, but their passwords could not be saved in the keychain: Davish asks for them when they connect.',
     IMPORT_FILE_NEWER: 'This file comes from a newer Davish. Update Davish to open it.',
     EXPORT_PASSPHRASE_WEAK: 'The passphrase must be at least 8 characters.',
     INVENTORY_SCRIPT_UNSUPPORTED:

@@ -1,16 +1,19 @@
 // Package appimport reads the SSH connections other apps keep, Tabby's
 // config.yaml, Voltius's exports and FinalShell's data folder, so they can be added as servers the way
 // ~/.ssh/config and PuTTY sessions are (#355). It only reads: it never writes
-// to another app's files, never copies a key, and never decodes a password,
-// even from an export it decrypts. Each reader fills a Sessions; List and
-// Import check them as the store would and save them through
-// sshconfig.Import, jump hosts first.
+// to another app's files and never copies a key. It decodes no password,
+// even from an export it decrypts, unless the user asks to bring a Voltius
+// export's passwords along (#459); those go only to the keychain entry of a
+// server the import adds. Each reader fills a Sessions; List and Import
+// check them as the store would and save them through sshconfig.Import,
+// jump hosts first.
 package appimport
 
 import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"net"
 	"slices"
 	"strconv"
@@ -40,8 +43,12 @@ type Session struct {
 	// KeyFile is a private key file on this computer, as written.
 	KeyFile string `json:"keyFile,omitempty"`
 	// Password is set when the connection logs in with a password: it is
-	// saved with password login and asked for when it connects.
+	// saved with password login, and asked for when it connects unless the
+	// import brings its password along (PasswordImported).
 	Password bool `json:"password,omitempty"`
+	// PasswordImported is set when the user asked for passwords and the
+	// export holds this connection's: the import puts it in the keychain.
+	PasswordImported bool `json:"passwordImported,omitempty"`
 	// ProxyCommand is carried over as written; Davish runs it only once the
 	// user confirms it (ADR 0031).
 	ProxyCommand string `json:"proxyCommand,omitempty"`
@@ -52,12 +59,15 @@ type Session struct {
 	Via string `json:"via,omitempty"`
 	// Notes are codes the import dialog translates: what was left out.
 	Notes []string `json:"notes,omitempty"`
+
+	// password is the one PasswordImported announces; never encoded.
+	password password
 }
 
 // Notes on an imported session, and reasons a session is skipped.
 const (
 	// NotePassword: it logs in with a password, which is not imported;
-	// Davish asks for it when it connects.
+	// Davish asks for it when it connects. Left out when it is imported.
 	NotePassword = "password"
 	// NoteKeyInApp: its key is kept inside the other app, not in a file.
 	NoteKeyInApp = "keyInApp"
@@ -105,6 +115,10 @@ type Sessions struct {
 	// hop written in place): saved when a session needs them, never listed.
 	Hops    []Session `json:"-"`
 	Skipped []Skipped `json:"skipped"`
+	// Passwords is set when the reader was asked for passwords, whether or
+	// not it found any, so a kept copy is not used for an import that
+	// asks otherwise (Memo).
+	Passwords bool `json:"-"`
 }
 
 // Candidate is a session as the import dialog lists it.
@@ -137,9 +151,15 @@ const maxHops = 8
 // user logs in as localUser.
 func List(found Sessions, saved []store.Server, localUser string) Listing {
 	p := prepare(found, localUser)
+	passwords := passwordsByLogin(p.Sessions)
 	hosts := make([]sshconfig.Host, 0, len(p.Sessions))
-	for _, s := range p.Sessions {
+	for i, s := range p.Sessions {
 		hosts = append(hosts, sshHost(s))
+		// Marked only where Import would save it.
+		if s.PasswordImported && passwords[loginOf(s)] == nil {
+			p.Sessions[i].PasswordImported, p.Sessions[i].password = false, nil
+			p.Sessions[i].Notes = addNote(s.Notes, NotePassword)
+		}
 	}
 	cands := sshconfig.Candidates(hosts, saved)
 	out := Listing{Path: p.Path, Sessions: make([]Candidate, 0, len(p.Sessions)), Skipped: p.Skipped}
@@ -149,11 +169,23 @@ func List(found Sessions, saved []store.Server, localUser string) Listing {
 	return out
 }
 
+// Keychain is where Import puts the passwords it brings along:
+// store.Secrets.
+type Keychain interface {
+	Set(serverID string, kind store.SecretKind, value string) error
+}
+
 // Import saves the sessions with the given ids as servers, and the jump hosts
 // they need; one already saved with the same user@host:port is reused, not
-// saved again. It returns the servers it added.
-func Import(ctx context.Context, saver sshconfig.Saver, found Sessions, ids []string, localUser string) ([]store.Server, error) {
+// saved again. Each server it adds with password login gets the password
+// its session brought along, if any, in keys (nil when found holds none). It
+// returns the servers it added.
+func Import(ctx context.Context, saver sshconfig.Saver, keys Keychain, found Sessions, ids []string, localUser string) ([]store.Server, error) {
 	p := prepare(found, localUser)
+	passwords := passwordsByLogin(p.Sessions)
+	if hasPassword(passwords) && keys == nil {
+		return nil, apperr.New(apperr.Internal, "no keychain to save the passwords in")
+	}
 	hosts := make([]sshconfig.Host, 0, len(p.Sessions)+len(p.Hops))
 	listed := make(map[string]bool, len(p.Sessions))
 	for _, s := range p.Sessions {
@@ -170,7 +202,73 @@ func Import(ctx context.Context, saver sshconfig.Saver, found Sessions, ids []st
 		}
 		aliases = append(aliases, alias(id))
 	}
-	return sshconfig.Import(ctx, saver, hosts, aliases, localUser)
+	added, err := sshconfig.Import(ctx, saver, hosts, aliases, localUser)
+	// Servers added before an error exist now: they get their passwords too.
+	if perr := savePasswords(keys, passwords, added); err == nil {
+		err = perr
+	}
+	return added, err
+}
+
+// login is a server as sshconfig.Import tells them apart.
+type login struct {
+	user, host string
+	port       int
+}
+
+func loginOf(s Session) login { return login{s.User, s.Address, s.Port} }
+
+// passwordsByLogin maps the user@host:port of each prepared session that
+// logs in with a password to the password it brought along, nil for none.
+// Davish saves one server for a user@host:port and cannot tell whose it
+// is, so sessions that share one get nil unless they all bring the same
+// password; one that brings none counts as a different one, since it may
+// be another machine behind another jump host.
+func passwordsByLogin(sessions []Session) map[login]password {
+	out := map[login]password{}
+	for _, s := range sessions {
+		if !s.Password {
+			continue
+		}
+		k := loginOf(s)
+		prev, seen := out[k]
+		if !seen {
+			out[k] = s.password
+		} else if prev == nil || s.password == nil || prev.reveal() != s.password.reveal() {
+			out[k] = nil
+		}
+	}
+	return out
+}
+
+func hasPassword(passwords map[login]password) bool {
+	for _, pw := range passwords {
+		if pw != nil {
+			return true
+		}
+	}
+	return false
+}
+
+// savePasswords puts in keys the password of each added server that logs
+// in with one. A failure does not stop the others; the error counts them
+// and never holds a password.
+func savePasswords(keys Keychain, passwords map[login]password, added []store.Server) error {
+	var failed []error
+	for _, srv := range added {
+		pw := passwords[login{srv.User, srv.Host, srv.Port}]
+		if srv.Auth != store.AuthPassword || pw == nil {
+			continue
+		}
+		if err := keys.Set(srv.ID, store.SecretPassword, pw.reveal()); err != nil {
+			failed = append(failed, err)
+		}
+	}
+	if len(failed) == 0 {
+		return nil
+	}
+	return apperr.Wrap(apperr.ImportPasswordsNotSaved,
+		strconv.Itoa(len(failed))+" passwords could not be saved in the keychain", errors.Join(failed...))
 }
 
 // FolderPath joins nested folder names, outermost first, into a group.
@@ -190,9 +288,10 @@ func FolderPath(names []string) string {
 // note. found itself is left as it is.
 func prepare(found Sessions, localUser string) Sessions {
 	out := Sessions{
-		Path:     found.Path,
-		Sessions: make([]Session, 0, len(found.Sessions)),
-		Skipped:  append(make([]Skipped, 0, len(found.Skipped)), found.Skipped...),
+		Path:      found.Path,
+		Sessions:  make([]Session, 0, len(found.Sessions)),
+		Skipped:   append(make([]Skipped, 0, len(found.Skipped)), found.Skipped...),
+		Passwords: found.Passwords,
 	}
 	seen := map[string]bool{}
 	for _, s := range found.Sessions {
