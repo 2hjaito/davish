@@ -45,6 +45,10 @@ type State struct {
 	// Held are deletions waiting for the person (spec 8.7): too many at
 	// once, either from the account or from this computer.
 	Held *Held `json:"held,omitempty"`
+	// RecentDeletes are the deletions from the account applied here without
+	// asking, within recentWindow: the limit counts them together, so
+	// deletions fed in a few at a time still wait for the person.
+	RecentDeletes []RecentDelete `json:"recentDeletes,omitempty"`
 	// Allowed are this computer's own deletions the person confirmed while
 	// they were held: they go up whatever their number.
 	Allowed []string `json:"allowed,omitempty"`
@@ -110,6 +114,12 @@ func (h Held) fingerprint() string {
 		d.Write([]byte("out:" + x.ID + "\n"))
 	}
 	return hex.EncodeToString(d.Sum(nil)[:16])
+}
+
+// RecentDelete is one deletion applied without asking.
+type RecentDelete struct {
+	Type string `json:"type"`
+	At   string `json:"at"`
 }
 
 // Empty reports that nothing waits.

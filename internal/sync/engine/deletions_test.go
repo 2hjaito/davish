@@ -265,3 +265,34 @@ func TestDecideRefusesAListThatChanged(t *testing.T) {
 		t.Fatalf("the held list after the refusal: %+v", h)
 	}
 }
+
+// Deletions fed in one at a time count together: the second, within a day,
+// passes the limit with the first and waits for the person on B.
+func TestDeletionsFedSlowlyStillWait(t *testing.T) {
+	a, b, ea, eb := sixLinked(t)
+	cycle(t, ea)
+	cycle(t, eb)
+	names := []string{}
+	for n := range a.byName(t) {
+		names = append(names, n)
+	}
+	if err := a.st.Delete(context.Background(), a.byName(t)[names[0]].ID); err != nil {
+		t.Fatal(err)
+	}
+	cycle(t, ea)
+	cycle(t, eb)
+	if len(b.byName(t)) != 5 {
+		t.Fatalf("one deletion of six did not apply on B: %d left", len(b.byName(t)))
+	}
+	if err := a.st.Delete(context.Background(), a.byName(t)[names[1]].ID); err != nil {
+		t.Fatal(err)
+	}
+	cycle(t, ea)
+	cycle(t, eb)
+	if len(b.byName(t)) != 5 {
+		t.Fatalf("the second deletion applied without asking: %d left", len(b.byName(t)))
+	}
+	if h, _ := HeldNow(b.dir); len(h.Incoming) != 1 {
+		t.Fatalf("B holds %+v", h)
+	}
+}

@@ -304,7 +304,7 @@ func (e *Engine) pull(ctx context.Context, codec *records.Codec, st *State) erro
 					st.Held.Incoming = append(st.Held.Incoming, d)
 				}
 			}
-		} else if tooMany(dels, countTypes(here)) {
+		} else if e.tooManyWithRecent(st, dels, here) {
 			st.Held = &Held{Incoming: dels}
 		} else {
 			after, err := e.locals(ctx, codec)
@@ -313,6 +313,10 @@ func (e *Engine) pull(ctx context.Context, codec *records.Codec, st *State) erro
 			}
 			if err := e.deleteHere(ctx, st, after, dels); err != nil {
 				return err
+			}
+			at := e.now().UTC().Format(time.RFC3339)
+			for _, d := range dels {
+				st.RecentDeletes = append(st.RecentDeletes, RecentDelete{Type: d.Type, At: at})
 			}
 		}
 	}
