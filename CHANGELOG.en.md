@@ -4,6 +4,9 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Fixed
+- **Files no longer removes SSH login files as root**: the tip said system folders and the files needed to log in are never deleted as root, but the `.ssh` folders of root and of each user (with `authorized_keys`) could be. Removing them through sudo is now refused, like `/etc/ssh` and `/etc/passwd`; you can still remove your own as yourself, and edit `authorized_keys` as root in Editor.
+
 ## [1.16.2] - 2026-12-12
 
 ### Security

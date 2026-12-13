@@ -4,6 +4,9 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ## [Unreleased]
 
+### Sửa
+- **Files không còn xóa file đăng nhập SSH bằng quyền root**: mẹo trong app nói thư mục hệ thống và các file cần để đăng nhập không bao giờ bị xóa bằng root, nhưng thư mục `.ssh` của root và của từng user (chứa `authorized_keys`) vẫn xóa được. Giờ xóa chúng qua sudo bị từ chối, như `/etc/ssh` và `/etc/passwd`; bạn vẫn tự xóa được của chính mình bằng quyền của mình, và vẫn sửa `authorized_keys` bằng root trong Editor.
+
 ## [1.16.2] - 2026-12-12
 
 ### Bảo mật
