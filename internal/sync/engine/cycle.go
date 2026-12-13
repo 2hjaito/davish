@@ -372,12 +372,13 @@ func (e *Engine) keep(lost []HistoryEntry) error {
 
 // write brings the account's items into this computer's stores.
 func (e *Engine) write(ctx context.Context, items map[string]records.Opened) error {
-	return writeItems(ctx, e.cfg.Store, e.cfg.Settings, items)
+	return writeItems(ctx, e.cfg.Store, e.cfg.Settings, items, e.forgetMovedPassword)
 }
 
 // writeItems brings items into the stores: servers in one write, settings
-// and saved commands in another.
-func writeItems(ctx context.Context, st *store.Store, set *store.Settings, items map[string]records.Opened) error {
+// and saved commands in another. moved, when set, is told of each server
+// whose copy here is replaced, before and after.
+func writeItems(ctx context.Context, st *store.Store, set *store.Settings, items map[string]records.Opened, moved func(old, now store.Server)) error {
 	servers, err := st.Servers(ctx)
 	if err != nil {
 		return err
@@ -403,6 +404,9 @@ func writeItems(ctx context.Context, st *store.Store, set *store.Settings, items
 				// The control socket is this machine's (as the link keeps it).
 				if srv.ProxyCommand == "" && srv.JumpID == "" {
 					srv.ControlPath = old.ControlPath
+				}
+				if moved != nil {
+					moved(old, srv)
 				}
 			}
 			put = append(put, srv)
@@ -690,4 +694,23 @@ func (e *Engine) pushPlan(st *State, here map[string]local) (ids []string, allow
 	}
 
 	return ids, allowed
+}
+
+// forgetMovedPassword removes the password saved here for a server whose
+// host, port or user a sync changed: Davish sends a saved password without
+// asking, and it was saved for where the server pointed before. The next
+// connection asks for it again, so a changed record cannot carry it to
+// another machine.
+func (e *Engine) forgetMovedPassword(old, now store.Server) {
+	if e.cfg.Secrets == nil || (old.Host == now.Host && old.Port == now.Port && old.User == now.User) {
+		return
+	}
+	err := e.cfg.Secrets.Delete(old.ID, store.SecretPassword)
+	switch {
+	case errors.Is(err, store.ErrNoSecret):
+	case err != nil:
+		e.log().Warn("sync: could not remove a password saved for another address", "server", old.ID, "err", err)
+	default:
+		e.log().Info("sync: the server's address changed; its saved password will be asked for again", "server", old.ID)
+	}
 }

@@ -296,3 +296,37 @@ func TestDeletionsFedSlowlyStillWait(t *testing.T) {
 		t.Fatalf("B holds %+v", h)
 	}
 }
+
+// A synced change of a server's address takes away the password saved for
+// it here, so it is not sent to the new address without asking; a change
+// that keeps the address keeps the password.
+func TestAMovedServerAsksForItsPasswordAgain(t *testing.T) {
+	a, b, ea, eb := sixLinked(t)
+	cycle(t, ea)
+	cycle(t, eb)
+	web := b.byName(t)["web"]
+	if err := b.sec.Set(web.ID, store.SecretPassword, "s3cret"); err != nil {
+		t.Fatal(err)
+	}
+
+	aw := a.byName(t)["web"]
+	aw.Name = "web-renamed"
+	a.save(t, aw)
+	cycle(t, ea)
+	cycle(t, eb)
+	if has, _ := b.sec.Has(web.ID, store.SecretPassword); !has {
+		t.Fatal("a rename took the password away")
+	}
+
+	aw = a.byName(t)["web-renamed"]
+	aw.Host = "elsewhere.example"
+	a.save(t, aw)
+	cycle(t, ea)
+	cycle(t, eb)
+	if got := b.byName(t)["web-renamed"]; got.Host != "elsewhere.example" {
+		t.Fatalf("the move did not arrive: %+v", got)
+	}
+	if has, _ := b.sec.Has(web.ID, store.SecretPassword); has {
+		t.Fatal("the password saved for the old address stayed for the new one")
+	}
+}
