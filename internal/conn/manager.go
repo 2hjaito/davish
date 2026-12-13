@@ -142,6 +142,9 @@ type link struct {
 	plat *platform.Cell
 	// distro is the logo key found with plat; empty until it is known.
 	distro string
+	// sftpOnly is set when the server must never run a command. Detection,
+	// which opens a shell, stays off for the life of this link.
+	sftpOnly bool
 }
 
 // pendingKey is a host key shown to the user and not yet accepted.
@@ -208,6 +211,13 @@ func (m *Manager) Connect(ctx context.Context, id string) error { //nolint:conte
 		return err
 	}
 
+	// A lookup that fails is treated as a full login: refusing commands on
+	// a server we cannot see would hide a bug.
+	sftpOnly := false
+	if srv, err := m.servers.Server(ctx, id); err == nil {
+		sftpOnly = srv.SFTPOnly()
+	}
+
 	m.mu.Lock()
 	if m.conns[id] != l { // disconnected while dialing
 		m.mu.Unlock()
@@ -215,20 +225,36 @@ func (m *Manager) Connect(ctx context.Context, id string) error { //nolint:conte
 		return apperr.New(apperr.ConnNotConnected, "disconnected while connecting")
 	}
 	l.state, l.client = StateConnected, client
+	l.sftpOnly = sftpOnly
 	cell := l.plat
 	m.mu.Unlock()
+	if sftpOnly {
+		// An answer now, so WaitPlatform does not sit out the probe that
+		// this server must not run. Unknown is that answer: there is no OS
+		// to learn without a shell.
+		cell.Set(platform.Unknown)
+	}
 	// Connected first: a probe that hangs on a slow login shell must not
 	// hold up every connect. The OS follows in a second conn:status.
 	m.publish(id, StateConnected, nil)
-	m.log.Info("connected", "server", id)
+	m.log.Info("connected", "server", id, "sftpOnly", sftpOnly)
 
-	m.wg.Add(2)
-	go m.detect(lctx, id, l, client, cell) //nolint:contextcheck // the link's context, not the caller's, which ends when Connect returns
+	m.wg.Add(1)
+	if !sftpOnly {
+		m.wg.Add(1)
+		go m.detect(lctx, id, l, client, cell) //nolint:contextcheck // the link's context, not the caller's, which ends when Connect returns
+	}
 	go func() {
 		defer m.wg.Done()
 		m.supervise(lctx, id, l, client)
 	}()
 	return nil
+}
+
+// sftpOnly reports whether server id is saved as SFTP-only.
+func (m *Manager) sftpOnly(id string) bool {
+	srv, err := m.servers.Server(context.Background(), id)
+	return err == nil && srv.SFTPOnly()
 }
 
 // Disconnect closes the connection and stops reconnecting.
@@ -267,8 +293,13 @@ func (m *Manager) DisconnectAll() {
 	}
 }
 
-// Client returns the live client, or CONN_NOT_CONNECTED.
+// Client returns the live client, or CONN_NOT_CONNECTED. An SFTP-only server
+// never hands its client out: every command, terminal and tunnel goes
+// through here, and none of them may open a session on that server.
 func (m *Manager) Client(id string) (*ssh.Client, error) {
+	if m.sftpOnly(id) {
+		return nil, apperr.New(apperr.SFTPOnly, "this server is SFTP-only and runs no commands")
+	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if l, ok := m.conns[id]; ok && l.client != nil && l.state == StateConnected {
@@ -292,10 +323,14 @@ func (m *Manager) SFTP(id string) (*sftp.Client, error) {
 		return sc, nil
 	}
 	client := l.client
+	sftpOnly := l.sftpOnly
 	m.mu.Unlock()
 
 	// Opening the subsystem is a round trip; do it outside the lock.
-	sc, err := openSFTP(client, m.opts.DialTimeout*2)
+	// An SFTP-only server is not probed with a second session when the
+	// subsystem fails: that session would be another remote process, and
+	// ForceCommand internal-sftp would start sftp for it too.
+	sc, err := openSFTP(client, m.opts.DialTimeout*2, !sftpOnly)
 	if err != nil {
 		// Files and every app that reads files fail here; without this
 		// line the support log does not show it (#344).
@@ -335,14 +370,17 @@ func (m *Manager) SFTP(id string) (*sftp.Client, error) {
 // openSFTP starts the sftp subsystem within limit. sshd starts it through
 // the user's login shell, so a startup file that hangs would block it for
 // ever; past limit the caller gets CMD_TIMEOUT and a late client is closed.
-func openSFTP(client *ssh.Client, limit time.Duration) (*sftp.Client, error) {
+// probe, when set, opens one more session after a failure to tell a missing
+// subsystem from a connection that is gone. SFTP-only passes false: that
+// session is not a command, but it is still a session the server would start.
+func openSFTP(client *ssh.Client, limit time.Duration, probe bool) (*sftp.Client, error) {
 	type result struct {
 		sc  *sftp.Client
 		err error
 	}
 	done := make(chan result, 1)
 	go func() {
-		sc, err := startSFTP(client)
+		sc, err := startSFTP(client, probe)
 		done <- result{sc, err}
 	}()
 	select {
@@ -365,7 +403,7 @@ func openSFTP(client *ssh.Client, limit time.Duration) (*sftp.Client, error) {
 // subsystem fails: each retry would hold one of the server's few sessions
 // per connection. It also tells a server without SFTP (turned off, as QNAP
 // QTS ships it, #344) from a connection that is gone.
-func startSFTP(client *ssh.Client) (*sftp.Client, error) {
+func startSFTP(client *ssh.Client, probe bool) (*sftp.Client, error) {
 	s, err := client.NewSession()
 	if err != nil {
 		return nil, apperr.Wrap(apperr.ConnNotConnected, "cannot open sftp", err)
@@ -373,6 +411,9 @@ func startSFTP(client *ssh.Client) (*sftp.Client, error) {
 	sc, err := sftpOver(s)
 	if err != nil {
 		s.Close() //nolint:errcheck,gosec // failed to start
+		if !probe {
+			return nil, apperr.Wrap(apperr.SFTPUnavailable, "the server did not start sftp", err)
+		}
 		return nil, sftpFailure(client, err)
 	}
 	go func() {
@@ -510,7 +551,7 @@ func (m *Manager) detectPlatform(ctx context.Context, client *ssh.Client) platfo
 	return platform.Detect(ctx, platform.Probe{
 		Uname: func(ctx context.Context) (string, error) { return execOutput(ctx, client, "uname -s") },
 		Home: func(context.Context) (string, error) {
-			sc, err := openSFTP(client, platform.DetectTimeout)
+			sc, err := openSFTP(client, platform.DetectTimeout, true)
 			if err != nil {
 				return "", err
 			}
@@ -664,9 +705,13 @@ func (m *Manager) supervise(ctx context.Context, id string, l *link, client *ssh
 			return
 		}
 		l.state, l.client = StateConnected, client
-		// A known OS carries over; an unknown one is asked again.
+		// A known OS carries over; an unknown one is asked again, unless
+		// this server must not run the probe.
 		var cell *platform.Cell
-		if l.plat.Get() == platform.Unknown {
+		if srv, err := m.servers.Server(ctx, id); err == nil {
+			l.sftpOnly = srv.SFTPOnly()
+		}
+		if l.plat.Get() == platform.Unknown && !l.sftpOnly {
 			cell = platform.NewCell()
 			l.plat = cell
 		}
@@ -847,6 +892,12 @@ func (m *Manager) dialVia(ctx context.Context, target, id string, depth int) (*s
 	case srv.JumpID != "":
 		if depth >= maxJumps {
 			return nil, apperr.New(apperr.InvalidInput, "jump chain is too long or loops")
+		}
+		// The hop opens a forwarded connection, which an SFTP-only account
+		// (ForceCommand internal-sftp) does not provide. Say so here instead
+		// of failing later as "unreachable".
+		if hop, herr := m.servers.Server(ctx, srv.JumpID); herr == nil && hop.SFTPOnly() {
+			return nil, apperr.New(apperr.InvalidInput, "an SFTP-only server cannot be a jump host")
 		}
 		if jump, err = m.dialVia(ctx, target, srv.JumpID, depth+1); err != nil {
 			return nil, err

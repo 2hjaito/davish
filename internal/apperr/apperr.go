@@ -28,6 +28,9 @@ const (
 	// SFTPUnavailable: the server is connected but would not start SFTP,
 	// which QNAP QTS ships turned off (#344).
 	SFTPUnavailable Code = "SFTP_UNAVAILABLE"
+	// SFTPOnly: the server is saved as SFTP-only, so Davish must not run a
+	// command or hand out a client that could open a shell (#478).
+	SFTPOnly Code = "SFTP_ONLY"
 	// ConnAgentSignTimeout: the SSH agent did not sign the login in time, for
 	// instance because it waits for the person to confirm the key (#168).
 	ConnAgentSignTimeout Code = "CONN_AGENT_SIGN_TIMEOUT"

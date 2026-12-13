@@ -18,7 +18,7 @@ import {
   TRANSFERS_SIZE,
   VIEWER_SIZE,
 } from '../lib/wm/intents.svelte'
-import type { Platform } from '../lib/api/servers'
+import type { Platform, ServerProtocol } from '../lib/api/servers'
 import type { AppDef, AppId, AppProps } from './types'
 
 /** Apps that only need SSH and SFTP, so any server will do. */
@@ -44,6 +44,7 @@ export const apps: AppDef[] = [
   {
     id: 'files',
     platforms: EVERYWHERE,
+    sftp: true,
     label: t.apps.files,
     icon: 'files',
     theme: 'light',
@@ -161,6 +162,7 @@ export const apps: AppDef[] = [
   {
     id: 'editor',
     platforms: EVERYWHERE,
+    sftp: true,
     label: t.apps.editor,
     icon: 'editor',
     theme: 'light',
@@ -172,6 +174,7 @@ export const apps: AppDef[] = [
     // Pictures from Files; opened from there, not the Dock.
     id: 'viewer',
     platforms: EVERYWHERE,
+    sftp: true,
     label: t.apps.viewer,
     icon: 'camera',
     theme: 'dark',
@@ -183,6 +186,7 @@ export const apps: AppDef[] = [
   {
     id: 'settings',
     platforms: EVERYWHERE,
+    sftp: true,
     label: t.apps.settings,
     icon: 'settings',
     theme: 'light',
@@ -193,6 +197,7 @@ export const apps: AppDef[] = [
   {
     id: 'transfers',
     platforms: EVERYWHERE,
+    sftp: true,
     label: t.apps.transfers,
     icon: 'download',
     theme: 'light',
@@ -204,6 +209,7 @@ export const apps: AppDef[] = [
   {
     id: 'servers',
     platforms: EVERYWHERE,
+    sftp: true,
     label: t.apps.servers,
     icon: 'server',
     theme: 'light',
@@ -301,16 +307,27 @@ export type { AppId }
  * (not connected yet, detection timed out) allows everything: better to try
  * than to block an app that would have worked. Windows is the only OS that
  * blocks apps for now.
+ *
+ * An SFTP-only server is different: its OS is never probed, because that
+ * probe is a command, and only apps that work without a shell are offered.
  */
-export function isAvailable(app: AppDef | undefined, os: Platform | undefined): boolean {
+export function isAvailable(
+  app: AppDef | undefined,
+  os: Platform | undefined,
+  protocol?: ServerProtocol,
+): boolean {
   if (!app) return false
+  if (protocol === 'sftp') return app.sftp === true
   if (!os || os === 'unknown') return true
   return (app.platforms ?? POSIX).includes(os)
 }
 
-/** The apps that work on a server running os. */
-export const availableOn = <T extends AppDef>(list: readonly T[], os: Platform | undefined): T[] =>
-  list.filter((a) => isAvailable(a, os))
+/** The apps that work on a server running os, of the given connection type. */
+export const availableOn = <T extends AppDef>(
+  list: readonly T[],
+  os: Platform | undefined,
+  protocol?: ServerProtocol,
+): T[] => list.filter((a) => isAvailable(a, os, protocol))
 
 /** OS names for messages; they are the same in every language. */
 export const platformName: Record<Platform, string> = {

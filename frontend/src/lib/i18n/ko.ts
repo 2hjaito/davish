@@ -1806,6 +1806,7 @@ const ko = {
       connect: '연결',
       switch: '이 서버로 전환',
       here: '현재 서버',
+      sftpOnly: 'SFTP',
       hint: '측정값은 이 창이 열려 있는 동안에만 수집합니다. 경고는 알림에서 가져옵니다.',
     },
     map: {
@@ -1986,6 +1987,11 @@ const ko = {
     addTitle: 'SSH로 서버 추가',
     editTitle: '서버 편집',
     duplicateTitle: '서버 복제',
+    protocol: '연결',
+    protocolSSH: 'SSH',
+    protocolSSHHint: '터미널, 서비스, Docker와 다른 앱.',
+    protocolSFTP: 'SFTP만',
+    protocolSFTPHint: '파일만, 셸은 열지 않습니다. SFTP만 허용하는 계정용입니다.',
     name: '표시 이름',
     namePlaceholder: '예: my-vps',
     host: '호스트',
@@ -2117,6 +2123,7 @@ const ko = {
     pin: (app: string) => `${app} 앱을 Dock에 고정`,
     unpin: (app: string) => `${app} 앱을 Dock에서 제거`,
     unavailable: (os: string) => `${os} 서버에서는 아직 사용할 수 없습니다`,
+    unavailableSFTP: 'SFTP만: 이 앱은 셸이 필요합니다',
     hint: '←→↑↓ 선택 · Enter 열기 · Esc 닫기',
     all: '전체',
     recent: '최근',
@@ -4049,6 +4056,7 @@ const ko = {
     CONN_CONTROL_SOCKET: '컨트롤 소켓을 사용할 수 없습니다.',
     SFTP_UNAVAILABLE:
       '서버는 연결되었지만 SFTP를 시작하지 않았습니다. Davish는 파일을 읽고 쓸 때 SFTP를 사용합니다. 서버의 SSH 설정에서 SFTP를 켜세요(QNAP NAS: Control Panel → Network & File Services → Telnet / SSH → Enable SFTP).',
+    SFTP_ONLY: 'SFTP만: Davish는 이 서버에서 명령을 실행하지 않습니다.',
     CONN_AGENT_SIGN_TIMEOUT:
       'SSH 에이전트가 시간 안에 로그인에 서명하지 않았습니다. 키 사용 확인을 요청하는 경우(Bitwarden은 "Confirm SSH key usage"를 표시) 해당 창에서 승인한 뒤 다시 연결하세요.',
     CONN_AGENT_SIGN_FAILED:

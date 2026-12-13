@@ -3,7 +3,7 @@
 
   import { CATEGORY, CATEGORIES, gridMove, grouped, type Category } from '../../apps/categories'
   import { apps, isAvailable, platformName } from '../../apps/registry'
-  import type { Platform } from '../api/servers'
+  import type { Platform, ServerProtocol } from '../api/servers'
   import type { AppDef } from '../../apps/types'
   import { lang, t } from '../i18n'
   import { score } from '../spotlight/search'
@@ -17,11 +17,13 @@
     open: boolean
     /** The active server's OS; apps that do not run there are shown disabled. */
     platform?: Platform
+    /** SFTP-only greys out every app that needs a shell. */
+    protocol?: ServerProtocol
     onclose: () => void
     onlaunch: (app: AppDef) => void
   }
 
-  let { open, platform, onclose, onlaunch }: Props = $props()
+  let { open, platform, protocol, onclose, onlaunch }: Props = $props()
 
   /** Tiles per row; arrow keys move by this much up and down. */
   const COLS = 5
@@ -106,7 +108,7 @@
   }
 
   function choose(app: AppDef | undefined) {
-    if (!app || !isAvailable(app, platform)) return
+    if (!app || !isAvailable(app, platform, protocol)) return
     onclose()
     onlaunch(app)
   }
@@ -193,7 +195,7 @@
               {#each sec.apps as app, j (app.id)}
                 {@const i = (starts[k] ?? 0) + j}
                 {@const pinned = dockPins.has(app.id)}
-                {@const usable = isAvailable(app, platform)}
+                {@const usable = isAvailable(app, platform, protocol)}
                 <li class="cell" class:active={i === index}>
                   <button
                     class="app"
@@ -201,7 +203,9 @@
                     aria-disabled={!usable}
                     title={usable
                       ? undefined
-                      : t.launchpad.unavailable(platformName[platform ?? 'unknown'])}
+                      : protocol === 'sftp'
+                        ? t.launchpad.unavailableSFTP
+                        : t.launchpad.unavailable(platformName[platform ?? 'unknown'])}
                     data-launchpad-app={app.id}
                     onclick={() => choose(app)}
                     onpointerenter={() => (index = i)}

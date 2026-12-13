@@ -4,6 +4,12 @@
 
 Every app in Davish, what it does and what it runs on the server. The interface is in English, Vietnamese, Simplified Chinese, Spanish, German, Korean or French; screenshots show demo data from the browser preview, and some are still of the Vietnamese interface.
 
+## SFTP-only
+
+A server can be saved as **SFTP only** instead of a full SSH login. Davish still connects over SSH, checks the host key and signs in the same way, then opens only the SFTP subsystem. It never starts a shell and never runs a command on that server, which is what a hosting account with `ForceCommand internal-sftp` allows.
+
+Opening it lands in Files. Upload, download, rename, delete and the Editor and Viewer all go through SFTP. Terminal, services, Docker and the other apps are not offered (Launchpad shows them greyed out), and so are the Files actions that need a command: search across the tree, compress, and anything with sudo. A server saved before this choice existed, and anything imported from PuTTY, Tabby or `~/.ssh/config`, stays a full SSH login.
+
 ## Terminal
 
 xterm.js with tabs, copy/paste, GPU rendering, and an optional powerline prompt injected into bash at login, with nothing written on the server.

@@ -22,6 +22,7 @@
     type ActionId,
     blankMenu,
     folderMenu,
+    forConnection,
     FORMATS,
     menuFor,
     type MenuId,
@@ -57,6 +58,8 @@
     onopensudo: (entry: Entry) => void
     /** Downloads the selection, which the right-click menu just set. */
     ondownload: () => void
+    /** False on an SFTP-only server: no terminal, compress, or sudo. */
+    shell?: boolean
   }
 
   let {
@@ -71,6 +74,7 @@
     onopen,
     onopensudo,
     ondownload,
+    shell = true,
   }: Props = $props()
 
   let dialog = $state<{ kind: 'rename' | 'delete' | 'compress'; entry: Entry } | null>(null)
@@ -87,7 +91,7 @@
 
   const items = $derived<RadialItem[]>(
     menu
-      ? petalsFor(menu.entry).map((id) => ({
+      ? forConnection(petalsFor(menu.entry), shell).map((id) => ({
           id,
           label: t.files.actions[id],
           icon: ACTIONS[id].icon,
@@ -176,12 +180,14 @@
     if (!context) return []
     const { entry, folder } = context
     if (folder)
-      return folderMenu(folder.serverID === serverID).map((id) =>
+      return forConnection(folderMenu(folder.serverID === serverID), shell).map((id) =>
         id === null ? null : folderAction(id, folder),
       )
     return entry
-      ? menuFor(entry).map((id) => (id === null ? null : menuAction(id, entry)))
-      : blankMenu().map((id) => (id === null ? null : blankAction(id)))
+      ? forConnection(menuFor(entry), shell).map((id) =>
+          id === null ? null : menuAction(id, entry),
+        )
+      : forConnection(blankMenu(), shell).map((id) => (id === null ? null : blankAction(id)))
   })
 
   /** Follows a drag from the file list (FileList's ondrag). */

@@ -206,6 +206,8 @@ export namespace app {
 	    distro?: string;
 	    updatedAt?: string;
 	    version?: number;
+	    /** Empty or "ssh" is a full login; "sftp" is SFTP only. */
+	    protocol?: string;
 	    password: string;
 	    passphrase: string;
 	
@@ -232,6 +234,7 @@ export namespace app {
 	        this.distro = source["distro"];
 	        this.updatedAt = source["updatedAt"];
 	        this.version = source["version"];
+	        this.protocol = source["protocol"];
 	        this.password = source["password"];
 	        this.passphrase = source["passphrase"];
 	    }
@@ -254,6 +257,8 @@ export namespace app {
 	    distro?: string;
 	    updatedAt?: string;
 	    version?: number;
+	    /** Empty or "ssh" is a full login; "sftp" is SFTP only. */
+	    protocol?: string;
 	    hasPassword: boolean;
 	    hasPassphrase: boolean;
 	    state: string;
@@ -281,6 +286,7 @@ export namespace app {
 	        this.distro = source["distro"];
 	        this.updatedAt = source["updatedAt"];
 	        this.version = source["version"];
+	        this.protocol = source["protocol"];
 	        this.hasPassword = source["hasPassword"];
 	        this.hasPassphrase = source["hasPassphrase"];
 	        this.state = source["state"];

@@ -1795,6 +1795,7 @@ const vi = {
       connect: 'Kết nối',
       switch: 'Chuyển sang',
       here: 'Server đang xem',
+      sftpOnly: 'SFTP',
       hint: 'Số liệu chỉ được thu khi cửa sổ này mở. Cảnh báo lấy từ thông báo.',
     },
     map: {
@@ -1975,6 +1976,11 @@ const vi = {
     addTitle: 'Thêm server qua SSH',
     editTitle: 'Sửa server',
     duplicateTitle: 'Nhân bản server',
+    protocol: 'Kết nối',
+    protocolSSH: 'SSH',
+    protocolSSHHint: 'Terminal, dịch vụ, Docker và các app khác.',
+    protocolSFTP: 'Chỉ SFTP',
+    protocolSFTPHint: 'Chỉ Files, không mở shell. Dành cho tài khoản chỉ cho phép SFTP.',
     name: 'Tên hiển thị',
     namePlaceholder: 'ví dụ: dangth-vps',
     host: 'Host',
@@ -2104,6 +2110,7 @@ const vi = {
     pin: (app: string) => `Ghim ${app} vào Dock`,
     unpin: (app: string) => `Bỏ ${app} khỏi Dock`,
     unavailable: (os: string) => `Chưa hỗ trợ cho server ${os}`,
+    unavailableSFTP: 'Chỉ SFTP: app này cần shell',
     hint: '←→↑↓ chọn · Enter mở · Esc đóng',
     all: 'Tất cả',
     recent: 'Gần đây',
@@ -4030,6 +4037,7 @@ const vi = {
     CONN_CONTROL_SOCKET: 'Không dùng được control socket.',
     SFTP_UNAVAILABLE:
       'Server đã kết nối nhưng không mở SFTP, thứ Davish dùng để đọc và ghi file. Hãy bật SFTP trong SSH server (trên NAS QNAP: Control Panel → Network & File Services → Telnet / SSH → Enable SFTP).',
+    SFTP_ONLY: 'Chỉ SFTP: Davish không chạy lệnh trên server này.',
     CONN_AGENT_SIGN_TIMEOUT:
       'SSH agent không ký đăng nhập kịp thời. Nếu nó hỏi bạn xác nhận dùng khóa (Bitwarden hiện "Confirm SSH key usage"), hãy tìm cửa sổ của nó, bấm đồng ý rồi kết nối lại.',
     CONN_AGENT_SIGN_FAILED:

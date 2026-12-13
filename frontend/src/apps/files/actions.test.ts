@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
-import { blankMenu, folderMenu, menuFor, petalsFor, renameProblem, stemLength } from './actions'
+import {
+  blankMenu,
+  folderMenu,
+  forConnection,
+  menuFor,
+  petalsFor,
+  renameProblem,
+  stemLength,
+} from './actions'
 
 describe('menuFor', () => {
   it('offers the desktop, and ends with what cannot be undone', () => {
@@ -50,6 +58,35 @@ describe('folderMenu', () => {
         expect(folderMenu(same)).not.toContain(id)
       }
     }
+  })
+})
+
+describe('forConnection', () => {
+  it('drops shell actions on an SFTP-only server and keeps the file ones', () => {
+    expect(forConnection(menuFor({ dir: false, name: 'app.db' }), false)).toEqual([
+      'open',
+      null,
+      'desktop',
+      'download',
+      'copyPath',
+      null,
+      'rename',
+      null,
+      'delete',
+    ])
+    expect(forConnection(petalsFor({ dir: true }), false)).toEqual(['rename', 'delete', 'desktop'])
+    expect(forConnection(blankMenu(), false)).toEqual([
+      'newFile',
+      'newFolder',
+      null,
+      'desktop',
+      'copyPath',
+      null,
+      'refresh',
+    ])
+    expect(forConnection(menuFor({ dir: false, name: 'a.txt' }), true)).toEqual(
+      menuFor({ dir: false, name: 'a.txt' }),
+    )
   })
 })
 

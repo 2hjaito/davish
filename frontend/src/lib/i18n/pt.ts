@@ -1841,6 +1841,7 @@ const pt = {
       connect: 'Conectar',
       switch: 'Ir para ele',
       here: 'Este servidor',
+      sftpOnly: 'SFTP',
       hint: 'As leituras são coletadas apenas enquanto esta janela está aberta. Os alertas vêm das notificações.',
     },
     map: {
@@ -2030,6 +2031,11 @@ const pt = {
     addTitle: 'Adicionar um servidor por SSH',
     editTitle: 'Editar servidor',
     duplicateTitle: 'Duplicar um servidor',
+    protocol: 'Conexão',
+    protocolSSH: 'SSH',
+    protocolSSHHint: 'Terminal, serviços, Docker e os outros apps.',
+    protocolSFTP: 'Somente SFTP',
+    protocolSFTPHint: 'Só Arquivos, sem shell. Para contas que só permitem SFTP.',
     name: 'Nome de exibição',
     namePlaceholder: 'ex.: meu-vps',
     host: 'Host',
@@ -2162,6 +2168,7 @@ const pt = {
     pin: (app: string) => `Fixar ${app} no Dock`,
     unpin: (app: string) => `Remover ${app} do Dock`,
     unavailable: (os: string) => `Ainda não disponível em servidores ${os}`,
+    unavailableSFTP: 'Somente SFTP: este app precisa de um shell',
     hint: '←→↑↓ selecionar · Enter abrir · Esc fechar',
     all: 'Todos',
     recent: 'Recentes',
@@ -4149,6 +4156,7 @@ const pt = {
     CONN_CONTROL_SOCKET: 'Não foi possível usar o socket de controle.',
     SFTP_UNAVAILABLE:
       'O servidor está conectado, mas não iniciou o SFTP, que o Davish usa para ler e gravar arquivos. Ative o SFTP no servidor SSH dele (num NAS QNAP: Painel de Controle → Serviços de Rede e Arquivos → Telnet / SSH → Ativar SFTP).',
+    SFTP_ONLY: 'Somente SFTP: o Davish não executa comandos neste servidor.',
     CONN_AGENT_SIGN_TIMEOUT:
       'O agente SSH não assinou o login a tempo. Se ele pede que você confirme o uso da chave (o Bitwarden mostra "Confirm SSH key usage"), encontre a janela dele, aprove e conecte de novo.',
     CONN_AGENT_SIGN_FAILED:

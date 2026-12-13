@@ -46,6 +46,7 @@
 - [常用命令](FEATURES.md#saved-commands)：保存常用命令，一键输入到终端，或在提示符输入 `;` 直接挑选
 - [命令日志](FEATURES.md#command-log)：Davish 运行过的每条命令，可导出为通过 ssh 重放这些更改的脚本
 - [文件](FEATURES.md#files)：Finder 风格的 SFTP，拖放上传下载，跨服务器复制，在服务器上按文件名和内容搜索，按住文件拖动即弹出环形操作菜单
+- [仅 SFTP](FEATURES.md#sftp-only)：只允许 SFTP 的主机账户同样连接，打开文件，不打开 shell
 - [编辑器](FEATURES.md#editor)：基于 CodeMirror，原子保存、自动备份，可自定义
 - [日志](FEATURES.md#logs)：journal、日志文件和容器日志，实时查看，并可在服务器上搜索全部历史
 - [监控](FEATURES.md#monitor)：CPU、内存、磁盘、网络、GPU（NVIDIA、AMD、Intel）、进程，支持 Linux 和 Windows 服务器；连接服务器之前显示本机的数据
@@ -116,6 +117,7 @@ sudo apt install ./Davish-…-linux-amd64.deb   # Debian、Ubuntu（先下载 .d
 | 功能 | 要求 |
 |---|---|
 | 全部功能 | 带 SFTP 子系统的 OpenSSH 服务器 |
+| 仅 SFTP | SFTP 子系统即可，不需要 shell（`ForceCommand internal-sftp` 就够了） |
 | 服务、日志（journal） | systemd；读取系统日志需要用户在 `adm` 或 `systemd-journal` 组中 |
 | Docker | `docker` 命令行；用户在 `docker` 组中（缺少时 Davish 会给出安装命令） |
 | Ollama | SSH 允许端口转发（`AllowTcpForwarding`，默认开启） |

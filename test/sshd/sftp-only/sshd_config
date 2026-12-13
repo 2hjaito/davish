@@ -1,0 +1,14 @@
+# SFTP only: every session is internal-sftp, so a shell or exec cannot run.
+Port 22
+HostKey /etc/ssh/ssh_host_ed25519_key
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin no
+AllowUsers sftp
+Subsystem sftp internal-sftp
+
+Match User sftp
+    ForceCommand internal-sftp
+    AllowTcpForwarding no
+    X11Forwarding no
+    PermitTunnel no

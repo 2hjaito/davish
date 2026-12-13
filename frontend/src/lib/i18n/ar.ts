@@ -1810,6 +1810,7 @@ const ar = {
       connect: 'اتصال',
       switch: 'التبديل إليه',
       here: 'هذا الخادم',
+      sftpOnly: 'SFTP',
       hint: 'تُجمع القراءات أثناء فتح هذه النافذة فقط. تظهر التنبيهات ضمن الإشعارات.',
     },
     map: {
@@ -1989,6 +1990,11 @@ const ar = {
     addTitle: 'إضافة خادم عبر SSH',
     editTitle: 'تعديل الخادم',
     duplicateTitle: 'نسخ إعدادات الخادم',
+    protocol: 'الاتصال',
+    protocolSSH: 'SSH',
+    protocolSSHHint: 'الطرفية والخدمات وDocker وبقية التطبيقات.',
+    protocolSFTP: 'SFTP فقط',
+    protocolSFTPHint: 'الملفات فقط، دون صدفة. للحسابات التي تسمح بـ SFTP فقط.',
     name: 'اسم العرض',
     namePlaceholder: 'مثل my-vps',
     host: 'المضيف',
@@ -2121,6 +2127,7 @@ const ar = {
     pin: (app: string) => `تثبيت ${app} في شريط التطبيقات`,
     unpin: (app: string) => `إزالة ${app} من شريط التطبيقات`,
     unavailable: (os: string) => `عدد الخوادم التي لا يتوفر التطبيق عليها بعد: ${os}`,
+    unavailableSFTP: 'SFTP فقط: هذا التطبيق يحتاج صدفة',
     hint: '←→↑↓ للتحديد · Enter للفتح · Esc للإغلاق',
     all: 'الكل',
     recent: 'الأخيرة',
@@ -4051,6 +4058,7 @@ const ar = {
     CONN_CONTROL_SOCKET: 'تعذّر استخدام مقبس التحكّم.',
     SFTP_UNAVAILABLE:
       'الخادم متصل لكنه لم يشغّل SFTP، الذي يستخدمه Davish لقراءة الملفات وكتابتها. فعّل SFTP في خادم SSH الخاص به (على جهاز QNAP NAS: Control Panel → Network & File Services → Telnet / SSH → Enable SFTP).',
+    SFTP_ONLY: 'SFTP فقط: لا يشغّل Davish أوامر على هذا الخادم.',
     CONN_AGENT_SIGN_TIMEOUT:
       'لم يوقّع وكيل SSH طلب تسجيل الدخول في الوقت المحدّد. إذا طلب تأكيد استخدام المفتاح، كما في نافذة Confirm SSH key usage في Bitwarden، فوافق ثم أعد الاتصال.',
     CONN_AGENT_SIGN_FAILED:

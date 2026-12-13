@@ -149,6 +149,7 @@
   } | null>(null)
 
   const server = $derived(servers.list.find((s) => s.id === win.serverID))
+  const sftpOnly = $derived(server?.protocol === 'sftp')
   const connected = $derived(!hasRuntime || server?.state === 'connected')
   /** What the folder holds, less the hidden names when Settings says so. */
   const visible = $derived(visibleEntries(listing, settings.filesShowHidden))
@@ -846,7 +847,7 @@
 
     {#if connected && cwd !== null && (query.trim() !== '' || found)}
       <div class="scopes" role="group" aria-label={t.files.searchScope}>
-        {#each SCOPES as s (s)}
+        {#each sftpOnly ? (['here'] as const) : SCOPES as s (s)}
           <button class="scope" class:active={scope === s} onclick={() => setScope(s)}
             >{t.files.scopes[s]}</button
           >
@@ -973,6 +974,7 @@
   ondownload={() => void download()}
   bind:this={actions}
   serverID={win.serverID}
+  shell={!sftpOnly}
   {cwd}
   bounds={() => root?.getBoundingClientRect()}
   onchanged={(path) => void changed(path)}

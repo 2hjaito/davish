@@ -170,7 +170,7 @@ func overlay(old store.Server, r Record) store.Server {
 	s := old
 	s.ID, s.Name, s.Host, s.Port, s.User, s.Auth = r.ID, r.Name, r.Host, r.Port, r.User, r.Auth
 	s.KeyPath, s.Color, s.Tag, s.Group = r.KeyPath, r.Color, r.Tag, r.Group
-	s.JumpID, s.ProxyCommand = r.JumpID, r.ProxyCommand
+	s.JumpID, s.ProxyCommand, s.Protocol = r.JumpID, r.ProxyCommand, r.Protocol
 	s.UpdatedAt, s.Version = r.UpdatedAt, r.Version
 	// These cannot sit with a proxy command or a jump; the file wins, so the
 	// machine-only socket gives way.
