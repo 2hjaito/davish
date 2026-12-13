@@ -2761,6 +2761,8 @@ const es = {
       deleteHere: (n: number) => `Borrar ${n} aquí`,
       deleteEverywhere: (n: number) => `Borrar ${n} en todas partes`,
       heldDeleted: 'Borrados.',
+      heldChanged:
+        'Llegaron más eliminaciones mientras esta lista estaba abierta, así que no se hizo nada. Revisa la lista de nuevo.',
       heldKept: 'Conservados; la sincronización los envía de vuelta.',
       outboxOpen: 'Ver lo que se enviará…',
       outboxTitle: 'Lo que envía la sincronización',

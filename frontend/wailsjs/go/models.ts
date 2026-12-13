@@ -2155,6 +2155,7 @@ export namespace engine {
 	export class Held {
 	    incoming?: Deletion[];
 	    outgoing?: Deletion[];
+	    fingerprint?: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new Held(source);
@@ -2164,6 +2165,7 @@ export namespace engine {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.incoming = this.convertValues(source["incoming"], Deletion);
 	        this.outgoing = this.convertValues(source["outgoing"], Deletion);
+	        this.fingerprint = source["fingerprint"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {

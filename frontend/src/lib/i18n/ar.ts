@@ -2698,6 +2698,8 @@ const ar = {
       deleteHere: (n: number) => `حذف ${n} هنا`,
       deleteEverywhere: (n: number) => `حذف ${n} في كل مكان`,
       heldDeleted: 'تم الحذف.',
+      heldChanged:
+        'وصلت عمليات حذف أخرى أثناء فتح هذه القائمة، لذا لم يُنفَّذ شيء. راجع القائمة مرة أخرى.',
       heldKept: 'تم الإبقاء عليها؛ سترسلها المزامنة من جديد.',
       outboxOpen: 'عرض ما سيُرسل…',
       outboxTitle: 'ما ترسله المزامنة',

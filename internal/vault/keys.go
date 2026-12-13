@@ -177,7 +177,7 @@ func openEnvelope(e KeyEnvelope, passphrase, secretKey, recoveryKey []byte, user
 }
 
 func checkCommon(e KeyEnvelope, userID string) error {
-	if e.Epoch < 1 || userID == "" || len(userID) > maxUserIDLen || len(e.Nonce) != nonceLen {
+	if e.Epoch < 1 || e.Epoch > MaxEpoch || userID == "" || len(userID) > maxUserIDLen || len(e.Nonce) != nonceLen {
 		return ErrDecrypt
 	}
 	return nil
@@ -255,6 +255,10 @@ func Fingerprint(vk [KeyLen]byte) ([]byte, error) {
 	return hkdf.Key(sha256.New, vk[:], nil, "davish/fingerprint/v1", FingerprintLen)
 }
 
+// MaxEpoch is the highest key epoch: the AAD carries an epoch in 32 bits, so
+// a larger one would read as a smaller one.
+const MaxEpoch = 1<<31 - 1
+
 // RotationLen is the size of a re-key proof.
 const RotationLen = sha256.Size
 
@@ -268,7 +272,7 @@ const rotationLabel = "davish/rotate/v1"
 // Only a holder of the old VK can make it, so a device that pinned the old
 // epoch takes the new key only from someone who had the old one.
 func RotationProof(oldVK [KeyLen]byte, userID string, oldEpoch, newEpoch int, newFP []byte) ([]byte, error) {
-	if oldEpoch < 1 || newEpoch != oldEpoch+1 || userID == "" || len(userID) > maxUserIDLen || len(newFP) != FingerprintLen {
+	if oldEpoch < 1 || newEpoch != oldEpoch+1 || newEpoch > MaxEpoch || userID == "" || len(userID) > maxUserIDLen || len(newFP) != FingerprintLen {
 		return nil, errors.New("vault: invalid rotation")
 	}
 	krot, err := RotateKey(oldVK)

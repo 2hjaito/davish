@@ -131,7 +131,11 @@ func resealAll(ctx context.Context, c *api.Client, tok string, from, to *records
 	items := []api.PushItem{}
 	at := map[string]int{} // a record written while paging comes again, later
 	cursor := ""
+	var pages api.Pages
 	for {
+		if err := pages.Next(cursor); err != nil {
+			return nil, err
+		}
 		page, err := c.Pull(ctx, tok, cursor)
 		if err != nil {
 			return nil, err

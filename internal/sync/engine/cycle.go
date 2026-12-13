@@ -196,11 +196,18 @@ func (e *Engine) pull(ctx context.Context, codec *records.Codec, st *State) erro
 	e.markDirty(st, here)
 	var got []records.Opened
 	cursor := st.Cursor
+	var pages api.Pages
 	for {
+		if err := pages.Next(cursor); err != nil {
+			return err
+		}
 		page, err := e.cfg.Remote.Pull(ctx, cursor)
 		if errors.Is(err, api.ErrCursorExpired) && cursor != "" {
 			// Too old: read everything again and merge. Nothing is
 			// deleted for being absent (spec 8.2).
+			if err := pages.Restart(); err != nil {
+				return err
+			}
 			cursor, got = "", nil
 			continue
 		}

@@ -2702,6 +2702,8 @@ const ko = {
       deleteHere: (n: number) => `여기서 ${n}개 삭제`,
       deleteEverywhere: (n: number) => `모든 곳에서 ${n}개 삭제`,
       heldDeleted: '삭제했습니다.',
+      heldChanged:
+        '이 목록이 열려 있는 동안 삭제가 더 들어와 아무것도 하지 않았습니다. 목록을 다시 확인하세요.',
       heldKept: '유지했습니다. 동기화가 다시 보냅니다.',
       outboxOpen: '보낼 내용 보기…',
       outboxTitle: '동기화가 보내는 것',

@@ -97,7 +97,13 @@
     error = ''
     try {
       await flushPersist()
-      await syncDecide(deleteThem)
+      const code = await syncDecide(deleteThem, held.fingerprint ?? '')
+      if (code === 'held_changed') {
+        // More arrived since the list was shown: show the new one, do nothing.
+        error = l.heldChanged
+        await refresh()
+        return
+      }
       note = deleteThem ? l.heldDeleted : l.heldKept
       await refresh()
     } catch (e) {

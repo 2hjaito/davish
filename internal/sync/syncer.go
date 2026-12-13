@@ -148,14 +148,14 @@ func (s *Syncer) Held() (engine.Held, error) {
 }
 
 // Decide settles the held deletions: deleteThem, or keep them.
-func (s *Syncer) Decide(ctx context.Context, deleteThem bool) error {
+func (s *Syncer) Decide(ctx context.Context, deleteThem bool, fingerprint string) error {
 	s.mu.Lock()
 	eng := s.eng
 	s.mu.Unlock()
 	if eng == nil {
 		return ErrNotRunning
 	}
-	return eng.Decide(ctx, deleteThem)
+	return eng.Decide(ctx, deleteThem, fingerprint)
 }
 
 // Undo puts back what a deletion from the account removed here.

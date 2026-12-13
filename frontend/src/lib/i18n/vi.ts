@@ -2688,6 +2688,8 @@ const vi = {
       deleteHere: (n: number) => `Xoá ${n} mục trên máy này`,
       deleteEverywhere: (n: number) => `Xoá ${n} mục ở mọi máy`,
       heldDeleted: 'Đã xoá.',
+      heldChanged:
+        'Có thêm mục bị xóa trong lúc danh sách này đang mở, nên chưa làm gì cả. Hãy xem lại danh sách.',
       heldKept: 'Đã giữ lại; đồng bộ sẽ gửi chúng trở lại.',
       outboxOpen: 'Xem dữ liệu sẽ gửi đi…',
       outboxTitle: 'Đồng bộ gửi đi những gì',

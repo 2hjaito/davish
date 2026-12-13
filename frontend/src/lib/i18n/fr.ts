@@ -2786,6 +2786,8 @@ const fr = {
       deleteHere: (n: number) => `En supprimer ${n} ici`,
       deleteEverywhere: (n: number) => `En supprimer ${n} partout`,
       heldDeleted: 'Supprimés.',
+      heldChanged:
+        'D’autres suppressions sont arrivées pendant que cette liste était ouverte, donc rien n’a été fait. Vérifiez la liste à nouveau.',
       heldKept: 'Gardés ; la synchronisation les renvoie.',
       outboxOpen: 'Voir ce qui sera envoyé…',
       outboxTitle: 'Ce que la synchronisation envoie',

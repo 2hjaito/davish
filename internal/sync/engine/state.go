@@ -1,6 +1,8 @@
 package engine
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -93,6 +95,21 @@ type Held struct {
 	// Outgoing: these are gone from this computer; the account and the
 	// other computers still have them.
 	Outgoing []Deletion `json:"outgoing,omitempty"`
+	// Fingerprint names exactly these lists; Decide acts only on the lists
+	// the person saw (HeldNow sets it, it is not stored).
+	Fingerprint string `json:"fingerprint,omitempty"`
+}
+
+// fingerprint is a digest of the ids held, in order and by side.
+func (h Held) fingerprint() string {
+	d := sha256.New()
+	for _, x := range h.Incoming {
+		d.Write([]byte("in:" + x.ID + "\n"))
+	}
+	for _, x := range h.Outgoing {
+		d.Write([]byte("out:" + x.ID + "\n"))
+	}
+	return hex.EncodeToString(d.Sum(nil)[:16])
 }
 
 // Empty reports that nothing waits.
