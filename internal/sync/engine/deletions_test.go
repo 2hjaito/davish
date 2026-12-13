@@ -3,6 +3,8 @@ package engine
 import (
 	"context"
 	"errors"
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -328,5 +330,24 @@ func TestAMovedServerAsksForItsPasswordAgain(t *testing.T) {
 	}
 	if has, _ := b.sec.Has(web.ID, store.SecretPassword); has {
 		t.Fatal("the password saved for the old address stayed for the new one")
+	}
+}
+
+// An unreadable history file is set aside, not written over: what it holds
+// may be what an Undo needs.
+func TestUnreadableHistoryIsSetAside(t *testing.T) {
+	_, b, _, eb := sixLinked(t)
+	if err := os.WriteFile(filepath.Join(b.dir, historyFile), []byte("{not json"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := eb.keep([]HistoryEntry{{ID: "x", Type: "setting", LocalID: "theme", LostAt: "2026-12-13T00:00:00Z"}}); err != nil {
+		t.Fatal(err)
+	}
+	matches, _ := filepath.Glob(filepath.Join(b.dir, historyFile+".broken-*"))
+	if len(matches) != 1 {
+		t.Fatalf("set aside: %v", matches)
+	}
+	if data, _ := os.ReadFile(matches[0]); string(data) != "{not json" {
+		t.Fatalf("the set-aside file holds %q", data)
 	}
 }

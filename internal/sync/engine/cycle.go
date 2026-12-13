@@ -8,6 +8,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
 	"slices"
 	"sort"
 	"time"
@@ -367,7 +369,14 @@ func (e *Engine) keep(lost []HistoryEntry) error {
 	}
 	h, err := readHistory(e.cfg.Dir)
 	if err != nil {
-		e.log().Warn("sync history unreadable, starting again", "err", err)
+		// Set the unreadable file aside rather than write over it: what it
+		// held may be the copy an Undo needs, and it can still be read by
+		// hand.
+		aside := historyFile + ".broken-" + e.now().UTC().Format("20060102T150405Z")
+		if rerr := os.Rename(filepath.Join(e.cfg.Dir, historyFile), filepath.Join(e.cfg.Dir, aside)); rerr != nil {
+			return fmt.Errorf("sync: history unreadable and not set aside: %w", err)
+		}
+		e.log().Warn("sync history unreadable, set aside and started again", "file", aside, "err", err)
 		h = nil
 	}
 	for _, x := range lost {
