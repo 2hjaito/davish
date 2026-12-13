@@ -2532,6 +2532,16 @@ const vi = {
       done: 'Xong',
       lockedIntro:
         'Tài khoản đã bật sync. Mở khóa trên máy này bằng passphrase và Secret Key trong Bộ khẩn cấp.',
+      recoveryIntro:
+        'Recovery key mở được khóa của tài khoản. Hãy chọn passphrase mới: bạn sẽ nhận Secret Key mới trong một Emergency Kit mới, và các máy khác sẽ hỏi Secret Key đó ở lần mở khóa tới.',
+      newPassphrase: 'Passphrase mới',
+      currentPassphrase: 'Passphrase hiện tại',
+      changePassphrase: 'Đổi passphrase…',
+      changeButton: 'Đổi passphrase',
+      changeHint:
+        'Dữ liệu đã đồng bộ giữ nguyên, Secret Key và recovery key vẫn dùng được. Các máy khác sẽ hỏi passphrase mới ở lần mở khóa tới.',
+      changed: 'Đã đổi passphrase.',
+      resetButton: 'Mở khóa và đặt passphrase',
       rekeyedIntro:
         'Khóa của tài khoản vừa được đổi trên một máy khác. Nhập passphrase để tiếp tục đồng bộ trên máy này.',
       unlock: 'Mở khóa',
@@ -2560,6 +2570,7 @@ const vi = {
         rekeyed_elsewhere:
           'Khóa vừa được đổi trên một máy khác. Hãy mở khóa đồng bộ bằng khóa mới trước.',
         revoke_self: 'Muốn gỡ máy này khỏi tài khoản thì hãy đăng xuất.',
+        keys_busy: 'Khóa của tài khoản vừa bị đổi trên một máy khác. Hãy thử lại.',
       },
     },
     deviceList: {

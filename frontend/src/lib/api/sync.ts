@@ -72,6 +72,7 @@ export type KeysError =
   | 'record_unreadable'
   | 'rekeyed_elsewhere'
   | 'revoke_self'
+  | 'keys_busy'
   | SyncError
 
 export interface EmergencyKit {
@@ -100,6 +101,18 @@ export const syncUnlock = (passphrase: string, secretKey: string): Promise<KeysR
 /** Opens the keys here with the recovery key. */
 export const syncUnlockRecovery = (recoveryKey: string): Promise<KeysResult> =>
   App.SyncUnlockRecovery(recoveryKey) as Promise<KeysResult>
+
+/** A new passphrase for the account; the keys and every record stay. */
+export const syncChangePassphrase = (
+  current: string,
+  next: string,
+  secretKey: string,
+): Promise<KeysResult> => App.SyncChangePassphrase(current, next, secretKey) as Promise<KeysResult>
+
+/** Opens the keys with the recovery key and sets a new passphrase; the answer
+ * carries a new Emergency Kit with a new Secret Key. */
+export const syncResetPassphrase = (recoveryKey: string, next: string): Promise<KeysResult> =>
+  App.SyncResetPassphrase(recoveryKey, next) as Promise<KeysResult>
 
 /** One computer signed in to the account (internal/sync/devices.go). */
 export interface Device {

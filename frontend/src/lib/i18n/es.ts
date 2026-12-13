@@ -2601,6 +2601,16 @@ const es = {
       done: 'Listo',
       lockedIntro:
         'La sincronización está activa en esta cuenta. Desbloquéala en este equipo con tu frase y la Secret Key del kit de emergencia.',
+      recoveryIntro:
+        'La clave de recuperación abre las claves de la cuenta. Elige una frase de contraseña nueva: recibirás una Secret Key nueva en un Emergency Kit nuevo, y tus otros ordenadores la pedirán la próxima vez que se desbloqueen.',
+      newPassphrase: 'Frase de contraseña nueva',
+      currentPassphrase: 'Frase de contraseña actual',
+      changePassphrase: 'Cambiar frase de contraseña…',
+      changeButton: 'Cambiar frase de contraseña',
+      changeHint:
+        'Tus datos sincronizados no cambian, y la Secret Key y la clave de recuperación siguen funcionando. Los otros ordenadores pedirán la frase nueva la próxima vez que se desbloqueen.',
+      changed: 'Se cambió la frase de contraseña.',
+      resetButton: 'Desbloquear y elegir frase',
       rekeyedIntro:
         'Las claves de la cuenta se cambiaron en otro ordenador. Escribe tu frase de contraseña para seguir sincronizando en este.',
       unlock: 'Desbloquear',
@@ -2631,6 +2641,8 @@ const es = {
         rekeyed_elsewhere:
           'Las claves se acaban de cambiar en otro ordenador. Desbloquea primero la sincronización con ellas.',
         revoke_self: 'Para quitar este ordenador de la cuenta, cierra la sesión.',
+        keys_busy:
+          'Las claves de la cuenta cambiaron mientras tanto en otro ordenador. Inténtalo de nuevo.',
       },
     },
     deviceList: {

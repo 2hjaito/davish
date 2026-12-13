@@ -202,6 +202,32 @@ func (a *App) SyncRekey(passphrase, secretKey string) (SyncKeysResult, error) {
 	return a.keysResult(davsync.KeysUnlocked, &kit, nil), nil
 }
 
+// SyncChangePassphrase replaces the passphrase (spec 6.3); the keys and
+// every record stay. secretKey is "" on a computer that keeps one.
+func (a *App) SyncChangePassphrase(current, next, secretKey string) (SyncKeysResult, error) {
+	if err := a.lock.Check(); err != nil {
+		return SyncKeysResult{}, err
+	}
+	if err := a.syncKeys.ChangePassphrase(a.ctx, current, next, secretKey); err != nil {
+		return a.keysResult("", nil, err), nil
+	}
+	return a.keysResult(davsync.KeysUnlocked, nil, nil), nil
+}
+
+// SyncResetPassphrase opens the keys with the recovery key and sets a new
+// passphrase with a new Secret Key, returned in a new Emergency Kit.
+func (a *App) SyncResetPassphrase(recoveryKey, next string) (SyncKeysResult, error) {
+	if err := a.lock.Check(); err != nil {
+		return SyncKeysResult{}, err
+	}
+	kit, err := a.syncKeys.ResetPassphrase(a.ctx, recoveryKey, next)
+	if err != nil {
+		return a.keysResult("", nil, err), nil
+	}
+	a.syncer.Restart()
+	return a.keysResult(davsync.KeysUnlocked, &kit, nil), nil
+}
+
 // SyncSaveKit asks where to save the Emergency Kit and writes text there,
 // readable by this user only. It returns the path, or "" when canceled. The
 // frontend writes the text in the person's language; Davish keeps no copy.

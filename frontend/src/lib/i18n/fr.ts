@@ -2626,6 +2626,16 @@ const fr = {
       done: 'Terminé',
       lockedIntro:
         'La synchronisation est activée pour ce compte. Déverrouillez-la sur cet ordinateur avec votre phrase secrète et la Secret Key du kit de secours.',
+      recoveryIntro:
+        'La clé de récupération ouvre les clés du compte. Choisissez une nouvelle phrase secrète : vous recevrez une nouvelle Secret Key dans un nouvel Emergency Kit, et vos autres ordinateurs la demanderont à leur prochain déverrouillage.',
+      newPassphrase: 'Nouvelle phrase secrète',
+      currentPassphrase: 'Phrase secrète actuelle',
+      changePassphrase: 'Changer la phrase secrète…',
+      changeButton: 'Changer la phrase secrète',
+      changeHint:
+        'Vos données synchronisées ne changent pas, et la Secret Key et la clé de récupération continuent de fonctionner. Les autres ordinateurs demanderont la nouvelle phrase à leur prochain déverrouillage.',
+      changed: 'La phrase secrète a été changée.',
+      resetButton: 'Déverrouiller et choisir la phrase',
       rekeyedIntro:
         'Les clés du compte ont été changées sur un autre ordinateur. Saisissez votre phrase secrète pour continuer à synchroniser sur celui-ci.',
       unlock: 'Déverrouiller',
@@ -2657,6 +2667,7 @@ const fr = {
         rekeyed_elsewhere:
           'Les clés viennent d’être changées sur un autre ordinateur. Déverrouillez d’abord la synchronisation avec elles.',
         revoke_self: 'Pour retirer cet ordinateur du compte, déconnectez-vous.',
+        keys_busy: 'Les clés du compte ont changé entre-temps sur un autre ordinateur. Réessayez.',
       },
     },
     deviceList: {

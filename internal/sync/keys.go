@@ -386,6 +386,8 @@ func KeyErrorCode(err error) string {
 		return "rekeyed_elsewhere"
 	case errors.Is(err, ErrRevokeSelf):
 		return "revoke_self"
+	case errors.Is(err, ErrKeysBusy):
+		return "keys_busy"
 	}
 	return errorCode(err)
 }
