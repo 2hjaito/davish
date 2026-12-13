@@ -1830,6 +1830,9 @@ const zh = {
     empty: '~/.ssh/config 中没有找到具体的主机。',
     exists: '已添加',
     via: (jump: string) => `经由 ${jump}`,
+    knownHosts: 'known_hosts',
+    knownHostsLead:
+      'ssh 连接过的主机（~/.ssh/known_hosts）列在其后，使用你的用户名，没有其他设置。经过哈希的条目无法读取，已略过。',
     proxy: '代理命令',
     selectAll: '全选',
     submit: (n: number) => (n > 0 ? `导入 ${n} 台服务器` : '导入'),

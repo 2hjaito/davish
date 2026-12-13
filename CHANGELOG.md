@@ -4,6 +4,9 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ## [Unreleased]
 
+### Thêm
+- **Nhập các host mà ssh từng kết nối** (#283): tab `~/.ssh/config` của hộp nhập giờ liệt kê thêm các host trong `~/.ssh/known_hosts` mà config chưa có, gắn nhãn known_hosts, với user của bạn, cổng 22 hoặc cổng ghi trong dòng, và không có cài đặt nào khác. Dòng đã băm (HashKnownHosts) không đọc được nên bị bỏ qua, cũng như @cert-authority, @revoked và các mẫu. Davish chỉ đọc file.
+
 ## [1.16.2] - 2026-12-12
 
 ### Bảo mật

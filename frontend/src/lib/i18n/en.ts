@@ -1892,6 +1892,9 @@ const en = {
     empty: 'No specific hosts found in ~/.ssh/config.',
     exists: 'already added',
     via: (jump: string) => `via ${jump}`,
+    knownHosts: 'known_hosts',
+    knownHostsLead:
+      'Hosts ssh has connected to (~/.ssh/known_hosts) come after them, with your user and no other settings. Hashed entries cannot be read and are left out.',
     proxy: 'proxy command',
     selectAll: 'Select all',
     submit: (n: number) => (n > 0 ? `Import ${n} ${n === 1 ? 'server' : 'servers'}` : 'Import'),

@@ -1934,6 +1934,9 @@ const pt = {
     empty: 'Nenhum host específico encontrado em ~/.ssh/config.',
     exists: 'já adicionado',
     via: (jump: string) => `via ${jump}`,
+    knownHosts: 'known_hosts',
+    knownHostsLead:
+      'Os hosts aos quais o ssh já se conectou (~/.ssh/known_hosts) vêm depois, com o seu usuário e sem outras configurações. Entradas com hash não podem ser lidas e ficam de fora.',
     proxy: 'comando de proxy',
     selectAll: 'Selecionar tudo',
     submit: (n: number) =>

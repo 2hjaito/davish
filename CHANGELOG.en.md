@@ -4,6 +4,9 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Added
+- **Import the hosts ssh has connected to** (#283): the `~/.ssh/config` tab of the import dialog also lists the hosts in `~/.ssh/known_hosts` that the config does not name, marked known_hosts, with your user, port 22 or the one the line names, and no other settings. Hashed entries (HashKnownHosts) cannot be read and are left out, as are @cert-authority, @revoked and patterns. Davish only reads the file.
+
 ## [1.16.2] - 2026-12-12
 
 ### Security

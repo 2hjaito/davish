@@ -4463,6 +4463,7 @@ export namespace sshconfig {
 	    identityFile?: string;
 	    proxyJump?: string;
 	    proxyCommand?: string;
+	    knownHosts?: boolean;
 	    exists: boolean;
 	
 	    static createFrom(source: any = {}) {
@@ -4478,6 +4479,7 @@ export namespace sshconfig {
 	        this.identityFile = source["identityFile"];
 	        this.proxyJump = source["proxyJump"];
 	        this.proxyCommand = source["proxyCommand"];
+	        this.knownHosts = source["knownHosts"];
 	        this.exists = source["exists"];
 	    }
 	}
