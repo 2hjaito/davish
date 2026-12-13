@@ -3784,6 +3784,10 @@ const ar = {
     uninstall: 'إزالة كل شيء…',
   },
   snippets: {
+    multilineTitle: 'هذا الأمر أكثر من سطر واحد',
+    multilineBody:
+      'الصدفة التي لا تدعم bracketed paste (sh وdash وإصدار bash قديم) تنفّذ كل سطر فور قراءة فاصل السطر، لذا قد تُنفَّذ هذه الأسطر دون أن تضغط Enter. هذا ما سيُكتب:',
+    multilineInsert: 'اكتبه',
     search: 'ابحث في الأوامر المحفوظة',
     add: 'أمر جديد',
     empty: 'لا توجد أوامر محفوظة بعد',

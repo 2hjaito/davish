@@ -3650,6 +3650,10 @@ const zh = {
     uninstall: '全部删除…',
   },
   snippets: {
+    multilineTitle: '此命令有多行',
+    multilineBody:
+      '不支持括号粘贴（bracketed paste）的 shell（sh、dash、旧版 bash）读到换行就会执行该行，因此这些行可能在你未按回车时就运行。将要输入的内容如下：',
+    multilineInsert: '输入',
     search: '搜索已保存的命令',
     add: '新命令',
     empty: '还没有保存的命令',

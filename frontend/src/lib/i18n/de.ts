@@ -3920,6 +3920,10 @@ const de = {
     uninstall: 'Alles entfernen…',
   },
   snippets: {
+    multilineTitle: 'Dieser Befehl hat mehr als eine Zeile',
+    multilineBody:
+      'Eine Shell ohne Bracketed Paste (sh, dash, eine ältere bash) führt jede Zeile aus, sobald sie den Zeilenumbruch liest, diese Zeilen können also laufen, ohne dass du Enter drückst. Das wird eingegeben:',
+    multilineInsert: 'Eingeben',
     search: 'Gespeicherte Befehle durchsuchen',
     add: 'Neuer Befehl',
     empty: 'Noch keine gespeicherten Befehle',

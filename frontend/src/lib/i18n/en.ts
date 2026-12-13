@@ -3797,6 +3797,10 @@ const en = {
     uninstall: 'Remove everything…',
   },
   snippets: {
+    multilineTitle: 'This command has more than one line',
+    multilineBody:
+      'A shell without bracketed paste (sh, dash, an older bash) runs each line as soon as it reads the line break, so these lines may run without you pressing Enter. This is what will be typed:',
+    multilineInsert: 'Type it',
     search: 'Search saved commands',
     add: 'New command',
     empty: 'No saved commands yet',

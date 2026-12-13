@@ -3876,6 +3876,10 @@ const pt = {
     uninstall: 'Remover tudo…',
   },
   snippets: {
+    multilineTitle: 'Este comando tem mais de uma linha',
+    multilineBody:
+      'Um shell sem bracketed paste (sh, dash, um bash antigo) executa cada linha assim que lê a quebra de linha, então estas linhas podem rodar sem você apertar Enter. Isto é o que será digitado:',
+    multilineInsert: 'Digitar',
     search: 'Buscar comandos salvos',
     add: 'Novo comando',
     empty: 'Nenhum comando salvo ainda',

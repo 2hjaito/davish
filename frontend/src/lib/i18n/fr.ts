@@ -3912,6 +3912,10 @@ const fr = {
     uninstall: 'Tout retirer…',
   },
   snippets: {
+    multilineTitle: 'Cette commande fait plus d’une ligne',
+    multilineBody:
+      'Un shell sans bracketed paste (sh, dash, un ancien bash) exécute chaque ligne dès qu’il lit le saut de ligne, donc ces lignes peuvent s’exécuter sans que vous appuyiez sur Entrée. Voici ce qui sera tapé :',
+    multilineInsert: 'La taper',
     search: 'Rechercher des commandes enregistrées',
     add: 'Nouvelle commande',
     empty: 'Aucune commande enregistrée',

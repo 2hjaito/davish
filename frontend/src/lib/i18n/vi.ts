@@ -3770,6 +3770,10 @@ const vi = {
     uninstall: 'Gỡ toàn bộ…',
   },
   snippets: {
+    multilineTitle: 'Lệnh này có nhiều hơn một dòng',
+    multilineBody:
+      'Shell không hỗ trợ bracketed paste (sh, dash, bash bản cũ) sẽ chạy từng dòng ngay khi đọc tới dấu xuống dòng, nên các dòng này có thể chạy mà bạn không cần bấm Enter. Đây là nội dung sẽ được gõ vào:',
+    multilineInsert: 'Gõ vào',
     search: 'Tìm lệnh đã lưu',
     add: 'Lệnh mới',
     empty: 'Chưa có lệnh nào',

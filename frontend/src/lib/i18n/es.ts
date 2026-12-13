@@ -3882,6 +3882,10 @@ const es = {
     uninstall: 'Eliminarlo todo…',
   },
   snippets: {
+    multilineTitle: 'Este comando tiene más de una línea',
+    multilineBody:
+      'Un shell sin bracketed paste (sh, dash, un bash antiguo) ejecuta cada línea en cuanto lee el salto de línea, así que estas líneas pueden ejecutarse sin que pulses Enter. Esto es lo que se escribirá:',
+    multilineInsert: 'Escribirlo',
     search: 'Buscar comandos guardados',
     add: 'Nuevo comando',
     empty: 'Todavía no hay comandos guardados',

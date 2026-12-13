@@ -3784,6 +3784,10 @@ const ko = {
     uninstall: '모두 삭제…',
   },
   snippets: {
+    multilineTitle: '이 명령은 여러 줄입니다',
+    multilineBody:
+      'bracketed paste를 지원하지 않는 셸(sh, dash, 오래된 bash)은 줄바꿈을 읽는 즉시 각 줄을 실행하므로, Enter를 누르지 않아도 이 줄들이 실행될 수 있습니다. 입력될 내용은 다음과 같습니다:',
+    multilineInsert: '입력하기',
     search: '저장한 명령 검색',
     add: '새 명령',
     empty: '아직 저장한 명령이 없습니다',
