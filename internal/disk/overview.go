@@ -91,14 +91,14 @@ done | sort -z -rn | head -z -n 50; true`
 func overviewLine(mount string) string {
 	script := shellx.Quote(overviewScript)
 	m := shellx.Quote(mount)
-	return `if sudo -n true 2>/dev/null; then printf 'as:root\\0'; sudo -n sh -c ` + script + ` sh ` + m +
-		`; else printf 'as:user\\0'; sh -c ` + script + ` sh ` + m + `; fi`
+	return `if sudo -n true 2>/dev/null; then printf 'as:root\0'; sudo -n sh -c ` + script + ` sh ` + m +
+		`; else printf 'as:user\0'; sh -c ` + script + ` sh ` + m + `; fi`
 }
 
 // rootOverviewLine is overviewLine's root branch, for sudo.Keeper, which
 // runs it as root itself.
 func rootOverviewLine(mount string) string {
-	return `printf 'as:root\\0'; sh -c ` + shellx.Quote(overviewScript) + ` sh ` + shellx.Quote(mount)
+	return `printf 'as:root\0'; sh -c ` + shellx.Quote(overviewScript) + ` sh ` + shellx.Quote(mount)
 }
 
 // Overview measures the filesystem mounted at mount. token names the scan

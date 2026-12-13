@@ -176,8 +176,10 @@ export interface AppSession {
   user: string
   port: number
   keyFile?: string
-  /** It logs in with a password, which is never read; Davish asks when it connects. */
+  /** It logs in with a password; Davish asks when it connects unless passwordImported. */
   password?: boolean
+  /** Voltius, when asked (#459): its password from the export goes into the keychain on import. */
+  passwordImported?: boolean
   proxyCommand?: string
   /** The names of the hosts it connects through. */
   via?: string
@@ -218,13 +220,23 @@ export const pickVoltiusExport = (title: string): Promise<string> => App.Voltius
 
 /**
  * The SSH connections in a Voltius export (#355). An encrypted one rejects
- * with IMPORT_PASSPHRASE_NEEDED until its passphrase is given.
+ * with IMPORT_PASSPHRASE_NEEDED until its passphrase is given. withPasswords
+ * also reads their passwords, which stay in Go (#459).
  */
-export const listVoltius = async (path: string, passphrase: string): Promise<AppListing> =>
-  (await App.VoltiusConnections(path, passphrase)) as AppListing
+export const listVoltius = async (
+  path: string,
+  passphrase: string,
+  withPasswords: boolean,
+): Promise<AppListing> =>
+  (await App.VoltiusConnections(path, passphrase, withPasswords)) as AppListing
 
-export async function importVoltius(path: string, ids: string[]): Promise<ServerInfo[]> {
-  return (await App.ImportVoltiusConnections(path, ids)).map(info)
+/** withPasswords puts the passwords listed with the servers in the keychain. */
+export async function importVoltius(
+  path: string,
+  ids: string[],
+  withPasswords: boolean,
+): Promise<ServerInfo[]> {
+  return (await App.ImportVoltiusConnections(path, ids, withPasswords)).map(info)
 }
 
 /** Drops the export Go keeps between listing and importing. */
