@@ -41,7 +41,7 @@ func TestReadsAreReadOnly(t *testing.T) {
 		if !strings.Contains(sql, "READ ONLY") || !strings.HasSuffix(strings.TrimSpace(sql), "ROLLBACK;") {
 			t.Errorf("%s: %q", kind, sql)
 		}
-		if !strings.Contains(sql, "max_execution_time") && !strings.Contains(sql, "statement_timeout") {
+		if !strings.Contains(sql, "MAX_EXECUTION_TIME") && !strings.Contains(sql, "statement_timeout") {
 			t.Errorf("%s: no time limit in %q", kind, sql)
 		}
 	}

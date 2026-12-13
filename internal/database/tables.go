@@ -59,7 +59,11 @@ func pgConninfo(db string) string {
 // readOnly wraps sql in a read-only transaction that is rolled back.
 func readOnly(kind, sql string) string {
 	if kind == MySQL {
-		return "SET SESSION max_execution_time = 15000;\nSET SESSION TRANSACTION READ ONLY;\nSTART TRANSACTION READ ONLY;\n" + sql + "\nROLLBACK;\n"
+		// The time limit two ways, each a comment to the other server:
+		// MariaDB runs /*M! … */ (max_statement_time, in seconds), MySQL
+		// reads the MAX_EXECUTION_TIME hint (ms) of the SELECT.
+		sql = strings.Replace(sql, "SELECT ", "SELECT /*+ MAX_EXECUTION_TIME(15000) */ ", 1)
+		return "/*M!100100 SET SESSION max_statement_time = 15 */;\nSET SESSION TRANSACTION READ ONLY;\nSTART TRANSACTION READ ONLY;\n" + sql + "\nROLLBACK;\n"
 	}
 	return "SET statement_timeout = '15s';\nBEGIN READ ONLY;\n" + sql + "\nROLLBACK;\n"
 }
@@ -212,7 +216,7 @@ func columnsSQL(kind, db, schema, table string) string {
 	return `SELECT encode(convert_to(a.attname, 'UTF8'), 'hex') || chr(9)` +
 		` || encode(convert_to(format_type(a.atttypid, a.atttypmod), 'UTF8'), 'hex') || chr(9)` +
 		` || CASE WHEN EXISTS (SELECT 1 FROM pg_index i WHERE i.indrelid = c.oid AND i.indisprimary AND a.attnum = ANY(i.indkey)) THEN 1 ELSE 0 END` +
-		` || chr(9) || t.typcategory` +
+		` || chr(9) || t.typcategory::text` +
 		` FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid JOIN pg_namespace n ON n.oid = c.relnamespace` +
 		` JOIN pg_type t ON t.oid = a.atttypid` +
 		` WHERE n.nspname = ` + lit(Postgres, schema) + ` AND c.relname = ` + lit(Postgres, table) +
