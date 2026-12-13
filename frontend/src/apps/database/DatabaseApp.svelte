@@ -207,7 +207,6 @@
       error = toUserError(e).message
       return
     }
-    if (r.kind !== 'mysql' && r.kind !== 'postgres') return
     try {
       const read = async () =>
         void (restorePlan = await backend.restorePlan(

@@ -124,3 +124,34 @@ func TestPlanRestore(t *testing.T) {
 		t.Error("a path with .. was read")
 	}
 }
+
+// A MongoDB restore drops each collection the archive holds: the plan,
+// from mongorestore's own dry run, says which, and writes nothing.
+func TestPlanRestoreMongo(t *testing.T) {
+	ctx := context.Background()
+	m, id := testsshd.Connect(t)
+	waitMongo(t, m, id)
+	s := database.New(audit.NewRunner(m, audit.New(discard{})))
+	s.SetMongoURI(id, mongoAdmin)
+	file, err := s.Dump(ctx, id, database.Mongo, "shop")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { testsshd.Run(t, m, id, "rm -f "+file) })
+	testsshd.Run(t, m, id, "mongosh --quiet '"+mongoAdmin+"' --eval 'db.getSiblingDB(\"shop\").extra.insertOne({x: 1})'")
+	t.Cleanup(func() {
+		testsshd.Run(t, m, id, "mongosh --quiet '"+mongoAdmin+"' --eval 'db.getSiblingDB(\"shop\").extra.drop()'")
+	})
+
+	p, err := s.PlanRestore(ctx, id, database.Mongo, "shop", file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Join(p.Replaced, ",") != "orders" || strings.Join(p.Kept, ",") != "extra" || len(p.Added) != 0 {
+		t.Fatalf("plan = %+v", p)
+	}
+	count := testsshd.Run(t, m, id, "mongosh --quiet '"+mongoAdmin+"' --eval 'print(db.getSiblingDB(\"shop\").orders.countDocuments())'")
+	if count != "3" {
+		t.Fatalf("the dry run changed orders: %s documents", count)
+	}
+}

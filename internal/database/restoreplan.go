@@ -2,7 +2,9 @@ package database
 
 import (
 	"context"
+	"encoding/json"
 	"path"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -34,6 +36,9 @@ const maxDumpTables = 5000
 // (MySQL and PostgreSQL). The file is read as the user, or as root when
 // only root can (a dump made as root); nothing is written.
 func (s *Service) PlanRestore(ctx context.Context, serverID, kind, db, file string) (RestorePlan, error) {
+	if kind == Mongo {
+		return s.planMongo(ctx, serverID, db, file)
+	}
 	if err := checkKind(kind); err != nil {
 		return RestorePlan{}, err
 	}
@@ -183,4 +188,52 @@ func planRestore(kind string, inDump []string, have []Table) RestorePlan {
 		}
 	}
 	return p
+}
+
+// mongoFound is a collection mongorestore's dry run would write, as
+// "found collection `a.b` bson to restore to `db.coll`".
+var mongoFound = regexp.MustCompile("found collection `[^`]*` bson to restore to `([^`]+)`")
+
+// planMongo runs the restore's own line with --dryRun, which writes
+// nothing, to learn the collections it would write; with --drop, those
+// the database has are replaced.
+func (s *Service) planMongo(ctx context.Context, serverID, db, file string) (RestorePlan, error) {
+	if !safeName.MatchString(db) {
+		return RestorePlan{}, apperr.New(apperr.InvalidInput, "not a database name")
+	}
+	line, err := mongoRestoreLine(db, file)
+	if err != nil {
+		return RestorePlan{}, err
+	}
+	uri := s.mongoURI(serverID)
+	res, err := s.run.RunInput(ctx, serverID, app, line+" --dryRun -v", mongoConfig(uri))
+	if err != nil {
+		return RestorePlan{}, err
+	}
+	if res.Exit == 127 {
+		return RestorePlan{}, apperr.New(apperr.CmdMissing, "mongorestore is not installed (mongodb-database-tools)")
+	}
+	if res.Exit != 0 {
+		return RestorePlan{}, mongoError(string(res.Stderr) + string(res.Stdout))
+	}
+	var inDump []string
+	for _, m := range mongoFound.FindAllStringSubmatch(string(res.Stderr)+string(res.Stdout), maxDumpTables) {
+		if c, ok := strings.CutPrefix(m[1], db+"."); ok && !slices.Contains(inDump, c) {
+			inDump = append(inDump, c)
+		}
+	}
+	name, _ := json.Marshal(db)
+	out, err := s.runMongo(ctx, serverID, uri, "for (const c of d.getSiblingDB("+string(name)+").getCollectionNames()) print(c);")
+	if err != nil {
+		return RestorePlan{}, err
+	}
+	var have []Table
+	for c := range strings.SplitSeq(out, "\n") {
+		if c = strings.TrimSpace(c); c != "" {
+			have = append(have, Table{Name: c})
+		}
+	}
+	// --drop: what the dump holds replaces a collection of the same name,
+	// as MySQL's DROP TABLE does.
+	return planRestore(MySQL, inDump, have), nil
 }
