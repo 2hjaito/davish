@@ -3,6 +3,7 @@ package app
 import (
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	goruntime "runtime"
 	"strings"
@@ -264,6 +265,11 @@ func (a *App) SyncSaveKit(title, text string) (string, error) {
 	})
 	if err != nil || path == "" {
 		return "", err
+	}
+	// WriteFile keeps the mode of a file that was there: the kit opens the
+	// account, so a file it replaces is made this user's only first.
+	if err := os.Chmod(path, 0o600); err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return "", fmt.Errorf("protect emergency kit: %w", err)
 	}
 	if err := os.WriteFile(path, []byte(text), 0o600); err != nil {
 		return "", fmt.Errorf("write emergency kit: %w", err)

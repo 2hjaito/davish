@@ -339,7 +339,13 @@ func (e *Engine) localTime(id string, l local, st *State) string {
 // accountWins settles a change made on both sides: the later wins, a tie
 // goes to the larger device id (spec 8.4).
 func (e *Engine) accountWins(o records.Opened, l local, st *State) bool {
+	// A time far ahead is taken as the server's now plus clockSkew, as
+	// this computer's own edits are: a record cannot win every conflict,
+	// a deletion included, by claiming to be from the future.
 	there, err1 := time.Parse(time.RFC3339, o.UpdatedAt)
+	if err1 == nil {
+		there, _ = time.Parse(time.RFC3339, e.clamp(o.UpdatedAt))
+	}
 	mine, err2 := time.Parse(time.RFC3339, e.localTime(o.ID, l, st))
 	switch {
 	case err1 != nil && err2 != nil:
