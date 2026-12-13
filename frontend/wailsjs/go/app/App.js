@@ -122,6 +122,10 @@ export function DatabaseRestoreCommand(arg1, arg2, arg3, arg4) {
   return window['go']['app']['App']['DatabaseRestoreCommand'](arg1, arg2, arg3, arg4);
 }
 
+export function DatabaseRestorePlan(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['DatabaseRestorePlan'](arg1, arg2, arg3, arg4);
+}
+
 export function DatabaseRows(arg1, arg2, arg3, arg4, arg5, arg6, arg7) {
   return window['go']['app']['App']['DatabaseRows'](arg1, arg2, arg3, arg4, arg5, arg6, arg7);
 }

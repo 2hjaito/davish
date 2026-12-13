@@ -936,6 +936,24 @@ export namespace database {
 		    return a;
 		}
 	}
+	export class RestorePlan {
+	    replaced: string[];
+	    clash: string[];
+	    added: string[];
+	    kept: string[];
+	
+	    static createFrom(source: any = {}) {
+	        return new RestorePlan(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.replaced = source["replaced"];
+	        this.clash = source["clash"];
+	        this.added = source["added"];
+	        this.kept = source["kept"];
+	    }
+	}
 	
 	export class SQLiteCell {
 	    k: string;

@@ -3595,6 +3595,15 @@ const es = {
       noSqlite3:
         'El servidor no tiene sqlite3, así que aún no se pueden abrir archivos SQLite. Instálalo primero:',
     },
+    plan: {
+      replaced: 'Se reemplazan (se borran y se vuelven a escribir desde el volcado):',
+      clash:
+        'Ya están en la base de datos: la restauración se detiene en la primera de estas, después de cargar lo que va antes en el volcado:',
+      added: 'Se añaden:',
+      kept: 'No están en el volcado, se quedan como están:',
+      none: 'El volcado no nombra ninguna tabla de esta base de datos.',
+      unknown: (why: string) => `Davish no pudo saber qué tablas cambia esta restauración: ${why}`,
+    },
     tables: {
       open: 'Tablas',
       adminNote: (client: string) =>

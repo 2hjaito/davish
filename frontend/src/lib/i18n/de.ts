@@ -3628,6 +3628,16 @@ const de = {
       noSqlite3:
         'Auf dem Server fehlt sqlite3, daher lassen sich SQLite-Dateien noch nicht öffnen. Installiere es zuerst:',
     },
+    plan: {
+      replaced: 'Ersetzt (gelöscht, dann aus dem Dump neu geschrieben):',
+      clash:
+        'Schon in der Datenbank: Die Wiederherstellung hält bei der ersten davon an, nachdem geladen ist, was im Dump davor steht:',
+      added: 'Hinzugefügt:',
+      kept: 'Nicht im Dump, bleiben unverändert:',
+      none: 'Der Dump nennt keine Tabelle dieser Datenbank.',
+      unknown: (why: string) =>
+        `Davish konnte nicht feststellen, welche Tabellen diese Wiederherstellung ändert: ${why}`,
+    },
     tables: {
       open: 'Tabellen',
       adminNote: (client: string) =>

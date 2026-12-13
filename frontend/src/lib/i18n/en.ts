@@ -3521,6 +3521,15 @@ const en = {
       noSqlite3:
         'The server has no sqlite3, so SQLite files cannot be opened yet. Install it first:',
     },
+    plan: {
+      replaced: 'Replaced (dropped, then written again from the dump):',
+      clash:
+        'Already in the database: the restore stops at the first of these, after loading what comes before it in the dump:',
+      added: 'Added:',
+      kept: 'Not in the dump, kept as they are:',
+      none: 'The dump names no table of this database.',
+      unknown: (why: string) => `Davish could not tell which tables this restore changes: ${why}`,
+    },
     tables: {
       open: 'Tables',
       adminNote: (client: string) =>

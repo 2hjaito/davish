@@ -3390,6 +3390,14 @@ const zh = {
       added: '已添加',
       noSqlite3: '服务器没有 sqlite3，暂时无法打开 SQLite 文件。请先安装：',
     },
+    plan: {
+      replaced: '将被替换（先删除，再按转储重新写入）：',
+      clash: '数据库中已存在：恢复会在其中第一个表处停止，此前转储中位于它之前的内容已被导入：',
+      added: '新增：',
+      kept: '不在转储中，保持不变：',
+      none: '转储中没有提到此数据库的任何表。',
+      unknown: (why: string) => `Davish 无法确定此次恢复会更改哪些表：${why}`,
+    },
     tables: {
       open: '表',
       adminNote: (client: string) =>

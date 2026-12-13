@@ -98,3 +98,29 @@ func TestTablesAndRows(t *testing.T) {
 		}
 	}
 }
+
+// A restore is worked out before it runs: on the real shop database, a
+// MySQL dump replaces the tables it drops, a PostgreSQL dump stops at a
+// table that is already there, and what the dump does not name is kept.
+func TestPlanRestore(t *testing.T) {
+	ctx := context.Background()
+	m, id := testsshd.Connect(t)
+	waitSQL(t, m, id)
+	s := database.New(audit.NewRunner(m, audit.New(discard{})))
+	dump := "/tmp/davish-plan-test.sql"
+	testsshd.Run(t, m, id, "printf '%s\\n' 'DROP TABLE IF EXISTS `orders`;' 'CREATE TABLE `orders` (id int);' "+
+		"'DROP TABLE IF EXISTS `fresh`;' '/*!50001 DROP VIEW IF EXISTS `cheap`*/;' > "+dump+" && gzip -f "+dump)
+	t.Cleanup(func() { testsshd.Run(t, m, id, "rm -f "+dump+".gz") })
+
+	p, err := s.PlanRestore(ctx, id, database.MySQL, "shop", dump+".gz")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Join(p.Replaced, ",") != "orders,cheap" || strings.Join(p.Added, ",") != "fresh" ||
+		strings.Join(p.Kept, ",") != "we`ird.name" {
+		t.Fatalf("plan = %+v", p)
+	}
+	if _, err := s.PlanRestore(ctx, id, database.MySQL, "shop", "/tmp/../etc/x.sql"); err == nil {
+		t.Error("a path with .. was read")
+	}
+}
