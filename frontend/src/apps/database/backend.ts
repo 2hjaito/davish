@@ -16,8 +16,11 @@ import {
   databaseSQLiteBackup,
   databaseSQLiteRestoreLine,
   databaseSQLiteRows,
+  databaseTables,
+  databaseRows,
   type DBEngine,
   type DBKind,
+  type DBTable,
   type DBLogin,
   type Found,
   type SQLiteInfo,
@@ -191,6 +194,8 @@ export const backend = hasRuntime
       sqliteBackup: databaseSQLiteBackup,
       sqliteRestoreLine: databaseSQLiteRestoreLine,
       sqliteRows: databaseSQLiteRows,
+      tables: databaseTables,
+      rows: databaseRows,
     }
   : {
       list: (_serverID: string) => Promise.resolve(demo),
@@ -247,6 +252,31 @@ export const backend = hasRuntime
       sqliteRows: (
         _serverID: string,
         _file: string,
+        table: string,
+        offset: number,
+        query: SQLiteQuery = {},
+      ) =>
+        new Promise<SQLiteRows>((r) => setTimeout(() => r(demoQuery(table, offset, query)), 250)),
+      tables: (_serverID: string, kind: DBKind, _db: string): Promise<DBTable[]> =>
+        Promise.resolve([
+          {
+            schema: kind === 'postgres' ? 'public' : undefined,
+            name: 'users',
+            rows: 3,
+            size: 16384,
+          },
+          {
+            schema: kind === 'postgres' ? 'public' : undefined,
+            name: 'orders',
+            rows: 42,
+            size: 65536,
+          },
+        ]),
+      rows: (
+        _serverID: string,
+        _kind: DBKind,
+        _db: string,
+        _schema: string,
         table: string,
         offset: number,
         query: SQLiteQuery = {},

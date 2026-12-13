@@ -122,6 +122,10 @@ export function DatabaseRestoreCommand(arg1, arg2, arg3, arg4) {
   return window['go']['app']['App']['DatabaseRestoreCommand'](arg1, arg2, arg3, arg4);
 }
 
+export function DatabaseRows(arg1, arg2, arg3, arg4, arg5, arg6, arg7) {
+  return window['go']['app']['App']['DatabaseRows'](arg1, arg2, arg3, arg4, arg5, arg6, arg7);
+}
+
 export function DatabaseSQLite(arg1, arg2) {
   return window['go']['app']['App']['DatabaseSQLite'](arg1, arg2);
 }
@@ -136,6 +140,10 @@ export function DatabaseSQLiteRestoreLine(arg1, arg2) {
 
 export function DatabaseSQLiteRows(arg1, arg2, arg3, arg4, arg5) {
   return window['go']['app']['App']['DatabaseSQLiteRows'](arg1, arg2, arg3, arg4, arg5);
+}
+
+export function DatabaseTables(arg1, arg2, arg3) {
+  return window['go']['app']['App']['DatabaseTables'](arg1, arg2, arg3);
 }
 
 export function DeleteServer(arg1) {

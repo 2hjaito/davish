@@ -3521,6 +3521,14 @@ const en = {
       noSqlite3:
         'The server has no sqlite3, so SQLite files cannot be opened yet. Install it first:',
     },
+    tables: {
+      open: 'Tables',
+      adminNote: (client: string) =>
+        `Davish reads these with the server's admin access (${client}), so every table shows. Nothing is changed.`,
+      none: 'No tables.',
+      view: 'view',
+      rows: (n: number) => `about ${n.toLocaleString()} rows`,
+    },
     sqlite: {
       title: 'SQLite',
       add: 'Add file…',

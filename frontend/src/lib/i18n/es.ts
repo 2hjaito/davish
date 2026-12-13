@@ -3595,6 +3595,14 @@ const es = {
       noSqlite3:
         'El servidor no tiene sqlite3, así que aún no se pueden abrir archivos SQLite. Instálalo primero:',
     },
+    tables: {
+      open: 'Tablas',
+      adminNote: (client: string) =>
+        `Davish las lee con el acceso de administrador del servidor (${client}), así que se ven todas las tablas. No se cambia nada.`,
+      none: 'No hay tablas.',
+      view: 'vista',
+      rows: (n: number) => `unas ${n.toLocaleString()} filas`,
+    },
     sqlite: {
       title: 'SQLite',
       add: 'Añadir archivo…',

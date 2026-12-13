@@ -3513,6 +3513,14 @@ const ko = {
       added: '추가됨',
       noSqlite3: '서버에 sqlite3가 없어 아직 SQLite 파일을 열 수 없습니다. 먼저 설치하세요:',
     },
+    tables: {
+      open: '테이블',
+      adminNote: (client: string) =>
+        `Davish는 서버의 관리자 권한(${client})으로 읽으므로 모든 테이블이 보입니다. 아무것도 바꾸지 않습니다.`,
+      none: '테이블이 없습니다.',
+      view: '뷰',
+      rows: (n: number) => `약${n.toLocaleString()}행`,
+    },
     sqlite: {
       title: 'SQLite',
       add: '파일 추가…',

@@ -3628,6 +3628,14 @@ const de = {
       noSqlite3:
         'Auf dem Server fehlt sqlite3, daher lassen sich SQLite-Dateien noch nicht öffnen. Installiere es zuerst:',
     },
+    tables: {
+      open: 'Tabellen',
+      adminNote: (client: string) =>
+        `Davish liest sie mit dem Admin-Zugang des Servers (${client}), daher erscheinen alle Tabellen. Es wird nichts geändert.`,
+      none: 'Keine Tabellen.',
+      view: 'View',
+      rows: (n: number) => `etwa ${n.toLocaleString()} Zeilen`,
+    },
     sqlite: {
       title: 'SQLite',
       add: 'Datei hinzufügen…',

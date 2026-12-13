@@ -3390,6 +3390,14 @@ const zh = {
       added: '已添加',
       noSqlite3: '服务器没有 sqlite3，暂时无法打开 SQLite 文件。请先安装：',
     },
+    tables: {
+      open: '表',
+      adminNote: (client: string) =>
+        `Davish 以服务器的管理员权限（${client}）读取，因此会显示所有表。不会做任何更改。`,
+      none: '没有表。',
+      view: '视图',
+      rows: (n: number) => `约${n.toLocaleString()} 行`,
+    },
     sqlite: {
       title: 'SQLite',
       add: '添加文件…',

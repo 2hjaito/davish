@@ -1082,6 +1082,27 @@ export namespace database {
 		    return a;
 		}
 	}
+	
+	export class Table {
+	    schema?: string;
+	    name: string;
+	    view?: boolean;
+	    rows: number;
+	    size: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new Table(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.schema = source["schema"];
+	        this.name = source["name"];
+	        this.view = source["view"];
+	        this.rows = source["rows"];
+	        this.size = source["size"];
+	    }
+	}
 
 }
 
