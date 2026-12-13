@@ -72,8 +72,11 @@ export function mockTabby(): AppListing {
   }
 }
 
-/** A sample Voltius export for the browser preview, which cannot read files. */
-export function mockVoltius(): AppListing {
+/**
+ * A sample Voltius export for the browser preview, which cannot read files;
+ * withPasswords as when the user asks to import passwords too.
+ */
+export function mockVoltius(withPasswords = false): AppListing {
   return {
     path: '~/Downloads/voltius-export.json',
     sessions: [
@@ -88,7 +91,9 @@ export function mockVoltius(): AppListing {
         group: 'Clients / Acme',
         address: 'staging.acme.test',
         password: true,
-        notes: ['password', 'knock'],
+        ...(withPasswords
+          ? { passwordImported: true, notes: ['knock'] }
+          : { notes: ['password', 'knock'] }),
       }),
       session('c4', 'prod', {
         group: 'Clients / Acme',

@@ -162,6 +162,25 @@ func (s *Secrets) Delete(serverID string, kind SecretKind) error {
 	return nil
 }
 
+// Reachable reports whether the keychain answers at all. On a Linux desktop
+// without a Secret Service (i3, sway, a headless box) it does not: nothing
+// was ever saved there, so there is nothing to remove either (#376).
+func (s *Secrets) Reachable() bool {
+	_, err := s.kr.Get(keychainService, "davish-reachable")
+	return err == nil || errors.Is(err, ErrNoSecret)
+}
+
+// Forget removes every saved secret of a server that is gone. A keychain
+// that does not answer at all held none of them, so that is no error; one
+// that answers and fails to remove one is.
+func (s *Secrets) Forget(serverID string) error {
+	err := s.DeleteAll(serverID)
+	if err != nil && !s.Reachable() {
+		return nil
+	}
+	return err
+}
+
 // DeleteAll removes every kind of secret stored for the server.
 func (s *Secrets) DeleteAll(serverID string) error {
 	var errs []error

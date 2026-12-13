@@ -59,6 +59,9 @@
           {#if s.proxyCommand}
             <span class="tag">{d.proxy}</span>
           {/if}
+          {#if s.passwordImported && !s.exists}
+            <span class="tag">{d.passwordTag}</span>
+          {/if}
         </label>
         {#each s.notes ?? [] as n (n)}
           <p class="note">{noteText(n, app)}</p>

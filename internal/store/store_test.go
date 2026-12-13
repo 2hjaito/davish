@@ -16,6 +16,8 @@ import (
 type fakeKeyring struct {
 	m   map[string]string
 	err error
+	// delErr fails Delete only: a keychain that answers but cannot remove.
+	delErr error
 }
 
 func newFakeKeyring() *fakeKeyring { return &fakeKeyring{m: map[string]string{}} }
@@ -42,6 +44,9 @@ func (f *fakeKeyring) Get(service, user string) (string, error) {
 func (f *fakeKeyring) Delete(service, user string) error {
 	if f.err != nil {
 		return f.err
+	}
+	if f.delErr != nil {
+		return f.delErr
 	}
 	if _, ok := f.m[service+"|"+user]; !ok {
 		return ErrNoSecret
@@ -591,5 +596,33 @@ func TestProxyCommandRefusesBidiAndZeroWidth(t *testing.T) {
 	srv.ProxyCommand = "nc %h %p"
 	if _, err := s.Save(context.Background(), srv); err != nil {
 		t.Errorf("plain command: %v", err)
+	}
+}
+
+// On Linux without a Secret Service nothing was ever saved, so deleting a
+// server is not an error for want of a keychain to clean (#376 follow-up).
+// A keychain that answers and fails to remove a secret still says so.
+func TestDeleteWithoutAKeychainIsNoError(t *testing.T) {
+	ctx := context.Background()
+	s, kr, _ := newTestStore(t)
+	a, err := s.Save(ctx, srvWithID("", "a"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := s.Save(ctx, srvWithID("", "b"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	kr.err = errors.New("The name org.freedesktop.secrets was not provided by any .service files")
+	if err := s.Delete(ctx, a.ID); err != nil {
+		t.Fatalf("delete without a keychain = %v", err)
+	}
+	kr.err = nil
+	kr.delErr = errors.New("the keychain is locked")
+	if err := s.Delete(ctx, b.ID); codeOf(err) != apperr.KeychainUnavailable {
+		t.Fatalf("delete with a keychain that cannot remove = %v", err)
+	}
+	if got, _ := s.Servers(ctx); len(got) != 0 {
+		t.Fatalf("servers left: %+v", got)
 	}
 }

@@ -24,6 +24,13 @@ describe('Tabby and Voltius import helpers', () => {
     expect(noteText('keyInApp', 'Voltius')).toContain('Voltius')
   })
 
+  it('marks a password in the Voltius preview only when asked', () => {
+    expect(mockVoltius().sessions.some((s) => s.passwordImported)).toBe(false)
+    const asked = mockVoltius(true).sessions.filter((s) => s.passwordImported)
+    expect(asked.length).toBeGreaterThan(0)
+    for (const s of asked) expect(s.notes ?? []).not.toContain('password')
+  })
+
   it('names the host or user Davish refused', () => {
     expect(skipText({ name: 'x', reason: 'badHost', detail: 'web_01' })).toContain('web_01')
     expect(skipText({ name: 'x', reason: 'badUser', detail: 'a b' })).toContain('a b')

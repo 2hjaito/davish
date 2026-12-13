@@ -103,6 +103,7 @@ func (f fakeInfo) Sys() any           { return f.st }
 // write the folder swaps a file for a link to a root-only secret in between;
 // the copy must not carry the secret across.
 func TestCopyRefusesAFileSwappedForALinkAfterTheWalk(t *testing.T) {
+	posixOnly(t)
 	sc := localSFTP(t)
 	src := filepath.Join(t.TempDir(), "src")
 	dst := t.TempDir()
@@ -139,6 +140,7 @@ func TestCopyRefusesAFileSwappedForALinkAfterTheWalk(t *testing.T) {
 }
 
 func TestCopyFileKeepsModeOnTheOpenFile(t *testing.T) {
+	posixOnly(t)
 	sc := localSFTP(t)
 	dir := t.TempDir()
 	from := filepath.Join(dir, "a")
@@ -308,6 +310,7 @@ func TestRemovePartRemovesOnlyWhatTheRunMade(t *testing.T) {
 }
 
 func TestDownloadRefusesAFileSwappedForALinkAfterTheWalk(t *testing.T) {
+	posixOnly(t)
 	sc := localSFTP(t)
 	src := filepath.Join(t.TempDir(), "src")
 	if err := os.Mkdir(src, 0o755); err != nil { //nolint:gosec // a mode or a temp path is what this test is about
@@ -384,6 +387,7 @@ func TestSetModesDoesNothingToAFolderThatIsNotOurs(t *testing.T) {
 // A link at the part name is not a folder this run made: nothing behind it is
 // touched.
 func TestSetModesRefusesALinkAtThePartName(t *testing.T) {
+	posixOnly(t)
 	sc := localSFTP(t)
 	base := t.TempDir()
 	part := path.Join(base, ".x.davish-part")
@@ -412,6 +416,7 @@ func TestSetModesRefusesALinkAtThePartName(t *testing.T) {
 // A copy ends with the folders' own modes, set before the rename: a read-only
 // folder is filled first and closed after.
 func TestCopyDirEndsWithTheSourceModesAndLeavesNoPart(t *testing.T) {
+	posixOnly(t)
 	sc := localSFTP(t)
 	src := filepath.Join(t.TempDir(), "src")
 	dstDir := realTempDir(t)
