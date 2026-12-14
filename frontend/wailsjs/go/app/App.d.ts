@@ -247,6 +247,16 @@ export function FleetStart(arg1:Array<fleet.Item>,arg2:number,arg3:number):Promi
 
 export function FleetStop(arg1:string):Promise<void>;
 
+export function GitActionsAddKey(arg1:string,arg2:string):Promise<void>;
+
+export function GitActionsKeys(arg1:string,arg2:string):Promise<Array<string>>;
+
+export function GitActionsPlan(arg1:string,arg2:string,arg3:string,arg4:Array<git.Step>):Promise<git.ActionsPlan>;
+
+export function GitActionsRemoveKeys(arg1:string,arg2:string,arg3:Array<string>):Promise<void>;
+
+export function GitActionsWriteWorkflow(arg1:string,arg2:string,arg3:string,arg4:boolean):Promise<void>;
+
 export function GitBranches(arg1:string,arg2:string):Promise<Array<git.Branch>>;
 
 export function GitClone(arg1:string,arg2:git.CloneSpec):Promise<git.Result>;

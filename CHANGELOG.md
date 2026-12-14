@@ -4,6 +4,9 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ## [Unreleased]
 
+### Thêm
+- **Tự deploy khi push từ GitHub Actions** (ADR 0012): **Khi push…** trong hộp Deploy thêm một khóa giới hạn bằng `restrict` vào `authorized_keys` của user deploy (hiện lệnh trước), đưa năm secret để dán vào repository một lần, và ghi `.github/workflows/deploy.yml`, chỉ dùng `ssh` và kiểm host key mà Davish đã ghim. Private key không bao giờ được ghi ra đĩa. Gỡ thì liệt kê đúng các dòng Davish đã thêm và chỉ gỡ những dòng đó.
+
 ## [1.16.2] - 2026-12-12
 
 ### Bảo mật

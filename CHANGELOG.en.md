@@ -4,6 +4,9 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Added
+- **Deploy on push from GitHub Actions** (ADR 0012): **On push…** in the Deploy dialog adds a key limited with `restrict` to the deploy user's `authorized_keys` (the command is shown first), gives the five secrets to paste into the repository once, and writes `.github/workflows/deploy.yml`, which reaches the server with `ssh` only and checks the host key Davish pinned. The private key is never written to disk. Removing lists the exact lines Davish added and removes only those.
+
 ## [1.16.2] - 2026-12-12
 
 ### Security

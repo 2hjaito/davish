@@ -430,6 +430,26 @@ export function FleetStop(arg1) {
   return window['go']['app']['App']['FleetStop'](arg1);
 }
 
+export function GitActionsAddKey(arg1, arg2) {
+  return window['go']['app']['App']['GitActionsAddKey'](arg1, arg2);
+}
+
+export function GitActionsKeys(arg1, arg2) {
+  return window['go']['app']['App']['GitActionsKeys'](arg1, arg2);
+}
+
+export function GitActionsPlan(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['GitActionsPlan'](arg1, arg2, arg3, arg4);
+}
+
+export function GitActionsRemoveKeys(arg1, arg2, arg3) {
+  return window['go']['app']['App']['GitActionsRemoveKeys'](arg1, arg2, arg3);
+}
+
+export function GitActionsWriteWorkflow(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['GitActionsWriteWorkflow'](arg1, arg2, arg3, arg4);
+}
+
 export function GitBranches(arg1, arg2) {
   return window['go']['app']['App']['GitBranches'](arg1, arg2);
 }
