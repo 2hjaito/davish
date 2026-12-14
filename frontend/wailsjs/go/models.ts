@@ -206,8 +206,10 @@ export namespace app {
 	    distro?: string;
 	    updatedAt?: string;
 	    version?: number;
-	    /** Empty or "ssh" is a full login; "sftp" is SFTP only. */
+	    /** Empty or "ssh" is a full login; "sftp" is SFTP only; "rdp" is Remote Desktop. */
 	    protocol?: string;
+	    /** Windows domain of an RDP login. Not a secret. */
+	    domain?: string;
 	    password: string;
 	    passphrase: string;
 	
@@ -235,6 +237,7 @@ export namespace app {
 	        this.updatedAt = source["updatedAt"];
 	        this.version = source["version"];
 	        this.protocol = source["protocol"];
+	        this.domain = source["domain"];
 	        this.password = source["password"];
 	        this.passphrase = source["passphrase"];
 	    }
@@ -257,8 +260,10 @@ export namespace app {
 	    distro?: string;
 	    updatedAt?: string;
 	    version?: number;
-	    /** Empty or "ssh" is a full login; "sftp" is SFTP only. */
+	    /** Empty or "ssh" is a full login; "sftp" is SFTP only; "rdp" is Remote Desktop. */
 	    protocol?: string;
+	    /** Windows domain of an RDP login. Not a secret. */
+	    domain?: string;
 	    hasPassword: boolean;
 	    hasPassphrase: boolean;
 	    state: string;
@@ -287,6 +292,7 @@ export namespace app {
 	        this.updatedAt = source["updatedAt"];
 	        this.version = source["version"];
 	        this.protocol = source["protocol"];
+	        this.domain = source["domain"];
 	        this.hasPassword = source["hasPassword"];
 	        this.hasPassphrase = source["hasPassphrase"];
 	        this.state = source["state"];

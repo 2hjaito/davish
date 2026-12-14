@@ -47,6 +47,7 @@ Nothing to install on the server.
 - [Command log](FEATURES.md#command-log): every command Davish ran, exported as a script that runs the changes again over ssh
 - [Files](FEATURES.md#files): Finder-style SFTP, drag and drop, copy between servers, search names and contents on the server, hold a file for a ring of actions
 - [SFTP-only servers](FEATURES.md#sftp-only): a hosting account that allows only SFTP connects the same way, and opens Files with no shell
+- [Remote Desktop](FEATURES.md#remote-desktop): an RDP server opens the computer's own client, with the password kept in the keychain
 - [Editor](FEATURES.md#editor): CodeMirror with atomic saves, backups and options
 - [Logs](FEATURES.md#logs): journal, files and containers, live, and search their whole history on the server
 - [Monitor](FEATURES.md#monitor): CPU, memory, disks, network, GPUs (NVIDIA, AMD, Intel), processes, on Linux and Windows servers, and this computer's own until a server is connected
@@ -119,6 +120,7 @@ sudo apt install ./Davish-…-linux-amd64.deb   # Debian, Ubuntu (download the .
 |---|---|
 | Everything | OpenSSH server with the SFTP subsystem |
 | SFTP only | the SFTP subsystem, and no shell (`ForceCommand internal-sftp` is enough) |
+| Remote Desktop | a Windows host with Remote Desktop turned on; Davish opens `mstsc` or FreeRDP on this computer |
 | Services, Logs (journal) | systemd; to read system logs, a user in the `adm` or `systemd-journal` group |
 | Docker | the `docker` CLI; a user in the `docker` group (Davish offers the install command when it is missing) |
 | Ollama | SSH port forwarding allowed (`AllowTcpForwarding`, the default) |

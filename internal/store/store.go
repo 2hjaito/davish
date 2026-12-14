@@ -46,6 +46,9 @@ const (
 	ProtocolSSH Protocol = "ssh"
 	// ProtocolSFTP opens only the SFTP subsystem and never a shell.
 	ProtocolSFTP Protocol = "sftp"
+	// ProtocolRDP opens the computer's own Remote Desktop client. Davish
+	// does not speak RDP itself, and does not open an SSH session.
+	ProtocolRDP Protocol = "rdp"
 )
 
 // Server is one saved server. It never holds a secret: passwords and key
@@ -96,13 +99,19 @@ type Server struct {
 	// (ADR 0041). Servers saved before they existed have neither.
 	UpdatedAt string `json:"updatedAt,omitempty"`
 	Version   int    `json:"version,omitempty"`
-	// Protocol is SSH (empty or "ssh") or SFTP-only ("sftp"). Empty is the
-	// full login every server had before the field existed.
+	// Protocol is SSH (empty or "ssh"), SFTP-only ("sftp"), or Remote Desktop
+	// ("rdp"). Empty is the full login every server had before the field existed.
 	Protocol Protocol `json:"protocol,omitempty"`
+	// Domain is the Windows domain for an RDP login. Empty means the
+	// username is used as typed. It is not a secret.
+	Domain string `json:"domain,omitempty"`
 }
 
 // SFTPOnly reports whether Davish must not run a command on this server.
 func (s Server) SFTPOnly() bool { return s.Protocol == ProtocolSFTP }
+
+// RDP reports whether this server opens in the system Remote Desktop client.
+func (s Server) RDP() bool { return s.Protocol == ProtocolRDP }
 
 // file is the on-disk layout of servers.json. Slice order is display order.
 type file struct {
@@ -434,10 +443,26 @@ func normalize(srv Server) Server {
 	if srv.Protocol == ProtocolSSH {
 		srv.Protocol = ""
 	}
+	srv.Domain = strings.TrimSpace(srv.Domain)
 	srv.Tag = strings.Join(strings.Fields(srv.Tag), " ")
 	srv.Group = strings.Join(strings.Fields(srv.Group), " ")
 	if srv.Port == 0 {
-		srv.Port = defaultPort
+		if srv.RDP() {
+			srv.Port = 3389
+		} else {
+			srv.Port = defaultPort
+		}
+	}
+	if srv.RDP() {
+		// RDP has no key, jump, or proxy. The password, if any, is the
+		// keychain password. Auth is password so a missing key path is
+		// not an error when the user leaves the password for the client to ask.
+		srv.Auth = AuthPassword
+		srv.KeyPath = ""
+		srv.JumpID = ""
+		srv.ProxyCommand = ""
+		srv.ControlPath = ""
+		srv.ProxyTrust = ""
 	}
 	if srv.Auth != AuthKey {
 		srv.KeyPath = ""
@@ -457,6 +482,9 @@ var (
 	// letter or "_" keeps it from ever reading as an option.
 	username = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_.@+\\-]{0,127}$`)
 	hexColor = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
+	// domainName is a Windows domain or realm. It is not a secret. A
+	// backslash is refused so the user and the domain stay separate fields.
+	domainName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9.-]{0,63}$`)
 )
 
 // ValidHost reports whether host is a hostname or IP literal Save accepts.
@@ -509,8 +537,10 @@ func validate(srv Server) error {
 		return invalid("control socket path must be absolute or start with ~/")
 	case len(srv.ControlPath) > 1024:
 		return invalid("control socket path is too long")
-	case srv.Protocol != "" && srv.Protocol != ProtocolSFTP:
+	case srv.Protocol != "" && srv.Protocol != ProtocolSFTP && srv.Protocol != ProtocolRDP:
 		return invalid("unknown connection type")
+	case srv.Domain != "" && !domainName.MatchString(srv.Domain):
+		return invalid("domain is not a valid Windows domain")
 	}
 	return nil
 }

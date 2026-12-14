@@ -183,6 +183,9 @@ func NewManager(servers ServerSource, secrets SecretSource, hostKeys *HostKeys, 
 // The connection's lifetime hangs off the manager, not ctx: it must outlive
 // the call that opened it.
 func (m *Manager) Connect(ctx context.Context, id string) error { //nolint:contextcheck // see above
+	if srv, err := m.servers.Server(ctx, id); err == nil && srv.RDP() {
+		return apperr.New(apperr.InvalidInput, "an RDP server opens in Remote Desktop, not over SSH")
+	}
 	m.mu.Lock()
 	if l, ok := m.conns[id]; ok && l.state != StateFailed {
 		m.mu.Unlock()

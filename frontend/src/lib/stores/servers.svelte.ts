@@ -92,14 +92,19 @@ class Servers {
     return this.list.find((s) => s.id === id)?.platform ?? 'unknown'
   }
 
-  /** SSH unless the server was saved as SFTP-only. */
-  protocolOf(id: string): 'ssh' | 'sftp' {
-    return this.list.find((s) => s.id === id)?.protocol === 'sftp' ? 'sftp' : 'ssh'
+  /** SSH unless the server was saved as SFTP-only or Remote Desktop. */
+  protocolOf(id: string): 'ssh' | 'sftp' | 'rdp' {
+    return this.list.find((s) => s.id === id)?.protocol ?? 'ssh'
   }
 
   /** True when the server must not run a command. */
   sftpOnly(id: string): boolean {
     return this.protocolOf(id) === 'sftp'
+  }
+
+  /** True when the server opens in Remote Desktop, not in this desktop. */
+  rdp(id: string): boolean {
+    return this.protocolOf(id) === 'rdp'
   }
 
   /** What the app opened with, once init has read the setting. */
@@ -146,10 +151,31 @@ class Servers {
   }
 
   select(id: string) {
-    if (!this.list.some((s) => s.id === id)) return
+    const s = this.list.find((x) => x.id === id)
+    if (!s) return
+    // Remote Desktop is not a workspace. The card opens mstsc or FreeRDP.
+    if (s.protocol === 'rdp') {
+      void this.openRDP(id)
+      return
+    }
     this.activeId = id
     save('activeServer', { id })
     void this.ensureConnected(id)
+  }
+
+  /** Starts the system Remote Desktop client. A failure opens the error dialog. */
+  async openRDP(id: string): Promise<void> {
+    try {
+      await api.launchRDP(id)
+    } catch (err) {
+      const u = toUserError(err)
+      const s = this.list.find((x) => x.id === id)
+      if (s) {
+        s.error = u.code
+        s.errorMessage = u.message
+      }
+      this.failureOf = id
+    }
   }
 
   /** `⌘1…⌘9`: by the order the server menu shows, which is folder by folder. */

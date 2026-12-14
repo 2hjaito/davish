@@ -1803,6 +1803,8 @@ const en = {
       switch: 'Switch to it',
       here: 'This server',
       sftpOnly: 'SFTP',
+      rdp: 'RDP',
+      openRDP: 'Open',
       hint: 'Readings are collected only while this window is open. Alerts come from the notifications.',
     },
     map: {
@@ -1988,6 +1990,10 @@ const en = {
     protocolSSHHint: 'Terminal, services, Docker and the other apps.',
     protocolSFTP: 'SFTP only',
     protocolSFTPHint: 'Files only, with no shell. For accounts that allow only SFTP.',
+    protocolRDP: 'RDP',
+    protocolRDPHint: 'Opens Remote Desktop on this computer. Davish does not open a shell.',
+    domain: 'Domain',
+    domainHint: 'Optional. Not the password.',
     name: 'Display name',
     namePlaceholder: 'e.g. my-vps',
     host: 'Host',
@@ -2121,6 +2127,7 @@ const en = {
     unpin: (app: string) => `Remove ${app} from the Dock`,
     unavailable: (os: string) => `Not available on ${os} servers yet`,
     unavailableSFTP: 'SFTP only: this app needs a shell',
+    unavailableRDP: 'Remote Desktop opens outside Davish',
     hint: '←→↑↓ select · Enter open · Esc close',
     all: 'All',
     recent: 'Recent',
@@ -4067,6 +4074,8 @@ const en = {
     SFTP_UNAVAILABLE:
       'The server is connected but did not start SFTP, which Davish uses to read and write files. Turn SFTP on in its SSH server (on a QNAP NAS: Control Panel → Network & File Services → Telnet / SSH → Enable SFTP).',
     SFTP_ONLY: 'SFTP only: Davish does not run commands on this server.',
+    RDP_UNSUPPORTED: 'This computer cannot open Remote Desktop yet.',
+    RDP_CLIENT_MISSING: 'Remote Desktop Connection (mstsc) or FreeRDP (xfreerdp) was not found.',
     CONN_AGENT_SIGN_TIMEOUT:
       'The SSH agent did not sign the login in time. If it asks you to confirm using the key (Bitwarden shows "Confirm SSH key usage"), find its window, approve it and connect again.',
     CONN_AGENT_SIGN_FAILED:

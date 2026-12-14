@@ -1838,6 +1838,8 @@ const es = {
       switch: 'Cambiar a él',
       here: 'Este servidor',
       sftpOnly: 'SFTP',
+      rdp: 'RDP',
+      openRDP: 'Abrir',
       hint: 'Las lecturas solo se recogen mientras esta ventana está abierta. Las alertas llegan por las notificaciones.',
     },
     map: {
@@ -2028,6 +2030,10 @@ const es = {
     protocolSSHHint: 'Terminal, servicios, Docker y las demás apps.',
     protocolSFTP: 'Solo SFTP',
     protocolSFTPHint: 'Solo Archivos, sin shell. Para cuentas que solo permiten SFTP.',
+    protocolRDP: 'RDP',
+    protocolRDPHint: 'Abre el Escritorio remoto de este equipo. Davish no abre un shell.',
+    domain: 'Dominio',
+    domainHint: 'Opcional. No es la contraseña.',
     name: 'Nombre visible',
     namePlaceholder: 'p. ej. mi-vps',
     host: 'Host',
@@ -2162,6 +2168,7 @@ const es = {
     unpin: (app: string) => `Quitar ${app} del Dock`,
     unavailable: (os: string) => `Aún no disponible en servidores ${os}`,
     unavailableSFTP: 'Solo SFTP: esta app necesita un shell',
+    unavailableRDP: 'El Escritorio remoto se abre fuera de Davish',
     hint: '←→↑↓ elegir · Intro abrir · Esc cerrar',
     all: 'Todas',
     recent: 'Recientes',
@@ -4163,6 +4170,8 @@ const es = {
     SFTP_UNAVAILABLE:
       'El servidor está conectado pero no inició SFTP, que Davish usa para leer y escribir archivos. Activa SFTP en su servidor SSH (en un NAS QNAP: Control Panel → Network & File Services → Telnet / SSH → Enable SFTP).',
     SFTP_ONLY: 'Solo SFTP: Davish no ejecuta comandos en este servidor.',
+    RDP_UNSUPPORTED: 'Este equipo aún no abre el Escritorio remoto.',
+    RDP_CLIENT_MISSING: 'No está Conexión a Escritorio remoto (mstsc) ni FreeRDP (xfreerdp).',
     CONN_AGENT_SIGN_TIMEOUT:
       'El agente SSH no firmó el inicio de sesión a tiempo. Si te pide confirmar el uso de la clave (Bitwarden muestra "Confirm SSH key usage"), busca su ventana, apruébalo y vuelve a conectar.',
     CONN_AGENT_SIGN_FAILED:

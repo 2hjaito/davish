@@ -205,7 +205,9 @@
                       ? undefined
                       : protocol === 'sftp'
                         ? t.launchpad.unavailableSFTP
-                        : t.launchpad.unavailable(platformName[platform ?? 'unknown'])}
+                        : protocol === 'rdp'
+                          ? t.launchpad.unavailableRDP
+                          : t.launchpad.unavailable(platformName[platform ?? 'unknown'])}
                     data-launchpad-app={app.id}
                     onclick={() => choose(app)}
                     onpointerenter={() => (index = i)}

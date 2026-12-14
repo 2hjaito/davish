@@ -1796,6 +1796,8 @@ const vi = {
       switch: 'Chuyển sang',
       here: 'Server đang xem',
       sftpOnly: 'SFTP',
+      rdp: 'RDP',
+      openRDP: 'Mở',
       hint: 'Số liệu chỉ được thu khi cửa sổ này mở. Cảnh báo lấy từ thông báo.',
     },
     map: {
@@ -1981,6 +1983,10 @@ const vi = {
     protocolSSHHint: 'Terminal, dịch vụ, Docker và các app khác.',
     protocolSFTP: 'Chỉ SFTP',
     protocolSFTPHint: 'Chỉ Files, không mở shell. Dành cho tài khoản chỉ cho phép SFTP.',
+    protocolRDP: 'RDP',
+    protocolRDPHint: 'Mở Remote Desktop của máy này. Davish không mở shell.',
+    domain: 'Miền',
+    domainHint: 'Không bắt buộc. Không phải mật khẩu.',
     name: 'Tên hiển thị',
     namePlaceholder: 'ví dụ: dangth-vps',
     host: 'Host',
@@ -2111,6 +2117,7 @@ const vi = {
     unpin: (app: string) => `Bỏ ${app} khỏi Dock`,
     unavailable: (os: string) => `Chưa hỗ trợ cho server ${os}`,
     unavailableSFTP: 'Chỉ SFTP: app này cần shell',
+    unavailableRDP: 'Remote Desktop mở bên ngoài Davish',
     hint: '←→↑↓ chọn · Enter mở · Esc đóng',
     all: 'Tất cả',
     recent: 'Gần đây',
@@ -4039,6 +4046,8 @@ const vi = {
     SFTP_UNAVAILABLE:
       'Server đã kết nối nhưng không mở SFTP, thứ Davish dùng để đọc và ghi file. Hãy bật SFTP trong SSH server (trên NAS QNAP: Control Panel → Network & File Services → Telnet / SSH → Enable SFTP).',
     SFTP_ONLY: 'Chỉ SFTP: Davish không chạy lệnh trên server này.',
+    RDP_UNSUPPORTED: 'Máy này chưa mở được Remote Desktop.',
+    RDP_CLIENT_MISSING: 'Không thấy Remote Desktop Connection (mstsc) hoặc FreeRDP (xfreerdp).',
     CONN_AGENT_SIGN_TIMEOUT:
       'SSH agent không ký đăng nhập kịp thời. Nếu nó hỏi bạn xác nhận dùng khóa (Bitwarden hiện "Confirm SSH key usage"), hãy tìm cửa sổ của nó, bấm đồng ý rồi kết nối lại.',
     CONN_AGENT_SIGN_FAILED:

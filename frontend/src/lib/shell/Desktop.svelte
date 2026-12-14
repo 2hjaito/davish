@@ -217,6 +217,8 @@
    * preview, Files, like the mockup).
    */
   function showWorkspace(id: string) {
+    // Remote Desktop is the system client, not a Davish workspace.
+    if (servers.rdp(id)) return
     const allowed = (appId: string) =>
       isAvailable(getApp(appId), servers.platformOf(id), servers.protocolOf(id))
     if (wm.hasLayout(id)) {

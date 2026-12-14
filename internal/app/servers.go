@@ -1,7 +1,11 @@
 package app
 
 import (
+	"errors"
+
+	"davish/internal/apperr"
 	"davish/internal/conn"
+	"davish/internal/rdp"
 	"davish/internal/store"
 )
 
@@ -42,9 +46,16 @@ func (a *App) SaveServer(in ServerInput) (ServerView, error) {
 	if err := a.lock.Check(); err != nil {
 		return ServerView{}, err
 	}
+	var prev store.Server
+	if in.ID != "" {
+		prev, _ = a.store.Server(a.ctx, in.ID) //nolint:errcheck // a new id has no previous endpoint
+	}
 	srv, err := a.store.Save(a.ctx, in.Server)
 	if err != nil {
 		return ServerView{}, err
+	}
+	if prev.RDP() && (prev.Host != srv.Host || prev.Port != srv.Port || !srv.RDP()) {
+		rdp.Forget(prev.Host, prev.Port)
 	}
 	if in.Password != "" {
 		if err := a.secrets.Set(srv.ID, store.SecretPassword, in.Password); err != nil {
@@ -83,8 +94,43 @@ func (a *App) DeleteServer(id string) error {
 	if err := a.lock.Check(); err != nil {
 		return err
 	}
+	if srv, err := a.store.Server(a.ctx, id); err == nil && srv.RDP() {
+		rdp.Forget(srv.Host, srv.Port)
+	}
 	a.conns.Disconnect(id)
 	return a.store.Delete(a.ctx, id)
+}
+
+// LaunchRDP opens server id in the system Remote Desktop client. The saved
+// password, if any, comes from the keychain and is not placed on a command
+// line or in a file.
+func (a *App) LaunchRDP(id string) error {
+	if err := a.lock.Check(); err != nil {
+		return err
+	}
+	srv, err := a.store.Server(a.ctx, id)
+	if err != nil {
+		return err
+	}
+	if !srv.RDP() {
+		return apperr.New(apperr.InvalidInput, "this server is not a Remote Desktop connection")
+	}
+	pw, err := a.secrets.Get(id, store.SecretPassword)
+	if errors.Is(err, store.ErrNoSecret) {
+		pw, err = "", nil
+	}
+	if err != nil {
+		return err
+	}
+	err = rdp.Launch(rdp.Request{
+		Host: srv.Host, Port: srv.Port, User: srv.User, Domain: srv.Domain, Password: pw,
+	})
+	if err != nil {
+		a.log.Warn("rdp launch failed", "server", id, "err", err)
+		return err
+	}
+	a.log.Info("rdp launch", "server", id, "host", srv.Host, "port", srv.Port)
+	return nil
 }
 
 // ReorderServers sets the display order.
