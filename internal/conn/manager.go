@@ -251,6 +251,11 @@ func (m *Manager) Connect(ctx context.Context, id string) error { //nolint:conte
 	return nil
 }
 
+// SFTPOnly reports whether server id is saved as SFTP-only, so no command
+// may run on it. File operations that can be done with the SFTP subsystem
+// use this to stay off the shell.
+func (m *Manager) SFTPOnly(id string) bool { return m.sftpOnly(id) }
+
 // sftpOnly reports whether server id is saved as SFTP-only.
 func (m *Manager) sftpOnly(id string) bool {
 	srv, err := m.servers.Server(context.Background(), id)

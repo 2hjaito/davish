@@ -2361,6 +2361,7 @@ const ko = {
     cancel: '취소',
     deleteTitle: (name: string) => `“${name}” 항목을 삭제할까요?`,
     deleteFile: '파일이 서버에서 영구 삭제되며 휴지통은 없습니다.',
+    sftpOnlyNeedsShell: '이 서버는 SFTP만 허용합니다. 셸이 필요해서 이 작업은 할 수 없습니다.',
     deleteDir: '빈 폴더가 서버에서 영구 삭제됩니다.',
     deleteNonEmpty:
       '폴더가 비어 있지 않습니다. 모든 파일과 하위 폴더가 서버에서 영구 삭제되며 휴지통은 없습니다.',

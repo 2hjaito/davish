@@ -22,9 +22,9 @@
     type ActionId,
     blankMenu,
     folderMenu,
-    forConnection,
     FORMATS,
     menuFor,
+    needsShell,
     type MenuId,
     petalsFor,
   } from './actions'
@@ -89,14 +89,21 @@
     away: { x: number; y: number; over: boolean } | null
   } | null>(null)
 
+  const shellTip = t.files.sftpOnlyNeedsShell
+  const locked = (id: MenuId) => !shell && needsShell(id)
+
   const items = $derived<RadialItem[]>(
     menu
-      ? forConnection(petalsFor(menu.entry), shell).map((id) => ({
+      ? petalsFor(menu.entry).map((id) => ({
           id,
           label: t.files.actions[id],
           icon: ACTIONS[id].icon,
+          disabled: locked(id),
+          title: locked(id) ? shellTip : undefined,
           children:
-            id === 'compress' ? FORMATS.map((f) => ({ id: f.id, label: f.label })) : undefined,
+            id === 'compress' && !locked(id)
+              ? FORMATS.map((f) => ({ id: f.id, label: f.label }))
+              : undefined,
         }))
       : [],
   )
@@ -162,6 +169,11 @@
     return { label, run: run[id] ?? (() => {}) }
   }
 
+  function hold(id: MenuId, action: Action): Action {
+    if (!locked(id)) return action
+    return { ...action, disabled: true, title: shellTip, run: () => {} }
+  }
+
   function menuAction(id: MenuId, entry: Entry): Action {
     if (id === 'open') return { label: t.files.open, run: () => onopen(entry) }
     if (id === 'sudoOpen') return { label: t.files.openWithSudo, run: () => onopensudo(entry) }
@@ -180,14 +192,12 @@
     if (!context) return []
     const { entry, folder } = context
     if (folder)
-      return forConnection(folderMenu(folder.serverID === serverID), shell).map((id) =>
-        id === null ? null : folderAction(id, folder),
+      return folderMenu(folder.serverID === serverID).map((id) =>
+        id === null ? null : hold(id, folderAction(id, folder)),
       )
     return entry
-      ? forConnection(menuFor(entry), shell).map((id) =>
-          id === null ? null : menuAction(id, entry),
-        )
-      : forConnection(blankMenu(), shell).map((id) => (id === null ? null : blankAction(id)))
+      ? menuFor(entry).map((id) => (id === null ? null : hold(id, menuAction(id, entry))))
+      : blankMenu().map((id) => (id === null ? null : hold(id, blankAction(id))))
   })
 
   /** Follows a drag from the file list (FileList's ondrag). */
@@ -274,6 +284,7 @@
    * open their confirmation dialog first.
    */
   export function act(id: ActionId, entry: Entry | null, format?: ArchiveFormat) {
+    if (!shell && needsShell(id)) return
     if (id === 'editor') {
       if (entry && !entry.dir) openFileInEditor(serverID, entry.path)
       return

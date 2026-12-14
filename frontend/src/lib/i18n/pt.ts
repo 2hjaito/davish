@@ -2410,6 +2410,8 @@ const pt = {
     cancel: 'Cancelar',
     deleteTitle: (name: string) => `Excluir “${name}”?`,
     deleteFile: 'O arquivo será excluído do servidor de vez; não há lixeira.',
+    sftpOnlyNeedsShell:
+      'Este servidor é somente SFTP. Isto precisa de um shell, então não está disponível.',
     deleteDir: 'A pasta vazia será excluída do servidor de vez.',
     deleteNonEmpty:
       'Esta pasta não está vazia. Todos os arquivos e subpastas dela serão excluídos do servidor de vez; não há lixeira.',

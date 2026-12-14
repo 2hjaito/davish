@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest'
 import {
   blankMenu,
   folderMenu,
-  forConnection,
   menuFor,
+  needsShell,
   petalsFor,
   renameProblem,
   stemLength,
@@ -61,32 +61,22 @@ describe('folderMenu', () => {
   })
 })
 
-describe('forConnection', () => {
-  it('drops shell actions on an SFTP-only server and keeps the file ones', () => {
-    expect(forConnection(menuFor({ dir: false, name: 'app.db' }), false)).toEqual([
+describe('needsShell', () => {
+  it('marks the actions that have no SFTP equivalent', () => {
+    for (const id of ['terminal', 'compress', 'sudoOpen', 'database'] as const) {
+      expect(needsShell(id), id).toBe(true)
+    }
+    for (const id of [
       'open',
-      null,
-      'desktop',
+      'rename',
+      'delete',
       'download',
       'copyPath',
-      null,
-      'rename',
-      null,
-      'delete',
-    ])
-    expect(forConnection(petalsFor({ dir: true }), false)).toEqual(['rename', 'delete', 'desktop'])
-    expect(forConnection(blankMenu(), false)).toEqual([
-      'newFile',
-      'newFolder',
-      null,
+      'editor',
       'desktop',
-      'copyPath',
-      null,
-      'refresh',
-    ])
-    expect(forConnection(menuFor({ dir: false, name: 'a.txt' }), true)).toEqual(
-      menuFor({ dir: false, name: 'a.txt' }),
-    )
+    ] as const) {
+      expect(needsShell(id), id).toBe(false)
+    }
   })
 })
 

@@ -2406,6 +2406,8 @@ const es = {
     cancel: 'Cancelar',
     deleteTitle: (name: string) => `¿Eliminar «${name}»?`,
     deleteFile: 'El archivo se borrará del servidor para siempre; no hay papelera.',
+    sftpOnlyNeedsShell:
+      'Este servidor es solo SFTP. Esto necesita un shell, así que no está disponible.',
     deleteDir: 'La carpeta vacía se borrará del servidor para siempre.',
     deleteNonEmpty:
       'Esta carpeta no está vacía. Todos sus archivos y subcarpetas se borrarán del servidor para siempre; no hay papelera.',

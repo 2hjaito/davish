@@ -86,6 +86,35 @@ func New(conns Conns, run Runner, log *slog.Logger) *Service {
 	return &Service{conns: conns, run: run, log: log}
 }
 
+// sftpOnly reports whether serverID must not run a command. A connection
+// source that does not say (tests, older callers) is a full SSH login.
+func (s *Service) sftpOnly(serverID string) bool {
+	type only interface {
+		SFTPOnly(string) bool
+	}
+	q, ok := s.conns.(only)
+	return ok && q.SFTPOnly(serverID)
+}
+
+// Chmod sets the permission bits of p over SFTP, without following a final
+// link. mode is the POSIX bits, at most 0o7777. It does not run chmod.
+func (s *Service) Chmod(_ context.Context, serverID, p string, mode uint32) error {
+	if err := CheckPath(p); err != nil {
+		return err
+	}
+	if mode > 0o7777 {
+		return apperr.New(apperr.InvalidInput, "mode is not a file permission")
+	}
+	sc, err := s.conns.SFTP(serverID)
+	if err != nil {
+		return err
+	}
+	if err := sc.Chmod(p, os.FileMode(mode)); err != nil {
+		return mapErr("chmod", err)
+	}
+	return nil
+}
+
 // Home returns the directory the SFTP session starts in, normally the
 // user's home.
 func (s *Service) Home(_ context.Context, serverID string) (string, error) {

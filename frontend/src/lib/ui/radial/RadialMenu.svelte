@@ -7,6 +7,8 @@
     icon: IconName
     /** Shown dimmed and never chosen. */
     disabled?: boolean
+    /** Hover text, including why a dimmed petal cannot be chosen. */
+    title?: string
     /** Choices in the outer ring beyond this petal. */
     children?: { id: string; label: string }[]
   }
@@ -107,6 +109,7 @@
       style={at(mid, (a0 + a1) / 2)}
       role="menuitem"
       aria-disabled={item.disabled}
+      title={item.title}
     >
       <Icon name={item.icon} size={17} />
       <span>{item.label}</span>

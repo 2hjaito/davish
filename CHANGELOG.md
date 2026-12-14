@@ -5,7 +5,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 ## [Unreleased]
 
 ### Thêm
-- **Server chỉ SFTP** (#478): khi thêm hoặc sửa server, chọn **SSH** (đầy đủ như trước) hoặc **Chỉ SFTP**. Server chỉ SFTP vẫn kết nối qua SSH, kiểm tra host key và đăng nhập như thường, rồi chỉ mở subsystem SFTP: Files, gồm tải lên và tải xuống, cùng Editor và trình xem ảnh. Davish không mở shell và không chạy lệnh nào trên server đó, nên dùng được với tài khoản hosting bị giới hạn bằng `ForceCommand internal-sftp`. Terminal và các app khác không được mở. Mở server này là vào Files, và thẻ của nó ghi SFTP. Server lưu từ trước, và server nhập từ app khác, vẫn là SSH đầy đủ.
+- **Server chỉ SFTP** (#478): khi thêm hoặc sửa server, chọn **SSH** (đầy đủ như trước) hoặc **Chỉ SFTP**. Server chỉ SFTP vẫn kết nối qua SSH, kiểm tra host key và đăng nhập như thường, rồi chỉ mở subsystem SFTP: Files, gồm tải lên, tải xuống, đổi tên và xóa (cả thư mục và những gì bên trong, qua SFTP, không dùng `rm`), cùng Editor và trình xem ảnh. Tìm cả cây thư mục, nén và sudo cần shell, nên không dùng được, kèm dòng giải thích. Davish không mở shell và không chạy lệnh nào trên server đó, nên dùng được với tài khoản hosting bị giới hạn bằng `ForceCommand internal-sftp`. Terminal và các app khác không được mở. Mở server này là vào Files, và thẻ của nó ghi SFTP. Server lưu từ trước, và server nhập từ app khác, vẫn là SSH đầy đủ.
 
 ## [1.16.2] - 2026-12-12
 

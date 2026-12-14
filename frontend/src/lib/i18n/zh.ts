@@ -2278,6 +2278,7 @@ const zh = {
     cancel: '取消',
     deleteTitle: (name: string) => `删除“${name}”？`,
     deleteFile: '文件将从服务器上永久删除，没有回收站。',
+    sftpOnlyNeedsShell: '这台服务器仅支持 SFTP。此操作需要 shell，因此不可用。',
     deleteDir: '这个空文件夹将从服务器上永久删除。',
     deleteNonEmpty:
       '这个文件夹不是空的。其中所有文件和子文件夹都将从服务器上永久删除，没有回收站。',

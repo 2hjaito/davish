@@ -2434,6 +2434,8 @@ const de = {
     cancel: 'Abbrechen',
     deleteTitle: (name: string) => `„${name}“ löschen?`,
     deleteFile: 'Die Datei wird endgültig vom Server gelöscht, es gibt keinen Papierkorb.',
+    sftpOnlyNeedsShell:
+      'Dieser Server ist nur SFTP. Dafür braucht es eine Shell, also ist es nicht verfügbar.',
     deleteDir: 'Der leere Ordner wird endgültig vom Server gelöscht.',
     deleteNonEmpty:
       'Dieser Ordner ist nicht leer. Alle Dateien und Unterordner darin werden endgültig vom Server gelöscht, es gibt keinen Papierkorb.',

@@ -3,16 +3,20 @@
 package conn_test
 
 import (
+	"context"
 	"io"
 	"net"
 	"os"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 
 	"golang.org/x/crypto/ssh"
 
 	"davish/internal/apperr"
+	"davish/internal/audit"
+	"davish/internal/fs"
 	"davish/internal/testsshd"
 )
 
@@ -66,6 +70,78 @@ func TestSFTPOnlyAgainstInternalSFTP(t *testing.T) {
 	if _, err := sc.Stat("/home/sftp/keep/ran"); err == nil {
 		t.Fatal("a command created a file on the SFTP-only server")
 	}
+
+	// Delete goes through the SFTP subsystem, the same path Files uses.
+	// A runner that is called means a shell was asked for.
+	files := fs.New(m, forbidRun{t}, testsshd.Quiet())
+	ctx := context.Background()
+	note := "/home/sftp/keep/gone-" + strconv.FormatInt(time.Now().UnixNano(), 36) + ".txt"
+	created, err := sc.Create(note)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := io.WriteString(created, "bye\n"); err != nil {
+		t.Fatal(err)
+	}
+	if err := created.Close(); err != nil {
+		t.Fatal(err)
+	}
+	plan, err := files.PlanRemove(ctx, id, note)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasPrefix(plan.Command, "sftp remove ") || plan.Sudo != "" {
+		t.Fatalf("file plan = %+v", plan)
+	}
+	if err := files.Remove(ctx, id, note, plan.Command); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := sc.Lstat(note); !os.IsNotExist(err) {
+		t.Fatalf("deleted file still there: %v", err)
+	}
+
+	dir := "/home/sftp/keep/box-" + strconv.FormatInt(time.Now().UnixNano(), 36)
+	if err := sc.Mkdir(dir); err != nil {
+		t.Fatal(err)
+	}
+	if err := sc.Mkdir(dir + "/sub"); err != nil {
+		t.Fatal(err)
+	}
+	inner, err := sc.Create(dir + "/sub/a.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := io.WriteString(inner, "a\n"); err != nil {
+		t.Fatal(err)
+	}
+	if err := inner.Close(); err != nil {
+		t.Fatal(err)
+	}
+	plan, err = files.PlanRemove(ctx, id, dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !plan.NonEmpty || !strings.Contains(plan.Command, "sftp remove -r ") {
+		t.Fatalf("directory plan = %+v", plan)
+	}
+	if err := files.Remove(ctx, id, dir, plan.Command); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := sc.Lstat(dir); !os.IsNotExist(err) {
+		t.Fatalf("deleted directory still there: %v", err)
+	}
+	if _, err := sc.Lstat("/home/sftp/keep/stay.txt"); err != nil {
+		t.Fatalf("a file outside the directory was removed: %v", err)
+	}
+}
+
+// forbidRun fails the test if a file operation tries to run a command.
+type forbidRun struct{ t *testing.T }
+
+func (f forbidRun) RunLine(context.Context, string, string, string) (audit.Result, error) {
+	f.t.Helper()
+	f.t.Fatal("an SFTP-only file operation ran a command")
+	return audit.Result{}, nil
 }
 
 func dialTest(t *testing.T) *ssh.Client {

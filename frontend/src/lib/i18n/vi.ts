@@ -2345,6 +2345,7 @@ const vi = {
     cancel: 'Hủy',
     deleteTitle: (name: string) => `Xóa “${name}”?`,
     deleteFile: 'File sẽ bị xóa vĩnh viễn trên server, không có thùng rác.',
+    sftpOnlyNeedsShell: 'Server này chỉ có SFTP. Việc này cần shell, nên không làm được.',
     deleteDir: 'Thư mục trống sẽ bị xóa vĩnh viễn trên server.',
     deleteNonEmpty:
       'Thư mục này còn nội dung. Toàn bộ file và thư mục con sẽ bị xóa vĩnh viễn trên server, không có thùng rác.',

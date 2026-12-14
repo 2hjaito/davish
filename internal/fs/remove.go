@@ -4,7 +4,10 @@ import (
 	"context"
 	"errors"
 	"os"
+	"path"
 	"strings"
+
+	"github.com/pkg/sftp"
 
 	"davish/internal/apperr"
 	"davish/internal/audit"
@@ -56,6 +59,12 @@ func (s *Service) PlanRemove(_ context.Context, serverID, p string) (RemovePlan,
 			plan.NonEmpty = len(children) > 0
 		}
 	}
+	if s.sftpOnly(serverID) {
+		// There is no shell to run rm. The line is what the dialog shows
+		// and what Remove checks; it is carried out with SFTP, not exec.
+		plan.Command = sftpRemoveLine(e.Kind, plan.NonEmpty, p)
+		return plan, nil
+	}
 	cmd := removeCommand(e.Kind, plan.NonEmpty, p)
 	plan.Command = cmd.String()
 	plan.Sudo = shellx.Cmd("sudo", cmd.Args()...).String()
@@ -85,6 +94,9 @@ func (s *Service) Remove(ctx context.Context, serverID, p, command string) error
 		return apperr.New(apperr.FSStale, "path changed since the delete was confirmed")
 	}
 	s.log.Info("remove", "server", serverID, "app", "files", "op", "remove")
+	if s.sftpOnly(serverID) {
+		return s.removeOverSFTP(serverID, plan)
+	}
 	err = s.shell(ctx, serverID, command)
 	if codeOf(err) == apperr.FSPermissionDenied && s.root != nil {
 		// The same confirmed command again, as root (ADR 0018).
@@ -119,4 +131,75 @@ func exitError(res audit.Result) error {
 		return apperr.New(apperr.NotFound, "no such file or directory")
 	}
 	return apperr.New(apperr.Internal, "command failed")
+}
+
+// sftpRemoveLine is what the delete dialog shows for an SFTP-only server.
+// It is not a shell command: Remove carries it out with the SFTP subsystem.
+func sftpRemoveLine(kind string, nonEmpty bool, p string) string {
+	q := shellx.Quote(p)
+	switch {
+	case kind != KindDir:
+		return "sftp remove " + q
+	case nonEmpty:
+		return "sftp remove -r " + q
+	}
+	return "sftp rmdir " + q
+}
+
+// removeOverSFTP deletes plan.Path without a shell. A directory is removed
+// only after its contents, and a link is removed as a name: what it points
+// at is left in place.
+func (s *Service) removeOverSFTP(serverID string, plan RemovePlan) error {
+	sc, err := s.conns.SFTP(serverID)
+	if err != nil {
+		return err
+	}
+	if plan.Kind != KindDir {
+		if err := sc.Remove(plan.Path); err != nil {
+			return mapErr("remove", err)
+		}
+		return nil
+	}
+	if !plan.NonEmpty {
+		if err := sc.RemoveDirectory(plan.Path); err != nil {
+			return mapErr("remove", err)
+		}
+		return nil
+	}
+	return removeTree(sc, plan.Path)
+}
+
+// removeTree deletes dir and everything in it. Links are not followed.
+func removeTree(sc *sftp.Client, dir string) error {
+	return removeTreeAt(sc, dir, 0)
+}
+
+func removeTreeAt(sc *sftp.Client, dir string, depth int) error {
+	if depth > 256 {
+		return apperr.New(apperr.InvalidInput, "directory is too deep to delete")
+	}
+	infos, err := sc.ReadDir(dir)
+	if err != nil {
+		return mapErr("remove", err)
+	}
+	for _, fi := range infos {
+		name := fi.Name()
+		if name == "." || name == ".." {
+			continue
+		}
+		child := path.Join(dir, name)
+		if fi.IsDir() && fi.Mode()&os.ModeSymlink == 0 {
+			if err := removeTreeAt(sc, child, depth+1); err != nil {
+				return err
+			}
+			continue
+		}
+		if err := sc.Remove(child); err != nil {
+			return mapErr("remove", err)
+		}
+	}
+	if err := sc.RemoveDirectory(dir); err != nil {
+		return mapErr("remove", err)
+	}
+	return nil
 }

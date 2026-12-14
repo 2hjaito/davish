@@ -2430,6 +2430,8 @@ const fr = {
     deleteTitle: (name: string) => `Supprimer « ${name} »\u00a0?`,
     deleteFile:
       'Le fichier sera supprimé définitivement du serveur\u00a0; il n’y a pas de corbeille.',
+    sftpOnlyNeedsShell:
+      'Ce serveur est en SFTP seul. Cela demande un shell, donc ce n’est pas disponible.',
     deleteDir: 'Le dossier vide sera supprimé définitivement du serveur.',
     deleteNonEmpty:
       'Ce dossier n’est pas vide. Tous ses fichiers et sous-dossiers seront supprimés définitivement du serveur\u00a0; il n’y a pas de corbeille.',

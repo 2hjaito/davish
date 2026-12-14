@@ -4,6 +4,7 @@ import (
 	"context"
 	"path"
 
+	"davish/internal/apperr"
 	"davish/internal/shellx"
 )
 
@@ -32,11 +33,32 @@ func (s *Service) Access(ctx context.Context, serverID, p string) (Access, error
 	if err := CheckPath(p); err != nil {
 		return Access{}, err
 	}
+	if s.sftpOnly(serverID) {
+		return s.accessOverSFTP(serverID, p)
+	}
 	ok, err := s.writable(ctx, serverID, p)
 	if err != nil {
 		return Access{}, err
 	}
 	return Access{Writable: ok, SudoEdit: shellx.Cmd("sudoedit", "--", p).String()}, nil
+}
+
+// accessOverSFTP decides from the mode bits, without a shell. SFTP does not
+// say whether this login is the owner, so a write bit means the editor may
+// try; a save that the server refuses still fails then. There is no sudo.
+func (s *Service) accessOverSFTP(serverID, p string) (Access, error) {
+	sc, err := s.conns.SFTP(serverID)
+	if err != nil {
+		return Access{}, err
+	}
+	fi, err := sc.Lstat(p)
+	if err != nil {
+		return Access{}, mapErr("access", err)
+	}
+	if fi.IsDir() {
+		return Access{}, apperr.New(apperr.InvalidInput, "path is a directory")
+	}
+	return Access{Writable: fi.Mode().Perm()&0o222 != 0}, nil
 }
 
 func (s *Service) writable(ctx context.Context, serverID, p string) (bool, error) {

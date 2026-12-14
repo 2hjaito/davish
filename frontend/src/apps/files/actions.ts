@@ -67,23 +67,12 @@ export function blankMenu(): (MenuId | null)[] {
   return ['newFile', 'newFolder', null, 'terminal', 'desktop', 'copyPath', null, 'refresh']
 }
 
-/** Actions that run a command. An SFTP-only server does not offer them. */
+/** Actions that run a command. An SFTP-only server shows them disabled. */
 const NEEDS_SHELL = new Set<MenuId>(['terminal', 'compress', 'sudoOpen', 'database'])
 
-/**
- * Drops shell actions, and the dividers that would be left doubled or at
- * an end, when the server has no shell.
- */
-export function forConnection<T extends MenuId | null>(items: readonly T[], shell: boolean): T[] {
-  if (shell) return [...items]
-  const out: T[] = []
-  for (const id of items) {
-    if (id !== null && NEEDS_SHELL.has(id as MenuId)) continue
-    if (id === null && (out.length === 0 || out[out.length - 1] === null)) continue
-    out.push(id)
-  }
-  while (out.length > 0 && out[out.length - 1] === null) out.pop()
-  return out
+/** Whether this menu entry needs a shell, so an SFTP-only server cannot run it. */
+export function needsShell(id: MenuId): boolean {
+  return NEEDS_SHELL.has(id)
 }
 
 export const FORMATS: { id: ArchiveFormat; label: string }[] = [

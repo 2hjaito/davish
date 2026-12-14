@@ -4,6 +4,8 @@
     run: () => void
     disabled?: boolean
     danger?: boolean
+    /** Shown on hover. A disabled item still needs it, so the reason is readable. */
+    title?: string
     /** The shortcut, shown in a column on the right (Ctrl+Shift+P). */
     keys?: string
   }
@@ -75,9 +77,11 @@
     {#if a === null}
       <div class="divider"></div>
     {:else}
-      <button role="menuitem" class:danger={a.danger} disabled={a.disabled} onclick={() => run(a)}
-        >{a.label}{#if a.keys}<kbd>{a.keys}</kbd>{/if}</button
-      >
+      <span class="tip" title={a.title}>
+        <button role="menuitem" class:danger={a.danger} disabled={a.disabled} onclick={() => run(a)}
+          >{a.label}{#if a.keys}<kbd>{a.keys}</kbd>{/if}</button
+        >
+      </span>
     {/if}
   {/each}
 </div>
@@ -117,7 +121,13 @@
     opacity: 0.6;
   }
 
+  /* The button fills the row; pointer-events let the span show the tooltip. */
+  .tip {
+    display: block;
+  }
+
   .action-menu button:disabled {
+    pointer-events: none;
     color: var(--fg-subtle);
   }
 

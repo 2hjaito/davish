@@ -2360,6 +2360,7 @@ const en = {
     cancel: 'Cancel',
     deleteTitle: (name: string) => `Delete “${name}”?`,
     deleteFile: 'The file will be deleted from the server for good; there is no trash.',
+    sftpOnlyNeedsShell: 'This server is SFTP only. This needs a shell, so it is not available.',
     deleteDir: 'The empty folder will be deleted from the server for good.',
     deleteNonEmpty:
       'This folder is not empty. All its files and subfolders will be deleted from the server for good; there is no trash.',
