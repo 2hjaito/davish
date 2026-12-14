@@ -155,3 +155,52 @@ func TestPlanRestoreMongo(t *testing.T) {
 		t.Fatalf("the dry run changed orders: %s documents", count)
 	}
 }
+
+// On the real PostgreSQL, a pg_dump-style file: a table the database has
+// stops the restore (it is created again without a drop), a new one is
+// added, the rest is kept. The dump sits in root's folder, as one made as
+// root does, so the plan reads it as root.
+func TestPlanRestorePostgres(t *testing.T) {
+	ctx := context.Background()
+	m, id := testsshd.ConnectAs(t, testsshd.Sudoer)
+	if out := testsshd.Run(t, m, id, "for i in $(seq 1 60); do (echo > /dev/tcp/127.0.0.1/5432) 2>/dev/null && { echo up; exit 0; }; sleep 1; done; echo down"); out != "up" {
+		t.Fatal("PostgreSQL is not listening")
+	}
+	run := audit.NewRunner(m, audit.New(discard{}))
+	k := sudo.New(run)
+	if err := k.SetPassword(ctx, id, []byte(testsshd.SudoPassword)); err != nil {
+		t.Fatal(err)
+	}
+	s := database.New(run)
+	s.UseRoot(k)
+	dump := "/root/davish-plan-pg.sql"
+	write := "printf '%s\\n' 'CREATE TABLE public.orders (' '    id integer' ');' 'CREATE TABLE public.fresh (' ');' > " + dump + " && chmod 600 " + dump
+	if _, err := k.Run(ctx, id, "test", "sh -c "+shellQuote(write), nil); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _, _ = k.Run(ctx, id, "test", "rm -f "+dump, nil) })
+
+	p, err := s.PlanRestore(ctx, id, database.Postgres, "shop", dump)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Join(p.Clash, ",") != "public.orders" || strings.Join(p.Added, ",") != "public.fresh" || len(p.Replaced) != 0 {
+		t.Fatalf("plan = %+v", p)
+	}
+	for _, want := range []string{"public.cheap", "app.Mixed Case"} {
+		if !slicesContains(p.Kept, want) {
+			t.Errorf("kept %v lacks %s", p.Kept, want)
+		}
+	}
+}
+
+func shellQuote(s string) string { return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'" }
+
+func slicesContains(list []string, s string) bool {
+	for _, x := range list {
+		if x == s {
+			return true
+		}
+	}
+	return false
+}

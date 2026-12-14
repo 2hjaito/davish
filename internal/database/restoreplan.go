@@ -73,10 +73,16 @@ func (s *Service) PlanRestore(ctx context.Context, serverID, kind, db, file stri
 
 // dumpTablesLine prints the lines of file that create or drop a table.
 func dumpTablesLine(file string) string {
+	// The pipeline's status is grep's, so a file that cannot be read would
+	// look like a dump with no table: check it first, with a status above
+	// grep's 0 and 1 (and test it is whole, as the restore does).
+	check := shellx.Cmd("test", "-r", file).String() + " || exit 3; "
 	read := shellx.Cmd("cat", "--", file).String()
 	if strings.HasSuffix(file, ".gz") {
+		check += shellx.Cmd("gzip", "-t", "--", file).String() + " 2>/dev/null || exit 4; "
 		read = shellx.Cmd("gzip", "-dc", "--", file).String()
 	}
+	read = check + read
 	// mysqldump writes a view's DROP inside a /*!50001 … */ comment, so
 	// those lines are matched anywhere, the others at the start.
 	return read + " | " + shellx.Cmd("grep", "-a", "-E", "^(DROP TABLE IF EXISTS|CREATE TABLE|CREATE VIEW) |DROP VIEW IF EXISTS ").String()
