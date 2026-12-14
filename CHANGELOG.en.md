@@ -4,6 +4,9 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Added
+- **Saved logins** (#279, ADR 0045): tick **Keep this login for other servers** in the server form and its user, login method, key path and password or passphrase are kept; the next time, pick it under **Saved login** and they are filled in, the password or passphrase copied to that server when you save. Secrets stay in the system keychain, sealed by the app lock like the servers' passwords. A server keeps its own copy, so changing or removing a saved login (Settings → Security → Saved logins) changes no server.
+
 ## [1.16.2] - 2026-12-12
 
 ### Security

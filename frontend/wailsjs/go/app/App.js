@@ -54,6 +54,10 @@ export function Connect(arg1) {
   return window['go']['app']['App']['Connect'](arg1);
 }
 
+export function Credentials() {
+  return window['go']['app']['App']['Credentials']();
+}
+
 export function CronApply(arg1, arg2, arg3) {
   return window['go']['app']['App']['CronApply'](arg1, arg2, arg3);
 }
@@ -136,6 +140,10 @@ export function DatabaseSQLiteRestoreLine(arg1, arg2) {
 
 export function DatabaseSQLiteRows(arg1, arg2, arg3, arg4, arg5) {
   return window['go']['app']['App']['DatabaseSQLiteRows'](arg1, arg2, arg3, arg4, arg5);
+}
+
+export function DeleteCredential(arg1) {
+  return window['go']['app']['App']['DeleteCredential'](arg1);
 }
 
 export function DeleteServer(arg1) {
@@ -848,6 +856,10 @@ export function ReplaceHostKey(arg1, arg2, arg3) {
 
 export function SSHConfigHosts() {
   return window['go']['app']['App']['SSHConfigHosts']();
+}
+
+export function SaveCredential(arg1, arg2) {
+  return window['go']['app']['App']['SaveCredential'](arg1, arg2);
 }
 
 export function SaveServer(arg1) {

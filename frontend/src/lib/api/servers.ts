@@ -50,6 +50,8 @@ export interface ServerDraft {
   controlPath: string
   password: string
   passphrase: string
+  /** The saved login picked in the form (ADR 0045); its secret is copied on save. */
+  credentialID?: string
 }
 
 function info(v: app.ServerView): ServerInfo {
