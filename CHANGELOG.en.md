@@ -4,6 +4,9 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Added
+- **Security: every fail2ban jail** (#325): besides `sshd`, the fail2ban tile lists each jail (nginx, recidive…) with the addresses it bans, and any of them can be unbanned. As before, the exact `fail2ban-client set <jail> unbanip <address>` command is shown before it runs.
+
 ## [1.16.2] - 2026-12-12
 
 ### Security

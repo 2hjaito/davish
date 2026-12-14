@@ -293,6 +293,7 @@ const ko = {
     needsRoot: '상태를 보려면 root 권한이 필요합니다.',
     active: '켜짐',
     inactive: '꺼짐',
+    jailBanned: (n: number) => `${n}개 차단됨`,
     jailActive: (n: number) => `sshd jail 실행 중, IP ${n}개 차단됨`,
     firewallHint:
       'sudo에 비밀번호가 필요 없으면 차단, 차단 해제, ban, unban은 명령을 확인하는 즉시 실행됩니다. 필요하면 비밀번호를 입력할 수 있도록 터미널에 명령을 입력합니다. ufw 켜기와 비밀번호 로그인 끄기는 항상 터미널에서 진행합니다.',
@@ -346,6 +347,8 @@ const ko = {
         ban: (ip: string) => `${ip} 주소를 ban할까요?`,
         unban: (ip: string) => `${ip} 주소를 unban할까요?`,
       },
+      unbanJail: (jail: string) =>
+        `fail2ban이 ${jail} jail에서 이 주소의 차단을 해제합니다. Davish가 실행할 명령:`,
       body: {
         block:
           'ufw가 이 주소의 모든 연결을 거부하며, 규칙은 맨 앞에 추가됩니다. Davish가 실행할 명령:',

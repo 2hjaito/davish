@@ -7,7 +7,9 @@ import {
   securityPasswordPlan,
   securityPasswordStatus,
   securityPlan,
+  securityPlanUnban,
   securityReport,
+  securityUnban,
   type HourCount,
   type PasswordPlan,
   type PasswordStatus,
@@ -108,6 +110,10 @@ const demo: SecurityReport = {
     active: true,
     lines: [],
     banned: ['45.148.10.92', '193.32.162.77'],
+    jails: [
+      { name: 'sshd', banned: ['45.148.10.92', '193.32.162.77'] },
+      { name: 'nginx-http-auth', banned: ['185.220.101.4'] },
+    ],
   },
   passwordAuth: 'yes',
   passwordOurs: false,
@@ -175,6 +181,8 @@ export const backend = hasRuntime
       report: securityReport,
       plan: securityPlan,
       apply: securityApply,
+      planUnban: securityPlanUnban,
+      unban: securityUnban,
       passwordStatus: securityPasswordStatus,
       passwordPlan: securityPasswordPlan,
       disablePassword: securityDisablePassword,
@@ -186,6 +194,12 @@ export const backend = hasRuntime
       plan: (action: SecurityAction, ip: string, _root: boolean) => demoPlan(action, ip),
       apply: (_serverID: string, action: SecurityAction, ip: string, _command: string) =>
         demoApply(action, ip),
+      planUnban: (jail: string, ip: string, _root: boolean) =>
+        Promise.resolve({
+          command: `sudo -n fail2ban-client set ${jail} unbanip ${ip}`,
+          terminal: `sudo fail2ban-client set ${jail} unbanip ${ip}`,
+        }),
+      unban: (_serverID: string, _jail: string, _ip: string, _command: string) => Promise.resolve(),
       passwordStatus: (_serverID: string) => Promise.resolve(demoPasswordStatus()),
       passwordPlan: (_root: boolean) => Promise.resolve(demoPasswordPlan()),
       disablePassword: (_serverID: string, _command: string) => demoSetPassword(true),

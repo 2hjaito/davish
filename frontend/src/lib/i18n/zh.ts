@@ -279,6 +279,7 @@ const zh = {
     needsRoot: '需要 root 权限才能显示状态。',
     active: '开启',
     inactive: '关闭',
+    jailBanned: (n: number) => `已封禁 ${n} 个`,
     jailActive: (n: number) => `sshd jail 运行中，已封禁 ${n} 个 IP`,
     firewallHint:
       '如果 sudo 不需要密码，拦截、解除拦截、封禁和解封会在你确认命令后立即运行；否则命令会输入到终端，由你输入密码。开启 ufw 和关闭密码登录始终通过终端。',
@@ -330,6 +331,8 @@ const zh = {
         ban: (ip: string) => `封禁 ${ip}？`,
         unban: (ip: string) => `解封 ${ip}？`,
       },
+      unbanJail: (jail: string) =>
+        `fail2ban 将在 ${jail} jail 中解除对此地址的封禁。Davish 将运行：`,
       body: {
         block: 'ufw 将拒绝来自这个地址的所有连接，规则放在最前面。Davish 将运行：',
         unblock: 'ufw 将删除拦截这个地址的规则。Davish 将运行：',

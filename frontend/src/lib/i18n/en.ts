@@ -285,6 +285,7 @@ const en = {
     needsRoot: 'Needs root to show the status.',
     active: 'On',
     inactive: 'Off',
+    jailBanned: (n: number) => `${n} banned`,
     jailActive: (n: number) => `sshd jail running, ${n} ${n === 1 ? 'IP' : 'IPs'} banned`,
     firewallHint:
       'Blocking, unblocking, banning and unbanning run as soon as you confirm the command when sudo needs no password; otherwise the command is typed into Terminal for you to enter the password. Turning on ufw and turning off password login always go through Terminal.',
@@ -338,6 +339,8 @@ const en = {
         ban: (ip: string) => `Ban ${ip}?`,
         unban: (ip: string) => `Unban ${ip}?`,
       },
+      unbanJail: (jail: string) =>
+        `fail2ban will lift the ban on this address in the ${jail} jail. Davish will run:`,
       body: {
         block:
           'ufw will refuse every connection from this address, with the rule placed first. Davish will run:',

@@ -4,6 +4,9 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ## [Unreleased]
 
+### Thêm
+- **Security: mọi jail của fail2ban** (#325): ngoài `sshd`, ô fail2ban liệt kê từng jail (nginx, recidive…) cùng các địa chỉ đang bị ban, và gỡ ban được ở bất kỳ jail nào. Như trước, đúng lệnh `fail2ban-client set <jail> unbanip <địa chỉ>` được hiện trước khi chạy.
+
 ## [1.16.2] - 2026-12-12
 
 ### Bảo mật

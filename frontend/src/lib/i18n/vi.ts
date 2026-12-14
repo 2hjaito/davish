@@ -295,6 +295,7 @@ const vi = {
     needsRoot: 'Cần root để xem trạng thái.',
     active: 'Đang bật',
     inactive: 'Đang tắt',
+    jailBanned: (n: number) => `${n} IP bị ban`,
     jailActive: (n: number) => `Jail sshd đang chạy, ${n} IP bị chặn`,
     firewallHint:
       'Chặn, bỏ chặn, ban và bỏ ban chạy ngay khi bạn xác nhận lệnh, nếu sudo không cần mật khẩu; nếu cần, lệnh được gõ sẵn vào Terminal để bạn tự nhập mật khẩu. Bật ufw và tắt đăng nhập mật khẩu luôn qua Terminal.',
@@ -348,6 +349,8 @@ const vi = {
         ban: (ip: string) => `Ban ${ip}?`,
         unban: (ip: string) => `Bỏ ban ${ip}?`,
       },
+      unbanJail: (jail: string) =>
+        `fail2ban sẽ gỡ ban địa chỉ này trong jail ${jail}. Davish sẽ chạy:`,
       body: {
         block: 'ufw sẽ từ chối mọi kết nối từ địa chỉ này, rule được đặt lên đầu. Davish sẽ chạy:',
         unblock: 'ufw sẽ xóa rule chặn địa chỉ này. Davish sẽ chạy:',

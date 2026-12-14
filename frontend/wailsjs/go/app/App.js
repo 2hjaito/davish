@@ -878,8 +878,16 @@ export function SecurityPlan(arg1, arg2, arg3) {
   return window['go']['app']['App']['SecurityPlan'](arg1, arg2, arg3);
 }
 
+export function SecurityPlanUnban(arg1, arg2, arg3) {
+  return window['go']['app']['App']['SecurityPlanUnban'](arg1, arg2, arg3);
+}
+
 export function SecurityReport(arg1) {
   return window['go']['app']['App']['SecurityReport'](arg1);
+}
+
+export function SecurityUnban(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['SecurityUnban'](arg1, arg2, arg3, arg4);
 }
 
 export function ServerProxyPlan(arg1) {

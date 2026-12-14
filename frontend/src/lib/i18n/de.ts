@@ -300,6 +300,7 @@ const de = {
     needsRoot: 'Braucht root, um den Status anzuzeigen.',
     active: 'An',
     inactive: 'Aus',
+    jailBanned: (n: number) => `${n} gesperrt`,
     jailActive: (n: number) => `sshd-Jail läuft, ${n} ${n === 1 ? 'IP' : 'IPs'} gesperrt`,
     firewallHint:
       'Blockieren, Freigeben, Sperren und Entsperren laufen, sobald du den Befehl bestätigst, wenn sudo kein Passwort braucht; sonst wird der Befehl ins Terminal eingetippt, damit du das Passwort eingibst. Das Einschalten von ufw und das Ausschalten der Passwort-Anmeldung laufen immer über das Terminal.',
@@ -354,6 +355,8 @@ const de = {
         ban: (ip: string) => `${ip} sperren?`,
         unban: (ip: string) => `${ip} entsperren?`,
       },
+      unbanJail: (jail: string) =>
+        `fail2ban hebt die Sperre dieser Adresse im Jail ${jail} auf. Davish führt aus:`,
       body: {
         block:
           'ufw lehnt jede Verbindung von dieser Adresse ab, die Regel steht an erster Stelle. Davish führt aus:',

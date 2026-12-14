@@ -227,7 +227,8 @@
   // An action shows its exact command, then runs once confirmed: with
   // sudo -n when sudo needs no password, in Terminal otherwise (ADR 0016).
   // Several addresses share one dialog that lists every command.
-  type Item = { action: SecurityAction; ip: string }
+  // jail: an unban in a fail2ban jail other than through the row action (#325).
+  type Item = { action: SecurityAction; ip: string; jail?: string }
   type Step = Item & { plan: SecurityPlan }
   let confirm = $state.raw<[Step, ...Step[]] | null>(null)
   let running = $state(false)
@@ -266,7 +267,9 @@
     const root = report?.root ?? false
     const plan = async (x: Item): Promise<Step> => ({
       ...x,
-      plan: await backend.plan(x.action, x.ip, root),
+      plan: x.jail
+        ? await backend.planUnban(x.jail, x.ip, root)
+        : await backend.plan(x.action, x.ip, root),
     })
     try {
       const [head, tail] = await Promise.all([plan(first), Promise.all(more.map(plan))])
@@ -296,7 +299,10 @@
       try {
         // Through sudo with the session's password when sudo asks for one;
         // the prompt shows the command with sudo.
-        const apply = () => backend.apply(win.serverID, x.action, x.ip, x.plan.command)
+        const apply = () =>
+          x.jail
+            ? backend.unban(win.serverID, x.jail, x.ip, x.plan.command)
+            : backend.apply(win.serverID, x.action, x.ip, x.plan.command)
         if (!(await withSudo(win.serverID, x.plan.terminal, apply))) {
           rest = [...rest, ...c.slice(i)]
           break
@@ -821,6 +827,20 @@
             >{s.views.blocked}: {banned.size}</button
           >
         {/if}
+        {#each (r.fail2ban.jails ?? []).filter((j) => j.name !== 'sshd') as j (j.name)}
+          <div class="jail">
+            <span class="mono">{j.name}</span>
+            <small>{s.jailBanned(j.banned.length)}</small>
+          </div>
+          {#each j.banned as ip (ip)}
+            <div class="jail-ip">
+              <span class="mono">{ip}</span>
+              <button class="btn" onclick={() => void ask({ action: 'unban', ip, jail: j.name })}
+                >{s.action.unban}</button
+              >
+            </div>
+          {/each}
+        {/each}
       {/if}
     </section>
   </div>
@@ -916,7 +936,9 @@
     : !canRun
       ? s.confirm.needsPassword
       : confirm.length === 1
-        ? s.confirm.body[confirm[0].action]
+        ? confirm[0].jail
+          ? s.confirm.unbanJail(confirm[0].jail)
+          : s.confirm.body[confirm[0].action]
         : s.confirm.bodyMany}
   action={!confirm
     ? ''
@@ -1364,5 +1386,20 @@
     font-size: var(--text-sm);
     cursor: default;
     margin: 6px 0;
+  }
+
+  .jail,
+  .jail-ip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 6px;
+    font-size: var(--text-sm);
+  }
+
+  .jail-ip {
+    margin-top: 2px;
+    padding-left: 12px;
   }
 </style>
