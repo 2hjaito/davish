@@ -24,7 +24,7 @@ func TestCredentialFillsAServer(t *testing.T) {
 	if c.ID == "" || !s.CredentialHasSecret(c.ID) {
 		t.Fatalf("saved = %+v", c)
 	}
-	data, _ := os.ReadFile(filepath.Join(dir, credentialsFile))
+	data, _ := os.ReadFile(filepath.Join(dir, credentialsFile)) //nolint:gosec // the test's own temp dir
 	if strings.Contains(string(data), "s3cret-pw") {
 		t.Fatal("the password reached credentials.json")
 	}
