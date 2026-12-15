@@ -288,6 +288,7 @@ const ar = {
     needsRoot: 'يتطلب عرض الحالة صلاحيات الجذر.',
     active: 'مفعّل',
     inactive: 'متوقف',
+    jailBanned: (n: number) => `${n} محظورة`,
     jailActive: (n: number) =>
       `مجموعة حظر sshd نشطة. المحظور: ${n} ${n === 1 ? 'عنوان IP' : 'عناوين IP'}`,
     firewallHint:
@@ -343,6 +344,8 @@ const ar = {
         ban: (ip: string) => `هل تريد حظر ${ip}؟`,
         unban: (ip: string) => `هل تريد رفع الحظر عن ${ip}؟`,
       },
+      unbanJail: (jail: string) =>
+        `سيرفع fail2ban حظر هذا العنوان في jail ‏${jail}. سيشغّل Davish:`,
       body: {
         block:
           'سيرفض ufw كل اتصال من هذا العنوان بوضع قاعدة الحظر أولًا. سيشغّل Davish الأمر التالي:',

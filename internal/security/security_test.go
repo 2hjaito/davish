@@ -33,6 +33,7 @@ INSTALLED
 ERROR: You need to be root to run this script
 --f2b--
 INSTALLED
+--jail-- sshd
 Status for the jail: sshd
 |- Filter
 |  |- Currently failed:	1
@@ -211,5 +212,36 @@ func TestReportListsNeverNull(t *testing.T) {
 				t.Errorf("%s: no %s in %s", name, key, b)
 			}
 		}
+	}
+}
+
+// Every jail is read (#325), each with its own banned list; sshd's also
+// fills Banned; a jail whose name is not one Davish would put on a command
+// line is left out, and so is a banned "address" that is not one.
+func TestParseF2BJails(t *testing.T) {
+	f := parseF2B([]string{
+		"INSTALLED",
+		"--jail-- sshd",
+		"Status for the jail: sshd",
+		"   `- Banned IP list:\t203.0.113.9 2001:db8::1",
+		"--jail-- nginx-http-auth",
+		"Status for the jail: nginx-http-auth",
+		"   `- Banned IP list:\t198.51.100.4 not-an-ip",
+		"--jail-- $(rm -rf /)",
+		"   `- Banned IP list:\t192.0.2.1",
+		"--jail-- recidive",
+		"   `- Banned IP list:\t",
+	})
+	if len(f.Jails) != 3 || f.Jails[0].Name != "sshd" || f.Jails[1].Name != "nginx-http-auth" || f.Jails[2].Name != "recidive" {
+		t.Fatalf("jails = %+v", f.Jails)
+	}
+	if len(f.Jails[0].Banned) != 2 || len(f.Banned) != 2 || f.Banned[1] != "2001:db8::1" {
+		t.Errorf("sshd = %+v, banned %v", f.Jails[0], f.Banned)
+	}
+	if len(f.Jails[1].Banned) != 1 || f.Jails[1].Banned[0] != "198.51.100.4" {
+		t.Errorf("nginx = %+v", f.Jails[1])
+	}
+	if len(f.Jails[2].Banned) != 0 {
+		t.Errorf("recidive = %+v", f.Jails[2])
 	}
 }

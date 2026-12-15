@@ -3,6 +3,7 @@ package security
 import (
 	"context"
 	"net/netip"
+	"regexp"
 	"strings"
 
 	"davish/internal/apperr"
@@ -135,6 +136,45 @@ func PlanAction(action, ip string, root bool) (Plan, error) {
 	return p, nil
 }
 
+// jailName is a fail2ban jail as fail2ban-client prints and takes it.
+var jailName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$`)
+
+// ValidJail reports whether name can be a jail Davish names on a command
+// line.
+func ValidJail(name string) bool { return jailName.MatchString(name) }
+
+// PlanUnban gives the command that lifts ip's ban in jail (#325): any jail,
+// not only sshd. Lifting a ban opens nothing that was open before the ban,
+// so it has no lock-out check.
+func PlanUnban(jail, ip string, root bool) (Plan, error) {
+	if !ValidJail(jail) {
+		return Plan{}, apperr.New(apperr.InvalidInput, "not a fail2ban jail")
+	}
+	addr, err := address(ip)
+	if err != nil {
+		return Plan{}, err
+	}
+	line := shellx.Cmd("fail2ban-client", "set", jail, "unbanip", addr).String()
+	p := Plan{Command: "sudo -n " + line, Terminal: "sudo " + line}
+	if root {
+		p.Command = line
+	}
+	return p, nil
+}
+
+// Unban runs command, which must be what PlanUnban gave for jail and ip.
+func (s *Service) Unban(ctx context.Context, serverID, jail, ip, command string) error {
+	asRoot, err := PlanUnban(jail, ip, true)
+	if err != nil {
+		return err
+	}
+	withSudo, _ := PlanUnban(jail, ip, false)
+	if command != asRoot.Command && command != withSudo.Command {
+		return apperr.New(apperr.FSStale, "the command changed since it was confirmed")
+	}
+	return s.runPlanned(ctx, serverID, asRoot, withSudo, command)
+}
+
 // Apply runs command, which must be what PlanAction gave for action on
 // ip. sudo asking for a password is CMD_NEEDS_ROOT: the terminal form
 // is then the way.
@@ -156,7 +196,14 @@ func (s *Service) Apply(ctx context.Context, serverID, action, ip, command strin
 			}
 		}
 	}
+	return s.runPlanned(ctx, serverID, asRoot, withSudo, command)
+}
+
+// runPlanned runs command, one of a plan's two forms, as root: through
+// sudo.Keeper when it is the sudo form and Davish has one.
+func (s *Service) runPlanned(ctx context.Context, serverID string, asRoot, withSudo Plan, command string) error {
 	var res audit.Result
+	var err error
 	if command == withSudo.Command && s.root != nil {
 		// Through sudo.Keeper: without a password when sudo allows, else
 		// with the session's (SUDO_PASSWORD_REQUIRED asks for it). The

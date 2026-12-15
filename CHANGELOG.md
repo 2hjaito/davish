@@ -5,6 +5,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 ## [Unreleased]
 
 ### Thêm
+- **Security: mọi jail của fail2ban** (#325): ngoài `sshd`, ô fail2ban liệt kê từng jail (nginx, recidive…) cùng các địa chỉ đang bị ban, và gỡ ban được ở bất kỳ jail nào. Như trước, đúng lệnh `fail2ban-client set <jail> unbanip <địa chỉ>` được hiện trước khi chạy.
 - **Tự deploy khi push từ GitHub Actions** (ADR 0012): **Khi push…** trong hộp Deploy thêm một khóa giới hạn bằng `restrict` vào `authorized_keys` của user deploy (hiện lệnh trước), đưa năm secret để dán vào repository một lần, và ghi `.github/workflows/deploy.yml`, chỉ dùng `ssh` và kiểm host key mà Davish đã ghim. Private key không bao giờ được ghi ra đĩa. Gỡ thì liệt kê đúng các dòng Davish đã thêm và chỉ gỡ những dòng đó.
 - **Ủng hộ Davish** trong Cài đặt → Về Davish: một nút mở trang GitHub Sponsors bằng trình duyệt, kèm một dòng trong README.
 - **Xuất bảng** ra CSV, JSON, XML hoặc câu lệnh SQL INSERT: Database → một bảng → Xuất… ghi cả bảng, theo thứ tự đang hiện (với SQLite thì theo cả bộ lọc), vào một file trên máy này. Mọi giá trị đều đầy đủ, dữ liệu nhị phân ghi base64 ở chỗ chỉ chứa được chữ; có thể dừng giữa chừng, và tự dừng ở 1.000.000 dòng hoặc 500 MB. Chọn **Lưu vào: Máy này** hoặc **Server**: trên server, file mới chỉ user SSH của bạn đọc được và không bao giờ ghi đè file đã có. Xuất xong, hộp xuất cho biết file nằm ở đâu, với nút Xem file và Hiện trong Finder (trên máy) hoặc Mở trong Editor và Hiện trong Files (trên server).

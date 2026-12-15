@@ -147,7 +147,7 @@ sudo apt install ./Davish-…-linux-amd64.deb
 يتطلب المشروع Go 1.27 أو أحدث، وNode.js LTS و[Wails 2.17](https://wails.io). تتطلب فحوص المشروع golangci-lint v2، وتحتاج اختبارات التكامل إلى Docker. يحتاج البناء على Linux إلى `libgtk-3-dev` و`libwebkit2gtk-4.1-dev` وخيار `-tags webkit2_41`.
 
 ```sh
-go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.0
+go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.2
 wails doctor
 make frontend-install
 wails dev

@@ -143,7 +143,7 @@ sudo apt install ./Davish-…-linux-amd64.deb   # Debian、Ubuntu（先下载 .d
 
 ## 从源码构建
 
-需要：Go 1.27+、Node.js LTS、[Wails](https://wails.io) v2.17（`go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.0`，然后运行 `wails doctor`）、golangci-lint v2，集成测试还需要 Docker。Linux 上另需 `libgtk-3-dev` 和 `libwebkit2gtk-4.1-dev`（构建时加 `-tags webkit2_41`）。
+需要：Go 1.27+、Node.js LTS、[Wails](https://wails.io) v2.17（`go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.2`，然后运行 `wails doctor`）、golangci-lint v2，集成测试还需要 Docker。Linux 上另需 `libgtk-3-dev` 和 `libwebkit2gtk-4.1-dev`（构建时加 `-tags webkit2_41`）。
 
 ```bash
 make frontend-install   # 仅首次

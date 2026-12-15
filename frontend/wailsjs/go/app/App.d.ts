@@ -505,7 +505,11 @@ export function SecurityPasswordStatus(arg1:string):Promise<security.PasswordSta
 
 export function SecurityPlan(arg1:string,arg2:string,arg3:boolean):Promise<security.Plan>;
 
+export function SecurityPlanUnban(arg1:string,arg2:string,arg3:boolean):Promise<security.Plan>;
+
 export function SecurityReport(arg1:string):Promise<security.Report>;
+
+export function SecurityUnban(arg1:string,arg2:string,arg3:string,arg4:string):Promise<void>;
 
 export function ServerProxyPlan(arg1:string):Promise<conn.ProxyPlan>;
 
