@@ -193,8 +193,6 @@ export function FilesAccess(arg1:string,arg2:string):Promise<fs.Access>;
 
 export function FilesCancelSearch(arg1:string):Promise<void>;
 
-export function FilesChmod(arg1:string,arg2:string,arg3:number):Promise<void>;
-
 export function FilesCompress(arg1:string,arg2:string,arg3:string,arg4:string):Promise<fs.CompressPlan>;
 
 export function FilesCreate(arg1:string,arg2:string):Promise<void>;

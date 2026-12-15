@@ -59,14 +59,6 @@ func (a *App) FilesCreate(serverID, path string) error {
 	return a.files.Create(a.change(), serverID, path)
 }
 
-// FilesChmod sets the permission bits of path over SFTP. It does not run chmod.
-func (a *App) FilesChmod(serverID, path string, mode uint32) error {
-	if err := a.lock.Check(); err != nil {
-		return err
-	}
-	return a.files.Chmod(a.ctx, serverID, path, mode)
-}
-
 // FilesRename moves from to to without replacing anything.
 func (a *App) FilesRename(serverID, from, to string) error {
 	if err := a.lock.Check(); err != nil {

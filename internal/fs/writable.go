@@ -51,7 +51,9 @@ func (s *Service) accessOverSFTP(serverID, p string) (Access, error) {
 	if err != nil {
 		return Access{}, err
 	}
-	fi, err := sc.Lstat(p)
+	// Stat, not Lstat: a symlink's own mode is usually 0777, so Lstat would
+	// call every link writable. The editor cares about the file it would save.
+	fi, err := sc.Stat(p)
 	if err != nil {
 		return Access{}, mapErr("access", err)
 	}

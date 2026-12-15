@@ -4163,6 +4163,8 @@ const es = {
     SFTP_UNAVAILABLE:
       'El servidor está conectado pero no inició SFTP, que Davish usa para leer y escribir archivos. Activa SFTP en su servidor SSH (en un NAS QNAP: Control Panel → Network & File Services → Telnet / SSH → Enable SFTP).',
     SFTP_ONLY: 'Solo SFTP: Davish no ejecuta comandos en este servidor.',
+    SFTP_DIR_NONEMPTY:
+      'Solo SFTP: no se puede borrar una carpeta que no está vacía. Borra primero lo que hay dentro.',
     CONN_AGENT_SIGN_TIMEOUT:
       'El agente SSH no firmó el inicio de sesión a tiempo. Si te pide confirmar el uso de la clave (Bitwarden muestra "Confirm SSH key usage"), busca su ventana, apruébalo y vuelve a conectar.',
     CONN_AGENT_SIGN_FAILED:

@@ -4205,6 +4205,8 @@ const de = {
     SFTP_UNAVAILABLE:
       'Der Server ist verbunden, hat aber kein SFTP gestartet, das Davish zum Lesen und Schreiben von Dateien braucht. Schalte SFTP in seinem SSH-Server ein (auf einem QNAP-NAS: Control Panel → Network & File Services → Telnet / SSH → Enable SFTP).',
     SFTP_ONLY: 'Nur SFTP: Davish führt auf diesem Server keine Befehle aus.',
+    SFTP_DIR_NONEMPTY:
+      'Nur SFTP: ein Ordner mit Inhalt kann nicht gelöscht werden. Lösche zuerst den Inhalt.',
     CONN_AGENT_SIGN_TIMEOUT:
       'Der SSH-Agent hat die Anmeldung nicht rechtzeitig signiert. Fragt er, ob der Schlüssel verwendet werden darf (Bitwarden zeigt „Confirm SSH key usage“), such sein Fenster, bestätige und verbinde dich erneut.',
     CONN_AGENT_SIGN_FAILED:

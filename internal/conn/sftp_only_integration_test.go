@@ -100,14 +100,13 @@ func TestSFTPOnlyAgainstInternalSFTP(t *testing.T) {
 		t.Fatalf("deleted file still there: %v", err)
 	}
 
+	// A folder that still has something in it is refused. Walking its names
+	// could follow a link swapped in during the delete.
 	dir := "/home/sftp/keep/box-" + strconv.FormatInt(time.Now().UnixNano(), 36)
 	if err := sc.Mkdir(dir); err != nil {
 		t.Fatal(err)
 	}
-	if err := sc.Mkdir(dir + "/sub"); err != nil {
-		t.Fatal(err)
-	}
-	inner, err := sc.Create(dir + "/sub/a.txt")
+	inner, err := sc.Create(dir + "/a.txt")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -117,17 +116,28 @@ func TestSFTPOnlyAgainstInternalSFTP(t *testing.T) {
 	if err := inner.Close(); err != nil {
 		t.Fatal(err)
 	}
-	plan, err = files.PlanRemove(ctx, id, dir)
+	if _, err = files.PlanRemove(ctx, id, dir); code(err) != apperr.SFTPDirNotEmpty {
+		t.Fatalf("non-empty dir = %v, want SFTP_DIR_NONEMPTY", err)
+	}
+	if _, err := sc.Lstat(dir + "/a.txt"); err != nil {
+		t.Fatalf("refusing the folder removed a file: %v", err)
+	}
+
+	empty := dir + "-empty"
+	if err := sc.Mkdir(empty); err != nil {
+		t.Fatal(err)
+	}
+	plan, err = files.PlanRemove(ctx, id, empty)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !plan.NonEmpty || !strings.Contains(plan.Command, "sftp remove -r ") {
-		t.Fatalf("directory plan = %+v", plan)
+	if plan.NonEmpty || !strings.HasPrefix(plan.Command, "sftp rmdir ") {
+		t.Fatalf("empty directory plan = %+v", plan)
 	}
-	if err := files.Remove(ctx, id, dir, plan.Command); err != nil {
+	if err := files.Remove(ctx, id, empty, plan.Command); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := sc.Lstat(dir); !os.IsNotExist(err) {
+	if _, err := sc.Lstat(empty); !os.IsNotExist(err) {
 		t.Fatalf("deleted directory still there: %v", err)
 	}
 	if _, err := sc.Lstat("/home/sftp/keep/stay.txt"); err != nil {

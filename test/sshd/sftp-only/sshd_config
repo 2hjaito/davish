@@ -1,14 +1,8 @@
-# SFTP only: every session is internal-sftp, so a shell or exec cannot run.
-Port 22
-HostKey /etc/ssh/ssh_host_ed25519_key
+# Drop-in for the SFTP-only test server. No Match block: this file is
+# included at the top of the distribution sshd_config, and a Match here
+# would make the rest of that file conditional.
 PasswordAuthentication no
 KbdInteractiveAuthentication no
 PermitRootLogin no
 AllowUsers sftp
-Subsystem sftp internal-sftp
-
-Match User sftp
-    ForceCommand internal-sftp
-    AllowTcpForwarding no
-    X11Forwarding no
-    PermitTunnel no
+PubkeyAuthentication yes

@@ -6,11 +6,11 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 
 	"github.com/pkg/sftp"
 
+	"davish/internal/apperr"
 	"davish/internal/audit"
 	"davish/internal/shellx"
 )
@@ -35,7 +35,7 @@ func (r *recRun) RunLine(_ context.Context, _, _, line string) (audit.Result, er
 
 func quietLog() *slog.Logger { return slog.New(slog.NewTextHandler(io.Discard, nil)) }
 
-func TestSFTPOnlyRemoveRenameAndChmodDoNotRunACommand(t *testing.T) {
+func TestSFTPOnlyRemoveAndRenameDoNotRunACommand(t *testing.T) {
 	posixOnly(t)
 	sc := localSFTP(t)
 	dir := t.TempDir()
@@ -77,18 +77,28 @@ func TestSFTPOnlyRemoveRenameAndChmodDoNotRunACommand(t *testing.T) {
 		t.Fatalf("file still there: %v", err)
 	}
 
-	plan, err = svc.PlanRemove(ctx, "s", box)
+	if _, err = svc.PlanRemove(ctx, "s", box); codeOf(err) != apperr.SFTPDirNotEmpty {
+		t.Fatalf("non-empty dir = %v, want SFTP_DIR_NONEMPTY", err)
+	}
+	if _, err := os.Lstat(filepath.Join(box, "sub", "a.txt")); err != nil {
+		t.Fatalf("refusing the folder removed something inside it: %v", err)
+	}
+	empty := filepath.Join(dir, "empty")
+	if err := os.Mkdir(empty, 0o750); err != nil {
+		t.Fatal(err)
+	}
+	plan, err = svc.PlanRemove(ctx, "s", empty)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !plan.NonEmpty || !strings.Contains(plan.Command, "sftp remove -r ") {
-		t.Fatalf("dir plan = %+v", plan)
+	if plan.NonEmpty || plan.Command != "sftp rmdir "+shellx.Quote(empty) {
+		t.Fatalf("empty dir plan = %+v", plan)
 	}
-	if err := svc.Remove(ctx, "s", box, plan.Command); err != nil {
+	if err := svc.Remove(ctx, "s", empty, plan.Command); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := os.Lstat(box); !os.IsNotExist(err) {
-		t.Fatalf("directory still there: %v", err)
+	if _, err := os.Lstat(empty); !os.IsNotExist(err) {
+		t.Fatalf("empty directory still there: %v", err)
 	}
 	if _, err := os.Lstat(keep); err != nil {
 		t.Fatalf("a file outside the directory was removed: %v", err)
@@ -108,25 +118,14 @@ func TestSFTPOnlyRemoveRenameAndChmodDoNotRunACommand(t *testing.T) {
 		t.Fatalf("removing a link removed its target: %v", err)
 	}
 
-	modeFile := filepath.Join(dir, "mode.txt")
-	if err := os.WriteFile(modeFile, []byte("m"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	if err := svc.Chmod(ctx, "s", modeFile, 0o400); err != nil {
-		t.Fatal(err)
-	}
-	st, err := os.Lstat(modeFile)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if st.Mode().Perm() != 0o400 {
-		t.Fatalf("mode = %o", st.Mode().Perm())
-	}
 	renamed := filepath.Join(dir, "renamed.txt")
-	if err := svc.Rename(ctx, "s", modeFile, renamed); err != nil {
+	if err := os.WriteFile(renamed+".src", []byte("m"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := os.Lstat(modeFile); !os.IsNotExist(err) {
+	if err := svc.Rename(ctx, "s", renamed+".src", renamed); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Lstat(renamed + ".src"); !os.IsNotExist(err) {
 		t.Fatalf("old name still there: %v", err)
 	}
 	if _, err := os.Lstat(renamed); err != nil {
@@ -134,6 +133,27 @@ func TestSFTPOnlyRemoveRenameAndChmodDoNotRunACommand(t *testing.T) {
 	}
 	if len(run.lines) != 0 {
 		t.Fatalf("SFTP-only file operations ran commands: %v", run.lines)
+	}
+}
+
+func TestAccessOverSFTPUsesTheTargetNotTheLink(t *testing.T) {
+	posixOnly(t)
+	sc := localSFTP(t)
+	dir := t.TempDir()
+	file := filepath.Join(dir, "ro.txt")
+	if err := os.WriteFile(file, []byte("x"), 0o400); err != nil {
+		t.Fatal(err)
+	}
+	link := filepath.Join(dir, "link")
+	if err := os.Symlink(file, link); err != nil {
+		t.Fatal(err)
+	}
+	got, err := New(sftpOnlyConns{sc}, &recRun{}, quietLog()).Access(context.Background(), "s", link)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Writable {
+		t.Fatal("a link to a read-only file looked writable")
 	}
 }
 

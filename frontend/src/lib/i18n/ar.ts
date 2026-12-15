@@ -4060,6 +4060,7 @@ const ar = {
     SFTP_UNAVAILABLE:
       'الخادم متصل لكنه لم يشغّل SFTP، الذي يستخدمه Davish لقراءة الملفات وكتابتها. فعّل SFTP في خادم SSH الخاص به (على جهاز QNAP NAS: Control Panel → Network & File Services → Telnet / SSH → Enable SFTP).',
     SFTP_ONLY: 'SFTP فقط: لا يشغّل Davish أوامر على هذا الخادم.',
+    SFTP_DIR_NONEMPTY: 'SFTP فقط: لا يمكن حذف مجلد غير فارغ. احذف ما بداخله أولاً.',
     CONN_AGENT_SIGN_TIMEOUT:
       'لم يوقّع وكيل SSH طلب تسجيل الدخول في الوقت المحدّد. إذا طلب تأكيد استخدام المفتاح، كما في نافذة Confirm SSH key usage في Bitwarden، فوافق ثم أعد الاتصال.',
     CONN_AGENT_SIGN_FAILED:

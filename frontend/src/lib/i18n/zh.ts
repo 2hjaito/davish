@@ -3920,6 +3920,7 @@ const zh = {
     SFTP_UNAVAILABLE:
       '服务器已连接，但没有启动 SFTP，而 Davish 需要它来读写文件。请在服务器的 SSH 设置中开启 SFTP（QNAP NAS：Control Panel → Network & File Services → Telnet / SSH → Enable SFTP）。',
     SFTP_ONLY: '仅 SFTP：Davish 不会在这台服务器上运行命令。',
+    SFTP_DIR_NONEMPTY: '仅 SFTP：不能删除非空文件夹。请先删除里面的文件。',
     CONN_AGENT_SIGN_TIMEOUT:
       'SSH 代理未能及时为登录签名。如果它请你确认使用密钥（Bitwarden 会显示“Confirm SSH key usage”），请找到它的窗口，批准后再重新连接。',
     CONN_AGENT_SIGN_FAILED:

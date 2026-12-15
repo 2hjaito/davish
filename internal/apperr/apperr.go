@@ -31,6 +31,10 @@ const (
 	// SFTPOnly: the server is saved as SFTP-only, so Davish must not run a
 	// command or hand out a client that could open a shell (#478).
 	SFTPOnly Code = "SFTP_ONLY"
+	// SFTPDirNotEmpty: an SFTP-only server cannot delete a folder that
+	// still has something in it. Walking the names could follow a link
+	// swapped in during the delete.
+	SFTPDirNotEmpty Code = "SFTP_DIR_NONEMPTY"
 	// ConnAgentSignTimeout: the SSH agent did not sign the login in time, for
 	// instance because it waits for the person to confirm the key (#168).
 	ConnAgentSignTimeout Code = "CONN_AGENT_SIGN_TIMEOUT"
