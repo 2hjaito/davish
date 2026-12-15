@@ -139,6 +139,7 @@ const ko = {
   common: {
     resizeSplit: '드래그해서 목록 크기 조절',
     resizeSidebar: '드래그해 사이드바 너비 조절',
+    resizeColumn: (c: string) => `드래그하여 ${c} 너비 조절`,
     cancel: '취소',
     refresh: '새로 고침',
     needsRoot: '이 작업은 서버의 root 권한이 필요합니다.',
@@ -3487,6 +3488,14 @@ const ko = {
     collections: (n: number) => `컬렉션 ${n}개`,
     noDumpsMongo: '~/db-backups에 아직 덤프가 없습니다. .archive.gz 파일의 경로를 입력하세요.',
     find: '찾기',
+    layout: {
+      filter: '테이블 필터',
+      pick: '왼쪽에서 데이터베이스를 선택하세요.',
+      more: '추가 작업',
+      missing: '설치되지 않음',
+      root: 'root 필요',
+      failed: '읽을 수 없음',
+    },
     mongo: {
       needsAuth:
         '이 MongoDB는 인증이 켜져 있습니다. 데이터베이스를 보려면 SSH 로그인이 아닌 MongoDB 사용자로 로그인하세요.',
@@ -3546,7 +3555,6 @@ const ko = {
         `Davish가 이 복원이 어떤 테이블을 바꾸는지 알 수 없었습니다: ${why}`,
     },
     tables: {
-      open: '테이블',
       adminNote: (client: string) =>
         `Davish는 데이터베이스 목록을 읽을 때와 같은 방식으로 읽습니다. 본인 권한으로, 그게 안 되면 ${client}로 읽습니다. 아무것도 바꾸지 않습니다.`,
       none: '테이블이 없습니다.',
@@ -3571,8 +3579,6 @@ const ko = {
       noBackups: '~/db-backups에 아직 백업이 없습니다. 먼저 백업하세요.',
       toTerminal: '터미널에 입력',
       remove: '목록에서 제거',
-      view: '행 보기',
-      back: '뒤로',
       prev: '이전 100행',
       next: '다음 100행',
       range: (a: number, b: number, n: number) =>

@@ -134,6 +134,7 @@ const ar = {
   common: {
     resizeSplit: 'اسحب لتغيير حجم القائمة',
     resizeSidebar: 'اسحب لتغيير عرض الشريط الجانبي',
+    resizeColumn: (c: string) => `اسحب لتغيير عرض ${c}`,
     cancel: 'إلغاء',
     refresh: 'تحديث',
     needsRoot: 'يتطلب هذا الإجراء صلاحيات المستخدم الجذر على الخادم.',
@@ -3491,6 +3492,14 @@ const ar = {
     collections: (n: number) => `${n} ${n === 1 ? 'مجموعة' : 'مجموعات'}`,
     noDumpsMongo: 'لا توجد نسخ في ~/db-backups بعد. اكتب مسار ملف بامتداد .archive.gz.',
     find: 'بحث',
+    layout: {
+      filter: 'تصفية الجداول',
+      pick: 'اختر قاعدة بيانات من القائمة الجانبية.',
+      more: 'إجراءات أخرى',
+      missing: 'غير مثبّت',
+      root: 'يحتاج إلى root',
+      failed: 'تعذّرت القراءة',
+    },
     mongo: {
       needsAuth: 'المصادقة مفعّلة في MongoDB. سجّل الدخول بحساب MongoDB لعرض قواعده.',
       login: 'تسجيل الدخول إلى MongoDB…',
@@ -3548,7 +3557,6 @@ const ar = {
       unknown: (why: string) => `لم يستطع Davish معرفة الجداول التي تغيّرها هذه الاستعادة: ${why}`,
     },
     tables: {
-      open: 'الجداول',
       adminNote: (client: string) =>
         `يقرأ Davish هذه بالطريقة التي يسرد بها قواعد البيانات: بصلاحياتك، أو عبر ${client} عندما لا ينجح غير ذلك. لا يُغيَّر شيء.`,
       none: 'لا توجد جداول.',
@@ -3573,8 +3581,6 @@ const ar = {
       noBackups: 'لا توجد نسخ احتياطية في ~/db-backups بعد. أنشئ نسخة أولًا.',
       toTerminal: 'الكتابة في الطرفية',
       remove: 'إزالة من القائمة',
-      view: 'عرض الصفوف',
-      back: 'رجوع',
       prev: 'الـ100 صف السابقة',
       next: 'الـ100 صف التالية',
       range: (a: number, b: number, n: number) =>
