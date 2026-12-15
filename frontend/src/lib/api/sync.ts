@@ -221,3 +221,31 @@ export const syncRestorePlan = (stamp: string): Promise<LinkAnswer> =>
 /** Puts the backup back on this computer only, if the plan still holds. */
 export const syncRestore = (stamp: string, fingerprint: string): Promise<LinkAnswer> =>
   App.SyncRestore(stamp, fingerprint) as Promise<LinkAnswer>
+
+/** The background engine's state (internal/sync/engine). */
+export type EngineState =
+  'idle' | 'syncing' | 'offline' | 'failing' | 'locked' | 'signed-out' | 'not-linked' | 'stopped'
+
+export interface EngineStatus {
+  state: EngineState
+  /** When a cycle last finished, RFC 3339. */
+  lastSync?: string
+  failures?: number
+}
+
+/** Starts the engine if this computer can sync; after the unlock, never at start. */
+export const syncStart = (): Promise<void> => (hasRuntime ? App.SyncStart() : Promise.resolve())
+
+/** Asks a running engine for a pull now, as on window focus. */
+export const syncWake = (): Promise<void> => (hasRuntime ? App.SyncWake() : Promise.resolve())
+
+/** The engine's state; memory only. */
+export const syncEngineStatus = (): Promise<EngineStatus> =>
+  hasRuntime
+    ? (App.SyncEngineStatus() as Promise<EngineStatus>)
+    : Promise.resolve({ state: 'stopped' })
+
+/** Every change of the engine's state, from the backend. */
+export function onSyncEngine(handler: (s: EngineStatus) => void): () => void {
+  return hasRuntime ? EventsOn('sync:engine', handler) : () => {}
+}

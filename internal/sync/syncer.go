@@ -1,0 +1,122 @@
+package sync
+
+import (
+	"context"
+	"log/slog"
+	stdsync "sync"
+
+	"davish/internal/store"
+	"davish/internal/sync/engine"
+	"davish/internal/sync/link"
+	"davish/internal/sync/records"
+)
+
+// Syncer owns the background engine (S6): it starts it once this computer
+// can sync (the beta is on, an account is signed in, this device holds its
+// keys and the computer is linked) and stops it when that ends. Nothing runs
+// otherwise: no HTTP client, no keychain read beyond the sign-in's, no timer
+// (spec 8.6).
+type Syncer struct {
+	auth     *Auth
+	keys     *Keys
+	dir      string
+	store    *store.Store
+	settings *store.Settings
+	log      *slog.Logger
+	emit     func(engine.Status)
+
+	mu  stdsync.Mutex
+	ctx context.Context
+	eng *engine.Engine
+}
+
+// SyncerConfig wires a Syncer. Emit receives every engine status.
+type SyncerConfig struct {
+	Auth     *Auth
+	Keys     *Keys
+	Dir      string
+	Store    *store.Store
+	Settings *store.Settings
+	Log      *slog.Logger
+	Emit     func(engine.Status)
+}
+
+// NewSyncer returns a Syncer; it does nothing until Start.
+func NewSyncer(cfg SyncerConfig) *Syncer {
+	log := cfg.Log
+	if log == nil {
+		log = slog.New(slog.DiscardHandler)
+	}
+	return &Syncer{auth: cfg.Auth, keys: cfg.Keys, dir: cfg.Dir, store: cfg.Store,
+		settings: cfg.Settings, log: log, emit: cfg.Emit}
+}
+
+// Start remembers ctx for the engine's life and starts it if this computer
+// can sync. Call it after the first window is drawn: it may read the
+// keychain.
+func (s *Syncer) Start(ctx context.Context) {
+	s.mu.Lock()
+	s.ctx = ctx
+	s.mu.Unlock()
+	s.Restart()
+}
+
+// Restart stops a running engine and starts a new one if this computer can
+// sync now: after a link, an unlock or a new sign-in.
+func (s *Syncer) Restart() {
+	s.Stop()
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.ctx == nil {
+		return
+	}
+	user, _, device, err := s.auth.identity()
+	if err != nil {
+		return
+	}
+	if _, ok := s.keys.held(user); !ok {
+		return
+	}
+	ls, err := link.ReadState(s.dir)
+	if err != nil || ls.Step != link.StepLinked || ls.LastAccount != user {
+		return
+	}
+	s.eng = engine.New(engine.Config{
+		Dir: s.dir, Store: s.store, Settings: s.settings, Remote: authRemote{s.auth},
+		Codec:   func() (*records.Codec, error) { return s.keys.codec(user) },
+		Account: user, Device: device, Emit: s.emit, Log: s.log,
+	})
+	s.eng.Start(s.ctx)
+}
+
+// Stop ends the engine, if one runs, and waits for its cycle to end.
+func (s *Syncer) Stop() {
+	s.mu.Lock()
+	eng := s.eng
+	s.eng = nil
+	s.mu.Unlock()
+	if eng != nil {
+		eng.Stop()
+	}
+}
+
+// Wake asks a running engine for a pull now, as when the window gets focus.
+func (s *Syncer) Wake() {
+	s.mu.Lock()
+	eng := s.eng
+	s.mu.Unlock()
+	if eng != nil {
+		eng.Wake()
+	}
+}
+
+// Status is the running engine's status, or stopped.
+func (s *Syncer) Status() engine.Status {
+	s.mu.Lock()
+	eng := s.eng
+	s.mu.Unlock()
+	if eng == nil {
+		return engine.Status{State: engine.StateStopped}
+	}
+	return eng.Status()
+}
