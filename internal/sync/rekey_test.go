@@ -68,7 +68,8 @@ const rekeyStamp = "2026-12-12T08:00:00Z"
 // After a re-key the account is at the next epoch with every record sealed
 // again, deleted ones too; another device follows with its passphrase alone
 // and reads the same items; the old recovery key opens nothing and the new
-// one does; the Secret Key stays.
+// one does; so does the Secret Key, so the old epoch cannot be served to a
+// new computer.
 func TestRekey(t *testing.T) {
 	h := newHarness(t, true)
 	ctx := context.Background()
@@ -97,7 +98,7 @@ func TestRekey(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if kit2.SecretKey != kit.SecretKey || kit2.RecoveryKey == kit.RecoveryKey {
+	if kit2.SecretKey == kit.SecretKey || kit2.RecoveryKey == kit.RecoveryKey {
 		t.Fatalf("kit = %+v, was %+v", kit2, kit)
 	}
 	page := pullAll(t, a)
@@ -112,7 +113,11 @@ func TestRekey(t *testing.T) {
 	if s := keysStatus(t, b); s != KeysRekeyed {
 		t.Fatalf("other device = %s", s)
 	}
-	if err := b.Unlock(ctx, testPassphrase, ""); err != nil {
+	// The Secret Key it keeps is the old one: it needs the new kit's.
+	if err := b.Unlock(ctx, testPassphrase, ""); !errors.Is(err, ErrWrongUnlock) {
+		t.Fatalf("follow with the old Secret Key = %v", err)
+	}
+	if err := b.Unlock(ctx, testPassphrase, kit2.SecretKey); err != nil {
 		t.Fatalf("follow the re-key: %v", err)
 	}
 	codec := codecOf(t, bkr)

@@ -2671,7 +2671,7 @@ const de = {
       lostBothHere:
         'Alles auf diesem Computer bleibt, wie es ist, und ein Computer, der noch entsperrt ist, synchronisiert weiter.',
       rekeyedIntro:
-        'Die Schlüssel des Kontos wurden auf einem anderen Computer geändert. Gib deine Passphrase ein, um auf diesem weiter zu synchronisieren.',
+        'Die Schlüssel des Kontos wurden auf einem anderen Computer geändert. Gib deine Passphrase und den neuen Secret Key aus dem neuen Emergency Kit ein, um hier weiter zu synchronisieren.',
       unlock: 'Entsperren',
       useRecovery: 'Wiederherstellungsschlüssel verwenden',
       usePassphrase: 'Passphrase und Secret Key verwenden',
@@ -2727,11 +2727,11 @@ const de = {
       rekeyAfterRevoke: (name: string) =>
         `„${name}“ ist abgemeldet. Ändere die Schlüssel jetzt, damit er nicht lesen kann, was ab jetzt synchronisiert wird.`,
       rekeyEffect:
-        'Alle Einträge werden mit neuen Schlüsseln neu verschlüsselt. Deine anderen Computer fragen einmal nach der Passphrase. Du bekommst einen neuen Wiederherstellungsschlüssel, der alte funktioniert nicht mehr; der Secret Key bleibt gleich. Ein abgemeldeter Computer behält, was er schon heruntergeladen hat.',
+        'Alle Einträge werden mit neuen Schlüsseln neu verschlüsselt. Du bekommst einen neuen Secret Key und einen neuen Wiederherstellungsschlüssel, die alten funktionieren nicht mehr; deine anderen Computer fragen einmal nach der Passphrase und dem neuen Secret Key. Ein abgemeldeter Computer behält, was er schon heruntergeladen hat.',
       rekeyButton: 'Schlüssel ändern',
       rekeyLater: 'Später',
       rekeyKitIntro:
-        'Wird nur einmal angezeigt. Der Wiederherstellungsschlüssel ist neu: Ersetze dein altes Emergency Kit durch dieses. Der Secret Key hat sich nicht geändert.',
+        'Wird nur einmal angezeigt. Beide Schlüssel sind neu: Ersetze dein altes Emergency Kit durch dieses und verwende diesen Secret Key auf deinen anderen Computern.',
       newTitle: (name: string) => `Ein neuer Computer hat sich angemeldet: ${name}`,
       newBody:
         'Wenn du das nicht warst, melde ihn unter Einstellungen → Konto ab und ändere die Schlüssel des Kontos.',
@@ -3992,6 +3992,10 @@ const de = {
     uninstall: 'Alles entfernen…',
   },
   snippets: {
+    multilineTitle: 'Dieser Befehl hat mehr als eine Zeile',
+    multilineBody:
+      'Eine Shell ohne Bracketed Paste (sh, dash, eine ältere bash) führt jede Zeile aus, sobald sie den Zeilenumbruch liest, diese Zeilen können also laufen, ohne dass du Enter drückst. Das wird eingegeben:',
+    multilineInsert: 'Eingeben',
     search: 'Gespeicherte Befehle durchsuchen',
     add: 'Neuer Befehl',
     empty: 'Noch keine gespeicherten Befehle',

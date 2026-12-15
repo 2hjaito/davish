@@ -2665,7 +2665,7 @@ const fr = {
       lostBothHere:
         'Tout ce qui est sur cet ordinateur reste tel quel, et un ordinateur encore déverrouillé continue de synchroniser.',
       rekeyedIntro:
-        'Les clés du compte ont été changées sur un autre ordinateur. Saisissez votre phrase secrète pour continuer à synchroniser sur celui-ci.',
+        'Les clés du compte ont été changées sur un autre ordinateur. Saisissez votre phrase secrète et la nouvelle Secret Key du nouvel Emergency Kit pour continuer à synchroniser sur celui-ci.',
       unlock: 'Déverrouiller',
       useRecovery: 'Utiliser la clé de récupération',
       usePassphrase: 'Utiliser la phrase secrète et la Secret Key',
@@ -2720,11 +2720,11 @@ const fr = {
       rekeyAfterRevoke: (name: string) =>
         `« ${name} » est déconnecté. Changez les clés maintenant pour qu’il ne puisse pas lire ce qui sera synchronisé désormais.`,
       rekeyEffect:
-        'Chaque enregistrement est chiffré à nouveau avec de nouvelles clés. Vos autres ordinateurs demanderont la phrase secrète une fois. Vous recevez une nouvelle clé de récupération et l’ancienne cesse de fonctionner ; la Secret Key reste la même. Un ordinateur déconnecté garde ce qu’il a déjà téléchargé.',
+        'Chaque enregistrement est chiffré à nouveau avec de nouvelles clés. Vous recevez une nouvelle Secret Key et une nouvelle clé de récupération, et les anciennes cessent de fonctionner ; vos autres ordinateurs demanderont une fois la phrase secrète et la nouvelle Secret Key. Un ordinateur déconnecté garde ce qu’il a déjà téléchargé.',
       rekeyButton: 'Changer les clés',
       rekeyLater: 'Plus tard',
       rekeyKitIntro:
-        'Affiché une seule fois. La clé de récupération est nouvelle : remplacez votre ancien Emergency Kit par celui-ci. La Secret Key n’a pas changé.',
+        'Affiché une seule fois. Les deux clés sont nouvelles : remplacez votre ancien Emergency Kit par celui-ci et utilisez cette Secret Key sur vos autres ordinateurs.',
       newTitle: (name: string) => `Un nouvel ordinateur s’est connecté : ${name}`,
       newBody:
         'Si ce n’était pas vous, déconnectez-le dans Réglages → Compte et changez les clés du compte.',
@@ -3988,6 +3988,10 @@ const fr = {
     uninstall: 'Tout retirer…',
   },
   snippets: {
+    multilineTitle: 'Cette commande fait plus d’une ligne',
+    multilineBody:
+      'Un shell sans bracketed paste (sh, dash, un ancien bash) exécute chaque ligne dès qu’il lit le saut de ligne, donc ces lignes peuvent s’exécuter sans que vous appuyiez sur Entrée. Voici ce qui sera tapé :',
+    multilineInsert: 'La taper',
     search: 'Rechercher des commandes enregistrées',
     add: 'Nouvelle commande',
     empty: 'Aucune commande enregistrée',

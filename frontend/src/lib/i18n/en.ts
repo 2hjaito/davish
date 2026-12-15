@@ -2589,7 +2589,7 @@ const en = {
       lostBothHere:
         'Everything on this computer stays as it is, and a computer that is still unlocked keeps syncing.',
       rekeyedIntro:
-        "The account's keys were changed on another computer. Enter your passphrase to keep syncing on this one.",
+        "The account's keys were changed on another computer. Enter your passphrase and the new Secret Key from the new Emergency Kit to keep syncing here.",
       unlock: 'Unlock',
       useRecovery: 'Use the recovery key',
       usePassphrase: 'Use the passphrase and Secret Key',
@@ -2641,11 +2641,11 @@ const en = {
       rekeyAfterRevoke: (name: string) =>
         `“${name}” is signed out. Change the keys now so that it cannot read what is synced from now on.`,
       rekeyEffect:
-        'Every record is encrypted again with new keys. Your other computers ask for the passphrase once. You get a new recovery key and the old one stops working; the Secret Key stays the same. A signed-out computer keeps what it already downloaded.',
+        'Every record is encrypted again with new keys. You get a new Secret Key and a new recovery key, and the old ones stop working; your other computers ask for the passphrase and the new Secret Key once. A signed-out computer keeps what it already downloaded.',
       rekeyButton: 'Change keys',
       rekeyLater: 'Later',
       rekeyKitIntro:
-        'Shown once. The recovery key is new: replace your old Emergency Kit with this one. The Secret Key has not changed.',
+        'Shown once. Both keys are new: replace your old Emergency Kit with this one, and use this Secret Key on your other computers.',
       newTitle: (name: string) => `A new computer signed in: ${name}`,
       newBody:
         "If it was not you, sign it out in Settings → Account and change the account's keys.",
@@ -3865,6 +3865,10 @@ const en = {
     uninstall: 'Remove everything…',
   },
   snippets: {
+    multilineTitle: 'This command has more than one line',
+    multilineBody:
+      'A shell without bracketed paste (sh, dash, an older bash) runs each line as soon as it reads the line break, so these lines may run without you pressing Enter. This is what will be typed:',
+    multilineInsert: 'Type it',
     search: 'Search saved commands',
     add: 'New command',
     empty: 'No saved commands yet',

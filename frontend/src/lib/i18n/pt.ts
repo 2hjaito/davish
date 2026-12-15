@@ -2641,7 +2641,7 @@ const pt = {
       lostBothHere:
         'Tudo neste computador continua como está, e um computador que ainda esteja desbloqueado continua sincronizando.',
       rekeyedIntro:
-        'As chaves da conta foram alteradas em outro computador. Digite sua frase secreta para continuar sincronizando neste.',
+        'As chaves da conta foram alteradas em outro computador. Digite sua frase secreta e a Secret Key nova do Emergency Kit novo para continuar sincronizando neste.',
       unlock: 'Desbloquear',
       useRecovery: 'Usar a chave de recuperação',
       usePassphrase: 'Usar a frase-senha e a Secret Key',
@@ -2695,11 +2695,11 @@ const pt = {
       rekeyAfterRevoke: (name: string) =>
         `“${name}” foi desconectado. Altere as chaves agora para que ele não consiga ler o que for sincronizado daqui em diante.`,
       rekeyEffect:
-        'Todos os registros são criptografados de novo com chaves novas. Seus outros computadores pedirão a frase secreta uma vez. Você recebe uma chave de recuperação nova e a antiga deixa de funcionar; a Secret Key continua a mesma. Um computador desconectado mantém o que já baixou.',
+        'Todos os registros são criptografados de novo com chaves novas. Você recebe uma Secret Key nova e uma chave de recuperação nova, e as antigas deixam de funcionar; seus outros computadores vão pedir a frase secreta e a Secret Key nova uma vez. Um computador desconectado mantém o que já baixou.',
       rekeyButton: 'Alterar chaves',
       rekeyLater: 'Depois',
       rekeyKitIntro:
-        'Mostrado uma única vez. A chave de recuperação é nova: substitua seu Emergency Kit antigo por este. A Secret Key não mudou.',
+        'Mostrado uma única vez. As duas chaves são novas: substitua seu Emergency Kit antigo por este e use esta Secret Key nos seus outros computadores.',
       newTitle: (name: string) => `Um computador novo entrou na conta: ${name}`,
       newBody:
         'Se não foi você, desconecte-o em Configurações → Conta e altere as chaves da conta.',
@@ -3948,6 +3948,10 @@ const pt = {
     uninstall: 'Remover tudo…',
   },
   snippets: {
+    multilineTitle: 'Este comando tem mais de uma linha',
+    multilineBody:
+      'Um shell sem bracketed paste (sh, dash, um bash antigo) executa cada linha assim que lê a quebra de linha, então estas linhas podem rodar sem você apertar Enter. Isto é o que será digitado:',
+    multilineInsert: 'Digitar',
     search: 'Buscar comandos salvos',
     add: 'Novo comando',
     empty: 'Nenhum comando salvo ainda',

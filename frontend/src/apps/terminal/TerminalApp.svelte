@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Dialog from '../../lib/ui/Dialog.svelte'
   import type { Terminal } from '@xterm/xterm'
   import { untrack } from 'svelte'
 
@@ -39,7 +40,7 @@
   import DeployProgress from './DeployProgress.svelte'
   import { MockShell } from './mockShell'
   import { schemeFor } from './schemes'
-  import { mayType } from './typeInput'
+  import { mayType, multiline as isMultiline } from './typeInput'
   import XTerm from './XTerm.svelte'
 
   let { win }: AppProps = $props()
@@ -420,9 +421,20 @@
     views[activeId]?.focus()
   }
 
+  // A command with a line break is shown before it is typed: a shell without
+  // bracketed paste runs each line as soon as it reads the break, so "typed,
+  // not run" holds for one line only. A saved command can arrive by sync.
+  let multiline = $state.raw<{ text: string; type: () => void } | null>(null)
+
+  function typeChecked(text: string, type: () => void) {
+    if (isMultiline(text)) multiline = { text, type }
+    else type()
+  }
+
   function insert(text: string) {
     palette = null
-    views[activeId]?.type(text)
+    const view = views[activeId]
+    typeChecked(text, () => view?.type(text))
   }
 
   /** Types found in place of word, the short name before the cursor; not run. */
@@ -431,7 +443,7 @@
     const view = views[activeId]
     view?.erase([...word].length)
     if (varsIn(found.command).length > 0) palette = { mode: 'pick', selection: '', fill: found }
-    else view?.type(found.command)
+    else typeChecked(found.command, () => view?.type(found.command))
   }
 
   /** ";dv-log" + Tab with the list closed (Esc): the saved command, typed, not run. */
@@ -688,6 +700,28 @@
       <li class="foot" role="presentation">{t.snippets.suggestHint}</li>
     </ul>
   {/if}
+  {#if multiline}
+    {@const m = multiline}
+    <Dialog open title={t.snippets.multilineTitle} onclose={() => (multiline = null)}>
+      <p class="ml-body">{t.snippets.multilineBody}</p>
+      <pre class="ml-text">{m.text}</pre>
+      {#snippet footer()}
+        <!-- Cancelling is the safe choice, so it has the focus. -->
+        <!-- svelte-ignore a11y_autofocus -->
+        <button type="button" class="btn" autofocus onclick={() => (multiline = null)}
+          >{t.common.cancel}</button
+        >
+        <button
+          type="button"
+          class="btn btn-primary"
+          onclick={() => {
+            multiline = null
+            m.type()
+          }}>{t.snippets.multilineInsert}</button
+        >
+      {/snippet}
+    </Dialog>
+  {/if}
   {#if palette}
     {#await import('./SnippetPalette.svelte') then m}
       {#key palette}
@@ -909,5 +943,23 @@
 
   .lost button:hover {
     filter: brightness(1.08);
+  }
+
+  .ml-body {
+    margin: 0 0 8px;
+    font-size: var(--text-sm);
+  }
+
+  .ml-text {
+    margin: 0;
+    max-height: 240px;
+    overflow: auto;
+    padding: 8px 10px;
+    border-radius: var(--control-radius);
+    background: var(--content-bg);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 </style>

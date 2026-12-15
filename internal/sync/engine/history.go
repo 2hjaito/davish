@@ -79,7 +79,9 @@ func Restore(ctx context.Context, dir string, st *store.Store, set *store.Settin
 		if err != nil {
 			return err
 		}
-		return writeItems(ctx, st, set, map[string]records.Opened{id: o})
+		// The person picked this copy, address included, so a saved
+		// password stays.
+		return writeItems(ctx, st, set, map[string]records.Opened{id: o}, nil)
 	}
 	return ErrNoHistory
 }
