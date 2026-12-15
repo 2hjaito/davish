@@ -12,6 +12,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Database giống Files và Monitor**: thanh bên liệt kê database của từng engine và, dưới database đang chọn, các bảng của nó (có ô lọc), nên mở một bảng chỉ cần một cú bấm, không còn nút Quay lại. Dump, Khôi phục và các thao tác khác nằm trên thanh công cụ và menu ⋯; dữ liệu hiện trong bảng có dòng xen kẽ, cột số thứ tự, kiểu dữ liệu trên header, NULL tách biệt, phân trang ở chân bảng.
 
 ### Sửa
+- **Kéo viền để đổi cỡ cửa sổ không còn tô chọn chữ**: kéo nhanh viền cửa sổ có thể làm chữ của app bên dưới con trỏ bị tô xanh, như bảng trong Database, cho tới lần bấm sau.
 - **Files không còn xóa file đăng nhập SSH bằng quyền root**: mẹo trong app nói thư mục hệ thống và các file cần để đăng nhập không bao giờ bị xóa bằng root, nhưng thư mục `.ssh` của root và của từng user (chứa `authorized_keys`) vẫn xóa được. Giờ xóa chúng qua sudo bị từ chối, như `/etc/ssh` và `/etc/passwd`; bạn vẫn tự xóa được của chính mình bằng quyền của mình, và vẫn sửa `authorized_keys` bằng root trong Editor.
 
 ## [1.16.2] - 2026-12-12
