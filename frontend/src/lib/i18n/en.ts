@@ -2611,6 +2611,9 @@ const en = {
       'Your name and picture stay on this computer and show in Settings and on the lock screen. Nothing is sent anywhere.',
     about: 'About Davish',
     license: 'Open source under the GPL-3.0 license.',
+    support: 'Support Davish',
+    supportHint: 'If Davish helps you, you can support it on GitHub Sponsors.',
+    supportButton: 'Sponsor…',
     lockMoved: isMac
       ? 'The app lock password and Touch ID are under Account.'
       : 'The app lock password is under Account.',

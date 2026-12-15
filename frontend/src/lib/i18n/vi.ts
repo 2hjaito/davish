@@ -2592,6 +2592,9 @@ const vi = {
       'Tên và ảnh chỉ lưu trên máy này, hiện ở Cài đặt và màn hình khóa. Không gửi đi đâu.',
     about: 'Về Davish',
     license: 'Mã nguồn mở, giấy phép GPL-3.0.',
+    support: 'Ủng hộ Davish',
+    supportHint: 'Nếu Davish giúp ích cho bạn, bạn có thể ủng hộ qua GitHub Sponsors.',
+    supportButton: 'Ủng hộ…',
     lockMoved: isMac
       ? 'Mật khẩu khóa app và Touch ID nằm ở Tài khoản.'
       : 'Mật khẩu khóa app nằm ở Tài khoản.',

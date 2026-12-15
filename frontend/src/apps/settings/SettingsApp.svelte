@@ -42,7 +42,7 @@
   import { moveItem } from '../../lib/shell/dockItems'
   import { type StatId } from '../../lib/shell/statIds'
   import { relaunch } from '../../lib/api/update'
-  import { hasRuntime } from '../../lib/api/runtime'
+  import { hasRuntime, openURL } from '../../lib/api/runtime'
   import { sudoForget } from '../../lib/api/sudo'
   import { servers } from '../../lib/stores/servers.svelte'
   import { NAMED_PRESETS, type NamedPreset } from '../../lib/perf'
@@ -57,6 +57,9 @@
   import { type Pane, PANES, paneLabel, searchPanes } from './panes'
   import ThemePreview from './ThemePreview.svelte'
   import type { AppProps } from '../types'
+
+  // GitHub Sponsors, from .github/FUNDING.yml; opened in the system browser.
+  const SPONSOR_URL = 'https://github.com/sponsors/2hjaito'
 
   // The pane's name stands in for the window title, so win is not read.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -764,6 +767,15 @@
           <small>{t.settings.version(__APP_VERSION__)}</small>
           <p>{t.help.aboutBody}</p>
           <small>{t.settings.license}</small>
+        </div>
+
+        <div class="card">
+          <div class="row">
+            {@render head(t.settings.support, t.settings.supportHint)}
+            <button class="btn" onclick={() => openURL(SPONSOR_URL)}
+              >{t.settings.supportButton}</button
+            >
+          </div>
         </div>
 
         <h3>{t.settings.updates}</h3>

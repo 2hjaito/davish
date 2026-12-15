@@ -2611,6 +2611,9 @@ const ko = {
       '이름과 사진은 이 컴퓨터에만 보관하며 설정과 잠금 화면에 표시합니다. 어디에도 보내지 않습니다.',
     about: 'Davish 정보',
     license: 'GPL-3.0 라이선스의 오픈 소스입니다.',
+    support: 'Davish 후원하기',
+    supportHint: 'Davish가 도움이 되었다면 GitHub Sponsors로 후원할 수 있습니다.',
+    supportButton: '후원하기…',
     lockMoved: isMac
       ? '앱 잠금 비밀번호와 Touch ID는 계정에 있습니다.'
       : '앱 잠금 비밀번호는 계정에 있습니다.',

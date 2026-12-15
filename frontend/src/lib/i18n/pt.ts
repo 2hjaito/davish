@@ -2665,6 +2665,9 @@ const pt = {
       'Seu nome e sua foto ficam neste computador e aparecem em Configurações e na tela de bloqueio. Nada é enviado para lugar nenhum.',
     about: 'Sobre o Davish',
     license: 'Código aberto sob a licença GPL-3.0.',
+    support: 'Apoie o Davish',
+    supportHint: 'Se o Davish ajuda você, dá para apoiá-lo pelo GitHub Sponsors.',
+    supportButton: 'Patrocinar…',
     lockMoved: isMac
       ? 'A senha de bloqueio do app e o Touch ID ficam em Conta.'
       : 'A senha de bloqueio do app fica em Conta.',

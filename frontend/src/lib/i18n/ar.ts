@@ -2607,6 +2607,9 @@ const ar = {
     profileHint: 'يُحفظ اسمك وصورتك على هذا الجهاز، ويظهران في الإعدادات وعلى شاشة القفل.',
     about: 'حول Davish',
     license: 'مفتوح المصدر بترخيص GPL-3.0.',
+    support: 'ادعم Davish',
+    supportHint: 'إن كان Davish مفيدًا لك، يمكنك دعمه عبر GitHub Sponsors.',
+    supportButton: 'ادعم…',
     lockMoved: isMac
       ? 'تجد كلمة مرور قفل التطبيق وTouch ID في قسم «الحساب».'
       : 'تجد كلمة مرور قفل التطبيق في قسم «الحساب».',
