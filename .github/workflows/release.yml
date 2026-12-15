@@ -233,54 +233,58 @@ jobs:
             )
           done
 
-  # winget keeps every package in microsoft/winget-pkgs, so a new version is a
-  # pull request there, opened from the token owner's fork. This only updates
-  # a package that exists; the first version goes in through winget-new.yml.
-  winget:
-    needs: release
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - name: Check the token
-        id: token
-        env:
-          # A classic token with public_repo, from the account that owns the
-          # winget-pkgs fork (the repository owner by default).
-          WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
-        run: |
-          if [ -z "$WINGET_TOKEN" ]; then
-            echo "::warning::secret WINGET_TOKEN is missing; winget stays on the previous version"
-            echo "ok=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "ok=true" >> "$GITHUB_OUTPUT"
-          fi
-
-      # Komac (what winget-releaser ran) at a fixed release, checked against
-      # its checksum before the token reaches it. The action fetched
-      # cargo-binstall from a branch and the newest komac on every run.
-      - name: Install komac
-        if: steps.token.outputs.ok == 'true'
-        env:
-          KOMAC_VERSION: 2.17.2
-          KOMAC_SHA256: b03b020eec98acfb0b53e284a6e21815b884be33de6785b97e7a120f0e748966
-        run: |
-          file="komac-$KOMAC_VERSION-x86_64-unknown-linux-gnu.tar.gz"
-          curl -fsSL -o "$RUNNER_TEMP/$file" \
-            "https://github.com/russellbanks/Komac/releases/download/v$KOMAC_VERSION/$file"
-          echo "$KOMAC_SHA256  $RUNNER_TEMP/$file" | sha256sum -c -
-          mkdir -p "$RUNNER_TEMP/komac"
-          tar -xzf "$RUNNER_TEMP/$file" -C "$RUNNER_TEMP/komac" komac
-          echo "$RUNNER_TEMP/komac" >> "$GITHUB_PATH"
-
-      - name: Open the winget-pkgs pull request
-        if: steps.token.outputs.ok == 'true'
-        env:
-          GITHUB_TOKEN: ${{ secrets.WINGET_TOKEN }}
-          REPO: ${{ github.repository }}
-        run: |
-          version="${GITHUB_REF_NAME#v}"
-          komac update Daeviz.Davish \
-            --version "$version" \
-            --urls "https://github.com/$REPO/releases/download/$GITHUB_REF_NAME/Davish-$GITHUB_REF_NAME-windows-amd64-setup.exe" \
-            --release-notes-url "https://github.com/$REPO/releases/tag/$GITHUB_REF_NAME" \
-            --submit
+  # Paused until the first submission (microsoft/winget-pkgs#499661, made by
+  # winget-new.yml) is merged: until Daeviz.Davish exists there, komac update
+  # fails and turns every release run red. Uncomment this job then.
+  #
+  # # winget keeps every package in microsoft/winget-pkgs, so a new version is a
+  # # pull request there, opened from the token owner's fork. This only updates
+  # # a package that exists; the first version goes in through winget-new.yml.
+  # winget:
+  #   needs: release
+  #   runs-on: ubuntu-24.04
+  #   timeout-minutes: 15
+  #   steps:
+  #     - name: Check the token
+  #       id: token
+  #       env:
+  #         # A classic token with public_repo, from the account that owns the
+  #         # winget-pkgs fork (the repository owner by default).
+  #         WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
+  #       run: |
+  #         if [ -z "$WINGET_TOKEN" ]; then
+  #           echo "::warning::secret WINGET_TOKEN is missing; winget stays on the previous version"
+  #           echo "ok=false" >> "$GITHUB_OUTPUT"
+  #         else
+  #           echo "ok=true" >> "$GITHUB_OUTPUT"
+  #         fi
+  #
+  #     # Komac (what winget-releaser ran) at a fixed release, checked against
+  #     # its checksum before the token reaches it. The action fetched
+  #     # cargo-binstall from a branch and the newest komac on every run.
+  #     - name: Install komac
+  #       if: steps.token.outputs.ok == 'true'
+  #       env:
+  #         KOMAC_VERSION: 2.17.2
+  #         KOMAC_SHA256: b03b020eec98acfb0b53e284a6e21815b884be33de6785b97e7a120f0e748966
+  #       run: |
+  #         file="komac-$KOMAC_VERSION-x86_64-unknown-linux-gnu.tar.gz"
+  #         curl -fsSL -o "$RUNNER_TEMP/$file" \
+  #           "https://github.com/russellbanks/Komac/releases/download/v$KOMAC_VERSION/$file"
+  #         echo "$KOMAC_SHA256  $RUNNER_TEMP/$file" | sha256sum -c -
+  #         mkdir -p "$RUNNER_TEMP/komac"
+  #         tar -xzf "$RUNNER_TEMP/$file" -C "$RUNNER_TEMP/komac" komac
+  #         echo "$RUNNER_TEMP/komac" >> "$GITHUB_PATH"
+  #
+  #     - name: Open the winget-pkgs pull request
+  #       if: steps.token.outputs.ok == 'true'
+  #       env:
+  #         GITHUB_TOKEN: ${{ secrets.WINGET_TOKEN }}
+  #         REPO: ${{ github.repository }}
+  #       run: |
+  #         version="${GITHUB_REF_NAME#v}"
+  #         komac update Daeviz.Davish \
+  #           --version "$version" \
+  #           --urls "https://github.com/$REPO/releases/download/$GITHUB_REF_NAME/Davish-$GITHUB_REF_NAME-windows-amd64-setup.exe" \
+  #           --release-notes-url "https://github.com/$REPO/releases/tag/$GITHUB_REF_NAME" \
+  #           --submit

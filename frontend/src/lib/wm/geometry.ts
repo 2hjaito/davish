@@ -45,12 +45,17 @@ export function fitRect(r: Rect, area: Rect): Rect {
   return { x, y, w, h }
 }
 
-/** Keeps the title bar reachable inside the work area. */
-export function clampRect(r: Rect, area: Rect): Rect {
-  const w = Math.min(r.w, area.w)
-  const h = Math.min(r.h, area.h)
-  const x = Math.min(Math.max(r.x, area.x - w + KEEP_VISIBLE), area.x + area.w - KEEP_VISIBLE)
-  const y = Math.min(Math.max(r.y, area.y), area.y + area.h - TITLEBAR_H)
+/**
+ * Keeps the title bar reachable. area is the work area (without the Dock):
+ * the title bar stays below its top. screen is everything under the menu bar:
+ * as on macOS, a window may be moved or stretched under the Dock, which only
+ * floats above it, so size and the bottom limit come from screen.
+ */
+export function clampRect(r: Rect, area: Rect, screen: Rect = area): Rect {
+  const w = Math.min(r.w, screen.w)
+  const h = Math.min(r.h, screen.h)
+  const x = Math.min(Math.max(r.x, screen.x - w + KEEP_VISIBLE), screen.x + screen.w - KEEP_VISIBLE)
+  const y = Math.min(Math.max(r.y, area.y), screen.y + screen.h - TITLEBAR_H)
   return { x, y, w, h }
 }
 

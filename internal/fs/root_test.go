@@ -14,6 +14,8 @@ func TestRootRemoveRefused(t *testing.T) {
 		"/etc/passwd", "/etc/shadow", "/etc/group", "/etc/gshadow", "/etc/fstab",
 		"/etc/sudoers", "/etc/sudoers.d/admins", "/etc/ssh", "/etc/ssh/sshd_config", "/etc/pam.d/sshd",
 		"/etc/../etc/passwd", "/home/alice/../bob",
+		"/root/.ssh", "/root/.ssh/authorized_keys", "/home/alice/.ssh", "/home/alice/.ssh/authorized_keys",
+		"/home/alice/.ssh/keys/id_ed25519", "/home/alice/x/../.ssh/authorized_keys",
 	}
 	for _, p := range refused {
 		if !RootRemoveRefused(p) {
@@ -24,6 +26,7 @@ func TestRootRemoveRefused(t *testing.T) {
 		"/etc/nginx/sites-enabled/shop", "/etc/cron.d/backup", "/var/log/nginx/access.log.1",
 		"/var/www/old-site", "/home/alice/.cache", "/root/old.tar.gz", "/opt/app/releases/1",
 		"/srv/data/tmp", "/tmp/x", "/etc/passwd-", "/etc/sshd_banner",
+		"/root/.sshx", "/home/alice/.ssh-old", "/home/alice/projects/.ssh", "/srv/.ssh/authorized_keys",
 	}
 	for _, p := range allowed {
 		if RootRemoveRefused(p) {
