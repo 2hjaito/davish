@@ -22,7 +22,7 @@
 **العربية** · [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · **[davish.app](https://davish.app)**
 
 <p align="center">
-  <img src="assets/demo.webp" alt="عرض Davish: صور وفيديو من Files في العارض، وموجّه الطرفية مع فرع git، وجدول قاعدة بيانات وتصديره، وDocker، كل ذلك عبر SSH" width="800">
+  <img src="assets/demo.webp" alt="عرض Davish: التنقل بين الخوادم، وحلقة الإجراءات في Files، وصورة وفيديو في العارض، وموجّه الطرفية مع فرع git، وسجل Git، وتصدير جدول قاعدة بيانات إلى الخادم وفتحه في المحرر، وموقع على الخادم في المتصفح، وDocker، وأدوات سطح المكتب، كل ذلك عبر SSH" width="800">
 </p>
 
 </div>
