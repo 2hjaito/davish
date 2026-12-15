@@ -301,6 +301,7 @@ const de = {
     needsRoot: 'Braucht root, um den Status anzuzeigen.',
     active: 'An',
     inactive: 'Aus',
+    jailBanned: (n: number) => `${n} gesperrt`,
     jailActive: (n: number) => `sshd-Jail läuft, ${n} ${n === 1 ? 'IP' : 'IPs'} gesperrt`,
     firewallHint:
       'Blockieren, Freigeben, Sperren und Entsperren laufen, sobald du den Befehl bestätigst, wenn sudo kein Passwort braucht; sonst wird der Befehl ins Terminal eingetippt, damit du das Passwort eingibst. Das Einschalten von ufw und das Ausschalten der Passwort-Anmeldung laufen immer über das Terminal.',
@@ -355,6 +356,8 @@ const de = {
         ban: (ip: string) => `${ip} sperren?`,
         unban: (ip: string) => `${ip} entsperren?`,
       },
+      unbanJail: (jail: string) =>
+        `fail2ban hebt die Sperre dieser Adresse im Jail ${jail} auf. Davish führt aus:`,
       body: {
         block:
           'ufw lehnt jede Verbindung von dieser Adresse ab, die Regel steht an erster Stelle. Davish führt aus:',
@@ -783,6 +786,41 @@ const de = {
     branchCurrent: 'aktuell',
     branchRemote: 'auf dem Remote',
     install: (cmd: string) => `Abhängigkeiten installieren (${cmd})`,
+    actions: {
+      open: 'Bei Push…',
+      openHint: 'Diese Schritte bei jedem Push von GitHub Actions ausführen',
+      title: 'Bei Push deployen',
+      lead: 'GitHub Actions führt bei jedem Push auf den Branch dieselben Schritte auf diesem Server aus, über ssh mit einem Schlüssel, den nur es hat. Davish behält keines der Geheimnisse.',
+      branch: 'Branch',
+      prepare: 'Vorbereiten',
+      again: 'Neuen Schlüssel erstellen',
+      sudo: 'Ein Schritt nutzt sudo: Auf Actions kann niemand das Passwort eingeben. Erlaube dem Deploy-Benutzer sudo ohne Passwort für diesen Befehl, sonst hält das Deployment dort an. Davish ändert sudoers nicht.',
+      keyTitle: 'Schlüssel zum Server hinzufügen',
+      keyBody:
+        'Dieser Befehl fügt der authorized_keys des Deploy-Benutzers eine mit restrict beschränkte Schlüsselzeile hinzu, markiert mit dem Namen des Repositorys:',
+      addKey: 'Schlüssel hinzufügen',
+      keyAdded: 'Schlüssel hinzugefügt',
+      secretsTitle: (repo: string) => `Füge diese Geheimnisse in ${repo} ein`,
+      secretsOnce:
+        'Nur einmal angezeigt: Der private Schlüssel existiert nur hier und, nach dem Einfügen, bei GitHub. Schließt du dieses Fenster, ist er vergessen.',
+      hidden: '(privater Schlüssel, kopieren)',
+      copy: 'Kopieren',
+      copied: 'Kopiert',
+      openSecrets: 'Geheimnisse des Repositorys öffnen',
+      workflowTitle: 'Workflow ins Repository schreiben',
+      replace: 'Die vorhandene Datei ersetzen',
+      write: 'Datei schreiben',
+      written: 'Geschrieben',
+      commitHint: 'Committe und pushe sie aus der Git-App; der nächste Push deployt.',
+      removeTitle: 'Deployment von Actions beenden',
+      listKeys: 'Von Davish hinzugefügte Schlüssel anzeigen',
+      noKeys: 'Kein von Davish hinzugefügter Schlüssel für dieses Repository.',
+      removed: 'Entfernt. GitHub Actions kann sich mit diesem Schlüssel nicht mehr anmelden.',
+      removeBody: (n: number) =>
+        `${n} ${n === 1 ? 'Zeile' : 'Zeilen'} der authorized_keys werden entfernt, genau diese; alle anderen bleiben. GitHub Actions kann damit nicht mehr deployen.`,
+      remove: (_n: number) => `Entfernen`,
+      close: 'Schließen',
+    },
     deploy: {
       open: 'Bereitstellen…',
       title: (repo: string) => `${repo} bereitstellen`,
@@ -3811,6 +3849,8 @@ const de = {
         },
       },
       note: 'Davish liest die ganze Tabelle in der angezeigten Reihenfolge (bei SQLite mit dem Filter), nur lesend, je 1.000 Zeilen, und speichert sie auf diesem Computer. Bei 1.000.000 Zeilen oder 500 MB endet der Export. Zeilen, die sich währenddessen ändern, können fehlen oder doppelt vorkommen.',
+      noteServer:
+        'Davish liest die ganze Tabelle in der angezeigten Reihenfolge (bei SQLite mit dem Filter), nur lesend, je 1.000 Zeilen, und schreibt sie in eine neue Datei auf dem Server. Bei 1.000.000 Zeilen oder 500 MB endet der Export. Zeilen, die sich währenddessen ändern, können fehlen oder doppelt vorkommen.',
       private: 'Die Datei enthält die Daten der Tabelle unverändert und unverschlüsselt.',
       save: 'Exportieren…',
       saveTitle: 'Export speichern',
@@ -3819,6 +3859,25 @@ const de = {
       done: (n: number, path: string) => `${n.toLocaleString()} Zeilen nach ${path} exportiert.`,
       capped: 'Der Export endete am Limit, die Datei enthält nur die ersten Zeilen.',
       canceled: 'Der Export wurde gestoppt; es wurde keine Datei geschrieben.',
+      where: 'Speichern auf',
+      here: 'Diesem Computer',
+      server: 'Dem Server',
+      serverPath: 'Datei auf dem Server',
+      serverPrivate:
+        'Die Datei enthält die Daten der Tabelle unverändert und unverschlüsselt; nur dein SSH-Benutzer kann sie lesen. Davish ersetzt nie eine vorhandene Datei.',
+      savedServer: (n: number, size: string) =>
+        `${n.toLocaleString()} Zeilen (${size}) auf dem Server gespeichert:`,
+      showFiles: 'In Dateien zeigen',
+      openEditor: 'Im Editor öffnen',
+      saveServer: 'Exportieren',
+      finished: 'Export abgeschlossen',
+      saved: (n: number, size: string) =>
+        `${n.toLocaleString()} Zeilen (${size}) auf diesem Computer gespeichert:`,
+      view: 'Datei ansehen',
+      close: 'Schließen',
+      back: 'Zurück',
+      truncated: (size: string) =>
+        `Zu sehen ist der Anfang der Datei; insgesamt ist sie ${size} groß.`,
     },
     mongo: {
       needsAuth:

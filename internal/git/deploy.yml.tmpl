@@ -1,0 +1,47 @@
+# Written by Davish (ADR 0012). Deploys on a push to {{.Branch}}, or by hand
+# from the Actions tab. It reaches the server with ssh only: the host key is
+# checked against DAVISH_KNOWN_HOSTS, never skipped, and no third-party
+# action runs. Secrets to add under Settings → Secrets and variables →
+# Actions: DAVISH_SSH_KEY, DAVISH_SSH_HOST, DAVISH_SSH_PORT,
+# DAVISH_SSH_USER, DAVISH_KNOWN_HOSTS.
+name: Deploy
+
+on:
+  push:
+    branches: [{{.Branch}}]
+  workflow_dispatch:
+
+concurrency:
+  group: davish-deploy
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Deploy over ssh ({{.Count}} steps)
+        env:
+          DAVISH_SSH_KEY: ${{"{{"}} secrets.DAVISH_SSH_KEY {{"}}"}}
+          DAVISH_SSH_HOST: ${{"{{"}} secrets.DAVISH_SSH_HOST {{"}}"}}
+          DAVISH_SSH_PORT: ${{"{{"}} secrets.DAVISH_SSH_PORT {{"}}"}}
+          DAVISH_SSH_USER: ${{"{{"}} secrets.DAVISH_SSH_USER {{"}}"}}
+          DAVISH_KNOWN_HOSTS: ${{"{{"}} secrets.DAVISH_KNOWN_HOSTS {{"}}"}}
+        run: |
+          umask 077
+          key="$RUNNER_TEMP/davish_key"
+          hosts="$RUNNER_TEMP/davish_known_hosts"
+          printf '%s\n' "$DAVISH_SSH_KEY" > "$key"
+          printf '%s\n' "$DAVISH_KNOWN_HOSTS" > "$hosts"
+          trap 'rm -f "$key" "$hosts"' EXIT
+          ssh -i "$key" -p "$DAVISH_SSH_PORT" \
+            -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$hosts" \
+            -o BatchMode=yes \
+            "$DAVISH_SSH_USER@$DAVISH_SSH_HOST" 'sh -se' <<'{{.End}}'
+          {{.Cd}}
+{{- range .Steps}}
+          {{.}}
+{{- end}}
+          {{.End}}

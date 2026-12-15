@@ -297,6 +297,7 @@ const pt = {
     needsRoot: 'Precisa de root para mostrar o status.',
     active: 'Ativado',
     inactive: 'Desativado',
+    jailBanned: (n: number) => `${n} banidos`,
     jailActive: (n: number) =>
       `jail do sshd em execução, ${n} ${n === 1 ? 'IP banido' : 'IPs banidos'}`,
     firewallHint:
@@ -352,6 +353,8 @@ const pt = {
         ban: (ip: string) => `Banir ${ip}?`,
         unban: (ip: string) => `Remover o banimento de ${ip}?`,
       },
+      unbanJail: (jail: string) =>
+        `O fail2ban vai remover o banimento deste endereço no jail ${jail}. O Davish vai executar:`,
       body: {
         block:
           'O ufw vai recusar todas as conexões deste endereço, com a regra colocada em primeiro lugar. O Davish vai executar:',
@@ -776,6 +779,41 @@ const pt = {
     branchCurrent: 'atual',
     branchRemote: 'no remoto',
     install: (cmd: string) => `Instalar dependências (${cmd})`,
+    actions: {
+      open: 'No push…',
+      openHint: 'Rodar estes passos pelo GitHub Actions a cada push',
+      title: 'Implantar no push',
+      lead: 'A cada push na branch, o GitHub Actions roda os mesmos passos neste servidor, por ssh com uma chave que só ele tem. O Davish não guarda nenhum segredo.',
+      branch: 'Branch',
+      prepare: 'Preparar',
+      again: 'Criar uma chave nova',
+      sudo: 'Um passo roda sudo: no Actions ninguém consegue digitar a senha. Permita que o usuário de deploy rode esse comando com sudo sem senha, senão o deploy para ali. O Davish não altera o sudoers.',
+      keyTitle: 'Adicionar a chave ao servidor',
+      keyBody:
+        'Este comando adiciona uma linha de chave limitada com restrict, marcada com o nome do repositório, ao authorized_keys do usuário de deploy:',
+      addKey: 'Adicionar chave',
+      keyAdded: 'Chave adicionada',
+      secretsTitle: (repo: string) => `Cole estes segredos em ${repo}`,
+      secretsOnce:
+        'Mostrados uma única vez: a chave privada só existe aqui e, depois de colada, no GitHub. Fechar esta janela a esquece.',
+      hidden: '(chave privada, copie)',
+      copy: 'Copiar',
+      copied: 'Copiado',
+      openSecrets: 'Abrir os segredos do repositório',
+      workflowTitle: 'Escrever o workflow no repositório',
+      replace: 'Substituir o arquivo existente',
+      write: 'Escrever arquivo',
+      written: 'Escrito',
+      commitHint: 'Faça commit e push pelo app Git; o próximo push implanta.',
+      removeTitle: 'Parar de implantar pelo Actions',
+      listKeys: 'Listar as chaves que o Davish adicionou',
+      noKeys: 'Nenhuma chave adicionada pelo Davish para este repositório.',
+      removed: 'Removida. O GitHub Actions não consegue mais entrar com essa chave.',
+      removeBody: (n: number) =>
+        `${n} ${n === 1 ? 'linha' : 'linhas'} do authorized_keys serão removidas, exatamente estas; as demais ficam. O GitHub Actions não poderá mais implantar com elas.`,
+      remove: (_n: number) => `Remover`,
+      close: 'Fechar',
+    },
     deploy: {
       open: 'Deploy…',
       title: (repo: string) => `Deploy de ${repo}`,
@@ -3769,6 +3807,8 @@ const pt = {
         sql: { label: 'SQL INSERT', hint: 'Comandos que carregam as linhas no mesmo banco.' },
       },
       note: 'O Davish lê a tabela inteira na ordem exibida (com o filtro, no SQLite), somente leitura, 1.000 linhas por vez, e salva neste computador. Para em 1.000.000 de linhas ou 500 MB. Linhas alteradas durante a exportação podem faltar ou se repetir.',
+      noteServer:
+        'O Davish lê a tabela inteira na ordem exibida (com o filtro, no SQLite), somente leitura, 1.000 linhas por vez, e grava em um arquivo novo no servidor. Para em 1.000.000 de linhas ou 500 MB. Linhas alteradas durante a exportação podem faltar ou se repetir.',
       private: 'O arquivo guarda os dados da tabela como estão, sem criptografia.',
       save: 'Exportar…',
       saveTitle: 'Salvar a exportação',
@@ -3777,6 +3817,24 @@ const pt = {
       done: (n: number, path: string) => `${n.toLocaleString()} linhas exportadas para ${path}.`,
       capped: 'Parou no limite, então o arquivo tem só as primeiras linhas.',
       canceled: 'A exportação foi interrompida; nenhum arquivo foi gravado.',
+      where: 'Salvar em',
+      here: 'Este computador',
+      server: 'O servidor',
+      serverPath: 'Arquivo no servidor',
+      serverPrivate:
+        'O arquivo guarda os dados da tabela como estão, sem criptografia, e só o seu usuário SSH pode lê-lo. O Davish nunca substitui um arquivo existente.',
+      savedServer: (n: number, size: string) =>
+        `${n.toLocaleString()} linhas salvas (${size}) no servidor:`,
+      showFiles: 'Mostrar em Arquivos',
+      openEditor: 'Abrir no Editor',
+      saveServer: 'Exportar',
+      finished: 'Exportação concluída',
+      saved: (n: number, size: string) =>
+        `${n.toLocaleString()} linhas salvas (${size}) neste computador:`,
+      view: 'Ver arquivo',
+      close: 'Fechar',
+      back: 'Voltar',
+      truncated: (size: string) => `Mostrando o início do arquivo; ele tem ${size} no total.`,
     },
     mongo: {
       needsAuth:

@@ -296,6 +296,7 @@ const es = {
     needsRoot: 'Necesita root para mostrar el estado.',
     active: 'Activado',
     inactive: 'Desactivado',
+    jailBanned: (n: number) => `${n} baneadas`,
     jailActive: (n: number) =>
       `jaula sshd en marcha, ${n} ${n === 1 ? 'IP bloqueada' : 'IP bloqueadas'}`,
     firewallHint:
@@ -351,6 +352,8 @@ const es = {
         ban: (ip: string) => `¿Vetar ${ip}?`,
         unban: (ip: string) => `¿Levantar el veto a ${ip}?`,
       },
+      unbanJail: (jail: string) =>
+        `fail2ban quitará el baneo de esta dirección en el jail ${jail}. Davish ejecutará:`,
       body: {
         block:
           'ufw rechazará cualquier conexión desde esta dirección, con la regla en primer lugar. Davish ejecutará:',
@@ -774,6 +777,41 @@ const es = {
     branchCurrent: 'actual',
     branchRemote: 'en el remoto',
     install: (cmd: string) => `Instalar dependencias (${cmd})`,
+    actions: {
+      open: 'Al hacer push…',
+      openHint: 'Ejecutar estos pasos desde GitHub Actions en cada push',
+      title: 'Desplegar al hacer push',
+      lead: 'GitHub Actions ejecuta los mismos pasos en este servidor en cada push a la rama, por ssh con una clave que solo tiene él. Davish no guarda ningún secreto.',
+      branch: 'Rama',
+      prepare: 'Preparar',
+      again: 'Crear una clave nueva',
+      sudo: 'Un paso ejecuta sudo: en Actions nadie puede escribir su contraseña. Da al usuario de despliegue sudo sin contraseña para ese comando, o el despliegue se detendrá ahí. Davish no cambia sudoers.',
+      keyTitle: 'Añadir la clave al servidor',
+      keyBody:
+        'Este comando añade una línea de clave limitada con restrict, marcada con el nombre del repositorio, al authorized_keys del usuario de despliegue:',
+      addKey: 'Añadir clave',
+      keyAdded: 'Clave añadida',
+      secretsTitle: (repo: string) => `Pega estos secretos en ${repo}`,
+      secretsOnce:
+        'Se muestran una vez: la clave privada solo existe aquí y en GitHub cuando la pegues. Al cerrar esta ventana se olvida.',
+      hidden: '(clave privada, cópiala)',
+      copy: 'Copiar',
+      copied: 'Copiado',
+      openSecrets: 'Abrir los secretos del repositorio',
+      workflowTitle: 'Escribir el workflow en el repositorio',
+      replace: 'Reemplazar el archivo que hay',
+      write: 'Escribir archivo',
+      written: 'Escrito',
+      commitHint: 'Haz commit y push desde la app Git; el próximo push despliega.',
+      removeTitle: 'Dejar de desplegar desde Actions',
+      listKeys: 'Listar las claves que añadió Davish',
+      noKeys: 'No hay claves que Davish añadiera para este repositorio.',
+      removed: 'Quitada. GitHub Actions ya no puede entrar con esa clave.',
+      removeBody: (n: number) =>
+        `Se quitarán ${n} ${n === 1 ? 'línea' : 'líneas'} de authorized_keys, exactamente estas; el resto se queda. GitHub Actions ya no podrá desplegar con ellas.`,
+      remove: (_n: number) => `Quitar`,
+      close: 'Cerrar',
+    },
     deploy: {
       open: 'Desplegar…',
       title: (repo: string) => `Desplegar ${repo}`,
@@ -3772,6 +3810,8 @@ const es = {
         sql: { label: 'SQL INSERT', hint: 'Sentencias que cargan las filas en el mismo motor.' },
       },
       note: 'Davish lee la tabla entera en el orden mostrado (con el filtro, en SQLite), solo lectura, de 1.000 en 1.000 filas, y la guarda en este equipo. Se detiene en 1.000.000 de filas o 500 MB. Las filas que cambien mientras tanto pueden faltar o repetirse.',
+      noteServer:
+        'Davish lee la tabla entera en el orden mostrado (con el filtro, en SQLite), solo lectura, de 1.000 en 1.000 filas, y la escribe en un archivo nuevo en el servidor. Se detiene en 1.000.000 de filas o 500 MB. Las filas que cambien mientras tanto pueden faltar o repetirse.',
       private: 'El archivo guarda los datos de la tabla tal cual, sin cifrar.',
       save: 'Exportar…',
       saveTitle: 'Guardar la exportación',
@@ -3780,6 +3820,24 @@ const es = {
       done: (n: number, path: string) => `Se exportaron ${n.toLocaleString()} filas a ${path}.`,
       capped: 'Se detuvo en el límite, así que el archivo solo tiene las primeras filas.',
       canceled: 'La exportación se detuvo; no se escribió ningún archivo.',
+      where: 'Guardar en',
+      here: 'Este equipo',
+      server: 'El servidor',
+      serverPath: 'Archivo en el servidor',
+      serverPrivate:
+        'El archivo contiene los datos de la tabla tal cual, sin cifrar, y solo tu usuario SSH puede leerlo. Davish nunca reemplaza un archivo que ya existe.',
+      savedServer: (n: number, size: string) =>
+        `${n.toLocaleString()} filas guardadas (${size}) en el servidor:`,
+      showFiles: 'Mostrar en Archivos',
+      openEditor: 'Abrir en el Editor',
+      saveServer: 'Exportar',
+      finished: 'Exportación terminada',
+      saved: (n: number, size: string) =>
+        `${n.toLocaleString()} filas guardadas (${size}) en este equipo:`,
+      view: 'Ver archivo',
+      close: 'Cerrar',
+      back: 'Atrás',
+      truncated: (size: string) => `Se muestra el inicio del archivo; en total ocupa ${size}.`,
     },
     mongo: {
       needsAuth:

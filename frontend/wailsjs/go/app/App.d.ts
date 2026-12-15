@@ -89,6 +89,12 @@ export function DatabaseExport(arg1:string,arg2:database.ExportRequest,arg3:stri
 
 export function DatabaseExportCancel():Promise<void>;
 
+export function DatabaseExportPreview(arg1:string):Promise<database.ExportPreview>;
+
+export function DatabaseExportReveal(arg1:string):Promise<void>;
+
+export function DatabaseExportServer(arg1:string,arg2:database.ExportRequest,arg3:string):Promise<database.ExportResult>;
+
 export function DatabaseFind(arg1:string):Promise<database.Found>;
 
 export function DatabaseList(arg1:string):Promise<Array<database.Engine>>;
@@ -262,6 +268,16 @@ export function FleetPlanUpdate(arg1:Array<string>):Promise<fleet.Update>;
 export function FleetStart(arg1:Array<fleet.Item>,arg2:number,arg3:number):Promise<app.FleetRun>;
 
 export function FleetStop(arg1:string):Promise<void>;
+
+export function GitActionsAddKey(arg1:string,arg2:string):Promise<void>;
+
+export function GitActionsKeys(arg1:string,arg2:string):Promise<Array<string>>;
+
+export function GitActionsPlan(arg1:string,arg2:string,arg3:string,arg4:Array<git.Step>):Promise<git.ActionsPlan>;
+
+export function GitActionsRemoveKeys(arg1:string,arg2:string,arg3:Array<string>):Promise<void>;
+
+export function GitActionsWriteWorkflow(arg1:string,arg2:string,arg3:string,arg4:boolean):Promise<void>;
 
 export function GitBranches(arg1:string,arg2:string):Promise<Array<git.Branch>>;
 
@@ -489,7 +505,11 @@ export function SecurityPasswordStatus(arg1:string):Promise<security.PasswordSta
 
 export function SecurityPlan(arg1:string,arg2:string,arg3:boolean):Promise<security.Plan>;
 
+export function SecurityPlanUnban(arg1:string,arg2:string,arg3:boolean):Promise<security.Plan>;
+
 export function SecurityReport(arg1:string):Promise<security.Report>;
+
+export function SecurityUnban(arg1:string,arg2:string,arg3:string,arg4:string):Promise<void>;
 
 export function ServerProxyPlan(arg1:string):Promise<conn.ProxyPlan>;
 

@@ -742,6 +742,56 @@ func (s *Service) ExportToFile(ctx context.Context, serverID string, r ExportReq
 // Export runs ExportToFile as the one export in progress, which
 // CancelExport stops. A second export while one runs is refused.
 func (s *Service) Export(ctx context.Context, serverID string, r ExportRequest, path string, progress func(rows int64)) (ExportResult, error) {
+	res, err := s.oneExport(ctx, func(ctx context.Context) (ExportResult, error) {
+		return s.ExportToFile(ctx, serverID, r, path, progress)
+	})
+	if err != nil || res.Canceled {
+		return res, err
+	}
+	res.Path = path
+	s.mu.Lock()
+	if s.exported == nil {
+		s.exported = map[string]bool{}
+	}
+	s.exported[filepath.Clean(path)] = true
+	s.mu.Unlock()
+	return res, nil
+}
+
+// ServerFiles writes new files on a server; fs.Service does.
+type ServerFiles interface {
+	WriteNew(ctx context.Context, serverID, p string, fill func(io.Writer) error) error
+}
+
+// UseServerFiles lets exports be saved on the server itself.
+func (s *Service) UseServerFiles(f ServerFiles) { s.files = f }
+
+// ExportToServer writes a table, as Export does, to the new file path on
+// the same server, readable by the SSH user only. It never replaces a file
+// already there.
+func (s *Service) ExportToServer(ctx context.Context, serverID string, r ExportRequest, path string, progress func(rows int64)) (ExportResult, error) {
+	if s.files == nil {
+		return ExportResult{}, apperr.New(apperr.Internal, "no file access")
+	}
+	res, err := s.oneExport(ctx, func(ctx context.Context) (ExportResult, error) {
+		var res ExportResult
+		err := s.files.WriteNew(ctx, serverID, path, func(w io.Writer) error {
+			var err error
+			res, err = s.exportTo(ctx, serverID, r, w, progress)
+			return err
+		})
+		return res, err
+	})
+	if err != nil || res.Canceled {
+		return res, err
+	}
+	res.Path = path
+	return res, nil
+}
+
+// oneExport runs run as the one export in progress, which CancelExport
+// stops; a stopped export reports Canceled with no error.
+func (s *Service) oneExport(ctx context.Context, run func(context.Context) (ExportResult, error)) (ExportResult, error) {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	s.mu.Lock()
@@ -756,15 +806,11 @@ func (s *Service) Export(ctx context.Context, serverID string, r ExportRequest, 
 		s.cancelExport = nil
 		s.mu.Unlock()
 	}()
-	res, err := s.ExportToFile(ctx, serverID, r, path, progress)
+	res, err := run(ctx)
 	if errors.Is(err, context.Canceled) {
 		return ExportResult{Canceled: true}, nil
 	}
-	if err != nil {
-		return res, err
-	}
-	res.Path = path
-	return res, nil
+	return res, err
 }
 
 // CancelExport stops the export in progress; nothing runs, nothing happens.

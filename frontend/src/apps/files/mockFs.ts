@@ -85,6 +85,16 @@ export function mockCreate(dir: string, name: string, folder: boolean) {
   if (folder) tree[joinPath(dir, name)] = {}
 }
 
+const written: Record<string, string> = {}
+
+/** Adds a file with its content to the demo tree, as an export to the server does. */
+export function mockWrite(path: string, text: string) {
+  const at = path.lastIndexOf('/')
+  const here = tree[path.slice(0, at) || '/']
+  if (here) here[path.slice(at + 1)] = f(text.length, 0)
+  written[path] = text
+}
+
 export function mockIsDir(path: string): boolean {
   return path in tree
 }
@@ -131,6 +141,8 @@ fi
 
 /** File content for the browser preview; real files come over SFTP. */
 export function mockRead(path: string): string {
+  const w = written[path]
+  if (w !== undefined) return w
   if (path.endsWith('nginx.conf')) return NGINX_CONF
   if (path.endsWith('.bashrc')) return BASHRC
   return `# ${path}\n# ${t.demo.fileBody}\n`

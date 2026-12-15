@@ -288,6 +288,7 @@ const ar = {
     needsRoot: 'يتطلب عرض الحالة صلاحيات الجذر.',
     active: 'مفعّل',
     inactive: 'متوقف',
+    jailBanned: (n: number) => `${n} محظورة`,
     jailActive: (n: number) =>
       `مجموعة حظر sshd نشطة. المحظور: ${n} ${n === 1 ? 'عنوان IP' : 'عناوين IP'}`,
     firewallHint:
@@ -343,6 +344,8 @@ const ar = {
         ban: (ip: string) => `هل تريد حظر ${ip}؟`,
         unban: (ip: string) => `هل تريد رفع الحظر عن ${ip}؟`,
       },
+      unbanJail: (jail: string) =>
+        `سيرفع fail2ban حظر هذا العنوان في jail ‏${jail}. سيشغّل Davish:`,
       body: {
         block:
           'سيرفض ufw كل اتصال من هذا العنوان بوضع قاعدة الحظر أولًا. سيشغّل Davish الأمر التالي:',
@@ -756,6 +759,41 @@ const ar = {
     branchCurrent: 'الحالي',
     branchRemote: 'في المستودع البعيد',
     install: (cmd: string) => `تثبيت التبعيات (${cmd})`,
+    actions: {
+      open: 'عند الدفع…',
+      openHint: 'تشغيل هذه الخطوات من GitHub Actions عند كل دفع',
+      title: 'النشر عند الدفع',
+      lead: 'عند كل دفع إلى الفرع، يشغّل GitHub Actions الخطوات نفسها على هذا الخادم عبر ssh بمفتاح لا يملكه غيره. لا يحتفظ Davish بأي سر.',
+      branch: 'الفرع',
+      prepare: 'تحضير',
+      again: 'إنشاء مفتاح جديد',
+      sudo: 'إحدى الخطوات تشغّل sudo: لا أحد يستطيع كتابة كلمة مرورها على Actions. اسمح لمستخدم النشر بتشغيل ذلك الأمر بـ sudo دون كلمة مرور، وإلا سيتوقف النشر عندها. لا يغيّر Davish ملف sudoers.',
+      keyTitle: 'إضافة المفتاح إلى الخادم',
+      keyBody:
+        'يضيف هذا الأمر سطر مفتاح مقيّدًا بـ restrict، موسومًا باسم المستودع، إلى authorized_keys لمستخدم النشر:',
+      addKey: 'إضافة المفتاح',
+      keyAdded: 'أُضيف المفتاح',
+      secretsTitle: (repo: string) => `الصق هذه الأسرار في ${repo}`,
+      secretsOnce:
+        'تُعرض مرة واحدة: المفتاح الخاص موجود هنا فقط، وفي GitHub بعد لصقه. إغلاق هذه النافذة ينساه.',
+      hidden: '(المفتاح الخاص، انسخه)',
+      copy: 'نسخ',
+      copied: 'نُسخ',
+      openSecrets: 'فتح أسرار المستودع',
+      workflowTitle: 'كتابة الـ workflow في المستودع',
+      replace: 'استبدال الملف الموجود',
+      write: 'كتابة الملف',
+      written: 'كُتب',
+      commitHint: 'نفّذ commit وpush من تطبيق Git؛ الدفع التالي ينشر.',
+      removeTitle: 'إيقاف النشر من Actions',
+      listKeys: 'عرض المفاتيح التي أضافها Davish',
+      noKeys: 'لا مفتاح أضافه Davish لهذا المستودع.',
+      removed: 'أُزيل. لم يعد GitHub Actions قادرًا على الدخول بذلك المفتاح.',
+      removeBody: (n: number) =>
+        `ستُزال ${n} من أسطر authorized_keys، هذه بالضبط؛ تبقى الأسطر الأخرى. لن يستطيع GitHub Actions النشر بها بعد الآن.`,
+      remove: (_n: number) => `إزالة`,
+      close: 'إغلاق',
+    },
     deploy: {
       open: 'نشر…',
       title: (repo: string) => `نشر ${repo}`,
@@ -3685,6 +3723,8 @@ const ar = {
         sql: { label: 'SQL INSERT', hint: 'عبارات تُحمِّل الصفوف في المحرك نفسه.' },
       },
       note: 'يقرأ Davish الجدول كاملًا بالترتيب المعروض (ومع عامل التصفية في SQLite)، للقراءة فقط، 1,000 صف في كل مرة، ويحفظه على هذا الحاسوب. يتوقف عند 1,000,000 صف أو 500 ميغابايت. قد تُفقد الصفوف التي تتغير أثناء التصدير أو تتكرر.',
+      noteServer:
+        'يقرأ Davish الجدول كاملًا بالترتيب المعروض (ومع عامل التصفية في SQLite)، للقراءة فقط، 1,000 صف في كل مرة، ويكتبه في ملف جديد على الخادم. يتوقف عند 1,000,000 صف أو 500 ميغابايت. قد تُفقد الصفوف التي تتغير أثناء التصدير أو تتكرر.',
       private: 'يحتوي الملف على بيانات الجدول كما هي، من دون تشفير.',
       save: 'تصدير…',
       saveTitle: 'حفظ ملف التصدير',
@@ -3693,6 +3733,24 @@ const ar = {
       done: (n: number, path: string) => `صُدِّر ${n.toLocaleString()} صف إلى ${path}.`,
       capped: 'توقف عند الحد، لذا يحتوي الملف على الصفوف الأولى فقط.',
       canceled: 'أُوقف التصدير؛ لم يُكتب أي ملف.',
+      where: 'الحفظ في',
+      here: 'هذا الحاسوب',
+      server: 'الخادم',
+      serverPath: 'الملف على الخادم',
+      serverPrivate:
+        'يحوي الملف بيانات الجدول كما هي دون تشفير، ولا يقرؤه إلا مستخدم SSH الخاص بك. لا يستبدل Davish أي ملف موجود.',
+      savedServer: (n: number, size: string) =>
+        `حُفظ ${n.toLocaleString()} صفًا (${size}) على الخادم:`,
+      showFiles: 'إظهار في الملفات',
+      openEditor: 'فتح في المحرر',
+      saveServer: 'تصدير',
+      finished: 'اكتمل التصدير',
+      saved: (n: number, size: string) =>
+        `حُفظ ${n.toLocaleString()} صفًا (${size}) على هذا الحاسوب:`,
+      view: 'عرض الملف',
+      close: 'إغلاق',
+      back: 'رجوع',
+      truncated: (size: string) => `يُعرض أول الملف فقط؛ حجمه الكامل ${size}.`,
     },
     mongo: {
       needsAuth: 'المصادقة مفعّلة في MongoDB. سجّل الدخول بحساب MongoDB لعرض قواعده.',

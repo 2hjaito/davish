@@ -294,6 +294,7 @@ const ko = {
     needsRoot: '상태를 보려면 root 권한이 필요합니다.',
     active: '켜짐',
     inactive: '꺼짐',
+    jailBanned: (n: number) => `${n}개 차단됨`,
     jailActive: (n: number) => `sshd jail 실행 중, IP ${n}개 차단됨`,
     firewallHint:
       'sudo에 비밀번호가 필요 없으면 차단, 차단 해제, ban, unban은 명령을 확인하는 즉시 실행됩니다. 필요하면 비밀번호를 입력할 수 있도록 터미널에 명령을 입력합니다. ufw 켜기와 비밀번호 로그인 끄기는 항상 터미널에서 진행합니다.',
@@ -347,6 +348,8 @@ const ko = {
         ban: (ip: string) => `${ip} 주소를 ban할까요?`,
         unban: (ip: string) => `${ip} 주소를 unban할까요?`,
       },
+      unbanJail: (jail: string) =>
+        `fail2ban이 ${jail} jail에서 이 주소의 차단을 해제합니다. Davish가 실행할 명령:`,
       body: {
         block:
           'ufw가 이 주소의 모든 연결을 거부하며, 규칙은 맨 앞에 추가됩니다. Davish가 실행할 명령:',
@@ -756,6 +759,41 @@ const ko = {
     branchCurrent: '현재',
     branchRemote: '원격 저장소에 있음',
     install: (cmd: string) => `의존성 설치(${cmd})`,
+    actions: {
+      open: '푸시할 때…',
+      openHint: '푸시할 때마다 GitHub Actions에서 이 단계를 실행',
+      title: '푸시할 때 배포',
+      lead: '브랜치에 푸시할 때마다 GitHub Actions가 자기만 가진 키로 ssh를 통해 이 서버에서 같은 단계를 실행합니다. Davish는 어떤 비밀도 보관하지 않습니다.',
+      branch: '브랜치',
+      prepare: '준비',
+      again: '새 키 만들기',
+      sudo: 'sudo를 실행하는 단계가 있습니다. Actions에서는 아무도 비밀번호를 입력할 수 없습니다. 배포 사용자가 그 명령을 비밀번호 없이 sudo로 실행할 수 있게 하지 않으면 배포가 거기서 멈춥니다. Davish는 sudoers를 바꾸지 않습니다.',
+      keyTitle: '서버에 키 추가',
+      keyBody:
+        '이 명령은 restrict로 제한하고 저장소 이름을 붙인 키 한 줄을 배포 사용자의 authorized_keys에 추가합니다:',
+      addKey: '키 추가',
+      keyAdded: '키를 추가했습니다',
+      secretsTitle: (repo: string) => `이 비밀을 ${repo}에 붙여넣으세요`,
+      secretsOnce:
+        '한 번만 표시됩니다. 개인 키는 여기와, 붙여넣은 뒤의 GitHub에만 있습니다. 이 창을 닫으면 잊습니다.',
+      hidden: '(개인 키, 복사하세요)',
+      copy: '복사',
+      copied: '복사됨',
+      openSecrets: '저장소의 secrets 열기',
+      workflowTitle: '워크플로를 저장소에 쓰기',
+      replace: '기존 파일 바꾸기',
+      write: '파일 쓰기',
+      written: '썼습니다',
+      commitHint: 'Git 앱에서 커밋하고 푸시하세요. 다음 푸시부터 배포됩니다.',
+      removeTitle: 'Actions 배포 중지',
+      listKeys: 'Davish가 추가한 키 보기',
+      noKeys: '이 저장소에 Davish가 추가한 키가 없습니다.',
+      removed: '삭제했습니다. GitHub Actions는 더 이상 그 키로 로그인할 수 없습니다.',
+      removeBody: (n: number) =>
+        `authorized_keys에서 바로 이 ${n}줄이 삭제되고 다른 줄은 그대로입니다. GitHub Actions는 더 이상 이것으로 배포할 수 없습니다.`,
+      remove: (_n: number) => `삭제`,
+      close: '닫기',
+    },
     deploy: {
       open: '배포…',
       title: (repo: string) => `${repo} 배포`,
@@ -3683,6 +3721,8 @@ const ko = {
         sql: { label: 'SQL INSERT', hint: '같은 종류의 데이터베이스에 행을 넣는 문장.' },
       },
       note: 'Davish는 표시된 순서대로(SQLite는 필터까지 적용해) 테이블 전체를 읽기 전용으로 1,000행씩 읽어 이 컴퓨터에 저장합니다. 1,000,000행 또는 500MB에서 멈춥니다. 내보내는 동안 바뀐 행은 빠지거나 중복될 수 있습니다.',
+      noteServer:
+        'Davish는 표시된 순서대로(SQLite는 필터까지 적용해) 테이블 전체를 읽기 전용으로 1,000행씩 읽어 서버의 새 파일에 씁니다. 1,000,000행 또는 500MB에서 멈춥니다. 내보내는 동안 바뀐 행은 빠지거나 중복될 수 있습니다.',
       private: '파일에는 테이블 데이터가 그대로, 암호화되지 않은 채 들어 있습니다.',
       save: '내보내기…',
       saveTitle: '내보낸 파일 저장',
@@ -3691,6 +3731,24 @@ const ko = {
       done: (n: number, path: string) => `${n.toLocaleString()}행을 ${path}에 내보냈습니다.`,
       capped: '한도에서 멈췄으므로 파일에는 앞쪽 행만 있습니다.',
       canceled: '내보내기를 중지했습니다. 파일은 기록되지 않았습니다.',
+      where: '저장 위치',
+      here: '이 컴퓨터',
+      server: '서버',
+      serverPath: '서버의 파일',
+      serverPrivate:
+        '파일에는 테이블 데이터가 암호화 없이 그대로 담기며, 내 SSH 사용자만 읽을 수 있습니다. Davish는 이미 있는 파일을 덮어쓰지 않습니다.',
+      savedServer: (n: number, size: string) =>
+        `서버에 ${n.toLocaleString()}행(${size})을 저장했습니다:`,
+      showFiles: '파일 앱에서 보기',
+      openEditor: '편집기에서 열기',
+      saveServer: '내보내기',
+      finished: '내보내기 완료',
+      saved: (n: number, size: string) =>
+        `이 컴퓨터에 ${n.toLocaleString()}행(${size})을 저장했습니다:`,
+      view: '파일 보기',
+      close: '닫기',
+      back: '뒤로',
+      truncated: (size: string) => `파일의 앞부분만 표시합니다. 전체 크기는 ${size}입니다.`,
     },
     mongo: {
       needsAuth:
