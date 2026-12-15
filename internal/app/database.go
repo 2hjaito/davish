@@ -1,6 +1,10 @@
 package app
 
-import "davish/internal/database"
+import (
+	"github.com/wailsapp/wails/v2/pkg/runtime"
+
+	"davish/internal/database"
+)
 
 // DatabaseList returns the MariaDB/MySQL, PostgreSQL and MongoDB databases.
 func (a *App) DatabaseList(serverID string) ([]database.Engine, error) {
@@ -151,4 +155,30 @@ func (a *App) DatabaseRestorePlan(serverID, kind, db, file string) (database.Res
 		return database.RestorePlan{}, err
 	}
 	return a.databases.PlanRestore(a.ctx, serverID, kind, db, file)
+}
+
+// DatabaseExport asks where to save a table, then writes it there in full
+// as CSV, JSON, XML or SQL INSERT statements, reading it read-only. Progress
+// arrives as database:export events; an empty Path means the dialog was
+// cancelled.
+func (a *App) DatabaseExport(serverID string, r database.ExportRequest, title string) (database.ExportResult, error) {
+	if err := a.lock.Check(); err != nil {
+		return database.ExportResult{}, err
+	}
+	path, err := runtime.SaveFileDialog(a.ctx, runtime.SaveDialogOptions{
+		Title:           title,
+		DefaultFilename: database.ExportFilename(r.Table, r.Format),
+	})
+	if err != nil || path == "" {
+		return database.ExportResult{}, err
+	}
+	progress := func(rows int64) {
+		emitter{a}.Emit("database:export", map[string]any{"serverID": serverID, "rows": rows})
+	}
+	return a.databases.Export(a.ctx, serverID, r, path, progress)
+}
+
+// DatabaseExportCancel stops the export in progress.
+func (a *App) DatabaseExportCancel() {
+	a.databases.CancelExport()
 }
