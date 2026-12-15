@@ -135,6 +135,7 @@ const zh = {
   common: {
     resizeSplit: '拖动以调整列表宽度',
     resizeSidebar: '拖动以调整侧栏宽度',
+    resizeColumn: (c: string) => `拖动以调整 ${c} 的宽度`,
     cancel: '取消',
     refresh: '刷新',
     needsRoot: '此操作需要服务器的 root 权限。',
@@ -3363,6 +3364,14 @@ const zh = {
     collections: (n: number) => `${n} 个集合`,
     noDumpsMongo: '~/db-backups 中还没有转储：请输入 .archive.gz 文件的路径。',
     find: '查找',
+    layout: {
+      filter: '筛选表',
+      pick: '在左侧选择一个数据库。',
+      more: '更多操作',
+      missing: '未安装',
+      root: '需要 root',
+      failed: '无法读取',
+    },
     mongo: {
       needsAuth: '此 MongoDB 已启用身份验证。请用 MongoDB 用户（不是 SSH 账户）登录以查看数据库。',
       login: '登录 MongoDB…',
@@ -3419,7 +3428,6 @@ const zh = {
       unknown: (why: string) => `Davish 无法确定此次恢复会更改哪些表：${why}`,
     },
     tables: {
-      open: '表',
       adminNote: (client: string) =>
         `Davish 按列出数据库的方式读取：以你的身份，或在只有这样才能进入时使用 ${client}。不会做任何更改。`,
       none: '没有表。',
@@ -3444,8 +3452,6 @@ const zh = {
       noBackups: '~/db-backups 中还没有备份。请先备份。',
       toTerminal: '输入到终端',
       remove: '从列表中移除',
-      view: '查看数据',
-      back: '返回',
       prev: '上 100 行',
       next: '下 100 行',
       range: (a: number, b: number, n: number) =>
