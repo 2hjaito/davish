@@ -176,6 +176,10 @@ The integration tests only ever talk to the containers in `test/sshd/`, never to
 
 See [CHANGELOG.md](CHANGELOG.md).
 
+## Support Davish
+
+Davish is free and open source. If it helps you, you can support its work on [GitHub Sponsors](https://github.com/sponsors/2hjaito), or star the repo and tell a friend.
+
 ## License
 
 Davish is free software under the [GNU General Public License v3.0](LICENSE). Contributions need the [Contributor License Agreement](CLA.md); see [CONTRIBUTING.md](CONTRIBUTING.md). The Davish name and logo are not covered by the license: see [TRADEMARKS.md](TRADEMARKS.md).

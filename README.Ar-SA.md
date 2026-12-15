@@ -191,6 +191,10 @@ make sshd-down
 
 راجع [سجل التغييرات](CHANGELOG.md) أو [النسخة الإنجليزية](CHANGELOG.en.md).
 
+## ادعم Davish
+
+Davish مجاني ومفتوح المصدر. إن كان مفيدًا لك، يمكنك دعم تطويره عبر [GitHub Sponsors](https://github.com/sponsors/2hjaito)، أو إضافة نجمة للمستودع وإخبار صديق عنه.
+
 ## الترخيص والمساهمة
 
 Davish برنامج حر بترخيص [GNU GPL v3.0](LICENSE). تحتاج المساهمات إلى توقيع [اتفاقية ترخيص المساهم](CLA.md). راجع [دليل المساهمة](CONTRIBUTING.md) و[سياسة العلامات التجارية](TRADEMARKS.md) المتعلقة باسم Davish وشعاره.
