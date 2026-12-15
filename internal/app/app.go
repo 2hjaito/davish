@@ -43,6 +43,7 @@ import (
 	"davish/internal/sudo"
 	"davish/internal/svc"
 	davsync "davish/internal/sync"
+	"davish/internal/sync/engine"
 	"davish/internal/sysmon"
 	"davish/internal/term"
 	"davish/internal/transfer"
@@ -95,6 +96,10 @@ type App struct {
 	sync *davsync.Auth
 	// syncKeys turns sync on and unlocks it on this computer.
 	syncKeys *davsync.Keys
+	// syncLink links this computer with the account the first time.
+	syncLink *davsync.Linking
+	// syncer runs the background engine once this computer can sync.
+	syncer *davsync.Syncer
 	// logFile is the app log, nil when it could not be opened.
 	logFile *applog.Writer
 	log     *slog.Logger
@@ -119,7 +124,13 @@ func lockOptions(st *store.Store, secrets *store.Secrets, o lock.Options) lock.O
 		for i, s := range servers {
 			ids[i] = s.ID
 		}
-		return ids, nil
+		// The saved credentials' secrets are sealed like the servers'
+		// (ADR 0045).
+		creds, err := st.CredentialSecretIDs(context.Background())
+		if err != nil {
+			return nil, err
+		}
+		return append(ids, creds...), nil
 	}
 	return o
 }
@@ -208,6 +219,15 @@ func New(version string) (*App, error) {
 	}
 	a.sync = a.newSyncAuth()
 	a.syncKeys = davsync.NewKeys(a.sync)
+	a.syncLink = davsync.NewLinking(davsync.LinkingConfig{
+		Auth: a.sync, Keys: a.syncKeys, Dir: dir,
+		Store: a.store, Settings: a.settings, Secrets: a.secrets, Log: log,
+	})
+	a.syncer = davsync.NewSyncer(davsync.SyncerConfig{
+		Auth: a.sync, Keys: a.syncKeys, Dir: dir, Store: a.store, Settings: a.settings, Secrets: a.secrets, Log: log,
+		Emit:    func(s engine.Status) { emitter{a}.Emit("sync:engine", s) },
+		Deleted: func(d []engine.Deletion) { emitter{a}.Emit("sync:deleted", d) },
+	})
 	return a, nil
 }
 
@@ -220,6 +240,7 @@ func (a *App) Startup(ctx context.Context) {
 
 // Shutdown is called by Wails before the process exits.
 func (a *App) Shutdown(_ context.Context) {
+	a.syncer.Stop()
 	a.sync.Close()
 	a.lock.Close()
 	a.sysmon.Close()

@@ -8,6 +8,7 @@ import (
 	"github.com/zalando/go-keyring"
 
 	"davish/internal/apperr"
+	"davish/internal/profile"
 )
 
 // SecretKind names what a secret unlocks.
@@ -39,17 +40,19 @@ type Keyring interface {
 }
 
 // OSKeyring stores secrets in the macOS Keychain, Windows Credential
-// Manager or the Secret Service on Linux.
+// Manager or the Secret Service on Linux. Under DAVISH_PROFILE every service
+// name gets the profile's suffix, so a second copy of Davish keeps its own
+// entries (internal/profile).
 type OSKeyring struct{}
 
 // Set stores secret.
 func (OSKeyring) Set(service, user, secret string) error {
-	return keyring.Set(service, user, secret)
+	return keyring.Set(profile.Suffix(service), user, secret)
 }
 
 // Get returns the stored secret or ErrNoSecret.
 func (OSKeyring) Get(service, user string) (string, error) {
-	s, err := keyring.Get(service, user)
+	s, err := keyring.Get(profile.Suffix(service), user)
 	if errors.Is(err, keyring.ErrNotFound) {
 		return "", ErrNoSecret
 	}
@@ -58,7 +61,7 @@ func (OSKeyring) Get(service, user string) (string, error) {
 
 // Delete removes the secret; a missing one is ErrNoSecret.
 func (OSKeyring) Delete(service, user string) error {
-	err := keyring.Delete(service, user)
+	err := keyring.Delete(profile.Suffix(service), user)
 	if errors.Is(err, keyring.ErrNotFound) {
 		return ErrNoSecret
 	}

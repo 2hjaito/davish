@@ -101,8 +101,11 @@ func (s *Service) Pull(serverID, host string, port int, model string) (PullProgr
 	}}
 	s.pulls[key] = p
 	s.mu.Unlock()
+	// The state as it starts, read before the pull runs: a pull that ends
+	// at once must not answer the call that started it as done.
+	st := p.state()
 	go s.runPull(ctx, p, line)
-	return p.state(), nil
+	return st, nil
 }
 
 // Pulls lists the pulls running on a server.

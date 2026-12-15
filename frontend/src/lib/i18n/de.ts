@@ -142,6 +142,7 @@ const de = {
   common: {
     resizeSplit: 'Ziehen, um die Breite der Liste zu ändern',
     resizeSidebar: 'Ziehen, um die Seitenleiste breiter oder schmaler zu machen',
+    resizeColumn: (c: string) => `Ziehen, um die Breite von ${c} zu ändern`,
     cancel: 'Abbrechen',
     refresh: 'Aktualisieren',
     needsRoot: 'Diese Aktion braucht root-Rechte auf dem Server.',
@@ -986,6 +987,15 @@ const de = {
     done: 'Fertig.',
   },
   menubar: {
+    sync: {
+      failing: 'Die Synchronisierung schlägt wiederholt fehl. Öffne Einstellungen → Konto.',
+      locked: 'Die Synchronisierung muss erneut entsperrt werden. Öffne Einstellungen → Konto.',
+      'signed-out': 'Von davish.app abgemeldet. Öffne Einstellungen → Konto.',
+      offline:
+        'davish.app ist seit einer Weile nicht erreichbar; die Synchronisierung versucht es selbst erneut.',
+      'needs-decision':
+        'Die Synchronisierung wartet auf deine Entscheidung zu Löschungen. Öffne Einstellungen → Konto.',
+    },
     label: 'Hauptmenü',
     local: 'Dieser Computer',
     localTitle:
@@ -1950,6 +1960,9 @@ const de = {
     empty: 'Keine konkreten Hosts in ~/.ssh/config gefunden.',
     exists: 'bereits hinzugefügt',
     via: (jump: string) => `über ${jump}`,
+    knownHosts: 'known_hosts',
+    knownHostsLead:
+      'Hosts, mit denen ssh schon verbunden war (~/.ssh/known_hosts), folgen danach, mit deinem Benutzer und ohne weitere Einstellungen. Gehashte Einträge sind nicht lesbar und fehlen.',
     proxy: 'Proxy-Befehl',
     selectAll: 'Alle auswählen',
     submit: (n: number) =>
@@ -2042,6 +2055,17 @@ const de = {
       sshArgs: (names: string) => `ssh-Optionen nicht importiert: ${names}`,
     },
   },
+  savedLogins: {
+    title: 'Gespeicherte Anmeldungen',
+    none: 'Keine gespeicherten Anmeldungen. Speichere eine im Server-Formular.',
+    remove: 'Entfernen',
+    removeTitle: (name: string) => `„${name}“ entfernen?`,
+    removeBody:
+      'Nur die gespeicherte Anmeldung und ihr Passwort oder ihre Passphrase werden entfernt. Server, die damit ausgefüllt wurden, behalten ihre eigene Kopie.',
+    password: 'Passwort',
+    agent: 'SSH-Agent',
+    secretSaved: 'Geheimnis gespeichert',
+  },
   serverDialog: {
     addTitle: 'Server über SSH hinzufügen',
     editTitle: 'Server bearbeiten',
@@ -2063,6 +2087,14 @@ const de = {
     passphrase: 'Passphrase (falls der Schlüssel eine hat)',
     password: 'Passwort',
     secretSaved: 'Im Schlüsselbund gespeichert. Lass das Feld leer, um den Wert zu behalten.',
+    savedLogin: 'Gespeicherte Anmeldung',
+    savedLoginNone: 'Keine',
+    savedLoginHint:
+      'Benutzer und Schlüssel werden eingetragen; Passwort oder Passphrase werden beim Speichern zu diesem Server kopiert.',
+    keepLogin: 'Diese Anmeldung für andere Server behalten',
+    loginName: 'Name der Anmeldung',
+    keepLoginHint:
+      'Passwort oder Passphrase kommen in den Schlüsselbund des Systems, nie in eine Datei. Wähle sie beim nächsten Server in diesem Formular.',
     secretHint: 'Wird im Schlüsselbund des Systems aufbewahrt, nie in eine Datei geschrieben.',
     tag: 'Tag',
     tagNone: 'Keiner',
@@ -2626,11 +2658,29 @@ const de = {
       done: 'Fertig',
       lockedIntro:
         'Für dieses Konto ist die Synchronisierung eingeschaltet. Entsperre sie auf diesem Computer mit deiner Passphrase und dem Secret Key aus dem Notfall-Kit.',
+      recoveryIntro:
+        'Der Wiederherstellungsschlüssel öffnet die Schlüssel des Kontos. Wähle eine neue Passphrase: Du bekommst einen neuen Secret Key in einem neuen Emergency Kit, und deine anderen Computer fragen beim nächsten Entsperren danach.',
+      newPassphrase: 'Neue Passphrase',
+      currentPassphrase: 'Aktuelle Passphrase',
+      changePassphrase: 'Passphrase ändern…',
+      changeButton: 'Passphrase ändern',
+      changeHint:
+        'Deine synchronisierten Daten bleiben, wie sie sind, und Secret Key und Wiederherstellungsschlüssel funktionieren weiter. Andere Computer fragen beim nächsten Entsperren nach der neuen Passphrase.',
+      changed: 'Die Passphrase wurde geändert.',
+      resetButton: 'Entsperren und Passphrase festlegen',
+      lostBoth: 'Beides verloren?',
+      lostBothText:
+        'Ohne Passphrase und Secret Key oder den Wiederherstellungsschlüssel kann niemand die synchronisierten Daten öffnen, auch davish.app nicht: Sie sind mit Schlüsseln verschlüsselt, die nur du hattest, und kein Zurücksetzen holt sie zurück.',
+      lostBothHere:
+        'Alles auf diesem Computer bleibt, wie es ist, und ein Computer, der noch entsperrt ist, synchronisiert weiter.',
+      rekeyedIntro:
+        'Die Schlüssel des Kontos wurden auf einem anderen Computer geändert. Gib deine Passphrase und den neuen Secret Key aus dem neuen Emergency Kit ein, um hier weiter zu synchronisieren.',
       unlock: 'Entsperren',
       useRecovery: 'Wiederherstellungsschlüssel verwenden',
       usePassphrase: 'Passphrase und Secret Key verwenden',
       unlocked: 'Die Synchronisierung ist auf diesem Computer entsperrt.',
-      unlockedHint: 'Noch wird nichts synchronisiert: Das kommt in späteren Schritten der Beta.',
+      unlockedHint:
+        'Verknüpfe diesen Computer unten, um seine Daten mit dem Konto zusammenzuführen.',
       fileHead: 'Davish Notfall-Kit',
       fileMade: (date: string, email: string) => `Erstellt am ${date} für ${email}`,
       fileKeep:
@@ -2645,7 +2695,161 @@ const de = {
         key_changed:
           'Der Schlüssel des Kontos weicht von dem ab, den dieser Computer zuvor gesehen hat, daher hat Davish die Synchronisierung angehalten. Prüfe es von einem anderen deiner Computer aus.',
         new_epoch:
-          'Das Konto hat einen neuen Schlüssel, dem diese Davish-Version noch nicht folgen kann. Aktualisiere Davish.',
+          'Die Schlüssel des Kontos haben sich seit der letzten Synchronisierung dieses Computers mehr als einmal geändert, daher kann er sie nicht prüfen. Melde diesen Computer ab und wieder an und entsperre ihn dann mit dem Emergency Kit.',
+        secret_key_needed:
+          'Dieser Computer speichert keinen Secret Key. Gib den aus dem Emergency Kit ein.',
+        not_unlocked: 'Entsperre zuerst die Synchronisierung auf diesem Computer.',
+        record_unreadable:
+          'Ein Eintrag des Kontos lässt sich mit seinem Schlüssel nicht öffnen, daher wurden die Schlüssel nicht geändert.',
+        rekeyed_elsewhere:
+          'Die Schlüssel wurden gerade auf einem anderen Computer geändert. Entsperre die Synchronisierung zuerst damit.',
+        revoke_self: 'Um diesen Computer aus dem Konto zu entfernen, melde dich ab.',
+        keys_busy:
+          'Die Schlüssel des Kontos wurden inzwischen auf einem anderen Computer geändert. Versuche es noch einmal.',
+      },
+    },
+    deviceList: {
+      title: 'Geräte',
+      thisComputer: 'Dieser Computer',
+      lastSeen: (when: string) => `zuletzt gesehen ${when}`,
+      revoked: 'Abgemeldet',
+      revoke: 'Abmelden…',
+      none: 'Keine Geräte.',
+      confirmTitle: (name: string) => `„${name}“ abmelden?`,
+      confirmEffect: (name: string) =>
+        `„${name}“ wird sofort vom Konto abgemeldet und synchronisiert nicht mehr. Er behält die Server, Einstellungen und gespeicherten Befehle, die er schon hat: Auf diesem Computer wird nichts gelöscht.`,
+      confirmRekey:
+        'Danach kannst du die Schlüssel des Kontos ändern, damit er nichts mehr lesen kann, was ab dann synchronisiert wird.',
+      confirmRekeyLocked:
+        'Damit er nicht lesen kann, was ab dann synchronisiert wird, entsperre die Synchronisierung auf diesem Computer und ändere die Schlüssel des Kontos.',
+      confirmButton: 'Abmelden',
+      rekeyHint:
+        'Neue Schlüssel hindern einen abgemeldeten Computer daran, zu lesen, was als Nächstes synchronisiert wird.',
+      rekeyOpen: 'Schlüssel ändern…',
+      rekeyTitle: 'Schlüssel des Kontos ändern',
+      rekeyAfterRevoke: (name: string) =>
+        `„${name}“ ist abgemeldet. Ändere die Schlüssel jetzt, damit er nicht lesen kann, was ab jetzt synchronisiert wird.`,
+      rekeyEffect:
+        'Alle Einträge werden mit neuen Schlüsseln neu verschlüsselt. Du bekommst einen neuen Secret Key und einen neuen Wiederherstellungsschlüssel, die alten funktionieren nicht mehr; deine anderen Computer fragen einmal nach der Passphrase und dem neuen Secret Key. Ein abgemeldeter Computer behält, was er schon heruntergeladen hat.',
+      rekeyButton: 'Schlüssel ändern',
+      rekeyLater: 'Später',
+      rekeyKitIntro:
+        'Wird nur einmal angezeigt. Beide Schlüssel sind neu: Ersetze dein altes Emergency Kit durch dieses und verwende diesen Secret Key auf deinen anderen Computern.',
+      newTitle: (name: string) => `Ein neuer Computer hat sich angemeldet: ${name}`,
+      newBody:
+        'Wenn du das nicht warst, melde ihn unter Einstellungen → Konto ab und ändere die Schlüssel des Kontos.',
+    },
+    link: {
+      title: 'Dieser Computer und das Konto',
+      intro:
+        'Beim Verknüpfen wird zusammengeführt, was auf diesem Computer und im Konto liegt. Davish zeigt vorher jede Änderung und sichert die Server und Einstellungen dieses Computers, bevor etwas geschrieben wird.',
+      start: 'Diesen Computer verknüpfen…',
+      checking: 'Konto wird gelesen…',
+      linkedTo: (email: string) => `Dieser Computer ist mit ${email} verknüpft.`,
+      linkedHint: 'Dieser Computer synchronisiert im Hintergrund mit dem Konto.',
+      unfinished: (email: string) => `Eine Verknüpfung mit ${email} wurde nicht abgeschlossen.`,
+      unfinishedHint:
+        'Fortsetzen, um sie abzuschließen, oder abbrechen: Was schon hier geschrieben wurde, bleibt, und die Sicherung wird behalten.',
+      resume: 'Fortsetzen',
+      cancelLink: 'Verknüpfung abbrechen',
+      previewTitle: 'Was die Verknüpfung tut',
+      otherAccount: (before: string, now: string) =>
+        `Dieser Computer war zuvor mit ${before} verknüpft. Eine Verknüpfung mit ${now} führt die Daten dieses Computers auch in dieses Konto zusammen.`,
+      otherAccountConfirm: 'Ja, mit diesem Konto verknüpfen',
+      upload: 'Nur auf diesem Computer: wird hochgeladen',
+      add: 'Nur im Konto: wird hier hinzugefügt',
+      differ: 'Auf beiden, aber verschieden: die spätere Änderung gewinnt',
+      same: 'Bereits gleich',
+      kept: 'Bleibt auf diesem Computer, wird nicht hochgeladen',
+      keptDeleted: 'im Konto gelöscht',
+      keptInvalid: 'andere Geräte könnten es nicht lesen',
+      newerHere: 'hier neuer',
+      newerAccount: 'im Konto neuer',
+      unreadable: (n: number) =>
+        n === 1
+          ? '1 Eintrag im Konto konnte nicht gelesen werden und bleibt dort unverändert.'
+          : `${n} Einträge im Konto konnten nicht gelesen werden und bleiben dort unverändert.`,
+      pairsTitle: 'Wahrscheinlich derselbe Server',
+      pairsHint:
+        'Gleicher Host, Benutzer und Port unter zwei Namen. Zusammenführen behält die Kopie des Kontos und überträgt die gespeicherten Passwörter und Einstellungen dieses Computers darauf.',
+      join: 'Zusammenführen',
+      keepBoth: 'Beide behalten',
+      nothing: 'Nichts zu ändern: Dieser Computer und das Konto stimmen bereits überein.',
+      types: { server: 'Server', setting: 'Einstellung', snippet: 'Gespeicherter Befehl' },
+      merge: 'Verknüpfen',
+      working: 'Wird verknüpft…',
+      result: (uploaded: number, added: number, updated: number, joined: number) =>
+        `Verknüpft: ${uploaded} hochgeladen, ${added} hinzugefügt, ${updated} aktualisiert, ${joined} zusammengeführt.`,
+      notJoined:
+        'Diese bleiben zwei Server, weil ihre gespeicherten Passwörter verschieden sind oder der Schlüsselbund fehlschlug:',
+      restart: 'Starte Davish neu, damit alle Fenster die zusammengeführten Server verwenden.',
+      restartNow: 'Jetzt neu starten',
+      backups: 'Sicherungen von vor der Verknüpfung',
+      restore: 'Wiederherstellen…',
+      restoreTitle: (when: string) => `Sicherung vom ${when} wiederherstellen`,
+      restoreHint: 'Nur dieser Computer ändert sich. Das Konto behält alles.',
+      restoreRemove: 'Wird von diesem Computer entfernt',
+      restoreSecrets: 'mit seinen gespeicherten Passwörtern',
+      restoreAdd: 'Wird zurückgeholt',
+      restoreChange: 'Wird zurückgesetzt',
+      restoreSettings: (n: number) =>
+        n === 1 ? '1 Einstellung wird zurückgesetzt' : `${n} Einstellungen werden zurückgesetzt`,
+      restoreNothing: 'Diese Sicherung entspricht dem aktuellen Stand: nichts wiederherzustellen.',
+      restoreApply: 'Wiederherstellen',
+      restored: 'Wiederhergestellt.',
+      historyTitle: 'Von der Synchronisierung ersetzte Kopien',
+      historyHint:
+        'Wenn dieser und ein anderer Computer dasselbe geändert haben, blieb die spätere Änderung; die andere Kopie bleibt hier 30 Tage.',
+      historyHere: 'Kopie dieses Computers',
+      historyAccount: 'Kopie des Kontos',
+      historyConfirm: (name: string) =>
+        `Diese Kopie von ${name} auf diesem Computer wiederherstellen? Sie ersetzt die aktuelle, und die Synchronisierung schickt sie an deine anderen Computer.`,
+      historyRestored: 'Wiederhergestellt; die Synchronisierung schickt sie weiter.',
+      deletedTitle: (n: number) => `${n} von der Synchronisierung gelöscht`,
+      undo: 'Rückgängig',
+      undoFailed: 'Rückgängig machen hat nicht geklappt',
+      heldIncomingTitle: (n: number) => `Im Konto gelöscht: ${n}`,
+      heldIncomingHint:
+        'Ein anderer Computer hat diese gelöscht, und sie sind noch hier. So viele löscht die Synchronisierung nur, wenn du es sagst.',
+      heldOutgoingTitle: (n: number) => `Nicht mehr auf diesem Computer: ${n}`,
+      heldOutgoingHint:
+        'Diese sind nicht mehr hier, aber noch im Konto. So viele löscht die Synchronisierung auf deinen anderen Computern nur, wenn du es sagst.',
+      keepThem: 'Behalten',
+      putBack: 'Hierher zurückholen',
+      deleteHere: (n: number) => `${n} hier löschen`,
+      deleteEverywhere: (n: number) => `${n} überall löschen`,
+      heldDeleted: 'Gelöscht.',
+      heldChanged:
+        'Während diese Liste offen war, kamen weitere Löschungen dazu, daher wurde nichts getan. Prüfe die Liste noch einmal.',
+      heldKept: 'Behalten; die Synchronisierung schickt sie zurück.',
+      outboxOpen: 'Zeigen, was gesendet wird…',
+      outboxTitle: 'Was die Synchronisierung sendet',
+      outboxHint:
+        'Das ist alles, was der Server bekommt: Datensatz-IDs, Versionen, Größen und Geheimtext, den er nicht lesen kann. Die letzte Spalte ist der Eintrag auf diesem Computer, zum Vergleichen; er wird nie gesendet. Jedes Senden verschlüsselt mit neuem Zufall, daher unterscheidet sich der kopierte Geheimtext vom gesendeten.',
+      outboxNext: (n: number) => `Nächster Stapel: ${n}`,
+      outboxNothing: 'Nichts wartet aufs Senden.',
+      outboxRecord: 'Datensatz',
+      outboxVersion: 'Version',
+      outboxSize: 'Größe',
+      outboxCiphertext: 'Geheimtext (Anfang)',
+      outboxPlain: 'Auf diesem Computer (nicht gesendet)',
+      outboxDeletion: 'Löschung',
+      outboxCopy: 'Stapel als JSON kopieren',
+      outboxCopied: 'Kopiert',
+      outboxLast: (when: string) => `Letzter vom Server angenommener Stapel, ${when}`,
+      errors: {
+        changed:
+          'Das Konto oder dieser Computer hat sich seit der Vorschau geändert. Hier ist die neue.',
+        other_account: 'Bestätige zuerst die Verknüpfung mit diesem Konto.',
+        undecided: 'Wähle für jedes Paar Zusammenführen oder Beide behalten.',
+        other_link:
+          'Eine Verknüpfung mit einem anderen Konto wurde nicht abgeschlossen. Brich sie zuerst ab.',
+        busy: 'Das Konto änderte sich beim Hochladen ständig. Alles Bisherige bleibt erhalten: versuche es gleich noch einmal.',
+        nothing_to_resume: 'Es gibt keine Verknüpfung zum Fortsetzen.',
+        no_backup: 'Diese Sicherung gibt es nicht mehr.',
+        keys_not_held: 'Entsperre zuerst die Synchronisierung auf diesem Computer.',
+        failed:
+          'Die Verknüpfung wurde gestoppt, weil die Daten dieses Computers nicht gelesen oder geschrieben werden konnten. Details stehen im Protokoll.',
       },
     },
     errors: {
@@ -2673,6 +2877,9 @@ const de = {
       'Dein Name und dein Bild bleiben auf diesem Computer und erscheinen in den Einstellungen und auf dem Sperrbildschirm. Nichts wird irgendwohin gesendet.',
     about: 'Über Davish',
     license: 'Open Source unter der GPL-3.0-Lizenz.',
+    support: 'Davish unterstützen',
+    supportHint: 'Wenn dir Davish hilft, kannst du es über GitHub Sponsors unterstützen.',
+    supportButton: 'Sponsern…',
     lockMoved: isMac
       ? 'Das Passwort der App-Sperre und Touch ID findest du unter Account.'
       : 'Das Passwort der App-Sperre findest du unter Account.',
@@ -2911,6 +3118,9 @@ const de = {
     gitAvatars: 'Bilder der Git-Autoren',
     gitAvatarsHint:
       'Lädt die Bilder der Commit-Autoren und deines GitHub-Kontos von GitHub und Gravatar, die dabei den GitHub-Namen oder einen Hash der E-Mail-Adresse sehen. Aus zeigt Git Initialen, und Davish kontaktiert sie nicht.',
+    accountFeatures: 'davish.app-Konto',
+    accountFeaturesHint:
+      'Anmeldung, Synchronisierung und alles andere, was mit davish.app spricht. Aus zeigt Einstellungen keine Konto-Karte und Davish kontaktiert davish.app nicht; eine bestehende Anmeldung bleibt im Schlüsselbund, bis du es wieder einschaltest oder dich abmeldest.',
     lockAfters: { 0: 'Nie', 5: '5 min', 15: '15 min', 30: '30 min', 60: '1 Stunde' },
     sudoPrompt: 'sudo-Passwörter in Davish eingeben',
     sudoPromptHint:
@@ -3582,6 +3792,37 @@ const de = {
     collections: (n: number) => `${n} ${n === 1 ? 'Collection' : 'Collections'}`,
     noDumpsMongo: 'Noch keine Dumps in ~/db-backups: Gib den Pfad einer .archive.gz-Datei ein.',
     find: 'Suchen',
+    layout: {
+      filter: 'Tabellen filtern',
+      pick: 'Wähle links eine Datenbank.',
+      more: 'Weitere Aktionen',
+      missing: 'Nicht installiert',
+      root: 'Braucht root',
+      failed: 'Nicht lesbar',
+    },
+    export: {
+      button: 'Exportieren…',
+      title: (t: string) => `${t} exportieren`,
+      format: 'Format',
+      formats: {
+        csv: { label: 'CSV', hint: 'Mit Kopfzeile, für Excel, Numbers oder Google Sheets.' },
+        json: { label: 'JSON', hint: 'Ein Array von Objekten, eines pro Zeile.' },
+        xml: { label: 'XML', hint: 'Ein <row> pro Zeile, ein <column> pro Wert.' },
+        sql: {
+          label: 'SQL INSERT',
+          hint: 'Anweisungen, die die Zeilen in dieselbe Datenbank-Engine laden.',
+        },
+      },
+      note: 'Davish liest die ganze Tabelle in der angezeigten Reihenfolge (bei SQLite mit dem Filter), nur lesend, je 1.000 Zeilen, und speichert sie auf diesem Computer. Bei 1.000.000 Zeilen oder 500 MB endet der Export. Zeilen, die sich währenddessen ändern, können fehlen oder doppelt vorkommen.',
+      private: 'Die Datei enthält die Daten der Tabelle unverändert und unverschlüsselt.',
+      save: 'Exportieren…',
+      saveTitle: 'Export speichern',
+      running: (n: number) => `${n.toLocaleString()} Zeilen geschrieben…`,
+      stop: 'Stoppen',
+      done: (n: number, path: string) => `${n.toLocaleString()} Zeilen nach ${path} exportiert.`,
+      capped: 'Der Export endete am Limit, die Datei enthält nur die ersten Zeilen.',
+      canceled: 'Der Export wurde gestoppt; es wurde keine Datei geschrieben.',
+    },
     mongo: {
       needsAuth:
         'Diese MongoDB-Instanz verlangt eine Anmeldung. Melde dich mit einem MongoDB-Benutzer an (nicht mit deinem SSH-Login), um ihre Datenbanken zu sehen.',
@@ -3631,6 +3872,23 @@ const de = {
       noSqlite3:
         'Auf dem Server fehlt sqlite3, daher lassen sich SQLite-Dateien noch nicht öffnen. Installiere es zuerst:',
     },
+    plan: {
+      replaced: 'Ersetzt (gelöscht, dann aus dem Dump neu geschrieben):',
+      clash:
+        'Schon in der Datenbank: Die Wiederherstellung hält bei der ersten davon an, nachdem geladen ist, was im Dump davor steht:',
+      added: 'Hinzugefügt:',
+      kept: 'Nicht im Dump, bleiben unverändert:',
+      none: 'Der Dump nennt keine Tabelle dieser Datenbank.',
+      unknown: (why: string) =>
+        `Davish konnte nicht feststellen, welche Tabellen diese Wiederherstellung ändert: ${why}`,
+    },
+    tables: {
+      adminNote: (client: string) =>
+        `Davish liest sie so, wie es die Datenbanken auflistet: als du, oder mit ${client}, wenn nur das hineinkommt. Es wird nichts geändert.`,
+      none: 'Keine Tabellen.',
+      view: 'View',
+      rows: (n: number) => `etwa ${n.toLocaleString()} Zeilen`,
+    },
     sqlite: {
       title: 'SQLite',
       add: 'Datei hinzufügen…',
@@ -3650,8 +3908,6 @@ const de = {
       noBackups: 'Noch keine Sicherungen in ~/db-backups. Sichere die Datei zuerst.',
       toTerminal: 'Ins Terminal eintippen',
       remove: 'Aus der Liste entfernen',
-      view: 'Zeilen ansehen',
-      back: 'Zurück',
       prev: 'Vorherige 100 Zeilen',
       next: 'Nächste 100 Zeilen',
       range: (a: number, b: number, n: number) =>
@@ -3739,6 +3995,10 @@ const de = {
     uninstall: 'Alles entfernen…',
   },
   snippets: {
+    multilineTitle: 'Dieser Befehl hat mehr als eine Zeile',
+    multilineBody:
+      'Eine Shell ohne Bracketed Paste (sh, dash, eine ältere bash) führt jede Zeile aus, sobald sie den Zeilenumbruch liest, diese Zeilen können also laufen, ohne dass du Enter drückst. Das wird eingegeben:',
+    multilineInsert: 'Eingeben',
     search: 'Gespeicherte Befehle durchsuchen',
     add: 'Neuer Befehl',
     empty: 'Noch keine gespeicherten Befehle',

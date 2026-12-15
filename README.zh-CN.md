@@ -175,6 +175,10 @@ make sshd-down
 
 见 [CHANGELOG.md](CHANGELOG.md)。
 
+## 支持 Davish
+
+Davish 免费且开源。如果它对你有帮助，可以通过 [GitHub Sponsors](https://github.com/sponsors/2hjaito) 支持它的开发，或者给仓库点个 Star、推荐给朋友。
+
 ## 许可证
 
 Davish 是基于 [GNU 通用公共许可证 v3.0](LICENSE) 的自由软件。贡献代码需要签署[贡献者许可协议](CLA.md)，详见 [CONTRIBUTING.md](CONTRIBUTING.md)。Davish 的名称和标志不在许可证范围内：见 [TRADEMARKS.md](TRADEMARKS.md)。

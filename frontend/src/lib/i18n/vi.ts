@@ -142,6 +142,7 @@ const vi = {
   common: {
     resizeSplit: 'Kéo để đổi độ rộng danh sách',
     resizeSidebar: 'Kéo để đổi độ rộng thanh bên',
+    resizeColumn: (c: string) => `Kéo để đổi độ rộng cột ${c}`,
     cancel: 'Hủy',
     refresh: 'Làm mới',
     needsRoot: 'Server cần quyền root cho thao tác này.',
@@ -936,6 +937,14 @@ const vi = {
     done: 'Xong.',
   },
   menubar: {
+    sync: {
+      failing: 'Đồng bộ liên tục lỗi. Mở Cài đặt → Tài khoản.',
+      locked: 'Cần mở khoá đồng bộ lại. Mở Cài đặt → Tài khoản.',
+      'signed-out': 'Đã bị đăng xuất khỏi davish.app. Mở Cài đặt → Tài khoản.',
+      offline: 'Đã lâu không kết nối được davish.app; đồng bộ sẽ tự thử lại.',
+      'needs-decision':
+        'Đồng bộ đang chờ bạn quyết định về các mục bị xoá. Mở Cài đặt → Tài khoản.',
+    },
     label: 'Menu chính',
     local: 'Máy này',
     localTitle: 'Đây là số liệu của máy này. Kết nối một server để xem số liệu của server đó.',
@@ -1885,6 +1894,9 @@ const vi = {
     empty: 'Không thấy host cụ thể nào trong ~/.ssh/config.',
     exists: 'đã có',
     via: (jump: string) => `qua ${jump}`,
+    knownHosts: 'known_hosts',
+    knownHostsLead:
+      'Các host mà ssh từng kết nối (~/.ssh/known_hosts) nằm sau chúng, với user của bạn và không có cài đặt nào khác. Dòng đã được băm không đọc được nên bị bỏ qua.',
     proxy: 'lệnh proxy',
     selectAll: 'Chọn tất cả',
     submit: (n: number) => (n > 0 ? `Nhập ${n} server` : 'Nhập'),
@@ -1974,6 +1986,17 @@ const vi = {
       sshArgs: (names: string) => `tùy chọn ssh không được nhập: ${names}`,
     },
   },
+  savedLogins: {
+    title: 'Thông tin đăng nhập đã lưu',
+    none: 'Chưa lưu thông tin đăng nhập nào. Lưu từ form server.',
+    remove: 'Xóa',
+    removeTitle: (name: string) => `Xóa “${name}”?`,
+    removeBody:
+      'Chỉ xóa thông tin đăng nhập đã lưu cùng mật khẩu hoặc passphrase của nó. Các server đã được điền từ nó vẫn giữ bản riêng.',
+    password: 'mật khẩu',
+    agent: 'SSH agent',
+    secretSaved: 'đã lưu bí mật',
+  },
   serverDialog: {
     addTitle: 'Thêm server qua SSH',
     editTitle: 'Sửa server',
@@ -1995,6 +2018,14 @@ const vi = {
     passphrase: 'Passphrase (nếu key có)',
     password: 'Mật khẩu',
     secretSaved: 'Đã lưu trong keychain. Để trống để giữ nguyên.',
+    savedLogin: 'Thông tin đăng nhập đã lưu',
+    savedLoginNone: 'Không dùng',
+    savedLoginHint:
+      'User và khóa được điền sẵn; mật khẩu hoặc passphrase của nó được chép sang server này khi bạn lưu.',
+    keepLogin: 'Lưu thông tin đăng nhập này cho server khác',
+    loginName: 'Tên thông tin đăng nhập',
+    keepLoginHint:
+      'Mật khẩu hoặc passphrase được cất trong keychain hệ thống, không bao giờ vào file. Chọn nó trong form này cho server tiếp theo.',
     secretHint: 'Lưu trong keychain của hệ điều hành, không ghi ra file.',
     tag: 'Nhãn',
     tagNone: 'Không',
@@ -2527,11 +2558,28 @@ const vi = {
       done: 'Xong',
       lockedIntro:
         'Tài khoản đã bật sync. Mở khóa trên máy này bằng passphrase và Secret Key trong Bộ khẩn cấp.',
+      recoveryIntro:
+        'Recovery key mở được khóa của tài khoản. Hãy chọn passphrase mới: bạn sẽ nhận Secret Key mới trong một Emergency Kit mới, và các máy khác sẽ hỏi Secret Key đó ở lần mở khóa tới.',
+      newPassphrase: 'Passphrase mới',
+      currentPassphrase: 'Passphrase hiện tại',
+      changePassphrase: 'Đổi passphrase…',
+      changeButton: 'Đổi passphrase',
+      changeHint:
+        'Dữ liệu đã đồng bộ giữ nguyên, Secret Key và recovery key vẫn dùng được. Các máy khác sẽ hỏi passphrase mới ở lần mở khóa tới.',
+      changed: 'Đã đổi passphrase.',
+      resetButton: 'Mở khóa và đặt passphrase',
+      lostBoth: 'Mất cả hai?',
+      lostBothText:
+        'Không có passphrase cùng Secret Key, hoặc recovery key, thì không ai mở được dữ liệu đã đồng bộ, kể cả davish.app: dữ liệu được mã hóa bằng khóa chỉ bạn có, và không có cách đặt lại nào lấy lại được.',
+      lostBothHere:
+        'Mọi thứ trên máy này vẫn giữ nguyên, và máy nào còn đang mở khóa thì vẫn tiếp tục đồng bộ.',
+      rekeyedIntro:
+        'Khóa của tài khoản vừa được đổi trên một máy khác. Nhập passphrase và Secret Key mới trong Emergency Kit mới để tiếp tục đồng bộ trên máy này.',
       unlock: 'Mở khóa',
       useRecovery: 'Dùng recovery key',
       usePassphrase: 'Dùng passphrase và Secret Key',
       unlocked: 'Sync đã mở khóa trên máy này.',
-      unlockedHint: 'Dữ liệu chưa được đồng bộ: phần đó đến ở các bước sau của bản beta.',
+      unlockedHint: 'Liên kết máy này ở bên dưới để gộp dữ liệu của nó với tài khoản.',
       fileHead: 'Bộ khẩn cấp Davish',
       fileMade: (date: string, email: string) => `Tạo lúc ${date} cho ${email}`,
       fileKeep:
@@ -2544,7 +2592,158 @@ const vi = {
         key_typo: 'Khóa gõ chưa đúng. Kiểm tra lại từng ký tự.',
         key_changed:
           'Khóa của tài khoản khác với lần trước trên máy này, nên Davish dừng sync. Hãy kiểm tra từ một máy khác của bạn.',
-        new_epoch: 'Tài khoản vừa đổi khóa và bản Davish này chưa theo được. Hãy cập nhật Davish.',
+        new_epoch:
+          'Khóa của tài khoản đã đổi hơn một lần kể từ lần cuối máy này đồng bộ, nên máy không kiểm tra được. Hãy đăng xuất rồi đăng nhập lại máy này, sau đó mở khóa bằng Emergency Kit.',
+        secret_key_needed: 'Máy này không giữ Secret Key. Hãy nhập Secret Key trong Emergency Kit.',
+        not_unlocked: 'Hãy mở khóa đồng bộ trên máy này trước.',
+        record_unreadable:
+          'Có một bản ghi của tài khoản không mở được bằng khóa của nó, nên khóa chưa được đổi.',
+        rekeyed_elsewhere:
+          'Khóa vừa được đổi trên một máy khác. Hãy mở khóa đồng bộ bằng khóa mới trước.',
+        revoke_self: 'Muốn gỡ máy này khỏi tài khoản thì hãy đăng xuất.',
+        keys_busy: 'Khóa của tài khoản vừa bị đổi trên một máy khác. Hãy thử lại.',
+      },
+    },
+    deviceList: {
+      title: 'Thiết bị',
+      thisComputer: 'Máy này',
+      lastSeen: (when: string) => `hoạt động lần cuối ${when}`,
+      revoked: 'Đã đăng xuất',
+      revoke: 'Đăng xuất…',
+      none: 'Không có thiết bị nào.',
+      confirmTitle: (name: string) => `Đăng xuất “${name}”?`,
+      confirmEffect: (name: string) =>
+        `“${name}” bị đăng xuất khỏi tài khoản ngay lập tức và ngừng đồng bộ. Máy đó vẫn giữ các server, cài đặt và lệnh đã lưu mà nó đang có: không có gì bị xóa trên máy đó.`,
+      confirmRekey:
+        'Sau đó bạn có thể đổi khóa của tài khoản, để máy đó không đọc được những gì đồng bộ từ lúc ấy trở đi.',
+      confirmRekeyLocked:
+        'Để máy đó không đọc được những gì đồng bộ từ lúc ấy trở đi, hãy mở khóa đồng bộ trên máy này rồi đổi khóa của tài khoản.',
+      confirmButton: 'Đăng xuất máy đó',
+      rekeyHint: 'Khóa mới khiến máy đã đăng xuất không đọc được những gì đồng bộ tiếp theo.',
+      rekeyOpen: 'Đổi khóa…',
+      rekeyTitle: 'Đổi khóa của tài khoản',
+      rekeyAfterRevoke: (name: string) =>
+        `“${name}” đã bị đăng xuất. Hãy đổi khóa ngay để máy đó không đọc được những gì đồng bộ từ giờ.`,
+      rekeyEffect:
+        'Mọi bản ghi được mã hóa lại bằng khóa mới. Bạn nhận Secret Key mới và recovery key mới, khóa cũ hết tác dụng; các máy khác sẽ hỏi passphrase và Secret Key mới một lần. Máy đã đăng xuất vẫn giữ những gì nó đã tải về.',
+      rekeyButton: 'Đổi khóa',
+      rekeyLater: 'Để sau',
+      rekeyKitIntro:
+        'Chỉ hiện một lần. Cả hai khóa đều mới: hãy thay Emergency Kit cũ bằng bản này, và dùng Secret Key này trên các máy khác.',
+      newTitle: (name: string) => `Một máy mới vừa đăng nhập: ${name}`,
+      newBody:
+        'Nếu không phải bạn, hãy đăng xuất máy đó trong Cài đặt → Tài khoản rồi đổi khóa của tài khoản.',
+    },
+    link: {
+      title: 'Máy này và tài khoản',
+      intro:
+        'Liên kết sẽ gộp dữ liệu trên máy này với tài khoản. Davish cho xem mọi thay đổi trước, và sao lưu server cùng cài đặt của máy này trước khi ghi bất cứ thứ gì.',
+      start: 'Liên kết máy này…',
+      checking: 'Đang đọc tài khoản…',
+      linkedTo: (email: string) => `Máy này đã liên kết với ${email}.`,
+      linkedHint: 'Máy này đang đồng bộ với tài khoản ở chế độ nền.',
+      unfinished: (email: string) => `Việc liên kết với ${email} chưa xong.`,
+      unfinishedHint:
+        'Tiếp tục để hoàn tất, hoặc huỷ: những gì đã ghi trên máy này vẫn giữ, và bản sao lưu vẫn còn.',
+      resume: 'Tiếp tục',
+      cancelLink: 'Huỷ liên kết',
+      previewTitle: 'Liên kết sẽ làm gì',
+      otherAccount: (before: string, now: string) =>
+        `Máy này trước đây đã liên kết với ${before}. Liên kết với ${now} sẽ gộp dữ liệu của máy này vào cả tài khoản đó.`,
+      otherAccountConfirm: 'Đúng, liên kết với tài khoản này',
+      upload: 'Chỉ có trên máy này: sẽ được tải lên',
+      add: 'Chỉ có trong tài khoản: sẽ được thêm vào máy này',
+      differ: 'Có ở cả hai nhưng khác nhau: bản sửa sau cùng được giữ',
+      same: 'Đã giống nhau',
+      kept: 'Giữ trên máy này, không tải lên',
+      keptDeleted: 'đã bị xoá trong tài khoản',
+      keptInvalid: 'thiết bị khác không đọc được',
+      newerHere: 'mới hơn ở máy này',
+      newerAccount: 'mới hơn trong tài khoản',
+      unreadable: (n: number) =>
+        n === 1
+          ? '1 mục trong tài khoản không đọc được và được giữ nguyên ở đó.'
+          : `${n} mục trong tài khoản không đọc được và được giữ nguyên ở đó.`,
+      pairsTitle: 'Có lẽ là cùng một server',
+      pairsHint:
+        'Cùng host, user và port nhưng mang hai tên. Gộp sẽ giữ bản của tài khoản và chuyển mật khẩu đã lưu cùng cài đặt của máy này sang đó.',
+      join: 'Gộp',
+      keepBoth: 'Giữ cả hai',
+      nothing: 'Không có gì thay đổi: máy này và tài khoản đã khớp nhau.',
+      types: { server: 'Server', setting: 'Cài đặt', snippet: 'Lệnh đã lưu' },
+      merge: 'Liên kết',
+      working: 'Đang liên kết…',
+      result: (uploaded: number, added: number, updated: number, joined: number) =>
+        `Đã liên kết: tải lên ${uploaded}, thêm ${added}, cập nhật ${updated}, gộp ${joined}.`,
+      notJoined:
+        'Những server sau vẫn là hai server, vì mật khẩu đã lưu khác nhau hoặc keychain bị lỗi:',
+      restart: 'Khởi động lại Davish để mọi cửa sổ dùng server đã gộp.',
+      restartNow: 'Khởi động lại ngay',
+      backups: 'Bản sao lưu trước khi liên kết',
+      restore: 'Khôi phục…',
+      restoreTitle: (when: string) => `Khôi phục bản sao lưu lúc ${when}`,
+      restoreHint: 'Chỉ máy này thay đổi. Tài khoản vẫn giữ mọi thứ.',
+      restoreRemove: 'Xoá khỏi máy này',
+      restoreSecrets: 'kèm mật khẩu đã lưu',
+      restoreAdd: 'Đưa trở lại',
+      restoreChange: 'Đổi về như cũ',
+      restoreSettings: (n: number) =>
+        n === 1 ? '1 cài đặt đổi về như cũ' : `${n} cài đặt đổi về như cũ`,
+      restoreNothing: 'Bản sao lưu này đã khớp với máy hiện tại: không có gì để khôi phục.',
+      restoreApply: 'Khôi phục',
+      restored: 'Đã khôi phục.',
+      historyTitle: 'Bản bị thay khi đồng bộ',
+      historyHint:
+        'Khi máy này và một máy khác cùng sửa một thứ, bản sửa sau được giữ; bản còn lại nằm ở đây 30 ngày.',
+      historyHere: 'bản của máy này',
+      historyAccount: 'bản của tài khoản',
+      historyConfirm: (name: string) =>
+        `Đưa bản này của ${name} trở lại máy này? Nó thay cho bản hiện tại, và đồng bộ sẽ gửi nó tới các máy khác của bạn.`,
+      historyRestored: 'Đã khôi phục; đồng bộ sẽ gửi đi.',
+      deletedTitle: (n: number) => `Đồng bộ đã xoá ${n} mục`,
+      undo: 'Hoàn tác',
+      undoFailed: 'Không hoàn tác được',
+      heldIncomingTitle: (n: number) => `Đã bị xoá trong tài khoản: ${n}`,
+      heldIncomingHint:
+        'Một máy khác đã xoá những mục này, và chúng vẫn còn ở đây. Đồng bộ chỉ xoá nhiều như vậy khi bạn đồng ý.',
+      heldOutgoingTitle: (n: number) => `Không còn trên máy này: ${n}`,
+      heldOutgoingHint:
+        'Những mục này không còn ở đây nhưng vẫn còn trong tài khoản. Đồng bộ chỉ xoá nhiều như vậy trên các máy khác của bạn khi bạn đồng ý.',
+      keepThem: 'Giữ lại',
+      putBack: 'Đưa trở lại máy này',
+      deleteHere: (n: number) => `Xoá ${n} mục trên máy này`,
+      deleteEverywhere: (n: number) => `Xoá ${n} mục ở mọi máy`,
+      heldDeleted: 'Đã xoá.',
+      heldChanged:
+        'Có thêm mục bị xóa trong lúc danh sách này đang mở, nên chưa làm gì cả. Hãy xem lại danh sách.',
+      heldKept: 'Đã giữ lại; đồng bộ sẽ gửi chúng trở lại.',
+      outboxOpen: 'Xem dữ liệu sẽ gửi đi…',
+      outboxTitle: 'Đồng bộ gửi đi những gì',
+      outboxHint:
+        'Đây là tất cả những gì server nhận: ID bản ghi, phiên bản, kích thước và dữ liệu đã mã hoá mà server không đọc được. Cột cuối là mục trên máy này, hiện ra để bạn đối chiếu; nó không bao giờ được gửi đi. Mỗi lần gửi đều mã hoá lại với giá trị ngẫu nhiên mới, nên dữ liệu bạn chép sẽ khác với dữ liệu được gửi.',
+      outboxNext: (n: number) => `Lô kế tiếp: ${n}`,
+      outboxNothing: 'Không có gì đang chờ gửi.',
+      outboxRecord: 'Bản ghi',
+      outboxVersion: 'Phiên bản',
+      outboxSize: 'Kích thước',
+      outboxCiphertext: 'Dữ liệu mã hoá (phần đầu)',
+      outboxPlain: 'Trên máy này (không gửi đi)',
+      outboxDeletion: 'lệnh xoá',
+      outboxCopy: 'Chép JSON của lô',
+      outboxCopied: 'Đã chép',
+      outboxLast: (when: string) => `Lô gần nhất server đã nhận, ${when}`,
+      errors: {
+        changed:
+          'Tài khoản hoặc máy này đã thay đổi kể từ lúc xem trước. Đây là bản xem trước mới.',
+        other_account: 'Hãy xác nhận liên kết với tài khoản này trước.',
+        undecided: 'Hãy chọn Gộp hoặc Giữ cả hai cho mọi cặp.',
+        other_link: 'Một lần liên kết với tài khoản khác chưa xong. Hãy huỷ nó trước.',
+        busy: 'Tài khoản liên tục thay đổi trong lúc tải lên. Mọi thứ đến giờ vẫn được giữ: thử lại sau ít phút.',
+        nothing_to_resume: 'Không có lần liên kết nào để tiếp tục.',
+        no_backup: 'Bản sao lưu đó không còn nữa.',
+        keys_not_held: 'Hãy mở khoá sync trên máy này trước.',
+        failed:
+          'Liên kết dừng lại vì không đọc hoặc ghi được dữ liệu của máy này. Log có chi tiết.',
       },
     },
     errors: {
@@ -2572,6 +2771,9 @@ const vi = {
       'Tên và ảnh chỉ lưu trên máy này, hiện ở Cài đặt và màn hình khóa. Không gửi đi đâu.',
     about: 'Về Davish',
     license: 'Mã nguồn mở, giấy phép GPL-3.0.',
+    support: 'Ủng hộ Davish',
+    supportHint: 'Nếu Davish giúp ích cho bạn, bạn có thể ủng hộ qua GitHub Sponsors.',
+    supportButton: 'Ủng hộ…',
     lockMoved: isMac
       ? 'Mật khẩu khóa app và Touch ID nằm ở Tài khoản.'
       : 'Mật khẩu khóa app nằm ở Tài khoản.',
@@ -2796,6 +2998,9 @@ const vi = {
     gitAvatars: 'Ảnh tác giả trong Git',
     gitAvatarsHint:
       'Tải ảnh của tác giả commit và tài khoản GitHub của bạn từ GitHub và Gravatar; hai nơi này sẽ thấy tên tài khoản GitHub hoặc mã băm của email. Tắt thì Git chỉ hiện chữ viết tắt và Davish không kết nối tới đó.',
+    accountFeatures: 'Tài khoản davish.app',
+    accountFeaturesHint:
+      'Đăng nhập, đồng bộ và mọi thứ khác liên lạc với davish.app. Tắt thì Cài đặt không còn thẻ Tài khoản và Davish không liên lạc với davish.app; phiên đăng nhập đã có vẫn nằm trong keychain cho tới khi bạn bật lại hoặc đăng xuất.',
     lockAfters: { 0: 'Không', 5: '5 phút', 15: '15 phút', 30: '30 phút', 60: '1 giờ' },
     sudoPrompt: 'Nhập mật khẩu sudo trong Davish',
     sudoPromptHint:
@@ -3443,6 +3648,34 @@ const vi = {
     collections: (n: number) => `${n} collection`,
     noDumpsMongo: 'Chưa có bản dump trong ~/db-backups: gõ đường dẫn file .archive.gz.',
     find: 'Dò',
+    layout: {
+      filter: 'Lọc bảng',
+      pick: 'Chọn một database ở bên trái.',
+      more: 'Thao tác khác',
+      missing: 'Chưa cài',
+      root: 'Cần quyền root',
+      failed: 'Không đọc được',
+    },
+    export: {
+      button: 'Xuất…',
+      title: (t: string) => `Xuất ${t}`,
+      format: 'Định dạng',
+      formats: {
+        csv: { label: 'CSV', hint: 'Có dòng tiêu đề, mở bằng Excel, Numbers hay Google Sheets.' },
+        json: { label: 'JSON', hint: 'Một mảng object, mỗi dòng một object.' },
+        xml: { label: 'XML', hint: 'Mỗi dòng một <row>, mỗi giá trị một <column>.' },
+        sql: { label: 'SQL INSERT', hint: 'Các câu lệnh nạp lại các dòng vào cùng loại database.' },
+      },
+      note: 'Davish đọc cả bảng theo thứ tự đang hiện (với SQLite thì theo cả bộ lọc), chỉ đọc, mỗi lần 1.000 dòng, rồi lưu vào máy này. Dừng ở 1.000.000 dòng hoặc 500 MB. Dòng bị sửa trong lúc xuất có thể bị sót hoặc lặp.',
+      private: 'File chứa dữ liệu của bảng đúng như trên server, không mã hóa.',
+      save: 'Xuất…',
+      saveTitle: 'Lưu file xuất',
+      running: (n: number) => `Đã ghi ${n.toLocaleString()} dòng…`,
+      stop: 'Dừng',
+      done: (n: number, path: string) => `Đã xuất ${n.toLocaleString()} dòng vào ${path}.`,
+      capped: 'Đã dừng ở giới hạn nên file chỉ có những dòng đầu.',
+      canceled: 'Đã dừng xuất; không có file nào được ghi.',
+    },
     mongo: {
       needsAuth:
         'MongoDB này bật xác thực. Đăng nhập bằng user của MongoDB (không phải tài khoản SSH) để xem database.',
@@ -3491,6 +3724,23 @@ const vi = {
       added: 'Đã thêm',
       noSqlite3: 'Server chưa có sqlite3 nên chưa mở được file SQLite. Cài sqlite3 trước:',
     },
+    plan: {
+      replaced: 'Bị thay (xóa rồi ghi lại từ file dump):',
+      clash:
+        'Đã có trong database: restore sẽ dừng ở bảng đầu tiên trong số này, sau khi đã nạp những gì đứng trước nó trong file dump:',
+      added: 'Thêm mới:',
+      kept: 'Không có trong file dump, giữ nguyên:',
+      none: 'File dump không nhắc tới bảng nào của database này.',
+      unknown: (why: string) =>
+        `Davish không xác định được restore này thay đổi những bảng nào: ${why}`,
+    },
+    tables: {
+      adminNote: (client: string) =>
+        `Davish đọc theo cách nó liệt kê database: bằng quyền của bạn, hoặc qua ${client} khi chỉ cách đó vào được. Không có gì bị thay đổi.`,
+      none: 'Không có bảng nào.',
+      view: 'view',
+      rows: (n: number) => `khoảng ${n.toLocaleString()} dòng`,
+    },
     sqlite: {
       title: 'SQLite',
       add: 'Thêm file…',
@@ -3509,8 +3759,6 @@ const vi = {
       noBackups: 'Chưa có bản backup nào trong ~/db-backups. Bấm Backup trước.',
       toTerminal: 'Gõ vào Terminal',
       remove: 'Bỏ khỏi danh sách',
-      view: 'Xem dữ liệu',
-      back: 'Quay lại',
       prev: '100 dòng trước',
       next: '100 dòng sau',
       range: (a: number, b: number, n: number) =>
@@ -3594,6 +3842,10 @@ const vi = {
     uninstall: 'Gỡ toàn bộ…',
   },
   snippets: {
+    multilineTitle: 'Lệnh này có nhiều hơn một dòng',
+    multilineBody:
+      'Shell không hỗ trợ bracketed paste (sh, dash, bash bản cũ) sẽ chạy từng dòng ngay khi đọc tới dấu xuống dòng, nên các dòng này có thể chạy mà bạn không cần bấm Enter. Đây là nội dung sẽ được gõ vào:',
+    multilineInsert: 'Gõ vào',
     search: 'Tìm lệnh đã lưu',
     add: 'Lệnh mới',
     empty: 'Chưa có lệnh nào',

@@ -91,3 +91,31 @@ func (s *Store) ApplyImport(ctx context.Context, put []Server, remove []string) 
 	}
 	return errors.Join(errs...)
 }
+
+// RemoveKeepSecrets takes the servers ids out of servers.json in one write,
+// as a deletion that arrives by sync does, and leaves their saved passwords
+// in the keychain: sync's Undo brings a server back with them, and sync
+// removes them after 30 days. Servers that jumped through one of them
+// connect directly. An id that is not there is skipped.
+func (s *Store) RemoveKeepSecrets(ctx context.Context, ids []string) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	f, err := s.load()
+	if err != nil {
+		return err
+	}
+	n := len(f.Servers)
+	f.Servers = slices.DeleteFunc(f.Servers, func(x Server) bool { return slices.Contains(ids, x.ID) })
+	if len(f.Servers) == n {
+		return nil
+	}
+	for j := range f.Servers {
+		if slices.Contains(ids, f.Servers[j].JumpID) {
+			f.Servers[j].JumpID = ""
+		}
+	}
+	return s.write(f)
+}

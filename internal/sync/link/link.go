@@ -323,7 +323,11 @@ type view struct {
 func (l *Linker) pull(ctx context.Context) (view, error) {
 	var v view
 	cursor := ""
+	var pages api.Pages
 	for {
+		if err := pages.Next(cursor); err != nil {
+			return view{}, err
+		}
 		page, err := l.Remote.Pull(ctx, cursor)
 		if err != nil {
 			return view{}, err
