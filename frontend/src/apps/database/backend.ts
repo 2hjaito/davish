@@ -6,6 +6,8 @@ import {
   databaseDropSQL,
   databaseDump,
   databaseDumps,
+  databaseExport,
+  databaseExportCancel,
   databaseFind,
   databaseMongoConnect,
   databaseMongoForget,
@@ -22,6 +24,8 @@ import {
   type DBEngine,
   type DBKind,
   type DBTable,
+  type ExportRequest,
+  type ExportResult,
   type RestorePlan,
   type DBLogin,
   type Found,
@@ -199,6 +203,8 @@ export const backend = hasRuntime
       tables: databaseTables,
       rows: databaseRows,
       restorePlan: databaseRestorePlan,
+      export: databaseExport,
+      exportCancel: databaseExportCancel,
     }
   : {
       list: (_serverID: string) => Promise.resolve(demo),
@@ -292,4 +298,13 @@ export const backend = hasRuntime
         query: SQLiteQuery = {},
       ) =>
         new Promise<SQLiteRows>((r) => setTimeout(() => r(demoQuery(table, offset, query)), 250)),
+      // The preview writes no file: it answers as a finished export would.
+      export: (_serverID: string, req: ExportRequest, _title: string): Promise<ExportResult> =>
+        new Promise((r) =>
+          setTimeout(
+            () => r({ path: `~/Downloads/${req.table}.${req.format}`, rows: 42, bytes: 5120 }),
+            600,
+          ),
+        ),
+      exportCancel: () => Promise.resolve(),
     }

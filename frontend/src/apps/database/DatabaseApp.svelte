@@ -7,10 +7,14 @@
     DBKind,
     DBLogin,
     DBTable,
+    ExportFormat,
     Found,
     RestorePlan,
     SQLiteInfo,
+    SQLiteQuery,
   } from '../../lib/api/database'
+  import { onDatabaseExport } from '../../lib/api/events'
+  import { hasRuntime } from '../../lib/api/runtime'
   import { toUserError } from '../../lib/api/errors'
   import { sudoPrompt, withSudo } from '../../lib/stores/sudoPrompt.svelte'
   import { formatBytes } from '../../lib/format'
@@ -405,7 +409,9 @@
     | { t: 'sqlite'; path: string }
   let sel = $state.raw<Sel | null>(null)
   /** The open table: its name as the backend wants it, and rows for "of n". */
-  let picked = $state.raw<{ name: string; schema?: string; rows: number } | null>(null)
+  let picked = $state.raw<{ name: string; schema?: string; rows: number; view?: boolean } | null>(
+    null,
+  )
   let filter = $state('')
 
   // MySQL and PostgreSQL tables, read when a database is selected (M71).
@@ -614,6 +620,67 @@
     save(sideKey, sideW)
   }
 
+  // Export of the open table (CSV, JSON, XML, SQL), written by Go to a
+  // file on this computer; the table view tells the sort and filter.
+  const formats: ExportFormat[] = ['csv', 'json', 'xml', 'sql']
+  let tableQuery = $state.raw<SQLiteQuery>({})
+  let exportOpen = $state(false)
+  let exportFormat = $state<ExportFormat>('csv')
+  /** Rows written so far; null when no export runs. */
+  let exportRows = $state<number | null>(null)
+  let exportError = $state('')
+
+  function askExport() {
+    exportError = ''
+    exportOpen = true
+  }
+
+  async function runExport() {
+    const s = sel
+    const p = picked
+    if (!s || !p || s.t === 'engine' || exportRows !== null) return
+    const req =
+      s.t === 'sqlite'
+        ? {
+            kind: 'sqlite' as const,
+            db: s.path,
+            table: p.name,
+            format: exportFormat,
+            query: tableQuery,
+          }
+        : {
+            kind: s.kind,
+            db: s.db,
+            schema: p.schema ?? '',
+            table: p.name,
+            view: p.view,
+            format: exportFormat,
+            query: { sort: tableQuery.sort, desc: tableQuery.desc },
+          }
+    exportError = ''
+    exportRows = 0
+    const off = hasRuntime
+      ? onDatabaseExport((e) => {
+          if (e.serverID === win.serverID) exportRows = e.rows
+        })
+      : () => {}
+    try {
+      const r = await backend.export(win.serverID, req, d.export.saveTitle)
+      if (r.canceled) flash = d.export.canceled
+      else if (r.path)
+        flash = r.capped
+          ? `${d.export.done(r.rows, r.path)} ${d.export.capped}`
+          : d.export.done(r.rows, r.path)
+      // No path and not cancelled: the save dialog was closed; stay here.
+      if (r.canceled || r.path) exportOpen = false
+    } catch (e) {
+      exportError = toUserError(e).message
+    } finally {
+      off()
+      exportRows = null
+    }
+  }
+
   async function tunnel(kind: DBKind) {
     try {
       const tn = await backend.tunnel(win.serverID, ports[kind])
@@ -630,7 +697,7 @@
       class="item table"
       class:active={picked !== null && shownName(picked) === shownName(x)}
       title={shownName(x)}
-      onclick={() => (picked = { name: x.name, schema: x.schema, rows: x.rows })}
+      onclick={() => (picked = { name: x.name, schema: x.schema, rows: x.rows, view: x.view })}
     >
       <Icon name={x.view ? 'grid' : 'viewTable'} size={14} />
       <span class="label mono">{shownName(x)}</span>
@@ -791,6 +858,9 @@
       {#if connected && sel?.t === 'db' && selDB}
         {@const s = sel}
         <div class="btn-group">
+          {#if picked}
+            <button class="btn-sm" onclick={askExport}>{d.export.button}</button>
+          {/if}
           <button class="btn-sm" disabled={busy === s.db} onclick={() => void dump(s.kind, s.db)}
             >{busy === s.db ? d.working : d.dump}</button
           >
@@ -804,6 +874,9 @@
       {:else if connected && sel?.t === 'sqlite'}
         {@const path = sel.path}
         <div class="btn-group">
+          {#if picked}
+            <button class="btn-sm" onclick={askExport}>{d.export.button}</button>
+          {/if}
           {#if selInfo && typeof selInfo !== 'string'}
             {@const info = selInfo}
             <button class="btn-sm" disabled={busy === path} onclick={() => void backupSQLite(path)}
@@ -870,6 +943,7 @@
         table={shownName(tb)}
         total={Math.max(tb.rows, 0)}
         filters={false}
+        onquery={(q) => (tableQuery = q)}
         read={(at, q) => backend.rows(win.serverID, s.kind, s.db, tb.schema ?? '', tb.name, at, q)}
       />
     {:else if picked && sel?.t === 'sqlite'}
@@ -878,6 +952,7 @@
         file={sel.path}
         table={picked.name}
         total={picked.rows}
+        onquery={(q) => (tableQuery = q)}
       />
     {:else if sel?.t === 'db' && selEngine}
       {@const s = sel}
@@ -896,13 +971,16 @@
             <table class="list">
               <tbody>
                 {#each selTables as x (shownName(x))}
-                  <tr onclick={() => (picked = { name: x.name, schema: x.schema, rows: x.rows })}>
+                  <tr
+                    onclick={() =>
+                      (picked = { name: x.name, schema: x.schema, rows: x.rows, view: x.view })}
+                  >
                     <td>
                       <button
                         class="link mono"
                         onclick={(ev) => {
                           ev.stopPropagation()
-                          picked = { name: x.name, schema: x.schema, rows: x.rows }
+                          picked = { name: x.name, schema: x.schema, rows: x.rows, view: x.view }
                         }}>{shownName(x)}</button
                       >
                       {#if x.view}<span class="muted small">{d.tables.view}</span>{/if}
@@ -1024,6 +1102,54 @@
     {/if}
   </div>
 </div>
+
+<Dialog
+  open={exportOpen}
+  title={picked ? d.export.title(shownName(picked)) : ''}
+  width={480}
+  onclose={() => {
+    if (exportRows === null) exportOpen = false
+  }}
+>
+  <div class="formats" role="radiogroup" aria-label={d.export.format}>
+    {#each formats as f (f)}
+      <label class="fmt" class:on={exportFormat === f}>
+        <input
+          type="radio"
+          name="export-format"
+          value={f}
+          bind:group={exportFormat}
+          disabled={exportRows !== null}
+        />
+        <span>
+          <strong>{d.export.formats[f].label}</strong>
+          <small>{d.export.formats[f].hint}</small>
+        </span>
+      </label>
+    {/each}
+  </div>
+  <p class="muted small">{d.export.note}</p>
+  <p class="note-lock"><Icon name="lock" size={13} /> {d.export.private}</p>
+  {#if exportRows !== null}
+    <p class="small" role="status">{d.export.running(exportRows)}</p>
+  {/if}
+  {#if exportError}<p class="error" role="alert">{exportError}</p>{/if}
+  {#snippet footer()}
+    <span class="spacer"></span>
+    {#if exportRows !== null}
+      <button type="button" class="btn" onclick={() => void backend.exportCancel()}
+        >{d.export.stop}</button
+      >
+    {:else}
+      <button type="button" class="btn" onclick={() => (exportOpen = false)}
+        >{t.common.cancel}</button
+      >
+      <button type="button" class="btn btn-primary" onclick={() => void runExport()}
+        >{d.export.save}</button
+      >
+    {/if}
+  {/snippet}
+</Dialog>
 
 <Dialog open={mongoOpen} title={d.mongo.title} width={500} onclose={closeMongo}>
   <div class="tabs" role="tablist">
@@ -1978,6 +2104,38 @@
     flex-direction: column;
     gap: 2px;
     overflow-wrap: anywhere;
+  }
+
+  .formats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .fmt {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    padding: 8px 10px;
+    border: 1px solid var(--divider);
+    border-radius: var(--control-radius);
+    cursor: default;
+  }
+
+  .fmt.on {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .fmt span {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .fmt input {
+    margin-top: 2px;
   }
 
   .plan {

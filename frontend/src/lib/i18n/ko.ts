@@ -3496,6 +3496,26 @@ const ko = {
       root: 'root 필요',
       failed: '읽을 수 없음',
     },
+    export: {
+      button: '내보내기…',
+      title: (t: string) => `${t} 내보내기`,
+      format: '형식',
+      formats: {
+        csv: { label: 'CSV', hint: '머리글 행 포함, Excel·Numbers·Google 스프레드시트용.' },
+        json: { label: 'JSON', hint: '행마다 객체 하나인 객체 배열.' },
+        xml: { label: 'XML', hint: '행마다 <row>, 값마다 <column>.' },
+        sql: { label: 'SQL INSERT', hint: '같은 종류의 데이터베이스에 행을 넣는 문장.' },
+      },
+      note: 'Davish는 표시된 순서대로(SQLite는 필터까지 적용해) 테이블 전체를 읽기 전용으로 1,000행씩 읽어 이 컴퓨터에 저장합니다. 1,000,000행 또는 500MB에서 멈춥니다. 내보내는 동안 바뀐 행은 빠지거나 중복될 수 있습니다.',
+      private: '파일에는 테이블 데이터가 그대로, 암호화되지 않은 채 들어 있습니다.',
+      save: '내보내기…',
+      saveTitle: '내보낸 파일 저장',
+      running: (n: number) => `${n.toLocaleString()}행 기록함…`,
+      stop: '중지',
+      done: (n: number, path: string) => `${n.toLocaleString()}행을 ${path}에 내보냈습니다.`,
+      capped: '한도에서 멈췄으므로 파일에는 앞쪽 행만 있습니다.',
+      canceled: '내보내기를 중지했습니다. 파일은 기록되지 않았습니다.',
+    },
     mongo: {
       needsAuth:
         '이 MongoDB는 인증이 켜져 있습니다. 데이터베이스를 보려면 SSH 로그인이 아닌 MongoDB 사용자로 로그인하세요.',

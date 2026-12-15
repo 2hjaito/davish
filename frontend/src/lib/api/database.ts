@@ -197,6 +197,42 @@ export const databaseRows = (
 ): Promise<SQLiteRows> =>
   App.DatabaseRows(serverID, kind, db, schema, table, offset, query) as Promise<SQLiteRows>
 
+/** A file format a table exports to. */
+export type ExportFormat = 'csv' | 'json' | 'xml' | 'sql'
+
+/** The table to export, and how. */
+export interface ExportRequest {
+  kind: DBKind | 'sqlite'
+  /** The database, or the SQLite file's path. */
+  db: string
+  schema?: string
+  table: string
+  view?: boolean
+  format: ExportFormat
+  /** The sort, and for SQLite the filter, as the table view has them. */
+  query: SQLiteQuery
+}
+
+/** What an export wrote; no path when the save dialog was cancelled. */
+export interface ExportResult {
+  path?: string
+  rows: number
+  bytes: number
+  capped?: boolean
+  canceled?: boolean
+}
+
+/** Asks where to save, then writes the whole table there, read-only. */
+export const databaseExport = (
+  serverID: string,
+  req: ExportRequest,
+  title: string,
+): Promise<ExportResult> =>
+  App.DatabaseExport(serverID, req as never, title) as Promise<ExportResult>
+
+/** Stops the export running. */
+export const databaseExportCancel = (): Promise<void> => App.DatabaseExportCancel()
+
 /** What restoring a dump would do to a database's tables (INCIDENT-296). */
 export interface RestorePlan {
   /** Dropped and written again from the dump (MySQL). */

@@ -3606,6 +3606,33 @@ const fr = {
       root: 'Nécessite root',
       failed: 'Lecture impossible',
     },
+    export: {
+      button: 'Exporter…',
+      title: (t: string) => `Exporter ${t}`,
+      format: 'Format',
+      formats: {
+        csv: {
+          label: 'CSV',
+          hint: 'Avec une ligne d’en-tête, pour Excel, Numbers ou Google Sheets.',
+        },
+        json: { label: 'JSON', hint: 'Un tableau d’objets, un par ligne.' },
+        xml: { label: 'XML', hint: 'Un <row> par ligne, un <column> par valeur.' },
+        sql: {
+          label: 'SQL INSERT',
+          hint: 'Des instructions qui chargent les lignes dans le même moteur.',
+        },
+      },
+      note: 'Davish lit toute la table dans l’ordre affiché (avec le filtre, pour SQLite), en lecture seule, 1 000 lignes à la fois, et l’enregistre sur cet ordinateur. Il s’arrête à 1 000 000 de lignes ou 500 Mo. Des lignes modifiées pendant l’export peuvent manquer ou être en double.',
+      private: 'Le fichier contient les données de la table telles quelles, sans chiffrement.',
+      save: 'Exporter…',
+      saveTitle: 'Enregistrer l’export',
+      running: (n: number) => `${n.toLocaleString()} lignes écrites…`,
+      stop: 'Arrêter',
+      done: (n: number, path: string) => `${n.toLocaleString()} lignes exportées dans ${path}.`,
+      capped:
+        'L’export s’est arrêté à la limite : le fichier ne contient que les premières lignes.',
+      canceled: 'L’export a été arrêté ; aucun fichier n’a été écrit.',
+    },
     mongo: {
       needsAuth:
         'L’authentification est activée sur ce MongoDB. Connectez-vous avec un utilisateur MongoDB (pas votre identifiant SSH) pour voir ses bases de données.',

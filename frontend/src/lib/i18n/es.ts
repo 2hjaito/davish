@@ -3577,6 +3577,26 @@ const es = {
       root: 'Requiere root',
       failed: 'No se pudo leer',
     },
+    export: {
+      button: 'Exportar…',
+      title: (t: string) => `Exportar ${t}`,
+      format: 'Formato',
+      formats: {
+        csv: { label: 'CSV', hint: 'Con fila de encabezado, para Excel, Numbers o Google Sheets.' },
+        json: { label: 'JSON', hint: 'Un array de objetos, uno por fila.' },
+        xml: { label: 'XML', hint: 'Un <row> por fila y un <column> por valor.' },
+        sql: { label: 'SQL INSERT', hint: 'Sentencias que cargan las filas en el mismo motor.' },
+      },
+      note: 'Davish lee la tabla entera en el orden mostrado (con el filtro, en SQLite), solo lectura, de 1.000 en 1.000 filas, y la guarda en este equipo. Se detiene en 1.000.000 de filas o 500 MB. Las filas que cambien mientras tanto pueden faltar o repetirse.',
+      private: 'El archivo guarda los datos de la tabla tal cual, sin cifrar.',
+      save: 'Exportar…',
+      saveTitle: 'Guardar la exportación',
+      running: (n: number) => `${n.toLocaleString()} filas escritas…`,
+      stop: 'Detener',
+      done: (n: number, path: string) => `Se exportaron ${n.toLocaleString()} filas a ${path}.`,
+      capped: 'Se detuvo en el límite, así que el archivo solo tiene las primeras filas.',
+      canceled: 'La exportación se detuvo; no se escribió ningún archivo.',
+    },
     mongo: {
       needsAuth:
         'Este MongoDB tiene la autenticación activada. Inicia sesión con un usuario de MongoDB (no tu acceso SSH) para ver sus bases de datos.',

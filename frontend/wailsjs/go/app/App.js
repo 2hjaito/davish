@@ -102,6 +102,14 @@ export function DatabaseDumps(arg1, arg2, arg3) {
   return window['go']['app']['App']['DatabaseDumps'](arg1, arg2, arg3);
 }
 
+export function DatabaseExport(arg1, arg2, arg3) {
+  return window['go']['app']['App']['DatabaseExport'](arg1, arg2, arg3);
+}
+
+export function DatabaseExportCancel() {
+  return window['go']['app']['App']['DatabaseExportCancel']();
+}
+
 export function DatabaseFind(arg1) {
   return window['go']['app']['App']['DatabaseFind'](arg1);
 }

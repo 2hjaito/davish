@@ -48,6 +48,8 @@ type Service struct {
 	// logins; "" when it has none.
 	mongo  map[string]string
 	logins Logins
+	// cancelExport stops the export running, if any (one at a time).
+	cancelExport context.CancelFunc
 }
 
 // Logins keeps MongoDB connection strings between runs: the OS keychain

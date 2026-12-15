@@ -20,9 +20,11 @@
     read?: (offset: number, q: SQLiteQuery) => Promise<SQLiteRows>
     /** Offer the column filter (SQLite only for now). */
     filters?: boolean
+    /** Hears the sort and filter applied, for an export of the same rows. */
+    onquery?: (q: SQLiteQuery) => void
   }
 
-  let { serverID, file, table, total, read, filters = true }: Props = $props()
+  let { serverID, file, table, total, read, filters = true, onquery }: Props = $props()
   const d = t.database.sqlite
 
   let page = $state.raw<SQLiteRows | null>(null)
@@ -62,6 +64,7 @@
       column = ''
       contains = ''
       applied = {}
+      onquery?.(applied)
       void load(0)
     })
   })
@@ -82,6 +85,7 @@
 
   function apply() {
     applied = query()
+    onquery?.(applied)
     void load(0)
   }
 
