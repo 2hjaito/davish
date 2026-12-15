@@ -49,7 +49,7 @@ type Codec struct {
 
 // NewCodec makes the codec for userID at epoch from the vault keys.
 func NewCodec(keys vault.Keys, userID string, epoch int) (*Codec, error) {
-	if userID == "" || len(userID) > maxField || epoch < 1 {
+	if userID == "" || len(userID) > maxField || epoch < 1 || epoch > vault.MaxEpoch {
 		return nil, fmt.Errorf("records: bad codec parameters")
 	}
 	krec, err := vault.RecordKey(keys.VK, epoch)

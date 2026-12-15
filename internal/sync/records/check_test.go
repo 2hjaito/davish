@@ -194,3 +194,20 @@ func TestUnknownFieldsDropped(t *testing.T) {
 		t.Fatalf("unknown field kept: %s", out)
 	}
 }
+
+// The Editor's backup switch guards data: a .davish file carries it, sync
+// neither sends it nor takes it.
+func TestEditorBackupDoesNotSync(t *testing.T) {
+	if Syncs("editorBackup") || !Syncs("theme") {
+		t.Fatal("wrong settings sync")
+	}
+	for _, it := range FromSettings(map[string]string{"editorBackup": `"never"`, "theme": `"dark"`}) {
+		if it.LocalID == "editorBackup" {
+			t.Fatal("editorBackup was sent")
+		}
+	}
+	it := stamped(Item{Type: TypeSetting, LocalID: "editorBackup", Data: []byte(`{"key":"editorBackup","value":"never"}`)})
+	if _, err := Check(it); err == nil {
+		t.Fatal("an editorBackup record was taken")
+	}
+}

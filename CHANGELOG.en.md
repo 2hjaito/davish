@@ -17,8 +17,11 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 ### Fixed
 - **The Viewer opens in the browser preview**: in the "Try it" demo, opening a picture or a video from Files broke the window.
 - **Windows can reach under the Dock**: a window could not be moved or stretched past the top of the Dock, as if the area under it were off limits. As on macOS, the Dock now only floats above windows; snapping, maximizing and new windows still keep clear of it.
+- **The hidden Dock shows and hides when it should**: with the Dock at the top, a quick move to the edge sometimes did not bring it back, and once shown it could stay stuck if the pointer left without entering it; hiding was a jump, not a slide. Reaching the edge, even in passing, now shows it, and moving away slides it out.
 - **The tables of a MySQL or PostgreSQL database scroll**: a database with more tables than the window could show had its last ones cut off, with no way to reach them.
+- **No orange band across the menu bar**: the right side of the menu bar (readings, notifications, clock) showed as a rounded orange band, from a CSS mistake in the sync dot.
 - **Resizing a window no longer selects text**: a fast drag of a window's edge could highlight the text of the app under the pointer, such as a table in Database, until the next click.
+- **The Docker widget stays inside its card**: the row of container dots in the small widget could run past its right edge; it now shrinks to fit.
 - **Files no longer removes SSH login files as root**: the tip said system folders and the files needed to log in are never deleted as root, but the `.ssh` folders of root and of each user (with `authorized_keys`) could be. Removing them through sudo is now refused, like `/etc/ssh` and `/etc/passwd`; you can still remove your own as yourself, and edit `authorized_keys` as root in Editor.
 
 ## [1.16.2] - 2026-12-12

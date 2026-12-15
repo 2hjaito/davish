@@ -38,6 +38,9 @@ const (
 // ErrNothingHeld means no deletion waits for the person.
 var ErrNothingHeld = errors.New("sync: no deletion is waiting")
 
+// ErrHeldChanged means the held deletions changed after the person saw them.
+var ErrHeldChanged = errors.New("sync: the deletions waiting changed; look again")
+
 // tooMany reports whether dels would delete more servers, or saved commands,
 // than may go without asking, out of total of each type before deleting.
 func tooMany(dels []Deletion, total map[string]int) bool {
@@ -51,6 +54,39 @@ func tooMany(dels []Deletion, total map[string]int) bool {
 		}
 	}
 	return false
+}
+
+// recentWindow is how long a deletion applied without asking still counts
+// toward the limit.
+const recentWindow = 24 * time.Hour
+
+// recent drops what is older than recentWindow from st.RecentDeletes and
+// returns what is left as deletions, for the limit.
+func (e *Engine) recent(st *State) []Deletion {
+	cut := e.now().Add(-recentWindow)
+	kept := st.RecentDeletes[:0]
+	var out []Deletion
+	for _, r := range st.RecentDeletes {
+		at, err := time.Parse(time.RFC3339, r.At)
+		if err != nil || at.Before(cut) {
+			continue
+		}
+		kept = append(kept, r)
+		out = append(out, Deletion{Type: r.Type})
+	}
+	st.RecentDeletes = kept
+	return out
+}
+
+// tooManyWithRecent is tooMany for dels together with the deletions applied
+// without asking lately, out of what there was before all of them.
+func (e *Engine) tooManyWithRecent(st *State, dels []Deletion, here map[string]local) bool {
+	recent := e.recent(st)
+	total := countTypes(here)
+	for _, r := range recent {
+		total[r.Type]++
+	}
+	return tooMany(append(recent, dels...), total)
 }
 
 func countTypes(here map[string]local) map[string]int {
@@ -222,13 +258,15 @@ func HeldNow(dir string) (Held, error) {
 	if err != nil || st.Held == nil {
 		return Held{}, err
 	}
-	return *st.Held, nil
+	h := *st.Held
+	h.Fingerprint = h.fingerprint()
+	return h, nil
 }
 
 // Decide settles the held deletions. deleteThem deletes the incoming ones
 // here and sends the outgoing ones up; otherwise the incoming ones are sent
 // back to the account and the outgoing ones are read again from it.
-func (e *Engine) Decide(ctx context.Context, deleteThem bool) error {
+func (e *Engine) Decide(ctx context.Context, deleteThem bool, fingerprint string) error {
 	e.cycleMu.Lock()
 	defer e.cycleMu.Unlock()
 	st, err := readState(e.cfg.Dir)
@@ -238,8 +276,15 @@ func (e *Engine) Decide(ctx context.Context, deleteThem bool) error {
 	if st.Held.Empty() {
 		return ErrNothingHeld
 	}
+	// A pull or push since the person looked may have changed the lists;
+	// what was not shown is not decided (INCIDENT-296).
+	if fingerprint != st.Held.fingerprint() {
+		return ErrHeldChanged
+	}
 	held := *st.Held
 	st.Held = nil
+	// The person has looked and decided: what came before is settled.
+	st.RecentDeletes = nil
 	now := e.now().UTC().Format(time.RFC3339)
 	if deleteThem {
 		if len(held.Incoming) > 0 {

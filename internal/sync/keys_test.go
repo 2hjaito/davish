@@ -250,3 +250,24 @@ func TestKeyErrorCodes(t *testing.T) {
 		t.Error("nil must have no code")
 	}
 }
+
+// A keychain that refuses to read the pin (a Deny on the prompt) is not a
+// device without a pin: the unlock stops instead of trusting what it opened.
+func TestUnreadablePinIsNotNoPin(t *testing.T) {
+	h := newHarness(t, true)
+	ctx := context.Background()
+	dev, kr := h.device(t)
+	kit, err := dev.SetUp(ctx, testPassphrase)
+	if err != nil {
+		t.Fatal(err)
+	}
+	before := kr.get(keyPin)
+	kr.failGet = keyPin
+	if err := dev.Unlock(ctx, testPassphrase, kit.SecretKey); err == nil {
+		t.Fatal("unlocked without reading the pin")
+	}
+	kr.failGet = ""
+	if kr.get(keyPin) != before {
+		t.Fatal("the pin was overwritten")
+	}
+}

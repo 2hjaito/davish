@@ -232,16 +232,16 @@
      bar, and are where the window is grabbed to move it. */
   .right,
   .stats,
+  .clock {
+    --wails-draggable: drag;
+  }
+
   /* One color only: something about sync needs a look. */
   .syncdot .dot {
     width: 7px;
     height: 7px;
     border-radius: 50%;
     background: var(--warn);
-  }
-
-  .clock {
-    --wails-draggable: drag;
   }
 
   .menubar :global(.mbtn) {

@@ -2488,7 +2488,12 @@ const zh = {
         '已同步的数据保持不变，Secret Key 和恢复密钥仍然可用。其他电脑下次解锁时会要求输入新密码短语。',
       changed: '密码短语已更改。',
       resetButton: '解锁并设置密码短语',
-      rekeyedIntro: '账户的密钥已在另一台电脑上更换。输入密码短语，以便在这台电脑上继续同步。',
+      lostBoth: '两样都丢了？',
+      lostBothText:
+        '没有密码短语和 Secret Key，也没有恢复密钥时，任何人都无法打开已同步的数据，davish.app 也不能：数据是用只有你拥有的密钥加密的，没有任何重置方式能找回。',
+      lostBothHere: '这台电脑上的所有内容保持不变，仍处于解锁状态的电脑会继续同步。',
+      rekeyedIntro:
+        '账户的密钥已在另一台电脑上更换。输入密码短语和新应急包中的新 Secret Key，以便在这台电脑上继续同步。',
       unlock: '解锁',
       useRecovery: '使用恢复密钥',
       usePassphrase: '使用口令和 Secret Key',
@@ -2535,10 +2540,11 @@ const zh = {
       rekeyAfterRevoke: (name: string) =>
         `“${name}”已退出。现在更换密钥，使它无法读取今后同步的内容。`,
       rekeyEffect:
-        '所有记录都会用新密钥重新加密。你的其他电脑会询问一次密码短语。你会得到新的恢复密钥，旧的将失效；Secret Key 保持不变。已退出的电脑仍保留它已下载的内容。',
+        '所有记录都会用新密钥重新加密。你会得到新的 Secret Key 和新的恢复密钥，旧的将失效；你的其他电脑会询问一次密码短语和新的 Secret Key。已退出的电脑仍保留它已下载的内容。',
       rekeyButton: '更换密钥',
       rekeyLater: '稍后',
-      rekeyKitIntro: '仅显示一次。恢复密钥是新的：请用这份替换旧的应急包。Secret Key 没有改变。',
+      rekeyKitIntro:
+        '仅显示一次。两个密钥都是新的：请用这份替换旧的应急包，并在其他电脑上使用这个 Secret Key。',
       newTitle: (name: string) => `有新电脑登录：${name}`,
       newBody: '如果不是你本人，请在 设置 → 账户 中让它退出，并更换账户的密钥。',
     },
@@ -2619,6 +2625,7 @@ const zh = {
       deleteHere: (n: number) => `在这台电脑上删除 ${n} 项`,
       deleteEverywhere: (n: number) => `在所有电脑上删除 ${n} 项`,
       heldDeleted: '已删除。',
+      heldChanged: '此列表打开期间又有删除到达，因此未执行任何操作。请重新查看列表。',
       heldKept: '已保留；同步会把它们发送回去。',
       outboxOpen: '查看将要发送的内容…',
       outboxTitle: '同步会发送什么',
@@ -3708,6 +3715,10 @@ const zh = {
     uninstall: '全部删除…',
   },
   snippets: {
+    multilineTitle: '此命令有多行',
+    multilineBody:
+      '不支持括号粘贴（bracketed paste）的 shell（sh、dash、旧版 bash）读到换行就会执行该行，因此这些行可能在你未按回车时就运行。将要输入的内容如下：',
+    multilineInsert: '输入',
     search: '搜索已保存的命令',
     add: '新命令',
     empty: '还没有保存的命令',

@@ -247,3 +247,18 @@ func TestRotationProof(t *testing.T) {
 		t.Error("a proof that skips an epoch was made")
 	}
 }
+
+// An epoch past what the AAD's 32 bits hold is refused, so one cannot read as
+// a smaller one.
+func TestEpochPastTheLimit(t *testing.T) {
+	keys := mustKeys(t)
+	rk, _ := NewRecoveryKey()
+	e, err := SealRecoveryEnvelope(keys, rk, testUser, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.Epoch = 1<<32 + 1
+	if _, err := OpenRecoveryEnvelope(e, rk, testUser); err == nil {
+		t.Fatal("an envelope relabelled past the epoch limit opened")
+	}
+}

@@ -8,6 +8,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
 	"slices"
 	"sort"
 	"time"
@@ -196,11 +198,18 @@ func (e *Engine) pull(ctx context.Context, codec *records.Codec, st *State) erro
 	e.markDirty(st, here)
 	var got []records.Opened
 	cursor := st.Cursor
+	var pages api.Pages
 	for {
+		if err := pages.Next(cursor); err != nil {
+			return err
+		}
 		page, err := e.cfg.Remote.Pull(ctx, cursor)
 		if errors.Is(err, api.ErrCursorExpired) && cursor != "" {
 			// Too old: read everything again and merge. Nothing is
 			// deleted for being absent (spec 8.2).
+			if err := pages.Restart(); err != nil {
+				return err
+			}
 			cursor, got = "", nil
 			continue
 		}
@@ -297,7 +306,7 @@ func (e *Engine) pull(ctx context.Context, codec *records.Codec, st *State) erro
 					st.Held.Incoming = append(st.Held.Incoming, d)
 				}
 			}
-		} else if tooMany(dels, countTypes(here)) {
+		} else if e.tooManyWithRecent(st, dels, here) {
 			st.Held = &Held{Incoming: dels}
 		} else {
 			after, err := e.locals(ctx, codec)
@@ -306,6 +315,10 @@ func (e *Engine) pull(ctx context.Context, codec *records.Codec, st *State) erro
 			}
 			if err := e.deleteHere(ctx, st, after, dels); err != nil {
 				return err
+			}
+			at := e.now().UTC().Format(time.RFC3339)
+			for _, d := range dels {
+				st.RecentDeletes = append(st.RecentDeletes, RecentDelete{Type: d.Type, At: at})
 			}
 		}
 	}
@@ -328,7 +341,13 @@ func (e *Engine) localTime(id string, l local, st *State) string {
 // accountWins settles a change made on both sides: the later wins, a tie
 // goes to the larger device id (spec 8.4).
 func (e *Engine) accountWins(o records.Opened, l local, st *State) bool {
+	// A time far ahead is taken as the server's now plus clockSkew, as
+	// this computer's own edits are: a record cannot win every conflict,
+	// a deletion included, by claiming to be from the future.
 	there, err1 := time.Parse(time.RFC3339, o.UpdatedAt)
+	if err1 == nil {
+		there, _ = time.Parse(time.RFC3339, e.clamp(o.UpdatedAt))
+	}
 	mine, err2 := time.Parse(time.RFC3339, e.localTime(o.ID, l, st))
 	switch {
 	case err1 != nil && err2 != nil:
@@ -350,7 +369,14 @@ func (e *Engine) keep(lost []HistoryEntry) error {
 	}
 	h, err := readHistory(e.cfg.Dir)
 	if err != nil {
-		e.log().Warn("sync history unreadable, starting again", "err", err)
+		// Set the unreadable file aside rather than write over it: what it
+		// held may be the copy an Undo needs, and it can still be read by
+		// hand.
+		aside := historyFile + ".broken-" + e.now().UTC().Format("20060102T150405Z")
+		if rerr := os.Rename(filepath.Join(e.cfg.Dir, historyFile), filepath.Join(e.cfg.Dir, aside)); rerr != nil {
+			return fmt.Errorf("sync: history unreadable and not set aside: %w", err)
+		}
+		e.log().Warn("sync history unreadable, set aside and started again", "file", aside, "err", err)
 		h = nil
 	}
 	for _, x := range lost {
@@ -361,12 +387,13 @@ func (e *Engine) keep(lost []HistoryEntry) error {
 
 // write brings the account's items into this computer's stores.
 func (e *Engine) write(ctx context.Context, items map[string]records.Opened) error {
-	return writeItems(ctx, e.cfg.Store, e.cfg.Settings, items)
+	return writeItems(ctx, e.cfg.Store, e.cfg.Settings, items, e.forgetMovedPassword)
 }
 
 // writeItems brings items into the stores: servers in one write, settings
-// and saved commands in another.
-func writeItems(ctx context.Context, st *store.Store, set *store.Settings, items map[string]records.Opened) error {
+// and saved commands in another. moved, when set, is told of each server
+// whose copy here is replaced, before and after.
+func writeItems(ctx context.Context, st *store.Store, set *store.Settings, items map[string]records.Opened, moved func(old, now store.Server)) error {
 	servers, err := st.Servers(ctx)
 	if err != nil {
 		return err
@@ -392,6 +419,9 @@ func writeItems(ctx context.Context, st *store.Store, set *store.Settings, items
 				// The control socket is this machine's (as the link keeps it).
 				if srv.ProxyCommand == "" && srv.JumpID == "" {
 					srv.ControlPath = old.ControlPath
+				}
+				if moved != nil {
+					moved(old, srv)
 				}
 			}
 			put = append(put, srv)
@@ -679,4 +709,23 @@ func (e *Engine) pushPlan(st *State, here map[string]local) (ids []string, allow
 	}
 
 	return ids, allowed
+}
+
+// forgetMovedPassword removes the password saved here for a server whose
+// host, port or user a sync changed: Davish sends a saved password without
+// asking, and it was saved for where the server pointed before. The next
+// connection asks for it again, so a changed record cannot carry it to
+// another machine.
+func (e *Engine) forgetMovedPassword(old, now store.Server) {
+	if e.cfg.Secrets == nil || (old.Host == now.Host && old.Port == now.Port && old.User == now.User) {
+		return
+	}
+	err := e.cfg.Secrets.Delete(old.ID, store.SecretPassword)
+	switch {
+	case errors.Is(err, store.ErrNoSecret):
+	case err != nil:
+		e.log().Warn("sync: could not remove a password saved for another address", "server", old.ID, "err", err)
+	default:
+		e.log().Info("sync: the server's address changed; its saved password will be asked for again", "server", old.ID)
+	}
 }

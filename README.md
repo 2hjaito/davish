@@ -188,6 +188,8 @@ Davish is free software under the [GNU General Public License v3.0](LICENSE). Co
 
 The Windows and macOS builds are not code-signed yet, so the system warns the first time you open them (see [Install](#install)). Releases are built only by GitHub Actions from this repository, and the in-app updater checks a signed checksum list before installing. Davish sends no telemetry: [CODE_SIGNING.md](CODE_SIGNING.md).
 
+Without an account, Davish talks only to your servers and to GitHub to check for updates. The optional davish.app account and sync (beta) encrypt everything on your computer before it leaves, so the server cannot read it: what leaves your computer in each case, and what the server can and cannot do, is in [docs/account-and-sync.md](docs/account-and-sync.md).
+
 If davish saves you time, a ⭐ on GitHub helps a lot!
 
 ## Star History

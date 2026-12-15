@@ -262,8 +262,13 @@ func (k *Keys) unlock(ctx context.Context, open func(api.Keys, string) (vault.Ke
 // K_id. An epoch further on cannot be checked from here (ErrNewEpoch).
 func (k *Keys) checkPin(user string, epoch int, keys vault.Keys, rotation []byte) error {
 	raw, err := k.kr.Get(keyService, keyPin)
-	if err != nil {
+	if isMissing(err) {
 		return nil // never linked here: trust what the passphrase opened
+	}
+	if err != nil {
+		// A keychain that does not answer (a Deny on the prompt) is not
+		// "no pin": taking the keys then would skip the check.
+		return err
 	}
 	var p pin
 	if json.Unmarshal([]byte(raw), &p) != nil || p.UserID != user {

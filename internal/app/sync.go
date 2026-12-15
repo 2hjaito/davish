@@ -1,7 +1,9 @@
 package app
 
 import (
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	goruntime "runtime"
 	"strings"
@@ -54,11 +56,23 @@ func deviceName() string {
 // SyncStatus is what Settings → Account shows about davish.app. It never
 // waits for the network.
 func (a *App) SyncStatus() davsync.Status {
-	return a.sync.Status()
+	return a.unlockedOnly(a.sync.Status())
+}
+
+// unlockedOnly keeps who is signed in out of a status read while Davish is
+// locked: the state only.
+func (a *App) unlockedOnly(s davsync.Status) davsync.Status {
+	if a.lock.Check() != nil {
+		return davsync.Status{State: s.State}
+	}
+	return s
 }
 
 // SyncRefresh reads the account and its devices again.
 func (a *App) SyncRefresh() davsync.Status {
+	if a.lock.Check() != nil {
+		return a.unlockedOnly(a.sync.Status()) // no request while locked
+	}
 	return a.sync.Refresh(a.ctx)
 }
 
@@ -105,6 +119,9 @@ func (a *App) keysResult(state string, kit *davsync.EmergencyKit, err error) Syn
 // SyncKeysStatus tells whether the account has keys and this computer holds
 // them. It asks the server only when the keychain has none here.
 func (a *App) SyncKeysStatus() SyncKeysResult {
+	if err := a.lock.Check(); err != nil {
+		return SyncKeysResult{Error: "locked"}
+	}
 	s, err := a.syncKeys.Status(a.ctx)
 	return a.keysResult(s, nil, err)
 }
@@ -156,6 +173,9 @@ type SyncDevicesResult struct {
 
 // SyncDevices lists the computers signed in to the account (spec 6.2).
 func (a *App) SyncDevices() SyncDevicesResult {
+	if err := a.lock.Check(); err != nil {
+		return SyncDevicesResult{Devices: []davsync.Device{}, Error: "locked"}
+	}
 	list, err := a.sync.Devices(a.ctx)
 	if err != nil {
 		return SyncDevicesResult{Devices: []davsync.Device{}, Error: davsync.KeyErrorCode(err)}
@@ -245,6 +265,11 @@ func (a *App) SyncSaveKit(title, text string) (string, error) {
 	})
 	if err != nil || path == "" {
 		return "", err
+	}
+	// WriteFile keeps the mode of a file that was there: the kit opens the
+	// account, so a file it replaces is made this user's only first.
+	if err := os.Chmod(path, 0o600); err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return "", fmt.Errorf("protect emergency kit: %w", err)
 	}
 	if err := os.WriteFile(path, []byte(text), 0o600); err != nil {
 		return "", fmt.Errorf("write emergency kit: %w", err)
@@ -420,11 +445,17 @@ func (a *App) SyncHeld() (engine.Held, error) {
 // SyncDecide settles the held deletions: deleteThem removes what the account
 // deleted here and sends this computer's deletions up; otherwise both are
 // kept, and what is kept goes back to the other side.
-func (a *App) SyncDecide(deleteThem bool) error {
+// fingerprint is the one SyncHeld returned with the lists the person saw;
+// "held_changed" means the lists changed since, and nothing was done.
+func (a *App) SyncDecide(deleteThem bool, fingerprint string) (string, error) {
 	if err := a.lock.Check(); err != nil {
-		return err
+		return "", err
 	}
-	return a.syncer.Decide(a.change(), deleteThem)
+	err := a.syncer.Decide(a.change(), deleteThem, fingerprint)
+	if errors.Is(err, engine.ErrHeldChanged) {
+		return "held_changed", nil
+	}
+	return "", err
 }
 
 // SyncUndoDeletes puts back what a deletion from the account removed here,

@@ -3,6 +3,8 @@ package engine
 import (
 	"context"
 	"errors"
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -99,7 +101,7 @@ func TestTooManyDeletionsWaitForThePerson(t *testing.T) {
 	}
 
 	// A confirms: they go up; B, losing two of six, holds them in turn.
-	if err := ea.Decide(context.Background(), true); err != nil {
+	if err := ea.Decide(context.Background(), true, heldFP(t, a)); err != nil {
 		t.Fatal(err)
 	}
 	cycle(t, ea)
@@ -110,7 +112,7 @@ func TestTooManyDeletionsWaitForThePerson(t *testing.T) {
 	}
 
 	// B keeps them: they go back to the account and A gets them again.
-	if err := eb.Decide(context.Background(), false); err != nil {
+	if err := eb.Decide(context.Background(), false, heldFP(t, b)); err != nil {
 		t.Fatal(err)
 	}
 	cycle(t, eb)
@@ -123,7 +125,7 @@ func TestTooManyDeletionsWaitForThePerson(t *testing.T) {
 	if h, _ := HeldNow(b.dir); !h.Empty() {
 		t.Fatalf("still held on B: %+v", h)
 	}
-	if err := eb.Decide(context.Background(), true); !errors.Is(err, ErrNothingHeld) {
+	if err := eb.Decide(context.Background(), true, heldFP(t, b)); !errors.Is(err, ErrNothingHeld) {
 		t.Fatalf("decide with nothing held = %v", err)
 	}
 }
@@ -146,7 +148,7 @@ func TestALostServersFileDoesNotEmptyTheOtherComputers(t *testing.T) {
 		t.Fatal("A's lost file emptied B")
 	}
 	// Putting them back reads them again from the account.
-	if err := ea.Decide(context.Background(), false); err != nil {
+	if err := ea.Decide(context.Background(), false, heldFP(t, a)); err != nil {
 		t.Fatal(err)
 	}
 	cycle(t, ea)
@@ -220,5 +222,132 @@ func TestTheDeletionLimit(t *testing.T) {
 	}
 	if tooMany([]Deletion{{Type: "setting"}, {Type: "setting"}}, map[string]int{"setting": 2}) {
 		t.Error("settings are held; only servers and saved commands are")
+	}
+}
+
+// heldFP is the fingerprint of what c's person sees held now.
+func heldFP(t *testing.T, c *computer) string {
+	t.Helper()
+	h, err := HeldNow(c.dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return h.Fingerprint
+}
+
+// "Delete these" acts only on the list the person saw: if a cycle held more
+// meanwhile, nothing is done and the new list is shown (INCIDENT-296).
+func TestDecideRefusesAListThatChanged(t *testing.T) {
+	a, b, ea, eb := sixLinked(t)
+	for _, n := range []string{"web", "db"} {
+		if err := a.st.Delete(context.Background(), a.byName(t)[n].ID); err != nil {
+			t.Fatal(err)
+		}
+	}
+	cycle(t, ea)
+	seen := heldFP(t, a)
+	var third string
+	for n := range a.byName(t) {
+		third = n
+		break
+	}
+	if err := a.st.Delete(context.Background(), a.byName(t)[third].ID); err != nil {
+		t.Fatal(err)
+	}
+	cycle(t, ea)
+	if err := ea.Decide(context.Background(), true, seen); !errors.Is(err, ErrHeldChanged) {
+		t.Fatalf("decide on an old list = %v", err)
+	}
+	cycle(t, ea)
+	cycle(t, eb)
+	if len(b.byName(t)) != 6 {
+		t.Fatalf("a deletion went out without a decision: B has %d", len(b.byName(t)))
+	}
+	if h, _ := HeldNow(a.dir); len(h.Outgoing) != 3 {
+		t.Fatalf("the held list after the refusal: %+v", h)
+	}
+}
+
+// Deletions fed in one at a time count together: the second, within a day,
+// passes the limit with the first and waits for the person on B.
+func TestDeletionsFedSlowlyStillWait(t *testing.T) {
+	a, b, ea, eb := sixLinked(t)
+	cycle(t, ea)
+	cycle(t, eb)
+	names := []string{}
+	for n := range a.byName(t) {
+		names = append(names, n)
+	}
+	if err := a.st.Delete(context.Background(), a.byName(t)[names[0]].ID); err != nil {
+		t.Fatal(err)
+	}
+	cycle(t, ea)
+	cycle(t, eb)
+	if len(b.byName(t)) != 5 {
+		t.Fatalf("one deletion of six did not apply on B: %d left", len(b.byName(t)))
+	}
+	if err := a.st.Delete(context.Background(), a.byName(t)[names[1]].ID); err != nil {
+		t.Fatal(err)
+	}
+	cycle(t, ea)
+	cycle(t, eb)
+	if len(b.byName(t)) != 5 {
+		t.Fatalf("the second deletion applied without asking: %d left", len(b.byName(t)))
+	}
+	if h, _ := HeldNow(b.dir); len(h.Incoming) != 1 {
+		t.Fatalf("B holds %+v", h)
+	}
+}
+
+// A synced change of a server's address takes away the password saved for
+// it here, so it is not sent to the new address without asking; a change
+// that keeps the address keeps the password.
+func TestAMovedServerAsksForItsPasswordAgain(t *testing.T) {
+	a, b, ea, eb := sixLinked(t)
+	cycle(t, ea)
+	cycle(t, eb)
+	web := b.byName(t)["web"]
+	if err := b.sec.Set(web.ID, store.SecretPassword, "s3cret"); err != nil {
+		t.Fatal(err)
+	}
+
+	aw := a.byName(t)["web"]
+	aw.Name = "web-renamed"
+	a.save(t, aw)
+	cycle(t, ea)
+	cycle(t, eb)
+	if has, _ := b.sec.Has(web.ID, store.SecretPassword); !has {
+		t.Fatal("a rename took the password away")
+	}
+
+	aw = a.byName(t)["web-renamed"]
+	aw.Host = "elsewhere.example"
+	a.save(t, aw)
+	cycle(t, ea)
+	cycle(t, eb)
+	if got := b.byName(t)["web-renamed"]; got.Host != "elsewhere.example" {
+		t.Fatalf("the move did not arrive: %+v", got)
+	}
+	if has, _ := b.sec.Has(web.ID, store.SecretPassword); has {
+		t.Fatal("the password saved for the old address stayed for the new one")
+	}
+}
+
+// An unreadable history file is set aside, not written over: what it holds
+// may be what an Undo needs.
+func TestUnreadableHistoryIsSetAside(t *testing.T) {
+	_, b, _, eb := sixLinked(t)
+	if err := os.WriteFile(filepath.Join(b.dir, historyFile), []byte("{not json"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := eb.keep([]HistoryEntry{{ID: "x", Type: "setting", LocalID: "theme", LostAt: "2026-12-13T00:00:00Z"}}); err != nil {
+		t.Fatal(err)
+	}
+	matches, _ := filepath.Glob(filepath.Join(b.dir, historyFile+".broken-*"))
+	if len(matches) != 1 {
+		t.Fatalf("set aside: %v", matches)
+	}
+	if data, _ := os.ReadFile(matches[0]); string(data) != "{not json" {
+		t.Fatalf("the set-aside file holds %q", data)
 	}
 }

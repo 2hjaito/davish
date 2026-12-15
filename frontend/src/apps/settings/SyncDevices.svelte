@@ -212,13 +212,13 @@
       <p>{d.rekeyEffect}</p>
       <label class="field">
         <span>{k.passphrase}</span>
-        <input type="password" autocomplete="current-password" bind:value={pass} />
+        <input class="input" type="password" autocomplete="current-password" bind:value={pass} />
       </label>
       {#if needSecret}
         <label class="field">
           <span>{k.secretKey}</span>
           <input
-            class="mono"
+            class="input mono"
             type="text"
             spellcheck="false"
             autocomplete="off"
