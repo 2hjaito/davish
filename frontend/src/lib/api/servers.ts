@@ -75,6 +75,8 @@ export interface ConfigHost {
   identityFile?: string
   proxyJump?: string
   proxyCommand?: string
+  /** Found only in ~/.ssh/known_hosts: a name ssh has connected to (#283). */
+  knownHosts?: boolean
   exists: boolean
 }
 

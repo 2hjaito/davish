@@ -1945,6 +1945,9 @@ const fr = {
     empty: 'Aucun hôte précis trouvé dans ~/.ssh/config.',
     exists: 'déjà ajouté',
     via: (jump: string) => `via ${jump}`,
+    knownHosts: 'known_hosts',
+    knownHostsLead:
+      'Les hôtes auxquels ssh s’est déjà connecté (~/.ssh/known_hosts) viennent ensuite, avec votre utilisateur et sans autre réglage. Les entrées hachées ne peuvent pas être lues et sont omises.',
     proxy: 'commande proxy',
     selectAll: 'Tout sélectionner',
     submit: (n: number) => (n > 0 ? `Importer ${n} ${n < 2 ? 'serveur' : 'serveurs'}` : 'Importer'),

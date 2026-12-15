@@ -1928,6 +1928,9 @@ const es = {
     empty: 'No se han encontrado hosts concretos en ~/.ssh/config.',
     exists: 'ya añadido',
     via: (jump: string) => `vía ${jump}`,
+    knownHosts: 'known_hosts',
+    knownHostsLead:
+      'Los hosts a los que ssh se ha conectado (~/.ssh/known_hosts) van después, con tu usuario y sin más ajustes. Las entradas con hash no se pueden leer y se omiten.',
     proxy: 'comando proxy',
     selectAll: 'Seleccionar todo',
     submit: (n: number) =>
