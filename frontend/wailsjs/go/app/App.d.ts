@@ -89,6 +89,12 @@ export function DatabaseExport(arg1:string,arg2:database.ExportRequest,arg3:stri
 
 export function DatabaseExportCancel():Promise<void>;
 
+export function DatabaseExportPreview(arg1:string):Promise<database.ExportPreview>;
+
+export function DatabaseExportReveal(arg1:string):Promise<void>;
+
+export function DatabaseExportServer(arg1:string,arg2:database.ExportRequest,arg3:string):Promise<database.ExportResult>;
+
 export function DatabaseFind(arg1:string):Promise<database.Found>;
 
 export function DatabaseList(arg1:string):Promise<Array<database.Engine>>;

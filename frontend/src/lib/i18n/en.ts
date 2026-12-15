@@ -3695,6 +3695,8 @@ const en = {
         sql: { label: 'SQL INSERT', hint: 'Statements that load the rows into the same engine.' },
       },
       note: 'Davish reads the whole table in the order shown (with the filter, for SQLite), read-only, 1,000 rows at a time, and saves it on this computer. It stops at 1,000,000 rows or 500 MB. Rows changed while it runs may be missed or repeated.',
+      noteServer:
+        'Davish reads the whole table in the order shown (with the filter, for SQLite), read-only, 1,000 rows at a time, and writes it to a new file on the server. It stops at 1,000,000 rows or 500 MB. Rows changed while it runs may be missed or repeated.',
       private: 'The file holds the table’s data as it is, not encrypted.',
       save: 'Export…',
       saveTitle: 'Save the export',
@@ -3703,6 +3705,24 @@ const en = {
       done: (n: number, path: string) => `Exported ${n.toLocaleString()} rows to ${path}.`,
       capped: 'It stopped at the limit, so the file holds only the first rows.',
       canceled: 'The export was stopped; no file was written.',
+      where: 'Save to',
+      here: 'This computer',
+      server: 'The server',
+      serverPath: 'File on the server',
+      serverPrivate:
+        'The file holds the table’s data as it is, not encrypted, readable by your SSH user only. Davish never replaces a file already there.',
+      savedServer: (n: number, size: string) =>
+        `${n.toLocaleString()} rows saved (${size}) on the server:`,
+      showFiles: 'Show in Files',
+      openEditor: 'Open in Editor',
+      saveServer: 'Export',
+      finished: 'Export finished',
+      saved: (n: number, size: string) =>
+        `${n.toLocaleString()} rows saved (${size}) on this computer:`,
+      view: 'View file',
+      close: 'Close',
+      back: 'Back',
+      truncated: (size: string) => `Showing the start of the file; it is ${size} in all.`,
     },
     mongo: {
       needsAuth:
