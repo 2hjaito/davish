@@ -6,7 +6,7 @@ toolchain go1.27.5
 
 require (
 	github.com/creack/pty v1.1.24
-	github.com/pkg/sftp v1.13.12
+	github.com/pkg/sftp v1.13.13
 	github.com/wailsapp/wails/v2 v2.17.2
 	github.com/zalando/go-keyring v0.2.8
 	golang.org/x/crypto v0.58.0
