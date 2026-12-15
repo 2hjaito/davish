@@ -10,6 +10,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ### Changed
 - **Database looks like Files and Monitor**: a sidebar lists each engine's databases and, under the one you pick, its tables (with a filter), so a table opens in one click with no Back. Dump, Restore and the rest sit in the toolbar and its ⋯ menu; rows show in a striped table with a row number, the column types in the header, NULL set apart, and paging at the bottom.
+- **No server tag in window title bars**: the tag of the open server (PROD…) showed in every window's title bar as well as in the menu bar, beside the server's name and as the colored line under it. It now shows in the menu bar only.
 
 ### Fixed
 - **Resizing a window no longer selects text**: a fast drag of a window's edge could highlight the text of the app under the pointer, such as a table in Database, until the next click.

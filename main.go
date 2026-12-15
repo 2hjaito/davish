@@ -22,6 +22,7 @@ import (
 	"davish/internal/conn"
 	"davish/internal/perf"
 	"davish/internal/platform"
+	"davish/internal/profile"
 	"davish/internal/store"
 )
 
@@ -46,6 +47,12 @@ func main() {
 	// no window and exits when the relay ends.
 	if conn.RunAgentProxy(os.Args) {
 		return
+	}
+	// A mistyped DAVISH_PROFILE must not fall back to the default profile's
+	// servers and keychain.
+	if err := profile.Check(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(2)
 	}
 	// WebKit reads these while creating the webview, so they have to be set
 	// before wails.Run. A missing config dir just leaves the defaults.
@@ -89,7 +96,7 @@ func main() {
 	}
 
 	err = wails.Run(&options.App{
-		Title:     "Davish",
+		Title:     windowTitle(),
 		Width:     1280,
 		Height:    800,
 		MinWidth:  960,
@@ -168,4 +175,12 @@ func webviewPolicy(p string) linux.WebviewGpuPolicy {
 	default:
 		return linux.WebviewGpuPolicyNever
 	}
+}
+
+// windowTitle names the profile, so two copies side by side can be told apart.
+func windowTitle() string {
+	if n := profile.Name(); n != "" {
+		return "Davish (" + n + ")"
+	}
+	return "Davish"
 }

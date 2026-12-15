@@ -10,6 +10,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ### Thay đổi
 - **Database giống Files và Monitor**: thanh bên liệt kê database của từng engine và, dưới database đang chọn, các bảng của nó (có ô lọc), nên mở một bảng chỉ cần một cú bấm, không còn nút Quay lại. Dump, Khôi phục và các thao tác khác nằm trên thanh công cụ và menu ⋯; dữ liệu hiện trong bảng có dòng xen kẽ, cột số thứ tự, kiểu dữ liệu trên header, NULL tách biệt, phân trang ở chân bảng.
+- **Thanh tiêu đề cửa sổ không còn nhãn server**: nhãn của server đang mở (PROD…) hiện ở thanh tiêu đề của mọi cửa sổ, trùng với nhãn cạnh tên server và vạch màu trên thanh menu. Giờ nhãn chỉ còn ở thanh menu.
 
 ### Sửa
 - **Kéo viền để đổi cỡ cửa sổ không còn tô chọn chữ**: kéo nhanh viền cửa sổ có thể làm chữ của app bên dưới con trỏ bị tô xanh, như bảng trong Database, cho tới lần bấm sau.
