@@ -2,26 +2,27 @@
   // Turning sync on and unlocking it on this computer (spec 6.1, 6.2, 6.5).
   // Part of the lazily loaded davish.app card: nothing here loads without the
   // sync beta. The Emergency Kit is shown once and kept nowhere readable.
-  import { copyText } from '../../lib/api/clipboard'
   import { toUserError } from '../../lib/api/errors'
   import {
     syncKeysStatus,
-    syncSaveKit,
     syncSetUp,
     syncUnlock,
-    syncUnlockRecovery,
+    syncChangePassphrase,
+    syncResetPassphrase,
     type EmergencyKit,
     type KeysResult,
     type KeysState,
   } from '../../lib/api/sync'
-  import { locale, t } from '../../lib/i18n'
+  import { t } from '../../lib/i18n'
+  import SyncDevices from './SyncDevices.svelte'
+  import SyncKit from './SyncKit.svelte'
+  import SyncLink from './SyncLink.svelte'
 
   let { email = '' }: { email?: string } = $props()
 
   const k = t.sync.keys
   let keysState = $state<KeysState | ''>('')
   let kit = $state.raw<EmergencyKit | null>(null)
-  let kept = $state(false)
   let setting = $state(false)
   let recovery = $state(false)
   let pass = $state('')
@@ -30,8 +31,15 @@
   let recoveryKey = $state('')
   let busy = $state(false)
   let error = $state('')
+  // After a re-key elsewhere: the Secret Key is asked for only on a computer
+  // that keeps none (unlocked with the recovery key).
+  let needSecret = $state(false)
+  // Changing the passphrase on a computer that holds the keys (spec 6.3).
+  let changing = $state(false)
+  let current = $state('')
   let note = $state('')
-  let copied = $state(false)
+  // What losing both the passphrase and the recovery key means (spec 6.5).
+  let lostBoth = $state(false)
 
   $effect(() => {
     void run(syncKeysStatus)
@@ -45,6 +53,7 @@
 
   function apply(r: KeysResult) {
     if (r.error) {
+      if (r.error === 'secret_key_needed') needSecret = true
       error = message(r.error)
       return
     }
@@ -79,80 +88,46 @@
   }
 
   async function unlock() {
+    // The recovery key opens the keys and a new passphrase goes in, with a
+    // new Secret Key in a new Emergency Kit (spec 6.3).
+    if (recovery && pass !== pass2) {
+      error = k.mismatch
+      return
+    }
     const ok = await run(() =>
-      recovery ? syncUnlockRecovery(recoveryKey) : syncUnlock(pass, secret),
+      recovery ? syncResetPassphrase(recoveryKey, pass) : syncUnlock(pass, secret),
     )
-    if (ok) pass = secret = recoveryKey = ''
+    if (ok) pass = pass2 = secret = recoveryKey = ''
   }
 
-  function kitText(kit: EmergencyKit): string {
-    return [
-      k.fileHead,
-      k.fileMade(new Date().toLocaleString(locale), email),
-      '',
-      `${k.secretKey}: ${kit.secretKey}`,
-      `${k.recoveryKey}: ${kit.recoveryKey}`,
-      '',
-      k.warning,
-      k.fileKeep,
-      '',
-    ].join('\n')
-  }
-
-  async function copy() {
-    if (kit)
-      copied = await copyText(
-        `${k.secretKey}: ${kit.secretKey}\n${k.recoveryKey}: ${kit.recoveryKey}`,
-      )
-  }
-
-  async function save() {
-    if (!kit) return
-    try {
-      const path = await syncSaveKit(k.saveTitle, kitText(kit))
-      if (path) note = k.saved(path)
-    } catch (e) {
-      error = toUserError(e).message
+  async function change() {
+    if (pass !== pass2) {
+      error = k.mismatch
+      return
+    }
+    note = ''
+    const ok = await run(() => syncChangePassphrase(current, pass, needSecret ? secret : ''))
+    if (ok) {
+      current = pass = pass2 = secret = ''
+      needSecret = changing = false
+      note = k.changed
     }
   }
 
-  function done() {
-    kit = null
-    kept = copied = false
-    note = ''
+  async function follow() {
+    // A re-key makes a new Secret Key: the one from the new Emergency Kit.
+    const ok = await run(() => syncUnlock(pass, secret))
+    if (ok) {
+      pass = secret = ''
+      needSecret = false
+    }
   }
 </script>
 
 <h3>{k.title}</h3>
 <div class="card">
   {#if kit}
-    <div class="row column">
-      <strong>{k.kitTitle}</strong>
-      <small>{k.kitIntro}</small>
-      <div class="key">
-        <span>{k.secretKey}</span>
-        <code class="selectable">{kit.secretKey}</code>
-        <small>{k.secretKeyHint}</small>
-      </div>
-      <div class="key">
-        <span>{k.recoveryKey}</span>
-        <code class="selectable">{kit.recoveryKey}</code>
-        <small>{k.recoveryKeyHint}</small>
-      </div>
-      <small class="warn">{k.warning}</small>
-      <div class="actions">
-        <button class="btn" onclick={() => void copy()}>{copied ? k.copied : k.copy}</button>
-        <button class="btn" onclick={() => void save()}>{k.save}</button>
-      </div>
-      {#if note}<small>{note}</small>{/if}
-      <label class="check">
-        <input type="checkbox" bind:checked={kept} />
-        <span>{k.confirm}</span>
-      </label>
-      <div class="actions">
-        <button class="btn btn-primary" disabled={!kept} onclick={done}>{k.done}</button>
-      </div>
-    </div>
+    <SyncKit {kit} {email} ondone={() => (kit = null)} />
   {:else if keysState === 'none'}
     {#if setting}
       <form
@@ -164,11 +139,11 @@
       >
         <label class="field">
           <span>{k.passphrase}</span>
-          <input type="password" autocomplete="new-password" bind:value={pass} />
+          <input class="input" type="password" autocomplete="new-password" bind:value={pass} />
         </label>
         <label class="field">
           <span>{k.repeat}</span>
-          <input type="password" autocomplete="new-password" bind:value={pass2} />
+          <input class="input" type="password" autocomplete="new-password" bind:value={pass2} />
         </label>
         <small>{k.passphraseHint}</small>
         <small class="warn">{k.warning}</small>
@@ -197,27 +172,35 @@
         void unlock()
       }}
     >
-      <small>{k.lockedIntro}</small>
+      <small>{recovery ? k.recoveryIntro : k.lockedIntro}</small>
       {#if recovery}
         <label class="field">
           <span>{k.recoveryKey}</span>
           <input
-            class="mono"
+            class="input mono"
             type="text"
             spellcheck="false"
             autocomplete="off"
             bind:value={recoveryKey}
           />
         </label>
+        <label class="field">
+          <span>{k.newPassphrase}</span>
+          <input class="input" type="password" autocomplete="new-password" bind:value={pass} />
+        </label>
+        <label class="field">
+          <span>{k.repeat}</span>
+          <input class="input" type="password" autocomplete="new-password" bind:value={pass2} />
+        </label>
       {:else}
         <label class="field">
           <span>{k.passphrase}</span>
-          <input type="password" autocomplete="current-password" bind:value={pass} />
+          <input class="input" type="password" autocomplete="current-password" bind:value={pass} />
         </label>
         <label class="field">
           <span>{k.secretKey}</span>
           <input
-            class="mono"
+            class="input mono"
             type="text"
             spellcheck="false"
             autocomplete="off"
@@ -230,8 +213,47 @@
         <button type="button" class="btn link" onclick={() => (recovery = !recovery)}>
           {recovery ? k.usePassphrase : k.useRecovery}
         </button>
+        <button type="button" class="btn link" onclick={() => (lostBoth = !lostBoth)}>
+          {k.lostBoth}
+        </button>
         <span class="spacer"></span>
         <button type="submit" class="btn btn-primary" disabled={busy}>
+          {busy ? k.working : recovery ? k.resetButton : k.unlock}
+        </button>
+      </div>
+    </form>
+    {#if lostBoth}
+      <div class="row column">
+        <small>{k.lostBothText}</small>
+        <small>{k.lostBothHere}</small>
+      </div>
+    {/if}
+  {:else if keysState === 'rekeyed'}
+    <form
+      class="row column"
+      onsubmit={(e) => {
+        e.preventDefault()
+        void follow()
+      }}
+    >
+      <small>{k.rekeyedIntro}</small>
+      <label class="field">
+        <span>{k.passphrase}</span>
+        <input class="input" type="password" autocomplete="current-password" bind:value={pass} />
+      </label>
+      <label class="field">
+        <span>{k.secretKey}</span>
+        <input
+          class="input mono"
+          type="text"
+          spellcheck="false"
+          autocomplete="off"
+          placeholder="DK1-"
+          bind:value={secret}
+        />
+      </label>
+      <div class="actions">
+        <button type="submit" class="btn btn-primary" disabled={busy || !pass || !secret}>
           {busy ? k.working : k.unlock}
         </button>
       </div>
@@ -241,11 +263,75 @@
       <strong>{k.unlocked}</strong>
       <small>{k.unlockedHint}</small>
     </div>
+    {#if changing}
+      <form
+        class="row column"
+        onsubmit={(e) => {
+          e.preventDefault()
+          void change()
+        }}
+      >
+        <small>{k.changeHint}</small>
+        <label class="field">
+          <span>{k.currentPassphrase}</span>
+          <input
+            class="input"
+            type="password"
+            autocomplete="current-password"
+            bind:value={current}
+          />
+        </label>
+        <label class="field">
+          <span>{k.newPassphrase}</span>
+          <input class="input" type="password" autocomplete="new-password" bind:value={pass} />
+        </label>
+        <label class="field">
+          <span>{k.repeat}</span>
+          <input class="input" type="password" autocomplete="new-password" bind:value={pass2} />
+        </label>
+        {#if needSecret}
+          <label class="field">
+            <span>{k.secretKey}</span>
+            <input
+              class="input mono"
+              type="text"
+              spellcheck="false"
+              autocomplete="off"
+              placeholder="DK1-"
+              bind:value={secret}
+            />
+          </label>
+        {/if}
+        <div class="actions">
+          <button type="button" class="btn" disabled={busy} onclick={() => (changing = false)}>
+            {t.common.cancel}
+          </button>
+          <button type="submit" class="btn btn-primary" disabled={busy || !current || !pass}>
+            {busy ? k.working : k.changeButton}
+          </button>
+        </div>
+      </form>
+    {:else}
+      <div class="row">
+        {#if note}<small>{note}</small>{:else}<span></span>{/if}
+        <button class="btn" onclick={() => ((changing = true), (note = ''), (error = ''))}>
+          {k.changePassphrase}
+        </button>
+      </div>
+    {/if}
   {/if}
   {#if error}
     <div class="row"><small class="warn" role="alert">{error}</small></div>
   {/if}
 </div>
+
+{#if keysState === 'unlocked' && !kit}
+  <SyncLink />
+{/if}
+
+{#if keysState}
+  <SyncDevices {email} canRekey={keysState === 'unlocked'} />
+{/if}
 
 <style>
   h3 {
@@ -292,41 +378,8 @@
     color: var(--warn);
   }
 
-  .key {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .key span {
-    font-size: var(--text-xs);
-    font-weight: 600;
-    color: var(--fg-muted);
-  }
-
-  code,
   .mono {
     font-family: var(--font-mono);
-  }
-
-  code {
-    padding: 6px 10px;
-    border-radius: var(--control-radius);
-    background: var(--content-bg);
-    font-size: var(--text-sm);
-    overflow-wrap: anywhere;
-  }
-
-  .selectable {
-    -webkit-user-select: all;
-    user-select: all;
-  }
-
-  .check {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: var(--text-sm);
   }
 
   .actions {

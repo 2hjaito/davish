@@ -22,7 +22,7 @@
 **العربية** · [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · **[davish.app](https://davish.app)**
 
 <p align="center">
-  <img src="assets/demo.gif" alt="عرض لملفات Davish والطرفية وDocker والمنافذ وأمان تسجيل الدخول وسجل Git عبر SSH" width="800">
+  <img src="assets/demo.webp" alt="عرض Davish: التنقل بين الخوادم، وحلقة الإجراءات في Files، وصورة وفيديو في العارض، وموجّه الطرفية مع فرع git، وسجل Git، وتصدير جدول قاعدة بيانات إلى الخادم وفتحه في المحرر، وموقع على الخادم في المتصفح، وDocker، وأدوات سطح المكتب، كل ذلك عبر SSH" width="800">
 </p>
 
 </div>
@@ -112,6 +112,7 @@ sudo apt install ./Davish-…-linux-amd64.deb
 - **Windows 10 أو أحدث.** شغّل `Davish-…-windows-amd64-setup.exe`، أو `Davish-…-windows-arm64-setup.exe` على أجهزة ARM (Snapdragon). يثبّت المثبّت WebView2 إذا كان مفقودًا. راجع [دليل التثبيت بالإنجليزية](README.md#install) إذا ظهر إشعار SmartScreen.
 - **Debian وUbuntu والأنظمة المشتقة منهما (amd64).** نزّل ملف `.deb` أولًا. يثبّت `apt` التطبيق مع GTK 3 وWebKitGTK 4.1 ويضيفه إلى قائمة التطبيقات. ثبّت الإصدارات اللاحقة من خلال `apt` أيضًا.
 - **توزيعات Linux الأخرى.** استخدم أرشيف `.tar.gz` مع GTK 3 وWebKitGTK 4.1. يستخدم التطبيق تسريع الرسومات افتراضيًا، ويعطّله مع تعريف NVIDIA المغلق إلى حين اختباره. جرّب `DAVISH_WEBVIEW_GPU=always` لتفعيله أو `DAVISH_WEBVIEW_GPU=never` إذا ظهرت نافذة فارغة أو بدأت تومض. يوضّح سجل `linux webview gpu` داخل `~/.cache/davish/logs` الخيار الذي استُخدم وسببه. راجع [المناقشة #185](https://github.com/2hjaito/davish/issues/185) لتفاصيل اختبار NVIDIA.
+- **من دون تثبيت.** يعمل ملف `.zip` (macOS وWindows) و`.tar.gz` (Linux) من أي مكان تفك ضغطه فيه، حتى من ذاكرة USB. تبقى قائمة الخوادم والإعدادات محفوظة في مجلد المستخدم (`~/.config/davish` أو `~/Library/Application Support/davish` أو `%AppData%\davish`)، لا بجانب التطبيق.
 
 ### متطلبات الخادم
 
@@ -148,7 +149,7 @@ sudo apt install ./Davish-…-linux-amd64.deb
 يتطلب المشروع Go 1.27 أو أحدث، وNode.js LTS و[Wails 2.17](https://wails.io). تتطلب فحوص المشروع golangci-lint v2، وتحتاج اختبارات التكامل إلى Docker. يحتاج البناء على Linux إلى `libgtk-3-dev` و`libwebkit2gtk-4.1-dev` وخيار `-tags webkit2_41`.
 
 ```sh
-go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.0
+go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.2
 wails doctor
 make frontend-install
 wails dev
@@ -191,6 +192,10 @@ make sshd-down
 ## سجل التغييرات
 
 راجع [سجل التغييرات](CHANGELOG.md) أو [النسخة الإنجليزية](CHANGELOG.en.md).
+
+## ادعم Davish
+
+Davish مجاني ومفتوح المصدر. إن كان مفيدًا لك، يمكنك دعم تطويره عبر [GitHub Sponsors](https://github.com/sponsors/2hjaito)، أو إضافة نجمة للمستودع وإخبار صديق عنه.
 
 ## الترخيص والمساهمة
 

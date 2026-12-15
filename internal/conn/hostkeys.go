@@ -649,3 +649,28 @@ func writeAtomic(path string, data []byte) error {
 	}
 	return nil
 }
+
+// KnownLines are the known_hosts lines of the keys pinned for addr
+// (host:port), written for that address: what another ssh client, such as a
+// GitHub Actions runner, should trust for it.
+func (h *HostKeys) KnownLines(addr string) ([]string, error) {
+	data, err := os.ReadFile(h.path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, apperr.Wrap(apperr.Internal, "cannot read Davish's known_hosts", fmt.Errorf("read known_hosts: %w", err))
+	}
+	want := knownhosts.Normalize(addr)
+	var out []string
+	for _, line := range strings.SplitAfter(string(data), "\n") {
+		marker, hosts, key, _, _, err := ssh.ParseKnownHosts([]byte(line))
+		if err != nil || marker != "" {
+			continue
+		}
+		if ok, _ := entryFor(marker, hosts, want); ok {
+			out = append(out, knownhosts.Line([]string{want}, key))
+		}
+	}
+	return out, nil
+}

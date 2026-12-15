@@ -9,6 +9,7 @@
   import { untrack } from 'svelte'
 
   import { onLockState } from '../../lib/api/events'
+  import { hasRuntime } from '../../lib/api/runtime'
   import { filesList } from '../../lib/api/files'
   import { mediaRelease, mediaURL } from '../../lib/api/media'
   import { t } from '../../lib/i18n'
@@ -129,17 +130,19 @@
   // Go forgets every URL on lock: stop the sound at once, and come back
   // paused at the same second. Lock state events also carry retry timers,
   // so only a change of locked counts.
+  // The browser preview has no Wails runtime, so no lock and no events.
   let wasLocked = false
-  $effect(() =>
-    onLockState((s) => {
+  $effect(() => {
+    if (!hasRuntime) return
+    return onLockState((s) => {
       if (s.locked === wasLocked) return
       wasLocked = s.locked
       if (s.locked) {
         player?.pause()
         media.locked(player?.currentTime ?? 0)
       } else media.unlocked()
-    }),
-  )
+    })
+  })
 
   // The picture asked for before this window existed, then any asked for later.
   const first = untrack(() => viewerRequests.take(win.serverID).at(-1))

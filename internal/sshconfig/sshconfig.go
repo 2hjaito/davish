@@ -34,6 +34,10 @@ type Host struct {
 	Name        string `json:"-"`
 	Group       string `json:"-"`
 	AskPassword bool   `json:"-"`
+
+	// FromKnownHosts marks a host found only in ~/.ssh/known_hosts (#283):
+	// no settings, just a name ssh has connected to.
+	FromKnownHosts bool `json:"knownHosts,omitempty"`
 }
 
 // block is one Host or Match section: its patterns and settings in file
@@ -339,5 +343,13 @@ func LoadDefault() ([]Host, string, error) {
 		name = u.Username
 	}
 	hosts, err := Load(home, name)
-	return hosts, name, err
+	if err != nil {
+		return nil, name, err
+	}
+	// The hosts ssh has connected to come after the config's, unless the
+	// config names them (#283). An unreadable known_hosts adds nothing.
+	if known, kerr := KnownHosts(home, name); kerr == nil {
+		hosts = withKnownHosts(hosts, known)
+	}
+	return hosts, name, nil
 }

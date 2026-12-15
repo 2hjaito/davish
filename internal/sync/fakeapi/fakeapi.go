@@ -502,6 +502,14 @@ func (s *Server) putKeys(w http.ResponseWriter, r *http.Request, p principal) {
 		fail(w, http.StatusConflict, "stale_epoch")
 		return
 	}
+	// The epoch's rotation proof stays what the re-key set, as the server
+	// requires.
+	for _, e := range []*envelope{in.Passphrase, in.Recovery} {
+		if e != nil && e.Rotation != k.Passphrase.Rotation {
+			fail(w, http.StatusBadRequest, "invalid_request")
+			return
+		}
+	}
 	if in.Passphrase != nil {
 		k.Passphrase = *in.Passphrase
 	}
@@ -517,18 +525,28 @@ func (s *Server) rekeyLocked(w http.ResponseWriter, p principal, k *keyState, ep
 		fail(w, http.StatusConflict, "stale_epoch")
 		return
 	}
+	if pass.Rotation == "" || pass.Rotation != rec.Rotation {
+		fail(w, http.StatusBadRequest, "invalid_request")
+		return
+	}
 	have := s.records[p.user.ID]
 	if len(items) != len(have) {
 		fail(w, http.StatusConflict, "rekey_incomplete")
 		return
 	}
+	seen := map[string]bool{}
 	for _, it := range items {
 		if !it.valid(epoch) {
 			fail(w, http.StatusBadRequest, "invalid_request")
 			return
 		}
-		if have[it.ID] == nil {
+		if have[it.ID] == nil || seen[it.ID] {
 			fail(w, http.StatusConflict, "rekey_incomplete")
+			return
+		}
+		seen[it.ID] = true
+		if it.BaseVersion != have[it.ID].Version {
+			fail(w, http.StatusConflict, "conflict") // written meanwhile: read again
 			return
 		}
 	}

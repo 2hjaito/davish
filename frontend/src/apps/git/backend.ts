@@ -1,5 +1,10 @@
 // The git calls, or demo data in the plain browser preview.
 import {
+  gitActionsAddKey,
+  gitActionsKeys,
+  gitActionsPlan,
+  gitActionsRemoveKeys,
+  gitActionsWriteWorkflow,
   gitBranches,
   gitClone,
   gitDiff,
@@ -16,6 +21,7 @@ import {
   gitRun,
   gitStatus,
 } from '../../lib/api/git'
+import type { ActionsPlan } from '../../lib/api/git'
 import { hasRuntime } from '../../lib/api/runtime'
 import {
   mockBranches,
@@ -52,6 +58,11 @@ export const backend = hasRuntime
       remoteCommand: gitRemoteCommand,
       deployInfo: gitDeployInfo,
       deployLine: gitDeployLine,
+      actionsPlan: gitActionsPlan,
+      actionsAddKey: gitActionsAddKey,
+      actionsKeys: gitActionsKeys,
+      actionsRemoveKeys: gitActionsRemoveKeys,
+      actionsWriteWorkflow: gitActionsWriteWorkflow,
     }
   : {
       find: (_serverID: string, extra: string[]) => mockFind(extra),
@@ -69,4 +80,31 @@ export const backend = hasRuntime
       remoteCommand: mockRemoteCommand,
       deployInfo: (_serverID: string, dir: string) => mockDeployInfo(dir),
       deployLine: mockDeployLine,
+      actionsPlan: (_serverID: string, dir: string, branch: string): Promise<ActionsPlan> =>
+        Promise.resolve({
+          repo: 'acme/shop',
+          secrets: [
+            {
+              name: 'DAVISH_SSH_KEY',
+              value: '-----BEGIN OPENSSH PRIVATE KEY-----\n…\n-----END OPENSSH PRIVATE KEY-----',
+            },
+            { name: 'DAVISH_SSH_HOST', value: '203.0.113.7' },
+            { name: 'DAVISH_SSH_PORT', value: '22' },
+            { name: 'DAVISH_SSH_USER', value: 'deploy' },
+            { name: 'DAVISH_KNOWN_HOSTS', value: '203.0.113.7 ssh-ed25519 AAAAC3Nza…' },
+          ],
+          addCommand:
+            'umask 077 && mkdir -p "$HOME/.ssh" && printf \'%s\\n\' \'restrict ssh-ed25519 AAAA… davish-actions:acme/shop\' >> "$HOME/.ssh/authorized_keys"',
+          authorizedLine: 'restrict ssh-ed25519 AAAA… davish-actions:acme/shop',
+          workflow: `# Written by Davish (ADR 0012). Deploys on a push to ${branch}.\nname: Deploy\n…`,
+          workflowPath: `${dir}/.github/workflows/deploy.yml`,
+          workflowExists: false,
+          sudo: false,
+          secretsURL: 'https://github.com/acme/shop/settings/secrets/actions',
+        }),
+      actionsAddKey: () => Promise.resolve(),
+      actionsKeys: () =>
+        Promise.resolve(['12: restrict ssh-ed25519 AAAA… davish-actions:acme/shop']),
+      actionsRemoveKeys: () => Promise.resolve(),
+      actionsWriteWorkflow: () => Promise.resolve(),
     }

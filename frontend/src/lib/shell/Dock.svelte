@@ -309,18 +309,51 @@
   // Autohide: the dock rests below the screen's edge and comes up while the
   // pointer, keyboard focus, its menu or a drag is on it.
   const HIDE_DELAY = 300
+  /** How near its screen edge, in px, the pointer brings the hidden dock back. */
+  const EDGE = 6
   let shown = $state(false)
   let hideTimer = 0
+  let overDock = false
+  let lastPointer: { x: number; y: number } | null = null
   const hidden = $derived(settings.dockAutohide && !shown && menu === null && drag === null)
 
   function reveal() {
     clearTimeout(hideTimer)
+    hideTimer = 0
     shown = true
   }
 
   function hideSoon() {
     clearTimeout(hideTimer)
-    hideTimer = window.setTimeout(() => (shown = false), HIDE_DELAY)
+    hideTimer = window.setTimeout(() => {
+      hideTimer = 0
+      shown = false
+    }, HIDE_DELAY)
+  }
+
+  /**
+   * Whether the pointer reached the dock's edge with this move. A fast move
+   * jumps over a few pixels between two events, so at the top, under the
+   * menu bar, crossing the line from below counts as reaching it.
+   */
+  function atEdge(x: number, y: number): boolean {
+    if (pos === 'bottom') return y >= window.innerHeight - EDGE
+    if (pos === 'left') return x <= EDGE
+    if (pos === 'right') return x >= window.innerWidth - EDGE
+    const bar =
+      parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--menubar-h')) || 34
+    if (y > bar + EDGE) return false
+    return y >= bar - EDGE || (lastPointer !== null && lastPointer.y > bar + EDGE)
+  }
+
+  // The pointer anywhere in the window: at the edge the dock comes out; away
+  // from both the edge and the dock, a dock that is out goes back, also when
+  // it came out but the pointer never went onto it.
+  function onAutohideMove(e: PointerEvent) {
+    if (!settings.dockAutohide || drag) return
+    if (atEdge(e.clientX, e.clientY)) reveal()
+    else if (shown && !overDock && menu === null && hideTimer === 0) hideSoon()
+    lastPointer = { x: e.clientX, y: e.clientY }
   }
 
   $effect(() => () => clearTimeout(hideTimer))
@@ -339,7 +372,10 @@
 
 <svelte:window
   onpointerdown={onWindowPointer}
-  onpointermove={onDragMove}
+  onpointermove={(e) => {
+    onDragMove(e)
+    onAutohideMove(e)
+  }}
   onpointerup={onRelease}
   onpointercancel={cancelDrag}
   onkeydown={(e) => {
@@ -352,10 +388,6 @@
     cancelDrag()
   }}
 />
-
-{#if settings.dockAutohide}
-  <div class="edge" data-pos={pos} aria-hidden="true" onpointerenter={reveal}></div>
-{/if}
 
 <nav
   class="dock glass"
@@ -371,11 +403,15 @@
   bind:this={dock}
   bind:offsetHeight={height}
   bind:offsetWidth={width}
-  onpointerenter={reveal}
+  onpointerenter={() => {
+    overDock = true
+    reveal()
+  }}
   onpointermove={(e) => {
     if (!drag) aim(along(e))
   }}
   onpointerleave={() => {
+    overDock = false
     // A drag goes on off the Dock; letting go settles it.
     if (drag) return
     aim(null)
@@ -518,7 +554,8 @@
     display: flex;
     /* The gap lives in the slots' padding so the hover area has no dead zones. */
     border-radius: var(--dock-radius);
-    transition: translate var(--dur) var(--ease-out);
+    /* Long enough to see it slide away, under the menu bar at the top too. */
+    transition: translate var(--dur-slow) var(--ease-out);
     /* See MenuBar: refreshes the blur behind the Dock after a wallpaper change. */
     opacity: var(--backdrop-nudge, 1);
   }
@@ -591,41 +628,6 @@
     box-shadow: none;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-  }
-
-  /* Under the hidden dock: reaching its screen edge brings it back. */
-  .edge {
-    position: fixed;
-    z-index: 899;
-  }
-
-  .edge[data-pos='bottom'] {
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 4px;
-  }
-
-  .edge[data-pos='top'] {
-    left: 0;
-    right: 0;
-    top: var(--menubar-h);
-    height: 4px;
-  }
-
-  .edge[data-pos='left'],
-  .edge[data-pos='right'] {
-    top: var(--menubar-h);
-    bottom: 0;
-    width: 4px;
-  }
-
-  .edge[data-pos='left'] {
-    left: 0;
-  }
-
-  .edge[data-pos='right'] {
-    right: 0;
   }
 
   /*

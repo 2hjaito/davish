@@ -139,6 +139,7 @@ const ko = {
   common: {
     resizeSplit: '드래그해서 목록 크기 조절',
     resizeSidebar: '드래그해 사이드바 너비 조절',
+    resizeColumn: (c: string) => `드래그하여 ${c} 너비 조절`,
     cancel: '취소',
     refresh: '새로 고침',
     needsRoot: '이 작업은 서버의 root 권한이 필요합니다.',
@@ -293,6 +294,7 @@ const ko = {
     needsRoot: '상태를 보려면 root 권한이 필요합니다.',
     active: '켜짐',
     inactive: '꺼짐',
+    jailBanned: (n: number) => `${n}개 차단됨`,
     jailActive: (n: number) => `sshd jail 실행 중, IP ${n}개 차단됨`,
     firewallHint:
       'sudo에 비밀번호가 필요 없으면 차단, 차단 해제, ban, unban은 명령을 확인하는 즉시 실행됩니다. 필요하면 비밀번호를 입력할 수 있도록 터미널에 명령을 입력합니다. ufw 켜기와 비밀번호 로그인 끄기는 항상 터미널에서 진행합니다.',
@@ -346,6 +348,8 @@ const ko = {
         ban: (ip: string) => `${ip} 주소를 ban할까요?`,
         unban: (ip: string) => `${ip} 주소를 unban할까요?`,
       },
+      unbanJail: (jail: string) =>
+        `fail2ban이 ${jail} jail에서 이 주소의 차단을 해제합니다. Davish가 실행할 명령:`,
       body: {
         block:
           'ufw가 이 주소의 모든 연결을 거부하며, 규칙은 맨 앞에 추가됩니다. Davish가 실행할 명령:',
@@ -755,6 +759,41 @@ const ko = {
     branchCurrent: '현재',
     branchRemote: '원격 저장소에 있음',
     install: (cmd: string) => `의존성 설치(${cmd})`,
+    actions: {
+      open: '푸시할 때…',
+      openHint: '푸시할 때마다 GitHub Actions에서 이 단계를 실행',
+      title: '푸시할 때 배포',
+      lead: '브랜치에 푸시할 때마다 GitHub Actions가 자기만 가진 키로 ssh를 통해 이 서버에서 같은 단계를 실행합니다. Davish는 어떤 비밀도 보관하지 않습니다.',
+      branch: '브랜치',
+      prepare: '준비',
+      again: '새 키 만들기',
+      sudo: 'sudo를 실행하는 단계가 있습니다. Actions에서는 아무도 비밀번호를 입력할 수 없습니다. 배포 사용자가 그 명령을 비밀번호 없이 sudo로 실행할 수 있게 하지 않으면 배포가 거기서 멈춥니다. Davish는 sudoers를 바꾸지 않습니다.',
+      keyTitle: '서버에 키 추가',
+      keyBody:
+        '이 명령은 restrict로 제한하고 저장소 이름을 붙인 키 한 줄을 배포 사용자의 authorized_keys에 추가합니다:',
+      addKey: '키 추가',
+      keyAdded: '키를 추가했습니다',
+      secretsTitle: (repo: string) => `이 비밀을 ${repo}에 붙여넣으세요`,
+      secretsOnce:
+        '한 번만 표시됩니다. 개인 키는 여기와, 붙여넣은 뒤의 GitHub에만 있습니다. 이 창을 닫으면 잊습니다.',
+      hidden: '(개인 키, 복사하세요)',
+      copy: '복사',
+      copied: '복사됨',
+      openSecrets: '저장소의 secrets 열기',
+      workflowTitle: '워크플로를 저장소에 쓰기',
+      replace: '기존 파일 바꾸기',
+      write: '파일 쓰기',
+      written: '썼습니다',
+      commitHint: 'Git 앱에서 커밋하고 푸시하세요. 다음 푸시부터 배포됩니다.',
+      removeTitle: 'Actions 배포 중지',
+      listKeys: 'Davish가 추가한 키 보기',
+      noKeys: '이 저장소에 Davish가 추가한 키가 없습니다.',
+      removed: '삭제했습니다. GitHub Actions는 더 이상 그 키로 로그인할 수 없습니다.',
+      removeBody: (n: number) =>
+        `authorized_keys에서 바로 이 ${n}줄이 삭제되고 다른 줄은 그대로입니다. GitHub Actions는 더 이상 이것으로 배포할 수 없습니다.`,
+      remove: (_n: number) => `삭제`,
+      close: '닫기',
+    },
     deploy: {
       open: '배포…',
       title: (repo: string) => `${repo} 배포`,
@@ -951,6 +990,13 @@ const ko = {
     done: '완료했습니다.',
   },
   menubar: {
+    sync: {
+      failing: '동기화가 계속 실패합니다. 설정 → 계정을 여세요.',
+      locked: '동기화 잠금을 다시 해제해야 합니다. 설정 → 계정을 여세요.',
+      'signed-out': 'davish.app에서 로그아웃되었습니다. 설정 → 계정을 여세요.',
+      offline: '한동안 davish.app에 연결할 수 없습니다. 동기화가 알아서 다시 시도합니다.',
+      'needs-decision': '동기화가 삭제에 대한 결정을 기다립니다. 설정 → 계정을 여세요.',
+    },
     label: '기본 메뉴',
     local: '이 컴퓨터',
     localTitle: '이 컴퓨터의 수치입니다. 서버에 연결하면 그 서버의 수치가 표시됩니다.',
@@ -1897,6 +1943,9 @@ const ko = {
     empty: '~/.ssh/config에서 지정된 호스트를 찾지 못했습니다.',
     exists: '이미 추가됨',
     via: (jump: string) => `경유: ${jump}`,
+    knownHosts: 'known_hosts',
+    knownHostsLead:
+      'ssh가 접속한 적 있는 호스트(~/.ssh/known_hosts)가 그 뒤에 나오며, 내 사용자 이름만 쓰고 다른 설정은 없습니다. 해시된 항목은 읽을 수 없어 빠집니다.',
     proxy: '프록시 명령',
     selectAll: '모두 선택',
     submit: (n: number) => (n > 0 ? `서버 ${n}대 가져오기` : '가져오기'),
@@ -1985,6 +2034,17 @@ const ko = {
       sshArgs: (names: string) => `가져오지 않은 ssh 옵션: ${names}`,
     },
   },
+  savedLogins: {
+    title: '저장된 로그인',
+    none: '저장된 로그인이 없습니다. 서버 양식에서 저장하세요.',
+    remove: '삭제',
+    removeTitle: (name: string) => `“${name}”을(를) 삭제할까요?`,
+    removeBody:
+      '저장된 로그인과 그 비밀번호나 암호 문구만 삭제됩니다. 이것으로 채운 서버는 각자의 사본을 그대로 유지합니다.',
+    password: '비밀번호',
+    agent: 'SSH 에이전트',
+    secretSaved: '비밀 저장됨',
+  },
   serverDialog: {
     addTitle: 'SSH로 서버 추가',
     editTitle: '서버 편집',
@@ -2016,6 +2076,14 @@ const ko = {
     passphrase: '암호문구(키에 설정한 경우)',
     password: '비밀번호',
     secretSaved: '키체인에 저장되어 있습니다. 유지하려면 비워 두세요.',
+    savedLogin: '저장된 로그인',
+    savedLoginNone: '사용 안 함',
+    savedLoginHint:
+      '사용자와 키가 채워지고, 저장할 때 비밀번호나 암호 문구가 이 서버로 복사됩니다.',
+    keepLogin: '이 로그인을 다른 서버용으로 저장',
+    loginName: '로그인 이름',
+    keepLoginHint:
+      '비밀번호나 암호 문구는 시스템 키체인에 들어가며 파일에는 절대 저장되지 않습니다. 다음 서버를 추가할 때 이 양식에서 고르세요.',
     secretHint: '시스템 키체인에 보관하며 파일에는 쓰지 않습니다.',
     tag: '태그',
     tagNone: '없음',
@@ -2558,11 +2626,28 @@ const ko = {
       done: '완료',
       lockedIntro:
         '이 계정은 동기화가 켜져 있습니다. 암호 문구와 비상 키트의 Secret Key로 이 컴퓨터에서 잠금을 해제하세요.',
+      recoveryIntro:
+        '복구 키로 계정의 키를 열 수 있습니다. 새 암호 문구를 정하세요. 새 Emergency Kit에 새 Secret Key가 담기며, 다른 컴퓨터는 다음에 잠금을 해제할 때 이를 묻습니다.',
+      newPassphrase: '새 암호 문구',
+      currentPassphrase: '현재 암호 문구',
+      changePassphrase: '암호 문구 변경…',
+      changeButton: '암호 문구 변경',
+      changeHint:
+        '동기화된 데이터는 그대로이며 Secret Key와 복구 키도 계속 쓸 수 있습니다. 다른 컴퓨터는 다음에 잠금을 해제할 때 새 암호 문구를 묻습니다.',
+      changed: '암호 문구를 바꿨습니다.',
+      resetButton: '잠금 해제하고 암호 문구 설정',
+      lostBoth: '둘 다 잃어버렸나요?',
+      lostBothText:
+        '암호 문구와 Secret Key, 또는 복구 키가 없으면 davish.app을 포함해 누구도 동기화된 데이터를 열 수 없습니다. 데이터는 본인만 가진 키로 암호화되어 있으며, 어떤 재설정으로도 되찾을 수 없습니다.',
+      lostBothHere:
+        '이 컴퓨터의 모든 것은 그대로 남고, 아직 잠금 해제된 컴퓨터는 계속 동기화합니다.',
+      rekeyedIntro:
+        '다른 컴퓨터에서 계정의 키가 바뀌었습니다. 이 컴퓨터에서 계속 동기화하려면 암호 문구와 새 Emergency Kit의 새 Secret Key를 입력하세요.',
       unlock: '잠금 해제',
       useRecovery: '복구 키 사용',
       usePassphrase: '암호 문구와 Secret Key 사용',
       unlocked: '이 컴퓨터에서 동기화 잠금이 해제되었습니다.',
-      unlockedHint: '아직 동기화되는 데이터는 없습니다: 베타의 다음 단계에서 제공됩니다.',
+      unlockedHint: '아래에서 이 컴퓨터를 연결해 데이터를 계정과 병합하세요.',
       fileHead: 'Davish 비상 키트',
       fileMade: (date: string, email: string) => `${date}에 ${email}용으로 생성`,
       fileKeep:
@@ -2576,7 +2661,153 @@ const ko = {
         key_changed:
           '계정의 키가 이 컴퓨터가 전에 본 것과 달라 Davish가 동기화를 멈췄습니다. 다른 컴퓨터에서 확인하세요.',
         new_epoch:
-          '계정의 키가 바뀌었고 이 버전의 Davish는 아직 따라갈 수 없습니다. Davish를 업데이트하세요.',
+          '이 컴퓨터가 마지막으로 동기화한 뒤 계정의 키가 두 번 이상 바뀌어 확인할 수 없습니다. 이 컴퓨터에서 로그아웃했다가 다시 로그인한 뒤 Emergency Kit으로 잠금을 해제하세요.',
+        secret_key_needed:
+          '이 컴퓨터에는 Secret Key가 저장되어 있지 않습니다. Emergency Kit의 Secret Key를 입력하세요.',
+        not_unlocked: '먼저 이 컴퓨터에서 동기화 잠금을 해제하세요.',
+        record_unreadable: '계정의 레코드 하나가 해당 키로 열리지 않아 키를 바꾸지 않았습니다.',
+        rekeyed_elsewhere:
+          '방금 다른 컴퓨터에서 키가 바뀌었습니다. 먼저 새 키로 동기화 잠금을 해제하세요.',
+        revoke_self: '이 컴퓨터를 계정에서 제거하려면 로그아웃하세요.',
+        keys_busy: '그사이 다른 컴퓨터에서 계정의 키가 바뀌었습니다. 다시 시도하세요.',
+      },
+    },
+    deviceList: {
+      title: '기기',
+      thisComputer: '이 컴퓨터',
+      lastSeen: (when: string) => `마지막 활동 ${when}`,
+      revoked: '로그아웃됨',
+      revoke: '로그아웃…',
+      none: '기기가 없습니다.',
+      confirmTitle: (name: string) => `“${name}”을(를) 로그아웃할까요?`,
+      confirmEffect: (name: string) =>
+        `“${name}”은(는) 즉시 계정에서 로그아웃되고 동기화를 멈춥니다. 이미 가진 서버, 설정, 저장된 명령은 그대로 남습니다. 그 컴퓨터에서 아무것도 삭제되지 않습니다.`,
+      confirmRekey: '그다음 계정의 키를 바꾸면 그때부터 동기화되는 내용은 읽을 수 없게 됩니다.',
+      confirmRekeyLocked:
+        '그때부터 동기화되는 내용을 읽지 못하게 하려면 이 컴퓨터에서 동기화 잠금을 해제하고 계정의 키를 바꾸세요.',
+      confirmButton: '로그아웃시키기',
+      rekeyHint: '새 키를 쓰면 로그아웃된 컴퓨터는 이후 동기화되는 내용을 읽을 수 없습니다.',
+      rekeyOpen: '키 바꾸기…',
+      rekeyTitle: '계정의 키 바꾸기',
+      rekeyAfterRevoke: (name: string) =>
+        `“${name}”이(가) 로그아웃되었습니다. 지금부터 동기화되는 내용을 읽지 못하도록 키를 바꾸세요.`,
+      rekeyEffect:
+        '모든 레코드가 새 키로 다시 암호화됩니다. 새 Secret Key와 새 복구 키를 받게 되며 이전 키는 더 이상 쓸 수 없습니다. 다른 컴퓨터는 암호 문구와 새 Secret Key를 한 번 묻습니다. 로그아웃된 컴퓨터는 이미 내려받은 내용을 그대로 가지고 있습니다.',
+      rekeyButton: '키 바꾸기',
+      rekeyLater: '나중에',
+      rekeyKitIntro:
+        '한 번만 표시됩니다. 두 키 모두 새것이니 이전 Emergency Kit을 이것으로 바꾸고, 다른 컴퓨터에서 이 Secret Key를 쓰세요.',
+      newTitle: (name: string) => `새 컴퓨터가 로그인했습니다: ${name}`,
+      newBody: '본인이 아니라면 설정 → 계정에서 그 컴퓨터를 로그아웃시키고 계정의 키를 바꾸세요.',
+    },
+    link: {
+      title: '이 컴퓨터와 계정',
+      intro:
+        '연결하면 이 컴퓨터의 내용과 계정이 병합됩니다. Davish는 모든 변경을 먼저 보여 주고, 무엇이든 쓰기 전에 이 컴퓨터의 서버와 설정을 백업합니다.',
+      start: '이 컴퓨터 연결…',
+      checking: '계정을 읽는 중…',
+      linkedTo: (email: string) => `이 컴퓨터는 ${email}과(와) 연결되어 있습니다.`,
+      linkedHint: '이 컴퓨터는 백그라운드에서 계정과 동기화합니다.',
+      unfinished: (email: string) => `${email}과(와)의 연결이 끝나지 않았습니다.`,
+      unfinishedHint:
+        '계속해서 마치거나 취소하세요. 이미 이 컴퓨터에 쓴 내용은 남고 백업도 보관됩니다.',
+      resume: '계속',
+      cancelLink: '연결 취소',
+      previewTitle: '연결하면 일어나는 일',
+      otherAccount: (before: string, now: string) =>
+        `이 컴퓨터는 이전에 ${before}과(와) 연결되어 있었습니다. ${now}과(와) 연결하면 이 컴퓨터의 데이터가 그 계정에도 병합됩니다.`,
+      otherAccountConfirm: '네, 이 계정과 연결합니다',
+      upload: '이 컴퓨터에만 있음: 업로드됩니다',
+      add: '계정에만 있음: 이 컴퓨터에 추가됩니다',
+      differ: '양쪽에 있지만 다름: 나중에 수정한 쪽이 적용됩니다',
+      same: '이미 같음',
+      kept: '이 컴퓨터에 남고 업로드되지 않음',
+      keptDeleted: '계정에서 삭제됨',
+      keptInvalid: '다른 기기에서 읽을 수 없음',
+      newerHere: '이 컴퓨터가 더 최신',
+      newerAccount: '계정이 더 최신',
+      unreadable: (n: number) =>
+        n === 1
+          ? '계정의 항목 1개를 읽을 수 없어 그대로 계정에 남겨 둡니다.'
+          : `계정의 항목 ${n}개를 읽을 수 없어 그대로 계정에 남겨 둡니다.`,
+      pairsTitle: '같은 서버일 가능성이 높음',
+      pairsHint:
+        '호스트, 사용자, 포트가 같지만 이름이 두 개입니다. 병합하면 계정의 사본을 유지하고 이 컴퓨터에 저장된 비밀번호와 설정을 그쪽으로 옮깁니다.',
+      join: '병합',
+      keepBoth: '둘 다 유지',
+      nothing: '바꿀 것이 없습니다. 이 컴퓨터와 계정이 이미 같습니다.',
+      types: { server: '서버', setting: '설정', snippet: '저장된 명령' },
+      merge: '연결',
+      working: '연결하는 중…',
+      result: (uploaded: number, added: number, updated: number, joined: number) =>
+        `연결됨: 업로드 ${uploaded}, 추가 ${added}, 업데이트 ${updated}, 병합 ${joined}.`,
+      notJoined: '저장된 비밀번호가 다르거나 키체인 오류로 다음 서버는 둘로 남았습니다:',
+      restart: '모든 창이 병합된 서버를 쓰도록 Davish를 다시 시작하세요.',
+      restartNow: '지금 다시 시작',
+      backups: '연결 전 백업',
+      restore: '복원…',
+      restoreTitle: (when: string) => `${when} 백업 복원`,
+      restoreHint: '이 컴퓨터만 바뀝니다. 계정에는 모든 것이 남아 있습니다.',
+      restoreRemove: '이 컴퓨터에서 제거됨',
+      restoreSecrets: '저장된 비밀번호 포함',
+      restoreAdd: '되돌려 놓음',
+      restoreChange: '원래대로 바뀜',
+      restoreSettings: (n: number) =>
+        n === 1 ? '설정 1개가 원래대로 바뀜' : `설정 ${n}개가 원래대로 바뀜`,
+      restoreNothing: '이 백업은 현재 컴퓨터와 같습니다. 복원할 것이 없습니다.',
+      restoreApply: '복원',
+      restored: '복원했습니다.',
+      historyTitle: '동기화로 교체된 사본',
+      historyHint:
+        '이 컴퓨터와 다른 컴퓨터가 같은 항목을 바꿨을 때 나중 변경이 유지되었습니다. 다른 사본은 30일 동안 여기에 남습니다.',
+      historyHere: '이 컴퓨터의 사본',
+      historyAccount: '계정의 사본',
+      historyConfirm: (name: string) =>
+        `${name}의 이 사본을 이 컴퓨터로 되돌릴까요? 현재 것을 대체하고, 동기화가 다른 컴퓨터로 보냅니다.`,
+      historyRestored: '복원했습니다. 동기화가 전송합니다.',
+      deletedTitle: (n: number) => `동기화가 ${n}개를 삭제함`,
+      undo: '실행 취소',
+      undoFailed: '실행 취소하지 못했습니다',
+      heldIncomingTitle: (n: number) => `계정에서 삭제됨: ${n}`,
+      heldIncomingHint:
+        '다른 컴퓨터가 이 항목을 삭제했지만 아직 여기에 있습니다. 동기화는 이만큼을 동의할 때만 삭제합니다.',
+      heldOutgoingTitle: (n: number) => `이 컴퓨터에서 사라짐: ${n}`,
+      heldOutgoingHint:
+        '이 항목은 여기에 없지만 계정에는 남아 있습니다. 동기화는 다른 컴퓨터에서 이만큼을 동의할 때만 삭제합니다.',
+      keepThem: '유지',
+      putBack: '이 컴퓨터로 되돌리기',
+      deleteHere: (n: number) => `여기서 ${n}개 삭제`,
+      deleteEverywhere: (n: number) => `모든 곳에서 ${n}개 삭제`,
+      heldDeleted: '삭제했습니다.',
+      heldChanged:
+        '이 목록이 열려 있는 동안 삭제가 더 들어와 아무것도 하지 않았습니다. 목록을 다시 확인하세요.',
+      heldKept: '유지했습니다. 동기화가 다시 보냅니다.',
+      outboxOpen: '보낼 내용 보기…',
+      outboxTitle: '동기화가 보내는 것',
+      outboxHint:
+        '서버가 받는 것은 이것이 전부입니다: 레코드 ID, 버전, 크기, 그리고 서버가 읽을 수 없는 암호문. 마지막 열은 비교용으로 보여 주는 이 컴퓨터의 항목이며 절대 전송되지 않습니다. 보낼 때마다 새 난수로 다시 암호화하므로 복사한 암호문은 실제로 보내는 것과 다릅니다.',
+      outboxNext: (n: number) => `다음 묶음: ${n}`,
+      outboxNothing: '보낼 것이 없습니다.',
+      outboxRecord: '레코드',
+      outboxVersion: '버전',
+      outboxSize: '크기',
+      outboxCiphertext: '암호문 (앞부분)',
+      outboxPlain: '이 컴퓨터에 있음 (전송 안 함)',
+      outboxDeletion: '삭제',
+      outboxCopy: '묶음 JSON 복사',
+      outboxCopied: '복사함',
+      outboxLast: (when: string) => `서버가 마지막으로 받은 묶음, ${when}`,
+      errors: {
+        changed: '미리 보기 이후 계정이나 이 컴퓨터가 바뀌었습니다. 새 미리 보기입니다.',
+        other_account: '먼저 이 계정과의 연결을 확인하세요.',
+        undecided: '모든 쌍에 대해 병합 또는 둘 다 유지를 선택하세요.',
+        other_link: '다른 계정과의 연결이 끝나지 않았습니다. 먼저 취소하세요.',
+        busy: '업로드하는 동안 계정이 계속 바뀌었습니다. 지금까지의 내용은 유지됩니다. 잠시 후 다시 시도하세요.',
+        nothing_to_resume: '계속할 연결이 없습니다.',
+        no_backup: '그 백업은 더 이상 없습니다.',
+        keys_not_held: '먼저 이 컴퓨터에서 동기화 잠금을 해제하세요.',
+        failed:
+          '이 컴퓨터의 데이터를 읽거나 쓸 수 없어 연결이 중단되었습니다. 자세한 내용은 로그에 있습니다.',
       },
     },
     errors: {
@@ -2604,6 +2835,9 @@ const ko = {
       '이름과 사진은 이 컴퓨터에만 보관하며 설정과 잠금 화면에 표시합니다. 어디에도 보내지 않습니다.',
     about: 'Davish 정보',
     license: 'GPL-3.0 라이선스의 오픈 소스입니다.',
+    support: 'Davish 후원하기',
+    supportHint: 'Davish가 도움이 되었다면 GitHub Sponsors로 후원할 수 있습니다.',
+    supportButton: '후원하기…',
     lockMoved: isMac
       ? '앱 잠금 비밀번호와 Touch ID는 계정에 있습니다.'
       : '앱 잠금 비밀번호는 계정에 있습니다.',
@@ -2828,6 +3062,9 @@ const ko = {
     gitAvatars: 'Git 작성자 사진',
     gitAvatarsHint:
       '커밋 작성자와 내 GitHub 계정의 사진을 GitHub와 Gravatar에서 불러옵니다. 이때 GitHub 계정 이름이나 이메일의 해시가 전달됩니다. 끄면 Git은 이니셜만 표시하고 Davish는 이들에 연결하지 않습니다.',
+    accountFeatures: 'davish.app 계정',
+    accountFeaturesHint:
+      '로그인, 동기화 등 davish.app과 통신하는 모든 기능입니다. 끄면 설정에 계정 카드가 보이지 않고 Davish가 davish.app에 연결하지 않습니다. 이미 한 로그인은 다시 켜거나 로그아웃할 때까지 키체인에 남습니다.',
     lockAfters: { 0: '안 함', 5: '5분', 15: '15분', 30: '30분', 60: '1시간' },
     sudoPrompt: 'Davish에서 sudo 비밀번호 입력',
     sudoPromptHint:
@@ -3481,6 +3718,54 @@ const ko = {
     collections: (n: number) => `컬렉션 ${n}개`,
     noDumpsMongo: '~/db-backups에 아직 덤프가 없습니다. .archive.gz 파일의 경로를 입력하세요.',
     find: '찾기',
+    layout: {
+      filter: '테이블 필터',
+      pick: '왼쪽에서 데이터베이스를 선택하세요.',
+      more: '추가 작업',
+      missing: '설치되지 않음',
+      root: 'root 필요',
+      failed: '읽을 수 없음',
+    },
+    export: {
+      button: '내보내기…',
+      title: (t: string) => `${t} 내보내기`,
+      format: '형식',
+      formats: {
+        csv: { label: 'CSV', hint: '머리글 행 포함, Excel·Numbers·Google 스프레드시트용.' },
+        json: { label: 'JSON', hint: '행마다 객체 하나인 객체 배열.' },
+        xml: { label: 'XML', hint: '행마다 <row>, 값마다 <column>.' },
+        sql: { label: 'SQL INSERT', hint: '같은 종류의 데이터베이스에 행을 넣는 문장.' },
+      },
+      note: 'Davish는 표시된 순서대로(SQLite는 필터까지 적용해) 테이블 전체를 읽기 전용으로 1,000행씩 읽어 이 컴퓨터에 저장합니다. 1,000,000행 또는 500MB에서 멈춥니다. 내보내는 동안 바뀐 행은 빠지거나 중복될 수 있습니다.',
+      noteServer:
+        'Davish는 표시된 순서대로(SQLite는 필터까지 적용해) 테이블 전체를 읽기 전용으로 1,000행씩 읽어 서버의 새 파일에 씁니다. 1,000,000행 또는 500MB에서 멈춥니다. 내보내는 동안 바뀐 행은 빠지거나 중복될 수 있습니다.',
+      private: '파일에는 테이블 데이터가 그대로, 암호화되지 않은 채 들어 있습니다.',
+      save: '내보내기…',
+      saveTitle: '내보낸 파일 저장',
+      running: (n: number) => `${n.toLocaleString()}행 기록함…`,
+      stop: '중지',
+      done: (n: number, path: string) => `${n.toLocaleString()}행을 ${path}에 내보냈습니다.`,
+      capped: '한도에서 멈췄으므로 파일에는 앞쪽 행만 있습니다.',
+      canceled: '내보내기를 중지했습니다. 파일은 기록되지 않았습니다.',
+      where: '저장 위치',
+      here: '이 컴퓨터',
+      server: '서버',
+      serverPath: '서버의 파일',
+      serverPrivate:
+        '파일에는 테이블 데이터가 암호화 없이 그대로 담기며, 내 SSH 사용자만 읽을 수 있습니다. Davish는 이미 있는 파일을 덮어쓰지 않습니다.',
+      savedServer: (n: number, size: string) =>
+        `서버에 ${n.toLocaleString()}행(${size})을 저장했습니다:`,
+      showFiles: '파일 앱에서 보기',
+      openEditor: '편집기에서 열기',
+      saveServer: '내보내기',
+      finished: '내보내기 완료',
+      saved: (n: number, size: string) =>
+        `이 컴퓨터에 ${n.toLocaleString()}행(${size})을 저장했습니다:`,
+      view: '파일 보기',
+      close: '닫기',
+      back: '뒤로',
+      truncated: (size: string) => `파일의 앞부분만 표시합니다. 전체 크기는 ${size}입니다.`,
+    },
     mongo: {
       needsAuth:
         '이 MongoDB는 인증이 켜져 있습니다. 데이터베이스를 보려면 SSH 로그인이 아닌 MongoDB 사용자로 로그인하세요.',
@@ -3529,6 +3814,23 @@ const ko = {
       added: '추가됨',
       noSqlite3: '서버에 sqlite3가 없어 아직 SQLite 파일을 열 수 없습니다. 먼저 설치하세요:',
     },
+    plan: {
+      replaced: '교체됨(삭제 후 덤프에서 다시 씀):',
+      clash:
+        '이미 데이터베이스에 있음: 복원은 이 중 첫 번째에서 멈추며, 덤프에서 그 앞에 있는 내용은 이미 불러온 뒤입니다:',
+      added: '추가됨:',
+      kept: '덤프에 없어 그대로 유지:',
+      none: '덤프에 이 데이터베이스의 테이블이 하나도 없습니다.',
+      unknown: (why: string) =>
+        `Davish가 이 복원이 어떤 테이블을 바꾸는지 알 수 없었습니다: ${why}`,
+    },
+    tables: {
+      adminNote: (client: string) =>
+        `Davish는 데이터베이스 목록을 읽을 때와 같은 방식으로 읽습니다. 본인 권한으로, 그게 안 되면 ${client}로 읽습니다. 아무것도 바꾸지 않습니다.`,
+      none: '테이블이 없습니다.',
+      view: '뷰',
+      rows: (n: number) => `약${n.toLocaleString()}행`,
+    },
     sqlite: {
       title: 'SQLite',
       add: '파일 추가…',
@@ -3547,8 +3849,6 @@ const ko = {
       noBackups: '~/db-backups에 아직 백업이 없습니다. 먼저 백업하세요.',
       toTerminal: '터미널에 입력',
       remove: '목록에서 제거',
-      view: '행 보기',
-      back: '뒤로',
       prev: '이전 100행',
       next: '다음 100행',
       range: (a: number, b: number, n: number) =>
@@ -3627,6 +3927,10 @@ const ko = {
     uninstall: '모두 삭제…',
   },
   snippets: {
+    multilineTitle: '이 명령은 여러 줄입니다',
+    multilineBody:
+      'bracketed paste를 지원하지 않는 셸(sh, dash, 오래된 bash)은 줄바꿈을 읽는 즉시 각 줄을 실행하므로, Enter를 누르지 않아도 이 줄들이 실행될 수 있습니다. 입력될 내용은 다음과 같습니다:',
+    multilineInsert: '입력하기',
     search: '저장한 명령 검색',
     add: '새 명령',
     empty: '아직 저장한 명령이 없습니다',

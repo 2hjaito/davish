@@ -7,7 +7,7 @@
   import { ui } from '../stores/ui.svelte'
   import Icon from '../ui/Icon.svelte'
   import MenuDropdown from './MenuDropdown.svelte'
-  import { buildMenus } from './menuModel.svelte'
+  import { buildMenus, openApp } from './menuModel.svelte'
   import NotificationMenu from './NotificationMenu.svelte'
   import { toggleMaximizeWindow } from '../api/runtime'
   import { hasNativeTrafficLights, needsWindowControls } from './platform'
@@ -16,6 +16,7 @@
   import MenuStat from './MenuStat.svelte'
   import { statViews } from './menuStats'
   import { settings } from '../stores/settings.svelte'
+  import { syncDot } from '../stores/syncDot.svelte'
   import SystemMenu from './SystemMenu.svelte'
   import WindowControls from './WindowControls.svelte'
 
@@ -106,6 +107,19 @@
     >
       <Icon name="search" size={15} />
     </button>
+    {#if syncDot.state}
+      <button
+        class="mbtn syncdot"
+        aria-label={t.menubar.sync[syncDot.state]}
+        title={t.menubar.sync[syncDot.state]}
+        onclick={() => {
+          ui.settingsPane = 'account'
+          openApp('settings')
+        }}
+      >
+        <span class="dot" aria-hidden="true"></span>
+      </button>
+    {/if}
     <NotificationMenu />
     <span class="clock">{formatClock(now, t.menubar)}</span>
     {#if needsWindowControls}<WindowControls />{/if}
@@ -226,6 +240,14 @@
   .stats,
   .clock {
     --wails-draggable: drag;
+  }
+
+  /* One color only: something about sync needs a look. */
+  .syncdot .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--warn);
   }
 
   .menubar :global(.mbtn) {

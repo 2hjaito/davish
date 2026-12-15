@@ -83,7 +83,7 @@ func Check(it Item) (Opened, error) {
 			return Opened{}, ErrInvalid
 		}
 	case TypeSetting:
-		if !portable.Travels(it.LocalID) {
+		if !Syncs(it.LocalID) {
 			return Opened{}, ErrInvalid
 		}
 	case TypeSnippet:

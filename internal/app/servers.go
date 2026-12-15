@@ -24,6 +24,10 @@ type ServerInput struct {
 	store.Server
 	Password   string `json:"password"`
 	Passphrase string `json:"passphrase"`
+	// CredentialID is the saved credential picked in the form (ADR 0045):
+	// its password or passphrase is copied to the server unless one was
+	// typed.
+	CredentialID string `json:"credentialID,omitempty"`
 }
 
 // ListServers returns saved servers in display order with their state.
@@ -64,6 +68,11 @@ func (a *App) SaveServer(in ServerInput) (ServerView, error) {
 	}
 	if in.Passphrase != "" {
 		if err := a.secrets.Set(srv.ID, store.SecretPassphrase, in.Passphrase); err != nil {
+			return ServerView{}, err
+		}
+	}
+	if in.CredentialID != "" && in.Password == "" && in.Passphrase == "" {
+		if err := a.store.UseCredential(a.ctx, srv.ID, in.CredentialID); err != nil {
 			return ServerView{}, err
 		}
 	}

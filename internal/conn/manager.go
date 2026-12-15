@@ -410,10 +410,13 @@ func openSFTP(client *ssh.Client, limit time.Duration, probe bool) (*sftp.Client
 	}
 }
 
-// startSFTP is sftp.NewClient, which leaves its session open when the
-// subsystem fails: each retry would hold one of the server's few sessions
-// per connection. It also tells a server without SFTP (turned off, as QNAP
-// QTS ships it, #344) from a connection that is gone.
+// startSFTP is sftp.NewClient with the session in our hands. It closes the
+// session when the subsystem fails, so a retry does not hold one of the
+// server's few sessions per connection (sftp.NewClient only does that itself
+// since pkg/sftp v1.13.13). It also tells a server without SFTP (turned off,
+// as QNAP QTS ships it, #344) from a connection that is gone. probe is false
+// for an SFTP-only server: the extra session that tells those two apart is
+// still a session, and that server must not be asked for one.
 func startSFTP(client *ssh.Client, probe bool) (*sftp.Client, error) {
 	s, err := client.NewSession()
 	if err != nil {

@@ -95,3 +95,34 @@ func isCode(err error, code apperr.Code) bool {
 	var e *apperr.Error
 	return errors.As(err, &e) && e.Code == code
 }
+
+func TestPlanUnban(t *testing.T) {
+	p, err := PlanUnban("nginx-http-auth", "198.51.100.4", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p.Command != "sudo -n fail2ban-client set nginx-http-auth unbanip 198.51.100.4" ||
+		p.Terminal != "sudo fail2ban-client set nginx-http-auth unbanip 198.51.100.4" {
+		t.Fatalf("plan = %+v", p)
+	}
+	if r, _ := PlanUnban("sshd", "2001:db8::1", true); r.Command != "fail2ban-client set sshd unbanip 2001:db8::1" {
+		t.Fatalf("as root = %+v", r)
+	}
+	for _, bad := range [][2]string{{"$(id)", "192.0.2.1"}, {"", "192.0.2.1"}, {"-x", "192.0.2.1"}, {"sshd", "not-an-ip"}, {"sshd", "1.2.3.4; id"}} {
+		if _, err := PlanUnban(bad[0], bad[1], false); err == nil {
+			t.Errorf("%q was taken", bad)
+		}
+	}
+}
+
+// Unban runs only the command that was planned and shown.
+func TestUnbanRunsOnlyThePlannedCommand(t *testing.T) {
+	f := &fakeRun{}
+	s := New(f)
+	if err := s.Unban(context.Background(), "srv", "sshd", "192.0.2.1", "sudo -n fail2ban-client set sshd unbanip 192.0.2.2"); err == nil {
+		t.Fatal("a different command ran")
+	}
+	if f.line != "" {
+		t.Fatalf("ran %q", f.line)
+	}
+}

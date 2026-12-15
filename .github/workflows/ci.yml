@@ -41,7 +41,7 @@ jobs:
 
       - name: Install tools
         run: |
-          go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.0
+          go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.2
           go install golang.org/x/vuln/cmd/govulncheck@latest
 
       - name: Install frontend deps

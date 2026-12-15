@@ -17,11 +17,13 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 	"unicode"
 	"unicode/utf8"
 
 	"davish/internal/apperr"
+	"davish/internal/profile"
 )
 
 // AuthMethod is how the app authenticates to a server.
@@ -137,20 +139,28 @@ type Store struct {
 
 	// mu serializes read-modify-write cycles on servers.json.
 	mu sync.Mutex
+	// changed is told after every write of servers.json (sync, S6).
+	changed atomic.Pointer[func()]
 }
+
+// OnChange calls f after every successful write of servers.json. f runs
+// with the store's lock held, so it must return at once and never call the
+// store; sync's engine only signals a channel.
+func (s *Store) OnChange(f func()) { s.changed.Store(&f) }
 
 // New returns a Store keeping its files in dir and secrets in secrets.
 func New(dir string, secrets *Secrets) *Store {
 	return &Store{dir: dir, secrets: secrets}
 }
 
-// DefaultDir is os.UserConfigDir()/davish.
+// DefaultDir is os.UserConfigDir()/davish, or davish-<profile> under
+// DAVISH_PROFILE (internal/profile).
 func DefaultDir() (string, error) {
 	base, err := os.UserConfigDir()
 	if err != nil {
 		return "", fmt.Errorf("locate config dir: %w", err)
 	}
-	return filepath.Join(base, "davish"), nil
+	return filepath.Join(base, profile.Suffix("davish")), nil
 }
 
 // Servers returns all saved servers in display order.
@@ -332,6 +342,17 @@ func (s *Store) ForgetSecrets(ctx context.Context) error {
 			errs = append(errs, err)
 		}
 	}
+	// The saved credentials' secrets too (ADR 0045): a reset leaves no
+	// secret sealed with the forgotten lock.
+	creds, err := s.CredentialSecretIDs(ctx)
+	if err != nil {
+		errs = append(errs, err)
+	}
+	for _, id := range creds {
+		if err := s.secrets.Forget(id); err != nil {
+			errs = append(errs, err)
+		}
+	}
 	if len(errs) > 0 {
 		return errors.Join(errs...)
 	}
@@ -397,7 +418,13 @@ func (s *Store) write(f file) error {
 	if err != nil {
 		return fmt.Errorf("encode %s: %w", serversFile, err)
 	}
-	return writeAtomic(s.dir, serversFile, data)
+	if err := writeAtomic(s.dir, serversFile, data); err != nil {
+		return err
+	}
+	if f := s.changed.Load(); f != nil {
+		(*f)()
+	}
+	return nil
 }
 
 // writeAtomic replaces dir/name: a crash leaves either the old or the new
