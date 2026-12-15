@@ -120,3 +120,14 @@ func (s *Syncer) Status() engine.Status {
 	}
 	return eng.Status()
 }
+
+// History lists the copies that lost a conflict on this computer.
+func (s *Syncer) History() ([]engine.HistoryItem, error) {
+	return engine.History(s.dir)
+}
+
+// Restore puts a kept copy back on this computer; a running engine pushes
+// it as a new edit.
+func (s *Syncer) Restore(ctx context.Context, id, lostAt string) error {
+	return engine.Restore(ctx, s.dir, s.store, s.settings, id, lostAt)
+}

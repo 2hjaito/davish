@@ -241,6 +241,7 @@
   // backend answers at once without the keychain or the network, and the
   // card's code is never loaded.
   async function loadSyncCard() {
+    if (settings.accountOff) return null
     const sync = await import('../../lib/api/sync')
     // The pane can be restored while the app is still starting; a failed
     // first ask is retried instead of hiding the card for good.
@@ -261,7 +262,25 @@
       return null
     }
   }
-  const syncCard = $derived(pane === 'account' ? loadSyncCard() : null)
+  const syncCard = $derived(pane === 'account' && !settings.accountOff ? loadSyncCard() : null)
+
+  // The switch for the account features shows only where the build and the
+  // run offer them; asking reads the environment, not the keychain.
+  let accountsOffered = $state(false)
+  $effect(() => {
+    if (pane !== 'security') return
+    void import('../../lib/api/sync').then(async (s) => {
+      accountsOffered = await s.syncAvailable().catch(() => false)
+    })
+  })
+
+  async function setAccountFeatures(on: boolean) {
+    settings.set('accountOff', !on)
+    if (!on) {
+      const s = await import('../../lib/api/sync')
+      await s.syncStop().catch(() => {})
+    }
+  }
 
   let editingName = $state(false)
   // The picture's menu (Choose…, Remove), under the picture like macOS.
@@ -1404,6 +1423,17 @@
           )}
         </div>
         <SavedLogins />
+
+        {#if accountsOffered}
+          <div class="card">
+            {@render toggle(
+              t.settings.accountFeatures,
+              t.settings.accountFeaturesHint,
+              !settings.accountOff,
+              (on) => void setAccountFeatures(on),
+            )}
+          </div>
+        {/if}
       {/if}
     </div>
   </div>

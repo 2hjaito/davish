@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net"
 	"net/url"
+	"time"
 
 	"davish/internal/store"
 	"davish/internal/sync/api"
@@ -185,6 +186,17 @@ func (r authRemote) Pull(ctx context.Context, cursor string) (api.PullPage, erro
 		return api.PullPage{}, err
 	}
 	return c.Pull(ctx, tok, cursor)
+}
+
+// ServerNow is the server's time now, from its last answer to this device.
+func (r authRemote) ServerNow() (time.Time, bool) {
+	r.a.mu.Lock()
+	c := r.a.client
+	r.a.mu.Unlock()
+	if c == nil {
+		return time.Time{}, false
+	}
+	return c.ServerNow()
 }
 
 func (r authRemote) Push(ctx context.Context, in api.Push) ([]api.PushResult, error) {

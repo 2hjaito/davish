@@ -289,3 +289,40 @@ func (a *App) SyncWake() {
 func (a *App) SyncEngineStatus() engine.Status {
 	return a.syncer.Status()
 }
+
+// SyncAvailable tells whether this build and run offer davish.app account
+// features at all: the beta is on and they were not taken out
+// (DAVISH_NO_ACCOUNT, a NoAccount build). It reads the environment only, no
+// keychain, so Settings can ask before showing anything.
+func (a *App) SyncAvailable() bool {
+	return davsync.BetaEnabled()
+}
+
+// SyncStop stops the background engine, as when the person turns the
+// account features off in Settings. The sign-in stays; nothing more runs
+// until they are turned on again.
+func (a *App) SyncStop() error {
+	if err := a.lock.Check(); err != nil {
+		return err
+	}
+	a.syncer.Stop()
+	return nil
+}
+
+// SyncHistory lists the copies that lost a sync conflict on this computer,
+// newest first: names and times, nothing more of their content.
+func (a *App) SyncHistory() ([]engine.HistoryItem, error) {
+	if err := a.lock.Check(); err != nil {
+		return nil, err
+	}
+	return a.syncer.History()
+}
+
+// SyncHistoryRestore puts the copy of record id kept at lostAt back on this
+// computer; sync then sends it as a new edit.
+func (a *App) SyncHistoryRestore(id, lostAt string) error {
+	if err := a.lock.Check(); err != nil {
+		return err
+	}
+	return a.syncer.Restore(a.ctx, id, lostAt)
+}

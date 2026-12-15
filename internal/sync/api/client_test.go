@@ -4,6 +4,8 @@ import (
 	"context"
 	"crypto/rand"
 	"errors"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
@@ -500,5 +502,29 @@ func TestRateLimited(t *testing.T) {
 	var e *api.Error
 	if !errors.As(err, &e) || e.RetryAfter != 7*time.Second || e.Status != 429 {
 		t.Fatalf("error = %#v", err)
+	}
+}
+
+func TestServerNowFollowsTheDateHeader(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Date", "Wed, 09 Dec 2026 10:00:00 GMT")
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"status":"ok"}`))
+	}))
+	defer srv.Close()
+	c, err := api.New(srv.URL, api.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := c.ServerNow(); ok {
+		t.Fatal("a server time before any answer")
+	}
+	if err := c.Health(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	now, ok := c.ServerNow()
+	want := time.Date(2026, 12, 9, 10, 0, 0, 0, time.UTC)
+	if !ok || now.Before(want) || now.After(want.Add(5*time.Second)) {
+		t.Fatalf("ServerNow = %v, %v", now, ok)
 	}
 }
