@@ -2634,6 +2634,11 @@ const es = {
         'Tus datos sincronizados no cambian, y la Secret Key y la clave de recuperación siguen funcionando. Los otros ordenadores pedirán la frase nueva la próxima vez que se desbloqueen.',
       changed: 'Se cambió la frase de contraseña.',
       resetButton: 'Desbloquear y elegir frase',
+      lostBoth: '¿Perdiste ambas?',
+      lostBothText:
+        'Sin la frase de contraseña y la Secret Key, o la clave de recuperación, nadie puede abrir los datos sincronizados, tampoco davish.app: se cifran con claves que solo tenías tú, y ningún restablecimiento los recupera.',
+      lostBothHere:
+        'Todo lo de este ordenador sigue igual, y un ordenador que siga desbloqueado continúa sincronizando.',
       rekeyedIntro:
         'Las claves de la cuenta se cambiaron en otro ordenador. Escribe tu frase de contraseña para seguir sincronizando en este.',
       unlock: 'Desbloquear',
