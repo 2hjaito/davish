@@ -16,7 +16,7 @@
   const h = $derived(rows * size + Math.max(0, rows - 1) * gap)
 </script>
 
-<svg viewBox="0 0 {w} {h}" width={w} height={h} aria-hidden="true">
+<svg viewBox="0 0 {w} {h}" width={w} height={h} style:aspect-ratio="{w} / {h}" aria-hidden="true">
   {#each cells as kind, i (i)}
     <rect
       x={(i % cols) * (size + gap)}
@@ -30,8 +30,13 @@
 </svg>
 
 <style>
+  /* Never wider than the widget: on a narrow card the dots shrink as one
+     picture instead of running past the edge. */
   svg {
     display: block;
-    flex: none;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    height: auto;
   }
 </style>

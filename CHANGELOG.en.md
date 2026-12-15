@@ -19,6 +19,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 - **The tables of a MySQL or PostgreSQL database scroll**: a database with more tables than the window could show had its last ones cut off, with no way to reach them.
 - **No orange band across the menu bar**: the right side of the menu bar (readings, notifications, clock) showed as a rounded orange band, from a CSS mistake in the sync dot.
 - **Resizing a window no longer selects text**: a fast drag of a window's edge could highlight the text of the app under the pointer, such as a table in Database, until the next click.
+- **The Docker widget stays inside its card**: the row of container dots in the small widget could run past its right edge; it now shrinks to fit.
 - **Files no longer removes SSH login files as root**: the tip said system folders and the files needed to log in are never deleted as root, but the `.ssh` folders of root and of each user (with `authorized_keys`) could be. Removing them through sudo is now refused, like `/etc/ssh` and `/etc/passwd`; you can still remove your own as yourself, and edit `authorized_keys` as root in Editor.
 
 ## [1.16.2] - 2026-12-12
