@@ -2034,6 +2034,8 @@ const es = {
     protocolRDPHint: 'Abre el Escritorio remoto de este equipo. Davish no abre un shell.',
     domain: 'Dominio',
     domainHint: 'Opcional. No es la contraseña.',
+    passwordWindows:
+      'En Windows también queda en el Administrador de credenciales, fuera del bloqueo de Davish.',
     name: 'Nombre visible',
     namePlaceholder: 'p. ej. mi-vps',
     host: 'Host',

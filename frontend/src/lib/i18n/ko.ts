@@ -1998,6 +1998,7 @@ const ko = {
     protocolRDPHint: '이 컴퓨터의 원격 데스크톱을 엽니다. Davish는 셸을 열지 않습니다.',
     domain: '도메인',
     domainHint: '선택 사항. 비밀번호가 아닙니다.',
+    passwordWindows: 'Windows에서는 자격 증명 관리자에도 남으며, Davish 잠금 밖에 있습니다.',
     name: '표시 이름',
     namePlaceholder: '예: my-vps',
     host: '호스트',

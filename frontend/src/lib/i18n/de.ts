@@ -2055,6 +2055,8 @@ const de = {
     protocolRDPHint: 'Öffnet den Remotedesktop dieses Computers. Davish startet keine Shell.',
     domain: 'Domäne',
     domainHint: 'Optional. Kein Passwort.',
+    passwordWindows:
+      'Unter Windows bleibt es auch in der Anmeldeinformationsverwaltung, außerhalb der Sperre von Davish.',
     name: 'Anzeigename',
     namePlaceholder: 'z. B. my-vps',
     host: 'Host',

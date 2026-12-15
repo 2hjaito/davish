@@ -1927,6 +1927,7 @@ const zh = {
     protocolRDPHint: '打开本机的远程桌面。Davish 不打开 shell。',
     domain: '域',
     domainHint: '可选。不是密码。',
+    passwordWindows: '在 Windows 上，它也会留在凭据管理器里，不受 Davish 锁定保护。',
     name: '显示名称',
     namePlaceholder: '例如 my-vps',
     host: '主机',

@@ -1987,6 +1987,8 @@ const vi = {
     protocolRDPHint: 'Mở Remote Desktop của máy này. Davish không mở shell.',
     domain: 'Miền',
     domainHint: 'Không bắt buộc. Không phải mật khẩu.',
+    passwordWindows:
+      'Trên Windows mật khẩu còn nằm trong Credential Manager, ngoài khóa của Davish.',
     name: 'Tên hiển thị',
     namePlaceholder: 'ví dụ: dangth-vps',
     host: 'Host',

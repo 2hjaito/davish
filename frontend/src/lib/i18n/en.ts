@@ -1994,6 +1994,7 @@ const en = {
     protocolRDPHint: 'Opens Remote Desktop on this computer. Davish does not open a shell.',
     domain: 'Domain',
     domainHint: 'Optional. Not the password.',
+    passwordWindows: 'On Windows it is also kept in Credential Manager, outside Davish’s lock.',
     name: 'Display name',
     namePlaceholder: 'e.g. my-vps',
     host: 'Host',

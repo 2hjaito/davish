@@ -14,7 +14,7 @@ const marker = `s3cret /p:nope "quoted"`
 func TestPlanNeverPutsThePasswordOnTheCommandLine(t *testing.T) {
 	req := Request{
 		Host: "win.example", Port: 3390, User: "ada", Domain: "CORP",
-		Password: marker, Fullscreen: true,
+		Password: marker,
 	}
 	for _, goos := range []string{"windows", "linux"} {
 		p, err := PlanFor(req, goos)
@@ -91,6 +91,35 @@ func TestNoPasswordLetsTheClientAsk(t *testing.T) {
 	}
 	if l.Stdin != "" || strings.Contains(strings.Join(l.Argv, " "), "from-stdin") {
 		t.Fatalf("linux = %+v", l)
+	}
+}
+
+func TestDecideCredLeavesAUsersOwnEntry(t *testing.T) {
+	// No entry yet: a saved password may be written, and there is nothing to delete.
+	if got := DecideCred(false, "", true); got != CredWrite {
+		t.Fatalf("missing, with password = %v", got)
+	}
+	if got := DecideCred(false, "", false); got != CredLeave {
+		t.Fatalf("missing, no password = %v", got)
+	}
+	// mstsc "Remember me" has no Davish comment. Never overwrite or delete it.
+	for _, comment := range []string{"", "TERMSRV", "Remember me"} {
+		if got := DecideCred(true, comment, true); got != CredLeave {
+			t.Fatalf("foreign %q with password = %v", comment, got)
+		}
+		if got := DecideCred(true, comment, false); got != CredLeave {
+			t.Fatalf("foreign %q without password = %v", comment, got)
+		}
+	}
+	// An entry Davish wrote may be replaced, or removed when no password is saved.
+	if got := DecideCred(true, CredComment, true); got != CredWrite {
+		t.Fatalf("ours with password = %v", got)
+	}
+	if got := DecideCred(true, CredComment, false); got != CredDelete {
+		t.Fatalf("ours without password = %v", got)
+	}
+	if got := DecideCred(true, "davish", true); got != CredLeave {
+		t.Fatalf("a lookalike comment was treated as ours: %v", got)
 	}
 }
 

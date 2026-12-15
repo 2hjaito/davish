@@ -8,7 +8,7 @@ Mọi app trong Davish, làm được gì và chạy gì trên server. Ảnh ch�
 
 Server có thể lưu ở dạng **RDP**. Mở thẻ của nó là chạy chương trình Remote Desktop của máy: Remote Desktop Connection (`mstsc`) trên Windows, FreeRDP (`xfreerdp`) trên Linux. Davish không kèm sẵn client RDP, và không mở shell hay app SSH nào cho server đó. macOS chưa được hỗ trợ.
 
-Mật khẩu, nếu có, nằm trong keychain hệ thống, không nằm trong cấu hình của Davish. Windows nhận mật khẩu qua Credential Manager (`TERMSRV/<host>`), không qua dòng lệnh. Linux nhận mật khẩu trên stdin của chương trình (`/from-stdin`). Không có file `.rdp` hay file tạm nào được ghi. Để trống mật khẩu thì chương trình sẽ hỏi.
+Mật khẩu, nếu có, nằm trong keychain hệ thống, không nằm trong cấu hình của Davish. Windows nhận mật khẩu qua Credential Manager (`TERMSRV/<host>`), không qua dòng lệnh, và chỉ với mục do chính Davish ghi. Mật khẩu đã lưu trong Remote Desktop được giữ nguyên. Bản sao đó nằm ngoài khóa của Davish, và hộp thoại nói rõ điều này. Linux nhận mật khẩu trên stdin của chương trình (`/from-stdin`). Không có file `.rdp` hay file tạm nào được ghi. Để trống mật khẩu thì chương trình sẽ hỏi.
 
 ## Chỉ SFTP
 

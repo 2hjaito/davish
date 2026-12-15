@@ -13,12 +13,45 @@ import (
 // Request is one launch. Password may be empty: the client then asks.
 // Password must not be logged or copied into Argv.
 type Request struct {
-	Host       string
-	Port       int
-	User       string
-	Domain     string
-	Password   string
-	Fullscreen bool
+	Host     string
+	Port     int
+	User     string
+	Domain   string
+	Password string
+}
+
+// CredComment is written on a TERMSRV credential Davish creates. A later
+// delete or overwrite checks it, so an entry mstsc saved itself ("Remember
+// me") is never touched.
+const CredComment = "Davish"
+
+// CredDecision is what to do with the TERMSRV credential for one launch.
+type CredDecision int
+
+const (
+	// CredLeave means the entry is someone else's, or there is nothing to
+	// delete. Davish does not write and does not delete.
+	CredLeave CredDecision = iota
+	// CredWrite creates the entry, or replaces one Davish wrote before.
+	CredWrite
+	// CredDelete removes an entry Davish wrote, because this launch has no
+	// saved password and must not leave the old one for mstsc.
+	CredDelete
+)
+
+// DecideCred reports what to do with a TERMSRV credential. found is false
+// when Credential Manager has no entry of that name. comment is the
+// entry's Comment. wantPassword is true when Davish has a password to store.
+func DecideCred(found bool, comment string, wantPassword bool) CredDecision {
+	owned := found && comment == CredComment
+	switch {
+	case wantPassword && (!found || owned):
+		return CredWrite
+	case !wantPassword && owned:
+		return CredDelete
+	default:
+		return CredLeave
+	}
 }
 
 // Plan is how to start the client. Argv never contains Password.
@@ -71,9 +104,6 @@ func PlanFor(req Request, goos string) (Plan, error) {
 	switch goos {
 	case "windows":
 		argv := []string{"mstsc", "/v:" + end}
-		if req.Fullscreen {
-			argv = append(argv, "/f")
-		}
 		p := Plan{Argv: argv, CredTarget: CredTarget(req.Host, req.Port), CredUser: UserName(req.Domain, req.User)}
 		if req.Password != "" {
 			p.CredPass = req.Password
@@ -83,9 +113,6 @@ func PlanFor(req Request, goos string) (Plan, error) {
 		argv := []string{"xfreerdp", "/v:" + end, "/u:" + req.User}
 		if req.Domain != "" {
 			argv = append(argv, "/d:"+req.Domain)
-		}
-		if req.Fullscreen {
-			argv = append(argv, "/f")
 		}
 		p := Plan{Argv: argv}
 		if req.Password != "" {

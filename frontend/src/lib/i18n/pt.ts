@@ -2042,6 +2042,7 @@ const pt = {
     protocolRDPHint: 'Abre a Área de trabalho remota deste computador. O Davish não abre um shell.',
     domain: 'Domínio',
     domainHint: 'Opcional. Não é a senha.',
+    passwordWindows: 'No Windows também fica no Gestor de Credenciais, fora do bloqueio do Davish.',
     name: 'Nome de exibição',
     namePlaceholder: 'ex.: meu-vps',
     host: 'Host',

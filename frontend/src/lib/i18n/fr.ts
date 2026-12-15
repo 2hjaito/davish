@@ -2055,6 +2055,8 @@ const fr = {
     protocolRDPHint: 'Ouvre le Bureau à distance de cet ordinateur. Davish n’ouvre pas de shell.',
     domain: 'Domaine',
     domainHint: 'Facultatif. Ce n’est pas le mot de passe.',
+    passwordWindows:
+      'Sous Windows il reste aussi dans le Gestionnaire d’identification, hors du verrou de Davish.',
     name: 'Nom affiché',
     namePlaceholder: 'p. ex. mon-vps',
     host: 'Hôte',

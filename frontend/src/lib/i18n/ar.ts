@@ -2001,6 +2001,7 @@ const ar = {
     protocolRDPHint: 'يفتح سطح المكتب البعيد في هذا الجهاز. لا يفتح Davish صدفة.',
     domain: 'النطاق',
     domainHint: 'اختياري. ليس كلمة السر.',
+    passwordWindows: 'على Windows يبقى أيضاً في مدير بيانات الاعتماد، خارج قفل Davish.',
     name: 'اسم العرض',
     namePlaceholder: 'مثل my-vps',
     host: 'المضيف',

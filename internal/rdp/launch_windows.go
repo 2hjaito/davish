@@ -9,18 +9,16 @@ import (
 )
 
 func start(p Plan) error {
-	if p.CredPass != "" {
-		if err := writeCred(p.CredTarget, p.CredUser, p.CredPass); err != nil {
+	if p.CredTarget != "" {
+		if err := applyCred(p.CredTarget, p.CredUser, p.CredPass); err != nil {
 			return err
 		}
-	} else if p.CredTarget != "" {
-		forget(p.CredTarget)
 	}
 	mstsc, err := mstscPath()
 	if err != nil {
 		return err
 	}
-	// Argv[0] is the logical name "mstsc". The rest is /v: and maybe /f.
+	// Argv[0] is the logical name "mstsc". The rest is /v:.
 	cmd := exec.Command(mstsc, p.Argv[1:]...) //nolint:gosec // fixed client, no shell, no password
 	if err := cmd.Start(); err != nil {
 		return launchErr(err)
