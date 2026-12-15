@@ -64,34 +64,36 @@ type App struct {
 	keybindings *keybindings.Store
 	secrets     *store.Secrets
 	conns       *conn.Manager
-	terms       *term.Service
-	sysmon      *sysmon.Service
-	files       *fs.Service
-	media       *media.Server
-	transfers   *transfer.Service
-	audit       *audit.Log
-	shortcuts   *shortcut.Service
-	services    *svc.Service
-	sudo        *sudo.Keeper
-	docker      *docker.Service
-	logs        *logs.Service
-	logSearch   *logs.Searcher
-	cron        *cron.Service
-	nginx       *nginx.Service
-	lock        *lock.Service
-	keys        *sshkeys.Service
-	packages    *packages.Service
-	fleet       *fleet.Service
-	git         *git.Service
-	databases   *database.Service
-	ollama      *ollama.Service
-	ports       *ports.Lister
-	tunnels     *ports.Tunnels
-	browser     *ports.Browser
-	disk        *disk.Service
-	security    *security.Service
-	updates     *update.Service
-	diag        *diag.Service
+	// hostKeys are the keys Davish pinned, read for the Actions known_hosts.
+	hostKeys  *conn.HostKeys
+	terms     *term.Service
+	sysmon    *sysmon.Service
+	files     *fs.Service
+	media     *media.Server
+	transfers *transfer.Service
+	audit     *audit.Log
+	shortcuts *shortcut.Service
+	services  *svc.Service
+	sudo      *sudo.Keeper
+	docker    *docker.Service
+	logs      *logs.Service
+	logSearch *logs.Searcher
+	cron      *cron.Service
+	nginx     *nginx.Service
+	lock      *lock.Service
+	keys      *sshkeys.Service
+	packages  *packages.Service
+	fleet     *fleet.Service
+	git       *git.Service
+	databases *database.Service
+	ollama    *ollama.Service
+	ports     *ports.Lister
+	tunnels   *ports.Tunnels
+	browser   *ports.Browser
+	disk      *disk.Service
+	security  *security.Service
+	updates   *update.Service
+	diag      *diag.Service
 	// sync is the davish.app sign-in; idle unless sync is turned on.
 	sync *davsync.Auth
 	// syncKeys turns sync on and unlocks it on this computer.
@@ -167,6 +169,7 @@ func New(version string) (*App, error) {
 	}
 	hostKeys := conn.NewHostKeys(filepath.Join(dir, "known_hosts"), opensshKnownHosts(goruntime.GOOS, home)...)
 	hostKeys.LogTo(log)
+	a.hostKeys = hostKeys
 	a.conns = conn.NewManager(a.store, a.secrets, hostKeys, emitter{a}, log, conn.Options{})
 	a.terms = term.New(a.conns, emitter{a}, log)
 	a.sysmon = sysmon.New(a.conns, emitter{a}, log, sysmon.Options{Local: localmon.New()})

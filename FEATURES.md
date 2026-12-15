@@ -212,6 +212,8 @@ The account at the top of the sidebar shows who the server works as for git: the
   <td><img src="assets/screenshots/git-changes.jpg" alt="Changed files and a diff"></td>
 </tr></table>
 
+**Deploy on push from GitHub Actions.** In the Deploy dialog, **On push…** sets up the same steps to run from GitHub Actions on every push to a branch: Davish makes a key in memory, shows the exact command that adds it to the deploy user's `authorized_keys` (limited with `restrict`, marked with the repository's name), shows the five secrets to paste into the repository once (the private key is never written to disk and is gone when the dialog closes), and writes `.github/workflows/deploy.yml` into the repository (asking before replacing one). The workflow uses `ssh` only, checks the host key Davish pinned, and runs no third-party action. A step with `sudo` is flagged, since nobody can type a password on Actions. **Stop deploying from Actions** lists the exact `authorized_keys` lines Davish added for the repository and removes only those.
+
 ## Ports & tunnels
 
 Every TCP port the server listens on, with its process or container. Open one in Davish's own browser window, or forward it to `127.0.0.1` on your machine over the SSH connection you already have, open it in your browser or point a database tool at it, even as a domain name for nginx sites. Nothing is opened to the outside.
