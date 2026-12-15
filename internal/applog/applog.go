@@ -12,6 +12,8 @@ import (
 	"path/filepath"
 	"strconv"
 	"sync"
+
+	"davish/internal/profile"
 )
 
 const (
@@ -30,13 +32,14 @@ type Writer struct {
 	size int64
 }
 
-// DefaultDir is os.UserCacheDir()/davish/logs.
+// DefaultDir is os.UserCacheDir()/davish/logs, or davish-<profile>/logs
+// under DAVISH_PROFILE.
 func DefaultDir() (string, error) {
 	base, err := os.UserCacheDir()
 	if err != nil {
 		return "", fmt.Errorf("locate cache dir: %w", err)
 	}
-	return filepath.Join(base, "davish", "logs"), nil
+	return filepath.Join(base, profile.Suffix("davish"), "logs"), nil
 }
 
 // Open starts writing to dir.

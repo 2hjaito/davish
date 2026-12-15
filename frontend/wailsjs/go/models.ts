@@ -156,6 +156,30 @@ export namespace app {
 	        this.terminalTabs = source["terminalTabs"];
 	    }
 	}
+	export class CredentialView {
+	    id: string;
+	    name: string;
+	    user: string;
+	    auth: string;
+	    keyPath?: string;
+	    updatedAt?: string;
+	    hasSecret: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new CredentialView(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.name = source["name"];
+	        this.user = source["user"];
+	        this.auth = source["auth"];
+	        this.keyPath = source["keyPath"];
+	        this.updatedAt = source["updatedAt"];
+	        this.hasSecret = source["hasSecret"];
+	    }
+	}
 	export class FleetRun {
 	    id: string;
 	    jobs: fleet.Job[];
@@ -208,6 +232,7 @@ export namespace app {
 	    version?: number;
 	    password: string;
 	    passphrase: string;
+	    credentialID?: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new ServerInput(source);
@@ -234,6 +259,7 @@ export namespace app {
 	        this.version = source["version"];
 	        this.password = source["password"];
 	        this.passphrase = source["passphrase"];
+	        this.credentialID = source["credentialID"];
 	    }
 	}
 	export class ServerView {
@@ -938,6 +964,86 @@ export namespace database {
 		    return a;
 		}
 	}
+	export class SQLiteQuery {
+	    sort?: string;
+	    desc?: boolean;
+	    column?: string;
+	    contains?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new SQLiteQuery(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.sort = source["sort"];
+	        this.desc = source["desc"];
+	        this.column = source["column"];
+	        this.contains = source["contains"];
+	    }
+	}
+	export class ExportRequest {
+	    kind: string;
+	    db: string;
+	    schema?: string;
+	    table: string;
+	    view?: boolean;
+	    format: string;
+	    query: SQLiteQuery;
+	
+	    static createFrom(source: any = {}) {
+	        return new ExportRequest(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.kind = source["kind"];
+	        this.db = source["db"];
+	        this.schema = source["schema"];
+	        this.table = source["table"];
+	        this.view = source["view"];
+	        this.format = source["format"];
+	        this.query = this.convertValues(source["query"], SQLiteQuery);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class ExportResult {
+	    path?: string;
+	    rows: number;
+	    bytes: number;
+	    canceled?: boolean;
+	    capped?: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new ExportResult(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.path = source["path"];
+	        this.rows = source["rows"];
+	        this.bytes = source["bytes"];
+	        this.canceled = source["canceled"];
+	        this.capped = source["capped"];
+	    }
+	}
 	export class SQLiteFile {
 	    path: string;
 	    size: number;
@@ -1005,6 +1111,24 @@ export namespace database {
 		    }
 		    return a;
 		}
+	}
+	export class RestorePlan {
+	    replaced: string[];
+	    clash: string[];
+	    added: string[];
+	    kept: string[];
+	
+	    static createFrom(source: any = {}) {
+	        return new RestorePlan(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.replaced = source["replaced"];
+	        this.clash = source["clash"];
+	        this.added = source["added"];
+	        this.kept = source["kept"];
+	    }
 	}
 	
 	export class SQLiteCell {
@@ -1096,24 +1220,7 @@ export namespace database {
 		    return a;
 		}
 	}
-	export class SQLiteQuery {
-	    sort?: string;
-	    desc?: boolean;
-	    column?: string;
-	    contains?: string;
 	
-	    static createFrom(source: any = {}) {
-	        return new SQLiteQuery(source);
-	    }
-	
-	    constructor(source: any = {}) {
-	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.sort = source["sort"];
-	        this.desc = source["desc"];
-	        this.column = source["column"];
-	        this.contains = source["contains"];
-	    }
-	}
 	export class SQLiteRows {
 	    columns: SQLiteColumn[];
 	    allColumns: number;
@@ -1151,6 +1258,27 @@ export namespace database {
 		    }
 		    return a;
 		}
+	}
+	
+	export class Table {
+	    schema?: string;
+	    name: string;
+	    view?: boolean;
+	    rows: number;
+	    size: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new Table(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.schema = source["schema"];
+	        this.name = source["name"];
+	        this.view = source["view"];
+	        this.rows = source["rows"];
+	        this.size = source["size"];
+	    }
 	}
 
 }
@@ -4997,6 +5125,7 @@ export namespace sshconfig {
 	    identityFile?: string;
 	    proxyJump?: string;
 	    proxyCommand?: string;
+	    knownHosts?: boolean;
 	    exists: boolean;
 	
 	    static createFrom(source: any = {}) {
@@ -5012,6 +5141,7 @@ export namespace sshconfig {
 	        this.identityFile = source["identityFile"];
 	        this.proxyJump = source["proxyJump"];
 	        this.proxyCommand = source["proxyCommand"];
+	        this.knownHosts = source["knownHosts"];
 	        this.exists = source["exists"];
 	    }
 	}
@@ -5189,6 +5319,33 @@ export namespace sshkeys {
 	        this.fingerprint = source["fingerprint"];
 	        this.comment = source["comment"];
 	        this.public = source["public"];
+	    }
+	}
+
+}
+
+export namespace store {
+	
+	export class Credential {
+	    id: string;
+	    name: string;
+	    user: string;
+	    auth: string;
+	    keyPath?: string;
+	    updatedAt?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Credential(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.name = source["name"];
+	        this.user = source["user"];
+	        this.auth = source["auth"];
+	        this.keyPath = source["keyPath"];
+	        this.updatedAt = source["updatedAt"];
 	    }
 	}
 

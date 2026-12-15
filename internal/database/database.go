@@ -48,6 +48,8 @@ type Service struct {
 	// logins; "" when it has none.
 	mongo  map[string]string
 	logins Logins
+	// cancelExport stops the export running, if any (one at a time).
+	cancelExport context.CancelFunc
 }
 
 // Logins keeps MongoDB connection strings between runs: the OS keychain
@@ -125,12 +127,22 @@ WHERE NOT datistemplate AND datname <> 'postgres';`,
 var parsers = map[string]func(string) []DB{MySQL: parseList, Postgres: parsePostgres}
 
 func line(prefix []string, kind string) string {
-	args := append(append([]string{}, prefix...), clients[kind]...)
+	return lineWith(prefix, clients[kind])
+}
+
+func lineWith(prefix, client []string) string {
+	args := append(append([]string{}, prefix...), client...)
 	return shellx.Cmd(args[0], args[1:]...).String()
 }
 
 // exec runs sql with kind's client, trying each way in until one gets in.
 func (s *Service) exec(ctx context.Context, serverID, kind, sql string) (audit.Result, error) {
+	return s.execClient(ctx, serverID, kind, clients[kind], sql)
+}
+
+// execClient is exec with the client's command line given: the same ways in,
+// remembered the same way.
+func (s *Service) execClient(ctx context.Context, serverID, kind string, client []string, sql string) (audit.Result, error) {
 	key := serverID + "/" + kind
 	s.mu.Lock()
 	known := s.access[key]
@@ -146,12 +158,12 @@ func (s *Service) exec(ctx context.Context, serverID, kind, sql string) (audit.R
 		var err error
 		if isRoot(p) {
 			// The SQL goes in on stdin after sudo's password line, if any.
-			res, err = s.root.Run(ctx, serverID, app, line(rootPrefixes[kind], kind), []byte(sql))
+			res, err = s.root.Run(ctx, serverID, app, lineWith(rootPrefixes[kind], client), []byte(sql))
 			if codeOf(err) == apperr.CmdNeedsRoot {
 				continue
 			}
 		} else {
-			res, err = s.run.RunInput(ctx, serverID, app, line(p, kind), []byte(sql))
+			res, err = s.run.RunInput(ctx, serverID, app, lineWith(p, client), []byte(sql))
 		}
 		if err != nil {
 			return res, err
