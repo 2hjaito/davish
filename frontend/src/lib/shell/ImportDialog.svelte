@@ -473,6 +473,9 @@
         />
         <span>{d.selectAll}</span>
       </label>
+      {#if hosts.some((h) => h.knownHosts)}
+        <p class="hint">{d.knownHostsLead}</p>
+      {/if}
       <ul class="list">
         {#each hosts as h (h.alias)}
           <li>
@@ -493,6 +496,9 @@
               {/if}
               {#if h.proxyCommand && !h.proxyJump}
                 <span class="tag">{d.proxy}</span>
+              {/if}
+              {#if h.knownHosts && !h.exists}
+                <span class="tag">{d.knownHosts}</span>
               {/if}
             </label>
           </li>

@@ -142,6 +142,7 @@ const vi = {
   common: {
     resizeSplit: 'Kéo để đổi độ rộng danh sách',
     resizeSidebar: 'Kéo để đổi độ rộng thanh bên',
+    resizeColumn: (c: string) => `Kéo để đổi độ rộng cột ${c}`,
     cancel: 'Hủy',
     refresh: 'Làm mới',
     needsRoot: 'Server cần quyền root cho thao tác này.',
@@ -1890,6 +1891,9 @@ const vi = {
     empty: 'Không thấy host cụ thể nào trong ~/.ssh/config.',
     exists: 'đã có',
     via: (jump: string) => `qua ${jump}`,
+    knownHosts: 'known_hosts',
+    knownHostsLead:
+      'Các host mà ssh từng kết nối (~/.ssh/known_hosts) nằm sau chúng, với user của bạn và không có cài đặt nào khác. Dòng đã được băm không đọc được nên bị bỏ qua.',
     proxy: 'lệnh proxy',
     selectAll: 'Chọn tất cả',
     submit: (n: number) => (n > 0 ? `Nhập ${n} server` : 'Nhập'),
@@ -1979,6 +1983,17 @@ const vi = {
       sshArgs: (names: string) => `tùy chọn ssh không được nhập: ${names}`,
     },
   },
+  savedLogins: {
+    title: 'Thông tin đăng nhập đã lưu',
+    none: 'Chưa lưu thông tin đăng nhập nào. Lưu từ form server.',
+    remove: 'Xóa',
+    removeTitle: (name: string) => `Xóa “${name}”?`,
+    removeBody:
+      'Chỉ xóa thông tin đăng nhập đã lưu cùng mật khẩu hoặc passphrase của nó. Các server đã được điền từ nó vẫn giữ bản riêng.',
+    password: 'mật khẩu',
+    agent: 'SSH agent',
+    secretSaved: 'đã lưu bí mật',
+  },
   serverDialog: {
     addTitle: 'Thêm server qua SSH',
     editTitle: 'Sửa server',
@@ -2000,6 +2015,14 @@ const vi = {
     passphrase: 'Passphrase (nếu key có)',
     password: 'Mật khẩu',
     secretSaved: 'Đã lưu trong keychain. Để trống để giữ nguyên.',
+    savedLogin: 'Thông tin đăng nhập đã lưu',
+    savedLoginNone: 'Không dùng',
+    savedLoginHint:
+      'User và khóa được điền sẵn; mật khẩu hoặc passphrase của nó được chép sang server này khi bạn lưu.',
+    keepLogin: 'Lưu thông tin đăng nhập này cho server khác',
+    loginName: 'Tên thông tin đăng nhập',
+    keepLoginHint:
+      'Mật khẩu hoặc passphrase được cất trong keychain hệ thống, không bao giờ vào file. Chọn nó trong form này cho server tiếp theo.',
     secretHint: 'Lưu trong keychain của hệ điều hành, không ghi ra file.',
     tag: 'Nhãn',
     tagNone: 'Không',
@@ -2687,6 +2710,9 @@ const vi = {
       'Tên và ảnh chỉ lưu trên máy này, hiện ở Cài đặt và màn hình khóa. Không gửi đi đâu.',
     about: 'Về Davish',
     license: 'Mã nguồn mở, giấy phép GPL-3.0.',
+    support: 'Ủng hộ Davish',
+    supportHint: 'Nếu Davish giúp ích cho bạn, bạn có thể ủng hộ qua GitHub Sponsors.',
+    supportButton: 'Ủng hộ…',
     lockMoved: isMac
       ? 'Mật khẩu khóa app và Touch ID nằm ở Tài khoản.'
       : 'Mật khẩu khóa app nằm ở Tài khoản.',
@@ -3561,6 +3587,34 @@ const vi = {
     collections: (n: number) => `${n} collection`,
     noDumpsMongo: 'Chưa có bản dump trong ~/db-backups: gõ đường dẫn file .archive.gz.',
     find: 'Dò',
+    layout: {
+      filter: 'Lọc bảng',
+      pick: 'Chọn một database ở bên trái.',
+      more: 'Thao tác khác',
+      missing: 'Chưa cài',
+      root: 'Cần quyền root',
+      failed: 'Không đọc được',
+    },
+    export: {
+      button: 'Xuất…',
+      title: (t: string) => `Xuất ${t}`,
+      format: 'Định dạng',
+      formats: {
+        csv: { label: 'CSV', hint: 'Có dòng tiêu đề, mở bằng Excel, Numbers hay Google Sheets.' },
+        json: { label: 'JSON', hint: 'Một mảng object, mỗi dòng một object.' },
+        xml: { label: 'XML', hint: 'Mỗi dòng một <row>, mỗi giá trị một <column>.' },
+        sql: { label: 'SQL INSERT', hint: 'Các câu lệnh nạp lại các dòng vào cùng loại database.' },
+      },
+      note: 'Davish đọc cả bảng theo thứ tự đang hiện (với SQLite thì theo cả bộ lọc), chỉ đọc, mỗi lần 1.000 dòng, rồi lưu vào máy này. Dừng ở 1.000.000 dòng hoặc 500 MB. Dòng bị sửa trong lúc xuất có thể bị sót hoặc lặp.',
+      private: 'File chứa dữ liệu của bảng đúng như trên server, không mã hóa.',
+      save: 'Xuất…',
+      saveTitle: 'Lưu file xuất',
+      running: (n: number) => `Đã ghi ${n.toLocaleString()} dòng…`,
+      stop: 'Dừng',
+      done: (n: number, path: string) => `Đã xuất ${n.toLocaleString()} dòng vào ${path}.`,
+      capped: 'Đã dừng ở giới hạn nên file chỉ có những dòng đầu.',
+      canceled: 'Đã dừng xuất; không có file nào được ghi.',
+    },
     mongo: {
       needsAuth:
         'MongoDB này bật xác thực. Đăng nhập bằng user của MongoDB (không phải tài khoản SSH) để xem database.',
@@ -3609,6 +3663,23 @@ const vi = {
       added: 'Đã thêm',
       noSqlite3: 'Server chưa có sqlite3 nên chưa mở được file SQLite. Cài sqlite3 trước:',
     },
+    plan: {
+      replaced: 'Bị thay (xóa rồi ghi lại từ file dump):',
+      clash:
+        'Đã có trong database: restore sẽ dừng ở bảng đầu tiên trong số này, sau khi đã nạp những gì đứng trước nó trong file dump:',
+      added: 'Thêm mới:',
+      kept: 'Không có trong file dump, giữ nguyên:',
+      none: 'File dump không nhắc tới bảng nào của database này.',
+      unknown: (why: string) =>
+        `Davish không xác định được restore này thay đổi những bảng nào: ${why}`,
+    },
+    tables: {
+      adminNote: (client: string) =>
+        `Davish đọc theo cách nó liệt kê database: bằng quyền của bạn, hoặc qua ${client} khi chỉ cách đó vào được. Không có gì bị thay đổi.`,
+      none: 'Không có bảng nào.',
+      view: 'view',
+      rows: (n: number) => `khoảng ${n.toLocaleString()} dòng`,
+    },
     sqlite: {
       title: 'SQLite',
       add: 'Thêm file…',
@@ -3627,8 +3698,6 @@ const vi = {
       noBackups: 'Chưa có bản backup nào trong ~/db-backups. Bấm Backup trước.',
       toTerminal: 'Gõ vào Terminal',
       remove: 'Bỏ khỏi danh sách',
-      view: 'Xem dữ liệu',
-      back: 'Quay lại',
       prev: '100 dòng trước',
       next: '100 dòng sau',
       range: (a: number, b: number, n: number) =>

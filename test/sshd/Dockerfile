@@ -110,6 +110,34 @@ RUN mongod --fork --dbpath /var/lib/mongodb --logpath /tmp/mongod-setup.log --bi
  && printf 'security:\n  authorization: enabled\n' >> /etc/mongod.conf \
  && systemctl enable mongod.service
 
+# MariaDB and PostgreSQL on the host, for Database's table view (M71). shop
+# holds tables with a strange name, NULL, binary and long text, and a view.
+# tester reads MariaDB through its own unix_socket login (SELECT on shop
+# only) and stays without sudo; PostgreSQL is read as root, by sudoer.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends mariadb-server mariadb-client postgresql postgresql-client \
+ && rm -rf /var/lib/apt/lists/*
+RUN (mysqld_safe --skip-networking >/tmp/mysqld.log 2>&1 &) \
+ && for i in $(seq 1 60); do mysqladmin ping >/dev/null 2>&1 && break; sleep 1; done \
+ && mysql -e "CREATE DATABASE shop; \
+      CREATE TABLE shop.orders (id INT PRIMARY KEY, note TEXT, price DECIMAL(8,2), photo BLOB, made DATETIME); \
+      INSERT INTO shop.orders VALUES (1, 'first', 9.50, NULL, '2026-12-01 10:00:00'), (2, NULL, 0.00, X'00FF10', NULL), (3, REPEAT('x', 400), 12.25, NULL, '2026-12-02 11:30:00'); \
+      CREATE TABLE shop.\`we\`\`ird.name\` (\`a\"b\` VARCHAR(20)); INSERT INTO shop.\`we\`\`ird.name\` VALUES ('quoted'); \
+      CREATE VIEW shop.cheap AS SELECT id, price FROM shop.orders WHERE price < 10; \
+      CREATE USER 'tester'@'localhost' IDENTIFIED VIA unix_socket; \
+      GRANT SELECT, SHOW VIEW ON shop.* TO 'tester'@'localhost';" \
+ && mysqladmin shutdown \
+ && rm -f /tmp/mysqld.log \
+ && systemctl enable mariadb.service
+RUN pgver=$(ls /usr/lib/postgresql | sort -V | tail -1) \
+ && su postgres -c "/usr/lib/postgresql/$pgver/bin/pg_ctl -D /var/lib/postgresql/$pgver/main -o '-c config_file=/etc/postgresql/$pgver/main/postgresql.conf' -w start" \
+ && su postgres -c "psql -v ON_ERROR_STOP=1 -c 'CREATE DATABASE shop;'" \
+ && su postgres -c "psql -v ON_ERROR_STOP=1 -d shop -c \"CREATE TABLE orders (id int PRIMARY KEY, note text, price numeric(8,2), photo bytea, made timestamp); \
+      INSERT INTO orders VALUES (1, 'first', 9.50, NULL, '2026-12-01 10:00'), (2, NULL, 0, '\\\\x00ff10', NULL); \
+      CREATE SCHEMA app; CREATE TABLE app.\\\"Mixed Case\\\" (x int); INSERT INTO app.\\\"Mixed Case\\\" VALUES (7); \
+      CREATE VIEW cheap AS SELECT id, price FROM orders WHERE price < 10;\"" \
+ && su postgres -c "/usr/lib/postgresql/$pgver/bin/pg_ctl -D /var/lib/postgresql/$pgver/main -w stop"
+
 # SQLite files for Database's Find: one tester can read, one only root
 # can, and a .db file that is not SQLite at all.
 RUN mkdir -p /srv/davish-app /var/lib/davish-private \

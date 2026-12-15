@@ -124,7 +124,13 @@ func lockOptions(st *store.Store, secrets *store.Secrets, o lock.Options) lock.O
 		for i, s := range servers {
 			ids[i] = s.ID
 		}
-		return ids, nil
+		// The saved credentials' secrets are sealed like the servers'
+		// (ADR 0045).
+		creds, err := st.CredentialSecretIDs(context.Background())
+		if err != nil {
+			return nil, err
+		}
+		return append(ids, creds...), nil
 	}
 	return o
 }
