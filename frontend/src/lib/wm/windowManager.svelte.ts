@@ -54,7 +54,7 @@ export class WindowManager {
   windows = $state<WindowState[]>([])
   area = $state<Rect>({ x: 0, y: 30, w: 1280, h: 670 })
   /** Everything under the menu bar, the Dock's place included: windows may go under it. */
-  screen = $state<Rect>({ x: 0, y: 30, w: 1280, h: 770 })
+  screen = $state<Rect>({ x: 0, y: 30, w: 1280, h: 670 })
   snapPreview = $state<Rect | null>(null)
   /** The outline that follows the pointer in the outline drag mode, until the window is put there. */
   dragOutline = $state<Rect | null>(null)
