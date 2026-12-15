@@ -140,6 +140,7 @@ const es = {
   common: {
     resizeSplit: 'Arrastra para cambiar el ancho de la lista',
     resizeSidebar: 'Arrastra para cambiar el ancho de la barra lateral',
+    resizeColumn: (c: string) => `Arrastra para cambiar el ancho de ${c}`,
     cancel: 'Cancelar',
     refresh: 'Actualizar',
     needsRoot: 'Esta acción necesita root en el servidor.',
@@ -3568,6 +3569,14 @@ const es = {
     noDumpsMongo:
       'Todavía no hay volcados en ~/db-backups: escribe la ruta de un archivo .archive.gz.',
     find: 'Detectar',
+    layout: {
+      filter: 'Filtrar tablas',
+      pick: 'Elige una base de datos a la izquierda.',
+      more: 'Más acciones',
+      missing: 'No instalado',
+      root: 'Requiere root',
+      failed: 'No se pudo leer',
+    },
     mongo: {
       needsAuth:
         'Este MongoDB tiene la autenticación activada. Inicia sesión con un usuario de MongoDB (no tu acceso SSH) para ver sus bases de datos.',
@@ -3627,7 +3636,6 @@ const es = {
       unknown: (why: string) => `Davish no pudo saber qué tablas cambia esta restauración: ${why}`,
     },
     tables: {
-      open: 'Tablas',
       adminNote: (client: string) =>
         `Davish las lee como lista las bases de datos: como tú, o con ${client} cuando solo así se puede entrar. No se cambia nada.`,
       none: 'No hay tablas.',
@@ -3652,8 +3660,6 @@ const es = {
       noBackups: 'Todavía no hay copias en ~/db-backups. Haz primero una copia de seguridad.',
       toTerminal: 'Escribir en Terminal',
       remove: 'Quitar de la lista',
-      view: 'Ver filas',
-      back: 'Volver',
       prev: '100 filas anteriores',
       next: '100 filas siguientes',
       range: (a: number, b: number, n: number) =>

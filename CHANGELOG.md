@@ -8,6 +8,10 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Nhập các host mà ssh từng kết nối** (#283): tab `~/.ssh/config` của hộp nhập giờ liệt kê thêm các host trong `~/.ssh/known_hosts` mà config chưa có, gắn nhãn known_hosts, với user của bạn, cổng 22 hoặc cổng ghi trong dòng, và không có cài đặt nào khác. Dòng đã băm (HashKnownHosts) không đọc được nên bị bỏ qua, cũng như @cert-authority, @revoked và các mẫu. Davish chỉ đọc file.
 - **Thông tin đăng nhập đã lưu** (#279, ADR 0045): tích **Lưu thông tin đăng nhập này cho server khác** trong form server thì user, cách đăng nhập, đường dẫn khóa và mật khẩu hoặc passphrase được giữ lại; lần sau chọn nó ở **Thông tin đăng nhập đã lưu** là các ô được điền sẵn, mật khẩu hoặc passphrase được chép sang server đó khi bạn lưu. Bí mật nằm trong keychain hệ thống, được khóa app bọc như mật khẩu server. Mỗi server giữ bản riêng, nên sửa hay xóa thông tin đăng nhập đã lưu (Cài đặt → Bảo mật) không đổi server nào.
 
+### Thay đổi
+- **Database giống Files và Monitor**: thanh bên liệt kê database của từng engine và, dưới database đang chọn, các bảng của nó (có ô lọc), nên mở một bảng chỉ cần một cú bấm, không còn nút Quay lại. Dump, Khôi phục và các thao tác khác nằm trên thanh công cụ và menu ⋯; dữ liệu hiện trong bảng có dòng xen kẽ, cột số thứ tự, kiểu dữ liệu trên header, NULL tách biệt, phân trang ở chân bảng.
+- **Thanh tiêu đề cửa sổ không còn nhãn server**: nhãn của server đang mở (PROD…) hiện ở thanh tiêu đề của mọi cửa sổ, trùng với nhãn cạnh tên server và vạch màu trên thanh menu. Giờ nhãn chỉ còn ở thanh menu.
+
 ### Sửa
 - **Cửa sổ kéo xuống dưới Dock được**: trước đây không thể di chuyển hay kéo dãn cửa sổ quá mép trên của Dock, như thể vùng bên dưới không chạm tới được. Giờ Dock chỉ nổi phía trên cửa sổ như macOS; snap, phóng to và cửa sổ mới vẫn chừa chỗ cho Dock.
 - **Danh sách bảng của database MySQL, PostgreSQL cuộn được**: database có nhiều bảng hơn cửa sổ hiện được thì các bảng cuối bị cắt mất, không cách nào tới được.
