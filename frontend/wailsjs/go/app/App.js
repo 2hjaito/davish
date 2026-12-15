@@ -110,6 +110,18 @@ export function DatabaseExportCancel() {
   return window['go']['app']['App']['DatabaseExportCancel']();
 }
 
+export function DatabaseExportPreview(arg1) {
+  return window['go']['app']['App']['DatabaseExportPreview'](arg1);
+}
+
+export function DatabaseExportReveal(arg1) {
+  return window['go']['app']['App']['DatabaseExportReveal'](arg1);
+}
+
+export function DatabaseExportServer(arg1, arg2, arg3) {
+  return window['go']['app']['App']['DatabaseExportServer'](arg1, arg2, arg3);
+}
+
 export function DatabaseFind(arg1) {
   return window['go']['app']['App']['DatabaseFind'](arg1);
 }

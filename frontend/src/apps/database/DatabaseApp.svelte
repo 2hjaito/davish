@@ -8,6 +8,8 @@
     DBLogin,
     DBTable,
     ExportFormat,
+    ExportPreview,
+    ExportResult,
     Found,
     RestorePlan,
     SQLiteInfo,
@@ -31,7 +33,7 @@
   import ActionMenu from '../../lib/ui/ActionMenu.svelte'
   import NotInstalled from '../../lib/ui/NotInstalled.svelte'
   import { getWindowContext } from '../../lib/wm/context'
-  import { openFilesAt, openTerminalAt } from '../../lib/wm/intents.svelte'
+  import { openFileInEditor, openFilesAt, openTerminalAt } from '../../lib/wm/intents.svelte'
   import TitleBar from '../../lib/wm/TitleBar.svelte'
   import type { AppProps } from '../types'
   import { backend } from './backend'
@@ -629,11 +631,85 @@
   /** Rows written so far; null when no export runs. */
   let exportRows = $state<number | null>(null)
   let exportError = $state('')
+  /** Where the file goes: this computer (a save dialog) or the server. */
+  let exportWhere = $state<'local' | 'server'>('local')
+  /** The new file on the server, when saving there. */
+  let exportPath = $state('')
+  /** The finished export, shown with a way to view or find the file. */
+  let exportDone = $state.raw<(ExportResult & { where: 'local' | 'server' }) | null>(null)
+  /** The start of the exported file, once asked for. */
+  let exportView = $state.raw<ExportPreview | null>(null)
+  let exportViewer = $state.raw<typeof import('../editor/CodeEditor.svelte').default | null>(null)
 
   function askExport() {
     exportError = ''
+    exportDone = null
+    exportView = null
     exportOpen = true
   }
+
+  // The name the save dialog would offer: the table's, with the format's
+  // extension.
+  const exportName = (table: string, f: ExportFormat) => {
+    const safe = [...table].map((c) => (c < ' ' || '/\\:*?"<>|'.includes(c) ? '_' : c)).join('')
+    return `${safe.replace(/^[. ]+|[. ]+$/g, '') || 'export'}.${f}`
+  }
+
+  async function exportToServer() {
+    exportWhere = 'server'
+    if (exportPath || !picked) return
+    const name = exportName(picked.name, exportFormat)
+    try {
+      const home = await backend.home(win.serverID)
+      if (!exportPath) exportPath = `${home.replace(/\/$/, '')}/${name}`
+    } catch {
+      if (!exportPath) exportPath = `/tmp/${name}`
+    }
+  }
+
+  // Keep the server file's extension in step with the format.
+  $effect(() => {
+    const f = exportFormat
+    untrack(() => {
+      if (/\.(csv|json|xml|sql)$/.test(exportPath))
+        exportPath = exportPath.replace(/\.(csv|json|xml|sql)$/, `.${f}`)
+    })
+  })
+
+  function closeExport() {
+    exportOpen = false
+    exportDone = null
+    exportView = null
+  }
+
+  async function viewExport() {
+    const path = exportDone?.path
+    if (!path) return
+    exportError = ''
+    try {
+      const [view, mod] = await Promise.all([
+        backend.exportPreview(path),
+        exportViewer ? null : import('../editor/CodeEditor.svelte'),
+      ])
+      if (mod) exportViewer = mod.default
+      exportView = view
+    } catch (e) {
+      exportError = toUserError(e).message
+    }
+  }
+
+  async function revealExport() {
+    const path = exportDone?.path
+    if (!path) return
+    try {
+      await backend.exportReveal(path)
+    } catch (e) {
+      exportError = toUserError(e).message
+    }
+  }
+
+  /** A file name on this computer, Windows paths included. */
+  const localName = (p: string) => p.split(/[\\/]/).pop() ?? p
 
   async function runExport() {
     const s = sel
@@ -665,14 +741,20 @@
         })
       : () => {}
     try {
-      const r = await backend.export(win.serverID, req, d.export.saveTitle)
-      if (r.canceled) flash = d.export.canceled
-      else if (r.path)
-        flash = r.capped
-          ? `${d.export.done(r.rows, r.path)} ${d.export.capped}`
-          : d.export.done(r.rows, r.path)
+      const where = exportWhere
+      const r =
+        where === 'server'
+          ? await backend.exportServer(win.serverID, req, exportPath.trim())
+          : await backend.export(win.serverID, req, d.export.saveTitle)
+      if (r.canceled) {
+        flash = d.export.canceled
+        exportOpen = false
+      } else if (r.path) {
+        // Stay open on the result: where the file is, and a way to look at it.
+        exportDone = { ...r, where }
+        flash = d.export.done(r.rows, r.path)
+      }
       // No path and not cancelled: the save dialog was closed; stay here.
-      if (r.canceled || r.path) exportOpen = false
     } catch (e) {
       exportError = toUserError(e).message
     } finally {
@@ -1105,38 +1187,152 @@
 
 <Dialog
   open={exportOpen}
-  title={picked ? d.export.title(shownName(picked)) : ''}
-  width={480}
+  title={exportView && exportDone?.path
+    ? localName(exportDone.path)
+    : exportDone
+      ? d.export.finished
+      : picked
+        ? d.export.title(shownName(picked))
+        : ''}
+  width={exportView ? 760 : 480}
   onclose={() => {
-    if (exportRows === null) exportOpen = false
+    if (exportRows === null) closeExport()
   }}
 >
-  <div class="formats" role="radiogroup" aria-label={d.export.format}>
-    {#each formats as f (f)}
-      <label class="fmt" class:on={exportFormat === f}>
+  {#if exportDone?.path && exportView}
+    {@const Viewer = exportViewer}
+    {#if exportView.truncated}
+      <p class="muted small">{d.export.truncated(formatBytes(exportView.bytes))}</p>
+    {/if}
+    <div class="export-view">
+      {#if Viewer}
+        <Viewer
+          doc={exportView.text}
+          language={exportFormat === 'json' ? 'json' : 'plain'}
+          readOnly
+        />
+      {/if}
+    </div>
+    {#if exportError}<p class="error" role="alert">{exportError}</p>{/if}
+  {:else if exportDone?.path}
+    <p class="export-ok">
+      <Icon name="check" size={15} strokeWidth={2.4} />
+      {exportDone.where === 'server'
+        ? d.export.savedServer(exportDone.rows, formatBytes(exportDone.bytes))
+        : d.export.saved(exportDone.rows, formatBytes(exportDone.bytes))}
+    </p>
+    <p class="mono export-path" title={exportDone.path}>{exportDone.path}</p>
+    {#if exportDone.capped}<p class="muted small">{d.export.capped}</p>{/if}
+    <p class="note-lock">
+      <Icon name="lock" size={13} />
+      {exportDone.where === 'server' ? d.export.serverPrivate : d.export.private}
+    </p>
+    {#if exportError}<p class="error" role="alert">{exportError}</p>{/if}
+  {:else}
+    <div class="where" role="radiogroup" aria-label={d.export.where}>
+      <span class="muted small">{d.export.where}</span>
+      <label class:on={exportWhere === 'local'}>
         <input
           type="radio"
-          name="export-format"
-          value={f}
-          bind:group={exportFormat}
+          name="export-where"
+          checked={exportWhere === 'local'}
+          disabled={exportRows !== null}
+          onchange={() => (exportWhere = 'local')}
+        />
+        {d.export.here}
+      </label>
+      <label class:on={exportWhere === 'server'}>
+        <input
+          type="radio"
+          name="export-where"
+          checked={exportWhere === 'server'}
+          disabled={exportRows !== null}
+          onchange={() => void exportToServer()}
+        />
+        {d.export.server}
+      </label>
+    </div>
+    <div class="formats" role="radiogroup" aria-label={d.export.format}>
+      {#each formats as f (f)}
+        <label class="fmt" class:on={exportFormat === f}>
+          <input
+            type="radio"
+            name="export-format"
+            value={f}
+            bind:group={exportFormat}
+            disabled={exportRows !== null}
+          />
+          <span>
+            <strong>{d.export.formats[f].label}</strong>
+            <small>{d.export.formats[f].hint}</small>
+          </span>
+        </label>
+      {/each}
+    </div>
+    {#if exportWhere === 'server'}
+      <label class="export-dest">
+        <span class="muted small">{d.export.serverPath}</span>
+        <input
+          class="input mono"
+          spellcheck="false"
+          autocomplete="off"
+          bind:value={exportPath}
           disabled={exportRows !== null}
         />
-        <span>
-          <strong>{d.export.formats[f].label}</strong>
-          <small>{d.export.formats[f].hint}</small>
-        </span>
       </label>
-    {/each}
-  </div>
-  <p class="muted small">{d.export.note}</p>
-  <p class="note-lock"><Icon name="lock" size={13} /> {d.export.private}</p>
-  {#if exportRows !== null}
-    <p class="small" role="status">{d.export.running(exportRows)}</p>
+    {/if}
+    <p class="muted small">
+      {exportWhere === 'server' ? d.export.noteServer : d.export.note}
+    </p>
+    <p class="note-lock">
+      <Icon name="lock" size={13} />
+      {exportWhere === 'server' ? d.export.serverPrivate : d.export.private}
+    </p>
+    {#if exportRows !== null}
+      <p class="small" role="status">{d.export.running(exportRows)}</p>
+    {/if}
+    {#if exportError}<p class="error" role="alert">{exportError}</p>{/if}
   {/if}
-  {#if exportError}<p class="error" role="alert">{exportError}</p>{/if}
   {#snippet footer()}
     <span class="spacer"></span>
-    {#if exportRows !== null}
+    {#if exportDone?.path}
+      {#if exportView}
+        <button type="button" class="btn" onclick={() => (exportView = null)}
+          >{d.export.back}</button
+        >
+      {/if}
+      {#if exportDone.where === 'server'}
+        <button
+          type="button"
+          class="btn"
+          onclick={() => exportDone?.path && openFilesAt(win.serverID, dir(exportDone.path))}
+          >{d.export.showFiles}</button
+        >
+        <button type="button" class="btn" onclick={closeExport}>{d.export.close}</button>
+        <button
+          type="button"
+          class="btn btn-primary"
+          onclick={() => {
+            if (exportDone?.path) openFileInEditor(win.serverID, exportDone.path)
+            closeExport()
+          }}>{d.export.openEditor}</button
+        >
+      {:else}
+        <button type="button" class="btn" onclick={() => void revealExport()}
+          >{t.transfers.reveal}</button
+        >
+        {#if exportView}
+          <button type="button" class="btn btn-primary" onclick={closeExport}
+            >{d.export.close}</button
+          >
+        {:else}
+          <button type="button" class="btn" onclick={closeExport}>{d.export.close}</button>
+          <button type="button" class="btn btn-primary" onclick={() => void viewExport()}
+            >{d.export.view}</button
+          >
+        {/if}
+      {/if}
+    {:else if exportRows !== null}
       <button type="button" class="btn" onclick={() => void backend.exportCancel()}
         >{d.export.stop}</button
       >
@@ -1145,7 +1341,7 @@
         >{t.common.cancel}</button
       >
       <button type="button" class="btn btn-primary" onclick={() => void runExport()}
-        >{d.export.save}</button
+        >{exportWhere === 'server' ? d.export.saveServer : d.export.save}</button
       >
     {/if}
   {/snippet}
@@ -1843,6 +2039,57 @@
 
   .strip {
     padding: 8px 16px 0;
+  }
+
+  .export-ok {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 8px;
+    font-weight: 600;
+  }
+
+  .export-ok :global(svg) {
+    color: var(--ok);
+    flex: none;
+  }
+
+  .where {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 10px;
+  }
+
+  .where label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--text-sm);
+  }
+
+  .export-dest {
+    display: grid;
+    gap: 4px;
+    margin: 10px 0 4px;
+  }
+
+  .export-path {
+    margin: 0 0 12px;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--field-bg);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+    user-select: text;
+  }
+
+  .export-view {
+    height: min(60vh, 520px);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--field-bg);
   }
 
   .content {

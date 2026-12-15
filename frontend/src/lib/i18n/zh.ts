@@ -3585,6 +3585,8 @@ const zh = {
         sql: { label: 'SQL INSERT', hint: '可将这些行导入同类数据库的语句。' },
       },
       note: 'Davish 按当前显示的顺序（SQLite 还会按筛选条件）以只读方式读取整个表，每次 1,000 行，并保存到这台电脑。达到 1,000,000 行或 500 MB 时停止。导出期间被修改的行可能遗漏或重复。',
+      noteServer:
+        'Davish 按当前显示的顺序（SQLite 还会按筛选条件）以只读方式读取整个表，每次 1,000 行，并写入服务器上的一个新文件。达到 1,000,000 行或 500 MB 时停止。导出期间被修改的行可能遗漏或重复。',
       private: '文件按原样保存表中的数据，未加密。',
       save: '导出…',
       saveTitle: '保存导出文件',
@@ -3593,6 +3595,23 @@ const zh = {
       done: (n: number, path: string) => `已将 ${n.toLocaleString()} 行导出到 ${path}。`,
       capped: '已在上限处停止，文件中只有前面的行。',
       canceled: '导出已停止，没有写入任何文件。',
+      where: '保存到',
+      here: '本机',
+      server: '服务器',
+      serverPath: '服务器上的文件',
+      serverPrivate:
+        '文件按原样保存表中数据，未加密，只有你的 SSH 用户可以读取。Davish 不会替换已存在的文件。',
+      savedServer: (n: number, size: string) =>
+        `已在服务器上保存 ${n.toLocaleString()} 行（${size}）：`,
+      showFiles: '在“文件”中显示',
+      openEditor: '在编辑器中打开',
+      saveServer: '导出',
+      finished: '导出完成',
+      saved: (n: number, size: string) => `已在本机保存 ${n.toLocaleString()} 行（${size}）：`,
+      view: '查看文件',
+      close: '关闭',
+      back: '返回',
+      truncated: (size: string) => `只显示文件开头；整个文件为 ${size}。`,
     },
     mongo: {
       needsAuth: '此 MongoDB 已启用身份验证。请用 MongoDB 用户（不是 SSH 账户）登录以查看数据库。',

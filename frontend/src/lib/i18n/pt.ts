@@ -3804,6 +3804,8 @@ const pt = {
         sql: { label: 'SQL INSERT', hint: 'Comandos que carregam as linhas no mesmo banco.' },
       },
       note: 'O Davish lê a tabela inteira na ordem exibida (com o filtro, no SQLite), somente leitura, 1.000 linhas por vez, e salva neste computador. Para em 1.000.000 de linhas ou 500 MB. Linhas alteradas durante a exportação podem faltar ou se repetir.',
+      noteServer:
+        'O Davish lê a tabela inteira na ordem exibida (com o filtro, no SQLite), somente leitura, 1.000 linhas por vez, e grava em um arquivo novo no servidor. Para em 1.000.000 de linhas ou 500 MB. Linhas alteradas durante a exportação podem faltar ou se repetir.',
       private: 'O arquivo guarda os dados da tabela como estão, sem criptografia.',
       save: 'Exportar…',
       saveTitle: 'Salvar a exportação',
@@ -3812,6 +3814,24 @@ const pt = {
       done: (n: number, path: string) => `${n.toLocaleString()} linhas exportadas para ${path}.`,
       capped: 'Parou no limite, então o arquivo tem só as primeiras linhas.',
       canceled: 'A exportação foi interrompida; nenhum arquivo foi gravado.',
+      where: 'Salvar em',
+      here: 'Este computador',
+      server: 'O servidor',
+      serverPath: 'Arquivo no servidor',
+      serverPrivate:
+        'O arquivo guarda os dados da tabela como estão, sem criptografia, e só o seu usuário SSH pode lê-lo. O Davish nunca substitui um arquivo existente.',
+      savedServer: (n: number, size: string) =>
+        `${n.toLocaleString()} linhas salvas (${size}) no servidor:`,
+      showFiles: 'Mostrar em Arquivos',
+      openEditor: 'Abrir no Editor',
+      saveServer: 'Exportar',
+      finished: 'Exportação concluída',
+      saved: (n: number, size: string) =>
+        `${n.toLocaleString()} linhas salvas (${size}) neste computador:`,
+      view: 'Ver arquivo',
+      close: 'Fechar',
+      back: 'Voltar',
+      truncated: (size: string) => `Mostrando o início do arquivo; ele tem ${size} no total.`,
     },
     mongo: {
       needsAuth:

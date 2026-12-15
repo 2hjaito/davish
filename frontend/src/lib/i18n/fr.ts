@@ -3840,6 +3840,8 @@ const fr = {
         },
       },
       note: 'Davish lit toute la table dans l’ordre affiché (avec le filtre, pour SQLite), en lecture seule, 1 000 lignes à la fois, et l’enregistre sur cet ordinateur. Il s’arrête à 1 000 000 de lignes ou 500 Mo. Des lignes modifiées pendant l’export peuvent manquer ou être en double.',
+      noteServer:
+        'Davish lit toute la table dans l’ordre affiché (avec le filtre, pour SQLite), en lecture seule, 1 000 lignes à la fois, et l’écrit dans un nouveau fichier sur le serveur. Il s’arrête à 1 000 000 de lignes ou 500 Mo. Des lignes modifiées pendant l’export peuvent manquer ou être en double.',
       private: 'Le fichier contient les données de la table telles quelles, sans chiffrement.',
       save: 'Exporter…',
       saveTitle: 'Enregistrer l’export',
@@ -3849,6 +3851,25 @@ const fr = {
       capped:
         'L’export s’est arrêté à la limite : le fichier ne contient que les premières lignes.',
       canceled: 'L’export a été arrêté ; aucun fichier n’a été écrit.',
+      where: 'Enregistrer sur',
+      here: 'Cet ordinateur',
+      server: 'Le serveur',
+      serverPath: 'Fichier sur le serveur',
+      serverPrivate:
+        'Le fichier contient les données de la table telles quelles, non chiffrées, lisibles par votre utilisateur SSH seulement. Davish ne remplace jamais un fichier existant.',
+      savedServer: (n: number, size: string) =>
+        `${n.toLocaleString()} lignes enregistrées (${size}) sur le serveur :`,
+      showFiles: 'Afficher dans Fichiers',
+      openEditor: 'Ouvrir dans l’Éditeur',
+      saveServer: 'Exporter',
+      finished: 'Export terminé',
+      saved: (n: number, size: string) =>
+        `${n.toLocaleString()} lignes enregistrées (${size}) sur cet ordinateur :`,
+      view: 'Voir le fichier',
+      close: 'Fermer',
+      back: 'Retour',
+      truncated: (size: string) =>
+        `Seul le début du fichier est affiché ; il fait ${size} en tout.`,
     },
     mongo: {
       needsAuth:

@@ -964,6 +964,22 @@ export namespace database {
 		    return a;
 		}
 	}
+	export class ExportPreview {
+	    text: string;
+	    truncated?: boolean;
+	    bytes: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new ExportPreview(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.text = source["text"];
+	        this.truncated = source["truncated"];
+	        this.bytes = source["bytes"];
+	    }
+	}
 	export class SQLiteQuery {
 	    sort?: string;
 	    desc?: boolean;

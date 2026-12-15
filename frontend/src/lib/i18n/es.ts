@@ -3807,6 +3807,8 @@ const es = {
         sql: { label: 'SQL INSERT', hint: 'Sentencias que cargan las filas en el mismo motor.' },
       },
       note: 'Davish lee la tabla entera en el orden mostrado (con el filtro, en SQLite), solo lectura, de 1.000 en 1.000 filas, y la guarda en este equipo. Se detiene en 1.000.000 de filas o 500 MB. Las filas que cambien mientras tanto pueden faltar o repetirse.',
+      noteServer:
+        'Davish lee la tabla entera en el orden mostrado (con el filtro, en SQLite), solo lectura, de 1.000 en 1.000 filas, y la escribe en un archivo nuevo en el servidor. Se detiene en 1.000.000 de filas o 500 MB. Las filas que cambien mientras tanto pueden faltar o repetirse.',
       private: 'El archivo guarda los datos de la tabla tal cual, sin cifrar.',
       save: 'Exportar…',
       saveTitle: 'Guardar la exportación',
@@ -3815,6 +3817,24 @@ const es = {
       done: (n: number, path: string) => `Se exportaron ${n.toLocaleString()} filas a ${path}.`,
       capped: 'Se detuvo en el límite, así que el archivo solo tiene las primeras filas.',
       canceled: 'La exportación se detuvo; no se escribió ningún archivo.',
+      where: 'Guardar en',
+      here: 'Este equipo',
+      server: 'El servidor',
+      serverPath: 'Archivo en el servidor',
+      serverPrivate:
+        'El archivo contiene los datos de la tabla tal cual, sin cifrar, y solo tu usuario SSH puede leerlo. Davish nunca reemplaza un archivo que ya existe.',
+      savedServer: (n: number, size: string) =>
+        `${n.toLocaleString()} filas guardadas (${size}) en el servidor:`,
+      showFiles: 'Mostrar en Archivos',
+      openEditor: 'Abrir en el Editor',
+      saveServer: 'Exportar',
+      finished: 'Exportación terminada',
+      saved: (n: number, size: string) =>
+        `${n.toLocaleString()} filas guardadas (${size}) en este equipo:`,
+      view: 'Ver archivo',
+      close: 'Cerrar',
+      back: 'Atrás',
+      truncated: (size: string) => `Se muestra el inicio del archivo; en total ocupa ${size}.`,
     },
     mongo: {
       needsAuth:
