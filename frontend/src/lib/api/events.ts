@@ -24,6 +24,7 @@ export const Events = {
   TunnelChanged: 'tunnel:changed',
   OllamaPull: 'ollama:pull',
   OllamaChat: 'ollama:chat',
+  DatabaseExport: 'database:export',
 } as const
 
 export type EventName = (typeof Events)[keyof typeof Events]
@@ -226,6 +227,15 @@ export const onAuditEntry = (h: (p: AuditEntry) => void) => on(Events.AuditEntry
 export const onLockState = (h: (p: LockState) => void) => on(Events.LockState, h)
 
 export const onTunnelChanged = (h: (p: Tunnel[]) => void) => on(Events.TunnelChanged, h)
+
+/** Rows written so far by the table export running. */
+export interface DatabaseExportProgress {
+  serverID: string
+  rows: number
+}
+
+export const onDatabaseExport = (h: (p: DatabaseExportProgress) => void) =>
+  on(Events.DatabaseExport, h)
 
 /** A piece of a chat reply; the last one has done set. */
 export interface OllamaChatEvent {
