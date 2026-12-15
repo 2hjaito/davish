@@ -170,6 +170,33 @@ export const databaseSQLiteRows = (
 ): Promise<SQLiteRows> =>
   App.DatabaseSQLiteRows(serverID, file, table, offset, query) as Promise<SQLiteRows>
 
+/** One table or view of a MySQL or PostgreSQL database (M71). */
+export interface DBTable {
+  /** PostgreSQL's schema; absent for MySQL. */
+  schema?: string
+  name: string
+  view?: boolean
+  /** The engine's estimate; -1 when it has none. */
+  rows: number
+  size: number
+}
+
+/** Lists the tables and views of a MySQL or PostgreSQL database, read-only. */
+export const databaseTables = (serverID: string, kind: DBKind, db: string): Promise<DBTable[]> =>
+  App.DatabaseTables(serverID, kind, db) as Promise<DBTable[]>
+
+/** Reads one page of a MySQL or PostgreSQL table, read-only; sort only. */
+export const databaseRows = (
+  serverID: string,
+  kind: DBKind,
+  db: string,
+  schema: string,
+  table: string,
+  offset: number,
+  query: SQLiteQuery = {},
+): Promise<SQLiteRows> =>
+  App.DatabaseRows(serverID, kind, db, schema, table, offset, query) as Promise<SQLiteRows>
+
 /** Copies a SQLite file to ~/db-backups; resolves to the backup's path. */
 export const databaseSQLiteBackup = (serverID: string, file: string): Promise<string> =>
   App.DatabaseSQLiteBackup(serverID, file)

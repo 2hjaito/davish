@@ -3510,6 +3510,14 @@ const vi = {
       added: 'Đã thêm',
       noSqlite3: 'Server chưa có sqlite3 nên chưa mở được file SQLite. Cài sqlite3 trước:',
     },
+    tables: {
+      open: 'Bảng',
+      adminNote: (client: string) =>
+        `Davish đọc theo cách nó liệt kê database: bằng quyền của bạn, hoặc qua ${client} khi chỉ cách đó vào được. Không có gì bị thay đổi.`,
+      none: 'Không có bảng nào.',
+      view: 'view',
+      rows: (n: number) => `khoảng ${n.toLocaleString()} dòng`,
+    },
     sqlite: {
       title: 'SQLite',
       add: 'Thêm file…',

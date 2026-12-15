@@ -3538,6 +3538,14 @@ const ar = {
       added: 'أُضيف',
       noSqlite3: 'لا يتوفر sqlite3 على الخادم. ثبّته لفتح ملفات SQLite:',
     },
+    tables: {
+      open: 'الجداول',
+      adminNote: (client: string) =>
+        `يقرأ Davish هذه بالطريقة التي يسرد بها قواعد البيانات: بصلاحياتك، أو عبر ${client} عندما لا ينجح غير ذلك. لا يُغيَّر شيء.`,
+      none: 'لا توجد جداول.',
+      view: 'عرض',
+      rows: (n: number) => `نحو ${n.toLocaleString()} صف`,
+    },
     sqlite: {
       title: 'SQLite',
       add: 'إضافة ملف…',

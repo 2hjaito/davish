@@ -2,7 +2,14 @@
   import { untrack } from 'svelte'
 
   import { copyText } from '../../lib/api/clipboard'
-  import type { DBEngine, DBKind, DBLogin, Found, SQLiteInfo } from '../../lib/api/database'
+  import type {
+    DBEngine,
+    DBKind,
+    DBLogin,
+    DBTable,
+    Found,
+    SQLiteInfo,
+  } from '../../lib/api/database'
   import { toUserError } from '../../lib/api/errors'
   import { sudoPrompt, withSudo } from '../../lib/stores/sudoPrompt.svelte'
   import { formatBytes } from '../../lib/format'
@@ -18,6 +25,7 @@
   import TitleBar from '../../lib/wm/TitleBar.svelte'
   import type { AppProps } from '../types'
   import { backend } from './backend'
+  import DBTables from './DBTables.svelte'
   import SQLiteTable from './SQLiteTable.svelte'
 
   let { win }: AppProps = $props()
@@ -299,6 +307,10 @@
   let infos = $state.raw<Record<string, SQLiteInfo | string>>({})
   // The table being looked at, in place of the list.
   let viewing = $state.raw<{ file: string; table: string; rows: number } | null>(null)
+  // MySQL/PostgreSQL tables (M71): the database whose tables are listed, then
+  // the table open.
+  let browsing = $state.raw<{ kind: DBKind; db: string } | null>(null)
+  let reading = $state.raw<{ kind: DBKind; db: string; table: DBTable } | null>(null)
 
   async function loadSQLite(path: string) {
     try {
@@ -401,6 +413,29 @@
   <Empty icon="server" title={d.offline} />
 {:else if engines === null}
   <Empty icon="disk" title={error || d.loading} />
+{:else if reading}
+  {@const r = reading}
+  <SQLiteTable
+    serverID={win.serverID}
+    file={r.db}
+    table={r.table.schema && r.table.schema !== 'public'
+      ? `${r.table.schema}.${r.table.name}`
+      : r.table.name}
+    total={Math.max(r.table.rows, 0)}
+    filters={false}
+    read={(at, q) =>
+      backend.rows(win.serverID, r.kind, r.db, r.table.schema ?? '', r.table.name, at, q)}
+    onback={() => (reading = null)}
+  />
+{:else if browsing}
+  {@const b = browsing}
+  <DBTables
+    serverID={win.serverID}
+    kind={b.kind}
+    db={b.db}
+    onopen={(table) => (reading = { kind: b.kind, db: b.db, table })}
+    onback={() => (browsing = null)}
+  />
 {:else if viewing}
   <SQLiteTable
     serverID={win.serverID}
@@ -508,6 +543,13 @@
                     {/if}
                     <td class="num muted">{formatBytes(db.size)}</td>
                     <td class="act">
+                      {#if e.kind === 'mysql' || e.kind === 'postgres'}
+                        <button
+                          class="link"
+                          onclick={() => (browsing = { kind: e.kind, db: db.name })}
+                          >{d.tables.open}</button
+                        >
+                      {/if}
                       <button
                         class="link"
                         disabled={busy === db.name}

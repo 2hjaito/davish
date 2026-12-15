@@ -125,3 +125,21 @@ func (a *App) DatabaseSQLiteRows(serverID, file, table string, offset int, q dat
 	}
 	return a.databases.RowsSQLite(a.ctx, serverID, file, table, offset, q)
 }
+
+// DatabaseTables lists the tables and views of a MySQL or PostgreSQL
+// database, read-only (M71).
+func (a *App) DatabaseTables(serverID, kind, db string) ([]database.Table, error) {
+	if err := a.lock.Check(); err != nil {
+		return nil, err
+	}
+	return a.databases.Tables(a.ctx, serverID, kind, db)
+}
+
+// DatabaseRows reads one page of a MySQL or PostgreSQL table, read-only.
+// schema is PostgreSQL's; "" for MySQL.
+func (a *App) DatabaseRows(serverID, kind, db, schema, table string, offset int, q database.SQLiteQuery) (database.SQLiteRows, error) {
+	if err := a.lock.Check(); err != nil {
+		return database.SQLiteRows{}, err
+	}
+	return a.databases.Rows(a.ctx, serverID, kind, db, schema, table, offset, q)
+}
