@@ -22,6 +22,7 @@ import (
 	"unicode/utf8"
 
 	"davish/internal/apperr"
+	"davish/internal/profile"
 )
 
 // AuthMethod is how the app authenticates to a server.
@@ -115,13 +116,14 @@ func New(dir string, secrets *Secrets) *Store {
 	return &Store{dir: dir, secrets: secrets}
 }
 
-// DefaultDir is os.UserConfigDir()/davish.
+// DefaultDir is os.UserConfigDir()/davish, or davish-<profile> under
+// DAVISH_PROFILE (internal/profile).
 func DefaultDir() (string, error) {
 	base, err := os.UserConfigDir()
 	if err != nil {
 		return "", fmt.Errorf("locate config dir: %w", err)
 	}
-	return filepath.Join(base, "davish"), nil
+	return filepath.Join(base, profile.Suffix("davish")), nil
 }
 
 // Servers returns all saved servers in display order.
@@ -300,6 +302,17 @@ func (s *Store) ForgetSecrets(ctx context.Context) error {
 	var errs []error
 	for _, srv := range servers {
 		if err := s.secrets.Forget(srv.ID); err != nil {
+			errs = append(errs, err)
+		}
+	}
+	// The saved credentials' secrets too (ADR 0045): a reset leaves no
+	// secret sealed with the forgotten lock.
+	creds, err := s.CredentialSecretIDs(ctx)
+	if err != nil {
+		errs = append(errs, err)
+	}
+	for _, id := range creds {
+		if err := s.secrets.Forget(id); err != nil {
 			errs = append(errs, err)
 		}
 	}

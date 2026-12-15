@@ -26,6 +26,7 @@ import {ollama} from '../models';
 import {packages} from '../models';
 import {puttyimport} from '../models';
 import {sshconfig} from '../models';
+import {store} from '../models';
 import {security} from '../models';
 import {svc} from '../models';
 import {shortcut} from '../models';
@@ -59,6 +60,8 @@ export function ConfirmServerProxy(arg1:string,arg2:string):Promise<void>;
 
 export function Connect(arg1:string):Promise<void>;
 
+export function Credentials():Promise<Array<app.CredentialView>>;
+
 export function CronApply(arg1:string,arg2:cron.Change,arg3:cron.Plan):Promise<void>;
 
 export function CronList(arg1:string):Promise<cron.Table>;
@@ -81,6 +84,10 @@ export function DatabaseDump(arg1:string,arg2:string,arg3:string):Promise<string
 
 export function DatabaseDumps(arg1:string,arg2:string,arg3:string):Promise<Array<string>>;
 
+export function DatabaseExport(arg1:string,arg2:database.ExportRequest,arg3:string):Promise<database.ExportResult>;
+
+export function DatabaseExportCancel():Promise<void>;
+
 export function DatabaseFind(arg1:string):Promise<database.Found>;
 
 export function DatabaseList(arg1:string):Promise<Array<database.Engine>>;
@@ -93,6 +100,10 @@ export function DatabaseRestore(arg1:string,arg2:string,arg3:string,arg4:string,
 
 export function DatabaseRestoreCommand(arg1:string,arg2:string,arg3:string,arg4:string):Promise<string>;
 
+export function DatabaseRestorePlan(arg1:string,arg2:string,arg3:string,arg4:string):Promise<database.RestorePlan>;
+
+export function DatabaseRows(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string,arg6:number,arg7:database.SQLiteQuery):Promise<database.SQLiteRows>;
+
 export function DatabaseSQLite(arg1:string,arg2:string):Promise<database.SQLiteInfo>;
 
 export function DatabaseSQLiteBackup(arg1:string,arg2:string):Promise<string>;
@@ -100,6 +111,10 @@ export function DatabaseSQLiteBackup(arg1:string,arg2:string):Promise<string>;
 export function DatabaseSQLiteRestoreLine(arg1:string,arg2:string):Promise<string>;
 
 export function DatabaseSQLiteRows(arg1:string,arg2:string,arg3:string,arg4:number,arg5:database.SQLiteQuery):Promise<database.SQLiteRows>;
+
+export function DatabaseTables(arg1:string,arg2:string,arg3:string):Promise<Array<database.Table>>;
+
+export function DeleteCredential(arg1:string):Promise<void>;
 
 export function DeleteServer(arg1:string):Promise<void>;
 
@@ -456,6 +471,8 @@ export function ReorderServers(arg1:Array<string>):Promise<void>;
 export function ReplaceHostKey(arg1:string,arg2:string,arg3:Array<string>):Promise<void>;
 
 export function SSHConfigHosts():Promise<Array<sshconfig.Candidate>>;
+
+export function SaveCredential(arg1:store.Credential,arg2:string):Promise<app.CredentialView>;
 
 export function SaveServer(arg1:app.ServerInput):Promise<app.ServerView>;
 

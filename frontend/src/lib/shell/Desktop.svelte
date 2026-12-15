@@ -81,6 +81,7 @@
     const root = document.documentElement.style
     root.setProperty('--dock-clear-top', `${pos === 'top' ? top : 0}px`)
     root.setProperty('--dock-clear-right', `${pos === 'right' ? side : 0}px`)
+    wm.screen = full
     wm.area = {
       x: pos === 'left' ? side : 0,
       y: full.y + top,
