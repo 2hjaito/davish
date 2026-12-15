@@ -3572,6 +3572,29 @@ const pt = {
       root: 'Requer root',
       failed: 'Não foi possível ler',
     },
+    export: {
+      button: 'Exportar…',
+      title: (t: string) => `Exportar ${t}`,
+      format: 'Formato',
+      formats: {
+        csv: {
+          label: 'CSV',
+          hint: 'Com linha de cabeçalho, para Excel, Numbers ou Google Planilhas.',
+        },
+        json: { label: 'JSON', hint: 'Um array de objetos, um por linha.' },
+        xml: { label: 'XML', hint: 'Um <row> por linha, um <column> por valor.' },
+        sql: { label: 'SQL INSERT', hint: 'Comandos que carregam as linhas no mesmo banco.' },
+      },
+      note: 'O Davish lê a tabela inteira na ordem exibida (com o filtro, no SQLite), somente leitura, 1.000 linhas por vez, e salva neste computador. Para em 1.000.000 de linhas ou 500 MB. Linhas alteradas durante a exportação podem faltar ou se repetir.',
+      private: 'O arquivo guarda os dados da tabela como estão, sem criptografia.',
+      save: 'Exportar…',
+      saveTitle: 'Salvar a exportação',
+      running: (n: number) => `${n.toLocaleString()} linhas gravadas…`,
+      stop: 'Parar',
+      done: (n: number, path: string) => `${n.toLocaleString()} linhas exportadas para ${path}.`,
+      capped: 'Parou no limite, então o arquivo tem só as primeiras linhas.',
+      canceled: 'A exportação foi interrompida; nenhum arquivo foi gravado.',
+    },
     mongo: {
       needsAuth:
         'Este MongoDB tem autenticação ativada. Faça login com um usuário do MongoDB (não o seu login SSH) para ver os bancos de dados dele.',

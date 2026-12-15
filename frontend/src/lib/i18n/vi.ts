@@ -3471,6 +3471,26 @@ const vi = {
       root: 'Cần quyền root',
       failed: 'Không đọc được',
     },
+    export: {
+      button: 'Xuất…',
+      title: (t: string) => `Xuất ${t}`,
+      format: 'Định dạng',
+      formats: {
+        csv: { label: 'CSV', hint: 'Có dòng tiêu đề, mở bằng Excel, Numbers hay Google Sheets.' },
+        json: { label: 'JSON', hint: 'Một mảng object, mỗi dòng một object.' },
+        xml: { label: 'XML', hint: 'Mỗi dòng một <row>, mỗi giá trị một <column>.' },
+        sql: { label: 'SQL INSERT', hint: 'Các câu lệnh nạp lại các dòng vào cùng loại database.' },
+      },
+      note: 'Davish đọc cả bảng theo thứ tự đang hiện (với SQLite thì theo cả bộ lọc), chỉ đọc, mỗi lần 1.000 dòng, rồi lưu vào máy này. Dừng ở 1.000.000 dòng hoặc 500 MB. Dòng bị sửa trong lúc xuất có thể bị sót hoặc lặp.',
+      private: 'File chứa dữ liệu của bảng đúng như trên server, không mã hóa.',
+      save: 'Xuất…',
+      saveTitle: 'Lưu file xuất',
+      running: (n: number) => `Đã ghi ${n.toLocaleString()} dòng…`,
+      stop: 'Dừng',
+      done: (n: number, path: string) => `Đã xuất ${n.toLocaleString()} dòng vào ${path}.`,
+      capped: 'Đã dừng ở giới hạn nên file chỉ có những dòng đầu.',
+      canceled: 'Đã dừng xuất; không có file nào được ghi.',
+    },
     mongo: {
       needsAuth:
         'MongoDB này bật xác thực. Đăng nhập bằng user của MongoDB (không phải tài khoản SSH) để xem database.',

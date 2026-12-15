@@ -3610,6 +3610,29 @@ const de = {
       root: 'Braucht root',
       failed: 'Nicht lesbar',
     },
+    export: {
+      button: 'Exportieren…',
+      title: (t: string) => `${t} exportieren`,
+      format: 'Format',
+      formats: {
+        csv: { label: 'CSV', hint: 'Mit Kopfzeile, für Excel, Numbers oder Google Sheets.' },
+        json: { label: 'JSON', hint: 'Ein Array von Objekten, eines pro Zeile.' },
+        xml: { label: 'XML', hint: 'Ein <row> pro Zeile, ein <column> pro Wert.' },
+        sql: {
+          label: 'SQL INSERT',
+          hint: 'Anweisungen, die die Zeilen in dieselbe Datenbank-Engine laden.',
+        },
+      },
+      note: 'Davish liest die ganze Tabelle in der angezeigten Reihenfolge (bei SQLite mit dem Filter), nur lesend, je 1.000 Zeilen, und speichert sie auf diesem Computer. Bei 1.000.000 Zeilen oder 500 MB endet der Export. Zeilen, die sich währenddessen ändern, können fehlen oder doppelt vorkommen.',
+      private: 'Die Datei enthält die Daten der Tabelle unverändert und unverschlüsselt.',
+      save: 'Exportieren…',
+      saveTitle: 'Export speichern',
+      running: (n: number) => `${n.toLocaleString()} Zeilen geschrieben…`,
+      stop: 'Stoppen',
+      done: (n: number, path: string) => `${n.toLocaleString()} Zeilen nach ${path} exportiert.`,
+      capped: 'Der Export endete am Limit, die Datei enthält nur die ersten Zeilen.',
+      canceled: 'Der Export wurde gestoppt; es wurde keine Datei geschrieben.',
+    },
     mongo: {
       needsAuth:
         'Diese MongoDB-Instanz verlangt eine Anmeldung. Melde dich mit einem MongoDB-Benutzer an (nicht mit deinem SSH-Login), um ihre Datenbanken zu sehen.',

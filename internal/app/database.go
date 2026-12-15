@@ -4,6 +4,7 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 
 	"davish/internal/database"
+	"davish/internal/events"
 )
 
 // DatabaseList returns the MariaDB/MySQL, PostgreSQL and MongoDB databases.
@@ -173,7 +174,7 @@ func (a *App) DatabaseExport(serverID string, r database.ExportRequest, title st
 		return database.ExportResult{}, err
 	}
 	progress := func(rows int64) {
-		emitter{a}.Emit("database:export", map[string]any{"serverID": serverID, "rows": rows})
+		emitter{a}.Emit(events.DatabaseExport, map[string]any{"serverID": serverID, "rows": rows})
 	}
 	return a.databases.Export(a.ctx, serverID, r, path, progress)
 }

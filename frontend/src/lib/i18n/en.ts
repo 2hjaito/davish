@@ -3503,6 +3503,26 @@ const en = {
       root: 'Needs root',
       failed: 'Could not read',
     },
+    export: {
+      button: 'Export…',
+      title: (t: string) => `Export ${t}`,
+      format: 'Format',
+      formats: {
+        csv: { label: 'CSV', hint: 'A header row, for Excel, Numbers or Google Sheets.' },
+        json: { label: 'JSON', hint: 'An array of objects, one per row.' },
+        xml: { label: 'XML', hint: 'A <row> per row, a <column> per value.' },
+        sql: { label: 'SQL INSERT', hint: 'Statements that load the rows into the same engine.' },
+      },
+      note: 'Davish reads the whole table in the order shown (with the filter, for SQLite), read-only, 1,000 rows at a time, and saves it on this computer. It stops at 1,000,000 rows or 500 MB. Rows changed while it runs may be missed or repeated.',
+      private: 'The file holds the table’s data as it is, not encrypted.',
+      save: 'Export…',
+      saveTitle: 'Save the export',
+      running: (n: number) => `${n.toLocaleString()} rows written…`,
+      stop: 'Stop',
+      done: (n: number, path: string) => `Exported ${n.toLocaleString()} rows to ${path}.`,
+      capped: 'It stopped at the limit, so the file holds only the first rows.',
+      canceled: 'The export was stopped; no file was written.',
+    },
     mongo: {
       needsAuth:
         'This MongoDB has authentication on. Log in with a MongoDB user (not your SSH login) to see its databases.',
