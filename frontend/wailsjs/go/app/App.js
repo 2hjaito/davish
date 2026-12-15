@@ -110,6 +110,18 @@ export function DatabaseExportCancel() {
   return window['go']['app']['App']['DatabaseExportCancel']();
 }
 
+export function DatabaseExportPreview(arg1) {
+  return window['go']['app']['App']['DatabaseExportPreview'](arg1);
+}
+
+export function DatabaseExportReveal(arg1) {
+  return window['go']['app']['App']['DatabaseExportReveal'](arg1);
+}
+
+export function DatabaseExportServer(arg1, arg2, arg3) {
+  return window['go']['app']['App']['DatabaseExportServer'](arg1, arg2, arg3);
+}
+
 export function DatabaseFind(arg1) {
   return window['go']['app']['App']['DatabaseFind'](arg1);
 }
@@ -456,6 +468,26 @@ export function FleetStart(arg1, arg2, arg3) {
 
 export function FleetStop(arg1) {
   return window['go']['app']['App']['FleetStop'](arg1);
+}
+
+export function GitActionsAddKey(arg1, arg2) {
+  return window['go']['app']['App']['GitActionsAddKey'](arg1, arg2);
+}
+
+export function GitActionsKeys(arg1, arg2) {
+  return window['go']['app']['App']['GitActionsKeys'](arg1, arg2);
+}
+
+export function GitActionsPlan(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['GitActionsPlan'](arg1, arg2, arg3, arg4);
+}
+
+export function GitActionsRemoveKeys(arg1, arg2, arg3) {
+  return window['go']['app']['App']['GitActionsRemoveKeys'](arg1, arg2, arg3);
+}
+
+export function GitActionsWriteWorkflow(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['GitActionsWriteWorkflow'](arg1, arg2, arg3, arg4);
 }
 
 export function GitBranches(arg1, arg2) {

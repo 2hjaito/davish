@@ -210,6 +210,8 @@ Tài khoản ở đầu sidebar cho biết server làm việc với git dưới 
   <td><img src="assets/screenshots/git-changes.jpg" alt="File thay đổi và diff"></td>
 </tr></table>
 
+**Tự deploy khi push từ GitHub Actions.** Trong hộp Deploy, **Khi push…** thiết lập để GitHub Actions chạy đúng các bước đó mỗi lần push lên một nhánh: Davish tạo khóa trong bộ nhớ, hiện đúng lệnh thêm khóa vào `authorized_keys` của user deploy (giới hạn bằng `restrict`, gắn tên repository), hiện năm secret để dán vào repository một lần (private key không bao giờ ghi ra đĩa và mất khi đóng hộp thoại), và ghi `.github/workflows/deploy.yml` vào repository (hỏi trước khi thay file đã có). Workflow chỉ dùng `ssh`, kiểm host key mà Davish đã ghim, không chạy action của bên thứ ba. Bước có `sudo` được cảnh báo, vì trên Actions không ai gõ mật khẩu được. **Ngừng deploy từ Actions** liệt kê đúng các dòng `authorized_keys` Davish đã thêm cho repository và chỉ gỡ những dòng đó.
+
 ## Cổng và tunnel
 
 Mọi cổng TCP server đang nghe, kèm process hoặc container. Tunnel một cổng về `127.0.0.1` trên máy qua chính kết nối SSH đang có, mở trong trình duyệt hoặc trỏ công cụ database vào, kể cả mở như một tên miền cho site nginx. Không mở cổng nào ra ngoài.

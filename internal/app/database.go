@@ -179,6 +179,35 @@ func (a *App) DatabaseExport(serverID string, r database.ExportRequest, title st
 	return a.databases.Export(a.ctx, serverID, r, path, progress)
 }
 
+// DatabaseExportServer writes a table, as DatabaseExport does, to the new
+// file path on the server itself; it never replaces a file already there.
+func (a *App) DatabaseExportServer(serverID string, r database.ExportRequest, path string) (database.ExportResult, error) {
+	if err := a.lock.Check(); err != nil {
+		return database.ExportResult{}, err
+	}
+	progress := func(rows int64) {
+		emitter{a}.Emit(events.DatabaseExport, map[string]any{"serverID": serverID, "rows": rows})
+	}
+	return a.databases.ExportToServer(a.ctx, serverID, r, path, progress)
+}
+
+// DatabaseExportPreview reads the start of a file an export wrote, to show
+// it read-only.
+func (a *App) DatabaseExportPreview(path string) (database.ExportPreview, error) {
+	if err := a.lock.Check(); err != nil {
+		return database.ExportPreview{}, err
+	}
+	return a.databases.PreviewExport(path)
+}
+
+// DatabaseExportReveal shows a file an export wrote in the file manager.
+func (a *App) DatabaseExportReveal(path string) error {
+	if err := a.lock.Check(); err != nil {
+		return err
+	}
+	return a.databases.RevealExport(a.ctx, path)
+}
+
 // DatabaseExportCancel stops the export in progress.
 func (a *App) DatabaseExportCancel() {
 	a.databases.CancelExport()
