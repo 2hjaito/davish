@@ -1894,6 +1894,9 @@ const ko = {
     empty: '~/.ssh/config에서 지정된 호스트를 찾지 못했습니다.',
     exists: '이미 추가됨',
     via: (jump: string) => `경유: ${jump}`,
+    knownHosts: 'known_hosts',
+    knownHostsLead:
+      'ssh가 접속한 적 있는 호스트(~/.ssh/known_hosts)가 그 뒤에 나오며, 내 사용자 이름만 쓰고 다른 설정은 없습니다. 해시된 항목은 읽을 수 없어 빠집니다.',
     proxy: '프록시 명령',
     selectAll: '모두 선택',
     submit: (n: number) => (n > 0 ? `서버 ${n}대 가져오기` : '가져오기'),
@@ -1982,6 +1985,17 @@ const ko = {
       sshArgs: (names: string) => `가져오지 않은 ssh 옵션: ${names}`,
     },
   },
+  savedLogins: {
+    title: '저장된 로그인',
+    none: '저장된 로그인이 없습니다. 서버 양식에서 저장하세요.',
+    remove: '삭제',
+    removeTitle: (name: string) => `“${name}”을(를) 삭제할까요?`,
+    removeBody:
+      '저장된 로그인과 그 비밀번호나 암호 문구만 삭제됩니다. 이것으로 채운 서버는 각자의 사본을 그대로 유지합니다.',
+    password: '비밀번호',
+    agent: 'SSH 에이전트',
+    secretSaved: '비밀 저장됨',
+  },
   serverDialog: {
     addTitle: 'SSH로 서버 추가',
     editTitle: '서버 편집',
@@ -2003,6 +2017,14 @@ const ko = {
     passphrase: '암호문구(키에 설정한 경우)',
     password: '비밀번호',
     secretSaved: '키체인에 저장되어 있습니다. 유지하려면 비워 두세요.',
+    savedLogin: '저장된 로그인',
+    savedLoginNone: '사용 안 함',
+    savedLoginHint:
+      '사용자와 키가 채워지고, 저장할 때 비밀번호나 암호 문구가 이 서버로 복사됩니다.',
+    keepLogin: '이 로그인을 다른 서버용으로 저장',
+    loginName: '로그인 이름',
+    keepLoginHint:
+      '비밀번호나 암호 문구는 시스템 키체인에 들어가며 파일에는 절대 저장되지 않습니다. 다음 서버를 추가할 때 이 양식에서 고르세요.',
     secretHint: '시스템 키체인에 보관하며 파일에는 쓰지 않습니다.',
     tag: '태그',
     tagNone: '없음',

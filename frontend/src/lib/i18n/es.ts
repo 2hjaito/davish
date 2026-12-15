@@ -1928,6 +1928,9 @@ const es = {
     empty: 'No se han encontrado hosts concretos en ~/.ssh/config.',
     exists: 'ya añadido',
     via: (jump: string) => `vía ${jump}`,
+    knownHosts: 'known_hosts',
+    knownHostsLead:
+      'Los hosts a los que ssh se ha conectado (~/.ssh/known_hosts) van después, con tu usuario y sin más ajustes. Las entradas con hash no se pueden leer y se omiten.',
     proxy: 'comando proxy',
     selectAll: 'Seleccionar todo',
     submit: (n: number) =>
@@ -2018,6 +2021,17 @@ const es = {
       sshArgs: (names: string) => `opciones de ssh no importadas: ${names}`,
     },
   },
+  savedLogins: {
+    title: 'Accesos guardados',
+    none: 'No hay accesos guardados. Guarda uno desde el formulario del servidor.',
+    remove: 'Quitar',
+    removeTitle: (name: string) => `¿Quitar «${name}»?`,
+    removeBody:
+      'Solo se quitan el acceso guardado y su contraseña o frase. Los servidores que se rellenaron con él conservan su propia copia.',
+    password: 'contraseña',
+    agent: 'agente SSH',
+    secretSaved: 'secreto guardado',
+  },
   serverDialog: {
     addTitle: 'Añadir un servidor por SSH',
     editTitle: 'Editar servidor',
@@ -2039,6 +2053,14 @@ const es = {
     passphrase: 'Frase de paso (si la clave tiene)',
     password: 'Contraseña',
     secretSaved: 'Guardada en el llavero. Déjala vacía para conservarla.',
+    savedLogin: 'Acceso guardado',
+    savedLoginNone: 'Ninguno',
+    savedLoginHint:
+      'Se rellenan su usuario y su clave; su contraseña o frase se copia a este servidor al guardar.',
+    keepLogin: 'Guardar este acceso para otros servidores',
+    loginName: 'Nombre del acceso',
+    keepLoginHint:
+      'Su contraseña o frase va al llavero del sistema, nunca a un archivo. Elígelo en este formulario para el próximo servidor.',
     secretHint: 'Se guarda en el llavero del sistema, nunca en un archivo.',
     tag: 'Etiqueta',
     tagNone: 'Ninguna',

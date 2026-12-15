@@ -1892,6 +1892,9 @@ const en = {
     empty: 'No specific hosts found in ~/.ssh/config.',
     exists: 'already added',
     via: (jump: string) => `via ${jump}`,
+    knownHosts: 'known_hosts',
+    knownHostsLead:
+      'Hosts ssh has connected to (~/.ssh/known_hosts) come after them, with your user and no other settings. Hashed entries cannot be read and are left out.',
     proxy: 'proxy command',
     selectAll: 'Select all',
     submit: (n: number) => (n > 0 ? `Import ${n} ${n === 1 ? 'server' : 'servers'}` : 'Import'),
@@ -1978,6 +1981,17 @@ const en = {
       sshArgs: (names: string) => `ssh options not imported: ${names}`,
     },
   },
+  savedLogins: {
+    title: 'Saved logins',
+    none: 'No saved logins. Keep one from the server form.',
+    remove: 'Remove',
+    removeTitle: (name: string) => `Remove “${name}”?`,
+    removeBody:
+      'Only the saved login and its password or passphrase are removed. Servers that were filled from it keep their own copy.',
+    password: 'password',
+    agent: 'SSH agent',
+    secretSaved: 'secret saved',
+  },
   serverDialog: {
     addTitle: 'Add a server over SSH',
     editTitle: 'Edit server',
@@ -1999,6 +2013,14 @@ const en = {
     passphrase: 'Passphrase (if the key has one)',
     password: 'Password',
     secretSaved: 'Saved in the keychain. Leave empty to keep it.',
+    savedLogin: 'Saved login',
+    savedLoginNone: 'None',
+    savedLoginHint:
+      'Its user and key are filled in; its password or passphrase is copied to this server when you save.',
+    keepLogin: 'Keep this login for other servers',
+    loginName: 'Login name',
+    keepLoginHint:
+      'Its password or passphrase goes into the system keychain, never into a file. Pick it in this form for the next server.',
     secretHint: 'Kept in the system keychain, never written to a file.',
     tag: 'Tag',
     tagNone: 'None',
