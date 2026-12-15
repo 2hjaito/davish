@@ -46,6 +46,21 @@ describe('clampRect', () => {
     const got = clampRect({ x: 0, y: 30, w: 4000, h: 4000 }, area)
     expect([got.w, got.h]).toEqual([1000, 600])
   })
+
+  // The work area ends at the Dock (y 630); the screen goes on to 760.
+  const screen = { x: 0, y: 30, w: 1000, h: 730 }
+
+  it('lets a window reach under the Dock, as on macOS', () => {
+    const tall = clampRect({ x: 0, y: 30, w: 500, h: 720 }, area, screen)
+    expect(tall.h).toBe(720)
+    const low = clampRect({ x: 0, y: 650, w: 500, h: 300 }, area, screen)
+    expect(low.y).toBe(650)
+  })
+
+  it('still keeps the title bar on screen and below the work area top', () => {
+    expect(clampRect({ x: 0, y: 5000, w: 500, h: 300 }, area, screen).y).toBe(760 - 38)
+    expect(clampRect({ x: 0, y: 0, w: 500, h: 300 }, area, screen).y).toBe(30)
+  })
 })
 
 describe('snap', () => {
