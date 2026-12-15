@@ -3535,6 +3535,16 @@ const ko = {
       added: '추가됨',
       noSqlite3: '서버에 sqlite3가 없어 아직 SQLite 파일을 열 수 없습니다. 먼저 설치하세요:',
     },
+    plan: {
+      replaced: '교체됨(삭제 후 덤프에서 다시 씀):',
+      clash:
+        '이미 데이터베이스에 있음: 복원은 이 중 첫 번째에서 멈추며, 덤프에서 그 앞에 있는 내용은 이미 불러온 뒤입니다:',
+      added: '추가됨:',
+      kept: '덤프에 없어 그대로 유지:',
+      none: '덤프에 이 데이터베이스의 테이블이 하나도 없습니다.',
+      unknown: (why: string) =>
+        `Davish가 이 복원이 어떤 테이블을 바꾸는지 알 수 없었습니다: ${why}`,
+    },
     tables: {
       open: '테이블',
       adminNote: (client: string) =>

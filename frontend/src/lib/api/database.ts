@@ -197,6 +197,24 @@ export const databaseRows = (
 ): Promise<SQLiteRows> =>
   App.DatabaseRows(serverID, kind, db, schema, table, offset, query) as Promise<SQLiteRows>
 
+/** What restoring a dump would do to a database's tables (INCIDENT-296). */
+export interface RestorePlan {
+  /** Dropped and written again from the dump (MySQL). */
+  replaced: string[]
+  /** Already there; a PostgreSQL restore stops at the first of these. */
+  clash: string[]
+  added: string[]
+  kept: string[]
+}
+
+/** Works out a restore before it runs: the dump's tables against the database's. */
+export const databaseRestorePlan = (
+  serverID: string,
+  kind: DBKind,
+  db: string,
+  file: string,
+): Promise<RestorePlan> => App.DatabaseRestorePlan(serverID, kind, db, file) as Promise<RestorePlan>
+
 /** Copies a SQLite file to ~/db-backups; resolves to the backup's path. */
 export const databaseSQLiteBackup = (serverID: string, file: string): Promise<string> =>
   App.DatabaseSQLiteBackup(serverID, file)

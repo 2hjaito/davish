@@ -3646,6 +3646,16 @@ const fr = {
       noSqlite3:
         'Le serveur n’a pas sqlite3, donc les fichiers SQLite ne peuvent pas encore être ouverts. Installez-le d’abord\u00a0:',
     },
+    plan: {
+      replaced: 'Remplacées (supprimées, puis réécrites depuis le dump) :',
+      clash:
+        'Déjà dans la base : la restauration s’arrête à la première de celles-ci, après avoir chargé ce qui la précède dans le dump :',
+      added: 'Ajoutées :',
+      kept: 'Absentes du dump, gardées telles quelles :',
+      none: 'Le dump ne nomme aucune table de cette base.',
+      unknown: (why: string) =>
+        `Davish n’a pas pu savoir quelles tables cette restauration change : ${why}`,
+    },
     tables: {
       open: 'Tables',
       adminNote: (client: string) =>

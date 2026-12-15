@@ -3612,6 +3612,16 @@ const pt = {
       noSqlite3:
         'O servidor não tem o sqlite3, então os arquivos SQLite ainda não podem ser abertos. Instale-o primeiro:',
     },
+    plan: {
+      replaced: 'Substituídas (apagadas e escritas de novo a partir do dump):',
+      clash:
+        'Já estão no banco: a restauração para na primeira delas, depois de carregar o que vem antes no dump:',
+      added: 'Adicionadas:',
+      kept: 'Não estão no dump, ficam como estão:',
+      none: 'O dump não cita nenhuma tabela deste banco.',
+      unknown: (why: string) =>
+        `O Davish não conseguiu saber quais tabelas esta restauração altera: ${why}`,
+    },
     tables: {
       open: 'Tabelas',
       adminNote: (client: string) =>

@@ -143,3 +143,12 @@ func (a *App) DatabaseRows(serverID, kind, db, schema, table string, offset int,
 	}
 	return a.databases.Rows(a.ctx, serverID, kind, db, schema, table, offset, q)
 }
+
+// DatabaseRestorePlan says what restoring file into db would do to its
+// tables, before anything runs: replaced, stopping the restore, added, kept.
+func (a *App) DatabaseRestorePlan(serverID, kind, db, file string) (database.RestorePlan, error) {
+	if err := a.lock.Check(); err != nil {
+		return database.RestorePlan{}, err
+	}
+	return a.databases.PlanRestore(a.ctx, serverID, kind, db, file)
+}

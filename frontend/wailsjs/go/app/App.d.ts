@@ -96,6 +96,8 @@ export function DatabaseRestore(arg1:string,arg2:string,arg3:string,arg4:string,
 
 export function DatabaseRestoreCommand(arg1:string,arg2:string,arg3:string,arg4:string):Promise<string>;
 
+export function DatabaseRestorePlan(arg1:string,arg2:string,arg3:string,arg4:string):Promise<database.RestorePlan>;
+
 export function DatabaseRows(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string,arg6:number,arg7:database.SQLiteQuery):Promise<database.SQLiteRows>;
 
 export function DatabaseSQLite(arg1:string,arg2:string):Promise<database.SQLiteInfo>;

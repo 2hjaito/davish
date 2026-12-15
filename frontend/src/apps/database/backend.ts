@@ -17,10 +17,12 @@ import {
   databaseSQLiteRestoreLine,
   databaseSQLiteRows,
   databaseTables,
+  databaseRestorePlan,
   databaseRows,
   type DBEngine,
   type DBKind,
   type DBTable,
+  type RestorePlan,
   type DBLogin,
   type Found,
   type SQLiteInfo,
@@ -196,6 +198,7 @@ export const backend = hasRuntime
       sqliteRows: databaseSQLiteRows,
       tables: databaseTables,
       rows: databaseRows,
+      restorePlan: databaseRestorePlan,
     }
   : {
       list: (_serverID: string) => Promise.resolve(demo),
@@ -257,6 +260,13 @@ export const backend = hasRuntime
         query: SQLiteQuery = {},
       ) =>
         new Promise<SQLiteRows>((r) => setTimeout(() => r(demoQuery(table, offset, query)), 250)),
+      restorePlan: (
+        _serverID: string,
+        _kind: DBKind,
+        _db: string,
+        _file: string,
+      ): Promise<RestorePlan> =>
+        Promise.resolve({ replaced: ['orders'], clash: [], added: ['logs'], kept: ['users'] }),
       tables: (_serverID: string, kind: DBKind, _db: string): Promise<DBTable[]> =>
         Promise.resolve([
           {

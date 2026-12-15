@@ -3510,6 +3510,16 @@ const vi = {
       added: 'Đã thêm',
       noSqlite3: 'Server chưa có sqlite3 nên chưa mở được file SQLite. Cài sqlite3 trước:',
     },
+    plan: {
+      replaced: 'Bị thay (xóa rồi ghi lại từ file dump):',
+      clash:
+        'Đã có trong database: restore sẽ dừng ở bảng đầu tiên trong số này, sau khi đã nạp những gì đứng trước nó trong file dump:',
+      added: 'Thêm mới:',
+      kept: 'Không có trong file dump, giữ nguyên:',
+      none: 'File dump không nhắc tới bảng nào của database này.',
+      unknown: (why: string) =>
+        `Davish không xác định được restore này thay đổi những bảng nào: ${why}`,
+    },
     tables: {
       open: 'Bảng',
       adminNote: (client: string) =>

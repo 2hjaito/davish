@@ -8,6 +8,7 @@
     DBLogin,
     DBTable,
     Found,
+    RestorePlan,
     SQLiteInfo,
   } from '../../lib/api/database'
   import { toUserError } from '../../lib/api/errors'
@@ -181,9 +182,16 @@
     }
   }
 
+  // The tables the restore would replace, add and keep, read before it runs
+  // (INCIDENT-296); null while unknown.
+  let restorePlan = $state.raw<RestorePlan | null>(null)
+  let restorePlanError = $state('')
+
   async function planRestore() {
     const r = restoring
     if (!r) return
+    restorePlan = null
+    restorePlanError = ''
     try {
       const plan = async () =>
         void (restoreCmd = await backend.restoreCommand(
@@ -197,6 +205,19 @@
     } catch (e) {
       restoreCmd = ''
       error = toUserError(e).message
+      return
+    }
+    try {
+      const read = async () =>
+        void (restorePlan = await backend.restorePlan(
+          win.serverID,
+          r.kind,
+          r.name,
+          restoreFile.trim(),
+        ))
+      await asRoot(r.kind, read)
+    } catch (e) {
+      restorePlanError = toUserError(e).message
     }
   }
 
@@ -1005,6 +1026,29 @@
         {restoring.kind === 'mongo' ? d.restoreBodyMongo : d.restoreBody}
       </p>
       <pre class="code">{restoreCmd}</pre>
+      {#if restorePlan}
+        {@const p = restorePlan}
+        <div class="plan">
+          {#if p.replaced.length}<p>
+              <strong>{d.plan.replaced}</strong>
+              {p.replaced.join(', ')}
+            </p>{/if}
+          {#if p.clash.length}<p class="warn-text">
+              <strong>{d.plan.clash}</strong>
+              {p.clash.join(', ')}
+            </p>{/if}
+          {#if p.added.length}<p><strong>{d.plan.added}</strong> {p.added.join(', ')}</p>{/if}
+          {#if p.kept.length}<p class="muted">
+              <strong>{d.plan.kept}</strong>
+              {p.kept.join(', ')}
+            </p>{/if}
+          {#if !p.replaced.length && !p.clash.length && !p.added.length}<p class="muted">
+              {d.plan.none}
+            </p>{/if}
+        </div>
+      {:else if restorePlanError}
+        <p class="warn-text">{d.plan.unknown(restorePlanError)}</p>
+      {/if}
       <label class="field">
         <span>{d.typeName(restoring.name)}</span>
         <input class="input" bind:value={restoreTyped} spellcheck="false" />
@@ -1376,5 +1420,23 @@
     flex-direction: column;
     gap: 2px;
     overflow-wrap: anywhere;
+  }
+
+  .plan {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 8px 0;
+    font-size: var(--text-sm);
+  }
+
+  .plan p {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .warn-text {
+    color: var(--warn);
+    font-size: var(--text-sm);
   }
 </style>
