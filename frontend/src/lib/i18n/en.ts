@@ -130,6 +130,7 @@ const en = {
   common: {
     resizeSplit: 'Drag to resize the list',
     resizeSidebar: 'Drag to resize the sidebar',
+    resizeColumn: (c: string) => `Drag to resize ${c}`,
     cancel: 'Cancel',
     refresh: 'Refresh',
     needsRoot: 'This action needs root on the server.',
@@ -1900,6 +1901,9 @@ const en = {
     empty: 'No specific hosts found in ~/.ssh/config.',
     exists: 'already added',
     via: (jump: string) => `via ${jump}`,
+    knownHosts: 'known_hosts',
+    knownHostsLead:
+      'Hosts ssh has connected to (~/.ssh/known_hosts) come after them, with your user and no other settings. Hashed entries cannot be read and are left out.',
     proxy: 'proxy command',
     selectAll: 'Select all',
     submit: (n: number) => (n > 0 ? `Import ${n} ${n === 1 ? 'server' : 'servers'}` : 'Import'),
@@ -1986,6 +1990,17 @@ const en = {
       sshArgs: (names: string) => `ssh options not imported: ${names}`,
     },
   },
+  savedLogins: {
+    title: 'Saved logins',
+    none: 'No saved logins. Keep one from the server form.',
+    remove: 'Remove',
+    removeTitle: (name: string) => `Remove “${name}”?`,
+    removeBody:
+      'Only the saved login and its password or passphrase are removed. Servers that were filled from it keep their own copy.',
+    password: 'password',
+    agent: 'SSH agent',
+    secretSaved: 'secret saved',
+  },
   serverDialog: {
     addTitle: 'Add a server over SSH',
     editTitle: 'Edit server',
@@ -2007,6 +2022,14 @@ const en = {
     passphrase: 'Passphrase (if the key has one)',
     password: 'Password',
     secretSaved: 'Saved in the keychain. Leave empty to keep it.',
+    savedLogin: 'Saved login',
+    savedLoginNone: 'None',
+    savedLoginHint:
+      'Its user and key are filled in; its password or passphrase is copied to this server when you save.',
+    keepLogin: 'Keep this login for other servers',
+    loginName: 'Login name',
+    keepLoginHint:
+      'Its password or passphrase goes into the system keychain, never into a file. Pick it in this form for the next server.',
     secretHint: 'Kept in the system keychain, never written to a file.',
     tag: 'Tag',
     tagNone: 'None',
@@ -2763,6 +2786,9 @@ const en = {
       'Your name and picture stay on this computer and show in Settings and on the lock screen. Nothing is sent anywhere.',
     about: 'About Davish',
     license: 'Open source under the GPL-3.0 license.',
+    support: 'Support Davish',
+    supportHint: 'If Davish helps you, you can support it on GitHub Sponsors.',
+    supportButton: 'Sponsor…',
     lockMoved: isMac
       ? 'The app lock password and Touch ID are under Account.'
       : 'The app lock password is under Account.',
@@ -3650,6 +3676,34 @@ const en = {
     collections: (n: number) => `${n} ${n === 1 ? 'collection' : 'collections'}`,
     noDumpsMongo: 'No dumps in ~/db-backups yet: type the path of an .archive.gz file.',
     find: 'Find',
+    layout: {
+      filter: 'Filter tables',
+      pick: 'Choose a database on the left.',
+      more: 'More actions',
+      missing: 'Not installed',
+      root: 'Needs root',
+      failed: 'Could not read',
+    },
+    export: {
+      button: 'Export…',
+      title: (t: string) => `Export ${t}`,
+      format: 'Format',
+      formats: {
+        csv: { label: 'CSV', hint: 'A header row, for Excel, Numbers or Google Sheets.' },
+        json: { label: 'JSON', hint: 'An array of objects, one per row.' },
+        xml: { label: 'XML', hint: 'A <row> per row, a <column> per value.' },
+        sql: { label: 'SQL INSERT', hint: 'Statements that load the rows into the same engine.' },
+      },
+      note: 'Davish reads the whole table in the order shown (with the filter, for SQLite), read-only, 1,000 rows at a time, and saves it on this computer. It stops at 1,000,000 rows or 500 MB. Rows changed while it runs may be missed or repeated.',
+      private: 'The file holds the table’s data as it is, not encrypted.',
+      save: 'Export…',
+      saveTitle: 'Save the export',
+      running: (n: number) => `${n.toLocaleString()} rows written…`,
+      stop: 'Stop',
+      done: (n: number, path: string) => `Exported ${n.toLocaleString()} rows to ${path}.`,
+      capped: 'It stopped at the limit, so the file holds only the first rows.',
+      canceled: 'The export was stopped; no file was written.',
+    },
     mongo: {
       needsAuth:
         'This MongoDB has authentication on. Log in with a MongoDB user (not your SSH login) to see its databases.',
@@ -3699,6 +3753,22 @@ const en = {
       noSqlite3:
         'The server has no sqlite3, so SQLite files cannot be opened yet. Install it first:',
     },
+    plan: {
+      replaced: 'Replaced (dropped, then written again from the dump):',
+      clash:
+        'Already in the database: the restore stops at the first of these, after loading what comes before it in the dump:',
+      added: 'Added:',
+      kept: 'Not in the dump, kept as they are:',
+      none: 'The dump names no table of this database.',
+      unknown: (why: string) => `Davish could not tell which tables this restore changes: ${why}`,
+    },
+    tables: {
+      adminNote: (client: string) =>
+        `Davish reads these the way it lists the databases: as you, or with ${client} when only that gets in. Nothing is changed.`,
+      none: 'No tables.',
+      view: 'view',
+      rows: (n: number) => `about ${n.toLocaleString()} rows`,
+    },
     sqlite: {
       title: 'SQLite',
       add: 'Add file…',
@@ -3717,8 +3787,6 @@ const en = {
       noBackups: 'No backups in ~/db-backups yet. Back it up first.',
       toTerminal: 'Type into Terminal',
       remove: 'Remove from list',
-      view: 'View rows',
-      back: 'Back',
       prev: 'Previous 100 rows',
       next: 'Next 100 rows',
       range: (a: number, b: number, n: number) =>

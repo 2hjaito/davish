@@ -22,4 +22,5 @@ const (
 	UpdateProgress    = "update:progress"
 	OllamaPull        = "ollama:pull"
 	OllamaChat        = "ollama:chat"
+	DatabaseExport    = "database:export"
 )
