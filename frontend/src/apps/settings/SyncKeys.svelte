@@ -139,11 +139,11 @@
       >
         <label class="field">
           <span>{k.passphrase}</span>
-          <input type="password" autocomplete="new-password" bind:value={pass} />
+          <input class="input" type="password" autocomplete="new-password" bind:value={pass} />
         </label>
         <label class="field">
           <span>{k.repeat}</span>
-          <input type="password" autocomplete="new-password" bind:value={pass2} />
+          <input class="input" type="password" autocomplete="new-password" bind:value={pass2} />
         </label>
         <small>{k.passphraseHint}</small>
         <small class="warn">{k.warning}</small>
@@ -177,7 +177,7 @@
         <label class="field">
           <span>{k.recoveryKey}</span>
           <input
-            class="mono"
+            class="input mono"
             type="text"
             spellcheck="false"
             autocomplete="off"
@@ -186,21 +186,21 @@
         </label>
         <label class="field">
           <span>{k.newPassphrase}</span>
-          <input type="password" autocomplete="new-password" bind:value={pass} />
+          <input class="input" type="password" autocomplete="new-password" bind:value={pass} />
         </label>
         <label class="field">
           <span>{k.repeat}</span>
-          <input type="password" autocomplete="new-password" bind:value={pass2} />
+          <input class="input" type="password" autocomplete="new-password" bind:value={pass2} />
         </label>
       {:else}
         <label class="field">
           <span>{k.passphrase}</span>
-          <input type="password" autocomplete="current-password" bind:value={pass} />
+          <input class="input" type="password" autocomplete="current-password" bind:value={pass} />
         </label>
         <label class="field">
           <span>{k.secretKey}</span>
           <input
-            class="mono"
+            class="input mono"
             type="text"
             spellcheck="false"
             autocomplete="off"
@@ -239,12 +239,12 @@
       <small>{k.rekeyedIntro}</small>
       <label class="field">
         <span>{k.passphrase}</span>
-        <input type="password" autocomplete="current-password" bind:value={pass} />
+        <input class="input" type="password" autocomplete="current-password" bind:value={pass} />
       </label>
       <label class="field">
         <span>{k.secretKey}</span>
         <input
-          class="mono"
+          class="input mono"
           type="text"
           spellcheck="false"
           autocomplete="off"
@@ -274,21 +274,26 @@
         <small>{k.changeHint}</small>
         <label class="field">
           <span>{k.currentPassphrase}</span>
-          <input type="password" autocomplete="current-password" bind:value={current} />
+          <input
+            class="input"
+            type="password"
+            autocomplete="current-password"
+            bind:value={current}
+          />
         </label>
         <label class="field">
           <span>{k.newPassphrase}</span>
-          <input type="password" autocomplete="new-password" bind:value={pass} />
+          <input class="input" type="password" autocomplete="new-password" bind:value={pass} />
         </label>
         <label class="field">
           <span>{k.repeat}</span>
-          <input type="password" autocomplete="new-password" bind:value={pass2} />
+          <input class="input" type="password" autocomplete="new-password" bind:value={pass2} />
         </label>
         {#if needSecret}
           <label class="field">
             <span>{k.secretKey}</span>
             <input
-              class="mono"
+              class="input mono"
               type="text"
               spellcheck="false"
               autocomplete="off"
