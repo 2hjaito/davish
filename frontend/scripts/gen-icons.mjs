@@ -152,6 +152,7 @@ const TECH = {
   mariadb: ['SiMariadb', null],
   redis: ['SiRedis', '#FF4438'],
   mongodb: ['SiMongodb', '#47A248'],
+  sqlite: ['SiSqlite', '#0F80CC'],
   elasticsearch: ['SiElasticsearch', '#00BFB3'],
   meilisearch: ['SiMeilisearch', '#FF5CAA'],
   rabbitmq: ['SiRabbitmq', '#FF6600'],

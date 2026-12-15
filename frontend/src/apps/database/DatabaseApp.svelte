@@ -2,16 +2,33 @@
   import { untrack } from 'svelte'
 
   import { copyText } from '../../lib/api/clipboard'
-  import type { DBEngine, DBKind, DBLogin, Found, SQLiteInfo } from '../../lib/api/database'
+  import type {
+    DBEngine,
+    DBKind,
+    DBLogin,
+    DBTable,
+    ExportFormat,
+    Found,
+    RestorePlan,
+    SQLiteInfo,
+    SQLiteQuery,
+  } from '../../lib/api/database'
+  import { onDatabaseExport } from '../../lib/api/events'
+  import { hasRuntime } from '../../lib/api/runtime'
   import { toUserError } from '../../lib/api/errors'
   import { sudoPrompt, withSudo } from '../../lib/stores/sudoPrompt.svelte'
   import { formatBytes } from '../../lib/format'
-  import { t } from '../../lib/i18n'
+  import { lang, t } from '../../lib/i18n'
+  import { load, save } from '../../lib/stores/persist'
   import { servers } from '../../lib/stores/servers.svelte'
   import { sqliteFiles } from '../../lib/stores/sqliteFiles.svelte'
+  import type { Action } from '../../lib/ui/ActionMenu.svelte'
   import Dialog from '../../lib/ui/Dialog.svelte'
   import Empty from '../../lib/ui/Empty.svelte'
   import Icon from '../../lib/ui/Icon.svelte'
+  import { sidebarWidth, storedSidebar } from '../../lib/ui/split'
+  import { techIcons } from '../../lib/ui/techIcons'
+  import ActionMenu from '../../lib/ui/ActionMenu.svelte'
   import NotInstalled from '../../lib/ui/NotInstalled.svelte'
   import { getWindowContext } from '../../lib/wm/context'
   import { openFilesAt, openTerminalAt } from '../../lib/wm/intents.svelte'
@@ -173,9 +190,16 @@
     }
   }
 
+  // The tables the restore would replace, add and keep, read before it runs
+  // (INCIDENT-296); null while unknown.
+  let restorePlan = $state.raw<RestorePlan | null>(null)
+  let restorePlanError = $state('')
+
   async function planRestore() {
     const r = restoring
     if (!r) return
+    restorePlan = null
+    restorePlanError = ''
     try {
       const plan = async () =>
         void (restoreCmd = await backend.restoreCommand(
@@ -189,6 +213,19 @@
     } catch (e) {
       restoreCmd = ''
       error = toUserError(e).message
+      return
+    }
+    try {
+      const read = async () =>
+        void (restorePlan = await backend.restorePlan(
+          win.serverID,
+          r.kind,
+          r.name,
+          restoreFile.trim(),
+        ))
+      await asRoot(r.kind, read)
+    } catch (e) {
+      restorePlanError = toUserError(e).message
     }
   }
 
@@ -297,8 +334,6 @@
   const files = $derived(sqliteFiles.of(win.serverID))
   /** Each file's tables, or why it could not be read. */
   let infos = $state.raw<Record<string, SQLiteInfo | string>>({})
-  // The table being looked at, in place of the list.
-  let viewing = $state.raw<{ file: string; table: string; rows: number } | null>(null)
 
   async function loadSQLite(path: string) {
     try {
@@ -365,6 +400,287 @@
   const baseName = (p: string) => p.replace(/^.*\//, '')
   const dir = (p: string) => p.replace(/\/[^/]*$/, '') || '/'
 
+  // What the sidebar has selected (Finder layout): an engine, when it has
+  // no database to pick or needs a step first; a database; or an SQLite file.
+  // A table of the selected database opens in the content pane.
+  type Sel =
+    | { t: 'engine'; kind: DBKind }
+    | { t: 'db'; kind: DBKind; db: string }
+    | { t: 'sqlite'; path: string }
+  let sel = $state.raw<Sel | null>(null)
+  /** The open table: its name as the backend wants it, and rows for "of n". */
+  let picked = $state.raw<{ name: string; schema?: string; rows: number; view?: boolean } | null>(
+    null,
+  )
+  let filter = $state('')
+
+  // MySQL and PostgreSQL tables, read when a database is selected (M71).
+  let dbTables = $state.raw<Record<string, DBTable[] | string>>({})
+  const tablesKey = (kind: DBKind, db: string) => `${kind}/${db}`
+  const browsable = (kind: DBKind) => kind === 'mysql' || kind === 'postgres'
+
+  async function loadTables(kind: DBKind, db: string) {
+    const key = tablesKey(kind, db)
+    try {
+      dbTables = { ...dbTables, [key]: await backend.tables(win.serverID, kind, db) }
+    } catch (e) {
+      dbTables = { ...dbTables, [key]: toUserError(e).message }
+    }
+  }
+
+  // Whether the selected database shows its tables under it in the sidebar.
+  let expanded = $state(true)
+
+  const same = (a: Sel | null, b: Sel) =>
+    !!a &&
+    a.t === b.t &&
+    (a.t === 'sqlite'
+      ? b.t === 'sqlite' && a.path === b.path
+      : b.t !== 'sqlite' && a.kind === b.kind && (a.t !== 'db' || (b.t === 'db' && a.db === b.db)))
+
+  function choose(next: Sel) {
+    // A second click on what is selected: from a table back to the
+    // database, else fold or unfold its tables, as a Finder disclosure.
+    if (same(sel, next)) {
+      if (picked) picked = null
+      else expanded = !expanded
+      return
+    }
+    expanded = true
+    sel = next
+    picked = null
+    filter = ''
+    if (next.t === 'db' && browsable(next.kind)) {
+      // Read again on each pick, so a table made since shows up.
+      const rest = { ...dbTables }
+      delete rest[tablesKey(next.kind, next.db)]
+      dbTables = rest
+      void loadTables(next.kind, next.db)
+    }
+  }
+
+  // Each engine's logo, in its brand color, beside its databases and name.
+  // MariaDB's seal reads at 14px, where MySQL's mark is mostly its wordmark.
+  const logos = {
+    mysql: techIcons.mariadb,
+    postgres: techIcons.postgres,
+    mongo: techIcons.mongodb,
+  }
+  // The pack draws MariaDB in the text color; its own seal is copper, which
+  // reads on light and dark alike.
+  const tint = (def: { color?: string | null }) =>
+    def === techIcons.mariadb ? '#C0765A' : (def.color ?? 'var(--fg)')
+
+  // Engines with a database to pick come first, then SQLite files, then the
+  // engines that are missing or need a step first.
+  const ready = $derived(shown.filter((e) => engineOK(e) && e.dbs.length > 0))
+  const idle = $derived(shown.filter((e) => !(engineOK(e) && e.dbs.length > 0)))
+
+  const engineOK = (e: DBEngine) => e.installed && !e.needsRoot && !e.needsAuth && !e.error
+  /** The sidebar's one line for an engine with nothing to pick yet. */
+  const status = (e: DBEngine) =>
+    !e.installed
+      ? d.layout.missing
+      : e.needsRoot
+        ? d.layout.root
+        : e.needsAuth
+          ? d.mongo.login
+          : e.error
+            ? d.layout.failed
+            : d.none
+  const selEngine = $derived.by(() => {
+    const s = sel
+    return s && s.t !== 'sqlite' ? engines?.find((e) => e.kind === s.kind) : undefined
+  })
+  const selDB = $derived.by(() => {
+    const s = sel
+    return s?.t === 'db' ? selEngine?.dbs.find((x) => x.name === s.db) : undefined
+  })
+  const selInfo = $derived(sel?.t === 'sqlite' ? infos[sel.path] : undefined)
+  const selTables = $derived(sel?.t === 'db' ? dbTables[tablesKey(sel.kind, sel.db)] : undefined)
+
+  function stillThere(s: Sel, list: DBEngine[]): boolean {
+    if (s.t === 'sqlite') return files.includes(s.path)
+    const e = list.find((x) => x.kind === s.kind)
+    if (!e) return false
+    return s.t === 'engine' || e.dbs.some((x) => x.name === s.db)
+  }
+
+  // The first database, or the first engine, once the list is read; and back
+  // to that when the selection is gone after a refresh or a delete.
+  $effect(() => {
+    const list = shown
+    const s = untrack(() => sel)
+    if (s && stillThere(s, list)) return
+    const withDB = list.find((x) => engineOK(x) && x.dbs.length > 0)
+    const first = withDB?.dbs[0]
+    const next: Sel | null =
+      withDB && first
+        ? { t: 'db', kind: withDB.kind, db: first.name }
+        : files[0]
+          ? { t: 'sqlite', path: files[0] }
+          : list[0]
+            ? { t: 'engine', kind: list[0].kind }
+            : null
+    if (next) untrack(() => choose(next))
+  })
+
+  const shownName = (x: { name: string; schema?: string }) =>
+    x.schema && x.schema !== 'public' ? `${x.schema}.${x.name}` : x.name
+  const matches = (name: string) =>
+    !filter.trim() || name.toLowerCase().includes(filter.trim().toLowerCase())
+
+  function startCreate(kind: DBKind) {
+    creating = kind
+    dbName = ''
+    userName = ''
+    createSQL = ''
+    error = ''
+  }
+
+  // The ⋯ menu of the toolbar, for what is selected.
+  const moreActions = $derived.by((): (Action | null)[] => {
+    if (sel?.t === 'db') {
+      const kind = sel.kind
+      const db = sel.db
+      return [
+        { label: d.tunnel, run: () => void tunnel(kind) },
+        { label: d.create, run: () => startCreate(kind) },
+        null,
+        { label: d.drop, danger: true, run: () => void askDrop(kind, db) },
+      ]
+    }
+    if (sel?.t === 'sqlite') {
+      const path = sel.path
+      return [
+        { label: d.showInFiles, run: () => openFilesAt(win.serverID, dir(path)) },
+        null,
+        { label: d.sqlite.remove, run: () => sqliteFiles.remove(win.serverID, path) },
+      ]
+    }
+    return []
+  })
+
+  const title = $derived(
+    picked
+      ? shownName(picked)
+      : sel?.t === 'db'
+        ? sel.db
+        : sel?.t === 'sqlite'
+          ? baseName(sel.path)
+          : sel
+            ? d.engines[sel.kind]
+            : d.title,
+  )
+  const subtitle = $derived(
+    sel?.t === 'db'
+      ? picked
+        ? `${d.engines[sel.kind]} · ${sel.db}`
+        : d.engines[sel.kind]
+      : sel?.t === 'sqlite'
+        ? picked
+          ? `${d.sqlite.title} · ${baseName(sel.path)}`
+          : d.sqlite.title
+        : '',
+  )
+
+  // The sidebar's edge drags (150–420px, one width for the app, ← → when
+  // focused, double click resets), as in FilterShell.
+  const sideKey = 'sidebar:database'
+  let sideW = $state(storedSidebar(load<unknown>(sideKey, null)))
+  let shell = $state<HTMLDivElement>()
+  let nav = $state<HTMLElement>()
+  let resizing = $state(false)
+
+  function sideTo(x: number) {
+    const box = shell?.getBoundingClientRect()
+    if (!box) return
+    sideW = sidebarWidth(lang === 'ar' ? box.right - x : x - box.left) ?? sideW
+  }
+
+  function sideDown(e: PointerEvent) {
+    if (e.button !== 0) return
+    e.preventDefault()
+    ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+    resizing = true
+  }
+
+  function sideUp() {
+    if (!resizing) return
+    resizing = false
+    save(sideKey, sideW)
+  }
+
+  function sideKeyDown(e: KeyboardEvent) {
+    const step = e.key === 'ArrowLeft' ? -20 : e.key === 'ArrowRight' ? 20 : 0
+    const box = nav?.getBoundingClientRect()
+    if (!step || !box) return
+    e.preventDefault()
+    sideTo((lang === 'ar' ? box.left : box.right) + step)
+    save(sideKey, sideW)
+  }
+
+  // Export of the open table (CSV, JSON, XML, SQL), written by Go to a
+  // file on this computer; the table view tells the sort and filter.
+  const formats: ExportFormat[] = ['csv', 'json', 'xml', 'sql']
+  let tableQuery = $state.raw<SQLiteQuery>({})
+  let exportOpen = $state(false)
+  let exportFormat = $state<ExportFormat>('csv')
+  /** Rows written so far; null when no export runs. */
+  let exportRows = $state<number | null>(null)
+  let exportError = $state('')
+
+  function askExport() {
+    exportError = ''
+    exportOpen = true
+  }
+
+  async function runExport() {
+    const s = sel
+    const p = picked
+    if (!s || !p || s.t === 'engine' || exportRows !== null) return
+    const req =
+      s.t === 'sqlite'
+        ? {
+            kind: 'sqlite' as const,
+            db: s.path,
+            table: p.name,
+            format: exportFormat,
+            query: tableQuery,
+          }
+        : {
+            kind: s.kind,
+            db: s.db,
+            schema: p.schema ?? '',
+            table: p.name,
+            view: p.view,
+            format: exportFormat,
+            query: { sort: tableQuery.sort, desc: tableQuery.desc },
+          }
+    exportError = ''
+    exportRows = 0
+    const off = hasRuntime
+      ? onDatabaseExport((e) => {
+          if (e.serverID === win.serverID) exportRows = e.rows
+        })
+      : () => {}
+    try {
+      const r = await backend.export(win.serverID, req, d.export.saveTitle)
+      if (r.canceled) flash = d.export.canceled
+      else if (r.path)
+        flash = r.capped
+          ? `${d.export.done(r.rows, r.path)} ${d.export.capped}`
+          : d.export.done(r.rows, r.path)
+      // No path and not cancelled: the save dialog was closed; stay here.
+      if (r.canceled || r.path) exportOpen = false
+    } catch (e) {
+      exportError = toUserError(e).message
+    } finally {
+      off()
+      exportRows = null
+    }
+  }
+
   async function tunnel(kind: DBKind) {
     try {
       const tn = await backend.tunnel(win.serverID, ports[kind])
@@ -375,260 +691,465 @@
   }
 </script>
 
-<TitleBar>
-  <span class="title">{d.title}</span>
-  <button
-    class="tool find"
-    disabled={!connected || finding}
-    title={d.found.title}
-    onclick={() => void find()}
-  >
-    <Icon name="search" size={13} strokeWidth={2.2} />
-    {d.find}
-  </button>
-  <button
-    class="tool"
-    aria-label={d.refresh}
-    class:spin={loading}
-    disabled={!connected || loading}
-    onclick={() => void refresh()}
-  >
-    <Icon name="refresh" size={14} strokeWidth={2.2} />
-  </button>
-</TitleBar>
+{#snippet tableItems(list: { name: string; schema?: string; rows: number; view?: boolean }[])}
+  {#each list.filter((x) => matches(shownName(x))) as x (shownName(x))}
+    <button
+      class="item table"
+      class:active={picked !== null && shownName(picked) === shownName(x)}
+      title={shownName(x)}
+      onclick={() => (picked = { name: x.name, schema: x.schema, rows: x.rows, view: x.view })}
+    >
+      <Icon name={x.view ? 'grid' : 'viewTable'} size={14} />
+      <span class="label mono">{shownName(x)}</span>
+    </button>
+  {/each}
+{/snippet}
 
-{#if !connected}
-  <Empty icon="server" title={d.offline} />
-{:else if engines === null}
-  <Empty icon="disk" title={error || d.loading} />
-{:else if viewing}
-  <SQLiteTable
-    serverID={win.serverID}
-    file={viewing.file}
-    table={viewing.table}
-    total={viewing.rows}
-    onback={() => (viewing = null)}
-  />
-{:else}
-  <div class="db">
-    <div class="col">
-      {#if flash}
-        <p class="flash" role="status">
-          {flash}
-          {#if lastDump && flash.includes(lastDump)}
-            <button class="link" onclick={() => openFilesAt(win.serverID, dir(lastDump))}
-              >{d.showInFiles}</button
-            >
-          {/if}
-        </p>
+{#snippet chevron(on: boolean, can: boolean)}
+  <span class="chev" class:open={on && expanded} aria-hidden="true">
+    {#if can}<Icon name="chevronRight" size={10} strokeWidth={2.6} />{/if}
+  </span>
+{/snippet}
+
+{#snippet engineGroup(e: DBEngine)}
+  <span class="group">{d.engines[e.kind]}</span>
+  {#if !engineOK(e) || e.dbs.length === 0}
+    <button
+      class="item"
+      class:active={sel?.t === 'engine' && sel.kind === e.kind}
+      title={d.engines[e.kind]}
+      onclick={() => choose({ t: 'engine', kind: e.kind })}
+    >
+      {@render chevron(false, false)}
+      <Icon name={engineOK(e) ? 'disk' : 'warning'} size={15} />
+      <span class="label muted">{status(e)}</span>
+    </button>
+  {:else}
+    {#each e.dbs as db (db.name)}
+      {@const on = sel?.t === 'db' && sel.kind === e.kind && sel.db === db.name}
+      <button
+        class="item"
+        class:active={on && !picked}
+        title={db.name}
+        aria-expanded={browsable(e.kind) ? on && expanded : undefined}
+        onclick={() => choose({ t: 'db', kind: e.kind, db: db.name })}
+      >
+        {@render chevron(on, browsable(e.kind))}
+        <span class="logo" style:color={tint(logos[e.kind])}
+          ><Icon def={logos[e.kind]} size={14} /></span
+        >
+        <span class="label mono">{db.name}</span>
+        <span class="value">{formatBytes(db.size)}</span>
+      </button>
+      {#if on && expanded && Array.isArray(selTables)}
+        {@render tableItems(selTables)}
       {/if}
-      {#if error}<p class="error" role="alert">{error}</p>{/if}
+    {/each}
+  {/if}
+{/snippet}
 
+{#snippet sqliteGroup()}
+  <span class="group with-add">
+    {d.sqlite.title}
+    <button
+      class="add"
+      title={d.sqlite.add}
+      aria-label={d.sqlite.add}
+      onclick={() => {
+        addOpen = true
+        addPath = ''
+      }}
+    >
+      <Icon name="plus" size={12} strokeWidth={2.4} />
+    </button>
+  </span>
+  {#each files as path (path)}
+    {@const on = sel?.t === 'sqlite' && sel.path === path}
+    {@const info = infos[path]}
+    {@const readable = !!info && typeof info !== 'string'}
+    <button
+      class="item"
+      class:active={on && !picked}
+      title={path}
+      aria-expanded={readable ? on && expanded : undefined}
+      onclick={() => choose({ t: 'sqlite', path })}
+    >
+      {@render chevron(on, readable)}
+      {#if typeof info === 'string'}
+        <Icon name="warning" size={15} />
+      {:else}
+        <span class="logo" style:color={tint(techIcons.sqlite)}
+          ><Icon def={techIcons.sqlite} size={14} /></span
+        >
+      {/if}
+      <span class="label mono">{baseName(path)}</span>
+    </button>
+    {#if on && expanded && info && typeof info !== 'string'}
+      {@render tableItems(info.tables)}
+    {/if}
+  {/each}
+{/snippet}
+
+<div class="dbapp" class:blurred={!ctx.focused} class:resizing bind:this={shell}>
+  <nav
+    class="sidebar"
+    aria-label={d.title}
+    style:width={sideW === null ? undefined : `${sideW}px`}
+    bind:this={nav}
+  >
+    <TitleBar bare />
+    {#if connected && engines}
+      <label class="filter">
+        <Icon name="search" size={12} />
+        <input
+          bind:value={filter}
+          placeholder={d.layout.filter}
+          aria-label={d.layout.filter}
+          spellcheck="false"
+        />
+      </label>
+      <div class="items">
+        {#each ready as e (e.kind)}{@render engineGroup(e)}{/each}
+        {#if files.length > 0}{@render sqliteGroup()}{/if}
+        {#each idle as e (e.kind)}{@render engineGroup(e)}{/each}
+        {#if files.length === 0}{@render sqliteGroup()}{/if}
+      </div>
+    {/if}
+  </nav>
+  <!-- A focusable separator is a widget (ARIA); Svelte does not know it. -->
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
+  <div
+    class="resizer"
+    role="separator"
+    aria-orientation="vertical"
+    aria-label={t.common.resizeSidebar}
+    aria-valuenow={sideW ?? undefined}
+    title={t.common.resizeSidebar}
+    tabindex="0"
+    onpointerdown={sideDown}
+    onpointermove={(e) => resizing && sideTo(e.clientX)}
+    onpointerup={sideUp}
+    onpointercancel={sideUp}
+    ondblclick={() => {
+      sideW = null
+      save(sideKey, null)
+    }}
+    onkeydown={sideKeyDown}
+  ></div>
+
+  <div class="main">
+    <!-- Pointer handlers here only add window dragging, as on the title bar. -->
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div class="toolbar" onpointerdown={ctx.startDrag} ondblclick={ctx.toggleMaximize}>
+      <div class="heading">
+        {#if sel?.t === 'sqlite'}
+          <span class="logo big" style:color={tint(techIcons.sqlite)}
+            ><Icon def={techIcons.sqlite} size={16} /></span
+          >
+        {:else if sel}
+          <span class="logo big" style:color={tint(logos[sel.kind])}
+            ><Icon def={logos[sel.kind]} size={16} /></span
+          >
+        {/if}
+        <h2 class="name" class:mono={sel !== null && sel.t !== 'engine'} {title}>{title}</h2>
+        {#if subtitle}<span class="sub">{subtitle}</span>{/if}
+      </div>
+      <span class="spacer"></span>
+      {#if connected && sel?.t === 'db' && selDB}
+        {@const s = sel}
+        <div class="btn-group">
+          {#if picked}
+            <button class="btn-sm" onclick={askExport}>{d.export.button}</button>
+          {/if}
+          <button class="btn-sm" disabled={busy === s.db} onclick={() => void dump(s.kind, s.db)}
+            >{busy === s.db ? d.working : d.dump}</button
+          >
+          <button
+            class="btn-sm"
+            disabled={busy === s.db}
+            onclick={() => void askRestore(s.kind, s.db)}>{d.restore}</button
+          >
+          <ActionMenu small label={d.layout.more} actions={moreActions} />
+        </div>
+      {:else if connected && sel?.t === 'sqlite'}
+        {@const path = sel.path}
+        <div class="btn-group">
+          {#if picked}
+            <button class="btn-sm" onclick={askExport}>{d.export.button}</button>
+          {/if}
+          {#if selInfo && typeof selInfo !== 'string'}
+            {@const info = selInfo}
+            <button class="btn-sm" disabled={busy === path} onclick={() => void backupSQLite(path)}
+              >{busy === path ? d.working : d.sqlite.backup}</button
+            >
+            <button class="btn-sm" onclick={() => void askSQLiteRestore(info)}>{d.restore}</button>
+          {/if}
+          <ActionMenu small label={d.layout.more} actions={moreActions} />
+        </div>
+      {:else if connected && selEngine && engineOK(selEngine)}
+        {@const kind = selEngine.kind}
+        <div class="btn-group">
+          <button class="btn-sm" onclick={() => void tunnel(kind)}>{d.tunnel}</button>
+          <button class="btn-sm" onclick={() => startCreate(kind)}>{d.create}</button>
+        </div>
+      {/if}
+      <button
+        class="tool find"
+        disabled={!connected || finding}
+        title={d.found.title}
+        onclick={() => void find()}
+      >
+        <Icon name="search" size={13} strokeWidth={2.2} />
+        <span class="find-label">{d.find}</span>
+      </button>
+      <button
+        class="tool"
+        aria-label={d.refresh}
+        title={d.refresh}
+        class:spin={loading}
+        disabled={!connected || loading}
+        onclick={() => void refresh()}
+      >
+        <Icon name="refresh" size={14} strokeWidth={2.2} />
+      </button>
+    </div>
+
+    {#if flash || error}
+      <div class="strip">
+        {#if flash}
+          <p class="flash" role="status">
+            {flash}
+            {#if lastDump && flash.includes(lastDump)}
+              <button class="link" onclick={() => openFilesAt(win.serverID, dir(lastDump))}
+                >{d.showInFiles}</button
+              >
+            {/if}
+          </p>
+        {/if}
+        {#if error}<p class="error" role="alert">{error}</p>{/if}
+      </div>
+    {/if}
+
+    {#if !connected}
+      <Empty icon="server" title={d.offline} />
+    {:else if engines === null}
+      <Empty icon="disk" title={error || d.loading} />
+    {:else if picked && sel?.t === 'db'}
+      {@const s = sel}
+      {@const tb = picked}
+      <SQLiteTable
+        serverID={win.serverID}
+        file={s.db}
+        table={shownName(tb)}
+        total={Math.max(tb.rows, 0)}
+        filters={false}
+        onquery={(q) => (tableQuery = q)}
+        read={(at, q) => backend.rows(win.serverID, s.kind, s.db, tb.schema ?? '', tb.name, at, q)}
+      />
+    {:else if picked && sel?.t === 'sqlite'}
+      <SQLiteTable
+        serverID={win.serverID}
+        file={sel.path}
+        table={picked.name}
+        total={picked.rows}
+        onquery={(q) => (tableQuery = q)}
+      />
+    {:else if sel?.t === 'db' && selEngine}
+      {@const s = sel}
+      <div class="content">
+        {#if browsable(s.kind)}
+          <p class="muted note">
+            {d.tables.adminNote(s.kind === 'postgres' ? 'sudo -u postgres psql' : 'sudo mysql')}
+          </p>
+          {#if typeof selTables === 'string'}
+            <p class="error" role="alert">{selTables}</p>
+          {:else if !selTables}
+            <p class="muted">{d.loading}</p>
+          {:else if selTables.length === 0}
+            <p class="muted">{d.tables.none}</p>
+          {:else}
+            <table class="list">
+              <tbody>
+                {#each selTables as x (shownName(x))}
+                  <tr
+                    onclick={() =>
+                      (picked = { name: x.name, schema: x.schema, rows: x.rows, view: x.view })}
+                  >
+                    <td>
+                      <button
+                        class="link mono"
+                        onclick={(ev) => {
+                          ev.stopPropagation()
+                          picked = { name: x.name, schema: x.schema, rows: x.rows, view: x.view }
+                        }}>{shownName(x)}</button
+                      >
+                      {#if x.view}<span class="muted small">{d.tables.view}</span>{/if}
+                    </td>
+                    <td class="num muted">{x.rows < 0 ? '' : d.tables.rows(x.rows)}</td>
+                    <td class="num muted">{x.view ? '' : formatBytes(x.size)}</td>
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
+          {/if}
+        {:else}
+          {@const db = selDB}
+          {#if db}
+            <p class="muted">
+              {d.collections(db.collections ?? 0)} · {formatBytes(db.size)}
+            </p>
+          {/if}
+        {/if}
+        {#if selEngine.login}
+          <p class="muted small">
+            {d.mongo.loggedIn(selEngine.login)}
+            <button class="link" onclick={() => void forgetMongo()}>{d.mongo.forget}</button>
+          </p>
+        {/if}
+      </div>
+    {:else if sel?.t === 'sqlite'}
+      {@const info = selInfo}
+      <div class="content">
+        <p class="muted mono path">{sel.path}</p>
+        {#if typeof info === 'string'}
+          <p class="error">{info}</p>
+        {:else if !info}
+          <p class="muted">{d.loading}</p>
+        {:else}
+          <p class="muted">
+            {d.sqlite.tables(info.tables.length)} · {formatBytes(info.size)} · {info.journal}
+            {#if info.root}· {d.sqlite.rootOnly}{/if}
+          </p>
+          <table class="list">
+            <tbody>
+              {#each info.tables as tb (tb.name)}
+                <tr onclick={() => (picked = { name: tb.name, rows: tb.rows })}>
+                  <td>
+                    <button
+                      class="link mono"
+                      onclick={(ev) => {
+                        ev.stopPropagation()
+                        picked = { name: tb.name, rows: tb.rows }
+                      }}>{tb.name}</button
+                    >
+                  </td>
+                  <td class="num muted">{d.sqlite.rows(tb.rows)}</td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        {/if}
+      </div>
+    {:else if selEngine}
+      {@const e = selEngine}
+      <div class="content">
+        {#if !e.installed}
+          <p class="muted">{d.notInstalled}</p>
+          <NotInstalled
+            compact
+            serverID={win.serverID}
+            tool={e.kind === 'mysql' ? 'mariadb' : 'postgres'}
+            name={d.engines[e.kind]}
+            onretry={() => void refresh()}
+          />
+        {:else if e.needsRoot}
+          <p class="muted">{d.needsRoot}</p>
+          <div class="actions">
+            {#if e.askSudo}
+              <button type="button" class="btn btn-primary" onclick={() => void unlock(e.kind)}>
+                <Icon name="key" size={13} />
+                {t.sudo.journal}
+              </button>
+            {/if}
+            <button
+              type="button"
+              class="btn"
+              onclick={() => openTerminalAt(win.serverID, undefined, e.client)}
+            >
+              <Icon name="terminal" size={13} />
+              {d.openClient(e.client)}
+            </button>
+          </div>
+        {:else if e.needsAuth}
+          <p class="muted">{d.mongo.needsAuth}</p>
+          {#if e.error}<p class="error">{e.error}</p>{/if}
+          <div class="actions">
+            <button type="button" class="btn btn-primary" onclick={() => askMongo()}>
+              <Icon name="key" size={13} />
+              {d.mongo.login}
+            </button>
+          </div>
+        {:else if e.error}
+          <p class="error">{e.error}</p>
+        {:else}
+          <p class="muted">{d.none}</p>
+        {/if}
+      </div>
+    {:else}
+      <div class="content">
+        <Empty icon="disk" title={d.layout.pick} />
+        {#if files.length === 0}<p class="muted small center">{d.sqlite.none}</p>{/if}
+      </div>
+    {/if}
+
+    {#if connected && engines && !picked}
       <details class="how">
         <summary><Icon name="info" size={13} /> {d.how.title}</summary>
         <ul>
           {#each d.how.items as item (item)}<li>{item}</li>{/each}
         </ul>
       </details>
-
-      {#each shown as e (e.kind)}
-        <section class="card">
-          <div class="head">
-            <Icon name="disk" size={15} />
-            <h4>{d.engines[e.kind]}</h4>
-            {#if e.installed && !e.needsRoot && !e.needsAuth && !e.error}
-              <button type="button" class="btn" onclick={() => void tunnel(e.kind)}>
-                <Icon name="link" size={13} />
-                {d.tunnel}
-              </button>
-              <button
-                type="button"
-                class="btn btn-primary"
-                onclick={() => {
-                  creating = e.kind
-                  dbName = ''
-                  userName = ''
-                  createSQL = ''
-                  error = ''
-                }}
-              >
-                <Icon name="plus" size={13} />
-                {d.create}
-              </button>
-            {/if}
-          </div>
-          {#if !e.installed}
-            <p class="muted">{d.notInstalled}</p>
-            <NotInstalled
-              compact
-              serverID={win.serverID}
-              tool={e.kind === 'mysql' ? 'mariadb' : 'postgres'}
-              name={d.engines[e.kind]}
-              onretry={() => void refresh()}
-            />
-          {:else if e.needsRoot}
-            <p class="muted">{d.needsRoot}</p>
-            <div class="actions">
-              {#if e.askSudo}
-                <button type="button" class="btn btn-primary" onclick={() => void unlock(e.kind)}>
-                  <Icon name="key" size={13} />
-                  {t.sudo.journal}
-                </button>
-              {/if}
-              <button
-                type="button"
-                class="btn"
-                onclick={() => openTerminalAt(win.serverID, undefined, e.client)}
-              >
-                <Icon name="terminal" size={13} />
-                {d.openClient(e.client)}
-              </button>
-            </div>
-          {:else if e.needsAuth}
-            <p class="muted">{d.mongo.needsAuth}</p>
-            {#if e.error}<p class="error">{e.error}</p>{/if}
-            <div class="actions">
-              <button type="button" class="btn btn-primary" onclick={() => askMongo()}>
-                <Icon name="key" size={13} />
-                {d.mongo.login}
-              </button>
-            </div>
-          {:else if e.error}
-            <p class="error">{e.error}</p>
-          {:else if e.dbs.length === 0}
-            <p class="muted">{d.none}</p>
-          {:else}
-            <table>
-              <tbody>
-                {#each e.dbs as db (db.name)}
-                  <tr>
-                    <td class="mono">{db.name}</td>
-                    {#if e.kind === 'mongo'}
-                      <td class="num muted">{d.collections(db.collections ?? 0)}</td>
-                    {/if}
-                    <td class="num muted">{formatBytes(db.size)}</td>
-                    <td class="act">
-                      <button
-                        class="link"
-                        disabled={busy === db.name}
-                        onclick={() => void dump(e.kind, db.name)}
-                        >{busy === db.name ? d.working : d.dump}</button
-                      >
-                      <button
-                        class="link"
-                        disabled={busy === db.name}
-                        onclick={() => void askRestore(e.kind, db.name)}>{d.restore}</button
-                      >
-                      <button class="link danger" onclick={() => void askDrop(e.kind, db.name)}
-                        >{d.drop}</button
-                      >
-                    </td>
-                  </tr>
-                {/each}
-              </tbody>
-            </table>
-          {/if}
-          {#if e.login}
-            <p class="muted small">
-              {d.mongo.loggedIn(e.login)}
-              <button class="link" onclick={() => void forgetMongo()}>{d.mongo.forget}</button>
-            </p>
-          {/if}
-        </section>
-      {/each}
-
-      <section class="card">
-        <div class="head">
-          <Icon name="file" size={15} />
-          <h4>{d.sqlite.title}</h4>
-          <button
-            type="button"
-            class="btn"
-            onclick={() => {
-              addOpen = true
-              addPath = ''
-            }}
-          >
-            <Icon name="plus" size={13} />
-            {d.sqlite.add}
-          </button>
-        </div>
-        {#if files.length === 0}
-          <p class="muted">{d.sqlite.none}</p>
-        {:else}
-          <table>
-            <tbody>
-              {#each files as path (path)}
-                {@const info = infos[path]}
-                <tr>
-                  <td class="file">
-                    <span class="mono" title={path}>{baseName(path)}</span>
-                    <small class="mono">{dir(path)}</small>
-                    {#if typeof info === 'string'}
-                      <small class="error">{info}</small>
-                    {:else if info}
-                      <details class="tables">
-                        <summary>
-                          {d.sqlite.tables(info.tables.length)} · {formatBytes(info.size)} · {info.journal}
-                          {#if info.root}· {d.sqlite.rootOnly}{/if}
-                        </summary>
-                        <ul>
-                          {#each info.tables as tb (tb.name)}
-                            <li>
-                              <button
-                                class="link mono"
-                                title={d.sqlite.view}
-                                onclick={() =>
-                                  (viewing = { file: path, table: tb.name, rows: tb.rows })}
-                                >{tb.name}</button
-                              >
-                              <small>{d.sqlite.rows(tb.rows)}</small>
-                            </li>
-                          {/each}
-                        </ul>
-                      </details>
-                    {:else}
-                      <small>{d.loading}</small>
-                    {/if}
-                  </td>
-                  <td class="act">
-                    {#if info && typeof info !== 'string'}
-                      <button
-                        class="link"
-                        disabled={busy === path}
-                        onclick={() => void backupSQLite(path)}
-                        >{busy === path ? d.working : d.sqlite.backup}</button
-                      >
-                      <button class="link" onclick={() => void askSQLiteRestore(info)}
-                        >{d.restore}</button
-                      >
-                    {/if}
-                    <button
-                      class="link"
-                      title={d.showInFiles}
-                      aria-label={d.showInFiles}
-                      onclick={() => openFilesAt(win.serverID, dir(path))}
-                    >
-                      <Icon name="folder" size={13} />
-                    </button>
-                    <button
-                      class="link"
-                      title={d.sqlite.remove}
-                      aria-label={d.sqlite.remove}
-                      onclick={() => sqliteFiles.remove(win.serverID, path)}
-                    >
-                      <Icon name="close" size={13} />
-                    </button>
-                  </td>
-                </tr>
-              {/each}
-            </tbody>
-          </table>
-        {/if}
-      </section>
-    </div>
+    {/if}
   </div>
-{/if}
+</div>
+
+<Dialog
+  open={exportOpen}
+  title={picked ? d.export.title(shownName(picked)) : ''}
+  width={480}
+  onclose={() => {
+    if (exportRows === null) exportOpen = false
+  }}
+>
+  <div class="formats" role="radiogroup" aria-label={d.export.format}>
+    {#each formats as f (f)}
+      <label class="fmt" class:on={exportFormat === f}>
+        <input
+          type="radio"
+          name="export-format"
+          value={f}
+          bind:group={exportFormat}
+          disabled={exportRows !== null}
+        />
+        <span>
+          <strong>{d.export.formats[f].label}</strong>
+          <small>{d.export.formats[f].hint}</small>
+        </span>
+      </label>
+    {/each}
+  </div>
+  <p class="muted small">{d.export.note}</p>
+  <p class="note-lock"><Icon name="lock" size={13} /> {d.export.private}</p>
+  {#if exportRows !== null}
+    <p class="small" role="status">{d.export.running(exportRows)}</p>
+  {/if}
+  {#if exportError}<p class="error" role="alert">{exportError}</p>{/if}
+  {#snippet footer()}
+    <span class="spacer"></span>
+    {#if exportRows !== null}
+      <button type="button" class="btn" onclick={() => void backend.exportCancel()}
+        >{d.export.stop}</button
+      >
+    {:else}
+      <button type="button" class="btn" onclick={() => (exportOpen = false)}
+        >{t.common.cancel}</button
+      >
+      <button type="button" class="btn btn-primary" onclick={() => void runExport()}
+        >{d.export.save}</button
+      >
+    {/if}
+  {/snippet}
+</Dialog>
 
 <Dialog open={mongoOpen} title={d.mongo.title} width={500} onclose={closeMongo}>
   <div class="tabs" role="tablist">
@@ -685,7 +1206,7 @@
       <input class="input" bind:value={mAuth} spellcheck="false" />
     </label>
   {/if}
-  <p class="note"><Icon name="lock" size={13} /> {d.mongo.keep}</p>
+  <p class="note-lock"><Icon name="lock" size={13} /> {d.mongo.keep}</p>
   <details class="how">
     <summary>{d.how.title}</summary>
     <ul>
@@ -963,6 +1484,29 @@
         {restoring.kind === 'mongo' ? d.restoreBodyMongo : d.restoreBody}
       </p>
       <pre class="code">{restoreCmd}</pre>
+      {#if restorePlan}
+        {@const p = restorePlan}
+        <div class="plan">
+          {#if p.replaced.length}<p>
+              <strong>{d.plan.replaced}</strong>
+              {p.replaced.join(', ')}
+            </p>{/if}
+          {#if p.clash.length}<p class="warn-text">
+              <strong>{d.plan.clash}</strong>
+              {p.clash.join(', ')}
+            </p>{/if}
+          {#if p.added.length}<p><strong>{d.plan.added}</strong> {p.added.join(', ')}</p>{/if}
+          {#if p.kept.length}<p class="muted">
+              <strong>{d.plan.kept}</strong>
+              {p.kept.join(', ')}
+            </p>{/if}
+          {#if !p.replaced.length && !p.clash.length && !p.added.length}<p class="muted">
+              {d.plan.none}
+            </p>{/if}
+        </div>
+      {:else if restorePlanError}
+        <p class="warn-text">{d.plan.unknown(restorePlanError)}</p>
+      {/if}
       <label class="field">
         <span>{d.typeName(restoring.name)}</span>
         <input class="input" bind:value={restoreTyped} spellcheck="false" />
@@ -1010,18 +1554,281 @@
 </Dialog>
 
 <style>
-  .title {
+  /* Finder layout, as Monitor and Files: a translucent sidebar of engines,
+     databases and the selected database's tables beside an almost opaque
+     pane, with the traffic lights in the sidebar. */
+  .dbapp {
     flex: 1;
-    text-align: center;
+    min-height: 0;
+    display: flex;
+  }
+
+  .sidebar {
+    width: var(--sidebar-w);
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .filter {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 2px 10px 6px;
+    padding: 4px 8px;
+    border-radius: var(--control-radius);
+    background: var(--fill-soft);
+    color: var(--fg-muted);
+  }
+
+  .filter input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    padding: 0;
+    background: none;
+    outline: none;
+    font-size: var(--text-sm);
+    color: var(--fg);
+  }
+
+  .items {
+    flex: 1;
+    min-height: 0;
+    padding: 0 10px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    overflow-y: auto;
+  }
+
+  .group {
+    display: flex;
+    align-items: center;
+    font-size: var(--text-xs);
     font-weight: 600;
+    color: var(--fg-subtle);
+    padding: 6px 8px 4px;
+    white-space: nowrap;
+  }
+
+  .group:not(:first-child) {
+    padding-top: 14px;
+  }
+
+  .group .add {
+    margin-left: auto;
+    display: flex;
+    padding: 2px;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--fg-subtle);
+  }
+
+  .group .add:hover {
+    background: var(--row-hover);
+    color: var(--accent);
+  }
+
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    text-align: left;
+    border: 0;
+    background: none;
+    padding: 5px 8px;
+    border-radius: var(--control-radius);
+    transition: background var(--dur-fast) var(--ease-out);
+  }
+
+  .item :global(svg) {
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .chev {
+    display: flex;
+    flex-shrink: 0;
+    width: 10px;
+    margin-inline-end: -4px;
+    color: var(--fg-subtle);
+    transition: rotate var(--dur-fast) var(--ease-out);
+  }
+
+  .item .chev :global(svg) {
+    color: inherit;
+  }
+
+  .chev.open {
+    rotate: 90deg;
+  }
+
+  :global([dir='rtl']) .chev:not(.open) {
+    rotate: 180deg;
+  }
+
+  .item.table {
+    padding-inline-start: 34px;
+    font-size: var(--text-sm);
+  }
+
+  .item.table :global(svg) {
+    color: var(--fg-muted);
+  }
+
+  .item:hover:not(.active) {
+    background: var(--row-hover);
+  }
+
+  .item.active {
+    background: var(--sidebar-active);
+  }
+
+  .label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .value {
+    font-size: var(--text-xs);
+    color: var(--fg-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* A wide grab area over the sidebar's border, lit while hovered or held. */
+  .resizer {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    width: 0;
+    outline: none;
+  }
+
+  .resizer::before {
+    content: '';
+    position: absolute;
+    inset: 0 -4px;
+    cursor: col-resize;
+  }
+
+  .resizer::after {
+    content: '';
+    position: absolute;
+    inset: 0 -1px;
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity var(--dur-fast) var(--ease-out);
+  }
+
+  .resizer:hover::after,
+  .resizer:focus-visible::after {
+    opacity: 0.4;
+  }
+
+  .dbapp.resizing > .resizer::after {
+    opacity: 0.65;
+  }
+
+  .dbapp.resizing {
+    cursor: col-resize;
+  }
+
+  .main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--content-bg);
+    border-left: 1px solid var(--divider-soft);
+  }
+
+  .toolbar {
+    height: var(--window-titlebar-h);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 10px 0 16px;
+    border-bottom: 1px solid var(--divider-soft);
+  }
+
+  /* When room runs out the subtitle gives way first, then the name; the
+     buttons never wrap. */
+  .heading {
+    flex: 0 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Brand logos keep their own color, unlike the sidebar's accent icons. */
+  .logo {
+    display: flex;
+    flex-shrink: 0;
+    width: 15px;
+    justify-content: center;
+  }
+
+  .logo.big {
+    width: auto;
+  }
+
+  .item .logo :global(svg) {
+    color: inherit;
+  }
+
+  .name {
+    flex: 0 1 auto;
+    min-width: 6ch;
+    margin: 0;
+    font-size: var(--text-lg);
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sub {
+    flex: 0 100 auto;
+    min-width: 0;
+    font-size: var(--text-xs);
+    color: var(--fg-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .toolbar .btn-group {
+    flex-shrink: 0;
+  }
+
+  .toolbar :global(.btn-sm) {
+    white-space: nowrap;
   }
 
   .tool {
+    flex-shrink: 0;
     border: 0;
     background: none;
     padding: 3px;
     display: flex;
     color: var(--fg-muted);
+  }
+
+  .tool.find {
+    gap: 4px;
+    align-items: center;
+    font-size: var(--text-sm);
+    padding: 3px 6px;
   }
 
   .tool.spin :global(svg) {
@@ -1034,13 +1841,66 @@
     }
   }
 
-  .db {
+  .strip {
+    padding: 8px 16px 0;
+  }
+
+  .content {
     flex: 1;
     min-height: 0;
-    padding: 12px 16px;
+    padding: 10px 16px 16px;
     overflow: auto;
-    box-sizing: border-box;
-    background: var(--content-bg);
+  }
+
+  .note {
+    margin-top: 0;
+    font-size: var(--text-sm);
+  }
+
+  .path {
+    margin-top: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .center {
+    text-align: center;
+  }
+
+  /* "Danh sách và bảng" in DESIGN.md: rows about 30px, striped, hover tint. */
+  .list {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .list td {
+    height: 30px;
+    padding: 0 10px;
+  }
+
+  .list tr {
+    cursor: default;
+  }
+
+  .list tr:nth-child(even) td {
+    background: var(--row-stripe);
+  }
+
+  .list tr:hover td {
+    background: var(--row-hover);
+  }
+
+  .list td:first-child {
+    border-radius: 7px 0 0 7px;
+  }
+
+  .list td:last-child {
+    border-radius: 0 7px 7px 0;
+  }
+
+  .num {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
   }
 
   .link {
@@ -1051,49 +1911,9 @@
     font-size: var(--text-sm);
   }
 
-  .link:disabled {
-    opacity: 0.5;
-  }
-
-  .link.danger {
-    color: var(--danger);
-  }
-
-  .col {
-    max-width: 820px;
-    margin: 0 auto;
-  }
-
-  .head {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    min-height: 28px;
-  }
-
-  .head > :global(svg) {
-    flex-shrink: 0;
-    color: var(--accent);
-  }
-
-  h4 {
-    margin: 0;
-    font-size: var(--text-md);
-    font-weight: 600;
-  }
-
-  .card {
-    margin-top: 12px;
-    padding: 12px 14px;
-    border: 1px solid var(--divider-soft);
-    border-radius: var(--card-radius);
-    background: var(--card-bg);
-  }
-
-  .card > :last-child,
-  .card table tr:last-child td {
-    margin-bottom: 0;
-    border-bottom: 0;
+  .list .link {
+    padding: 0;
+    font-size: inherit;
   }
 
   .actions {
@@ -1107,33 +1927,18 @@
     margin: 4px 0 8px;
   }
 
-  .head h4 {
-    flex: 1;
-  }
-
   .spacer {
     flex: 1;
   }
 
-  table {
-    width: 100%;
-    margin-top: 8px;
-    border-collapse: collapse;
-  }
-
-  td {
-    padding: 6px 4px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .num,
-  .act {
-    text-align: right;
-    white-space: nowrap;
-  }
-
   .mono {
     font-family: var(--font-mono);
+  }
+
+  .path,
+  .list .mono,
+  .code,
+  dd.mono {
     -webkit-user-select: text;
     user-select: text;
   }
@@ -1150,13 +1955,13 @@
   }
 
   .flash {
+    margin: 0;
     padding: 6px 10px;
     border-radius: var(--control-radius);
     background: var(--fill-soft);
   }
 
-  .error,
-  .danger {
+  .error {
     color: var(--danger);
   }
 
@@ -1187,8 +1992,6 @@
     font-family: var(--font-mono);
     font-size: var(--text-sm);
     white-space: pre-wrap;
-    -webkit-user-select: text;
-    user-select: text;
   }
 
   dl {
@@ -1206,17 +2009,13 @@
     margin: 0;
   }
 
-  .tool.find {
-    gap: 4px;
-    align-items: center;
-    font-size: var(--text-sm);
-    padding: 3px 6px;
-  }
-
   .how {
-    margin-top: 10px;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 8px 16px 12px;
     font-size: var(--text-sm);
     color: var(--fg-muted);
+    border-top: 1px solid var(--divider-soft);
   }
 
   .how summary {
@@ -1239,35 +2038,6 @@
 
   .small {
     font-size: var(--text-sm);
-  }
-
-  .file {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-  }
-
-  .file small.mono {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .tables summary {
-    cursor: default;
-    color: var(--fg-muted);
-    font-size: var(--text-sm);
-  }
-
-  .tables ul {
-    margin: 4px 0 2px;
-    padding-left: 16px;
-    font-size: var(--text-sm);
-  }
-
-  .act {
-    vertical-align: top;
   }
 
   .tabs {
@@ -1298,7 +2068,7 @@
     flex: 0 0 90px;
   }
 
-  .note {
+  .note-lock {
     display: flex;
     gap: 6px;
     font-size: var(--text-sm);
@@ -1334,5 +2104,93 @@
     flex-direction: column;
     gap: 2px;
     overflow-wrap: anywhere;
+  }
+
+  .formats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .fmt {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    padding: 8px 10px;
+    border: 1px solid var(--divider);
+    border-radius: var(--control-radius);
+    cursor: default;
+  }
+
+  .fmt.on {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .fmt span {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .fmt input {
+    margin-top: 2px;
+  }
+
+  .plan {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 8px 0;
+    font-size: var(--text-sm);
+  }
+
+  .plan p {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .warn-text {
+    color: var(--warn);
+    font-size: var(--text-sm);
+  }
+
+  @container window (max-width: 900px) {
+    .sub,
+    .find-label {
+      display: none;
+    }
+  }
+
+  /* Narrow window: the sidebar becomes a rail of icons; tables stay in the pane. */
+  @container window (max-width: 560px) {
+    .sidebar {
+      width: var(--sidebar-rail-w) !important;
+    }
+
+    .resizer {
+      display: none;
+    }
+
+    .filter,
+    .group,
+    .label,
+    .value,
+    .item.table {
+      display: none;
+    }
+
+    .item {
+      justify-content: center;
+    }
+
+    .toolbar {
+      padding-left: 12px;
+    }
+
+    .tool.find {
+      display: none;
+    }
   }
 </style>
