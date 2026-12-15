@@ -1,6 +1,11 @@
 package app
 
-import "davish/internal/database"
+import (
+	"github.com/wailsapp/wails/v2/pkg/runtime"
+
+	"davish/internal/database"
+	"davish/internal/events"
+)
 
 // DatabaseList returns the MariaDB/MySQL, PostgreSQL and MongoDB databases.
 func (a *App) DatabaseList(serverID string) ([]database.Engine, error) {
@@ -124,4 +129,86 @@ func (a *App) DatabaseSQLiteRows(serverID, file, table string, offset int, q dat
 		return database.SQLiteRows{}, err
 	}
 	return a.databases.RowsSQLite(a.ctx, serverID, file, table, offset, q)
+}
+
+// DatabaseTables lists the tables and views of a MySQL or PostgreSQL
+// database, read-only (M71).
+func (a *App) DatabaseTables(serverID, kind, db string) ([]database.Table, error) {
+	if err := a.lock.Check(); err != nil {
+		return nil, err
+	}
+	return a.databases.Tables(a.ctx, serverID, kind, db)
+}
+
+// DatabaseRows reads one page of a MySQL or PostgreSQL table, read-only.
+// schema is PostgreSQL's; "" for MySQL.
+func (a *App) DatabaseRows(serverID, kind, db, schema, table string, offset int, q database.SQLiteQuery) (database.SQLiteRows, error) {
+	if err := a.lock.Check(); err != nil {
+		return database.SQLiteRows{}, err
+	}
+	return a.databases.Rows(a.ctx, serverID, kind, db, schema, table, offset, q)
+}
+
+// DatabaseRestorePlan says what restoring file into db would do to its
+// tables, before anything runs: replaced, stopping the restore, added, kept.
+func (a *App) DatabaseRestorePlan(serverID, kind, db, file string) (database.RestorePlan, error) {
+	if err := a.lock.Check(); err != nil {
+		return database.RestorePlan{}, err
+	}
+	return a.databases.PlanRestore(a.ctx, serverID, kind, db, file)
+}
+
+// DatabaseExport asks where to save a table, then writes it there in full
+// as CSV, JSON, XML or SQL INSERT statements, reading it read-only. Progress
+// arrives as database:export events; an empty Path means the dialog was
+// cancelled.
+func (a *App) DatabaseExport(serverID string, r database.ExportRequest, title string) (database.ExportResult, error) {
+	if err := a.lock.Check(); err != nil {
+		return database.ExportResult{}, err
+	}
+	path, err := runtime.SaveFileDialog(a.ctx, runtime.SaveDialogOptions{
+		Title:           title,
+		DefaultFilename: database.ExportFilename(r.Table, r.Format),
+	})
+	if err != nil || path == "" {
+		return database.ExportResult{}, err
+	}
+	progress := func(rows int64) {
+		emitter{a}.Emit(events.DatabaseExport, map[string]any{"serverID": serverID, "rows": rows})
+	}
+	return a.databases.Export(a.ctx, serverID, r, path, progress)
+}
+
+// DatabaseExportServer writes a table, as DatabaseExport does, to the new
+// file path on the server itself; it never replaces a file already there.
+func (a *App) DatabaseExportServer(serverID string, r database.ExportRequest, path string) (database.ExportResult, error) {
+	if err := a.lock.Check(); err != nil {
+		return database.ExportResult{}, err
+	}
+	progress := func(rows int64) {
+		emitter{a}.Emit(events.DatabaseExport, map[string]any{"serverID": serverID, "rows": rows})
+	}
+	return a.databases.ExportToServer(a.ctx, serverID, r, path, progress)
+}
+
+// DatabaseExportPreview reads the start of a file an export wrote, to show
+// it read-only.
+func (a *App) DatabaseExportPreview(path string) (database.ExportPreview, error) {
+	if err := a.lock.Check(); err != nil {
+		return database.ExportPreview{}, err
+	}
+	return a.databases.PreviewExport(path)
+}
+
+// DatabaseExportReveal shows a file an export wrote in the file manager.
+func (a *App) DatabaseExportReveal(path string) error {
+	if err := a.lock.Check(); err != nil {
+		return err
+	}
+	return a.databases.RevealExport(a.ctx, path)
+}
+
+// DatabaseExportCancel stops the export in progress.
+func (a *App) DatabaseExportCancel() {
+	a.databases.CancelExport()
 }

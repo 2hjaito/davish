@@ -201,10 +201,12 @@
     display: flex;
     align-items: flex-end;
     gap: 6px;
+    min-width: 0;
     margin-top: 2px;
   }
 
   .more {
+    flex: none;
     color: var(--fg-on-dark-muted);
     font-size: var(--text-xs);
   }

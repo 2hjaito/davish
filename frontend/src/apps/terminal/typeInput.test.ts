@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { isTypable, mayType } from './typeInput'
+import { isTypable, mayType, multiline } from './typeInput'
 
 describe('isTypable', () => {
   it('accepts an ordinary command, spaces, quotes and Unicode', () => {
@@ -38,5 +38,14 @@ describe('mayType', () => {
 
   it('types a line Davish built when it has none', () => {
     expect(mayType('sudo -e /etc/hosts')).toBe(true)
+  })
+})
+
+describe('multiline', () => {
+  it('finds a line break of either kind, and nothing else', () => {
+    expect(multiline('uptime')).toBe(false)
+    expect(multiline('ls\nrm -rf x')).toBe(true)
+    expect(multiline('ls\r')).toBe(true)
+    expect(multiline('echo "a\\nb"')).toBe(false)
   })
 })

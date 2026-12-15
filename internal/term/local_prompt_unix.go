@@ -12,6 +12,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"davish/internal/profile"
 )
 
 //go:embed prompt.zsh
@@ -101,7 +103,7 @@ func promptDir() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(cache, "davish", "shell"), nil
+	return filepath.Join(cache, profile.Suffix("davish"), "shell"), nil
 }
 
 // writeFiles writes each file under dir, readable by the user only. They are

@@ -67,6 +67,26 @@
     (runner?.sudo ?? false) || plan.custom.some((c) => /(^|[\s;&|(])sudo\s/.test(c)),
   )
 
+  // Deploy on push (ADR 0012): the same steps, run by GitHub Actions. The
+  // dialog loads on first use.
+  let actions = $state.raw<{
+    branch: string
+    view: typeof import('./ActionsDialog.svelte').default
+  } | null>(null)
+
+  async function openActions() {
+    error = ''
+    try {
+      const [st, m] = await Promise.all([
+        backend.status(serverID, dir),
+        import('./ActionsDialog.svelte'),
+      ])
+      actions = { branch: st.branch, view: m.default }
+    } catch (e) {
+      error = toUserError(e).message
+    }
+  }
+
   function toggleBuild(on: boolean) {
     const first = info?.builds[0]
     plan.build = on && first ? first.name : ''
@@ -243,6 +263,13 @@
     {#if error && !info}
       <button type="button" class="btn" onclick={() => void look()}>{g.retry}</button>
     {/if}
+    <button
+      type="button"
+      class="btn"
+      disabled={!info || steps.length === 0}
+      title={t.git.actions.openHint}
+      onclick={() => void openActions()}>{t.git.actions.open}</button
+    >
     <span class="spacer"></span>
     <button type="button" class="btn" onclick={onclose}>{t.common.cancel}</button>
     <button
@@ -257,6 +284,17 @@
     </button>
   {/snippet}
 </Dialog>
+
+{#if actions}
+  {@const View = actions.view}
+  <View
+    {serverID}
+    {dir}
+    branch={actions.branch}
+    steps={steps.map((s) => ({ label: s.label, command: s.command }))}
+    onclose={() => (actions = null)}
+  />
+{/if}
 
 <style>
   p {

@@ -25,6 +25,15 @@ make test-integration
 
 Never point tests or scripts at a real server; use the test sshd in `test/sshd/`.
 
+To run a second, separate copy of Davish on the same computer, for example to try sync between two "computers", set `DAVISH_PROFILE` to a short name (lowercase letters, digits, dashes). That copy keeps its own config folder, logs and keychain entries, and its window title shows the name. Build once with `wails build`, then start it beside the one `wails dev` runs:
+
+```bash
+DAVISH_PROFILE=b ./build/bin/Davish.app/Contents/MacOS/Davish   # macOS
+DAVISH_PROFILE=b ./build/bin/Davish                             # Linux
+```
+
+On Windows, set the variable and run `build\bin\Davish.exe`.
+
 Commits follow Conventional Commits (`feat(git): add the Git app`), in English. Text shown in the UI goes in every language file in `frontend/src/lib/i18n/`.
 
 CI also checks the size of the built JS. Run `npm run build && npm run budget` in `frontend/` with Node 26 before you push, and do not raise the limits in `bundle-budget.mjs` yourself: if you need the room, put the measured numbers in the pull request and the maintainer decides.

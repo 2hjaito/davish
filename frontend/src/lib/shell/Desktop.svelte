@@ -81,6 +81,7 @@
     const root = document.documentElement.style
     root.setProperty('--dock-clear-top', `${pos === 'top' ? top : 0}px`)
     root.setProperty('--dock-clear-right', `${pos === 'right' ? side : 0}px`)
+    wm.screen = full
     wm.area = {
       x: pos === 'left' ? side : 0,
       y: full.y + top,
@@ -166,6 +167,16 @@
       else notifications.dismiss(transferNoticeId(j))
     }
     return transfers.init(notify, notify)
+  })
+
+  // Sync starts after the unlock, never at start: an unfinished davish.app
+  // link says so, then the engine runs if this computer can sync. It loads
+  // apart from the first bundle.
+  let linkChecked = false
+  $effect(() => {
+    if (linkChecked || isDemo || appLock.state.locked) return
+    linkChecked = true
+    setTimeout(() => void import('./linkResume').then((m) => m.startSync()), 2000)
   })
 
   $effect(() => audit.init())

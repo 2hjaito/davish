@@ -43,6 +43,7 @@ import (
 	"davish/internal/sudo"
 	"davish/internal/svc"
 	davsync "davish/internal/sync"
+	"davish/internal/sync/engine"
 	"davish/internal/sysmon"
 	"davish/internal/term"
 	"davish/internal/transfer"
@@ -63,38 +64,44 @@ type App struct {
 	keybindings *keybindings.Store
 	secrets     *store.Secrets
 	conns       *conn.Manager
-	terms       *term.Service
-	sysmon      *sysmon.Service
-	files       *fs.Service
-	media       *media.Server
-	transfers   *transfer.Service
-	audit       *audit.Log
-	shortcuts   *shortcut.Service
-	services    *svc.Service
-	sudo        *sudo.Keeper
-	docker      *docker.Service
-	logs        *logs.Service
-	logSearch   *logs.Searcher
-	cron        *cron.Service
-	nginx       *nginx.Service
-	lock        *lock.Service
-	keys        *sshkeys.Service
-	packages    *packages.Service
-	fleet       *fleet.Service
-	git         *git.Service
-	databases   *database.Service
-	ollama      *ollama.Service
-	ports       *ports.Lister
-	tunnels     *ports.Tunnels
-	browser     *ports.Browser
-	disk        *disk.Service
-	security    *security.Service
-	updates     *update.Service
-	diag        *diag.Service
+	// hostKeys are the keys Davish pinned, read for the Actions known_hosts.
+	hostKeys  *conn.HostKeys
+	terms     *term.Service
+	sysmon    *sysmon.Service
+	files     *fs.Service
+	media     *media.Server
+	transfers *transfer.Service
+	audit     *audit.Log
+	shortcuts *shortcut.Service
+	services  *svc.Service
+	sudo      *sudo.Keeper
+	docker    *docker.Service
+	logs      *logs.Service
+	logSearch *logs.Searcher
+	cron      *cron.Service
+	nginx     *nginx.Service
+	lock      *lock.Service
+	keys      *sshkeys.Service
+	packages  *packages.Service
+	fleet     *fleet.Service
+	git       *git.Service
+	databases *database.Service
+	ollama    *ollama.Service
+	ports     *ports.Lister
+	tunnels   *ports.Tunnels
+	browser   *ports.Browser
+	disk      *disk.Service
+	security  *security.Service
+	updates   *update.Service
+	diag      *diag.Service
 	// sync is the davish.app sign-in; idle unless sync is turned on.
 	sync *davsync.Auth
 	// syncKeys turns sync on and unlocks it on this computer.
 	syncKeys *davsync.Keys
+	// syncLink links this computer with the account the first time.
+	syncLink *davsync.Linking
+	// syncer runs the background engine once this computer can sync.
+	syncer *davsync.Syncer
 	// logFile is the app log, nil when it could not be opened.
 	logFile *applog.Writer
 	log     *slog.Logger
@@ -119,7 +126,13 @@ func lockOptions(st *store.Store, secrets *store.Secrets, o lock.Options) lock.O
 		for i, s := range servers {
 			ids[i] = s.ID
 		}
-		return ids, nil
+		// The saved credentials' secrets are sealed like the servers'
+		// (ADR 0045).
+		creds, err := st.CredentialSecretIDs(context.Background())
+		if err != nil {
+			return nil, err
+		}
+		return append(ids, creds...), nil
 	}
 	return o
 }
@@ -156,6 +169,7 @@ func New(version string) (*App, error) {
 	}
 	hostKeys := conn.NewHostKeys(filepath.Join(dir, "known_hosts"), opensshKnownHosts(goruntime.GOOS, home)...)
 	hostKeys.LogTo(log)
+	a.hostKeys = hostKeys
 	a.conns = conn.NewManager(a.store, a.secrets, hostKeys, emitter{a}, log, conn.Options{})
 	a.terms = term.New(a.conns, emitter{a}, log)
 	a.sysmon = sysmon.New(a.conns, emitter{a}, log, sysmon.Options{Local: localmon.New()})
@@ -186,6 +200,7 @@ func New(version string) (*App, error) {
 	a.databases = database.New(runner)
 	a.databases.UseRoot(a.sudo)
 	a.databases.UseLogins(a.secrets)
+	a.databases.UseServerFiles(a.files)
 	a.ollama = ollama.New(a.conns, runner, a.audit, emitter{a}, ollama.Options{})
 	a.ollama.UseRoot(a.sudo)
 	// The app replaced by the last update is no longer needed.
@@ -208,6 +223,15 @@ func New(version string) (*App, error) {
 	}
 	a.sync = a.newSyncAuth()
 	a.syncKeys = davsync.NewKeys(a.sync)
+	a.syncLink = davsync.NewLinking(davsync.LinkingConfig{
+		Auth: a.sync, Keys: a.syncKeys, Dir: dir,
+		Store: a.store, Settings: a.settings, Secrets: a.secrets, Log: log,
+	})
+	a.syncer = davsync.NewSyncer(davsync.SyncerConfig{
+		Auth: a.sync, Keys: a.syncKeys, Dir: dir, Store: a.store, Settings: a.settings, Secrets: a.secrets, Log: log,
+		Emit:    func(s engine.Status) { emitter{a}.Emit("sync:engine", s) },
+		Deleted: func(d []engine.Deletion) { emitter{a}.Emit("sync:deleted", d) },
+	})
 	return a, nil
 }
 
@@ -220,6 +244,7 @@ func (a *App) Startup(ctx context.Context) {
 
 // Shutdown is called by Wails before the process exits.
 func (a *App) Shutdown(_ context.Context) {
+	a.syncer.Stop()
 	a.sync.Close()
 	a.lock.Close()
 	a.sysmon.Close()

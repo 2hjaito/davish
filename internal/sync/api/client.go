@@ -14,6 +14,7 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"sync"
 	"time"
 )
 
@@ -33,6 +34,33 @@ type Client struct {
 	base      *url.URL
 	hc        *http.Client
 	userAgent string
+
+	// clock is the server's Date header as last seen, with this computer's
+	// time then, so a client can tell the server's time now (spec 8.4).
+	clockMu   sync.Mutex
+	serverAt  time.Time
+	observeAt time.Time
+}
+
+// ServerNow is the server's time now, from the Date header of its last
+// answer and the time passed since here; ok is false before any answer.
+func (c *Client) ServerNow() (now time.Time, ok bool) {
+	c.clockMu.Lock()
+	defer c.clockMu.Unlock()
+	if c.serverAt.IsZero() {
+		return time.Time{}, false
+	}
+	return c.serverAt.Add(time.Since(c.observeAt)), true
+}
+
+func (c *Client) observe(resp *http.Response) {
+	at, err := http.ParseTime(resp.Header.Get("Date"))
+	if err != nil {
+		return
+	}
+	c.clockMu.Lock()
+	c.serverAt, c.observeAt = at, time.Now()
+	c.clockMu.Unlock()
 }
 
 // Options tune a Client. The zero value is fine.
@@ -95,6 +123,7 @@ func (c *Client) call(ctx context.Context, method, path string, query url.Values
 		return fmt.Errorf("sync api: %s %s: %w", method, path, err)
 	}
 	defer resp.Body.Close() //nolint:errcheck // read-only
+	c.observe(resp)
 
 	switch {
 	case resp.StatusCode >= 300 && resp.StatusCode < 400:

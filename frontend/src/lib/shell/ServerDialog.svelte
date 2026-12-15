@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Credential } from '../api/credentials'
   import { toUserError } from '../api/errors'
   import type { AuthMethod, ServerDraft } from '../api/servers'
   import { t } from '../i18n'
@@ -40,6 +41,11 @@
   )
 
   let draft = $state<ServerDraft>(blank())
+  // Saved logins (ADR 0045): picking one fills the form, and its secret is
+  // copied to the server in Go when it is saved.
+  let creds = $state.raw<Credential[]>([])
+  let keepAsLogin = $state(false)
+  let loginName = $state('')
   let error = $state('')
   let busy = $state(false)
   let confirmingDelete = $state(false)
@@ -92,6 +98,13 @@
         : blank()
     error = ''
     confirmingDelete = false
+    keepAsLogin = false
+    loginName = ''
+    // Loaded with the dialog, not at start.
+    void import('../api/credentials')
+      .then((m) => m.listCredentials())
+      .then((c) => (creds = c))
+      .catch(() => (creds = []))
   })
 
   // Only servers that do not already jump through this one, so no loop.
@@ -121,6 +134,29 @@
     { value: 'password', label: t.serverDialog.authPassword },
   ]
 
+  function pickLogin(id: string) {
+    const c = creds.find((x) => x.id === id)
+    if (!c) {
+      draft.credentialID = ''
+      return
+    }
+    draft.user = c.user
+    draft.auth = c.auth
+    if (c.auth === 'key') draft.keyPath = c.keyPath ?? ''
+    draft.password = draft.passphrase = ''
+    draft.credentialID = c.id
+  }
+
+  const pickedSecret = $derived(
+    !!draft.credentialID && !!creds.find((c) => c.id === draft.credentialID)?.hasSecret,
+  )
+
+  // A login changed by hand is no longer the saved one, so its secret is
+  // not copied.
+  function leaveLogin() {
+    draft.credentialID = ''
+  }
+
   async function submit(e: SubmitEvent) {
     e.preventDefault()
     busy = true
@@ -133,6 +169,18 @@
       const wasEditing = editing
       const wasSFTP = editing?.protocol === 'sftp'
       const saved = await servers.save($state.snapshot(draft))
+      if (keepAsLogin && loginName.trim()) {
+        const { saveCredential } = await import('../api/credentials')
+        await saveCredential(
+          {
+            name: loginName.trim(),
+            user: draft.user,
+            auth: draft.auth,
+            keyPath: draft.auth === 'key' ? draft.keyPath : '',
+          },
+          draft.auth === 'password' ? draft.password : draft.auth === 'key' ? draft.passphrase : '',
+        )
+      }
       ui.closeServerDialog()
       // Reconnect so edited credentials take effect at once. A change of
       // connection type drops the old session first: a shell that was
@@ -224,6 +272,21 @@
       </label>
     </div>
 
+    {#if creds.length > 0}
+      <label class="field">
+        <span>{t.serverDialog.savedLogin}</span>
+        <select
+          class="input"
+          value={draft.credentialID ?? ''}
+          onchange={(e) => pickLogin(e.currentTarget.value)}
+        >
+          <option value="">{t.serverDialog.savedLoginNone}</option>
+          {#each creds as c (c.id)}<option value={c.id}>{c.name}</option>{/each}
+        </select>
+        {#if draft.credentialID}<small>{t.serverDialog.savedLoginHint}</small>{/if}
+      </label>
+    {/if}
+
     <label class="field">
       <span>{t.serverDialog.user}</span>
       <input
@@ -232,6 +295,7 @@
         autocapitalize="off"
         spellcheck="false"
         bind:value={draft.user}
+        oninput={leaveLogin}
       />
     </label>
 
@@ -243,7 +307,10 @@
             type="button"
             role="radio"
             aria-checked={draft.auth === a.value}
-            onclick={() => (draft.auth = a.value)}>{a.label}</button
+            onclick={() => {
+              draft.auth = a.value
+              leaveLogin()
+            }}>{a.label}</button
           >
         {/each}
       </div>
@@ -271,13 +338,33 @@
           class="input"
           type="password"
           autocomplete="off"
-          required={!editing?.hasPassword}
+          required={!editing?.hasPassword && !pickedSecret}
           bind:value={draft.password}
         />
         <small
           >{editing?.hasPassword ? t.serverDialog.secretSaved : t.serverDialog.secretHint}</small
         >
       </label>
+    {/if}
+
+    {#if !draft.credentialID}
+      <label class="check">
+        <input type="checkbox" bind:checked={keepAsLogin} />
+        <span>{t.serverDialog.keepLogin}</span>
+      </label>
+      {#if keepAsLogin}
+        <label class="field">
+          <span>{t.serverDialog.loginName}</span>
+          <input
+            class="input"
+            required
+            maxlength="64"
+            placeholder={draft.user ? `${draft.user} (${draft.auth})` : ''}
+            bind:value={loginName}
+          />
+          <small>{t.serverDialog.keepLoginHint}</small>
+        </label>
+      {/if}
     {/if}
 
     {#if jumpTargets.length > 0}
@@ -671,5 +758,12 @@
 
   .spacer {
     flex: 1;
+  }
+
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--text-sm);
   }
 </style>

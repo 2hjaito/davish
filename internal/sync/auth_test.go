@@ -21,6 +21,9 @@ type fakeKeyring struct {
 	m       map[string]string
 	calls   int
 	failSet bool
+	// failGet makes reading this user's entry fail as a refused keychain
+	// prompt does, not as a missing entry.
+	failGet string
 }
 
 func newKeyring() *fakeKeyring { return &fakeKeyring{m: map[string]string{}} }
@@ -40,6 +43,9 @@ func (k *fakeKeyring) Get(service, user string) (string, error) {
 	k.mu.Lock()
 	defer k.mu.Unlock()
 	k.calls++
+	if k.failGet != "" && user == k.failGet {
+		return "", errors.New("the user denied access")
+	}
 	v, ok := k.m[service+"/"+user]
 	if !ok {
 		return "", store.ErrNoSecret

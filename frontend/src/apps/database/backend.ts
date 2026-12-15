@@ -6,6 +6,11 @@ import {
   databaseDropSQL,
   databaseDump,
   databaseDumps,
+  databaseExport,
+  databaseExportCancel,
+  databaseExportPreview,
+  databaseExportServer,
+  databaseExportReveal,
   databaseFind,
   databaseMongoConnect,
   databaseMongoForget,
@@ -16,15 +21,26 @@ import {
   databaseSQLiteBackup,
   databaseSQLiteRestoreLine,
   databaseSQLiteRows,
+  databaseTables,
+  databaseRestorePlan,
+  databaseRows,
   type DBEngine,
   type DBKind,
+  type DBTable,
+  type ExportPreview,
+  type ExportRequest,
+  type ExportResult,
+  type RestorePlan,
   type DBLogin,
   type Found,
   type SQLiteInfo,
   type SQLiteQuery,
+  type SQLiteCell,
   type SQLiteRows,
 } from '../../lib/api/database'
+import { filesHome } from '../../lib/api/files'
 import { tunnelStart } from '../../lib/api/ports'
+import { mockHome, mockWrite } from '../files/mockFs'
 import { hasRuntime } from '../../lib/api/runtime'
 
 let demo: DBEngine[] = [
@@ -170,6 +186,42 @@ function demoQuery(table: string, offset: number, query: SQLiteQuery): SQLiteRow
   }
 }
 
+let demoExport: { table: string; format: ExportRequest['format'] } | null = null
+
+// What the demo export would have written: its first page of rows.
+function demoExportText(table: string, format: ExportRequest['format']): string {
+  const { columns, rows } = demoRows(table, 0)
+  const names = columns.map((c) => c.name)
+  // Blobs as base64, like the real export; the demo has no bytes to show.
+  const text = (c?: SQLiteCell) => (c?.k === 'blob' ? 'AAECAwQFBgcICQ==' : (c?.v ?? ''))
+  const cells = rows.map((row) => names.map((_, i) => text(row[i])))
+  switch (format) {
+    case 'json': {
+      const value = (c?: SQLiteCell) =>
+        !c || c.k === 'null' ? null : c.k === 'num' ? Number(c.v) : text(c)
+      const objs = rows.map((row) => Object.fromEntries(names.map((n, i) => [n, value(row[i])])))
+      return JSON.stringify(objs, null, 2) + '\n'
+    }
+    case 'sql':
+      return cells
+        .map(
+          (r) =>
+            `INSERT INTO "${table}" (${names.map((n) => `"${n}"`).join(', ')}) VALUES (${r
+              .map((v) => `'${v.replaceAll("'", "''")}'`)
+              .join(', ')});`,
+        )
+        .join('\n')
+    case 'xml':
+      return `<?xml version="1.0" encoding="UTF-8"?>\n<table name="${table}">\n${cells
+        .map((r) => `  <row>${r.map((v, i) => `<${names[i]}>${v}</${names[i]}>`).join('')}</row>`)
+        .join('\n')}\n</table>\n`
+    default:
+      return [names, ...cells]
+        .map((r) => r.map((v) => (/[",\n]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v)).join(','))
+        .join('\n')
+  }
+}
+
 const q = (kind: DBKind, n: string) => (kind === 'mysql' ? `\`${n}\`` : `"${n}"`)
 
 export const backend = hasRuntime
@@ -191,6 +243,15 @@ export const backend = hasRuntime
       sqliteBackup: databaseSQLiteBackup,
       sqliteRestoreLine: databaseSQLiteRestoreLine,
       sqliteRows: databaseSQLiteRows,
+      tables: databaseTables,
+      rows: databaseRows,
+      restorePlan: databaseRestorePlan,
+      export: databaseExport,
+      exportCancel: databaseExportCancel,
+      exportServer: databaseExportServer,
+      home: filesHome,
+      exportPreview: databaseExportPreview,
+      exportReveal: databaseExportReveal,
     }
   : {
       list: (_serverID: string) => Promise.resolve(demo),
@@ -252,4 +313,73 @@ export const backend = hasRuntime
         query: SQLiteQuery = {},
       ) =>
         new Promise<SQLiteRows>((r) => setTimeout(() => r(demoQuery(table, offset, query)), 250)),
+      restorePlan: (
+        _serverID: string,
+        _kind: DBKind,
+        _db: string,
+        _file: string,
+      ): Promise<RestorePlan> =>
+        Promise.resolve({ replaced: ['orders'], clash: [], added: ['logs'], kept: ['users'] }),
+      tables: (_serverID: string, kind: DBKind, _db: string): Promise<DBTable[]> =>
+        Promise.resolve([
+          {
+            schema: kind === 'postgres' ? 'public' : undefined,
+            name: 'users',
+            rows: 3,
+            size: 16384,
+          },
+          {
+            schema: kind === 'postgres' ? 'public' : undefined,
+            name: 'orders',
+            rows: 42,
+            size: 65536,
+          },
+        ]),
+      rows: (
+        _serverID: string,
+        _kind: DBKind,
+        _db: string,
+        _schema: string,
+        table: string,
+        offset: number,
+        query: SQLiteQuery = {},
+      ) =>
+        new Promise<SQLiteRows>((r) => setTimeout(() => r(demoQuery(table, offset, query)), 250)),
+      // The preview writes no file: it answers as a finished export would,
+      // and shows what the file would hold.
+      export: (_serverID: string, req: ExportRequest, _title: string): Promise<ExportResult> => {
+        demoExport = { table: req.table, format: req.format }
+        const text = demoExportText(req.table, req.format)
+        return new Promise((r) =>
+          setTimeout(
+            () =>
+              r({
+                path: `/Users/demo/Downloads/${req.table}.${req.format}`,
+                rows: demoRows(req.table, 0).rows.length,
+                bytes: text.length,
+              }),
+            600,
+          ),
+        )
+      },
+      exportCancel: () => Promise.resolve(),
+      exportServer: (
+        _serverID: string,
+        req: ExportRequest,
+        path: string,
+      ): Promise<ExportResult> => {
+        const text = demoExportText(req.table, req.format)
+        return new Promise((r) =>
+          setTimeout(() => {
+            mockWrite(path, text)
+            r({ path, rows: demoRows(req.table, 0).rows.length, bytes: text.length })
+          }, 600),
+        )
+      },
+      home: (_serverID: string) => Promise.resolve(mockHome),
+      exportPreview: (_path: string): Promise<ExportPreview> => {
+        const text = demoExport ? demoExportText(demoExport.table, demoExport.format) : ''
+        return Promise.resolve({ text, bytes: text.length })
+      },
+      exportReveal: (_path: string) => Promise.resolve(),
     }
