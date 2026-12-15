@@ -17,6 +17,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Thanh tiêu đề cửa sổ không còn nhãn server**: nhãn của server đang mở (PROD…) hiện ở thanh tiêu đề của mọi cửa sổ, trùng với nhãn cạnh tên server và vạch màu trên thanh menu. Giờ nhãn chỉ còn ở thanh menu.
 
 ### Sửa
+- **Viewer mở được trong bản dùng thử trên trình duyệt**: trong bản demo "Dùng thử", mở ảnh hay video từ Files làm hỏng cửa sổ.
 - **Cửa sổ kéo xuống dưới Dock được**: trước đây không thể di chuyển hay kéo dãn cửa sổ quá mép trên của Dock, như thể vùng bên dưới không chạm tới được. Giờ Dock chỉ nổi phía trên cửa sổ như macOS; snap, phóng to và cửa sổ mới vẫn chừa chỗ cho Dock.
 - **Dock tự ẩn hiện đúng lúc**: với Dock ở trên, đưa chuột nhanh lên mép có lúc không làm nó hiện, còn Dock đã hiện mà chuột rời đi không vào Dock thì nó kẹt lại; khi ẩn nó biến mất thay vì trượt đi. Giờ chạm mép (kể cả lướt qua) là hiện, rời đi là trượt ẩn.
 - **Danh sách bảng của database MySQL, PostgreSQL cuộn được**: database có nhiều bảng hơn cửa sổ hiện được thì các bảng cuối bị cắt mất, không cách nào tới được.

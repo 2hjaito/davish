@@ -17,6 +17,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 - **No server tag in window title bars**: the tag of the open server (PROD…) showed in every window's title bar as well as in the menu bar, beside the server's name and as the colored line under it. It now shows in the menu bar only.
 
 ### Fixed
+- **The Viewer opens in the browser preview**: in the "Try it" demo, opening a picture or a video from Files broke the window.
 - **Windows can reach under the Dock**: a window could not be moved or stretched past the top of the Dock, as if the area under it were off limits. As on macOS, the Dock now only floats above windows; snapping, maximizing and new windows still keep clear of it.
 - **The hidden Dock shows and hides when it should**: with the Dock at the top, a quick move to the edge sometimes did not bring it back, and once shown it could stay stuck if the pointer left without entering it; hiding was a jump, not a slide. Reaching the edge, even in passing, now shows it, and moving away slides it out.
 - **The tables of a MySQL or PostgreSQL database scroll**: a database with more tables than the window could show had its last ones cut off, with no way to reach them.

@@ -20,7 +20,7 @@
 [English](README.md) · [Tiếng Việt](README.vi.md) · **简体中文** · **[davish.app](https://davish.app/zh/)**
 
 <p align="center">
-  <img src="assets/demo.gif" alt="davish 演示：文件操作环、终端、Docker、端口、登录安全和 git 提交图，全部走 SSH" width="800">
+  <img src="assets/demo.webp" alt="Davish 演示：在服务器之间切换、Files 中的操作环、在查看器中打开图片和视频、显示 git 分支的终端提示符、Git 历史、把数据库表导出到服务器并在编辑器中打开、在浏览器中打开服务器上的网站、Docker 和桌面小组件，全部走 SSH" width="800">
 </p>
 
 </div>
