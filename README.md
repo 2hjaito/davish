@@ -20,7 +20,7 @@ Nothing to install on the server.
 **English** · [العربية](README.Ar-SA.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · **[davish.app](https://davish.app)**
 
 <p align="center">
-  <img src="assets/demo.gif" alt="davish demo: a file's action ring, Terminal, Docker, ports, login security and the git graph over SSH" width="800">
+  <img src="assets/demo.webp" alt="Davish demo: pictures and video from Files in the Viewer, the Terminal prompt with its git branch, a database table and its export, and Docker, all over SSH" width="800">
 </p>
 
 </div>

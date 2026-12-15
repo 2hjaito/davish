@@ -20,7 +20,7 @@ Không cài gì lên server.
 [English](README.md) · **Tiếng Việt** · [简体中文](README.zh-CN.md) · **[davish.app](https://davish.app/vi/)**
 
 <p align="center">
-  <img src="assets/demo.gif" alt="Demo davish: vòng thao tác trên file, Terminal, Docker, cổng, an ninh đăng nhập và graph git qua SSH" width="800">
+  <img src="assets/demo.webp" alt="Demo Davish: xem ảnh và video từ Files bằng Viewer, prompt Terminal hiện nhánh git, bảng database và hộp xuất, và Docker, tất cả qua SSH" width="800">
 </p>
 
 </div>
