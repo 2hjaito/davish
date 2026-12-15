@@ -98,3 +98,126 @@ export const syncUnlockRecovery = (recoveryKey: string): Promise<KeysResult> =>
 /** Asks where to save the Emergency Kit text; '' when canceled. */
 export const syncSaveKit = (title: string, text: string): Promise<string> =>
   App.SyncSaveKit(title, text)
+
+/** A link failure; see LinkErrorCode in internal/sync/linking.go. */
+export type LinkError =
+  | ''
+  | 'changed'
+  | 'other_account'
+  | 'undecided'
+  | 'other_link'
+  | 'busy'
+  | 'nothing_to_resume'
+  | 'no_backup'
+  | 'keys_not_held'
+  | 'failed'
+  | SyncError
+
+/** Where linking stands on this computer; read from local files only. */
+export interface LinkState {
+  linked: boolean
+  inProgress: boolean
+  /** The account of a link in progress. */
+  email?: string
+  /** The account this computer last linked with. */
+  lastEmail?: string
+  /** Stamps of the backups taken before a link wrote, newest first. */
+  backups: string[]
+}
+
+export type LinkEntryType = 'server' | 'setting' | 'snippet'
+
+export interface LinkEntry {
+  type: LinkEntryType
+  localId: string
+  name: string
+  host?: string
+  /** On a difference: the side whose later edit wins. */
+  newer?: 'here' | 'account'
+  /** Why an entry stays here and is not uploaded. */
+  note?: 'deleted-in-account' | 'invalid'
+}
+
+export interface LinkPair {
+  here: LinkEntry
+  account: LinkEntry
+}
+
+export interface LinkPreview {
+  account: string
+  email?: string
+  previousAccount?: string
+  previousEmail?: string
+  upload: LinkEntry[]
+  add: LinkEntry[]
+  same: LinkEntry[]
+  differ: LinkEntry[]
+  pairs: LinkPair[]
+  kept: LinkEntry[]
+  unreadable: number
+  fingerprint: string
+}
+
+export interface LinkResult {
+  uploaded: number
+  added: number
+  updated: number
+  joined: number
+  notJoined: LinkPair[]
+  backup: string
+}
+
+export interface RestoreItem {
+  id: string
+  name: string
+  host: string
+  hasSecrets?: boolean
+}
+
+export interface RestorePlan {
+  stamp: string
+  remove: RestoreItem[]
+  add: RestoreItem[]
+  change: RestoreItem[]
+  settings: string[]
+  fingerprint: string
+}
+
+export interface LinkAnswer {
+  state?: LinkState
+  preview?: LinkPreview
+  result?: LinkResult
+  restore?: RestorePlan
+  error?: LinkError
+}
+
+const noLink: LinkAnswer = { state: { linked: false, inProgress: false, backups: [] } }
+
+/** Local files only: no network, no keychain. Nothing outside the app. */
+export const syncLinkState = (): Promise<LinkAnswer> =>
+  hasRuntime ? (App.SyncLinkState() as Promise<LinkAnswer>) : Promise.resolve(noLink)
+
+/** What linking this computer would do; nothing is written. */
+export const syncLinkPreview = (): Promise<LinkAnswer> =>
+  App.SyncLinkPreview() as Promise<LinkAnswer>
+
+/** Links as the preview with fingerprint showed; joins by this computer's server id. */
+export const syncLinkMerge = (
+  fingerprint: string,
+  joins: Record<string, boolean>,
+  otherAccount: boolean,
+): Promise<LinkAnswer> => App.SyncLinkMerge(fingerprint, joins, otherAccount) as Promise<LinkAnswer>
+
+/** Goes on with a link that did not finish. */
+export const syncLinkResume = (): Promise<LinkAnswer> => App.SyncLinkResume() as Promise<LinkAnswer>
+
+/** Drops a link that did not finish; what it wrote stays, its backup is kept. */
+export const syncLinkCancel = (): Promise<LinkAnswer> => App.SyncLinkCancel() as Promise<LinkAnswer>
+
+/** What restoring a backup would change on this computer; it only reads. */
+export const syncRestorePlan = (stamp: string): Promise<LinkAnswer> =>
+  App.SyncRestorePlan(stamp) as Promise<LinkAnswer>
+
+/** Puts the backup back on this computer only, if the plan still holds. */
+export const syncRestore = (stamp: string, fingerprint: string): Promise<LinkAnswer> =>
+  App.SyncRestore(stamp, fingerprint) as Promise<LinkAnswer>

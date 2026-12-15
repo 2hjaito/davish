@@ -12,6 +12,7 @@ import (
 	"davish/internal/store"
 	davsync "davish/internal/sync"
 	"davish/internal/sync/api"
+	"davish/internal/sync/link"
 )
 
 // newSyncAuth wires the davish.app sign-in. It does no I/O: with sync off
@@ -158,4 +159,91 @@ func (a *App) SyncSaveKit(title, text string) (string, error) {
 		return "", fmt.Errorf("write emergency kit: %w", err)
 	}
 	return path, nil
+}
+
+// SyncLinkAnswer is what the link flows answer: one of the values, or the
+// code of what went wrong (internal/sync.LinkErrorCode), never the error's
+// text.
+type SyncLinkAnswer struct {
+	State   *davsync.LinkState `json:"state,omitempty"`
+	Preview *link.Preview      `json:"preview,omitempty"`
+	Result  *link.Result       `json:"result,omitempty"`
+	Restore *link.RestorePlan  `json:"restore,omitempty"`
+	Error   string             `json:"error,omitempty"`
+}
+
+func (a *App) linkAnswer(ans SyncLinkAnswer, err error) SyncLinkAnswer {
+	if err != nil {
+		a.log.Warn("sync link", "err", err)
+		return SyncLinkAnswer{Error: davsync.LinkErrorCode(err)}
+	}
+	return ans
+}
+
+// SyncLinkState tells whether this computer is linked, has a link to resume,
+// and which backups it holds. It reads local files only.
+func (a *App) SyncLinkState() (SyncLinkAnswer, error) {
+	if err := a.lock.Check(); err != nil {
+		return SyncLinkAnswer{}, err
+	}
+	s, err := a.syncLink.State()
+	return a.linkAnswer(SyncLinkAnswer{State: &s}, err), nil
+}
+
+// SyncLinkPreview shows what linking this computer would do. Nothing is
+// written.
+func (a *App) SyncLinkPreview() (SyncLinkAnswer, error) {
+	if err := a.lock.Check(); err != nil {
+		return SyncLinkAnswer{}, err
+	}
+	p, err := a.syncLink.Preview(a.ctx)
+	return a.linkAnswer(SyncLinkAnswer{Preview: &p}, err), nil
+}
+
+// SyncLinkMerge links this computer as the preview with fingerprint showed.
+// joins answers each pair by this computer's server id: true joins it.
+func (a *App) SyncLinkMerge(fingerprint string, joins map[string]bool, otherAccount bool) (SyncLinkAnswer, error) {
+	if err := a.lock.Check(); err != nil {
+		return SyncLinkAnswer{}, err
+	}
+	r, err := a.syncLink.Merge(a.ctx, fingerprint, joins, otherAccount)
+	return a.linkAnswer(SyncLinkAnswer{Result: &r}, err), nil
+}
+
+// SyncLinkResume goes on with a link that did not finish.
+func (a *App) SyncLinkResume() (SyncLinkAnswer, error) {
+	if err := a.lock.Check(); err != nil {
+		return SyncLinkAnswer{}, err
+	}
+	r, err := a.syncLink.Resume(a.ctx)
+	return a.linkAnswer(SyncLinkAnswer{Result: &r}, err), nil
+}
+
+// SyncLinkCancel drops a link that did not finish. What it wrote stays; its
+// backup is kept.
+func (a *App) SyncLinkCancel() (SyncLinkAnswer, error) {
+	if err := a.lock.Check(); err != nil {
+		return SyncLinkAnswer{}, err
+	}
+	return a.linkAnswer(SyncLinkAnswer{}, a.syncLink.Cancel()), nil
+}
+
+// SyncRestorePlan lists what restoring backup stamp would change on this
+// computer. It only reads.
+func (a *App) SyncRestorePlan(stamp string) (SyncLinkAnswer, error) {
+	if err := a.lock.Check(); err != nil {
+		return SyncLinkAnswer{}, err
+	}
+	p, err := a.syncLink.PlanRestore(a.ctx, stamp)
+	return a.linkAnswer(SyncLinkAnswer{Restore: &p}, err), nil
+}
+
+// SyncRestore puts backup stamp back on this computer only, if the plan with
+// fingerprint still holds.
+func (a *App) SyncRestore(stamp, fingerprint string) (SyncLinkAnswer, error) {
+	if err := a.lock.Check(); err != nil {
+		return SyncLinkAnswer{}, err
+	}
+	p, err := a.syncLink.Restore(a.ctx, stamp, fingerprint)
+	return a.linkAnswer(SyncLinkAnswer{Restore: &p}, err), nil
 }

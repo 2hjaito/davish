@@ -23,6 +23,7 @@ func TestActionBindingsMarkChanges(t *testing.T) {
 		"TerminalWrite":     "keystrokes, not a command",
 		"TransferUpload":    "SFTP, not in the Command log",
 		"DatabaseCreateSQL": "builds the statement only",
+		"SyncRestore":       "puts this computer's own config back from a link backup, nothing runs on a server",
 	}
 	fn := regexp.MustCompile(`(?s)\nfunc \(a \*App\) ([A-Z]\w*)\(.*?\n}\n`)
 	files, err := filepath.Glob("*.go")

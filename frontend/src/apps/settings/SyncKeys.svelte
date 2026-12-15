@@ -15,6 +15,7 @@
     type KeysState,
   } from '../../lib/api/sync'
   import { locale, t } from '../../lib/i18n'
+  import SyncLink from './SyncLink.svelte'
 
   let { email = '' }: { email?: string } = $props()
 
@@ -246,6 +247,10 @@
     <div class="row"><small class="warn" role="alert">{error}</small></div>
   {/if}
 </div>
+
+{#if keysState === 'unlocked' && !kit}
+  <SyncLink />
+{/if}
 
 <style>
   h3 {
