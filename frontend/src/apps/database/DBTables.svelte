@@ -40,41 +40,60 @@
     x.schema && x.schema !== 'public' ? `${x.schema}.${x.name}` : x.name
 </script>
 
-<div class="bar">
-  <button class="btn" onclick={onback}>
-    <Icon name="chevronLeft" size={13} />
-    {t.database.sqlite.back}
-  </button>
-  <span class="name mono">{db}</span>
-</div>
-<p class="muted note">
-  {d.adminNote(kind === 'postgres' ? 'sudo -u postgres psql' : 'sudo mysql')}
-</p>
+<div class="view">
+  <div class="bar">
+    <button class="btn" onclick={onback}>
+      <Icon name="chevronLeft" size={13} />
+      {t.database.sqlite.back}
+    </button>
+    <span class="name mono">{db}</span>
+  </div>
+  <p class="muted note">
+    {d.adminNote(kind === 'postgres' ? 'sudo -u postgres psql' : 'sudo mysql')}
+  </p>
 
-{#if error}
-  <p class="error" role="alert">{error}</p>
-{:else if tables === null}
-  <p class="muted pad">{t.database.loading}</p>
-{:else if tables.length === 0}
-  <p class="muted pad">{d.none}</p>
-{:else}
-  <table>
-    <tbody>
-      {#each tables as x (`${x.schema ?? ''}.${x.name}`)}
-        <tr>
-          <td>
-            <button class="link mono" onclick={() => onopen(x)}>{label(x)}</button>
-            {#if x.view}<span class="muted small">{d.view}</span>{/if}
-          </td>
-          <td class="num muted">{x.rows < 0 ? '' : d.rows(x.rows)}</td>
-          <td class="num muted">{x.view ? '' : formatBytes(x.size)}</td>
-        </tr>
-      {/each}
-    </tbody>
-  </table>
-{/if}
+  {#if error}
+    <p class="error" role="alert">{error}</p>
+  {:else if tables === null}
+    <p class="muted pad">{t.database.loading}</p>
+  {:else if tables.length === 0}
+    <p class="muted pad">{d.none}</p>
+  {:else}
+    <div class="list">
+      <table>
+        <tbody>
+          {#each tables as x (`${x.schema ?? ''}.${x.name}`)}
+            <tr>
+              <td>
+                <button class="link mono" onclick={() => onopen(x)}>{label(x)}</button>
+                {#if x.view}<span class="muted small">{d.view}</span>{/if}
+              </td>
+              <td class="num muted">{x.rows < 0 ? '' : d.rows(x.rows)}</td>
+              <td class="num muted">{x.view ? '' : formatBytes(x.size)}</td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    </div>
+  {/if}
+</div>
 
 <style>
+  /* The window body does not scroll: the list does, under the bar and the
+     note, as in SQLiteTable. */
+  .view {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .list {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+
   .bar {
     display: flex;
     align-items: center;

@@ -9,6 +9,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 - **Saved logins** (#279, ADR 0045): tick **Keep this login for other servers** in the server form and its user, login method, key path and password or passphrase are kept; the next time, pick it under **Saved login** and they are filled in, the password or passphrase copied to that server when you save. Secrets stay in the system keychain, sealed by the app lock like the servers' passwords. A server keeps its own copy, so changing or removing a saved login (Settings → Security → Saved logins) changes no server.
 
 ### Fixed
+- **The tables of a MySQL or PostgreSQL database scroll**: a database with more tables than the window could show had its last ones cut off, with no way to reach them.
 - **Files no longer removes SSH login files as root**: the tip said system folders and the files needed to log in are never deleted as root, but the `.ssh` folders of root and of each user (with `authorized_keys`) could be. Removing them through sudo is now refused, like `/etc/ssh` and `/etc/passwd`; you can still remove your own as yourself, and edit `authorized_keys` as root in Editor.
 
 ## [1.16.2] - 2026-12-12
