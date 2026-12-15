@@ -2759,6 +2759,9 @@ const fr = {
       'Votre nom et votre photo restent sur cet ordinateur et s’affichent dans les Réglages et sur l’écran de verrouillage. Rien n’est envoyé nulle part.',
     about: 'À propos de Davish',
     license: 'Open source sous licence GPL-3.0.',
+    support: 'Soutenir Davish',
+    supportHint: 'Si Davish vous est utile, vous pouvez le soutenir sur GitHub Sponsors.',
+    supportButton: 'Sponsoriser…',
     lockMoved: isMac
       ? 'Le mot de passe de verrouillage de l’app et Touch ID se trouvent dans Compte.'
       : 'Le mot de passe de verrouillage de l’app se trouve dans Compte.',

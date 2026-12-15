@@ -175,6 +175,10 @@ Integration test chỉ nói chuyện với container trong `test/sshd/`, không 
 
 Xem [CHANGELOG.md](CHANGELOG.md).
 
+## Ủng hộ Davish
+
+Davish miễn phí và mã nguồn mở. Nếu Davish giúp ích cho bạn, bạn có thể ủng hộ qua [GitHub Sponsors](https://github.com/sponsors/2hjaito), hoặc tặng repo một sao và giới thiệu cho bạn bè.
+
 ## Giấy phép
 
 Davish là phần mềm tự do theo [GNU General Public License v3.0](LICENSE). Đóng góp code cần ký [Thỏa thuận đóng góp (CLA)](CLA.md), xem [CONTRIBUTING.md](CONTRIBUTING.md). Tên và logo Davish không nằm trong giấy phép: xem [TRADEMARKS.md](TRADEMARKS.md).

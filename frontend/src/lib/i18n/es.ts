@@ -2733,6 +2733,9 @@ const es = {
       'Tu nombre e imagen se quedan en este equipo y se ven en Ajustes y en la pantalla de bloqueo. No se envía nada.',
     about: 'Acerca de Davish',
     license: 'Código abierto con licencia GPL-3.0.',
+    support: 'Apoya a Davish',
+    supportHint: 'Si Davish te resulta útil, puedes apoyarlo en GitHub Sponsors.',
+    supportButton: 'Patrocinar…',
     lockMoved: isMac
       ? 'La contraseña de bloqueo y Touch ID están en Cuenta.'
       : 'La contraseña de bloqueo está en Cuenta.',

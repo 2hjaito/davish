@@ -5,6 +5,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 ## [Unreleased]
 
 ### Thêm
+- **Ủng hộ Davish** trong Cài đặt → Về Davish: một nút mở trang GitHub Sponsors bằng trình duyệt, kèm một dòng trong README.
 - **Xuất bảng** ra CSV, JSON, XML hoặc câu lệnh SQL INSERT: Database → một bảng → Xuất… ghi cả bảng, theo thứ tự đang hiện (với SQLite thì theo cả bộ lọc), vào một file trên máy này. Mọi giá trị đều đầy đủ, dữ liệu nhị phân ghi base64 ở chỗ chỉ chứa được chữ; có thể dừng giữa chừng, và tự dừng ở 1.000.000 dòng hoặc 500 MB.
 - **Nhập các host mà ssh từng kết nối** (#283): tab `~/.ssh/config` của hộp nhập giờ liệt kê thêm các host trong `~/.ssh/known_hosts` mà config chưa có, gắn nhãn known_hosts, với user của bạn, cổng 22 hoặc cổng ghi trong dòng, và không có cài đặt nào khác. Dòng đã băm (HashKnownHosts) không đọc được nên bị bỏ qua, cũng như @cert-authority, @revoked và các mẫu. Davish chỉ đọc file.
 - **Thông tin đăng nhập đã lưu** (#279, ADR 0045): tích **Lưu thông tin đăng nhập này cho server khác** trong form server thì user, cách đăng nhập, đường dẫn khóa và mật khẩu hoặc passphrase được giữ lại; lần sau chọn nó ở **Thông tin đăng nhập đã lưu** là các ô được điền sẵn, mật khẩu hoặc passphrase được chép sang server đó khi bạn lưu. Bí mật nằm trong keychain hệ thống, được khóa app bọc như mật khẩu server. Mỗi server giữ bản riêng, nên sửa hay xóa thông tin đăng nhập đã lưu (Cài đặt → Bảo mật) không đổi server nào.

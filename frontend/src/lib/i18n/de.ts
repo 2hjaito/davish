@@ -2767,6 +2767,9 @@ const de = {
       'Dein Name und dein Bild bleiben auf diesem Computer und erscheinen in den Einstellungen und auf dem Sperrbildschirm. Nichts wird irgendwohin gesendet.',
     about: 'Über Davish',
     license: 'Open Source unter der GPL-3.0-Lizenz.',
+    support: 'Davish unterstützen',
+    supportHint: 'Wenn dir Davish hilft, kannst du es über GitHub Sponsors unterstützen.',
+    supportButton: 'Sponsern…',
     lockMoved: isMac
       ? 'Das Passwort der App-Sperre und Touch ID findest du unter Account.'
       : 'Das Passwort der App-Sperre findest du unter Account.',
