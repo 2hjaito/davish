@@ -7,7 +7,8 @@
     syncKeysStatus,
     syncSetUp,
     syncUnlock,
-    syncUnlockRecovery,
+    syncChangePassphrase,
+    syncResetPassphrase,
     type EmergencyKit,
     type KeysResult,
     type KeysState,
@@ -33,6 +34,10 @@
   // After a re-key elsewhere: the Secret Key is asked for only on a computer
   // that keeps none (unlocked with the recovery key).
   let needSecret = $state(false)
+  // Changing the passphrase on a computer that holds the keys (spec 6.3).
+  let changing = $state(false)
+  let current = $state('')
+  let note = $state('')
 
   $effect(() => {
     void run(syncKeysStatus)
@@ -81,10 +86,30 @@
   }
 
   async function unlock() {
+    // The recovery key opens the keys and a new passphrase goes in, with a
+    // new Secret Key in a new Emergency Kit (spec 6.3).
+    if (recovery && pass !== pass2) {
+      error = k.mismatch
+      return
+    }
     const ok = await run(() =>
-      recovery ? syncUnlockRecovery(recoveryKey) : syncUnlock(pass, secret),
+      recovery ? syncResetPassphrase(recoveryKey, pass) : syncUnlock(pass, secret),
     )
-    if (ok) pass = secret = recoveryKey = ''
+    if (ok) pass = pass2 = secret = recoveryKey = ''
+  }
+
+  async function change() {
+    if (pass !== pass2) {
+      error = k.mismatch
+      return
+    }
+    note = ''
+    const ok = await run(() => syncChangePassphrase(current, pass, needSecret ? secret : ''))
+    if (ok) {
+      current = pass = pass2 = secret = ''
+      needSecret = changing = false
+      note = k.changed
+    }
   }
 
   async function follow() {
@@ -144,7 +169,7 @@
         void unlock()
       }}
     >
-      <small>{k.lockedIntro}</small>
+      <small>{recovery ? k.recoveryIntro : k.lockedIntro}</small>
       {#if recovery}
         <label class="field">
           <span>{k.recoveryKey}</span>
@@ -155,6 +180,14 @@
             autocomplete="off"
             bind:value={recoveryKey}
           />
+        </label>
+        <label class="field">
+          <span>{k.newPassphrase}</span>
+          <input type="password" autocomplete="new-password" bind:value={pass} />
+        </label>
+        <label class="field">
+          <span>{k.repeat}</span>
+          <input type="password" autocomplete="new-password" bind:value={pass2} />
         </label>
       {:else}
         <label class="field">
@@ -179,7 +212,7 @@
         </button>
         <span class="spacer"></span>
         <button type="submit" class="btn btn-primary" disabled={busy}>
-          {busy ? k.working : k.unlock}
+          {busy ? k.working : recovery ? k.resetButton : k.unlock}
         </button>
       </div>
     </form>
@@ -220,6 +253,57 @@
       <strong>{k.unlocked}</strong>
       <small>{k.unlockedHint}</small>
     </div>
+    {#if changing}
+      <form
+        class="row column"
+        onsubmit={(e) => {
+          e.preventDefault()
+          void change()
+        }}
+      >
+        <small>{k.changeHint}</small>
+        <label class="field">
+          <span>{k.currentPassphrase}</span>
+          <input type="password" autocomplete="current-password" bind:value={current} />
+        </label>
+        <label class="field">
+          <span>{k.newPassphrase}</span>
+          <input type="password" autocomplete="new-password" bind:value={pass} />
+        </label>
+        <label class="field">
+          <span>{k.repeat}</span>
+          <input type="password" autocomplete="new-password" bind:value={pass2} />
+        </label>
+        {#if needSecret}
+          <label class="field">
+            <span>{k.secretKey}</span>
+            <input
+              class="mono"
+              type="text"
+              spellcheck="false"
+              autocomplete="off"
+              placeholder="DK1-"
+              bind:value={secret}
+            />
+          </label>
+        {/if}
+        <div class="actions">
+          <button type="button" class="btn" disabled={busy} onclick={() => (changing = false)}>
+            {t.common.cancel}
+          </button>
+          <button type="submit" class="btn btn-primary" disabled={busy || !current || !pass}>
+            {busy ? k.working : k.changeButton}
+          </button>
+        </div>
+      </form>
+    {:else}
+      <div class="row">
+        {#if note}<small>{note}</small>{:else}<span></span>{/if}
+        <button class="btn" onclick={() => ((changing = true), (note = ''), (error = ''))}>
+          {k.changePassphrase}
+        </button>
+      </div>
+    {/if}
   {/if}
   {#if error}
     <div class="row"><small class="warn" role="alert">{error}</small></div>

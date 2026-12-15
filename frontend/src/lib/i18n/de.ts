@@ -2655,6 +2655,16 @@ const de = {
       done: 'Fertig',
       lockedIntro:
         'Für dieses Konto ist die Synchronisierung eingeschaltet. Entsperre sie auf diesem Computer mit deiner Passphrase und dem Secret Key aus dem Notfall-Kit.',
+      recoveryIntro:
+        'Der Wiederherstellungsschlüssel öffnet die Schlüssel des Kontos. Wähle eine neue Passphrase: Du bekommst einen neuen Secret Key in einem neuen Emergency Kit, und deine anderen Computer fragen beim nächsten Entsperren danach.',
+      newPassphrase: 'Neue Passphrase',
+      currentPassphrase: 'Aktuelle Passphrase',
+      changePassphrase: 'Passphrase ändern…',
+      changeButton: 'Passphrase ändern',
+      changeHint:
+        'Deine synchronisierten Daten bleiben, wie sie sind, und Secret Key und Wiederherstellungsschlüssel funktionieren weiter. Andere Computer fragen beim nächsten Entsperren nach der neuen Passphrase.',
+      changed: 'Die Passphrase wurde geändert.',
+      resetButton: 'Entsperren und Passphrase festlegen',
       rekeyedIntro:
         'Die Schlüssel des Kontos wurden auf einem anderen Computer geändert. Gib deine Passphrase ein, um auf diesem weiter zu synchronisieren.',
       unlock: 'Entsperren',
@@ -2686,6 +2696,8 @@ const de = {
         rekeyed_elsewhere:
           'Die Schlüssel wurden gerade auf einem anderen Computer geändert. Entsperre die Synchronisierung zuerst damit.',
         revoke_self: 'Um diesen Computer aus dem Konto zu entfernen, melde dich ab.',
+        keys_busy:
+          'Die Schlüssel des Kontos wurden inzwischen auf einem anderen Computer geändert. Versuche es noch einmal.',
       },
     },
     deviceList: {

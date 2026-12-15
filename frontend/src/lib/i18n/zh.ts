@@ -2478,6 +2478,16 @@ const zh = {
       confirm: '我已将应急包保存在安全的地方',
       done: '完成',
       lockedIntro: '此账户已开启同步。请用口令和应急包中的 Secret Key 在这台电脑上解锁。',
+      recoveryIntro:
+        '恢复密钥可以打开账户的密钥。请设置新的密码短语：你会在新的应急包中得到新的 Secret Key，你的其他电脑下次解锁时会要求输入它。',
+      newPassphrase: '新密码短语',
+      currentPassphrase: '当前密码短语',
+      changePassphrase: '更改密码短语…',
+      changeButton: '更改密码短语',
+      changeHint:
+        '已同步的数据保持不变，Secret Key 和恢复密钥仍然可用。其他电脑下次解锁时会要求输入新密码短语。',
+      changed: '密码短语已更改。',
+      resetButton: '解锁并设置密码短语',
       rekeyedIntro: '账户的密钥已在另一台电脑上更换。输入密码短语，以便在这台电脑上继续同步。',
       unlock: '解锁',
       useRecovery: '使用恢复密钥',
@@ -2503,6 +2513,7 @@ const zh = {
         record_unreadable: '账户中有一条记录无法用其密钥打开，因此密钥未更换。',
         rekeyed_elsewhere: '密钥刚在另一台电脑上更换。请先用新密钥解锁同步。',
         revoke_self: '要从账户中移除这台电脑，请退出登录。',
+        keys_busy: '账户的密钥刚在另一台电脑上被更改。请重试。',
       },
     },
     deviceList: {

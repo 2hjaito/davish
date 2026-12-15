@@ -527,6 +527,8 @@ export function SyncAvailable():Promise<boolean>;
 
 export function SyncCancelSignIn():Promise<void>;
 
+export function SyncChangePassphrase(arg1:string,arg2:string,arg3:string):Promise<app.SyncKeysResult>;
+
 export function SyncDecide(arg1:boolean):Promise<void>;
 
 export function SyncDevices():Promise<app.SyncDevicesResult>;
@@ -558,6 +560,8 @@ export function SyncOutbox():Promise<engine.Outbox>;
 export function SyncRefresh():Promise<sync.Status>;
 
 export function SyncRekey(arg1:string,arg2:string):Promise<app.SyncKeysResult>;
+
+export function SyncResetPassphrase(arg1:string,arg2:string):Promise<app.SyncKeysResult>;
 
 export function SyncRestore(arg1:string,arg2:string):Promise<app.SyncLinkAnswer>;
 

@@ -502,6 +502,14 @@ func (s *Server) putKeys(w http.ResponseWriter, r *http.Request, p principal) {
 		fail(w, http.StatusConflict, "stale_epoch")
 		return
 	}
+	// The epoch's rotation proof stays what the re-key set, as the server
+	// requires.
+	for _, e := range []*envelope{in.Passphrase, in.Recovery} {
+		if e != nil && e.Rotation != k.Passphrase.Rotation {
+			fail(w, http.StatusBadRequest, "invalid_request")
+			return
+		}
+	}
 	if in.Passphrase != nil {
 		k.Passphrase = *in.Passphrase
 	}

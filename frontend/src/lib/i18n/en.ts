@@ -2573,6 +2573,16 @@ const en = {
       done: 'Done',
       lockedIntro:
         'Sync is on for this account. Unlock it on this computer with your passphrase and the Secret Key from the Emergency Kit.',
+      recoveryIntro:
+        "The recovery key opens the account's keys. Choose a new passphrase: you get a new Secret Key in a new Emergency Kit, and your other computers ask for it next time they unlock.",
+      newPassphrase: 'New passphrase',
+      currentPassphrase: 'Current passphrase',
+      changePassphrase: 'Change passphrase…',
+      changeButton: 'Change passphrase',
+      changeHint:
+        'Your synced data stays as it is, and the Secret Key and the recovery key keep working. Other computers ask for the new passphrase next time they unlock.',
+      changed: 'The passphrase was changed.',
+      resetButton: 'Unlock and set passphrase',
       rekeyedIntro:
         "The account's keys were changed on another computer. Enter your passphrase to keep syncing on this one.",
       unlock: 'Unlock',
@@ -2602,6 +2612,7 @@ const en = {
         rekeyed_elsewhere:
           'The keys were just changed on another computer. Unlock sync with them first.',
         revoke_self: 'To remove this computer from the account, sign out.',
+        keys_busy: "The account's keys changed on another computer meanwhile. Try again.",
       },
     },
     deviceList: {

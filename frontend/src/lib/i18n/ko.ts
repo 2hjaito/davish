@@ -2572,6 +2572,16 @@ const ko = {
       done: '완료',
       lockedIntro:
         '이 계정은 동기화가 켜져 있습니다. 암호 문구와 비상 키트의 Secret Key로 이 컴퓨터에서 잠금을 해제하세요.',
+      recoveryIntro:
+        '복구 키로 계정의 키를 열 수 있습니다. 새 암호 문구를 정하세요. 새 Emergency Kit에 새 Secret Key가 담기며, 다른 컴퓨터는 다음에 잠금을 해제할 때 이를 묻습니다.',
+      newPassphrase: '새 암호 문구',
+      currentPassphrase: '현재 암호 문구',
+      changePassphrase: '암호 문구 변경…',
+      changeButton: '암호 문구 변경',
+      changeHint:
+        '동기화된 데이터는 그대로이며 Secret Key와 복구 키도 계속 쓸 수 있습니다. 다른 컴퓨터는 다음에 잠금을 해제할 때 새 암호 문구를 묻습니다.',
+      changed: '암호 문구를 바꿨습니다.',
+      resetButton: '잠금 해제하고 암호 문구 설정',
       rekeyedIntro:
         '다른 컴퓨터에서 계정의 키가 바뀌었습니다. 이 컴퓨터에서 계속 동기화하려면 암호 문구를 입력하세요.',
       unlock: '잠금 해제',
@@ -2600,6 +2610,7 @@ const ko = {
         rekeyed_elsewhere:
           '방금 다른 컴퓨터에서 키가 바뀌었습니다. 먼저 새 키로 동기화 잠금을 해제하세요.',
         revoke_self: '이 컴퓨터를 계정에서 제거하려면 로그아웃하세요.',
+        keys_busy: '그사이 다른 컴퓨터에서 계정의 키가 바뀌었습니다. 다시 시도하세요.',
       },
     },
     deviceList: {
