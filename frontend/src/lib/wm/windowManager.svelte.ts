@@ -53,6 +53,8 @@ const ANIMATION_MS = 320
 export class WindowManager {
   windows = $state<WindowState[]>([])
   area = $state<Rect>({ x: 0, y: 30, w: 1280, h: 670 })
+  /** Everything under the menu bar, the Dock's place included: windows may go under it. */
+  screen = $state<Rect>({ x: 0, y: 30, w: 1280, h: 770 })
   snapPreview = $state<Rect | null>(null)
   /** The outline that follows the pointer in the outline drag mode, until the window is put there. */
   dragOutline = $state<Rect | null>(null)
@@ -130,7 +132,7 @@ export class WindowManager {
   frame(w: WindowState): Rect {
     // Clamped without storing it: a smaller OS window must not strand a window
     // off screen, and it returns to its place once there is room again.
-    return w.snap ? zoneRect(w.snap, this.area) : clampRect(w.rect, this.area)
+    return w.snap ? zoneRect(w.snap, this.area) : clampRect(w.rect, this.area, this.screen)
   }
 
   visible(serverID: string): WindowState[] {
@@ -278,7 +280,7 @@ export class WindowManager {
   commit(id: string) {
     const w = this.#get(id)
     if (!w) return
-    w.rect = clampRect(w.rect, this.area)
+    w.rect = clampRect(w.rect, this.area, this.screen)
     this.#remember(w)
   }
 
