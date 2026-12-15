@@ -111,6 +111,7 @@ sudo apt install ./Davish-…-linux-amd64.deb   # Debian, Ubuntu (download the .
 - **Windows 10 or later.** Run `Davish-…-windows-amd64-setup.exe`, or `Davish-…-windows-arm64-setup.exe` on an ARM PC (Snapdragon); it installs Davish for you only, in `%LOCALAPPDATA%\Programs\Davish`, with no admin rights, so it can update itself, and installs the WebView2 runtime if it is missing. Windows SmartScreen may warn about an unknown publisher: choose **More info** → **Run anyway**.
 - **Debian, Ubuntu and relatives (amd64).** `sudo apt install ./Davish-…-linux-amd64.deb` installs Davish and the GTK 3 and WebKitGTK 4.1 it needs, and adds it to the application menu. A `.deb` is owned by apt, so Davish cannot replace itself there: install the next one the same way.
 - **Any other Linux** with GTK 3 and WebKitGTK 4.1 (the `.tar.gz`). The window is drawn on the GPU, WebKitGTK's own default, except on the proprietary NVIDIA driver, where it stays off until it has been tested: start Davish with `DAVISH_WEBVIEW_GPU=always` to try it (Davish then sets `WEBKIT_DISABLE_DMABUF_RENDERER=1`, the usual fix for a blank window there, unless you set it yourself) and tell us how it went in [#185](https://github.com/2hjaito/davish/issues/185). If the window stays blank or flickers on any machine, start it with `DAVISH_WEBVIEW_GPU=never`; the app log (`~/.cache/davish/logs`) has a `linux webview gpu` line saying what was chosen and why.
+- **Without installing.** The `.zip` (macOS, Windows) and `.tar.gz` (Linux) run from wherever you unpack them, a USB stick included. Your servers and settings are still kept in your user folder (`~/.config/davish`, `~/Library/Application Support/davish` or `%AppData%\davish`), not next to the app.
 
 ### What the server needs
 
@@ -174,6 +175,10 @@ The integration tests only ever talk to the containers in `test/sshd/`, never to
 ## Changelog
 
 See [CHANGELOG.md](CHANGELOG.md).
+
+## Support Davish
+
+Davish is free and open source. If it helps you, you can support its work on [GitHub Sponsors](https://github.com/sponsors/2hjaito), or star the repo and tell a friend.
 
 ## License
 

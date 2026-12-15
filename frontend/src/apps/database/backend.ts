@@ -6,6 +6,8 @@ import {
   databaseDropSQL,
   databaseDump,
   databaseDumps,
+  databaseExport,
+  databaseExportCancel,
   databaseFind,
   databaseMongoConnect,
   databaseMongoForget,
@@ -16,8 +18,15 @@ import {
   databaseSQLiteBackup,
   databaseSQLiteRestoreLine,
   databaseSQLiteRows,
+  databaseTables,
+  databaseRestorePlan,
+  databaseRows,
   type DBEngine,
   type DBKind,
+  type DBTable,
+  type ExportRequest,
+  type ExportResult,
+  type RestorePlan,
   type DBLogin,
   type Found,
   type SQLiteInfo,
@@ -191,6 +200,11 @@ export const backend = hasRuntime
       sqliteBackup: databaseSQLiteBackup,
       sqliteRestoreLine: databaseSQLiteRestoreLine,
       sqliteRows: databaseSQLiteRows,
+      tables: databaseTables,
+      rows: databaseRows,
+      restorePlan: databaseRestorePlan,
+      export: databaseExport,
+      exportCancel: databaseExportCancel,
     }
   : {
       list: (_serverID: string) => Promise.resolve(demo),
@@ -252,4 +266,45 @@ export const backend = hasRuntime
         query: SQLiteQuery = {},
       ) =>
         new Promise<SQLiteRows>((r) => setTimeout(() => r(demoQuery(table, offset, query)), 250)),
+      restorePlan: (
+        _serverID: string,
+        _kind: DBKind,
+        _db: string,
+        _file: string,
+      ): Promise<RestorePlan> =>
+        Promise.resolve({ replaced: ['orders'], clash: [], added: ['logs'], kept: ['users'] }),
+      tables: (_serverID: string, kind: DBKind, _db: string): Promise<DBTable[]> =>
+        Promise.resolve([
+          {
+            schema: kind === 'postgres' ? 'public' : undefined,
+            name: 'users',
+            rows: 3,
+            size: 16384,
+          },
+          {
+            schema: kind === 'postgres' ? 'public' : undefined,
+            name: 'orders',
+            rows: 42,
+            size: 65536,
+          },
+        ]),
+      rows: (
+        _serverID: string,
+        _kind: DBKind,
+        _db: string,
+        _schema: string,
+        table: string,
+        offset: number,
+        query: SQLiteQuery = {},
+      ) =>
+        new Promise<SQLiteRows>((r) => setTimeout(() => r(demoQuery(table, offset, query)), 250)),
+      // The preview writes no file: it answers as a finished export would.
+      export: (_serverID: string, req: ExportRequest, _title: string): Promise<ExportResult> =>
+        new Promise((r) =>
+          setTimeout(
+            () => r({ path: `~/Downloads/${req.table}.${req.format}`, rows: 42, bytes: 5120 }),
+            600,
+          ),
+        ),
+      exportCancel: () => Promise.resolve(),
     }
