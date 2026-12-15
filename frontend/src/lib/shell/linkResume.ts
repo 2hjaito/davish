@@ -10,10 +10,12 @@ import {
   onSyncDeleted,
   onSyncEngine,
   syncEngineStatus,
+  syncNewDevices,
   syncLinkState,
   syncStart,
   syncUndoDeletes,
   syncWake,
+  type Device,
   type SyncDeletion,
 } from '../api/sync'
 import { toUserError } from '../api/errors'
@@ -25,6 +27,9 @@ import { ui } from '../stores/ui.svelte'
 import { openApp } from './menuModel.svelte'
 
 let focusHooked = false
+
+/** How often the device list is read for computers that signed in (spec 6.2). */
+const DEVICE_CHECK_MS = 30 * 60 * 1000
 
 /** Starts sync after the unlock: the unfinished-link notice, then the engine. */
 export async function startSync(): Promise<void> {
@@ -39,6 +44,8 @@ export async function startSync(): Promise<void> {
     window.addEventListener('focus', () => void syncWake().catch(() => {}))
     onSyncEngine((s) => syncDot.set(s))
     onSyncDeleted(noticeDeleted)
+    void checkNewDevices()
+    setInterval(() => void checkNewDevices(), DEVICE_CHECK_MS)
     void syncEngineStatus()
       .then((s) => syncDot.set(s))
       .catch(() => {})
@@ -100,4 +107,34 @@ function noticeDeleted(dels: SyncDeletion[]) {
         ),
     },
   })
+}
+
+/** A computer signed in to the account: say so, so an unexpected one is
+ * noticed (spec 6.2). Offline or signed out, nothing happens. */
+export async function checkNewDevices(): Promise<void> {
+  if (settings.accountOff) return
+  let news: Device[]
+  try {
+    news = await syncNewDevices()
+  } catch {
+    return
+  }
+  const d = t.sync.deviceList
+  for (const dev of news) {
+    notifications.add({
+      id: 'sync-new-device-' + dev.id,
+      level: 'warn',
+      title: d.newTitle(dev.name),
+      body: d.newBody,
+      serverID: '',
+      at: Date.now(),
+      action: {
+        label: t.widgets.openSettings,
+        run: () => {
+          ui.settingsPane = 'account'
+          openApp('settings')
+        },
+      },
+    })
+  }
 }

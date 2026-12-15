@@ -2528,6 +2528,8 @@ const zh = {
       rekeyButton: '更换密钥',
       rekeyLater: '稍后',
       rekeyKitIntro: '仅显示一次。恢复密钥是新的：请用这份替换旧的应急包。Secret Key 没有改变。',
+      newTitle: (name: string) => `有新电脑登录：${name}`,
+      newBody: '如果不是你本人，请在 设置 → 账户 中让它退出，并更换账户的密钥。',
     },
     link: {
       title: '这台电脑与账户',

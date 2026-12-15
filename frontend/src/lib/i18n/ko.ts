@@ -2627,6 +2627,8 @@ const ko = {
       rekeyLater: '나중에',
       rekeyKitIntro:
         '한 번만 표시됩니다. 복구 키가 새로 바뀌었으니 이전 Emergency Kit을 이것으로 바꾸세요. Secret Key는 바뀌지 않았습니다.',
+      newTitle: (name: string) => `새 컴퓨터가 로그인했습니다: ${name}`,
+      newBody: '본인이 아니라면 설정 → 계정에서 그 컴퓨터를 로그아웃시키고 계정의 키를 바꾸세요.',
     },
     link: {
       title: '이 컴퓨터와 계정',

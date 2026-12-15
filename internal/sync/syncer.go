@@ -174,3 +174,9 @@ func (s *Syncer) Outbox(ctx context.Context) (engine.Outbox, error) {
 	}
 	return eng.Outbox(ctx)
 }
+
+// NewDevices returns the computers that signed in since this one last
+// looked (Auth.NewDevices), remembered in the data folder.
+func (s *Syncer) NewDevices(ctx context.Context) ([]Device, error) {
+	return s.auth.NewDevices(ctx, s.dir)
+}

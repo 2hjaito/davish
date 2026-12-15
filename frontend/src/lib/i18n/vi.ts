@@ -2611,6 +2611,9 @@ const vi = {
       rekeyLater: 'Để sau',
       rekeyKitIntro:
         'Chỉ hiện một lần. Recovery key là mới: hãy thay Emergency Kit cũ bằng bản này. Secret Key không đổi.',
+      newTitle: (name: string) => `Một máy mới vừa đăng nhập: ${name}`,
+      newBody:
+        'Nếu không phải bạn, hãy đăng xuất máy đó trong Cài đặt → Tài khoản rồi đổi khóa của tài khoản.',
     },
     link: {
       title: 'Máy này và tài khoản',

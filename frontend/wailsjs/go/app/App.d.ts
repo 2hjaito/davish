@@ -551,6 +551,8 @@ export function SyncLinkResume():Promise<app.SyncLinkAnswer>;
 
 export function SyncLinkState():Promise<app.SyncLinkAnswer>;
 
+export function SyncNewDevices():Promise<Array<sync.Device>>;
+
 export function SyncOutbox():Promise<engine.Outbox>;
 
 export function SyncRefresh():Promise<sync.Status>;
