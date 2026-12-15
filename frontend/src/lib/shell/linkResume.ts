@@ -6,7 +6,17 @@
 // which offers to go on or cancel (sync S5, spec 3.2); that check reads
 // link_state.json only. Then the background engine starts if this computer
 // can sync, and the window's focus asks it for a pull (S6).
-import { onSyncEngine, syncEngineStatus, syncLinkState, syncStart, syncWake } from '../api/sync'
+import {
+  onSyncDeleted,
+  onSyncEngine,
+  syncEngineStatus,
+  syncLinkState,
+  syncStart,
+  syncUndoDeletes,
+  syncWake,
+  type SyncDeletion,
+} from '../api/sync'
+import { toUserError } from '../api/errors'
 import { t } from '../i18n'
 import { notifications } from '../stores/notifications.svelte'
 import { settings } from '../stores/settings.svelte'
@@ -28,6 +38,7 @@ export async function startSync(): Promise<void> {
     focusHooked = true
     window.addEventListener('focus', () => void syncWake().catch(() => {}))
     onSyncEngine((s) => syncDot.set(s))
+    onSyncDeleted(noticeDeleted)
     void syncEngineStatus()
       .then((s) => syncDot.set(s))
       .catch(() => {})
@@ -57,6 +68,36 @@ export async function checkUnfinishedLink(): Promise<void> {
         ui.settingsPane = 'account'
         openApp('settings')
       },
+    },
+  })
+}
+
+/** A deletion from the account removed these here: say which, with Undo
+ * (spec 8.7). The notice names them; it promises nothing more. */
+function noticeDeleted(dels: SyncDeletion[]) {
+  if (dels.length === 0) return
+  const l = t.sync.link
+  const names = dels.map((d) => d.name || d.localId)
+  notifications.add({
+    id: 'sync-deleted-' + dels.map((d) => d.id).join(','),
+    level: 'info',
+    title: l.deletedTitle(dels.length),
+    body: names.slice(0, 5).join(', ') + (names.length > 5 ? ` +${names.length - 5}` : ''),
+    serverID: '',
+    at: Date.now(),
+    action: {
+      label: l.undo,
+      run: () =>
+        void syncUndoDeletes(dels.map((d) => d.id)).catch((e: unknown) =>
+          notifications.add({
+            id: 'sync-undo-failed',
+            level: 'error',
+            title: l.undoFailed,
+            body: toUserError(e).message,
+            serverID: '',
+            at: Date.now(),
+          }),
+        ),
     },
   })
 }

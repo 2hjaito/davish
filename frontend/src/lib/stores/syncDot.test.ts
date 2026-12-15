@@ -13,6 +13,8 @@ describe('syncDot', () => {
     expect(syncDot.state).toBe('signed-out')
     syncDot.set({ state: 'failing', failures: 3 })
     expect(syncDot.state).toBe('failing')
+    syncDot.set({ state: 'needs-decision' })
+    expect(syncDot.state).toBe('needs-decision')
   })
 
   it('stays quiet while offline for a short time', () => {

@@ -5,6 +5,8 @@
   // written; the backend refuses a merge whose preview moved (fingerprint).
   import { toUserError } from '../../lib/api/errors'
   import {
+    syncDecide,
+    syncHeld,
     syncHistory,
     syncHistoryRestore,
     syncLinkCancel,
@@ -14,6 +16,7 @@
     syncLinkState,
     syncRestore,
     syncRestorePlan,
+    type HeldDeletions,
     type HistoryItem,
     type LinkAnswer,
     type LinkEntry,
@@ -72,7 +75,29 @@
   async function refresh() {
     const a = await call(syncLinkState)
     if (a?.state) linkState = a.state
-    if (a?.state?.linked) history = await syncHistory().catch(() => [])
+    if (a?.state?.linked) {
+      history = await syncHistory().catch(() => [])
+      held = await syncHeld().catch(() => ({}))
+    }
+  }
+
+  // Deletions waiting for the person (spec 8.7): each list names exactly
+  // what the button acts on.
+  let held = $state.raw<HeldDeletions>({})
+
+  async function decide(deleteThem: boolean) {
+    busy = true
+    error = ''
+    try {
+      await flushPersist()
+      await syncDecide(deleteThem)
+      note = deleteThem ? l.heldDeleted : l.heldKept
+      await refresh()
+    } catch (e) {
+      error = toUserError(e).message
+    } finally {
+      busy = false
+    }
   }
 
   // Copies that lost a conflict here (spec 8.4). Restoring one replaces the
@@ -357,6 +382,43 @@
             <button class="btn" onclick={() => void relaunch()}>{l.restartNow}</button>
           </div>
         {/if}
+      </div>
+    {/if}
+    {#if linkState.linked && held.incoming?.length}
+      <div class="row column">
+        <strong class="sub">{l.heldIncomingTitle(held.incoming.length)}</strong>
+        <small>{l.heldIncomingHint}</small>
+        <ul>
+          {#each held.incoming as d (d.id)}
+            <li>{l.types[d.type] ?? d.type}: {d.name || d.localId}</li>
+          {/each}
+        </ul>
+        <div class="actions">
+          <button class="btn" disabled={busy} onclick={() => void decide(false)}
+            >{l.keepThem}</button
+          >
+          <button class="btn btn-danger" disabled={busy} onclick={() => void decide(true)}>
+            {l.deleteHere(held.incoming.length)}
+          </button>
+        </div>
+      </div>
+    {/if}
+    {#if linkState.linked && held.outgoing?.length}
+      <div class="row column">
+        <strong class="sub">{l.heldOutgoingTitle(held.outgoing.length)}</strong>
+        <small>{l.heldOutgoingHint}</small>
+        <ul>
+          {#each held.outgoing as d (d.id)}
+            <li>{l.types[d.type] ?? d.type}: {d.name || d.localId}</li>
+          {/each}
+        </ul>
+        <div class="actions">
+          <button class="btn" disabled={busy} onclick={() => void decide(false)}>{l.putBack}</button
+          >
+          <button class="btn btn-danger" disabled={busy} onclick={() => void decide(true)}>
+            {l.deleteEverywhere(held.outgoing.length)}
+          </button>
+        </div>
       </div>
     {/if}
     {#if linkState.linked && history.length > 0}

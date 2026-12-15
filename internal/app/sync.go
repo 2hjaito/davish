@@ -326,3 +326,31 @@ func (a *App) SyncHistoryRestore(id, lostAt string) error {
 	}
 	return a.syncer.Restore(a.ctx, id, lostAt)
 }
+
+// SyncHeld lists the deletions waiting for the person: too many at once,
+// from the account or from this computer (spec 8.7).
+func (a *App) SyncHeld() (engine.Held, error) {
+	if err := a.lock.Check(); err != nil {
+		return engine.Held{}, err
+	}
+	return a.syncer.Held()
+}
+
+// SyncDecide settles the held deletions: deleteThem removes what the account
+// deleted here and sends this computer's deletions up; otherwise both are
+// kept, and what is kept goes back to the other side.
+func (a *App) SyncDecide(deleteThem bool) error {
+	if err := a.lock.Check(); err != nil {
+		return err
+	}
+	return a.syncer.Decide(a.change(), deleteThem)
+}
+
+// SyncUndoDeletes puts back what a deletion from the account removed here,
+// with a server's saved passwords; sync then sends it up again.
+func (a *App) SyncUndoDeletes(ids []string) error {
+	if err := a.lock.Check(); err != nil {
+		return err
+	}
+	return a.syncer.Undo(a.ctx, ids)
+}

@@ -37,6 +37,18 @@ type State struct {
 	// Tombstones holds the version of each record the account deleted.
 	// Deleting here is S7's; until then the local item stays.
 	Tombstones map[string]int64 `json:"tombstones,omitempty"`
+	// Refs names each known record by type and local id, so a local item
+	// that is gone can be sent as a deletion.
+	Refs map[string]Ref `json:"refs,omitempty"`
+	// Held are deletions waiting for the person (spec 8.7): too many at
+	// once, either from the account or from this computer.
+	Held *Held `json:"held,omitempty"`
+	// Allowed are this computer's own deletions the person confirmed while
+	// they were held: they go up whatever their number.
+	Allowed []string `json:"allowed,omitempty"`
+	// Parked holds, by server id, when sync deleted that server here: its
+	// saved passwords stay in the keychain for Undo until parkDays pass.
+	Parked map[string]string `json:"parked,omitempty"`
 	// Pending is a sealed batch about to be sent or sent without an answer:
 	// it goes again unchanged, so its op_id replays instead of applying
 	// twice (spec 8.3).
@@ -50,7 +62,38 @@ type Pending struct {
 	Epoch   int               `json:"epoch"`
 	Records []api.PushItem    `json:"records"`
 	Hashes  map[string]string `json:"hashes"`
+	// Deleted marks the records of the batch that are deletions.
+	Deleted map[string]bool `json:"deleted,omitempty"`
 }
+
+// Ref names a record by type and local id.
+type Ref struct {
+	Type    string `json:"type"`
+	LocalID string `json:"localId"`
+}
+
+// Deletion is one item a deletion names.
+type Deletion struct {
+	ID      string `json:"id"`
+	Type    string `json:"type"`
+	LocalID string `json:"localId"`
+	// Name is what a person recognises (see HistoryItem.Name).
+	Name string `json:"name"`
+	// Version is the tombstone's version, for one from the account.
+	Version int64 `json:"version,omitempty"`
+}
+
+// Held are deletions waiting for the person.
+type Held struct {
+	// Incoming: the account deleted these; they are still here.
+	Incoming []Deletion `json:"incoming,omitempty"`
+	// Outgoing: these are gone from this computer; the account and the
+	// other computers still have them.
+	Outgoing []Deletion `json:"outgoing,omitempty"`
+}
+
+// Empty reports that nothing waits.
+func (h *Held) Empty() bool { return h == nil || len(h.Incoming)+len(h.Outgoing) == 0 }
 
 func (s *State) init() {
 	if s.Versions == nil {
@@ -64,6 +107,12 @@ func (s *State) init() {
 	}
 	if s.Tombstones == nil {
 		s.Tombstones = map[string]int64{}
+	}
+	if s.Refs == nil {
+		s.Refs = map[string]Ref{}
+	}
+	if s.Parked == nil {
+		s.Parked = map[string]string{}
 	}
 }
 
@@ -88,6 +137,9 @@ type HistoryEntry struct {
 	// Side is where the losing copy came from: "here" or "account".
 	Side   string `json:"side"`
 	LostAt string `json:"lostAt"`
+	// Reason is "deleted" for the copy of an item a deletion from the
+	// account removed here (Undo puts it back); "" for a lost conflict.
+	Reason string `json:"reason,omitempty"`
 }
 
 // History limits (spec 8.4).

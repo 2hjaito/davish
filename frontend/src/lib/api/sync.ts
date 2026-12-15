@@ -224,7 +224,15 @@ export const syncRestore = (stamp: string, fingerprint: string): Promise<LinkAns
 
 /** The background engine's state (internal/sync/engine). */
 export type EngineState =
-  'idle' | 'syncing' | 'offline' | 'failing' | 'locked' | 'signed-out' | 'not-linked' | 'stopped'
+  | 'idle'
+  | 'syncing'
+  | 'offline'
+  | 'failing'
+  | 'locked'
+  | 'signed-out'
+  | 'not-linked'
+  | 'needs-decision'
+  | 'stopped'
 
 export interface EngineStatus {
   state: EngineState
@@ -277,3 +285,34 @@ export const syncHistory = (): Promise<HistoryItem[]> =>
 /** Puts a kept copy back on this computer; sync sends it on as a new edit. */
 export const syncHistoryRestore = (id: string, lostAt: string): Promise<void> =>
   App.SyncHistoryRestore(id, lostAt)
+
+/** One item a deletion names. */
+export interface SyncDeletion {
+  id: string
+  type: LinkEntryType
+  localId: string
+  name: string
+  version?: number
+}
+
+/** Deletions waiting for the person (too many at once). */
+export interface HeldDeletions {
+  /** The account deleted these; they are still on this computer. */
+  incoming?: SyncDeletion[]
+  /** Gone from this computer; the account still has them. */
+  outgoing?: SyncDeletion[]
+}
+
+export const syncHeld = (): Promise<HeldDeletions> =>
+  hasRuntime ? (App.SyncHeld() as Promise<HeldDeletions>) : Promise.resolve({})
+
+/** Settles the held deletions: delete them, or keep them. */
+export const syncDecide = (deleteThem: boolean): Promise<void> => App.SyncDecide(deleteThem)
+
+/** Puts back what a deletion from the account removed here. */
+export const syncUndoDeletes = (ids: string[]): Promise<void> => App.SyncUndoDeletes(ids)
+
+/** What a deletion from the account removed here, for the notice with Undo. */
+export function onSyncDeleted(handler: (d: SyncDeletion[]) => void): () => void {
+  return hasRuntime ? EventsOn('sync:deleted', handler) : () => {}
+}

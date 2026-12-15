@@ -2,6 +2,7 @@ package sync
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	stdsync "sync"
 
@@ -22,8 +23,10 @@ type Syncer struct {
 	dir      string
 	store    *store.Store
 	settings *store.Settings
+	secrets  *store.Secrets
 	log      *slog.Logger
 	emit     func(engine.Status)
+	deleted  func([]engine.Deletion)
 
 	mu  stdsync.Mutex
 	ctx context.Context
@@ -37,8 +40,11 @@ type SyncerConfig struct {
 	Dir      string
 	Store    *store.Store
 	Settings *store.Settings
+	Secrets  *store.Secrets
 	Log      *slog.Logger
 	Emit     func(engine.Status)
+	// Deleted is told what a deletion from the account removed here.
+	Deleted func([]engine.Deletion)
 }
 
 // NewSyncer returns a Syncer; it does nothing until Start.
@@ -48,7 +54,7 @@ func NewSyncer(cfg SyncerConfig) *Syncer {
 		log = slog.New(slog.DiscardHandler)
 	}
 	return &Syncer{auth: cfg.Auth, keys: cfg.Keys, dir: cfg.Dir, store: cfg.Store,
-		settings: cfg.Settings, log: log, emit: cfg.Emit}
+		settings: cfg.Settings, secrets: cfg.Secrets, log: log, emit: cfg.Emit, deleted: cfg.Deleted}
 }
 
 // Start remembers ctx for the engine's life and starts it if this computer
@@ -85,6 +91,7 @@ func (s *Syncer) Restart() {
 		Dir: s.dir, Store: s.store, Settings: s.settings, Remote: authRemote{s.auth},
 		Codec:   func() (*records.Codec, error) { return s.keys.codec(user) },
 		Account: user, Device: device, Emit: s.emit, Log: s.log,
+		Secrets: s.secrets, OnDeleted: s.deleted,
 	})
 	s.eng.Start(s.ctx)
 }
@@ -130,4 +137,28 @@ func (s *Syncer) History() ([]engine.HistoryItem, error) {
 // it as a new edit.
 func (s *Syncer) Restore(ctx context.Context, id, lostAt string) error {
 	return engine.Restore(ctx, s.dir, s.store, s.settings, id, lostAt)
+}
+
+// ErrNotRunning means sync is not running on this computer now.
+var ErrNotRunning = errors.New("sync: not running")
+
+// Held is what deletions wait for the person.
+func (s *Syncer) Held() (engine.Held, error) {
+	return engine.HeldNow(s.dir)
+}
+
+// Decide settles the held deletions: deleteThem, or keep them.
+func (s *Syncer) Decide(ctx context.Context, deleteThem bool) error {
+	s.mu.Lock()
+	eng := s.eng
+	s.mu.Unlock()
+	if eng == nil {
+		return ErrNotRunning
+	}
+	return eng.Decide(ctx, deleteThem)
+}
+
+// Undo puts back what a deletion from the account removed here.
+func (s *Syncer) Undo(ctx context.Context, ids []string) error {
+	return engine.Undo(ctx, s.dir, s.store, s.settings, ids)
 }
