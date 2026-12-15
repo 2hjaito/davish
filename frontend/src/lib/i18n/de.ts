@@ -3811,6 +3811,8 @@ const de = {
         },
       },
       note: 'Davish liest die ganze Tabelle in der angezeigten Reihenfolge (bei SQLite mit dem Filter), nur lesend, je 1.000 Zeilen, und speichert sie auf diesem Computer. Bei 1.000.000 Zeilen oder 500 MB endet der Export. Zeilen, die sich währenddessen ändern, können fehlen oder doppelt vorkommen.',
+      noteServer:
+        'Davish liest die ganze Tabelle in der angezeigten Reihenfolge (bei SQLite mit dem Filter), nur lesend, je 1.000 Zeilen, und schreibt sie in eine neue Datei auf dem Server. Bei 1.000.000 Zeilen oder 500 MB endet der Export. Zeilen, die sich währenddessen ändern, können fehlen oder doppelt vorkommen.',
       private: 'Die Datei enthält die Daten der Tabelle unverändert und unverschlüsselt.',
       save: 'Exportieren…',
       saveTitle: 'Export speichern',
@@ -3819,6 +3821,25 @@ const de = {
       done: (n: number, path: string) => `${n.toLocaleString()} Zeilen nach ${path} exportiert.`,
       capped: 'Der Export endete am Limit, die Datei enthält nur die ersten Zeilen.',
       canceled: 'Der Export wurde gestoppt; es wurde keine Datei geschrieben.',
+      where: 'Speichern auf',
+      here: 'Diesem Computer',
+      server: 'Dem Server',
+      serverPath: 'Datei auf dem Server',
+      serverPrivate:
+        'Die Datei enthält die Daten der Tabelle unverändert und unverschlüsselt; nur dein SSH-Benutzer kann sie lesen. Davish ersetzt nie eine vorhandene Datei.',
+      savedServer: (n: number, size: string) =>
+        `${n.toLocaleString()} Zeilen (${size}) auf dem Server gespeichert:`,
+      showFiles: 'In Dateien zeigen',
+      openEditor: 'Im Editor öffnen',
+      saveServer: 'Exportieren',
+      finished: 'Export abgeschlossen',
+      saved: (n: number, size: string) =>
+        `${n.toLocaleString()} Zeilen (${size}) auf diesem Computer gespeichert:`,
+      view: 'Datei ansehen',
+      close: 'Schließen',
+      back: 'Zurück',
+      truncated: (size: string) =>
+        `Zu sehen ist der Anfang der Datei; insgesamt ist sie ${size} groß.`,
     },
     mongo: {
       needsAuth:

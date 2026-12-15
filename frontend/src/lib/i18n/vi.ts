@@ -3664,6 +3664,8 @@ const vi = {
         sql: { label: 'SQL INSERT', hint: 'Các câu lệnh nạp lại các dòng vào cùng loại database.' },
       },
       note: 'Davish đọc cả bảng theo thứ tự đang hiện (với SQLite thì theo cả bộ lọc), chỉ đọc, mỗi lần 1.000 dòng, rồi lưu vào máy này. Dừng ở 1.000.000 dòng hoặc 500 MB. Dòng bị sửa trong lúc xuất có thể bị sót hoặc lặp.',
+      noteServer:
+        'Davish đọc cả bảng theo thứ tự đang hiện (với SQLite thì theo cả bộ lọc), chỉ đọc, mỗi lần 1.000 dòng, rồi ghi vào một file mới trên server. Dừng ở 1.000.000 dòng hoặc 500 MB. Dòng bị sửa trong lúc xuất có thể bị sót hoặc lặp.',
       private: 'File chứa dữ liệu của bảng đúng như trên server, không mã hóa.',
       save: 'Xuất…',
       saveTitle: 'Lưu file xuất',
@@ -3672,6 +3674,24 @@ const vi = {
       done: (n: number, path: string) => `Đã xuất ${n.toLocaleString()} dòng vào ${path}.`,
       capped: 'Đã dừng ở giới hạn nên file chỉ có những dòng đầu.',
       canceled: 'Đã dừng xuất; không có file nào được ghi.',
+      where: 'Lưu vào',
+      here: 'Máy này',
+      server: 'Server',
+      serverPath: 'File trên server',
+      serverPrivate:
+        'File chứa dữ liệu của bảng đúng như trên server, không mã hóa, chỉ user SSH của bạn đọc được. Davish không bao giờ ghi đè file đã có.',
+      savedServer: (n: number, size: string) =>
+        `Đã lưu ${n.toLocaleString()} dòng (${size}) trên server:`,
+      showFiles: 'Hiện trong Files',
+      openEditor: 'Mở trong Editor',
+      saveServer: 'Xuất',
+      finished: 'Đã xuất xong',
+      saved: (n: number, size: string) =>
+        `Đã lưu ${n.toLocaleString()} dòng (${size}) trên máy này:`,
+      view: 'Xem file',
+      close: 'Đóng',
+      back: 'Quay lại',
+      truncated: (size: string) => `Chỉ hiện phần đầu file; cả file nặng ${size}.`,
     },
     mongo: {
       needsAuth:

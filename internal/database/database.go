@@ -50,6 +50,11 @@ type Service struct {
 	logins Logins
 	// cancelExport stops the export running, if any (one at a time).
 	cancelExport context.CancelFunc
+	// exported holds the files this run's exports wrote; only those can be
+	// shown or revealed afterwards.
+	exported map[string]bool
+	// files saves exports on the server; nil until UseServerFiles.
+	files ServerFiles
 }
 
 // Logins keeps MongoDB connection strings between runs: the OS keychain

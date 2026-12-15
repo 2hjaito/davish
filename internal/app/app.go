@@ -197,6 +197,7 @@ func New(version string) (*App, error) {
 	a.databases = database.New(runner)
 	a.databases.UseRoot(a.sudo)
 	a.databases.UseLogins(a.secrets)
+	a.databases.UseServerFiles(a.files)
 	a.ollama = ollama.New(a.conns, runner, a.audit, emitter{a}, ollama.Options{})
 	a.ollama.UseRoot(a.sudo)
 	// The app replaced by the last update is no longer needed.

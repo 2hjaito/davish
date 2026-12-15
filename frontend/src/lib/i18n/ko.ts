@@ -3683,6 +3683,8 @@ const ko = {
         sql: { label: 'SQL INSERT', hint: '같은 종류의 데이터베이스에 행을 넣는 문장.' },
       },
       note: 'Davish는 표시된 순서대로(SQLite는 필터까지 적용해) 테이블 전체를 읽기 전용으로 1,000행씩 읽어 이 컴퓨터에 저장합니다. 1,000,000행 또는 500MB에서 멈춥니다. 내보내는 동안 바뀐 행은 빠지거나 중복될 수 있습니다.',
+      noteServer:
+        'Davish는 표시된 순서대로(SQLite는 필터까지 적용해) 테이블 전체를 읽기 전용으로 1,000행씩 읽어 서버의 새 파일에 씁니다. 1,000,000행 또는 500MB에서 멈춥니다. 내보내는 동안 바뀐 행은 빠지거나 중복될 수 있습니다.',
       private: '파일에는 테이블 데이터가 그대로, 암호화되지 않은 채 들어 있습니다.',
       save: '내보내기…',
       saveTitle: '내보낸 파일 저장',
@@ -3691,6 +3693,24 @@ const ko = {
       done: (n: number, path: string) => `${n.toLocaleString()}행을 ${path}에 내보냈습니다.`,
       capped: '한도에서 멈췄으므로 파일에는 앞쪽 행만 있습니다.',
       canceled: '내보내기를 중지했습니다. 파일은 기록되지 않았습니다.',
+      where: '저장 위치',
+      here: '이 컴퓨터',
+      server: '서버',
+      serverPath: '서버의 파일',
+      serverPrivate:
+        '파일에는 테이블 데이터가 암호화 없이 그대로 담기며, 내 SSH 사용자만 읽을 수 있습니다. Davish는 이미 있는 파일을 덮어쓰지 않습니다.',
+      savedServer: (n: number, size: string) =>
+        `서버에 ${n.toLocaleString()}행(${size})을 저장했습니다:`,
+      showFiles: '파일 앱에서 보기',
+      openEditor: '편집기에서 열기',
+      saveServer: '내보내기',
+      finished: '내보내기 완료',
+      saved: (n: number, size: string) =>
+        `이 컴퓨터에 ${n.toLocaleString()}행(${size})을 저장했습니다:`,
+      view: '파일 보기',
+      close: '닫기',
+      back: '뒤로',
+      truncated: (size: string) => `파일의 앞부분만 표시합니다. 전체 크기는 ${size}입니다.`,
     },
     mongo: {
       needsAuth:
