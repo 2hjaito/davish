@@ -142,6 +142,7 @@ const de = {
   common: {
     resizeSplit: 'Ziehen, um die Breite der Liste zu ändern',
     resizeSidebar: 'Ziehen, um die Seitenleiste breiter oder schmaler zu machen',
+    resizeColumn: (c: string) => `Ziehen, um die Breite von ${c} zu ändern`,
     cancel: 'Abbrechen',
     refresh: 'Aktualisieren',
     needsRoot: 'Diese Aktion braucht root-Rechte auf dem Server.',
@@ -1954,6 +1955,9 @@ const de = {
     empty: 'Keine konkreten Hosts in ~/.ssh/config gefunden.',
     exists: 'bereits hinzugefügt',
     via: (jump: string) => `über ${jump}`,
+    knownHosts: 'known_hosts',
+    knownHostsLead:
+      'Hosts, mit denen ssh schon verbunden war (~/.ssh/known_hosts), folgen danach, mit deinem Benutzer und ohne weitere Einstellungen. Gehashte Einträge sind nicht lesbar und fehlen.',
     proxy: 'Proxy-Befehl',
     selectAll: 'Alle auswählen',
     submit: (n: number) =>
@@ -2046,6 +2050,17 @@ const de = {
       sshArgs: (names: string) => `ssh-Optionen nicht importiert: ${names}`,
     },
   },
+  savedLogins: {
+    title: 'Gespeicherte Anmeldungen',
+    none: 'Keine gespeicherten Anmeldungen. Speichere eine im Server-Formular.',
+    remove: 'Entfernen',
+    removeTitle: (name: string) => `„${name}“ entfernen?`,
+    removeBody:
+      'Nur die gespeicherte Anmeldung und ihr Passwort oder ihre Passphrase werden entfernt. Server, die damit ausgefüllt wurden, behalten ihre eigene Kopie.',
+    password: 'Passwort',
+    agent: 'SSH-Agent',
+    secretSaved: 'Geheimnis gespeichert',
+  },
   serverDialog: {
     addTitle: 'Server über SSH hinzufügen',
     editTitle: 'Server bearbeiten',
@@ -2067,6 +2082,14 @@ const de = {
     passphrase: 'Passphrase (falls der Schlüssel eine hat)',
     password: 'Passwort',
     secretSaved: 'Im Schlüsselbund gespeichert. Lass das Feld leer, um den Wert zu behalten.',
+    savedLogin: 'Gespeicherte Anmeldung',
+    savedLoginNone: 'Keine',
+    savedLoginHint:
+      'Benutzer und Schlüssel werden eingetragen; Passwort oder Passphrase werden beim Speichern zu diesem Server kopiert.',
+    keepLogin: 'Diese Anmeldung für andere Server behalten',
+    loginName: 'Name der Anmeldung',
+    keepLoginHint:
+      'Passwort oder Passphrase kommen in den Schlüsselbund des Systems, nie in eine Datei. Wähle sie beim nächsten Server in diesem Formular.',
     secretHint: 'Wird im Schlüsselbund des Systems aufbewahrt, nie in eine Datei geschrieben.',
     tag: 'Tag',
     tagNone: 'Keiner',
@@ -2759,6 +2782,9 @@ const de = {
       'Dein Name und dein Bild bleiben auf diesem Computer und erscheinen in den Einstellungen und auf dem Sperrbildschirm. Nichts wird irgendwohin gesendet.',
     about: 'Über Davish',
     license: 'Open Source unter der GPL-3.0-Lizenz.',
+    support: 'Davish unterstützen',
+    supportHint: 'Wenn dir Davish hilft, kannst du es über GitHub Sponsors unterstützen.',
+    supportButton: 'Sponsern…',
     lockMoved: isMac
       ? 'Das Passwort der App-Sperre und Touch ID findest du unter Account.'
       : 'Das Passwort der App-Sperre findest du unter Account.',
@@ -3671,6 +3697,37 @@ const de = {
     collections: (n: number) => `${n} ${n === 1 ? 'Collection' : 'Collections'}`,
     noDumpsMongo: 'Noch keine Dumps in ~/db-backups: Gib den Pfad einer .archive.gz-Datei ein.',
     find: 'Suchen',
+    layout: {
+      filter: 'Tabellen filtern',
+      pick: 'Wähle links eine Datenbank.',
+      more: 'Weitere Aktionen',
+      missing: 'Nicht installiert',
+      root: 'Braucht root',
+      failed: 'Nicht lesbar',
+    },
+    export: {
+      button: 'Exportieren…',
+      title: (t: string) => `${t} exportieren`,
+      format: 'Format',
+      formats: {
+        csv: { label: 'CSV', hint: 'Mit Kopfzeile, für Excel, Numbers oder Google Sheets.' },
+        json: { label: 'JSON', hint: 'Ein Array von Objekten, eines pro Zeile.' },
+        xml: { label: 'XML', hint: 'Ein <row> pro Zeile, ein <column> pro Wert.' },
+        sql: {
+          label: 'SQL INSERT',
+          hint: 'Anweisungen, die die Zeilen in dieselbe Datenbank-Engine laden.',
+        },
+      },
+      note: 'Davish liest die ganze Tabelle in der angezeigten Reihenfolge (bei SQLite mit dem Filter), nur lesend, je 1.000 Zeilen, und speichert sie auf diesem Computer. Bei 1.000.000 Zeilen oder 500 MB endet der Export. Zeilen, die sich währenddessen ändern, können fehlen oder doppelt vorkommen.',
+      private: 'Die Datei enthält die Daten der Tabelle unverändert und unverschlüsselt.',
+      save: 'Exportieren…',
+      saveTitle: 'Export speichern',
+      running: (n: number) => `${n.toLocaleString()} Zeilen geschrieben…`,
+      stop: 'Stoppen',
+      done: (n: number, path: string) => `${n.toLocaleString()} Zeilen nach ${path} exportiert.`,
+      capped: 'Der Export endete am Limit, die Datei enthält nur die ersten Zeilen.',
+      canceled: 'Der Export wurde gestoppt; es wurde keine Datei geschrieben.',
+    },
     mongo: {
       needsAuth:
         'Diese MongoDB-Instanz verlangt eine Anmeldung. Melde dich mit einem MongoDB-Benutzer an (nicht mit deinem SSH-Login), um ihre Datenbanken zu sehen.',
@@ -3720,6 +3777,23 @@ const de = {
       noSqlite3:
         'Auf dem Server fehlt sqlite3, daher lassen sich SQLite-Dateien noch nicht öffnen. Installiere es zuerst:',
     },
+    plan: {
+      replaced: 'Ersetzt (gelöscht, dann aus dem Dump neu geschrieben):',
+      clash:
+        'Schon in der Datenbank: Die Wiederherstellung hält bei der ersten davon an, nachdem geladen ist, was im Dump davor steht:',
+      added: 'Hinzugefügt:',
+      kept: 'Nicht im Dump, bleiben unverändert:',
+      none: 'Der Dump nennt keine Tabelle dieser Datenbank.',
+      unknown: (why: string) =>
+        `Davish konnte nicht feststellen, welche Tabellen diese Wiederherstellung ändert: ${why}`,
+    },
+    tables: {
+      adminNote: (client: string) =>
+        `Davish liest sie so, wie es die Datenbanken auflistet: als du, oder mit ${client}, wenn nur das hineinkommt. Es wird nichts geändert.`,
+      none: 'Keine Tabellen.',
+      view: 'View',
+      rows: (n: number) => `etwa ${n.toLocaleString()} Zeilen`,
+    },
     sqlite: {
       title: 'SQLite',
       add: 'Datei hinzufügen…',
@@ -3739,8 +3813,6 @@ const de = {
       noBackups: 'Noch keine Sicherungen in ~/db-backups. Sichere die Datei zuerst.',
       toTerminal: 'Ins Terminal eintippen',
       remove: 'Aus der Liste entfernen',
-      view: 'Zeilen ansehen',
-      back: 'Zurück',
       prev: 'Vorherige 100 Zeilen',
       next: 'Nächste 100 Zeilen',
       range: (a: number, b: number, n: number) =>

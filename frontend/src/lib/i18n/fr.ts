@@ -141,6 +141,7 @@ const fr = {
   common: {
     resizeSplit: 'Faites glisser pour redimensionner la liste',
     resizeSidebar: 'Faites glisser pour redimensionner la barre latérale',
+    resizeColumn: (c: string) => `Faites glisser pour redimensionner ${c}`,
     cancel: 'Annuler',
     refresh: 'Actualiser',
     needsRoot: 'Cette action nécessite root sur le serveur.',
@@ -1952,6 +1953,9 @@ const fr = {
     empty: 'Aucun hôte précis trouvé dans ~/.ssh/config.',
     exists: 'déjà ajouté',
     via: (jump: string) => `via ${jump}`,
+    knownHosts: 'known_hosts',
+    knownHostsLead:
+      'Les hôtes auxquels ssh s’est déjà connecté (~/.ssh/known_hosts) viennent ensuite, avec votre utilisateur et sans autre réglage. Les entrées hachées ne peuvent pas être lues et sont omises.',
     proxy: 'commande proxy',
     selectAll: 'Tout sélectionner',
     submit: (n: number) => (n > 0 ? `Importer ${n} ${n < 2 ? 'serveur' : 'serveurs'}` : 'Importer'),
@@ -2046,6 +2050,17 @@ const fr = {
       sshArgs: (names: string) => `options ssh non importées\u00a0: ${names}`,
     },
   },
+  savedLogins: {
+    title: 'Connexions enregistrées',
+    none: 'Aucune connexion enregistrée. Gardez-en une depuis le formulaire du serveur.',
+    remove: 'Supprimer',
+    removeTitle: (name: string) => `Supprimer « ${name} » ?`,
+    removeBody:
+      'Seuls la connexion enregistrée et son mot de passe ou sa phrase secrète sont supprimés. Les serveurs remplis avec elle gardent leur propre copie.',
+    password: 'mot de passe',
+    agent: 'agent SSH',
+    secretSaved: 'secret enregistré',
+  },
   serverDialog: {
     addTitle: 'Ajouter un serveur via SSH',
     editTitle: 'Modifier le serveur',
@@ -2067,6 +2082,14 @@ const fr = {
     passphrase: 'Phrase secrète (si la clé en a une)',
     password: 'Mot de passe',
     secretSaved: 'Enregistré dans le trousseau. Laissez vide pour le conserver.',
+    savedLogin: 'Connexion enregistrée',
+    savedLoginNone: 'Aucune',
+    savedLoginHint:
+      'Son utilisateur et sa clé sont remplis ; son mot de passe ou sa phrase secrète est copié sur ce serveur à l’enregistrement.',
+    keepLogin: 'Garder cette connexion pour d’autres serveurs',
+    loginName: 'Nom de la connexion',
+    keepLoginHint:
+      'Son mot de passe ou sa phrase secrète va dans le trousseau du système, jamais dans un fichier. Choisissez-la dans ce formulaire pour le prochain serveur.',
     secretHint: 'Conservé dans le trousseau du système, jamais écrit dans un fichier.',
     tag: 'Étiquette',
     tagNone: 'Aucune',
@@ -2751,6 +2774,9 @@ const fr = {
       'Votre nom et votre photo restent sur cet ordinateur et s’affichent dans les Réglages et sur l’écran de verrouillage. Rien n’est envoyé nulle part.',
     about: 'À propos de Davish',
     license: 'Open source sous licence GPL-3.0.',
+    support: 'Soutenir Davish',
+    supportHint: 'Si Davish vous est utile, vous pouvez le soutenir sur GitHub Sponsors.',
+    supportButton: 'Sponsoriser…',
     lockMoved: isMac
       ? 'Le mot de passe de verrouillage de l’app et Touch ID se trouvent dans Compte.'
       : 'Le mot de passe de verrouillage de l’app se trouve dans Compte.',
@@ -3663,6 +3689,41 @@ const fr = {
     noDumpsMongo:
       'Aucun export dans ~/db-backups pour l’instant\u00a0: saisissez le chemin d’un fichier .archive.gz.',
     find: 'Rechercher',
+    layout: {
+      filter: 'Filtrer les tables',
+      pick: 'Choisissez une base de données à gauche.',
+      more: 'Autres actions',
+      missing: 'Non installé',
+      root: 'Nécessite root',
+      failed: 'Lecture impossible',
+    },
+    export: {
+      button: 'Exporter…',
+      title: (t: string) => `Exporter ${t}`,
+      format: 'Format',
+      formats: {
+        csv: {
+          label: 'CSV',
+          hint: 'Avec une ligne d’en-tête, pour Excel, Numbers ou Google Sheets.',
+        },
+        json: { label: 'JSON', hint: 'Un tableau d’objets, un par ligne.' },
+        xml: { label: 'XML', hint: 'Un <row> par ligne, un <column> par valeur.' },
+        sql: {
+          label: 'SQL INSERT',
+          hint: 'Des instructions qui chargent les lignes dans le même moteur.',
+        },
+      },
+      note: 'Davish lit toute la table dans l’ordre affiché (avec le filtre, pour SQLite), en lecture seule, 1 000 lignes à la fois, et l’enregistre sur cet ordinateur. Il s’arrête à 1 000 000 de lignes ou 500 Mo. Des lignes modifiées pendant l’export peuvent manquer ou être en double.',
+      private: 'Le fichier contient les données de la table telles quelles, sans chiffrement.',
+      save: 'Exporter…',
+      saveTitle: 'Enregistrer l’export',
+      running: (n: number) => `${n.toLocaleString()} lignes écrites…`,
+      stop: 'Arrêter',
+      done: (n: number, path: string) => `${n.toLocaleString()} lignes exportées dans ${path}.`,
+      capped:
+        'L’export s’est arrêté à la limite : le fichier ne contient que les premières lignes.',
+      canceled: 'L’export a été arrêté ; aucun fichier n’a été écrit.',
+    },
     mongo: {
       needsAuth:
         'L’authentification est activée sur ce MongoDB. Connectez-vous avec un utilisateur MongoDB (pas votre identifiant SSH) pour voir ses bases de données.',
@@ -3712,6 +3773,23 @@ const fr = {
       noSqlite3:
         'Le serveur n’a pas sqlite3, donc les fichiers SQLite ne peuvent pas encore être ouverts. Installez-le d’abord\u00a0:',
     },
+    plan: {
+      replaced: 'Remplacées (supprimées, puis réécrites depuis le dump) :',
+      clash:
+        'Déjà dans la base : la restauration s’arrête à la première de celles-ci, après avoir chargé ce qui la précède dans le dump :',
+      added: 'Ajoutées :',
+      kept: 'Absentes du dump, gardées telles quelles :',
+      none: 'Le dump ne nomme aucune table de cette base.',
+      unknown: (why: string) =>
+        `Davish n’a pas pu savoir quelles tables cette restauration change : ${why}`,
+    },
+    tables: {
+      adminNote: (client: string) =>
+        `Davish les lit comme il liste les bases : en tant que vous, ou avec ${client} quand seul cela permet d’entrer. Rien n’est modifié.`,
+      none: 'Aucune table.',
+      view: 'vue',
+      rows: (n: number) => `environ ${n.toLocaleString()} lignes`,
+    },
     sqlite: {
       title: 'SQLite',
       add: 'Ajouter un fichier…',
@@ -3731,8 +3809,6 @@ const fr = {
       noBackups: 'Aucune sauvegarde dans ~/db-backups pour l’instant. Sauvegardez-le d’abord.',
       toTerminal: 'Saisir dans Terminal',
       remove: 'Retirer de la liste',
-      view: 'Afficher les lignes',
-      back: 'Retour',
       prev: '100 lignes précédentes',
       next: '100 lignes suivantes',
       range: (a: number, b: number, n: number) =>

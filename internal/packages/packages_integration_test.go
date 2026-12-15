@@ -76,11 +76,12 @@ func TestSetupWithoutSudo(t *testing.T) {
 	s := packages.New(audit.NewRunner(m, audit.New(discard{})), discard{})
 
 	// tester is in no sudo group and the image has no sudo at all.
-	got, err := s.Setup(context.Background(), id, packages.ToolPostgres)
+	// certbot is a tool the image lacks (PostgreSQL is installed for M71).
+	got, err := s.Setup(context.Background(), id, packages.ToolCertbot)
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := "sudo apt-get update && sudo apt-get install postgresql && sudo systemctl enable --now postgresql"
+	want := "sudo apt-get update && sudo apt-get install certbot python3-certbot-nginx"
 	if got.Manager != packages.Apt || got.Command != want || got.CanInstall || got.Relogin || got.Installed {
 		t.Errorf("setup = %+v", got)
 	}
