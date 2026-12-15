@@ -303,6 +303,17 @@ func (s *Store) ForgetSecrets(ctx context.Context) error {
 			errs = append(errs, err)
 		}
 	}
+	// The saved credentials' secrets too (ADR 0045): a reset leaves no
+	// secret sealed with the forgotten lock.
+	creds, err := s.CredentialSecretIDs(ctx)
+	if err != nil {
+		errs = append(errs, err)
+	}
+	for _, id := range creds {
+		if err := s.secrets.Forget(id); err != nil {
+			errs = append(errs, err)
+		}
+	}
 	if len(errs) > 0 {
 		return errors.Join(errs...)
 	}

@@ -53,6 +53,7 @@
   import { swatch } from '../terminal/schemes'
   import KeyboardPane from './KeyboardPane.svelte'
   import PaneIcon from './PaneIcon.svelte'
+  import SavedLogins from './SavedLogins.svelte'
   import { type Pane, PANES, paneLabel, searchPanes } from './panes'
   import ThemePreview from './ThemePreview.svelte'
   import type { AppProps } from '../types'
@@ -1390,6 +1391,7 @@
             (on) => settings.set('gitAvatars', on),
           )}
         </div>
+        <SavedLogins />
       {/if}
     </div>
   </div>

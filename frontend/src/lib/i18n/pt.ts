@@ -2029,6 +2029,17 @@ const pt = {
       sshArgs: (names: string) => `opções do ssh não importadas: ${names}`,
     },
   },
+  savedLogins: {
+    title: 'Logins salvos',
+    none: 'Nenhum login salvo. Guarde um no formulário do servidor.',
+    remove: 'Remover',
+    removeTitle: (name: string) => `Remover “${name}”?`,
+    removeBody:
+      'Só o login salvo e a senha ou frase secreta dele são removidos. Os servidores preenchidos com ele mantêm a própria cópia.',
+    password: 'senha',
+    agent: 'agente SSH',
+    secretSaved: 'segredo salvo',
+  },
   serverDialog: {
     addTitle: 'Adicionar um servidor por SSH',
     editTitle: 'Editar servidor',
@@ -2050,6 +2061,14 @@ const pt = {
     passphrase: 'Frase secreta (se a chave tiver uma)',
     password: 'Senha',
     secretSaved: 'Salva no chaveiro. Deixe vazio para mantê-la.',
+    savedLogin: 'Login salvo',
+    savedLoginNone: 'Nenhum',
+    savedLoginHint:
+      'O usuário e a chave são preenchidos; a senha ou frase secreta é copiada para este servidor ao salvar.',
+    keepLogin: 'Guardar este login para outros servidores',
+    loginName: 'Nome do login',
+    keepLoginHint:
+      'A senha ou frase secreta vai para o chaveiro do sistema, nunca para um arquivo. Escolha-o neste formulário no próximo servidor.',
     secretHint: 'Mantida no chaveiro do sistema, nunca gravada num arquivo.',
     tag: 'Tag',
     tagNone: 'Nenhuma',
