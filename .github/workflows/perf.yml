@@ -46,7 +46,7 @@ jobs:
 
       - name: Build
         run: |
-          go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.0
+          go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.2
           make frontend-install
           wails build -tags webkit2_41
 
@@ -92,7 +92,7 @@ jobs:
       - name: Build
         shell: bash
         run: |
-          go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.0
+          go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.2
           make frontend-install
           wails build
 
