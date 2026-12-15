@@ -14,6 +14,8 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Thanh tiêu đề cửa sổ không còn nhãn server**: nhãn của server đang mở (PROD…) hiện ở thanh tiêu đề của mọi cửa sổ, trùng với nhãn cạnh tên server và vạch màu trên thanh menu. Giờ nhãn chỉ còn ở thanh menu.
 
 ### Sửa
+- **Cửa sổ kéo xuống dưới Dock được**: trước đây không thể di chuyển hay kéo dãn cửa sổ quá mép trên của Dock, như thể vùng bên dưới không chạm tới được. Giờ Dock chỉ nổi phía trên cửa sổ như macOS; snap, phóng to và cửa sổ mới vẫn chừa chỗ cho Dock.
+- **Danh sách bảng của database MySQL, PostgreSQL cuộn được**: database có nhiều bảng hơn cửa sổ hiện được thì các bảng cuối bị cắt mất, không cách nào tới được.
 - **Kéo viền để đổi cỡ cửa sổ không còn tô chọn chữ**: kéo nhanh viền cửa sổ có thể làm chữ của app bên dưới con trỏ bị tô xanh, như bảng trong Database, cho tới lần bấm sau.
 - **Files không còn xóa file đăng nhập SSH bằng quyền root**: mẹo trong app nói thư mục hệ thống và các file cần để đăng nhập không bao giờ bị xóa bằng root, nhưng thư mục `.ssh` của root và của từng user (chứa `authorized_keys`) vẫn xóa được. Giờ xóa chúng qua sudo bị từ chối, như `/etc/ssh` và `/etc/passwd`; bạn vẫn tự xóa được của chính mình bằng quyền của mình, và vẫn sửa `authorized_keys` bằng root trong Editor.
 
