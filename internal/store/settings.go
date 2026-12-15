@@ -13,6 +13,7 @@ import (
 	"regexp"
 	"strconv"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"davish/internal/apperr"
@@ -45,7 +46,14 @@ type Settings struct {
 	// mu guards ui, the file's content once read.
 	mu sync.Mutex
 	ui map[string]json.RawMessage
+	// changed is told after every write of settings.json (sync, S6).
+	changed atomic.Pointer[func()]
 }
+
+// OnChange calls f after every successful write of settings.json. f runs
+// with the settings' lock held, so it must return at once and never call
+// Settings; sync's engine only signals a channel.
+func (s *Settings) OnChange(f func()) { s.changed.Store(&f) }
 
 // NewSettings keeps settings.json in dir.
 func NewSettings(dir string, log *slog.Logger) *Settings {
@@ -88,7 +96,13 @@ func (s *Settings) Set(key, value string) error {
 	if err != nil {
 		return fmt.Errorf("encode %s: %w", settingsFile, err)
 	}
-	return writeAtomic(s.dir, settingsFile, data)
+	if err := writeAtomic(s.dir, settingsFile, data); err != nil {
+		return err
+	}
+	if f := s.changed.Load(); f != nil {
+		(*f)()
+	}
+	return nil
 }
 
 // Update sets several keys and deletes others in one write of the file, so

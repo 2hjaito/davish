@@ -130,6 +130,7 @@ const en = {
   common: {
     resizeSplit: 'Drag to resize the list',
     resizeSidebar: 'Drag to resize the sidebar',
+    resizeColumn: (c: string) => `Drag to resize ${c}`,
     cancel: 'Cancel',
     refresh: 'Refresh',
     needsRoot: 'This action needs root on the server.',
@@ -982,6 +983,14 @@ const en = {
     done: 'Done.',
   },
   menubar: {
+    sync: {
+      failing: 'Sync keeps failing. Open Settings → Account.',
+      locked: 'Sync needs unlocking again. Open Settings → Account.',
+      'signed-out': 'Signed out of davish.app. Open Settings → Account.',
+      offline: 'davish.app has not been reachable for a while; sync tries again on its own.',
+      'needs-decision':
+        'Sync is waiting for you to decide about deletions. Open Settings → Account.',
+    },
     label: 'Main menu',
     local: 'This computer',
     localTitle: 'These numbers are from this computer. Connect a server to see its own.',
@@ -1927,6 +1936,9 @@ const en = {
     empty: 'No specific hosts found in ~/.ssh/config.',
     exists: 'already added',
     via: (jump: string) => `via ${jump}`,
+    knownHosts: 'known_hosts',
+    knownHostsLead:
+      'Hosts ssh has connected to (~/.ssh/known_hosts) come after them, with your user and no other settings. Hashed entries cannot be read and are left out.',
     proxy: 'proxy command',
     selectAll: 'Select all',
     submit: (n: number) => (n > 0 ? `Import ${n} ${n === 1 ? 'server' : 'servers'}` : 'Import'),
@@ -2013,6 +2025,17 @@ const en = {
       sshArgs: (names: string) => `ssh options not imported: ${names}`,
     },
   },
+  savedLogins: {
+    title: 'Saved logins',
+    none: 'No saved logins. Keep one from the server form.',
+    remove: 'Remove',
+    removeTitle: (name: string) => `Remove “${name}”?`,
+    removeBody:
+      'Only the saved login and its password or passphrase are removed. Servers that were filled from it keep their own copy.',
+    password: 'password',
+    agent: 'SSH agent',
+    secretSaved: 'secret saved',
+  },
   serverDialog: {
     addTitle: 'Add a server over SSH',
     editTitle: 'Edit server',
@@ -2034,6 +2057,14 @@ const en = {
     passphrase: 'Passphrase (if the key has one)',
     password: 'Password',
     secretSaved: 'Saved in the keychain. Leave empty to keep it.',
+    savedLogin: 'Saved login',
+    savedLoginNone: 'None',
+    savedLoginHint:
+      'Its user and key are filled in; its password or passphrase is copied to this server when you save.',
+    keepLogin: 'Keep this login for other servers',
+    loginName: 'Login name',
+    keepLoginHint:
+      'Its password or passphrase goes into the system keychain, never into a file. Pick it in this form for the next server.',
     secretHint: 'Kept in the system keychain, never written to a file.',
     tag: 'Tag',
     tagNone: 'None',
@@ -2577,11 +2608,28 @@ const en = {
       done: 'Done',
       lockedIntro:
         'Sync is on for this account. Unlock it on this computer with your passphrase and the Secret Key from the Emergency Kit.',
+      recoveryIntro:
+        "The recovery key opens the account's keys. Choose a new passphrase: you get a new Secret Key in a new Emergency Kit, and your other computers ask for it next time they unlock.",
+      newPassphrase: 'New passphrase',
+      currentPassphrase: 'Current passphrase',
+      changePassphrase: 'Change passphrase…',
+      changeButton: 'Change passphrase',
+      changeHint:
+        'Your synced data stays as it is, and the Secret Key and the recovery key keep working. Other computers ask for the new passphrase next time they unlock.',
+      changed: 'The passphrase was changed.',
+      resetButton: 'Unlock and set passphrase',
+      lostBoth: 'Lost both?',
+      lostBothText:
+        'Without the passphrase and Secret Key, or the recovery key, nobody can open the synced data, not davish.app either: it is encrypted with keys only you had, and there is no reset that brings it back.',
+      lostBothHere:
+        'Everything on this computer stays as it is, and a computer that is still unlocked keeps syncing.',
+      rekeyedIntro:
+        "The account's keys were changed on another computer. Enter your passphrase and the new Secret Key from the new Emergency Kit to keep syncing here.",
       unlock: 'Unlock',
       useRecovery: 'Use the recovery key',
       usePassphrase: 'Use the passphrase and Secret Key',
       unlocked: 'Sync is unlocked on this computer.',
-      unlockedHint: 'Nothing syncs yet: that comes in later steps of the beta.',
+      unlockedHint: 'Link this computer below to merge its data with the account.',
       fileHead: 'Davish Emergency Kit',
       fileMade: (date: string, email: string) => `Made on ${date} for ${email}`,
       fileKeep:
@@ -2595,7 +2643,157 @@ const en = {
         key_changed:
           "The account's key differs from the one this computer saw before, so Davish stopped sync. Check from another of your computers.",
         new_epoch:
-          'The account was re-keyed and this version of Davish cannot follow yet. Update Davish.',
+          "The account's keys changed more than once since this computer last synced, so it cannot check them. Sign this computer out and in again, then unlock it with the Emergency Kit.",
+        secret_key_needed:
+          'This computer keeps no Secret Key. Type the one from the Emergency Kit.',
+        not_unlocked: 'Unlock sync on this computer first.',
+        record_unreadable:
+          'A record of the account does not open with its key, so the keys were not changed.',
+        rekeyed_elsewhere:
+          'The keys were just changed on another computer. Unlock sync with them first.',
+        revoke_self: 'To remove this computer from the account, sign out.',
+        keys_busy: "The account's keys changed on another computer meanwhile. Try again.",
+      },
+    },
+    deviceList: {
+      title: 'Devices',
+      thisComputer: 'This computer',
+      lastSeen: (when: string) => `last seen ${when}`,
+      revoked: 'Signed out',
+      revoke: 'Sign out…',
+      none: 'No devices.',
+      confirmTitle: (name: string) => `Sign out “${name}”?`,
+      confirmEffect: (name: string) =>
+        `“${name}” is signed out of the account at once and stops syncing. It keeps the servers, settings and saved commands it already has: nothing is deleted from that computer.`,
+      confirmRekey:
+        "Afterwards you can change the account's keys, so that it cannot read anything synced from then on.",
+      confirmRekeyLocked:
+        "To keep it from reading what is synced from then on, unlock sync on this computer and change the account's keys.",
+      confirmButton: 'Sign it out',
+      rekeyHint: 'New keys stop a signed-out computer from reading what is synced next.',
+      rekeyOpen: 'Change keys…',
+      rekeyTitle: "Change the account's keys",
+      rekeyAfterRevoke: (name: string) =>
+        `“${name}” is signed out. Change the keys now so that it cannot read what is synced from now on.`,
+      rekeyEffect:
+        'Every record is encrypted again with new keys. You get a new Secret Key and a new recovery key, and the old ones stop working; your other computers ask for the passphrase and the new Secret Key once. A signed-out computer keeps what it already downloaded.',
+      rekeyButton: 'Change keys',
+      rekeyLater: 'Later',
+      rekeyKitIntro:
+        'Shown once. Both keys are new: replace your old Emergency Kit with this one, and use this Secret Key on your other computers.',
+      newTitle: (name: string) => `A new computer signed in: ${name}`,
+      newBody:
+        "If it was not you, sign it out in Settings → Account and change the account's keys.",
+    },
+    link: {
+      title: 'This computer and the account',
+      intro:
+        "Linking merges what is on this computer with the account. Davish shows every change first, and keeps a backup of this computer's servers and settings before it writes anything.",
+      start: 'Link this computer…',
+      checking: 'Reading the account…',
+      linkedTo: (email: string) => `This computer is linked with ${email}.`,
+      linkedHint: 'This computer syncs with the account in the background.',
+      unfinished: (email: string) => `A link with ${email} did not finish.`,
+      unfinishedHint:
+        'Go on to finish it, or cancel it: what it already wrote here stays, and its backup is kept.',
+      resume: 'Go on',
+      cancelLink: 'Cancel link',
+      previewTitle: 'What linking will do',
+      otherAccount: (before: string, now: string) =>
+        `This computer was linked with ${before} before. Linking with ${now} merges this computer's data into that account too.`,
+      otherAccountConfirm: 'Yes, link with this account',
+      upload: 'Only on this computer: will be uploaded',
+      add: 'Only in the account: will be added here',
+      differ: 'On both but different: the later edit wins',
+      same: 'Already the same',
+      kept: 'Stays on this computer, not uploaded',
+      keptDeleted: 'deleted in the account',
+      keptInvalid: 'other devices could not read it',
+      newerHere: 'newer here',
+      newerAccount: 'newer in the account',
+      unreadable: (n: number) =>
+        n === 1
+          ? '1 item in the account could not be read and stays there untouched.'
+          : `${n} items in the account could not be read and stay there untouched.`,
+      pairsTitle: 'Probably the same server',
+      pairsHint:
+        "Same host, user and port under two names. Join keeps the account's copy and moves this computer's saved passwords and settings to it.",
+      join: 'Join',
+      keepBoth: 'Keep both',
+      nothing: 'Nothing to change: this computer and the account already match.',
+      types: { server: 'Server', setting: 'Setting', snippet: 'Saved command' },
+      merge: 'Link',
+      working: 'Linking…',
+      result: (uploaded: number, added: number, updated: number, joined: number) =>
+        `Linked: ${uploaded} uploaded, ${added} added, ${updated} updated, ${joined} joined.`,
+      notJoined:
+        'These stayed two servers, because their saved passwords differ or the keychain failed:',
+      restart: 'Restart Davish so every window uses the joined servers.',
+      restartNow: 'Restart now',
+      backups: 'Backups from before linking',
+      restore: 'Restore…',
+      restoreTitle: (when: string) => `Restore the backup of ${when}`,
+      restoreHint: 'Only this computer changes. The account keeps everything.',
+      restoreRemove: 'Removed from this computer',
+      restoreSecrets: 'with its saved passwords',
+      restoreAdd: 'Put back',
+      restoreChange: 'Changed back',
+      restoreSettings: (n: number) =>
+        n === 1 ? '1 setting changes back' : `${n} settings change back`,
+      restoreNothing: 'This backup matches this computer now: nothing to restore.',
+      restoreApply: 'Restore',
+      restored: 'Restored.',
+      historyTitle: 'Copies sync replaced',
+      historyHint:
+        'When this computer and another changed the same thing, the later change was kept; the other copy is here for 30 days.',
+      historyHere: "this computer's copy",
+      historyAccount: "the account's copy",
+      historyConfirm: (name: string) =>
+        `Put this copy of ${name} back on this computer? It replaces the current one, and sync sends it to your other computers.`,
+      historyRestored: 'Restored; sync sends it on.',
+      deletedTitle: (n: number) => `${n} deleted by sync`,
+      undo: 'Undo',
+      undoFailed: 'Undo did not work',
+      heldIncomingTitle: (n: number) => `Deleted in the account: ${n}`,
+      heldIncomingHint:
+        'Another computer deleted these, and they are still here. Sync deletes this many only when you say so.',
+      heldOutgoingTitle: (n: number) => `Gone from this computer: ${n}`,
+      heldOutgoingHint:
+        'These are no longer here but are still in the account. Sync deletes this many on your other computers only when you say so.',
+      keepThem: 'Keep them',
+      putBack: 'Put them back here',
+      deleteHere: (n: number) => `Delete ${n} here`,
+      deleteEverywhere: (n: number) => `Delete ${n} everywhere`,
+      heldDeleted: 'Deleted.',
+      heldChanged:
+        'More deletions arrived while this list was open, so nothing was done. Check the list again.',
+      heldKept: 'Kept; sync sends them back.',
+      outboxOpen: 'Show what will be sent…',
+      outboxTitle: 'What sync sends',
+      outboxHint:
+        'This is all the server receives: record ids, versions, sizes and ciphertext it cannot read. The last column is the item on this computer, shown so you can compare; it is never sent. Each send seals again with fresh randomness, so the ciphertext you copy differs from what goes.',
+      outboxNext: (n: number) => `Next batch: ${n}`,
+      outboxNothing: 'Nothing waits to be sent.',
+      outboxRecord: 'Record',
+      outboxVersion: 'Version',
+      outboxSize: 'Size',
+      outboxCiphertext: 'Ciphertext (start)',
+      outboxPlain: 'On this computer (not sent)',
+      outboxDeletion: 'deletion',
+      outboxCopy: 'Copy batch JSON',
+      outboxCopied: 'Copied',
+      outboxLast: (when: string) => `Last batch the server accepted, ${when}`,
+      errors: {
+        changed: 'The account or this computer changed since the preview. Here is the new one.',
+        other_account: 'Confirm linking with this account first.',
+        undecided: 'Choose Join or Keep both for every pair.',
+        other_link: 'A link with another account did not finish. Cancel it first.',
+        busy: 'The account kept changing while uploading. Everything so far is kept: try again in a moment.',
+        nothing_to_resume: 'There is no link to go on with.',
+        no_backup: 'That backup is gone.',
+        keys_not_held: 'Unlock sync on this computer first.',
+        failed:
+          "Linking stopped because this computer's data could not be read or written. The log has the details.",
       },
     },
     errors: {
@@ -2623,6 +2821,9 @@ const en = {
       'Your name and picture stay on this computer and show in Settings and on the lock screen. Nothing is sent anywhere.',
     about: 'About Davish',
     license: 'Open source under the GPL-3.0 license.',
+    support: 'Support Davish',
+    supportHint: 'If Davish helps you, you can support it on GitHub Sponsors.',
+    supportButton: 'Sponsor…',
     lockMoved: isMac
       ? 'The app lock password and Touch ID are under Account.'
       : 'The app lock password is under Account.',
@@ -2851,6 +3052,9 @@ const en = {
     gitAvatars: 'Git author pictures',
     gitAvatarsHint:
       'Loads the pictures of commit authors and of your GitHub account from GitHub and Gravatar, which then see the GitHub login or a hash of the email. Off, Git shows initials and Davish does not contact them.',
+    accountFeatures: 'davish.app account',
+    accountFeaturesHint:
+      'Sign-in, sync and anything else that talks to davish.app. Off, Settings shows no Account card and Davish does not contact davish.app; a sign-in already made stays in the keychain until you turn this on again or sign out.',
     lockAfters: { 0: 'Never', 5: '5 min', 15: '15 min', 30: '30 min', 60: '1 hour' },
     sudoPrompt: 'Type sudo passwords in Davish',
     sudoPromptHint:
@@ -3507,6 +3711,34 @@ const en = {
     collections: (n: number) => `${n} ${n === 1 ? 'collection' : 'collections'}`,
     noDumpsMongo: 'No dumps in ~/db-backups yet: type the path of an .archive.gz file.',
     find: 'Find',
+    layout: {
+      filter: 'Filter tables',
+      pick: 'Choose a database on the left.',
+      more: 'More actions',
+      missing: 'Not installed',
+      root: 'Needs root',
+      failed: 'Could not read',
+    },
+    export: {
+      button: 'Export…',
+      title: (t: string) => `Export ${t}`,
+      format: 'Format',
+      formats: {
+        csv: { label: 'CSV', hint: 'A header row, for Excel, Numbers or Google Sheets.' },
+        json: { label: 'JSON', hint: 'An array of objects, one per row.' },
+        xml: { label: 'XML', hint: 'A <row> per row, a <column> per value.' },
+        sql: { label: 'SQL INSERT', hint: 'Statements that load the rows into the same engine.' },
+      },
+      note: 'Davish reads the whole table in the order shown (with the filter, for SQLite), read-only, 1,000 rows at a time, and saves it on this computer. It stops at 1,000,000 rows or 500 MB. Rows changed while it runs may be missed or repeated.',
+      private: 'The file holds the table’s data as it is, not encrypted.',
+      save: 'Export…',
+      saveTitle: 'Save the export',
+      running: (n: number) => `${n.toLocaleString()} rows written…`,
+      stop: 'Stop',
+      done: (n: number, path: string) => `Exported ${n.toLocaleString()} rows to ${path}.`,
+      capped: 'It stopped at the limit, so the file holds only the first rows.',
+      canceled: 'The export was stopped; no file was written.',
+    },
     mongo: {
       needsAuth:
         'This MongoDB has authentication on. Log in with a MongoDB user (not your SSH login) to see its databases.',
@@ -3556,6 +3788,22 @@ const en = {
       noSqlite3:
         'The server has no sqlite3, so SQLite files cannot be opened yet. Install it first:',
     },
+    plan: {
+      replaced: 'Replaced (dropped, then written again from the dump):',
+      clash:
+        'Already in the database: the restore stops at the first of these, after loading what comes before it in the dump:',
+      added: 'Added:',
+      kept: 'Not in the dump, kept as they are:',
+      none: 'The dump names no table of this database.',
+      unknown: (why: string) => `Davish could not tell which tables this restore changes: ${why}`,
+    },
+    tables: {
+      adminNote: (client: string) =>
+        `Davish reads these the way it lists the databases: as you, or with ${client} when only that gets in. Nothing is changed.`,
+      none: 'No tables.',
+      view: 'view',
+      rows: (n: number) => `about ${n.toLocaleString()} rows`,
+    },
     sqlite: {
       title: 'SQLite',
       add: 'Add file…',
@@ -3574,8 +3822,6 @@ const en = {
       noBackups: 'No backups in ~/db-backups yet. Back it up first.',
       toTerminal: 'Type into Terminal',
       remove: 'Remove from list',
-      view: 'View rows',
-      back: 'Back',
       prev: 'Previous 100 rows',
       next: 'Next 100 rows',
       range: (a: number, b: number, n: number) =>
@@ -3654,6 +3900,10 @@ const en = {
     uninstall: 'Remove everything…',
   },
   snippets: {
+    multilineTitle: 'This command has more than one line',
+    multilineBody:
+      'A shell without bracketed paste (sh, dash, an older bash) runs each line as soon as it reads the line break, so these lines may run without you pressing Enter. This is what will be typed:',
+    multilineInsert: 'Type it',
     search: 'Search saved commands',
     add: 'New command',
     empty: 'No saved commands yet',

@@ -26,9 +26,11 @@ import {ollama} from '../models';
 import {packages} from '../models';
 import {puttyimport} from '../models';
 import {sshconfig} from '../models';
+import {store} from '../models';
 import {security} from '../models';
 import {svc} from '../models';
 import {shortcut} from '../models';
+import {engine} from '../models';
 import {sync} from '../models';
 import {transfer} from '../models';
 import {update} from '../models';
@@ -59,6 +61,8 @@ export function ConfirmServerProxy(arg1:string,arg2:string):Promise<void>;
 
 export function Connect(arg1:string):Promise<void>;
 
+export function Credentials():Promise<Array<app.CredentialView>>;
+
 export function CronApply(arg1:string,arg2:cron.Change,arg3:cron.Plan):Promise<void>;
 
 export function CronList(arg1:string):Promise<cron.Table>;
@@ -81,6 +85,10 @@ export function DatabaseDump(arg1:string,arg2:string,arg3:string):Promise<string
 
 export function DatabaseDumps(arg1:string,arg2:string,arg3:string):Promise<Array<string>>;
 
+export function DatabaseExport(arg1:string,arg2:database.ExportRequest,arg3:string):Promise<database.ExportResult>;
+
+export function DatabaseExportCancel():Promise<void>;
+
 export function DatabaseFind(arg1:string):Promise<database.Found>;
 
 export function DatabaseList(arg1:string):Promise<Array<database.Engine>>;
@@ -93,6 +101,10 @@ export function DatabaseRestore(arg1:string,arg2:string,arg3:string,arg4:string,
 
 export function DatabaseRestoreCommand(arg1:string,arg2:string,arg3:string,arg4:string):Promise<string>;
 
+export function DatabaseRestorePlan(arg1:string,arg2:string,arg3:string,arg4:string):Promise<database.RestorePlan>;
+
+export function DatabaseRows(arg1:string,arg2:string,arg3:string,arg4:string,arg5:string,arg6:number,arg7:database.SQLiteQuery):Promise<database.SQLiteRows>;
+
 export function DatabaseSQLite(arg1:string,arg2:string):Promise<database.SQLiteInfo>;
 
 export function DatabaseSQLiteBackup(arg1:string,arg2:string):Promise<string>;
@@ -100,6 +112,10 @@ export function DatabaseSQLiteBackup(arg1:string,arg2:string):Promise<string>;
 export function DatabaseSQLiteRestoreLine(arg1:string,arg2:string):Promise<string>;
 
 export function DatabaseSQLiteRows(arg1:string,arg2:string,arg3:string,arg4:number,arg5:database.SQLiteQuery):Promise<database.SQLiteRows>;
+
+export function DatabaseTables(arg1:string,arg2:string,arg3:string):Promise<Array<database.Table>>;
+
+export function DeleteCredential(arg1:string):Promise<void>;
 
 export function DeleteServer(arg1:string):Promise<void>;
 
@@ -467,6 +483,8 @@ export function ReplaceHostKey(arg1:string,arg2:string,arg3:Array<string>):Promi
 
 export function SSHConfigHosts():Promise<Array<sshconfig.Candidate>>;
 
+export function SaveCredential(arg1:store.Credential,arg2:string):Promise<app.CredentialView>;
+
 export function SaveServer(arg1:app.ServerInput):Promise<app.ServerView>;
 
 export function SecurityApply(arg1:string,arg2:string,arg3:string,arg4:string):Promise<void>;
@@ -515,11 +533,51 @@ export function SudoSetPassword(arg1:string,arg2:string):Promise<void>;
 
 export function SudoState(arg1:string):Promise<string>;
 
+export function SyncAvailable():Promise<boolean>;
+
 export function SyncCancelSignIn():Promise<void>;
+
+export function SyncChangePassphrase(arg1:string,arg2:string,arg3:string):Promise<app.SyncKeysResult>;
+
+export function SyncDecide(arg1:boolean,arg2:string):Promise<string>;
+
+export function SyncDevices():Promise<app.SyncDevicesResult>;
+
+export function SyncEngineStatus():Promise<engine.Status>;
+
+export function SyncHeld():Promise<engine.Held>;
+
+export function SyncHistory():Promise<Array<engine.HistoryItem>>;
+
+export function SyncHistoryRestore(arg1:string,arg2:string):Promise<void>;
 
 export function SyncKeysStatus():Promise<app.SyncKeysResult>;
 
+export function SyncLinkCancel():Promise<app.SyncLinkAnswer>;
+
+export function SyncLinkMerge(arg1:string,arg2:Record<string, boolean>,arg3:boolean):Promise<app.SyncLinkAnswer>;
+
+export function SyncLinkPreview():Promise<app.SyncLinkAnswer>;
+
+export function SyncLinkResume():Promise<app.SyncLinkAnswer>;
+
+export function SyncLinkState():Promise<app.SyncLinkAnswer>;
+
+export function SyncNewDevices():Promise<Array<sync.Device>>;
+
+export function SyncOutbox():Promise<engine.Outbox>;
+
 export function SyncRefresh():Promise<sync.Status>;
+
+export function SyncRekey(arg1:string,arg2:string):Promise<app.SyncKeysResult>;
+
+export function SyncResetPassphrase(arg1:string,arg2:string):Promise<app.SyncKeysResult>;
+
+export function SyncRestore(arg1:string,arg2:string):Promise<app.SyncLinkAnswer>;
+
+export function SyncRestorePlan(arg1:string):Promise<app.SyncLinkAnswer>;
+
+export function SyncRevokeDevice(arg1:string):Promise<string>;
 
 export function SyncSaveKit(arg1:string,arg2:string):Promise<string>;
 
@@ -529,11 +587,19 @@ export function SyncSignIn():Promise<sync.Status>;
 
 export function SyncSignOut():Promise<void>;
 
+export function SyncStart():Promise<void>;
+
 export function SyncStatus():Promise<sync.Status>;
+
+export function SyncStop():Promise<void>;
+
+export function SyncUndoDeletes(arg1:Array<string>):Promise<void>;
 
 export function SyncUnlock(arg1:string,arg2:string):Promise<app.SyncKeysResult>;
 
 export function SyncUnlockRecovery(arg1:string):Promise<app.SyncKeysResult>;
+
+export function SyncWake():Promise<void>;
 
 export function TabbyConfigPath():Promise<string>;
 

@@ -1,5 +1,6 @@
 <script lang="ts">
-  // One SQLite table, read-only, a page of 100 rows at a time (ADR 0024).
+  // One table, read-only, a page of 100 rows at a time (ADR 0024): an SQLite
+  // file's, or a MySQL or PostgreSQL table's through read (M71).
   import { untrack } from 'svelte'
 
   import type { SQLiteCell, SQLiteQuery, SQLiteRows } from '../../lib/api/database'
@@ -15,10 +16,15 @@
     table: string
     /** Rows counted when the file was read, for "of n". */
     total: number
-    onback: () => void
+    /** Reads a page another way than from an SQLite file. */
+    read?: (offset: number, q: SQLiteQuery) => Promise<SQLiteRows>
+    /** Offer the column filter (SQLite only for now). */
+    filters?: boolean
+    /** Hears the sort and filter applied, for an export of the same rows. */
+    onquery?: (q: SQLiteQuery) => void
   }
 
-  let { serverID, file, table, total, onback }: Props = $props()
+  let { serverID, file, table, total, read, filters = true, onquery }: Props = $props()
   const d = t.database.sqlite
 
   let page = $state.raw<SQLiteRows | null>(null)
@@ -38,7 +44,9 @@
     loading = true
     error = ''
     try {
-      const p = await backend.sqliteRows(serverID, file, table, at, applied)
+      const p = read
+        ? await read(at, applied)
+        : await backend.sqliteRows(serverID, file, table, at, applied)
       if (n !== seq) return
       page = p
       offset = at
@@ -56,6 +64,7 @@
       column = ''
       contains = ''
       applied = {}
+      onquery?.(applied)
       void load(0)
     })
   })
@@ -76,6 +85,7 @@
 
   function apply() {
     applied = query()
+    onquery?.(applied)
     void load(0)
   }
 
@@ -87,6 +97,61 @@
     apply()
   }
 
+  // Column widths, in pixels, once one is dragged: the table then switches
+  // to a fixed layout with every column at its measured width. null is the
+  // automatic layout, where each column fits its content up to 320px.
+  let widths = $state<number[] | null>(null)
+  let heads = $state<HTMLTableCellElement[]>([])
+  const MIN_W = 48
+  const MAX_W = 900
+
+  $effect(() => {
+    void table
+    void page?.columns.length
+    untrack(() => (widths = null))
+  })
+
+  function measured(): number[] {
+    return heads.map((h) => h.getBoundingClientRect().width)
+  }
+
+  function setWidth(i: number, w: number) {
+    const next = widths ? [...widths] : measured()
+    next[i] = Math.round(Math.min(MAX_W, Math.max(MIN_W, w)))
+    widths = next
+  }
+
+  function startResize(e: PointerEvent, i: number) {
+    if (e.button !== 0) return
+    // No text selection and no sort while the edge is dragged (#497).
+    e.preventDefault()
+    e.stopPropagation()
+    const el = e.currentTarget as HTMLElement
+    el.setPointerCapture(e.pointerId)
+    const start = (widths ?? measured())[i] ?? MIN_W
+    const x0 = e.clientX
+    // In a right-to-left window the edge is on the left of the header.
+    const dir = getComputedStyle(el).direction === 'rtl' ? -1 : 1
+    const move = (ev: PointerEvent) => setWidth(i, start + (ev.clientX - x0) * dir)
+    const end = () => {
+      el.removeEventListener('pointermove', move)
+      el.removeEventListener('pointerup', end)
+      el.removeEventListener('pointercancel', end)
+    }
+    el.addEventListener('pointermove', move)
+    el.addEventListener('pointerup', end)
+    el.addEventListener('pointercancel', end)
+  }
+
+  function resizeKey(e: KeyboardEvent, i: number) {
+    const step = e.key === 'ArrowRight' ? 10 : e.key === 'ArrowLeft' ? -10 : 0
+    if (!step) return
+    e.preventDefault()
+    setWidth(i, ((widths ?? measured())[i] ?? MIN_W) + step)
+  }
+
+  const total_w = $derived(widths ? widths.reduce((a, b) => a + b, 0) : 0)
+
   function show(c: SQLiteCell): string {
     if (c.k === 'null') return 'NULL'
     if (c.k === 'blob') return d.blob(formatBytes(c.size ?? 0))
@@ -95,92 +160,60 @@
 </script>
 
 <div class="view">
-  <div class="bar">
-    <button class="btn" onclick={onback} aria-label={d.back}>
-      <Icon name="chevronLeft" size={13} />
-      {d.back}
-    </button>
-    <span class="name mono" title={file}>{table}</span>
-    <span class="spacer"></span>
-    {#if page}
-      <small class="muted">
-        {page.rows.length === 0
-          ? d.noRows
-          : filtered
-            ? d.rangeFiltered(offset + 1, offset + page.rows.length)
-            : d.range(
-                offset + 1,
-                offset + page.rows.length,
-                Math.max(total, offset + page.rows.length),
-              )}
-      </small>
-    {/if}
-    <button
-      class="btn"
-      aria-label={d.prev}
-      title={d.prev}
-      disabled={loading || offset === 0}
-      onclick={() => void load(Math.max(0, offset - 100))}
-    >
-      <Icon name="chevronLeft" size={13} />
-    </button>
-    <button
-      class="btn"
-      aria-label={d.next}
-      title={d.next}
-      disabled={loading || !page?.more}
-      onclick={() => void load(offset + 100)}
-    >
-      <Icon name="chevronRight" size={13} />
-    </button>
-  </div>
-
   {#if error}
     <p class="error" role="alert">{error}</p>
   {:else if !page}
     <p class="muted pad">{t.database.loading}</p>
   {:else}
-    <form
-      class="filter"
-      onsubmit={(e) => {
-        e.preventDefault()
-        apply()
-      }}
-    >
-      <Icon name="search" size={13} />
-      <select class="input" bind:value={column} aria-label={d.filterColumn}>
-        {#each page.columns as c, i (i)}<option value={i === 0 ? '' : c.name}>{c.name}</option
-          >{/each}
-      </select>
-      <input
-        class="input"
-        bind:value={contains}
-        placeholder={d.filterContains}
-        aria-label={d.filterContains}
-        maxlength={1024}
-      />
-      <button class="btn" type="submit" disabled={loading}>{d.filter}</button>
-      {#if filtered}
-        <button
-          class="btn"
-          type="button"
-          onclick={() => {
-            contains = ''
-            apply()
-          }}>{d.clearFilter}</button
-        >
-      {/if}
-    </form>
+    {#if filters}
+      <form
+        class="filter"
+        onsubmit={(e) => {
+          e.preventDefault()
+          apply()
+        }}
+      >
+        <Icon name="search" size={13} />
+        <select class="input" bind:value={column} aria-label={d.filterColumn}>
+          {#each page.columns as c, i (i)}<option value={i === 0 ? '' : c.name}>{c.name}</option
+            >{/each}
+        </select>
+        <input
+          class="input"
+          bind:value={contains}
+          placeholder={d.filterContains}
+          aria-label={d.filterContains}
+          maxlength={1024}
+        />
+        <button class="btn" type="submit" disabled={loading}>{d.filter}</button>
+        {#if filtered}
+          <button
+            class="btn"
+            type="button"
+            onclick={() => {
+              contains = ''
+              apply()
+            }}>{d.clearFilter}</button
+          >
+        {/if}
+      </form>
+    {/if}
     {#if page.allColumns > page.columns.length}
       <p class="muted pad small">{d.someColumns(page.columns.length, page.allColumns)}</p>
     {/if}
     <div class="grid" class:dim={loading}>
-      <table>
+      <table class:fixed={widths !== null} style:width={widths ? `${total_w}px` : undefined}>
+        {#if widths}
+          <colgroup>
+            {#each widths as w, i (i)}<col style:width="{w}px" />{/each}
+          </colgroup>
+        {/if}
         <thead>
           <tr>
-            <th class="num">#</th>
+            <th class="num" bind:this={heads[0]}>#</th>
             {#each page.columns as c, i (i)}
               <th
+                bind:this={heads[i + 1]}
                 title={c.type}
                 aria-sort={sort?.col === c.name
                   ? sort.desc
@@ -197,6 +230,18 @@
                       size={11}
                     />{/if}
                 </button>
+                <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
+                <span
+                  class="grip"
+                  role="separator"
+                  aria-orientation="vertical"
+                  aria-label={t.common.resizeColumn(c.name)}
+                  title={t.common.resizeColumn(c.name)}
+                  tabindex="0"
+                  onpointerdown={(e) => startResize(e, i + 1)}
+                  onkeydown={(e) => resizeKey(e, i + 1)}
+                  ondblclick={() => (widths = null)}
+                ></span>
               </th>
             {/each}
           </tr>
@@ -217,8 +262,44 @@
         </tbody>
       </table>
     </div>
-    <p class="muted pad small">{d.readOnly}</p>
   {/if}
+
+  <!-- The table's name is in the app's toolbar; paging stays at the bottom, as in a list view. -->
+  <div class="foot">
+    <small class="muted" title={file}>{d.readOnly}</small>
+    <span class="spacer"></span>
+    {#if page}
+      <small class="muted range">
+        {page.rows.length === 0
+          ? d.noRows
+          : filtered
+            ? d.rangeFiltered(offset + 1, offset + page.rows.length)
+            : d.range(
+                offset + 1,
+                offset + page.rows.length,
+                Math.max(total, offset + page.rows.length),
+              )}
+      </small>
+    {/if}
+    <button
+      class="page"
+      aria-label={d.prev}
+      title={d.prev}
+      disabled={loading || offset === 0}
+      onclick={() => void load(Math.max(0, offset - 100))}
+    >
+      <Icon name="chevronLeft" size={13} />
+    </button>
+    <button
+      class="page"
+      aria-label={d.next}
+      title={d.next}
+      disabled={loading || !page?.more}
+      onclick={() => void load(offset + 100)}
+    >
+      <Icon name="chevronRight" size={13} />
+    </button>
+  </div>
 </div>
 
 <style>
@@ -228,27 +309,6 @@
     display: flex;
     flex-direction: column;
     background: var(--content-bg);
-  }
-
-  .bar {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 12px;
-    border-bottom: 1px solid var(--divider-soft);
-  }
-
-  .bar .btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-  }
-
-  .name {
-    font-weight: 600;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   .spacer {
@@ -278,6 +338,7 @@
     gap: 6px;
     padding: 6px 12px;
     color: var(--fg-muted);
+    border-bottom: 1px solid var(--divider-soft);
   }
 
   .filter select {
@@ -315,36 +376,108 @@
     opacity: 0.6;
   }
 
+  /* "Danh sách và bảng" in DESIGN.md: an 11px bold header, rows about 28px,
+     striped like Finder's list view, a hover tint; NULL is set apart. */
+  /* Columns fit their content (up to 320px) until one is dragged; then the
+     layout is fixed at the widths in the colgroup. */
   table {
     border-collapse: collapse;
     font-family: var(--font-mono);
     font-size: var(--text-sm);
   }
 
+  table.fixed {
+    table-layout: fixed;
+  }
+
+  table.fixed th,
+  table.fixed td {
+    max-width: none;
+  }
+
   th,
   td {
-    padding: 4px 10px;
+    height: 28px;
+    padding: 0 10px;
     text-align: left;
     white-space: nowrap;
     max-width: 320px;
     overflow: hidden;
     text-overflow: ellipsis;
-    border-bottom: 1px solid var(--divider-soft);
-    -webkit-user-select: text;
-    user-select: text;
   }
 
+  td {
+    -webkit-user-select: text;
+    user-select: text;
+    border-right: 1px solid var(--divider-soft);
+  }
+
+  td:last-child {
+    border-right: 0;
+  }
+
+  tbody tr:nth-child(even) td {
+    background: var(--row-stripe);
+  }
+
+  tbody tr:hover td {
+    background: var(--row-hover);
+  }
+
+  /* The pane's background is 90% opaque, so two layers of it keep the rows
+     that scroll under the header from showing through. */
   th {
     position: sticky;
     top: 0;
-    background: var(--card-bg);
+    z-index: 1;
+    background:
+      linear-gradient(var(--content-bg), var(--content-bg)),
+      linear-gradient(var(--content-bg), var(--content-bg));
+    font-family: var(--font-ui);
+    font-size: var(--text-xs);
     font-weight: 600;
-    color: var(--fg-label);
+    color: var(--fg-muted);
+    border-bottom: 1px solid var(--divider);
+  }
+
+  .grip {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    /* Inside the header: th clips what overflows, for its ellipsis. */
+    inset-inline-end: 0;
+    width: 6px;
+    z-index: 2;
+    cursor: col-resize;
+    touch-action: none;
+  }
+
+  .grip::after {
+    content: '';
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    inset-inline-end: 0;
+    width: 1px;
+    background: var(--divider);
+    transition: background var(--dur-fast) var(--ease-out);
+  }
+
+  .grip:hover::after,
+  .grip:focus-visible::after,
+  .grip:active::after {
+    width: 2px;
+    background: var(--accent);
+  }
+
+  .grip:focus-visible {
+    outline: none;
   }
 
   th small {
+    font-family: var(--font-mono);
     font-weight: 400;
-    color: var(--fg-muted);
+    color: var(--fg-subtle);
     margin-left: 4px;
   }
 
@@ -354,16 +487,60 @@
   }
 
   .num {
-    color: var(--fg-muted);
+    color: var(--fg-subtle);
     text-align: right;
+    font-variant-numeric: tabular-nums;
   }
 
   .right {
     text-align: right;
+    font-variant-numeric: tabular-nums;
   }
 
   .null {
-    color: var(--fg-muted);
+    color: var(--fg-subtle);
     font-style: italic;
+  }
+
+  .foot {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 10px 0 16px;
+    border-top: 1px solid var(--divider-soft);
+    font-size: var(--text-xs);
+  }
+
+  .range {
+    flex-shrink: 0;
+    font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .foot small {
+    min-width: 0;
+    font-size: var(--text-xs);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .page {
+    display: flex;
+    padding: 3px;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--fg-muted);
+  }
+
+  .page:hover:not(:disabled) {
+    background: var(--row-hover);
+  }
+
+  .page:disabled {
+    opacity: 0.4;
   }
 </style>

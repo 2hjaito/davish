@@ -160,6 +160,9 @@
 
   function startResize(e: PointerEvent, edge: Edge) {
     if (e.button !== 0) return
+    // Without this a fast drag starts a text selection in the content the
+    // pointer crosses before the capture holds it.
+    e.preventDefault()
     e.stopPropagation()
     wm.focus(win.id)
     wm.unsnapInPlace(win.id)

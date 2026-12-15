@@ -156,7 +156,17 @@ func TestFind(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !f.SQLite3 || len(f.Running) != 1 || f.Running[0] != (database.Running{Kind: database.Mongo, Port: 27017, Bind: "127.0.0.1", Auth: "on"}) {
+	// MongoDB as configured; MariaDB and PostgreSQL also run there (M71).
+	mongo := false
+	for _, r := range f.Running {
+		switch {
+		case r == (database.Running{Kind: database.Mongo, Port: 27017, Bind: "127.0.0.1", Auth: "on"}):
+			mongo = true
+		case r.Kind != database.MySQL && r.Kind != database.Postgres:
+			t.Errorf("running: unexpected %+v", r)
+		}
+	}
+	if !f.SQLite3 || !mongo {
 		t.Fatalf("found %+v", f)
 	}
 	// tester cannot read /var/lib/davish-private and has no sudo; notes.db

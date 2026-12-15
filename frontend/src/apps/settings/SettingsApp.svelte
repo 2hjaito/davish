@@ -42,7 +42,7 @@
   import { moveItem } from '../../lib/shell/dockItems'
   import { type StatId } from '../../lib/shell/statIds'
   import { relaunch } from '../../lib/api/update'
-  import { hasRuntime } from '../../lib/api/runtime'
+  import { hasRuntime, openURL } from '../../lib/api/runtime'
   import { sudoForget } from '../../lib/api/sudo'
   import { servers } from '../../lib/stores/servers.svelte'
   import { NAMED_PRESETS, type NamedPreset } from '../../lib/perf'
@@ -53,9 +53,13 @@
   import { swatch } from '../terminal/schemes'
   import KeyboardPane from './KeyboardPane.svelte'
   import PaneIcon from './PaneIcon.svelte'
+  import SavedLogins from './SavedLogins.svelte'
   import { type Pane, PANES, paneLabel, searchPanes } from './panes'
   import ThemePreview from './ThemePreview.svelte'
   import type { AppProps } from '../types'
+
+  // GitHub Sponsors, from .github/FUNDING.yml; opened in the system browser.
+  const SPONSOR_URL = 'https://github.com/sponsors/2hjaito'
 
   // The pane's name stands in for the window title, so win is not read.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -237,6 +241,7 @@
   // backend answers at once without the keychain or the network, and the
   // card's code is never loaded.
   async function loadSyncCard() {
+    if (settings.accountOff) return null
     const sync = await import('../../lib/api/sync')
     // The pane can be restored while the app is still starting; a failed
     // first ask is retried instead of hiding the card for good.
@@ -257,7 +262,25 @@
       return null
     }
   }
-  const syncCard = $derived(pane === 'account' ? loadSyncCard() : null)
+  const syncCard = $derived(pane === 'account' && !settings.accountOff ? loadSyncCard() : null)
+
+  // The switch for the account features shows only where the build and the
+  // run offer them; asking reads the environment, not the keychain.
+  let accountsOffered = $state(false)
+  $effect(() => {
+    if (pane !== 'security') return
+    void import('../../lib/api/sync').then(async (s) => {
+      accountsOffered = await s.syncAvailable().catch(() => false)
+    })
+  })
+
+  async function setAccountFeatures(on: boolean) {
+    settings.set('accountOff', !on)
+    if (!on) {
+      const s = await import('../../lib/api/sync')
+      await s.syncStop().catch(() => {})
+    }
+  }
 
   let editingName = $state(false)
   // The picture's menu (Choose…, Remove), under the picture like macOS.
@@ -763,6 +786,15 @@
           <small>{t.settings.version(__APP_VERSION__)}</small>
           <p>{t.help.aboutBody}</p>
           <small>{t.settings.license}</small>
+        </div>
+
+        <div class="card">
+          <div class="row">
+            {@render head(t.settings.support, t.settings.supportHint)}
+            <button class="btn" onclick={() => openURL(SPONSOR_URL)}
+              >{t.settings.supportButton}</button
+            >
+          </div>
         </div>
 
         <h3>{t.settings.updates}</h3>
@@ -1390,6 +1422,18 @@
             (on) => settings.set('gitAvatars', on),
           )}
         </div>
+        <SavedLogins />
+
+        {#if accountsOffered}
+          <div class="card">
+            {@render toggle(
+              t.settings.accountFeatures,
+              t.settings.accountFeaturesHint,
+              !settings.accountOff,
+              (on) => void setAccountFeatures(on),
+            )}
+          </div>
+        {/if}
       {/if}
     </div>
   </div>

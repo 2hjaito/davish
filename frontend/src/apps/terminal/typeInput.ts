@@ -19,3 +19,9 @@ export const isTypable = (input: string): boolean => !CONTROL.test(input)
  * must pass isTypable.
  */
 export const mayType = (input: string, own = false): boolean => own || isTypable(input)
+
+/**
+ * Whether text holds a line break, so typing it may run what follows the
+ * break in a shell without bracketed paste: it is shown first.
+ */
+export const multiline = (text: string): boolean => /[\r\n]/.test(text)
