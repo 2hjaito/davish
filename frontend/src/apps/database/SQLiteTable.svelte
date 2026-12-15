@@ -16,14 +16,13 @@
     table: string
     /** Rows counted when the file was read, for "of n". */
     total: number
-    onback: () => void
     /** Reads a page another way than from an SQLite file. */
     read?: (offset: number, q: SQLiteQuery) => Promise<SQLiteRows>
     /** Offer the column filter (SQLite only for now). */
     filters?: boolean
   }
 
-  let { serverID, file, table, total, onback, read, filters = true }: Props = $props()
+  let { serverID, file, table, total, read, filters = true }: Props = $props()
   const d = t.database.sqlite
 
   let page = $state.raw<SQLiteRows | null>(null)
@@ -102,46 +101,6 @@
 </script>
 
 <div class="view">
-  <div class="bar">
-    <button class="btn" onclick={onback} aria-label={d.back}>
-      <Icon name="chevronLeft" size={13} />
-      {d.back}
-    </button>
-    <span class="name mono" title={file}>{table}</span>
-    <span class="spacer"></span>
-    {#if page}
-      <small class="muted">
-        {page.rows.length === 0
-          ? d.noRows
-          : filtered
-            ? d.rangeFiltered(offset + 1, offset + page.rows.length)
-            : d.range(
-                offset + 1,
-                offset + page.rows.length,
-                Math.max(total, offset + page.rows.length),
-              )}
-      </small>
-    {/if}
-    <button
-      class="btn"
-      aria-label={d.prev}
-      title={d.prev}
-      disabled={loading || offset === 0}
-      onclick={() => void load(Math.max(0, offset - 100))}
-    >
-      <Icon name="chevronLeft" size={13} />
-    </button>
-    <button
-      class="btn"
-      aria-label={d.next}
-      title={d.next}
-      disabled={loading || !page?.more}
-      onclick={() => void load(offset + 100)}
-    >
-      <Icon name="chevronRight" size={13} />
-    </button>
-  </div>
-
   {#if error}
     <p class="error" role="alert">{error}</p>
   {:else if !page}
@@ -226,8 +185,44 @@
         </tbody>
       </table>
     </div>
-    <p class="muted pad small">{d.readOnly}</p>
   {/if}
+
+  <!-- The table's name is in the app's toolbar; paging stays at the bottom, as in a list view. -->
+  <div class="foot">
+    <small class="muted" title={file}>{d.readOnly}</small>
+    <span class="spacer"></span>
+    {#if page}
+      <small class="muted range">
+        {page.rows.length === 0
+          ? d.noRows
+          : filtered
+            ? d.rangeFiltered(offset + 1, offset + page.rows.length)
+            : d.range(
+                offset + 1,
+                offset + page.rows.length,
+                Math.max(total, offset + page.rows.length),
+              )}
+      </small>
+    {/if}
+    <button
+      class="page"
+      aria-label={d.prev}
+      title={d.prev}
+      disabled={loading || offset === 0}
+      onclick={() => void load(Math.max(0, offset - 100))}
+    >
+      <Icon name="chevronLeft" size={13} />
+    </button>
+    <button
+      class="page"
+      aria-label={d.next}
+      title={d.next}
+      disabled={loading || !page?.more}
+      onclick={() => void load(offset + 100)}
+    >
+      <Icon name="chevronRight" size={13} />
+    </button>
+  </div>
 </div>
 
 <style>
@@ -237,27 +232,6 @@
     display: flex;
     flex-direction: column;
     background: var(--content-bg);
-  }
-
-  .bar {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 12px;
-    border-bottom: 1px solid var(--divider-soft);
-  }
-
-  .bar .btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-  }
-
-  .name {
-    font-weight: 600;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   .spacer {
@@ -287,6 +261,7 @@
     gap: 6px;
     padding: 6px 12px;
     color: var(--fg-muted);
+    border-bottom: 1px solid var(--divider-soft);
   }
 
   .filter select {
@@ -324,36 +299,60 @@
     opacity: 0.6;
   }
 
+  /* "Danh sách và bảng" in DESIGN.md: an 11px bold header, rows about 28px,
+     striped like Finder's list view, a hover tint; NULL is set apart. */
   table {
     border-collapse: collapse;
+    min-width: 100%;
     font-family: var(--font-mono);
     font-size: var(--text-sm);
   }
 
   th,
   td {
-    padding: 4px 10px;
+    height: 28px;
+    padding: 0 10px;
     text-align: left;
     white-space: nowrap;
     max-width: 320px;
     overflow: hidden;
     text-overflow: ellipsis;
-    border-bottom: 1px solid var(--divider-soft);
+  }
+
+  td {
     -webkit-user-select: text;
     user-select: text;
+    border-right: 1px solid var(--divider-soft);
+  }
+
+  td:last-child {
+    border-right: 0;
+  }
+
+  tbody tr:nth-child(even) td {
+    background: var(--row-stripe);
+  }
+
+  tbody tr:hover td {
+    background: var(--row-hover);
   }
 
   th {
     position: sticky;
     top: 0;
-    background: var(--card-bg);
+    z-index: 1;
+    background: var(--content-bg);
+    font-family: var(--font-ui);
+    font-size: var(--text-xs);
     font-weight: 600;
-    color: var(--fg-label);
+    color: var(--fg-muted);
+    border-bottom: 1px solid var(--divider);
   }
 
   th small {
+    font-family: var(--font-mono);
     font-weight: 400;
-    color: var(--fg-muted);
+    color: var(--fg-subtle);
     margin-left: 4px;
   }
 
@@ -363,16 +362,60 @@
   }
 
   .num {
-    color: var(--fg-muted);
+    color: var(--fg-subtle);
     text-align: right;
+    font-variant-numeric: tabular-nums;
   }
 
   .right {
     text-align: right;
+    font-variant-numeric: tabular-nums;
   }
 
   .null {
-    color: var(--fg-muted);
+    color: var(--fg-subtle);
     font-style: italic;
+  }
+
+  .foot {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 10px 0 16px;
+    border-top: 1px solid var(--divider-soft);
+    font-size: var(--text-xs);
+  }
+
+  .range {
+    flex-shrink: 0;
+    font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .foot small {
+    min-width: 0;
+    font-size: var(--text-xs);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .page {
+    display: flex;
+    padding: 3px;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--fg-muted);
+  }
+
+  .page:hover:not(:disabled) {
+    background: var(--row-hover);
+  }
+
+  .page:disabled {
+    opacity: 0.4;
   }
 </style>

@@ -3597,6 +3597,14 @@ const fr = {
     noDumpsMongo:
       'Aucun export dans ~/db-backups pour l’instant\u00a0: saisissez le chemin d’un fichier .archive.gz.',
     find: 'Rechercher',
+    layout: {
+      filter: 'Filtrer les tables',
+      pick: 'Choisissez une base de données à gauche.',
+      more: 'Autres actions',
+      missing: 'Non installé',
+      root: 'Nécessite root',
+      failed: 'Lecture impossible',
+    },
     mongo: {
       needsAuth:
         'L’authentification est activée sur ce MongoDB. Connectez-vous avec un utilisateur MongoDB (pas votre identifiant SSH) pour voir ses bases de données.',
@@ -3657,7 +3665,6 @@ const fr = {
         `Davish n’a pas pu savoir quelles tables cette restauration change : ${why}`,
     },
     tables: {
-      open: 'Tables',
       adminNote: (client: string) =>
         `Davish les lit comme il liste les bases : en tant que vous, ou avec ${client} quand seul cela permet d’entrer. Rien n’est modifié.`,
       none: 'Aucune table.',
@@ -3683,8 +3690,6 @@ const fr = {
       noBackups: 'Aucune sauvegarde dans ~/db-backups pour l’instant. Sauvegardez-le d’abord.',
       toTerminal: 'Saisir dans Terminal',
       remove: 'Retirer de la liste',
-      view: 'Afficher les lignes',
-      back: 'Retour',
       prev: '100 lignes précédentes',
       next: '100 lignes suivantes',
       range: (a: number, b: number, n: number) =>

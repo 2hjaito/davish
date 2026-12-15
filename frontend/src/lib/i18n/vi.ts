@@ -3462,6 +3462,14 @@ const vi = {
     collections: (n: number) => `${n} collection`,
     noDumpsMongo: 'Chưa có bản dump trong ~/db-backups: gõ đường dẫn file .archive.gz.',
     find: 'Dò',
+    layout: {
+      filter: 'Lọc bảng',
+      pick: 'Chọn một database ở bên trái.',
+      more: 'Thao tác khác',
+      missing: 'Chưa cài',
+      root: 'Cần quyền root',
+      failed: 'Không đọc được',
+    },
     mongo: {
       needsAuth:
         'MongoDB này bật xác thực. Đăng nhập bằng user của MongoDB (không phải tài khoản SSH) để xem database.',
@@ -3521,7 +3529,6 @@ const vi = {
         `Davish không xác định được restore này thay đổi những bảng nào: ${why}`,
     },
     tables: {
-      open: 'Bảng',
       adminNote: (client: string) =>
         `Davish đọc theo cách nó liệt kê database: bằng quyền của bạn, hoặc qua ${client} khi chỉ cách đó vào được. Không có gì bị thay đổi.`,
       none: 'Không có bảng nào.',
@@ -3546,8 +3553,6 @@ const vi = {
       noBackups: 'Chưa có bản backup nào trong ~/db-backups. Bấm Backup trước.',
       toTerminal: 'Gõ vào Terminal',
       remove: 'Bỏ khỏi danh sách',
-      view: 'Xem dữ liệu',
-      back: 'Quay lại',
       prev: '100 dòng trước',
       next: '100 dòng sau',
       range: (a: number, b: number, n: number) =>

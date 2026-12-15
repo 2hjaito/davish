@@ -3563,6 +3563,14 @@ const pt = {
     collections: (n: number) => `${n} ${n === 1 ? 'coleção' : 'coleções'}`,
     noDumpsMongo: 'Nenhum dump em ~/db-backups ainda: digite o caminho de um arquivo .archive.gz.',
     find: 'Localizar',
+    layout: {
+      filter: 'Filtrar tabelas',
+      pick: 'Escolha um banco de dados à esquerda.',
+      more: 'Mais ações',
+      missing: 'Não instalado',
+      root: 'Requer root',
+      failed: 'Não foi possível ler',
+    },
     mongo: {
       needsAuth:
         'Este MongoDB tem autenticação ativada. Faça login com um usuário do MongoDB (não o seu login SSH) para ver os bancos de dados dele.',
@@ -3623,7 +3631,6 @@ const pt = {
         `O Davish não conseguiu saber quais tabelas esta restauração altera: ${why}`,
     },
     tables: {
-      open: 'Tabelas',
       adminNote: (client: string) =>
         `O Davish as lê do mesmo jeito que lista os bancos: como você, ou com ${client} quando só assim é possível entrar. Nada é alterado.`,
       none: 'Nenhuma tabela.',
@@ -3648,8 +3655,6 @@ const pt = {
       noBackups: 'Nenhum backup em ~/db-backups ainda. Faça um backup primeiro.',
       toTerminal: 'Digitar no Terminal',
       remove: 'Remover da lista',
-      view: 'Ver linhas',
-      back: 'Voltar',
       prev: '100 linhas anteriores',
       next: 'Próximas 100 linhas',
       range: (a: number, b: number, n: number) =>

@@ -3494,6 +3494,14 @@ const en = {
     collections: (n: number) => `${n} ${n === 1 ? 'collection' : 'collections'}`,
     noDumpsMongo: 'No dumps in ~/db-backups yet: type the path of an .archive.gz file.',
     find: 'Find',
+    layout: {
+      filter: 'Filter tables',
+      pick: 'Choose a database on the left.',
+      more: 'More actions',
+      missing: 'Not installed',
+      root: 'Needs root',
+      failed: 'Could not read',
+    },
     mongo: {
       needsAuth:
         'This MongoDB has authentication on. Log in with a MongoDB user (not your SSH login) to see its databases.',
@@ -3553,7 +3561,6 @@ const en = {
       unknown: (why: string) => `Davish could not tell which tables this restore changes: ${why}`,
     },
     tables: {
-      open: 'Tables',
       adminNote: (client: string) =>
         `Davish reads these the way it lists the databases: as you, or with ${client} when only that gets in. Nothing is changed.`,
       none: 'No tables.',
@@ -3578,8 +3585,6 @@ const en = {
       noBackups: 'No backups in ~/db-backups yet. Back it up first.',
       toTerminal: 'Type into Terminal',
       remove: 'Remove from list',
-      view: 'View rows',
-      back: 'Back',
       prev: 'Previous 100 rows',
       next: 'Next 100 rows',
       range: (a: number, b: number, n: number) =>

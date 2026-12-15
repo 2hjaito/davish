@@ -3601,6 +3601,14 @@ const de = {
     collections: (n: number) => `${n} ${n === 1 ? 'Collection' : 'Collections'}`,
     noDumpsMongo: 'Noch keine Dumps in ~/db-backups: Gib den Pfad einer .archive.gz-Datei ein.',
     find: 'Suchen',
+    layout: {
+      filter: 'Tabellen filtern',
+      pick: 'Wähle links eine Datenbank.',
+      more: 'Weitere Aktionen',
+      missing: 'Nicht installiert',
+      root: 'Braucht root',
+      failed: 'Nicht lesbar',
+    },
     mongo: {
       needsAuth:
         'Diese MongoDB-Instanz verlangt eine Anmeldung. Melde dich mit einem MongoDB-Benutzer an (nicht mit deinem SSH-Login), um ihre Datenbanken zu sehen.',
@@ -3661,7 +3669,6 @@ const de = {
         `Davish konnte nicht feststellen, welche Tabellen diese Wiederherstellung ändert: ${why}`,
     },
     tables: {
-      open: 'Tabellen',
       adminNote: (client: string) =>
         `Davish liest sie so, wie es die Datenbanken auflistet: als du, oder mit ${client}, wenn nur das hineinkommt. Es wird nichts geändert.`,
       none: 'Keine Tabellen.',
@@ -3687,8 +3694,6 @@ const de = {
       noBackups: 'Noch keine Sicherungen in ~/db-backups. Sichere die Datei zuerst.',
       toTerminal: 'Ins Terminal eintippen',
       remove: 'Aus der Liste entfernen',
-      view: 'Zeilen ansehen',
-      back: 'Zurück',
       prev: 'Vorherige 100 Zeilen',
       next: 'Nächste 100 Zeilen',
       range: (a: number, b: number, n: number) =>

@@ -8,6 +8,9 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 - **Import the hosts ssh has connected to** (#283): the `~/.ssh/config` tab of the import dialog also lists the hosts in `~/.ssh/known_hosts` that the config does not name, marked known_hosts, with your user, port 22 or the one the line names, and no other settings. Hashed entries (HashKnownHosts) cannot be read and are left out, as are @cert-authority, @revoked and patterns. Davish only reads the file.
 - **Saved logins** (#279, ADR 0045): tick **Keep this login for other servers** in the server form and its user, login method, key path and password or passphrase are kept; the next time, pick it under **Saved login** and they are filled in, the password or passphrase copied to that server when you save. Secrets stay in the system keychain, sealed by the app lock like the servers' passwords. A server keeps its own copy, so changing or removing a saved login (Settings → Security → Saved logins) changes no server.
 
+### Changed
+- **Database looks like Files and Monitor**: a sidebar lists each engine's databases and, under the one you pick, its tables (with a filter), so a table opens in one click with no Back. Dump, Restore and the rest sit in the toolbar and its ⋯ menu; rows show in a striped table with a row number, the column types in the header, NULL set apart, and paging at the bottom.
+
 ### Fixed
 - **Files no longer removes SSH login files as root**: the tip said system folders and the files needed to log in are never deleted as root, but the `.ssh` folders of root and of each user (with `authorized_keys`) could be. Removing them through sudo is now refused, like `/etc/ssh` and `/etc/passwd`; you can still remove your own as yourself, and edit `authorized_keys` as root in Editor.
 
