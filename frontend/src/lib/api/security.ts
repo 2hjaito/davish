@@ -40,6 +40,8 @@ export interface Firewall {
   active: boolean
   lines: string[]
   banned?: string[]
+  /** fail2ban's jails, sshd among them, each with what it bans now (#325). */
+  jails?: { name: string; banned: string[] }[]
 }
 
 export interface SecurityReport {
@@ -97,6 +99,18 @@ export const securityPlan = (
   ip: string,
   root: boolean,
 ): Promise<SecurityPlan> => App.SecurityPlan(action, ip, root)
+
+/** The command that lifts ip's ban in any fail2ban jail (#325). */
+export const securityPlanUnban = (jail: string, ip: string, root: boolean): Promise<SecurityPlan> =>
+  App.SecurityPlanUnban(jail, ip, root)
+
+/** Runs the command securityPlanUnban gave, once confirmed. */
+export const securityUnban = (
+  serverID: string,
+  jail: string,
+  ip: string,
+  command: string,
+): Promise<void> => App.SecurityUnban(serverID, jail, ip, command)
 
 export const securityApply = (
   serverID: string,

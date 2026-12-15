@@ -84,6 +84,15 @@ type Firewall struct {
 	Lines []string `json:"lines"`
 	// Banned is fail2ban's banned addresses in the sshd jail.
 	Banned []string `json:"banned,omitempty"`
+	// Jails are fail2ban's jails, sshd among them, each with its banned
+	// addresses (#325).
+	Jails []Jail `json:"jails,omitempty"`
+}
+
+// Jail is one fail2ban jail and what it bans now.
+type Jail struct {
+	Name   string   `json:"name"`
+	Banned []string `json:"banned"`
 }
 
 // Report is everything the Security app shows.
@@ -152,7 +161,13 @@ const reportLine = `id -u` +
 	`; echo --lastb--; lastb -n 20 -i -w 2>&1 | grep -v '^$' | grep -v '^btmp begins'` +
 	`; echo --sudo--; sudo -n true 2>/dev/null && echo yes` +
 	`; echo --ufw--; command -v ufw >/dev/null && { echo INSTALLED; { sudo -n ufw status 2>/dev/null || ufw status 2>&1; } | head -n 1000; }` +
-	`; echo --f2b--; command -v fail2ban-client >/dev/null && { echo INSTALLED; { sudo -n fail2ban-client status sshd 2>/dev/null || fail2ban-client status sshd 2>&1; } | head -n 30; }` +
+	// Every jail, not only sshd (#325): the list, then each jail's status
+	// under a --jail-- line. A jail name reaches the shell as one word that
+	// is never evaluated, and the parser checks it again.
+	`; echo --f2b--; command -v fail2ban-client >/dev/null && { echo INSTALLED; f() { sudo -n fail2ban-client "$@" 2>/dev/null || fail2ban-client "$@" 2>&1; };` +
+	` jails=$(f status | sed -n 's/.*Jail list:[[:space:]]*//p' | tr -d ' \t' | tr ',' ' ');` +
+	` f status | grep -iE 'permission denied|need to be root' | head -n 1;` +
+	` for j in $jails; do echo "--jail-- $j"; f status "$j" | head -n 40; done; }` +
 	`; echo --ours--; [ -e ` + dropIn + ` ] && echo yes` +
 	`; echo --sshd--; { sshd -T 2>/dev/null || cat /etc/ssh/sshd_config.d/*.conf /etc/ssh/sshd_config 2>/dev/null; } | grep -iE '^[[:space:]]*passwordauthentication[[:space:]]' | head -n 1` +
 	`; true`
@@ -520,18 +535,39 @@ func parseF2B(lines []string) Firewall {
 		return f
 	}
 	f.Installed = true
+	var cur *Jail
 	for _, l := range lines[1:] {
 		t := strings.TrimLeft(l, " |`-")
 		switch {
+		case strings.HasPrefix(l, "--jail-- "):
+			name := strings.TrimSpace(strings.TrimPrefix(l, "--jail-- "))
+			cur = nil
+			if ValidJail(name) {
+				f.Jails = append(f.Jails, Jail{Name: name, Banned: []string{}})
+				cur = &f.Jails[len(f.Jails)-1]
+			}
 		case strings.Contains(l, "ermission denied") || strings.Contains(l, "need to be root"):
 			f.NeedsRoot = true
 		case strings.HasPrefix(t, "Banned IP list:"):
-			f.Banned = strings.Fields(strings.TrimPrefix(t, "Banned IP list:"))
+			banned := []string{}
+			for _, a := range strings.Fields(strings.TrimPrefix(t, "Banned IP list:")) {
+				if addr, err := address(a); err == nil {
+					banned = append(banned, addr)
+				}
+			}
+			if cur != nil {
+				cur.Banned = banned
+				if cur.Name == "sshd" {
+					f.Banned = banned
+				}
+			}
 			f.Active = true
 		case strings.HasPrefix(t, "Status for the jail"):
 			f.Active = true
 		default:
-			f.Lines = append(f.Lines, strings.TrimSpace(l))
+			if cur != nil && strings.TrimSpace(l) != "" {
+				f.Lines = append(f.Lines, strings.TrimSpace(l))
+			}
 		}
 	}
 	return f

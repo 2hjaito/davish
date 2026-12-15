@@ -300,6 +300,7 @@ const fr = {
     needsRoot: 'Root requis pour afficher l’état.',
     active: 'Activé',
     inactive: 'Désactivé',
+    jailBanned: (n: number) => `${n} bannies`,
     jailActive: (n: number) => `jail sshd active, ${n} ${n < 2 ? 'IP bannie' : 'IP bannies'}`,
     firewallHint:
       'Bloquer, débloquer, bannir et débannir s’exécutent dès que vous confirmez la commande quand sudo n’exige pas de mot de passe\u00a0; sinon la commande est saisie dans Terminal pour que vous entriez le mot de passe. L’activation d’ufw et la désactivation de la connexion par mot de passe passent toujours par Terminal.',
@@ -354,6 +355,8 @@ const fr = {
         ban: (ip: string) => `Bannir ${ip}\u00a0?`,
         unban: (ip: string) => `Débannir ${ip}\u00a0?`,
       },
+      unbanJail: (jail: string) =>
+        `fail2ban lèvera le bannissement de cette adresse dans le jail ${jail}. Davish exécutera :`,
       body: {
         block:
           'ufw refusera toute connexion depuis cette adresse, avec la règle placée en premier. Davish exécutera\u00a0:',

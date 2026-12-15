@@ -296,6 +296,7 @@ const es = {
     needsRoot: 'Necesita root para mostrar el estado.',
     active: 'Activado',
     inactive: 'Desactivado',
+    jailBanned: (n: number) => `${n} baneadas`,
     jailActive: (n: number) =>
       `jaula sshd en marcha, ${n} ${n === 1 ? 'IP bloqueada' : 'IP bloqueadas'}`,
     firewallHint:
@@ -351,6 +352,8 @@ const es = {
         ban: (ip: string) => `¿Vetar ${ip}?`,
         unban: (ip: string) => `¿Levantar el veto a ${ip}?`,
       },
+      unbanJail: (jail: string) =>
+        `fail2ban quitará el baneo de esta dirección en el jail ${jail}. Davish ejecutará:`,
       body: {
         block:
           'ufw rechazará cualquier conexión desde esta dirección, con la regla en primer lugar. Davish ejecutará:',

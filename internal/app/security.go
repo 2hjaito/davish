@@ -62,3 +62,17 @@ func (a *App) SecurityEnablePassword(serverID, command string) error {
 	}
 	return a.security.EnablePassword(a.change(), serverID, command)
 }
+
+// SecurityPlanUnban gives the command that lifts ip's ban in a fail2ban
+// jail, any jail (#325).
+func (a *App) SecurityPlanUnban(jail, ip string, root bool) (security.Plan, error) {
+	return security.PlanUnban(jail, ip, root)
+}
+
+// SecurityUnban runs the command SecurityPlanUnban gave, once confirmed.
+func (a *App) SecurityUnban(serverID, jail, ip, command string) error {
+	if err := a.lock.Check(); err != nil {
+		return err
+	}
+	return a.security.Unban(a.change(), serverID, jail, ip, command)
+}
