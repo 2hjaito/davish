@@ -125,13 +125,17 @@ func (e Envelope) valid(kind string, epoch int) bool {
 		k.T > 0 && k.M > 0 && k.P > 0
 }
 
+// maxEpoch matches vault.MaxEpoch: an epoch must fit in the 32 bits the AAD
+// gives it.
+const maxEpoch = 1<<31 - 1
+
 func (k Keys) valid() bool {
-	return k.Epoch >= 1 && k.Version >= 1 &&
+	return k.Epoch >= 1 && k.Epoch <= maxEpoch && k.Version >= 1 &&
 		k.Passphrase.valid("passphrase", k.Epoch) && k.Recovery.valid("recovery", k.Epoch)
 }
 
 func (r Record) valid() bool {
-	return ValidID(r.ID) && r.Version >= 1 && r.Epoch >= 1 && r.Seq >= 0 && len(r.Nonce) == NonceLen &&
+	return ValidID(r.ID) && r.Version >= 1 && r.Epoch >= 1 && r.Epoch <= maxEpoch && r.Seq >= 0 && len(r.Nonce) == NonceLen &&
 		len(r.Ciphertext) >= MinRecordBytes && len(r.Ciphertext) <= MaxRecordBytes
 }
 

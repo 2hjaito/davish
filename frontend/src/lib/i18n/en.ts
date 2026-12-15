@@ -2730,6 +2730,8 @@ const en = {
       deleteHere: (n: number) => `Delete ${n} here`,
       deleteEverywhere: (n: number) => `Delete ${n} everywhere`,
       heldDeleted: 'Deleted.',
+      heldChanged:
+        'More deletions arrived while this list was open, so nothing was done. Check the list again.',
       heldKept: 'Kept; sync sends them back.',
       outboxOpen: 'Show what will be sent…',
       outboxTitle: 'What sync sends',

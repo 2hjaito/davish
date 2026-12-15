@@ -38,6 +38,9 @@ const (
 // ErrNothingHeld means no deletion waits for the person.
 var ErrNothingHeld = errors.New("sync: no deletion is waiting")
 
+// ErrHeldChanged means the held deletions changed after the person saw them.
+var ErrHeldChanged = errors.New("sync: the deletions waiting changed; look again")
+
 // tooMany reports whether dels would delete more servers, or saved commands,
 // than may go without asking, out of total of each type before deleting.
 func tooMany(dels []Deletion, total map[string]int) bool {
@@ -222,13 +225,15 @@ func HeldNow(dir string) (Held, error) {
 	if err != nil || st.Held == nil {
 		return Held{}, err
 	}
-	return *st.Held, nil
+	h := *st.Held
+	h.Fingerprint = h.fingerprint()
+	return h, nil
 }
 
 // Decide settles the held deletions. deleteThem deletes the incoming ones
 // here and sends the outgoing ones up; otherwise the incoming ones are sent
 // back to the account and the outgoing ones are read again from it.
-func (e *Engine) Decide(ctx context.Context, deleteThem bool) error {
+func (e *Engine) Decide(ctx context.Context, deleteThem bool, fingerprint string) error {
 	e.cycleMu.Lock()
 	defer e.cycleMu.Unlock()
 	st, err := readState(e.cfg.Dir)
@@ -237,6 +242,11 @@ func (e *Engine) Decide(ctx context.Context, deleteThem bool) error {
 	}
 	if st.Held.Empty() {
 		return ErrNothingHeld
+	}
+	// A pull or push since the person looked may have changed the lists;
+	// what was not shown is not decided (INCIDENT-296).
+	if fingerprint != st.Held.fingerprint() {
+		return ErrHeldChanged
 	}
 	held := *st.Held
 	st.Held = nil

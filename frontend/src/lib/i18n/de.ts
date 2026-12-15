@@ -2816,6 +2816,8 @@ const de = {
       deleteHere: (n: number) => `${n} hier löschen`,
       deleteEverywhere: (n: number) => `${n} überall löschen`,
       heldDeleted: 'Gelöscht.',
+      heldChanged:
+        'Während diese Liste offen war, kamen weitere Löschungen dazu, daher wurde nichts getan. Prüfe die Liste noch einmal.',
       heldKept: 'Behalten; die Synchronisierung schickt sie zurück.',
       outboxOpen: 'Zeigen, was gesendet wird…',
       outboxTitle: 'Was die Synchronisierung sendet',

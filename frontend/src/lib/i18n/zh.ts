@@ -2623,6 +2623,7 @@ const zh = {
       deleteHere: (n: number) => `在这台电脑上删除 ${n} 项`,
       deleteEverywhere: (n: number) => `在所有电脑上删除 ${n} 项`,
       heldDeleted: '已删除。',
+      heldChanged: '此列表打开期间又有删除到达，因此未执行任何操作。请重新查看列表。',
       heldKept: '已保留；同步会把它们发送回去。',
       outboxOpen: '查看将要发送的内容…',
       outboxTitle: '同步会发送什么',

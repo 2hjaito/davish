@@ -2786,6 +2786,8 @@ const pt = {
       deleteHere: (n: number) => `Apagar ${n} aqui`,
       deleteEverywhere: (n: number) => `Apagar ${n} em todo lugar`,
       heldDeleted: 'Apagados.',
+      heldChanged:
+        'Chegaram mais exclusões enquanto esta lista estava aberta, então nada foi feito. Confira a lista de novo.',
       heldKept: 'Mantidos; a sincronização os envia de volta.',
       outboxOpen: 'Ver o que será enviado…',
       outboxTitle: 'O que a sincronização envia',

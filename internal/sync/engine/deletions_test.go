@@ -99,7 +99,7 @@ func TestTooManyDeletionsWaitForThePerson(t *testing.T) {
 	}
 
 	// A confirms: they go up; B, losing two of six, holds them in turn.
-	if err := ea.Decide(context.Background(), true); err != nil {
+	if err := ea.Decide(context.Background(), true, heldFP(t, a)); err != nil {
 		t.Fatal(err)
 	}
 	cycle(t, ea)
@@ -110,7 +110,7 @@ func TestTooManyDeletionsWaitForThePerson(t *testing.T) {
 	}
 
 	// B keeps them: they go back to the account and A gets them again.
-	if err := eb.Decide(context.Background(), false); err != nil {
+	if err := eb.Decide(context.Background(), false, heldFP(t, b)); err != nil {
 		t.Fatal(err)
 	}
 	cycle(t, eb)
@@ -123,7 +123,7 @@ func TestTooManyDeletionsWaitForThePerson(t *testing.T) {
 	if h, _ := HeldNow(b.dir); !h.Empty() {
 		t.Fatalf("still held on B: %+v", h)
 	}
-	if err := eb.Decide(context.Background(), true); !errors.Is(err, ErrNothingHeld) {
+	if err := eb.Decide(context.Background(), true, heldFP(t, b)); !errors.Is(err, ErrNothingHeld) {
 		t.Fatalf("decide with nothing held = %v", err)
 	}
 }
@@ -146,7 +146,7 @@ func TestALostServersFileDoesNotEmptyTheOtherComputers(t *testing.T) {
 		t.Fatal("A's lost file emptied B")
 	}
 	// Putting them back reads them again from the account.
-	if err := ea.Decide(context.Background(), false); err != nil {
+	if err := ea.Decide(context.Background(), false, heldFP(t, a)); err != nil {
 		t.Fatal(err)
 	}
 	cycle(t, ea)
@@ -220,5 +220,48 @@ func TestTheDeletionLimit(t *testing.T) {
 	}
 	if tooMany([]Deletion{{Type: "setting"}, {Type: "setting"}}, map[string]int{"setting": 2}) {
 		t.Error("settings are held; only servers and saved commands are")
+	}
+}
+
+// heldFP is the fingerprint of what c's person sees held now.
+func heldFP(t *testing.T, c *computer) string {
+	t.Helper()
+	h, err := HeldNow(c.dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return h.Fingerprint
+}
+
+// "Delete these" acts only on the list the person saw: if a cycle held more
+// meanwhile, nothing is done and the new list is shown (INCIDENT-296).
+func TestDecideRefusesAListThatChanged(t *testing.T) {
+	a, b, ea, eb := sixLinked(t)
+	for _, n := range []string{"web", "db"} {
+		if err := a.st.Delete(context.Background(), a.byName(t)[n].ID); err != nil {
+			t.Fatal(err)
+		}
+	}
+	cycle(t, ea)
+	seen := heldFP(t, a)
+	var third string
+	for n := range a.byName(t) {
+		third = n
+		break
+	}
+	if err := a.st.Delete(context.Background(), a.byName(t)[third].ID); err != nil {
+		t.Fatal(err)
+	}
+	cycle(t, ea)
+	if err := ea.Decide(context.Background(), true, seen); !errors.Is(err, ErrHeldChanged) {
+		t.Fatalf("decide on an old list = %v", err)
+	}
+	cycle(t, ea)
+	cycle(t, eb)
+	if len(b.byName(t)) != 6 {
+		t.Fatalf("a deletion went out without a decision: B has %d", len(b.byName(t)))
+	}
+	if h, _ := HeldNow(a.dir); len(h.Outgoing) != 3 {
+		t.Fatalf("the held list after the refusal: %+v", h)
 	}
 }

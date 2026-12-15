@@ -529,7 +529,7 @@ export function SyncCancelSignIn():Promise<void>;
 
 export function SyncChangePassphrase(arg1:string,arg2:string,arg3:string):Promise<app.SyncKeysResult>;
 
-export function SyncDecide(arg1:boolean):Promise<void>;
+export function SyncDecide(arg1:boolean,arg2:string):Promise<string>;
 
 export function SyncDevices():Promise<app.SyncDevicesResult>;
 

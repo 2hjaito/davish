@@ -355,13 +355,20 @@ export interface HeldDeletions {
   incoming?: SyncDeletion[]
   /** Gone from this computer; the account still has them. */
   outgoing?: SyncDeletion[]
+  /** Names exactly these lists; deciding needs it back. */
+  fingerprint?: string
 }
 
 export const syncHeld = (): Promise<HeldDeletions> =>
   hasRuntime ? (App.SyncHeld() as Promise<HeldDeletions>) : Promise.resolve({})
 
-/** Settles the held deletions: delete them, or keep them. */
-export const syncDecide = (deleteThem: boolean): Promise<void> => App.SyncDecide(deleteThem)
+/**
+ * Settles the held deletions the person saw (named by their fingerprint):
+ * delete them, or keep them. Answers 'held_changed', having done nothing,
+ * when the lists changed since.
+ */
+export const syncDecide = (deleteThem: boolean, fingerprint: string): Promise<string> =>
+  App.SyncDecide(deleteThem, fingerprint)
 
 /** Puts back what a deletion from the account removed here. */
 export const syncUndoDeletes = (ids: string[]): Promise<void> => App.SyncUndoDeletes(ids)

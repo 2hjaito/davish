@@ -990,8 +990,8 @@ export function SyncChangePassphrase(arg1, arg2, arg3) {
   return window['go']['app']['App']['SyncChangePassphrase'](arg1, arg2, arg3);
 }
 
-export function SyncDecide(arg1) {
-  return window['go']['app']['App']['SyncDecide'](arg1);
+export function SyncDecide(arg1, arg2) {
+  return window['go']['app']['App']['SyncDecide'](arg1, arg2);
 }
 
 export function SyncDevices() {
