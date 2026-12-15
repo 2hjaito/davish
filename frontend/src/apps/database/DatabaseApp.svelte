@@ -14,13 +14,15 @@
   import { toUserError } from '../../lib/api/errors'
   import { sudoPrompt, withSudo } from '../../lib/stores/sudoPrompt.svelte'
   import { formatBytes } from '../../lib/format'
-  import { t } from '../../lib/i18n'
+  import { lang, t } from '../../lib/i18n'
+  import { load, save } from '../../lib/stores/persist'
   import { servers } from '../../lib/stores/servers.svelte'
   import { sqliteFiles } from '../../lib/stores/sqliteFiles.svelte'
   import type { Action } from '../../lib/ui/ActionMenu.svelte'
   import Dialog from '../../lib/ui/Dialog.svelte'
   import Empty from '../../lib/ui/Empty.svelte'
   import Icon from '../../lib/ui/Icon.svelte'
+  import { sidebarWidth, storedSidebar } from '../../lib/ui/split'
   import { techIcons } from '../../lib/ui/techIcons'
   import ActionMenu from '../../lib/ui/ActionMenu.svelte'
   import NotInstalled from '../../lib/ui/NotInstalled.svelte'
@@ -576,6 +578,42 @@
         : '',
   )
 
+  // The sidebar's edge drags (150–420px, one width for the app, ← → when
+  // focused, double click resets), as in FilterShell.
+  const sideKey = 'sidebar:database'
+  let sideW = $state(storedSidebar(load<unknown>(sideKey, null)))
+  let shell = $state<HTMLDivElement>()
+  let nav = $state<HTMLElement>()
+  let resizing = $state(false)
+
+  function sideTo(x: number) {
+    const box = shell?.getBoundingClientRect()
+    if (!box) return
+    sideW = sidebarWidth(lang === 'ar' ? box.right - x : x - box.left) ?? sideW
+  }
+
+  function sideDown(e: PointerEvent) {
+    if (e.button !== 0) return
+    e.preventDefault()
+    ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+    resizing = true
+  }
+
+  function sideUp() {
+    if (!resizing) return
+    resizing = false
+    save(sideKey, sideW)
+  }
+
+  function sideKeyDown(e: KeyboardEvent) {
+    const step = e.key === 'ArrowLeft' ? -20 : e.key === 'ArrowRight' ? 20 : 0
+    const box = nav?.getBoundingClientRect()
+    if (!step || !box) return
+    e.preventDefault()
+    sideTo((lang === 'ar' ? box.left : box.right) + step)
+    save(sideKey, sideW)
+  }
+
   async function tunnel(kind: DBKind) {
     try {
       const tn = await backend.tunnel(win.serverID, ports[kind])
@@ -685,8 +723,13 @@
   {/each}
 {/snippet}
 
-<div class="dbapp" class:blurred={!ctx.focused}>
-  <nav class="sidebar" aria-label={d.title}>
+<div class="dbapp" class:blurred={!ctx.focused} class:resizing bind:this={shell}>
+  <nav
+    class="sidebar"
+    aria-label={d.title}
+    style:width={sideW === null ? undefined : `${sideW}px`}
+    bind:this={nav}
+  >
     <TitleBar bare />
     {#if connected && engines}
       <label class="filter">
@@ -706,6 +749,26 @@
       </div>
     {/if}
   </nav>
+  <!-- A focusable separator is a widget (ARIA); Svelte does not know it. -->
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
+  <div
+    class="resizer"
+    role="separator"
+    aria-orientation="vertical"
+    aria-label={t.common.resizeSidebar}
+    aria-valuenow={sideW ?? undefined}
+    title={t.common.resizeSidebar}
+    tabindex="0"
+    onpointerdown={sideDown}
+    onpointermove={(e) => resizing && sideTo(e.clientX)}
+    onpointerup={sideUp}
+    onpointercancel={sideUp}
+    ondblclick={() => {
+      sideW = null
+      save(sideKey, null)
+    }}
+    onkeydown={sideKeyDown}
+  ></div>
 
   <div class="main">
     <!-- Pointer handlers here only add window dragging, as on the title bar. -->
@@ -1514,6 +1577,44 @@
     white-space: nowrap;
   }
 
+  /* A wide grab area over the sidebar's border, lit while hovered or held. */
+  .resizer {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    width: 0;
+    outline: none;
+  }
+
+  .resizer::before {
+    content: '';
+    position: absolute;
+    inset: 0 -4px;
+    cursor: col-resize;
+  }
+
+  .resizer::after {
+    content: '';
+    position: absolute;
+    inset: 0 -1px;
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity var(--dur-fast) var(--ease-out);
+  }
+
+  .resizer:hover::after,
+  .resizer:focus-visible::after {
+    opacity: 0.4;
+  }
+
+  .dbapp.resizing > .resizer::after {
+    opacity: 0.65;
+  }
+
+  .dbapp.resizing {
+    cursor: col-resize;
+  }
+
   .main {
     flex: 1;
     min-width: 0;
@@ -1907,7 +2008,11 @@
   /* Narrow window: the sidebar becomes a rail of icons; tables stay in the pane. */
   @container window (max-width: 560px) {
     .sidebar {
-      width: var(--sidebar-rail-w);
+      width: var(--sidebar-rail-w) !important;
+    }
+
+    .resizer {
+      display: none;
     }
 
     .filter,
