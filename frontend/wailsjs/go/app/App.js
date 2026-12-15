@@ -54,6 +54,10 @@ export function Connect(arg1) {
   return window['go']['app']['App']['Connect'](arg1);
 }
 
+export function Credentials() {
+  return window['go']['app']['App']['Credentials']();
+}
+
 export function CronApply(arg1, arg2, arg3) {
   return window['go']['app']['App']['CronApply'](arg1, arg2, arg3);
 }
@@ -98,6 +102,14 @@ export function DatabaseDumps(arg1, arg2, arg3) {
   return window['go']['app']['App']['DatabaseDumps'](arg1, arg2, arg3);
 }
 
+export function DatabaseExport(arg1, arg2, arg3) {
+  return window['go']['app']['App']['DatabaseExport'](arg1, arg2, arg3);
+}
+
+export function DatabaseExportCancel() {
+  return window['go']['app']['App']['DatabaseExportCancel']();
+}
+
 export function DatabaseFind(arg1) {
   return window['go']['app']['App']['DatabaseFind'](arg1);
 }
@@ -122,6 +134,14 @@ export function DatabaseRestoreCommand(arg1, arg2, arg3, arg4) {
   return window['go']['app']['App']['DatabaseRestoreCommand'](arg1, arg2, arg3, arg4);
 }
 
+export function DatabaseRestorePlan(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['DatabaseRestorePlan'](arg1, arg2, arg3, arg4);
+}
+
+export function DatabaseRows(arg1, arg2, arg3, arg4, arg5, arg6, arg7) {
+  return window['go']['app']['App']['DatabaseRows'](arg1, arg2, arg3, arg4, arg5, arg6, arg7);
+}
+
 export function DatabaseSQLite(arg1, arg2) {
   return window['go']['app']['App']['DatabaseSQLite'](arg1, arg2);
 }
@@ -136,6 +156,14 @@ export function DatabaseSQLiteRestoreLine(arg1, arg2) {
 
 export function DatabaseSQLiteRows(arg1, arg2, arg3, arg4, arg5) {
   return window['go']['app']['App']['DatabaseSQLiteRows'](arg1, arg2, arg3, arg4, arg5);
+}
+
+export function DatabaseTables(arg1, arg2, arg3) {
+  return window['go']['app']['App']['DatabaseTables'](arg1, arg2, arg3);
+}
+
+export function DeleteCredential(arg1) {
+  return window['go']['app']['App']['DeleteCredential'](arg1);
 }
 
 export function DeleteServer(arg1) {
@@ -848,6 +876,10 @@ export function ReplaceHostKey(arg1, arg2, arg3) {
 
 export function SSHConfigHosts() {
   return window['go']['app']['App']['SSHConfigHosts']();
+}
+
+export function SaveCredential(arg1, arg2) {
+  return window['go']['app']['App']['SaveCredential'](arg1, arg2);
 }
 
 export function SaveServer(arg1) {

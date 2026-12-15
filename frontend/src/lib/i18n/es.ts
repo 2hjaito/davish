@@ -140,6 +140,7 @@ const es = {
   common: {
     resizeSplit: 'Arrastra para cambiar el ancho de la lista',
     resizeSidebar: 'Arrastra para cambiar el ancho de la barra lateral',
+    resizeColumn: (c: string) => `Arrastra para cambiar el ancho de ${c}`,
     cancel: 'Cancelar',
     refresh: 'Actualizar',
     needsRoot: 'Esta acción necesita root en el servidor.',
@@ -1937,6 +1938,9 @@ const es = {
     empty: 'No se han encontrado hosts concretos en ~/.ssh/config.',
     exists: 'ya añadido',
     via: (jump: string) => `vía ${jump}`,
+    knownHosts: 'known_hosts',
+    knownHostsLead:
+      'Los hosts a los que ssh se ha conectado (~/.ssh/known_hosts) van después, con tu usuario y sin más ajustes. Las entradas con hash no se pueden leer y se omiten.',
     proxy: 'comando proxy',
     selectAll: 'Seleccionar todo',
     submit: (n: number) =>
@@ -2027,6 +2031,17 @@ const es = {
       sshArgs: (names: string) => `opciones de ssh no importadas: ${names}`,
     },
   },
+  savedLogins: {
+    title: 'Accesos guardados',
+    none: 'No hay accesos guardados. Guarda uno desde el formulario del servidor.',
+    remove: 'Quitar',
+    removeTitle: (name: string) => `¿Quitar «${name}»?`,
+    removeBody:
+      'Solo se quitan el acceso guardado y su contraseña o frase. Los servidores que se rellenaron con él conservan su propia copia.',
+    password: 'contraseña',
+    agent: 'agente SSH',
+    secretSaved: 'secreto guardado',
+  },
   serverDialog: {
     addTitle: 'Añadir un servidor por SSH',
     editTitle: 'Editar servidor',
@@ -2048,6 +2063,14 @@ const es = {
     passphrase: 'Frase de paso (si la clave tiene)',
     password: 'Contraseña',
     secretSaved: 'Guardada en el llavero. Déjala vacía para conservarla.',
+    savedLogin: 'Acceso guardado',
+    savedLoginNone: 'Ninguno',
+    savedLoginHint:
+      'Se rellenan su usuario y su clave; su contraseña o frase se copia a este servidor al guardar.',
+    keepLogin: 'Guardar este acceso para otros servidores',
+    loginName: 'Nombre del acceso',
+    keepLoginHint:
+      'Su contraseña o frase va al llavero del sistema, nunca a un archivo. Elígelo en este formulario para el próximo servidor.',
     secretHint: 'Se guarda en el llavero del sistema, nunca en un archivo.',
     tag: 'Etiqueta',
     tagNone: 'Ninguna',
@@ -2798,6 +2821,9 @@ const es = {
       'Tu nombre e imagen se quedan en este equipo y se ven en Ajustes y en la pantalla de bloqueo. No se envía nada.',
     about: 'Acerca de Davish',
     license: 'Código abierto con licencia GPL-3.0.',
+    support: 'Apoya a Davish',
+    supportHint: 'Si Davish te resulta útil, puedes apoyarlo en GitHub Sponsors.',
+    supportButton: 'Patrocinar…',
     lockMoved: isMac
       ? 'La contraseña de bloqueo y Touch ID están en Cuenta.'
       : 'La contraseña de bloqueo está en Cuenta.',
@@ -3708,6 +3734,34 @@ const es = {
     noDumpsMongo:
       'Todavía no hay volcados en ~/db-backups: escribe la ruta de un archivo .archive.gz.',
     find: 'Detectar',
+    layout: {
+      filter: 'Filtrar tablas',
+      pick: 'Elige una base de datos a la izquierda.',
+      more: 'Más acciones',
+      missing: 'No instalado',
+      root: 'Requiere root',
+      failed: 'No se pudo leer',
+    },
+    export: {
+      button: 'Exportar…',
+      title: (t: string) => `Exportar ${t}`,
+      format: 'Formato',
+      formats: {
+        csv: { label: 'CSV', hint: 'Con fila de encabezado, para Excel, Numbers o Google Sheets.' },
+        json: { label: 'JSON', hint: 'Un array de objetos, uno por fila.' },
+        xml: { label: 'XML', hint: 'Un <row> por fila y un <column> por valor.' },
+        sql: { label: 'SQL INSERT', hint: 'Sentencias que cargan las filas en el mismo motor.' },
+      },
+      note: 'Davish lee la tabla entera en el orden mostrado (con el filtro, en SQLite), solo lectura, de 1.000 en 1.000 filas, y la guarda en este equipo. Se detiene en 1.000.000 de filas o 500 MB. Las filas que cambien mientras tanto pueden faltar o repetirse.',
+      private: 'El archivo guarda los datos de la tabla tal cual, sin cifrar.',
+      save: 'Exportar…',
+      saveTitle: 'Guardar la exportación',
+      running: (n: number) => `${n.toLocaleString()} filas escritas…`,
+      stop: 'Detener',
+      done: (n: number, path: string) => `Se exportaron ${n.toLocaleString()} filas a ${path}.`,
+      capped: 'Se detuvo en el límite, así que el archivo solo tiene las primeras filas.',
+      canceled: 'La exportación se detuvo; no se escribió ningún archivo.',
+    },
     mongo: {
       needsAuth:
         'Este MongoDB tiene la autenticación activada. Inicia sesión con un usuario de MongoDB (no tu acceso SSH) para ver sus bases de datos.',
@@ -3757,6 +3811,22 @@ const es = {
       noSqlite3:
         'El servidor no tiene sqlite3, así que aún no se pueden abrir archivos SQLite. Instálalo primero:',
     },
+    plan: {
+      replaced: 'Se reemplazan (se borran y se vuelven a escribir desde el volcado):',
+      clash:
+        'Ya están en la base de datos: la restauración se detiene en la primera de estas, después de cargar lo que va antes en el volcado:',
+      added: 'Se añaden:',
+      kept: 'No están en el volcado, se quedan como están:',
+      none: 'El volcado no nombra ninguna tabla de esta base de datos.',
+      unknown: (why: string) => `Davish no pudo saber qué tablas cambia esta restauración: ${why}`,
+    },
+    tables: {
+      adminNote: (client: string) =>
+        `Davish las lee como lista las bases de datos: como tú, o con ${client} cuando solo así se puede entrar. No se cambia nada.`,
+      none: 'No hay tablas.',
+      view: 'vista',
+      rows: (n: number) => `unas ${n.toLocaleString()} filas`,
+    },
     sqlite: {
       title: 'SQLite',
       add: 'Añadir archivo…',
@@ -3775,8 +3845,6 @@ const es = {
       noBackups: 'Todavía no hay copias en ~/db-backups. Haz primero una copia de seguridad.',
       toTerminal: 'Escribir en Terminal',
       remove: 'Quitar de la lista',
-      view: 'Ver filas',
-      back: 'Volver',
       prev: '100 filas anteriores',
       next: '100 filas siguientes',
       range: (a: number, b: number, n: number) =>

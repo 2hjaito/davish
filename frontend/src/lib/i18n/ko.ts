@@ -139,6 +139,7 @@ const ko = {
   common: {
     resizeSplit: '드래그해서 목록 크기 조절',
     resizeSidebar: '드래그해 사이드바 너비 조절',
+    resizeColumn: (c: string) => `드래그하여 ${c} 너비 조절`,
     cancel: '취소',
     refresh: '새로 고침',
     needsRoot: '이 작업은 서버의 root 권한이 필요합니다.',
@@ -1901,6 +1902,9 @@ const ko = {
     empty: '~/.ssh/config에서 지정된 호스트를 찾지 못했습니다.',
     exists: '이미 추가됨',
     via: (jump: string) => `경유: ${jump}`,
+    knownHosts: 'known_hosts',
+    knownHostsLead:
+      'ssh가 접속한 적 있는 호스트(~/.ssh/known_hosts)가 그 뒤에 나오며, 내 사용자 이름만 쓰고 다른 설정은 없습니다. 해시된 항목은 읽을 수 없어 빠집니다.',
     proxy: '프록시 명령',
     selectAll: '모두 선택',
     submit: (n: number) => (n > 0 ? `서버 ${n}대 가져오기` : '가져오기'),
@@ -1989,6 +1993,17 @@ const ko = {
       sshArgs: (names: string) => `가져오지 않은 ssh 옵션: ${names}`,
     },
   },
+  savedLogins: {
+    title: '저장된 로그인',
+    none: '저장된 로그인이 없습니다. 서버 양식에서 저장하세요.',
+    remove: '삭제',
+    removeTitle: (name: string) => `“${name}”을(를) 삭제할까요?`,
+    removeBody:
+      '저장된 로그인과 그 비밀번호나 암호 문구만 삭제됩니다. 이것으로 채운 서버는 각자의 사본을 그대로 유지합니다.',
+    password: '비밀번호',
+    agent: 'SSH 에이전트',
+    secretSaved: '비밀 저장됨',
+  },
   serverDialog: {
     addTitle: 'SSH로 서버 추가',
     editTitle: '서버 편집',
@@ -2010,6 +2025,14 @@ const ko = {
     passphrase: '암호문구(키에 설정한 경우)',
     password: '비밀번호',
     secretSaved: '키체인에 저장되어 있습니다. 유지하려면 비워 두세요.',
+    savedLogin: '저장된 로그인',
+    savedLoginNone: '사용 안 함',
+    savedLoginHint:
+      '사용자와 키가 채워지고, 저장할 때 비밀번호나 암호 문구가 이 서버로 복사됩니다.',
+    keepLogin: '이 로그인을 다른 서버용으로 저장',
+    loginName: '로그인 이름',
+    keepLoginHint:
+      '비밀번호나 암호 문구는 시스템 키체인에 들어가며 파일에는 절대 저장되지 않습니다. 다음 서버를 추가할 때 이 양식에서 고르세요.',
     secretHint: '시스템 키체인에 보관하며 파일에는 쓰지 않습니다.',
     tag: '태그',
     tagNone: '없음',
@@ -2740,6 +2763,9 @@ const ko = {
       '이름과 사진은 이 컴퓨터에만 보관하며 설정과 잠금 화면에 표시합니다. 어디에도 보내지 않습니다.',
     about: 'Davish 정보',
     license: 'GPL-3.0 라이선스의 오픈 소스입니다.',
+    support: 'Davish 후원하기',
+    supportHint: 'Davish가 도움이 되었다면 GitHub Sponsors로 후원할 수 있습니다.',
+    supportButton: '후원하기…',
     lockMoved: isMac
       ? '앱 잠금 비밀번호와 Touch ID는 계정에 있습니다.'
       : '앱 잠금 비밀번호는 계정에 있습니다.',
@@ -3620,6 +3646,34 @@ const ko = {
     collections: (n: number) => `컬렉션 ${n}개`,
     noDumpsMongo: '~/db-backups에 아직 덤프가 없습니다. .archive.gz 파일의 경로를 입력하세요.',
     find: '찾기',
+    layout: {
+      filter: '테이블 필터',
+      pick: '왼쪽에서 데이터베이스를 선택하세요.',
+      more: '추가 작업',
+      missing: '설치되지 않음',
+      root: 'root 필요',
+      failed: '읽을 수 없음',
+    },
+    export: {
+      button: '내보내기…',
+      title: (t: string) => `${t} 내보내기`,
+      format: '형식',
+      formats: {
+        csv: { label: 'CSV', hint: '머리글 행 포함, Excel·Numbers·Google 스프레드시트용.' },
+        json: { label: 'JSON', hint: '행마다 객체 하나인 객체 배열.' },
+        xml: { label: 'XML', hint: '행마다 <row>, 값마다 <column>.' },
+        sql: { label: 'SQL INSERT', hint: '같은 종류의 데이터베이스에 행을 넣는 문장.' },
+      },
+      note: 'Davish는 표시된 순서대로(SQLite는 필터까지 적용해) 테이블 전체를 읽기 전용으로 1,000행씩 읽어 이 컴퓨터에 저장합니다. 1,000,000행 또는 500MB에서 멈춥니다. 내보내는 동안 바뀐 행은 빠지거나 중복될 수 있습니다.',
+      private: '파일에는 테이블 데이터가 그대로, 암호화되지 않은 채 들어 있습니다.',
+      save: '내보내기…',
+      saveTitle: '내보낸 파일 저장',
+      running: (n: number) => `${n.toLocaleString()}행 기록함…`,
+      stop: '중지',
+      done: (n: number, path: string) => `${n.toLocaleString()}행을 ${path}에 내보냈습니다.`,
+      capped: '한도에서 멈췄으므로 파일에는 앞쪽 행만 있습니다.',
+      canceled: '내보내기를 중지했습니다. 파일은 기록되지 않았습니다.',
+    },
     mongo: {
       needsAuth:
         '이 MongoDB는 인증이 켜져 있습니다. 데이터베이스를 보려면 SSH 로그인이 아닌 MongoDB 사용자로 로그인하세요.',
@@ -3668,6 +3722,23 @@ const ko = {
       added: '추가됨',
       noSqlite3: '서버에 sqlite3가 없어 아직 SQLite 파일을 열 수 없습니다. 먼저 설치하세요:',
     },
+    plan: {
+      replaced: '교체됨(삭제 후 덤프에서 다시 씀):',
+      clash:
+        '이미 데이터베이스에 있음: 복원은 이 중 첫 번째에서 멈추며, 덤프에서 그 앞에 있는 내용은 이미 불러온 뒤입니다:',
+      added: '추가됨:',
+      kept: '덤프에 없어 그대로 유지:',
+      none: '덤프에 이 데이터베이스의 테이블이 하나도 없습니다.',
+      unknown: (why: string) =>
+        `Davish가 이 복원이 어떤 테이블을 바꾸는지 알 수 없었습니다: ${why}`,
+    },
+    tables: {
+      adminNote: (client: string) =>
+        `Davish는 데이터베이스 목록을 읽을 때와 같은 방식으로 읽습니다. 본인 권한으로, 그게 안 되면 ${client}로 읽습니다. 아무것도 바꾸지 않습니다.`,
+      none: '테이블이 없습니다.',
+      view: '뷰',
+      rows: (n: number) => `약${n.toLocaleString()}행`,
+    },
     sqlite: {
       title: 'SQLite',
       add: '파일 추가…',
@@ -3686,8 +3757,6 @@ const ko = {
       noBackups: '~/db-backups에 아직 백업이 없습니다. 먼저 백업하세요.',
       toTerminal: '터미널에 입력',
       remove: '목록에서 제거',
-      view: '행 보기',
-      back: '뒤로',
       prev: '이전 100행',
       next: '다음 100행',
       range: (a: number, b: number, n: number) =>
