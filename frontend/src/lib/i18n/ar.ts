@@ -4067,6 +4067,7 @@ const ar = {
     SFTP_UNAVAILABLE:
       'الخادم متصل لكنه لم يشغّل SFTP، الذي يستخدمه Davish لقراءة الملفات وكتابتها. فعّل SFTP في خادم SSH الخاص به (على جهاز QNAP NAS: Control Panel → Network & File Services → Telnet / SSH → Enable SFTP).',
     SFTP_ONLY: 'SFTP فقط: لا يشغّل Davish أوامر على هذا الخادم.',
+    SFTP_DIR_NONEMPTY: 'SFTP فقط: لا يمكن حذف مجلد غير فارغ. احذف ما بداخله أولاً.',
     RDP_UNSUPPORTED: 'هذا الجهاز لا يفتح سطح المكتب البعيد بعد.',
     RDP_CLIENT_MISSING: 'لم يُعثر على اتصال سطح المكتب البعيد (mstsc) أو FreeRDP ‏(xfreerdp).',
     CONN_AGENT_SIGN_TIMEOUT:

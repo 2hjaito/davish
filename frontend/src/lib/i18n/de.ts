@@ -4212,6 +4212,8 @@ const de = {
     SFTP_UNAVAILABLE:
       'Der Server ist verbunden, hat aber kein SFTP gestartet, das Davish zum Lesen und Schreiben von Dateien braucht. Schalte SFTP in seinem SSH-Server ein (auf einem QNAP-NAS: Control Panel → Network & File Services → Telnet / SSH → Enable SFTP).',
     SFTP_ONLY: 'Nur SFTP: Davish führt auf diesem Server keine Befehle aus.',
+    SFTP_DIR_NONEMPTY:
+      'Nur SFTP: ein Ordner mit Inhalt kann nicht gelöscht werden. Lösche zuerst den Inhalt.',
     RDP_UNSUPPORTED: 'Dieser Computer öffnet Remotedesktop noch nicht.',
     RDP_CLIENT_MISSING:
       'Remotedesktopverbindung (mstsc) oder FreeRDP (xfreerdp) wurde nicht gefunden.',

@@ -4046,6 +4046,8 @@ const vi = {
     SFTP_UNAVAILABLE:
       'Server đã kết nối nhưng không mở SFTP, thứ Davish dùng để đọc và ghi file. Hãy bật SFTP trong SSH server (trên NAS QNAP: Control Panel → Network & File Services → Telnet / SSH → Enable SFTP).',
     SFTP_ONLY: 'Chỉ SFTP: Davish không chạy lệnh trên server này.',
+    SFTP_DIR_NONEMPTY:
+      'Chỉ SFTP: không xóa được thư mục còn nội dung. Hãy xóa những gì bên trong trước.',
     RDP_UNSUPPORTED: 'Máy này chưa mở được Remote Desktop.',
     RDP_CLIENT_MISSING: 'Không thấy Remote Desktop Connection (mstsc) hoặc FreeRDP (xfreerdp).',
     CONN_AGENT_SIGN_TIMEOUT:

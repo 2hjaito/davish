@@ -4170,6 +4170,8 @@ const es = {
     SFTP_UNAVAILABLE:
       'El servidor está conectado pero no inició SFTP, que Davish usa para leer y escribir archivos. Activa SFTP en su servidor SSH (en un NAS QNAP: Control Panel → Network & File Services → Telnet / SSH → Enable SFTP).',
     SFTP_ONLY: 'Solo SFTP: Davish no ejecuta comandos en este servidor.',
+    SFTP_DIR_NONEMPTY:
+      'Solo SFTP: no se puede borrar una carpeta que no está vacía. Borra primero lo que hay dentro.',
     RDP_UNSUPPORTED: 'Este equipo aún no abre el Escritorio remoto.',
     RDP_CLIENT_MISSING: 'No está Conexión a Escritorio remoto (mstsc) ni FreeRDP (xfreerdp).',
     CONN_AGENT_SIGN_TIMEOUT:

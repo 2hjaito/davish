@@ -4203,6 +4203,8 @@ const fr = {
     SFTP_UNAVAILABLE:
       'Le serveur est connecté mais n’a pas démarré SFTP, dont Davish se sert pour lire et écrire les fichiers. Activez SFTP dans son serveur SSH (sur un NAS QNAP : Control Panel → Network & File Services → Telnet / SSH → Enable SFTP).',
     SFTP_ONLY: 'SFTP seul : Davish n’exécute aucune commande sur ce serveur.',
+    SFTP_DIR_NONEMPTY:
+      'SFTP seul : un dossier qui n’est pas vide ne peut pas être supprimé. Supprimez d’abord son contenu.',
     RDP_UNSUPPORTED: 'Cet ordinateur n’ouvre pas encore le Bureau à distance.',
     RDP_CLIENT_MISSING:
       'Connexion Bureau à distance (mstsc) ou FreeRDP (xfreerdp) est introuvable.',

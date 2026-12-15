@@ -322,10 +322,6 @@ export function FilesCancelSearch(arg1) {
   return window['go']['app']['App']['FilesCancelSearch'](arg1);
 }
 
-export function FilesChmod(arg1, arg2, arg3) {
-  return window['go']['app']['App']['FilesChmod'](arg1, arg2, arg3);
-}
-
 export function FilesCompress(arg1, arg2, arg3, arg4) {
   return window['go']['app']['App']['FilesCompress'](arg1, arg2, arg3, arg4);
 }

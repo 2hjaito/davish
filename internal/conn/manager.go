@@ -304,16 +304,19 @@ func (m *Manager) DisconnectAll() {
 // Client returns the live client, or CONN_NOT_CONNECTED. An SFTP-only server
 // never hands its client out: every command, terminal and tunnel goes
 // through here, and none of them may open a session on that server.
+// The flag is the one Connect stored on the link. This is not a reason to
+// read servers.json; Monitor calls Client on every sample.
 func (m *Manager) Client(id string) (*ssh.Client, error) {
-	if m.sftpOnly(id) {
-		return nil, apperr.New(apperr.SFTPOnly, "this server is SFTP-only and runs no commands")
-	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	if l, ok := m.conns[id]; ok && l.client != nil && l.state == StateConnected {
-		return l.client, nil
+	l, ok := m.conns[id]
+	if !ok || l.client == nil || l.state != StateConnected {
+		return nil, apperr.New(apperr.ConnNotConnected, "server is not connected")
 	}
-	return nil, apperr.New(apperr.ConnNotConnected, "server is not connected")
+	if l.sftpOnly {
+		return nil, apperr.New(apperr.SFTPOnly, "this server is SFTP-only and runs no commands")
+	}
+	return l.client, nil
 }
 
 // SFTP returns the server's shared SFTP client, opening it on first use.

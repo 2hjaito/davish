@@ -31,6 +31,10 @@ const (
 	// SFTPOnly: the server is saved as SFTP-only, so Davish must not run a
 	// command or hand out a client that could open a shell (#478).
 	SFTPOnly Code = "SFTP_ONLY"
+	// SFTPDirNotEmpty: an SFTP-only server cannot delete a folder that
+	// still has something in it. Walking the names could follow a link
+	// swapped in during the delete.
+	SFTPDirNotEmpty Code = "SFTP_DIR_NONEMPTY"
 	// RDPUnsupported: this computer has no supported way to open the system
 	// Remote Desktop client (macOS, for now).
 	RDPUnsupported Code = "RDP_UNSUPPORTED"

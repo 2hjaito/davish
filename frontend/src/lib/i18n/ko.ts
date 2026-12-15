@@ -4065,6 +4065,7 @@ const ko = {
     SFTP_UNAVAILABLE:
       '서버는 연결되었지만 SFTP를 시작하지 않았습니다. Davish는 파일을 읽고 쓸 때 SFTP를 사용합니다. 서버의 SSH 설정에서 SFTP를 켜세요(QNAP NAS: Control Panel → Network & File Services → Telnet / SSH → Enable SFTP).',
     SFTP_ONLY: 'SFTP만: Davish는 이 서버에서 명령을 실행하지 않습니다.',
+    SFTP_DIR_NONEMPTY: 'SFTP만: 내용이 있는 폴더는 지울 수 없습니다. 안의 파일부터 지우세요.',
     RDP_UNSUPPORTED: '이 컴퓨터에서는 원격 데스크톱을 아직 열 수 없습니다.',
     RDP_CLIENT_MISSING: '원격 데스크톱 연결(mstsc) 또는 FreeRDP(xfreerdp)를 찾지 못했습니다.',
     CONN_AGENT_SIGN_TIMEOUT:

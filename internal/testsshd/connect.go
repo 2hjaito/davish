@@ -4,6 +4,7 @@ package testsshd
 
 import (
 	"context"
+	"errors"
 	"io"
 	"log/slog"
 	"os"
@@ -94,7 +95,7 @@ func connect(t *testing.T, user string, proto store.Protocol, ports ...int) (*co
 	t.Cleanup(m.Close)
 	for _, id := range ids {
 		if err := m.Connect(context.Background(), id); err != nil {
-			t.Fatal(err)
+			t.Fatalf("%v (%v)", err, errors.Unwrap(err))
 		}
 	}
 	return m, ids

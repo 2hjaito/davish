@@ -3927,6 +3927,7 @@ const zh = {
     SFTP_UNAVAILABLE:
       '服务器已连接，但没有启动 SFTP，而 Davish 需要它来读写文件。请在服务器的 SSH 设置中开启 SFTP（QNAP NAS：Control Panel → Network & File Services → Telnet / SSH → Enable SFTP）。',
     SFTP_ONLY: '仅 SFTP：Davish 不会在这台服务器上运行命令。',
+    SFTP_DIR_NONEMPTY: '仅 SFTP：不能删除非空文件夹。请先删除里面的文件。',
     RDP_UNSUPPORTED: '这台电脑暂不支持远程桌面。',
     RDP_CLIENT_MISSING: '未找到远程桌面连接（mstsc）或 FreeRDP（xfreerdp）。',
     CONN_AGENT_SIGN_TIMEOUT:
