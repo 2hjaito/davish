@@ -93,6 +93,61 @@
     apply()
   }
 
+  // Column widths, in pixels, once one is dragged: the table then switches
+  // to a fixed layout with every column at its measured width. null is the
+  // automatic layout, where each column fits its content up to 320px.
+  let widths = $state<number[] | null>(null)
+  let heads = $state<HTMLTableCellElement[]>([])
+  const MIN_W = 48
+  const MAX_W = 900
+
+  $effect(() => {
+    void table
+    void page?.columns.length
+    untrack(() => (widths = null))
+  })
+
+  function measured(): number[] {
+    return heads.map((h) => h.getBoundingClientRect().width)
+  }
+
+  function setWidth(i: number, w: number) {
+    const next = widths ? [...widths] : measured()
+    next[i] = Math.round(Math.min(MAX_W, Math.max(MIN_W, w)))
+    widths = next
+  }
+
+  function startResize(e: PointerEvent, i: number) {
+    if (e.button !== 0) return
+    // No text selection and no sort while the edge is dragged (#497).
+    e.preventDefault()
+    e.stopPropagation()
+    const el = e.currentTarget as HTMLElement
+    el.setPointerCapture(e.pointerId)
+    const start = (widths ?? measured())[i] ?? MIN_W
+    const x0 = e.clientX
+    // In a right-to-left window the edge is on the left of the header.
+    const dir = getComputedStyle(el).direction === 'rtl' ? -1 : 1
+    const move = (ev: PointerEvent) => setWidth(i, start + (ev.clientX - x0) * dir)
+    const end = () => {
+      el.removeEventListener('pointermove', move)
+      el.removeEventListener('pointerup', end)
+      el.removeEventListener('pointercancel', end)
+    }
+    el.addEventListener('pointermove', move)
+    el.addEventListener('pointerup', end)
+    el.addEventListener('pointercancel', end)
+  }
+
+  function resizeKey(e: KeyboardEvent, i: number) {
+    const step = e.key === 'ArrowRight' ? 10 : e.key === 'ArrowLeft' ? -10 : 0
+    if (!step) return
+    e.preventDefault()
+    setWidth(i, ((widths ?? measured())[i] ?? MIN_W) + step)
+  }
+
+  const total_w = $derived(widths ? widths.reduce((a, b) => a + b, 0) : 0)
+
   function show(c: SQLiteCell): string {
     if (c.k === 'null') return 'NULL'
     if (c.k === 'blob') return d.blob(formatBytes(c.size ?? 0))
@@ -143,12 +198,18 @@
       <p class="muted pad small">{d.someColumns(page.columns.length, page.allColumns)}</p>
     {/if}
     <div class="grid" class:dim={loading}>
-      <table>
+      <table class:fixed={widths !== null} style:width={widths ? `${total_w}px` : undefined}>
+        {#if widths}
+          <colgroup>
+            {#each widths as w, i (i)}<col style:width="{w}px" />{/each}
+          </colgroup>
+        {/if}
         <thead>
           <tr>
-            <th class="num">#</th>
+            <th class="num" bind:this={heads[0]}>#</th>
             {#each page.columns as c, i (i)}
               <th
+                bind:this={heads[i + 1]}
                 title={c.type}
                 aria-sort={sort?.col === c.name
                   ? sort.desc
@@ -165,6 +226,18 @@
                       size={11}
                     />{/if}
                 </button>
+                <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
+                <span
+                  class="grip"
+                  role="separator"
+                  aria-orientation="vertical"
+                  aria-label={t.common.resizeColumn(c.name)}
+                  title={t.common.resizeColumn(c.name)}
+                  tabindex="0"
+                  onpointerdown={(e) => startResize(e, i + 1)}
+                  onkeydown={(e) => resizeKey(e, i + 1)}
+                  ondblclick={() => (widths = null)}
+                ></span>
               </th>
             {/each}
           </tr>
@@ -301,11 +374,21 @@
 
   /* "Danh sách và bảng" in DESIGN.md: an 11px bold header, rows about 28px,
      striped like Finder's list view, a hover tint; NULL is set apart. */
+  /* Columns fit their content (up to 320px) until one is dragged; then the
+     layout is fixed at the widths in the colgroup. */
   table {
     border-collapse: collapse;
-    min-width: 100%;
     font-family: var(--font-mono);
     font-size: var(--text-sm);
+  }
+
+  table.fixed {
+    table-layout: fixed;
+  }
+
+  table.fixed th,
+  table.fixed td {
+    max-width: none;
   }
 
   th,
@@ -337,16 +420,54 @@
     background: var(--row-hover);
   }
 
+  /* The pane's background is 90% opaque, so two layers of it keep the rows
+     that scroll under the header from showing through. */
   th {
     position: sticky;
     top: 0;
     z-index: 1;
-    background: var(--content-bg);
+    background:
+      linear-gradient(var(--content-bg), var(--content-bg)),
+      linear-gradient(var(--content-bg), var(--content-bg));
     font-family: var(--font-ui);
     font-size: var(--text-xs);
     font-weight: 600;
     color: var(--fg-muted);
     border-bottom: 1px solid var(--divider);
+  }
+
+  .grip {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    /* Inside the header: th clips what overflows, for its ellipsis. */
+    inset-inline-end: 0;
+    width: 6px;
+    z-index: 2;
+    cursor: col-resize;
+    touch-action: none;
+  }
+
+  .grip::after {
+    content: '';
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    inset-inline-end: 0;
+    width: 1px;
+    background: var(--divider);
+    transition: background var(--dur-fast) var(--ease-out);
+  }
+
+  .grip:hover::after,
+  .grip:focus-visible::after,
+  .grip:active::after {
+    width: 2px;
+    background: var(--accent);
+  }
+
+  .grip:focus-visible {
+    outline: none;
   }
 
   th small {

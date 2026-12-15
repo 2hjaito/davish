@@ -140,6 +140,7 @@ const es = {
   common: {
     resizeSplit: 'Arrastra para cambiar el ancho de la lista',
     resizeSidebar: 'Arrastra para cambiar el ancho de la barra lateral',
+    resizeColumn: (c: string) => `Arrastra para cambiar el ancho de ${c}`,
     cancel: 'Cancelar',
     refresh: 'Actualizar',
     needsRoot: 'Esta acción necesita root en el servidor.',

@@ -142,6 +142,7 @@ const de = {
   common: {
     resizeSplit: 'Ziehen, um die Breite der Liste zu ändern',
     resizeSidebar: 'Ziehen, um die Seitenleiste breiter oder schmaler zu machen',
+    resizeColumn: (c: string) => `Ziehen, um die Breite von ${c} zu ändern`,
     cancel: 'Abbrechen',
     refresh: 'Aktualisieren',
     needsRoot: 'Diese Aktion braucht root-Rechte auf dem Server.',

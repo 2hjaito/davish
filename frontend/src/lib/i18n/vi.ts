@@ -142,6 +142,7 @@ const vi = {
   common: {
     resizeSplit: 'Kéo để đổi độ rộng danh sách',
     resizeSidebar: 'Kéo để đổi độ rộng thanh bên',
+    resizeColumn: (c: string) => `Kéo để đổi độ rộng cột ${c}`,
     cancel: 'Hủy',
     refresh: 'Làm mới',
     needsRoot: 'Server cần quyền root cho thao tác này.',

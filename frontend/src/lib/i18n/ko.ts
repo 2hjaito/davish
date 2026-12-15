@@ -139,6 +139,7 @@ const ko = {
   common: {
     resizeSplit: '드래그해서 목록 크기 조절',
     resizeSidebar: '드래그해 사이드바 너비 조절',
+    resizeColumn: (c: string) => `드래그하여 ${c} 너비 조절`,
     cancel: '취소',
     refresh: '새로 고침',
     needsRoot: '이 작업은 서버의 root 권한이 필요합니다.',

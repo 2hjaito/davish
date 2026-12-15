@@ -134,6 +134,7 @@ const ar = {
   common: {
     resizeSplit: 'اسحب لتغيير حجم القائمة',
     resizeSidebar: 'اسحب لتغيير عرض الشريط الجانبي',
+    resizeColumn: (c: string) => `اسحب لتغيير عرض ${c}`,
     cancel: 'إلغاء',
     refresh: 'تحديث',
     needsRoot: 'يتطلب هذا الإجراء صلاحيات المستخدم الجذر على الخادم.',

@@ -21,6 +21,7 @@
   import Dialog from '../../lib/ui/Dialog.svelte'
   import Empty from '../../lib/ui/Empty.svelte'
   import Icon from '../../lib/ui/Icon.svelte'
+  import { techIcons } from '../../lib/ui/techIcons'
   import ActionMenu from '../../lib/ui/ActionMenu.svelte'
   import NotInstalled from '../../lib/ui/NotInstalled.svelte'
   import { getWindowContext } from '../../lib/wm/context'
@@ -432,6 +433,18 @@
     }
   }
 
+  // Each engine's logo, in its brand color, beside its databases and name.
+  // MariaDB's seal reads at 14px, where MySQL's mark is mostly its wordmark.
+  const logos = {
+    mysql: techIcons.mariadb,
+    postgres: techIcons.postgres,
+    mongo: techIcons.mongodb,
+  }
+  // The pack draws MariaDB in the text color; its own seal is copper, which
+  // reads on light and dark alike.
+  const tint = (def: { color?: string | null }) =>
+    def === techIcons.mariadb ? '#C0765A' : (def.color ?? 'var(--fg)')
+
   const engineOK = (e: DBEngine) => e.installed && !e.needsRoot && !e.needsAuth && !e.error
   /** The sidebar's one line for an engine with nothing to pick yet. */
   const status = (e: DBEngine) =>
@@ -599,7 +612,9 @@
                 title={db.name}
                 onclick={() => choose({ t: 'db', kind: e.kind, db: db.name })}
               >
-                <Icon name="disk" size={15} />
+                <span class="logo" style:color={tint(logos[e.kind])}
+                  ><Icon def={logos[e.kind]} size={14} /></span
+                >
                 <span class="label mono">{db.name}</span>
                 <span class="value">{formatBytes(db.size)}</span>
               </button>
@@ -633,7 +648,13 @@
             title={path}
             onclick={() => choose({ t: 'sqlite', path })}
           >
-            <Icon name={typeof info === 'string' ? 'warning' : 'file'} size={15} />
+            {#if typeof info === 'string'}
+              <Icon name="warning" size={15} />
+            {:else}
+              <span class="logo" style:color={tint(techIcons.sqlite)}
+                ><Icon def={techIcons.sqlite} size={14} /></span
+              >
+            {/if}
             <span class="label mono">{baseName(path)}</span>
           </button>
           {#if on && info && typeof info !== 'string'}
@@ -649,6 +670,15 @@
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="toolbar" onpointerdown={ctx.startDrag} ondblclick={ctx.toggleMaximize}>
       <div class="heading">
+        {#if sel?.t === 'sqlite'}
+          <span class="logo big" style:color={tint(techIcons.sqlite)}
+            ><Icon def={techIcons.sqlite} size={16} /></span
+          >
+        {:else if sel}
+          <span class="logo big" style:color={tint(logos[sel.kind])}
+            ><Icon def={logos[sel.kind]} size={16} /></span
+          >
+        {/if}
         <h2 class="name" class:mono={sel !== null && sel.t !== 'engine'} {title}>{title}</h2>
         {#if subtitle}<span class="sub">{subtitle}</span>{/if}
       </div>
@@ -1446,8 +1476,24 @@
     flex: 0 1 auto;
     min-width: 0;
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: 8px;
+  }
+
+  /* Brand logos keep their own color, unlike the sidebar's accent icons. */
+  .logo {
+    display: flex;
+    flex-shrink: 0;
+    width: 15px;
+    justify-content: center;
+  }
+
+  .logo.big {
+    width: auto;
+  }
+
+  .item .logo :global(svg) {
+    color: inherit;
   }
 
   .name {

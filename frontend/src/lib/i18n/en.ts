@@ -130,6 +130,7 @@ const en = {
   common: {
     resizeSplit: 'Drag to resize the list',
     resizeSidebar: 'Drag to resize the sidebar',
+    resizeColumn: (c: string) => `Drag to resize ${c}`,
     cancel: 'Cancel',
     refresh: 'Refresh',
     needsRoot: 'This action needs root on the server.',

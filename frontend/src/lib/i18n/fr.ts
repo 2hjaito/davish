@@ -141,6 +141,7 @@ const fr = {
   common: {
     resizeSplit: 'Faites glisser pour redimensionner la liste',
     resizeSidebar: 'Faites glisser pour redimensionner la barre latérale',
+    resizeColumn: (c: string) => `Faites glisser pour redimensionner ${c}`,
     cancel: 'Annuler',
     refresh: 'Actualiser',
     needsRoot: 'Cette action nécessite root sur le serveur.',
