@@ -141,6 +141,7 @@ const pt = {
   common: {
     resizeSplit: 'Arraste para redimensionar a lista',
     resizeSidebar: 'Arraste para redimensionar a barra lateral',
+    resizeColumn: (c: string) => `Arraste para redimensionar ${c}`,
     cancel: 'Cancelar',
     refresh: 'Atualizar',
     needsRoot: 'Esta ação precisa de root no servidor.',
@@ -1941,6 +1942,9 @@ const pt = {
     empty: 'Nenhum host específico encontrado em ~/.ssh/config.',
     exists: 'já adicionado',
     via: (jump: string) => `via ${jump}`,
+    knownHosts: 'known_hosts',
+    knownHostsLead:
+      'Os hosts aos quais o ssh já se conectou (~/.ssh/known_hosts) vêm depois, com o seu usuário e sem outras configurações. Entradas com hash não podem ser lidas e ficam de fora.',
     proxy: 'comando de proxy',
     selectAll: 'Selecionar tudo',
     submit: (n: number) =>
@@ -2033,6 +2037,17 @@ const pt = {
       sshArgs: (names: string) => `opções do ssh não importadas: ${names}`,
     },
   },
+  savedLogins: {
+    title: 'Logins salvos',
+    none: 'Nenhum login salvo. Guarde um no formulário do servidor.',
+    remove: 'Remover',
+    removeTitle: (name: string) => `Remover “${name}”?`,
+    removeBody:
+      'Só o login salvo e a senha ou frase secreta dele são removidos. Os servidores preenchidos com ele mantêm a própria cópia.',
+    password: 'senha',
+    agent: 'agente SSH',
+    secretSaved: 'segredo salvo',
+  },
   serverDialog: {
     addTitle: 'Adicionar um servidor por SSH',
     editTitle: 'Editar servidor',
@@ -2054,6 +2069,14 @@ const pt = {
     passphrase: 'Frase secreta (se a chave tiver uma)',
     password: 'Senha',
     secretSaved: 'Salva no chaveiro. Deixe vazio para mantê-la.',
+    savedLogin: 'Login salvo',
+    savedLoginNone: 'Nenhum',
+    savedLoginHint:
+      'O usuário e a chave são preenchidos; a senha ou frase secreta é copiada para este servidor ao salvar.',
+    keepLogin: 'Guardar este login para outros servidores',
+    loginName: 'Nome do login',
+    keepLoginHint:
+      'A senha ou frase secreta vai para o chaveiro do sistema, nunca para um arquivo. Escolha-o neste formulário no próximo servidor.',
     secretHint: 'Mantida no chaveiro do sistema, nunca gravada num arquivo.',
     tag: 'Tag',
     tagNone: 'Nenhuma',
@@ -2798,6 +2821,9 @@ const pt = {
       'Seu nome e sua foto ficam neste computador e aparecem em Configurações e na tela de bloqueio. Nada é enviado para lugar nenhum.',
     about: 'Sobre o Davish',
     license: 'Código aberto sob a licença GPL-3.0.',
+    support: 'Apoie o Davish',
+    supportHint: 'Se o Davish ajuda você, dá para apoiá-lo pelo GitHub Sponsors.',
+    supportButton: 'Patrocinar…',
     lockMoved: isMac
       ? 'A senha de bloqueio do app e o Touch ID ficam em Conta.'
       : 'A senha de bloqueio do app fica em Conta.',
@@ -3700,6 +3726,37 @@ const pt = {
     collections: (n: number) => `${n} ${n === 1 ? 'coleção' : 'coleções'}`,
     noDumpsMongo: 'Nenhum dump em ~/db-backups ainda: digite o caminho de um arquivo .archive.gz.',
     find: 'Localizar',
+    layout: {
+      filter: 'Filtrar tabelas',
+      pick: 'Escolha um banco de dados à esquerda.',
+      more: 'Mais ações',
+      missing: 'Não instalado',
+      root: 'Requer root',
+      failed: 'Não foi possível ler',
+    },
+    export: {
+      button: 'Exportar…',
+      title: (t: string) => `Exportar ${t}`,
+      format: 'Formato',
+      formats: {
+        csv: {
+          label: 'CSV',
+          hint: 'Com linha de cabeçalho, para Excel, Numbers ou Google Planilhas.',
+        },
+        json: { label: 'JSON', hint: 'Um array de objetos, um por linha.' },
+        xml: { label: 'XML', hint: 'Um <row> por linha, um <column> por valor.' },
+        sql: { label: 'SQL INSERT', hint: 'Comandos que carregam as linhas no mesmo banco.' },
+      },
+      note: 'O Davish lê a tabela inteira na ordem exibida (com o filtro, no SQLite), somente leitura, 1.000 linhas por vez, e salva neste computador. Para em 1.000.000 de linhas ou 500 MB. Linhas alteradas durante a exportação podem faltar ou se repetir.',
+      private: 'O arquivo guarda os dados da tabela como estão, sem criptografia.',
+      save: 'Exportar…',
+      saveTitle: 'Salvar a exportação',
+      running: (n: number) => `${n.toLocaleString()} linhas gravadas…`,
+      stop: 'Parar',
+      done: (n: number, path: string) => `${n.toLocaleString()} linhas exportadas para ${path}.`,
+      capped: 'Parou no limite, então o arquivo tem só as primeiras linhas.',
+      canceled: 'A exportação foi interrompida; nenhum arquivo foi gravado.',
+    },
     mongo: {
       needsAuth:
         'Este MongoDB tem autenticação ativada. Faça login com um usuário do MongoDB (não o seu login SSH) para ver os bancos de dados dele.',
@@ -3749,6 +3806,23 @@ const pt = {
       noSqlite3:
         'O servidor não tem o sqlite3, então os arquivos SQLite ainda não podem ser abertos. Instale-o primeiro:',
     },
+    plan: {
+      replaced: 'Substituídas (apagadas e escritas de novo a partir do dump):',
+      clash:
+        'Já estão no banco: a restauração para na primeira delas, depois de carregar o que vem antes no dump:',
+      added: 'Adicionadas:',
+      kept: 'Não estão no dump, ficam como estão:',
+      none: 'O dump não cita nenhuma tabela deste banco.',
+      unknown: (why: string) =>
+        `O Davish não conseguiu saber quais tabelas esta restauração altera: ${why}`,
+    },
+    tables: {
+      adminNote: (client: string) =>
+        `O Davish as lê do mesmo jeito que lista os bancos: como você, ou com ${client} quando só assim é possível entrar. Nada é alterado.`,
+      none: 'Nenhuma tabela.',
+      view: 'view',
+      rows: (n: number) => `cerca de ${n.toLocaleString()} linhas`,
+    },
     sqlite: {
       title: 'SQLite',
       add: 'Adicionar arquivo…',
@@ -3767,8 +3841,6 @@ const pt = {
       noBackups: 'Nenhum backup em ~/db-backups ainda. Faça um backup primeiro.',
       toTerminal: 'Digitar no Terminal',
       remove: 'Remover da lista',
-      view: 'Ver linhas',
-      back: 'Voltar',
       prev: '100 linhas anteriores',
       next: 'Próximas 100 linhas',
       range: (a: number, b: number, n: number) =>

@@ -30,6 +30,10 @@ Only the latest release is supported.
 - Saved commands, Spotlight's `> command` and the command log's "Type into Terminal again" type a command at the prompt; you press Enter.
 - Host keys are checked on every connection. A changed host key refuses the connection; there is no "ignore" button.
 
+## Exporting a table
+
+Database → a table → Export writes the whole table to a file on your computer, as CSV, JSON, XML or SQL INSERT statements, in the place you choose. Davish reads it read-only, 1,000 rows per statement, the same way the table view reads a page, and each of those reads appears in the command log. The file holds the table's data as it is on the server, not encrypted: anything secret in the table (password hashes, tokens, personal data) is then on your disk in plain text. The file is created readable by your user only, and is written to its place only once the export finished.
+
 ## The terminal on this computer
 
 A **Tab on This Computer** in Terminal runs your own shell (your login shell on macOS and Linux, PowerShell or cmd on Windows) on the computer running Davish, with your user's rights, exactly as a terminal app would. Nothing in it goes to a server or anywhere else, and it is not recorded in the command log. The app lock stops typing into it as it does for a server's terminal. With Settings → Terminal → Davish prompt on, a zsh or bash shell there gets Davish's prompt from files Davish keeps in its own cache folder; your own startup files are read first and never changed.
