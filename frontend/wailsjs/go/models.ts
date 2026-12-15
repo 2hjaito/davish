@@ -156,6 +156,30 @@ export namespace app {
 	        this.terminalTabs = source["terminalTabs"];
 	    }
 	}
+	export class CredentialView {
+	    id: string;
+	    name: string;
+	    user: string;
+	    auth: string;
+	    keyPath?: string;
+	    updatedAt?: string;
+	    hasSecret: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new CredentialView(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.name = source["name"];
+	        this.user = source["user"];
+	        this.auth = source["auth"];
+	        this.keyPath = source["keyPath"];
+	        this.updatedAt = source["updatedAt"];
+	        this.hasSecret = source["hasSecret"];
+	    }
+	}
 	export class FleetRun {
 	    id: string;
 	    jobs: fleet.Job[];
@@ -208,6 +232,7 @@ export namespace app {
 	    version?: number;
 	    password: string;
 	    passphrase: string;
+	    credentialID?: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new ServerInput(source);
@@ -234,6 +259,7 @@ export namespace app {
 	        this.version = source["version"];
 	        this.password = source["password"];
 	        this.passphrase = source["passphrase"];
+	        this.credentialID = source["credentialID"];
 	    }
 	}
 	export class ServerView {
@@ -4484,6 +4510,7 @@ export namespace sshconfig {
 	    identityFile?: string;
 	    proxyJump?: string;
 	    proxyCommand?: string;
+	    knownHosts?: boolean;
 	    exists: boolean;
 	
 	    static createFrom(source: any = {}) {
@@ -4499,6 +4526,7 @@ export namespace sshconfig {
 	        this.identityFile = source["identityFile"];
 	        this.proxyJump = source["proxyJump"];
 	        this.proxyCommand = source["proxyCommand"];
+	        this.knownHosts = source["knownHosts"];
 	        this.exists = source["exists"];
 	    }
 	}
@@ -4676,6 +4704,33 @@ export namespace sshkeys {
 	        this.fingerprint = source["fingerprint"];
 	        this.comment = source["comment"];
 	        this.public = source["public"];
+	    }
+	}
+
+}
+
+export namespace store {
+	
+	export class Credential {
+	    id: string;
+	    name: string;
+	    user: string;
+	    auth: string;
+	    keyPath?: string;
+	    updatedAt?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Credential(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.name = source["name"];
+	        this.user = source["user"];
+	        this.auth = source["auth"];
+	        this.keyPath = source["keyPath"];
+	        this.updatedAt = source["updatedAt"];
 	    }
 	}
 

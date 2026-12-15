@@ -26,6 +26,7 @@ import {ollama} from '../models';
 import {packages} from '../models';
 import {puttyimport} from '../models';
 import {sshconfig} from '../models';
+import {store} from '../models';
 import {security} from '../models';
 import {svc} from '../models';
 import {shortcut} from '../models';
@@ -58,6 +59,8 @@ export function BrowserSites():Promise<Array<ports.Site>>;
 export function ConfirmServerProxy(arg1:string,arg2:string):Promise<void>;
 
 export function Connect(arg1:string):Promise<void>;
+
+export function Credentials():Promise<Array<app.CredentialView>>;
 
 export function CronApply(arg1:string,arg2:cron.Change,arg3:cron.Plan):Promise<void>;
 
@@ -104,6 +107,8 @@ export function DatabaseSQLiteRestoreLine(arg1:string,arg2:string):Promise<strin
 export function DatabaseSQLiteRows(arg1:string,arg2:string,arg3:string,arg4:number,arg5:database.SQLiteQuery):Promise<database.SQLiteRows>;
 
 export function DatabaseTables(arg1:string,arg2:string,arg3:string):Promise<Array<database.Table>>;
+
+export function DeleteCredential(arg1:string):Promise<void>;
 
 export function DeleteServer(arg1:string):Promise<void>;
 
@@ -460,6 +465,8 @@ export function ReorderServers(arg1:Array<string>):Promise<void>;
 export function ReplaceHostKey(arg1:string,arg2:string,arg3:Array<string>):Promise<void>;
 
 export function SSHConfigHosts():Promise<Array<sshconfig.Candidate>>;
+
+export function SaveCredential(arg1:store.Credential,arg2:string):Promise<app.CredentialView>;
 
 export function SaveServer(arg1:app.ServerInput):Promise<app.ServerView>;
 

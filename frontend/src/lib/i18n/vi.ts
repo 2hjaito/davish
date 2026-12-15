@@ -1882,6 +1882,9 @@ const vi = {
     empty: 'Không thấy host cụ thể nào trong ~/.ssh/config.',
     exists: 'đã có',
     via: (jump: string) => `qua ${jump}`,
+    knownHosts: 'known_hosts',
+    knownHostsLead:
+      'Các host mà ssh từng kết nối (~/.ssh/known_hosts) nằm sau chúng, với user của bạn và không có cài đặt nào khác. Dòng đã được băm không đọc được nên bị bỏ qua.',
     proxy: 'lệnh proxy',
     selectAll: 'Chọn tất cả',
     submit: (n: number) => (n > 0 ? `Nhập ${n} server` : 'Nhập'),
@@ -1971,6 +1974,17 @@ const vi = {
       sshArgs: (names: string) => `tùy chọn ssh không được nhập: ${names}`,
     },
   },
+  savedLogins: {
+    title: 'Thông tin đăng nhập đã lưu',
+    none: 'Chưa lưu thông tin đăng nhập nào. Lưu từ form server.',
+    remove: 'Xóa',
+    removeTitle: (name: string) => `Xóa “${name}”?`,
+    removeBody:
+      'Chỉ xóa thông tin đăng nhập đã lưu cùng mật khẩu hoặc passphrase của nó. Các server đã được điền từ nó vẫn giữ bản riêng.',
+    password: 'mật khẩu',
+    agent: 'SSH agent',
+    secretSaved: 'đã lưu bí mật',
+  },
   serverDialog: {
     addTitle: 'Thêm server qua SSH',
     editTitle: 'Sửa server',
@@ -1992,6 +2006,14 @@ const vi = {
     passphrase: 'Passphrase (nếu key có)',
     password: 'Mật khẩu',
     secretSaved: 'Đã lưu trong keychain. Để trống để giữ nguyên.',
+    savedLogin: 'Thông tin đăng nhập đã lưu',
+    savedLoginNone: 'Không dùng',
+    savedLoginHint:
+      'User và khóa được điền sẵn; mật khẩu hoặc passphrase của nó được chép sang server này khi bạn lưu.',
+    keepLogin: 'Lưu thông tin đăng nhập này cho server khác',
+    loginName: 'Tên thông tin đăng nhập',
+    keepLoginHint:
+      'Mật khẩu hoặc passphrase được cất trong keychain hệ thống, không bao giờ vào file. Chọn nó trong form này cho server tiếp theo.',
     secretHint: 'Lưu trong keychain của hệ điều hành, không ghi ra file.',
     tag: 'Nhãn',
     tagNone: 'Không',

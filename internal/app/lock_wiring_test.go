@@ -76,3 +76,28 @@ func isLocked(err error) bool {
 	var e *apperr.Error
 	return errors.As(err, &e) && e.Code == apperr.AppLocked
 }
+
+// A saved credential's password is sealed by the lock like a server's
+// (ADR 0045): turning the lock on seals the one already saved.
+func TestCredentialSecretIsSealedAcrossRelaunch(t *testing.T) {
+	kr, dir := memKeyring{}, t.TempDir()
+	lk, st, _ := launch(kr, dir)
+	c, err := st.SaveCredential(context.Background(), store.Credential{Name: "c", User: "u", Auth: store.AuthPassword}, "hunter3")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := lk.SetPassword("", "correct horse battery"); err != nil {
+		t.Fatal(err)
+	}
+	lk, _, secrets := launch(kr, dir)
+	id := store.CredentialSecretID(c.ID)
+	if _, err := secrets.Get(id, store.SecretPassword); !isLocked(err) {
+		t.Fatalf("locked relaunch: got %v, want APP_LOCKED", err)
+	}
+	if err := lk.Unlock("correct horse battery"); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := secrets.Get(id, store.SecretPassword); err != nil || got != "hunter3" {
+		t.Fatalf("after unlock: got %q, %v", got, err)
+	}
+}

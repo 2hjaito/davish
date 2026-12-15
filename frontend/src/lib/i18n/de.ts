@@ -1947,6 +1947,9 @@ const de = {
     empty: 'Keine konkreten Hosts in ~/.ssh/config gefunden.',
     exists: 'bereits hinzugefügt',
     via: (jump: string) => `über ${jump}`,
+    knownHosts: 'known_hosts',
+    knownHostsLead:
+      'Hosts, mit denen ssh schon verbunden war (~/.ssh/known_hosts), folgen danach, mit deinem Benutzer und ohne weitere Einstellungen. Gehashte Einträge sind nicht lesbar und fehlen.',
     proxy: 'Proxy-Befehl',
     selectAll: 'Alle auswählen',
     submit: (n: number) =>
@@ -2039,6 +2042,17 @@ const de = {
       sshArgs: (names: string) => `ssh-Optionen nicht importiert: ${names}`,
     },
   },
+  savedLogins: {
+    title: 'Gespeicherte Anmeldungen',
+    none: 'Keine gespeicherten Anmeldungen. Speichere eine im Server-Formular.',
+    remove: 'Entfernen',
+    removeTitle: (name: string) => `„${name}“ entfernen?`,
+    removeBody:
+      'Nur die gespeicherte Anmeldung und ihr Passwort oder ihre Passphrase werden entfernt. Server, die damit ausgefüllt wurden, behalten ihre eigene Kopie.',
+    password: 'Passwort',
+    agent: 'SSH-Agent',
+    secretSaved: 'Geheimnis gespeichert',
+  },
   serverDialog: {
     addTitle: 'Server über SSH hinzufügen',
     editTitle: 'Server bearbeiten',
@@ -2060,6 +2074,14 @@ const de = {
     passphrase: 'Passphrase (falls der Schlüssel eine hat)',
     password: 'Passwort',
     secretSaved: 'Im Schlüsselbund gespeichert. Lass das Feld leer, um den Wert zu behalten.',
+    savedLogin: 'Gespeicherte Anmeldung',
+    savedLoginNone: 'Keine',
+    savedLoginHint:
+      'Benutzer und Schlüssel werden eingetragen; Passwort oder Passphrase werden beim Speichern zu diesem Server kopiert.',
+    keepLogin: 'Diese Anmeldung für andere Server behalten',
+    loginName: 'Name der Anmeldung',
+    keepLoginHint:
+      'Passwort oder Passphrase kommen in den Schlüsselbund des Systems, nie in eine Datei. Wähle sie beim nächsten Server in diesem Formular.',
     secretHint: 'Wird im Schlüsselbund des Systems aufbewahrt, nie in eine Datei geschrieben.',
     tag: 'Tag',
     tagNone: 'Keiner',

@@ -1945,6 +1945,9 @@ const fr = {
     empty: 'Aucun hôte précis trouvé dans ~/.ssh/config.',
     exists: 'déjà ajouté',
     via: (jump: string) => `via ${jump}`,
+    knownHosts: 'known_hosts',
+    knownHostsLead:
+      'Les hôtes auxquels ssh s’est déjà connecté (~/.ssh/known_hosts) viennent ensuite, avec votre utilisateur et sans autre réglage. Les entrées hachées ne peuvent pas être lues et sont omises.',
     proxy: 'commande proxy',
     selectAll: 'Tout sélectionner',
     submit: (n: number) => (n > 0 ? `Importer ${n} ${n < 2 ? 'serveur' : 'serveurs'}` : 'Importer'),
@@ -2039,6 +2042,17 @@ const fr = {
       sshArgs: (names: string) => `options ssh non importées\u00a0: ${names}`,
     },
   },
+  savedLogins: {
+    title: 'Connexions enregistrées',
+    none: 'Aucune connexion enregistrée. Gardez-en une depuis le formulaire du serveur.',
+    remove: 'Supprimer',
+    removeTitle: (name: string) => `Supprimer « ${name} » ?`,
+    removeBody:
+      'Seuls la connexion enregistrée et son mot de passe ou sa phrase secrète sont supprimés. Les serveurs remplis avec elle gardent leur propre copie.',
+    password: 'mot de passe',
+    agent: 'agent SSH',
+    secretSaved: 'secret enregistré',
+  },
   serverDialog: {
     addTitle: 'Ajouter un serveur via SSH',
     editTitle: 'Modifier le serveur',
@@ -2060,6 +2074,14 @@ const fr = {
     passphrase: 'Phrase secrète (si la clé en a une)',
     password: 'Mot de passe',
     secretSaved: 'Enregistré dans le trousseau. Laissez vide pour le conserver.',
+    savedLogin: 'Connexion enregistrée',
+    savedLoginNone: 'Aucune',
+    savedLoginHint:
+      'Son utilisateur et sa clé sont remplis ; son mot de passe ou sa phrase secrète est copié sur ce serveur à l’enregistrement.',
+    keepLogin: 'Garder cette connexion pour d’autres serveurs',
+    loginName: 'Nom de la connexion',
+    keepLoginHint:
+      'Son mot de passe ou sa phrase secrète va dans le trousseau du système, jamais dans un fichier. Choisissez-la dans ce formulaire pour le prochain serveur.',
     secretHint: 'Conservé dans le trousseau du système, jamais écrit dans un fichier.',
     tag: 'Étiquette',
     tagNone: 'Aucune',
