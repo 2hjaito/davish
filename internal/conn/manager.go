@@ -860,6 +860,23 @@ func (m *Manager) CheckKeyLogin(ctx context.Context, id string) error {
 	return c.Close()
 }
 
+// transportCiphers is what a dial offers, in OpenSSH's own preference order.
+// Go's default puts AES-GCM first, which some old servers cannot survive:
+// OpenSSH 6.2 lists aes*-gcm@openssh.com in its key exchange proposal, but
+// where it was built against an OpenSSL older than 1.0 nothing implements
+// those names, and sshd aborts the handshake instead of falling back to a
+// cipher it can do ("fatal: matching cipher is not supported", kex.c
+// choose_enc). A client that picks GCM first never reaches the AES-CTR such a
+// server can use, so CTR comes first, as it does in ssh(1).
+var transportCiphers = []string{
+	ssh.CipherChaCha20Poly1305,
+	ssh.CipherAES128CTR,
+	ssh.CipherAES192CTR,
+	ssh.CipherAES256CTR,
+	ssh.CipherAES128GCM,
+	ssh.CipherAES256GCM,
+}
+
 // dialVia connects to server id on behalf of target: a hop's unknown host
 // key is shown as target's prompt, and approving it reconnects target.
 // Every hop is a fresh connection with its own host key check and auth.
@@ -895,6 +912,7 @@ func (m *Manager) dialVia(ctx context.Context, target, id string, depth int) (*s
 		HostKeyAlgorithms: algos,
 		Timeout:           m.opts.DialTimeout,
 		BannerCallback:    m.loginBanner(target, addr, watch),
+		Ciphers:           transportCiphers,
 	}
 
 	var jump *ssh.Client
