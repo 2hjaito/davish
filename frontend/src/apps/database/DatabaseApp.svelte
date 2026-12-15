@@ -420,7 +420,25 @@
     }
   }
 
+  // Whether the selected database shows its tables under it in the sidebar.
+  let expanded = $state(true)
+
+  const same = (a: Sel | null, b: Sel) =>
+    !!a &&
+    a.t === b.t &&
+    (a.t === 'sqlite'
+      ? b.t === 'sqlite' && a.path === b.path
+      : b.t !== 'sqlite' && a.kind === b.kind && (a.t !== 'db' || (b.t === 'db' && a.db === b.db)))
+
   function choose(next: Sel) {
+    // A second click on what is selected: from a table back to the
+    // database, else fold or unfold its tables, as a Finder disclosure.
+    if (same(sel, next)) {
+      if (picked) picked = null
+      else expanded = !expanded
+      return
+    }
+    expanded = true
     sel = next
     picked = null
     filter = ''
@@ -444,6 +462,11 @@
   // reads on light and dark alike.
   const tint = (def: { color?: string | null }) =>
     def === techIcons.mariadb ? '#C0765A' : (def.color ?? 'var(--fg)')
+
+  // Engines with a database to pick come first, then SQLite files, then the
+  // engines that are missing or need a step first.
+  const ready = $derived(shown.filter((e) => engineOK(e) && e.dbs.length > 0))
+  const idle = $derived(shown.filter((e) => !(engineOK(e) && e.dbs.length > 0)))
 
   const engineOK = (e: DBEngine) => e.installed && !e.needsRoot && !e.needsAuth && !e.error
   /** The sidebar's one line for an engine with nothing to pick yet. */
@@ -577,6 +600,91 @@
   {/each}
 {/snippet}
 
+{#snippet chevron(on: boolean, can: boolean)}
+  <span class="chev" class:open={on && expanded} aria-hidden="true">
+    {#if can}<Icon name="chevronRight" size={10} strokeWidth={2.6} />{/if}
+  </span>
+{/snippet}
+
+{#snippet engineGroup(e: DBEngine)}
+  <span class="group">{d.engines[e.kind]}</span>
+  {#if !engineOK(e) || e.dbs.length === 0}
+    <button
+      class="item"
+      class:active={sel?.t === 'engine' && sel.kind === e.kind}
+      title={d.engines[e.kind]}
+      onclick={() => choose({ t: 'engine', kind: e.kind })}
+    >
+      {@render chevron(false, false)}
+      <Icon name={engineOK(e) ? 'disk' : 'warning'} size={15} />
+      <span class="label muted">{status(e)}</span>
+    </button>
+  {:else}
+    {#each e.dbs as db (db.name)}
+      {@const on = sel?.t === 'db' && sel.kind === e.kind && sel.db === db.name}
+      <button
+        class="item"
+        class:active={on && !picked}
+        title={db.name}
+        aria-expanded={browsable(e.kind) ? on && expanded : undefined}
+        onclick={() => choose({ t: 'db', kind: e.kind, db: db.name })}
+      >
+        {@render chevron(on, browsable(e.kind))}
+        <span class="logo" style:color={tint(logos[e.kind])}
+          ><Icon def={logos[e.kind]} size={14} /></span
+        >
+        <span class="label mono">{db.name}</span>
+        <span class="value">{formatBytes(db.size)}</span>
+      </button>
+      {#if on && expanded && Array.isArray(selTables)}
+        {@render tableItems(selTables)}
+      {/if}
+    {/each}
+  {/if}
+{/snippet}
+
+{#snippet sqliteGroup()}
+  <span class="group with-add">
+    {d.sqlite.title}
+    <button
+      class="add"
+      title={d.sqlite.add}
+      aria-label={d.sqlite.add}
+      onclick={() => {
+        addOpen = true
+        addPath = ''
+      }}
+    >
+      <Icon name="plus" size={12} strokeWidth={2.4} />
+    </button>
+  </span>
+  {#each files as path (path)}
+    {@const on = sel?.t === 'sqlite' && sel.path === path}
+    {@const info = infos[path]}
+    {@const readable = !!info && typeof info !== 'string'}
+    <button
+      class="item"
+      class:active={on && !picked}
+      title={path}
+      aria-expanded={readable ? on && expanded : undefined}
+      onclick={() => choose({ t: 'sqlite', path })}
+    >
+      {@render chevron(on, readable)}
+      {#if typeof info === 'string'}
+        <Icon name="warning" size={15} />
+      {:else}
+        <span class="logo" style:color={tint(techIcons.sqlite)}
+          ><Icon def={techIcons.sqlite} size={14} /></span
+        >
+      {/if}
+      <span class="label mono">{baseName(path)}</span>
+    </button>
+    {#if on && expanded && info && typeof info !== 'string'}
+      {@render tableItems(info.tables)}
+    {/if}
+  {/each}
+{/snippet}
+
 <div class="dbapp" class:blurred={!ctx.focused}>
   <nav class="sidebar" aria-label={d.title}>
     <TitleBar bare />
@@ -591,76 +699,10 @@
         />
       </label>
       <div class="items">
-        {#each shown as e (e.kind)}
-          <span class="group">{d.engines[e.kind]}</span>
-          {#if !engineOK(e) || e.dbs.length === 0}
-            <button
-              class="item"
-              class:active={sel?.t === 'engine' && sel.kind === e.kind}
-              title={d.engines[e.kind]}
-              onclick={() => choose({ t: 'engine', kind: e.kind })}
-            >
-              <Icon name={engineOK(e) ? 'disk' : 'warning'} size={15} />
-              <span class="label muted">{status(e)}</span>
-            </button>
-          {:else}
-            {#each e.dbs as db (db.name)}
-              {@const on = sel?.t === 'db' && sel.kind === e.kind && sel.db === db.name}
-              <button
-                class="item"
-                class:active={on && !picked}
-                title={db.name}
-                onclick={() => choose({ t: 'db', kind: e.kind, db: db.name })}
-              >
-                <span class="logo" style:color={tint(logos[e.kind])}
-                  ><Icon def={logos[e.kind]} size={14} /></span
-                >
-                <span class="label mono">{db.name}</span>
-                <span class="value">{formatBytes(db.size)}</span>
-              </button>
-              {#if on && Array.isArray(selTables)}
-                {@render tableItems(selTables)}
-              {/if}
-            {/each}
-          {/if}
-        {/each}
-
-        <span class="group with-add">
-          {d.sqlite.title}
-          <button
-            class="add"
-            title={d.sqlite.add}
-            aria-label={d.sqlite.add}
-            onclick={() => {
-              addOpen = true
-              addPath = ''
-            }}
-          >
-            <Icon name="plus" size={12} strokeWidth={2.4} />
-          </button>
-        </span>
-        {#each files as path (path)}
-          {@const on = sel?.t === 'sqlite' && sel.path === path}
-          {@const info = infos[path]}
-          <button
-            class="item"
-            class:active={on && !picked}
-            title={path}
-            onclick={() => choose({ t: 'sqlite', path })}
-          >
-            {#if typeof info === 'string'}
-              <Icon name="warning" size={15} />
-            {:else}
-              <span class="logo" style:color={tint(techIcons.sqlite)}
-                ><Icon def={techIcons.sqlite} size={14} /></span
-              >
-            {/if}
-            <span class="label mono">{baseName(path)}</span>
-          </button>
-          {#if on && info && typeof info !== 'string'}
-            {@render tableItems(info.tables)}
-          {/if}
-        {/each}
+        {#each ready as e (e.kind)}{@render engineGroup(e)}{/each}
+        {#if files.length > 0}{@render sqliteGroup()}{/if}
+        {#each idle as e (e.kind)}{@render engineGroup(e)}{/each}
+        {#if files.length === 0}{@render sqliteGroup()}{/if}
       </div>
     {/if}
   </nav>
@@ -1419,8 +1461,29 @@
     flex-shrink: 0;
   }
 
+  .chev {
+    display: flex;
+    flex-shrink: 0;
+    width: 10px;
+    margin-inline-end: -4px;
+    color: var(--fg-subtle);
+    transition: rotate var(--dur-fast) var(--ease-out);
+  }
+
+  .item .chev :global(svg) {
+    color: inherit;
+  }
+
+  .chev.open {
+    rotate: 90deg;
+  }
+
+  :global([dir='rtl']) .chev:not(.open) {
+    rotate: 180deg;
+  }
+
   .item.table {
-    padding-left: 22px;
+    padding-inline-start: 34px;
     font-size: var(--text-sm);
   }
 
