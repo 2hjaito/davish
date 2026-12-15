@@ -354,3 +354,13 @@ func (a *App) SyncUndoDeletes(ids []string) error {
 	}
 	return a.syncer.Undo(a.ctx, ids)
 }
+
+// SyncOutbox shows what sync sends: the next batch as the server would get
+// it, beside this computer's plain items (never sent), and the last batch
+// the server accepted. It sends nothing and writes nothing.
+func (a *App) SyncOutbox() (engine.Outbox, error) {
+	if err := a.lock.Check(); err != nil {
+		return engine.Outbox{}, err
+	}
+	return a.syncer.Outbox(a.ctx)
+}

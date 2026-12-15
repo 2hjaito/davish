@@ -162,3 +162,15 @@ func (s *Syncer) Decide(ctx context.Context, deleteThem bool) error {
 func (s *Syncer) Undo(ctx context.Context, ids []string) error {
 	return engine.Undo(ctx, s.dir, s.store, s.settings, ids)
 }
+
+// Outbox is what the next push would send and the last batch sent. It reads
+// and seals in memory; it sends nothing and writes nothing.
+func (s *Syncer) Outbox(ctx context.Context) (engine.Outbox, error) {
+	s.mu.Lock()
+	eng := s.eng
+	s.mu.Unlock()
+	if eng == nil {
+		return engine.Outbox{}, ErrNotRunning
+	}
+	return eng.Outbox(ctx)
+}

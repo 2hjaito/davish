@@ -85,6 +85,13 @@
   // what the button acts on.
   let held = $state.raw<HeldDeletions>({})
 
+  // "Show what will be sent": loaded on first use.
+  type OutboxDialog = typeof import('./SyncOutbox.svelte').default
+  let outbox = $state.raw<OutboxDialog | null>(null)
+  async function showOutbox() {
+    outbox = (await import('./SyncOutbox.svelte')).default
+  }
+
   async function decide(deleteThem: boolean) {
     busy = true
     error = ''
@@ -354,6 +361,9 @@
       <div class="row column">
         <strong>{l.linkedTo(linkState.lastEmail ?? '')}</strong>
         <small>{l.linkedHint}</small>
+        <div class="actions">
+          <button class="btn" onclick={() => void showOutbox()}>{l.outboxOpen}</button>
+        </div>
       </div>
     {:else}
       <div class="row column">
@@ -480,6 +490,10 @@
   {/if}
   {#if note}
     <div class="row"><small>{note}</small></div>
+  {/if}
+  {#if outbox}
+    {@const Box = outbox}
+    <Box onclose={() => (outbox = null)} />
   {/if}
   {#if error}
     <div class="row"><small class="warn" role="alert">{error}</small></div>
