@@ -22,10 +22,23 @@ const tree: Record<string, Record<string, Node>> = {
   '/home': { dangth: d(2) },
   '/home/dangth': {
     projects: d(2),
+    media: d(0),
     'deploy.sh': f(1240, 1),
     '.bashrc': f(3800, 87),
     '.profile': f(807, 87),
   },
+  '/home/dangth/media': {
+    'lake.jpg': f(486_217, 0),
+    'lake-drone.mp4': f(39_278_152, 0),
+  },
+  '/home/dangth/projects': { shop: d(0) },
+  '/home/dangth/projects/shop': {
+    src: d(0),
+    'docker-compose.yml': f(1_024, 3),
+    'package.json': f(1_312, 3),
+    'README.md': f(2_210, 9),
+  },
+  '/home/dangth/projects/shop/src': { 'app.ts': f(4_820, 0), 'db.ts': f(2_115, 2) },
   '/etc': { nginx: d(7), systemd: d(15), hosts: f(221, 87), fstab: f(657, 87) },
   '/etc/nginx': {
     'conf.d': d(15),
