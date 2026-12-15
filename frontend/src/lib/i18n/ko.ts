@@ -1894,6 +1894,9 @@ const ko = {
     empty: '~/.ssh/config에서 지정된 호스트를 찾지 못했습니다.',
     exists: '이미 추가됨',
     via: (jump: string) => `경유: ${jump}`,
+    knownHosts: 'known_hosts',
+    knownHostsLead:
+      'ssh가 접속한 적 있는 호스트(~/.ssh/known_hosts)가 그 뒤에 나오며, 내 사용자 이름만 쓰고 다른 설정은 없습니다. 해시된 항목은 읽을 수 없어 빠집니다.',
     proxy: '프록시 명령',
     selectAll: '모두 선택',
     submit: (n: number) => (n > 0 ? `서버 ${n}대 가져오기` : '가져오기'),

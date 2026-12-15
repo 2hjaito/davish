@@ -4,6 +4,9 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ## [Unreleased]
 
+### Thêm
+- **Nhập các host mà ssh từng kết nối** (#283): tab `~/.ssh/config` của hộp nhập giờ liệt kê thêm các host trong `~/.ssh/known_hosts` mà config chưa có, gắn nhãn known_hosts, với user của bạn, cổng 22 hoặc cổng ghi trong dòng, và không có cài đặt nào khác. Dòng đã băm (HashKnownHosts) không đọc được nên bị bỏ qua, cũng như @cert-authority, @revoked và các mẫu. Davish chỉ đọc file.
+
 ### Sửa
 - **Files không còn xóa file đăng nhập SSH bằng quyền root**: mẹo trong app nói thư mục hệ thống và các file cần để đăng nhập không bao giờ bị xóa bằng root, nhưng thư mục `.ssh` của root và của từng user (chứa `authorized_keys`) vẫn xóa được. Giờ xóa chúng qua sudo bị từ chối, như `/etc/ssh` và `/etc/passwd`; bạn vẫn tự xóa được của chính mình bằng quyền của mình, và vẫn sửa `authorized_keys` bằng root trong Editor.
 

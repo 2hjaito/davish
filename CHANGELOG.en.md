@@ -4,6 +4,9 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Added
+- **Import the hosts ssh has connected to** (#283): the `~/.ssh/config` tab of the import dialog also lists the hosts in `~/.ssh/known_hosts` that the config does not name, marked known_hosts, with your user, port 22 or the one the line names, and no other settings. Hashed entries (HashKnownHosts) cannot be read and are left out, as are @cert-authority, @revoked and patterns. Davish only reads the file.
+
 ### Fixed
 - **Files no longer removes SSH login files as root**: the tip said system folders and the files needed to log in are never deleted as root, but the `.ssh` folders of root and of each user (with `authorized_keys`) could be. Removing them through sudo is now refused, like `/etc/ssh` and `/etc/passwd`; you can still remove your own as yourself, and edit `authorized_keys` as root in Editor.
 
