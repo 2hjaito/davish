@@ -165,7 +165,7 @@ func TestUnlockRefusesWrongSecrets(t *testing.T) {
 }
 
 // A key that changes under a pinned device stops it (spec 5.7): the same
-// epoch with another VK, or a higher epoch without S9's proof.
+// epoch with another VK, or a higher epoch it cannot check.
 func TestPinnedKeyRefusesSubstitution(t *testing.T) {
 	h := newHarness(t, true)
 	ctx := context.Background()
@@ -201,10 +201,15 @@ func TestPinnedKeyRefusesSubstitution(t *testing.T) {
 		t.Fatal("the substituted key was kept")
 	}
 
-	// A re-key to epoch 2 needs S9's proof: refused for now.
+	// A re-key to epoch 2 with a made-up proof: this device no longer holds
+	// the old key to check it with, so it cannot follow (TestRekey covers a
+	// device that does).
 	pe2, _ := vault.SealPassphraseEnvelope(forged, []byte(testPassphrase), sk, user, 2, vault.MinEnvelopeParams)
 	re2, _ := vault.SealRecoveryEnvelope(forged, rk, user, 2)
-	if _, err := c.Rekey(ctx, tok, api.Rekey{ExpectedVersion: 2, Epoch: 2, Passphrase: toWire(pe2), Recovery: toWire(re2)}); err != nil {
+	pw2, rw2 := toWire(pe2), toWire(re2)
+	pw2.Rotation = make([]byte, vault.RotationLen)
+	rw2.Rotation = pw2.Rotation
+	if _, err := c.Rekey(ctx, tok, api.Rekey{ExpectedVersion: 2, Epoch: 2, Passphrase: pw2, Recovery: rw2}); err != nil {
 		t.Fatal(err)
 	}
 	if err := dev.Unlock(ctx, testPassphrase, kit.SecretKey); !errors.Is(err, ErrNewEpoch) {
@@ -234,6 +239,8 @@ func TestKeyErrorCodes(t *testing.T) {
 		ErrPassphraseShort: "passphrase_short", ErrPassphraseCommon: "passphrase_common",
 		ErrKeysExist: "keys_exist", ErrWrongUnlock: "wrong_unlock", vault.ErrKeyCode: "key_typo",
 		ErrKeyChanged: "key_changed", ErrNewEpoch: "new_epoch",
+		ErrNoSecretKey: "secret_key_needed", ErrNotUnlocked: "not_unlocked", ErrUnreadable: "record_unreadable",
+		api.ErrStaleEpoch: "rekeyed_elsewhere",
 	} {
 		if got := KeyErrorCode(err); got != want {
 			t.Errorf("%v = %q, want %q", err, got, want)

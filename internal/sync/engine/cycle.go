@@ -124,6 +124,14 @@ func (e *Engine) Cycle(ctx context.Context) error {
 	}
 	st.Account = e.cfg.Account
 	e.unpark(ctx, &st)
+	if st.Pending != nil && st.Pending.Epoch < codec.Epoch() {
+		// Sealed under keys the account no longer uses (a re-key, spec
+		// 6.4); the server would refuse it for good. What of it arrived
+		// before was carried through the re-key; the rest is still a
+		// change here, since only a sent batch records its hashes, and
+		// push seals it again.
+		st.Pending = nil
+	}
 	if st.Pending != nil {
 		if _, err := e.send(ctx, &st); err != nil {
 			return err
@@ -199,7 +207,16 @@ func (e *Engine) pull(ctx context.Context, codec *records.Codec, st *State) erro
 		if err != nil {
 			return err
 		}
+		// Another device re-keyed (spec 6.4). Skipping what this key cannot
+		// open would move the cursor past it for good; stop instead, keep
+		// the cursor, and read it all again once unlocked at the new epoch.
+		if page.Epoch > codec.Epoch() {
+			return api.ErrStaleEpoch
+		}
 		for _, r := range page.Records {
+			if r.Epoch > codec.Epoch() {
+				return api.ErrStaleEpoch
+			}
 			o, err := codec.Open(r)
 			if err != nil {
 				e.log().Warn("sync record skipped", "op", "pull", "id", r.ID, "err", err)

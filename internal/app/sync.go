@@ -147,6 +147,47 @@ func (a *App) SyncUnlockRecovery(recoveryKey string) (SyncKeysResult, error) {
 	return a.keysResult(davsync.KeysUnlocked, nil, err), nil
 }
 
+// SyncDevicesResult is the account's computers, or the code of what went
+// wrong.
+type SyncDevicesResult struct {
+	Devices []davsync.Device `json:"devices"`
+	Error   string           `json:"error,omitempty"`
+}
+
+// SyncDevices lists the computers signed in to the account (spec 6.2).
+func (a *App) SyncDevices() SyncDevicesResult {
+	list, err := a.sync.Devices(a.ctx)
+	if err != nil {
+		return SyncDevicesResult{Devices: []davsync.Device{}, Error: davsync.KeyErrorCode(err)}
+	}
+	return SyncDevicesResult{Devices: list}
+}
+
+// SyncRevokeDevice signs another computer out of the account. It answers
+// the code of what went wrong, or "".
+func (a *App) SyncRevokeDevice(id string) (string, error) {
+	if err := a.lock.Check(); err != nil {
+		return "", err
+	}
+	return davsync.KeyErrorCode(a.sync.Revoke(a.ctx, id)), nil
+}
+
+// SyncRekey moves the account to new keys (spec 6.4) and returns the new
+// Emergency Kit. Background sync stops while it runs, so nothing is sealed
+// with the old keys meanwhile. secretKey is "" on a computer that keeps one.
+func (a *App) SyncRekey(passphrase, secretKey string) (SyncKeysResult, error) {
+	if err := a.lock.Check(); err != nil {
+		return SyncKeysResult{}, err
+	}
+	a.syncer.Stop()
+	defer a.syncer.Restart()
+	kit, err := a.syncKeys.Rekey(a.ctx, passphrase, secretKey)
+	if err != nil {
+		return a.keysResult("", nil, err), nil
+	}
+	return a.keysResult(davsync.KeysUnlocked, &kit, nil), nil
+}
+
 // SyncSaveKit asks where to save the Emergency Kit and writes text there,
 // readable by this user only. It returns the path, or "" when canceled. The
 // frontend writes the text in the person's language; Davish keeps no copy.

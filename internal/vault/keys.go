@@ -2,6 +2,7 @@ package vault
 
 import (
 	"crypto/hkdf"
+	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/binary"
 	"errors"
@@ -252,4 +253,41 @@ func RotateKey(vk [KeyLen]byte) ([]byte, error) {
 // It is not a secret.
 func Fingerprint(vk [KeyLen]byte) ([]byte, error) {
 	return hkdf.Key(sha256.New, vk[:], nil, "davish/fingerprint/v1", FingerprintLen)
+}
+
+// RotationLen is the size of a re-key proof.
+const RotationLen = sha256.Size
+
+const rotationLabel = "davish/rotate/v1"
+
+// RotationProof is the rotation field of a re-key's envelopes (spec 5.7):
+//
+//	HMAC-SHA256(K_rot(old VK), "davish/rotate/v1" ‖ lp(user id)
+//	            ‖ u32(old epoch) ‖ u32(new epoch) ‖ lp(FP of the new VK))
+//
+// Only a holder of the old VK can make it, so a device that pinned the old
+// epoch takes the new key only from someone who had the old one.
+func RotationProof(oldVK [KeyLen]byte, userID string, oldEpoch, newEpoch int, newFP []byte) ([]byte, error) {
+	if oldEpoch < 1 || newEpoch != oldEpoch+1 || userID == "" || len(userID) > maxUserIDLen || len(newFP) != FingerprintLen {
+		return nil, errors.New("vault: invalid rotation")
+	}
+	krot, err := RotateKey(oldVK)
+	if err != nil {
+		return nil, err
+	}
+	defer clear(krot)
+	b := lp([]byte(rotationLabel), []byte(userID))
+	b = binary.BigEndian.AppendUint32(b, uint32(oldEpoch)) //nolint:gosec // checked >= 1
+	b = binary.BigEndian.AppendUint32(b, uint32(newEpoch)) //nolint:gosec // checked >= 2
+	b = lp(b, newFP)
+	m := hmac.New(sha256.New, krot)
+	m.Write(b)
+	return m.Sum(nil), nil
+}
+
+// CheckRotation reports whether proof is RotationProof for these values. It
+// compares in constant time.
+func CheckRotation(proof []byte, oldVK [KeyLen]byte, userID string, oldEpoch, newEpoch int, newFP []byte) bool {
+	want, err := RotationProof(oldVK, userID, oldEpoch, newEpoch, newFP)
+	return err == nil && len(proof) == RotationLen && hmac.Equal(proof, want)
 }

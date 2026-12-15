@@ -199,3 +199,50 @@ func unpad(b []byte) ([]byte, bool) {
 	}
 	return b[:i], true
 }
+
+// Reseal opens r with c and seals the same bytes for to, the codec of the
+// next epoch, as the version after r's (a re-key, spec 6.4). Nothing in the
+// record is checked beyond what makes it this account's: a type this
+// version of Davish does not know, written by a newer one, survives the
+// re-key unchanged.
+func (c *Codec) Reseal(r api.Record, to *Codec) (api.PushItem, error) {
+	if r.Epoch != c.epoch || r.Version < 1 || len(r.Nonce) != nonceLen || to.epoch != c.epoch+1 || !bytes.Equal(to.kid, c.kid) || to.userID != c.userID {
+		return api.PushItem{}, ErrOpen
+	}
+	if len(r.Ciphertext) > api.MaxRecordBytes {
+		return api.PushItem{}, ErrTooLarge
+	}
+	aead, err := chacha20poly1305.NewX(c.krec)
+	if err != nil {
+		return api.PushItem{}, ErrOpen
+	}
+	padded, err := aead.Open(nil, r.Nonce, r.Ciphertext, recordAAD(c.userID, r.ID, r.Version, r.Epoch))
+	if err != nil {
+		return api.PushItem{}, ErrOpen
+	}
+	defer clear(padded)
+	plain, ok := unpad(padded)
+	if !ok {
+		return api.PushItem{}, ErrInvalid
+	}
+	var head struct {
+		Type    string `json:"type"`
+		LocalID string `json:"localId"`
+		Deleted bool   `json:"deleted"`
+	}
+	if json.Unmarshal(plain, &head) != nil || c.ID(head.Type, head.LocalID) != r.ID || head.Deleted != r.Deleted {
+		return api.PushItem{}, ErrInvalid
+	}
+	nonce := make([]byte, nonceLen)
+	if _, err := rand.Read(nonce); err != nil {
+		return api.PushItem{}, fmt.Errorf("records: nonce: %w", err)
+	}
+	ct, err := to.seal(padded, nonce, r.ID, r.Version+1)
+	if err != nil {
+		return api.PushItem{}, err
+	}
+	return api.PushItem{
+		ID: r.ID, BaseVersion: r.Version, Epoch: to.epoch,
+		Ciphertext: ct, Nonce: nonce, Deleted: r.Deleted,
+	}, nil
+}

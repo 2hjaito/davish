@@ -59,7 +59,9 @@ func envelopes(t *testing.T, epoch int) (*api.Envelope, *api.Envelope) {
 	}
 	rec := &api.Envelope{Kind: "recovery", Epoch: epoch, Nonce: random(t, api.NonceLen), Wrapped: random(t, 80)}
 	if epoch > 1 {
-		pass.Rotation, rec.Rotation = random(t, 32), random(t, 32)
+		// The same proof in both, as the server requires.
+		pass.Rotation = random(t, 32)
+		rec.Rotation = pass.Rotation
 	}
 	return pass, rec
 }

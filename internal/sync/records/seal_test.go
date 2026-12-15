@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 
+	"golang.org/x/crypto/chacha20poly1305"
+
 	"davish/internal/store"
 	"davish/internal/sync/api"
 	"davish/internal/vault"
@@ -320,5 +322,90 @@ func TestCodecRefusesBadParameters(t *testing.T) {
 	c := testCodec(t, k, testUser, 1)
 	if _, err := c.Seal(settingItem(), -1); !errors.Is(err, ErrInvalid) {
 		t.Errorf("negative base version: %v", err)
+	}
+}
+
+// A re-key seals every record again for the next epoch: what it holds, its
+// stamps included, comes out the same, even a type this version does not
+// know; the old epoch's key cannot open it, and a record from elsewhere is
+// refused.
+func TestResealForTheNextEpoch(t *testing.T) {
+	keys := testKeys(t)
+	old := testCodec(t, keys, testUser, 1)
+	next := testKeys(t)
+	next.KID = keys.KID
+	to := testCodec(t, next, testUser, 2)
+
+	it := snippetItem()
+	sealed, err := old.Seal(it, 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rec := asRecord(sealed)
+	re, err := old.Reseal(rec, to)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if re.ID != rec.ID || re.BaseVersion != rec.Version || re.Epoch != 2 || re.Deleted {
+		t.Fatalf("resealed = %+v", re)
+	}
+	o, err := to.Open(asRecord(re))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if o.Type != it.Type || o.LocalID != it.LocalID || string(o.Data) != string(it.Data) || o.UpdatedAt != it.UpdatedAt || o.DeviceID != it.DeviceID {
+		t.Fatalf("opened %+v, want %+v", o.Item, it)
+	}
+	if _, err := old.Open(asRecord(re)); err == nil {
+		t.Fatal("the old epoch's key opened a resealed record")
+	}
+
+	// A tombstone stays one.
+	del := it
+	del.Deleted, del.Data = true, nil
+	sealedDel, err := old.Seal(del, 4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	reDel, err := old.Reseal(asRecord(sealedDel), to)
+	if err != nil || !reDel.Deleted {
+		t.Fatalf("tombstone: %+v, %v", reDel, err)
+	}
+
+	// A type a newer Davish wrote survives byte for byte.
+	note := []byte(`{"type":"note","localId":"n1","data":{"text":"hi"},"updatedAt":"` + testStamp + `","deviceId":"` + testDevice + `"}`)
+	padded, _ := pad(note)
+	nonce := bytes.Repeat([]byte{5}, nonceLen)
+	id := old.ID("note", "n1")
+	ct, err := old.seal(padded, nonce, id, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	reNote, err := old.Reseal(api.Record{ID: id, Version: 1, Epoch: 1, Ciphertext: ct, Nonce: nonce}, to)
+	if err != nil {
+		t.Fatal(err)
+	}
+	aead, _ := chacha20poly1305.NewX(to.krec)
+	got, err := aead.Open(nil, reNote.Nonce, reNote.Ciphertext, recordAAD(testUser, id, 2, 2))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if plain, _ := unpad(got); string(plain) != string(note) {
+		t.Fatalf("note came out as %s", plain)
+	}
+
+	// Refused: another K_id, a skipped epoch, another user, a wrong id.
+	otherKID := testCodec(t, testKeys(t), testUser, 2)
+	skip := testCodec(t, next, testUser, 3)
+	otherUser := testCodec(t, next, "7b2e1d3f-2c3e-4f5a-9b0c-1d2e3f4a5b6c", 2)
+	for name, target := range map[string]*Codec{"another K_id": otherKID, "a skipped epoch": skip, "another user": otherUser} {
+		if _, err := old.Reseal(rec, target); err == nil {
+			t.Errorf("%s: resealed", name)
+		}
+	}
+	moved := rec
+	moved.ID = old.ID(TypeSetting, "theme")
+	if _, err := old.Reseal(moved, to); err == nil {
+		t.Error("a record under another id was resealed")
 	}
 }

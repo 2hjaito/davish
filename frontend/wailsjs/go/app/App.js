@@ -990,6 +990,10 @@ export function SyncDecide(arg1) {
   return window['go']['app']['App']['SyncDecide'](arg1);
 }
 
+export function SyncDevices() {
+  return window['go']['app']['App']['SyncDevices']();
+}
+
 export function SyncEngineStatus() {
   return window['go']['app']['App']['SyncEngineStatus']();
 }
@@ -1038,12 +1042,20 @@ export function SyncRefresh() {
   return window['go']['app']['App']['SyncRefresh']();
 }
 
+export function SyncRekey(arg1, arg2) {
+  return window['go']['app']['App']['SyncRekey'](arg1, arg2);
+}
+
 export function SyncRestore(arg1, arg2) {
   return window['go']['app']['App']['SyncRestore'](arg1, arg2);
 }
 
 export function SyncRestorePlan(arg1) {
   return window['go']['app']['App']['SyncRestorePlan'](arg1);
+}
+
+export function SyncRevokeDevice(arg1) {
+  return window['go']['app']['App']['SyncRevokeDevice'](arg1);
 }
 
 export function SyncSaveKit(arg1, arg2) {
