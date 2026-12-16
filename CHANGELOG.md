@@ -4,6 +4,8 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ## [Unreleased]
 
+## [1.17.0] - 2026-12-16
+
 ### Thêm
 - **Server chỉ SFTP** (#478): khi thêm hoặc sửa server, chọn **SSH** (đầy đủ như trước) hoặc **Chỉ SFTP**. Server chỉ SFTP vẫn kết nối qua SSH, kiểm tra host key và đăng nhập như thường, rồi chỉ mở subsystem SFTP: Files, gồm tải lên, tải xuống, đổi tên và xóa file hoặc thư mục trống (qua SFTP, không dùng `rm`; thư mục còn nội dung thì giữ nguyên), cùng Editor và trình xem ảnh. Tìm cả cây thư mục, nén và sudo cần shell, nên không dùng được, kèm dòng giải thích. Davish không mở shell và không chạy lệnh nào trên server đó, nên dùng được với tài khoản hosting bị giới hạn bằng `ForceCommand internal-sftp`. Terminal và các app khác không được mở. Mở server này là vào Files, và thẻ của nó ghi SFTP. Server lưu từ trước, và server nhập từ app khác, vẫn là SSH đầy đủ.
 - **Security: mọi jail của fail2ban** (#325): ngoài `sshd`, ô fail2ban liệt kê từng jail (nginx, recidive…) cùng các địa chỉ đang bị ban, và gỡ ban được ở bất kỳ jail nào. Như trước, đúng lệnh `fail2ban-client set <jail> unbanip <địa chỉ>` được hiện trước khi chạy.
