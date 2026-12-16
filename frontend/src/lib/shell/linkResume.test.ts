@@ -1,21 +1,29 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const api = vi.hoisted(() => ({ news: [] as unknown[], fail: false }))
-vi.mock('../api/sync', () => ({
-  syncNewDevices: () =>
-    api.fail ? Promise.reject(new Error('offline')) : Promise.resolve(api.news),
-  onSyncDeleted: () => () => {},
-  onSyncEngine: () => () => {},
-  syncEngineStatus: () => Promise.resolve({}),
-  syncLinkState: () => Promise.resolve({}),
-  syncStart: () => Promise.resolve(),
-  syncUndoDeletes: () => Promise.resolve(),
-  syncWake: () => Promise.resolve(),
-}))
+const api = vi.hoisted(() => ({ news: [] as unknown[], fail: false, calls: [] as string[] }))
+vi.mock('../api/sync', () => {
+  const call = <T>(name: string, v: T) => {
+    api.calls.push(name)
+    return Promise.resolve(v)
+  }
+  return {
+    syncNewDevices: () => {
+      api.calls.push('syncNewDevices')
+      return api.fail ? Promise.reject(new Error('offline')) : Promise.resolve(api.news)
+    },
+    onSyncDeleted: () => () => {},
+    onSyncEngine: () => () => {},
+    syncEngineStatus: () => call('syncEngineStatus', {}),
+    syncLinkState: () => call('syncLinkState', {}),
+    syncStart: () => call('syncStart', undefined),
+    syncUndoDeletes: () => call('syncUndoDeletes', undefined),
+    syncWake: () => call('syncWake', undefined),
+  }
+})
 
 import { notifications } from '../stores/notifications.svelte'
 import { settings } from '../stores/settings.svelte'
-import { checkNewDevices } from './linkResume'
+import { checkNewDevices, startSync } from './linkResume'
 
 const device = {
   id: 'd-1',
@@ -33,7 +41,7 @@ describe('checkNewDevices', () => {
     notifications.list = []
     api.news = []
     api.fail = false
-    settings.set('accountOff', false)
+    settings.set('syncBeta', true)
   })
 
   it('says when a computer signed in, with a way to Settings', async () => {
@@ -50,8 +58,32 @@ describe('checkNewDevices', () => {
     await checkNewDevices()
     api.fail = false
     api.news = [device]
-    settings.set('accountOff', true)
+    settings.set('syncBeta', false)
     await checkNewDevices()
     expect(notifications.list).toHaveLength(0)
+  })
+})
+
+describe('startSync', () => {
+  // No DOM in these tests: the focus event goes through a plain target.
+  vi.stubGlobal('window', new EventTarget())
+  beforeEach(() => {
+    api.calls = []
+  })
+
+  it('asks nothing of sync while the switch is off, even on focus', async () => {
+    settings.set('syncBeta', false)
+    await startSync()
+    window.dispatchEvent(new Event('focus'))
+    expect(api.calls).toEqual([])
+  })
+
+  it('starts the engine once the switch is on', async () => {
+    settings.set('syncBeta', true)
+    await startSync()
+    expect(api.calls).toContain('syncStart')
+    api.calls = []
+    window.dispatchEvent(new Event('focus'))
+    expect(api.calls).toEqual(['syncWake'])
   })
 })

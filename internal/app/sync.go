@@ -18,10 +18,11 @@ import (
 	"davish/internal/sync/link"
 )
 
-// newSyncAuth wires the davish.app sign-in. It does no I/O: with sync off
-// (no DAVISH_SYNC_BETA=1 until the beta) nothing it holds ever runs.
+// newSyncAuth wires the davish.app sign-in. It does no I/O, and nothing it
+// holds runs until the frontend asks, which it does only once the person has
+// turned the account on in Settings → Account (off by default).
 func (a *App) newSyncAuth() *davsync.Auth {
-	beta := davsync.BetaEnabled()
+	beta := !davsync.AccountsRemoved()
 	base, err := davsync.URL()
 	if err != nil {
 		a.log.Warn("sync: DAVISH_SYNC_URL refused, sync stays off", "err", err)
@@ -397,11 +398,11 @@ func (a *App) SyncEngineStatus() engine.Status {
 }
 
 // SyncAvailable tells whether this build and run offer davish.app account
-// features at all: the beta is on and they were not taken out
-// (DAVISH_NO_ACCOUNT, a NoAccount build). It reads the environment only, no
-// keychain, so Settings can ask before showing anything.
+// features at all: they were not taken out (DAVISH_NO_ACCOUNT, a NoAccount
+// build). It reads the environment only, no keychain, so Settings can ask
+// before showing the switch.
 func (a *App) SyncAvailable() bool {
-	return davsync.BetaEnabled()
+	return !davsync.AccountsRemoved()
 }
 
 // SyncStop stops the background engine, as when the person turns the

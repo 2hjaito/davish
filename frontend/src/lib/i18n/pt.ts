@@ -2638,7 +2638,7 @@ const pt = {
     title: 'Conta davish.app',
     beta: 'Beta',
     intro:
-      'Vincule este computador à sua conta davish.app. A sincronização de servidores, configurações e comandos salvos, com criptografia de ponta a ponta, chega nas próximas etapas da beta. Sem conta, o Davish funciona como antes e nada sai deste computador.',
+      'Vincule este computador à sua conta davish.app para sincronizar servidores, configurações e comandos salvos, com criptografia de ponta a ponta. Sem conta, o Davish funciona como antes e nada sai deste computador.',
     signIn: 'Entrar',
     create: 'Criar conta',
     waiting: 'Confirme este código em davish.app',
@@ -3137,9 +3137,9 @@ const pt = {
     gitAvatars: 'Fotos dos autores no Git',
     gitAvatarsHint:
       'Carrega as fotos dos autores de commits e da sua conta do GitHub a partir do GitHub e do Gravatar, que então veem o login do GitHub ou um hash do e-mail. Desligado, o Git mostra iniciais e o Davish não se conecta a eles.',
-    accountFeatures: 'Conta do davish.app',
+    accountFeatures: 'Sincronizar entre computadores',
     accountFeaturesHint:
-      'Login, sincronização e tudo o mais que fala com o davish.app. Desligado, os Ajustes não mostram o cartão da Conta e o Davish não contata o davish.app; um login já feito fica no chaveiro até você ligar de novo ou sair.',
+      'Servidores, configurações e comandos salvos, com criptografia de ponta a ponta. Desligado, o Davish não contata o davish.app.',
     lockAfters: { 0: 'Nunca', 5: '5 min', 15: '15 min', 30: '30 min', 60: '1 hora' },
     sudoPrompt: 'Digitar senhas do sudo no Davish',
     sudoPromptHint:

@@ -2662,7 +2662,7 @@ const fr = {
     title: 'Compte davish.app',
     beta: 'Bêta',
     intro:
-      'Reliez cet ordinateur à votre compte davish.app. La synchronisation chiffrée de bout en bout des serveurs, réglages et commandes enregistrées arrivera dans les prochaines étapes de la bêta. Sans compte, Davish fonctionne comme avant et rien ne quitte cet ordinateur.',
+      'Reliez cet ordinateur à votre compte davish.app pour synchroniser serveurs, réglages et commandes enregistrées, chiffrés de bout en bout. Sans compte, Davish fonctionne comme avant et rien ne quitte cet ordinateur.',
     signIn: 'Se connecter',
     create: 'Créer un compte',
     waiting: 'Confirmez ce code sur davish.app',
@@ -3159,9 +3159,9 @@ const fr = {
     gitAvatars: 'Photos des auteurs Git',
     gitAvatarsHint:
       'Charge les photos des auteurs de commits et de votre compte GitHub depuis GitHub et Gravatar, qui voient alors l’identifiant GitHub ou une empreinte de l’e-mail. Désactivé, Git affiche les initiales et Davish ne les contacte pas.',
-    accountFeatures: 'Compte davish.app',
+    accountFeatures: 'Synchroniser entre ordinateurs',
     accountFeaturesHint:
-      'Connexion, synchronisation et tout ce qui communique avec davish.app. Désactivé, les Réglages n’affichent plus la carte Compte et Davish ne contacte pas davish.app ; une connexion déjà faite reste dans le trousseau jusqu’à ce que vous le réactiviez ou vous déconnectiez.',
+      'Serveurs, réglages et commandes enregistrées, chiffrés de bout en bout. Désactivé, Davish ne contacte pas davish.app.',
     lockAfters: { 0: 'Jamais', 5: '5 min', 15: '15 min', 30: '30 min', 60: '1 heure' },
     sudoPrompt: 'Saisir les mots de passe sudo dans Davish',
     sudoPromptHint:

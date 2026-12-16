@@ -31,7 +31,7 @@ function words(p: Pane): string[] {
   const s = t.settings
   switch (p) {
     case 'account':
-      return [s.profileName, s.avatarPick, s.lock, s.lockAfter, s.lockChange]
+      return [s.profileName, s.avatarPick, s.accountFeatures, s.lock, s.lockAfter, s.lockChange]
     case 'general':
       return [s.language, s.startup, ...Object.values(s.startups)]
     case 'keyboard': {
@@ -101,7 +101,7 @@ function words(p: Pane): string[] {
     case 'alerts':
       return [s.alertMem, s.alertDisk, s.alertHold]
     case 'security':
-      return [s.sudoPrompt, s.sudoForget, s.gitAvatars, s.accountFeatures]
+      return [s.sudoPrompt, s.sudoForget, s.gitAvatars]
     case 'about':
       return ['Davish', s.updates, s.autoUpdate, s.checkNow]
   }
