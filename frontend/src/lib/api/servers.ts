@@ -14,7 +14,7 @@ export function serverProtocol(v: string | undefined): ServerProtocol {
 export type ConnState = 'disconnected' | 'connecting' | 'connected' | 'reconnecting' | 'failed'
 
 /** The operating system of a server; 'unknown' until it has answered. */
-export type Platform = 'linux' | 'windows' | 'darwin' | 'unknown'
+export type Platform = 'linux' | 'windows' | 'darwin' | 'freebsd' | 'unknown'
 
 /** A saved server as Go reports it: never a secret, only whether one is stored. */
 export interface ServerInfo {

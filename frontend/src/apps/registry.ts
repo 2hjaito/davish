@@ -22,7 +22,7 @@ import type { Platform, ServerProtocol } from '../lib/api/servers'
 import type { AppDef, AppId, AppProps } from './types'
 
 /** Apps that only need SSH and SFTP, so any server will do. */
-const EVERYWHERE: Platform[] = ['linux', 'windows', 'darwin']
+const EVERYWHERE: Platform[] = ['linux', 'windows', 'darwin', 'freebsd']
 
 /**
  * What an app without `platforms` runs on: servers with POSIX tools. A macOS
@@ -332,6 +332,7 @@ export const availableOn = <T extends AppDef>(
 /** OS names for messages; they are the same in every language. */
 export const platformName: Record<Platform, string> = {
   linux: 'Linux',
+  freebsd: 'FreeBSD',
   windows: 'Windows',
   darwin: 'macOS',
   unknown: '',
