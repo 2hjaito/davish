@@ -3001,6 +3001,9 @@ const vi = {
     gpu: 'Tăng tốc GPU',
     gpuHint:
       'Vẽ bằng WebGL, nhanh hơn khi in output lớn. Nền terminal chuyển sang màu đặc thay cho kính mờ.',
+    rightClickActs: 'Chuột phải sao chép hoặc dán',
+    rightClickActsHint:
+      'Nhấp chuột phải để sao chép phần đã chọn, hoặc dán khi không có gì được chọn, thay vì mở menu. Giữ Ctrl hoặc Alt để mở menu.',
     termSolid: 'Nền đặc',
     termSolidHint:
       'Vẽ terminal trên màu đặc thay cho kính mờ. Luôn bật khi dùng tăng tốc GPU, Hiệu năng → Nền đặc hoặc bảng màu khác Davish.',
