@@ -312,8 +312,8 @@ export function onSyncEngine(handler: (s: EngineStatus) => void): () => void {
   return hasRuntime ? EventsOn('sync:engine', handler) : () => {}
 }
 
-/** Whether this build and run offer account features at all (the beta, and
- * not taken out by DAVISH_NO_ACCOUNT or the build); environment only. */
+/** Whether this build and run offer account features at all (not taken out
+ * by DAVISH_NO_ACCOUNT or the build); environment only. */
 export const syncAvailable = (): Promise<boolean> =>
   hasRuntime ? App.SyncAvailable() : Promise.resolve(false)
 

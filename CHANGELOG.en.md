@@ -4,6 +4,9 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Fixed
+- **Sync can be turned on in Settings**: 1.17.0 shipped sync with a davish.app account, but only an environment variable could turn it on. Settings → Account now has a **davish.app account (Beta)** section with a **Sync between computers** switch, off by default; turned on, Create account and Sign in appear right below it. The old switch in Security moved here.
+
 ## [1.17.0] - 2026-12-16
 
 ### Added

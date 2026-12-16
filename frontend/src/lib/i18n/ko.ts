@@ -2586,7 +2586,7 @@ const ko = {
     title: 'davish.app 계정',
     beta: '베타',
     intro:
-      '이 컴퓨터를 davish.app 계정에 연결합니다. 서버, 설정, 저장된 명령의 종단 간 암호화 동기화는 베타의 다음 단계에서 제공됩니다. 계정 없이도 Davish는 그대로 동작하며 어떤 데이터도 이 컴퓨터를 떠나지 않습니다.',
+      '이 컴퓨터를 davish.app 계정에 연결하면 서버, 설정, 저장된 명령을 종단 간 암호화로 동기화합니다. 계정 없이도 Davish는 그대로 동작하며 어떤 데이터도 이 컴퓨터를 떠나지 않습니다.',
     signIn: '로그인',
     create: '계정 만들기',
     waiting: 'davish.app에서 이 코드를 확인하세요',
@@ -3063,9 +3063,9 @@ const ko = {
     gitAvatars: 'Git 작성자 사진',
     gitAvatarsHint:
       '커밋 작성자와 내 GitHub 계정의 사진을 GitHub와 Gravatar에서 불러옵니다. 이때 GitHub 계정 이름이나 이메일의 해시가 전달됩니다. 끄면 Git은 이니셜만 표시하고 Davish는 이들에 연결하지 않습니다.',
-    accountFeatures: 'davish.app 계정',
+    accountFeatures: '여러 컴퓨터 간 동기화',
     accountFeaturesHint:
-      '로그인, 동기화 등 davish.app과 통신하는 모든 기능입니다. 끄면 설정에 계정 카드가 보이지 않고 Davish가 davish.app에 연결하지 않습니다. 이미 한 로그인은 다시 켜거나 로그아웃할 때까지 키체인에 남습니다.',
+      '서버, 설정, 저장된 명령을 종단 간 암호화로 동기화합니다. 끄면 Davish는 davish.app에 연결하지 않습니다.',
     lockAfters: { 0: '안 함', 5: '5분', 15: '15분', 30: '30분', 60: '1시간' },
     sudoPrompt: 'Davish에서 sudo 비밀번호 입력',
     sudoPromptHint:

@@ -33,23 +33,28 @@ const DEVICE_CHECK_MS = 30 * 60 * 1000
 
 /** Starts sync after the unlock: the unfinished-link notice, then the engine. */
 export async function startSync(): Promise<void> {
-  // Turned off in Settings → Security: nothing of the account runs (#460).
-  if (settings.accountOff) return
+  // The hooks go in either way, each asking the switch when it fires, so
+  // turning the account on in Settings later needs no restart. They read
+  // memory only: no keychain, no network while the switch is off.
+  if (!focusHooked) {
+    focusHooked = true
+    window.addEventListener('focus', () => {
+      if (settings.syncBeta) void syncWake().catch(() => {})
+    })
+    onSyncEngine((s) => syncDot.set(s))
+    onSyncDeleted(noticeDeleted)
+    setInterval(() => void checkNewDevices(), DEVICE_CHECK_MS)
+  }
+  // Not turned on in Settings → Account: nothing of the account runs.
+  if (!settings.syncBeta) return
   await checkUnfinishedLink()
   void syncStart().catch(() => {
     // Locked again before it ran: the next unlock starts it.
   })
-  if (!focusHooked) {
-    focusHooked = true
-    window.addEventListener('focus', () => void syncWake().catch(() => {}))
-    onSyncEngine((s) => syncDot.set(s))
-    onSyncDeleted(noticeDeleted)
-    void checkNewDevices()
-    setInterval(() => void checkNewDevices(), DEVICE_CHECK_MS)
-    void syncEngineStatus()
-      .then((s) => syncDot.set(s))
-      .catch(() => {})
-  }
+  void checkNewDevices()
+  void syncEngineStatus()
+    .then((s) => syncDot.set(s))
+    .catch(() => {})
 }
 
 export async function checkUnfinishedLink(): Promise<void> {
@@ -112,7 +117,7 @@ function noticeDeleted(dels: SyncDeletion[]) {
 /** A computer signed in to the account: say so, so an unexpected one is
  * noticed (spec 6.2). Offline or signed out, nothing happens. */
 export async function checkNewDevices(): Promise<void> {
-  if (settings.accountOff) return
+  if (!settings.syncBeta) return
   let news: Device[]
   try {
     news = await syncNewDevices()

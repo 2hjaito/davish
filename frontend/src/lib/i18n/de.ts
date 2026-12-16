@@ -2667,7 +2667,7 @@ const de = {
     title: 'davish.app-Konto',
     beta: 'Beta',
     intro:
-      'Verbinde diesen Computer mit deinem davish.app-Konto. Das Ende-zu-Ende-verschlüsselte Synchronisieren von Servern, Einstellungen und gespeicherten Befehlen folgt in späteren Schritten der Beta. Ohne Konto funktioniert Davish wie bisher und nichts verlässt diesen Computer.',
+      'Verbinde diesen Computer mit deinem davish.app-Konto, um Server, Einstellungen und gespeicherte Befehle Ende-zu-Ende-verschlüsselt zu synchronisieren. Ohne Konto funktioniert Davish wie bisher und nichts verlässt diesen Computer.',
     signIn: 'Anmelden',
     create: 'Konto erstellen',
     waiting: 'Bestätige diesen Code auf davish.app',
@@ -3171,9 +3171,9 @@ const de = {
     gitAvatars: 'Bilder der Git-Autoren',
     gitAvatarsHint:
       'Lädt die Bilder der Commit-Autoren und deines GitHub-Kontos von GitHub und Gravatar, die dabei den GitHub-Namen oder einen Hash der E-Mail-Adresse sehen. Aus zeigt Git Initialen, und Davish kontaktiert sie nicht.',
-    accountFeatures: 'davish.app-Konto',
+    accountFeatures: 'Zwischen Computern synchronisieren',
     accountFeaturesHint:
-      'Anmeldung, Synchronisierung und alles andere, was mit davish.app spricht. Aus zeigt Einstellungen keine Konto-Karte und Davish kontaktiert davish.app nicht; eine bestehende Anmeldung bleibt im Schlüsselbund, bis du es wieder einschaltest oder dich abmeldest.',
+      'Server, Einstellungen und gespeicherte Befehle, Ende-zu-Ende-verschlüsselt. Aus, kontaktiert Davish davish.app nicht.',
     lockAfters: { 0: 'Nie', 5: '5 min', 15: '15 min', 30: '30 min', 60: '1 Stunde' },
     sudoPrompt: 'sudo-Passwörter in Davish eingeben',
     sudoPromptHint:
