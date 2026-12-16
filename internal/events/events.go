@@ -6,6 +6,7 @@ package events
 const (
 	ConnStatus        = "conn:status"
 	ConnHostKeyPrompt = "conn:hostkey-prompt"
+	ConnLoginCheck    = "conn:login-check"
 	TermData          = "term:data"
 	TermExit          = "term:exit"
 	FleetJob          = "fleet:job"

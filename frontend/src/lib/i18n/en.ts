@@ -2118,6 +2118,15 @@ const en = {
     reconnect: 'Reconnect',
     details: 'Details',
   },
+  loginCheck: {
+    title: 'Finish signing in',
+    body: (name: string, host: string) =>
+      `${name} (${host}) asks you to finish signing in before it lets Davish in. Open the link, sign in, and Davish connects on its own. It waits up to 5 minutes.`,
+    hint: 'The link comes from the server. Check where it goes before you sign in.',
+    waiting: 'Waiting for you to finish signing in in the browser…',
+    open: 'Open link',
+    cancel: 'Cancel',
+  },
   hostKey: {
     title: 'Confirm a new server',
     body: (host: string) =>
@@ -4381,6 +4390,8 @@ const en = {
       'The SSH agent did not sign the login in time. If it asks you to confirm using the key (Bitwarden shows "Confirm SSH key usage"), find its window, approve it and connect again.',
     CONN_AGENT_SIGN_FAILED:
       "The SSH agent did not sign the login: it refused, or it closed the connection while waiting for you to confirm the key. Look for its confirmation prompt (if none appears, the agent may not recognise Davish), check the agent's own log, then connect again.",
+    CONN_LOGIN_CHECK_TIMEOUT:
+      'The server asked you to finish signing in at a link, and the sign-in did not finish within 5 minutes. Connect again and complete it in the browser.',
     CONN_PROXY_UNCONFIRMED: 'The proxy command has not been confirmed yet.',
     TERM_CLOSED: 'The terminal session is closed.',
     FS_PERMISSION_DENIED: 'Permission denied.',

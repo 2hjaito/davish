@@ -2181,6 +2181,15 @@ const de = {
     reconnect: 'Neu verbinden',
     details: 'Details',
   },
+  loginCheck: {
+    title: 'Anmeldung abschließen',
+    body: (name: string, host: string) =>
+      `${name} (${host}) verlangt, dass du die Anmeldung abschließt, bevor Davish hinein darf. Öffne den Link, melde dich an, und Davish verbindet sich von selbst. Es wartet bis zu 5 Minuten.`,
+    hint: 'Der Link kommt vom Server. Prüfe vor der Anmeldung, wohin er führt.',
+    waiting: 'Warte, bis du die Anmeldung im Browser abgeschlossen hast…',
+    open: 'Link öffnen',
+    cancel: 'Abbrechen',
+  },
   hostKey: {
     title: 'Neuen Server bestätigen',
     body: (host: string) =>
@@ -4530,6 +4539,8 @@ const de = {
       'Der SSH-Agent hat die Anmeldung nicht rechtzeitig signiert. Fragt er, ob der Schlüssel verwendet werden darf (Bitwarden zeigt „Confirm SSH key usage“), such sein Fenster, bestätige und verbinde dich erneut.',
     CONN_AGENT_SIGN_FAILED:
       'Der SSH-Agent hat die Anmeldung nicht signiert: Er hat sie abgelehnt oder die Verbindung geschlossen, während er auf deine Bestätigung des Schlüssels wartete. Such seine Bestätigungsabfrage (erscheint keine, erkennt der Agent Davish möglicherweise nicht), sieh im eigenen Log des Agenten nach und verbinde dich erneut.',
+    CONN_LOGIN_CHECK_TIMEOUT:
+      'Der Server hat verlangt, die Anmeldung über einen Link abzuschließen, und sie wurde nicht innerhalb von 5 Minuten abgeschlossen. Verbinde dich erneut und schließe sie im Browser ab.',
     CONN_PROXY_UNCONFIRMED: 'Der Proxy-Befehl wurde noch nicht bestätigt.',
     TERM_CLOSED: 'Die Terminal-Sitzung ist geschlossen.',
     FS_PERMISSION_DENIED: 'Zugriff verweigert.',

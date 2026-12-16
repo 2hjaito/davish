@@ -18,6 +18,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 - **No server tag in window title bars**: the tag of the open server (PROD…) showed in every window's title bar as well as in the menu bar, beside the server's name and as the colored line under it. It now shows in the menu bar only.
 
 ### Fixed
+- **Tailscale SSH in check mode connects** (#432): when the server asks you to finish signing in at a link before it lets you in, Davish now shows that link with a button to open it and waits up to 5 minutes, instead of dropping the link and giving up after a few seconds with "ssh handshake failed". If the sign-in does not finish in time, the error says so.
 - **The Viewer opens in the browser preview**: in the "Try it" demo, opening a picture or a video from Files broke the window.
 - **Windows can reach under the Dock**: a window could not be moved or stretched past the top of the Dock, as if the area under it were off limits. As on macOS, the Dock now only floats above windows; snapping, maximizing and new windows still keep clear of it.
 - **The hidden Dock shows and hides when it should**: with the Dock at the top, a quick move to the edge sometimes did not bring it back, and once shown it could stay stuck if the pointer left without entering it; hiding was a jump, not a slide. Reaching the edge, even in passing, now shows it, and moving away slides it out.

@@ -2120,6 +2120,15 @@ const ko = {
     reconnect: '다시 연결',
     details: '자세히',
   },
+  loginCheck: {
+    title: '로그인 완료',
+    body: (name: string, host: string) =>
+      `${name}(${host})에서 Davish를 들여보내기 전에 로그인을 완료하라고 요청합니다. 링크를 열어 로그인하면 Davish가 자동으로 연결합니다. 최대 5분 동안 기다립니다.`,
+    hint: '이 링크는 서버가 보낸 것입니다. 로그인하기 전에 어디로 연결되는지 확인하세요.',
+    waiting: '브라우저에서 로그인을 마칠 때까지 기다리는 중…',
+    open: '링크 열기',
+    cancel: '취소',
+  },
   hostKey: {
     title: '새 서버 확인',
     body: (host: string) =>
@@ -4367,6 +4376,8 @@ const ko = {
       'SSH 에이전트가 시간 안에 로그인에 서명하지 않았습니다. 키 사용 확인을 요청하는 경우(Bitwarden은 "Confirm SSH key usage"를 표시) 해당 창에서 승인한 뒤 다시 연결하세요.',
     CONN_AGENT_SIGN_FAILED:
       'SSH 에이전트가 로그인에 서명하지 않았습니다. 거부했거나, 키 확인을 기다리는 동안 연결을 닫았습니다. 확인 요청을 찾아보고(나타나지 않으면 에이전트가 Davish를 인식하지 못했을 수 있습니다) 에이전트 자체 로그를 확인한 뒤 다시 연결하세요.',
+    CONN_LOGIN_CHECK_TIMEOUT:
+      '서버가 링크에서 로그인을 완료하라고 요청했지만 5분 안에 완료되지 않았습니다. 다시 연결한 뒤 브라우저에서 완료하세요.',
     CONN_PROXY_UNCONFIRMED: '프록시 명령을 아직 확인하지 않았습니다.',
     TERM_CLOSED: '터미널 세션이 닫혔습니다.',
     FS_PERMISSION_DENIED: '권한이 거부되었습니다.',
