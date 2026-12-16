@@ -4,6 +4,8 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+## [1.17.0] - 2026-12-16
+
 ### Added
 - **SFTP-only servers** (#478): when adding or editing a server, choose **SSH** (everything, as before) or **SFTP only**. An SFTP-only server still connects over SSH, with the same host key check and login, and then opens only the SFTP subsystem: Files, including upload, download, rename and delete of a file or an empty folder (over SFTP, not `rm`; a folder that still has something in it is left alone), and the Editor and Viewer. Search across folders, compress and sudo need a shell, so they stay unavailable, with a note saying why. Davish never starts a shell and never runs a command on it, so it works for a hosting account limited to `ForceCommand internal-sftp`. Terminal and the other apps are not offered. Opening the server lands in Files, and its card says SFTP. A server saved before this choice, and one imported from another app, stays a full SSH login.
 - **Security: every fail2ban jail** (#325): besides `sshd`, the fail2ban tile lists each jail (nginx, recidive…) with the addresses it bans, and any of them can be unbanned. As before, the exact `fail2ban-client set <jail> unbanip <address>` command is shown before it runs.
