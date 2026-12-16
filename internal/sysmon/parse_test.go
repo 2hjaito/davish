@@ -19,6 +19,53 @@ func openFixture(t *testing.T) *Reader {
 	return NewReader(f)
 }
 
+// testdata/freebsd14.txt is one snapshot of collect_freebsd.sh on a FreeBSD
+// 14.5 amd64 box: the per-CPU counters are sane there, and the buffer cache
+// (vfs.bufspace) is what top shows as Buf.
+func TestReaderParsesFreeBSD14Output(t *testing.T) {
+	f, err := os.Open("testdata/freebsd14.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = f.Close() })
+	snap, err := NewReader(f).Next()
+	if err != nil {
+		t.Fatalf("parse: %v", err)
+	}
+
+	if want := (CPUTimes{User: 1126, System: 1804, Idle: 11468, IRQ: 73}); snap.CPU != want {
+		t.Errorf("cpu = %+v; want %+v", snap.CPU, want)
+	}
+	// On amd64 the counters do not wrap, so the cores are there.
+	wantCores := []CPUTimes{
+		{User: 386, System: 751, Idle: 6037, IRQ: 65},
+		{User: 741, System: 1055, Idle: 5435, IRQ: 8},
+	}
+	if len(snap.Cores) != 2 || snap.Cores[0] != wantCores[0] || snap.Cores[1] != wantCores[1] {
+		t.Errorf("cores = %+v; want %+v", snap.Cores, wantCores)
+	}
+	// Cached is the inactive pages plus the buffer cache: top says
+	// "1528K Inact, 18M Buf" for the same moment.
+	wantMem := Memory{
+		Total:     2061800 * 1024,
+		Free:      1924184 * 1024,
+		Available: 1944212 * 1024,
+		Cache:     20028 * 1024,
+		SwapTotal: 1048576 * 1024,
+		SwapFree:  1048576 * 1024,
+	}
+	if snap.Mem != wantMem {
+		t.Errorf("mem = %+v; want %+v", snap.Mem, wantMem)
+	}
+	if want := []NetCounters{{Name: "vtnet0", Rx: 7929, Tx: 1728}}; !reflect.DeepEqual(snap.Ifaces, want) {
+		t.Errorf("ifaces = %+v; want %+v", snap.Ifaces, want)
+	}
+	// devfs is dropped the way Linux's pseudo filesystems are.
+	if len(snap.Mounts) != 2 || snap.Mounts[0].Path != "/" || snap.Mounts[0].Size != 5061648*1024 {
+		t.Errorf("mounts = %+v", snap.Mounts)
+	}
+}
+
 // testdata/freebsd.txt is one snapshot of collect_freebsd.sh on a FreeBSD
 // 9.2 i386 gateway: no /proc at all, four cores, 3 GB of memory, and a
 // netstat whose interfaces have no address column to count from.

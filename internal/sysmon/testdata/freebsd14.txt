@@ -1,0 +1,27 @@
+@@stat
+cpu 1126 0 1804 11468 0 73 0 0
+cpu0 386 0 751 6037 0 65 0 0
+cpu1 741 0 1055 5435 0 8 0 0
+@@meminfo
+MemTotal: 2061800 kB
+MemFree: 1924184 kB
+Cached: 20028 kB
+MemAvailable: 1944212 kB
+SwapTotal: 1048576 kB
+SwapFree: 1048576 kB
+@@loadavg
+0.32 0.10 0.04 0/44 44
+@@uptime
+58
+@@netdev
+vtnet0: 7929 0 0 0 0 0 0 0 1728 0 0 0
+lo0: 0 0 0 0 0 0 0 0 0 0 0 0
+@@df
+Filesystem      1024-blocks    Used   Avail Capacity  Mounted on
+/dev/gpt/rootfs     5061648 2566912 2089808    55%    /
+devfs                     1       0       1     0%    /dev
+/dev/gpt/efiesp       32764     647   32117     2%    /boot/efi
+@@block
+cd0
+vtbd0
+@@end

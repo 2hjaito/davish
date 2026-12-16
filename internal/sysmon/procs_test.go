@@ -23,6 +23,38 @@ func readSections(t *testing.T, name string) map[string][]string {
 	return s
 }
 
+// testdata/freebsd14-procs.txt is procs_freebsd.sh on FreeBSD 14.5 amd64,
+// where ps prints CPU time to the hundredth (0:00.10) rather than whole
+// seconds.
+func TestParseProcsFreeBSD14Output(t *testing.T) {
+	snap, err := parseProcs(readSections(t, "freebsd14-procs.txt"))
+	if err != nil {
+		t.Fatalf("parse: %v", err)
+	}
+	if snap.uptime != 61 || snap.clk != 100 || snap.page != 4096 {
+		t.Errorf("uptime, clk, page = %v, %v, %v", snap.uptime, snap.clk, snap.page)
+	}
+	if len(snap.procs) < 40 {
+		t.Errorf("%d processes; want the box's 40-odd", len(snap.procs))
+	}
+	byPID := map[int]procStat{}
+	for _, p := range snap.procs {
+		byPID[p.PID] = p
+	}
+	// A kernel thread, as ps shows it, with its many threads.
+	if k := byPID[0]; k.Name != "kernel" || k.Threads != 33 || k.State != "D" {
+		t.Errorf("kernel = %+v", k)
+	}
+	// sshd: 0:00.02 of CPU, which is two hundredths of a second.
+	if s := byPID[828]; s.ticks != 2 || s.Name != "sshd" || s.User != "root" {
+		t.Errorf("sshd = %+v", s)
+	}
+	// A process that a user started from a login shell keeps its parent.
+	if sh := byPID[869]; sh.PPID != 866 || sh.Name != "sh" {
+		t.Errorf("sh = %+v", sh)
+	}
+}
+
 // testdata/freebsd-procs.txt is procs_freebsd.sh on a FreeBSD 9.2 i386
 // gateway: ps lines turned into the shape of /proc/<pid>/stat, with the CPU
 // time in hundredths of a second instead of jiffies.

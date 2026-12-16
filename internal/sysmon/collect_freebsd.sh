@@ -11,10 +11,25 @@ while :; do
 	# kern.cp_time is user nice sys intr idle; the Linux line is user nice
 	# system idle iowait irq softirq steal. So intr goes to irq, idle moves
 	# up, and iowait, softirq and steal stay 0: FreeBSD keeps no such
-	# counters. Per-core lines are left out on purpose — kern.cp_times on
-	# i386 9.2 wraps its idle counter negative.
+	# counters.
 	set -- $(sysctl -n kern.cp_time 2>/dev/null)
 	[ $# -ge 5 ] && echo "cpu $1 $2 $3 $5 0 $4 0 0"
+	# Per-CPU counters help the graph, but on i386 9.2 they print their idle
+	# counter negative (a signed 32-bit wrap), so they are skipped when any
+	# value looks wrong rather than drawn as nonsense.
+	ct=$(sysctl -n kern.cp_times 2>/dev/null)
+	case $ct in
+	'' | *-*) ;;
+	*)
+		# Five values per CPU: user nice sys intr idle.
+		echo "$ct" | awk '{
+			for (i = 0; i < NF / 5; i++) {
+				j = i * 5
+				printf "cpu%d %d %d %d %d 0 %d 0 0\n", i, $(j + 1), $(j + 2), $(j + 3), $(j + 5), $(j + 4)
+			}
+		}'
+		;;
+	esac
 	echo '@@meminfo'
 	# The kernel's page counts are what top shows as Active, Inact, Wired,
 	# Cache and Free; inactive and cached pages are the reclaimable ones, so
@@ -25,10 +40,15 @@ while :; do
 	swap=$(sysctl -n vm.swap_total 2>/dev/null) || swap=0
 	used=$(swapinfo -k 2>/dev/null | awk 'NR > 1 && $2 ~ /^[0-9]+$/ { u += $3 } END { print u + 0 }')
 	[ -n "$used" ] || used=0
+	# Since 12 the file cache lives in the page queues, and the buffer cache
+	# is its own counter: without vfs.bufspace a 14.x box reports almost no
+	# cached memory where top shows hundreds of megabytes.
+	laundry=$(sysctl -n vm.stats.vm.v_laundry_count 2>/dev/null) || laundry=0
+	buf=$(sysctl -n vfs.bufspace 2>/dev/null) || buf=0
 	echo "MemTotal: $((physmem / 1024)) kB"
 	echo "MemFree: $((free * page / 1024)) kB"
-	echo "Cached: $(((inact + cache) * page / 1024)) kB"
-	echo "MemAvailable: $(((free + inact + cache) * page / 1024)) kB"
+	echo "Cached: $((((inact + laundry + cache) * page + buf) / 1024)) kB"
+	echo "MemAvailable: $((((free + inact + laundry + cache) * page + buf) / 1024)) kB"
 	echo "SwapTotal: $((swap / 1024)) kB"
 	echo "SwapFree: $((swap / 1024 - used)) kB"
 	echo '@@loadavg'
