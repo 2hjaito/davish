@@ -48,6 +48,7 @@
   import { NAMED_PRESETS, type NamedPreset } from '../../lib/perf'
   import { isLinux } from '../../lib/shell/platform'
   import { perfCheck } from '../../lib/shell/perfCheck.svelte'
+  import { syncDot } from '../../lib/stores/syncDot.svelte'
   import { ui } from '../../lib/stores/ui.svelte'
   import { updates } from '../../lib/stores/updates.svelte'
   import { swatch } from '../terminal/schemes'
@@ -237,11 +238,11 @@
   // The account picture: a file from this computer, cropped square and
   // shrunk (as a shortcut icon), kept only in settings.json.
   let avatarMsg = $state('')
-  // The davish.app card (sync beta). Asking costs nothing: with sync off the
-  // backend answers at once without the keychain or the network, and the
-  // card's code is never loaded.
+  // The davish.app card (sync beta), once the switch above it is on. Before
+  // that nothing is asked: no keychain, no network, and the card's code is
+  // never loaded.
   async function loadSyncCard() {
-    if (settings.accountOff) return null
+    if (!settings.syncBeta) return null
     const sync = await import('../../lib/api/sync')
     // The pane can be restored while the app is still starting; a failed
     // first ask is retried instead of hiding the card for good.
@@ -262,24 +263,27 @@
       return null
     }
   }
-  const syncCard = $derived(pane === 'account' && !settings.accountOff ? loadSyncCard() : null)
+  const syncCard = $derived(pane === 'account' && settings.syncBeta ? loadSyncCard() : null)
 
   // The switch for the account features shows only where the build and the
   // run offer them; asking reads the environment, not the keychain.
   let accountsOffered = $state(false)
   $effect(() => {
-    if (pane !== 'security') return
+    if (pane !== 'account') return
     void import('../../lib/api/sync').then(async (s) => {
       accountsOffered = await s.syncAvailable().catch(() => false)
     })
   })
 
   async function setAccountFeatures(on: boolean) {
-    settings.set('accountOff', !on)
-    if (!on) {
-      const s = await import('../../lib/api/sync')
-      await s.syncStop().catch(() => {})
+    settings.set('syncBeta', on)
+    const s = await import('../../lib/api/sync')
+    if (on) {
+      await s.syncStart().catch(() => {})
+      return
     }
+    await s.syncStop().catch(() => {})
+    syncDot.state = ''
   }
 
   let editingName = $state(false)
@@ -665,10 +669,25 @@
           />
         {/if}
         <p class="intro">{t.settings.profileHint}</p>
+        {#if accountsOffered}
+          <h3 class="titled">{t.sync.title} <span class="badge">{t.sync.beta}</span></h3>
+          <div class="card">
+            {@render toggle(
+              t.settings.accountFeatures,
+              t.settings.accountFeaturesHint,
+              settings.syncBeta,
+              (on) => void setAccountFeatures(on),
+            )}
+          </div>
+        {/if}
         {#await syncCard then card}
           {#if card}
             {@const Card = card.Card}
-            <Card initial={card.status} />
+            <div class="sync-card">
+              <div>
+                <Card initial={card.status} />
+              </div>
+            </div>
           {/if}
         {/await}
 
@@ -1429,17 +1448,6 @@
           )}
         </div>
         <SavedLogins />
-
-        {#if accountsOffered}
-          <div class="card">
-            {@render toggle(
-              t.settings.accountFeatures,
-              t.settings.accountFeaturesHint,
-              !settings.accountOff,
-              (on) => void setAccountFeatures(on),
-            )}
-          </div>
-        {/if}
       {/if}
     </div>
   </div>
@@ -1639,6 +1647,46 @@
     font-size: var(--text-sm);
     font-weight: 600;
     color: var(--fg-muted);
+  }
+  /* The account card slides down under its switch, its row growing from
+     nothing to its own height; in CSS so it costs no script, and --dur-slow
+     is 0 with reduced motion. */
+  .sync-card {
+    display: grid;
+    flex-shrink: 0;
+    animation: sync-slide var(--dur-slow) var(--ease-out);
+  }
+  /* The pane's spacing between the card's parts; hidden overflow so the row
+     can be shorter than what it holds while it grows. */
+  .sync-card > div {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+    overflow: hidden;
+  }
+  @keyframes sync-slide {
+    from {
+      grid-template-rows: 0fr;
+      opacity: 0;
+    }
+    to {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+  }
+  /* The davish.app heading: its name and a Beta badge, as the card drew it. */
+  h3.titled {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .badge {
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: var(--text-xxs);
   }
 
   /* The account pane opens with the picture, as in System Settings. */

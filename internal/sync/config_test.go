@@ -20,15 +20,6 @@ func TestResolveURL(t *testing.T) {
 	}
 }
 
-func TestBetaNeedsExactlyOne(t *testing.T) {
-	for v, want := range map[string]bool{"1": true, "": false, "0": false, "true": false, "yes": false, " 1": false} {
-		t.Setenv(EnvBeta, v)
-		if got := BetaEnabled(); got != want {
-			t.Errorf("BetaEnabled with %q = %v, want %v", v, got, want)
-		}
-	}
-}
-
 // Nothing that turns sync on or points it elsewhere may travel in a .davish
 // file or, later, in sync itself (spec 9, rule 5).
 func TestSyncSwitchesNeverTravel(t *testing.T) {
@@ -39,21 +30,20 @@ func TestSyncSwitchesNeverTravel(t *testing.T) {
 	}
 }
 
-func TestNoAccountWinsOverTheBeta(t *testing.T) {
-	t.Setenv(EnvBeta, "1")
+func TestNoAccountTakesTheFeaturesOut(t *testing.T) {
+	t.Setenv(EnvNoAccount, "")
+	if AccountsRemoved() {
+		t.Fatal("a plain build and run should offer the account features")
+	}
 	t.Setenv(EnvNoAccount, "1")
-	if BetaEnabled() || !AccountsRemoved() {
-		t.Fatal("DAVISH_NO_ACCOUNT=1 left sync available")
+	if !AccountsRemoved() {
+		t.Fatal("DAVISH_NO_ACCOUNT=1 left the account features in")
 	}
 	t.Setenv(EnvNoAccount, "")
 	old := NoAccount
 	NoAccount = "1"
 	t.Cleanup(func() { NoAccount = old })
-	if BetaEnabled() || !AccountsRemoved() {
-		t.Fatal("a build with NoAccount=1 left sync available")
-	}
-	NoAccount = ""
-	if !BetaEnabled() || AccountsRemoved() {
-		t.Fatal("with neither, the beta should be on")
+	if !AccountsRemoved() {
+		t.Fatal("a build with NoAccount=1 left the account features in")
 	}
 }
