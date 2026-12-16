@@ -113,6 +113,18 @@
     input?.focus()
   }
 
+  // Another server's pins: the menu's choices and names were for the last one.
+  $effect(() => {
+    void serverID
+    untrack(() => {
+      if (menu) closeMenu()
+    })
+  })
+
+  // A press on the dim area that only closes an open menu: the click that
+  // follows it must not close Launchpad too.
+  let dismissing = false
+
   // The keyboard goes back to the search box, where the arrows and Escape work.
   function closeMenu() {
     menu = null
@@ -202,7 +214,15 @@
 {#if open}
   <!-- The backdrop only closes; every action has a key. -->
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-  <div class="backdrop" use:portal onclick={onclose}>
+  <div
+    class="backdrop"
+    use:portal
+    onpointerdown={() => (dismissing = menu !== null)}
+    onclick={() => {
+      if (!dismissing) onclose()
+      dismissing = false
+    }}
+  >
     <!-- svelte-ignore a11y_click_events_have_key_events -->
     <div
       bind:this={panel}
