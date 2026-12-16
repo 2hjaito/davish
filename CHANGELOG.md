@@ -30,6 +30,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Viewer mở được trong bản dùng thử trên trình duyệt**: trong bản demo "Dùng thử", mở ảnh hay video từ Files làm hỏng cửa sổ.
 - **Cửa sổ kéo xuống dưới Dock được**: trước đây không thể di chuyển hay kéo dãn cửa sổ quá mép trên của Dock, như thể vùng bên dưới không chạm tới được. Giờ Dock chỉ nổi phía trên cửa sổ như macOS; snap, phóng to và cửa sổ mới vẫn chừa chỗ cho Dock.
 - **Dock sát viền màn hình, rê chuột không còn mất**: Dock cách viền 4px thay vì 14px như Dock của macOS, và khoảng hở giữa Dock với viền vẫn tính là Dock, nên chuột lướt quá icon về phía viền không còn làm tắt phóng to hay làm Dock tự ẩn.
+- **Tiêu đề bảng của Docker không còn lẫn với dòng bên dưới**: khi cuộn Containers, Images hay Volumes, các dòng hiện lờ mờ qua hàng tiêu đề và lộ ra trong một dải hở phía trên nó.
 - **Dock tự ẩn hiện đúng lúc**: với Dock ở trên, đưa chuột nhanh lên mép có lúc không làm nó hiện, còn Dock đã hiện mà chuột rời đi không vào Dock thì nó kẹt lại; khi ẩn nó biến mất thay vì trượt đi. Giờ chạm mép (kể cả lướt qua) là hiện, rời đi là trượt ẩn.
 - **Danh sách bảng của database MySQL, PostgreSQL cuộn được**: database có nhiều bảng hơn cửa sổ hiện được thì các bảng cuối bị cắt mất, không cách nào tới được.
 - **Không còn dải màu cam trên thanh menu**: phần bên phải thanh menu (chỉ số, thông báo, đồng hồ) hiện thành một dải cam bo tròn do lỗi CSS của chấm đồng bộ.
