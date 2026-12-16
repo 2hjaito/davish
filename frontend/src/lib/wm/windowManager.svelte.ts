@@ -9,6 +9,12 @@ export interface WindowState {
   title: string
   /** Normal (unsnapped, unmaximized) geometry. */
   rect: Rect
+  /**
+   * The size it was saved with, if the screen was too small to open it that
+   * way — a cold start measures the window a moment later. refit() grows it
+   * back when there is room; moving or resizing it drops this.
+   */
+  wanted?: Rect
   z: number
   minimized: boolean
   /** 'top' means maximized. */
@@ -120,6 +126,8 @@ export class WindowManager {
       if (!o || this.isOpen(l.appId, serverID)) continue
       const w = this.open(l.appId, serverID, o)
       w.rect = fitRect(l.rect, this.area)
+      if (w.rect.w !== l.rect.w || w.rect.h !== l.rect.h) w.wanted = { ...l.rect }
+      else delete w.wanted
       w.snap = l.snap
       w.minimized = l.minimized
       n++
@@ -133,6 +141,23 @@ export class WindowManager {
     // Clamped without storing it: a smaller OS window must not strand a window
     // off screen, and it returns to its place once there is room again.
     return w.snap ? zoneRect(w.snap, this.area) : clampRect(w.rect, this.area, this.screen)
+  }
+
+  /**
+   * Gives back the size a window was saved with, for those that had to open
+   * smaller: the desktop starts with a guess at its own size and is measured a
+   * moment later, and without this a window saved at 1110×912 comes back at
+   * 1110×664 on every cold start, until it is dragged again. A window the user
+   * has moved or resized in the meantime is not touched.
+   */
+  refit() {
+    for (const w of this.windows) {
+      const wanted = w.wanted
+      if (!wanted) continue
+      const fit = fitRect(wanted, this.area)
+      if (fit.w > w.rect.w || fit.h > w.rect.h) w.rect = fit
+      if (fit.w === wanted.w && fit.h === wanted.h) w.wanted = undefined
+    }
   }
 
   visible(serverID: string): WindowState[] {
@@ -174,7 +199,8 @@ export class WindowManager {
    */
   open(appId: string, serverID: string, opts: OpenOptions): WindowState {
     const saved = this.#saved[`${serverID}/${appId}`] ?? this.#saved[appId]
-    let rect = fitRect(saved?.rect ?? this.#defaultRect(opts), this.area)
+    const wanted = saved ? { ...saved.rect } : undefined
+    let rect = fitRect(wanted ?? this.#defaultRect(opts), this.area)
     const taken = (r: Rect) =>
       this.visible(serverID).some((w) => w.rect.x === r.x && w.rect.y === r.y)
     for (let i = 0; i < 10 && taken(rect); i++) {
@@ -191,6 +217,9 @@ export class WindowManager {
       snap: saved?.snap ?? null,
       animating: false,
     }
+    // Opened smaller than it was left, because the screen is smaller right now:
+    // it keeps the size it wanted for when there is room again.
+    if (wanted && (wanted.w !== rect.w || wanted.h !== rect.h)) win.wanted = wanted
     this.windows.push(win)
     this.#saveLayout(serverID)
     return win
@@ -280,6 +309,7 @@ export class WindowManager {
   commit(id: string) {
     const w = this.#get(id)
     if (!w) return
+    delete w.wanted
     w.rect = clampRect(w.rect, this.area, this.screen)
     this.#remember(w)
   }

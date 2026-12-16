@@ -88,6 +88,10 @@
       w: Math.max(320, full.w - (pos === 'left' || pos === 'right' ? side : 0)),
       h: Math.max(200, full.h - (pos === 'bottom' ? side : top)),
     }
+    // Windows opened before this measurement — a cold start measures a moment
+    // after the first window opens — take their saved size back here. untrack:
+    // refit reads and writes window state, and this effect owns only the area.
+    untrack(() => wm.refit())
   })
 
   function launch(app: AppDef): boolean {

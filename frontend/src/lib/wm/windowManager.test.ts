@@ -100,6 +100,33 @@ describe('WindowManager', () => {
     expect(wm.open('files', 's1', opts).rect).toEqual({ x: 380, y: 30, w: 900, h: 670 })
   })
 
+  it('gives a clamped window its saved size back once the screen is measured', () => {
+    // A cold start: the saved 1110×912 opens on a desktop that still thinks it
+    // is 1280×664, and it must not stay 664 high for the rest of the session.
+    wm = new WindowManager({ servers: { rect: { x: 23, y: 34, w: 1110, h: 912 }, snap: null } })
+    wm.area = { x: 0, y: 30, w: 1280, h: 664 }
+    wm.screen = { x: 0, y: 30, w: 1280, h: 664 }
+    const w = wm.open('servers', 's1', opts)
+    expect(w.rect).toEqual({ x: 23, y: 30, w: 1110, h: 664 })
+
+    wm.area = { x: 0, y: 30, w: 1920, h: 943 }
+    wm.screen = { x: 0, y: 30, w: 1920, h: 943 }
+    wm.refit()
+    expect(w.rect).toEqual({ x: 23, y: 34, w: 1110, h: 912 })
+    expect(w.wanted).toBeUndefined()
+  })
+
+  it('leaves a window alone once the user has resized it', () => {
+    wm = new WindowManager({ files: { rect: { x: 23, y: 34, w: 1110, h: 912 }, snap: null } })
+    wm.area = { x: 0, y: 30, w: 1280, h: 664 }
+    const w = wm.open('files', 's1', opts)
+    wm.setRect(w.id, { ...w.rect, w: 800, h: 500 })
+    wm.commit(w.id)
+    wm.area = { x: 0, y: 30, w: 1920, h: 943 }
+    wm.refit()
+    expect(w.rect).toEqual({ x: 23, y: 30, w: 800, h: 500 })
+  })
+
   it('reopens maximized or snapped as it was left', () => {
     const a = wm.open('terminal', 's1', opts)
     wm.toggleMaximize(a.id)
