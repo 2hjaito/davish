@@ -2249,6 +2249,7 @@ const pt = {
     none: 'Nenhum app corresponde.',
     pin: (app: string) => `Fixar ${app} no Dock`,
     unpin: (app: string) => `Remover ${app} do Dock`,
+    unpinHere: (app: string, server: string) => `Remover ${app} do Dock em ${server}`,
     unavailable: (os: string) => `Ainda não disponível em servidores ${os}`,
     unavailableSFTP: 'Somente SFTP: este app precisa de um shell',
     hint: '←→↑↓ selecionar · Enter abrir · Esc fechar',
@@ -2264,7 +2265,8 @@ const pt = {
       system: 'Sistema',
     },
     resetDock: 'Restaurar o Dock padrão',
-    resetConfirm: 'Clique de novo para restaurar',
+    resetAll: 'Em todos os servidores',
+    resetOn: (server: string) => `Só em ${server}`,
   },
   deploys: {
     doneTitle: (repo: string, server: string) => `Deploy de ${repo} concluído em ${server}`,

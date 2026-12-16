@@ -2208,6 +2208,7 @@ const ar = {
     none: 'لا توجد تطبيقات مطابقة.',
     pin: (app: string) => `تثبيت ${app} في شريط التطبيقات`,
     unpin: (app: string) => `إزالة ${app} من شريط التطبيقات`,
+    unpinHere: (app: string, server: string) => `إزالة ${app} من شريط التطبيقات على ${server}`,
     unavailable: (os: string) => `عدد الخوادم التي لا يتوفر التطبيق عليها بعد: ${os}`,
     unavailableSFTP: 'SFTP فقط: هذا التطبيق يحتاج صدفة',
     hint: '←→↑↓ للتحديد · Enter للفتح · Esc للإغلاق',
@@ -2223,7 +2224,8 @@ const ar = {
       system: 'النظام',
     },
     resetDock: 'استعادة شريط التطبيقات الافتراضي',
-    resetConfirm: 'انقر مرة أخرى للاستعادة',
+    resetAll: 'على جميع الخوادم',
+    resetOn: (server: string) => `على ${server} فقط`,
   },
   deploys: {
     doneTitle: (repo: string, server: string) => `تم نشر ${repo} على ${server}`,

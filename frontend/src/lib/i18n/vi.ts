@@ -2192,6 +2192,7 @@ const vi = {
     none: 'Không có app nào khớp.',
     pin: (app: string) => `Ghim ${app} vào Dock`,
     unpin: (app: string) => `Bỏ ${app} khỏi Dock`,
+    unpinHere: (app: string, server: string) => `Bỏ ${app} khỏi Dock ở ${server}`,
     unavailable: (os: string) => `Chưa hỗ trợ cho server ${os}`,
     unavailableSFTP: 'Chỉ SFTP: app này cần shell',
     hint: '←→↑↓ chọn · Enter mở · Esc đóng',
@@ -2207,7 +2208,8 @@ const vi = {
       system: 'Hệ thống',
     },
     resetDock: 'Khôi phục Dock mặc định',
-    resetConfirm: 'Bấm lần nữa để khôi phục',
+    resetAll: 'Ở mọi server',
+    resetOn: (server: string) => `Chỉ ở ${server}`,
   },
   deploys: {
     doneTitle: (repo: string, server: string) => `Đã deploy ${repo} trên ${server}`,

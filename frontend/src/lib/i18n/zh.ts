@@ -2125,6 +2125,7 @@ const zh = {
     none: '没有匹配的应用。',
     pin: (app: string) => `把 ${app} 固定到程序坞`,
     unpin: (app: string) => `从程序坞移除 ${app}`,
+    unpinHere: (app: string, server: string) => `从 ${server} 的程序坞移除 ${app}`,
     unavailable: (os: string) => `${os} 服务器暂不支持`,
     unavailableSFTP: '仅 SFTP：此应用需要 shell',
     hint: '←→↑↓ 选择 · 回车 打开 · Esc 关闭',
@@ -2140,7 +2141,8 @@ const zh = {
       system: '系统',
     },
     resetDock: '恢复默认程序坞',
-    resetConfirm: '再点一次以恢复',
+    resetAll: '在所有服务器上',
+    resetOn: (server: string) => `仅在 ${server} 上`,
   },
   deploys: {
     doneTitle: (repo: string, server: string) => `已在 ${server} 上部署 ${repo}`,

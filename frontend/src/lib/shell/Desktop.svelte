@@ -351,6 +351,7 @@
   <Launchpad
     open={ui.launchpad}
     {serverID}
+    {serverName}
     platform={servers.platformOf(serverID)}
     protocol={servers.protocolOf(serverID)}
     onclose={() => (ui.launchpad = false)}

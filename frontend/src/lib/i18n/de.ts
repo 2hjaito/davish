@@ -2269,6 +2269,7 @@ const de = {
     none: 'Keine passenden Apps.',
     pin: (app: string) => `${app} im Dock ablegen`,
     unpin: (app: string) => `${app} aus dem Dock entfernen`,
+    unpinHere: (app: string, server: string) => `${app} auf ${server} aus dem Dock entfernen`,
     unavailable: (os: string) => `Auf ${os}-Servern noch nicht verfügbar`,
     unavailableSFTP: 'Nur SFTP: diese App braucht eine Shell',
     hint: '←→↑↓ auswählen · Enter öffnen · Esc schließen',
@@ -2284,7 +2285,8 @@ const de = {
       system: 'System',
     },
     resetDock: 'Standard-Dock wiederherstellen',
-    resetConfirm: 'Zum Wiederherstellen erneut klicken',
+    resetAll: 'Auf allen Servern',
+    resetOn: (server: string) => `Nur auf ${server}`,
   },
   deploys: {
     doneTitle: (repo: string, server: string) => `${repo} auf ${server} bereitgestellt`,

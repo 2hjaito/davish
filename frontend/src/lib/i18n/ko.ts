@@ -2204,6 +2204,7 @@ const ko = {
     none: '일치하는 앱이 없습니다.',
     pin: (app: string) => `${app} 앱을 Dock에 고정`,
     unpin: (app: string) => `${app} 앱을 Dock에서 제거`,
+    unpinHere: (app: string, server: string) => `${app} 앱을 ${server}의 Dock에서 제거`,
     unavailable: (os: string) => `${os} 서버에서는 아직 사용할 수 없습니다`,
     unavailableSFTP: 'SFTP만: 이 앱은 셸이 필요합니다',
     hint: '←→↑↓ 선택 · Enter 열기 · Esc 닫기',
@@ -2219,7 +2220,8 @@ const ko = {
       system: '시스템',
     },
     resetDock: '기본 Dock 복원',
-    resetConfirm: '한 번 더 클릭하면 복원',
+    resetAll: '모든 서버에서',
+    resetOn: (server: string) => `${server}에서만`,
   },
   deploys: {
     doneTitle: (repo: string, server: string) => `${server}에 ${repo} 배포 완료`,
