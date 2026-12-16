@@ -30,7 +30,11 @@
   }
   // Only a connected server is watched, so a reconnect starts a fresh
   // collector and the server's numbers disappear while it is unreachable.
-  const serverId = $derived(servers.active?.state === 'connected' ? servers.active.id : '')
+  const serverId = $derived(
+    servers.active?.state === 'connected' && servers.active.protocol !== 'sftp'
+      ? servers.active.id
+      : '',
+  )
   // Until then the bar shows the computer Davish runs on, said so beside
   // the numbers (ADR 0037).
   const local = $derived(!serverId)

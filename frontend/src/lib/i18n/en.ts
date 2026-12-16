@@ -1849,6 +1849,7 @@ const en = {
       connect: 'Connect',
       switch: 'Switch to it',
       here: 'This server',
+      sftpOnly: 'SFTP',
       hint: 'Readings are collected only while this window is open. Alerts come from the notifications.',
     },
     map: {
@@ -2043,6 +2044,11 @@ const en = {
     addTitle: 'Add a server over SSH',
     editTitle: 'Edit server',
     duplicateTitle: 'Duplicate a server',
+    protocol: 'Connection',
+    protocolSSH: 'SSH',
+    protocolSSHHint: 'Terminal, services, Docker and the other apps.',
+    protocolSFTP: 'SFTP only',
+    protocolSFTPHint: 'Files only, with no shell. For accounts that allow only SFTP.',
     name: 'Display name',
     namePlaceholder: 'e.g. my-vps',
     host: 'Host',
@@ -2183,6 +2189,7 @@ const en = {
     pin: (app: string) => `Pin ${app} to the Dock`,
     unpin: (app: string) => `Remove ${app} from the Dock`,
     unavailable: (os: string) => `Not available on ${os} servers yet`,
+    unavailableSFTP: 'SFTP only: this app needs a shell',
     hint: '←→↑↓ select · Enter open · Esc close',
     all: 'All',
     recent: 'Recent',
@@ -2422,6 +2429,7 @@ const en = {
     cancel: 'Cancel',
     deleteTitle: (name: string) => `Delete “${name}”?`,
     deleteFile: 'The file will be deleted from the server for good; there is no trash.',
+    sftpOnlyNeedsShell: 'This server is SFTP only. This needs a shell, so it is not available.',
     deleteDir: 'The empty folder will be deleted from the server for good.',
     deleteNonEmpty:
       'This folder is not empty. All its files and subfolders will be deleted from the server for good; there is no trash.',
@@ -4366,6 +4374,9 @@ const en = {
     CONN_CONTROL_SOCKET: 'Control socket could not be used.',
     SFTP_UNAVAILABLE:
       'The server is connected but did not start SFTP, which Davish uses to read and write files. Turn SFTP on in its SSH server (on a QNAP NAS: Control Panel → Network & File Services → Telnet / SSH → Enable SFTP).',
+    SFTP_ONLY: 'SFTP only: Davish does not run commands on this server.',
+    SFTP_DIR_NONEMPTY:
+      'SFTP only: a folder that still has something in it cannot be deleted. Delete what is inside first.',
     CONN_AGENT_SIGN_TIMEOUT:
       'The SSH agent did not sign the login in time. If it asks you to confirm using the key (Bitwarden shows "Confirm SSH key usage"), find its window, approve it and connect again.',
     CONN_AGENT_SIGN_FAILED:

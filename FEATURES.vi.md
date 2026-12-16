@@ -4,6 +4,12 @@
 
 Mọi app trong Davish, làm được gì và chạy gì trên server. Ảnh chụp dùng dữ liệu mẫu của bản xem trước trên trình duyệt.
 
+## Chỉ SFTP
+
+Server có thể lưu ở dạng **Chỉ SFTP** thay vì đăng nhập SSH đầy đủ. Davish vẫn kết nối qua SSH, kiểm tra host key và đăng nhập như thường, rồi chỉ mở subsystem SFTP. Nó không mở shell và không chạy lệnh nào trên server đó, đúng với tài khoản hosting dùng `ForceCommand internal-sftp`.
+
+Mở server này là vào Files. Tải lên, tải xuống, đổi tên, xóa file hoặc thư mục trống, Editor và trình xem ảnh đều đi qua SFTP. Thư mục còn nội dung không bị xóa, vì làm vậy phải đi qua các tên có thể bị đổi thành link. Terminal, dịch vụ, Docker và các app khác không được mở (Launchpad hiện chúng mờ), và các thao tác trong Files cần lệnh cũng vậy: tìm cả cây thư mục, nén, và mọi việc dùng sudo. Server lưu từ trước, và server nhập từ PuTTY, Tabby hoặc `~/.ssh/config`, vẫn là SSH đầy đủ.
+
 ## Terminal
 
 xterm.js nhiều tab, copy/paste, vẽ bằng GPU, và prompt powerline tùy chọn được nạp vào bash lúc đăng nhập, không ghi gì lên server.

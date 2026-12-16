@@ -253,7 +253,9 @@
   // eslint-disable-next-line svelte/prefer-svelte-reactivity -- bookkeeping, never rendered
   const watching = new Map<string, () => void>()
   $effect(() => {
-    const ids = new Set(servers.list.filter((x) => x.state === 'connected').map((x) => x.id))
+    const ids = new Set(
+      servers.list.filter((x) => x.state === 'connected' && x.protocol !== 'sftp').map((x) => x.id),
+    )
     for (const [id, off] of watching)
       if (!ids.has(id)) {
         off()
@@ -282,6 +284,7 @@
               title={s.overview.switch}
               onclick={() => servers.select(srv.id)}>{srv.name}</button
             >
+            {#if srv.protocol === 'sftp'}<span class="proto">{s.overview.sftpOnly}</span>{/if}
             {#if srv.tag}<TagChip tag={srv.tag} color={srv.color} />{/if}
             {#if al.count}
               <span class="badge {al.level}" title={al.latest}>
@@ -302,7 +305,7 @@
       <td class="muted" colspan="4">{s.status[srv.state]}</td>
     {/if}
     <td class="acts">
-      {#if srv.state === 'connected'}
+      {#if srv.state === 'connected' && srv.protocol !== 'sftp'}
         <button
           class="icon"
           title={s.map.open}
@@ -349,6 +352,7 @@
         <header>
           <span class="dot" style:background={dotColor[srv.state]}></span>
           <span class="name">{srv.name}</span>
+          {#if srv.protocol === 'sftp'}<span class="proto">{s.overview.sftpOnly}</span>{/if}
           {#if srv.tag}<TagChip tag={srv.tag} color={srv.color} />{/if}
           {#if al.count}
             <span class="badge {al.level}" title={al.latest}>
@@ -399,7 +403,7 @@
     {/if}
 
     <footer>
-      {#if srv.state === 'connected'}
+      {#if srv.state === 'connected' && srv.protocol !== 'sftp'}
         <button class="btn" onclick={() => (mapOf = srv.id)}>
           <Icon name="globe" size={13} />
           {s.map.open}
@@ -830,6 +834,17 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .proto {
+    flex-shrink: 0;
+    padding: 1px 6px;
+    border-radius: 9px;
+    background: var(--fill-soft);
+    color: var(--fg-muted);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.02em;
   }
 
   .badge {

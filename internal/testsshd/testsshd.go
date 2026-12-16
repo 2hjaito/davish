@@ -20,7 +20,11 @@ const (
 	Host  = "127.0.0.1"
 	Port  = 2222
 	PortB = 2223
-	User  = "tester"
+	// PortSFTP is the SFTP-only server (ForceCommand internal-sftp).
+	PortSFTP = 2224
+	User     = "tester"
+	// UserSFTP is the account that may use only the SFTP subsystem.
+	UserSFTP = "sftp"
 	// Sudoer is in the sudo group, and sudo asks it for SudoPassword.
 	Sudoer       = "sudoer"
 	SudoPassword = "davish-sudo-test-only" //nolint:gosec // the test container's throwaway

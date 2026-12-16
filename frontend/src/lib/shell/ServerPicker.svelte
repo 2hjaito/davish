@@ -123,6 +123,7 @@
         <!-- The tag sits by the name so the line below keeps its full width. -->
         <span class="line">
           <span class="name">{s.name}</span>
+          {#if s.protocol === 'sftp'}<span class="proto">{t.servers.overview.sftpOnly}</span>{/if}
           {#if s.tag}<TagChip tag={s.tag} color={s.color} />{/if}
         </span>
         <span class="sub">{s.user}@{s.host}</span>
@@ -463,6 +464,16 @@
     align-items: center;
     gap: 6px;
     min-width: 0;
+  }
+
+  .proto {
+    flex-shrink: 0;
+    padding: 0 5px;
+    border-radius: 8px;
+    background: color-mix(in srgb, currentColor 14%, transparent);
+    font-size: 10px;
+    font-weight: 650;
+    letter-spacing: 0.03em;
   }
 
   .sub {

@@ -22,4 +22,14 @@ describe('takeUnchecked', () => {
     expect(checked.size).toBe(0)
     expect(takeUnchecked(list, checked, false)).toEqual(['a'])
   })
+
+  it('does not check an SFTP-only server, which runs no commands', () => {
+    const checked = new Set<string>()
+    const list = [
+      srv('a', 'connected'),
+      { id: 'b', state: 'connected' as const, protocol: 'sftp' as const },
+    ]
+    expect(takeUnchecked(list, checked, false)).toEqual(['a'])
+    expect(checked.has('b')).toBe(false)
+  })
 })

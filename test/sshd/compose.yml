@@ -35,3 +35,14 @@ services:
   # No published port: the only way in is a jump through sshd.
   sshd-inner:
     <<: *sshd
+  # ForceCommand internal-sftp. Not the full image: it only has to refuse a shell.
+  sshd-sftp:
+    build:
+      context: .
+      dockerfile: sftp-only/Dockerfile
+    ports:
+      - "127.0.0.1:2224:22"
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/22"]
+      interval: 2s
+      retries: 15

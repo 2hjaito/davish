@@ -126,6 +126,7 @@ func TestValidate(t *testing.T) {
 		{"user with a space", func(s *Server) { s.User = `DOMAIN\j doe` }},
 		{"user with a quote", func(s *Server) { s.User = `j'doe` }},
 		{"unknown auth", func(s *Server) { s.Auth = "magic" }},
+		{"unknown connection type", func(s *Server) { s.Protocol = "rdp" }},
 		{"key without path", func(s *Server) { s.Auth = AuthKey }},
 		{"bad color", func(s *Server) { s.Color = "red" }},
 		{"relative control path", func(s *Server) { s.ControlPath = "mux.sock" }},
@@ -624,5 +625,61 @@ func TestDeleteWithoutAKeychainIsNoError(t *testing.T) {
 	}
 	if got, _ := s.Servers(ctx); len(got) != 0 {
 		t.Fatalf("servers left: %+v", got)
+	}
+}
+
+// A server saved before connection types existed has no protocol field, and
+// that is a full SSH login. Choosing SSH stores nothing either, so a re-save
+// does not rewrite the file just to add the default. SFTP-only is the only
+// value that is written.
+func TestProtocolDefaultsToSSHAndSFTPOnlyIsStored(t *testing.T) {
+	ctx := context.Background()
+	s, _, dir := newTestStore(t)
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	raw := []byte("{\n  \"version\": 1,\n  \"servers\": [\n    {\"id\": \"0123456789abcdef\", \"name\": \"old\", \"host\": \"h.example\", \"port\": 22, \"user\": \"me\", \"auth\": \"agent\"}\n  ]\n}\n")
+	if err := os.WriteFile(filepath.Join(dir, "servers.json"), raw, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	old, err := s.Server(ctx, "0123456789abcdef")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if old.SFTPOnly() || old.Protocol != "" {
+		t.Fatalf("old server protocol = %q", old.Protocol)
+	}
+
+	sshSrv := vps()
+	sshSrv.Protocol = ProtocolSSH
+	saved, err := s.Save(ctx, sshSrv)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if saved.Protocol != "" || saved.SFTPOnly() {
+		t.Fatalf("ssh protocol stored as %q", saved.Protocol)
+	}
+	onDisk, err := os.ReadFile(filepath.Join(dir, "servers.json")) //nolint:gosec // path is under t.TempDir()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(onDisk), `"protocol"`) && strings.Contains(string(onDisk), saved.ID) {
+		// The old server has no protocol. The new one must not grow one either.
+		t.Fatalf("default SSH was written into servers.json:\n%s", onDisk)
+	}
+
+	sftpSrv := vps()
+	sftpSrv.Name = "hosting"
+	sftpSrv.Protocol = "SFTP"
+	saved, err = s.Save(ctx, sftpSrv)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !saved.SFTPOnly() || saved.Protocol != ProtocolSFTP {
+		t.Fatalf("sftp protocol = %q", saved.Protocol)
+	}
+	again, err := s.Server(ctx, saved.ID)
+	if err != nil || !again.SFTPOnly() {
+		t.Fatalf("reloaded = %+v, %v", again, err)
 	}
 }

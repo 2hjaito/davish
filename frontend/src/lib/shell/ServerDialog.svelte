@@ -65,6 +65,7 @@
       jumpID: '',
       proxyCommand: '',
       controlPath: '',
+      protocol: 'ssh',
       password: '',
       passphrase: '',
     }
@@ -85,6 +86,7 @@
           jumpID: s.jumpID ?? '',
           proxyCommand: s.proxyCommand ?? '',
           controlPath: s.controlPath ?? '',
+          protocol: s.protocol === 'sftp' ? 'sftp' : 'ssh',
           password: '',
           passphrase: '',
         }
@@ -108,6 +110,8 @@
   // Only servers that do not already jump through this one, so no loop.
   const jumpTargets = $derived(
     servers.list.filter((s) => {
+      // An SFTP-only account cannot forward a connection.
+      if (s.protocol === 'sftp') return false
       if (!editing) return true
       for (let cur: string | undefined = s.id, n = 0; cur && n < 10; n++) {
         if (cur === editing.id) return false
@@ -160,6 +164,10 @@
     try {
       // A new or changed proxy command is saved unconfirmed: the user
       // confirms it before it first runs (ADR 0031).
+      // Read before the dialog closes: `editing` follows the dialog, and
+      // closing it clears that.
+      const wasEditing = editing
+      const wasSFTP = editing?.protocol === 'sftp'
       const saved = await servers.save($state.snapshot(draft))
       if (keepAsLogin && loginName.trim()) {
         const { saveCredential } = await import('../api/credentials')
@@ -174,8 +182,13 @@
         )
       }
       ui.closeServerDialog()
-      // Reconnect so edited credentials take effect at once.
-      if (editing) await servers.reconnect(saved.id)
+      // Reconnect so edited credentials take effect at once. A change of
+      // connection type drops the old session first: a shell that was
+      // already open must not keep running on a server that is now SFTP-only.
+      if (wasEditing) {
+        if (wasSFTP !== (saved.protocol === 'sftp')) await servers.disconnect(saved.id)
+        await servers.reconnect(saved.id)
+      }
       servers.select(saved.id)
     } catch (err) {
       error = toUserError(err).message
@@ -219,6 +232,27 @@
         bind:value={draft.name}
       />
     </label>
+
+    <div class="field">
+      <span>{t.serverDialog.protocol}</span>
+      <div class="segmented" role="radiogroup" aria-label={t.serverDialog.protocol}>
+        <button
+          type="button"
+          role="radio"
+          aria-checked={draft.protocol !== 'sftp'}
+          onclick={() => (draft.protocol = 'ssh')}>{t.serverDialog.protocolSSH}</button
+        >
+        <button
+          type="button"
+          role="radio"
+          aria-checked={draft.protocol === 'sftp'}
+          onclick={() => (draft.protocol = 'sftp')}>{t.serverDialog.protocolSFTP}</button
+        >
+      </div>
+    </div>
+    <p class="hint">
+      {draft.protocol === 'sftp' ? t.serverDialog.protocolSFTPHint : t.serverDialog.protocolSSHHint}
+    </p>
 
     <div class="row">
       <label class="field grow">

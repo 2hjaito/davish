@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
-import { blankMenu, folderMenu, menuFor, petalsFor, renameProblem, stemLength } from './actions'
+import {
+  blankMenu,
+  folderMenu,
+  menuFor,
+  needsShell,
+  petalsFor,
+  renameProblem,
+  stemLength,
+} from './actions'
 
 describe('menuFor', () => {
   it('offers the desktop, and ends with what cannot be undone', () => {
@@ -49,6 +57,25 @@ describe('folderMenu', () => {
       for (const id of ['delete', 'rename', 'compress'] as const) {
         expect(folderMenu(same)).not.toContain(id)
       }
+    }
+  })
+})
+
+describe('needsShell', () => {
+  it('marks the actions that have no SFTP equivalent', () => {
+    for (const id of ['terminal', 'compress', 'sudoOpen', 'database'] as const) {
+      expect(needsShell(id), id).toBe(true)
+    }
+    for (const id of [
+      'open',
+      'rename',
+      'delete',
+      'download',
+      'copyPath',
+      'editor',
+      'desktop',
+    ] as const) {
+      expect(needsShell(id), id).toBe(false)
     }
   })
 })

@@ -6,12 +6,14 @@ import type { Server } from '../stores/servers.svelte'
  * those calls then, so they wait for the unlock.
  */
 export function takeUnchecked(
-  list: readonly Pick<Server, 'id' | 'state'>[],
+  list: readonly Pick<Server, 'id' | 'state' | 'protocol'>[],
   checked: Set<string>,
   locked: boolean,
 ): string[] {
   if (locked) return []
-  const due = list.filter((s) => s.state === 'connected' && !checked.has(s.id)).map((s) => s.id)
+  const due = list
+    .filter((s) => s.state === 'connected' && s.protocol !== 'sftp' && !checked.has(s.id))
+    .map((s) => s.id)
   for (const id of due) checked.add(id)
   return due
 }

@@ -70,7 +70,16 @@
       if (target.kind !== item.kind) shortcuts.setKind(id, item.path, target.kind)
       if (target.kind === 'folder') openFilesAt(id, item.path)
       else if (target.kind === 'file') openFileInEditor(id, item.path)
-      else if (needsConfirm(item, target)) dialog = { item, target, serverID: id }
+      else if (servers.sftpOnly(id)) {
+        notifications.add({
+          id: `shortcut-sftp-${item.path}`,
+          level: 'info',
+          title: s.openFailed,
+          body: t.errors.SFTP_ONLY,
+          serverID: id,
+          at: Date.now(),
+        })
+      } else if (needsConfirm(item, target)) dialog = { item, target, serverID: id }
       else await run(item, target, id)
     } catch (e) {
       if (toUserError(e).code === 'NOT_FOUND') missing = item

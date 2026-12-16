@@ -149,6 +149,7 @@
   } | null>(null)
 
   const server = $derived(servers.list.find((s) => s.id === win.serverID))
+  const sftpOnly = $derived(server?.protocol === 'sftp')
   const connected = $derived(!hasRuntime || server?.state === 'connected')
   /** What the folder holds, less the hidden names when Settings says so. */
   const visible = $derived(visibleEntries(listing, settings.filesShowHidden))
@@ -316,7 +317,7 @@
           'SUDO_PASSWORD_REQUIRED',
           'SUDO_PASSWORD_WRONG',
         ].includes(ue.code)
-        denied = refused ? path : null
+        denied = refused && !sftpOnly ? path : null
       }
       return false
     } finally {
@@ -713,12 +714,15 @@
     'files.rename': onEntry('rename'),
     'files.delete': onEntry('delete'),
     'files.copyPath': onEntry('copyPath'),
-    'files.compress': onEntry('compress'),
+    'files.compress': {
+      run: () => actions?.act('compress', selectedEntry()),
+      when: () => connected && !sftpOnly && selectedEntry() !== null,
+    },
     'files.addToDesktop': onEntry('desktop'),
     // Works with nothing selected: it opens in the folder on screen.
     'files.openTerminal': {
       run: () => actions?.act('terminal', selectedEntry()),
-      when: () => connected,
+      when: () => connected && !sftpOnly,
     },
   })
 </script>
@@ -847,9 +851,14 @@
     {#if connected && cwd !== null && (query.trim() !== '' || found)}
       <div class="scopes" role="group" aria-label={t.files.searchScope}>
         {#each SCOPES as s (s)}
-          <button class="scope" class:active={scope === s} onclick={() => setScope(s)}
-            >{t.files.scopes[s]}</button
-          >
+          <span title={sftpOnly && s !== 'here' ? t.files.sftpOnlyNeedsShell : undefined}>
+            <button
+              class="scope"
+              class:active={scope === s}
+              disabled={sftpOnly && s !== 'here'}
+              onclick={() => setScope(s)}>{t.files.scopes[s]}</button
+            >
+          </span>
         {/each}
         <button
           class="scope case"
@@ -973,6 +982,7 @@
   ondownload={() => void download()}
   bind:this={actions}
   serverID={win.serverID}
+  shell={!sftpOnly}
   {cwd}
   bounds={() => root?.getBoundingClientRect()}
   onchanged={(path) => void changed(path)}
@@ -1200,6 +1210,16 @@
 
   .scope:hover {
     background: var(--fill-soft);
+  }
+
+  /* The span keeps the tooltip; a disabled button would swallow the hover. */
+  .scopes span {
+    display: inline-flex;
+  }
+
+  .scope:disabled {
+    pointer-events: none;
+    opacity: 0.45;
   }
 
   .scope.active {

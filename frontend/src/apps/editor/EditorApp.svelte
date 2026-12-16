@@ -407,7 +407,7 @@
         <div class="failed">
           <Empty icon="warning" title={tab.error ?? ''} />
           <button class="btn" onclick={() => void load(tab.id)}>{t.editor.retry}</button>
-          {#if tab.denied}
+          {#if tab.denied && !servers.sftpOnly(win.serverID)}
             <button class="btn" onclick={() => void askRootRead(tab.id)}
               >{t.files.openWithSudo}</button
             >
@@ -418,10 +418,12 @@
           <div class="readonly" role="note">
             <Icon name="lock" size={14} strokeWidth={2.2} />
             <span>{t.editor.readOnlyBody}</span>
-            <button class="btn" onclick={() => (tab.asRoot = true)}>{t.editor.editAsRoot}</button>
-            <button class="btn" title={t.editor.sudoHint} onclick={() => editWithSudo(tab)}
-              >{t.editor.sudo}</button
-            >
+            {#if !servers.sftpOnly(win.serverID)}
+              <button class="btn" onclick={() => (tab.asRoot = true)}>{t.editor.editAsRoot}</button>
+              <button class="btn" title={t.editor.sudoHint} onclick={() => editWithSudo(tab)}
+                >{t.editor.sudo}</button
+              >
+            {/if}
           </div>
         {:else if tab.asRoot}
           <div class="readonly" role="note">

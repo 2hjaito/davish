@@ -1787,6 +1787,7 @@ const zh = {
       connect: '连接',
       switch: '切换过去',
       here: '当前服务器',
+      sftpOnly: 'SFTP',
       hint: '只有这个窗口打开时才会采集数据。告警来自通知。',
     },
     map: {
@@ -1972,6 +1973,11 @@ const zh = {
     addTitle: '通过 SSH 添加服务器',
     editTitle: '编辑服务器',
     duplicateTitle: '复制服务器',
+    protocol: '连接方式',
+    protocolSSH: 'SSH',
+    protocolSSHHint: '终端、服务、Docker 和其他应用。',
+    protocolSFTP: '仅 SFTP',
+    protocolSFTPHint: '只有文件，不打开 shell。适合只允许 SFTP 的账户。',
     name: '显示名称',
     namePlaceholder: '例如 my-vps',
     host: '主机',
@@ -2106,6 +2112,7 @@ const zh = {
     pin: (app: string) => `把 ${app} 固定到程序坞`,
     unpin: (app: string) => `从程序坞移除 ${app}`,
     unavailable: (os: string) => `${os} 服务器暂不支持`,
+    unavailableSFTP: '仅 SFTP：此应用需要 shell',
     hint: '←→↑↓ 选择 · 回车 打开 · Esc 关闭',
     all: '全部',
     recent: '最近使用',
@@ -2335,6 +2342,7 @@ const zh = {
     cancel: '取消',
     deleteTitle: (name: string) => `删除“${name}”？`,
     deleteFile: '文件将从服务器上永久删除，没有回收站。',
+    sftpOnlyNeedsShell: '这台服务器仅支持 SFTP。此操作需要 shell，因此不可用。',
     deleteDir: '这个空文件夹将从服务器上永久删除。',
     deleteNonEmpty:
       '这个文件夹不是空的。其中所有文件和子文件夹都将从服务器上永久删除，没有回收站。',
@@ -4201,6 +4209,8 @@ const zh = {
     CONN_CONTROL_SOCKET: '无法使用 control socket。',
     SFTP_UNAVAILABLE:
       '服务器已连接，但没有启动 SFTP，而 Davish 需要它来读写文件。请在服务器的 SSH 设置中开启 SFTP（QNAP NAS：Control Panel → Network & File Services → Telnet / SSH → Enable SFTP）。',
+    SFTP_ONLY: '仅 SFTP：Davish 不会在这台服务器上运行命令。',
+    SFTP_DIR_NONEMPTY: '仅 SFTP：不能删除非空文件夹。请先删除里面的文件。',
     CONN_AGENT_SIGN_TIMEOUT:
       'SSH 代理未能及时为登录签名。如果它请你确认使用密钥（Bitwarden 会显示“Confirm SSH key usage”），请找到它的窗口，批准后再重新连接。',
     CONN_AGENT_SIGN_FAILED:

@@ -1901,6 +1901,7 @@ const fr = {
       connect: 'Se connecter',
       switch: 'Basculer dessus',
       here: 'Ce serveur',
+      sftpOnly: 'SFTP',
       hint: 'Les mesures ne sont collectées que tant que cette fenêtre est ouverte. Les alertes proviennent des notifications.',
     },
     map: {
@@ -2105,6 +2106,11 @@ const fr = {
     addTitle: 'Ajouter un serveur via SSH',
     editTitle: 'Modifier le serveur',
     duplicateTitle: 'Dupliquer un serveur',
+    protocol: 'Connexion',
+    protocolSSH: 'SSH',
+    protocolSSHHint: 'Terminal, services, Docker et les autres apps.',
+    protocolSFTP: 'SFTP seul',
+    protocolSFTPHint: 'Fichiers seulement, sans shell. Pour les comptes qui n’autorisent que SFTP.',
     name: 'Nom affiché',
     namePlaceholder: 'p. ex. mon-vps',
     host: 'Hôte',
@@ -2249,6 +2255,7 @@ const fr = {
     pin: (app: string) => `Épingler ${app} au Dock`,
     unpin: (app: string) => `Retirer ${app} du Dock`,
     unavailable: (os: string) => `Pas encore disponible sur les serveurs ${os}`,
+    unavailableSFTP: 'SFTP seul : cette app a besoin d’un shell',
     hint: '←→↑↓ sélectionner · Entrée ouvrir · Échap fermer',
     all: 'Toutes',
     recent: 'Récentes',
@@ -2493,6 +2500,8 @@ const fr = {
     deleteTitle: (name: string) => `Supprimer « ${name} »\u00a0?`,
     deleteFile:
       'Le fichier sera supprimé définitivement du serveur\u00a0; il n’y a pas de corbeille.',
+    sftpOnlyNeedsShell:
+      'Ce serveur est en SFTP seul. Cela demande un shell, donc ce n’est pas disponible.',
     deleteDir: 'Le dossier vide sera supprimé définitivement du serveur.',
     deleteNonEmpty:
       'Ce dossier n’est pas vide. Tous ses fichiers et sous-dossiers seront supprimés définitivement du serveur\u00a0; il n’y a pas de corbeille.',
@@ -4504,6 +4513,9 @@ const fr = {
     CONN_CONTROL_SOCKET: 'Le socket de contrôle n’a pas pu être utilisé.',
     SFTP_UNAVAILABLE:
       'Le serveur est connecté mais n’a pas démarré SFTP, dont Davish se sert pour lire et écrire les fichiers. Activez SFTP dans son serveur SSH (sur un NAS QNAP : Control Panel → Network & File Services → Telnet / SSH → Enable SFTP).',
+    SFTP_ONLY: 'SFTP seul : Davish n’exécute aucune commande sur ce serveur.',
+    SFTP_DIR_NONEMPTY:
+      'SFTP seul : un dossier qui n’est pas vide ne peut pas être supprimé. Supprimez d’abord son contenu.',
     CONN_AGENT_SIGN_TIMEOUT:
       'L’agent SSH n’a pas signé la connexion à temps. S’il vous demande de confirmer l’utilisation de la clé (Bitwarden affiche "Confirm SSH key usage"), trouvez sa fenêtre, approuvez puis reconnectez-vous.',
     CONN_AGENT_SIGN_FAILED:

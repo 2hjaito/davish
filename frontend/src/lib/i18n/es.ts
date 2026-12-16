@@ -1885,6 +1885,7 @@ const es = {
       connect: 'Conectar',
       switch: 'Cambiar a él',
       here: 'Este servidor',
+      sftpOnly: 'SFTP',
       hint: 'Las lecturas solo se recogen mientras esta ventana está abierta. Las alertas llegan por las notificaciones.',
     },
     map: {
@@ -2084,6 +2085,11 @@ const es = {
     addTitle: 'Añadir un servidor por SSH',
     editTitle: 'Editar servidor',
     duplicateTitle: 'Duplicar un servidor',
+    protocol: 'Conexión',
+    protocolSSH: 'SSH',
+    protocolSSHHint: 'Terminal, servicios, Docker y las demás apps.',
+    protocolSFTP: 'Solo SFTP',
+    protocolSFTPHint: 'Solo Archivos, sin shell. Para cuentas que solo permiten SFTP.',
     name: 'Nombre visible',
     namePlaceholder: 'p. ej. mi-vps',
     host: 'Host',
@@ -2225,6 +2231,7 @@ const es = {
     pin: (app: string) => `Fijar ${app} en el Dock`,
     unpin: (app: string) => `Quitar ${app} del Dock`,
     unavailable: (os: string) => `Aún no disponible en servidores ${os}`,
+    unavailableSFTP: 'Solo SFTP: esta app necesita un shell',
     hint: '←→↑↓ elegir · Intro abrir · Esc cerrar',
     all: 'Todas',
     recent: 'Recientes',
@@ -2469,6 +2476,8 @@ const es = {
     cancel: 'Cancelar',
     deleteTitle: (name: string) => `¿Eliminar «${name}»?`,
     deleteFile: 'El archivo se borrará del servidor para siempre; no hay papelera.',
+    sftpOnlyNeedsShell:
+      'Este servidor es solo SFTP. Esto necesita un shell, así que no está disponible.',
     deleteDir: 'La carpeta vacía se borrará del servidor para siempre.',
     deleteNonEmpty:
       'Esta carpeta no está vacía. Todos sus archivos y subcarpetas se borrarán del servidor para siempre; no hay papelera.',
@@ -4464,6 +4473,9 @@ const es = {
     CONN_CONTROL_SOCKET: 'No se pudo usar el control socket.',
     SFTP_UNAVAILABLE:
       'El servidor está conectado pero no inició SFTP, que Davish usa para leer y escribir archivos. Activa SFTP en su servidor SSH (en un NAS QNAP: Control Panel → Network & File Services → Telnet / SSH → Enable SFTP).',
+    SFTP_ONLY: 'Solo SFTP: Davish no ejecuta comandos en este servidor.',
+    SFTP_DIR_NONEMPTY:
+      'Solo SFTP: no se puede borrar una carpeta que no está vacía. Borra primero lo que hay dentro.',
     CONN_AGENT_SIGN_TIMEOUT:
       'El agente SSH no firmó el inicio de sesión a tiempo. Si te pide confirmar el uso de la clave (Bitwarden muestra "Confirm SSH key usage"), busca su ventana, apruébalo y vuelve a conectar.',
     CONN_AGENT_SIGN_FAILED:

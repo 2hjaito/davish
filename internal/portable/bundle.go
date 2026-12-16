@@ -56,8 +56,11 @@ type Record struct {
 	Group        string           `json:"group,omitempty"`
 	JumpID       string           `json:"jumpID,omitempty"`
 	ProxyCommand string           `json:"proxyCommand,omitempty"`
-	UpdatedAt    string           `json:"updatedAt,omitempty"`
-	Version      int              `json:"version,omitempty"`
+	// Protocol is "" or "ssh" for a full login, "sftp" for SFTP only.
+	// Empty is what a server saved before the field existed carries.
+	Protocol  store.Protocol `json:"protocol,omitempty"`
+	UpdatedAt string         `json:"updatedAt,omitempty"`
+	Version   int            `json:"version,omitempty"`
 	// Deleted marks a tombstone. Export never writes one; sync will.
 	Deleted bool `json:"deleted,omitempty"`
 }
@@ -116,6 +119,7 @@ func RecordOf(s store.Server) Record {
 		ID: s.ID, Name: s.Name, Host: s.Host, Port: s.Port, User: s.User,
 		Auth: s.Auth, KeyPath: s.KeyPath, Color: s.Color, Tag: s.Tag,
 		Group: s.Group, JumpID: s.JumpID, ProxyCommand: s.ProxyCommand,
+		Protocol:  s.Protocol,
 		UpdatedAt: s.UpdatedAt, Version: s.Version,
 	}
 }

@@ -56,6 +56,18 @@ func (s *Service) PlanRemove(_ context.Context, serverID, p string) (RemovePlan,
 			plan.NonEmpty = len(children) > 0
 		}
 	}
+	if s.sftpOnly(serverID) {
+		// A folder with anything in it is refused. Deleting it would walk
+		// names, and a name can be swapped for a link between the check and
+		// the remove. Files and empty folders are one SFTP call.
+		if plan.NonEmpty {
+			return RemovePlan{}, apperr.New(apperr.SFTPDirNotEmpty, "a folder that is not empty cannot be deleted over SFTP")
+		}
+		// There is no shell to run rm. The line is what the dialog shows
+		// and what Remove checks; it is carried out with SFTP, not exec.
+		plan.Command = sftpRemoveLine(e.Kind, p)
+		return plan, nil
+	}
 	cmd := removeCommand(e.Kind, plan.NonEmpty, p)
 	plan.Command = cmd.String()
 	plan.Sudo = shellx.Cmd("sudo", cmd.Args()...).String()
@@ -85,6 +97,9 @@ func (s *Service) Remove(ctx context.Context, serverID, p, command string) error
 		return apperr.New(apperr.FSStale, "path changed since the delete was confirmed")
 	}
 	s.log.Info("remove", "server", serverID, "app", "files", "op", "remove")
+	if s.sftpOnly(serverID) {
+		return s.removeOverSFTP(serverID, plan)
+	}
 	err = s.shell(ctx, serverID, command)
 	if codeOf(err) == apperr.FSPermissionDenied && s.root != nil {
 		// The same confirmed command again, as root (ADR 0018).
@@ -119,4 +134,37 @@ func exitError(res audit.Result) error {
 		return apperr.New(apperr.NotFound, "no such file or directory")
 	}
 	return apperr.New(apperr.Internal, "command failed")
+}
+
+// sftpRemoveLine is what the delete dialog shows for an SFTP-only server.
+// It is not a shell command: Remove carries it out with the SFTP subsystem.
+func sftpRemoveLine(kind string, p string) string {
+	q := shellx.Quote(p)
+	if kind != KindDir {
+		return "sftp remove " + q
+	}
+	return "sftp rmdir " + q
+}
+
+// removeOverSFTP deletes plan.Path without a shell. Only a file, a link,
+// or an empty directory: one call, on the name that was opened, so a name
+// swapped for a link cannot be walked into. A link is removed as a name.
+func (s *Service) removeOverSFTP(serverID string, plan RemovePlan) error {
+	sc, err := s.conns.SFTP(serverID)
+	if err != nil {
+		return err
+	}
+	if plan.NonEmpty {
+		return apperr.New(apperr.SFTPDirNotEmpty, "a folder that is not empty cannot be deleted over SFTP")
+	}
+	if plan.Kind != KindDir {
+		if err := sc.Remove(plan.Path); err != nil {
+			return mapErr("remove", err)
+		}
+		return nil
+	}
+	if err := sc.RemoveDirectory(plan.Path); err != nil {
+		return mapErr("remove", err)
+	}
+	return nil
 }
