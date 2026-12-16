@@ -57,7 +57,7 @@
   const MENUBAR_H = parseFloat(
     getComputedStyle(document.documentElement).getPropertyValue('--menubar-h'),
   )
-  const DOCK_BOTTOM = 14
+  const DOCK_BOTTOM = 4
 
   let innerWidth = $state(window.innerWidth)
   let innerHeight = $state(window.innerHeight)

@@ -604,6 +604,45 @@
     padding: calc(12px - var(--dock-gap) / 2) 7px calc(12px - var(--dock-gap) / 2) 9px;
   }
 
+  /*
+   * The gap between the Dock and its edge still counts as the Dock, as on
+   * macOS: a pointer that overshoots the tiles toward the edge keeps the
+   * magnify and does not start the autohide timer.
+   */
+  .dock::before {
+    content: '';
+    position: absolute;
+  }
+
+  .dock[data-pos='bottom']::before {
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: calc(var(--dock-bottom) + 2px);
+  }
+
+  .dock[data-pos='top']::before {
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    /* The 8px under the menu bar, not onto it. */
+    height: 8px;
+  }
+
+  .dock[data-pos='left']::before {
+    top: 0;
+    bottom: 0;
+    right: 100%;
+    width: calc(var(--dock-bottom) + 2px);
+  }
+
+  .dock[data-pos='right']::before {
+    top: 0;
+    bottom: 0;
+    left: 100%;
+    width: calc(var(--dock-bottom) + 2px);
+  }
+
   /* Past its edge, shadow and all. */
   .dock[data-pos='bottom'].hidden {
     translate: 0 calc(100% + var(--dock-bottom) + 12px);
