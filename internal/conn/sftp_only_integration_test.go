@@ -20,10 +20,10 @@ import (
 	"davish/internal/testsshd"
 )
 
-// The Docker server at :2224 is ForceCommand internal-sftp. Files can read
-// it, and Davish's client for commands is refused before a session is asked
-// for. A direct exec against the same server fails too, so the fixture
-// really has no shell.
+// The Docker server at :2224 only runs sftp-server (a forced command in
+// authorized_keys). Files can read it, and Davish's client for commands is
+// refused before a session is asked for. A direct exec against the same
+// server leaves no trace, so the fixture really has no shell.
 func TestSFTPOnlyAgainstInternalSFTP(t *testing.T) {
 	m, id := testsshd.ConnectSFTP(t)
 
@@ -55,18 +55,17 @@ func TestSFTPOnlyAgainstInternalSFTP(t *testing.T) {
 		t.Fatalf("Client = %v, want SFTP_ONLY", err)
 	}
 
-	// The server itself refuses a command. If Davish had run one, this
-	// marker would exist; it must not, and a direct exec must fail.
+	// The server itself never runs a command: the forced command in
+	// authorized_keys starts sftp-server in its place, which sees no SFTP
+	// on stdin and exits 0. So the exec's result says nothing; the marker
+	// file is the check.
 	raw := dialTest(t)
 	sess, err := raw.NewSession()
 	if err != nil {
 		t.Fatal(err)
 	}
-	err = sess.Run("touch /home/sftp/keep/ran")
-	sess.Close() //nolint:errcheck // the command was refused
-	if err == nil {
-		t.Fatal("internal-sftp ran a shell command")
-	}
+	_ = sess.Run("touch /home/sftp/keep/ran")
+	sess.Close() //nolint:errcheck,gosec // sftp-server ran in its place
 	if _, err := sc.Stat("/home/sftp/keep/ran"); err == nil {
 		t.Fatal("a command created a file on the SFTP-only server")
 	}
