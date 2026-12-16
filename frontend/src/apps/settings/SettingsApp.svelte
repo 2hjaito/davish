@@ -1255,6 +1255,12 @@
           {@render toggle(t.settings.abbrev, t.settings.abbrevHint, settings.terminalAbbrev, (on) =>
             settings.set('terminalAbbrev', on),
           )}
+          {@render toggle(
+            t.settings.rightClickActs,
+            t.settings.rightClickActsHint,
+            settings.terminalRightClickActs,
+            (on) => settings.set('terminalRightClickActs', on),
+          )}
           {@render toggle(t.settings.gpu, t.settings.gpuHint, settings.terminalGpu, (on) =>
             settings.set('terminalGpu', on),
           )}

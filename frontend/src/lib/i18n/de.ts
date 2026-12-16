@@ -3122,6 +3122,9 @@ const de = {
     gpu: 'GPU-Beschleunigung',
     gpuHint:
       'Zeichnet mit WebGL, schneller bei großen Ausgaben. Der Terminal-Hintergrund wird deckend statt Milchglas.',
+    rightClickActs: 'Rechtsklick kopiert oder fügt ein',
+    rightClickActsHint:
+      'Ein Rechtsklick kopiert die Auswahl oder fügt ein, wenn nichts ausgewählt ist, statt das Menü zu öffnen. Strg oder Alt öffnet das Menü.',
     termSolid: 'Deckender Hintergrund',
     termSolidHint:
       'Zeichnet das Terminal auf einer deckenden Farbe statt auf Milchglas. Immer aktiv bei GPU-Beschleunigung, Leistung → Deckende Flächen oder einem anderen Farbschema als Davish.',

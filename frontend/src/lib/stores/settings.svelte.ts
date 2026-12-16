@@ -9,6 +9,7 @@ import {
   presetMatching,
   type StoredPerf,
 } from '../perf'
+import { isLinux } from '../shell/platform'
 import { DEFAULT_STATS, STAT_IDS, type StatId } from '../shell/statIds'
 import {
   allMascots,
@@ -205,6 +206,7 @@ interface SettingsData extends StoredPerf {
   terminalScrollback: TerminalScrollback
   terminalPrompt: boolean
   terminalAbbrev: boolean
+  terminalRightClickActs: boolean
   monoFont: MonoFont
   systemMonoFont: string
   dockSize: DockSize
@@ -260,6 +262,9 @@ const defaults: SettingsData = {
   terminalScrollback: DEFAULT_SCROLLBACK,
   terminalPrompt: true,
   terminalAbbrev: true,
+  // Windows terminals copy and paste with the right button; on Linux the menu
+  // opens, as most terminals there do.
+  terminalRightClickActs: !isLinux,
   monoFont: 'jetbrains',
   systemMonoFont: '',
   dockSize: 'medium',
@@ -425,6 +430,16 @@ class Settings {
   }
   get terminalPrompt() {
     return this.#data.terminalPrompt !== false
+  }
+  /**
+   * Whether a right click in the terminal acts at once — copy a selection,
+   * else paste — instead of opening the menu. Ctrl or Alt opens the menu in
+   * either case, as does a program that reads the mouse itself (tmux, vim).
+   * On by default on Windows, off on Linux, where the menu is the habit.
+   */
+  get terminalRightClickActs() {
+    const v = this.#data.terminalRightClickActs
+    return typeof v === 'boolean' ? v : !isLinux
   }
   get terminalGpu() {
     return this.#data.terminalGpu === true

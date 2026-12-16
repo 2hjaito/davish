@@ -2897,6 +2897,9 @@ const zh = {
       '适用于服务器上的 bash 以及本机的 bash 和 zsh 的 powerline 提示符（目录、git 分支、退出码、运行时间）。服务器上不安装任何东西；对之后打开的标签生效。',
     gpu: 'GPU 加速',
     gpuHint: '用 WebGL 绘制，大量输出时更快。终端背景会变为纯色，不再是毛玻璃。',
+    rightClickActs: '右键复制或粘贴',
+    rightClickActsHint:
+      '右键复制选中的内容，未选中任何内容时粘贴，而不是打开菜单。按住 Ctrl 或 Alt 打开菜单。',
     termSolid: '纯色背景',
     termSolidHint:
       '终端使用纯色背景，不再是毛玻璃。开启 GPU 加速、“性能 → 纯色填充”或选用 Davish 以外的方案时始终启用。',

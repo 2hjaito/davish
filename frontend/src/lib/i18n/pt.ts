@@ -3088,6 +3088,9 @@ const pt = {
     gpu: 'Aceleração por GPU',
     gpuHint:
       'Desenha com WebGL, mais rápido em saídas grandes. O fundo do terminal fica sólido em vez de vidro fosco.',
+    rightClickActs: 'Clique direito copia ou cola',
+    rightClickActsHint:
+      'O clique direito copia a seleção, ou cola quando nada está selecionado, em vez de abrir o menu. Segure Ctrl ou Alt para o menu.',
     termSolid: 'Fundo sólido',
     termSolidHint:
       'Desenha o terminal sobre uma cor sólida em vez de vidro fosco. Sempre ativo com aceleração por GPU, Desempenho → Preenchimentos sólidos ou um esquema de cores diferente do Davish.',

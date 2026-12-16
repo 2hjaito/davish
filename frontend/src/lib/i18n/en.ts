@@ -3023,6 +3023,9 @@ const en = {
     gpu: 'GPU acceleration',
     gpuHint:
       'Draws with WebGL, faster on large output. The terminal background turns solid instead of frosted glass.',
+    rightClickActs: 'Right-click copies or pastes',
+    rightClickActsHint:
+      'A right click copies the selection, or pastes when nothing is selected, instead of opening the menu. Hold Ctrl or Alt for the menu.',
     termSolid: 'Solid background',
     termSolidHint:
       'Draws the terminal on a solid color instead of frosted glass. Always on with GPU acceleration, Performance → Solid fills or a color scheme other than Davish.',

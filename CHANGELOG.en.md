@@ -4,6 +4,9 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Added
+- **Right click in the terminal copies or pastes** (Windows): a selection is copied and cleared, and with nothing selected the clipboard is pasted, as in mintty and PuTTY; the menu is on Ctrl or Alt, and still opens by itself where the program in the tab reads the mouse (tmux, vim, mc). On by default on Windows, off on Linux where the menu is the habit; Settings → Terminal switches it either way.
+
 ## [1.17.0] - 2026-12-16
 
 ### Added
