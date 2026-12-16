@@ -15,6 +15,8 @@
 
   interface Props {
     open: boolean
+    /** The open server, whose pins the + and − buttons change; '' when there is none. */
+    serverID: string
     /** The active server's OS; apps that do not run there are shown disabled. */
     platform?: Platform
     /** SFTP-only greys out every app that needs a shell. */
@@ -23,7 +25,7 @@
     onlaunch: (app: AppDef) => void
   }
 
-  let { open, platform, protocol, onclose, onlaunch }: Props = $props()
+  let { open, serverID, platform, protocol, onclose, onlaunch }: Props = $props()
 
   /** Tiles per row; arrow keys move by this much up and down. */
   const COLS = 5
@@ -104,7 +106,7 @@
       return
     }
     confirmReset = false
-    dockPins.reset()
+    dockPins.resetAll()
   }
 
   function choose(app: AppDef | undefined) {
@@ -194,7 +196,7 @@
             <ul class="grid" style:--cols={COLS}>
               {#each sec.apps as app, j (app.id)}
                 {@const i = (starts[k] ?? 0) + j}
-                {@const pinned = dockPins.has(app.id)}
+                {@const pinned = dockPins.has(app.id, serverID)}
                 {@const usable = isAvailable(app, platform, protocol)}
                 <li class="cell" class:active={i === index}>
                   <button
@@ -219,7 +221,7 @@
                     aria-label={pinned ? t.launchpad.unpin(app.label) : t.launchpad.pin(app.label)}
                     title={pinned ? t.launchpad.unpin(app.label) : t.launchpad.pin(app.label)}
                     aria-pressed={pinned}
-                    onclick={() => dockPins.toggle(app.id)}
+                    onclick={() => dockPins.apply(pinned ? 'unpinAll' : 'pinAll', app.id, serverID)}
                   >
                     <Icon name={pinned ? 'minus' : 'plus'} size={11} strokeWidth={2.8} />
                   </button>

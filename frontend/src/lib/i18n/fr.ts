@@ -2254,7 +2254,12 @@ const fr = {
     label: 'Dock',
     open: 'Ouvrir',
     show: 'Afficher',
-    keep: 'Garder dans le Dock',
+    keepAll: 'Garder dans le Dock sur tous les serveurs',
+    keepOnlyOn: (server: string) => `Garder dans le Dock seulement sur ${server}`,
+    keepOn: (server: string) => `Garder dans le Dock sur ${server}`,
+    removeAll: 'Retirer du Dock sur tous les serveurs',
+    removeOnlyFrom: (server: string) => `Retirer du Dock seulement sur ${server}`,
+    remove: 'Retirer du Dock',
     close: 'Fermer',
   },
   launchpad: {

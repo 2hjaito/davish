@@ -2194,7 +2194,12 @@ const ar = {
     label: 'شريط التطبيقات',
     open: 'فتح',
     show: 'إظهار',
-    keep: 'تثبيت في شريط التطبيقات',
+    keepAll: 'تثبيت في شريط التطبيقات على جميع الخوادم',
+    keepOnlyOn: (server: string) => `تثبيت في شريط التطبيقات على ${server} فقط`,
+    keepOn: (server: string) => `تثبيت في شريط التطبيقات على ${server}`,
+    removeAll: 'إزالة من شريط التطبيقات على جميع الخوادم',
+    removeOnlyFrom: (server: string) => `إزالة من شريط التطبيقات على ${server} فقط`,
+    remove: 'إزالة من شريط التطبيقات',
     close: 'إغلاق',
   },
   launchpad: {

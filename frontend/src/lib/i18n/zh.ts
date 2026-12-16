@@ -2111,7 +2111,12 @@ const zh = {
     label: '程序坞',
     open: '打开',
     show: '显示',
-    keep: '在程序坞中保留',
+    keepAll: '在所有服务器的程序坞中保留',
+    keepOnlyOn: (server: string) => `仅在 ${server} 的程序坞中保留`,
+    keepOn: (server: string) => `在 ${server} 的程序坞中保留`,
+    removeAll: '从所有服务器的程序坞中移除',
+    removeOnlyFrom: (server: string) => `仅从 ${server} 的程序坞中移除`,
+    remove: '从程序坞中移除',
     close: '关闭',
   },
   launchpad: {

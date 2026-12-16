@@ -66,6 +66,7 @@
 
   const serverID = $derived(servers.activeId)
   const focused = $derived(wm.focused(serverID))
+  const serverName = $derived(servers.active?.name ?? serverID)
 
   $effect(() => {
     const full = { x: 0, y: MENUBAR_H, w: innerWidth, h: innerHeight - MENUBAR_H }
@@ -98,7 +99,7 @@
     { id: 'launchpad' as const, label: t.launchpad.label },
     ...dockItems(
       availableOn(apps, servers.platformOf(serverID), servers.protocolOf(serverID)),
-      dockPins.ids,
+      dockPins.idsOn(serverID),
       (id) => wm.isOpen(id, serverID),
     ),
   ])
@@ -349,6 +350,7 @@
   <Spotlight open={ui.spotlight} onclose={() => (ui.spotlight = false)} />
   <Launchpad
     open={ui.launchpad}
+    {serverID}
     platform={servers.platformOf(serverID)}
     protocol={servers.protocolOf(serverID)}
     onclose={() => (ui.launchpad = false)}
@@ -407,6 +409,8 @@
   {:else}
     <Dock
       apps={dockTiles}
+      {serverID}
+      {serverName}
       isOpen={(id) => wm.isOpen(id, serverID)}
       onlaunch={launchTile}
       onclose={(id) =>

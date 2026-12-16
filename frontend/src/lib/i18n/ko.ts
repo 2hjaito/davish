@@ -2190,7 +2190,12 @@ const ko = {
     label: 'Dock',
     open: '열기',
     show: '보기',
-    keep: 'Dock에 유지',
+    keepAll: '모든 서버의 Dock에 유지',
+    keepOnlyOn: (server: string) => `${server}의 Dock에만 유지`,
+    keepOn: (server: string) => `${server}의 Dock에 유지`,
+    removeAll: '모든 서버의 Dock에서 제거',
+    removeOnlyFrom: (server: string) => `${server}의 Dock에서만 제거`,
+    remove: 'Dock에서 제거',
     close: '닫기',
   },
   launchpad: {

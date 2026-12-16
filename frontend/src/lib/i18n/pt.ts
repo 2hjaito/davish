@@ -2235,7 +2235,12 @@ const pt = {
     label: 'Dock',
     open: 'Abrir',
     show: 'Mostrar',
-    keep: 'Manter no Dock',
+    keepAll: 'Manter no Dock em todos os servidores',
+    keepOnlyOn: (server: string) => `Manter no Dock só em ${server}`,
+    keepOn: (server: string) => `Manter no Dock em ${server}`,
+    removeAll: 'Remover do Dock em todos os servidores',
+    removeOnlyFrom: (server: string) => `Remover do Dock só em ${server}`,
+    remove: 'Remover do Dock',
     close: 'Fechar',
   },
   launchpad: {

@@ -2178,7 +2178,12 @@ const vi = {
     label: 'Dock',
     open: 'Mở',
     show: 'Hiện',
-    keep: 'Giữ trên Dock',
+    keepAll: 'Giữ trên Dock ở mọi server',
+    keepOnlyOn: (server: string) => `Chỉ giữ trên Dock ở ${server}`,
+    keepOn: (server: string) => `Giữ trên Dock ở ${server}`,
+    removeAll: 'Bỏ khỏi Dock ở mọi server',
+    removeOnlyFrom: (server: string) => `Chỉ bỏ khỏi Dock ở ${server}`,
+    remove: 'Bỏ khỏi Dock',
     close: 'Đóng',
   },
   launchpad: {
