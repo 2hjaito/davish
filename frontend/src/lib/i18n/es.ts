@@ -2159,6 +2159,15 @@ const es = {
     reconnect: 'Reconectar',
     details: 'Detalles',
   },
+  loginCheck: {
+    title: 'Termina de iniciar sesión',
+    body: (name: string, host: string) =>
+      `${name} (${host}) te pide que termines de iniciar sesión antes de dejar entrar a Davish. Abre el enlace, inicia sesión y Davish se conectará solo. Espera hasta 5 minutos.`,
+    hint: 'El enlace viene del servidor. Comprueba adónde lleva antes de iniciar sesión.',
+    waiting: 'Esperando a que termines de iniciar sesión en el navegador…',
+    open: 'Abrir enlace',
+    cancel: 'Cancelar',
+  },
   hostKey: {
     title: 'Confirmar un servidor nuevo',
     body: (host: string) =>
@@ -4480,6 +4489,8 @@ const es = {
       'El agente SSH no firmó el inicio de sesión a tiempo. Si te pide confirmar el uso de la clave (Bitwarden muestra "Confirm SSH key usage"), busca su ventana, apruébalo y vuelve a conectar.',
     CONN_AGENT_SIGN_FAILED:
       'El agente SSH no firmó el inicio de sesión: lo rechazó, o cerró la conexión mientras esperaba que confirmaras la clave. Busca su aviso de confirmación (si no aparece, puede que el agente no reconozca a Davish), revisa el registro del propio agente y vuelve a conectar.',
+    CONN_LOGIN_CHECK_TIMEOUT:
+      'El servidor pidió que terminaras de iniciar sesión en un enlace, y no se completó en 5 minutos. Vuelve a conectar y termina en el navegador.',
     CONN_PROXY_UNCONFIRMED: 'El comando proxy aún no se ha confirmado.',
     TERM_CLOSED: 'La sesión de terminal está cerrada.',
     FS_PERMISSION_DENIED: 'Permiso denegado.',

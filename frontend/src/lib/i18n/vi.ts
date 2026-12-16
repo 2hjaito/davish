@@ -2110,6 +2110,15 @@ const vi = {
     reconnect: 'Kết nối lại',
     details: 'Chi tiết',
   },
+  loginCheck: {
+    title: 'Hoàn tất đăng nhập',
+    body: (name: string, host: string) =>
+      `${name} (${host}) yêu cầu bạn hoàn tất đăng nhập rồi mới cho Davish vào. Mở link, đăng nhập, Davish sẽ tự kết nối. Davish chờ tối đa 5 phút.`,
+    hint: 'Link này do server gửi. Hãy xem nó dẫn tới đâu trước khi đăng nhập.',
+    waiting: 'Đang chờ bạn đăng nhập xong trên trình duyệt…',
+    open: 'Mở link',
+    cancel: 'Hủy',
+  },
   hostKey: {
     title: 'Xác nhận server lần đầu',
     body: (host: string) =>
@@ -4355,6 +4364,8 @@ const vi = {
       'SSH agent không ký đăng nhập kịp thời. Nếu nó hỏi bạn xác nhận dùng khóa (Bitwarden hiện "Confirm SSH key usage"), hãy tìm cửa sổ của nó, bấm đồng ý rồi kết nối lại.',
     CONN_AGENT_SIGN_FAILED:
       'SSH agent không ký đăng nhập: nó từ chối, hoặc đóng kết nối trong lúc chờ bạn xác nhận khóa. Hãy tìm hộp xác nhận của nó (nếu không hiện gì, có thể agent không nhận ra Davish), xem log của chính agent, rồi kết nối lại.',
+    CONN_LOGIN_CHECK_TIMEOUT:
+      'Server yêu cầu bạn hoàn tất đăng nhập qua một link, nhưng sau 5 phút vẫn chưa xong. Hãy kết nối lại và đăng nhập trên trình duyệt.',
     CONN_PROXY_UNCONFIRMED: 'Lệnh proxy chưa được xác nhận.',
     TERM_CLOSED: 'Phiên terminal đã đóng.',
     FS_PERMISSION_DENIED: 'Không có quyền truy cập.',

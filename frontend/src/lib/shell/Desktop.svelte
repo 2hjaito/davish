@@ -446,6 +446,9 @@
     </div>
   {/if}
   <HostKeyDialog />
+  {#if servers.loginCheck}
+    {#await import('./LoginCheckDialog.svelte') then m}<m.default />{/await}
+  {/if}
   <ProxyConfirmDialog />
   <ConnErrorDialog />
   <SudoDialog />

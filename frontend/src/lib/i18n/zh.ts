@@ -2045,6 +2045,15 @@ const zh = {
     reconnect: '重新连接',
     details: '详情',
   },
+  loginCheck: {
+    title: '完成登录',
+    body: (name: string, host: string) =>
+      `${name}（${host}）要求你先完成登录，才允许 Davish 连接。打开链接并登录后，Davish 会自动连接。最多等待 5 分钟。`,
+    hint: '此链接来自服务器。登录前请确认它指向哪里。',
+    waiting: '正在等待你在浏览器中完成登录…',
+    open: '打开链接',
+    cancel: '取消',
+  },
   hostKey: {
     title: '确认新服务器',
     body: (host: string) =>
@@ -4215,6 +4224,8 @@ const zh = {
       'SSH 代理未能及时为登录签名。如果它请你确认使用密钥（Bitwarden 会显示“Confirm SSH key usage”），请找到它的窗口，批准后再重新连接。',
     CONN_AGENT_SIGN_FAILED:
       'SSH 代理没有为登录签名：它拒绝了，或在等待你确认密钥时关闭了连接。请查看它的确认提示（如果没有出现，可能是代理无法识别 Davish），检查代理自己的日志，然后重新连接。',
+    CONN_LOGIN_CHECK_TIMEOUT:
+      '服务器要求你通过链接完成登录，但 5 分钟内未完成。请重新连接，并在浏览器中完成登录。',
     CONN_PROXY_UNCONFIRMED: '代理命令尚未确认。',
     TERM_CLOSED: '终端会话已关闭。',
     FS_PERMISSION_DENIED: '权限不足。',

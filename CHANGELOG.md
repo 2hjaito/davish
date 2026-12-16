@@ -18,6 +18,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Thanh tiêu đề cửa sổ không còn nhãn server**: nhãn của server đang mở (PROD…) hiện ở thanh tiêu đề của mọi cửa sổ, trùng với nhãn cạnh tên server và vạch màu trên thanh menu. Giờ nhãn chỉ còn ở thanh menu.
 
 ### Sửa
+- **Tailscale SSH ở chế độ check kết nối được** (#432): khi server yêu cầu hoàn tất đăng nhập qua một link rồi mới cho vào, Davish giờ hiện link đó kèm nút mở và chờ tối đa 5 phút, thay vì bỏ qua link và bỏ cuộc sau vài giây với lỗi "ssh handshake failed". Nếu đăng nhập không xong kịp, thông báo lỗi nói rõ điều đó.
 - **Viewer mở được trong bản dùng thử trên trình duyệt**: trong bản demo "Dùng thử", mở ảnh hay video từ Files làm hỏng cửa sổ.
 - **Cửa sổ kéo xuống dưới Dock được**: trước đây không thể di chuyển hay kéo dãn cửa sổ quá mép trên của Dock, như thể vùng bên dưới không chạm tới được. Giờ Dock chỉ nổi phía trên cửa sổ như macOS; snap, phóng to và cửa sổ mới vẫn chừa chỗ cho Dock.
 - **Dock tự ẩn hiện đúng lúc**: với Dock ở trên, đưa chuột nhanh lên mép có lúc không làm nó hiện, còn Dock đã hiện mà chuột rời đi không vào Dock thì nó kẹt lại; khi ẩn nó biến mất thay vì trượt đi. Giờ chạm mép (kể cả lướt qua) là hiện, rời đi là trượt ẩn.

@@ -2165,6 +2165,15 @@ const pt = {
     reconnect: 'Reconectar',
     details: 'Detalhes',
   },
+  loginCheck: {
+    title: 'Conclua o login',
+    body: (name: string, host: string) =>
+      `${name} (${host}) pede que você conclua o login antes de deixar o Davish entrar. Abra o link, faça login e o Davish conecta sozinho. Ele espera até 5 minutos.`,
+    hint: 'O link vem do servidor. Confira para onde ele leva antes de fazer login.',
+    waiting: 'Aguardando você concluir o login no navegador…',
+    open: 'Abrir link',
+    cancel: 'Cancelar',
+  },
   hostKey: {
     title: 'Confirme um novo servidor',
     body: (host: string) =>
@@ -4479,6 +4488,8 @@ const pt = {
       'O agente SSH não assinou o login a tempo. Se ele pede que você confirme o uso da chave (o Bitwarden mostra "Confirm SSH key usage"), encontre a janela dele, aprove e conecte de novo.',
     CONN_AGENT_SIGN_FAILED:
       'O agente SSH não assinou o login: ele recusou, ou fechou a conexão enquanto esperava você confirmar a chave. Procure o pedido de confirmação dele (se nenhum aparecer, o agente pode não reconhecer o Davish), confira o log do próprio agente e conecte de novo.',
+    CONN_LOGIN_CHECK_TIMEOUT:
+      'O servidor pediu que você concluísse o login em um link, e ele não foi concluído em 5 minutos. Conecte de novo e conclua no navegador.',
     CONN_PROXY_UNCONFIRMED: 'O comando de proxy ainda não foi confirmado.',
     TERM_CLOSED: 'A sessão do terminal está fechada.',
     FS_PERMISSION_DENIED: 'Permissão negada.',

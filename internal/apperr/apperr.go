@@ -41,6 +41,10 @@ const (
 	// ConnAgentSignFailed: the SSH agent was asked to sign the login and did
 	// not: it refused, or it closed the connection while waiting (#332).
 	ConnAgentSignFailed Code = "CONN_AGENT_SIGN_FAILED"
+	// ConnLoginCheckTimeout: the server sent a sign-in link during login
+	// (Tailscale SSH's check mode) and the sign-in did not finish in time
+	// (#432).
+	ConnLoginCheckTimeout Code = "CONN_LOGIN_CHECK_TIMEOUT"
 	// ConnProxyUnconfirmed: the server reaches its host through a command
 	// that runs on this computer and the user has not confirmed it (ADR 0031).
 	ConnProxyUnconfirmed  Code = "CONN_PROXY_UNCONFIRMED"
