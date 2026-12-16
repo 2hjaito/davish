@@ -42,11 +42,11 @@ func targetFor(os platform.OS) (target, bool) {
 	case platform.Linux, platform.Unknown, "":
 		return target{launch: posixLaunch, vars: posixVars, collect: collectScript, procs: procsScript, gpuProcs: gpuProcsScript, info: infoScript}, true
 	case platform.FreeBSD:
-		// FreeBSD has no /proc: collect_freebsd.sh asks sysctl, netstat,
-		// df and swapinfo and prints them in the same @@sections, so one
-		// parser reads every kind of server. The process list and the GPU
-		// readings are not ported yet; Monitor itself works.
-		return target{launch: posixLaunch, vars: posixVars, collect: collectFreeBSDScript, procs: procsScript, gpuProcs: gpuProcsScript, info: infoFreeBSDScript}, true
+		// FreeBSD has no /proc: collect_freebsd.sh and procs_freebsd.sh ask
+		// sysctl, netstat, df, swapinfo and ps, and print them in the same
+		// @@sections, so one parser reads every kind of server. The GPU
+		// readings are not ported yet.
+		return target{launch: posixLaunch, vars: posixVars, collect: collectFreeBSDScript, procs: procsFreeBSDScript, gpuProcs: gpuProcsScript, info: infoFreeBSDScript}, true
 	case platform.Windows:
 		// The scripts print the same @@sections as the Linux ones (in the
 		// shapes of /proc/stat, /proc/meminfo, df -kP…), so one parser reads both.

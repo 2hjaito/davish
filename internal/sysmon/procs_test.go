@@ -23,6 +23,71 @@ func readSections(t *testing.T, name string) map[string][]string {
 	return s
 }
 
+// testdata/freebsd-procs.txt is procs_freebsd.sh on a FreeBSD 9.2 i386
+// gateway: ps lines turned into the shape of /proc/<pid>/stat, with the CPU
+// time in hundredths of a second instead of jiffies.
+func TestParseProcsFreeBSDOutput(t *testing.T) {
+	s := readSections(t, "freebsd-procs.txt")
+	snap, err := parseProcs(s)
+	if err != nil {
+		t.Fatalf("parse: %v", err)
+	}
+	if snap.uptime != 18262902 || snap.clk != 100 || snap.page != 4096 {
+		t.Errorf("uptime, clk, page = %v, %v, %v", snap.uptime, snap.clk, snap.page)
+	}
+	if snap.memTotal != 3124172*1024 {
+		t.Errorf("memTotal = %d", snap.memTotal)
+	}
+	if len(snap.procs) != 4 {
+		t.Fatalf("%d processes; want 4", len(snap.procs))
+	}
+	var sshd procStat
+	for _, p := range snap.procs {
+		if p.PID == 1113 {
+			sshd = p
+		}
+	}
+	want := procStat{
+		Process: Process{
+			PID: 1113, PPID: 1, Name: "sshd", State: "S", Threads: 1,
+			User:    "root",
+			Command: "sshd: /usr/sbin/sshd [listener] 0 of 10-100 startups",
+			Mem:     2225 * 4096,
+		},
+		ticks: 8300, // 1:23 of CPU time
+		start: 0,    // started with the system: the elapsed time is its age
+	}
+	if sshd.PID != want.PID {
+		t.Fatalf("process 1113 not read: %+v", snap.procs)
+	}
+	if !reflect.DeepEqual(sshd, want) {
+		t.Errorf("sshd = %+v; want %+v", sshd, want)
+	}
+	// A kernel thread has no command line, so it shows the way ps shows it.
+	var kernel procStat
+	for _, p := range snap.procs {
+		if p.PID == 0 {
+			kernel = p
+		}
+	}
+	if kernel.Name != "kernel" || kernel.State != "D" {
+		t.Errorf("kernel = %+v", kernel)
+	}
+
+	// The process list itself: a user name, the command line kept whole.
+	list := snap.top(procSample{}, SortMem, TopProcesses)
+	if list.Total != 4 || len(list.Procs) != 4 {
+		t.Fatalf("total %d, rows %d", list.Total, len(list.Procs))
+	}
+	if list.Procs[0].PID != 1113 {
+		t.Errorf("sorted by memory, the first row is %d", list.Procs[0].PID)
+	}
+	// 8300 ticks over 211 days of uptime: a fraction of a percent.
+	if list.Procs[0].CPU > 1 {
+		t.Errorf("cpu = %v; want the lifetime average, near 0", list.Procs[0].CPU)
+	}
+}
+
 // testdata/procs.txt is procs.sh on the test sshd, seen from a session: the
 // ps that listed processes exited before /proc was read.
 func TestParseProcsRealOutput(t *testing.T) {
