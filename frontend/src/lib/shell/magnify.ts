@@ -8,41 +8,65 @@ const REACH = 2
 const SMOOTH_MS = 70
 
 /**
+ * The line between the pinned apps and the open ones: the slot it comes
+ * before, and the room it takes along the Dock, in px. It does not grow.
+ */
+export interface Separator {
+  before: number
+  size: number
+}
+
+/**
  * Per-tile scales for a pointer at `x` px from the dock's center. Distances use
  * the tiles' resting centers, so the magnified layout never feeds back into the
  * input. The falloff is a raised cosine: smooth at the peak and at the edge.
  */
-export function magnify(x: number, count: number, step: number): number[] {
+export function magnify(
+  x: number,
+  count: number,
+  step: number,
+  sep: Separator | null = null,
+): number[] {
   const reach = REACH * step
   return Array.from({ length: count }, (_, i) => {
-    const d = Math.abs(x - slotCenter(i, count, step))
+    const d = Math.abs(x - slotCenter(i, count, step, sep))
     if (d >= reach) return 1
     return 1 + ((MAX_SCALE - 1) * (Math.cos((Math.PI * d) / reach) + 1)) / 2
   })
 }
 
-/** Resting center of slot `i` of `count`, in px from the dock's center. */
-export function slotCenter(i: number, count: number, step: number): number {
-  return (i - (count - 1) / 2) * step
+/**
+ * Resting center of slot `i` of `count`, in px from the dock's center. The
+ * separator's room is split around the center, as the dock stays centered.
+ */
+export function slotCenter(
+  i: number,
+  count: number,
+  step: number,
+  sep: Separator | null = null,
+): number {
+  const part = sep ? (i < sep.before ? -sep.size : sep.size) / 2 : 0
+  return (i - (count - 1) / 2) * step + part
 }
 
 /**
  * Where each of `count` tiles is centered, in px from the dock's center, with
  * the tiles at `scales` (missing ones at 1). As in Dock.svelte's .slot, a tile
  * of size `tile` grows by its margins, pushing its neighbours aside, and the
- * dock stays centered while it grows.
+ * dock stays centered while it grows. The separator keeps its room.
  */
 export function slotCenters(
   count: number,
   scales: readonly number[],
   step: number,
   tile: number,
+  sep: Separator | null = null,
 ): number[] {
   const extra = Array.from({ length: count }, (_, i) => ((scales[i] ?? 1) - 1) * tile)
   const total = extra.reduce((a, b) => a + b, 0)
   let before = 0
   return extra.map((e, i) => {
-    const center = slotCenter(i, count, step) + before + e / 2 - total / 2
+    const center = slotCenter(i, count, step, sep) + before + e / 2 - total / 2
     before += e
     return center
   })

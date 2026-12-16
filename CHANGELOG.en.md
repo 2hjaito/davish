@@ -6,6 +6,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ### Added
 - **Right click in the terminal copies or pastes** (Windows): a selection is copied and cleared, and with nothing selected the clipboard is pasted, as in mintty and PuTTY; the menu is on Ctrl or Alt, and still opens by itself where the program in the tab reads the mouse (tmux, vim, mc). On by default on Windows, off on Linux where the menu is the habit; Settings → Terminal switches it either way.
+- **A separator in the Dock** (#525): as on macOS, a thin line sets the apps kept in the Dock apart from the open ones that are not, so it is easy to see which icons go away when their windows close. It shows only while such an app is open, and follows the Dock to any edge.
 
 ### Fixed
 - **Sync can be turned on in Settings**: 1.17.0 shipped sync with a davish.app account, but only an environment variable could turn it on. Settings → Account now has a **davish.app account (Beta)** section with a **Sync between computers** switch, off by default; turned on, Create account and Sign in appear right below it. The old switch in Security moved here.
