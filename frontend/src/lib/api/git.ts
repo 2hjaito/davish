@@ -239,3 +239,52 @@ export interface DeployLine {
 /** Deploy steps as one terminal line that stops at a failure. */
 export const gitDeployLine = (dir: string, steps: DeployStep[]): Promise<DeployLine> =>
   App.GitDeployLine(dir, steps)
+
+/** One secret to paste into the repository's Actions secrets, shown once. */
+export interface ActionsSecret {
+  name: string
+  value: string
+}
+
+/** Deploying from GitHub Actions on push (ADR 0012): what the dialog shows. */
+export interface ActionsPlan {
+  repo: string
+  secrets: ActionsSecret[]
+  /** The exact command that adds the key to the deploy user's authorized_keys. */
+  addCommand: string
+  authorizedLine: string
+  workflow: string
+  workflowPath: string
+  workflowExists: boolean
+  /** A step runs sudo, which nobody can answer on Actions. */
+  sudo: boolean
+  secretsURL: string
+}
+
+export const gitActionsPlan = (
+  serverID: string,
+  dir: string,
+  branch: string,
+  steps: DeployStep[],
+): Promise<ActionsPlan> => App.GitActionsPlan(serverID, dir, branch, steps) as Promise<ActionsPlan>
+
+export const gitActionsAddKey = (serverID: string, line: string): Promise<void> =>
+  App.GitActionsAddKey(serverID, line)
+
+/** The authorized_keys lines Davish added for repo: what removing takes. */
+export const gitActionsKeys = (serverID: string, repo: string): Promise<string[]> =>
+  App.GitActionsKeys(serverID, repo).then((l) => l ?? [])
+
+/** Removes those lines, only if they are still the ones shown. */
+export const gitActionsRemoveKeys = (
+  serverID: string,
+  repo: string,
+  shown: string[],
+): Promise<void> => App.GitActionsRemoveKeys(serverID, repo, shown)
+
+export const gitActionsWriteWorkflow = (
+  serverID: string,
+  dir: string,
+  content: string,
+  replace: boolean,
+): Promise<void> => App.GitActionsWriteWorkflow(serverID, dir, content, replace)

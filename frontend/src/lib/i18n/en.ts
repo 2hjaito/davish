@@ -286,6 +286,7 @@ const en = {
     needsRoot: 'Needs root to show the status.',
     active: 'On',
     inactive: 'Off',
+    jailBanned: (n: number) => `${n} banned`,
     jailActive: (n: number) => `sshd jail running, ${n} ${n === 1 ? 'IP' : 'IPs'} banned`,
     firewallHint:
       'Blocking, unblocking, banning and unbanning run as soon as you confirm the command when sudo needs no password; otherwise the command is typed into Terminal for you to enter the password. Turning on ufw and turning off password login always go through Terminal.',
@@ -339,6 +340,8 @@ const en = {
         ban: (ip: string) => `Ban ${ip}?`,
         unban: (ip: string) => `Unban ${ip}?`,
       },
+      unbanJail: (jail: string) =>
+        `fail2ban will lift the ban on this address in the ${jail} jail. Davish will run:`,
       body: {
         block:
           'ufw will refuse every connection from this address, with the rule placed first. Davish will run:',
@@ -753,6 +756,41 @@ const en = {
     branchCurrent: 'current',
     branchRemote: 'on the remote',
     install: (cmd: string) => `Install dependencies (${cmd})`,
+    actions: {
+      open: 'On push…',
+      openHint: 'Deploy these steps from GitHub Actions on every push',
+      title: 'Deploy on push',
+      lead: 'GitHub Actions runs the same steps on this server on every push to the branch, over ssh with a key only it holds. Davish keeps none of the secrets.',
+      branch: 'Branch',
+      prepare: 'Prepare',
+      again: 'Make a new key',
+      sudo: 'A step runs sudo: nobody can type its password on Actions. Give the deploy user sudo without a password for that command, or the deploy stops there. Davish does not change sudoers.',
+      keyTitle: 'Add the key to the server',
+      keyBody:
+        "This command adds a key line limited with restrict, marked with the repository's name, to the deploy user's authorized_keys:",
+      addKey: 'Add key',
+      keyAdded: 'Key added',
+      secretsTitle: (repo: string) => `Paste these secrets into ${repo}`,
+      secretsOnce:
+        'Shown once: the private key exists only here and in GitHub after you paste it. Closing this window forgets it.',
+      hidden: '(private key, copy it)',
+      copy: 'Copy',
+      copied: 'Copied',
+      openSecrets: "Open the repository's secrets",
+      workflowTitle: 'Write the workflow into the repository',
+      replace: 'Replace the file that is there',
+      write: 'Write file',
+      written: 'Written',
+      commitHint: 'Commit and push it from the Git app; the next push deploys.',
+      removeTitle: 'Stop deploying from Actions',
+      listKeys: 'List the keys Davish added',
+      noKeys: 'No key Davish added for this repository.',
+      removed: 'Removed. GitHub Actions can no longer log in with that key.',
+      removeBody: (n: number) =>
+        `${n} ${n === 1 ? 'line' : 'lines'} of authorized_keys will be removed, exactly these; every other line stays. GitHub Actions can no longer deploy with them.`,
+      remove: (n: number) => `Remove ${n === 1 ? 'it' : 'them'}`,
+      close: 'Close',
+    },
     deploy: {
       open: 'Deploy…',
       title: (repo: string) => `Deploy ${repo}`,
@@ -1811,6 +1849,7 @@ const en = {
       connect: 'Connect',
       switch: 'Switch to it',
       here: 'This server',
+      sftpOnly: 'SFTP',
       hint: 'Readings are collected only while this window is open. Alerts come from the notifications.',
     },
     map: {
@@ -2005,6 +2044,11 @@ const en = {
     addTitle: 'Add a server over SSH',
     editTitle: 'Edit server',
     duplicateTitle: 'Duplicate a server',
+    protocol: 'Connection',
+    protocolSSH: 'SSH',
+    protocolSSHHint: 'Terminal, services, Docker and the other apps.',
+    protocolSFTP: 'SFTP only',
+    protocolSFTPHint: 'Files only, with no shell. For accounts that allow only SFTP.',
     name: 'Display name',
     namePlaceholder: 'e.g. my-vps',
     host: 'Host',
@@ -2073,6 +2117,15 @@ const en = {
     close: 'Close',
     reconnect: 'Reconnect',
     details: 'Details',
+  },
+  loginCheck: {
+    title: 'Finish signing in',
+    body: (name: string, host: string) =>
+      `${name} (${host}) asks you to finish signing in before it lets Davish in. Open the link, sign in, and Davish connects on its own. It waits up to 5 minutes.`,
+    hint: 'The link comes from the server. Check where it goes before you sign in.',
+    waiting: 'Waiting for you to finish signing in in the browser…',
+    open: 'Open link',
+    cancel: 'Cancel',
   },
   hostKey: {
     title: 'Confirm a new server',
@@ -2145,6 +2198,7 @@ const en = {
     pin: (app: string) => `Pin ${app} to the Dock`,
     unpin: (app: string) => `Remove ${app} from the Dock`,
     unavailable: (os: string) => `Not available on ${os} servers yet`,
+    unavailableSFTP: 'SFTP only: this app needs a shell',
     hint: '←→↑↓ select · Enter open · Esc close',
     all: 'All',
     recent: 'Recent',
@@ -2384,6 +2438,7 @@ const en = {
     cancel: 'Cancel',
     deleteTitle: (name: string) => `Delete “${name}”?`,
     deleteFile: 'The file will be deleted from the server for good; there is no trash.',
+    sftpOnlyNeedsShell: 'This server is SFTP only. This needs a shell, so it is not available.',
     deleteDir: 'The empty folder will be deleted from the server for good.',
     deleteNonEmpty:
       'This folder is not empty. All its files and subfolders will be deleted from the server for good; there is no trash.',
@@ -2531,7 +2586,7 @@ const en = {
     title: 'davish.app account',
     beta: 'Beta',
     intro:
-      'Link this computer to your davish.app account. Syncing servers, settings and saved commands, end-to-end encrypted, comes in later steps of the beta. Without an account Davish works as before and nothing leaves this computer.',
+      'Link this computer to your davish.app account to sync servers, settings and saved commands, encrypted end to end. Without an account Davish works as before and nothing leaves this computer.',
     signIn: 'Sign in',
     create: 'Create account',
     waiting: 'Confirm this code on davish.app',
@@ -2968,6 +3023,9 @@ const en = {
     gpu: 'GPU acceleration',
     gpuHint:
       'Draws with WebGL, faster on large output. The terminal background turns solid instead of frosted glass.',
+    rightClickActs: 'Right-click copies or pastes',
+    rightClickActsHint:
+      'A right click copies the selection, or pastes when nothing is selected, instead of opening the menu. Hold Ctrl or Alt for the menu.',
     termSolid: 'Solid background',
     termSolidHint:
       'Draws the terminal on a solid color instead of frosted glass. Always on with GPU acceleration, Performance → Solid fills or a color scheme other than Davish.',
@@ -3017,9 +3075,9 @@ const en = {
     gitAvatars: 'Git author pictures',
     gitAvatarsHint:
       'Loads the pictures of commit authors and of your GitHub account from GitHub and Gravatar, which then see the GitHub login or a hash of the email. Off, Git shows initials and Davish does not contact them.',
-    accountFeatures: 'davish.app account',
+    accountFeatures: 'Sync between computers',
     accountFeaturesHint:
-      'Sign-in, sync and anything else that talks to davish.app. Off, Settings shows no Account card and Davish does not contact davish.app; a sign-in already made stays in the keychain until you turn this on again or sign out.',
+      'Servers, settings and saved commands, encrypted end to end. Off, Davish does not contact davish.app.',
     lockAfters: { 0: 'Never', 5: '5 min', 15: '15 min', 30: '30 min', 60: '1 hour' },
     sudoPrompt: 'Type sudo passwords in Davish',
     sudoPromptHint:
@@ -3695,6 +3753,8 @@ const en = {
         sql: { label: 'SQL INSERT', hint: 'Statements that load the rows into the same engine.' },
       },
       note: 'Davish reads the whole table in the order shown (with the filter, for SQLite), read-only, 1,000 rows at a time, and saves it on this computer. It stops at 1,000,000 rows or 500 MB. Rows changed while it runs may be missed or repeated.',
+      noteServer:
+        'Davish reads the whole table in the order shown (with the filter, for SQLite), read-only, 1,000 rows at a time, and writes it to a new file on the server. It stops at 1,000,000 rows or 500 MB. Rows changed while it runs may be missed or repeated.',
       private: 'The file holds the table’s data as it is, not encrypted.',
       save: 'Export…',
       saveTitle: 'Save the export',
@@ -3703,6 +3763,24 @@ const en = {
       done: (n: number, path: string) => `Exported ${n.toLocaleString()} rows to ${path}.`,
       capped: 'It stopped at the limit, so the file holds only the first rows.',
       canceled: 'The export was stopped; no file was written.',
+      where: 'Save to',
+      here: 'This computer',
+      server: 'The server',
+      serverPath: 'File on the server',
+      serverPrivate:
+        'The file holds the table’s data as it is, not encrypted, readable by your SSH user only. Davish never replaces a file already there.',
+      savedServer: (n: number, size: string) =>
+        `${n.toLocaleString()} rows saved (${size}) on the server:`,
+      showFiles: 'Show in Files',
+      openEditor: 'Open in Editor',
+      saveServer: 'Export',
+      finished: 'Export finished',
+      saved: (n: number, size: string) =>
+        `${n.toLocaleString()} rows saved (${size}) on this computer:`,
+      view: 'View file',
+      close: 'Close',
+      back: 'Back',
+      truncated: (size: string) => `Showing the start of the file; it is ${size} in all.`,
     },
     mongo: {
       needsAuth:
@@ -4308,10 +4386,15 @@ const en = {
     CONN_CONTROL_SOCKET: 'Control socket could not be used.',
     SFTP_UNAVAILABLE:
       'The server is connected but did not start SFTP, which Davish uses to read and write files. Turn SFTP on in its SSH server (on a QNAP NAS: Control Panel → Network & File Services → Telnet / SSH → Enable SFTP).',
+    SFTP_ONLY: 'SFTP only: Davish does not run commands on this server.',
+    SFTP_DIR_NONEMPTY:
+      'SFTP only: a folder that still has something in it cannot be deleted. Delete what is inside first.',
     CONN_AGENT_SIGN_TIMEOUT:
       'The SSH agent did not sign the login in time. If it asks you to confirm using the key (Bitwarden shows "Confirm SSH key usage"), find its window, approve it and connect again.',
     CONN_AGENT_SIGN_FAILED:
       "The SSH agent did not sign the login: it refused, or it closed the connection while waiting for you to confirm the key. Look for its confirmation prompt (if none appears, the agent may not recognise Davish), check the agent's own log, then connect again.",
+    CONN_LOGIN_CHECK_TIMEOUT:
+      'The server asked you to finish signing in at a link, and the sign-in did not finish within 5 minutes. Connect again and complete it in the browser.',
     CONN_PROXY_UNCONFIRMED: 'The proxy command has not been confirmed yet.',
     TERM_CLOSED: 'The terminal session is closed.',
     FS_PERMISSION_DENIED: 'Permission denied.',

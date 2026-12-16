@@ -67,6 +67,14 @@ export function blankMenu(): (MenuId | null)[] {
   return ['newFile', 'newFolder', null, 'terminal', 'desktop', 'copyPath', null, 'refresh']
 }
 
+/** Actions that run a command. An SFTP-only server shows them disabled. */
+const NEEDS_SHELL = new Set<MenuId>(['terminal', 'compress', 'sudoOpen', 'database'])
+
+/** Whether this menu entry needs a shell, so an SFTP-only server cannot run it. */
+export function needsShell(id: MenuId): boolean {
+  return NEEDS_SHELL.has(id)
+}
+
 export const FORMATS: { id: ArchiveFormat; label: string }[] = [
   { id: 'zip', label: 'ZIP' },
   { id: 'tar.gz', label: 'GZ' },

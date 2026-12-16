@@ -29,10 +29,15 @@ describe('MockShell', () => {
   })
 
   const type = (s: string) => shell.input(s + '\r')
+  // The Davish prompt without its colors: segments, then ❯ on its own line.
+  const prompt = (dir: string, branch = '') =>
+    `\ue0b6 dangth@dangth-vps \ue0b0 \uf07b ${dir} ` +
+    (branch ? `\ue0b0 \ue0a0 ${branch} ` : '') +
+    '\ue0b0\r\n\u276f '
 
   it('echoes typed characters and runs commands', () => {
     type('echo xin chào')
-    expect(plain(output)).toBe('echo xin chào\r\nxin chào\r\ndangth@dangth-vps:~$ ')
+    expect(plain(output)).toBe('echo xin chào\r\nxin chào\r\n' + prompt('~'))
   })
 
   it('changes directory and reports the new cwd', () => {
@@ -68,7 +73,17 @@ describe('MockShell', () => {
   it('cancels the line on Ctrl+C', () => {
     shell.input('ls')
     shell.input('\x03')
-    expect(plain(output)).toBe('ls^C\r\ndangth@dangth-vps:~$ ')
+    expect(plain(output)).toBe('ls^C\r\n' + prompt('~'))
+  })
+
+  it('shows the branch inside the demo repository, and git there only', () => {
+    type('git status')
+    expect(plain(output)).toContain('not a git repository')
+    output = ''
+    type('cd projects/shop')
+    expect(plain(output)).toContain(prompt('~/projects/shop', 'main'))
+    type('git status')
+    expect(plain(output)).toContain('On branch main')
   })
 
   it('exits on exit', () => {

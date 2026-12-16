@@ -50,7 +50,12 @@
       ui.spotlightSeed = ''
       index = 0
       requestAnimationFrame(() => input?.focus())
-      if (!connected) return
+      if (!connected || servers.sftpOnly(serverID)) {
+        units = []
+        containers = []
+        programs = []
+        return
+      }
       const id = serverID
       // Loaded on first open: the backends carry the preview's demo data,
       // which the first screen has no use for.
@@ -79,7 +84,11 @@
     const extra = ['deploy', 'database', 'ollama', 'audit', 'transfers']
       .map((id) => getApp(id))
       .filter((a) => a !== undefined)
-    return availableOn([...dockApps, ...extra], servers.platformOf(serverID)).map((a) => ({
+    return availableOn(
+      [...dockApps, ...extra],
+      servers.platformOf(serverID),
+      servers.protocolOf(serverID),
+    ).map((a) => ({
       kind: 'app',
       id: a.id,
       label: a.label,

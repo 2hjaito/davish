@@ -60,6 +60,7 @@ describe('duplicateDraft', () => {
       tag: 'local',
       group: 'my-amazing-app',
       jumpID: 'bastion',
+      protocol: 'ssh',
     })
   })
 
@@ -69,6 +70,11 @@ describe('duplicateDraft', () => {
     expect(d.password).toBe('')
     expect(d.passphrase).toBe('')
     expect(d.controlPath).toBe('')
+    expect(d.protocol).toBe('ssh')
+  })
+
+  it('keeps an SFTP-only connection', () => {
+    expect(duplicateDraft(server({ protocol: 'sftp' }), ['app']).protocol).toBe('sftp')
   })
 
   it('fills the optional fields the way the dialog does', () => {

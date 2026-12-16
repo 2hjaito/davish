@@ -5,8 +5,19 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 ## [Unreleased]
 
 ### Thêm
+- **Nhấp chuột phải trong terminal để sao chép hoặc dán** (Windows): phần đang chọn được sao chép và bỏ chọn, khi không chọn gì thì dán từ clipboard, như trong mintty và PuTTY; menu mở bằng Ctrl hoặc Alt, và vẫn tự mở ở nơi chương trình trong tab đọc chuột (tmux, vim, mc). Mặc định bật trên Windows, tắt trên Linux nơi menu là thói quen; đổi trong Cài đặt → Terminal.
+
+### Sửa
+- **Bật được đồng bộ trong Cài đặt**: 1.17.0 có sẵn phần đồng bộ qua tài khoản davish.app nhưng chỉ bật được bằng biến môi trường. Giờ Cài đặt → Tài khoản có mục **Tài khoản davish.app (Beta)** với công tắc **Đồng bộ giữa các máy**, mặc định tắt; bật lên thì nút Tạo tài khoản và Đăng nhập hiện ngay bên dưới. Công tắc cũ trong Bảo mật chuyển về đây.
+
+## [1.17.0] - 2026-12-16
+
+### Thêm
+- **Server chỉ SFTP** (#478): khi thêm hoặc sửa server, chọn **SSH** (đầy đủ như trước) hoặc **Chỉ SFTP**. Server chỉ SFTP vẫn kết nối qua SSH, kiểm tra host key và đăng nhập như thường, rồi chỉ mở subsystem SFTP: Files, gồm tải lên, tải xuống, đổi tên và xóa file hoặc thư mục trống (qua SFTP, không dùng `rm`; thư mục còn nội dung thì giữ nguyên), cùng Editor và trình xem ảnh. Tìm cả cây thư mục, nén và sudo cần shell, nên không dùng được, kèm dòng giải thích. Davish không mở shell và không chạy lệnh nào trên server đó, nên dùng được với tài khoản hosting bị giới hạn bằng `ForceCommand internal-sftp`. Terminal và các app khác không được mở. Mở server này là vào Files, và thẻ của nó ghi SFTP. Server lưu từ trước, và server nhập từ app khác, vẫn là SSH đầy đủ.
+- **Security: mọi jail của fail2ban** (#325): ngoài `sshd`, ô fail2ban liệt kê từng jail (nginx, recidive…) cùng các địa chỉ đang bị ban, và gỡ ban được ở bất kỳ jail nào. Như trước, đúng lệnh `fail2ban-client set <jail> unbanip <địa chỉ>` được hiện trước khi chạy.
+- **Tự deploy khi push từ GitHub Actions** (ADR 0012): **Khi push…** trong hộp Deploy thêm một khóa giới hạn bằng `restrict` vào `authorized_keys` của user deploy (hiện lệnh trước), đưa năm secret để dán vào repository một lần, và ghi `.github/workflows/deploy.yml`, chỉ dùng `ssh` và kiểm host key mà Davish đã ghim. Private key không bao giờ được ghi ra đĩa. Gỡ thì liệt kê đúng các dòng Davish đã thêm và chỉ gỡ những dòng đó.
 - **Ủng hộ Davish** trong Cài đặt → Về Davish: một nút mở trang GitHub Sponsors bằng trình duyệt, kèm một dòng trong README.
-- **Xuất bảng** ra CSV, JSON, XML hoặc câu lệnh SQL INSERT: Database → một bảng → Xuất… ghi cả bảng, theo thứ tự đang hiện (với SQLite thì theo cả bộ lọc), vào một file trên máy này. Mọi giá trị đều đầy đủ, dữ liệu nhị phân ghi base64 ở chỗ chỉ chứa được chữ; có thể dừng giữa chừng, và tự dừng ở 1.000.000 dòng hoặc 500 MB.
+- **Xuất bảng** ra CSV, JSON, XML hoặc câu lệnh SQL INSERT: Database → một bảng → Xuất… ghi cả bảng, theo thứ tự đang hiện (với SQLite thì theo cả bộ lọc), vào một file trên máy này. Mọi giá trị đều đầy đủ, dữ liệu nhị phân ghi base64 ở chỗ chỉ chứa được chữ; có thể dừng giữa chừng, và tự dừng ở 1.000.000 dòng hoặc 500 MB. Chọn **Lưu vào: Máy này** hoặc **Server**: trên server, file mới chỉ user SSH của bạn đọc được và không bao giờ ghi đè file đã có. Xuất xong, hộp xuất cho biết file nằm ở đâu, với nút Xem file và Hiện trong Finder (trên máy) hoặc Mở trong Editor và Hiện trong Files (trên server).
 - **Nhập các host mà ssh từng kết nối** (#283): tab `~/.ssh/config` của hộp nhập giờ liệt kê thêm các host trong `~/.ssh/known_hosts` mà config chưa có, gắn nhãn known_hosts, với user của bạn, cổng 22 hoặc cổng ghi trong dòng, và không có cài đặt nào khác. Dòng đã băm (HashKnownHosts) không đọc được nên bị bỏ qua, cũng như @cert-authority, @revoked và các mẫu. Davish chỉ đọc file.
 - **Thông tin đăng nhập đã lưu** (#279, ADR 0045): tích **Lưu thông tin đăng nhập này cho server khác** trong form server thì user, cách đăng nhập, đường dẫn khóa và mật khẩu hoặc passphrase được giữ lại; lần sau chọn nó ở **Thông tin đăng nhập đã lưu** là các ô được điền sẵn, mật khẩu hoặc passphrase được chép sang server đó khi bạn lưu. Bí mật nằm trong keychain hệ thống, được khóa app bọc như mật khẩu server. Mỗi server giữ bản riêng, nên sửa hay xóa thông tin đăng nhập đã lưu (Cài đặt → Bảo mật) không đổi server nào.
 
@@ -15,10 +26,15 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Thanh tiêu đề cửa sổ không còn nhãn server**: nhãn của server đang mở (PROD…) hiện ở thanh tiêu đề của mọi cửa sổ, trùng với nhãn cạnh tên server và vạch màu trên thanh menu. Giờ nhãn chỉ còn ở thanh menu.
 
 ### Sửa
+- **Tailscale SSH ở chế độ check kết nối được** (#432): khi server yêu cầu hoàn tất đăng nhập qua một link rồi mới cho vào, Davish giờ hiện link đó kèm nút mở và chờ tối đa 5 phút, thay vì bỏ qua link và bỏ cuộc sau vài giây với lỗi "ssh handshake failed". Nếu đăng nhập không xong kịp, thông báo lỗi nói rõ điều đó.
+- **Viewer mở được trong bản dùng thử trên trình duyệt**: trong bản demo "Dùng thử", mở ảnh hay video từ Files làm hỏng cửa sổ.
 - **Cửa sổ kéo xuống dưới Dock được**: trước đây không thể di chuyển hay kéo dãn cửa sổ quá mép trên của Dock, như thể vùng bên dưới không chạm tới được. Giờ Dock chỉ nổi phía trên cửa sổ như macOS; snap, phóng to và cửa sổ mới vẫn chừa chỗ cho Dock.
 - **Dock sát viền màn hình, rê chuột không còn mất**: Dock cách viền 4px thay vì 14px như Dock của macOS, và khoảng hở giữa Dock với viền vẫn tính là Dock, nên chuột lướt quá icon về phía viền không còn làm tắt phóng to hay làm Dock tự ẩn.
+- **Dock tự ẩn hiện đúng lúc**: với Dock ở trên, đưa chuột nhanh lên mép có lúc không làm nó hiện, còn Dock đã hiện mà chuột rời đi không vào Dock thì nó kẹt lại; khi ẩn nó biến mất thay vì trượt đi. Giờ chạm mép (kể cả lướt qua) là hiện, rời đi là trượt ẩn.
 - **Danh sách bảng của database MySQL, PostgreSQL cuộn được**: database có nhiều bảng hơn cửa sổ hiện được thì các bảng cuối bị cắt mất, không cách nào tới được.
+- **Không còn dải màu cam trên thanh menu**: phần bên phải thanh menu (chỉ số, thông báo, đồng hồ) hiện thành một dải cam bo tròn do lỗi CSS của chấm đồng bộ.
 - **Kéo viền để đổi cỡ cửa sổ không còn tô chọn chữ**: kéo nhanh viền cửa sổ có thể làm chữ của app bên dưới con trỏ bị tô xanh, như bảng trong Database, cho tới lần bấm sau.
+- **Widget Docker không còn tràn**: hàng ô trạng thái container ở widget cỡ nhỏ có thể chạy quá mép phải của widget; giờ nó co lại vừa khung.
 - **Files không còn xóa file đăng nhập SSH bằng quyền root**: mẹo trong app nói thư mục hệ thống và các file cần để đăng nhập không bao giờ bị xóa bằng root, nhưng thư mục `.ssh` của root và của từng user (chứa `authorized_keys`) vẫn xóa được. Giờ xóa chúng qua sudo bị từ chối, như `/etc/ssh` và `/etc/passwd`; bạn vẫn tự xóa được của chính mình bằng quyền của mình, và vẫn sửa `authorized_keys` bằng root trong Editor.
 
 ## [1.16.2] - 2026-12-12

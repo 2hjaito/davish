@@ -28,6 +28,8 @@ type signWatch struct {
 	until   atomic.Int64 // unix nano: when the handshake runs out while nothing signs
 	expired atomic.Bool  // the cap ran out while the agent was still signing
 	failed  atomic.Bool  // the agent answered a signing request with an error
+	held    atomic.Bool  // the server sent a sign-in link and waits for the person
+	fired   atomic.Bool  // the guard closed the connection
 	// noKeys: automatic login found no key, so only "none" was tried.
 	noKeys bool
 }
@@ -42,8 +44,34 @@ func (w *signWatch) begin() {
 func (w *signWatch) end() {
 	if w != nil {
 		w.pending.Add(-1)
-		w.until.Store(time.Now().Add(w.base).UnixNano())
+		w.extend(time.Now().Add(w.base))
 	}
+}
+
+// holdFor gives the person d to finish a sign-in the server sent a link
+// for (Tailscale SSH's check mode, #432). The server says nothing while it
+// waits, which the base budget would take for a dead server.
+func (w *signWatch) holdFor(d time.Duration) {
+	if w != nil {
+		w.held.Store(true)
+		w.extend(time.Now().Add(d))
+	}
+}
+
+// extend moves the deadline to t, never earlier than it already is.
+func (w *signWatch) extend(t time.Time) {
+	for {
+		old := w.until.Load()
+		if t.UnixNano() <= old || w.until.CompareAndSwap(old, t.UnixNano()) {
+			return
+		}
+	}
+}
+
+// loginCheckExpired reports whether the handshake was ended while the
+// server waited for the person to finish signing in at its link.
+func (w *signWatch) loginCheckExpired() bool {
+	return w != nil && w.held.Load() && w.fired.Load()
 }
 
 // timedOut reports whether the handshake was ended because the agent had
@@ -76,6 +104,7 @@ func (w *signWatch) guard(base, limit time.Duration, closeConn func()) func() bo
 			timer.Reset(left)
 			return
 		}
+		w.fired.Store(true)
 		closeConn()
 	}
 	timer = time.AfterFunc(base, onTimer)

@@ -230,6 +230,8 @@ export namespace app {
 	    distro?: string;
 	    updatedAt?: string;
 	    version?: number;
+	    /** Empty or "ssh" is a full login; "sftp" is SFTP only. */
+	    protocol?: string;
 	    password: string;
 	    passphrase: string;
 	    credentialID?: string;
@@ -257,6 +259,7 @@ export namespace app {
 	        this.distro = source["distro"];
 	        this.updatedAt = source["updatedAt"];
 	        this.version = source["version"];
+	        this.protocol = source["protocol"];
 	        this.password = source["password"];
 	        this.passphrase = source["passphrase"];
 	        this.credentialID = source["credentialID"];
@@ -280,6 +283,8 @@ export namespace app {
 	    distro?: string;
 	    updatedAt?: string;
 	    version?: number;
+	    /** Empty or "ssh" is a full login; "sftp" is SFTP only. */
+	    protocol?: string;
 	    hasPassword: boolean;
 	    hasPassphrase: boolean;
 	    state: string;
@@ -307,6 +312,7 @@ export namespace app {
 	        this.distro = source["distro"];
 	        this.updatedAt = source["updatedAt"];
 	        this.version = source["version"];
+	        this.protocol = source["protocol"];
 	        this.hasPassword = source["hasPassword"];
 	        this.hasPassphrase = source["hasPassphrase"];
 	        this.state = source["state"];
@@ -963,6 +969,22 @@ export namespace database {
 		    }
 		    return a;
 		}
+	}
+	export class ExportPreview {
+	    text: string;
+	    truncated?: boolean;
+	    bytes: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new ExportPreview(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.text = source["text"];
+	        this.truncated = source["truncated"];
+	        this.bytes = source["bytes"];
+	    }
 	}
 	export class SQLiteQuery {
 	    sort?: string;
@@ -2937,6 +2959,67 @@ export namespace fs {
 
 export namespace git {
 	
+	export class ActionsSecret {
+	    name: string;
+	    value: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new ActionsSecret(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.name = source["name"];
+	        this.value = source["value"];
+	    }
+	}
+	export class ActionsPlan {
+	    repo: string;
+	    secrets: ActionsSecret[];
+	    addCommand: string;
+	    authorizedLine: string;
+	    workflow: string;
+	    workflowPath: string;
+	    workflowExists: boolean;
+	    sudo: boolean;
+	    secretsURL: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new ActionsPlan(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.repo = source["repo"];
+	        this.secrets = this.convertValues(source["secrets"], ActionsSecret);
+	        this.addCommand = source["addCommand"];
+	        this.authorizedLine = source["authorizedLine"];
+	        this.workflow = source["workflow"];
+	        this.workflowPath = source["workflowPath"];
+	        this.workflowExists = source["workflowExists"];
+	        this.sudo = source["sudo"];
+	        this.secretsURL = source["secretsURL"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	
 	export class AppRunner {
 	    name: string;
 	    command: string;
@@ -4849,12 +4932,27 @@ export namespace security {
 	        this.last = source["last"];
 	    }
 	}
+	export class Jail {
+	    name: string;
+	    banned: string[];
+	
+	    static createFrom(source: any = {}) {
+	        return new Jail(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.name = source["name"];
+	        this.banned = source["banned"];
+	    }
+	}
 	export class Firewall {
 	    installed: boolean;
 	    needsRoot: boolean;
 	    active: boolean;
 	    lines: string[];
 	    banned?: string[];
+	    jails?: Jail[];
 	
 	    static createFrom(source: any = {}) {
 	        return new Firewall(source);
@@ -4867,7 +4965,26 @@ export namespace security {
 	        this.active = source["active"];
 	        this.lines = source["lines"];
 	        this.banned = source["banned"];
+	        this.jails = this.convertValues(source["jails"], Jail);
 	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
 	}
 	export class HourCount {
 	    hour: string;
@@ -4883,6 +5000,7 @@ export namespace security {
 	        this.count = source["count"];
 	    }
 	}
+	
 	export class Login {
 	    time: string;
 	    user: string;

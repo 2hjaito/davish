@@ -280,6 +280,7 @@ const zh = {
     needsRoot: '需要 root 权限才能显示状态。',
     active: '开启',
     inactive: '关闭',
+    jailBanned: (n: number) => `已封禁 ${n} 个`,
     jailActive: (n: number) => `sshd jail 运行中，已封禁 ${n} 个 IP`,
     firewallHint:
       '如果 sudo 不需要密码，拦截、解除拦截、封禁和解封会在你确认命令后立即运行；否则命令会输入到终端，由你输入密码。开启 ufw 和关闭密码登录始终通过终端。',
@@ -331,6 +332,8 @@ const zh = {
         ban: (ip: string) => `封禁 ${ip}？`,
         unban: (ip: string) => `解封 ${ip}？`,
       },
+      unbanJail: (jail: string) =>
+        `fail2ban 将在 ${jail} jail 中解除对此地址的封禁。Davish 将运行：`,
       body: {
         block: 'ufw 将拒绝来自这个地址的所有连接，规则放在最前面。Davish 将运行：',
         unblock: 'ufw 将删除拦截这个地址的规则。Davish 将运行：',
@@ -725,6 +728,39 @@ const zh = {
     branchCurrent: '当前',
     branchRemote: '在远程',
     install: (cmd: string) => `安装依赖（${cmd}）`,
+    actions: {
+      open: '推送时…',
+      openHint: '每次推送时由 GitHub Actions 运行这些步骤',
+      title: '推送时自动部署',
+      lead: '每次推送到该分支时，GitHub Actions 通过 ssh 用只有它持有的密钥在此服务器上运行相同的步骤。Davish 不保存任何 secret。',
+      branch: '分支',
+      prepare: '准备',
+      again: '生成新密钥',
+      sudo: '有步骤运行 sudo：在 Actions 上没人能输入密码。请让部署用户可以免密码 sudo 运行该命令，否则部署会在那里停止。Davish 不会修改 sudoers。',
+      keyTitle: '把密钥添加到服务器',
+      keyBody: '此命令向部署用户的 authorized_keys 添加一行用 restrict 限制、标有仓库名的密钥：',
+      addKey: '添加密钥',
+      keyAdded: '密钥已添加',
+      secretsTitle: (repo: string) => `把这些 secret 粘贴到 ${repo}`,
+      secretsOnce: '只显示一次：私钥只存在于这里，以及你粘贴后的 GitHub 中。关闭此窗口即被遗忘。',
+      hidden: '（私钥，请复制）',
+      copy: '复制',
+      copied: '已复制',
+      openSecrets: '打开仓库的 secrets',
+      workflowTitle: '把 workflow 写入仓库',
+      replace: '替换已有文件',
+      write: '写入文件',
+      written: '已写入',
+      commitHint: '在 Git 应用中提交并推送它；下次推送就会部署。',
+      removeTitle: '停止从 Actions 部署',
+      listKeys: '列出 Davish 添加的密钥',
+      noKeys: '没有 Davish 为此仓库添加的密钥。',
+      removed: '已删除。GitHub Actions 再也无法用该密钥登录。',
+      removeBody: (n: number) =>
+        `将删除 authorized_keys 中的 ${n} 行，正是这些；其他行保持不变。GitHub Actions 将无法再用它们部署。`,
+      remove: (_n: number) => `删除`,
+      close: '关闭',
+    },
     deploy: {
       open: '部署…',
       title: (repo: string) => `部署 ${repo}`,
@@ -1751,6 +1787,7 @@ const zh = {
       connect: '连接',
       switch: '切换过去',
       here: '当前服务器',
+      sftpOnly: 'SFTP',
       hint: '只有这个窗口打开时才会采集数据。告警来自通知。',
     },
     map: {
@@ -1936,6 +1973,11 @@ const zh = {
     addTitle: '通过 SSH 添加服务器',
     editTitle: '编辑服务器',
     duplicateTitle: '复制服务器',
+    protocol: '连接方式',
+    protocolSSH: 'SSH',
+    protocolSSHHint: '终端、服务、Docker 和其他应用。',
+    protocolSFTP: '仅 SFTP',
+    protocolSFTPHint: '只有文件，不打开 shell。适合只允许 SFTP 的账户。',
     name: '显示名称',
     namePlaceholder: '例如 my-vps',
     host: '主机',
@@ -2002,6 +2044,15 @@ const zh = {
     close: '关闭',
     reconnect: '重新连接',
     details: '详情',
+  },
+  loginCheck: {
+    title: '完成登录',
+    body: (name: string, host: string) =>
+      `${name}（${host}）要求你先完成登录，才允许 Davish 连接。打开链接并登录后，Davish 会自动连接。最多等待 5 分钟。`,
+    hint: '此链接来自服务器。登录前请确认它指向哪里。',
+    waiting: '正在等待你在浏览器中完成登录…',
+    open: '打开链接',
+    cancel: '取消',
   },
   hostKey: {
     title: '确认新服务器',
@@ -2070,6 +2121,7 @@ const zh = {
     pin: (app: string) => `把 ${app} 固定到程序坞`,
     unpin: (app: string) => `从程序坞移除 ${app}`,
     unavailable: (os: string) => `${os} 服务器暂不支持`,
+    unavailableSFTP: '仅 SFTP：此应用需要 shell',
     hint: '←→↑↓ 选择 · 回车 打开 · Esc 关闭',
     all: '全部',
     recent: '最近使用',
@@ -2299,6 +2351,7 @@ const zh = {
     cancel: '取消',
     deleteTitle: (name: string) => `删除“${name}”？`,
     deleteFile: '文件将从服务器上永久删除，没有回收站。',
+    sftpOnlyNeedsShell: '这台服务器仅支持 SFTP。此操作需要 shell，因此不可用。',
     deleteDir: '这个空文件夹将从服务器上永久删除。',
     deleteNonEmpty:
       '这个文件夹不是空的。其中所有文件和子文件夹都将从服务器上永久删除，没有回收站。',
@@ -2442,7 +2495,7 @@ const zh = {
     title: 'davish.app 账户',
     beta: '测试版',
     intro:
-      '将这台电脑关联到你的 davish.app 账户。服务器、设置和已保存命令的端到端加密同步将在测试版的后续步骤中推出。不登录时 Davish 照常使用，任何数据都不会离开这台电脑。',
+      '将这台电脑关联到你的 davish.app 账户，以端到端加密的方式同步服务器、设置和已保存命令。不登录时 Davish 照常使用，任何数据都不会离开这台电脑。',
     signIn: '登录',
     create: '创建账户',
     waiting: '请在 davish.app 上确认此代码',
@@ -2844,6 +2897,9 @@ const zh = {
       '适用于服务器上的 bash 以及本机的 bash 和 zsh 的 powerline 提示符（目录、git 分支、退出码、运行时间）。服务器上不安装任何东西；对之后打开的标签生效。',
     gpu: 'GPU 加速',
     gpuHint: '用 WebGL 绘制，大量输出时更快。终端背景会变为纯色，不再是毛玻璃。',
+    rightClickActs: '右键复制或粘贴',
+    rightClickActsHint:
+      '右键复制选中的内容，未选中任何内容时粘贴，而不是打开菜单。按住 Ctrl 或 Alt 打开菜单。',
     termSolid: '纯色背景',
     termSolidHint:
       '终端使用纯色背景，不再是毛玻璃。开启 GPU 加速、“性能 → 纯色填充”或选用 Davish 以外的方案时始终启用。',
@@ -2889,9 +2945,9 @@ const zh = {
     gitAvatars: 'Git 作者头像',
     gitAvatarsHint:
       '从 GitHub 和 Gravatar 加载提交作者和你的 GitHub 账户的头像，它们会因此看到 GitHub 用户名或邮箱的哈希值。关闭时 Git 只显示姓名缩写，Davish 不会连接它们。',
-    accountFeatures: 'davish.app 账户',
+    accountFeatures: '在多台电脑之间同步',
     accountFeaturesHint:
-      '登录、同步以及其他所有与 davish.app 通信的功能。关闭后，设置中不再显示“账户”卡片，Davish 也不会联系 davish.app；已有的登录会保留在钥匙串中，直到你重新打开或退出登录。',
+      '服务器、设置和已保存命令，端到端加密。关闭时 Davish 不会联系 davish.app。',
     lockAfters: { 0: '从不', 5: '5 分钟', 15: '15 分钟', 30: '30 分钟', 60: '1 小时' },
     sudoPrompt: '在 Davish 中输入 sudo 密码',
     sudoPromptHint:
@@ -3552,6 +3608,8 @@ const zh = {
         sql: { label: 'SQL INSERT', hint: '可将这些行导入同类数据库的语句。' },
       },
       note: 'Davish 按当前显示的顺序（SQLite 还会按筛选条件）以只读方式读取整个表，每次 1,000 行，并保存到这台电脑。达到 1,000,000 行或 500 MB 时停止。导出期间被修改的行可能遗漏或重复。',
+      noteServer:
+        'Davish 按当前显示的顺序（SQLite 还会按筛选条件）以只读方式读取整个表，每次 1,000 行，并写入服务器上的一个新文件。达到 1,000,000 行或 500 MB 时停止。导出期间被修改的行可能遗漏或重复。',
       private: '文件按原样保存表中的数据，未加密。',
       save: '导出…',
       saveTitle: '保存导出文件',
@@ -3560,6 +3618,23 @@ const zh = {
       done: (n: number, path: string) => `已将 ${n.toLocaleString()} 行导出到 ${path}。`,
       capped: '已在上限处停止，文件中只有前面的行。',
       canceled: '导出已停止，没有写入任何文件。',
+      where: '保存到',
+      here: '本机',
+      server: '服务器',
+      serverPath: '服务器上的文件',
+      serverPrivate:
+        '文件按原样保存表中数据，未加密，只有你的 SSH 用户可以读取。Davish 不会替换已存在的文件。',
+      savedServer: (n: number, size: string) =>
+        `已在服务器上保存 ${n.toLocaleString()} 行（${size}）：`,
+      showFiles: '在“文件”中显示',
+      openEditor: '在编辑器中打开',
+      saveServer: '导出',
+      finished: '导出完成',
+      saved: (n: number, size: string) => `已在本机保存 ${n.toLocaleString()} 行（${size}）：`,
+      view: '查看文件',
+      close: '关闭',
+      back: '返回',
+      truncated: (size: string) => `只显示文件开头；整个文件为 ${size}。`,
     },
     mongo: {
       needsAuth: '此 MongoDB 已启用身份验证。请用 MongoDB 用户（不是 SSH 账户）登录以查看数据库。',
@@ -4146,10 +4221,14 @@ const zh = {
     CONN_CONTROL_SOCKET: '无法使用 control socket。',
     SFTP_UNAVAILABLE:
       '服务器已连接，但没有启动 SFTP，而 Davish 需要它来读写文件。请在服务器的 SSH 设置中开启 SFTP（QNAP NAS：Control Panel → Network & File Services → Telnet / SSH → Enable SFTP）。',
+    SFTP_ONLY: '仅 SFTP：Davish 不会在这台服务器上运行命令。',
+    SFTP_DIR_NONEMPTY: '仅 SFTP：不能删除非空文件夹。请先删除里面的文件。',
     CONN_AGENT_SIGN_TIMEOUT:
       'SSH 代理未能及时为登录签名。如果它请你确认使用密钥（Bitwarden 会显示“Confirm SSH key usage”），请找到它的窗口，批准后再重新连接。',
     CONN_AGENT_SIGN_FAILED:
       'SSH 代理没有为登录签名：它拒绝了，或在等待你确认密钥时关闭了连接。请查看它的确认提示（如果没有出现，可能是代理无法识别 Davish），检查代理自己的日志，然后重新连接。',
+    CONN_LOGIN_CHECK_TIMEOUT:
+      '服务器要求你通过链接完成登录，但 5 分钟内未完成。请重新连接，并在浏览器中完成登录。',
     CONN_PROXY_UNCONFIRMED: '代理命令尚未确认。',
     TERM_CLOSED: '终端会话已关闭。',
     FS_PERMISSION_DENIED: '权限不足。',

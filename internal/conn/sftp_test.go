@@ -36,7 +36,7 @@ func refuseSFTP(ch ssh.Channel, req *ssh.Request) {
 func TestOpenSFTPWhenTheServerRefusesTheSubsystem(t *testing.T) {
 	client := fakessh.Start(t, refuseSFTP).Dial(t)
 
-	_, err := openSFTP(client, 5*time.Second)
+	_, err := openSFTP(client, 5*time.Second, true)
 	if got := code(err); got != apperr.SFTPUnavailable {
 		t.Fatalf("code = %q (%v), want %q", got, err, apperr.SFTPUnavailable)
 	}
@@ -54,7 +54,7 @@ func TestOpenSFTPWhenTheSubsystemIsNotSFTP(t *testing.T) {
 		}
 	}).Dial(t)
 
-	_, err := openSFTP(client, 5*time.Second)
+	_, err := openSFTP(client, 5*time.Second, true)
 	if got := code(err); got != apperr.SFTPUnavailable {
 		t.Fatalf("code = %q (%v), want %q", got, err, apperr.SFTPUnavailable)
 	}
@@ -76,7 +76,7 @@ func TestOpenSFTPClosesTheSessionItCouldNotUse(t *testing.T) {
 		}
 	}).Dial(t)
 
-	if _, err := openSFTP(client, 5*time.Second); err == nil {
+	if _, err := openSFTP(client, 5*time.Second, true); err == nil {
 		t.Fatal("openSFTP succeeded on a server without SFTP")
 	}
 	select {
@@ -91,7 +91,7 @@ func TestOpenSFTPOnAClosedConnection(t *testing.T) {
 	client := fakessh.Start(t, refuseSFTP).Dial(t)
 	client.Close() //nolint:errcheck,gosec // closed on purpose
 
-	_, err := openSFTP(client, 5*time.Second)
+	_, err := openSFTP(client, 5*time.Second, true)
 	if got := code(err); got != apperr.ConnNotConnected {
 		t.Fatalf("code = %q (%v), want %q", got, err, apperr.ConnNotConnected)
 	}

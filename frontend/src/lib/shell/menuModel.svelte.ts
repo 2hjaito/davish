@@ -185,14 +185,14 @@ export function buildMenus(): Menu[] {
           disabled: !server || !settings.knobs.widgets,
           run: () => (ui.widgetEdit = !ui.widgetEdit),
         },
-        ...WIDGET_KINDS.filter((kind) => widgetAvailable(kind, servers.platformOf(id))).map(
-          (kind) => ({
-            label: t.widgets.add(widgetDefs[kind].label()),
-            command: `global.addWidget.${kind}`,
-            disabled: !server || !settings.knobs.widgets,
-            run: () => addWidget(id, kind),
-          }),
-        ),
+        ...WIDGET_KINDS.filter((kind) =>
+          widgetAvailable(kind, servers.platformOf(id), servers.protocolOf(id)),
+        ).map((kind) => ({
+          label: t.widgets.add(widgetDefs[kind].label()),
+          command: `global.addWidget.${kind}`,
+          disabled: !server || !settings.knobs.widgets,
+          run: () => addWidget(id, kind),
+        })),
       ],
     },
     {
@@ -200,7 +200,7 @@ export function buildMenus(): Menu[] {
       label: t.menubar.menus.go,
       items: [
         // Settings closes the menu on its own line, with ⌘,.
-        ...availableOn(dockApps, servers.platformOf(id))
+        ...availableOn(dockApps, servers.platformOf(id), servers.protocolOf(id))
           .filter((a) => a.id !== 'settings')
           .map((a) => ({
             label: a.label,

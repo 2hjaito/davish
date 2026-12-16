@@ -36,9 +36,15 @@ export function isMedia(path: string): boolean {
 
 /** A URL the webview loads serverID's file from, valid until mediaRelease, a lock or a disconnect. */
 export function mediaURL(serverID: string, path: string): Promise<string> {
-  // The browser preview has no server: video fails into the Viewer's message.
-  if (!hasRuntime)
-    return Promise.resolve(mediaKind(path) === 'picture' ? demoPicture(path) : 'data:,')
+  // The browser preview has no server: a picture is drawn, a video fails into
+  // the Viewer's message, unless the page was handed real files for path
+  // (the README demo is recorded that way).
+  if (!hasRuntime) {
+    const given = (globalThis as { davishDemoMedia?: Record<string, string> }).davishDemoMedia
+    return Promise.resolve(
+      given?.[path] ?? (mediaKind(path) === 'picture' ? demoPicture(path) : 'data:,'),
+    )
+  }
   return App.MediaURL(serverID, path)
 }
 

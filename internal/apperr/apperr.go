@@ -28,12 +28,23 @@ const (
 	// SFTPUnavailable: the server is connected but would not start SFTP,
 	// which QNAP QTS ships turned off (#344).
 	SFTPUnavailable Code = "SFTP_UNAVAILABLE"
+	// SFTPOnly: the server is saved as SFTP-only, so Davish must not run a
+	// command or hand out a client that could open a shell (#478).
+	SFTPOnly Code = "SFTP_ONLY"
+	// SFTPDirNotEmpty: an SFTP-only server cannot delete a folder that
+	// still has something in it. Walking the names could follow a link
+	// swapped in during the delete.
+	SFTPDirNotEmpty Code = "SFTP_DIR_NONEMPTY"
 	// ConnAgentSignTimeout: the SSH agent did not sign the login in time, for
 	// instance because it waits for the person to confirm the key (#168).
 	ConnAgentSignTimeout Code = "CONN_AGENT_SIGN_TIMEOUT"
 	// ConnAgentSignFailed: the SSH agent was asked to sign the login and did
 	// not: it refused, or it closed the connection while waiting (#332).
 	ConnAgentSignFailed Code = "CONN_AGENT_SIGN_FAILED"
+	// ConnLoginCheckTimeout: the server sent a sign-in link during login
+	// (Tailscale SSH's check mode) and the sign-in did not finish in time
+	// (#432).
+	ConnLoginCheckTimeout Code = "CONN_LOGIN_CHECK_TIMEOUT"
 	// ConnProxyUnconfirmed: the server reaches its host through a command
 	// that runs on this computer and the user has not confirmed it (ADR 0031).
 	ConnProxyUnconfirmed  Code = "CONN_PROXY_UNCONFIRMED"

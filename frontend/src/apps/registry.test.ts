@@ -55,6 +55,17 @@ describe('isAvailable', () => {
     }
   })
 
+  it('offers only the apps that need no shell on an SFTP-only server', () => {
+    const ids = availableOn(apps, 'unknown', 'sftp').map((a) => a.id)
+    expect(ids.sort()).toEqual(
+      ['editor', 'files', 'servers', 'settings', 'transfers', 'viewer'].sort(),
+    )
+    expect(isAvailable(getApp('terminal'), 'linux', 'sftp')).toBe(false)
+    expect(isAvailable(getApp('files'), undefined, 'sftp')).toBe(true)
+    // A full login is unchanged: an unknown OS still allows every app.
+    expect(isAvailable(getApp('terminal'), 'unknown', 'ssh')).toBe(true)
+  })
+
   it('filters a list for the Dock', () => {
     const windows = availableOn(apps, 'windows').map((a) => a.id)
     expect(windows).toContain('terminal')

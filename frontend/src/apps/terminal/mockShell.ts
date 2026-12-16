@@ -6,11 +6,21 @@ import { mockIsDir, mockList } from '../files/mockFs'
 import { t } from '../../lib/i18n'
 
 const GREEN = '\x1b[32m'
-const BLUE = '\x1b[34m'
 const YELLOW = '\x1b[33m'
 const BOLD_BLUE = '\x1b[1;34m'
 const RESET = '\x1b[0m'
 const CRLF = '\r\n'
+
+// The Davish prompt's colors and glyphs (internal/term/prompt.bash), drawn
+// with the bundled Symbols Nerd Font.
+const fg = (rgb: string) => `\x1b[38;2;${rgb}m`
+const bg = (rgb: string) => `\x1b[48;2;${rgb}m`
+const DARK = '29;31;37'
+const USER = '126;226;168'
+const PATH = '138;180;255'
+const BRANCH = '255;184;107'
+// The demo's one git repository, on main.
+const REPO = '/projects/shop'
 
 export interface ShellOptions {
   user: string
@@ -83,7 +93,59 @@ export class MockShell {
 
   #prompt() {
     const { user, host, emit } = this.#opts
-    emit(`${GREEN}${user}@${host}${RESET}:${BLUE}${this.displayCwd}${RESET}$ `)
+    const segs: [string, string][] = [
+      [USER, `${user}@${host}`],
+      [PATH, `\uf07b ${this.displayCwd}`],
+    ]
+    if (this.#inRepo()) segs.push([BRANCH, '\ue0a0 main'])
+    let line = ''
+    let prev = ''
+    for (const [color, text] of segs) {
+      line += prev ? `${fg(prev)}${bg(color)}\ue0b0` : `${fg(color)}\ue0b6`
+      line += `${bg(color)}${fg(DARK)} ${text} `
+      prev = color
+    }
+    line += `${RESET}${fg(prev)}\ue0b0${RESET}`
+    emit(`${line}${CRLF}${fg(USER)}\u276f${RESET} `)
+  }
+
+  #inRepo(): boolean {
+    const repo = this.#home + REPO
+    return this.cwd === repo || this.cwd.startsWith(repo + '/')
+  }
+
+  #git(args: string[], out: (s?: string) => void) {
+    if (!this.#inRepo()) {
+      out('fatal: not a git repository (or any of the parent directories): .git')
+      return
+    }
+    switch (args[0]) {
+      case 'status':
+        out('On branch main')
+        out("Your branch is up to date with 'origin/main'.")
+        out()
+        out('Changes not staged for commit:')
+        out(`        ${'\x1b[31m'}modified:   src/app.ts${RESET}`)
+        out()
+        out(`no changes added to commit (use "git add" and/or "git commit -a")`)
+        break
+      case 'log':
+        for (const [h, m] of [
+          ['a1f3c9e', 'feat(cart): keep the basket across visits'],
+          ['7d2b018', 'fix(db): retry the connection on startup'],
+          ['c94e5aa', 'feat(api): orders by customer'],
+          ['31bd702', 'chore: compose file for staging'],
+        ])
+          out(`${YELLOW}${h}${RESET} ${m}`)
+        break
+      case 'branch':
+        out(`* ${GREEN}main${RESET}`)
+        out('  feature/checkout')
+        out('  staging')
+        break
+      default:
+        out('usage: git status | git log | git branch')
+    }
   }
 
   #replaceLine(text: string) {
@@ -189,6 +251,9 @@ export class MockShell {
         else out(t.demo.catBody(path))
         break
       }
+      case 'git':
+        this.#git(args, out)
+        break
       case 'docker':
         if (args[0] === 'ps') {
           out('NAMES              STATUS')

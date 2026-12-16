@@ -1,0 +1,8 @@
+# Drop-in for the SFTP-only test server. No Match block: this file is
+# included at the top of the distribution sshd_config, and a Match here
+# would make the rest of that file conditional.
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin no
+AllowUsers sftp
+PubkeyAuthentication yes

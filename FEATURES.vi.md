@@ -4,6 +4,12 @@
 
 Mọi app trong Davish, làm được gì và chạy gì trên server. Ảnh chụp dùng dữ liệu mẫu của bản xem trước trên trình duyệt.
 
+## Chỉ SFTP
+
+Server có thể lưu ở dạng **Chỉ SFTP** thay vì đăng nhập SSH đầy đủ. Davish vẫn kết nối qua SSH, kiểm tra host key và đăng nhập như thường, rồi chỉ mở subsystem SFTP. Nó không mở shell và không chạy lệnh nào trên server đó, đúng với tài khoản hosting dùng `ForceCommand internal-sftp`.
+
+Mở server này là vào Files. Tải lên, tải xuống, đổi tên, xóa file hoặc thư mục trống, Editor và trình xem ảnh đều đi qua SFTP. Thư mục còn nội dung không bị xóa, vì làm vậy phải đi qua các tên có thể bị đổi thành link. Terminal, dịch vụ, Docker và các app khác không được mở (Launchpad hiện chúng mờ), và các thao tác trong Files cần lệnh cũng vậy: tìm cả cây thư mục, nén, và mọi việc dùng sudo. Server lưu từ trước, và server nhập từ PuTTY, Tabby hoặc `~/.ssh/config`, vẫn là SSH đầy đủ.
+
 ## Terminal
 
 xterm.js nhiều tab, copy/paste, vẽ bằng GPU, và prompt powerline tùy chọn được nạp vào bash lúc đăng nhập, không ghi gì lên server.
@@ -209,6 +215,8 @@ Tài khoản ở đầu sidebar cho biết server làm việc với git dưới 
   <td><img src="assets/screenshots/git.jpg" alt="Biểu đồ commit của mọi nhánh"></td>
   <td><img src="assets/screenshots/git-changes.jpg" alt="File thay đổi và diff"></td>
 </tr></table>
+
+**Tự deploy khi push từ GitHub Actions.** Trong hộp Deploy, **Khi push…** thiết lập để GitHub Actions chạy đúng các bước đó mỗi lần push lên một nhánh: Davish tạo khóa trong bộ nhớ, hiện đúng lệnh thêm khóa vào `authorized_keys` của user deploy (giới hạn bằng `restrict`, gắn tên repository), hiện năm secret để dán vào repository một lần (private key không bao giờ ghi ra đĩa và mất khi đóng hộp thoại), và ghi `.github/workflows/deploy.yml` vào repository (hỏi trước khi thay file đã có). Workflow chỉ dùng `ssh`, kiểm host key mà Davish đã ghim, không chạy action của bên thứ ba. Bước có `sudo` được cảnh báo, vì trên Actions không ai gõ mật khẩu được. **Ngừng deploy từ Actions** liệt kê đúng các dòng `authorized_keys` Davish đã thêm cho repository và chỉ gỡ những dòng đó.
 
 ## Cổng và tunnel
 

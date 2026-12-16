@@ -5,7 +5,7 @@ import type { Component } from 'svelte'
 
 import { getApp, isAvailable } from '../../apps/registry'
 import type { AppId } from '../../apps/types'
-import type { Platform } from '../api/servers'
+import type { Platform, ServerProtocol } from '../api/servers'
 import { t } from '../i18n'
 import type { WidgetKind } from './kinds'
 import type { WidgetSize } from './layout'
@@ -57,7 +57,11 @@ export const widgetDefs: Record<WidgetKind, WidgetDef> = {
 }
 
 /** Does this kind of widget work on a server running os: the app it opens does. */
-export function widgetAvailable(kind: WidgetKind, os: Platform | undefined): boolean {
+export function widgetAvailable(
+  kind: WidgetKind,
+  os: Platform | undefined,
+  protocol?: ServerProtocol,
+): boolean {
   const opens = widgetDefs[kind].opens
-  return opens ? isAvailable(getApp(opens), os) : true
+  return opens ? isAvailable(getApp(opens), os, protocol) : true
 }

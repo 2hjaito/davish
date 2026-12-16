@@ -30,7 +30,11 @@
   }
   // Only a connected server is watched, so a reconnect starts a fresh
   // collector and the server's numbers disappear while it is unreachable.
-  const serverId = $derived(servers.active?.state === 'connected' ? servers.active.id : '')
+  const serverId = $derived(
+    servers.active?.state === 'connected' && servers.active.protocol !== 'sftp'
+      ? servers.active.id
+      : '',
+  )
   // Until then the bar shows the computer Davish runs on, said so beside
   // the numbers (ADR 0037).
   const local = $derived(!serverId)
@@ -232,16 +236,16 @@
      bar, and are where the window is grabbed to move it. */
   .right,
   .stats,
+  .clock {
+    --wails-draggable: drag;
+  }
+
   /* One color only: something about sync needs a look. */
   .syncdot .dot {
     width: 7px;
     height: 7px;
     border-radius: 50%;
     background: var(--warn);
-  }
-
-  .clock {
-    --wails-draggable: drag;
   }
 
   .menubar :global(.mbtn) {

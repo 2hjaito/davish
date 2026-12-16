@@ -86,6 +86,16 @@ func New(conns Conns, run Runner, log *slog.Logger) *Service {
 	return &Service{conns: conns, run: run, log: log}
 }
 
+// sftpOnly reports whether serverID must not run a command. A connection
+// source that does not say (tests, older callers) is a full SSH login.
+func (s *Service) sftpOnly(serverID string) bool {
+	type only interface {
+		SFTPOnly(string) bool
+	}
+	q, ok := s.conns.(only)
+	return ok && q.SFTPOnly(serverID)
+}
+
 // Home returns the directory the SFTP session starts in, normally the
 // user's home.
 func (s *Service) Home(_ context.Context, serverID string) (string, error) {

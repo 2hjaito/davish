@@ -296,6 +296,7 @@ const vi = {
     needsRoot: 'Cần root để xem trạng thái.',
     active: 'Đang bật',
     inactive: 'Đang tắt',
+    jailBanned: (n: number) => `${n} IP bị ban`,
     jailActive: (n: number) => `Jail sshd đang chạy, ${n} IP bị chặn`,
     firewallHint:
       'Chặn, bỏ chặn, ban và bỏ ban chạy ngay khi bạn xác nhận lệnh, nếu sudo không cần mật khẩu; nếu cần, lệnh được gõ sẵn vào Terminal để bạn tự nhập mật khẩu. Bật ufw và tắt đăng nhập mật khẩu luôn qua Terminal.',
@@ -349,6 +350,8 @@ const vi = {
         ban: (ip: string) => `Ban ${ip}?`,
         unban: (ip: string) => `Bỏ ban ${ip}?`,
       },
+      unbanJail: (jail: string) =>
+        `fail2ban sẽ gỡ ban địa chỉ này trong jail ${jail}. Davish sẽ chạy:`,
       body: {
         block: 'ufw sẽ từ chối mọi kết nối từ địa chỉ này, rule được đặt lên đầu. Davish sẽ chạy:',
         unblock: 'ufw sẽ xóa rule chặn địa chỉ này. Davish sẽ chạy:',
@@ -745,6 +748,41 @@ const vi = {
     branchCurrent: 'đang dùng',
     branchRemote: 'trên remote',
     install: (cmd: string) => `Cài dependency (${cmd})`,
+    actions: {
+      open: 'Khi push…',
+      openHint: 'Chạy các bước này từ GitHub Actions mỗi lần push',
+      title: 'Tự deploy khi push',
+      lead: 'GitHub Actions chạy đúng các bước này trên server mỗi lần push lên nhánh, qua ssh bằng một khóa chỉ nó giữ. Davish không giữ secret nào.',
+      branch: 'Nhánh',
+      prepare: 'Chuẩn bị',
+      again: 'Tạo khóa mới',
+      sudo: 'Có bước chạy sudo: trên Actions không ai gõ mật khẩu được. Hãy cho user deploy chạy lệnh đó bằng sudo không cần mật khẩu, nếu không deploy sẽ dừng ở đó. Davish không sửa sudoers.',
+      keyTitle: 'Thêm khóa vào server',
+      keyBody:
+        'Lệnh này thêm một dòng khóa bị giới hạn bằng restrict, gắn tên repository, vào authorized_keys của user deploy:',
+      addKey: 'Thêm khóa',
+      keyAdded: 'Đã thêm khóa',
+      secretsTitle: (repo: string) => `Dán các secret này vào ${repo}`,
+      secretsOnce:
+        'Chỉ hiện một lần: private key chỉ có ở đây và trên GitHub sau khi bạn dán. Đóng cửa sổ này là quên nó.',
+      hidden: '(private key, hãy copy)',
+      copy: 'Copy',
+      copied: 'Đã copy',
+      openSecrets: 'Mở trang secret của repository',
+      workflowTitle: 'Ghi workflow vào repository',
+      replace: 'Thay file đang có',
+      write: 'Ghi file',
+      written: 'Đã ghi',
+      commitHint: 'Commit và push nó từ app Git; lần push sau sẽ tự deploy.',
+      removeTitle: 'Ngừng deploy từ Actions',
+      listKeys: 'Liệt kê khóa Davish đã thêm',
+      noKeys: 'Không có khóa nào Davish đã thêm cho repository này.',
+      removed: 'Đã gỡ. GitHub Actions không đăng nhập bằng khóa đó được nữa.',
+      removeBody: (n: number) =>
+        `Sẽ gỡ ${n} dòng của authorized_keys, đúng các dòng này; mọi dòng khác giữ nguyên. GitHub Actions sẽ không deploy bằng chúng được nữa.`,
+      remove: (_n: number) => `Gỡ`,
+      close: 'Đóng',
+    },
     deploy: {
       open: 'Deploy…',
       title: (repo: string) => `Triển khai ${repo}`,
@@ -1804,6 +1842,7 @@ const vi = {
       connect: 'Kết nối',
       switch: 'Chuyển sang',
       here: 'Server đang xem',
+      sftpOnly: 'SFTP',
       hint: 'Số liệu chỉ được thu khi cửa sổ này mở. Cảnh báo lấy từ thông báo.',
     },
     map: {
@@ -1998,6 +2037,11 @@ const vi = {
     addTitle: 'Thêm server qua SSH',
     editTitle: 'Sửa server',
     duplicateTitle: 'Nhân bản server',
+    protocol: 'Kết nối',
+    protocolSSH: 'SSH',
+    protocolSSHHint: 'Terminal, dịch vụ, Docker và các app khác.',
+    protocolSFTP: 'Chỉ SFTP',
+    protocolSFTPHint: 'Chỉ Files, không mở shell. Dành cho tài khoản chỉ cho phép SFTP.',
     name: 'Tên hiển thị',
     namePlaceholder: 'ví dụ: dangth-vps',
     host: 'Host',
@@ -2065,6 +2109,15 @@ const vi = {
     close: 'Đóng',
     reconnect: 'Kết nối lại',
     details: 'Chi tiết',
+  },
+  loginCheck: {
+    title: 'Hoàn tất đăng nhập',
+    body: (name: string, host: string) =>
+      `${name} (${host}) yêu cầu bạn hoàn tất đăng nhập rồi mới cho Davish vào. Mở link, đăng nhập, Davish sẽ tự kết nối. Davish chờ tối đa 5 phút.`,
+    hint: 'Link này do server gửi. Hãy xem nó dẫn tới đâu trước khi đăng nhập.',
+    waiting: 'Đang chờ bạn đăng nhập xong trên trình duyệt…',
+    open: 'Mở link',
+    cancel: 'Hủy',
   },
   hostKey: {
     title: 'Xác nhận server lần đầu',
@@ -2135,6 +2188,7 @@ const vi = {
     pin: (app: string) => `Ghim ${app} vào Dock`,
     unpin: (app: string) => `Bỏ ${app} khỏi Dock`,
     unavailable: (os: string) => `Chưa hỗ trợ cho server ${os}`,
+    unavailableSFTP: 'Chỉ SFTP: app này cần shell',
     hint: '←→↑↓ chọn · Enter mở · Esc đóng',
     all: 'Tất cả',
     recent: 'Gần đây',
@@ -2369,6 +2423,7 @@ const vi = {
     cancel: 'Hủy',
     deleteTitle: (name: string) => `Xóa “${name}”?`,
     deleteFile: 'File sẽ bị xóa vĩnh viễn trên server, không có thùng rác.',
+    sftpOnlyNeedsShell: 'Server này chỉ có SFTP. Việc này cần shell, nên không làm được.',
     deleteDir: 'Thư mục trống sẽ bị xóa vĩnh viễn trên server.',
     deleteNonEmpty:
       'Thư mục này còn nội dung. Toàn bộ file và thư mục con sẽ bị xóa vĩnh viễn trên server, không có thùng rác.',
@@ -2513,7 +2568,7 @@ const vi = {
     title: 'Tài khoản davish.app',
     beta: 'Beta',
     intro:
-      'Liên kết máy này với tài khoản davish.app. Đồng bộ server, cài đặt và lệnh đã lưu (mã hóa đầu-cuối) sẽ có ở các bước sau của bản beta. Không đăng nhập thì Davish vẫn dùng như cũ, không gì rời khỏi máy.',
+      'Liên kết máy này với tài khoản davish.app để đồng bộ server, cài đặt và lệnh đã lưu, mã hóa đầu cuối. Không đăng nhập thì Davish vẫn dùng như cũ, không gì rời khỏi máy.',
     signIn: 'Đăng nhập',
     create: 'Tạo tài khoản',
     waiting: 'Xác nhận mã này trên davish.app',
@@ -2946,6 +3001,9 @@ const vi = {
     gpu: 'Tăng tốc GPU',
     gpuHint:
       'Vẽ bằng WebGL, nhanh hơn khi in output lớn. Nền terminal chuyển sang màu đặc thay cho kính mờ.',
+    rightClickActs: 'Chuột phải sao chép hoặc dán',
+    rightClickActsHint:
+      'Nhấp chuột phải để sao chép phần đã chọn, hoặc dán khi không có gì được chọn, thay vì mở menu. Giữ Ctrl hoặc Alt để mở menu.',
     termSolid: 'Nền đặc',
     termSolidHint:
       'Vẽ terminal trên màu đặc thay cho kính mờ. Luôn bật khi dùng tăng tốc GPU, Hiệu năng → Nền đặc hoặc bảng màu khác Davish.',
@@ -2995,9 +3053,9 @@ const vi = {
     gitAvatars: 'Ảnh tác giả trong Git',
     gitAvatarsHint:
       'Tải ảnh của tác giả commit và tài khoản GitHub của bạn từ GitHub và Gravatar; hai nơi này sẽ thấy tên tài khoản GitHub hoặc mã băm của email. Tắt thì Git chỉ hiện chữ viết tắt và Davish không kết nối tới đó.',
-    accountFeatures: 'Tài khoản davish.app',
+    accountFeatures: 'Đồng bộ giữa các máy',
     accountFeaturesHint:
-      'Đăng nhập, đồng bộ và mọi thứ khác liên lạc với davish.app. Tắt thì Cài đặt không còn thẻ Tài khoản và Davish không liên lạc với davish.app; phiên đăng nhập đã có vẫn nằm trong keychain cho tới khi bạn bật lại hoặc đăng xuất.',
+      'Server, cài đặt và lệnh đã lưu, mã hóa đầu cuối. Khi tắt, Davish không liên lạc với davish.app.',
     lockAfters: { 0: 'Không', 5: '5 phút', 15: '15 phút', 30: '30 phút', 60: '1 giờ' },
     sudoPrompt: 'Nhập mật khẩu sudo trong Davish',
     sudoPromptHint:
@@ -3664,6 +3722,8 @@ const vi = {
         sql: { label: 'SQL INSERT', hint: 'Các câu lệnh nạp lại các dòng vào cùng loại database.' },
       },
       note: 'Davish đọc cả bảng theo thứ tự đang hiện (với SQLite thì theo cả bộ lọc), chỉ đọc, mỗi lần 1.000 dòng, rồi lưu vào máy này. Dừng ở 1.000.000 dòng hoặc 500 MB. Dòng bị sửa trong lúc xuất có thể bị sót hoặc lặp.',
+      noteServer:
+        'Davish đọc cả bảng theo thứ tự đang hiện (với SQLite thì theo cả bộ lọc), chỉ đọc, mỗi lần 1.000 dòng, rồi ghi vào một file mới trên server. Dừng ở 1.000.000 dòng hoặc 500 MB. Dòng bị sửa trong lúc xuất có thể bị sót hoặc lặp.',
       private: 'File chứa dữ liệu của bảng đúng như trên server, không mã hóa.',
       save: 'Xuất…',
       saveTitle: 'Lưu file xuất',
@@ -3672,6 +3732,24 @@ const vi = {
       done: (n: number, path: string) => `Đã xuất ${n.toLocaleString()} dòng vào ${path}.`,
       capped: 'Đã dừng ở giới hạn nên file chỉ có những dòng đầu.',
       canceled: 'Đã dừng xuất; không có file nào được ghi.',
+      where: 'Lưu vào',
+      here: 'Máy này',
+      server: 'Server',
+      serverPath: 'File trên server',
+      serverPrivate:
+        'File chứa dữ liệu của bảng đúng như trên server, không mã hóa, chỉ user SSH của bạn đọc được. Davish không bao giờ ghi đè file đã có.',
+      savedServer: (n: number, size: string) =>
+        `Đã lưu ${n.toLocaleString()} dòng (${size}) trên server:`,
+      showFiles: 'Hiện trong Files',
+      openEditor: 'Mở trong Editor',
+      saveServer: 'Xuất',
+      finished: 'Đã xuất xong',
+      saved: (n: number, size: string) =>
+        `Đã lưu ${n.toLocaleString()} dòng (${size}) trên máy này:`,
+      view: 'Xem file',
+      close: 'Đóng',
+      back: 'Quay lại',
+      truncated: (size: string) => `Chỉ hiện phần đầu file; cả file nặng ${size}.`,
     },
     mongo: {
       needsAuth:
@@ -4282,10 +4360,15 @@ const vi = {
     CONN_CONTROL_SOCKET: 'Không dùng được control socket.',
     SFTP_UNAVAILABLE:
       'Server đã kết nối nhưng không mở SFTP, thứ Davish dùng để đọc và ghi file. Hãy bật SFTP trong SSH server (trên NAS QNAP: Control Panel → Network & File Services → Telnet / SSH → Enable SFTP).',
+    SFTP_ONLY: 'Chỉ SFTP: Davish không chạy lệnh trên server này.',
+    SFTP_DIR_NONEMPTY:
+      'Chỉ SFTP: không xóa được thư mục còn nội dung. Hãy xóa những gì bên trong trước.',
     CONN_AGENT_SIGN_TIMEOUT:
       'SSH agent không ký đăng nhập kịp thời. Nếu nó hỏi bạn xác nhận dùng khóa (Bitwarden hiện "Confirm SSH key usage"), hãy tìm cửa sổ của nó, bấm đồng ý rồi kết nối lại.',
     CONN_AGENT_SIGN_FAILED:
       'SSH agent không ký đăng nhập: nó từ chối, hoặc đóng kết nối trong lúc chờ bạn xác nhận khóa. Hãy tìm hộp xác nhận của nó (nếu không hiện gì, có thể agent không nhận ra Davish), xem log của chính agent, rồi kết nối lại.',
+    CONN_LOGIN_CHECK_TIMEOUT:
+      'Server yêu cầu bạn hoàn tất đăng nhập qua một link, nhưng sau 5 phút vẫn chưa xong. Hãy kết nối lại và đăng nhập trên trình duyệt.',
     CONN_PROXY_UNCONFIRMED: 'Lệnh proxy chưa được xác nhận.',
     TERM_CLOSED: 'Phiên terminal đã đóng.',
     FS_PERMISSION_DENIED: 'Không có quyền truy cập.',

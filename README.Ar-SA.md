@@ -22,7 +22,7 @@
 **العربية** · [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · **[davish.app](https://davish.app)**
 
 <p align="center">
-  <img src="assets/demo.gif" alt="عرض لملفات Davish والطرفية وDocker والمنافذ وأمان تسجيل الدخول وسجل Git عبر SSH" width="800">
+  <img src="assets/demo.webp" alt="عرض Davish: التنقل بين الخوادم، وحلقة الإجراءات في Files، وصورة وفيديو في العارض، وموجّه الطرفية مع فرع git، وسجل Git، وتصدير جدول قاعدة بيانات إلى الخادم وفتحه في المحرر، وموقع على الخادم في المتصفح، وDocker، وأدوات سطح المكتب، كل ذلك عبر SSH" width="800">
 </p>
 
 </div>
@@ -47,6 +47,7 @@
 - [الأوامر المحفوظة](FEATURES.md#saved-commands) تتيح إدخال أوامرك المتكررة في الطرفية بنقرة واحدة، أو اكتب `;` في سطر الأوامر لاختيار أحدها.
 - [سجل الأوامر](FEATURES.md#command-log) يعرض أوامر Davish ويصدّر التغييرات كسكربت يمكن تشغيله مرة أخرى عبر SSH.
 - [الملفات](FEATURES.md#files) تدعم SFTP والسحب والإفلات والنسخ بين الخوادم والبحث في الأسماء والمحتويات. اضغط مطولًا على ملف لإظهار قائمة إجراءاته.
+- [SFTP فقط](FEATURES.md#sftp-only): حساب استضافة يسمح بـ SFTP فقط يتصل بالطريقة نفسها ويفتح الملفات دون صدفة.
 - [المحرّر](FEATURES.md#editor) يستخدم CodeMirror ويدعم الحفظ الذرّي والنسخ الاحتياطية.
 - [السجلات](FEATURES.md#logs) تعرض سجلات النظام والملفات والحاويات مباشرةً، وتتيح البحث في السجل الكامل على الخادم.
 - [المراقبة](FEATURES.md#monitor) تعرض المعالج والذاكرة والأقراص والشبكة ومعالجات الرسومات والعمليات في خوادم Linux وWindows، وأرقام هذا الحاسوب نفسه قبل الاتصال بخادم.
@@ -118,6 +119,7 @@ sudo apt install ./Davish-…-linux-amd64.deb
 | الميزة | المتطلبات |
 | --- | --- |
 | جميع الميزات | خادم OpenSSH مع نظام SFTP الفرعي |
+| SFTP فقط | نظام SFTP الفرعي دون صدفة (`ForceCommand internal-sftp` يكفي) |
 | الخدمات وسجل النظام | systemd. لقراءة سجل النظام يحتاج المستخدم إلى عضوية مجموعة `adm` أو `systemd-journal` |
 | Docker | أداة `docker` ومستخدم ضمن مجموعة `docker`. يعرض Davish أمر التثبيت عند غياب الأداة |
 | Ollama | أن يسمح SSH بتمرير المنافذ (`AllowTcpForwarding`، مفعّل افتراضيًا) |
@@ -147,7 +149,7 @@ sudo apt install ./Davish-…-linux-amd64.deb
 يتطلب المشروع Go 1.27 أو أحدث، وNode.js LTS و[Wails 2.17](https://wails.io). تتطلب فحوص المشروع golangci-lint v2، وتحتاج اختبارات التكامل إلى Docker. يحتاج البناء على Linux إلى `libgtk-3-dev` و`libwebkit2gtk-4.1-dev` وخيار `-tags webkit2_41`.
 
 ```sh
-go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.0
+go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.2
 wails doctor
 make frontend-install
 wails dev

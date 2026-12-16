@@ -9,6 +9,7 @@ import type { ConnState, Platform } from './servers'
 export const Events = {
   ConnStatus: 'conn:status',
   ConnHostKeyPrompt: 'conn:hostkey-prompt',
+  ConnLoginCheck: 'conn:login-check',
   TermData: 'term:data',
   TermExit: 'term:exit',
   FleetJob: 'fleet:job',
@@ -48,6 +49,20 @@ export interface HostKeyPrompt {
   host: string
   keyType: string
   fingerprint: string
+}
+
+/**
+ * A sign-in the server asked for during login, with a link to finish it
+ * (Tailscale SSH in check mode, #432). The login waits until it is done.
+ */
+export interface LoginCheck {
+  serverID: string
+  /** The address that asked: a jump host's when the check comes from a hop. */
+  host: string
+  /** The server's banner, control characters removed. */
+  message: string
+  /** An https link, opened only when the user asks. */
+  url: string
 }
 
 export interface TermData {
@@ -212,6 +227,7 @@ function on<T>(name: EventName, handler: (payload: T) => void): Unsubscribe {
 
 export const onConnStatus = (h: (p: ConnStatus) => void) => on(Events.ConnStatus, h)
 export const onHostKeyPrompt = (h: (p: HostKeyPrompt) => void) => on(Events.ConnHostKeyPrompt, h)
+export const onLoginCheck = (h: (p: LoginCheck) => void) => on(Events.ConnLoginCheck, h)
 export const onTermData = (h: (p: TermData) => void) => on(Events.TermData, h)
 export const onTermExit = (h: (p: TermExit) => void) => on(Events.TermExit, h)
 export const onFleetJob = (h: (p: FleetJob) => void) => on(Events.FleetJob, h)

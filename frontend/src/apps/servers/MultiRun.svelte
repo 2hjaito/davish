@@ -39,7 +39,9 @@
   let command = $state('')
   let notice = $state('')
   let busy = $state(false)
-  const online = $derived(servers.list.filter((s) => s.state === 'connected'))
+  const online = $derived(
+    servers.list.filter((s) => s.state === 'connected' && s.protocol !== 'sftp'),
+  )
   const nameOf = (id: string) => servers.list.find((s) => s.id === id)?.name ?? id
 
   // Waiting for the user to confirm.

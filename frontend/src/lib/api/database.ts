@@ -233,6 +233,29 @@ export const databaseExport = (
 /** Stops the export running. */
 export const databaseExportCancel = (): Promise<void> => App.DatabaseExportCancel()
 
+/** Writes the table to the new file path on the server; never replaces one. */
+export const databaseExportServer = (
+  serverID: string,
+  req: ExportRequest,
+  path: string,
+): Promise<ExportResult> =>
+  App.DatabaseExportServer(serverID, req as never, path) as Promise<ExportResult>
+
+/** The start of a file an export wrote. */
+export interface ExportPreview {
+  text: string
+  /** Set when the file is longer than text. */
+  truncated?: boolean
+  bytes: number
+}
+
+/** Reads the start of a file this run's exports wrote; others are refused. */
+export const databaseExportPreview = (path: string): Promise<ExportPreview> =>
+  App.DatabaseExportPreview(path) as Promise<ExportPreview>
+
+/** Shows a file this run's exports wrote in Finder, Explorer or the file manager. */
+export const databaseExportReveal = (path: string): Promise<void> => App.DatabaseExportReveal(path)
+
 /** What restoring a dump would do to a database's tables (INCIDENT-296). */
 export interface RestorePlan {
   /** Dropped and written again from the dump (MySQL). */

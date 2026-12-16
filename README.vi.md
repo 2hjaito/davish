@@ -20,7 +20,7 @@ Không cài gì lên server.
 [English](README.md) · **Tiếng Việt** · [简体中文](README.zh-CN.md) · **[davish.app](https://davish.app/vi/)**
 
 <p align="center">
-  <img src="assets/demo.gif" alt="Demo davish: vòng thao tác trên file, Terminal, Docker, cổng, an ninh đăng nhập và graph git qua SSH" width="800">
+  <img src="assets/demo.webp" alt="Demo Davish: chuyển giữa các server, vòng thao tác trong Files, xem ảnh và video bằng Viewer, prompt Terminal hiện nhánh git, lịch sử Git, xuất bảng database lên server rồi mở trong Editor, trang web trên server trong Browser, Docker và widget trên màn hình, tất cả qua SSH" width="800">
 </p>
 
 </div>
@@ -46,6 +46,7 @@ Không cài gì lên server.
 - [Lệnh hay dùng](FEATURES.vi.md#lệnh-hay-dùng): lệnh hay gõ, một cú bấm là gõ sẵn vào Terminal, hoặc gõ `;` ngay trên dòng lệnh để chọn
 - [Nhật ký lệnh](FEATURES.vi.md#nhật-ký-lệnh): mọi lệnh Davish đã chạy, xuất thành script chạy lại các thay đổi qua ssh
 - [Files](FEATURES.vi.md#files): SFTP kiểu Finder, kéo thả, copy giữa server, tìm theo tên và nội dung trên server, giữ chuột trên file để mở vòng thao tác
+- [Chỉ SFTP](FEATURES.vi.md#chỉ-sftp): tài khoản hosting chỉ cho SFTP vẫn kết nối như thường, và mở Files, không mở shell
 - [Editor](FEATURES.vi.md#editor): CodeMirror, lưu atomic, có sao lưu, tùy chỉnh được
 - [Logs](FEATURES.vi.md#logs): journal, file, container, theo dõi trực tiếp và tìm trong toàn bộ lịch sử trên server
 - [Monitor](FEATURES.vi.md#monitor): CPU, RAM, ổ đĩa, mạng, GPU (NVIDIA, AMD, Intel), tiến trình, trên server Linux và Windows, và của chính máy này khi chưa kết nối server
@@ -117,6 +118,7 @@ sudo apt install ./Davish-…-linux-amd64.deb   # Debian, Ubuntu (tải file .de
 | Tính năng | Yêu cầu |
 |---|---|
 | Tất cả | OpenSSH server có subsystem SFTP |
+| Chỉ SFTP | subsystem SFTP, không cần shell (`ForceCommand internal-sftp` là đủ) |
 | Services, Logs (journal) | systemd; muốn đọc log hệ thống thì user thuộc nhóm `adm` hoặc `systemd-journal` |
 | Docker | lệnh `docker`; user thuộc nhóm `docker` (chưa có thì Davish gợi ý lệnh cài) |
 | Ollama | SSH cho phép chuyển tiếp cổng (`AllowTcpForwarding`, mặc định bật) |
@@ -143,7 +145,7 @@ Trên Windows và Linux dùng `Ctrl` thay cho `⌘`. Khi đang ở trong Termina
 
 ## Build từ mã nguồn
 
-Cần: Go 1.27+, Node.js LTS, [Wails](https://wails.io) v2.17 (`go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.0`, rồi `wails doctor`), golangci-lint v2, và Docker cho integration test. Trên Linux thêm `libgtk-3-dev` và `libwebkit2gtk-4.1-dev` (build với `-tags webkit2_41`).
+Cần: Go 1.27+, Node.js LTS, [Wails](https://wails.io) v2.17 (`go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.2`, rồi `wails doctor`), golangci-lint v2, và Docker cho integration test. Trên Linux thêm `libgtk-3-dev` và `libwebkit2gtk-4.1-dev` (build với `-tags webkit2_41`).
 
 ```bash
 make frontend-install   # lần đầu

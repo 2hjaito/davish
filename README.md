@@ -20,7 +20,7 @@ Nothing to install on the server.
 **English** · [العربية](README.Ar-SA.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · **[davish.app](https://davish.app)**
 
 <p align="center">
-  <img src="assets/demo.gif" alt="davish demo: a file's action ring, Terminal, Docker, ports, login security and the git graph over SSH" width="800">
+  <img src="assets/demo.webp" alt="Davish demo: switching between servers, the action ring in Files, a picture and a video in the Viewer, the Terminal prompt with its git branch, the Git history, a database table exported to the server and opened in Editor, a site on the server in Browser, Docker, and desktop widgets, all over SSH" width="800">
 </p>
 
 </div>
@@ -46,6 +46,7 @@ Nothing to install on the server.
 - [Saved commands](FEATURES.md#saved-commands): your frequent commands, typed into Terminal in one click, or type `;` at the prompt to pick one
 - [Command log](FEATURES.md#command-log): every command Davish ran, exported as a script that runs the changes again over ssh
 - [Files](FEATURES.md#files): Finder-style SFTP, drag and drop, copy between servers, search names and contents on the server, hold a file for a ring of actions
+- [SFTP-only servers](FEATURES.md#sftp-only): a hosting account that allows only SFTP connects the same way, and opens Files with no shell
 - [Editor](FEATURES.md#editor): CodeMirror with atomic saves, backups and options
 - [Logs](FEATURES.md#logs): journal, files and containers, live, and search their whole history on the server
 - [Monitor](FEATURES.md#monitor): CPU, memory, disks, network, GPUs (NVIDIA, AMD, Intel), processes, on Linux and Windows servers, and this computer's own until a server is connected
@@ -118,6 +119,7 @@ sudo apt install ./Davish-…-linux-amd64.deb   # Debian, Ubuntu (download the .
 | Feature | Requirement |
 |---|---|
 | Everything | OpenSSH server with the SFTP subsystem |
+| SFTP only | the SFTP subsystem, and no shell (`ForceCommand internal-sftp` is enough) |
 | Services, Logs (journal) | systemd; to read system logs, a user in the `adm` or `systemd-journal` group |
 | Docker | the `docker` CLI; a user in the `docker` group (Davish offers the install command when it is missing) |
 | Ollama | SSH port forwarding allowed (`AllowTcpForwarding`, the default) |
@@ -144,7 +146,7 @@ On Windows and Linux, use `Ctrl` instead of `⌘`. Inside a terminal, `Ctrl` sho
 
 ## Build from source
 
-Requirements: Go 1.27+, Node.js LTS, [Wails](https://wails.io) v2.17 (`go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.0`, then `wails doctor`), golangci-lint v2, and Docker for the integration tests. On Linux also `libgtk-3-dev` and `libwebkit2gtk-4.1-dev` (build with `-tags webkit2_41`).
+Requirements: Go 1.27+, Node.js LTS, [Wails](https://wails.io) v2.17 (`go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.2`, then `wails doctor`), golangci-lint v2, and Docker for the integration tests. On Linux also `libgtk-3-dev` and `libwebkit2gtk-4.1-dev` (build with `-tags webkit2_41`).
 
 ```bash
 make frontend-install   # first time only
