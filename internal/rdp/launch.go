@@ -1,10 +1,6 @@
 package rdp
 
-import (
-	"runtime"
-
-	"davish/internal/apperr"
-)
+import "runtime"
 
 // Launch starts the system Remote Desktop client for req. A saved password
 // is handed to the client off the command line: Credential Manager on
@@ -25,11 +21,4 @@ func Launch(req Request) error {
 // on other systems. A missing credential is not an error.
 func Forget(host string, port int) {
 	forget(CredTarget(host, port))
-}
-
-func launchErr(err error) error {
-	if err == nil {
-		return nil
-	}
-	return apperr.Wrap(apperr.Internal, "cannot start Remote Desktop", err)
 }
