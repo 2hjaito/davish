@@ -156,12 +156,12 @@ var settingsFields = map[string]bool{
 	"lockAfter": false, "sudoForgetAfter": false, "sudoPrompt": false, "autoUpdate": false, "gitAvatars": false, "syncBeta": false,
 	// Follow this machine's hardware, platform habits or start-up.
 	"terminalGpu": false, "startup": false, "reduceGlass": false, "reduceMotion": false,
-	// The right button copies and pastes on Windows and opens the menu on Linux,
-	// so its default belongs to the machine, not to the person.
-	"terminalRightClickActs": false,
 	"perfPreset": false, "perfLater": false, "perfBlur": false, "perfShadow": false, "perfOpaque": false,
 	"perfWallpaper": false, "perfMotion": false, "perfWidgets": false, "perfWallpaperImage": false,
 	"perfNoDmabuf": false, "perfNoCompositing": false,
+	// The right button copies and pastes on Windows and opens the menu on Linux,
+	// so its default belongs to the machine, not to the person.
+	"terminalRightClickActs": false,
 	// Not classified as travelling yet (not on the .davish allowlist either).
 	"terminalPrompt": false, "menubarStats": false, "menubarOrder": false, "menubarMascots": false,
 	"alertMem": false, "alertDisk": false, "alertHold": false,
