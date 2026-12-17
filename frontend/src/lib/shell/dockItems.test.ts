@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { dockApps } from '../../apps/registry'
-import { DEFAULT_PINS, dockItems, moveItem } from './dockItems'
+import { DEFAULT_PINS, dockItems, moveItem, separatorAt } from './dockItems'
 
 const all = [{ id: 'terminal' }, { id: 'files' }, { id: 'logs' }, { id: 'audit' }]
 
@@ -19,6 +19,27 @@ describe('dockItems', () => {
   it('skips pinned ids of apps that no longer exist', () => {
     const got = dockItems(all, ['gone', 'files'], () => false)
     expect(got.map((a) => a.id)).toEqual(['files'])
+  })
+})
+
+describe('separatorAt', () => {
+  const kept = (id: string) => id === 'launchpad' || id === 'terminal' || id === 'files'
+  const tiles = (...ids: string[]) => ids.map((id) => ({ id }))
+
+  it('comes before the first open app that is not kept', () => {
+    expect(separatorAt(tiles('launchpad', 'terminal', 'files', 'audit', 'logs'), kept)).toBe(3)
+  })
+
+  it('follows Launchpad when nothing is pinned', () => {
+    expect(separatorAt(tiles('launchpad', 'audit'), kept)).toBe(1)
+  })
+
+  it('is not there when every app shown is kept', () => {
+    expect(separatorAt(tiles('launchpad', 'terminal', 'files'), kept)).toBe(-1)
+  })
+
+  it('is not there at the start of the dock', () => {
+    expect(separatorAt(tiles('audit', 'logs'), kept)).toBe(-1)
   })
 })
 
