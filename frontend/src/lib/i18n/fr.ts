@@ -2189,6 +2189,15 @@ const fr = {
     reconnect: 'Se reconnecter',
     details: 'Détails',
   },
+  loginCheck: {
+    title: 'Terminer la connexion',
+    body: (name: string, host: string) =>
+      `${name} (${host}) vous demande de terminer la connexion avant de laisser entrer Davish. Ouvrez le lien, connectez-vous, et Davish se connecte tout seul. Il attend jusqu’à 5 minutes.`,
+    hint: 'Ce lien vient du serveur. Vérifiez où il mène avant de vous connecter.',
+    waiting: 'En attente de la fin de votre connexion dans le navigateur…',
+    open: 'Ouvrir le lien',
+    cancel: 'Annuler',
+  },
   hostKey: {
     title: 'Confirmer un nouveau serveur',
     body: (host: string) =>
@@ -2253,7 +2262,12 @@ const fr = {
     label: 'Dock',
     open: 'Ouvrir',
     show: 'Afficher',
-    keep: 'Garder dans le Dock',
+    keepAll: 'Garder dans le Dock sur tous les serveurs',
+    keepOnlyOn: (server: string) => `Garder dans le Dock seulement sur ${server}`,
+    keepOn: (server: string) => `Garder dans le Dock sur ${server}`,
+    removeAll: 'Retirer du Dock sur tous les serveurs',
+    removeOnlyFrom: (server: string) => `Retirer du Dock seulement sur ${server}`,
+    remove: 'Retirer du Dock',
     close: 'Fermer',
   },
   launchpad: {
@@ -2262,6 +2276,7 @@ const fr = {
     none: 'Aucune app correspondante.',
     pin: (app: string) => `Épingler ${app} au Dock`,
     unpin: (app: string) => `Retirer ${app} du Dock`,
+    unpinHere: (app: string, server: string) => `Retirer ${app} du Dock sur ${server}`,
     unavailable: (os: string) => `Pas encore disponible sur les serveurs ${os}`,
     unavailableSFTP: 'SFTP seul : cette app a besoin d’un shell',
     unavailableRDP: 'Le Bureau à distance s’ouvre hors de Davish',
@@ -2278,7 +2293,8 @@ const fr = {
       system: 'Système',
     },
     resetDock: 'Restaurer le Dock par défaut',
-    resetConfirm: 'Cliquez à nouveau pour restaurer',
+    resetAll: 'Sur tous les serveurs',
+    resetOn: (server: string) => `Seulement sur ${server}`,
   },
   deploys: {
     doneTitle: (repo: string, server: string) => `${repo} déployé sur ${server}`,
@@ -2662,7 +2678,7 @@ const fr = {
     title: 'Compte davish.app',
     beta: 'Bêta',
     intro:
-      'Reliez cet ordinateur à votre compte davish.app. La synchronisation chiffrée de bout en bout des serveurs, réglages et commandes enregistrées arrivera dans les prochaines étapes de la bêta. Sans compte, Davish fonctionne comme avant et rien ne quitte cet ordinateur.',
+      'Reliez cet ordinateur à votre compte davish.app pour synchroniser serveurs, réglages et commandes enregistrées, chiffrés de bout en bout. Sans compte, Davish fonctionne comme avant et rien ne quitte cet ordinateur.',
     signIn: 'Se connecter',
     create: 'Créer un compte',
     waiting: 'Confirmez ce code sur davish.app',
@@ -3110,6 +3126,9 @@ const fr = {
     gpu: 'Accélération GPU',
     gpuHint:
       'Dessine avec WebGL, plus rapide sur les grosses sorties. Le fond du terminal devient opaque au lieu du verre dépoli.',
+    rightClickActs: 'Clic droit copie ou colle',
+    rightClickActsHint:
+      'Un clic droit copie la sélection, ou colle si rien n’est sélectionné, au lieu d’ouvrir le menu. Maintenez Ctrl ou Alt pour le menu.',
     termSolid: 'Fond opaque',
     termSolidHint:
       'Dessine le terminal sur une couleur unie au lieu du verre dépoli. Toujours actif avec l’accélération GPU, Performances → Fonds pleins ou un jeu de couleurs autre que Davish.',
@@ -3159,9 +3178,9 @@ const fr = {
     gitAvatars: 'Photos des auteurs Git',
     gitAvatarsHint:
       'Charge les photos des auteurs de commits et de votre compte GitHub depuis GitHub et Gravatar, qui voient alors l’identifiant GitHub ou une empreinte de l’e-mail. Désactivé, Git affiche les initiales et Davish ne les contacte pas.',
-    accountFeatures: 'Compte davish.app',
+    accountFeatures: 'Synchroniser entre ordinateurs',
     accountFeaturesHint:
-      'Connexion, synchronisation et tout ce qui communique avec davish.app. Désactivé, les Réglages n’affichent plus la carte Compte et Davish ne contacte pas davish.app ; une connexion déjà faite reste dans le trousseau jusqu’à ce que vous le réactiviez ou vous déconnectiez.',
+      'Serveurs, réglages et commandes enregistrées, chiffrés de bout en bout. Désactivé, Davish ne contacte pas davish.app.',
     lockAfters: { 0: 'Jamais', 5: '5 min', 15: '15 min', 30: '30 min', 60: '1 heure' },
     sudoPrompt: 'Saisir les mots de passe sudo dans Davish',
     sudoPromptHint:
@@ -4532,6 +4551,8 @@ const fr = {
       'L’agent SSH n’a pas signé la connexion à temps. S’il vous demande de confirmer l’utilisation de la clé (Bitwarden affiche "Confirm SSH key usage"), trouvez sa fenêtre, approuvez puis reconnectez-vous.',
     CONN_AGENT_SIGN_FAILED:
       'L’agent SSH n’a pas signé la connexion : il l’a refusée, ou il a fermé la connexion pendant qu’il attendait votre confirmation de la clé. Cherchez sa demande de confirmation (si rien n’apparaît, l’agent ne reconnaît peut-être pas Davish), consultez le journal de l’agent lui-même, puis reconnectez-vous.',
+    CONN_LOGIN_CHECK_TIMEOUT:
+      'Le serveur a demandé de terminer la connexion via un lien, et elle n’a pas abouti en 5 minutes. Reconnectez-vous et terminez-la dans le navigateur.',
     CONN_PROXY_UNCONFIRMED: 'La commande proxy n’a pas encore été confirmée.',
     TERM_CLOSED: 'La session du terminal est fermée.',
     FS_PERMISSION_DENIED: 'Permission refusée.',

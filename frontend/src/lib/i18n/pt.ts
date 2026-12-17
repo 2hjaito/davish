@@ -2172,6 +2172,15 @@ const pt = {
     reconnect: 'Reconectar',
     details: 'Detalhes',
   },
+  loginCheck: {
+    title: 'Conclua o login',
+    body: (name: string, host: string) =>
+      `${name} (${host}) pede que você conclua o login antes de deixar o Davish entrar. Abra o link, faça login e o Davish conecta sozinho. Ele espera até 5 minutos.`,
+    hint: 'O link vem do servidor. Confira para onde ele leva antes de fazer login.',
+    waiting: 'Aguardando você concluir o login no navegador…',
+    open: 'Abrir link',
+    cancel: 'Cancelar',
+  },
   hostKey: {
     title: 'Confirme um novo servidor',
     body: (host: string) =>
@@ -2233,7 +2242,12 @@ const pt = {
     label: 'Dock',
     open: 'Abrir',
     show: 'Mostrar',
-    keep: 'Manter no Dock',
+    keepAll: 'Manter no Dock em todos os servidores',
+    keepOnlyOn: (server: string) => `Manter no Dock só em ${server}`,
+    keepOn: (server: string) => `Manter no Dock em ${server}`,
+    removeAll: 'Remover do Dock em todos os servidores',
+    removeOnlyFrom: (server: string) => `Remover do Dock só em ${server}`,
+    remove: 'Remover do Dock',
     close: 'Fechar',
   },
   launchpad: {
@@ -2242,6 +2256,7 @@ const pt = {
     none: 'Nenhum app corresponde.',
     pin: (app: string) => `Fixar ${app} no Dock`,
     unpin: (app: string) => `Remover ${app} do Dock`,
+    unpinHere: (app: string, server: string) => `Remover ${app} do Dock em ${server}`,
     unavailable: (os: string) => `Ainda não disponível em servidores ${os}`,
     unavailableSFTP: 'Somente SFTP: este app precisa de um shell',
     unavailableRDP: 'A Área de trabalho remota abre fora do Davish',
@@ -2258,7 +2273,8 @@ const pt = {
       system: 'Sistema',
     },
     resetDock: 'Restaurar o Dock padrão',
-    resetConfirm: 'Clique de novo para restaurar',
+    resetAll: 'Em todos os servidores',
+    resetOn: (server: string) => `Só em ${server}`,
   },
   deploys: {
     doneTitle: (repo: string, server: string) => `Deploy de ${repo} concluído em ${server}`,
@@ -2637,7 +2653,7 @@ const pt = {
     title: 'Conta davish.app',
     beta: 'Beta',
     intro:
-      'Vincule este computador à sua conta davish.app. A sincronização de servidores, configurações e comandos salvos, com criptografia de ponta a ponta, chega nas próximas etapas da beta. Sem conta, o Davish funciona como antes e nada sai deste computador.',
+      'Vincule este computador à sua conta davish.app para sincronizar servidores, configurações e comandos salvos, com criptografia de ponta a ponta. Sem conta, o Davish funciona como antes e nada sai deste computador.',
     signIn: 'Entrar',
     create: 'Criar conta',
     waiting: 'Confirme este código em davish.app',
@@ -3087,6 +3103,9 @@ const pt = {
     gpu: 'Aceleração por GPU',
     gpuHint:
       'Desenha com WebGL, mais rápido em saídas grandes. O fundo do terminal fica sólido em vez de vidro fosco.',
+    rightClickActs: 'Clique direito copia ou cola',
+    rightClickActsHint:
+      'O clique direito copia a seleção, ou cola quando nada está selecionado, em vez de abrir o menu. Segure Ctrl ou Alt para o menu.',
     termSolid: 'Fundo sólido',
     termSolidHint:
       'Desenha o terminal sobre uma cor sólida em vez de vidro fosco. Sempre ativo com aceleração por GPU, Desempenho → Preenchimentos sólidos ou um esquema de cores diferente do Davish.',
@@ -3136,9 +3155,9 @@ const pt = {
     gitAvatars: 'Fotos dos autores no Git',
     gitAvatarsHint:
       'Carrega as fotos dos autores de commits e da sua conta do GitHub a partir do GitHub e do Gravatar, que então veem o login do GitHub ou um hash do e-mail. Desligado, o Git mostra iniciais e o Davish não se conecta a eles.',
-    accountFeatures: 'Conta do davish.app',
+    accountFeatures: 'Sincronizar entre computadores',
     accountFeaturesHint:
-      'Login, sincronização e tudo o mais que fala com o davish.app. Desligado, os Ajustes não mostram o cartão da Conta e o Davish não contata o davish.app; um login já feito fica no chaveiro até você ligar de novo ou sair.',
+      'Servidores, configurações e comandos salvos, com criptografia de ponta a ponta. Desligado, o Davish não contata o davish.app.',
     lockAfters: { 0: 'Nunca', 5: '5 min', 15: '15 min', 30: '30 min', 60: '1 hora' },
     sudoPrompt: 'Digitar senhas do sudo no Davish',
     sudoPromptHint:
@@ -4490,6 +4509,8 @@ const pt = {
       'O agente SSH não assinou o login a tempo. Se ele pede que você confirme o uso da chave (o Bitwarden mostra "Confirm SSH key usage"), encontre a janela dele, aprove e conecte de novo.',
     CONN_AGENT_SIGN_FAILED:
       'O agente SSH não assinou o login: ele recusou, ou fechou a conexão enquanto esperava você confirmar a chave. Procure o pedido de confirmação dele (se nenhum aparecer, o agente pode não reconhecer o Davish), confira o log do próprio agente e conecte de novo.',
+    CONN_LOGIN_CHECK_TIMEOUT:
+      'O servidor pediu que você concluísse o login em um link, e ele não foi concluído em 5 minutos. Conecte de novo e conclua no navegador.',
     CONN_PROXY_UNCONFIRMED: 'O comando de proxy ainda não foi confirmado.',
     TERM_CLOSED: 'A sessão do terminal está fechada.',
     FS_PERMISSION_DENIED: 'Permissão negada.',

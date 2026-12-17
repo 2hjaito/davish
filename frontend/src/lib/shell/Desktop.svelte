@@ -57,7 +57,7 @@
   const MENUBAR_H = parseFloat(
     getComputedStyle(document.documentElement).getPropertyValue('--menubar-h'),
   )
-  const DOCK_BOTTOM = 14
+  const DOCK_BOTTOM = 4
 
   let innerWidth = $state(window.innerWidth)
   let innerHeight = $state(window.innerHeight)
@@ -66,6 +66,7 @@
 
   const serverID = $derived(servers.activeId)
   const focused = $derived(wm.focused(serverID))
+  const serverName = $derived(servers.active?.name ?? serverID)
 
   $effect(() => {
     const full = { x: 0, y: MENUBAR_H, w: innerWidth, h: innerHeight - MENUBAR_H }
@@ -88,6 +89,10 @@
       w: Math.max(320, full.w - (pos === 'left' || pos === 'right' ? side : 0)),
       h: Math.max(200, full.h - (pos === 'bottom' ? side : top)),
     }
+    // Windows opened before this measurement — a cold start measures a moment
+    // after the first window opens — take their saved size back here. untrack:
+    // refit reads and writes window state, and this effect owns only the area.
+    untrack(() => wm.refit())
   })
 
   function launch(app: AppDef): boolean {
@@ -98,7 +103,7 @@
     { id: 'launchpad' as const, label: t.launchpad.label },
     ...dockItems(
       availableOn(apps, servers.platformOf(serverID), servers.protocolOf(serverID)),
-      dockPins.ids,
+      dockPins.idsOn(serverID),
       (id) => wm.isOpen(id, serverID),
     ),
   ])
@@ -351,6 +356,8 @@
   <Spotlight open={ui.spotlight} onclose={() => (ui.spotlight = false)} />
   <Launchpad
     open={ui.launchpad}
+    {serverID}
+    {serverName}
     platform={servers.platformOf(serverID)}
     protocol={servers.protocolOf(serverID)}
     onclose={() => (ui.launchpad = false)}
@@ -409,6 +416,8 @@
   {:else}
     <Dock
       apps={dockTiles}
+      {serverID}
+      {serverName}
       isOpen={(id) => wm.isOpen(id, serverID)}
       onlaunch={launchTile}
       onclose={(id) =>
@@ -448,6 +457,9 @@
     </div>
   {/if}
   <HostKeyDialog />
+  {#if servers.loginCheck}
+    {#await import('./LoginCheckDialog.svelte') then m}<m.default />{/await}
+  {/if}
   <ProxyConfirmDialog />
   <ConnErrorDialog />
   <SudoDialog />

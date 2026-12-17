@@ -9,6 +9,7 @@ import {
   presetMatching,
   type StoredPerf,
 } from '../perf'
+import { isLinux } from '../shell/platform'
 import { DEFAULT_STATS, STAT_IDS, type StatId } from '../shell/statIds'
 import {
   allMascots,
@@ -205,6 +206,7 @@ interface SettingsData extends StoredPerf {
   terminalScrollback: TerminalScrollback
   terminalPrompt: boolean
   terminalAbbrev: boolean
+  terminalRightClickActs: boolean
   monoFont: MonoFont
   systemMonoFont: string
   dockSize: DockSize
@@ -235,8 +237,9 @@ interface SettingsData extends StoredPerf {
   autoUpdate: boolean
   /** Git shows authors' pictures from GitHub and Gravatar; off, initials only. */
   gitAvatars: boolean
-  /** davish.app account features turned off on this computer (#460). */
-  accountOff: boolean
+  /** The davish.app account (sign-in and sync, beta) is turned on on this
+   * computer. Off by default (spec 8.6): nothing of sync runs until then. */
+  syncBeta: boolean
 }
 
 /** The choices for forgetting an unused sudo password, in minutes; 0 is never. */
@@ -260,6 +263,9 @@ const defaults: SettingsData = {
   terminalScrollback: DEFAULT_SCROLLBACK,
   terminalPrompt: true,
   terminalAbbrev: true,
+  // Windows terminals copy and paste with the right button; on Linux the menu
+  // opens, as most terminals there do.
+  terminalRightClickActs: !isLinux,
   monoFont: 'jetbrains',
   systemMonoFont: '',
   dockSize: 'medium',
@@ -284,7 +290,7 @@ const defaults: SettingsData = {
   sudoPrompt: true,
   autoUpdate: true,
   gitAvatars: false,
-  accountOff: false,
+  syncBeta: false,
 }
 
 function fields(
@@ -425,6 +431,16 @@ class Settings {
   }
   get terminalPrompt() {
     return this.#data.terminalPrompt !== false
+  }
+  /**
+   * Whether a right click in the terminal acts at once — copy a selection,
+   * else paste — instead of opening the menu. Ctrl or Alt opens the menu in
+   * either case, as does a program that reads the mouse itself (tmux, vim).
+   * On by default on Windows, off on Linux, where the menu is the habit.
+   */
+  get terminalRightClickActs() {
+    const v = this.#data.terminalRightClickActs
+    return typeof v === 'boolean' ? v : !isLinux
   }
   get terminalGpu() {
     return this.#data.terminalGpu === true
@@ -603,9 +619,9 @@ class Settings {
     return this.#data.gitAvatars === true
   }
 
-  /** Sign-in, sync and the Account card are off on this computer. */
-  get accountOff() {
-    return this.#data.accountOff === true
+  /** Sign-in, sync and the account card are on on this computer. */
+  get syncBeta() {
+    return this.#data.syncBeta === true
   }
 
   /** Idle minutes before the app locks; 0 is never. */

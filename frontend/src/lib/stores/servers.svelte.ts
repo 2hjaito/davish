@@ -1,10 +1,17 @@
-import { onConnStatus, onHostKeyPrompt, type HostKeyPrompt } from '../api/events'
+import {
+  onConnStatus,
+  onHostKeyPrompt,
+  onLoginCheck,
+  type HostKeyPrompt,
+  type LoginCheck,
+} from '../api/events'
 import { type ErrorCode, toUserError } from '../api/errors'
 import { hasRuntime } from '../api/runtime'
 import * as api from '../api/servers'
 import { t } from '../i18n'
 import type { ConnState, Platform, ServerDraft, ServerInfo } from '../api/servers'
 import { displayOrder } from '../shell/groups'
+import { dockPins } from './dock.svelte'
 import { load, save } from './persist'
 import { settings, type StartupView } from './settings.svelte'
 import { shortcuts } from './shortcuts.svelte'
@@ -85,6 +92,8 @@ class Servers {
   activeId = $state(load('activeServer', { id: '' }).id || (hasRuntime ? '' : 'dangth-vps'))
   /** A host key waiting for the user to accept it. */
   hostKeyPrompt = $state<HostKeyPrompt | null>(null)
+  /** A sign-in the server waits for during login, with its link (#432). */
+  loginCheck = $state<LoginCheck | null>(null)
   /** A proxy command waiting for the user to see it before it runs (ADR 0031). */
   proxyPrompt = $state<{ serverID: string; name: string; command: string; hash: string } | null>(
     null,
@@ -144,6 +153,8 @@ class Servers {
       s.error = st.error ? toUserError(st.error).code : undefined
       s.errorMessage = st.error?.message
       s.errorDetail = st.detail
+      // The login the sign-in was for has ended, one way or the other.
+      if (this.loginCheck?.serverID === s.id && st.state !== 'connecting') this.loginCheck = null
       // A new host key and a proxy command nobody confirmed have their own
       // dialogs; every other failure opens the error dialog, so the cause can
       // be read and copied.
@@ -155,6 +166,11 @@ class Servers {
     const offPrompt = onHostKeyPrompt((p) => {
       if (!this.#hushed.has(p.serverID)) this.hostKeyPrompt = p
     })
+    // Shown even during Connect all: the login waits for the person, and
+    // nothing else would tell them.
+    const offCheck = onLoginCheck((c) => {
+      this.loginCheck = c
+    })
     await this.reload()
     this.ready = true
     if (!this.active) this.activeId = this.list[0]?.id ?? ''
@@ -165,6 +181,7 @@ class Servers {
     return () => {
       offStatus()
       offPrompt()
+      offCheck()
     }
   }
 
@@ -288,6 +305,7 @@ class Servers {
   async remove(id: string) {
     await api.deleteServer(id)
     shortcuts.forgetServer(id)
+    dockPins.forgetServer(id)
     await this.reload()
     if (this.activeId === id) this.select(this.list[0]?.id ?? '')
   }
@@ -328,6 +346,13 @@ class Servers {
 
   rejectHostKey() {
     this.hostKeyPrompt = null
+  }
+
+  /** Gives up on the sign-in the server waits for, and on that login. */
+  async cancelLoginCheck() {
+    const c = this.loginCheck
+    this.loginCheck = null
+    if (c) await this.disconnect(c.serverID)
   }
 
   /** Shows the command a server would run on this computer and asks first. */

@@ -2127,6 +2127,15 @@ const ko = {
     reconnect: '다시 연결',
     details: '자세히',
   },
+  loginCheck: {
+    title: '로그인 완료',
+    body: (name: string, host: string) =>
+      `${name}(${host})에서 Davish를 들여보내기 전에 로그인을 완료하라고 요청합니다. 링크를 열어 로그인하면 Davish가 자동으로 연결합니다. 최대 5분 동안 기다립니다.`,
+    hint: '이 링크는 서버가 보낸 것입니다. 로그인하기 전에 어디로 연결되는지 확인하세요.',
+    waiting: '브라우저에서 로그인을 마칠 때까지 기다리는 중…',
+    open: '링크 열기',
+    cancel: '취소',
+  },
   hostKey: {
     title: '새 서버 확인',
     body: (host: string) =>
@@ -2188,7 +2197,12 @@ const ko = {
     label: 'Dock',
     open: '열기',
     show: '보기',
-    keep: 'Dock에 유지',
+    keepAll: '모든 서버의 Dock에 유지',
+    keepOnlyOn: (server: string) => `${server}의 Dock에만 유지`,
+    keepOn: (server: string) => `${server}의 Dock에 유지`,
+    removeAll: '모든 서버의 Dock에서 제거',
+    removeOnlyFrom: (server: string) => `${server}의 Dock에서만 제거`,
+    remove: 'Dock에서 제거',
     close: '닫기',
   },
   launchpad: {
@@ -2197,6 +2211,7 @@ const ko = {
     none: '일치하는 앱이 없습니다.',
     pin: (app: string) => `${app} 앱을 Dock에 고정`,
     unpin: (app: string) => `${app} 앱을 Dock에서 제거`,
+    unpinHere: (app: string, server: string) => `${app} 앱을 ${server}의 Dock에서 제거`,
     unavailable: (os: string) => `${os} 서버에서는 아직 사용할 수 없습니다`,
     unavailableSFTP: 'SFTP만: 이 앱은 셸이 필요합니다',
     unavailableRDP: '원격 데스크톱은 Davish 밖에서 열립니다',
@@ -2213,7 +2228,8 @@ const ko = {
       system: '시스템',
     },
     resetDock: '기본 Dock 복원',
-    resetConfirm: '한 번 더 클릭하면 복원',
+    resetAll: '모든 서버에서',
+    resetOn: (server: string) => `${server}에서만`,
   },
   deploys: {
     doneTitle: (repo: string, server: string) => `${server}에 ${repo} 배포 완료`,
@@ -2585,7 +2601,7 @@ const ko = {
     title: 'davish.app 계정',
     beta: '베타',
     intro:
-      '이 컴퓨터를 davish.app 계정에 연결합니다. 서버, 설정, 저장된 명령의 종단 간 암호화 동기화는 베타의 다음 단계에서 제공됩니다. 계정 없이도 Davish는 그대로 동작하며 어떤 데이터도 이 컴퓨터를 떠나지 않습니다.',
+      '이 컴퓨터를 davish.app 계정에 연결하면 서버, 설정, 저장된 명령을 종단 간 암호화로 동기화합니다. 계정 없이도 Davish는 그대로 동작하며 어떤 데이터도 이 컴퓨터를 떠나지 않습니다.',
     signIn: '로그인',
     create: '계정 만들기',
     waiting: 'davish.app에서 이 코드를 확인하세요',
@@ -3013,6 +3029,9 @@ const ko = {
     gpu: 'GPU 가속',
     gpuHint:
       'WebGL로 그려 출력이 많을 때 더 빠릅니다. 터미널 배경은 반투명 유리 대신 불투명해집니다.',
+    rightClickActs: '오른쪽 클릭으로 복사 또는 붙여넣기',
+    rightClickActsHint:
+      '오른쪽 클릭은 선택한 내용을 복사하고, 선택한 내용이 없으면 붙여넣습니다. 메뉴를 열려면 Ctrl 또는 Alt를 누르세요.',
     termSolid: '불투명 배경',
     termSolidHint:
       '터미널을 반투명 유리 대신 단색 배경에 그립니다. GPU 가속, 성능 → 불투명 배경, Davish 이외의 색 구성표를 사용하면 항상 켜집니다.',
@@ -3062,9 +3081,9 @@ const ko = {
     gitAvatars: 'Git 작성자 사진',
     gitAvatarsHint:
       '커밋 작성자와 내 GitHub 계정의 사진을 GitHub와 Gravatar에서 불러옵니다. 이때 GitHub 계정 이름이나 이메일의 해시가 전달됩니다. 끄면 Git은 이니셜만 표시하고 Davish는 이들에 연결하지 않습니다.',
-    accountFeatures: 'davish.app 계정',
+    accountFeatures: '여러 컴퓨터 간 동기화',
     accountFeaturesHint:
-      '로그인, 동기화 등 davish.app과 통신하는 모든 기능입니다. 끄면 설정에 계정 카드가 보이지 않고 Davish가 davish.app에 연결하지 않습니다. 이미 한 로그인은 다시 켜거나 로그아웃할 때까지 키체인에 남습니다.',
+      '서버, 설정, 저장된 명령을 종단 간 암호화로 동기화합니다. 끄면 Davish는 davish.app에 연결하지 않습니다.',
     lockAfters: { 0: '안 함', 5: '5분', 15: '15분', 30: '30분', 60: '1시간' },
     sudoPrompt: 'Davish에서 sudo 비밀번호 입력',
     sudoPromptHint:
@@ -4377,6 +4396,8 @@ const ko = {
       'SSH 에이전트가 시간 안에 로그인에 서명하지 않았습니다. 키 사용 확인을 요청하는 경우(Bitwarden은 "Confirm SSH key usage"를 표시) 해당 창에서 승인한 뒤 다시 연결하세요.',
     CONN_AGENT_SIGN_FAILED:
       'SSH 에이전트가 로그인에 서명하지 않았습니다. 거부했거나, 키 확인을 기다리는 동안 연결을 닫았습니다. 확인 요청을 찾아보고(나타나지 않으면 에이전트가 Davish를 인식하지 못했을 수 있습니다) 에이전트 자체 로그를 확인한 뒤 다시 연결하세요.',
+    CONN_LOGIN_CHECK_TIMEOUT:
+      '서버가 링크에서 로그인을 완료하라고 요청했지만 5분 안에 완료되지 않았습니다. 다시 연결한 뒤 브라우저에서 완료하세요.',
     CONN_PROXY_UNCONFIRMED: '프록시 명령을 아직 확인하지 않았습니다.',
     TERM_CLOSED: '터미널 세션이 닫혔습니다.',
     FS_PERMISSION_DENIED: '권한이 거부되었습니다.',
