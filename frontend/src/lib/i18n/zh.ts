@@ -1985,6 +1985,8 @@ const zh = {
     domain: '域',
     domainHint: '可选。不是密码。',
     passwordWindows: '在 Windows 上，它也会留在凭据管理器里，不受 Davish 锁定保护。',
+    passwordLinux:
+      '在 Linux 上请保存密码。FreeRDP 无法在这里询问。第一次的证书会被记住，之后换成别的证书则拒绝连接。',
     name: '显示名称',
     namePlaceholder: '例如 my-vps',
     host: '主机',
@@ -4240,6 +4242,8 @@ const zh = {
     SFTP_DIR_NONEMPTY: '仅 SFTP：不能删除非空文件夹。请先删除里面的文件。',
     RDP_UNSUPPORTED: '这台电脑暂不支持远程桌面。',
     RDP_CLIENT_MISSING: '未找到远程桌面连接（mstsc）或 FreeRDP（xfreerdp）。',
+    RDP_PASSWORD_NEEDED:
+      '在 Linux 上请为这台服务器保存密码。否则 FreeRDP 会一直等待，而 Davish 无法回答。',
     CONN_AGENT_SIGN_TIMEOUT:
       'SSH 代理未能及时为登录签名。如果它请你确认使用密钥（Bitwarden 会显示“Confirm SSH key usage”），请找到它的窗口，批准后再重新连接。',
     CONN_AGENT_SIGN_FAILED:

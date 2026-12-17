@@ -2098,6 +2098,8 @@ const es = {
     domainHint: 'Opcional. No es la contraseña.',
     passwordWindows:
       'En Windows también queda en el Administrador de credenciales, fuera del bloqueo de Davish.',
+    passwordLinux:
+      'En Linux, guarda una contraseña. FreeRDP no puede pedirla aquí. El primer certificado se recuerda; uno distinto después se rechaza.',
     name: 'Nombre visible',
     namePlaceholder: 'p. ej. mi-vps',
     host: 'Host',
@@ -4506,6 +4508,8 @@ const es = {
       'Solo SFTP: no se puede borrar una carpeta que no está vacía. Borra primero lo que hay dentro.',
     RDP_UNSUPPORTED: 'Este equipo aún no abre el Escritorio remoto.',
     RDP_CLIENT_MISSING: 'No está Conexión a Escritorio remoto (mstsc) ni FreeRDP (xfreerdp).',
+    RDP_PASSWORD_NEEDED:
+      'En Linux, guarda una contraseña para este servidor. Si no, FreeRDP espera una respuesta que Davish no puede dar.',
     CONN_AGENT_SIGN_TIMEOUT:
       'El agente SSH no firmó el inicio de sesión a tiempo. Si te pide confirmar el uso de la clave (Bitwarden muestra "Confirm SSH key usage"), busca su ventana, apruébalo y vuelve a conectar.',
     CONN_AGENT_SIGN_FAILED:

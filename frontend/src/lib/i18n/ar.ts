@@ -2062,6 +2062,8 @@ const ar = {
     domain: 'النطاق',
     domainHint: 'اختياري. ليس كلمة السر.',
     passwordWindows: 'على Windows يبقى أيضاً في مدير بيانات الاعتماد، خارج قفل Davish.',
+    passwordLinux:
+      'على Linux احفظ كلمة مرور. لا يستطيع FreeRDP السؤال هنا. تُحفظ الشهادة الأولى، وتُرفض شهادة مختلفة لاحقاً.',
     name: 'اسم العرض',
     namePlaceholder: 'مثل my-vps',
     host: 'المضيف',
@@ -4391,6 +4393,8 @@ const ar = {
     SFTP_DIR_NONEMPTY: 'SFTP فقط: لا يمكن حذف مجلد غير فارغ. احذف ما بداخله أولاً.',
     RDP_UNSUPPORTED: 'هذا الجهاز لا يفتح سطح المكتب البعيد بعد.',
     RDP_CLIENT_MISSING: 'لم يُعثر على اتصال سطح المكتب البعيد (mstsc) أو FreeRDP ‏(xfreerdp).',
+    RDP_PASSWORD_NEEDED:
+      'على Linux احفظ كلمة مرور لهذا الخادم. وإلا انتظر FreeRDP جواباً لا يستطيع Davish إعطاءه.',
     CONN_AGENT_SIGN_TIMEOUT:
       'لم يوقّع وكيل SSH طلب تسجيل الدخول في الوقت المحدّد. إذا طلب تأكيد استخدام المفتاح، كما في نافذة Confirm SSH key usage في Bitwarden، فوافق ثم أعد الاتصال.',
     CONN_AGENT_SIGN_FAILED:

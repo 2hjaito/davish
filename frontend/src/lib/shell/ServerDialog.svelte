@@ -343,6 +343,7 @@
           >{editing?.hasPassword ? t.serverDialog.secretSaved : t.serverDialog.secretHint}</small
         >
         <small>{t.serverDialog.passwordWindows}</small>
+        <small>{t.serverDialog.passwordLinux}</small>
       </label>
     {:else}
       <div class="field">

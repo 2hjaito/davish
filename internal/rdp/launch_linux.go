@@ -16,9 +16,9 @@ func start(p Plan) error {
 		return apperr.New(apperr.RDPClientMissing, "FreeRDP (xfreerdp) is not installed")
 	}
 	cmd := exec.Command(bin, p.Argv[1:]...) //nolint:gosec // fixed client, no shell, no password in args
-	if p.Stdin != "" {
-		cmd.Stdin = strings.NewReader(p.Stdin)
-	}
+	// Always a reader that ends. An inherited pipe that nobody writes to
+	// makes FreeRDP wait on its next question.
+	cmd.Stdin = strings.NewReader(p.Stdin)
 	if err := cmd.Start(); err != nil {
 		return launchErr(err)
 	}

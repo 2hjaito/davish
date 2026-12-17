@@ -2119,6 +2119,8 @@ const de = {
     domainHint: 'Optional. Kein Passwort.',
     passwordWindows:
       'Unter Windows bleibt es auch in der Anmeldeinformationsverwaltung, außerhalb der Sperre von Davish.',
+    passwordLinux:
+      'Unter Linux ein Passwort speichern. FreeRDP kann hier nicht danach fragen. Das erste Zertifikat wird gemerkt; ein später anderes wird abgelehnt.',
     name: 'Anzeigename',
     namePlaceholder: 'z. B. my-vps',
     host: 'Host',
@@ -4557,6 +4559,8 @@ const de = {
     RDP_UNSUPPORTED: 'Dieser Computer öffnet Remotedesktop noch nicht.',
     RDP_CLIENT_MISSING:
       'Remotedesktopverbindung (mstsc) oder FreeRDP (xfreerdp) wurde nicht gefunden.',
+    RDP_PASSWORD_NEEDED:
+      'Unter Linux ein Passwort für diesen Server speichern. Sonst wartet FreeRDP auf eine Antwort, die Davish nicht geben kann.',
     CONN_AGENT_SIGN_TIMEOUT:
       'Der SSH-Agent hat die Anmeldung nicht rechtzeitig signiert. Fragt er, ob der Schlüssel verwendet werden darf (Bitwarden zeigt „Confirm SSH key usage“), such sein Fenster, bestätige und verbinde dich erneut.',
     CONN_AGENT_SIGN_FAILED:

@@ -2056,6 +2056,8 @@ const en = {
     domain: 'Domain',
     domainHint: 'Optional. Not the password.',
     passwordWindows: 'On Windows it is also kept in Credential Manager, outside Davish’s lock.',
+    passwordLinux:
+      'On Linux, save a password. FreeRDP cannot ask for one here. The first certificate is remembered; a different one later is refused.',
     name: 'Display name',
     namePlaceholder: 'e.g. my-vps',
     host: 'Host',
@@ -4406,6 +4408,8 @@ const en = {
       'SFTP only: a folder that still has something in it cannot be deleted. Delete what is inside first.',
     RDP_UNSUPPORTED: 'This computer cannot open Remote Desktop yet.',
     RDP_CLIENT_MISSING: 'Remote Desktop Connection (mstsc) or FreeRDP (xfreerdp) was not found.',
+    RDP_PASSWORD_NEEDED:
+      'On Linux, save a password for this server. FreeRDP would otherwise wait for an answer Davish cannot give.',
     CONN_AGENT_SIGN_TIMEOUT:
       'The SSH agent did not sign the login in time. If it asks you to confirm using the key (Bitwarden shows "Confirm SSH key usage"), find its window, approve it and connect again.',
     CONN_AGENT_SIGN_FAILED:

@@ -2119,6 +2119,8 @@ const fr = {
     domainHint: 'Facultatif. Ce n’est pas le mot de passe.',
     passwordWindows:
       'Sous Windows il reste aussi dans le Gestionnaire d’identification, hors du verrou de Davish.',
+    passwordLinux:
+      'Sous Linux, enregistrez un mot de passe. FreeRDP ne peut pas le demander ici. Le premier certificat est retenu ; un certificat différent ensuite est refusé.',
     name: 'Nom affiché',
     namePlaceholder: 'p. ex. mon-vps',
     host: 'Hôte',
@@ -4547,6 +4549,8 @@ const fr = {
     RDP_UNSUPPORTED: 'Cet ordinateur n’ouvre pas encore le Bureau à distance.',
     RDP_CLIENT_MISSING:
       'Connexion Bureau à distance (mstsc) ou FreeRDP (xfreerdp) est introuvable.',
+    RDP_PASSWORD_NEEDED:
+      'Sous Linux, enregistrez un mot de passe pour ce serveur. Sinon FreeRDP attend une réponse que Davish ne peut pas donner.',
     CONN_AGENT_SIGN_TIMEOUT:
       'L’agent SSH n’a pas signé la connexion à temps. S’il vous demande de confirmer l’utilisation de la clé (Bitwarden affiche "Confirm SSH key usage"), trouvez sa fenêtre, approuvez puis reconnectez-vous.',
     CONN_AGENT_SIGN_FAILED:

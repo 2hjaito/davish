@@ -2103,6 +2103,8 @@ const pt = {
     domain: 'Domínio',
     domainHint: 'Opcional. Não é a senha.',
     passwordWindows: 'No Windows também fica no Gestor de Credenciais, fora do bloqueio do Davish.',
+    passwordLinux:
+      'No Linux, guarde uma senha. O FreeRDP não consegue pedi-la aqui. O primeiro certificado fica memorizado; um diferente depois é recusado.',
     name: 'Nome de exibição',
     namePlaceholder: 'ex.: meu-vps',
     host: 'Host',
@@ -4505,6 +4507,8 @@ const pt = {
     RDP_UNSUPPORTED: 'Este computador ainda não abre a Área de trabalho remota.',
     RDP_CLIENT_MISSING:
       'A Ligação à Área de Trabalho Remota (mstsc) ou o FreeRDP (xfreerdp) não foi encontrado.',
+    RDP_PASSWORD_NEEDED:
+      'No Linux, guarde uma senha para este servidor. Sem ela, o FreeRDP espera uma resposta que o Davish não pode dar.',
     CONN_AGENT_SIGN_TIMEOUT:
       'O agente SSH não assinou o login a tempo. Se ele pede que você confirme o uso da chave (o Bitwarden mostra "Confirm SSH key usage"), encontre a janela dele, aprove e conecte de novo.',
     CONN_AGENT_SIGN_FAILED:

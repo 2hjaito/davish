@@ -2050,6 +2050,8 @@ const vi = {
     domainHint: 'Không bắt buộc. Không phải mật khẩu.',
     passwordWindows:
       'Trên Windows mật khẩu còn nằm trong Credential Manager, ngoài khóa của Davish.',
+    passwordLinux:
+      'Trên Linux cần lưu mật khẩu. FreeRDP không hỏi được ở đây. Chứng chỉ đầu tiên được nhớ; chứng chỉ khác sau đó bị từ chối.',
     name: 'Tên hiển thị',
     namePlaceholder: 'ví dụ: dangth-vps',
     host: 'Host',
@@ -4381,6 +4383,8 @@ const vi = {
       'Chỉ SFTP: không xóa được thư mục còn nội dung. Hãy xóa những gì bên trong trước.',
     RDP_UNSUPPORTED: 'Máy này chưa mở được Remote Desktop.',
     RDP_CLIENT_MISSING: 'Không thấy Remote Desktop Connection (mstsc) hoặc FreeRDP (xfreerdp).',
+    RDP_PASSWORD_NEEDED:
+      'Trên Linux, hãy lưu mật khẩu cho server này. Nếu không, FreeRDP sẽ chờ câu trả lời mà Davish không đưa được.',
     CONN_AGENT_SIGN_TIMEOUT:
       'SSH agent không ký đăng nhập kịp thời. Nếu nó hỏi bạn xác nhận dùng khóa (Bitwarden hiện "Confirm SSH key usage"), hãy tìm cửa sổ của nó, bấm đồng ý rồi kết nối lại.',
     CONN_AGENT_SIGN_FAILED:

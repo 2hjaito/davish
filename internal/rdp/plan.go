@@ -55,9 +55,11 @@ func DecideCred(found bool, comment string, wantPassword bool) CredDecision {
 }
 
 // Plan is how to start the client. Argv never contains Password.
-// On Linux, Stdin is the password plus a newline when one is saved, for
-// FreeRDP's /from-stdin. On Windows, CredTarget, CredUser and CredPass are
-// what Credential Manager stores under TERMSRV/…; mstsc reads that itself.
+// On Linux, Stdin is the password plus a newline, for FreeRDP's /from-stdin.
+// A launch with no password is refused: FreeRDP would ask on stdin, and a
+// pipe nobody writes to waits forever. On Windows, CredTarget, CredUser and
+// CredPass are what Credential Manager stores under TERMSRV/…; mstsc reads
+// that itself and asks in its own window when no password is saved.
 type Plan struct {
 	Argv       []string
 	Stdin      string
@@ -110,18 +112,24 @@ func PlanFor(req Request, goos string) (Plan, error) {
 		}
 		return p, nil
 	case "linux":
-		argv := []string{"xfreerdp", "/v:" + end, "/u:" + req.User}
-		if req.Domain != "" {
-			argv = append(argv, "/d:"+req.Domain)
+		if req.Password == "" {
+			// FreeRDP 3 asks on stdin for a domain and a password when it
+			// does not have them. With no terminal, that read waits forever.
+			return Plan{}, apperr.New(apperr.RDPPasswordNeeded, "Linux needs a saved password for Remote Desktop")
 		}
-		p := Plan{Argv: argv}
-		if req.Password != "" {
-			// /from-stdin reads one line. It is not an argument.
-			argv = append(argv, "/from-stdin")
-			p.Argv = argv
-			p.Stdin = req.Password + "\n"
+		// /d: is always set, even when empty, so FreeRDP does not ask for the
+		// domain on stdin and consume the password as the answer.
+		// /cert:tofu remembers the first certificate and refuses a later
+		// different one, with no question on stdin. It is not /cert:ignore.
+		argv := []string{
+			"xfreerdp",
+			"/v:" + end,
+			"/u:" + req.User,
+			"/d:" + req.Domain,
+			"/cert:tofu",
+			"/from-stdin",
 		}
-		return p, nil
+		return Plan{Argv: argv, Stdin: req.Password + "\n"}, nil
 	default:
 		return Plan{}, apperr.New(apperr.RDPUnsupported, "Remote Desktop launch is not supported on this computer")
 	}

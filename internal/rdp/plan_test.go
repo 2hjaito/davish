@@ -71,9 +71,32 @@ func TestLinuxPasswordGoesToStdinOnly(t *testing.T) {
 	if p.CredPass != "" {
 		t.Fatal("linux plan stored a Windows credential")
 	}
-	want := []string{"xfreerdp", "/v:win.example", "/u:ada", "/d:CORP", "/from-stdin"}
+	want := []string{"xfreerdp", "/v:win.example", "/u:ada", "/d:CORP", "/cert:tofu", "/from-stdin"}
 	if strings.Join(p.Argv, " ") != strings.Join(want, " ") {
 		t.Fatalf("argv = %q", p.Argv)
+	}
+	joined := strings.Join(p.Argv, " ")
+	if strings.Contains(joined, "/cert:ignore") || strings.Contains(joined, "/p:") || strings.Contains(joined, " /p") {
+		t.Fatalf("argv weakens the certificate check or names a password flag: %q", p.Argv)
+	}
+}
+
+func TestLinuxAlwaysPassesTheDomainSoStdinIsOnlyThePassword(t *testing.T) {
+	p, err := PlanFor(Request{Host: "win.example", Port: 3389, User: "ada", Password: "x"}, "linux")
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, a := range p.Argv {
+		if a == "/d:" {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("argv = %q, want an empty /d:", p.Argv)
+	}
+	if p.Stdin != "x\n" {
+		t.Fatalf("stdin = %q", p.Stdin)
 	}
 }
 
@@ -86,11 +109,12 @@ func TestNoPasswordLetsTheClientAsk(t *testing.T) {
 		t.Fatalf("windows = %+v", w)
 	}
 	l, err := PlanFor(Request{Host: "win.example", Port: 3389, User: "ada"}, "linux")
-	if err != nil {
-		t.Fatal(err)
+	var ae *apperr.Error
+	if !errors.As(err, &ae) || ae.Code != apperr.RDPPasswordNeeded {
+		t.Fatalf("linux err = %v", err)
 	}
-	if l.Stdin != "" || strings.Contains(strings.Join(l.Argv, " "), "from-stdin") {
-		t.Fatalf("linux = %+v", l)
+	if l.Stdin != "" || len(l.Argv) != 0 {
+		t.Fatalf("linux plan = %+v", l)
 	}
 }
 
