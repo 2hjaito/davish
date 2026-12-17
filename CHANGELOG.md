@@ -12,6 +12,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 ### Sửa
 - **Bật được đồng bộ trong Cài đặt**: 1.17.0 có sẵn phần đồng bộ qua tài khoản davish.app nhưng chỉ bật được bằng biến môi trường. Giờ Cài đặt → Tài khoản có mục **Tài khoản davish.app (Beta)** với công tắc **Đồng bộ giữa các máy**, mặc định tắt; bật lên thì nút Tạo tài khoản và Đăng nhập hiện ngay bên dưới. Công tắc cũ trong Bảo mật chuyển về đây.
 - **Cửa sổ giữ kích thước sau khi mở lại app** (#522): cửa sổ để cao lại bị thấp đi mỗi lần khởi động Davish và cứ thế cho tới khi kéo lại. Giờ cửa sổ lấy lại kích thước đã lưu ngay khi màn hình nền đo xong.
+- **Secret Key nào cũng gõ được khi bỏ tiền tố DK1**: khoảng một trên 32.768 khóa bị báo gõ sai khi nhập kiểu đó; gõ đủ tiền tố thì vẫn luôn đúng.
 
 ## [1.17.0] - 2026-12-16
 
