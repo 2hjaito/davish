@@ -11,6 +11,7 @@ import * as api from '../api/servers'
 import { t } from '../i18n'
 import type { ConnState, Platform, ServerDraft, ServerInfo } from '../api/servers'
 import { displayOrder } from '../shell/groups'
+import { dockPins } from './dock.svelte'
 import { load, save } from './persist'
 import { settings, type StartupView } from './settings.svelte'
 import { shortcuts } from './shortcuts.svelte'
@@ -278,6 +279,7 @@ class Servers {
   async remove(id: string) {
     await api.deleteServer(id)
     shortcuts.forgetServer(id)
+    dockPins.forgetServer(id)
     await this.reload()
     if (this.activeId === id) this.select(this.list[0]?.id ?? '')
   }

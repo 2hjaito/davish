@@ -6,6 +6,7 @@
   import { ms } from '../motion'
   import AppIcon from '../ui/AppIcon.svelte'
   import { moveItem, separatorAt } from './dockItems'
+  import { choiceLabel } from './pinLabels'
   import {
     approach,
     magnify,
@@ -29,6 +30,10 @@
     onlaunch: (id: Tile['id']) => boolean
     /** Closes every window of the app in this workspace. */
     onclose: (appId: AppId) => void
+    /** The open server, whose pins the Dock shows; '' when there is none. */
+    serverID: string
+    /** Its name, for the menu's "only on" items. */
+    serverName: string
     height?: number
     width?: number
   }
@@ -38,6 +43,8 @@
     isOpen,
     onlaunch,
     onclose,
+    serverID,
+    serverName,
     height = $bindable(0),
     width = $bindable(0),
   }: Props = $props()
@@ -97,7 +104,9 @@
    * ones that are not, as on macOS; -1 when every app is kept. A drag stays
    * among the kept apps, so it does not move.
    */
-  const split = $derived(separatorAt(apps, (id) => id === 'launchpad' || dockPins.has(id)))
+  const split = $derived(
+    separatorAt(apps, (id) => id === 'launchpad' || dockPins.has(id, serverID)),
+  )
 
   /**
    * Where the Dock's center is on its axis, its tile size, the distance
@@ -259,10 +268,10 @@
   function onPress(e: PointerEvent, app: Tile, i: number) {
     press = null
     dragged = false
-    if (e.button !== 0 || app.id === 'launchpad' || !dockPins.has(app.id)) return
+    if (e.button !== 0 || app.id === 'launchpad' || !dockPins.has(app.id, serverID)) return
     // Pinned tiles come first, right after Launchpad, in one run that ends
     // at the separator, or at the end when every app is pinned.
-    const min = apps.findIndex((a) => dockPins.has(a.id))
+    const min = apps.findIndex((a) => dockPins.has(a.id, serverID))
     const max = (split > 0 ? split : apps.length) - 1
     const geometry = measure()
     const at = along(e)
@@ -317,7 +326,7 @@
     // Saved as "before the tile now after it", so pins this server does not
     // show (apps of another system) keep their places.
     const after = order[d.to + 1]
-    dockPins.move(d.id, after && dockPins.has(after.id) ? after.id : null)
+    dockPins.move(d.id, after && dockPins.has(after.id, serverID) ? after.id : null)
   }
 
   /** Calls a drag off: every tile eases back to where it was. */
@@ -499,14 +508,11 @@
       >{open ? t.dock.show : t.dock.open}</button
     >
     <div class="divider"></div>
-    <button
-      role="menuitemcheckbox"
-      aria-checked={dockPins.has(m.app.id)}
-      onclick={() => pick(() => dockPins.toggle(m.app.id))}
-    >
-      <span class="check">{dockPins.has(m.app.id) ? '✓' : ''}</span>
-      {t.dock.keep}
-    </button>
+    {#each dockPins.choices(m.app.id, serverID) as c (c)}
+      <button role="menuitem" onclick={() => pick(() => dockPins.apply(c, m.app.id, serverID))}
+        >{choiceLabel(c, serverName)}</button
+      >
+    {/each}
     {#if open}
       <div class="divider"></div>
       <button role="menuitem" onclick={() => pick(() => onclose(m.app.id))}>{t.dock.close}</button>
@@ -553,10 +559,6 @@
     background: var(--accent);
     color: var(--fg-on-accent);
     outline: none;
-  }
-
-  .menu .check {
-    width: 14px;
   }
 
   .menu .divider {
