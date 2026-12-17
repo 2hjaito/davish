@@ -30,6 +30,19 @@ export function dockItems<T extends { id: string }>(
   return [...shown, ...running]
 }
 
+/**
+ * Where the Dock's separator goes, as on macOS: before the first open app
+ * that is not kept in the Dock. -1 when every tile is kept, or when that
+ * app would be the first tile, so the line never starts the Dock.
+ */
+export function separatorAt(
+  tiles: readonly { id: string }[],
+  kept: (id: string) => boolean,
+): number {
+  const at = tiles.findIndex((t) => !kept(t.id))
+  return at > 0 ? at : -1
+}
+
 /** pinned with id added at the end, or removed. */
 export function togglePin(pinned: readonly string[], id: string): string[] {
   return pinned.includes(id) ? pinned.filter((p) => p !== id) : [...pinned, id]
