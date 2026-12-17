@@ -11,6 +11,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ### Fixed
 - **Sync can be turned on in Settings**: 1.17.0 shipped sync with a davish.app account, but only an environment variable could turn it on. Settings → Account now has a **davish.app account (Beta)** section with a **Sync between computers** switch, off by default; turned on, Create account and Sign in appear right below it. The old switch in Security moved here.
+- **Windows keep their size after a restart** (#522): a window left tall came back shorter each time Davish started, and stayed that way until it was resized. It now gets its saved size back once the desktop knows how big it is.
 
 ## [1.17.0] - 2026-12-16
 
