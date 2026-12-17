@@ -23,6 +23,28 @@ describe('magnify', () => {
     const b = magnify(-0.5 * step + 1, 4, step)
     a.forEach((v, i) => expect(Math.abs(v - (b[i] ?? 0))).toBeLessThan(0.01))
   })
+
+  it('peaks under a tile the separator moved', () => {
+    // Tile 2 rests half a step and half the separator right of the center.
+    const s = magnify(0.5 * step + 8, 4, step, { before: 2, size: 16 })
+    expect(s[2]).toBeCloseTo(MAX_SCALE)
+    // Tile 1 is on the far side of the separator, farther than tile 3.
+    expect(s[1]).toBeLessThan(s[3] ?? 0)
+  })
+
+  it('grows the tiles on both sides of the separator alike over its middle', () => {
+    const s = magnify(0, 4, step, { before: 2, size: 16 })
+    expect(s[1]).toBeCloseTo(s[2] ?? 0)
+    expect(s[1]).toBeLessThan(magnify(0, 4, step)[1] ?? 0)
+  })
+})
+
+describe('slotCenter', () => {
+  it('parts the tiles around the separator and keeps the dock centered', () => {
+    const sep = { before: 2, size: 16 }
+    const c = [0, 1, 2, 3].map((i) => slotCenter(i, 4, step, sep))
+    expect(c).toEqual([-1.5 * step - 8, -0.5 * step - 8, 0.5 * step + 8, 1.5 * step + 8])
+  })
 })
 
 describe('approach', () => {
@@ -64,6 +86,15 @@ describe('slotCenters', () => {
     const c = slotCenters(2, [1.2, 1], step, tile)
     expect(c[0]).toBeCloseTo(-step / 2)
     expect(c[1]).toBeCloseTo(step / 2 + 5.6)
+  })
+
+  it('keeps the separator between the tiles while they grow', () => {
+    const sep = { before: 1, size: 16 }
+    expect(slotCenters(2, [], step, tile, sep)).toEqual([-step / 2 - 8, step / 2 + 8])
+    // The first tile grows by 11.2px; the separator still adds its 16px.
+    const c = slotCenters(2, [1.2, 1], step, tile, sep)
+    expect(c[0]).toBeCloseTo(-step / 2 - 8)
+    expect((c[1] ?? 0) - (c[0] ?? 0)).toBeCloseTo(step + 16 + 5.6)
   })
 })
 

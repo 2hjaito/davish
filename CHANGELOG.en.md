@@ -4,6 +4,13 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Added
+- **Right click in the terminal copies or pastes** (Windows): a selection is copied and cleared, and with nothing selected the clipboard is pasted, as in mintty and PuTTY; the menu is on Ctrl or Alt, and still opens by itself where the program in the tab reads the mouse (tmux, vim, mc). On by default on Windows, off on Linux where the menu is the habit; Settings → Terminal switches it either way.
+- **A separator in the Dock** (#525): as on macOS, a thin line sets the apps kept in the Dock apart from the open ones that are not, so it is easy to see which icons go away when their windows close. It shows only while such an app is open, and follows the Dock to any edge.
+
+### Fixed
+- **Sync can be turned on in Settings**: 1.17.0 shipped sync with a davish.app account, but only an environment variable could turn it on. Settings → Account now has a **davish.app account (Beta)** section with a **Sync between computers** switch, off by default; turned on, Create account and Sign in appear right below it. The old switch in Security moved here.
+
 ## [1.17.0] - 2026-12-16
 
 ### Added
@@ -23,6 +30,8 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 - **Tailscale SSH in check mode connects** (#432): when the server asks you to finish signing in at a link before it lets you in, Davish now shows that link with a button to open it and waits up to 5 minutes, instead of dropping the link and giving up after a few seconds with "ssh handshake failed". If the sign-in does not finish in time, the error says so.
 - **The Viewer opens in the browser preview**: in the "Try it" demo, opening a picture or a video from Files broke the window.
 - **Windows can reach under the Dock**: a window could not be moved or stretched past the top of the Dock, as if the area under it were off limits. As on macOS, the Dock now only floats above windows; snapping, maximizing and new windows still keep clear of it.
+- **The Dock sits by the screen edge and keeps the hover**: it is 4px from the edge instead of 14px, as on macOS, and the gap between the Dock and the edge counts as the Dock, so a pointer that overshoots the icons toward the edge no longer turns off magnification or hides the Dock.
+- **Docker's table headers stay clear of the rows**: scrolling Containers, Images or Volumes showed the rows faintly through the header row, and in a gap above it.
 - **The hidden Dock shows and hides when it should**: with the Dock at the top, a quick move to the edge sometimes did not bring it back, and once shown it could stay stuck if the pointer left without entering it; hiding was a jump, not a slide. Reaching the edge, even in passing, now shows it, and moving away slides it out.
 - **The tables of a MySQL or PostgreSQL database scroll**: a database with more tables than the window could show had its last ones cut off, with no way to reach them.
 - **No orange band across the menu bar**: the right side of the menu bar (readings, notifications, clock) showed as a rounded orange band, from a CSS mistake in the sync dot.

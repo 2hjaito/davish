@@ -2586,7 +2586,7 @@ const en = {
     title: 'davish.app account',
     beta: 'Beta',
     intro:
-      'Link this computer to your davish.app account. Syncing servers, settings and saved commands, end-to-end encrypted, comes in later steps of the beta. Without an account Davish works as before and nothing leaves this computer.',
+      'Link this computer to your davish.app account to sync servers, settings and saved commands, encrypted end to end. Without an account Davish works as before and nothing leaves this computer.',
     signIn: 'Sign in',
     create: 'Create account',
     waiting: 'Confirm this code on davish.app',
@@ -3023,6 +3023,9 @@ const en = {
     gpu: 'GPU acceleration',
     gpuHint:
       'Draws with WebGL, faster on large output. The terminal background turns solid instead of frosted glass.',
+    rightClickActs: 'Right-click copies or pastes',
+    rightClickActsHint:
+      'A right click copies the selection, or pastes when nothing is selected, instead of opening the menu. Hold Ctrl or Alt for the menu.',
     termSolid: 'Solid background',
     termSolidHint:
       'Draws the terminal on a solid color instead of frosted glass. Always on with GPU acceleration, Performance → Solid fills or a color scheme other than Davish.',
@@ -3072,9 +3075,9 @@ const en = {
     gitAvatars: 'Git author pictures',
     gitAvatarsHint:
       'Loads the pictures of commit authors and of your GitHub account from GitHub and Gravatar, which then see the GitHub login or a hash of the email. Off, Git shows initials and Davish does not contact them.',
-    accountFeatures: 'davish.app account',
+    accountFeatures: 'Sync between computers',
     accountFeaturesHint:
-      'Sign-in, sync and anything else that talks to davish.app. Off, Settings shows no Account card and Davish does not contact davish.app; a sign-in already made stays in the keychain until you turn this on again or sign out.',
+      'Servers, settings and saved commands, encrypted end to end. Off, Davish does not contact davish.app.',
     lockAfters: { 0: 'Never', 5: '5 min', 15: '15 min', 30: '30 min', 60: '1 hour' },
     sudoPrompt: 'Type sudo passwords in Davish',
     sudoPromptHint:

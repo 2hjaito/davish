@@ -2495,7 +2495,7 @@ const zh = {
     title: 'davish.app 账户',
     beta: '测试版',
     intro:
-      '将这台电脑关联到你的 davish.app 账户。服务器、设置和已保存命令的端到端加密同步将在测试版的后续步骤中推出。不登录时 Davish 照常使用，任何数据都不会离开这台电脑。',
+      '将这台电脑关联到你的 davish.app 账户，以端到端加密的方式同步服务器、设置和已保存命令。不登录时 Davish 照常使用，任何数据都不会离开这台电脑。',
     signIn: '登录',
     create: '创建账户',
     waiting: '请在 davish.app 上确认此代码',
@@ -2897,6 +2897,9 @@ const zh = {
       '适用于服务器上的 bash 以及本机的 bash 和 zsh 的 powerline 提示符（目录、git 分支、退出码、运行时间）。服务器上不安装任何东西；对之后打开的标签生效。',
     gpu: 'GPU 加速',
     gpuHint: '用 WebGL 绘制，大量输出时更快。终端背景会变为纯色，不再是毛玻璃。',
+    rightClickActs: '右键复制或粘贴',
+    rightClickActsHint:
+      '右键复制选中的内容，未选中任何内容时粘贴，而不是打开菜单。按住 Ctrl 或 Alt 打开菜单。',
     termSolid: '纯色背景',
     termSolidHint:
       '终端使用纯色背景，不再是毛玻璃。开启 GPU 加速、“性能 → 纯色填充”或选用 Davish 以外的方案时始终启用。',
@@ -2942,9 +2945,9 @@ const zh = {
     gitAvatars: 'Git 作者头像',
     gitAvatarsHint:
       '从 GitHub 和 Gravatar 加载提交作者和你的 GitHub 账户的头像，它们会因此看到 GitHub 用户名或邮箱的哈希值。关闭时 Git 只显示姓名缩写，Davish 不会连接它们。',
-    accountFeatures: 'davish.app 账户',
+    accountFeatures: '在多台电脑之间同步',
     accountFeaturesHint:
-      '登录、同步以及其他所有与 davish.app 通信的功能。关闭后，设置中不再显示“账户”卡片，Davish 也不会联系 davish.app；已有的登录会保留在钥匙串中，直到你重新打开或退出登录。',
+      '服务器、设置和已保存命令，端到端加密。关闭时 Davish 不会联系 davish.app。',
     lockAfters: { 0: '从不', 5: '5 分钟', 15: '15 分钟', 30: '30 分钟', 60: '1 小时' },
     sudoPrompt: '在 Davish 中输入 sudo 密码',
     sudoPromptHint:

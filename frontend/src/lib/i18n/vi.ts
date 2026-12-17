@@ -2568,7 +2568,7 @@ const vi = {
     title: 'Tài khoản davish.app',
     beta: 'Beta',
     intro:
-      'Liên kết máy này với tài khoản davish.app. Đồng bộ server, cài đặt và lệnh đã lưu (mã hóa đầu-cuối) sẽ có ở các bước sau của bản beta. Không đăng nhập thì Davish vẫn dùng như cũ, không gì rời khỏi máy.',
+      'Liên kết máy này với tài khoản davish.app để đồng bộ server, cài đặt và lệnh đã lưu, mã hóa đầu cuối. Không đăng nhập thì Davish vẫn dùng như cũ, không gì rời khỏi máy.',
     signIn: 'Đăng nhập',
     create: 'Tạo tài khoản',
     waiting: 'Xác nhận mã này trên davish.app',
@@ -3001,6 +3001,9 @@ const vi = {
     gpu: 'Tăng tốc GPU',
     gpuHint:
       'Vẽ bằng WebGL, nhanh hơn khi in output lớn. Nền terminal chuyển sang màu đặc thay cho kính mờ.',
+    rightClickActs: 'Chuột phải sao chép hoặc dán',
+    rightClickActsHint:
+      'Nhấp chuột phải để sao chép phần đã chọn, hoặc dán khi không có gì được chọn, thay vì mở menu. Giữ Ctrl hoặc Alt để mở menu.',
     termSolid: 'Nền đặc',
     termSolidHint:
       'Vẽ terminal trên màu đặc thay cho kính mờ. Luôn bật khi dùng tăng tốc GPU, Hiệu năng → Nền đặc hoặc bảng màu khác Davish.',
@@ -3050,9 +3053,9 @@ const vi = {
     gitAvatars: 'Ảnh tác giả trong Git',
     gitAvatarsHint:
       'Tải ảnh của tác giả commit và tài khoản GitHub của bạn từ GitHub và Gravatar; hai nơi này sẽ thấy tên tài khoản GitHub hoặc mã băm của email. Tắt thì Git chỉ hiện chữ viết tắt và Davish không kết nối tới đó.',
-    accountFeatures: 'Tài khoản davish.app',
+    accountFeatures: 'Đồng bộ giữa các máy',
     accountFeaturesHint:
-      'Đăng nhập, đồng bộ và mọi thứ khác liên lạc với davish.app. Tắt thì Cài đặt không còn thẻ Tài khoản và Davish không liên lạc với davish.app; phiên đăng nhập đã có vẫn nằm trong keychain cho tới khi bạn bật lại hoặc đăng xuất.',
+      'Server, cài đặt và lệnh đã lưu, mã hóa đầu cuối. Khi tắt, Davish không liên lạc với davish.app.',
     lockAfters: { 0: 'Không', 5: '5 phút', 15: '15 phút', 30: '30 phút', 60: '1 giờ' },
     sudoPrompt: 'Nhập mật khẩu sudo trong Davish',
     sudoPromptHint:

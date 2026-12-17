@@ -4,6 +4,13 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ## [Unreleased]
 
+### Thêm
+- **Nhấp chuột phải trong terminal để sao chép hoặc dán** (Windows): phần đang chọn được sao chép và bỏ chọn, khi không chọn gì thì dán từ clipboard, như trong mintty và PuTTY; menu mở bằng Ctrl hoặc Alt, và vẫn tự mở ở nơi chương trình trong tab đọc chuột (tmux, vim, mc). Mặc định bật trên Windows, tắt trên Linux nơi menu là thói quen; đổi trong Cài đặt → Terminal.
+- **Vạch ngăn trong Dock** (#525): như Dock của macOS, một vạch mảnh tách các app giữ trong Dock với các app đang mở nhưng chưa giữ, nên dễ thấy icon nào sẽ biến mất khi đóng cửa sổ. Vạch chỉ hiện khi có app như vậy đang mở, và theo Dock ở mọi cạnh màn hình.
+
+### Sửa
+- **Bật được đồng bộ trong Cài đặt**: 1.17.0 có sẵn phần đồng bộ qua tài khoản davish.app nhưng chỉ bật được bằng biến môi trường. Giờ Cài đặt → Tài khoản có mục **Tài khoản davish.app (Beta)** với công tắc **Đồng bộ giữa các máy**, mặc định tắt; bật lên thì nút Tạo tài khoản và Đăng nhập hiện ngay bên dưới. Công tắc cũ trong Bảo mật chuyển về đây.
+
 ## [1.17.0] - 2026-12-16
 
 ### Thêm
@@ -23,6 +30,8 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Tailscale SSH ở chế độ check kết nối được** (#432): khi server yêu cầu hoàn tất đăng nhập qua một link rồi mới cho vào, Davish giờ hiện link đó kèm nút mở và chờ tối đa 5 phút, thay vì bỏ qua link và bỏ cuộc sau vài giây với lỗi "ssh handshake failed". Nếu đăng nhập không xong kịp, thông báo lỗi nói rõ điều đó.
 - **Viewer mở được trong bản dùng thử trên trình duyệt**: trong bản demo "Dùng thử", mở ảnh hay video từ Files làm hỏng cửa sổ.
 - **Cửa sổ kéo xuống dưới Dock được**: trước đây không thể di chuyển hay kéo dãn cửa sổ quá mép trên của Dock, như thể vùng bên dưới không chạm tới được. Giờ Dock chỉ nổi phía trên cửa sổ như macOS; snap, phóng to và cửa sổ mới vẫn chừa chỗ cho Dock.
+- **Dock sát viền màn hình, rê chuột không còn mất**: Dock cách viền 4px thay vì 14px như Dock của macOS, và khoảng hở giữa Dock với viền vẫn tính là Dock, nên chuột lướt quá icon về phía viền không còn làm tắt phóng to hay làm Dock tự ẩn.
+- **Tiêu đề bảng của Docker không còn lẫn với dòng bên dưới**: khi cuộn Containers, Images hay Volumes, các dòng hiện lờ mờ qua hàng tiêu đề và lộ ra trong một dải hở phía trên nó.
 - **Dock tự ẩn hiện đúng lúc**: với Dock ở trên, đưa chuột nhanh lên mép có lúc không làm nó hiện, còn Dock đã hiện mà chuột rời đi không vào Dock thì nó kẹt lại; khi ẩn nó biến mất thay vì trượt đi. Giờ chạm mép (kể cả lướt qua) là hiện, rời đi là trượt ẩn.
 - **Danh sách bảng của database MySQL, PostgreSQL cuộn được**: database có nhiều bảng hơn cửa sổ hiện được thì các bảng cuối bị cắt mất, không cách nào tới được.
 - **Không còn dải màu cam trên thanh menu**: phần bên phải thanh menu (chỉ số, thông báo, đồng hồ) hiện thành một dải cam bo tròn do lỗi CSS của chấm đồng bộ.

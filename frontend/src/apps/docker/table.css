@@ -11,7 +11,9 @@
 .dk-summary {
   display: flex;
   gap: 12px;
-  padding: 12px 16px 4px;
+  /* The space above the table lives here, not in .dk-scroll: padding there
+     leaves a strip above the sticky header where scrolled rows show. */
+  padding: 12px 16px 10px;
 }
 
 .dk-card {
@@ -57,7 +59,7 @@
   flex: 1;
   min-height: 0;
   overflow: auto;
-  padding: 6px 10px 10px;
+  padding: 0 10px 10px;
 }
 
 .dk-table {
@@ -76,7 +78,11 @@
   font-size: var(--text-xs);
   font-weight: 600;
   color: var(--fg-label);
-  background: var(--content-bg);
+  /* --content-bg is 90% opaque: two layers keep the rows scrolling under the
+     header from showing through (as in Database). */
+  background:
+    linear-gradient(var(--content-bg), var(--content-bg)),
+    linear-gradient(var(--content-bg), var(--content-bg));
   border-bottom: 1px solid var(--divider);
   white-space: nowrap;
 }

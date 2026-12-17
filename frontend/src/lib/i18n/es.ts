@@ -2636,7 +2636,7 @@ const es = {
     title: 'Cuenta de davish.app',
     beta: 'Beta',
     intro:
-      'Vincula este equipo a tu cuenta de davish.app. La sincronización de servidores, ajustes y comandos guardados, cifrada de extremo a extremo, llegará en próximos pasos de la beta. Sin cuenta, Davish funciona igual que antes y nada sale de este equipo.',
+      'Vincula este equipo a tu cuenta de davish.app para sincronizar servidores, ajustes y comandos guardados, con cifrado de extremo a extremo. Sin cuenta, Davish funciona igual que antes y nada sale de este equipo.',
     signIn: 'Iniciar sesión',
     create: 'Crear cuenta',
     waiting: 'Confirma este código en davish.app',
@@ -3087,6 +3087,9 @@ const es = {
     gpu: 'Aceleración por GPU',
     gpuHint:
       'Dibuja con WebGL, más rápido con salidas grandes. El fondo del terminal pasa a ser sólido en lugar de cristal esmerilado.',
+    rightClickActs: 'El clic derecho copia o pega',
+    rightClickActsHint:
+      'El clic derecho copia la selección, o pega si no hay nada seleccionado, en lugar de abrir el menú. Mantén Ctrl o Alt para el menú.',
     termSolid: 'Fondo sólido',
     termSolidHint:
       'Dibuja el terminal sobre un color sólido en lugar de cristal esmerilado. Siempre activo con la aceleración por GPU, Rendimiento → Fondos sólidos o un esquema distinto de Davish.',
@@ -3136,9 +3139,9 @@ const es = {
     gitAvatars: 'Fotos de los autores en Git',
     gitAvatarsHint:
       'Carga las fotos de los autores de commits y de tu cuenta de GitHub desde GitHub y Gravatar, que ven el usuario de GitHub o un hash del correo. Desactivado, Git muestra iniciales y Davish no se conecta a ellos.',
-    accountFeatures: 'Cuenta de davish.app',
+    accountFeatures: 'Sincronizar entre equipos',
     accountFeaturesHint:
-      'Inicio de sesión, sincronización y todo lo demás que habla con davish.app. Desactivado, Ajustes no muestra la tarjeta de Cuenta y Davish no contacta con davish.app; una sesión ya iniciada sigue en el llavero hasta que lo actives de nuevo o cierres la sesión.',
+      'Servidores, ajustes y comandos guardados, con cifrado de extremo a extremo. Desactivado, Davish no contacta con davish.app.',
     lockAfters: { 0: 'Nunca', 5: '5 min', 15: '15 min', 30: '30 min', 60: '1 hora' },
     sudoPrompt: 'Escribir contraseñas de sudo en Davish',
     sudoPromptHint:
