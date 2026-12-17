@@ -12,6 +12,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 ### Fixed
 - **Sync can be turned on in Settings**: 1.17.0 shipped sync with a davish.app account, but only an environment variable could turn it on. Settings → Account now has a **davish.app account (Beta)** section with a **Sync between computers** switch, off by default; turned on, Create account and Sign in appear right below it. The old switch in Security moved here.
 - **Windows keep their size after a restart** (#522): a window left tall came back shorter each time Davish started, and stayed that way until it was resized. It now gets its saved size back once the desktop knows how big it is.
+- **Every Secret Key can be typed without its DK1 prefix**: about one key in 32,768 was refused as mistyped when entered that way; with the prefix it always worked.
 
 ## [1.17.0] - 2026-12-16
 
