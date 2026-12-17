@@ -288,7 +288,7 @@ Những gì file mang tới được kiểm tra lại như thể bạn tự gõ:
 
 ## Spotlight & Launchpad
 
-`⌘K` (hoặc kính lúp trên menu bar) để mở app, dịch vụ, container, thư mục, một `/đường/dẫn`, hoặc `> một lệnh` gõ sẵn vào Terminal. Launchpad (`⌘⇧A`) mở đầu bằng 5 app bạn mở gần nhất, rồi tới mọi app chia theo nhóm (tệp & terminal, giám sát, web & container, bảo mật & truy cập, phát triển, hệ thống), mỗi nhóm một tab, ô tìm kiếm tìm trên mọi nhóm; `+` ghim app vào Dock, `−` bỏ ra, và một nút đưa Dock về như lúc mới cài.
+`⌘K` (hoặc kính lúp trên menu bar) để mở app, dịch vụ, container, thư mục, một `/đường/dẫn`, hoặc `> một lệnh` gõ sẵn vào Terminal. Launchpad (`⌘⇧A`) mở đầu bằng 5 app bạn mở gần nhất, rồi tới mọi app chia theo nhóm (tệp & terminal, giám sát, web & container, bảo mật & truy cập, phát triển, hệ thống), mỗi nhóm một tab, ô tìm kiếm tìm trên mọi nhóm; `+` ghim app vào Dock ở mọi server hoặc chỉ ở server đang mở, `−` bỏ ra cũng theo cách đó (dấu `−` viền rỗng là app chỉ ghim ở server này), và một nút đưa Dock về như lúc mới cài, ở mọi server hoặc chỉ server này. Menu chuột phải của Dock có cùng các lựa chọn, và thứ tự Dock giống nhau ở mọi server.
 
 <table><tr>
   <td><img src="assets/screenshots/spotlight.jpg" alt="Spotlight"></td>
