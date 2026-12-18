@@ -36,6 +36,7 @@
   import FileDialog from './FileDialog.svelte'
   import ResultDialog from './ResultDialog.svelte'
   import NewSiteDialog from './NewSiteDialog.svelte'
+  import RenewCard from './RenewCard.svelte'
   import SSLDialog from './SSLDialog.svelte'
   import EditSiteDialog from './EditSiteDialog.svelte'
   import RemoveDialog from './RemoveDialog.svelte'
@@ -72,6 +73,8 @@
   let removing = $state.raw<RemovePlan | null>(null)
   let creating = $state(false)
   let sslNames = $state.raw<string[] | null>(null)
+  /** Bumped on each refresh, so the renewal card reads again. */
+  let renewTick = $state(0)
   let editing = $state.raw<NginxSite | null>(null)
   /** The server refused the link change: its sudo form. */
   let toggleSudo = $state('')
@@ -126,6 +129,7 @@
   const attempt = supersedes()
 
   async function refresh() {
+    renewTick++
     // A retry replaces a load still waiting on the server.
     const current = attempt()
     loading = true
@@ -348,6 +352,8 @@
           void refresh()
         }}
       />
+    {:else if connected && sites !== null}
+      <RenewCard serverID={win.serverID} reload={renewTick} />
     {/if}
   {/snippet}
   {#snippet actions()}

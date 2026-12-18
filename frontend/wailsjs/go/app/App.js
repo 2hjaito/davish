@@ -806,6 +806,10 @@ export function NginxRenderSite(arg1) {
   return window['go']['app']['App']['NginxRenderSite'](arg1);
 }
 
+export function NginxRenewStatus(arg1) {
+  return window['go']['app']['App']['NginxRenewStatus'](arg1);
+}
+
 export function NginxSiteOptions(arg1) {
   return window['go']['app']['App']['NginxSiteOptions'](arg1);
 }

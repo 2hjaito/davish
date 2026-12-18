@@ -2186,6 +2186,8 @@ const ko = {
     showLogs: '로그 보기',
     certExpiring: (server: string) => `${server}의 TLS 인증서가 곧 만료됩니다`,
     certExpired: (server: string) => `${server}의 TLS 인증서가 만료되었습니다`,
+    certRenewHint:
+      'Let’s Encrypt 인증서는 만료 30일 전에 갱신되므로 자동 갱신이 동작하지 않는 것일 수 있습니다. Nginx에서 HTTPS 자동 갱신을 확인하세요.',
     certBody: (path: string, days: number) =>
       days >= 0 ? `${path}: ${days}일 남았습니다.` : `${path}: ${-days}일 전에 만료되었습니다.`,
   },
@@ -4239,6 +4241,31 @@ const ko = {
       apply: '적용 후 다시 불러오기',
       testFailed: 'nginx -t가 실패해 이전 파일로 되돌렸습니다. nginx 메시지:',
       done: (n: string) => `${n} 변경 후 nginx를 다시 불러왔습니다.`,
+    },
+    renew: {
+      title: 'HTTPS 자동 갱신',
+      on: '켜짐',
+      off: '꺼짐',
+      unknown: '알 수 없음',
+      timer: (unit: string) =>
+        `Let’s Encrypt 인증서는 자동으로 갱신됩니다. ${unit} 타이머가 하루 두 번 certbot renew를 실행하고, certbot이 만료가 다가온 인증서를 갱신합니다.`,
+      next: (when: string) => `다음 실행: ${when}`,
+      cron: (file: string) =>
+        `Let’s Encrypt 인증서는 자동으로 갱신됩니다. ${file} 파일이 certbot renew를 실행합니다.`,
+      offBody:
+        '여기에는 Let’s Encrypt 인증서를 갱신하는 것이 없습니다. certbot renew가 실행되지 않으면 90일 뒤에 만료됩니다.',
+      rootCrontab:
+        'Davish는 root 없이 이 상태를 읽으므로 root 자신의 crontab에 있는 줄은 보이지 않습니다. 확실히 하려면 갱신을 테스트하세요.',
+      unknownBody:
+        '이 서버에는 systemd도 /etc/cron.d도 없어 Davish가 갱신 상태를 알거나 설정할 수 없습니다. 서버가 쓰는 cron에 certbot renew를 추가하세요.',
+      enableTimer: 'certbot이 설치한 타이머를 터미널에서 켭니다:',
+      enableCron:
+        '하루 두 번 certbot renew를 실행하는 cron 파일을 터미널에서 씁니다. 이미 있는 파일은 절대 바꾸지 않습니다:',
+      dryRunHint:
+        '갱신 테스트는 터미널에서 Let’s Encrypt 테스트 서버에 요청하며, 인증서는 바뀌지 않습니다.',
+      dryRun: '갱신 테스트',
+      enable: '자동 갱신 켜기',
+      close: '닫기',
     },
     ssl: {
       open: 'HTTPS 켜기…',

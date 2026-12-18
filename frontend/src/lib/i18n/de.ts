@@ -2250,6 +2250,8 @@ const de = {
     showLogs: 'Logs anzeigen',
     certExpiring: (server: string) => `Ein TLS-Zertifikat auf ${server} läuft bald ab`,
     certExpired: (server: string) => `Ein TLS-Zertifikat auf ${server} ist abgelaufen`,
+    certRenewHint:
+      'Let’s-Encrypt-Zertifikate werden 30 Tage vor Ablauf verlängert, die automatische Verlängerung läuft also vielleicht nicht. Prüfe sie in Nginx.',
     certBody: (path: string, days: number) =>
       days >= 0
         ? `${path} ist noch ${days} ${days === 1 ? 'Tag' : 'Tage'} gültig.`
@@ -4393,6 +4395,31 @@ const de = {
       testFailed:
         'nginx -t ist fehlgeschlagen, daher wurde die alte Datei wiederhergestellt. Ausgabe von nginx:',
       done: (n: string) => `${n} geändert und nginx neu geladen.`,
+    },
+    renew: {
+      title: 'HTTPS automatisch verlängern',
+      on: 'Ein',
+      off: 'Aus',
+      unknown: 'Unklar',
+      timer: (unit: string) =>
+        `Let’s-Encrypt-Zertifikate werden automatisch verlängert: Der Timer ${unit} führt zweimal täglich certbot renew aus, und certbot verlängert, was fällig ist.`,
+      next: (when: string) => `Nächster Lauf: ${when}`,
+      cron: (file: string) =>
+        `Let’s-Encrypt-Zertifikate werden automatisch verlängert: ${file} führt certbot renew aus.`,
+      offBody:
+        'Hier verlängert nichts die Let’s-Encrypt-Zertifikate: Sie laufen nach 90 Tagen ab, wenn certbot renew nicht läuft.',
+      rootCrontab:
+        'Davish liest das ohne root, eine Zeile in der eigenen Crontab von root ist daher nicht sichtbar. Teste die Verlängerung, um sicherzugehen.',
+      unknownBody:
+        'Dieser Server hat weder systemd noch /etc/cron.d, daher kann Davish die Verlängerung weder prüfen noch einrichten. Füge certbot renew dem Cron des Servers hinzu.',
+      enableTimer: 'Schaltet den von certbot installierten Timer ein, im Terminal:',
+      enableCron:
+        'Schreibt eine Cron-Datei, die zweimal täglich certbot renew ausführt, im Terminal. Eine vorhandene Datei wird nie ersetzt:',
+      dryRunHint:
+        'Der Test fragt den Staging-Server von Let’s Encrypt, im Terminal; kein Zertifikat ändert sich.',
+      dryRun: 'Verlängerung testen',
+      enable: 'Automatische Verlängerung einschalten',
+      close: 'Schließen',
     },
     ssl: {
       open: 'HTTPS einschalten…',

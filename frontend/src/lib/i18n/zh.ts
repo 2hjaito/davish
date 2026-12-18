@@ -2107,6 +2107,8 @@ const zh = {
     showLogs: '查看日志',
     certExpiring: (server: string) => `${server} 上有 TLS 证书即将到期`,
     certExpired: (server: string) => `${server} 上有 TLS 证书已过期`,
+    certRenewHint:
+      'Let’s Encrypt 证书会在到期前 30 天续期，因此自动续期可能没有运行。请在 Nginx 中检查 HTTPS 自动续期。',
     certBody: (path: string, days: number) =>
       days >= 0 ? `${path} 还剩 ${days} 天。` : `${path} 已过期 ${-days} 天。`,
   },
@@ -4092,6 +4094,29 @@ const zh = {
       apply: '应用并重载',
       testFailed: 'nginx -t 失败，已恢复旧文件。nginx 的输出：',
       done: (n: string) => `已修改 ${n} 并重载 nginx。`,
+    },
+    renew: {
+      title: 'HTTPS 自动续期',
+      on: '已开启',
+      off: '未开启',
+      unknown: '无法判断',
+      timer: (unit: string) =>
+        `Let’s Encrypt 证书会自动续期：${unit} 定时器每天运行两次 certbot renew，certbot 会续期到期的证书。`,
+      next: (when: string) => `下次运行：${when}`,
+      cron: (file: string) => `Let’s Encrypt 证书会自动续期：${file} 会运行 certbot renew。`,
+      offBody:
+        '这里没有任何东西续期 Let’s Encrypt 证书：如果不运行 certbot renew，它们会在 90 天后过期。',
+      rootCrontab:
+        'Davish 不使用 root 读取此状态，因此看不到 root 自己 crontab 中的行。请测试续期以确认。',
+      unknownBody:
+        '此服务器既没有 systemd 也没有 /etc/cron.d，Davish 无法判断或设置续期。请把 certbot renew 加到服务器使用的 cron 中。',
+      enableTimer: '在终端中开启 certbot 安装的定时器：',
+      enableCron:
+        '在终端中写入一个每天运行两次 certbot renew 的 cron 文件。已存在的文件绝不会被替换：',
+      dryRunHint: '测试续期会在终端中询问 Let’s Encrypt 的测试服务器，不会更改任何证书。',
+      dryRun: '测试续期',
+      enable: '开启自动续期',
+      close: '关闭',
     },
     ssl: {
       open: '开启 HTTPS…',

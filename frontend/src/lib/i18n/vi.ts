@@ -2175,6 +2175,8 @@ const vi = {
     showLogs: 'Xem log',
     certExpiring: (server: string) => `Chứng chỉ TLS trên ${server} sắp hết hạn`,
     certExpired: (server: string) => `Chứng chỉ TLS trên ${server} đã hết hạn`,
+    certRenewHint:
+      'Chứng chỉ Let’s Encrypt được gia hạn 30 ngày trước khi hết hạn, nên có thể việc tự gia hạn không chạy. Kiểm tra mục Tự gia hạn HTTPS trong Nginx.',
     certBody: (path: string, days: number) =>
       days >= 0 ? `${path} còn ${days} ngày.` : `${path} hết hạn ${-days} ngày trước.`,
   },
@@ -4228,6 +4230,30 @@ const vi = {
       apply: 'Áp dụng và reload',
       testFailed: 'nginx -t báo lỗi nên đã trả lại file cũ. nginx nói:',
       done: (n: string) => `Đã sửa ${n} và reload nginx.`,
+    },
+    renew: {
+      title: 'Tự gia hạn HTTPS',
+      on: 'Đang bật',
+      off: 'Chưa bật',
+      unknown: 'Không rõ',
+      timer: (unit: string) =>
+        `Chứng chỉ Let’s Encrypt tự gia hạn: timer ${unit} chạy certbot renew hai lần mỗi ngày, certbot gia hạn những chứng chỉ đến hạn.`,
+      next: (when: string) => `Lần chạy kế: ${when}`,
+      cron: (file: string) => `Chứng chỉ Let’s Encrypt tự gia hạn: ${file} chạy certbot renew.`,
+      offBody:
+        'Ở đây không có gì gia hạn chứng chỉ Let’s Encrypt: chúng hết hạn sau 90 ngày nếu certbot renew không chạy.',
+      rootCrontab:
+        'Davish đọc trạng thái này không cần root, nên không thấy được dòng trong crontab riêng của root. Hãy thử gia hạn để chắc chắn.',
+      unknownBody:
+        'Server này không có systemd lẫn /etc/cron.d, nên Davish không biết và không bật được việc gia hạn. Hãy thêm certbot renew vào cron mà server đang dùng.',
+      enableTimer: 'Bật timer mà certbot đã cài, trong Terminal:',
+      enableCron:
+        'Ghi một file cron chạy certbot renew hai lần mỗi ngày, trong Terminal. File đã có sẵn thì không bao giờ bị ghi đè:',
+      dryRunHint:
+        'Thử gia hạn sẽ hỏi server thử nghiệm của Let’s Encrypt, trong Terminal; không chứng chỉ nào thay đổi.',
+      dryRun: 'Thử gia hạn',
+      enable: 'Bật tự gia hạn',
+      close: 'Đóng',
     },
     ssl: {
       open: 'Bật HTTPS…',

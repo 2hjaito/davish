@@ -26,6 +26,7 @@ import {
   type SiteEdit,
   type TogglePlan,
 } from '../../lib/api/nginx'
+import { nginxRenewStatus, type Renew } from '../../lib/api/renew'
 import { hasRuntime } from '../../lib/api/runtime'
 import {
   mockContainerFile,
@@ -63,6 +64,7 @@ export const backend = hasRuntime
       planCreate: nginxPlanCreate,
       create: nginxCreate,
       planSSL: nginxPlanSSL,
+      renewStatus: nginxRenewStatus,
       planEdit: nginxPlanEdit,
       edit: nginxEdit,
       containerList: nginxContainerList,
@@ -86,6 +88,14 @@ export const backend = hasRuntime
       planCreate: (_serverID: string, site: NewSite, config: string) =>
         mockPlanCreate(site, config),
       create: (_serverID: string, _site: NewSite, plan: CreatePlan) => mockCreate(plan),
+      renewStatus: (_serverID: string): Promise<Renew> =>
+        Promise.resolve({
+          certbot: true,
+          state: 'timer',
+          timer: 'certbot.timer',
+          next: 'Fri 2026-12-18 21:43:07 UTC',
+          dryRun: 'sudo certbot renew --dry-run',
+        }),
       planSSL: (_serverID: string, names: string[], redirect: boolean) =>
         mockPlanSSL(names, redirect),
       planEdit: (_serverID: string, path: string, edit: SiteEdit) => mockPlanEdit(path, edit),

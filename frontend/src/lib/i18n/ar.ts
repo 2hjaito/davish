@@ -2188,6 +2188,8 @@ const ar = {
     showLogs: 'عرض السجلات',
     certExpiring: (server: string) => `ستنتهي صلاحية شهادة TLS على ${server} قريبًا`,
     certExpired: (server: string) => `انتهت صلاحية شهادة TLS على ${server}`,
+    certRenewHint:
+      'تُجدد شهادات Let’s Encrypt قبل 30 يومًا من انتهاء صلاحيتها، لذا قد لا يعمل التجديد التلقائي. تحقق منه في Nginx.',
     certBody: (path: string, days: number) =>
       days >= 0
         ? `الأيام المتبقية لشهادة ${path}: ${days}.`
@@ -4239,6 +4241,31 @@ const ar = {
       apply: 'تطبيق وإعادة تحميل',
       testFailed: 'فشل nginx -t فأُعيد الملف السابق. مخرجات Nginx:',
       done: (n: string) => `عُدّل ${n} وأُعيد تحميل Nginx.`,
+    },
+    renew: {
+      title: 'التجديد التلقائي لـ HTTPS',
+      on: 'مفعّل',
+      off: 'غير مفعّل',
+      unknown: 'غير معروف',
+      timer: (unit: string) =>
+        `تتجدد شهادات Let’s Encrypt تلقائيًا: يشغّل المؤقت ${unit} الأمر certbot renew مرتين يوميًا، ويجدد certbot ما حان موعده.`,
+      next: (when: string) => `التشغيل التالي: ${when}`,
+      cron: (file: string) =>
+        `تتجدد شهادات Let’s Encrypt تلقائيًا: يشغّل الملف ${file} الأمر certbot renew.`,
+      offBody:
+        'لا شيء هنا يجدد شهادات Let’s Encrypt: تنتهي صلاحيتها بعد 90 يومًا ما لم يُشغَّل certbot renew.',
+      rootCrontab:
+        'يقرأ Davish هذا دون صلاحيات root، لذا لا يرى سطرًا في crontab الخاص بـ root. اختبر التجديد للتأكد.',
+      unknownBody:
+        'لا يحتوي هذا الخادم على systemd ولا على ‎/etc/cron.d، لذا لا يستطيع Davish معرفة التجديد أو إعداده. أضف certbot renew إلى cron الذي يستخدمه الخادم.',
+      enableTimer: 'يفعّل المؤقت الذي ثبّته certbot، في الطرفية:',
+      enableCron:
+        'يكتب ملف cron يشغّل certbot renew مرتين يوميًا، في الطرفية. لا يُستبدل أي ملف موجود أبدًا:',
+      dryRunHint:
+        'يسأل اختبار التجديد خادم الاختبار لدى Let’s Encrypt، في الطرفية؛ ولا تتغير أي شهادة.',
+      dryRun: 'اختبار التجديد',
+      enable: 'تفعيل التجديد التلقائي',
+      close: 'إغلاق',
     },
     ssl: {
       open: 'تفعيل HTTPS…',
