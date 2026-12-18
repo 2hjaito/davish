@@ -369,6 +369,8 @@ export function KeysRemove(arg1:string,arg2:sshkeys.KeyPlan):Promise<void>;
 
 export function KeysServer(arg1:string):Promise<Array<sshkeys.ServerKey>>;
 
+export function LaunchRDP(arg1:string):Promise<void>;
+
 export function ListServers():Promise<Array<app.ServerView>>;
 
 export function LockDisable(arg1:string):Promise<void>;

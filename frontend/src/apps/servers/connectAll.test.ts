@@ -75,6 +75,15 @@ describe('what a run connects, and why it leaves some to the user', () => {
     expect(toConnect(list).map((s) => s.id)).toEqual(['down', 'bad'])
   })
 
+  it('leaves out Remote Desktop servers', () => {
+    const list = [
+      srv({ id: 'rdp', protocol: 'rdp', state: 'disconnected' }),
+      srv({ id: 'rdp-bad', protocol: 'rdp', state: 'failed' }),
+      srv({ id: 'down', state: 'disconnected' }),
+    ]
+    expect(toConnect(list).map((s) => s.id)).toEqual(['down'])
+  })
+
   it('leaves out a password login with no saved password', () => {
     expect(skipReason(srv({ auth: 'password', hasPassword: false }))).toBe('secret')
     expect(skipReason(srv({ auth: 'password', hasPassword: true }))).toBeNull()

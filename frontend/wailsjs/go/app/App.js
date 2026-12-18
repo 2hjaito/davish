@@ -670,6 +670,10 @@ export function KeysServer(arg1) {
   return window['go']['app']['App']['KeysServer'](arg1);
 }
 
+export function LaunchRDP(arg1) {
+  return window['go']['app']['App']['LaunchRDP'](arg1);
+}
+
 export function ListServers() {
   return window['go']['app']['App']['ListServers']();
 }

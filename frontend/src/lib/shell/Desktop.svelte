@@ -50,7 +50,8 @@
   import { updates } from '../stores/updates.svelte'
   import SleepScreen from './SleepScreen.svelte'
   import { fadeOut } from '../motion'
-  import { openApp } from './menuModel.svelte'
+  import { openApp, windowSwitch } from './menuModel.svelte'
+  import { switchWindow } from '../wm/switchWindow'
   import { takeUnchecked } from './serverChecks'
 
   // The bar's height lives in tokens.css; windows start under it.
@@ -233,6 +234,8 @@
    * preview, Files, like the mockup).
    */
   function showWorkspace(id: string) {
+    // Remote Desktop is the system client, not a Davish workspace.
+    if (servers.rdp(id)) return
     const allowed = (appId: string) =>
       isAvailable(getApp(appId), servers.platformOf(id), servers.protocolOf(id))
     if (wm.hasLayout(id)) {
@@ -318,6 +321,7 @@
   // item's, or one of these. keybindings.json is read again each time Davish
   // comes back to the front, so a hand edit applies on return.
   void bindings.load()
+  windowSwitch.step = switchWindow
   onDestroy(
     registerGlobalCommands(
       Object.fromEntries(

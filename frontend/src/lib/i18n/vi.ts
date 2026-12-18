@@ -1063,6 +1063,9 @@ const vi = {
     snapLeft: 'Xếp bên trái',
     snapRight: 'Xếp bên phải',
     bringAll: 'Đưa tất cả ra trước',
+    nextWindow: 'Cửa sổ kế tiếp',
+    previousWindow: 'Cửa sổ trước',
+    openWindows: 'Các cửa sổ đang mở',
     closeAll: 'Đóng mọi cửa sổ của server này',
     noWindows: 'Chưa mở cửa sổ nào',
     tour: 'Hướng dẫn nhanh',
@@ -1843,6 +1846,8 @@ const vi = {
       switch: 'Chuyển sang',
       here: 'Server đang xem',
       sftpOnly: 'SFTP',
+      rdp: 'RDP',
+      openRDP: 'Mở',
       hint: 'Số liệu chỉ được thu khi cửa sổ này mở. Cảnh báo lấy từ thông báo.',
     },
     map: {
@@ -2042,6 +2047,14 @@ const vi = {
     protocolSSHHint: 'Terminal, dịch vụ, Docker và các app khác.',
     protocolSFTP: 'Chỉ SFTP',
     protocolSFTPHint: 'Chỉ Files, không mở shell. Dành cho tài khoản chỉ cho phép SFTP.',
+    protocolRDP: 'RDP',
+    protocolRDPHint: 'Mở Remote Desktop của máy này. Davish không mở shell.',
+    domain: 'Miền',
+    domainHint: 'Không bắt buộc. Không phải mật khẩu.',
+    passwordWindows:
+      'Trên Windows mật khẩu còn nằm trong Credential Manager, ngoài khóa của Davish.',
+    passwordLinux:
+      'Trên Linux cần lưu mật khẩu. FreeRDP không hỏi được ở đây. Chứng chỉ đầu tiên được nhớ; chứng chỉ khác sau đó bị từ chối.',
     name: 'Tên hiển thị',
     namePlaceholder: 'ví dụ: dangth-vps',
     host: 'Host',
@@ -2195,6 +2208,7 @@ const vi = {
     unpinHere: (app: string, server: string) => `Bỏ ${app} khỏi Dock ở ${server}`,
     unavailable: (os: string) => `Chưa hỗ trợ cho server ${os}`,
     unavailableSFTP: 'Chỉ SFTP: app này cần shell',
+    unavailableRDP: 'Remote Desktop mở bên ngoài Davish',
     hint: '←→↑↓ chọn · Enter mở · Esc đóng',
     all: 'Tất cả',
     recent: 'Gần đây',
@@ -4430,6 +4444,10 @@ const vi = {
     SFTP_ONLY: 'Chỉ SFTP: Davish không chạy lệnh trên server này.',
     SFTP_DIR_NONEMPTY:
       'Chỉ SFTP: không xóa được thư mục còn nội dung. Hãy xóa những gì bên trong trước.',
+    RDP_UNSUPPORTED: 'Máy này chưa mở được Remote Desktop.',
+    RDP_CLIENT_MISSING: 'Không thấy Remote Desktop Connection (mstsc) hoặc FreeRDP (xfreerdp).',
+    RDP_PASSWORD_NEEDED:
+      'Trên Linux, hãy lưu mật khẩu cho server này. Nếu không, FreeRDP sẽ chờ câu trả lời mà Davish không đưa được.',
     CONN_AGENT_SIGN_TIMEOUT:
       'SSH agent không ký đăng nhập kịp thời. Nếu nó hỏi bạn xác nhận dùng khóa (Bitwarden hiện "Confirm SSH key usage"), hãy tìm cửa sổ của nó, bấm đồng ý rồi kết nối lại.',
     CONN_AGENT_SIGN_FAILED:

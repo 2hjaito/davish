@@ -42,7 +42,8 @@ export function duplicateDraft(source: ServerInfo, taken: readonly string[]): Se
     jumpID: source.jumpID ?? '',
     proxyCommand: source.proxyCommand ?? '',
     controlPath: '',
-    protocol: source.protocol === 'sftp' ? 'sftp' : 'ssh',
+    protocol: source.protocol === 'sftp' || source.protocol === 'rdp' ? source.protocol : 'ssh',
+    domain: source.domain ?? '',
     password: '',
     passphrase: '',
   }
