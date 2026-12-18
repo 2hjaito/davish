@@ -2425,6 +2425,9 @@ const pt = {
       '\x1b[33mSessão simulada:\x1b[0m nenhuma conexão SSH real. Digite \x1b[1mhelp\x1b[0m para ver os comandos.',
   },
   files: {
+    recent: 'Recentes',
+    recentClear: 'Esquecer as pastas abertas recentemente neste servidor',
+    recentClearShort: 'Limpar',
     places: 'Locais',
     back: 'Voltar',
     forward: 'Avançar',

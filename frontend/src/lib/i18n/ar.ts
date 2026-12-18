@@ -2378,6 +2378,9 @@ const ar = {
     mockBanner: '\x1b[33mجلسة تجريبية:\x1b[0m دون اتصال SSH. اكتب \x1b[1mhelp\x1b[0m لعرض الأوامر.',
   },
   files: {
+    recent: 'الأخيرة',
+    recentClear: 'مسح المجلدات المفتوحة مؤخرًا على هذا الخادم',
+    recentClearShort: 'مسح',
     places: 'المواقع',
     back: 'رجوع',
     forward: 'تقدّم',

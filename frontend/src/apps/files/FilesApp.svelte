@@ -72,6 +72,7 @@
     within,
   } from './listing'
   import { cameFrom, type FolderView, lastDir, rememberDir } from './memory'
+  import { forgetRecent, recentDirs, rememberRecent } from './recent'
   import { mockHome, mockIsDir, mockList } from './mockFs'
   import { folderOpensAt, insideAny, listUnder, rootListing, type SudoIO } from './rootTrees'
   import { contentAllowed, mockSearch, modeOf, type Scope, SCOPES, searchToken } from './search'
@@ -126,6 +127,8 @@
     token: string
   } | null>(null)
   const searching = $derived(found !== null && found.result === null && found.error === '')
+  /** Folders opened lately on this server, newest first (the sidebar's Recent). */
+  let recent = $state<string[]>(untrack(() => recentDirs(win.serverID)))
   let sel = $state.raw<Selection>(NONE)
   /** The row the keyboard is on; single-item actions use it. */
   const selected = $derived(sel.focus)
@@ -328,6 +331,7 @@
       error = ''
       denied = null
       rememberDir(id, path)
+      recent = rememberRecent(id, path)
       if (arriving) {
         await tick()
         list?.restore(view?.scrollTop ?? 0, selected)
@@ -794,6 +798,36 @@
         </button>
       {/each}
 
+      <!-- Folders opened lately on this server, newest first. -->
+      {#if recent.length > 0}
+        <span class="group recent-head">
+          {t.files.recent}
+          <button
+            type="button"
+            class="clear"
+            title={t.files.recentClear}
+            onclick={() => {
+              forgetRecent(win.serverID)
+              recent = []
+            }}>{t.files.recentClearShort}</button
+          >
+        </span>
+        {#each recent as p (p)}
+          <button
+            class="place"
+            class:active={cwd === p}
+            disabled={!connected}
+            aria-label={p}
+            title={p}
+            onclick={() => void go(p)}
+            oncontextmenu={(e) => onFolderMenu(e, p)}
+          >
+            <Icon name="folder" size={16} />
+            <span class="label">{baseName(p) || '/'}</span>
+          </button>
+        {/each}
+      {/if}
+
       {#each others as o (o.server.id)}
         <span class="group other" title={o.online ? '' : t.files.otherOffline}>
           <span class="dot" class:online={o.online} aria-hidden="true"></span>
@@ -1104,6 +1138,26 @@
     font-weight: 600;
     color: var(--fg-subtle);
     padding: 6px 8px 4px;
+  }
+
+  .recent-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-top: 8px;
+  }
+
+  .recent-head .clear {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 500;
+    color: var(--fg-subtle);
+  }
+
+  .recent-head .clear:hover {
+    color: var(--accent);
   }
 
   .place {
