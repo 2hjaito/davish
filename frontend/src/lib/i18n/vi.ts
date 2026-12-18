@@ -2448,6 +2448,21 @@ const vi = {
     deleteLink: 'Chỉ liên kết bị xóa, thứ nó trỏ tới vẫn còn.',
     typeName: (name: string) => `Gõ “${name}” để xác nhận`,
     deleting: 'Đang xóa…',
+    nSelected: (n: number) => `Đã chọn ${n.toLocaleString('vi')}`,
+    selectedCount: (n: number, size: string) => `Đã chọn ${n.toLocaleString('vi')} · ${size}`,
+    downloadMany: (n: number) => `Tải về ${n.toLocaleString('vi')} mục`,
+    deleteManyTitle: (n: number) => `Xóa ${n.toLocaleString('vi')} mục?`,
+    deleteManyAction: (n: number) => `Xóa ${n.toLocaleString('vi')} mục`,
+    deleteMany: 'Các mục này sẽ bị xóa hẳn khỏi server, không có thùng rác.',
+    deleteManyNonEmpty: (n: number) =>
+      `Các mục này sẽ bị xóa hẳn khỏi server, không có thùng rác. ${n} thư mục còn nội dung: mọi thứ bên trong cũng bị xóa.`,
+    deleteManyOrder:
+      'Xóa lần lượt từng mục theo thứ tự này; mục đầu tiên lỗi sẽ dừng các mục còn lại.',
+    manyLink: 'chỉ liên kết',
+    manyNonEmpty: 'thư mục có nội dung',
+    manyEmptyDir: 'thư mục trống',
+    manyStopped: (name: string, done: number, total: number, why: string) =>
+      `Dừng ở “${name}” sau khi xóa ${done}/${total}: ${why}`,
     renameTitle: (name: string) => `Đổi tên “${name}”`,
     newName: 'Tên mới',
     renameSlash: 'Tên không được chứa dấu /.',

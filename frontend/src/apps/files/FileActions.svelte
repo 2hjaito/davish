@@ -30,6 +30,7 @@
   } from './actions'
   import CompressDialog from './CompressDialog.svelte'
   import DeleteDialog from './DeleteDialog.svelte'
+  import DeleteManyDialog from './DeleteManyDialog.svelte'
   import type { DragPhase } from './FileList.svelte'
   import { baseName } from './listing'
   import NewEntryDialog from './NewEntryDialog.svelte'
@@ -116,12 +117,30 @@
     open: () => void
   }
 
-  let context = $state<{ entry: Entry | null; folder?: Folder; x: number; y: number } | null>(null)
+  let context = $state<{
+    entry: Entry | null
+    folder?: Folder
+    /** Several rows selected: the menu acts on all of them. */
+    many?: Entry[]
+    x: number
+    y: number
+  } | null>(null)
+  let removing = $state<Entry[] | null>(null)
   let creating = $state<'file' | 'folder' | null>(null)
 
   /** Opens the right-click menu of entry, or of the folder when null. */
   export function showMenu(entry: Entry | null, x: number, y: number) {
     context = { entry, x, y }
+  }
+
+  /** Opens the right-click menu of several selected rows. */
+  export function showManyMenu(entries: Entry[], x: number, y: number) {
+    context = { entry: null, many: entries, x, y }
+  }
+
+  /** Asks to delete every entry, listing each one first. */
+  export function removeMany(entries: Entry[]) {
+    if (entries.length > 0) removing = entries
   }
 
   /** Opens the right-click menu of a folder in the sidebar or the path bar. */
@@ -190,7 +209,13 @@
 
   const contextActions = $derived.by(() => {
     if (!context) return []
-    const { entry, folder } = context
+    const { entry, folder, many } = context
+    if (many)
+      return [
+        { label: t.files.downloadMany(many.length), run: ondownload },
+        null,
+        { label: t.files.deleteManyAction(many.length), run: () => removeMany(many), danger: true },
+      ]
     if (folder)
       return folderMenu(folder.serverID === serverID).map((id) =>
         id === null ? null : hold(id, folderAction(id, folder)),
@@ -372,7 +397,9 @@
   <PopupMenu
     x={context.x}
     y={context.y}
-    label={context.folder?.path ?? context.entry?.name ?? cwd ?? ''}
+    label={context.many
+      ? t.files.nSelected(context.many.length)
+      : (context.folder?.path ?? context.entry?.name ?? cwd ?? '')}
     actions={contextActions}
     onclose={() => (context = null)}
   />
@@ -420,6 +447,14 @@
   ondone={() => {
     dialog = null
     onchanged(null)
+  }}
+/>
+<DeleteManyDialog
+  {serverID}
+  entries={removing}
+  onclose={(removed) => {
+    removing = null
+    if (removed > 0) onchanged(null)
   }}
 />
 <RenameDialog

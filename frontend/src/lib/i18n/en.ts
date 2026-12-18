@@ -2462,6 +2462,21 @@ const en = {
     deleteLink: 'Only the link is deleted; what it points to stays.',
     typeName: (name: string) => `Type “${name}” to confirm`,
     deleting: 'Deleting…',
+    nSelected: (n: number) => `${n.toLocaleString('en')} selected`,
+    selectedCount: (n: number, size: string) => `${n.toLocaleString('en')} selected · ${size}`,
+    downloadMany: (n: number) => `Download ${n.toLocaleString('en')} items`,
+    deleteManyTitle: (n: number) => `Delete ${n.toLocaleString('en')} items?`,
+    deleteManyAction: (n: number) => `Delete ${n.toLocaleString('en')} items`,
+    deleteMany: 'These items will be deleted from the server for good; there is no trash.',
+    deleteManyNonEmpty: (n: number) =>
+      `These items will be deleted from the server for good; there is no trash. ${n === 1 ? 'One folder is' : `${n} folders are`} not empty: everything in ${n === 1 ? 'it' : 'them'} goes too.`,
+    deleteManyOrder:
+      'They are deleted one at a time, in this order; the first that fails stops the rest.',
+    manyLink: 'link only',
+    manyNonEmpty: 'folder with content',
+    manyEmptyDir: 'empty folder',
+    manyStopped: (name: string, done: number, total: number, why: string) =>
+      `Stopped at “${name}” after deleting ${done} of ${total}: ${why}`,
     renameTitle: (name: string) => `Rename “${name}”`,
     newName: 'New name',
     renameSlash: 'The name cannot contain /.',

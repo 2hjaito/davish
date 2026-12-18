@@ -2511,6 +2511,21 @@ const es = {
     deleteLink: 'Solo se borra el enlace; aquello a lo que apunta se queda.',
     typeName: (name: string) => `Escribe «${name}» para confirmar`,
     deleting: 'Eliminando…',
+    nSelected: (n: number) => `${n.toLocaleString('es-ES')} seleccionados`,
+    selectedCount: (n: number, size: string) =>
+      `${n.toLocaleString('es-ES')} seleccionados · ${size}`,
+    downloadMany: (n: number) => `Descargar ${n.toLocaleString('es-ES')} elementos`,
+    deleteManyTitle: (n: number) => `¿Eliminar ${n.toLocaleString('es-ES')} elementos?`,
+    deleteManyAction: (n: number) => `Eliminar ${n.toLocaleString('es-ES')} elementos`,
+    deleteMany: 'Estos elementos se eliminarán del servidor para siempre; no hay papelera.',
+    deleteManyNonEmpty: (n: number) =>
+      `Estos elementos se eliminarán del servidor para siempre; no hay papelera. ${n === 1 ? 'Una carpeta no está vacía' : `${n} carpetas no están vacías`}: todo su contenido se elimina también.`,
+    deleteManyOrder: 'Se eliminan uno a uno, en este orden; el primero que falle detiene el resto.',
+    manyLink: 'solo el enlace',
+    manyNonEmpty: 'carpeta con contenido',
+    manyEmptyDir: 'carpeta vacía',
+    manyStopped: (name: string, done: number, total: number, why: string) =>
+      `Detenido en «${name}» tras eliminar ${done} de ${total}: ${why}`,
     renameTitle: (name: string) => `Renombrar «${name}»`,
     newName: 'Nombre nuevo',
     renameSlash: 'El nombre no puede contener /.',
