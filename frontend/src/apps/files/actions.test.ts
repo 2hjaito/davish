@@ -125,3 +125,10 @@ describe('menuFor permissions', () => {
     expect(needsShell('permissions')).toBe(true)
   })
 })
+
+describe('menuFor move', () => {
+  it('offers moving to every item, links included, without a shell', () => {
+    expect(menuFor({ dir: false, name: 'a', kind: 'link' })).toContain('move')
+    expect(needsShell('move')).toBe(false)
+  })
+})

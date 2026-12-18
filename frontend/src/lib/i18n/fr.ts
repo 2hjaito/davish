@@ -2555,6 +2555,25 @@ const fr = {
       apply: 'Appliquer',
       applying: 'Application…',
     },
+    move: {
+      menu: 'Déplacer vers…',
+      title: (name: string) => `Déplacer « ${name} »`,
+      manyTitle: (n: number) => `Déplacer ${n.toLocaleString('fr')} éléments`,
+      dest: 'Dans le dossier',
+      parent: 'Dossier parent',
+      real: (path: string) => `Ce dossier est ${path}.`,
+      conflicts: (n: number) =>
+        `${n < 2 ? 'Un nom est' : `${n.toLocaleString('fr')} noms sont`} déjà dans ce dossier. Rien ne bouge tant qu’il n’y est pas renommé ou retiré.`,
+      taken: 'déjà présent',
+      hint: 'Rien n’est remplacé : un nom déjà présent dans le dossier arrête le déplacement.',
+      action: 'Déplacer',
+      moving: 'Déplacement…',
+      stopped: (why: string) =>
+        `Arrêté : ${why} Ce qui a été déplacé avant reste dans le nouveau dossier.`,
+      done: (n: number) =>
+        `${n < 2 ? '1 élément déplacé' : `${n.toLocaleString('fr')} éléments déplacés`}`,
+      dropHere: (name: string) => `Déposez pour déplacer dans « ${name} »`,
+    },
     deleting: 'Suppression…',
     nSelected: (n: number) => `${n.toLocaleString('fr')} ${n < 2 ? 'sélectionné' : 'sélectionnés'}`,
     selectedCount: (n: number, size: string) =>

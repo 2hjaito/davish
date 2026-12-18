@@ -2558,6 +2558,25 @@ const de = {
       apply: 'Anwenden',
       applying: 'Wird angewendet…',
     },
+    move: {
+      menu: 'Verschieben nach…',
+      title: (name: string) => `„${name}“ verschieben`,
+      manyTitle: (n: number) => `${n.toLocaleString('de-DE')} Elemente verschieben`,
+      dest: 'In den Ordner',
+      parent: 'Übergeordneter Ordner',
+      real: (path: string) => `Dieser Ordner ist ${path}.`,
+      conflicts: (n: number) =>
+        `${n === 1 ? 'Ein Name ist' : `${n.toLocaleString('de-DE')} Namen sind`} schon in diesem Ordner. Nichts wird verschoben, bis er dort umbenannt oder entfernt ist.`,
+      taken: 'schon vorhanden',
+      hint: 'Nichts wird ersetzt: Ein Name, der im Ordner schon existiert, hält das Verschieben an.',
+      action: 'Verschieben',
+      moving: 'Wird verschoben…',
+      stopped: (why: string) =>
+        `Angehalten: ${why} Was vorher verschoben wurde, bleibt im neuen Ordner.`,
+      done: (n: number) =>
+        `${n === 1 ? '1 Element' : `${n.toLocaleString('de-DE')} Elemente`} verschoben`,
+      dropHere: (name: string) => `Ablegen, um nach „${name}“ zu verschieben`,
+    },
     deleting: 'Wird gelöscht…',
     nSelected: (n: number) => `${n.toLocaleString('de-DE')} ausgewählt`,
     selectedCount: (n: number, size: string) => `${n.toLocaleString('de-DE')} ausgewählt · ${size}`,

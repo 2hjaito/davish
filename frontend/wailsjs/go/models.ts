@@ -2794,6 +2794,20 @@ export namespace fs {
 	        this.data = source["data"];
 	    }
 	}
+	export class MovePlan {
+	    dest: string;
+	    conflicts: string[];
+	
+	    static createFrom(source: any = {}) {
+	        return new MovePlan(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.dest = source["dest"];
+	        this.conflicts = source["conflicts"];
+	    }
+	}
 	export class PermPlan {
 	    items: Entry[];
 	    command: string;

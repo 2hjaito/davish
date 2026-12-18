@@ -229,11 +229,15 @@ export function FilesListAsRoot(arg1:string,arg2:string):Promise<Array<fs.Entry>
 
 export function FilesMkdir(arg1:string,arg2:string):Promise<void>;
 
+export function FilesMove(arg1:string,arg2:Array<string>,arg3:string):Promise<void>;
+
 export function FilesPerm(arg1:string,arg2:fs.PermRequest,arg3:string):Promise<void>;
 
 export function FilesPlanCompressMany(arg1:string,arg2:Array<string>,arg3:string):Promise<fs.CompressPlan>;
 
 export function FilesPlanListAsRoot(arg1:string):Promise<fs.RootReadPlan>;
+
+export function FilesPlanMove(arg1:string,arg2:Array<string>,arg3:string):Promise<fs.MovePlan>;
 
 export function FilesPlanPerm(arg1:string,arg2:fs.PermRequest):Promise<fs.PermPlan>;
 

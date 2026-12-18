@@ -390,6 +390,10 @@ export function FilesMkdir(arg1, arg2) {
   return window['go']['app']['App']['FilesMkdir'](arg1, arg2);
 }
 
+export function FilesMove(arg1, arg2, arg3) {
+  return window['go']['app']['App']['FilesMove'](arg1, arg2, arg3);
+}
+
 export function FilesPerm(arg1, arg2, arg3) {
   return window['go']['app']['App']['FilesPerm'](arg1, arg2, arg3);
 }
@@ -400,6 +404,10 @@ export function FilesPlanCompressMany(arg1, arg2, arg3) {
 
 export function FilesPlanListAsRoot(arg1) {
   return window['go']['app']['App']['FilesPlanListAsRoot'](arg1);
+}
+
+export function FilesPlanMove(arg1, arg2, arg3) {
+  return window['go']['app']['App']['FilesPlanMove'](arg1, arg2, arg3);
 }
 
 export function FilesPlanPerm(arg1, arg2) {

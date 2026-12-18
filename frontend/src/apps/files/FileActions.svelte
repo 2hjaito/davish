@@ -31,6 +31,7 @@
   import CompressDialog from './CompressDialog.svelte'
   import DeleteDialog from './DeleteDialog.svelte'
   import DeleteManyDialog from './DeleteManyDialog.svelte'
+  import MoveDialog from './MoveDialog.svelte'
   import PermDialog from './PermDialog.svelte'
   import type { DragPhase } from './FileList.svelte'
   import { baseName } from './listing'
@@ -56,6 +57,10 @@
     ondropcopy?: (entries: Entry[], target: DropTarget) => void
     /** Asks which server to copy entries to. */
     oncopyto?: (entries: Entry[]) => void
+    /** The folder row of this server under the pointer, for a drag of several. */
+    folderAt?: (x: number, y: number) => Entry | null
+    /** The folder row a drag of several is over, to highlight; null when none. */
+    onhoverfolder?: (path: string | null) => void
     /** Opens the entry, as a double-click does. */
     onopen: (entry: Entry) => void
     /** Opens the entry through sudo, after showing the command. */
@@ -76,6 +81,8 @@
     onhover,
     ondropcopy,
     oncopyto,
+    folderAt,
+    onhoverfolder,
     onopen,
     onopensudo,
     ondownload,
@@ -98,6 +105,8 @@
     many?: Entry[]
     /** Where the pointer is, for the label that follows a drag of several. */
     at?: { x: number; y: number }
+    /** A folder of this list a drag of several is over: dropping there moves. */
+    folder?: Entry | null
   } | null>(null)
 
   const shellTip = t.files.sftpOnlyNeedsShell
@@ -138,6 +147,8 @@
   let removing = $state<Entry[] | null>(null)
   /** The permissions dialog: the entries it changes and the links left out. */
   let perms = $state<{ entries: Entry[]; links: number } | null>(null)
+  /** The move dialog: what moves and the folder offered first. */
+  let moving = $state<{ entries: Entry[]; dest: string } | null>(null)
   let creating = $state<'file' | 'folder' | null>(null)
 
   /** Opens the right-click menu of entry, or of the folder when null. */
@@ -153,6 +164,11 @@
   /** Asks how to archive entries, all in one folder, into one file. */
   export function compressMany(entries: Entry[]) {
     if (shell && entries.length > 0) dialog = { kind: 'compress', entries }
+  }
+
+  /** Asks where to move entries, offering dest (the folder on screen by default). */
+  export function moveTo(entries: Entry[], dest = cwd ?? '/') {
+    if (entries.length > 0) moving = { entries, dest }
   }
 
   /** Opens the permissions of entries; links are left out and counted. */
@@ -222,6 +238,7 @@
     if (id === 'sudoOpen') return { label: t.files.openWithSudo, run: () => onopensudo(entry) }
     if (id === 'download') return { label: t.files.download, run: ondownload }
     if (id === 'permissions') return { label: t.files.perm.menu, run: () => permissions([entry]) }
+    if (id === 'move') return { label: t.files.move.menu, run: () => moveTo([entry]) }
     if (id === 'database')
       return { label: t.files.openInDatabase, run: () => openSQLite(serverID, entry.path) }
     if (id === 'newFile' || id === 'newFolder' || id === 'refresh') return blankAction(id)
@@ -243,6 +260,7 @@
           label: t.files.compressManyAction(many.length),
           run: () => compressMany(many),
         }),
+        { label: t.files.move.menu, run: () => moveTo(many) },
         hold('permissions', { label: t.files.perm.menu, run: () => permissions(many) }),
         null,
         { label: t.files.deleteManyAction(many.length), run: () => removeMany(many), danger: true },
@@ -266,6 +284,7 @@
     if (phase === 'cancel') {
       menu = null
       onhover?.(null)
+      onhoverfolder?.(null)
       return
     }
     const target = dropAt?.(x, y) ?? null
@@ -288,9 +307,21 @@
       ondropcopy?.(dropped, target)
       return
     }
-    // Several rows only go to another server's folder; anywhere else is a cancel.
+    // Several rows go to another server's folder (copy) or to a folder of
+    // this list (move, asked first); anywhere else is a cancel.
     if (menu.many) {
-      if (phase === 'end') menu = null
+      const dragged = menu.many
+      const over = target ? null : (folderAt?.(x, y) ?? null)
+      const folder = over && !dragged.some((e) => e.path === over.path) ? over : null
+      if (folder?.path !== menu.folder?.path) {
+        menu.folder = folder
+        onhoverfolder?.(folder?.path ?? null)
+      }
+      if (phase === 'end') {
+        menu = null
+        onhoverfolder?.(null)
+        if (folder) moveTo(dragged, folder.path)
+      }
       return
     }
     if (phase === 'move') {
@@ -470,7 +501,9 @@
   >
     <Icon name="file" size={14} />
     <span class="name">{t.files.count(menu.many.length)}</span>
-    <span class="hint">{t.files.dragManyHint}</span>
+    <span class="hint"
+      >{menu.folder ? t.files.move.dropHere(menu.folder.name) : t.files.dragManyHint}</span
+    >
   </div>
 {/if}
 {#if menu && !menu.many && !menu.target && !menu.away}
@@ -510,6 +543,18 @@
   onclose={(removed) => {
     removing = null
     if (removed > 0) onchanged(null)
+  }}
+/>
+<MoveDialog
+  {serverID}
+  entries={moving?.entries ?? null}
+  dest={moving?.dest ?? ''}
+  onclose={(moved, all) => {
+    const n = moving?.entries.length ?? 0
+    moving = null
+    if (!moved) return
+    onchanged(null)
+    if (all) onflash(t.files.move.done(n))
   }}
 />
 <PermDialog

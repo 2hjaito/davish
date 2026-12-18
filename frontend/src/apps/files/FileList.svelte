@@ -32,11 +32,24 @@
      * viewport pixels; start gives where the press began.
      */
     ondrag?: (entry: Entry, phase: DragPhase, x: number, y: number) => void
+    /** The folder row a drag of several is over, highlighted as the drop. */
+    dropPath?: string | null
     /** A row right-clicked, at screen coordinates. */
     onmenu?: (entry: Entry, x: number, y: number) => void
   }
 
-  let { entries, order, selection, now, onsort, onselect, onopen, ondrag, onmenu }: Props = $props()
+  let {
+    entries,
+    order,
+    selection,
+    now,
+    onsort,
+    onselect,
+    onopen,
+    ondrag,
+    onmenu,
+    dropPath = null,
+  }: Props = $props()
 
   // Must match .row's height in CSS; the virtual window is computed from it.
   const ROW_H = 30
@@ -237,6 +250,8 @@
           class="row"
           class:odd={index % 2 === 1}
           class:selected={selection.paths.has(e.path)}
+          class:drop={e.path === dropPath}
+          data-path={e.path}
           role="option"
           aria-selected={selection.paths.has(e.path)}
           tabindex="-1"
@@ -359,6 +374,13 @@
 
   .scroller:focus-within .row.selected {
     background: var(--accent);
+  }
+
+  /* The folder a drag of several will move them into, as the sidebar marks
+     another server's folder. */
+  .rows .row.drop {
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 1.5px var(--accent);
   }
 
   .name {
