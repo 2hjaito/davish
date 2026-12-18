@@ -31,6 +31,8 @@ export interface ServerInfo {
   tag?: string
   /** The folder it is listed under in All servers (one level). */
   group?: string
+  /** The user's own Markdown about the server; not for secrets. */
+  notes?: string
   jumpID?: string
   /** ssh ProxyCommand: its stdin/stdout carry the connection, '' when none. */
   proxyCommand?: string
@@ -58,6 +60,7 @@ export interface ServerDraft {
   color: string
   tag: string
   group: string
+  notes: string
   jumpID: string
   proxyCommand: string
   controlPath: string

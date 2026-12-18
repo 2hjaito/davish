@@ -13,6 +13,7 @@
   import {
     isSwatchColor,
     MAX_GROUP_LENGTH,
+    MAX_NOTES_LENGTH,
     MAX_TAG_LENGTH,
     SERVER_COLORS,
     TAG_PRESETS,
@@ -62,6 +63,7 @@
       color: '',
       tag: '',
       group: '',
+      notes: '',
       jumpID: '',
       proxyCommand: '',
       controlPath: '',
@@ -92,6 +94,7 @@
           color: s.color ?? '',
           tag: s.tag ?? '',
           group: s.group ?? '',
+          notes: s.notes ?? '',
           jumpID: s.jumpID ?? '',
           proxyCommand: s.proxyCommand ?? '',
           controlPath: s.controlPath ?? '',
@@ -498,6 +501,17 @@
       <small>{t.serverDialog.groupHint}</small>
     </label>
 
+    <label class="field">
+      <span>{t.serverDialog.notes}</span>
+      <textarea
+        class="input notes"
+        rows="4"
+        maxlength={MAX_NOTES_LENGTH}
+        bind:value={draft.notes}
+        placeholder={t.serverDialog.notesPlaceholder}></textarea>
+      <small>{t.serverDialog.notesHint}</small>
+    </label>
+
     <div class="field">
       <span>{t.serverDialog.color}</span>
       <div class="colors">
@@ -584,6 +598,14 @@
 </Dialog>
 
 <style>
+  /* Room for a few lines of Markdown; it grows by hand. */
+  .notes {
+    resize: vertical;
+    min-height: 72px;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+
   .form {
     display: flex;
     flex-direction: column;

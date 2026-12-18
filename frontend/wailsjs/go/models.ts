@@ -223,6 +223,7 @@ export namespace app {
 	    color?: string;
 	    tag?: string;
 	    group?: string;
+	    notes?: string;
 	    jumpID?: string;
 	    proxyCommand?: string;
 	    proxyTrust?: string;
@@ -252,6 +253,7 @@ export namespace app {
 	        this.color = source["color"];
 	        this.tag = source["tag"];
 	        this.group = source["group"];
+	        this.notes = source["notes"];
 	        this.jumpID = source["jumpID"];
 	        this.proxyCommand = source["proxyCommand"];
 	        this.proxyTrust = source["proxyTrust"];
@@ -277,6 +279,7 @@ export namespace app {
 	    color?: string;
 	    tag?: string;
 	    group?: string;
+	    notes?: string;
 	    jumpID?: string;
 	    proxyCommand?: string;
 	    proxyTrust?: string;
@@ -306,6 +309,7 @@ export namespace app {
 	        this.color = source["color"];
 	        this.tag = source["tag"];
 	        this.group = source["group"];
+	        this.notes = source["notes"];
 	        this.jumpID = source["jumpID"];
 	        this.proxyCommand = source["proxyCommand"];
 	        this.proxyTrust = source["proxyTrust"];

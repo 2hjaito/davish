@@ -60,7 +60,9 @@ type Record struct {
 	// Empty is what a server saved before the field existed carries.
 	Protocol store.Protocol `json:"protocol,omitempty"`
 	// Domain is the Windows domain of an RDP login. Not a secret.
-	Domain    string `json:"domain,omitempty"`
+	Domain string `json:"domain,omitempty"`
+	// Notes is the user's own text about the server.
+	Notes     string `json:"notes,omitempty"`
 	UpdatedAt string `json:"updatedAt,omitempty"`
 	Version   int    `json:"version,omitempty"`
 	// Deleted marks a tombstone. Export never writes one; sync will.
@@ -123,6 +125,7 @@ func RecordOf(s store.Server) Record {
 		Group: s.Group, JumpID: s.JumpID, ProxyCommand: s.ProxyCommand,
 		Protocol:  s.Protocol,
 		Domain:    s.Domain,
+		Notes:     s.Notes,
 		UpdatedAt: s.UpdatedAt, Version: s.Version,
 	}
 }

@@ -39,6 +39,7 @@ export function duplicateDraft(source: ServerInfo, taken: readonly string[]): Se
     color: source.color ?? '',
     tag: source.tag ?? '',
     group: source.group ?? '',
+    notes: source.notes ?? '',
     jumpID: source.jumpID ?? '',
     proxyCommand: source.proxyCommand ?? '',
     controlPath: '',

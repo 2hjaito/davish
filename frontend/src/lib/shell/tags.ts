@@ -50,6 +50,9 @@ export const MAX_TAG_LENGTH = 24
 /** Longest group name the backend accepts (internal/store maxGroupLen). */
 export const MAX_GROUP_LENGTH = 40
 
+/** Longest notes the backend accepts (internal/store maxNotesLen). */
+export const MAX_NOTES_LENGTH = 20000
+
 const key = (tag: string) => tag.trim().toLowerCase()
 
 export interface TagGroup {
