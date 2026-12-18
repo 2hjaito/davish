@@ -2544,6 +2544,24 @@ const es = {
       apply: 'Aplicar',
       applying: 'Aplicando…',
     },
+    move: {
+      menu: 'Mover a…',
+      title: (name: string) => `Mover «${name}»`,
+      manyTitle: (n: number) => `Mover ${n.toLocaleString('es-ES')} elementos`,
+      dest: 'A la carpeta',
+      parent: 'Carpeta superior',
+      real: (path: string) => `Esa carpeta es ${path}.`,
+      conflicts: (n: number) =>
+        `${n === 1 ? 'Un nombre ya está' : `${n.toLocaleString('es-ES')} nombres ya están`} en esa carpeta. No se mueve nada hasta cambiarlo o quitarlo allí.`,
+      taken: 'ya está allí',
+      hint: 'No se reemplaza nada: un nombre que ya está en la carpeta detiene el movimiento.',
+      action: 'Mover',
+      moving: 'Moviendo…',
+      stopped: (why: string) => `Detenido: ${why} Lo que se movió antes queda en la nueva carpeta.`,
+      done: (n: number) =>
+        `${n === 1 ? '1 elemento movido' : `${n.toLocaleString('es-ES')} elementos movidos`}`,
+      dropHere: (name: string) => `Suelta para mover a «${name}»`,
+    },
     deleting: 'Eliminando…',
     nSelected: (n: number) => `${n.toLocaleString('es-ES')} seleccionados`,
     selectedCount: (n: number, size: string) =>

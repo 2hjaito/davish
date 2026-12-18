@@ -126,6 +126,23 @@ func (a *App) FilesAccounts(serverID string) (fs.Accounts, error) {
 	return a.files.Accounts(a.ctx, serverID)
 }
 
+// FilesPlanMove checks that paths can move into dest and lists the names
+// already there.
+func (a *App) FilesPlanMove(serverID string, paths []string, dest string) (fs.MovePlan, error) {
+	if err := a.lock.Check(); err != nil {
+		return fs.MovePlan{}, err
+	}
+	return a.files.PlanMove(a.ctx, serverID, paths, dest)
+}
+
+// FilesMove puts paths into dest, never over an existing name.
+func (a *App) FilesMove(serverID string, paths []string, dest string) error {
+	if err := a.lock.Check(); err != nil {
+		return err
+	}
+	return a.files.Move(a.change(), serverID, paths, dest)
+}
+
 // FilesSave writes a file from the Editor atomically, keeping a backup of
 // the previous version when opts.Backup is set.
 func (a *App) FilesSave(serverID, path string, data []byte, opts fs.SaveOptions) (fs.SaveResult, error) {

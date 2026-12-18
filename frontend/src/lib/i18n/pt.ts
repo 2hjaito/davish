@@ -2545,6 +2545,24 @@ const pt = {
       apply: 'Aplicar',
       applying: 'Aplicando…',
     },
+    move: {
+      menu: 'Mover para…',
+      title: (name: string) => `Mover “${name}”`,
+      manyTitle: (n: number) => `Mover ${n.toLocaleString('pt-BR')} itens`,
+      dest: 'Para a pasta',
+      parent: 'Pasta acima',
+      real: (path: string) => `Essa pasta é ${path}.`,
+      conflicts: (n: number) =>
+        `${n === 1 ? 'Um nome já está' : `${n.toLocaleString('pt-BR')} nomes já estão`} nessa pasta. Nada é movido até ele ser renomeado ou removido lá.`,
+      taken: 'já está lá',
+      hint: 'Nada é substituído: um nome que já está na pasta interrompe a movimentação.',
+      action: 'Mover',
+      moving: 'Movendo…',
+      stopped: (why: string) => `Parou: ${why} O que foi movido antes fica na nova pasta.`,
+      done: (n: number) =>
+        `${n === 1 ? '1 item movido' : `${n.toLocaleString('pt-BR')} itens movidos`}`,
+      dropHere: (name: string) => `Solte para mover para “${name}”`,
+    },
     deleting: 'Excluindo…',
     nSelected: (n: number) =>
       `${n.toLocaleString('pt-BR')} ${n === 1 ? 'selecionado' : 'selecionados'}`,

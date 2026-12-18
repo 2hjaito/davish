@@ -39,6 +39,7 @@ export type MenuId =
   | 'database'
   | 'download'
   | 'permissions'
+  | 'move'
   | 'newFile'
   | 'newFolder'
   | 'refresh'
@@ -58,6 +59,7 @@ export function menuFor(
     'copyPath',
     null,
     'rename',
+    'move',
     'compress',
     // A link's mode is that of what it points to; it is changed there.
     ...(e?.kind === 'link' ? [] : (['permissions'] as const)),

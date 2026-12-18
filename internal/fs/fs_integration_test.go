@@ -491,6 +491,50 @@ func TestPerm(t *testing.T) {
 	}
 }
 
+// Items move into another folder, never over a name there: one taken name
+// stops them all before any moves, and what was in the folder stays.
+func TestMove(t *testing.T) {
+	e := setup(t)
+	ctx := context.Background()
+	in := "cd " + shellx.Quote(e.dir) + " && "
+	e.run(t, in+"mkdir -p src/sub dest deep/er && echo a > src/a && echo b > 'src/b c' && echo i > src/sub/inner && echo k > src/keep && echo old > 'dest/b c' && echo d > dest/mine")
+	paths := []string{e.path("src/a"), e.path("src/b c"), e.path("src/sub")}
+
+	plan, err := e.svc.PlanMove(ctx, e.id, paths, e.path("dest"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Join(plan.Conflicts, "|") != "b c" || plan.Dest != e.path("dest") {
+		t.Errorf("plan = %+v", plan)
+	}
+	wantCode(t, e.svc.Move(ctx, e.id, paths, e.path("dest")), apperr.FSExists)
+	if out := e.run(t, in+"ls src | tr '\\n' ' '"); out != "a b c keep sub" {
+		t.Errorf("something moved before the refusal: %q", out)
+	}
+
+	e.run(t, in+"rm 'dest/b c'")
+	if err := e.svc.Move(ctx, e.id, paths, e.path("dest")); err != nil {
+		t.Fatal(err)
+	}
+	if out := e.run(t, in+"ls src && cat dest/a 'dest/b c' dest/sub/inner dest/mine"); out != "keep\na\nb\ni\nd" {
+		t.Errorf("after the move: %q", out)
+	}
+
+	// Not where they already are, and never into themselves.
+	_, err = e.svc.PlanMove(ctx, e.id, []string{e.path("src/keep")}, e.path("src"))
+	wantCode(t, err, apperr.InvalidInput)
+	_, err = e.svc.PlanMove(ctx, e.id, []string{e.path("deep")}, e.path("deep/er"))
+	wantCode(t, err, apperr.InvalidInput)
+	_, err = e.svc.PlanMove(ctx, e.id, []string{e.path("src/keep")}, e.path("src/keep"))
+	wantCode(t, err, apperr.NotFound)
+
+	// Into a folder others can rename things in, a name could become a link.
+	e.run(t, in+"mkdir open && chmod 777 open")
+	_, err = e.svc.PlanMove(ctx, e.id, []string{e.path("src/keep")}, e.path("open"))
+	wantCode(t, err, apperr.FSSharedFolder)
+	e.run(t, in+"chmod 755 open")
+}
+
 // The M6 acceptance: edit nginx.conf, save, the mode stays and a backup
 // holds the previous version.
 func TestSaveNginxConfWithBackup(t *testing.T) {

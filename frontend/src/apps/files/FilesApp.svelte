@@ -216,6 +216,14 @@
     for (const o of others) if (o.online) homes.ensure(o.server.id)
   })
 
+  /** The folder row of this list a drag of several is over, highlighted. */
+  let moveHover = $state<string | null>(null)
+  /** The folder row under the pointer, if any, for a drag of several. */
+  function folderAt(x: number, y: number): Entry | null {
+    const row = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-path]')
+    const p = row?.dataset.path
+    return entries.find((e) => e.path === p && e.dir && e.kind === 'dir') ?? null
+  }
   /** The other server's folder a drag is over, highlighted. */
   let dropHover = $state<DropTarget | null>(null)
   /** The entry being sent to another server from the keyboard. */
@@ -953,6 +961,7 @@
         {entries}
         {order}
         selection={sel}
+        dropPath={moveHover}
         now={fetchedAt}
         onsort={sortBy}
         onselect={(s) => (sel = s)}
@@ -1044,6 +1053,8 @@
   onhover={(target) => (dropHover = target)}
   ondropcopy={(entries, target) => void copyTo(entries, target)}
   oncopyto={(entries) => (copying = entries)}
+  {folderAt}
+  onhoverfolder={(p) => (moveHover = p)}
 />
 
 <CopyToDialog
