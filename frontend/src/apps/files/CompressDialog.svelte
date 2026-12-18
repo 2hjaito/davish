@@ -4,7 +4,7 @@
     type ArchiveFormat,
     type CompressPlan,
     type Entry,
-    filesPlanCompress,
+    filesPlanCompressMany,
   } from '../../lib/api/files'
   import { t } from '../../lib/i18n'
   import Dialog from '../../lib/ui/Dialog.svelte'
@@ -12,14 +12,14 @@
 
   interface Props {
     serverID: string
-    /** What to compress; the dialog is closed while null. */
-    entry: Entry | null
+    /** What to compress, all in one folder; the dialog is closed while null. */
+    entries: Entry[] | null
     onclose: () => void
     /** Runs the plan the user saw. */
-    onconfirm: (e: Entry, format: ArchiveFormat, plan: CompressPlan) => void
+    onconfirm: (es: Entry[], format: ArchiveFormat, plan: CompressPlan) => void
   }
 
-  let { serverID, entry, onclose, onconfirm }: Props = $props()
+  let { serverID, entries, onclose, onconfirm }: Props = $props()
 
   let format = $state<ArchiveFormat>('zip')
   let plan = $state<CompressPlan | null>(null)
@@ -27,22 +27,30 @@
 
   // Show the exact command for the chosen format before anything runs.
   $effect(() => {
-    const e = entry
+    const es = entries
     const f = format
     plan = null
     error = ''
-    if (!e) return
-    filesPlanCompress(serverID, e.path, f)
+    if (!es) return
+    filesPlanCompressMany(
+      serverID,
+      es.map((e) => e.path),
+      f,
+    )
       .then((p) => {
-        if (entry?.path === e.path && format === f) plan = p
+        if (entries === es && format === f) plan = p
       })
       .catch((err: unknown) => (error = toUserError(err).message))
   })
 </script>
 
 <Dialog
-  open={entry !== null}
-  title={entry ? t.files.compressTitle(entry.name) : ''}
+  open={entries !== null}
+  title={!entries
+    ? ''
+    : entries.length === 1
+      ? t.files.compressTitle(entries[0]?.name ?? '')
+      : t.files.compressManyTitle(entries.length)}
   width={480}
   {onclose}
 >
@@ -57,7 +65,9 @@
       >
     {/each}
   </div>
-  <p class="muted">{t.files.compressHint}</p>
+  <p class="muted">
+    {entries && entries.length > 1 ? t.files.compressManyHint : t.files.compressHint}
+  </p>
   {#if plan}
     <pre class="command">{plan.command}</pre>
   {:else if !error}
@@ -72,7 +82,7 @@
       type="button"
       class="btn btn-primary"
       disabled={!plan}
-      onclick={() => entry && plan && onconfirm(entry, format, plan)}
+      onclick={() => entries && plan && onconfirm(entries, format, plan)}
       >{t.files.actions.compress}</button
     >
   {/snippet}

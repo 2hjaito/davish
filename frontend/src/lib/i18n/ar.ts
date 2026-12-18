@@ -1082,6 +1082,9 @@ const ar = {
     snapLeft: 'محاذاة إلى اليسار',
     snapRight: 'محاذاة إلى اليمين',
     bringAll: 'إحضار جميع النوافذ إلى المقدّمة',
+    nextWindow: 'النافذة التالية',
+    previousWindow: 'النافذة السابقة',
+    openWindows: 'النوافذ المفتوحة',
     closeAll: 'إغلاق جميع نوافذ هذا الخادم',
     noWindows: 'لا توجد نوافذ مفتوحة',
     tour: 'جولة سريعة',
@@ -2189,6 +2192,8 @@ const ar = {
     showLogs: 'عرض السجلات',
     certExpiring: (server: string) => `ستنتهي صلاحية شهادة TLS على ${server} قريبًا`,
     certExpired: (server: string) => `انتهت صلاحية شهادة TLS على ${server}`,
+    certRenewHint:
+      'تُجدد شهادات Let’s Encrypt قبل 30 يومًا من انتهاء صلاحيتها، لذا قد لا يعمل التجديد التلقائي. تحقق منه في Nginx.',
     certBody: (path: string, days: number) =>
       days >= 0
         ? `الأيام المتبقية لشهادة ${path}: ${days}.`
@@ -2463,7 +2468,65 @@ const ar = {
       'سيُحذف المجلد وكل ملفاته ومجلداته الفرعية نهائيًا من الخادم دون نقلها إلى سلة المحذوفات.',
     deleteLink: 'سيُحذف الرابط فقط ويبقى الهدف كما هو.',
     typeName: (name: string) => `اكتب «${name}» للتأكيد`,
+    compressManyTitle: (n: number) => `ضغط ${n.toLocaleString('ar')} عناصر`,
+    compressManyHint: 'توضع في أرشيف واحد باسم Archive بجانبها، ولا يُستبدل أي شيء.',
+    compressManyAction: (n: number) => `ضغط ${n.toLocaleString('ar')} عناصر…`,
+    copyToManyTitle: (n: number) => `نسخ ${n.toLocaleString('ar')} عناصر إلى خادم آخر`,
+    copyToManyAction: (n: number) => `نسخ ${n.toLocaleString('ar')} عناصر إلى خادم آخر…`,
+    dragManyHint: 'أفلت على مجلد خادم آخر في الشريط الجانبي للنسخ',
+    perm: {
+      menu: 'الأذونات…',
+      title: (name: string) => `أذونات «${name}»`,
+      manyTitle: (n: number) => `أذونات ${n.toLocaleString('ar')} عناصر`,
+      mode: 'الوضع',
+      owner: 'المالك',
+      group: 'المجموعة',
+      others: 'الآخرون',
+      read: 'قراءة',
+      write: 'كتابة',
+      run: 'تشغيل',
+      keep: (name: string) => `دون تغيير (${name})`,
+      linksLeft: (n: number) =>
+        `تُستبعد ${n.toLocaleString('ar')} روابط: أذونات الرابط هي أذونات ما يشير إليه.`,
+      noAccounts: 'تعذرت قراءة مستخدمي الخادم ومجموعاته، لذا يبقى المالك والمجموعة كما هما.',
+      notInside: 'تتغير هذه العناصر فقط؛ ويحتفظ ما داخل المجلد بأذوناته.',
+      ssh: 'هذا داخل مجلد ‎.ssh. يرفض SSH المفاتيح التي يمكن لغيرك قراءتها أو كتابتها، لذا قد يمنعك وضع خاطئ هنا من الدخول إلى هذا الخادم.',
+      nothing: 'لا شيء لتغييره بعد.',
+      apply: 'تطبيق',
+      applying: 'جارٍ التطبيق…',
+    },
+    move: {
+      menu: 'نقل إلى…',
+      title: (name: string) => `نقل «${name}»`,
+      manyTitle: (n: number) => `نقل ${n.toLocaleString('ar')} عناصر`,
+      dest: 'إلى المجلد',
+      parent: 'المجلد الأعلى',
+      real: (path: string) => `ذلك المجلد هو ${path}.`,
+      conflicts: (n: number) =>
+        `يوجد ${n.toLocaleString('ar')} من الأسماء في ذلك المجلد بالفعل. لن يُنقل شيء حتى تُعاد تسميتها أو تُزال هناك.`,
+      taken: 'موجود هناك',
+      hint: 'لا يُستبدل شيء: وجود الاسم نفسه في المجلد يوقف النقل.',
+      action: 'نقل',
+      moving: 'جارٍ النقل…',
+      stopped: (why: string) => `توقف: ${why} ما نُقل قبل ذلك يبقى في المجلد الجديد.`,
+      done: (n: number) => `نُقل ${n.toLocaleString('ar')} عناصر`,
+      dropHere: (name: string) => `أفلت للنقل إلى «${name}»`,
+    },
     deleting: 'جارٍ الحذف…',
+    nSelected: (n: number) => `${n.toLocaleString('ar')} محدد`,
+    selectedCount: (n: number, size: string) => `${n.toLocaleString('ar')} محدد · ${size}`,
+    downloadMany: (n: number) => `تنزيل ${n.toLocaleString('ar')} عناصر`,
+    deleteManyTitle: (n: number) => `هل تريد حذف ${n.toLocaleString('ar')} عناصر؟`,
+    deleteManyAction: (n: number) => `حذف ${n.toLocaleString('ar')} عناصر`,
+    deleteMany: 'ستُحذف هذه العناصر نهائيًا من الخادم دون نقلها إلى سلة المحذوفات.',
+    deleteManyNonEmpty: (n: number) =>
+      `ستُحذف هذه العناصر نهائيًا من الخادم دون نقلها إلى سلة المحذوفات. ${n.toLocaleString('ar')} من المجلدات غير فارغة: يُحذف كل ما فيها أيضًا.`,
+    deleteManyOrder: 'تُحذف واحدًا تلو الآخر بهذا الترتيب؛ وأول فشل يوقف الباقي.',
+    manyLink: 'الرابط فقط',
+    manyNonEmpty: 'مجلد غير فارغ',
+    manyEmptyDir: 'مجلد فارغ',
+    manyStopped: (name: string, done: number, total: number, why: string) =>
+      `توقف عند «${name}» بعد حذف ${done} من ${total}: ${why}`,
     renameTitle: (name: string) => `إعادة تسمية «${name}»`,
     newName: 'الاسم الجديد',
     renameSlash: 'لا يجوز أن يحتوي الاسم على /.',
@@ -4241,6 +4304,31 @@ const ar = {
       apply: 'تطبيق وإعادة تحميل',
       testFailed: 'فشل nginx -t فأُعيد الملف السابق. مخرجات Nginx:',
       done: (n: string) => `عُدّل ${n} وأُعيد تحميل Nginx.`,
+    },
+    renew: {
+      title: 'التجديد التلقائي لـ HTTPS',
+      on: 'مفعّل',
+      off: 'غير مفعّل',
+      unknown: 'غير معروف',
+      timer: (unit: string) =>
+        `تتجدد شهادات Let’s Encrypt تلقائيًا: يشغّل المؤقت ${unit} الأمر certbot renew مرتين يوميًا، ويجدد certbot ما حان موعده.`,
+      next: (when: string) => `التشغيل التالي: ${when}`,
+      cron: (file: string) =>
+        `تتجدد شهادات Let’s Encrypt تلقائيًا: يشغّل الملف ${file} الأمر certbot renew.`,
+      offBody:
+        'لا شيء هنا يجدد شهادات Let’s Encrypt: تنتهي صلاحيتها بعد 90 يومًا ما لم يُشغَّل certbot renew.',
+      rootCrontab:
+        'يقرأ Davish هذا دون صلاحيات root، لذا لا يرى سطرًا في crontab الخاص بـ root. اختبر التجديد للتأكد.',
+      unknownBody:
+        'لا يحتوي هذا الخادم على systemd ولا على ‎/etc/cron.d، لذا لا يستطيع Davish معرفة التجديد أو إعداده. أضف certbot renew إلى cron الذي يستخدمه الخادم.',
+      enableTimer: 'يفعّل المؤقت الذي ثبّته certbot، في الطرفية:',
+      enableCron:
+        'يكتب ملف cron يشغّل certbot renew مرتين يوميًا، في الطرفية. لا يُستبدل أي ملف موجود أبدًا:',
+      dryRunHint:
+        'يسأل اختبار التجديد خادم الاختبار لدى Let’s Encrypt، في الطرفية؛ ولا تتغير أي شهادة.',
+      dryRun: 'اختبار التجديد',
+      enable: 'تفعيل التجديد التلقائي',
+      close: 'إغلاق',
     },
     ssl: {
       open: 'تفعيل HTTPS…',

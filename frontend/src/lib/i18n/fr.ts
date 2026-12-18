@@ -1119,6 +1119,9 @@ const fr = {
     snapLeft: 'Placer à gauche',
     snapRight: 'Placer à droite',
     bringAll: 'Tout ramener au premier plan',
+    nextWindow: 'Fenêtre suivante',
+    previousWindow: 'Fenêtre précédente',
+    openWindows: 'Fenêtres ouvertes',
     closeAll: 'Fermer toutes les fenêtres de ce serveur',
     noWindows: 'Aucune fenêtre ouverte',
     tour: 'Visite rapide',
@@ -2250,6 +2253,8 @@ const fr = {
     showLogs: 'Afficher les journaux',
     certExpiring: (server: string) => `Un certificat TLS sur ${server} expire bientôt`,
     certExpired: (server: string) => `Un certificat TLS sur ${server} a expiré`,
+    certRenewHint:
+      'Les certificats Let’s Encrypt se renouvellent 30 jours avant leur expiration : le renouvellement automatique ne fonctionne peut-être pas. Vérifiez-le dans Nginx.',
     certBody: (path: string, days: number) =>
       days >= 0
         ? `Il reste ${days} ${days < 2 ? 'jour' : 'jours'} pour ${path}.`
@@ -2535,7 +2540,75 @@ const fr = {
       'Ce dossier n’est pas vide. Tous ses fichiers et sous-dossiers seront supprimés définitivement du serveur\u00a0; il n’y a pas de corbeille.',
     deleteLink: 'Seul le lien est supprimé\u00a0; ce qu’il désigne reste en place.',
     typeName: (name: string) => `Saisissez « ${name} » pour confirmer`,
+    compressManyTitle: (n: number) => `Compresser ${n.toLocaleString('fr')} éléments`,
+    compressManyHint:
+      'Ils vont dans une seule archive nommée Archive, à côté d’eux ; rien n’est écrasé.',
+    compressManyAction: (n: number) => `Compresser ${n.toLocaleString('fr')} éléments…`,
+    copyToManyTitle: (n: number) =>
+      `Copier ${n.toLocaleString('fr')} éléments vers un autre serveur`,
+    copyToManyAction: (n: number) =>
+      `Copier ${n.toLocaleString('fr')} éléments vers un autre serveur…`,
+    dragManyHint: 'Déposez sur un dossier d’un autre serveur dans la barre latérale pour copier',
+    perm: {
+      menu: 'Permissions…',
+      title: (name: string) => `Permissions de « ${name} »`,
+      manyTitle: (n: number) => `Permissions de ${n.toLocaleString('fr')} éléments`,
+      mode: 'Mode',
+      owner: 'Propriétaire',
+      group: 'Groupe',
+      others: 'Autres',
+      read: 'Lecture',
+      write: 'Écriture',
+      run: 'Exécution',
+      keep: (name: string) => `Inchangé (${name})`,
+      linksLeft: (n: number) =>
+        `${n < 2 ? 'Un lien est laissé' : `${n.toLocaleString('fr')} liens sont laissés`} de côté : les permissions d’un lien sont celles de ce qu’il désigne.`,
+      noAccounts:
+        'Les utilisateurs et groupes du serveur n’ont pas pu être lus ; le propriétaire et le groupe restent tels quels.',
+      notInside:
+        'Seuls ces éléments changent ; le contenu d’un dossier garde ses propres permissions.',
+      ssh: 'Ceci est dans un dossier .ssh. SSH refuse les clés que d’autres peuvent lire ou écrire ; un mauvais mode ici peut vous empêcher de vous connecter à ce serveur.',
+      nothing: 'Rien à changer pour l’instant.',
+      apply: 'Appliquer',
+      applying: 'Application…',
+    },
+    move: {
+      menu: 'Déplacer vers…',
+      title: (name: string) => `Déplacer « ${name} »`,
+      manyTitle: (n: number) => `Déplacer ${n.toLocaleString('fr')} éléments`,
+      dest: 'Dans le dossier',
+      parent: 'Dossier parent',
+      real: (path: string) => `Ce dossier est ${path}.`,
+      conflicts: (n: number) =>
+        `${n < 2 ? 'Un nom est' : `${n.toLocaleString('fr')} noms sont`} déjà dans ce dossier. Rien ne bouge tant qu’il n’y est pas renommé ou retiré.`,
+      taken: 'déjà présent',
+      hint: 'Rien n’est remplacé : un nom déjà présent dans le dossier arrête le déplacement.',
+      action: 'Déplacer',
+      moving: 'Déplacement…',
+      stopped: (why: string) =>
+        `Arrêté : ${why} Ce qui a été déplacé avant reste dans le nouveau dossier.`,
+      done: (n: number) =>
+        `${n < 2 ? '1 élément déplacé' : `${n.toLocaleString('fr')} éléments déplacés`}`,
+      dropHere: (name: string) => `Déposez pour déplacer dans « ${name} »`,
+    },
     deleting: 'Suppression…',
+    nSelected: (n: number) => `${n.toLocaleString('fr')} ${n < 2 ? 'sélectionné' : 'sélectionnés'}`,
+    selectedCount: (n: number, size: string) =>
+      `${n.toLocaleString('fr')} ${n < 2 ? 'sélectionné' : 'sélectionnés'} · ${size}`,
+    downloadMany: (n: number) => `Télécharger ${n.toLocaleString('fr')} éléments`,
+    deleteManyTitle: (n: number) => `Supprimer ${n.toLocaleString('fr')} éléments ?`,
+    deleteManyAction: (n: number) => `Supprimer ${n.toLocaleString('fr')} éléments`,
+    deleteMany:
+      'Ces éléments seront supprimés du serveur définitivement ; il n’y a pas de corbeille.',
+    deleteManyNonEmpty: (n: number) =>
+      `Ces éléments seront supprimés du serveur définitivement ; il n’y a pas de corbeille. ${n === 1 ? 'Un dossier n’est pas vide' : `${n} dossiers ne sont pas vides`} : tout le contenu part aussi.`,
+    deleteManyOrder:
+      'Ils sont supprimés un par un, dans cet ordre ; le premier qui échoue arrête les suivants.',
+    manyLink: 'le lien seulement',
+    manyNonEmpty: 'dossier non vide',
+    manyEmptyDir: 'dossier vide',
+    manyStopped: (name: string, done: number, total: number, why: string) =>
+      `Arrêté à « ${name} » après ${done} suppressions sur ${total} : ${why}`,
     renameTitle: (name: string) => `Renommer « ${name} »`,
     newName: 'Nouveau nom',
     renameSlash: 'Le nom ne peut pas contenir /.',
@@ -4390,6 +4463,31 @@ const fr = {
       testFailed:
         'nginx -t a échoué, l’ancien fichier a donc été remis en place. nginx a indiqué\u00a0:',
       done: (n: string) => `${n} modifié et nginx rechargé.`,
+    },
+    renew: {
+      title: 'Renouvellement HTTPS automatique',
+      on: 'Activé',
+      off: 'Désactivé',
+      unknown: 'Impossible à dire',
+      timer: (unit: string) =>
+        `Les certificats Let’s Encrypt se renouvellent seuls : le minuteur ${unit} lance certbot renew deux fois par jour, et certbot renouvelle ce qui arrive à échéance.`,
+      next: (when: string) => `Prochaine exécution : ${when}`,
+      cron: (file: string) =>
+        `Les certificats Let’s Encrypt se renouvellent seuls : ${file} lance certbot renew.`,
+      offBody:
+        'Rien ne renouvelle les certificats Let’s Encrypt ici : ils expirent au bout de 90 jours si certbot renew ne tourne pas.',
+      rootCrontab:
+        'Davish lit ceci sans root : une ligne dans la crontab propre à root reste invisible. Testez le renouvellement pour en être sûr.',
+      unknownBody:
+        'Ce serveur n’a ni systemd ni /etc/cron.d, Davish ne peut donc ni vérifier ni mettre en place le renouvellement. Ajoutez certbot renew au cron qu’utilise le serveur.',
+      enableTimer: 'Active le minuteur installé par certbot, dans le Terminal :',
+      enableCron:
+        'Écrit un fichier cron qui lance certbot renew deux fois par jour, dans le Terminal. Un fichier déjà présent n’est jamais remplacé :',
+      dryRunHint:
+        'Le test interroge le serveur de test de Let’s Encrypt, dans le Terminal ; aucun certificat ne change.',
+      dryRun: 'Tester le renouvellement',
+      enable: 'Activer le renouvellement',
+      close: 'Fermer',
     },
     ssl: {
       open: 'Activer HTTPS…',
