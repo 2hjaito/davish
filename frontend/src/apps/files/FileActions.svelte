@@ -5,8 +5,8 @@
     type ArchiveFormat,
     type CompressPlan,
     type Entry,
-    filesCompress,
-    filesPlanCompress,
+    filesCompressMany,
+    filesPlanCompressMany,
   } from '../../lib/api/files'
   import { t } from '../../lib/i18n'
   import { addShortcut, onSurface } from '../../lib/shell/shortcutActions'
@@ -51,8 +51,10 @@
     dropAt?: (x: number, y: number) => DropTarget | null
     /** The drop target the drag is over, to highlight; null when none. */
     onhover?: (target: DropTarget | null) => void
-    /** The entry was dropped on another server's folder. */
-    ondropcopy?: (entry: Entry, target: DropTarget) => void
+    /** Entries were dropped on another server's folder. */
+    ondropcopy?: (entries: Entry[], target: DropTarget) => void
+    /** Asks which server to copy entries to. */
+    oncopyto?: (entries: Entry[]) => void
     /** Opens the entry, as a double-click does. */
     onopen: (entry: Entry) => void
     /** Opens the entry through sudo, after showing the command. */
@@ -72,13 +74,16 @@
     dropAt,
     onhover,
     ondropcopy,
+    oncopyto,
     onopen,
     onopensudo,
     ondownload,
     shell = true,
   }: Props = $props()
 
-  let dialog = $state<{ kind: 'rename' | 'delete' | 'compress'; entry: Entry } | null>(null)
+  let dialog = $state<
+    { kind: 'rename' | 'delete'; entry: Entry } | { kind: 'compress'; entries: Entry[] } | null
+  >(null)
   let menu = $state<{
     entry: Entry
     x: number
@@ -88,6 +93,10 @@
     target: DropTarget | null
     /** Out of the window: the file follows the pointer, to the wallpaper. */
     away: { x: number; y: number; over: boolean } | null
+    /** Several rows dragged: no menu, only a drop on another server's folder. */
+    many?: Entry[]
+    /** Where the pointer is, for the label that follows a drag of several. */
+    at?: { x: number; y: number }
   } | null>(null)
 
   const shellTip = t.files.sftpOnlyNeedsShell
@@ -136,6 +145,11 @@
   /** Opens the right-click menu of several selected rows. */
   export function showManyMenu(entries: Entry[], x: number, y: number) {
     context = { entry: null, many: entries, x, y }
+  }
+
+  /** Asks how to archive entries, all in one folder, into one file. */
+  export function compressMany(entries: Entry[]) {
+    if (shell && entries.length > 0) dialog = { kind: 'compress', entries }
   }
 
   /** Asks to delete every entry, listing each one first. */
@@ -213,6 +227,11 @@
     if (many)
       return [
         { label: t.files.downloadMany(many.length), run: ondownload },
+        { label: t.files.copyToManyAction(many.length), run: () => oncopyto?.(many) },
+        hold('compress', {
+          label: t.files.compressManyAction(many.length),
+          run: () => compressMany(many),
+        }),
         null,
         { label: t.files.deleteManyAction(many.length), run: () => removeMany(many), danger: true },
       ]
@@ -226,9 +245,9 @@
   })
 
   /** Follows a drag from the file list (FileList's ondrag). */
-  export function drag(entry: Entry, phase: DragPhase, x: number, y: number) {
+  export function drag(entry: Entry, phase: DragPhase, x: number, y: number, many?: Entry[]) {
     if (phase === 'start') {
-      menu = { entry, x, y, hit: NO_HIT, target: null, away: null }
+      menu = { entry, x, y, hit: NO_HIT, target: null, away: null, many, at: { x, y } }
       return
     }
     if (!menu) return
@@ -238,6 +257,7 @@
       return
     }
     const target = dropAt?.(x, y) ?? null
+    menu.at = { x, y }
     if (phase === 'move' && target) {
       if (menu.target?.serverID !== target.serverID || menu.target.path !== target.path) {
         menu.target = target
@@ -250,9 +270,15 @@
       onhover?.(null)
     }
     if (phase === 'end' && target) {
+      const dropped = menu.many ?? [entry]
       menu = null
       onhover?.(null)
-      ondropcopy?.(entry, target)
+      ondropcopy?.(dropped, target)
+      return
+    }
+    // Several rows only go to another server's folder; anywhere else is a cancel.
+    if (menu.many) {
+      if (phase === 'end') menu = null
       return
     }
     if (phase === 'move') {
@@ -329,8 +355,8 @@
         copyPath(entry.path)
         return
       case 'compress':
-        if (format) void compressNow(entry, format)
-        else dialog = { kind: 'compress', entry }
+        if (format) void compressNow([entry], format)
+        else dialog = { kind: 'compress', entries: [entry] }
         return
       case 'rename':
       case 'delete':
@@ -342,17 +368,23 @@
     void copyText(path).then((ok) => onflash(ok ? t.files.copied : t.files.copyFailed))
   }
 
-  async function compressNow(entry: Entry, format: ArchiveFormat) {
+  async function compressNow(entries: Entry[], format: ArchiveFormat) {
     try {
-      await runCompress(entry, format, await filesPlanCompress(serverID, entry.path, format))
+      const plan = await filesPlanCompressMany(serverID, paths(entries), format)
+      await runCompress(entries, format, plan)
     } catch (e) {
-      failed(entry, e)
+      failed(entries, e)
     }
   }
 
-  async function runCompress(entry: Entry, format: ArchiveFormat, plan: CompressPlan) {
+  const paths = (entries: Entry[]) => entries.map((e) => e.path)
+  /** One entry by name, several by count. */
+  const named = (entries: Entry[]) =>
+    entries.length === 1 ? (entries[0]?.name ?? '') : t.files.count(entries.length)
+
+  async function runCompress(entries: Entry[], format: ArchiveFormat, plan: CompressPlan) {
     dialog = null
-    const id = `compress-${serverID}-${entry.path}`
+    const id = `compress-${serverID}-${entries[0]?.path ?? ''}`
     const note = { id, serverID, at: Date.now() }
     notifications.add({
       ...note,
@@ -361,7 +393,7 @@
       body: baseName(plan.output),
     })
     try {
-      const done = await filesCompress(serverID, entry.path, format, plan)
+      const done = await filesCompressMany(serverID, paths(entries), format, plan)
       notifications.add({
         ...note,
         level: 'info',
@@ -371,18 +403,18 @@
       })
       onchanged(done.output)
     } catch (e) {
-      failed(entry, e, plan)
+      failed(entries, e, plan)
     }
   }
 
-  function failed(entry: Entry, e: unknown, plan?: CompressPlan) {
+  function failed(entries: Entry[], e: unknown, plan?: CompressPlan) {
     const ue = toUserError(e)
     // A folder we may not write to: offer the same archiver with sudo.
     const sudo = ue.code === 'FS_PERMISSION_DENIED' ? plan?.sudo : undefined
     notifications.add({
-      id: `compress-${serverID}-${entry.path}`,
+      id: `compress-${serverID}-${entries[0]?.path ?? ''}`,
       level: 'error',
-      title: t.files.compressFailed(entry.name),
+      title: t.files.compressFailed(named(entries)),
       body: ue.message,
       serverID,
       at: Date.now(),
@@ -418,7 +450,18 @@
   </div>
 {/if}
 
-{#if menu && !menu.target && !menu.away}
+{#if menu?.many && menu.at && !menu.target}
+  <div
+    use:portal
+    class="away glass glass-strong"
+    style:transform="translate({menu.at.x + 14}px, {menu.at.y + 14}px)"
+  >
+    <Icon name="file" size={14} />
+    <span class="name">{t.files.count(menu.many.length)}</span>
+    <span class="hint">{t.files.dragManyHint}</span>
+  </div>
+{/if}
+{#if menu && !menu.many && !menu.target && !menu.away}
   <RadialMenu
     x={menu.x}
     y={menu.y}
@@ -468,9 +511,9 @@
 />
 <CompressDialog
   {serverID}
-  entry={dialog?.kind === 'compress' ? dialog.entry : null}
+  entries={dialog?.kind === 'compress' ? dialog.entries : null}
   onclose={() => (dialog = null)}
-  onconfirm={(e, format, plan) => void runCompress(e, format, plan)}
+  onconfirm={(es, format, plan) => void runCompress(es, format, plan)}
 />
 
 <style>

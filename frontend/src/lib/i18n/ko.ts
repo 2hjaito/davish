@@ -2451,6 +2451,13 @@ const ko = {
       '폴더가 비어 있지 않습니다. 모든 파일과 하위 폴더가 서버에서 영구 삭제되며 휴지통은 없습니다.',
     deleteLink: '링크만 삭제하며 링크가 가리키는 대상은 남습니다.',
     typeName: (name: string) => `확인하려면 “${name}” 이름을 입력하세요`,
+    compressManyTitle: (n: number) => `${n.toLocaleString('ko-KR')}개 항목 압축`,
+    compressManyHint:
+      '같은 위치에 Archive라는 압축 파일 하나로 묶으며, 아무것도 덮어쓰지 않습니다.',
+    compressManyAction: (n: number) => `${n.toLocaleString('ko-KR')}개 항목 압축…`,
+    copyToManyTitle: (n: number) => `${n.toLocaleString('ko-KR')}개 항목을 다른 서버로 복사`,
+    copyToManyAction: (n: number) => `${n.toLocaleString('ko-KR')}개 항목을 다른 서버로 복사…`,
+    dragManyHint: '사이드바의 다른 서버 폴더에 놓으면 복사됩니다',
     deleting: '삭제 중…',
     nSelected: (n: number) => `${n.toLocaleString('ko-KR')}개 선택됨`,
     selectedCount: (n: number, size: string) => `${n.toLocaleString('ko-KR')}개 선택됨 · ${size}`,

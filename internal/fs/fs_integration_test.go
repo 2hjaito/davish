@@ -382,6 +382,50 @@ func TestCompress(t *testing.T) {
 	e.run(t, "chmod 644 "+shellx.Quote(locked+"/secret"))
 }
 
+// Several items go into one archive named Archive, and nothing else from
+// their folder does: not a sibling, not one whose name starts like theirs.
+func TestCompressMany(t *testing.T) {
+	e := setup(t)
+	ctx := context.Background()
+	e.run(t, "cd "+shellx.Quote(e.dir)+" && mkdir site && echo x > site/index.html && echo a > 'a b.txt' && echo keep > keep.txt && echo keep > 'a b.txt.bak'")
+	paths := []string{e.path("site"), e.path("a b.txt")}
+
+	for _, f := range []string{fs.FormatZip, fs.FormatTarGz} {
+		plan, err := e.svc.PlanCompressMany(ctx, e.id, paths, f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if plan.Output != e.path("Archive."+f) {
+			t.Errorf("%s: output = %q", f, plan.Output)
+		}
+		if _, err := e.svc.CompressMany(ctx, e.id, paths, f, plan.Command); err != nil {
+			t.Fatalf("%s: %v", f, err)
+		}
+	}
+	list := e.run(t, "cd "+shellx.Quote(e.dir)+" && tar -tzf Archive.tar.gz | sort && zip -sf Archive.zip | sed -n 's/^  //p' | sort")
+	want := "a b.txt\nsite/\nsite/index.html\na b.txt\nsite/\nsite/index.html"
+	if list != want {
+		t.Errorf("archives hold %q, want %q", list, want)
+	}
+	// The sources stay where they were.
+	if out := e.run(t, "cd "+shellx.Quote(e.dir)+" && cat keep.txt 'a b.txt.bak' site/index.html 'a b.txt'"); out != "keep\nkeep\nx\na" {
+		t.Errorf("sources changed: %q", out)
+	}
+
+	// The next one gets a new name; a plan for other items is refused.
+	plan, err := e.svc.PlanCompressMany(ctx, e.id, paths, fs.FormatZip)
+	if err != nil || plan.Output != e.path("Archive (1).zip") {
+		t.Fatalf("second plan = %+v, %v", plan, err)
+	}
+	_, err = e.svc.CompressMany(ctx, e.id, []string{e.path("site")}, fs.FormatZip, plan.Command)
+	wantCode(t, err, apperr.FSStale)
+
+	_, err = e.svc.PlanCompressMany(ctx, e.id, []string{e.path("site"), "/etc/hostname"}, fs.FormatZip)
+	wantCode(t, err, apperr.InvalidInput)
+	_, err = e.svc.PlanCompressMany(ctx, e.id, []string{e.path("site"), e.path("missing")}, fs.FormatZip)
+	wantCode(t, err, apperr.NotFound)
+}
+
 // The M6 acceptance: edit nginx.conf, save, the mode stays and a backup
 // holds the previous version.
 func TestSaveNginxConfWithBackup(t *testing.T) {

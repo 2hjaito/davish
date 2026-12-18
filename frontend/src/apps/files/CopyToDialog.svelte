@@ -8,7 +8,7 @@
 
   interface Props {
     /** What to copy; closed while null. */
-    entry: Entry | null
+    entries: Entry[] | null
     /** The other servers and their folders, as in the sidebar. */
     others: {
       server: { id: string; name: string }
@@ -16,16 +16,20 @@
       places: { label: string; path: string; icon: IconName; title: string }[]
     }[]
     onclose: () => void
-    oncopy: (entry: Entry, target: DropTarget) => void
+    oncopy: (entries: Entry[], target: DropTarget) => void
   }
 
-  let { entry, others, onclose, oncopy }: Props = $props()
+  let { entries, others, onclose, oncopy }: Props = $props()
 </script>
 
 <!-- The keyboard way to what dragging onto another server's folder does. -->
 <Dialog
-  open={entry !== null}
-  title={entry ? t.files.copyToTitle(entry.name) : ''}
+  open={entries !== null}
+  title={!entries
+    ? ''
+    : entries.length === 1
+      ? t.files.copyToTitle(entries[0]?.name ?? '')
+      : t.files.copyToManyTitle(entries.length)}
   width={420}
   {onclose}
 >
@@ -41,7 +45,7 @@
           class="target"
           disabled={!o.online}
           title={p.title}
-          onclick={() => entry && oncopy(entry, { serverID: o.server.id, path: p.path })}
+          onclick={() => entries && oncopy(entries, { serverID: o.server.id, path: p.path })}
         >
           <Icon name={p.icon} size={15} />
           <span>{p.label}</span>

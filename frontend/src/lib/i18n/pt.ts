@@ -2501,6 +2501,14 @@ const pt = {
       'Esta pasta não está vazia. Todos os arquivos e subpastas dela serão excluídos do servidor de vez; não há lixeira.',
     deleteLink: 'Só o link é excluído; o que ele aponta continua.',
     typeName: (name: string) => `Digite “${name}” para confirmar`,
+    compressManyTitle: (n: number) => `Compactar ${n.toLocaleString('pt-BR')} itens`,
+    compressManyHint:
+      'Eles vão para um único arquivo chamado Archive, ao lado deles; nada é sobrescrito.',
+    compressManyAction: (n: number) => `Compactar ${n.toLocaleString('pt-BR')} itens…`,
+    copyToManyTitle: (n: number) => `Copiar ${n.toLocaleString('pt-BR')} itens para outro servidor`,
+    copyToManyAction: (n: number) =>
+      `Copiar ${n.toLocaleString('pt-BR')} itens para outro servidor…`,
+    dragManyHint: 'Solte numa pasta de outro servidor na barra lateral para copiar',
     deleting: 'Excluindo…',
     nSelected: (n: number) =>
       `${n.toLocaleString('pt-BR')} ${n === 1 ? 'selecionado' : 'selecionados'}`,

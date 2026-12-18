@@ -2527,6 +2527,14 @@ const de = {
       'Dieser Ordner ist nicht leer. Alle Dateien und Unterordner darin werden endgültig vom Server gelöscht, es gibt keinen Papierkorb.',
     deleteLink: 'Nur der Link wird gelöscht, sein Ziel bleibt erhalten.',
     typeName: (name: string) => `Gib „${name}“ ein, um zu bestätigen`,
+    compressManyTitle: (n: number) => `${n.toLocaleString('de-DE')} Elemente komprimieren`,
+    compressManyHint: 'Sie kommen in ein Archiv namens Archive daneben; nichts wird überschrieben.',
+    compressManyAction: (n: number) => `${n.toLocaleString('de-DE')} Elemente komprimieren…`,
+    copyToManyTitle: (n: number) =>
+      `${n.toLocaleString('de-DE')} Elemente auf einen anderen Server kopieren`,
+    copyToManyAction: (n: number) =>
+      `${n.toLocaleString('de-DE')} Elemente auf einen anderen Server kopieren…`,
+    dragManyHint: 'Zum Kopieren auf einem Ordner eines anderen Servers in der Seitenleiste ablegen',
     deleting: 'Wird gelöscht…',
     nSelected: (n: number) => `${n.toLocaleString('de-DE')} ausgewählt`,
     selectedCount: (n: number, size: string) => `${n.toLocaleString('de-DE')} ausgewählt · ${size}`,

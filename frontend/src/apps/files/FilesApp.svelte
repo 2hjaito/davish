@@ -219,33 +219,41 @@
   /** The other server's folder a drag is over, highlighted. */
   let dropHover = $state<DropTarget | null>(null)
   /** The entry being sent to another server from the keyboard. */
-  let copying = $state<Entry | null>(null)
+  let copying = $state<Entry[] | null>(null)
 
-  async function copyTo(entry: Entry, target: DropTarget) {
+  async function copyTo(entries: Entry[], target: DropTarget) {
     const name = servers.list.find((s) => s.id === target.serverID)?.name ?? target.serverID
     try {
       if (!hasRuntime) {
         // The browser preview has no Go side: show what would start.
-        transfers.add([
-          {
-            id: `demo-${Date.now()}`,
-            kind: 'copy',
+        transfers.add(
+          entries.map((entry, i) => ({
+            id: `demo-${Date.now()}-${i}`,
+            kind: 'copy' as const,
             serverID: target.serverID,
             fromServerID: win.serverID,
             name: entry.name,
             src: entry.path,
             dst: `${target.path === '/' ? '' : target.path}/${entry.name}`,
             dir: entry.dir,
-          },
-        ])
+          })),
+        )
         return
       }
-      transfers.add(await transferCopy(win.serverID, [entry.path], target.serverID, target.path))
+      transfers.add(
+        await transferCopy(
+          win.serverID,
+          entries.map((e) => e.path),
+          target.serverID,
+          target.path,
+        ),
+      )
     } catch (e) {
+      const what = entries.length === 1 ? (entries[0]?.name ?? '') : t.files.count(entries.length)
       notifications.add({
-        id: `copy-${win.serverID}-${entry.path}`,
+        id: `copy-${win.serverID}-${entries[0]?.path ?? ''}`,
         level: 'error',
-        title: t.transfers.copyFailed(entry.name),
+        title: t.transfers.copyFailed(what),
         body: `${toUserError(e).message} (${name})`,
         serverID: win.serverID,
         at: Date.now(),
@@ -732,9 +740,10 @@
     'files.transfers': () => openTransfers(win.serverID),
     'files.copyToServer': {
       run: () => {
-        copying = selectedEntry()
+        const es = pickedEntries()
+        copying = es.length > 0 ? es : null
       },
-      when: () => connected && selectedEntry() !== null,
+      when: () => connected && sel.paths.size > 0,
     },
     'files.rename': onEntry('rename'),
     'files.delete': {
@@ -744,8 +753,9 @@
     },
     'files.copyPath': onEntry('copyPath'),
     'files.compress': {
-      run: () => actions?.act('compress', selectedEntry()),
-      when: () => connected && !sftpOnly && selectedEntry() !== null,
+      run: () =>
+        many ? actions?.compressMany(pickedEntries()) : actions?.act('compress', selectedEntry()),
+      when: () => connected && !sftpOnly && sel.paths.size > 0,
     },
     'files.addToDesktop': onEntry('desktop'),
     // Works with nothing selected: it opens in the folder on screen.
@@ -947,7 +957,14 @@
         onsort={sortBy}
         onselect={(s) => (sel = s)}
         onopen={openEntry}
-        ondrag={(entry, phase, x, y) => actions?.drag(entry, phase, x, y)}
+        ondrag={(entry, phase, x, y) =>
+          actions?.drag(
+            entry,
+            phase,
+            x,
+            y,
+            many && sel.paths.has(entry.path) ? pickedEntries() : undefined,
+          )}
         onmenu={(entry, x, y) => {
           // A right click inside a selection of several acts on all of them.
           if (many && sel.paths.has(entry.path)) {
@@ -1025,16 +1042,17 @@
   onflash={showFlash}
   dropAt={dropTargetAt}
   onhover={(target) => (dropHover = target)}
-  ondropcopy={(entry, target) => void copyTo(entry, target)}
+  ondropcopy={(entries, target) => void copyTo(entries, target)}
+  oncopyto={(entries) => (copying = entries)}
 />
 
 <CopyToDialog
-  entry={copying}
+  entries={copying}
   {others}
   onclose={() => (copying = null)}
-  oncopy={(entry, target) => {
+  oncopy={(entries, target) => {
     copying = null
-    void copyTo(entry, target)
+    void copyTo(entries, target)
   }}
 />
 

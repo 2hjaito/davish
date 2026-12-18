@@ -112,7 +112,9 @@
       dragging = true
       // Keep receiving moves wherever the pointer goes, rows included.
       scroller?.setPointerCapture(ev.pointerId)
-      select(press.entry.path, { range: false, toggle: false })
+      // Dragging one of several selected rows takes them all along.
+      const inMany = selection.paths.size > 1 && selection.paths.has(press.entry.path)
+      if (!inMany) select(press.entry.path, { range: false, toggle: false })
       ondrag(press.entry, 'start', press.x, press.y)
     }
     ondrag(press.entry, 'move', ev.clientX, ev.clientY)
