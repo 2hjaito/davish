@@ -2451,6 +2451,9 @@ const de = {
       '\x1b[33mSimulierte Sitzung:\x1b[0m keine echte SSH-Verbindung. Tippe \x1b[1mhelp\x1b[0m ein, um die Befehle zu sehen.',
   },
   files: {
+    recent: 'Zuletzt',
+    recentClear: 'Die zuletzt geöffneten Ordner dieses Servers vergessen',
+    recentClearShort: 'Leeren',
     places: 'Orte',
     back: 'Zurück',
     forward: 'Vorwärts',

@@ -2445,6 +2445,9 @@ const fr = {
       '\x1b[33mSession simulée\u00a0:\x1b[0m aucune vraie connexion SSH. Saisissez \x1b[1mhelp\x1b[0m pour voir les commandes.',
   },
   files: {
+    recent: 'Récents',
+    recentClear: 'Oublier les dossiers ouverts récemment sur ce serveur',
+    recentClearShort: 'Effacer',
     places: 'Emplacements',
     back: 'Précédent',
     forward: 'Suivant',

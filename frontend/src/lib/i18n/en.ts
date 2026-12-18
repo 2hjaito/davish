@@ -2376,6 +2376,9 @@ const en = {
       '\x1b[33mSimulated session:\x1b[0m no real SSH connection. Type \x1b[1mhelp\x1b[0m to see the commands.',
   },
   files: {
+    recent: 'Recent',
+    recentClear: 'Forget the folders opened lately on this server',
+    recentClearShort: 'Clear',
     places: 'Places',
     back: 'Back',
     forward: 'Forward',
