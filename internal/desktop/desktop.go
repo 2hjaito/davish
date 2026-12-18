@@ -4,6 +4,8 @@ package desktop
 
 import (
 	"context"
+	"errors"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
@@ -30,4 +32,14 @@ func Reveal(ctx context.Context, path string) error {
 	// The file manager stays open on its own; only reap the launcher.
 	go cmd.Wait() //nolint:errcheck // explorer exits 1 even when it worked
 	return nil
+}
+
+// SaveText writes text to path on this machine, readable by the user only.
+// path comes from the system's save dialog, which has already asked before
+// replacing a file.
+func SaveText(path, text string) error {
+	if !filepath.IsAbs(path) {
+		return errors.New("save: the path must be absolute")
+	}
+	return os.WriteFile(path, []byte(text), 0o600)
 }

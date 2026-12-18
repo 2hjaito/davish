@@ -223,6 +223,7 @@ export namespace app {
 	    color?: string;
 	    tag?: string;
 	    group?: string;
+	    notes?: string;
 	    jumpID?: string;
 	    proxyCommand?: string;
 	    proxyTrust?: string;
@@ -230,9 +231,7 @@ export namespace app {
 	    distro?: string;
 	    updatedAt?: string;
 	    version?: number;
-	    /** Empty or "ssh" is a full login; "sftp" is SFTP only; "rdp" is Remote Desktop. */
 	    protocol?: string;
-	    /** Windows domain of an RDP login. Not a secret. */
 	    domain?: string;
 	    password: string;
 	    passphrase: string;
@@ -254,6 +253,7 @@ export namespace app {
 	        this.color = source["color"];
 	        this.tag = source["tag"];
 	        this.group = source["group"];
+	        this.notes = source["notes"];
 	        this.jumpID = source["jumpID"];
 	        this.proxyCommand = source["proxyCommand"];
 	        this.proxyTrust = source["proxyTrust"];
@@ -279,6 +279,7 @@ export namespace app {
 	    color?: string;
 	    tag?: string;
 	    group?: string;
+	    notes?: string;
 	    jumpID?: string;
 	    proxyCommand?: string;
 	    proxyTrust?: string;
@@ -286,9 +287,7 @@ export namespace app {
 	    distro?: string;
 	    updatedAt?: string;
 	    version?: number;
-	    /** Empty or "ssh" is a full login; "sftp" is SFTP only; "rdp" is Remote Desktop. */
 	    protocol?: string;
-	    /** Windows domain of an RDP login. Not a secret. */
 	    domain?: string;
 	    hasPassword: boolean;
 	    hasPassphrase: boolean;
@@ -310,6 +309,7 @@ export namespace app {
 	        this.color = source["color"];
 	        this.tag = source["tag"];
 	        this.group = source["group"];
+	        this.notes = source["notes"];
 	        this.jumpID = source["jumpID"];
 	        this.proxyCommand = source["proxyCommand"];
 	        this.proxyTrust = source["proxyTrust"];

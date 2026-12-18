@@ -129,6 +129,8 @@ func TestValidate(t *testing.T) {
 		{"unknown connection type", func(s *Server) { s.Protocol = "telnet" }},
 		{"key without path", func(s *Server) { s.Auth = AuthKey }},
 		{"bad color", func(s *Server) { s.Color = "red" }},
+		{"notes too long", func(s *Server) { s.Notes = strings.Repeat("a", 20001) }},
+		{"notes with a control character", func(s *Server) { s.Notes = "a\x00b" }},
 		{"relative control path", func(s *Server) { s.ControlPath = "mux.sock" }},
 		{"control path with jump", func(s *Server) { s.ControlPath = "/tmp/m.sock"; s.JumpID = "other" }},
 		{"proxy command with jump", func(s *Server) {
@@ -717,5 +719,14 @@ func TestRDPStoresDomainAndDefaultsThePort(t *testing.T) {
 	bad.Domain = `CORP\ada`
 	if _, err := s.Save(ctx, bad); err == nil {
 		t.Fatal("a domain with a backslash was accepted")
+	}
+}
+
+// Notes are text: line breaks, tabs and Markdown are kept as typed.
+func TestValidateKeepsNotes(t *testing.T) {
+	srv := Server{Name: "web", Host: "example.com", Port: 22, User: "deploy", Auth: AuthAgent,
+		Notes: "# web-1\r\n\n- shop.example.com\tbehind nginx\n`/srv/shop` · **prod**"}
+	if err := validate(srv); err != nil {
+		t.Errorf("notes refused: %v", err)
 	}
 }

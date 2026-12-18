@@ -72,6 +72,10 @@ type Server struct {
 	// Group is the folder the server is listed under in All servers (one
 	// level, by name); servers with the same Group sit together.
 	Group string `json:"group,omitempty"`
+	// Notes is the user's own text about the server, in Markdown: what runs
+	// there, who it is for. Kept here as typed; not meant for secrets, which
+	// go to the keychain with the login.
+	Notes string `json:"notes,omitempty"`
 	// JumpID is the saved server to connect through (ProxyJump); that
 	// server may jump through another, forming a chain.
 	JumpID string `json:"jumpID,omitempty"`
@@ -127,6 +131,8 @@ const (
 	defaultPort = 22
 	maxTagLen   = 24
 	maxGroupLen = 40
+	// maxNotesLen bounds a server's notes, in characters.
+	maxNotesLen = 20000
 	// maxProxyCommandLen keeps a typo or a paste from turning servers.json
 	// into a command dump; ssh's own commands stay far below this.
 	maxProxyCommandLen = 2048
@@ -546,6 +552,8 @@ func validate(srv Server) error {
 		return invalid("tag must be at most 24 characters")
 	case utf8.RuneCountInString(srv.Group) > maxGroupLen || strings.ContainsFunc(srv.Group, unicode.IsControl):
 		return invalid("group must be at most 40 characters")
+	case utf8.RuneCountInString(srv.Notes) > maxNotesLen || strings.ContainsFunc(srv.Notes, notesControl):
+		return invalid("notes must be at most 20000 characters")
 	case srv.JumpID != "" && srv.JumpID == srv.ID:
 		return invalid("a server cannot jump through itself")
 	case srv.ProxyCommand != "" && len(srv.ProxyCommand) > maxProxyCommandLen:
@@ -585,4 +593,10 @@ func newID() (string, error) {
 // They make the text shown differ from the text that runs.
 func hidesText(r rune) bool {
 	return unicode.Is(unicode.Cf, r)
+}
+
+// notesControl is a control character notes may not hold: line breaks and
+// tabs are text.
+func notesControl(r rune) bool {
+	return unicode.IsControl(r) && r != '\n' && r != '\t' && r != '\r'
 }

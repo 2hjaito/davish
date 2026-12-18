@@ -922,6 +922,10 @@ export function SaveServer(arg1) {
   return window['go']['app']['App']['SaveServer'](arg1);
 }
 
+export function SaveTextFile(arg1, arg2, arg3) {
+  return window['go']['app']['App']['SaveTextFile'](arg1, arg2, arg3);
+}
+
 export function SecurityApply(arg1, arg2, arg3, arg4) {
   return window['go']['app']['App']['SecurityApply'](arg1, arg2, arg3, arg4);
 }

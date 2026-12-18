@@ -298,6 +298,8 @@
         keyPath: k.path,
         color: server.color ?? '',
         tag: server.tag ?? '',
+        // Every field the server has goes back as it was, notes included.
+        notes: server.notes ?? '',
         group: server.group ?? '',
         jumpID: server.jumpID ?? '',
         proxyCommand: server.proxyCommand ?? '',

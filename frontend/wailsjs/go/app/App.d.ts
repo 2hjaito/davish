@@ -495,6 +495,8 @@ export function SaveCredential(arg1:store.Credential,arg2:string):Promise<app.Cr
 
 export function SaveServer(arg1:app.ServerInput):Promise<app.ServerView>;
 
+export function SaveTextFile(arg1:string,arg2:string,arg3:string):Promise<string>;
+
 export function SecurityApply(arg1:string,arg2:string,arg3:string,arg4:string):Promise<void>;
 
 export function SecurityDisablePassword(arg1:string,arg2:string):Promise<void>;
