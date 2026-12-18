@@ -232,6 +232,7 @@ type account struct {
 }
 
 type group struct {
+	name    string
 	gid     uint32
 	members []string
 }
@@ -324,7 +325,7 @@ func parseAccounts(passwd, grp []byte) (*accounts, error) {
 		if f[0] == "" || err != nil {
 			return nil, apperr.New(apperr.Internal, "cannot read "+groupFile)
 		}
-		g := group{gid: uint32(gid)}
+		g := group{name: f[0], gid: uint32(gid)}
 		for _, m := range strings.Split(f[3], ",") {
 			if m = strings.TrimSpace(m); m != "" {
 				g.members = append(g.members, m)

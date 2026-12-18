@@ -382,6 +382,159 @@ func TestCompress(t *testing.T) {
 	e.run(t, "chmod 644 "+shellx.Quote(locked+"/secret"))
 }
 
+// Several items go into one archive named Archive, and nothing else from
+// their folder does: not a sibling, not one whose name starts like theirs.
+func TestCompressMany(t *testing.T) {
+	e := setup(t)
+	ctx := context.Background()
+	e.run(t, "cd "+shellx.Quote(e.dir)+" && mkdir site && echo x > site/index.html && echo a > 'a b.txt' && echo keep > keep.txt && echo keep > 'a b.txt.bak'")
+	paths := []string{e.path("site"), e.path("a b.txt")}
+
+	for _, f := range []string{fs.FormatZip, fs.FormatTarGz} {
+		plan, err := e.svc.PlanCompressMany(ctx, e.id, paths, f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if plan.Output != e.path("Archive."+f) {
+			t.Errorf("%s: output = %q", f, plan.Output)
+		}
+		if _, err := e.svc.CompressMany(ctx, e.id, paths, f, plan.Command); err != nil {
+			t.Fatalf("%s: %v", f, err)
+		}
+	}
+	list := e.run(t, "cd "+shellx.Quote(e.dir)+" && tar -tzf Archive.tar.gz | sort && zip -sf Archive.zip | sed -n 's/^  //p' | sort")
+	want := "a b.txt\nsite/\nsite/index.html\na b.txt\nsite/\nsite/index.html"
+	if list != want {
+		t.Errorf("archives hold %q, want %q", list, want)
+	}
+	// The sources stay where they were.
+	if out := e.run(t, "cd "+shellx.Quote(e.dir)+" && cat keep.txt 'a b.txt.bak' site/index.html 'a b.txt'"); out != "keep\nkeep\nx\na" {
+		t.Errorf("sources changed: %q", out)
+	}
+
+	// The next one gets a new name; a plan for other items is refused.
+	plan, err := e.svc.PlanCompressMany(ctx, e.id, paths, fs.FormatZip)
+	if err != nil || plan.Output != e.path("Archive (1).zip") {
+		t.Fatalf("second plan = %+v, %v", plan, err)
+	}
+	_, err = e.svc.CompressMany(ctx, e.id, []string{e.path("site")}, fs.FormatZip, plan.Command)
+	wantCode(t, err, apperr.FSStale)
+
+	_, err = e.svc.PlanCompressMany(ctx, e.id, []string{e.path("site"), "/etc/hostname"}, fs.FormatZip)
+	wantCode(t, err, apperr.InvalidInput)
+	_, err = e.svc.PlanCompressMany(ctx, e.id, []string{e.path("site"), e.path("missing")}, fs.FormatZip)
+	wantCode(t, err, apperr.NotFound)
+}
+
+// Only the items named change, a folder's content keeps its modes, a link
+// and a folder others can rename things in are refused.
+func TestPerm(t *testing.T) {
+	e := setup(t)
+	ctx := context.Background()
+	in := "cd " + shellx.Quote(e.dir) + " && "
+	e.run(t, in+"echo a > a && echo b > 'b c' && echo k > keep && mkdir sub && echo s > sub/inner && chmod 644 a 'b c' keep sub/inner && ln -s keep link")
+
+	req := fs.PermRequest{Paths: []string{e.path("a"), e.path("b c"), e.path("sub")}, Mode: 0o750}
+	plan, err := e.svc.PlanPerm(ctx, e.id, req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(plan.Items) != 3 || plan.Items[0].Perm != 0o644 || plan.SSH {
+		t.Errorf("plan = %+v", plan)
+	}
+	if err := e.svc.Perm(ctx, e.id, req, plan.Command); err != nil {
+		t.Fatal(err)
+	}
+	if out := e.run(t, in+"stat -c '%a %n' a 'b c' keep sub sub/inner"); out != "750 a\n750 b c\n644 keep\n750 sub\n644 sub/inner" {
+		t.Errorf("modes: %q", out)
+	}
+
+	// The login's own group is always allowed.
+	g := e.run(t, "id -gn")
+	greq := fs.PermRequest{Paths: []string{e.path("a")}, Mode: fs.KeepMode, Group: g}
+	plan, err = e.svc.PlanPerm(ctx, e.id, greq)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := e.svc.Perm(ctx, e.id, greq, plan.Command); err != nil {
+		t.Fatal(err)
+	}
+	// Only the command the user saw runs.
+	wantCode(t, e.svc.Perm(ctx, e.id, greq, "chmod 777 -- keep"), apperr.FSStale)
+
+	// A link is refused, and what it points to keeps its mode.
+	_, err = e.svc.PlanPerm(ctx, e.id, fs.PermRequest{Paths: []string{e.path("link")}, Mode: 0o777})
+	wantCode(t, err, apperr.InvalidInput)
+	_, err = e.svc.PlanPerm(ctx, e.id, fs.PermRequest{Paths: []string{e.path("a"), e.path("sub/inner")}, Mode: 0o600})
+	wantCode(t, err, apperr.InvalidInput)
+
+	// Others may rename things in this folder: a name could become a link.
+	e.run(t, in+"mkdir shared && echo f > shared/f && chmod 644 shared/f && chmod 777 shared")
+	_, err = e.svc.PlanPerm(ctx, e.id, fs.PermRequest{Paths: []string{e.path("shared/f")}, Mode: 0o600})
+	wantCode(t, err, apperr.FSSharedFolder)
+	e.run(t, in+"chmod 755 shared")
+
+	if out := e.run(t, in+"stat -c '%a' keep sub/inner shared/f"); out != "644\n644\n644" {
+		t.Errorf("untouched files changed: %q", out)
+	}
+
+	accts, err := e.svc.Accounts(ctx, e.id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, gr := range accts.Groups {
+		found = found || gr.Name == g
+	}
+	if !found || len(accts.Users) == 0 {
+		t.Errorf("accounts = %+v", accts)
+	}
+}
+
+// Items move into another folder, never over a name there: one taken name
+// stops them all before any moves, and what was in the folder stays.
+func TestMove(t *testing.T) {
+	e := setup(t)
+	ctx := context.Background()
+	in := "cd " + shellx.Quote(e.dir) + " && "
+	e.run(t, in+"mkdir -p src/sub dest deep/er && echo a > src/a && echo b > 'src/b c' && echo i > src/sub/inner && echo k > src/keep && echo old > 'dest/b c' && echo d > dest/mine")
+	paths := []string{e.path("src/a"), e.path("src/b c"), e.path("src/sub")}
+
+	plan, err := e.svc.PlanMove(ctx, e.id, paths, e.path("dest"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Join(plan.Conflicts, "|") != "b c" || plan.Dest != e.path("dest") {
+		t.Errorf("plan = %+v", plan)
+	}
+	wantCode(t, e.svc.Move(ctx, e.id, paths, e.path("dest")), apperr.FSExists)
+	if out := e.run(t, in+"ls src | tr '\\n' ' '"); out != "a b c keep sub" {
+		t.Errorf("something moved before the refusal: %q", out)
+	}
+
+	e.run(t, in+"rm 'dest/b c'")
+	if err := e.svc.Move(ctx, e.id, paths, e.path("dest")); err != nil {
+		t.Fatal(err)
+	}
+	if out := e.run(t, in+"ls src && cat dest/a 'dest/b c' dest/sub/inner dest/mine"); out != "keep\na\nb\ni\nd" {
+		t.Errorf("after the move: %q", out)
+	}
+
+	// Not where they already are, and never into themselves.
+	_, err = e.svc.PlanMove(ctx, e.id, []string{e.path("src/keep")}, e.path("src"))
+	wantCode(t, err, apperr.InvalidInput)
+	_, err = e.svc.PlanMove(ctx, e.id, []string{e.path("deep")}, e.path("deep/er"))
+	wantCode(t, err, apperr.InvalidInput)
+	_, err = e.svc.PlanMove(ctx, e.id, []string{e.path("src/keep")}, e.path("src/keep"))
+	wantCode(t, err, apperr.NotFound)
+
+	// Into a folder others can rename things in, a name could become a link.
+	e.run(t, in+"mkdir open && chmod 777 open")
+	_, err = e.svc.PlanMove(ctx, e.id, []string{e.path("src/keep")}, e.path("open"))
+	wantCode(t, err, apperr.FSSharedFolder)
+	e.run(t, in+"chmod 755 open")
+}
+
 // The M6 acceptance: edit nginx.conf, save, the mode stays and a backup
 // holds the previous version.
 func TestSaveNginxConfWithBackup(t *testing.T) {

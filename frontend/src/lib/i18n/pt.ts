@@ -1104,6 +1104,9 @@ const pt = {
     snapLeft: 'Ajustar à esquerda',
     snapRight: 'Ajustar à direita',
     bringAll: 'Trazer tudo para a frente',
+    nextWindow: 'Próxima janela',
+    previousWindow: 'Janela anterior',
+    openWindows: 'Janelas abertas',
     closeAll: 'Fechar todas as janelas deste servidor',
     noWindows: 'Nenhuma janela aberta',
     tour: 'Tour rápido',
@@ -2513,7 +2516,73 @@ const pt = {
       'Esta pasta não está vazia. Todos os arquivos e subpastas dela serão excluídos do servidor de vez; não há lixeira.',
     deleteLink: 'Só o link é excluído; o que ele aponta continua.',
     typeName: (name: string) => `Digite “${name}” para confirmar`,
+    compressManyTitle: (n: number) => `Compactar ${n.toLocaleString('pt-BR')} itens`,
+    compressManyHint:
+      'Eles vão para um único arquivo chamado Archive, ao lado deles; nada é sobrescrito.',
+    compressManyAction: (n: number) => `Compactar ${n.toLocaleString('pt-BR')} itens…`,
+    copyToManyTitle: (n: number) => `Copiar ${n.toLocaleString('pt-BR')} itens para outro servidor`,
+    copyToManyAction: (n: number) =>
+      `Copiar ${n.toLocaleString('pt-BR')} itens para outro servidor…`,
+    dragManyHint: 'Solte numa pasta de outro servidor na barra lateral para copiar',
+    perm: {
+      menu: 'Permissões…',
+      title: (name: string) => `Permissões de “${name}”`,
+      manyTitle: (n: number) => `Permissões de ${n.toLocaleString('pt-BR')} itens`,
+      mode: 'Modo',
+      owner: 'Dono',
+      group: 'Grupo',
+      others: 'Outros',
+      read: 'Ler',
+      write: 'Gravar',
+      run: 'Executar',
+      keep: (name: string) => `Sem mudança (${name})`,
+      linksLeft: (n: number) =>
+        `${n === 1 ? 'Um link fica' : `${n.toLocaleString('pt-BR')} links ficam`} de fora: as permissões de um link são as do que ele aponta.`,
+      noAccounts:
+        'Não foi possível ler os usuários e grupos do servidor, então dono e grupo continuam como estão.',
+      notInside:
+        'Só estes itens mudam; o que está dentro de uma pasta mantém as próprias permissões.',
+      ssh: 'Isto está numa pasta .ssh. O SSH recusa chaves que outros podem ler ou gravar, então um modo errado aqui pode deixar você sem acesso a este servidor.',
+      nothing: 'Nada para mudar ainda.',
+      apply: 'Aplicar',
+      applying: 'Aplicando…',
+    },
+    move: {
+      menu: 'Mover para…',
+      title: (name: string) => `Mover “${name}”`,
+      manyTitle: (n: number) => `Mover ${n.toLocaleString('pt-BR')} itens`,
+      dest: 'Para a pasta',
+      parent: 'Pasta acima',
+      real: (path: string) => `Essa pasta é ${path}.`,
+      conflicts: (n: number) =>
+        `${n === 1 ? 'Um nome já está' : `${n.toLocaleString('pt-BR')} nomes já estão`} nessa pasta. Nada é movido até ele ser renomeado ou removido lá.`,
+      taken: 'já está lá',
+      hint: 'Nada é substituído: um nome que já está na pasta interrompe a movimentação.',
+      action: 'Mover',
+      moving: 'Movendo…',
+      stopped: (why: string) => `Parou: ${why} O que foi movido antes fica na nova pasta.`,
+      done: (n: number) =>
+        `${n === 1 ? '1 item movido' : `${n.toLocaleString('pt-BR')} itens movidos`}`,
+      dropHere: (name: string) => `Solte para mover para “${name}”`,
+    },
     deleting: 'Excluindo…',
+    nSelected: (n: number) =>
+      `${n.toLocaleString('pt-BR')} ${n === 1 ? 'selecionado' : 'selecionados'}`,
+    selectedCount: (n: number, size: string) =>
+      `${n.toLocaleString('pt-BR')} ${n === 1 ? 'selecionado' : 'selecionados'} · ${size}`,
+    downloadMany: (n: number) => `Baixar ${n.toLocaleString('pt-BR')} itens`,
+    deleteManyTitle: (n: number) => `Excluir ${n.toLocaleString('pt-BR')} itens?`,
+    deleteManyAction: (n: number) => `Excluir ${n.toLocaleString('pt-BR')} itens`,
+    deleteMany: 'Estes itens serão excluídos do servidor para sempre; não há lixeira.',
+    deleteManyNonEmpty: (n: number) =>
+      `Estes itens serão excluídos do servidor para sempre; não há lixeira. ${n === 1 ? 'Uma pasta não está vazia' : `${n} pastas não estão vazias`}: tudo o que há nelas também é excluído.`,
+    deleteManyOrder:
+      'São excluídos um por vez, nesta ordem; o primeiro que falhar interrompe o resto.',
+    manyLink: 'só o link',
+    manyNonEmpty: 'pasta com conteúdo',
+    manyEmptyDir: 'pasta vazia',
+    manyStopped: (name: string, done: number, total: number, why: string) =>
+      `Parou em “${name}” depois de excluir ${done} de ${total}: ${why}`,
     renameTitle: (name: string) => `Renomear “${name}”`,
     newName: 'Novo nome',
     renameSlash: 'O nome não pode conter /.',

@@ -213,9 +213,11 @@ export function ExportFileName():Promise<string>;
 
 export function FilesAccess(arg1:string,arg2:string):Promise<fs.Access>;
 
+export function FilesAccounts(arg1:string):Promise<fs.Accounts>;
+
 export function FilesCancelSearch(arg1:string):Promise<void>;
 
-export function FilesCompress(arg1:string,arg2:string,arg3:string,arg4:string):Promise<fs.CompressPlan>;
+export function FilesCompressMany(arg1:string,arg2:Array<string>,arg3:string,arg4:string):Promise<fs.CompressPlan>;
 
 export function FilesCreate(arg1:string,arg2:string):Promise<void>;
 
@@ -227,9 +229,17 @@ export function FilesListAsRoot(arg1:string,arg2:string):Promise<Array<fs.Entry>
 
 export function FilesMkdir(arg1:string,arg2:string):Promise<void>;
 
-export function FilesPlanCompress(arg1:string,arg2:string,arg3:string):Promise<fs.CompressPlan>;
+export function FilesMove(arg1:string,arg2:Array<string>,arg3:string):Promise<void>;
+
+export function FilesPerm(arg1:string,arg2:fs.PermRequest,arg3:string):Promise<void>;
+
+export function FilesPlanCompressMany(arg1:string,arg2:Array<string>,arg3:string):Promise<fs.CompressPlan>;
 
 export function FilesPlanListAsRoot(arg1:string):Promise<fs.RootReadPlan>;
+
+export function FilesPlanMove(arg1:string,arg2:Array<string>,arg3:string):Promise<fs.MovePlan>;
+
+export function FilesPlanPerm(arg1:string,arg2:fs.PermRequest):Promise<fs.PermPlan>;
 
 export function FilesPlanReadAsRoot(arg1:string):Promise<fs.RootReadPlan>;
 
