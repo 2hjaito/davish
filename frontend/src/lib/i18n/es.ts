@@ -1886,6 +1886,8 @@ const es = {
       switch: 'Cambiar a él',
       here: 'Este servidor',
       sftpOnly: 'SFTP',
+      rdp: 'RDP',
+      openRDP: 'Abrir',
       hint: 'Las lecturas solo se recogen mientras esta ventana está abierta. Las alertas llegan por las notificaciones.',
     },
     map: {
@@ -2090,6 +2092,14 @@ const es = {
     protocolSSHHint: 'Terminal, servicios, Docker y las demás apps.',
     protocolSFTP: 'Solo SFTP',
     protocolSFTPHint: 'Solo Archivos, sin shell. Para cuentas que solo permiten SFTP.',
+    protocolRDP: 'RDP',
+    protocolRDPHint: 'Abre el Escritorio remoto de este equipo. Davish no abre un shell.',
+    domain: 'Dominio',
+    domainHint: 'Opcional. No es la contraseña.',
+    passwordWindows:
+      'En Windows también queda en el Administrador de credenciales, fuera del bloqueo de Davish.',
+    passwordLinux:
+      'En Linux, guarda una contraseña. FreeRDP no puede pedirla aquí. El primer certificado se recuerda; uno distinto después se rechaza.',
     name: 'Nombre visible',
     namePlaceholder: 'p. ej. mi-vps',
     host: 'Host',
@@ -2247,6 +2257,7 @@ const es = {
     unpinHere: (app: string, server: string) => `Quitar ${app} del Dock en ${server}`,
     unavailable: (os: string) => `Aún no disponible en servidores ${os}`,
     unavailableSFTP: 'Solo SFTP: esta app necesita un shell',
+    unavailableRDP: 'El Escritorio remoto se abre fuera de Davish',
     hint: '←→↑↓ elegir · Intro abrir · Esc cerrar',
     all: 'Todas',
     recent: 'Recientes',
@@ -4495,6 +4506,10 @@ const es = {
     SFTP_ONLY: 'Solo SFTP: Davish no ejecuta comandos en este servidor.',
     SFTP_DIR_NONEMPTY:
       'Solo SFTP: no se puede borrar una carpeta que no está vacía. Borra primero lo que hay dentro.',
+    RDP_UNSUPPORTED: 'Este equipo aún no abre el Escritorio remoto.',
+    RDP_CLIENT_MISSING: 'No está Conexión a Escritorio remoto (mstsc) ni FreeRDP (xfreerdp).',
+    RDP_PASSWORD_NEEDED:
+      'En Linux, guarda una contraseña para este servidor. Si no, FreeRDP espera una respuesta que Davish no puede dar.',
     CONN_AGENT_SIGN_TIMEOUT:
       'El agente SSH no firmó el inicio de sesión a tiempo. Si te pide confirmar el uso de la clave (Bitwarden muestra "Confirm SSH key usage"), busca su ventana, apruébalo y vuelve a conectar.',
     CONN_AGENT_SIGN_FAILED:

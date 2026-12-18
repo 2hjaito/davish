@@ -40,7 +40,9 @@
   let notice = $state('')
   let busy = $state(false)
   const online = $derived(
-    servers.list.filter((s) => s.state === 'connected' && s.protocol !== 'sftp'),
+    servers.list.filter(
+      (s) => s.state === 'connected' && s.protocol !== 'sftp' && s.protocol !== 'rdp',
+    ),
   )
   const nameOf = (id: string) => servers.list.find((s) => s.id === id)?.name ?? id
 

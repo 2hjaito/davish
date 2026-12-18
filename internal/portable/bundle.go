@@ -58,9 +58,11 @@ type Record struct {
 	ProxyCommand string           `json:"proxyCommand,omitempty"`
 	// Protocol is "" or "ssh" for a full login, "sftp" for SFTP only.
 	// Empty is what a server saved before the field existed carries.
-	Protocol  store.Protocol `json:"protocol,omitempty"`
-	UpdatedAt string         `json:"updatedAt,omitempty"`
-	Version   int            `json:"version,omitempty"`
+	Protocol store.Protocol `json:"protocol,omitempty"`
+	// Domain is the Windows domain of an RDP login. Not a secret.
+	Domain    string `json:"domain,omitempty"`
+	UpdatedAt string `json:"updatedAt,omitempty"`
+	Version   int    `json:"version,omitempty"`
 	// Deleted marks a tombstone. Export never writes one; sync will.
 	Deleted bool `json:"deleted,omitempty"`
 }
@@ -120,6 +122,7 @@ func RecordOf(s store.Server) Record {
 		Auth: s.Auth, KeyPath: s.KeyPath, Color: s.Color, Tag: s.Tag,
 		Group: s.Group, JumpID: s.JumpID, ProxyCommand: s.ProxyCommand,
 		Protocol:  s.Protocol,
+		Domain:    s.Domain,
 		UpdatedAt: s.UpdatedAt, Version: s.Version,
 	}
 }
