@@ -22,6 +22,8 @@ export interface CommandDef {
   scope?: 'window' | 'terminal'
   /** The OSes that have it; every one when left out. */
   platforms?: OS[]
+  /** True: a key without ⌘ runs it inside a terminal too, instead of going to the shell. */
+  overTerminal?: boolean
 }
 
 type Defaults = CommandDef['defaults']
@@ -36,7 +38,7 @@ const cmd = (
   group: Group,
   label: () => string,
   defaults = none(),
-  more: Pick<CommandDef, 'whileTyping' | 'scope' | 'platforms'> = {},
+  more: Pick<CommandDef, 'whileTyping' | 'scope' | 'platforms' | 'overTerminal'> = {},
 ): CommandDef => ({ id, group, label, defaults, ...more })
 
 const global = (name: string, label: () => string, defaults?: Defaults) =>
@@ -150,6 +152,22 @@ export const COMMANDS: readonly CommandDef[] = [
   global('snapLeft', () => t.menu.snapLeft),
   global('snapRight', () => t.menu.snapRight),
   global('bringAllToFront', () => t.menu.bringAll),
+  // Ctrl, not ⌘, on macOS too: ⌘Tab is the system's. Inside a terminal the
+  // shell would only read Ctrl+Tab as Tab, so the switcher takes it there.
+  cmd(
+    'global.nextWindow',
+    'global',
+    () => t.menu.nextWindow,
+    { mac: ['ctrl+tab'], other: ['ctrl+tab'] },
+    { overTerminal: true },
+  ),
+  cmd(
+    'global.previousWindow',
+    'global',
+    () => t.menu.previousWindow,
+    { mac: ['ctrl+shift+tab'], other: ['ctrl+shift+tab'] },
+    { overTerminal: true },
+  ),
   global('closeAllWindows', () => t.menu.closeAll),
   // Help
   global('tour', () => t.menu.tour),
