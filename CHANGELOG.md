@@ -19,6 +19,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Thư mục gần đây trong Files**: thanh bên có nhóm **Gần đây** liệt kê tối đa 15 thư mục mở gần nhất của server đó, mới nhất ở trên, bấm để mở lại; nút **Xóa** quên danh sách. Lưu trên máy này, riêng từng server.
 
 ### Sửa
+- **Cột số dòng của Editor không còn bị chữ đè**: khi cuộn ngang một dòng dài, chữ trôi dưới cột số dòng và lộ ra xuyên qua nó. Cột giờ có nền riêng che kín.
 - **Xóa server đang mở không còn tự chạy Remote Desktop**: server đang dùng bị xóa thì server kế tiếp được mở. Nếu server đó là RDP, hoặc mọi server còn lại đều là RDP, chương trình không được khởi động. Mở Davish khi server đang chọn là RDP cũng không khởi động nó. Kết nối tất cả bỏ qua server RDP.
 - **Bật được đồng bộ trong Cài đặt**: 1.17.0 có sẵn phần đồng bộ qua tài khoản davish.app nhưng chỉ bật được bằng biến môi trường. Giờ Cài đặt → Tài khoản có mục **Tài khoản davish.app (Beta)** với công tắc **Đồng bộ giữa các máy**, mặc định tắt; bật lên thì nút Tạo tài khoản và Đăng nhập hiện ngay bên dưới. Công tắc cũ trong Bảo mật chuyển về đây.
 - **Cửa sổ giữ kích thước sau khi mở lại app** (#522): cửa sổ để cao lại bị thấp đi mỗi lần khởi động Davish và cứ thế cho tới khi kéo lại. Giờ cửa sổ lấy lại kích thước đã lưu ngay khi màn hình nền đo xong.

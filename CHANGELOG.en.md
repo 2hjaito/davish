@@ -19,6 +19,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 - **Recent folders in Files**: the sidebar has a **Recent** group with up to 15 folders opened lately on that server, newest first, one click to go back; **Clear** forgets them. Kept on this computer, per server.
 
 ### Fixed
+- **The Editor’s line numbers stay readable**: scrolling a long line sideways showed its text through the line-number gutter. The gutter now has its own background and covers it.
 - **Deleting the open server no longer starts Remote Desktop**: when the server you were in is removed, the next one opens. If that next one is RDP, or every one left is RDP, the client is not started. Starting Davish on an RDP server does not start it either. Connect all skips RDP servers.
 - **Sync can be turned on in Settings**: 1.17.0 shipped sync with a davish.app account, but only an environment variable could turn it on. Settings → Account now has a **davish.app account (Beta)** section with a **Sync between computers** switch, off by default; turned on, Create account and Sign in appear right below it. The old switch in Security moved here.
 - **Windows keep their size after a restart** (#522): a window left tall came back shorter each time Davish started, and stayed that way until it was resized. It now gets its saved size back once the desktop knows how big it is.
