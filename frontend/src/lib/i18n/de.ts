@@ -1905,6 +1905,8 @@ const de = {
       switch: 'Dorthin wechseln',
       here: 'Dieser Server',
       sftpOnly: 'SFTP',
+      rdp: 'RDP',
+      openRDP: 'Öffnen',
       hint: 'Messwerte werden nur gesammelt, solange dieses Fenster offen ist. Warnungen kommen über die Benachrichtigungen.',
     },
     map: {
@@ -2114,6 +2116,14 @@ const de = {
     protocolSSHHint: 'Terminal, Dienste, Docker und die anderen Apps.',
     protocolSFTP: 'Nur SFTP',
     protocolSFTPHint: 'Nur Dateien, ohne Shell. Für Konten, die nur SFTP erlauben.',
+    protocolRDP: 'RDP',
+    protocolRDPHint: 'Öffnet den Remotedesktop dieses Computers. Davish startet keine Shell.',
+    domain: 'Domäne',
+    domainHint: 'Optional. Kein Passwort.',
+    passwordWindows:
+      'Unter Windows bleibt es auch in der Anmeldeinformationsverwaltung, außerhalb der Sperre von Davish.',
+    passwordLinux:
+      'Unter Linux ein Passwort speichern. FreeRDP kann hier nicht danach fragen. Das erste Zertifikat wird gemerkt; ein später anderes wird abgelehnt.',
     name: 'Anzeigename',
     namePlaceholder: 'z. B. my-vps',
     host: 'Host',
@@ -2275,6 +2285,7 @@ const de = {
     unpinHere: (app: string, server: string) => `${app} auf ${server} aus dem Dock entfernen`,
     unavailable: (os: string) => `Auf ${os}-Servern noch nicht verfügbar`,
     unavailableSFTP: 'Nur SFTP: diese App braucht eine Shell',
+    unavailableRDP: 'Remotedesktop öffnet außerhalb von Davish',
     hint: '←→↑↓ auswählen · Enter öffnen · Esc schließen',
     all: 'Alle',
     recent: 'Zuletzt verwendet',
@@ -2531,6 +2542,21 @@ const de = {
     deleteLink: 'Nur der Link wird gelöscht, sein Ziel bleibt erhalten.',
     typeName: (name: string) => `Gib „${name}“ ein, um zu bestätigen`,
     deleting: 'Wird gelöscht…',
+    nSelected: (n: number) => `${n.toLocaleString('de-DE')} ausgewählt`,
+    selectedCount: (n: number, size: string) => `${n.toLocaleString('de-DE')} ausgewählt · ${size}`,
+    downloadMany: (n: number) => `${n.toLocaleString('de-DE')} Elemente herunterladen`,
+    deleteManyTitle: (n: number) => `${n.toLocaleString('de-DE')} Elemente löschen?`,
+    deleteManyAction: (n: number) => `${n.toLocaleString('de-DE')} Elemente löschen`,
+    deleteMany: 'Diese Elemente werden endgültig vom Server gelöscht; es gibt keinen Papierkorb.',
+    deleteManyNonEmpty: (n: number) =>
+      `Diese Elemente werden endgültig vom Server gelöscht; es gibt keinen Papierkorb. ${n === 1 ? 'Ein Ordner ist' : `${n} Ordner sind`} nicht leer: der gesamte Inhalt wird mitgelöscht.`,
+    deleteManyOrder:
+      'Sie werden einzeln in dieser Reihenfolge gelöscht; der erste Fehler hält den Rest an.',
+    manyLink: 'nur der Link',
+    manyNonEmpty: 'Ordner mit Inhalt',
+    manyEmptyDir: 'leerer Ordner',
+    manyStopped: (name: string, done: number, total: number, why: string) =>
+      `Bei „${name}“ angehalten, ${done} von ${total} gelöscht: ${why}`,
     renameTitle: (name: string) => `„${name}“ umbenennen`,
     newName: 'Neuer Name',
     renameSlash: 'Der Name darf kein / enthalten.',
@@ -4548,6 +4574,11 @@ const de = {
     SFTP_ONLY: 'Nur SFTP: Davish führt auf diesem Server keine Befehle aus.',
     SFTP_DIR_NONEMPTY:
       'Nur SFTP: ein Ordner mit Inhalt kann nicht gelöscht werden. Lösche zuerst den Inhalt.',
+    RDP_UNSUPPORTED: 'Dieser Computer öffnet Remotedesktop noch nicht.',
+    RDP_CLIENT_MISSING:
+      'Remotedesktopverbindung (mstsc) oder FreeRDP (xfreerdp) wurde nicht gefunden.',
+    RDP_PASSWORD_NEEDED:
+      'Unter Linux ein Passwort für diesen Server speichern. Sonst wartet FreeRDP auf eine Antwort, die Davish nicht geben kann.',
     CONN_AGENT_SIGN_TIMEOUT:
       'Der SSH-Agent hat die Anmeldung nicht rechtzeitig signiert. Fragt er, ob der Schlüssel verwendet werden darf (Bitwarden zeigt „Confirm SSH key usage“), such sein Fenster, bestätige und verbinde dich erneut.',
     CONN_AGENT_SIGN_FAILED:

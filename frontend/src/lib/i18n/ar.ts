@@ -1860,6 +1860,8 @@ const ar = {
       switch: 'التبديل إليه',
       here: 'هذا الخادم',
       sftpOnly: 'SFTP',
+      rdp: 'RDP',
+      openRDP: 'فتح',
       hint: 'تُجمع القراءات أثناء فتح هذه النافذة فقط. تظهر التنبيهات ضمن الإشعارات.',
     },
     map: {
@@ -2058,6 +2060,13 @@ const ar = {
     protocolSSHHint: 'الطرفية والخدمات وDocker وبقية التطبيقات.',
     protocolSFTP: 'SFTP فقط',
     protocolSFTPHint: 'الملفات فقط، دون صدفة. للحسابات التي تسمح بـ SFTP فقط.',
+    protocolRDP: 'RDP',
+    protocolRDPHint: 'يفتح سطح المكتب البعيد في هذا الجهاز. لا يفتح Davish صدفة.',
+    domain: 'النطاق',
+    domainHint: 'اختياري. ليس كلمة السر.',
+    passwordWindows: 'على Windows يبقى أيضاً في مدير بيانات الاعتماد، خارج قفل Davish.',
+    passwordLinux:
+      'على Linux احفظ كلمة مرور. لا يستطيع FreeRDP السؤال هنا. تُحفظ الشهادة الأولى، وتُرفض شهادة مختلفة لاحقاً.',
     name: 'اسم العرض',
     namePlaceholder: 'مثل my-vps',
     host: 'المضيف',
@@ -2214,6 +2223,7 @@ const ar = {
     unpinHere: (app: string, server: string) => `إزالة ${app} من شريط التطبيقات على ${server}`,
     unavailable: (os: string) => `عدد الخوادم التي لا يتوفر التطبيق عليها بعد: ${os}`,
     unavailableSFTP: 'SFTP فقط: هذا التطبيق يحتاج صدفة',
+    unavailableRDP: 'سطح المكتب البعيد يفتح خارج Davish',
     hint: '←→↑↓ للتحديد · Enter للفتح · Esc للإغلاق',
     all: 'الكل',
     recent: 'الأخيرة',
@@ -2456,6 +2466,20 @@ const ar = {
     deleteLink: 'سيُحذف الرابط فقط ويبقى الهدف كما هو.',
     typeName: (name: string) => `اكتب «${name}» للتأكيد`,
     deleting: 'جارٍ الحذف…',
+    nSelected: (n: number) => `${n.toLocaleString('ar')} محدد`,
+    selectedCount: (n: number, size: string) => `${n.toLocaleString('ar')} محدد · ${size}`,
+    downloadMany: (n: number) => `تنزيل ${n.toLocaleString('ar')} عناصر`,
+    deleteManyTitle: (n: number) => `هل تريد حذف ${n.toLocaleString('ar')} عناصر؟`,
+    deleteManyAction: (n: number) => `حذف ${n.toLocaleString('ar')} عناصر`,
+    deleteMany: 'ستُحذف هذه العناصر نهائيًا من الخادم دون نقلها إلى سلة المحذوفات.',
+    deleteManyNonEmpty: (n: number) =>
+      `ستُحذف هذه العناصر نهائيًا من الخادم دون نقلها إلى سلة المحذوفات. ${n.toLocaleString('ar')} من المجلدات غير فارغة: يُحذف كل ما فيها أيضًا.`,
+    deleteManyOrder: 'تُحذف واحدًا تلو الآخر بهذا الترتيب؛ وأول فشل يوقف الباقي.',
+    manyLink: 'الرابط فقط',
+    manyNonEmpty: 'مجلد غير فارغ',
+    manyEmptyDir: 'مجلد فارغ',
+    manyStopped: (name: string, done: number, total: number, why: string) =>
+      `توقف عند «${name}» بعد حذف ${done} من ${total}: ${why}`,
     renameTitle: (name: string) => `إعادة تسمية «${name}»`,
     newName: 'الاسم الجديد',
     renameSlash: 'لا يجوز أن يحتوي الاسم على /.',
@@ -4384,6 +4408,10 @@ const ar = {
       'الخادم متصل لكنه لم يشغّل SFTP، الذي يستخدمه Davish لقراءة الملفات وكتابتها. فعّل SFTP في خادم SSH الخاص به (على جهاز QNAP NAS: Control Panel → Network & File Services → Telnet / SSH → Enable SFTP).',
     SFTP_ONLY: 'SFTP فقط: لا يشغّل Davish أوامر على هذا الخادم.',
     SFTP_DIR_NONEMPTY: 'SFTP فقط: لا يمكن حذف مجلد غير فارغ. احذف ما بداخله أولاً.',
+    RDP_UNSUPPORTED: 'هذا الجهاز لا يفتح سطح المكتب البعيد بعد.',
+    RDP_CLIENT_MISSING: 'لم يُعثر على اتصال سطح المكتب البعيد (mstsc) أو FreeRDP ‏(xfreerdp).',
+    RDP_PASSWORD_NEEDED:
+      'على Linux احفظ كلمة مرور لهذا الخادم. وإلا انتظر FreeRDP جواباً لا يستطيع Davish إعطاءه.',
     CONN_AGENT_SIGN_TIMEOUT:
       'لم يوقّع وكيل SSH طلب تسجيل الدخول في الوقت المحدّد. إذا طلب تأكيد استخدام المفتاح، كما في نافذة Confirm SSH key usage في Bitwarden، فوافق ثم أعد الاتصال.',
     CONN_AGENT_SIGN_FAILED:

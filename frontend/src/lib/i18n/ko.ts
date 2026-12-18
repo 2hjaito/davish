@@ -1856,6 +1856,8 @@ const ko = {
       switch: '이 서버로 전환',
       here: '현재 서버',
       sftpOnly: 'SFTP',
+      rdp: 'RDP',
+      openRDP: '열기',
       hint: '측정값은 이 창이 열려 있는 동안에만 수집합니다. 경고는 알림에서 가져옵니다.',
     },
     map: {
@@ -2055,6 +2057,13 @@ const ko = {
     protocolSSHHint: '터미널, 서비스, Docker와 다른 앱.',
     protocolSFTP: 'SFTP만',
     protocolSFTPHint: '파일만, 셸은 열지 않습니다. SFTP만 허용하는 계정용입니다.',
+    protocolRDP: 'RDP',
+    protocolRDPHint: '이 컴퓨터의 원격 데스크톱을 엽니다. Davish는 셸을 열지 않습니다.',
+    domain: '도메인',
+    domainHint: '선택 사항. 비밀번호가 아닙니다.',
+    passwordWindows: 'Windows에서는 자격 증명 관리자에도 남으며, Davish 잠금 밖에 있습니다.',
+    passwordLinux:
+      'Linux에서는 암호를 저장하세요. FreeRDP는 여기서 물을 수 없습니다. 첫 인증서는 기억하고, 나중에 다른 인증서는 거부합니다.',
     name: '표시 이름',
     namePlaceholder: '예: my-vps',
     host: '호스트',
@@ -2210,6 +2219,7 @@ const ko = {
     unpinHere: (app: string, server: string) => `${app} 앱을 ${server}의 Dock에서 제거`,
     unavailable: (os: string) => `${os} 서버에서는 아직 사용할 수 없습니다`,
     unavailableSFTP: 'SFTP만: 이 앱은 셸이 필요합니다',
+    unavailableRDP: '원격 데스크톱은 Davish 밖에서 열립니다',
     hint: '←→↑↓ 선택 · Enter 열기 · Esc 닫기',
     all: '전체',
     recent: '최근',
@@ -2455,6 +2465,20 @@ const ko = {
     deleteLink: '링크만 삭제하며 링크가 가리키는 대상은 남습니다.',
     typeName: (name: string) => `확인하려면 “${name}” 이름을 입력하세요`,
     deleting: '삭제 중…',
+    nSelected: (n: number) => `${n.toLocaleString('ko-KR')}개 선택됨`,
+    selectedCount: (n: number, size: string) => `${n.toLocaleString('ko-KR')}개 선택됨 · ${size}`,
+    downloadMany: (n: number) => `${n.toLocaleString('ko-KR')}개 항목 다운로드`,
+    deleteManyTitle: (n: number) => `${n.toLocaleString('ko-KR')}개 항목을 삭제할까요?`,
+    deleteManyAction: (n: number) => `${n.toLocaleString('ko-KR')}개 항목 삭제`,
+    deleteMany: '이 항목들은 서버에서 영구히 삭제되며 휴지통이 없습니다.',
+    deleteManyNonEmpty: (n: number) =>
+      `이 항목들은 서버에서 영구히 삭제되며 휴지통이 없습니다. 폴더 ${n}개가 비어 있지 않아 안의 내용도 모두 삭제됩니다.`,
+    deleteManyOrder: '이 순서대로 하나씩 삭제하며, 처음 실패하면 나머지는 멈춥니다.',
+    manyLink: '링크만',
+    manyNonEmpty: '내용이 있는 폴더',
+    manyEmptyDir: '빈 폴더',
+    manyStopped: (name: string, done: number, total: number, why: string) =>
+      `${total}개 중 ${done}개를 삭제한 뒤 “${name}”에서 멈춤: ${why}`,
     renameTitle: (name: string) => `“${name}” 이름 변경`,
     newName: '새 이름',
     renameSlash: '이름에는 /를 쓸 수 없습니다.',
@@ -4385,6 +4409,10 @@ const ko = {
       '서버는 연결되었지만 SFTP를 시작하지 않았습니다. Davish는 파일을 읽고 쓸 때 SFTP를 사용합니다. 서버의 SSH 설정에서 SFTP를 켜세요(QNAP NAS: Control Panel → Network & File Services → Telnet / SSH → Enable SFTP).',
     SFTP_ONLY: 'SFTP만: Davish는 이 서버에서 명령을 실행하지 않습니다.',
     SFTP_DIR_NONEMPTY: 'SFTP만: 내용이 있는 폴더는 지울 수 없습니다. 안의 파일부터 지우세요.',
+    RDP_UNSUPPORTED: '이 컴퓨터에서는 원격 데스크톱을 아직 열 수 없습니다.',
+    RDP_CLIENT_MISSING: '원격 데스크톱 연결(mstsc) 또는 FreeRDP(xfreerdp)를 찾지 못했습니다.',
+    RDP_PASSWORD_NEEDED:
+      'Linux에서는 이 서버의 암호를 저장하세요. 그렇지 않으면 FreeRDP가 답을 기다리는데, Davish는 답할 수 없습니다.',
     CONN_AGENT_SIGN_TIMEOUT:
       'SSH 에이전트가 시간 안에 로그인에 서명하지 않았습니다. 키 사용 확인을 요청하는 경우(Bitwarden은 "Confirm SSH key usage"를 표시) 해당 창에서 승인한 뒤 다시 연결하세요.',
     CONN_AGENT_SIGN_FAILED:

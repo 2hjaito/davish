@@ -124,6 +124,7 @@
         <span class="line">
           <span class="name">{s.name}</span>
           {#if s.protocol === 'sftp'}<span class="proto">{t.servers.overview.sftpOnly}</span>{/if}
+          {#if s.protocol === 'rdp'}<span class="proto">{t.servers.overview.rdp}</span>{/if}
           {#if s.tag}<TagChip tag={s.tag} color={s.color} />{/if}
         </span>
         <span class="sub">{s.user}@{s.host}</span>

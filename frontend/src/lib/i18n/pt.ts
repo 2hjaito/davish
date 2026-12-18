@@ -1891,6 +1891,8 @@ const pt = {
       switch: 'Ir para ele',
       here: 'Este servidor',
       sftpOnly: 'SFTP',
+      rdp: 'RDP',
+      openRDP: 'Abrir',
       hint: 'As leituras são coletadas apenas enquanto esta janela está aberta. Os alertas vêm das notificações.',
     },
     map: {
@@ -2099,6 +2101,13 @@ const pt = {
     protocolSSHHint: 'Terminal, serviços, Docker e os outros apps.',
     protocolSFTP: 'Somente SFTP',
     protocolSFTPHint: 'Só Arquivos, sem shell. Para contas que só permitem SFTP.',
+    protocolRDP: 'RDP',
+    protocolRDPHint: 'Abre a Área de trabalho remota deste computador. O Davish não abre um shell.',
+    domain: 'Domínio',
+    domainHint: 'Opcional. Não é a senha.',
+    passwordWindows: 'No Windows também fica no Gestor de Credenciais, fora do bloqueio do Davish.',
+    passwordLinux:
+      'No Linux, guarde uma senha. O FreeRDP não consegue pedi-la aqui. O primeiro certificado fica memorizado; um diferente depois é recusado.',
     name: 'Nome de exibição',
     namePlaceholder: 'ex.: meu-vps',
     host: 'Host',
@@ -2255,6 +2264,7 @@ const pt = {
     unpinHere: (app: string, server: string) => `Remover ${app} do Dock em ${server}`,
     unavailable: (os: string) => `Ainda não disponível em servidores ${os}`,
     unavailableSFTP: 'Somente SFTP: este app precisa de um shell',
+    unavailableRDP: 'A Área de trabalho remota abre fora do Davish',
     hint: '←→↑↓ selecionar · Enter abrir · Esc fechar',
     all: 'Todos',
     recent: 'Recentes',
@@ -2505,6 +2515,23 @@ const pt = {
     deleteLink: 'Só o link é excluído; o que ele aponta continua.',
     typeName: (name: string) => `Digite “${name}” para confirmar`,
     deleting: 'Excluindo…',
+    nSelected: (n: number) =>
+      `${n.toLocaleString('pt-BR')} ${n === 1 ? 'selecionado' : 'selecionados'}`,
+    selectedCount: (n: number, size: string) =>
+      `${n.toLocaleString('pt-BR')} ${n === 1 ? 'selecionado' : 'selecionados'} · ${size}`,
+    downloadMany: (n: number) => `Baixar ${n.toLocaleString('pt-BR')} itens`,
+    deleteManyTitle: (n: number) => `Excluir ${n.toLocaleString('pt-BR')} itens?`,
+    deleteManyAction: (n: number) => `Excluir ${n.toLocaleString('pt-BR')} itens`,
+    deleteMany: 'Estes itens serão excluídos do servidor para sempre; não há lixeira.',
+    deleteManyNonEmpty: (n: number) =>
+      `Estes itens serão excluídos do servidor para sempre; não há lixeira. ${n === 1 ? 'Uma pasta não está vazia' : `${n} pastas não estão vazias`}: tudo o que há nelas também é excluído.`,
+    deleteManyOrder:
+      'São excluídos um por vez, nesta ordem; o primeiro que falhar interrompe o resto.',
+    manyLink: 'só o link',
+    manyNonEmpty: 'pasta com conteúdo',
+    manyEmptyDir: 'pasta vazia',
+    manyStopped: (name: string, done: number, total: number, why: string) =>
+      `Parou em “${name}” depois de excluir ${done} de ${total}: ${why}`,
     renameTitle: (name: string) => `Renomear “${name}”`,
     newName: 'Novo nome',
     renameSlash: 'O nome não pode conter /.',
@@ -4497,6 +4524,11 @@ const pt = {
     SFTP_ONLY: 'Somente SFTP: o Davish não executa comandos neste servidor.',
     SFTP_DIR_NONEMPTY:
       'Somente SFTP: uma pasta que não está vazia não pode ser apagada. Apague primeiro o que está dentro.',
+    RDP_UNSUPPORTED: 'Este computador ainda não abre a Área de trabalho remota.',
+    RDP_CLIENT_MISSING:
+      'A Ligação à Área de Trabalho Remota (mstsc) ou o FreeRDP (xfreerdp) não foi encontrado.',
+    RDP_PASSWORD_NEEDED:
+      'No Linux, guarde uma senha para este servidor. Sem ela, o FreeRDP espera uma resposta que o Davish não pode dar.',
     CONN_AGENT_SIGN_TIMEOUT:
       'O agente SSH não assinou o login a tempo. Se ele pede que você confirme o uso da chave (o Bitwarden mostra "Confirm SSH key usage"), encontre a janela dele, aprove e conecte de novo.',
     CONN_AGENT_SIGN_FAILED:

@@ -1791,6 +1791,8 @@ const zh = {
       switch: '切换过去',
       here: '当前服务器',
       sftpOnly: 'SFTP',
+      rdp: 'RDP',
+      openRDP: '打开',
       hint: '只有这个窗口打开时才会采集数据。告警来自通知。',
     },
     map: {
@@ -1981,6 +1983,13 @@ const zh = {
     protocolSSHHint: '终端、服务、Docker 和其他应用。',
     protocolSFTP: '仅 SFTP',
     protocolSFTPHint: '只有文件，不打开 shell。适合只允许 SFTP 的账户。',
+    protocolRDP: 'RDP',
+    protocolRDPHint: '打开本机的远程桌面。Davish 不打开 shell。',
+    domain: '域',
+    domainHint: '可选。不是密码。',
+    passwordWindows: '在 Windows 上，它也会留在凭据管理器里，不受 Davish 锁定保护。',
+    passwordLinux:
+      '在 Linux 上请保存密码。FreeRDP 无法在这里询问。第一次的证书会被记住，之后换成别的证书则拒绝连接。',
     name: '显示名称',
     namePlaceholder: '例如 my-vps',
     host: '主机',
@@ -2131,6 +2140,7 @@ const zh = {
     unpinHere: (app: string, server: string) => `从 ${server} 的程序坞移除 ${app}`,
     unavailable: (os: string) => `${os} 服务器暂不支持`,
     unavailableSFTP: '仅 SFTP：此应用需要 shell',
+    unavailableRDP: '远程桌面在 Davish 之外打开',
     hint: '←→↑↓ 选择 · 回车 打开 · Esc 关闭',
     all: '全部',
     recent: '最近使用',
@@ -2368,6 +2378,20 @@ const zh = {
     deleteLink: '只删除链接本身，它指向的内容保留。',
     typeName: (name: string) => `输入“${name}”以确认`,
     deleting: '正在删除…',
+    nSelected: (n: number) => `已选 ${n.toLocaleString('zh-CN')} 项`,
+    selectedCount: (n: number, size: string) => `已选 ${n.toLocaleString('zh-CN')} 项 · ${size}`,
+    downloadMany: (n: number) => `下载 ${n.toLocaleString('zh-CN')} 项`,
+    deleteManyTitle: (n: number) => `删除 ${n.toLocaleString('zh-CN')} 项？`,
+    deleteManyAction: (n: number) => `删除 ${n.toLocaleString('zh-CN')} 项`,
+    deleteMany: '这些项目将从服务器上永久删除，没有回收站。',
+    deleteManyNonEmpty: (n: number) =>
+      `这些项目将从服务器上永久删除，没有回收站。其中 ${n} 个文件夹不是空的：里面的所有内容也会被删除。`,
+    deleteManyOrder: '按此顺序逐个删除；第一个失败时，其余的不再删除。',
+    manyLink: '仅链接',
+    manyNonEmpty: '非空文件夹',
+    manyEmptyDir: '空文件夹',
+    manyStopped: (name: string, done: number, total: number, why: string) =>
+      `已删除 ${done}/${total}，在“${name}”处停止：${why}`,
     renameTitle: (name: string) => `重命名“${name}”`,
     newName: '新名称',
     renameSlash: '名称中不能包含 /。',
@@ -4233,6 +4257,10 @@ const zh = {
       '服务器已连接，但没有启动 SFTP，而 Davish 需要它来读写文件。请在服务器的 SSH 设置中开启 SFTP（QNAP NAS：Control Panel → Network & File Services → Telnet / SSH → Enable SFTP）。',
     SFTP_ONLY: '仅 SFTP：Davish 不会在这台服务器上运行命令。',
     SFTP_DIR_NONEMPTY: '仅 SFTP：不能删除非空文件夹。请先删除里面的文件。',
+    RDP_UNSUPPORTED: '这台电脑暂不支持远程桌面。',
+    RDP_CLIENT_MISSING: '未找到远程桌面连接（mstsc）或 FreeRDP（xfreerdp）。',
+    RDP_PASSWORD_NEEDED:
+      '在 Linux 上请为这台服务器保存密码。否则 FreeRDP 会一直等待，而 Davish 无法回答。',
     CONN_AGENT_SIGN_TIMEOUT:
       'SSH 代理未能及时为登录签名。如果它请你确认使用密钥（Bitwarden 会显示“Confirm SSH key usage”），请找到它的窗口，批准后再重新连接。',
     CONN_AGENT_SIGN_FAILED:
