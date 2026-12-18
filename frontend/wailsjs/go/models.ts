@@ -231,6 +231,7 @@ export namespace app {
 	    updatedAt?: string;
 	    version?: number;
 	    protocol?: string;
+	    domain?: string;
 	    password: string;
 	    passphrase: string;
 	    credentialID?: string;
@@ -259,6 +260,7 @@ export namespace app {
 	        this.updatedAt = source["updatedAt"];
 	        this.version = source["version"];
 	        this.protocol = source["protocol"];
+	        this.domain = source["domain"];
 	        this.password = source["password"];
 	        this.passphrase = source["passphrase"];
 	        this.credentialID = source["credentialID"];
@@ -283,6 +285,7 @@ export namespace app {
 	    updatedAt?: string;
 	    version?: number;
 	    protocol?: string;
+	    domain?: string;
 	    hasPassword: boolean;
 	    hasPassphrase: boolean;
 	    state: string;
@@ -311,6 +314,7 @@ export namespace app {
 	        this.updatedAt = source["updatedAt"];
 	        this.version = source["version"];
 	        this.protocol = source["protocol"];
+	        this.domain = source["domain"];
 	        this.hasPassword = source["hasPassword"];
 	        this.hasPassphrase = source["hasPassphrase"];
 	        this.state = source["state"];

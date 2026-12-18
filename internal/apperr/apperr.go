@@ -35,6 +35,15 @@ const (
 	// still has something in it. Walking the names could follow a link
 	// swapped in during the delete.
 	SFTPDirNotEmpty Code = "SFTP_DIR_NONEMPTY"
+	// RDPUnsupported: this computer has no supported way to open the system
+	// Remote Desktop client (macOS, for now).
+	RDPUnsupported Code = "RDP_UNSUPPORTED"
+	// RDPClientMissing: Linux has no FreeRDP (xfreerdp) on PATH.
+	RDPClientMissing Code = "RDP_CLIENT_MISSING"
+	// RDPPasswordNeeded: Linux FreeRDP asks for a missing password on stdin.
+	// Davish has no terminal to answer, so the launch is refused instead of
+	// waiting. Windows Remote Desktop Connection asks in its own window.
+	RDPPasswordNeeded Code = "RDP_PASSWORD_NEEDED"
 	// ConnAgentSignTimeout: the SSH agent did not sign the login in time, for
 	// instance because it waits for the person to confirm the key (#168).
 	ConnAgentSignTimeout Code = "CONN_AGENT_SIGN_TIMEOUT"

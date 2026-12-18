@@ -12,7 +12,13 @@ export function takeUnchecked(
 ): string[] {
   if (locked) return []
   const due = list
-    .filter((s) => s.state === 'connected' && s.protocol !== 'sftp' && !checked.has(s.id))
+    .filter(
+      (s) =>
+        s.state === 'connected' &&
+        s.protocol !== 'sftp' &&
+        s.protocol !== 'rdp' &&
+        !checked.has(s.id),
+    )
     .map((s) => s.id)
   for (const id of due) checked.add(id)
   return due

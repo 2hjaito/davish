@@ -54,7 +54,7 @@ export function candidates(
     if (bare && !ctx.inFocusedWindow && cmd.group !== 'global') continue
     if (ctx.inTextField && cmd.whileTyping === false) continue
     // Inside a terminal, the rest goes to the shell; ⌘ never does.
-    if (ctx.inTerminal && !c.cmd && cmd.group !== 'terminal') continue
+    if (ctx.inTerminal && !c.cmd && cmd.group !== 'terminal' && !cmd.overTerminal) continue
     // Copy and paste act on the terminal view; elsewhere the key is the field's.
     if (cmd.scope === 'terminal' && !ctx.inTerminal) continue
     if ((ctx.app !== null && cmd.group === ctx.app) || cmd.scope === 'terminal') mine.push(cmd)
