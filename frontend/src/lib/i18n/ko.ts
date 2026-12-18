@@ -2378,6 +2378,14 @@ const ko = {
       '\x1b[33m모의 세션:\x1b[0m 실제 SSH 연결이 아닙니다. \x1b[1mhelp\x1b[0m 명령으로 사용 가능한 명령을 확인하세요.',
   },
   files: {
+    tabs: {
+      open: '새 탭에서 열기',
+      label: '탭',
+      new: '새 탭',
+      close: '탭 닫기',
+      next: '다음 탭',
+      previous: '이전 탭',
+    },
     recent: '최근',
     recentClear: '이 서버에서 최근 연 폴더 목록 지우기',
     recentClearShort: '지우기',

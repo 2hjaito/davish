@@ -2294,6 +2294,14 @@ const zh = {
       '\x1b[33m模拟会话：\x1b[0m没有真实的 SSH 连接。输入 \x1b[1mhelp\x1b[0m 查看可用命令。',
   },
   files: {
+    tabs: {
+      open: '在新标签页中打开',
+      label: '标签页',
+      new: '新建标签页',
+      close: '关闭标签页',
+      next: '下一个标签页',
+      previous: '上一个标签页',
+    },
     recent: '最近',
     recentClear: '清除此服务器最近打开的文件夹',
     recentClearShort: '清除',

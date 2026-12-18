@@ -35,6 +35,7 @@ export function petalsFor(e: Pick<Entry, 'dir'>): ActionId[] {
 export type MenuId =
   | ActionId
   | 'open'
+  | 'openTab'
   | 'sudoOpen'
   | 'database'
   | 'download'
@@ -51,6 +52,7 @@ export function menuFor(
   return [
     'open',
     'sudoOpen',
+    ...(e?.dir ? (['openTab'] as const) : []),
     ...(e && !e.dir && looksLikeSQLite(e.name) ? (['database'] as const) : []),
     'terminal',
     null,
@@ -73,7 +75,14 @@ export function menuFor(
  * another server is not pinned: the desktop belongs to the server in use.
  */
 export function folderMenu(sameServer: boolean): (MenuId | null)[] {
-  return ['open', 'terminal', null, ...(sameServer ? (['desktop'] as const) : []), 'copyPath']
+  return [
+    'open',
+    ...(sameServer ? (['openTab'] as const) : []),
+    'terminal',
+    null,
+    ...(sameServer ? (['desktop'] as const) : []),
+    'copyPath',
+  ]
 }
 
 /** The menu of empty space, which acts on the folder on screen. */
