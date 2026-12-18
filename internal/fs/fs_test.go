@@ -3,6 +3,7 @@ package fs
 import (
 	"errors"
 	"os"
+	"strings"
 	"testing"
 	"time"
 
@@ -142,6 +143,34 @@ func TestCompressCommand(t *testing.T) {
 	}
 	if _, err := compressCommand("rar", "x.rar", "x"); err == nil {
 		t.Error("unknown format accepted")
+	}
+}
+
+func TestCompressCommandMany(t *testing.T) {
+	c, err := compressCommand(FormatTarGz, "Archive.tar.gz", "a b", "-rf", "c")
+	if want := "tar -czf Archive.tar.gz -- 'a b' -rf c"; err != nil || c.String() != want {
+		t.Errorf("got %q, %v; want %q", c.String(), err, want)
+	}
+	if _, err := compressCommand(FormatZip, "x.zip"); err == nil {
+		t.Error("an archive of nothing accepted")
+	}
+}
+
+func TestSameFolder(t *testing.T) {
+	dir, names, err := sameFolder([]string{"/srv/a", "/srv/b c"})
+	if err != nil || dir != "/srv" || strings.Join(names, "|") != "a|b c" {
+		t.Errorf("got %q %q %v", dir, names, err)
+	}
+	for _, bad := range [][]string{
+		nil,
+		{"/srv/a", "/etc/b"},
+		{"/srv/a", "/srv/a"},
+		{"/"},
+		{"srv/a"},
+	} {
+		if _, _, err := sameFolder(bad); err == nil {
+			t.Errorf("%q accepted", bad)
+		}
 	}
 }
 

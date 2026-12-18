@@ -80,7 +80,11 @@ export function describe(
           p.value < 0
             ? t.notifications.certExpired(serverName)
             : t.notifications.certExpiring(serverName),
-        body: t.notifications.certBody(target, p.value),
+        // A Let's Encrypt certificate this close to expiry should have
+        // renewed already: say where to look.
+        body: target.startsWith('/etc/letsencrypt/')
+          ? `${t.notifications.certBody(target, p.value)} ${t.notifications.certRenewHint}`
+          : t.notifications.certBody(target, p.value),
       }
     case 'security-updates':
       return {

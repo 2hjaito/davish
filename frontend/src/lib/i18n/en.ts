@@ -594,6 +594,7 @@ const en = {
     moved: (port: number) => `Port ${port} on this computer is busy, so another one is used.`,
     conns: (n: number) => (n === 1 ? '1 connection' : `${n} connections`),
     openBrowser: 'Open in browser',
+    publish: 'Put on a domain with HTTPS…',
     openInDavish: 'Open in Davish',
     copy: 'Copy address',
     copied: 'Copied',
@@ -1078,6 +1079,9 @@ const en = {
     snapLeft: 'Tile left',
     snapRight: 'Tile right',
     bringAll: 'Bring all to front',
+    nextWindow: 'Next window',
+    previousWindow: 'Previous window',
+    openWindows: 'Open windows',
     closeAll: 'Close all windows of this server',
     noWindows: 'No open windows',
     tour: 'Quick tour',
@@ -2186,6 +2190,8 @@ const en = {
     showLogs: 'Show logs',
     certExpiring: (server: string) => `A TLS certificate on ${server} expires soon`,
     certExpired: (server: string) => `A TLS certificate on ${server} has expired`,
+    certRenewHint:
+      'Let’s Encrypt certificates renew 30 days before they expire, so automatic renewal may not be working. Check HTTPS auto-renewal in Nginx.',
     certBody: (path: string, days: number) =>
       days >= 0
         ? `${path} has ${days} ${days === 1 ? 'day' : 'days'} left.`
@@ -2465,7 +2471,68 @@ const en = {
       'This folder is not empty. All its files and subfolders will be deleted from the server for good; there is no trash.',
     deleteLink: 'Only the link is deleted; what it points to stays.',
     typeName: (name: string) => `Type “${name}” to confirm`,
+    compressManyTitle: (n: number) => `Compress ${n.toLocaleString('en')} items`,
+    compressManyHint:
+      'They go into one archive named Archive, next to them; nothing is overwritten.',
+    compressManyAction: (n: number) => `Compress ${n.toLocaleString('en')} items…`,
+    copyToManyTitle: (n: number) => `Copy ${n.toLocaleString('en')} items to another server`,
+    copyToManyAction: (n: number) => `Copy ${n.toLocaleString('en')} items to another server…`,
+    dragManyHint: 'Drop on another server’s folder in the sidebar to copy',
+    perm: {
+      menu: 'Permissions…',
+      title: (name: string) => `Permissions of “${name}”`,
+      manyTitle: (n: number) => `Permissions of ${n.toLocaleString('en')} items`,
+      mode: 'Mode',
+      owner: 'Owner',
+      group: 'Group',
+      others: 'Others',
+      read: 'Read',
+      write: 'Write',
+      run: 'Run',
+      keep: (name: string) => `Unchanged (${name})`,
+      linksLeft: (n: number) =>
+        `${n.toLocaleString('en')} ${n === 1 ? 'link is' : 'links are'} left out: a link’s permissions are those of what it points to.`,
+      noAccounts:
+        'The server’s users and groups could not be read, so owner and group stay as they are.',
+      notInside: 'Only these items change; what is inside a folder keeps its own permissions.',
+      ssh: 'This is in a .ssh folder. SSH refuses keys that others can read or write, so a wrong mode here can lock you out of this server.',
+      nothing: 'Nothing to change yet.',
+      apply: 'Apply',
+      applying: 'Applying…',
+    },
+    move: {
+      menu: 'Move to…',
+      title: (name: string) => `Move “${name}”`,
+      manyTitle: (n: number) => `Move ${n.toLocaleString('en')} items`,
+      dest: 'Into folder',
+      parent: 'Parent folder',
+      real: (path: string) => `That folder is ${path}.`,
+      conflicts: (n: number) =>
+        `${n === 1 ? 'A name is' : `${n.toLocaleString('en')} names are`} already in that folder. Nothing moves until it is renamed or removed there.`,
+      taken: 'already there',
+      hint: 'Nothing is replaced: a name already in the folder stops the move.',
+      action: 'Move',
+      moving: 'Moving…',
+      stopped: (why: string) => `Stopped: ${why} What moved before this stays in the new folder.`,
+      done: (n: number) => `Moved ${n === 1 ? '1 item' : `${n.toLocaleString('en')} items`}`,
+      dropHere: (name: string) => `Drop to move into “${name}”`,
+    },
     deleting: 'Deleting…',
+    nSelected: (n: number) => `${n.toLocaleString('en')} selected`,
+    selectedCount: (n: number, size: string) => `${n.toLocaleString('en')} selected · ${size}`,
+    downloadMany: (n: number) => `Download ${n.toLocaleString('en')} items`,
+    deleteManyTitle: (n: number) => `Delete ${n.toLocaleString('en')} items?`,
+    deleteManyAction: (n: number) => `Delete ${n.toLocaleString('en')} items`,
+    deleteMany: 'These items will be deleted from the server for good; there is no trash.',
+    deleteManyNonEmpty: (n: number) =>
+      `These items will be deleted from the server for good; there is no trash. ${n === 1 ? 'One folder is' : `${n} folders are`} not empty: everything in ${n === 1 ? 'it' : 'them'} goes too.`,
+    deleteManyOrder:
+      'They are deleted one at a time, in this order; the first that fails stops the rest.',
+    manyLink: 'link only',
+    manyNonEmpty: 'folder with content',
+    manyEmptyDir: 'empty folder',
+    manyStopped: (name: string, done: number, total: number, why: string) =>
+      `Stopped at “${name}” after deleting ${done} of ${total}: ${why}`,
     renameTitle: (name: string) => `Rename “${name}”`,
     newName: 'New name',
     renameSlash: 'The name cannot contain /.',
@@ -3623,6 +3690,7 @@ const en = {
     } as Record<string, string>,
     cpu: 'CPU',
     memory: 'Memory',
+    publish: (port: number) => `Put :${port} on a domain with HTTPS…`,
     ports: 'Ports',
     mounts: 'Mounts',
     error: 'Docker error',
@@ -4290,6 +4358,31 @@ const en = {
       testFailed: 'nginx -t failed, so the old file was put back. nginx said:',
       done: (n: string) => `Changed ${n} and reloaded nginx.`,
     },
+    renew: {
+      title: 'HTTPS auto-renewal',
+      on: 'On',
+      off: 'Off',
+      unknown: 'Can’t tell',
+      timer: (unit: string) =>
+        `Let’s Encrypt certificates renew on their own: the ${unit} timer runs certbot renew twice a day, and certbot renews what is due.`,
+      next: (when: string) => `Next run: ${when}`,
+      cron: (file: string) =>
+        `Let’s Encrypt certificates renew on their own: ${file} runs certbot renew.`,
+      offBody:
+        'Nothing renews the Let’s Encrypt certificates here: they expire after 90 days unless certbot renew runs.',
+      rootCrontab:
+        'Davish reads this without root, so a line in root’s own crontab cannot be seen. Test renewal to be sure.',
+      unknownBody:
+        'This server has neither systemd nor /etc/cron.d, so Davish cannot tell or set up renewal. Add certbot renew to the cron the server uses.',
+      enableTimer: 'Turns on the timer certbot installed, in Terminal:',
+      enableCron:
+        'Writes a cron file that runs certbot renew twice a day, in Terminal. A file already there is never replaced:',
+      dryRunHint:
+        'Test renewal asks Let’s Encrypt’s staging server, in Terminal; no certificate changes.',
+      dryRun: 'Test renewal',
+      enable: 'Turn on auto-renewal',
+      close: 'Close',
+    },
     ssl: {
       open: 'Turn on HTTPS…',
       title: 'Turn on HTTPS',
@@ -4318,6 +4411,7 @@ const en = {
       },
       upstream: 'Proxy to',
       upstreamHint: 'host:port or a URL, e.g. 127.0.0.1:3000',
+      https: 'Turn on HTTPS once the site is up (Let’s Encrypt)',
       websocket: 'Pass WebSocket connections',
       root: 'Folder',
       rootHint: 'Created if it does not exist.',

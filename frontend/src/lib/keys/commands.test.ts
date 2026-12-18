@@ -33,6 +33,8 @@ const TODAY: Record<string, { mac: string[]; other: string[] }> = {
   'go.git': mod('shift+g'),
   'global.settings': mod(','),
   'global.minimize': mod('m'),
+  'global.nextWindow': { mac: ['ctrl+tab'], other: ['ctrl+tab'] },
+  'global.previousWindow': { mac: ['ctrl+shift+tab'], other: ['ctrl+shift+tab'] },
   'global.shortcuts': mod('/'),
   'servers.select1': mod('1'),
   'servers.select2': mod('2'),

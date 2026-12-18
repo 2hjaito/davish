@@ -614,6 +614,7 @@ const pt = {
     moved: (port: number) => `A porta ${port} deste computador está ocupada, então outra é usada.`,
     conns: (n: number) => (n === 1 ? '1 conexão' : `${n} conexões`),
     openBrowser: 'Abrir no navegador',
+    publish: 'Publicar num domínio com HTTPS…',
     openInDavish: 'Abrir no Davish',
     copy: 'Copiar endereço',
     copied: 'Copiado',
@@ -1104,6 +1105,9 @@ const pt = {
     snapLeft: 'Ajustar à esquerda',
     snapRight: 'Ajustar à direita',
     bringAll: 'Trazer tudo para a frente',
+    nextWindow: 'Próxima janela',
+    previousWindow: 'Janela anterior',
+    openWindows: 'Janelas abertas',
     closeAll: 'Fechar todas as janelas deste servidor',
     noWindows: 'Nenhuma janela aberta',
     tour: 'Tour rápido',
@@ -2233,6 +2237,8 @@ const pt = {
     showLogs: 'Mostrar logs',
     certExpiring: (server: string) => `Um certificado TLS em ${server} expira em breve`,
     certExpired: (server: string) => `Um certificado TLS em ${server} expirou`,
+    certRenewHint:
+      'Os certificados Let’s Encrypt são renovados 30 dias antes de expirar, então a renovação automática pode não estar funcionando. Confira no Nginx.',
     certBody: (path: string, days: number) =>
       days >= 0
         ? `${path} expira em ${days} ${days === 1 ? 'dia' : 'dias'}.`
@@ -2515,7 +2521,73 @@ const pt = {
       'Esta pasta não está vazia. Todos os arquivos e subpastas dela serão excluídos do servidor de vez; não há lixeira.',
     deleteLink: 'Só o link é excluído; o que ele aponta continua.',
     typeName: (name: string) => `Digite “${name}” para confirmar`,
+    compressManyTitle: (n: number) => `Compactar ${n.toLocaleString('pt-BR')} itens`,
+    compressManyHint:
+      'Eles vão para um único arquivo chamado Archive, ao lado deles; nada é sobrescrito.',
+    compressManyAction: (n: number) => `Compactar ${n.toLocaleString('pt-BR')} itens…`,
+    copyToManyTitle: (n: number) => `Copiar ${n.toLocaleString('pt-BR')} itens para outro servidor`,
+    copyToManyAction: (n: number) =>
+      `Copiar ${n.toLocaleString('pt-BR')} itens para outro servidor…`,
+    dragManyHint: 'Solte numa pasta de outro servidor na barra lateral para copiar',
+    perm: {
+      menu: 'Permissões…',
+      title: (name: string) => `Permissões de “${name}”`,
+      manyTitle: (n: number) => `Permissões de ${n.toLocaleString('pt-BR')} itens`,
+      mode: 'Modo',
+      owner: 'Dono',
+      group: 'Grupo',
+      others: 'Outros',
+      read: 'Ler',
+      write: 'Gravar',
+      run: 'Executar',
+      keep: (name: string) => `Sem mudança (${name})`,
+      linksLeft: (n: number) =>
+        `${n === 1 ? 'Um link fica' : `${n.toLocaleString('pt-BR')} links ficam`} de fora: as permissões de um link são as do que ele aponta.`,
+      noAccounts:
+        'Não foi possível ler os usuários e grupos do servidor, então dono e grupo continuam como estão.',
+      notInside:
+        'Só estes itens mudam; o que está dentro de uma pasta mantém as próprias permissões.',
+      ssh: 'Isto está numa pasta .ssh. O SSH recusa chaves que outros podem ler ou gravar, então um modo errado aqui pode deixar você sem acesso a este servidor.',
+      nothing: 'Nada para mudar ainda.',
+      apply: 'Aplicar',
+      applying: 'Aplicando…',
+    },
+    move: {
+      menu: 'Mover para…',
+      title: (name: string) => `Mover “${name}”`,
+      manyTitle: (n: number) => `Mover ${n.toLocaleString('pt-BR')} itens`,
+      dest: 'Para a pasta',
+      parent: 'Pasta acima',
+      real: (path: string) => `Essa pasta é ${path}.`,
+      conflicts: (n: number) =>
+        `${n === 1 ? 'Um nome já está' : `${n.toLocaleString('pt-BR')} nomes já estão`} nessa pasta. Nada é movido até ele ser renomeado ou removido lá.`,
+      taken: 'já está lá',
+      hint: 'Nada é substituído: um nome que já está na pasta interrompe a movimentação.',
+      action: 'Mover',
+      moving: 'Movendo…',
+      stopped: (why: string) => `Parou: ${why} O que foi movido antes fica na nova pasta.`,
+      done: (n: number) =>
+        `${n === 1 ? '1 item movido' : `${n.toLocaleString('pt-BR')} itens movidos`}`,
+      dropHere: (name: string) => `Solte para mover para “${name}”`,
+    },
     deleting: 'Excluindo…',
+    nSelected: (n: number) =>
+      `${n.toLocaleString('pt-BR')} ${n === 1 ? 'selecionado' : 'selecionados'}`,
+    selectedCount: (n: number, size: string) =>
+      `${n.toLocaleString('pt-BR')} ${n === 1 ? 'selecionado' : 'selecionados'} · ${size}`,
+    downloadMany: (n: number) => `Baixar ${n.toLocaleString('pt-BR')} itens`,
+    deleteManyTitle: (n: number) => `Excluir ${n.toLocaleString('pt-BR')} itens?`,
+    deleteManyAction: (n: number) => `Excluir ${n.toLocaleString('pt-BR')} itens`,
+    deleteMany: 'Estes itens serão excluídos do servidor para sempre; não há lixeira.',
+    deleteManyNonEmpty: (n: number) =>
+      `Estes itens serão excluídos do servidor para sempre; não há lixeira. ${n === 1 ? 'Uma pasta não está vazia' : `${n} pastas não estão vazias`}: tudo o que há nelas também é excluído.`,
+    deleteManyOrder:
+      'São excluídos um por vez, nesta ordem; o primeiro que falhar interrompe o resto.',
+    manyLink: 'só o link',
+    manyNonEmpty: 'pasta com conteúdo',
+    manyEmptyDir: 'pasta vazia',
+    manyStopped: (name: string, done: number, total: number, why: string) =>
+      `Parou em “${name}” depois de excluir ${done} de ${total}: ${why}`,
     renameTitle: (name: string) => `Renomear “${name}”`,
     newName: 'Novo nome',
     renameSlash: 'O nome não pode conter /.',
@@ -3692,6 +3764,7 @@ const pt = {
     } as Record<string, string>,
     cpu: 'CPU',
     memory: 'Memória',
+    publish: (port: number) => `Publicar :${port} num domínio com HTTPS…`,
     ports: 'Portas',
     mounts: 'Montagens',
     error: 'Erro do Docker',
@@ -4381,6 +4454,31 @@ const pt = {
       testFailed: 'O nginx -t falhou, então o arquivo antigo foi restaurado. O nginx disse:',
       done: (n: string) => `${n} alterado e nginx recarregado.`,
     },
+    renew: {
+      title: 'Renovação automática do HTTPS',
+      on: 'Ativada',
+      off: 'Desativada',
+      unknown: 'Não dá para saber',
+      timer: (unit: string) =>
+        `Os certificados Let’s Encrypt se renovam sozinhos: o timer ${unit} roda certbot renew duas vezes por dia, e o certbot renova o que estiver vencendo.`,
+      next: (when: string) => `Próxima execução: ${when}`,
+      cron: (file: string) =>
+        `Os certificados Let’s Encrypt se renovam sozinhos: ${file} roda certbot renew.`,
+      offBody:
+        'Nada renova os certificados Let’s Encrypt aqui: eles expiram em 90 dias se o certbot renew não rodar.',
+      rootCrontab:
+        'O Davish lê isto sem root, então uma linha no crontab do próprio root não aparece. Teste a renovação para ter certeza.',
+      unknownBody:
+        'Este servidor não tem systemd nem /etc/cron.d, então o Davish não consegue saber nem configurar a renovação. Adicione certbot renew ao cron que o servidor usa.',
+      enableTimer: 'Ativa o timer que o certbot instalou, no Terminal:',
+      enableCron:
+        'Grava um arquivo de cron que roda certbot renew duas vezes por dia, no Terminal. Um arquivo que já existe nunca é substituído:',
+      dryRunHint:
+        'Testar a renovação consulta o servidor de testes do Let’s Encrypt, no Terminal; nenhum certificado muda.',
+      dryRun: 'Testar renovação',
+      enable: 'Ativar renovação automática',
+      close: 'Fechar',
+    },
     ssl: {
       open: 'Ativar HTTPS…',
       title: 'Ativar HTTPS',
@@ -4409,6 +4507,7 @@ const pt = {
       },
       upstream: 'Encaminhar para',
       upstreamHint: 'host:porta ou uma URL, ex.: 127.0.0.1:3000',
+      https: 'Ativar HTTPS quando o site estiver no ar (Let’s Encrypt)',
       websocket: 'Repassar conexões WebSocket',
       root: 'Pasta',
       rootHint: 'Criada se não existir.',

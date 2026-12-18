@@ -617,6 +617,7 @@ const de = {
       `Port ${port} auf diesem Computer ist belegt, daher wird ein anderer verwendet.`,
     conns: (n: number) => (n === 1 ? '1 Verbindung' : `${n} Verbindungen`),
     openBrowser: 'Im Browser öffnen',
+    publish: 'Unter einer Domain mit HTTPS veröffentlichen…',
     openInDavish: 'In Davish öffnen',
     copy: 'Adresse kopieren',
     copied: 'Kopiert',
@@ -1118,6 +1119,9 @@ const de = {
     snapLeft: 'Links anordnen',
     snapRight: 'Rechts anordnen',
     bringAll: 'Alle nach vorne bringen',
+    nextWindow: 'Nächstes Fenster',
+    previousWindow: 'Vorheriges Fenster',
+    openWindows: 'Offene Fenster',
     closeAll: 'Alle Fenster dieses Servers schließen',
     noWindows: 'Keine offenen Fenster',
     tour: 'Kurzer Rundgang',
@@ -2254,6 +2258,8 @@ const de = {
     showLogs: 'Logs anzeigen',
     certExpiring: (server: string) => `Ein TLS-Zertifikat auf ${server} läuft bald ab`,
     certExpired: (server: string) => `Ein TLS-Zertifikat auf ${server} ist abgelaufen`,
+    certRenewHint:
+      'Let’s-Encrypt-Zertifikate werden 30 Tage vor Ablauf verlängert, die automatische Verlängerung läuft also vielleicht nicht. Prüfe sie in Nginx.',
     certBody: (path: string, days: number) =>
       days >= 0
         ? `${path} ist noch ${days} ${days === 1 ? 'Tag' : 'Tage'} gültig.`
@@ -2542,7 +2548,72 @@ const de = {
       'Dieser Ordner ist nicht leer. Alle Dateien und Unterordner darin werden endgültig vom Server gelöscht, es gibt keinen Papierkorb.',
     deleteLink: 'Nur der Link wird gelöscht, sein Ziel bleibt erhalten.',
     typeName: (name: string) => `Gib „${name}“ ein, um zu bestätigen`,
+    compressManyTitle: (n: number) => `${n.toLocaleString('de-DE')} Elemente komprimieren`,
+    compressManyHint: 'Sie kommen in ein Archiv namens Archive daneben; nichts wird überschrieben.',
+    compressManyAction: (n: number) => `${n.toLocaleString('de-DE')} Elemente komprimieren…`,
+    copyToManyTitle: (n: number) =>
+      `${n.toLocaleString('de-DE')} Elemente auf einen anderen Server kopieren`,
+    copyToManyAction: (n: number) =>
+      `${n.toLocaleString('de-DE')} Elemente auf einen anderen Server kopieren…`,
+    dragManyHint: 'Zum Kopieren auf einem Ordner eines anderen Servers in der Seitenleiste ablegen',
+    perm: {
+      menu: 'Rechte…',
+      title: (name: string) => `Rechte von „${name}“`,
+      manyTitle: (n: number) => `Rechte von ${n.toLocaleString('de-DE')} Elementen`,
+      mode: 'Modus',
+      owner: 'Besitzer',
+      group: 'Gruppe',
+      others: 'Andere',
+      read: 'Lesen',
+      write: 'Schreiben',
+      run: 'Ausführen',
+      keep: (name: string) => `Unverändert (${name})`,
+      linksLeft: (n: number) =>
+        `${n === 1 ? 'Ein Link wird' : `${n.toLocaleString('de-DE')} Links werden`} ausgelassen: Die Rechte eines Links sind die seines Ziels.`,
+      noAccounts:
+        'Die Benutzer und Gruppen des Servers konnten nicht gelesen werden, daher bleiben Besitzer und Gruppe unverändert.',
+      notInside:
+        'Nur diese Elemente ändern sich; der Inhalt eines Ordners behält seine eigenen Rechte.',
+      ssh: 'Dies liegt in einem .ssh-Ordner. SSH lehnt Schlüssel ab, die andere lesen oder schreiben können; ein falscher Modus hier kann dich von diesem Server aussperren.',
+      nothing: 'Noch nichts zu ändern.',
+      apply: 'Anwenden',
+      applying: 'Wird angewendet…',
+    },
+    move: {
+      menu: 'Verschieben nach…',
+      title: (name: string) => `„${name}“ verschieben`,
+      manyTitle: (n: number) => `${n.toLocaleString('de-DE')} Elemente verschieben`,
+      dest: 'In den Ordner',
+      parent: 'Übergeordneter Ordner',
+      real: (path: string) => `Dieser Ordner ist ${path}.`,
+      conflicts: (n: number) =>
+        `${n === 1 ? 'Ein Name ist' : `${n.toLocaleString('de-DE')} Namen sind`} schon in diesem Ordner. Nichts wird verschoben, bis er dort umbenannt oder entfernt ist.`,
+      taken: 'schon vorhanden',
+      hint: 'Nichts wird ersetzt: Ein Name, der im Ordner schon existiert, hält das Verschieben an.',
+      action: 'Verschieben',
+      moving: 'Wird verschoben…',
+      stopped: (why: string) =>
+        `Angehalten: ${why} Was vorher verschoben wurde, bleibt im neuen Ordner.`,
+      done: (n: number) =>
+        `${n === 1 ? '1 Element' : `${n.toLocaleString('de-DE')} Elemente`} verschoben`,
+      dropHere: (name: string) => `Ablegen, um nach „${name}“ zu verschieben`,
+    },
     deleting: 'Wird gelöscht…',
+    nSelected: (n: number) => `${n.toLocaleString('de-DE')} ausgewählt`,
+    selectedCount: (n: number, size: string) => `${n.toLocaleString('de-DE')} ausgewählt · ${size}`,
+    downloadMany: (n: number) => `${n.toLocaleString('de-DE')} Elemente herunterladen`,
+    deleteManyTitle: (n: number) => `${n.toLocaleString('de-DE')} Elemente löschen?`,
+    deleteManyAction: (n: number) => `${n.toLocaleString('de-DE')} Elemente löschen`,
+    deleteMany: 'Diese Elemente werden endgültig vom Server gelöscht; es gibt keinen Papierkorb.',
+    deleteManyNonEmpty: (n: number) =>
+      `Diese Elemente werden endgültig vom Server gelöscht; es gibt keinen Papierkorb. ${n === 1 ? 'Ein Ordner ist' : `${n} Ordner sind`} nicht leer: der gesamte Inhalt wird mitgelöscht.`,
+    deleteManyOrder:
+      'Sie werden einzeln in dieser Reihenfolge gelöscht; der erste Fehler hält den Rest an.',
+    manyLink: 'nur der Link',
+    manyNonEmpty: 'Ordner mit Inhalt',
+    manyEmptyDir: 'leerer Ordner',
+    manyStopped: (name: string, done: number, total: number, why: string) =>
+      `Bei „${name}“ angehalten, ${done} von ${total} gelöscht: ${why}`,
     renameTitle: (name: string) => `„${name}“ umbenennen`,
     newName: 'Neuer Name',
     renameSlash: 'Der Name darf kein / enthalten.',
@@ -3733,6 +3804,7 @@ const de = {
     } as Record<string, string>,
     cpu: 'CPU',
     memory: 'Arbeitsspeicher',
+    publish: (port: number) => `:${port} unter einer Domain mit HTTPS veröffentlichen…`,
     ports: 'Ports',
     mounts: 'Mounts',
     error: 'Docker-Fehler',
@@ -4431,6 +4503,31 @@ const de = {
         'nginx -t ist fehlgeschlagen, daher wurde die alte Datei wiederhergestellt. Ausgabe von nginx:',
       done: (n: string) => `${n} geändert und nginx neu geladen.`,
     },
+    renew: {
+      title: 'HTTPS automatisch verlängern',
+      on: 'Ein',
+      off: 'Aus',
+      unknown: 'Unklar',
+      timer: (unit: string) =>
+        `Let’s-Encrypt-Zertifikate werden automatisch verlängert: Der Timer ${unit} führt zweimal täglich certbot renew aus, und certbot verlängert, was fällig ist.`,
+      next: (when: string) => `Nächster Lauf: ${when}`,
+      cron: (file: string) =>
+        `Let’s-Encrypt-Zertifikate werden automatisch verlängert: ${file} führt certbot renew aus.`,
+      offBody:
+        'Hier verlängert nichts die Let’s-Encrypt-Zertifikate: Sie laufen nach 90 Tagen ab, wenn certbot renew nicht läuft.',
+      rootCrontab:
+        'Davish liest das ohne root, eine Zeile in der eigenen Crontab von root ist daher nicht sichtbar. Teste die Verlängerung, um sicherzugehen.',
+      unknownBody:
+        'Dieser Server hat weder systemd noch /etc/cron.d, daher kann Davish die Verlängerung weder prüfen noch einrichten. Füge certbot renew dem Cron des Servers hinzu.',
+      enableTimer: 'Schaltet den von certbot installierten Timer ein, im Terminal:',
+      enableCron:
+        'Schreibt eine Cron-Datei, die zweimal täglich certbot renew ausführt, im Terminal. Eine vorhandene Datei wird nie ersetzt:',
+      dryRunHint:
+        'Der Test fragt den Staging-Server von Let’s Encrypt, im Terminal; kein Zertifikat ändert sich.',
+      dryRun: 'Verlängerung testen',
+      enable: 'Automatische Verlängerung einschalten',
+      close: 'Schließen',
+    },
     ssl: {
       open: 'HTTPS einschalten…',
       title: 'HTTPS einschalten',
@@ -4459,6 +4556,7 @@ const de = {
       },
       upstream: 'Weiterleiten an',
       upstreamHint: 'host:port oder eine URL, z. B. 127.0.0.1:3000',
+      https: 'HTTPS einschalten, sobald die Site läuft (Let’s Encrypt)',
       websocket: 'WebSocket-Verbindungen durchreichen',
       root: 'Ordner',
       rootHint: 'Wird angelegt, falls er nicht existiert.',

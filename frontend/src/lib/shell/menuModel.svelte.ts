@@ -18,6 +18,13 @@ import { openAudit, openServers, openTerminalAt, openTransfers } from '../wm/int
 import { wm } from '../wm/windowManager.svelte'
 import { appMenus, type Menu, type MenuEntry } from './menus.svelte'
 
+/**
+ * Steps the window switcher; Desktop sets it (lib/wm/switchWindow.ts). Not
+ * imported here: lazy apps reach this module, and the switcher's icons would
+ * move first-screen code into a chunk of its own.
+ */
+export const windowSwitch = { step: (_step: 1 | -1): void => {} }
+
 /** Copies the version, platform and recent log, for a support message. */
 async function copySupport() {
   const info = await diagSupportInfo()
@@ -240,6 +247,19 @@ export function buildMenus(): Menu[] {
           command: 'global.snapRight',
           disabled: !focused,
           run: () => focused && wm.snap(focused.id, 'right'),
+        },
+        null,
+        {
+          label: m.nextWindow,
+          command: 'global.nextWindow',
+          disabled: windows.length < 2,
+          run: () => windowSwitch.step(1),
+        },
+        {
+          label: m.previousWindow,
+          command: 'global.previousWindow',
+          disabled: windows.length < 2,
+          run: () => windowSwitch.step(-1),
         },
         null,
         {

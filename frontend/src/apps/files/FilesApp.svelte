@@ -31,7 +31,7 @@
     type UploadItem,
     type UploadRequest,
   } from '../../lib/api/transfer'
-  import { formatPct } from '../../lib/format'
+  import { formatBytes, formatPct } from '../../lib/format'
   import { t } from '../../lib/i18n'
   import { titled } from '../../lib/keys/bindings.svelte'
   import { useCommands } from '../../lib/keys/handlers.svelte'
@@ -76,6 +76,7 @@
   import { folderOpensAt, insideAny, listUnder, rootListing, type SudoIO } from './rootTrees'
   import { contentAllowed, mockSearch, modeOf, type Scope, SCOPES, searchToken } from './search'
   import SearchResults from './SearchResults.svelte'
+  import { keep, NONE, ordered, type Selection, single } from './selection'
   import { type DropTarget, dropTargetAt, homes } from './remotes.svelte'
   import UploadConflictDialog, { type Answer } from './UploadConflictDialog.svelte'
 
@@ -125,7 +126,11 @@
     token: string
   } | null>(null)
   const searching = $derived(found !== null && found.result === null && found.error === '')
-  let selected = $state<string | null>(null)
+  let sel = $state.raw<Selection>(NONE)
+  /** The row the keyboard is on; single-item actions use it. */
+  const selected = $derived(sel.focus)
+  /** More than one row selected: only Download and Delete act on them all. */
+  const many = $derived(sel.paths.size > 1)
   let back = $state<string[]>([])
   let forward = $state<string[]>([])
   let search = $state<HTMLInputElement>()
@@ -156,6 +161,12 @@
   const entries = $derived(
     filterEntries(sortEntries(visible, order), scope === 'here' ? query : ''),
   )
+  // A row the filter hides, or a reload took away, leaves the selection:
+  // nothing acts on a row that is not on screen.
+  $effect(() => {
+    const rows = entries.map((e) => e.path)
+    untrack(() => (sel = keep(sel, rows)))
+  })
   const title = $derived(cwd === null ? (server?.name ?? '') : baseName(cwd))
   const busy = $derived(summarize(transfers.list, win.serverID))
   const canTransfer = $derived(hasRuntime && connected && cwd !== null)
@@ -205,36 +216,52 @@
     for (const o of others) if (o.online) homes.ensure(o.server.id)
   })
 
+  /** The folder row of this list a drag of several is over, highlighted. */
+  let moveHover = $state<string | null>(null)
+  /** The folder row under the pointer, if any, for a drag of several. */
+  function folderAt(x: number, y: number): Entry | null {
+    const row = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-path]')
+    const p = row?.dataset.path
+    return entries.find((e) => e.path === p && e.dir && e.kind === 'dir') ?? null
+  }
   /** The other server's folder a drag is over, highlighted. */
   let dropHover = $state<DropTarget | null>(null)
   /** The entry being sent to another server from the keyboard. */
-  let copying = $state<Entry | null>(null)
+  let copying = $state<Entry[] | null>(null)
 
-  async function copyTo(entry: Entry, target: DropTarget) {
+  async function copyTo(entries: Entry[], target: DropTarget) {
     const name = servers.list.find((s) => s.id === target.serverID)?.name ?? target.serverID
     try {
       if (!hasRuntime) {
         // The browser preview has no Go side: show what would start.
-        transfers.add([
-          {
-            id: `demo-${Date.now()}`,
-            kind: 'copy',
+        transfers.add(
+          entries.map((entry, i) => ({
+            id: `demo-${Date.now()}-${i}`,
+            kind: 'copy' as const,
             serverID: target.serverID,
             fromServerID: win.serverID,
             name: entry.name,
             src: entry.path,
             dst: `${target.path === '/' ? '' : target.path}/${entry.name}`,
             dir: entry.dir,
-          },
-        ])
+          })),
+        )
         return
       }
-      transfers.add(await transferCopy(win.serverID, [entry.path], target.serverID, target.path))
+      transfers.add(
+        await transferCopy(
+          win.serverID,
+          entries.map((e) => e.path),
+          target.serverID,
+          target.path,
+        ),
+      )
     } catch (e) {
+      const what = entries.length === 1 ? (entries[0]?.name ?? '') : t.files.count(entries.length)
       notifications.add({
-        id: `copy-${win.serverID}-${entry.path}`,
+        id: `copy-${win.serverID}-${entries[0]?.path ?? ''}`,
         level: 'error',
-        title: t.transfers.copyFailed(entry.name),
+        title: t.transfers.copyFailed(what),
         body: `${toUserError(e).message} (${name})`,
         serverID: win.serverID,
         at: Date.now(),
@@ -292,9 +319,8 @@
       if (arriving) {
         query = ''
         endSearch()
-        selected = (from && cameFrom(from, path)) ?? view?.selected ?? null
+        sel = single((from && cameFrom(from, path)) ?? view?.selected ?? null)
       }
-      if (selected !== null && !entries.some((e) => e.path === selected)) selected = null
       cwd = path
       listing = entries
       listedAsRoot = asRoot
@@ -355,7 +381,7 @@
   async function changed(path: string | null) {
     if (cwd === null || !(await show(cwd))) return
     if (path === null || !listing.some((e) => e.path === path)) return
-    selected = path
+    sel = single(path)
     await tick()
     list?.restore(null, path)
   }
@@ -448,9 +474,10 @@
   }
 
   async function download() {
-    if (!canTransfer || selected === null) return
+    const paths = pickedPaths()
+    if (!canTransfer || paths.length === 0) return
     try {
-      transfers.add(await transferDownload(win.serverID, [selected]))
+      transfers.add(await transferDownload(win.serverID, paths))
       error = ''
     } catch (e) {
       error = toUserError(e).message
@@ -557,7 +584,7 @@
       endSearch()
     } else await go(dir)
     if (!listing.some((e) => e.path === hit.path)) return
-    selected = hit.path
+    sel = single(hit.path)
     await tick()
     list?.restore(null, hit.path)
   }
@@ -667,7 +694,7 @@
     const bar = (e.target as Element).closest('.toolbar, .pathbar, input')
     if (bar || !connected || cwd === null) return
     e.preventDefault()
-    selected = null
+    sel = NONE
     actions?.showMenu(null, e.clientX, e.clientY)
   }
 
@@ -689,7 +716,21 @@
     () => void reload(),
   )
 
-  const selectedEntry = () => listing.find((x) => x.path === selected) ?? null
+  /** The selection in the order shown. */
+  const pickedPaths = () =>
+    ordered(
+      sel,
+      entries.map((e) => e.path),
+    )
+  const pickedEntries = () => {
+    const picked = new Set(pickedPaths())
+    return entries.filter((e) => picked.has(e.path))
+  }
+  /** What the selected files weigh; folders are not counted. */
+  const pickedSize = () =>
+    formatBytes(pickedEntries().reduce((n, e) => n + (e.dir ? 0 : e.size), 0))
+  /** The one selected entry; null with none, or with several. */
+  const selectedEntry = () => (many ? null : (listing.find((x) => x.path === selected) ?? null))
   /** An item action on the selected entry, as the drag menu runs it. */
   const onEntry = (id: ActionId) => ({
     run: () => actions?.act(id, selectedEntry()),
@@ -707,16 +748,22 @@
     'files.transfers': () => openTransfers(win.serverID),
     'files.copyToServer': {
       run: () => {
-        copying = selectedEntry()
+        const es = pickedEntries()
+        copying = es.length > 0 ? es : null
       },
-      when: () => connected && selectedEntry() !== null,
+      when: () => connected && sel.paths.size > 0,
     },
     'files.rename': onEntry('rename'),
-    'files.delete': onEntry('delete'),
+    'files.delete': {
+      run: () =>
+        many ? actions?.removeMany(pickedEntries()) : actions?.act('delete', selectedEntry()),
+      when: () => connected && sel.paths.size > 0,
+    },
     'files.copyPath': onEntry('copyPath'),
     'files.compress': {
-      run: () => actions?.act('compress', selectedEntry()),
-      when: () => connected && !sftpOnly && selectedEntry() !== null,
+      run: () =>
+        many ? actions?.compressMany(pickedEntries()) : actions?.act('compress', selectedEntry()),
+      when: () => connected && !sftpOnly && sel.paths.size > 0,
     },
     'files.addToDesktop': onEntry('desktop'),
     // Works with nothing selected: it opens in the folder on screen.
@@ -820,7 +867,7 @@
         class="tool"
         aria-label={t.files.download}
         title={titled(t.files.download, 'files.download')}
-        disabled={!canTransfer || selected === null}
+        disabled={!canTransfer || sel.paths.size === 0}
         onclick={() => void download()}
       >
         <Icon name="download" size={15} strokeWidth={2.2} />
@@ -913,14 +960,27 @@
       <FileList
         {entries}
         {order}
-        {selected}
+        selection={sel}
+        dropPath={moveHover}
         now={fetchedAt}
         onsort={sortBy}
-        onselect={(path) => (selected = path)}
+        onselect={(s) => (sel = s)}
         onopen={openEntry}
-        ondrag={(entry, phase, x, y) => actions?.drag(entry, phase, x, y)}
+        ondrag={(entry, phase, x, y) =>
+          actions?.drag(
+            entry,
+            phase,
+            x,
+            y,
+            many && sel.paths.has(entry.path) ? pickedEntries() : undefined,
+          )}
         onmenu={(entry, x, y) => {
-          selected = entry.path
+          // A right click inside a selection of several acts on all of them.
+          if (many && sel.paths.has(entry.path)) {
+            actions?.showManyMenu(pickedEntries(), x, y)
+            return
+          }
+          sel = single(entry.path)
           actions?.showMenu(entry, x, y)
         }}
         bind:this={list}
@@ -959,6 +1019,8 @@
           onclick={() => openTransfers(win.serverID)}
           >{t.files.transferring(busy.count, formatPct(busy.fraction * 100))}</button
         >
+      {:else if many}
+        <span class="count">{t.files.selectedCount(sel.paths.size, pickedSize())}</span>
       {:else if cwd !== null && connected}
         <span class="count">{t.files.count(visible.length)}</span>
       {/if}
@@ -989,16 +1051,19 @@
   onflash={showFlash}
   dropAt={dropTargetAt}
   onhover={(target) => (dropHover = target)}
-  ondropcopy={(entry, target) => void copyTo(entry, target)}
+  ondropcopy={(entries, target) => void copyTo(entries, target)}
+  oncopyto={(entries) => (copying = entries)}
+  {folderAt}
+  onhoverfolder={(p) => (moveHover = p)}
 />
 
 <CopyToDialog
-  entry={copying}
+  entries={copying}
   {others}
   onclose={() => (copying = null)}
-  oncopy={(entry, target) => {
+  oncopy={(entries, target) => {
     copying = null
-    void copyTo(entry, target)
+    void copyTo(entries, target)
   }}
 />
 

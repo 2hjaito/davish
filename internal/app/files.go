@@ -84,21 +84,63 @@ func (a *App) FilesRemove(serverID, path, command string) error {
 	return a.files.Remove(a.change(), serverID, path, command)
 }
 
-// FilesPlanCompress returns the archive name and the exact command that
-// compressing path as format would run.
-func (a *App) FilesPlanCompress(serverID, path, format string) (fs.CompressPlan, error) {
+// FilesPlanCompressMany returns the archive name and the exact command
+// that putting paths, all in one folder, into one archive would run.
+func (a *App) FilesPlanCompressMany(serverID string, paths []string, format string) (fs.CompressPlan, error) {
 	if err := a.lock.Check(); err != nil {
 		return fs.CompressPlan{}, err
 	}
-	return a.files.PlanCompress(a.ctx, serverID, path, format)
+	return a.files.PlanCompressMany(a.ctx, serverID, paths, format)
 }
 
-// FilesCompress runs the command from FilesPlanCompress.
-func (a *App) FilesCompress(serverID, path, format, command string) (fs.CompressPlan, error) {
+// FilesCompressMany runs the command from FilesPlanCompressMany.
+func (a *App) FilesCompressMany(serverID string, paths []string, format, command string) (fs.CompressPlan, error) {
 	if err := a.lock.Check(); err != nil {
 		return fs.CompressPlan{}, err
 	}
-	return a.files.Compress(a.change(), serverID, path, format, command)
+	return a.files.CompressMany(a.change(), serverID, paths, format, command)
+}
+
+// FilesPlanPerm returns the items and the exact command that changing
+// their mode, owner or group as req asks would run.
+func (a *App) FilesPlanPerm(serverID string, req fs.PermRequest) (fs.PermPlan, error) {
+	if err := a.lock.Check(); err != nil {
+		return fs.PermPlan{}, err
+	}
+	return a.files.PlanPerm(a.ctx, serverID, req)
+}
+
+// FilesPerm runs the command from FilesPlanPerm.
+func (a *App) FilesPerm(serverID string, req fs.PermRequest, command string) error {
+	if err := a.lock.Check(); err != nil {
+		return err
+	}
+	return a.files.Perm(a.change(), serverID, req, command)
+}
+
+// FilesAccounts lists the server's users and groups, for a chown.
+func (a *App) FilesAccounts(serverID string) (fs.Accounts, error) {
+	if err := a.lock.Check(); err != nil {
+		return fs.Accounts{}, err
+	}
+	return a.files.Accounts(a.ctx, serverID)
+}
+
+// FilesPlanMove checks that paths can move into dest and lists the names
+// already there.
+func (a *App) FilesPlanMove(serverID string, paths []string, dest string) (fs.MovePlan, error) {
+	if err := a.lock.Check(); err != nil {
+		return fs.MovePlan{}, err
+	}
+	return a.files.PlanMove(a.ctx, serverID, paths, dest)
+}
+
+// FilesMove puts paths into dest, never over an existing name.
+func (a *App) FilesMove(serverID string, paths []string, dest string) error {
+	if err := a.lock.Check(); err != nil {
+		return err
+	}
+	return a.files.Move(a.change(), serverID, paths, dest)
 }
 
 // FilesSave writes a file from the Editor atomically, keeping a backup of

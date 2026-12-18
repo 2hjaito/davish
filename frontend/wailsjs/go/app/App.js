@@ -358,12 +358,16 @@ export function FilesAccess(arg1, arg2) {
   return window['go']['app']['App']['FilesAccess'](arg1, arg2);
 }
 
+export function FilesAccounts(arg1) {
+  return window['go']['app']['App']['FilesAccounts'](arg1);
+}
+
 export function FilesCancelSearch(arg1) {
   return window['go']['app']['App']['FilesCancelSearch'](arg1);
 }
 
-export function FilesCompress(arg1, arg2, arg3, arg4) {
-  return window['go']['app']['App']['FilesCompress'](arg1, arg2, arg3, arg4);
+export function FilesCompressMany(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['FilesCompressMany'](arg1, arg2, arg3, arg4);
 }
 
 export function FilesCreate(arg1, arg2) {
@@ -386,12 +390,28 @@ export function FilesMkdir(arg1, arg2) {
   return window['go']['app']['App']['FilesMkdir'](arg1, arg2);
 }
 
-export function FilesPlanCompress(arg1, arg2, arg3) {
-  return window['go']['app']['App']['FilesPlanCompress'](arg1, arg2, arg3);
+export function FilesMove(arg1, arg2, arg3) {
+  return window['go']['app']['App']['FilesMove'](arg1, arg2, arg3);
+}
+
+export function FilesPerm(arg1, arg2, arg3) {
+  return window['go']['app']['App']['FilesPerm'](arg1, arg2, arg3);
+}
+
+export function FilesPlanCompressMany(arg1, arg2, arg3) {
+  return window['go']['app']['App']['FilesPlanCompressMany'](arg1, arg2, arg3);
 }
 
 export function FilesPlanListAsRoot(arg1) {
   return window['go']['app']['App']['FilesPlanListAsRoot'](arg1);
+}
+
+export function FilesPlanMove(arg1, arg2, arg3) {
+  return window['go']['app']['App']['FilesPlanMove'](arg1, arg2, arg3);
+}
+
+export function FilesPlanPerm(arg1, arg2) {
+  return window['go']['app']['App']['FilesPlanPerm'](arg1, arg2);
 }
 
 export function FilesPlanReadAsRoot(arg1) {
@@ -804,6 +824,10 @@ export function NginxRemove(arg1, arg2, arg3, arg4) {
 
 export function NginxRenderSite(arg1) {
   return window['go']['app']['App']['NginxRenderSite'](arg1);
+}
+
+export function NginxRenewStatus(arg1) {
+  return window['go']['app']['App']['NginxRenewStatus'](arg1);
 }
 
 export function NginxSiteOptions(arg1) {
