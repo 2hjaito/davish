@@ -2513,6 +2513,14 @@ const es = {
       'Esta carpeta no está vacía. Todos sus archivos y subcarpetas se borrarán del servidor para siempre; no hay papelera.',
     deleteLink: 'Solo se borra el enlace; aquello a lo que apunta se queda.',
     typeName: (name: string) => `Escribe «${name}» para confirmar`,
+    compressManyTitle: (n: number) => `Comprimir ${n.toLocaleString('es-ES')} elementos`,
+    compressManyHint:
+      'Van a un solo archivo llamado Archive, junto a ellos; no se sobrescribe nada.',
+    compressManyAction: (n: number) => `Comprimir ${n.toLocaleString('es-ES')} elementos…`,
+    copyToManyTitle: (n: number) => `Copiar ${n.toLocaleString('es-ES')} elementos a otro servidor`,
+    copyToManyAction: (n: number) =>
+      `Copiar ${n.toLocaleString('es-ES')} elementos a otro servidor…`,
+    dragManyHint: 'Suelta en una carpeta de otro servidor en la barra lateral para copiar',
     deleting: 'Eliminando…',
     nSelected: (n: number) => `${n.toLocaleString('es-ES')} seleccionados`,
     selectedCount: (n: number, size: string) =>

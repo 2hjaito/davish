@@ -2537,6 +2537,15 @@ const fr = {
       'Ce dossier n’est pas vide. Tous ses fichiers et sous-dossiers seront supprimés définitivement du serveur\u00a0; il n’y a pas de corbeille.',
     deleteLink: 'Seul le lien est supprimé\u00a0; ce qu’il désigne reste en place.',
     typeName: (name: string) => `Saisissez « ${name} » pour confirmer`,
+    compressManyTitle: (n: number) => `Compresser ${n.toLocaleString('fr')} éléments`,
+    compressManyHint:
+      'Ils vont dans une seule archive nommée Archive, à côté d’eux ; rien n’est écrasé.',
+    compressManyAction: (n: number) => `Compresser ${n.toLocaleString('fr')} éléments…`,
+    copyToManyTitle: (n: number) =>
+      `Copier ${n.toLocaleString('fr')} éléments vers un autre serveur`,
+    copyToManyAction: (n: number) =>
+      `Copier ${n.toLocaleString('fr')} éléments vers un autre serveur…`,
+    dragManyHint: 'Déposez sur un dossier d’un autre serveur dans la barre latérale pour copier',
     deleting: 'Suppression…',
     nSelected: (n: number) => `${n.toLocaleString('fr')} ${n < 2 ? 'sélectionné' : 'sélectionnés'}`,
     selectedCount: (n: number, size: string) =>

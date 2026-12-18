@@ -2464,6 +2464,13 @@ const en = {
       'This folder is not empty. All its files and subfolders will be deleted from the server for good; there is no trash.',
     deleteLink: 'Only the link is deleted; what it points to stays.',
     typeName: (name: string) => `Type “${name}” to confirm`,
+    compressManyTitle: (n: number) => `Compress ${n.toLocaleString('en')} items`,
+    compressManyHint:
+      'They go into one archive named Archive, next to them; nothing is overwritten.',
+    compressManyAction: (n: number) => `Compress ${n.toLocaleString('en')} items…`,
+    copyToManyTitle: (n: number) => `Copy ${n.toLocaleString('en')} items to another server`,
+    copyToManyAction: (n: number) => `Copy ${n.toLocaleString('en')} items to another server…`,
+    dragManyHint: 'Drop on another server’s folder in the sidebar to copy',
     deleting: 'Deleting…',
     nSelected: (n: number) => `${n.toLocaleString('en')} selected`,
     selectedCount: (n: number, size: string) => `${n.toLocaleString('en')} selected · ${size}`,

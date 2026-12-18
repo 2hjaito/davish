@@ -84,21 +84,21 @@ func (a *App) FilesRemove(serverID, path, command string) error {
 	return a.files.Remove(a.change(), serverID, path, command)
 }
 
-// FilesPlanCompress returns the archive name and the exact command that
-// compressing path as format would run.
-func (a *App) FilesPlanCompress(serverID, path, format string) (fs.CompressPlan, error) {
+// FilesPlanCompressMany returns the archive name and the exact command
+// that putting paths, all in one folder, into one archive would run.
+func (a *App) FilesPlanCompressMany(serverID string, paths []string, format string) (fs.CompressPlan, error) {
 	if err := a.lock.Check(); err != nil {
 		return fs.CompressPlan{}, err
 	}
-	return a.files.PlanCompress(a.ctx, serverID, path, format)
+	return a.files.PlanCompressMany(a.ctx, serverID, paths, format)
 }
 
-// FilesCompress runs the command from FilesPlanCompress.
-func (a *App) FilesCompress(serverID, path, format, command string) (fs.CompressPlan, error) {
+// FilesCompressMany runs the command from FilesPlanCompressMany.
+func (a *App) FilesCompressMany(serverID string, paths []string, format, command string) (fs.CompressPlan, error) {
 	if err := a.lock.Check(); err != nil {
 		return fs.CompressPlan{}, err
 	}
-	return a.files.Compress(a.change(), serverID, path, format, command)
+	return a.files.CompressMany(a.change(), serverID, paths, format, command)
 }
 
 // FilesSave writes a file from the Editor atomically, keeping a backup of

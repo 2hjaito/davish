@@ -362,8 +362,8 @@ export function FilesCancelSearch(arg1) {
   return window['go']['app']['App']['FilesCancelSearch'](arg1);
 }
 
-export function FilesCompress(arg1, arg2, arg3, arg4) {
-  return window['go']['app']['App']['FilesCompress'](arg1, arg2, arg3, arg4);
+export function FilesCompressMany(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['FilesCompressMany'](arg1, arg2, arg3, arg4);
 }
 
 export function FilesCreate(arg1, arg2) {
@@ -386,8 +386,8 @@ export function FilesMkdir(arg1, arg2) {
   return window['go']['app']['App']['FilesMkdir'](arg1, arg2);
 }
 
-export function FilesPlanCompress(arg1, arg2, arg3) {
-  return window['go']['app']['App']['FilesPlanCompress'](arg1, arg2, arg3);
+export function FilesPlanCompressMany(arg1, arg2, arg3) {
+  return window['go']['app']['App']['FilesPlanCompressMany'](arg1, arg2, arg3);
 }
 
 export function FilesPlanListAsRoot(arg1) {
