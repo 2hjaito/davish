@@ -27,7 +27,7 @@
   import NeedsRoot from '../../lib/ui/NeedsRoot.svelte'
   import StatusList, { type StatusItem } from '../../lib/ui/StatusList.svelte'
   import { getWindowContext } from '../../lib/wm/context'
-  import { openFileInEditor } from '../../lib/wm/intents.svelte'
+  import { openFileInEditor, selectRequests } from '../../lib/wm/intents.svelte'
   import { backend as dockerBackend } from '../docker/backend'
   import type { AppProps } from '../types'
   import { backend } from './backend'
@@ -75,6 +75,8 @@
   let sslNames = $state.raw<string[] | null>(null)
   /** Bumped on each refresh, so the renewal card reads again. */
   let renewTick = $state(0)
+  /** A running service Ports or Docker asked to put behind a new site. */
+  let publishing = $state<string | null>(null)
   let editing = $state.raw<NginxSite | null>(null)
   /** The server refused the link change: its sudo form. */
   let toggleSudo = $state('')
@@ -321,6 +323,17 @@
     wasFocused = f
   })
 
+  // Ports or Docker asked for a site in front of a service: offer one.
+  $effect(() => {
+    if (!selectRequests.list.some((r) => r.appId === 'nginx' && r.serverID === win.serverID)) return
+    untrack(() => {
+      const req = selectRequests.take('nginx', win.serverID)
+      if (!req) return
+      publishing = req.key
+      creating = true
+    })
+  })
+
   useAppMenu(
     () => [],
     () => void refresh(),
@@ -467,7 +480,12 @@
 <NewSiteDialog
   serverID={win.serverID}
   open={creating}
-  onclose={() => (creating = false)}
+  upstreamFor={publishing}
+  onclose={() => {
+    creating = false
+    publishing = null
+  }}
+  onhttps={(names) => (sslNames = names)}
   oncreated={(name, path) => {
     flash = t.nginx.newSite.created(name)
     selected = path
