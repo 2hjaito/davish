@@ -15,16 +15,17 @@
     type SortOrder,
     visibleRows,
   } from './listing'
+  import { all, click, extend, type Mods, type Selection, single } from './selection'
 
   interface Props {
     entries: readonly Entry[]
     order: SortOrder
-    selected: string | null
+    /** What is selected; focus is the row the keyboard is on. */
+    selection: Selection
     /** When the listing was fetched; dates read "today" relative to it. */
     now: Date
     onsort: (key: SortKey) => void
-    /** null when empty space was clicked. */
-    onselect: (path: string | null) => void
+    onselect: (selection: Selection) => void
     onopen: (entry: Entry) => void
     /**
      * A row dragged out of place, for the drag menu. Positions are in
@@ -35,7 +36,7 @@
     onmenu?: (entry: Entry, x: number, y: number) => void
   }
 
-  let { entries, order, selected, now, onsort, onselect, onopen, ondrag, onmenu }: Props = $props()
+  let { entries, order, selection, now, onsort, onselect, onopen, ondrag, onmenu }: Props = $props()
 
   // Must match .row's height in CSS; the virtual window is computed from it.
   const ROW_H = 30
@@ -46,7 +47,9 @@
 
   const win = $derived(visibleRows(scrollTop, viewport, ROW_H, entries.length))
   const rows = $derived(entries.slice(win.start, win.end))
+  const selected = $derived(selection.focus)
   const selectedIndex = $derived(entries.findIndex((e) => e.path === selected))
+  const paths = $derived(entries.map((e) => e.path))
   const listId = $props.id()
 
   const labels: Record<SortKey, string> = {
@@ -78,10 +81,11 @@
     if (top !== null) scroller.scrollTop = top
   }
 
-  function move(index: number) {
+  /** Moves the keyboard to row index; with Shift the range follows it. */
+  function move(index: number, grow = false) {
     const e = entries[Math.max(0, Math.min(entries.length - 1, index))]
     if (!e) return
-    onselect(e.path)
+    onselect(grow ? extend(selection, paths, e.path) : single(e.path))
     reveal(entries.indexOf(e))
   }
 
@@ -108,7 +112,7 @@
       dragging = true
       // Keep receiving moves wherever the pointer goes, rows included.
       scroller?.setPointerCapture(ev.pointerId)
-      select(press.entry.path)
+      select(press.entry.path, { range: false, toggle: false })
       ondrag(press.entry, 'start', press.x, press.y)
     }
     ondrag(press.entry, 'move', ev.clientX, ev.clientY)
@@ -133,28 +137,35 @@
     dragging = false
   }
 
-  function onRowClick(path: string) {
+  function onRowClick(path: string, mods: Mods) {
     if (swallowClick) {
       swallowClick = false
       return
     }
-    select(path)
+    select(path, mods)
   }
 
-  function select(path: string) {
+  function select(path: string, mods: Mods) {
     scroller?.focus({ preventScroll: true })
-    onselect(path)
+    onselect(click(selection, paths, path, mods))
   }
 
   function onkeydown(ev: KeyboardEvent) {
+    // Ctrl+A, or Cmd+A on macOS: every row shown, none a filter hides.
+    if ((ev.metaKey || ev.ctrlKey) && !ev.altKey && !ev.shiftKey && ev.key.toLowerCase() === 'a') {
+      ev.preventDefault()
+      onselect(all(paths))
+      return
+    }
     const page = Math.max(1, Math.floor(viewport / ROW_H) - 1)
+    const g = ev.shiftKey
     const keys: Record<string, () => void> = {
-      ArrowDown: () => move(selectedIndex + 1),
-      ArrowUp: () => move(selectedIndex < 0 ? 0 : selectedIndex - 1),
-      PageDown: () => move(selectedIndex + page),
-      PageUp: () => move(selectedIndex - page),
-      Home: () => move(0),
-      End: () => move(entries.length - 1),
+      ArrowDown: () => move(selectedIndex + 1, g),
+      ArrowUp: () => move(selectedIndex < 0 ? 0 : selectedIndex - 1, g),
+      PageDown: () => move(selectedIndex + page, g),
+      PageUp: () => move(selectedIndex - page, g),
+      Home: () => move(0, g),
+      End: () => move(entries.length - 1, g),
       Enter: () => {
         const e = entries[selectedIndex]
         if (e) onopen(e)
@@ -201,6 +212,7 @@
   <div
     class="scroller"
     role="listbox"
+    aria-multiselectable="true"
     tabindex="0"
     aria-label={t.files.listLabel}
     aria-activedescendant={selectedIndex >= 0 ? `${listId}-${selectedIndex}` : undefined}
@@ -210,7 +222,7 @@
     {onkeydown}
     {onpointermove}
     onclick={(ev) => {
-      if (!(ev.target as Element).closest('.row')) onselect(null)
+      if (!(ev.target as Element).closest('.row')) onselect(single(null))
     }}
     onpointerup={(ev) => endDrag(ev, 'end')}
     onpointercancel={(ev) => endDrag(ev, 'cancel')}
@@ -222,13 +234,14 @@
           id="{listId}-{index}"
           class="row"
           class:odd={index % 2 === 1}
-          class:selected={e.path === selected}
+          class:selected={selection.paths.has(e.path)}
           role="option"
-          aria-selected={e.path === selected}
+          aria-selected={selection.paths.has(e.path)}
           tabindex="-1"
           style:translate="0 {index * ROW_H}px"
           onpointerdown={(ev) => onRowPointerDown(ev, e)}
-          onclick={() => onRowClick(e.path)}
+          onclick={(ev) =>
+            onRowClick(e.path, { range: ev.shiftKey, toggle: ev.metaKey || ev.ctrlKey })}
           ondblclick={() => onopen(e)}
           oncontextmenu={(ev) => {
             ev.preventDefault()

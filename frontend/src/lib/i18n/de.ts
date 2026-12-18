@@ -2528,6 +2528,21 @@ const de = {
     deleteLink: 'Nur der Link wird gelöscht, sein Ziel bleibt erhalten.',
     typeName: (name: string) => `Gib „${name}“ ein, um zu bestätigen`,
     deleting: 'Wird gelöscht…',
+    nSelected: (n: number) => `${n.toLocaleString('de-DE')} ausgewählt`,
+    selectedCount: (n: number, size: string) => `${n.toLocaleString('de-DE')} ausgewählt · ${size}`,
+    downloadMany: (n: number) => `${n.toLocaleString('de-DE')} Elemente herunterladen`,
+    deleteManyTitle: (n: number) => `${n.toLocaleString('de-DE')} Elemente löschen?`,
+    deleteManyAction: (n: number) => `${n.toLocaleString('de-DE')} Elemente löschen`,
+    deleteMany: 'Diese Elemente werden endgültig vom Server gelöscht; es gibt keinen Papierkorb.',
+    deleteManyNonEmpty: (n: number) =>
+      `Diese Elemente werden endgültig vom Server gelöscht; es gibt keinen Papierkorb. ${n === 1 ? 'Ein Ordner ist' : `${n} Ordner sind`} nicht leer: der gesamte Inhalt wird mitgelöscht.`,
+    deleteManyOrder:
+      'Sie werden einzeln in dieser Reihenfolge gelöscht; der erste Fehler hält den Rest an.',
+    manyLink: 'nur der Link',
+    manyNonEmpty: 'Ordner mit Inhalt',
+    manyEmptyDir: 'leerer Ordner',
+    manyStopped: (name: string, done: number, total: number, why: string) =>
+      `Bei „${name}“ angehalten, ${done} von ${total} gelöscht: ${why}`,
     renameTitle: (name: string) => `„${name}“ umbenennen`,
     newName: 'Neuer Name',
     renameSlash: 'Der Name darf kein / enthalten.',

@@ -2524,6 +2524,23 @@ const fr = {
     deleteLink: 'Seul le lien est supprimé\u00a0; ce qu’il désigne reste en place.',
     typeName: (name: string) => `Saisissez « ${name} » pour confirmer`,
     deleting: 'Suppression…',
+    nSelected: (n: number) => `${n.toLocaleString('fr')} ${n < 2 ? 'sélectionné' : 'sélectionnés'}`,
+    selectedCount: (n: number, size: string) =>
+      `${n.toLocaleString('fr')} ${n < 2 ? 'sélectionné' : 'sélectionnés'} · ${size}`,
+    downloadMany: (n: number) => `Télécharger ${n.toLocaleString('fr')} éléments`,
+    deleteManyTitle: (n: number) => `Supprimer ${n.toLocaleString('fr')} éléments ?`,
+    deleteManyAction: (n: number) => `Supprimer ${n.toLocaleString('fr')} éléments`,
+    deleteMany:
+      'Ces éléments seront supprimés du serveur définitivement ; il n’y a pas de corbeille.',
+    deleteManyNonEmpty: (n: number) =>
+      `Ces éléments seront supprimés du serveur définitivement ; il n’y a pas de corbeille. ${n === 1 ? 'Un dossier n’est pas vide' : `${n} dossiers ne sont pas vides`} : tout le contenu part aussi.`,
+    deleteManyOrder:
+      'Ils sont supprimés un par un, dans cet ordre ; le premier qui échoue arrête les suivants.',
+    manyLink: 'le lien seulement',
+    manyNonEmpty: 'dossier non vide',
+    manyEmptyDir: 'dossier vide',
+    manyStopped: (name: string, done: number, total: number, why: string) =>
+      `Arrêté à « ${name} » après ${done} suppressions sur ${total} : ${why}`,
     renameTitle: (name: string) => `Renommer « ${name} »`,
     newName: 'Nouveau nom',
     renameSlash: 'Le nom ne peut pas contenir /.',

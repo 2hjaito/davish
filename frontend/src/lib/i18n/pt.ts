@@ -2502,6 +2502,23 @@ const pt = {
     deleteLink: 'Só o link é excluído; o que ele aponta continua.',
     typeName: (name: string) => `Digite “${name}” para confirmar`,
     deleting: 'Excluindo…',
+    nSelected: (n: number) =>
+      `${n.toLocaleString('pt-BR')} ${n === 1 ? 'selecionado' : 'selecionados'}`,
+    selectedCount: (n: number, size: string) =>
+      `${n.toLocaleString('pt-BR')} ${n === 1 ? 'selecionado' : 'selecionados'} · ${size}`,
+    downloadMany: (n: number) => `Baixar ${n.toLocaleString('pt-BR')} itens`,
+    deleteManyTitle: (n: number) => `Excluir ${n.toLocaleString('pt-BR')} itens?`,
+    deleteManyAction: (n: number) => `Excluir ${n.toLocaleString('pt-BR')} itens`,
+    deleteMany: 'Estes itens serão excluídos do servidor para sempre; não há lixeira.',
+    deleteManyNonEmpty: (n: number) =>
+      `Estes itens serão excluídos do servidor para sempre; não há lixeira. ${n === 1 ? 'Uma pasta não está vazia' : `${n} pastas não estão vazias`}: tudo o que há nelas também é excluído.`,
+    deleteManyOrder:
+      'São excluídos um por vez, nesta ordem; o primeiro que falhar interrompe o resto.',
+    manyLink: 'só o link',
+    manyNonEmpty: 'pasta com conteúdo',
+    manyEmptyDir: 'pasta vazia',
+    manyStopped: (name: string, done: number, total: number, why: string) =>
+      `Parou em “${name}” depois de excluir ${done} de ${total}: ${why}`,
     renameTitle: (name: string) => `Renomear “${name}”`,
     newName: 'Novo nome',
     renameSlash: 'O nome não pode conter /.',
