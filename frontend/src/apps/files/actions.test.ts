@@ -113,3 +113,15 @@ describe('stemLength', () => {
     expect(stemLength('Makefile')).toBe(8)
   })
 })
+
+describe('menuFor permissions', () => {
+  it('offers them for files and folders, not for links', () => {
+    expect(menuFor({ dir: false, name: 'a', kind: 'file' })).toContain('permissions')
+    expect(menuFor({ dir: true, name: 'a', kind: 'dir' })).toContain('permissions')
+    expect(menuFor({ dir: false, name: 'a', kind: 'link' })).not.toContain('permissions')
+  })
+
+  it('needs a shell', () => {
+    expect(needsShell('permissions')).toBe(true)
+  })
+})

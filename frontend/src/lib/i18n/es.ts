@@ -2507,6 +2507,29 @@ const es = {
     copyToManyAction: (n: number) =>
       `Copiar ${n.toLocaleString('es-ES')} elementos a otro servidor…`,
     dragManyHint: 'Suelta en una carpeta de otro servidor en la barra lateral para copiar',
+    perm: {
+      menu: 'Permisos…',
+      title: (name: string) => `Permisos de «${name}»`,
+      manyTitle: (n: number) => `Permisos de ${n.toLocaleString('es-ES')} elementos`,
+      mode: 'Modo',
+      owner: 'Propietario',
+      group: 'Grupo',
+      others: 'Otros',
+      read: 'Leer',
+      write: 'Escribir',
+      run: 'Ejecutar',
+      keep: (name: string) => `Sin cambios (${name})`,
+      linksLeft: (n: number) =>
+        `${n === 1 ? 'Se deja fuera un enlace' : `Se dejan fuera ${n.toLocaleString('es-ES')} enlaces`}: los permisos de un enlace son los de aquello a lo que apunta.`,
+      noAccounts:
+        'No se pudieron leer los usuarios y grupos del servidor, así que el propietario y el grupo no cambian.',
+      notInside:
+        'Solo cambian estos elementos; lo que hay dentro de una carpeta conserva sus propios permisos.',
+      ssh: 'Esto está en una carpeta .ssh. SSH rechaza las claves que otros pueden leer o escribir, así que un modo erróneo aquí puede dejarte sin acceso a este servidor.',
+      nothing: 'Todavía no hay nada que cambiar.',
+      apply: 'Aplicar',
+      applying: 'Aplicando…',
+    },
     deleting: 'Eliminando…',
     nSelected: (n: number) => `${n.toLocaleString('es-ES')} seleccionados`,
     selectedCount: (n: number, size: string) =>

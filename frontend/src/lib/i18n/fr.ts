@@ -2532,6 +2532,29 @@ const fr = {
     copyToManyAction: (n: number) =>
       `Copier ${n.toLocaleString('fr')} éléments vers un autre serveur…`,
     dragManyHint: 'Déposez sur un dossier d’un autre serveur dans la barre latérale pour copier',
+    perm: {
+      menu: 'Permissions…',
+      title: (name: string) => `Permissions de « ${name} »`,
+      manyTitle: (n: number) => `Permissions de ${n.toLocaleString('fr')} éléments`,
+      mode: 'Mode',
+      owner: 'Propriétaire',
+      group: 'Groupe',
+      others: 'Autres',
+      read: 'Lecture',
+      write: 'Écriture',
+      run: 'Exécution',
+      keep: (name: string) => `Inchangé (${name})`,
+      linksLeft: (n: number) =>
+        `${n < 2 ? 'Un lien est laissé' : `${n.toLocaleString('fr')} liens sont laissés`} de côté : les permissions d’un lien sont celles de ce qu’il désigne.`,
+      noAccounts:
+        'Les utilisateurs et groupes du serveur n’ont pas pu être lus ; le propriétaire et le groupe restent tels quels.',
+      notInside:
+        'Seuls ces éléments changent ; le contenu d’un dossier garde ses propres permissions.',
+      ssh: 'Ceci est dans un dossier .ssh. SSH refuse les clés que d’autres peuvent lire ou écrire ; un mauvais mode ici peut vous empêcher de vous connecter à ce serveur.',
+      nothing: 'Rien à changer pour l’instant.',
+      apply: 'Appliquer',
+      applying: 'Application…',
+    },
     deleting: 'Suppression…',
     nSelected: (n: number) => `${n.toLocaleString('fr')} ${n < 2 ? 'sélectionné' : 'sélectionnés'}`,
     selectedCount: (n: number, size: string) =>

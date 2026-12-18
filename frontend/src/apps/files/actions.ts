@@ -33,10 +33,20 @@ export function petalsFor(e: Pick<Entry, 'dir'>): ActionId[] {
 
 /** What the right-click menu offers; null is a divider. */
 export type MenuId =
-  ActionId | 'open' | 'sudoOpen' | 'database' | 'download' | 'newFile' | 'newFolder' | 'refresh'
+  | ActionId
+  | 'open'
+  | 'sudoOpen'
+  | 'database'
+  | 'download'
+  | 'permissions'
+  | 'newFile'
+  | 'newFolder'
+  | 'refresh'
 
 /** A file named like a SQLite database also opens in Database. */
-export function menuFor(e?: Pick<Entry, 'dir' | 'name'>): (MenuId | null)[] {
+export function menuFor(
+  e?: Pick<Entry, 'dir' | 'name'> & Partial<Pick<Entry, 'kind'>>,
+): (MenuId | null)[] {
   return [
     'open',
     'sudoOpen',
@@ -49,6 +59,8 @@ export function menuFor(e?: Pick<Entry, 'dir' | 'name'>): (MenuId | null)[] {
     null,
     'rename',
     'compress',
+    // A link's mode is that of what it points to; it is changed there.
+    ...(e?.kind === 'link' ? [] : (['permissions'] as const)),
     null,
     'delete',
   ]
@@ -68,7 +80,7 @@ export function blankMenu(): (MenuId | null)[] {
 }
 
 /** Actions that run a command. An SFTP-only server shows them disabled. */
-const NEEDS_SHELL = new Set<MenuId>(['terminal', 'compress', 'sudoOpen', 'database'])
+const NEEDS_SHELL = new Set<MenuId>(['terminal', 'compress', 'sudoOpen', 'database', 'permissions'])
 
 /** Whether this menu entry needs a shell, so an SFTP-only server cannot run it. */
 export function needsShell(id: MenuId): boolean {

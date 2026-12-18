@@ -101,6 +101,31 @@ func (a *App) FilesCompressMany(serverID string, paths []string, format, command
 	return a.files.CompressMany(a.change(), serverID, paths, format, command)
 }
 
+// FilesPlanPerm returns the items and the exact command that changing
+// their mode, owner or group as req asks would run.
+func (a *App) FilesPlanPerm(serverID string, req fs.PermRequest) (fs.PermPlan, error) {
+	if err := a.lock.Check(); err != nil {
+		return fs.PermPlan{}, err
+	}
+	return a.files.PlanPerm(a.ctx, serverID, req)
+}
+
+// FilesPerm runs the command from FilesPlanPerm.
+func (a *App) FilesPerm(serverID string, req fs.PermRequest, command string) error {
+	if err := a.lock.Check(); err != nil {
+		return err
+	}
+	return a.files.Perm(a.change(), serverID, req, command)
+}
+
+// FilesAccounts lists the server's users and groups, for a chown.
+func (a *App) FilesAccounts(serverID string) (fs.Accounts, error) {
+	if err := a.lock.Check(); err != nil {
+		return fs.Accounts{}, err
+	}
+	return a.files.Accounts(a.ctx, serverID)
+}
+
 // FilesSave writes a file from the Editor atomically, keeping a backup of
 // the previous version when opts.Backup is set.
 func (a *App) FilesSave(serverID, path string, data []byte, opts fs.SaveOptions) (fs.SaveResult, error) {

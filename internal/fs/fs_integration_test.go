@@ -426,6 +426,71 @@ func TestCompressMany(t *testing.T) {
 	wantCode(t, err, apperr.NotFound)
 }
 
+// Only the items named change, a folder's content keeps its modes, a link
+// and a folder others can rename things in are refused.
+func TestPerm(t *testing.T) {
+	e := setup(t)
+	ctx := context.Background()
+	in := "cd " + shellx.Quote(e.dir) + " && "
+	e.run(t, in+"echo a > a && echo b > 'b c' && echo k > keep && mkdir sub && echo s > sub/inner && chmod 644 a 'b c' keep sub/inner && ln -s keep link")
+
+	req := fs.PermRequest{Paths: []string{e.path("a"), e.path("b c"), e.path("sub")}, Mode: 0o750}
+	plan, err := e.svc.PlanPerm(ctx, e.id, req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(plan.Items) != 3 || plan.Items[0].Perm != 0o644 || plan.SSH {
+		t.Errorf("plan = %+v", plan)
+	}
+	if err := e.svc.Perm(ctx, e.id, req, plan.Command); err != nil {
+		t.Fatal(err)
+	}
+	if out := e.run(t, in+"stat -c '%a %n' a 'b c' keep sub sub/inner"); out != "750 a\n750 b c\n644 keep\n750 sub\n644 sub/inner" {
+		t.Errorf("modes: %q", out)
+	}
+
+	// The login's own group is always allowed.
+	g := e.run(t, "id -gn")
+	greq := fs.PermRequest{Paths: []string{e.path("a")}, Mode: fs.KeepMode, Group: g}
+	plan, err = e.svc.PlanPerm(ctx, e.id, greq)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := e.svc.Perm(ctx, e.id, greq, plan.Command); err != nil {
+		t.Fatal(err)
+	}
+	// Only the command the user saw runs.
+	wantCode(t, e.svc.Perm(ctx, e.id, greq, "chmod 777 -- keep"), apperr.FSStale)
+
+	// A link is refused, and what it points to keeps its mode.
+	_, err = e.svc.PlanPerm(ctx, e.id, fs.PermRequest{Paths: []string{e.path("link")}, Mode: 0o777})
+	wantCode(t, err, apperr.InvalidInput)
+	_, err = e.svc.PlanPerm(ctx, e.id, fs.PermRequest{Paths: []string{e.path("a"), e.path("sub/inner")}, Mode: 0o600})
+	wantCode(t, err, apperr.InvalidInput)
+
+	// Others may rename things in this folder: a name could become a link.
+	e.run(t, in+"mkdir shared && echo f > shared/f && chmod 644 shared/f && chmod 777 shared")
+	_, err = e.svc.PlanPerm(ctx, e.id, fs.PermRequest{Paths: []string{e.path("shared/f")}, Mode: 0o600})
+	wantCode(t, err, apperr.FSSharedFolder)
+	e.run(t, in+"chmod 755 shared")
+
+	if out := e.run(t, in+"stat -c '%a' keep sub/inner shared/f"); out != "644\n644\n644" {
+		t.Errorf("untouched files changed: %q", out)
+	}
+
+	accts, err := e.svc.Accounts(ctx, e.id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, gr := range accts.Groups {
+		found = found || gr.Name == g
+	}
+	if !found || len(accts.Users) == 0 {
+		t.Errorf("accounts = %+v", accts)
+	}
+}
+
 // The M6 acceptance: edit nginx.conf, save, the mode stays and a backup
 // holds the previous version.
 func TestSaveNginxConfWithBackup(t *testing.T) {
