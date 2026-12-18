@@ -2522,6 +2522,29 @@ const pt = {
     copyToManyAction: (n: number) =>
       `Copiar ${n.toLocaleString('pt-BR')} itens para outro servidor…`,
     dragManyHint: 'Solte numa pasta de outro servidor na barra lateral para copiar',
+    perm: {
+      menu: 'Permissões…',
+      title: (name: string) => `Permissões de “${name}”`,
+      manyTitle: (n: number) => `Permissões de ${n.toLocaleString('pt-BR')} itens`,
+      mode: 'Modo',
+      owner: 'Dono',
+      group: 'Grupo',
+      others: 'Outros',
+      read: 'Ler',
+      write: 'Gravar',
+      run: 'Executar',
+      keep: (name: string) => `Sem mudança (${name})`,
+      linksLeft: (n: number) =>
+        `${n === 1 ? 'Um link fica' : `${n.toLocaleString('pt-BR')} links ficam`} de fora: as permissões de um link são as do que ele aponta.`,
+      noAccounts:
+        'Não foi possível ler os usuários e grupos do servidor, então dono e grupo continuam como estão.',
+      notInside:
+        'Só estes itens mudam; o que está dentro de uma pasta mantém as próprias permissões.',
+      ssh: 'Isto está numa pasta .ssh. O SSH recusa chaves que outros podem ler ou gravar, então um modo errado aqui pode deixar você sem acesso a este servidor.',
+      nothing: 'Nada para mudar ainda.',
+      apply: 'Aplicar',
+      applying: 'Aplicando…',
+    },
     deleting: 'Excluindo…',
     nSelected: (n: number) =>
       `${n.toLocaleString('pt-BR')} ${n === 1 ? 'selecionado' : 'selecionados'}`,

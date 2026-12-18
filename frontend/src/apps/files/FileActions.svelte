@@ -31,6 +31,7 @@
   import CompressDialog from './CompressDialog.svelte'
   import DeleteDialog from './DeleteDialog.svelte'
   import DeleteManyDialog from './DeleteManyDialog.svelte'
+  import PermDialog from './PermDialog.svelte'
   import type { DragPhase } from './FileList.svelte'
   import { baseName } from './listing'
   import NewEntryDialog from './NewEntryDialog.svelte'
@@ -135,6 +136,8 @@
     y: number
   } | null>(null)
   let removing = $state<Entry[] | null>(null)
+  /** The permissions dialog: the entries it changes and the links left out. */
+  let perms = $state<{ entries: Entry[]; links: number } | null>(null)
   let creating = $state<'file' | 'folder' | null>(null)
 
   /** Opens the right-click menu of entry, or of the folder when null. */
@@ -150,6 +153,13 @@
   /** Asks how to archive entries, all in one folder, into one file. */
   export function compressMany(entries: Entry[]) {
     if (shell && entries.length > 0) dialog = { kind: 'compress', entries }
+  }
+
+  /** Opens the permissions of entries; links are left out and counted. */
+  export function permissions(entries: Entry[]) {
+    if (!shell) return
+    const kept = entries.filter((e) => e.kind !== 'link')
+    if (kept.length > 0) perms = { entries: kept, links: entries.length - kept.length }
   }
 
   /** Asks to delete every entry, listing each one first. */
@@ -211,6 +221,7 @@
     if (id === 'open') return { label: t.files.open, run: () => onopen(entry) }
     if (id === 'sudoOpen') return { label: t.files.openWithSudo, run: () => onopensudo(entry) }
     if (id === 'download') return { label: t.files.download, run: ondownload }
+    if (id === 'permissions') return { label: t.files.perm.menu, run: () => permissions([entry]) }
     if (id === 'database')
       return { label: t.files.openInDatabase, run: () => openSQLite(serverID, entry.path) }
     if (id === 'newFile' || id === 'newFolder' || id === 'refresh') return blankAction(id)
@@ -232,6 +243,7 @@
           label: t.files.compressManyAction(many.length),
           run: () => compressMany(many),
         }),
+        hold('permissions', { label: t.files.perm.menu, run: () => permissions(many) }),
         null,
         { label: t.files.deleteManyAction(many.length), run: () => removeMany(many), danger: true },
       ]
@@ -498,6 +510,15 @@
   onclose={(removed) => {
     removing = null
     if (removed > 0) onchanged(null)
+  }}
+/>
+<PermDialog
+  {serverID}
+  entries={perms?.entries ?? null}
+  links={perms?.links ?? 0}
+  onclose={(changed) => {
+    perms = null
+    if (changed) onchanged(null)
   }}
 />
 <RenameDialog

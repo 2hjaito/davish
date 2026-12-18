@@ -2549,6 +2549,29 @@ const de = {
     copyToManyAction: (n: number) =>
       `${n.toLocaleString('de-DE')} Elemente auf einen anderen Server kopieren…`,
     dragManyHint: 'Zum Kopieren auf einem Ordner eines anderen Servers in der Seitenleiste ablegen',
+    perm: {
+      menu: 'Rechte…',
+      title: (name: string) => `Rechte von „${name}“`,
+      manyTitle: (n: number) => `Rechte von ${n.toLocaleString('de-DE')} Elementen`,
+      mode: 'Modus',
+      owner: 'Besitzer',
+      group: 'Gruppe',
+      others: 'Andere',
+      read: 'Lesen',
+      write: 'Schreiben',
+      run: 'Ausführen',
+      keep: (name: string) => `Unverändert (${name})`,
+      linksLeft: (n: number) =>
+        `${n === 1 ? 'Ein Link wird' : `${n.toLocaleString('de-DE')} Links werden`} ausgelassen: Die Rechte eines Links sind die seines Ziels.`,
+      noAccounts:
+        'Die Benutzer und Gruppen des Servers konnten nicht gelesen werden, daher bleiben Besitzer und Gruppe unverändert.',
+      notInside:
+        'Nur diese Elemente ändern sich; der Inhalt eines Ordners behält seine eigenen Rechte.',
+      ssh: 'Dies liegt in einem .ssh-Ordner. SSH lehnt Schlüssel ab, die andere lesen oder schreiben können; ein falscher Modus hier kann dich von diesem Server aussperren.',
+      nothing: 'Noch nichts zu ändern.',
+      apply: 'Anwenden',
+      applying: 'Wird angewendet…',
+    },
     deleting: 'Wird gelöscht…',
     nSelected: (n: number) => `${n.toLocaleString('de-DE')} ausgewählt`,
     selectedCount: (n: number, size: string) => `${n.toLocaleString('de-DE')} ausgewählt · ${size}`,
