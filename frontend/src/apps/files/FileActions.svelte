@@ -63,6 +63,8 @@
     onhoverfolder?: (path: string | null) => void
     /** Opens the entry, as a double-click does. */
     onopen: (entry: Entry) => void
+    /** Opens a folder in a new tab of this window. */
+    onopentab?: (entry: Entry) => void
     /** Opens the entry through sudo, after showing the command. */
     onopensudo: (entry: Entry) => void
     /** Downloads the selection, which the right-click menu just set. */
@@ -84,6 +86,7 @@
     folderAt,
     onhoverfolder,
     onopen,
+    onopentab,
     onopensudo,
     ondownload,
     shell = true,
@@ -134,6 +137,8 @@
     path: string
     serverID: string
     open: () => void
+    /** Opens it in a new tab of this window; only for this server's folders. */
+    openTab?: () => void
   }
 
   let context = $state<{
@@ -215,16 +220,19 @@
   function folderAction(id: MenuId, f: Folder): Action {
     const run: Partial<Record<MenuId, () => void>> = {
       open: f.open,
+      openTab: f.openTab,
       terminal: () => openTerminalAt(f.serverID, f.path),
       desktop: () => void pin(f.path),
       copyPath: () => copyPath(f.path),
     }
     const label =
-      id === 'open'
-        ? t.files.open
-        : id === 'terminal' || id === 'desktop' || id === 'copyPath'
-          ? t.files.actions[id]
-          : ''
+      id === 'openTab'
+        ? t.files.tabs.open
+        : id === 'open'
+          ? t.files.open
+          : id === 'terminal' || id === 'desktop' || id === 'copyPath'
+            ? t.files.actions[id]
+            : ''
     return { label, run: run[id] ?? (() => {}) }
   }
 
@@ -235,6 +243,7 @@
 
   function menuAction(id: MenuId, entry: Entry): Action {
     if (id === 'open') return { label: t.files.open, run: () => onopen(entry) }
+    if (id === 'openTab') return { label: t.files.tabs.open, run: () => onopentab?.(entry) }
     if (id === 'sudoOpen') return { label: t.files.openWithSudo, run: () => onopensudo(entry) }
     if (id === 'download') return { label: t.files.download, run: ondownload }
     if (id === 'permissions') return { label: t.files.perm.menu, run: () => permissions([entry]) }

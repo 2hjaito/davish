@@ -45,7 +45,7 @@ describe('blankMenu', () => {
 
 describe('folderMenu', () => {
   it('opens, opens a terminal and copies the path of a sidebar or path bar folder', () => {
-    expect(folderMenu(true)).toEqual(['open', 'terminal', null, 'desktop', 'copyPath'])
+    expect(folderMenu(true)).toEqual(['open', 'openTab', 'terminal', null, 'desktop', 'copyPath'])
   })
 
   it('does not pin a folder of another server to this desktop', () => {
@@ -130,5 +130,13 @@ describe('menuFor move', () => {
   it('offers moving to every item, links included, without a shell', () => {
     expect(menuFor({ dir: false, name: 'a', kind: 'link' })).toContain('move')
     expect(needsShell('move')).toBe(false)
+  })
+})
+
+describe('open in a new tab', () => {
+  it('is offered for folders of this server, not for files', () => {
+    expect(menuFor({ dir: true, name: 'a', kind: 'dir' })).toContain('openTab')
+    expect(menuFor({ dir: false, name: 'a', kind: 'file' })).not.toContain('openTab')
+    expect(folderMenu(false)).not.toContain('openTab')
   })
 })

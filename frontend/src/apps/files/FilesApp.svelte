@@ -73,6 +73,7 @@
   } from './listing'
   import { cameFrom, type FolderView, lastDir, rememberDir } from './memory'
   import { forgetRecent, recentDirs, rememberRecent } from './recent'
+  import { type FilesTab, makeTab, savedTabs, saveTabs, stepTab, withoutTab } from './tabs'
   import { mockHome, mockIsDir, mockList } from './mockFs'
   import { folderOpensAt, insideAny, listUnder, rootListing, type SudoIO } from './rootTrees'
   import { contentAllowed, mockSearch, modeOf, type Scope, SCOPES, searchToken } from './search'
@@ -136,6 +137,14 @@
   const many = $derived(sel.paths.size > 1)
   let back = $state<string[]>([])
   let forward = $state<string[]>([])
+  /**
+   * The window's tabs. The one on screen is tabs[active]; while it shows,
+   * its folder and history live in cwd, back and forward.
+   */
+  let tabs = $state<FilesTab[]>([makeTab()])
+  let active = $state(0)
+  /** A tab switch is listing the other folder: nothing to copy yet. */
+  let switching = false
   let search = $state<HTMLInputElement>()
   let main = $state<HTMLDivElement>()
   let root = $state<HTMLDivElement>()
@@ -366,6 +375,14 @@
     // left this server, if that folder still opens.
     const want = asked
     asked = null
+    // The tabs of the last run come back, each with its folder; the one on
+    // screen is listed now, the others when they are opened.
+    const saved = savedTabs(win.serverID)
+    if (saved && tabs.length === 1 && tabs[0]?.cwd === null) {
+      tabs = saved.paths.map((p) => makeTab(p))
+      active = saved.active
+      if (!want && (await show(saved.paths[saved.active] ?? '/', true))) return
+    }
     if (want && (await show(want))) return
     const last = lastDir(win.serverID)
     if (last && last !== home && (await show(last, true))) return
@@ -487,6 +504,75 @@
       error = toUserError(e).message
     }
   }
+
+  /** Copies what is on screen into its tab, and keeps the tabs for next time. */
+  function keepTab() {
+    const tab = tabs[active]
+    if (!tab || switching) return
+    tab.cwd = cwd
+    tab.back = [...back]
+    tab.forward = [...forward]
+    saveTabs(win.serverID, tabs, active)
+  }
+
+  // Every move in the tab on screen is its tab's.
+  $effect(() => {
+    void cwd
+    void back.length
+    void forward.length
+    untrack(keepTab)
+  })
+
+  /** Shows tab i: its history, then its folder, listed again. */
+  async function showTab(i: number) {
+    const to = tabs[i]
+    if (!to) return
+    switching = true
+    active = i
+    back = [...to.back]
+    forward = [...to.forward]
+    try {
+      const path = to.cwd ?? home ?? '/'
+      if (path !== cwd && !(await show(path)) && path !== (home ?? '/')) await show(home ?? '/')
+    } finally {
+      switching = false
+      keepTab()
+    }
+  }
+
+  function switchTab(i: number) {
+    if (i === active || !tabs[i]) return
+    keepTab()
+    void showTab(i)
+  }
+
+  /** Opens a tab after the one on screen, at path (the folder on screen by default). */
+  function newTab(path: string | null = cwd) {
+    keepTab()
+    tabs.splice(active + 1, 0, makeTab(path))
+    void showTab(active + 1)
+  }
+
+  function closeTab(i = active) {
+    if (tabs.length <= 1) return
+    keepTab()
+    const shown = i === active
+    const left = withoutTab(tabs, i, active)
+    tabs = left.tabs
+    if (shown) void showTab(left.active)
+    else {
+      active = left.active
+      saveTabs(win.serverID, tabs, active)
+    }
+  }
+
+  /** A folder from the sidebar: a new tab with Ctrl or Cmd held, else here. */
+  function goFrom(e: MouseEvent, path: string) {
+    if (e.metaKey || e.ctrlKey) newTab(path)
+    else void go(path)
+  }
+
+  const tabLabel = (tab: FilesTab) => (tab.cwd === null ? '…' : baseName(tab.cwd) || '/')
 
   async function go(path: string) {
     if (path === cwd) return
@@ -687,6 +773,7 @@
         path,
         serverID: id,
         open: other ? () => openFilesAt(other, path) : () => void go(path),
+        openTab: other ? undefined : () => newTab(path),
       },
       e.clientX,
       e.clientY,
@@ -704,6 +791,19 @@
 
   useAppMenu(
     () => [
+      {
+        label: t.files.tabs.new,
+        command: 'files.newTab',
+        run: () => newTab(),
+        disabled: !connected || cwd === null,
+      },
+      {
+        label: t.files.tabs.close,
+        command: 'files.closeTab',
+        run: () => closeTab(),
+        disabled: tabs.length <= 1,
+      },
+      null,
       {
         label: t.files.newFile,
         command: 'files.newFile',
@@ -742,6 +842,16 @@
   })
 
   useCommands({
+    'files.newTab': { run: () => newTab(), when: () => connected && cwd !== null },
+    'files.closeTab': { run: () => closeTab(), when: () => tabs.length > 1 },
+    'files.nextTab': {
+      run: () => switchTab(stepTab(tabs.length, active, 1)),
+      when: () => tabs.length > 1,
+    },
+    'files.prevTab': {
+      run: () => switchTab(stepTab(tabs.length, active, -1)),
+      when: () => tabs.length > 1,
+    },
     'files.back': () => void goBack(),
     'files.forward': () => void goForward(),
     'files.up': { run: () => cwd !== null && void go(parentPath(cwd)), when: () => cwd !== null },
@@ -790,7 +900,7 @@
           disabled={!connected}
           aria-label={p.label}
           title={p.label}
-          onclick={() => void go(p.path)}
+          onclick={(e) => goFrom(e, p.path)}
           oncontextmenu={(e) => onFolderMenu(e, p.path)}
         >
           <Icon name={p.icon} size={16} />
@@ -819,7 +929,7 @@
             disabled={!connected}
             aria-label={p}
             title={p}
-            onclick={() => void go(p)}
+            onclick={(e) => goFrom(e, p)}
             oncontextmenu={(e) => onFolderMenu(e, p)}
           >
             <Icon name="folder" size={16} />
@@ -928,6 +1038,46 @@
         />
       </label>
     </div>
+
+    <!-- Tabs show from the second one on, as in Finder. -->
+    {#if tabs.length > 1}
+      <div class="tabs" role="tablist" aria-label={t.files.tabs.label}>
+        {#each tabs as tab, i (tab.id)}
+          <div class="tab" class:active={i === active}>
+            <button
+              type="button"
+              role="tab"
+              class="tab-open"
+              aria-selected={i === active}
+              title={tab.cwd ?? ''}
+              onclick={() => switchTab(i)}
+              onauxclick={(e) => e.button === 1 && closeTab(i)}
+            >
+              <Icon name="folder" size={13} />
+              <span class="tab-label">{tabLabel(tab)}</span>
+            </button>
+            <button
+              type="button"
+              class="tab-close"
+              aria-label={t.files.tabs.close}
+              title={titled(t.files.tabs.close, 'files.closeTab')}
+              onclick={() => closeTab(i)}
+            >
+              <Icon name="close" size={11} strokeWidth={2.4} />
+            </button>
+          </div>
+        {/each}
+        <button
+          type="button"
+          class="tab-new"
+          aria-label={t.files.tabs.new}
+          title={titled(t.files.tabs.new, 'files.newTab')}
+          onclick={() => newTab()}
+        >
+          <Icon name="plus" size={13} strokeWidth={2.4} />
+        </button>
+      </div>
+    {/if}
 
     {#if connected && cwd !== null && (query.trim() !== '' || found)}
       <div class="scopes" role="group" aria-label={t.files.searchScope}>
@@ -1087,6 +1237,7 @@
   onhover={(target) => (dropHover = target)}
   ondropcopy={(entries, target) => void copyTo(entries, target)}
   oncopyto={(entries) => (copying = entries)}
+  onopentab={(entry) => newTab(entry.path)}
   {folderAt}
   onhoverfolder={(p) => (moveHover = p)}
 />
@@ -1239,6 +1390,107 @@
     outline: 2px solid var(--accent);
     outline-offset: -2px;
     background: var(--accent-soft);
+  }
+
+  /* A row of tabs under the toolbar, from the second tab on. */
+  .tabs {
+    flex-shrink: 0;
+    display: flex;
+    align-items: stretch;
+    gap: 1px;
+    height: 28px;
+    padding: 0 6px;
+    border-bottom: 1px solid var(--divider-soft);
+    background: var(--fill-soft);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tab {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 90px;
+    max-width: 220px;
+    display: flex;
+    align-items: center;
+    border-radius: var(--control-radius) var(--control-radius) 0 0;
+  }
+
+  .tab.active {
+    background: var(--content-bg);
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+
+  .tab:not(.active):hover {
+    background: var(--row-hover);
+  }
+
+  .tab-open {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 100%;
+    padding: 0 22px 0 8px;
+    border: 0;
+    background: none;
+    color: var(--fg-muted);
+    font-size: var(--text-xs);
+  }
+
+  .tab.active .tab-open {
+    color: var(--fg);
+    font-weight: 600;
+  }
+
+  .tab-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The close button shows on hover and on the tab on screen. */
+  .tab-close {
+    position: absolute;
+    right: 4px;
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--fg-muted);
+    opacity: 0;
+  }
+
+  .tab:hover .tab-close,
+  .tab.active .tab-close,
+  .tab-close:focus-visible {
+    opacity: 1;
+  }
+
+  .tab-close:hover {
+    background: var(--row-hover);
+    color: var(--fg);
+  }
+
+  .tab-new {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    border: 0;
+    background: none;
+    color: var(--fg-muted);
+  }
+
+  .tab-new:hover {
+    color: var(--fg);
   }
 
   .toolbar {

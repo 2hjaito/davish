@@ -64,7 +64,11 @@ describe('bindings', () => {
       'terminal.newTab',
       'files.openTerminal',
     ])
-    expect(bindings.commandsWith('Shift+Cmd+W').map((c) => c.id)).toEqual(['terminal.closeTab'])
+    // Each app closes its own tabs with it; the focused app's runs.
+    expect(bindings.commandsWith('Shift+Cmd+W').map((c) => c.id)).toEqual([
+      'terminal.closeTab',
+      'files.closeTab',
+    ])
     expect(bindings.commandsWith('cmd+zz')).toEqual([])
   })
 

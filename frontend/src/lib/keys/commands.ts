@@ -211,6 +211,19 @@ export const COMMANDS: readonly CommandDef[] = [
 
   cmd('files.newFile', 'files', () => t.files.newFile),
   cmd('files.newFolder', 'files', () => t.files.newFolder, mod('shift+n')),
+  // New and close as the Terminal's tabs (with Shift, so Cmd+T stays "open
+  // Terminal here"); moving between them as browsers do, since Shift+] is
+  // ] to the key reader and Ctrl+Tab is the window switcher.
+  cmd('files.newTab', 'files', () => t.files.tabs.new, mod('shift+t')),
+  cmd('files.closeTab', 'files', () => t.files.tabs.close, mod('shift+w')),
+  cmd('files.nextTab', 'files', () => t.files.tabs.next, {
+    mac: ['cmd+alt+right'],
+    other: ['ctrl+pagedown'],
+  }),
+  cmd('files.prevTab', 'files', () => t.files.tabs.previous, {
+    mac: ['cmd+alt+left'],
+    other: ['ctrl+pageup'],
+  }),
   cmd('files.back', 'files', () => t.files.back, mod('[')),
   cmd('files.forward', 'files', () => t.files.forward, mod(']')),
   cmd('files.up', 'files', () => t.files.up, mod('up')),

@@ -2422,6 +2422,14 @@ const es = {
       '\x1b[33mSesión simulada:\x1b[0m sin conexión SSH real. Escribe \x1b[1mhelp\x1b[0m para ver los comandos.',
   },
   files: {
+    tabs: {
+      open: 'Abrir en una pestaña nueva',
+      label: 'Pestañas',
+      new: 'Nueva pestaña',
+      close: 'Cerrar pestaña',
+      next: 'Pestaña siguiente',
+      previous: 'Pestaña anterior',
+    },
     recent: 'Recientes',
     recentClear: 'Olvidar las carpetas abiertas hace poco en este servidor',
     recentClearShort: 'Borrar',

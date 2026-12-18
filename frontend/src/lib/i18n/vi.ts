@@ -2364,6 +2364,14 @@ const vi = {
       '\x1b[33mPhiên mô phỏng:\x1b[0m không có kết nối SSH thật. Gõ \x1b[1mhelp\x1b[0m để xem lệnh.',
   },
   files: {
+    tabs: {
+      open: 'Mở trong tab mới',
+      label: 'Tab',
+      new: 'Tab mới',
+      close: 'Đóng tab',
+      next: 'Tab kế tiếp',
+      previous: 'Tab trước',
+    },
     recent: 'Gần đây',
     recentClear: 'Xóa danh sách thư mục mở gần đây của server này',
     recentClearShort: 'Xóa',
