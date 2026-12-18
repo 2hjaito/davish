@@ -31,7 +31,9 @@
   // Only a connected server is watched, so a reconnect starts a fresh
   // collector and the server's numbers disappear while it is unreachable.
   const serverId = $derived(
-    servers.active?.state === 'connected' && servers.active.protocol !== 'sftp'
+    servers.active?.state === 'connected' &&
+      servers.active.protocol !== 'sftp' &&
+      servers.active.protocol !== 'rdp'
       ? servers.active.id
       : '',
   )

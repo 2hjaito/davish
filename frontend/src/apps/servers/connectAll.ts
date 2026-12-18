@@ -68,7 +68,11 @@ export interface Progress {
   stopped: boolean
 }
 
-/** The servers a run would connect: shown, and neither up nor on their way. */
+/** The servers a run would connect: shown, and neither up nor on their way.
+ * Remote Desktop is left out: it is not an SSH session, and connecting it
+ * would start the system client once per server. */
 export function toConnect(shown: readonly Server[]): Server[] {
-  return shown.filter((s) => s.state === 'disconnected' || s.state === 'failed')
+  return shown.filter(
+    (s) => s.protocol !== 'rdp' && (s.state === 'disconnected' || s.state === 'failed'),
+  )
 }

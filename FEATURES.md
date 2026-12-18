@@ -4,6 +4,12 @@
 
 Every app in Davish, what it does and what it runs on the server. The interface is in English, Vietnamese, Simplified Chinese, Spanish, German, Korean or French; screenshots show demo data from the browser preview, and some are still of the Vietnamese interface.
 
+## Remote Desktop
+
+A server can be saved as **RDP**. Opening its card starts the computer's own Remote Desktop client: Remote Desktop Connection (`mstsc`) on Windows, FreeRDP (`xfreerdp`) on Linux. Davish does not include an RDP client, and it does not open a shell or any of the SSH apps for that server. macOS is not supported yet.
+
+The optional password is stored in the system keychain, never in Davish's config. Windows receives it through Credential Manager (`TERMSRV/<host>`), not on a command line, and only for an entry Davish itself wrote. A password already saved in Remote Desktop is left alone. That copy stays outside Davish's lock, and the dialog says so. Linux receives it on the client's standard input (`/from-stdin`). Nothing is written to an `.rdp` file or a temporary file. Leave the password empty and the client asks for it.
+
 ## SFTP-only
 
 A server can be saved as **SFTP only** instead of a full SSH login. Davish still connects over SSH, checks the host key and signs in the same way, then opens only the SFTP subsystem. It never starts a shell and never runs a command on that server, which is what a hosting account with `ForceCommand internal-sftp` allows.

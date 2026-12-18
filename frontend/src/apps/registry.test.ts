@@ -66,6 +66,13 @@ describe('isAvailable', () => {
     expect(isAvailable(getApp('terminal'), 'unknown', 'ssh')).toBe(true)
   })
 
+  it('offers no SSH apps for a Remote Desktop server', () => {
+    const ids = availableOn(apps, 'windows', 'rdp').map((a) => a.id)
+    expect(ids.sort()).toEqual(['servers', 'settings'])
+    expect(isAvailable(getApp('files'), 'windows', 'rdp')).toBe(false)
+    expect(isAvailable(getApp('terminal'), 'windows', 'rdp')).toBe(false)
+  })
+
   it('filters a list for the Dock', () => {
     const windows = availableOn(apps, 'windows').map((a) => a.id)
     expect(windows).toContain('terminal')
