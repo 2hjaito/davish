@@ -238,15 +238,43 @@
       if (current()) loading = false
     }
     // Sampling takes about two seconds, so the table shows first.
-    if (containers?.some((c) => c.state === 'running')) {
-      try {
-        const all = await backend.stats(win.serverID)
-        stats = Object.fromEntries(all.map((s) => [s.id, s]))
-      } catch {
-        // CPU and memory are extras; the table stands without them.
-      }
-    } else stats = {}
+    await readStats()
   }
+
+  let sampling = false
+  async function readStats() {
+    if (!containers?.some((c) => c.state === 'running')) return void (stats = {})
+    // One sample at a time: a refresh during a poll does not start a second.
+    if (sampling) return
+    sampling = true
+    try {
+      const all = await backend.stats(win.serverID)
+      stats = Object.fromEntries(all.map((s) => [s.id, s]))
+    } catch {
+      // CPU and memory are extras; the table stands without them.
+    }
+    sampling = false
+  }
+
+  // CPU and memory follow the server while the window is on screen, every
+  // 5 s after the last sample answered (each takes about 2 s); every sixth
+  // round reads the list (state, health) too. A hidden window reads nothing.
+  $effect(() => {
+    if (!connected || !ctx.showing) return
+    let timer = 0
+    let round = 0
+    const poll = async () => {
+      if (++round % 6 === 0 && !loading)
+        containers = await backend.list(win.serverID).catch(() => containers)
+      await readStats()
+      if (timer) timer = window.setTimeout(poll, 5000)
+    }
+    timer = window.setTimeout(poll, 5000)
+    return () => {
+      clearTimeout(timer)
+      timer = 0
+    }
+  })
 
   // The volumes tab reads its list the first time it opens.
   $effect(() => {

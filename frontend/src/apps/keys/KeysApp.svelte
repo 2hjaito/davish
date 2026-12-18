@@ -302,7 +302,8 @@
         jumpID: server.jumpID ?? '',
         proxyCommand: server.proxyCommand ?? '',
         controlPath: server.controlPath ?? '',
-        protocol: server.protocol === 'sftp' ? 'sftp' : 'ssh',
+        protocol: server.protocol === 'sftp' || server.protocol === 'rdp' ? server.protocol : 'ssh',
+        domain: server.domain ?? '',
         password: '',
         passphrase: pass,
       })
