@@ -2232,6 +2232,8 @@ const pt = {
     showLogs: 'Mostrar logs',
     certExpiring: (server: string) => `Um certificado TLS em ${server} expira em breve`,
     certExpired: (server: string) => `Um certificado TLS em ${server} expirou`,
+    certRenewHint:
+      'Os certificados Let’s Encrypt são renovados 30 dias antes de expirar, então a renovação automática pode não estar funcionando. Confira no Nginx.',
     certBody: (path: string, days: number) =>
       days >= 0
         ? `${path} expira em ${days} ${days === 1 ? 'dia' : 'dias'}.`
@@ -4412,6 +4414,31 @@ const pt = {
       apply: 'Aplicar e recarregar',
       testFailed: 'O nginx -t falhou, então o arquivo antigo foi restaurado. O nginx disse:',
       done: (n: string) => `${n} alterado e nginx recarregado.`,
+    },
+    renew: {
+      title: 'Renovação automática do HTTPS',
+      on: 'Ativada',
+      off: 'Desativada',
+      unknown: 'Não dá para saber',
+      timer: (unit: string) =>
+        `Os certificados Let’s Encrypt se renovam sozinhos: o timer ${unit} roda certbot renew duas vezes por dia, e o certbot renova o que estiver vencendo.`,
+      next: (when: string) => `Próxima execução: ${when}`,
+      cron: (file: string) =>
+        `Os certificados Let’s Encrypt se renovam sozinhos: ${file} roda certbot renew.`,
+      offBody:
+        'Nada renova os certificados Let’s Encrypt aqui: eles expiram em 90 dias se o certbot renew não rodar.',
+      rootCrontab:
+        'O Davish lê isto sem root, então uma linha no crontab do próprio root não aparece. Teste a renovação para ter certeza.',
+      unknownBody:
+        'Este servidor não tem systemd nem /etc/cron.d, então o Davish não consegue saber nem configurar a renovação. Adicione certbot renew ao cron que o servidor usa.',
+      enableTimer: 'Ativa o timer que o certbot instalou, no Terminal:',
+      enableCron:
+        'Grava um arquivo de cron que roda certbot renew duas vezes por dia, no Terminal. Um arquivo que já existe nunca é substituído:',
+      dryRunHint:
+        'Testar a renovação consulta o servidor de testes do Let’s Encrypt, no Terminal; nenhum certificado muda.',
+      dryRun: 'Testar renovação',
+      enable: 'Ativar renovação automática',
+      close: 'Fechar',
     },
     ssl: {
       open: 'Ativar HTTPS…',

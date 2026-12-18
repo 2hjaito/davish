@@ -2185,6 +2185,8 @@ const en = {
     showLogs: 'Show logs',
     certExpiring: (server: string) => `A TLS certificate on ${server} expires soon`,
     certExpired: (server: string) => `A TLS certificate on ${server} has expired`,
+    certRenewHint:
+      'Let’s Encrypt certificates renew 30 days before they expire, so automatic renewal may not be working. Check HTTPS auto-renewal in Nginx.',
     certBody: (path: string, days: number) =>
       days >= 0
         ? `${path} has ${days} ${days === 1 ? 'day' : 'days'} left.`
@@ -4316,6 +4318,31 @@ const en = {
       apply: 'Apply and reload',
       testFailed: 'nginx -t failed, so the old file was put back. nginx said:',
       done: (n: string) => `Changed ${n} and reloaded nginx.`,
+    },
+    renew: {
+      title: 'HTTPS auto-renewal',
+      on: 'On',
+      off: 'Off',
+      unknown: 'Can’t tell',
+      timer: (unit: string) =>
+        `Let’s Encrypt certificates renew on their own: the ${unit} timer runs certbot renew twice a day, and certbot renews what is due.`,
+      next: (when: string) => `Next run: ${when}`,
+      cron: (file: string) =>
+        `Let’s Encrypt certificates renew on their own: ${file} runs certbot renew.`,
+      offBody:
+        'Nothing renews the Let’s Encrypt certificates here: they expire after 90 days unless certbot renew runs.',
+      rootCrontab:
+        'Davish reads this without root, so a line in root’s own crontab cannot be seen. Test renewal to be sure.',
+      unknownBody:
+        'This server has neither systemd nor /etc/cron.d, so Davish cannot tell or set up renewal. Add certbot renew to the cron the server uses.',
+      enableTimer: 'Turns on the timer certbot installed, in Terminal:',
+      enableCron:
+        'Writes a cron file that runs certbot renew twice a day, in Terminal. A file already there is never replaced:',
+      dryRunHint:
+        'Test renewal asks Let’s Encrypt’s staging server, in Terminal; no certificate changes.',
+      dryRun: 'Test renewal',
+      enable: 'Turn on auto-renewal',
+      close: 'Close',
     },
     ssl: {
       open: 'Turn on HTTPS…',

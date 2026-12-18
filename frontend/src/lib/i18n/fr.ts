@@ -2252,6 +2252,8 @@ const fr = {
     showLogs: 'Afficher les journaux',
     certExpiring: (server: string) => `Un certificat TLS sur ${server} expire bientôt`,
     certExpired: (server: string) => `Un certificat TLS sur ${server} a expiré`,
+    certRenewHint:
+      'Les certificats Let’s Encrypt se renouvellent 30 jours avant leur expiration : le renouvellement automatique ne fonctionne peut-être pas. Vérifiez-le dans Nginx.',
     certBody: (path: string, days: number) =>
       days >= 0
         ? `Il reste ${days} ${days < 2 ? 'jour' : 'jours'} pour ${path}.`
@@ -4459,6 +4461,31 @@ const fr = {
       testFailed:
         'nginx -t a échoué, l’ancien fichier a donc été remis en place. nginx a indiqué\u00a0:',
       done: (n: string) => `${n} modifié et nginx rechargé.`,
+    },
+    renew: {
+      title: 'Renouvellement HTTPS automatique',
+      on: 'Activé',
+      off: 'Désactivé',
+      unknown: 'Impossible à dire',
+      timer: (unit: string) =>
+        `Les certificats Let’s Encrypt se renouvellent seuls : le minuteur ${unit} lance certbot renew deux fois par jour, et certbot renouvelle ce qui arrive à échéance.`,
+      next: (when: string) => `Prochaine exécution : ${when}`,
+      cron: (file: string) =>
+        `Les certificats Let’s Encrypt se renouvellent seuls : ${file} lance certbot renew.`,
+      offBody:
+        'Rien ne renouvelle les certificats Let’s Encrypt ici : ils expirent au bout de 90 jours si certbot renew ne tourne pas.',
+      rootCrontab:
+        'Davish lit ceci sans root : une ligne dans la crontab propre à root reste invisible. Testez le renouvellement pour en être sûr.',
+      unknownBody:
+        'Ce serveur n’a ni systemd ni /etc/cron.d, Davish ne peut donc ni vérifier ni mettre en place le renouvellement. Ajoutez certbot renew au cron qu’utilise le serveur.',
+      enableTimer: 'Active le minuteur installé par certbot, dans le Terminal :',
+      enableCron:
+        'Écrit un fichier cron qui lance certbot renew deux fois par jour, dans le Terminal. Un fichier déjà présent n’est jamais remplacé :',
+      dryRunHint:
+        'Le test interroge le serveur de test de Let’s Encrypt, dans le Terminal ; aucun certificat ne change.',
+      dryRun: 'Tester le renouvellement',
+      enable: 'Activer le renouvellement',
+      close: 'Fermer',
     },
     ssl: {
       open: 'Activer HTTPS…',

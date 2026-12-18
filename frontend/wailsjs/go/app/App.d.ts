@@ -447,6 +447,8 @@ export function NginxRemove(arg1:string,arg2:string,arg3:boolean,arg4:string):Pr
 
 export function NginxRenderSite(arg1:nginx.NewSite):Promise<string>;
 
+export function NginxRenewStatus(arg1:string):Promise<nginx.Renew>;
+
 export function NginxSiteOptions(arg1:string):Promise<nginx.SiteOptions>;
 
 export function NginxTest(arg1:string):Promise<nginx.TestResult>;

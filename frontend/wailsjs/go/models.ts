@@ -4368,6 +4368,30 @@ export namespace nginx {
 	        this.sudo = source["sudo"];
 	    }
 	}
+	export class Renew {
+	    certbot: boolean;
+	    state: string;
+	    timer?: string;
+	    next?: string;
+	    cron?: string;
+	    enable?: string;
+	    dryRun: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Renew(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.certbot = source["certbot"];
+	        this.state = source["state"];
+	        this.timer = source["timer"];
+	        this.next = source["next"];
+	        this.cron = source["cron"];
+	        this.enable = source["enable"];
+	        this.dryRun = source["dryRun"];
+	    }
+	}
 	export class SSLPlan {
 	    names: string[];
 	    skipped: string[];
