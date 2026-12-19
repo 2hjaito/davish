@@ -53,6 +53,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Không còn dải màu cam trên thanh menu**: phần bên phải thanh menu (chỉ số, thông báo, đồng hồ) hiện thành một dải cam bo tròn do lỗi CSS của chấm đồng bộ.
 - **Kéo viền để đổi cỡ cửa sổ không còn tô chọn chữ**: kéo nhanh viền cửa sổ có thể làm chữ của app bên dưới con trỏ bị tô xanh, như bảng trong Database, cho tới lần bấm sau.
 - **Widget Docker không còn tràn**: hàng ô trạng thái container ở widget cỡ nhỏ có thể chạy quá mép phải của widget; giờ nó co lại vừa khung.
+- **Server cũ khai báo AES-GCM trong key exchange lại kết nối được**: server liệt kê `aes*-gcm@openssh.com` trong key exchange nhưng không có gì phía sau cái tên đó — OpenSSH 6.2 build với OpenSSL cũ hơn 1.0, như trên FreeBSD 9.2 — huỷ handshake thay vì lùi về cipher nó dùng được, nên client chỉ thấy kết nối bị cắt. Davish hỏi GCM trước, như thứ tự mặc định của Go, và không bao giờ tới được AES-CTR mà server đó dùng được. Giờ các cipher được đề nghị theo đúng thứ tự của OpenSSH: chacha20-poly1305 và AES-CTR trước AES-GCM.
 - **Files không còn xóa file đăng nhập SSH bằng quyền root**: mẹo trong app nói thư mục hệ thống và các file cần để đăng nhập không bao giờ bị xóa bằng root, nhưng thư mục `.ssh` của root và của từng user (chứa `authorized_keys`) vẫn xóa được. Giờ xóa chúng qua sudo bị từ chối, như `/etc/ssh` và `/etc/passwd`; bạn vẫn tự xóa được của chính mình bằng quyền của mình, và vẫn sửa `authorized_keys` bằng root trong Editor.
 
 ## [1.16.2] - 2026-12-12
