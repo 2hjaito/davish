@@ -19,6 +19,105 @@ func openFixture(t *testing.T) *Reader {
 	return NewReader(f)
 }
 
+// testdata/freebsd14.txt is one snapshot of collect_freebsd.sh on a FreeBSD
+// 14.5 amd64 box: the per-CPU counters are sane there, and the buffer cache
+// (vfs.bufspace) is what top shows as Buf.
+func TestReaderParsesFreeBSD14Output(t *testing.T) {
+	f, err := os.Open("testdata/freebsd14.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = f.Close() })
+	snap, err := NewReader(f).Next()
+	if err != nil {
+		t.Fatalf("parse: %v", err)
+	}
+
+	if want := (CPUTimes{User: 1126, System: 1804, Idle: 11468, IRQ: 73}); snap.CPU != want {
+		t.Errorf("cpu = %+v; want %+v", snap.CPU, want)
+	}
+	// On amd64 the counters do not wrap, so the cores are there.
+	wantCores := []CPUTimes{
+		{User: 386, System: 751, Idle: 6037, IRQ: 65},
+		{User: 741, System: 1055, Idle: 5435, IRQ: 8},
+	}
+	if len(snap.Cores) != 2 || snap.Cores[0] != wantCores[0] || snap.Cores[1] != wantCores[1] {
+		t.Errorf("cores = %+v; want %+v", snap.Cores, wantCores)
+	}
+	// Cached is the inactive pages plus the buffer cache: top says
+	// "1528K Inact, 18M Buf" for the same moment.
+	wantMem := Memory{
+		Total:     2061800 * 1024,
+		Free:      1924184 * 1024,
+		Available: 1944212 * 1024,
+		Cache:     20028 * 1024,
+		SwapTotal: 1048576 * 1024,
+		SwapFree:  1048576 * 1024,
+	}
+	if snap.Mem != wantMem {
+		t.Errorf("mem = %+v; want %+v", snap.Mem, wantMem)
+	}
+	if want := []NetCounters{{Name: "vtnet0", Rx: 7929, Tx: 1728}}; !reflect.DeepEqual(snap.Ifaces, want) {
+		t.Errorf("ifaces = %+v; want %+v", snap.Ifaces, want)
+	}
+	// devfs is dropped the way Linux's pseudo filesystems are.
+	if len(snap.Mounts) != 2 || snap.Mounts[0].Path != "/" || snap.Mounts[0].Size != 5061648*1024 {
+		t.Errorf("mounts = %+v", snap.Mounts)
+	}
+}
+
+// testdata/freebsd.txt is one snapshot of collect_freebsd.sh on a FreeBSD
+// 9.2 i386 gateway: no /proc at all, four cores, 3 GB of memory, and a
+// netstat whose interfaces have no address column to count from.
+func TestReaderParsesFreeBSDOutput(t *testing.T) {
+	f, err := os.Open("testdata/freebsd.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = f.Close() })
+	snap, err := NewReader(f).Next()
+	if err != nil {
+		t.Fatalf("parse: %v", err)
+	}
+
+	// kern.cp_time is user nice sys intr idle: intr lands in IRQ, idle moves
+	// to its own place, and the counters FreeBSD does not keep stay 0.
+	if want := (CPUTimes{User: 236165953, Nice: 5717311, System: 46645987, Idle: 398580414, IRQ: 509369}); snap.CPU != want {
+		t.Errorf("cpu = %+v; want %+v", snap.CPU, want)
+	}
+	if len(snap.Cores) != 0 {
+		t.Errorf("%d cores; want none, kern.cp_times wraps negative on i386", len(snap.Cores))
+	}
+	wantMem := Memory{
+		Total:     3124172 * 1024,
+		Free:      156816 * 1024,
+		Available: 2730488 * 1024,
+		Cache:     2573672 * 1024,
+		SwapTotal: 4194304 * 1024,
+		SwapFree:  4193888 * 1024,
+	}
+	if snap.Mem != wantMem {
+		t.Errorf("mem = %+v; want %+v", snap.Mem, wantMem)
+	}
+	if snap.Load1 != 0.79 || snap.Load5 != 0.65 || snap.Load15 != 0.31 || snap.Procs != 27 {
+		t.Errorf("load, procs = %v %v %v, %d", snap.Load1, snap.Load5, snap.Load15, snap.Procs)
+	}
+	if snap.Uptime != 18262902 {
+		t.Errorf("uptime = %v; want 18262902", snap.Uptime)
+	}
+	// usbus and re0 have no traffic yet; em0 carries the gateway's.
+	if want := []NetCounters{{Name: "em0", Rx: 474387716, Tx: 3966317955}}; !reflect.DeepEqual(snap.Ifaces, want) {
+		t.Errorf("ifaces = %+v; want %+v", snap.Ifaces, want)
+	}
+	if len(snap.Mounts) == 0 || snap.Mounts[0].Path != "/" || snap.Mounts[0].Size != 468216848*1024 {
+		t.Errorf("mounts = %+v", snap.Mounts)
+	}
+	// FreeBSD keeps no cumulative per-disk bytes in the base system.
+	if len(snap.Disks) != 0 {
+		t.Errorf("%d disks; want none", len(snap.Disks))
+	}
+}
+
 // testdata/ubuntu.txt is two snapshots of collect.sh on the Ubuntu test sshd:
 // a container with 15 cores whose / is an overlay on the host's /dev/vda1.
 func TestReaderParsesRealOutput(t *testing.T) {

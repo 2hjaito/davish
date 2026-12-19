@@ -1,0 +1,32 @@
+@@uptime
+18262902
+@@clk
+100
+@@pagesize
+4096
+@@meminfo
+MemTotal: 3124172 kB
+@@passwd
+root:0
+toor:1
+daemon:1
+operator:2
+bin:7
+tty:4
+kmem:5
+mailnull:26
+sshd:22
+smmsp:25
+nobody:65534
+algadmin:1001
+@@ps
+    0 root kernel
+    1 root /sbin/init --
+ 1113 root sshd: /usr/sbin/sshd [listener] 0 of 10-100 startups
+ 1180 algadmin login
+@@stat
+0 (kernel) D 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0
+1 (init) S 0 0 0 0 0 0 0 0 0 0 1200 0 0 0 0 0 1 0 0 0 585
+1113 (sshd) S 1 0 0 0 0 0 0 0 0 0 8300 0 0 0 0 0 1 0 0 0 2225
+1180 (login) S 1 0 0 0 0 0 0 0 0 0 300 0 0 0 0 0 1 0 0 0 1025
+@@end
