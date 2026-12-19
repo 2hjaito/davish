@@ -4,6 +4,8 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ## [Unreleased]
 
+## [1.17.1] - 2026-12-19
+
 ### Thêm
 - **Nhấp chuột phải trong terminal để sao chép hoặc dán** (Windows): phần đang chọn được sao chép và bỏ chọn, khi không chọn gì thì dán từ clipboard, như trong mintty và PuTTY; menu mở bằng Ctrl hoặc Alt, và vẫn tự mở ở nơi chương trình trong tab đọc chuột (tmux, vim, mc). Mặc định bật trên Windows, tắt trên Linux nơi menu là thói quen; đổi trong Cài đặt → Terminal.
 - **Vạch ngăn trong Dock** (#525): như Dock của macOS, một vạch mảnh tách các app giữ trong Dock với các app đang mở nhưng chưa giữ, nên dễ thấy icon nào sẽ biến mất khi đóng cửa sổ. Vạch chỉ hiện khi có app như vậy đang mở, và theo Dock ở mọi cạnh màn hình.
