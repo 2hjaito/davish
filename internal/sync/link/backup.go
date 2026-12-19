@@ -163,7 +163,9 @@ func PlanRestore(ctx context.Context, dir string, st *store.Store, set *store.Se
 	if !stampShape.MatchString(stamp) {
 		return RestorePlan{}, ErrNoBackup
 	}
-	p := RestorePlan{Stamp: stamp}
+	// Empty lists, not nil: the page reads each one's length.
+	p := RestorePlan{Stamp: stamp, Remove: []RestoreItem{}, Add: []RestoreItem{},
+		Change: []RestoreItem{}, Settings: []string{}}
 	var bl backupLink
 	if err := readJSON(dir, linkFile+".bak-"+stamp, &bl); err != nil {
 		return RestorePlan{}, err

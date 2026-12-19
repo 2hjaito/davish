@@ -130,6 +130,10 @@ const noStamp = "1970-01-01T00:00:00Z"
 
 func newPlan(in inputs) plan {
 	p := plan{
+		// Empty lists, not nil: the page reads each one's length, and a nil
+		// slice reaches it as null.
+		Preview: Preview{Upload: []Entry{}, Add: []Entry{}, Same: []Entry{},
+			Differ: []Entry{}, Pairs: []Pair{}, Kept: []Entry{}},
 		local:    map[string]*local{},
 		remote:   map[string]*remote{},
 		versions: map[string]int64{},
