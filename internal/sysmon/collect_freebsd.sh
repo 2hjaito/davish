@@ -38,7 +38,11 @@ while :; do
 	inact=$(sysctl -n vm.stats.vm.v_inactive_count 2>/dev/null) || inact=0
 	cache=$(sysctl -n vm.stats.vm.v_cache_count 2>/dev/null) || cache=0
 	swap=$(sysctl -n vm.swap_total 2>/dev/null) || swap=0
-	used=$(swapinfo -k 2>/dev/null | awk 'NR > 1 && $2 ~ /^[0-9]+$/ { u += $3 } END { print u + 0 }')
+	# swapinfo ends with a Total row whose numbers are the sum above it, so
+	# adding every numeric row counts the use twice.
+	used=$(swapinfo -k 2>/dev/null | awk '
+		NR > 1 && $1 != "Total" && $2 ~ /^[0-9]+$/ { u += $3 }
+		END { print u + 0 }')
 	[ -n "$used" ] || used=0
 	# Since 12 the file cache lives in the page queues, and the buffer cache
 	# is its own counter: without vfs.bufspace a 14.x box reports almost no

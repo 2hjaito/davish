@@ -8,7 +8,9 @@ up=$((now - ${boot:-$now}))
 # Threads are a column of ps on 9.x; a system whose ps has no nlwp keyword
 # still lists its processes, one thread each.
 nl=1
-ps -axo pid,nlwp >/dev/null 2>&1 || nl=0
+# -ww keeps a long command line whole: without it 9.x cuts it at the
+# terminal width, and the parser would see a truncated name.
+ps -axww -o pid,nlwp >/dev/null 2>&1 || nl=0
 echo '@@uptime'
 echo "$up"
 # procs.go counts CPU time in clock ticks. ps prints it in seconds, so a tick
@@ -22,7 +24,7 @@ echo "MemTotal: $(( $(sysctl -n hw.physmem 2>/dev/null || echo 0) / 1024 )) kB"
 echo '@@passwd'
 cut -d: -f1,3 /etc/passwd 2>/dev/null
 echo '@@ps'
-ps -axo pid,user,args 2>/dev/null | sed 1d
+ps -axww -o pid,user,args 2>/dev/null | sed 1d
 echo '@@stat'
 # One line per process in the shape of /proc/<pid>/stat, which the parser
 # reads: field 3 is the state, 4 the parent, 14 and 15 the CPU ticks, 20 the
@@ -30,9 +32,9 @@ echo '@@stat'
 # between is a field FreeBSD keeps elsewhere and no one here reads, so they
 # are printed as 0 to hold the positions.
 if [ "$nl" = 1 ]; then
-	ps -axo pid,ppid,state,nlwp,time,etime,rss,comm 2>/dev/null
+	ps -axww -o pid,ppid,state,nlwp,time,etime,rss,comm 2>/dev/null
 else
-	ps -axo pid,ppid,state,time,etime,rss,comm 2>/dev/null
+	ps -axww -o pid,ppid,state,time,etime,rss,comm 2>/dev/null
 fi | sed 1d | awk -v up="$up" -v page="$page" -v nl="$nl" '
 # [[dd-]hh:]mm:ss to hundredths of a second.
 function ticks(t,   i, n, f, s, days) {

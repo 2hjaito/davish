@@ -31,6 +31,14 @@ const EVERYWHERE: Platform[] = ['linux', 'windows', 'darwin', 'freebsd']
  */
 const POSIX: Platform[] = ['linux', 'darwin']
 
+/**
+ * Apps that only need the base system and POSIX tools, so a FreeBSD server
+ * gets them too: crontab, ~/.ssh over SFTP, git, the sqlite3 shell, log files
+ * and nginx. The ones built around systemd, apt, docker, `ss` or GNU du stay
+ * out — those were checked against a 9.2 box rather than assumed.
+ */
+const POSIX_FREEBSD: Platform[] = ['linux', 'darwin', 'freebsd']
+
 export const apps: AppDef[] = [
   {
     id: 'terminal',
@@ -79,6 +87,7 @@ export const apps: AppDef[] = [
   },
   {
     id: 'logs',
+    platforms: POSIX_FREEBSD,
     label: t.apps.logs,
     icon: 'logs',
     theme: 'dark',
@@ -87,6 +96,7 @@ export const apps: AppDef[] = [
   },
   {
     id: 'cron',
+    platforms: POSIX_FREEBSD,
     label: t.apps.cron,
     icon: 'clock',
     theme: 'light',
@@ -95,6 +105,7 @@ export const apps: AppDef[] = [
   },
   {
     id: 'nginx',
+    platforms: POSIX_FREEBSD,
     label: t.apps.nginx,
     icon: 'brandNginx',
     theme: 'light',
@@ -103,6 +114,7 @@ export const apps: AppDef[] = [
   },
   {
     id: 'keys',
+    platforms: POSIX_FREEBSD,
     label: t.apps.keys,
     icon: 'key',
     theme: 'light',
@@ -119,6 +131,7 @@ export const apps: AppDef[] = [
   },
   {
     id: 'git',
+    platforms: POSIX_FREEBSD,
     label: t.apps.git,
     icon: 'gitBranch',
     theme: 'light',
@@ -248,6 +261,7 @@ export const apps: AppDef[] = [
   },
   {
     id: 'database',
+    platforms: POSIX_FREEBSD,
     label: t.apps.database,
     icon: 'disk',
     theme: 'light',
