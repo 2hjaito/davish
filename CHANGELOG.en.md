@@ -4,6 +4,9 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Added
+- **FreeBSD servers in Monitor** (#514): Monitor and its processes list now read a FreeBSD server (CPU, memory, swap, disk, network, uptime, the Info page), from 9.x to 14.x, where it used to wait for the first readings forever. Terminal, Files, Cron, Keys, Git, Database and Logs open on FreeBSD too; apps built on systemd, apt, Docker or GNU tools (Services, Packages, Docker, Ports, Disk, Security, Nginx, Ollama) stay greyed out there for now.
+
 ### Fixed
 - **Old servers whose sshd advertises AES-GCM connect again**: OpenSSH 6.2 built against an OpenSSL older than 1.0 (as on FreeBSD 9.2) lists `aes*-gcm@openssh.com` but cannot use it, and drops the connection when a client picks it. When a server hangs up during the key exchange, Davish now tries once more with the ciphers in OpenSSH's own order (chacha20-poly1305 and AES-CTR before AES-GCM). Servers that connect today keep Go's order.
 
