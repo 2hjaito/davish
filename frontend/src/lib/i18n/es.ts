@@ -2254,6 +2254,7 @@ const es = {
   },
   dock: {
     label: 'Dock',
+    servers: 'Servidores',
     open: 'Abrir',
     show: 'Mostrar',
     keepAll: 'Mantener en el Dock en todos los servidores',

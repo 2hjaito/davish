@@ -2213,6 +2213,7 @@ const ko = {
   },
   dock: {
     label: 'Dock',
+    servers: '서버',
     open: '열기',
     show: '보기',
     keepAll: '모든 서버의 Dock에 유지',

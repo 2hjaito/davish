@@ -2258,6 +2258,7 @@ const pt = {
   },
   dock: {
     label: 'Dock',
+    servers: 'Servidores',
     open: 'Abrir',
     show: 'Mostrar',
     keepAll: 'Manter no Dock em todos os servidores',

@@ -2211,6 +2211,7 @@ const en = {
   },
   dock: {
     label: 'Dock',
+    servers: 'Servers',
     open: 'Open',
     show: 'Show',
     keepAll: 'Keep in Dock on all servers',

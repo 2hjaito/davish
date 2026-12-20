@@ -2278,6 +2278,7 @@ const fr = {
   },
   dock: {
     label: 'Dock',
+    servers: 'Serveurs',
     open: 'Ouvrir',
     show: 'Afficher',
     keepAll: 'Garder dans le Dock sur tous les serveurs',

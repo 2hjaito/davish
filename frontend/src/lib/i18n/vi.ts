@@ -2202,6 +2202,7 @@ const vi = {
   },
   dock: {
     label: 'Dock',
+    servers: 'Máy chủ',
     open: 'Mở',
     show: 'Hiện',
     keepAll: 'Giữ trên Dock ở mọi server',

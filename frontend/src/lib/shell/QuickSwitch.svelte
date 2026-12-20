@@ -100,7 +100,10 @@
               onpointermove={() => (index = i)}
               onclick={() => choose(server.id)}
             >
-              <span class="state" class:on={server.state === 'connected'} class:bad={server.state === 'failed'}
+              <span
+                class="state"
+                class:on={server.state === 'connected'}
+                class:bad={server.state === 'failed'}
               ></span>
               <span class="label">{server.name}</span>
               <span class="host">{server.user}@{server.host}</span>

@@ -31,6 +31,7 @@ const TODAY: Record<string, { mac: string[]; other: string[] }> = {
   'go.logs': mod('shift+l'),
   'go.editor': mod('shift+e'),
   'go.git': mod('shift+g'),
+  'global.serverSwitch': mod('shift+o'),
   'global.settings': mod(','),
   'global.minimize': mod('m'),
   'global.nextWindow': { mac: ['ctrl+tab'], other: ['ctrl+tab'] },

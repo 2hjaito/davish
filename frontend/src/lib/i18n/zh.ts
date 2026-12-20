@@ -2133,6 +2133,7 @@ const zh = {
   },
   dock: {
     label: '程序坞',
+    servers: '服务器',
     open: '打开',
     show: '显示',
     keepAll: '在所有服务器的程序坞中保留',
