@@ -4,6 +4,9 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Fixed
+- **Old servers whose sshd advertises AES-GCM connect again**: OpenSSH 6.2 built against an OpenSSL older than 1.0 (as on FreeBSD 9.2) lists `aes*-gcm@openssh.com` but cannot use it, and drops the connection when a client picks it. When a server hangs up during the key exchange, Davish now tries once more with the ciphers in OpenSSH's own order (chacha20-poly1305 and AES-CTR before AES-GCM). Servers that connect today keep Go's order.
+
 ## [1.17.1] - 2026-12-19
 
 ### Added
