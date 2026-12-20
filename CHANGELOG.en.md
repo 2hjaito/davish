@@ -4,6 +4,9 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Fixed
+- **Old servers whose sshd advertises AES-GCM connect again**: OpenSSH 6.2 built against an OpenSSL older than 1.0 (as on FreeBSD 9.2) lists `aes*-gcm@openssh.com` but cannot use it, and drops the connection when a client picks it. When a server hangs up during the key exchange, Davish now tries once more with the ciphers in OpenSSH's own order (chacha20-poly1305 and AES-CTR before AES-GCM). Servers that connect today keep Go's order.
+
 ## [1.17.1] - 2026-12-19
 
 ### Added
@@ -56,7 +59,6 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 - **No orange band across the menu bar**: the right side of the menu bar (readings, notifications, clock) showed as a rounded orange band, from a CSS mistake in the sync dot.
 - **Resizing a window no longer selects text**: a fast drag of a window's edge could highlight the text of the app under the pointer, such as a table in Database, until the next click.
 - **The Docker widget stays inside its card**: the row of container dots in the small widget could run past its right edge; it now shrinks to fit.
-- **Old servers whose sshd advertises AES-GCM connect again**: a server that lists `aes*-gcm@openssh.com` in its key exchange proposal but has nothing behind that name — OpenSSH 6.2 built against an OpenSSL older than 1.0, as on FreeBSD 9.2 — aborts the handshake instead of falling back to a cipher it can do, so the client sees only a dropped connection. Davish asked for GCM first, as Go's default order does, and never reached the AES-CTR such a server can use. The ciphers are now offered in OpenSSH's own order: chacha20-poly1305 and AES-CTR before AES-GCM.
 - **Files no longer removes SSH login files as root**: the tip said system folders and the files needed to log in are never deleted as root, but the `.ssh` folders of root and of each user (with `authorized_keys`) could be. Removing them through sudo is now refused, like `/etc/ssh` and `/etc/passwd`; you can still remove your own as yourself, and edit `authorized_keys` as root in Editor.
 
 ## [1.16.2] - 2026-12-12
