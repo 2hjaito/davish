@@ -22,7 +22,7 @@ import type { Platform, ServerProtocol } from '../lib/api/servers'
 import type { AppDef, AppId, AppProps } from './types'
 
 /** Apps that only need SSH and SFTP, so any server will do. */
-const EVERYWHERE: Platform[] = ['linux', 'windows', 'darwin']
+const EVERYWHERE: Platform[] = ['linux', 'windows', 'darwin', 'freebsd']
 
 /**
  * What an app without `platforms` runs on: servers with POSIX tools. A macOS
@@ -30,6 +30,15 @@ const EVERYWHERE: Platform[] = ['linux', 'windows', 'darwin']
  * server, which has no sh, is held to an explicit list.
  */
 const POSIX: Platform[] = ['linux', 'darwin']
+
+/**
+ * Apps that only need the base system and POSIX tools, so a FreeBSD server
+ * gets them too: crontab, ~/.ssh over SFTP, git, the sqlite3 shell and log
+ * files. The ones built around systemd, apt, docker, `ss`, GNU du or Debian's
+ * nginx layout stay out — those were checked against a FreeBSD box rather than
+ * assumed.
+ */
+const POSIX_FREEBSD: Platform[] = ['linux', 'darwin', 'freebsd']
 
 export const apps: AppDef[] = [
   {
@@ -79,6 +88,7 @@ export const apps: AppDef[] = [
   },
   {
     id: 'logs',
+    platforms: POSIX_FREEBSD,
     label: t.apps.logs,
     icon: 'logs',
     theme: 'dark',
@@ -87,6 +97,7 @@ export const apps: AppDef[] = [
   },
   {
     id: 'cron',
+    platforms: POSIX_FREEBSD,
     label: t.apps.cron,
     icon: 'clock',
     theme: 'light',
@@ -103,6 +114,7 @@ export const apps: AppDef[] = [
   },
   {
     id: 'keys',
+    platforms: POSIX_FREEBSD,
     label: t.apps.keys,
     icon: 'key',
     theme: 'light',
@@ -119,6 +131,7 @@ export const apps: AppDef[] = [
   },
   {
     id: 'git',
+    platforms: POSIX_FREEBSD,
     label: t.apps.git,
     icon: 'gitBranch',
     theme: 'light',
@@ -250,6 +263,7 @@ export const apps: AppDef[] = [
   },
   {
     id: 'database',
+    platforms: POSIX_FREEBSD,
     label: t.apps.database,
     icon: 'disk',
     theme: 'light',
@@ -335,6 +349,7 @@ export const availableOn = <T extends AppDef>(
 /** OS names for messages; they are the same in every language. */
 export const platformName: Record<Platform, string> = {
   linux: 'Linux',
+  freebsd: 'FreeBSD',
   windows: 'Windows',
   darwin: 'macOS',
   unknown: '',
