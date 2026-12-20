@@ -13,6 +13,7 @@
   import {
     isSwatchColor,
     MAX_GROUP_LENGTH,
+    MAX_NOTES_LENGTH,
     MAX_TAG_LENGTH,
     SERVER_COLORS,
     TAG_PRESETS,
@@ -62,13 +63,23 @@
       color: '',
       tag: '',
       group: '',
+      notes: '',
       jumpID: '',
       proxyCommand: '',
       controlPath: '',
       protocol: 'ssh',
+      domain: '',
       password: '',
       passphrase: '',
     }
+  }
+
+  function setProtocol(next: ServerDraft['protocol']) {
+    const prev = draft.protocol
+    draft.protocol = next
+    if (next === 'rdp' && (draft.port === 22 || draft.port === 0)) draft.port = 3389
+    if (prev === 'rdp' && next !== 'rdp' && draft.port === 3389) draft.port = 22
+    if (next === 'rdp') draft.auth = 'password'
   }
 
   // Start from the server being edited, or a blank form, each time it opens.
@@ -83,10 +94,12 @@
           color: s.color ?? '',
           tag: s.tag ?? '',
           group: s.group ?? '',
+          notes: s.notes ?? '',
           jumpID: s.jumpID ?? '',
           proxyCommand: s.proxyCommand ?? '',
           controlPath: s.controlPath ?? '',
-          protocol: s.protocol === 'sftp' ? 'sftp' : 'ssh',
+          protocol: s.protocol === 'sftp' || s.protocol === 'rdp' ? s.protocol : 'ssh',
+          domain: s.domain ?? '',
           password: '',
           passphrase: '',
         }
@@ -111,7 +124,7 @@
   const jumpTargets = $derived(
     servers.list.filter((s) => {
       // An SFTP-only account cannot forward a connection.
-      if (s.protocol === 'sftp') return false
+      if (s.protocol === 'sftp' || s.protocol === 'rdp') return false
       if (!editing) return true
       for (let cur: string | undefined = s.id, n = 0; cur && n < 10; n++) {
         if (cur === editing.id) return false
@@ -168,6 +181,7 @@
       // closing it clears that.
       const wasEditing = editing
       const wasSFTP = editing?.protocol === 'sftp'
+      const wasRDP = editing?.protocol === 'rdp'
       const saved = await servers.save($state.snapshot(draft))
       if (keepAsLogin && loginName.trim()) {
         const { saveCredential } = await import('../api/credentials')
@@ -184,11 +198,15 @@
       ui.closeServerDialog()
       // Reconnect so edited credentials take effect at once. A change of
       // connection type drops the old session first: a shell that was
-      // already open must not keep running on a server that is now SFTP-only.
+      // already open must not keep running on a server that is now SFTP-only
+      // or Remote Desktop.
       if (wasEditing) {
-        if (wasSFTP !== (saved.protocol === 'sftp')) await servers.disconnect(saved.id)
-        await servers.reconnect(saved.id)
+        const typeChanged =
+          wasSFTP !== (saved.protocol === 'sftp') || wasRDP !== (saved.protocol === 'rdp')
+        if (typeChanged) await servers.disconnect(saved.id)
+        if (saved.protocol !== 'rdp') await servers.reconnect(saved.id)
       }
+      // select opens Remote Desktop and leaves the current workspace alone.
       servers.select(saved.id)
     } catch (err) {
       error = toUserError(err).message
@@ -239,19 +257,29 @@
         <button
           type="button"
           role="radio"
-          aria-checked={draft.protocol !== 'sftp'}
-          onclick={() => (draft.protocol = 'ssh')}>{t.serverDialog.protocolSSH}</button
+          aria-checked={draft.protocol === 'ssh'}
+          onclick={() => setProtocol('ssh')}>{t.serverDialog.protocolSSH}</button
         >
         <button
           type="button"
           role="radio"
           aria-checked={draft.protocol === 'sftp'}
-          onclick={() => (draft.protocol = 'sftp')}>{t.serverDialog.protocolSFTP}</button
+          onclick={() => setProtocol('sftp')}>{t.serverDialog.protocolSFTP}</button
+        >
+        <button
+          type="button"
+          role="radio"
+          aria-checked={draft.protocol === 'rdp'}
+          onclick={() => setProtocol('rdp')}>{t.serverDialog.protocolRDP}</button
         >
       </div>
     </div>
     <p class="hint">
-      {draft.protocol === 'sftp' ? t.serverDialog.protocolSFTPHint : t.serverDialog.protocolSSHHint}
+      {draft.protocol === 'sftp'
+        ? t.serverDialog.protocolSFTPHint
+        : draft.protocol === 'rdp'
+          ? t.serverDialog.protocolRDPHint
+          : t.serverDialog.protocolSSHHint}
     </p>
 
     <div class="row">
@@ -272,7 +300,7 @@
       </label>
     </div>
 
-    {#if creds.length > 0}
+    {#if draft.protocol !== 'rdp' && creds.length > 0}
       <label class="field">
         <span>{t.serverDialog.savedLogin}</span>
         <select
@@ -299,75 +327,100 @@
       />
     </label>
 
-    <div class="field">
-      <span>{t.serverDialog.auth}</span>
-      <div class="segmented" role="radiogroup" aria-label={t.serverDialog.auth}>
-        {#each auths as a (a.value)}
-          <button
-            type="button"
-            role="radio"
-            aria-checked={draft.auth === a.value}
-            onclick={() => {
-              draft.auth = a.value
-              leaveLogin()
-            }}>{a.label}</button
-          >
-        {/each}
-      </div>
-    </div>
-
-    {#if draft.auth === 'agent'}
-      <p class="hint">{t.serverDialog.authAgentHint}</p>
-    {:else if draft.auth === 'key'}
+    {#if draft.protocol === 'rdp'}
       <label class="field">
-        <span>{t.serverDialog.keyPath}</span>
-        <input class="input mono" required spellcheck="false" bind:value={draft.keyPath} />
-        <small>{t.serverDialog.keyPathHint}</small>
-      </label>
-      <label class="field">
-        <span>{t.serverDialog.passphrase}</span>
-        <input class="input" type="password" autocomplete="off" bind:value={draft.passphrase} />
-        <small
-          >{editing?.hasPassphrase ? t.serverDialog.secretSaved : t.serverDialog.secretHint}</small
-        >
-      </label>
-    {:else if draft.auth === 'password'}
-      <label class="field">
-        <span>{t.serverDialog.password}</span>
+        <span>{t.serverDialog.domain}</span>
         <input
           class="input"
-          type="password"
-          autocomplete="off"
-          required={!editing?.hasPassword && !pickedSecret}
-          bind:value={draft.password}
+          autocapitalize="off"
+          spellcheck="false"
+          maxlength="64"
+          bind:value={draft.domain}
         />
+        <small>{t.serverDialog.domainHint}</small>
+      </label>
+      <label class="field">
+        <span>{t.serverDialog.password}</span>
+        <input class="input" type="password" autocomplete="off" bind:value={draft.password} />
         <small
           >{editing?.hasPassword ? t.serverDialog.secretSaved : t.serverDialog.secretHint}</small
         >
+        <small>{t.serverDialog.passwordWindows}</small>
+        <small>{t.serverDialog.passwordLinux}</small>
       </label>
-    {/if}
+    {:else}
+      <div class="field">
+        <span>{t.serverDialog.auth}</span>
+        <div class="segmented" role="radiogroup" aria-label={t.serverDialog.auth}>
+          {#each auths as a (a.value)}
+            <button
+              type="button"
+              role="radio"
+              aria-checked={draft.auth === a.value}
+              onclick={() => {
+                draft.auth = a.value
+                leaveLogin()
+              }}>{a.label}</button
+            >
+          {/each}
+        </div>
+      </div>
 
-    {#if !draft.credentialID}
-      <label class="check">
-        <input type="checkbox" bind:checked={keepAsLogin} />
-        <span>{t.serverDialog.keepLogin}</span>
-      </label>
-      {#if keepAsLogin}
+      {#if draft.auth === 'agent'}
+        <p class="hint">{t.serverDialog.authAgentHint}</p>
+      {:else if draft.auth === 'key'}
         <label class="field">
-          <span>{t.serverDialog.loginName}</span>
+          <span>{t.serverDialog.keyPath}</span>
+          <input class="input mono" required spellcheck="false" bind:value={draft.keyPath} />
+          <small>{t.serverDialog.keyPathHint}</small>
+        </label>
+        <label class="field">
+          <span>{t.serverDialog.passphrase}</span>
+          <input class="input" type="password" autocomplete="off" bind:value={draft.passphrase} />
+          <small
+            >{editing?.hasPassphrase
+              ? t.serverDialog.secretSaved
+              : t.serverDialog.secretHint}</small
+          >
+        </label>
+      {:else if draft.auth === 'password'}
+        <label class="field">
+          <span>{t.serverDialog.password}</span>
           <input
             class="input"
-            required
-            maxlength="64"
-            placeholder={draft.user ? `${draft.user} (${draft.auth})` : ''}
-            bind:value={loginName}
+            type="password"
+            autocomplete="off"
+            required={!editing?.hasPassword && !pickedSecret}
+            bind:value={draft.password}
           />
-          <small>{t.serverDialog.keepLoginHint}</small>
+          <small
+            >{editing?.hasPassword ? t.serverDialog.secretSaved : t.serverDialog.secretHint}</small
+          >
         </label>
+      {/if}
+
+      {#if !draft.credentialID}
+        <label class="check">
+          <input type="checkbox" bind:checked={keepAsLogin} />
+          <span>{t.serverDialog.keepLogin}</span>
+        </label>
+        {#if keepAsLogin}
+          <label class="field">
+            <span>{t.serverDialog.loginName}</span>
+            <input
+              class="input"
+              required
+              maxlength="64"
+              placeholder={draft.user ? `${draft.user} (${draft.auth})` : ''}
+              bind:value={loginName}
+            />
+            <small>{t.serverDialog.keepLoginHint}</small>
+          </label>
+        {/if}
       {/if}
     {/if}
 
-    {#if jumpTargets.length > 0}
+    {#if draft.protocol !== 'rdp' && jumpTargets.length > 0}
       <label class="field">
         <span>{t.serverDialog.jump}</span>
         <select class="input" bind:value={draft.jumpID}>
@@ -380,7 +433,7 @@
       </label>
     {/if}
 
-    {#if !draft.jumpID}
+    {#if draft.protocol !== 'rdp' && !draft.jumpID}
       <details class="field" open={draft.proxyCommand !== ''}>
         <summary>{t.serverDialog.proxy}</summary>
         <input
@@ -446,6 +499,17 @@
         placeholder={t.serverDialog.groupPlaceholder}
       />
       <small>{t.serverDialog.groupHint}</small>
+    </label>
+
+    <label class="field">
+      <span>{t.serverDialog.notes}</span>
+      <textarea
+        class="input notes"
+        rows="4"
+        maxlength={MAX_NOTES_LENGTH}
+        bind:value={draft.notes}
+        placeholder={t.serverDialog.notesPlaceholder}></textarea>
+      <small>{t.serverDialog.notesHint}</small>
     </label>
 
     <div class="field">
@@ -534,6 +598,14 @@
 </Dialog>
 
 <style>
+  /* Room for a few lines of Markdown; it grows by hand. */
+  .notes {
+    resize: vertical;
+    min-height: 72px;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+
   .form {
     display: flex;
     flex-direction: column;

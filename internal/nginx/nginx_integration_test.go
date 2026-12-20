@@ -215,3 +215,16 @@ func codeOf(err error) apperr.Code {
 	}
 	return ""
 }
+
+// The test server runs systemd without certbot: the probe reads that
+// without root and offers nothing it cannot back.
+func TestRenewStatusWithoutCertbot(t *testing.T) {
+	s, _, id := setup(t)
+	r, err := s.RenewStatus(context.Background(), id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.Certbot || r.State == nginx.RenewTimer || r.DryRun == "" {
+		t.Errorf("renew = %+v", r)
+	}
+}

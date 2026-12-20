@@ -23,8 +23,6 @@ var NoAccount = ""
 const (
 	// EnvURL overrides the API at run time, for a davish-api in Docker.
 	EnvURL = "DAVISH_SYNC_URL"
-	// EnvBeta turns sync on before the beta switch exists in Settings.
-	EnvBeta = "DAVISH_SYNC_BETA"
 	// EnvNoAccount takes the account features out at run time.
 	EnvNoAccount = "DAVISH_NO_ACCOUNT"
 )
@@ -45,13 +43,6 @@ func resolveURL(env string) (string, error) {
 		return "", err
 	}
 	return u.String(), nil
-}
-
-// BetaEnabled reports whether sync may run at all. Only the exact value "1"
-// counts, so a stray or empty variable never turns it on, and the account
-// features being taken out (AccountsRemoved) wins over it.
-func BetaEnabled() bool {
-	return os.Getenv(EnvBeta) == "1" && !AccountsRemoved()
 }
 
 // AccountsRemoved reports that this build or this run has no davish.app

@@ -10,11 +10,18 @@
   import { dockPins } from '../stores/dock.svelte'
   import AppIcon from '../ui/AppIcon.svelte'
   import Icon from '../ui/Icon.svelte'
+  import PopupMenu, { type Action as MenuAction } from '../ui/PopupMenu.svelte'
   import { portal } from '../ui/portal'
   import { recentApps } from '../stores/recentApps.svelte'
+  import { isUnpin } from './dockPins'
+  import { choiceLabel } from './pinLabels'
 
   interface Props {
     open: boolean
+    /** The open server, whose pins the + and − buttons change; '' when there is none. */
+    serverID: string
+    /** Its name, for the "only on" choices. */
+    serverName: string
     /** The active server's OS; apps that do not run there are shown disabled. */
     platform?: Platform
     /** SFTP-only greys out every app that needs a shell. */
@@ -23,7 +30,7 @@
     onlaunch: (app: AppDef) => void
   }
 
-  let { open, platform, protocol, onclose, onlaunch }: Props = $props()
+  let { open, serverID, serverName, platform, protocol, onclose, onlaunch }: Props = $props()
 
   /** Tiles per row; arrow keys move by this much up and down. */
   const COLS = 5
@@ -31,7 +38,15 @@
   let query = $state('')
   let index = $state(0)
   let tab = $state<'all' | Category>('all')
-  let confirmReset = $state(false)
+  /** The pin or reset button's menu: where to pin, remove or reset. Above Launchpad's backdrop. */
+  let menu = $state<{
+    x: number
+    y: number
+    label: string
+    actions: MenuAction[]
+    anchor: HTMLElement
+    below: boolean
+  } | null>(null)
   let input = $state<HTMLInputElement>()
   let panel = $state<HTMLElement>()
   const gridId = $props.id()
@@ -73,6 +88,7 @@
     untrack(() => {
       query = ''
       index = 0
+      menu = null
       requestAnimationFrame(() => input?.focus())
     })
   })
@@ -97,14 +113,63 @@
     input?.focus()
   }
 
-  function resetDock() {
-    if (!confirmReset) {
-      confirmReset = true
-      setTimeout(() => (confirmReset = false), 3000)
+  // Another server's pins: the menu's choices and names were for the last one.
+  $effect(() => {
+    void serverID
+    untrack(() => {
+      if (menu) closeMenu()
+    })
+  })
+
+  // A press on the dim area that only closes an open menu: the click that
+  // follows it must not close Launchpad too.
+  let dismissing = false
+
+  // The keyboard goes back to the search box, where the arrows and Escape work.
+  function closeMenu() {
+    menu = null
+    input?.focus()
+  }
+
+  // + pins and − removes. Where is asked in a menu by the button, unless
+  // there is one answer: no server open, or a pin of this server alone.
+  function pinPressed(e: MouseEvent, app: AppDef, pinned: boolean) {
+    const choices = dockPins.choices(app.id, serverID).filter((c) => isUnpin(c) === pinned)
+    const [only] = choices
+    if (choices.length === 1 && only) {
+      dockPins.apply(only, app.id, serverID)
       return
     }
-    confirmReset = false
-    dockPins.reset()
+    const anchor = e.currentTarget as HTMLElement
+    if (menu?.anchor === anchor) return closeMenu()
+    const r = anchor.getBoundingClientRect()
+    menu = {
+      x: r.left,
+      y: r.bottom + 4,
+      label: app.label,
+      anchor,
+      below: true,
+      actions: choices.map((c) => ({
+        label: choiceLabel(c, serverName),
+        run: () => dockPins.apply(c, app.id, serverID),
+      })),
+    }
+  }
+
+  // The menu's choice is the confirmation that clicking twice used to be.
+  function resetPressed(e: MouseEvent) {
+    const anchor = e.currentTarget as HTMLElement
+    if (menu?.anchor === anchor) return closeMenu()
+    const r = anchor.getBoundingClientRect()
+    const actions: MenuAction[] = [{ label: t.launchpad.resetAll, run: () => dockPins.resetAll() }]
+    if (serverID) {
+      actions.push({
+        label: t.launchpad.resetOn(serverName),
+        run: () => dockPins.resetOn(serverID),
+        disabled: !dockPins.hasOwn(serverID),
+      })
+    }
+    menu = { x: r.right, y: r.top - 4, label: t.launchpad.resetDock, anchor, below: false, actions }
   }
 
   function choose(app: AppDef | undefined) {
@@ -149,7 +214,15 @@
 {#if open}
   <!-- The backdrop only closes; every action has a key. -->
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-  <div class="backdrop" use:portal onclick={onclose}>
+  <div
+    class="backdrop"
+    use:portal
+    onpointerdown={() => (dismissing = menu !== null)}
+    onclick={() => {
+      if (!dismissing) onclose()
+      dismissing = false
+    }}
+  >
     <!-- svelte-ignore a11y_click_events_have_key_events -->
     <div
       bind:this={panel}
@@ -194,7 +267,14 @@
             <ul class="grid" style:--cols={COLS}>
               {#each sec.apps as app, j (app.id)}
                 {@const i = (starts[k] ?? 0) + j}
-                {@const pinned = dockPins.has(app.id)}
+                {@const pinScope = dockPins.scope(app.id, serverID)}
+                {@const pinned = pinScope !== 'off'}
+                {@const pinLabel =
+                  pinScope === 'some'
+                    ? t.launchpad.unpinHere(app.label, serverName)
+                    : pinned
+                      ? t.launchpad.unpin(app.label)
+                      : t.launchpad.pin(app.label)}
                 {@const usable = isAvailable(app, platform, protocol)}
                 <li class="cell" class:active={i === index}>
                   <button
@@ -205,7 +285,9 @@
                       ? undefined
                       : protocol === 'sftp'
                         ? t.launchpad.unavailableSFTP
-                        : t.launchpad.unavailable(platformName[platform ?? 'unknown'])}
+                        : protocol === 'rdp'
+                          ? t.launchpad.unavailableRDP
+                          : t.launchpad.unavailable(platformName[platform ?? 'unknown'])}
                     data-launchpad-app={app.id}
                     onclick={() => choose(app)}
                     onpointerenter={() => (index = i)}
@@ -216,10 +298,12 @@
                   <button
                     class="pin"
                     class:pinned
-                    aria-label={pinned ? t.launchpad.unpin(app.label) : t.launchpad.pin(app.label)}
-                    title={pinned ? t.launchpad.unpin(app.label) : t.launchpad.pin(app.label)}
+                    class:some={pinScope === 'some'}
+                    aria-label={pinLabel}
+                    title={pinLabel}
                     aria-pressed={pinned}
-                    onclick={() => dockPins.toggle(app.id)}
+                    aria-haspopup="menu"
+                    onclick={(e) => pinPressed(e, app, pinned)}
                   >
                     <Icon name={pinned ? 'minus' : 'plus'} size={11} strokeWidth={2.8} />
                   </button>
@@ -233,12 +317,28 @@
       {/if}
       <div class="foot">
         <p class="hint">{t.launchpad.hint}</p>
-        <button class="reset" disabled={dockPins.isDefault} onclick={resetDock}
-          >{confirmReset ? t.launchpad.resetConfirm : t.launchpad.resetDock}</button
+        <button
+          class="reset"
+          disabled={dockPins.isDefault}
+          aria-haspopup="menu"
+          onclick={resetPressed}>{t.launchpad.resetDock}</button
         >
       </div>
     </div>
   </div>
+  {#if menu}
+    <PopupMenu
+      x={menu.x}
+      y={menu.y}
+      label={menu.label}
+      actions={menu.actions}
+      anchor={menu.anchor}
+      alignRight={!menu.below}
+      up={!menu.below}
+      zIndex={9100}
+      onclose={closeMenu}
+    />
+  {/if}
 {/if}
 
 <style>
@@ -413,6 +513,13 @@
   .pin.pinned {
     opacity: 1;
     background: var(--accent);
+  }
+
+  /* Outlined: a pin of this server alone, not of every server. */
+  .pin.pinned.some {
+    background: transparent;
+    color: var(--accent);
+    box-shadow: inset 0 0 0 1.5px var(--accent);
   }
 
   .none {

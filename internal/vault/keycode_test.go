@@ -23,6 +23,23 @@ func TestSecretKeyCodeRoundTrip(t *testing.T) {
 	}
 }
 
+// One key in 32768 has a body that itself starts with DK1. Typed without the
+// prefix, it must not lose those characters.
+func TestSecretKeyBodyLikeThePrefix(t *testing.T) {
+	k := []byte{0x6c, 0xc2, 0x10, 0x84, 0x21, 0x08, 0x42, 0x10, 0x84, 0x21, 0x08, 0x42, 0x10, 0x84, 0x21, 0x08}
+	s := FormatSecretKey(k)
+	body := strings.TrimPrefix(s, "DK1-")
+	if !strings.HasPrefix(body, "DK1") {
+		t.Fatalf("the key's body does not start with DK1: %q", s)
+	}
+	for _, typed := range []string{s, body, strings.ToLower(body), strings.ReplaceAll(body, "-", " ")} {
+		got, err := ParseSecretKey(typed)
+		if err != nil || !bytes.Equal(got, k) {
+			t.Errorf("parse %q = %x, %v", typed, got, err)
+		}
+	}
+}
+
 func TestRecoveryKeyCodeRoundTrip(t *testing.T) {
 	for range 200 {
 		k, _ := NewRecoveryKey()

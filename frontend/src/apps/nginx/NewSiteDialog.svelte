@@ -15,9 +15,13 @@
     onclose: () => void
     /** After the site is written, enabled and nginx reloaded. */
     oncreated: (name: string, path: string) => void
+    /** A running service to proxy to (host:port), from Ports or Docker. */
+    upstreamFor?: string | null
+    /** After creating, when HTTPS was asked for: its names, for certbot. */
+    onhttps?: (names: string[]) => void
   }
 
-  let { serverID, open, onclose, oncreated }: Props = $props()
+  let { serverID, open, onclose, oncreated, upstreamFor = null, onhttps }: Props = $props()
 
   type Step = 'form' | 'preview' | 'result'
   let step = $state<Step>('form')
@@ -26,6 +30,8 @@
   let root = $state('')
   let upstream = $state('127.0.0.1:3000')
   let websocket = $state(false)
+  /** Turn on HTTPS once the site is up: the SSL dialog opens next. */
+  let https = $state(true)
   let phpSocket = $state('')
   let options = $state.raw<SiteOptions | null>(null)
   let config = $state('')
@@ -41,6 +47,10 @@
     error = ''
     plan = null
     result = null
+    if (upstreamFor) {
+      type = 'proxy'
+      upstream = upstreamFor
+    }
     void upstreamChoices(serverID).then((c) => (suggestions = c))
     backend
       .siteOptions(serverID)
@@ -99,8 +109,10 @@
       )
         return
       if (result?.created) {
+        const asked = site.names
         oncreated(plan.name, plan.path)
         onclose()
+        if (https && onhttps) onhttps(asked)
       } else step = 'result'
     } catch (e) {
       error = toUserError(e).message
@@ -174,6 +186,12 @@
           {/if}
         </label>
       {/if}
+    {/if}
+    {#if onhttps}
+      <label class="check">
+        <input type="checkbox" bind:checked={https} />
+        <span>{t.nginx.newSite.https}</span>
+      </label>
     {/if}
   {:else if step === 'preview' && plan}
     <p>{t.nginx.newSite.previewBody(plan.path)}</p>

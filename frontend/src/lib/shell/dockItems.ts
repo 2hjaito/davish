@@ -30,20 +30,17 @@ export function dockItems<T extends { id: string }>(
   return [...shown, ...running]
 }
 
-/** pinned with id added at the end, or removed. */
-export function togglePin(pinned: readonly string[], id: string): string[] {
-  return pinned.includes(id) ? pinned.filter((p) => p !== id) : [...pinned, id]
-}
-
 /**
- * pinned with id moved to just before `before`, or to the end when
- * before is null or not pinned; id is pinned if it was not. Pins the
- * dock is not showing (apps another server's system has) keep their places.
+ * Where the Dock's separator goes, as on macOS: before the first open app
+ * that is not kept in the Dock. -1 when every tile is kept, or when that
+ * app would be the first tile, so the line never starts the Dock.
  */
-export function movePin(pinned: readonly string[], id: string, before: string | null): string[] {
-  const rest = pinned.filter((p) => p !== id)
-  const at = before === null ? -1 : rest.indexOf(before)
-  return at < 0 ? [...rest, id] : [...rest.slice(0, at), id, ...rest.slice(at)]
+export function separatorAt(
+  tiles: readonly { id: string }[],
+  kept: (id: string) => boolean,
+): number {
+  const at = tiles.findIndex((t) => !kept(t.id))
+  return at > 0 ? at : -1
 }
 
 /** list with the item at `from` moved to index `to`. */

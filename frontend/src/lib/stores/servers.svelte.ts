@@ -11,9 +11,11 @@ import * as api from '../api/servers'
 import { t } from '../i18n'
 import type { ConnState, Platform, ServerDraft, ServerInfo } from '../api/servers'
 import { displayOrder } from '../shell/groups'
+import { dockPins } from './dock.svelte'
 import { load, save } from './persist'
 import { settings, type StartupView } from './settings.svelte'
 import { shortcuts } from './shortcuts.svelte'
+import { workspaceToOpen } from './workspace'
 
 export type { ConnState, Platform }
 
@@ -122,14 +124,19 @@ class Servers {
     return this.list.find((s) => s.id === id)?.platform ?? 'unknown'
   }
 
-  /** SSH unless the server was saved as SFTP-only. */
-  protocolOf(id: string): 'ssh' | 'sftp' {
-    return this.list.find((s) => s.id === id)?.protocol === 'sftp' ? 'sftp' : 'ssh'
+  /** SSH unless the server was saved as SFTP-only or Remote Desktop. */
+  protocolOf(id: string): 'ssh' | 'sftp' | 'rdp' {
+    return this.list.find((s) => s.id === id)?.protocol ?? 'ssh'
   }
 
   /** True when the server must not run a command. */
   sftpOnly(id: string): boolean {
     return this.protocolOf(id) === 'sftp'
+  }
+
+  /** True when the server opens in Remote Desktop, not in this desktop. */
+  rdp(id: string): boolean {
+    return this.protocolOf(id) === 'rdp'
   }
 
   /** What the app opened with, once init has read the setting. */
@@ -167,11 +174,17 @@ class Servers {
     })
     await this.reload()
     this.ready = true
-    if (!this.active) this.activeId = this.list[0]?.id ?? ''
+    // Restoring the last server must not start Remote Desktop. An RDP id,
+    // or none, opens the first server that is not RDP.
+    const open = workspaceToOpen(this.list, this.activeId)
+    if (open !== this.activeId) {
+      this.activeId = open
+      save('activeServer', { id: open })
+    }
     // #273, #281: only "last" connects on its own; "all" opens the overview
     // (Desktop does that) and "none" waits for a click.
     this.launchView = settings.settleStartup(this.list.length > 0)
-    if (this.launchView === 'last') void this.ensureConnected(this.activeId)
+    if (this.launchView === 'last' && this.activeId) void this.ensureConnected(this.activeId)
     return () => {
       offStatus()
       offPrompt()
@@ -184,10 +197,31 @@ class Servers {
   }
 
   select(id: string) {
-    if (!this.list.some((s) => s.id === id)) return
+    const s = this.list.find((x) => x.id === id)
+    if (!s) return
+    // Remote Desktop is not a workspace. The card opens mstsc or FreeRDP.
+    if (s.protocol === 'rdp') {
+      void this.openRDP(id)
+      return
+    }
     this.activeId = id
     save('activeServer', { id })
     void this.ensureConnected(id)
+  }
+
+  /** Starts the system Remote Desktop client. A failure opens the error dialog. */
+  async openRDP(id: string): Promise<void> {
+    try {
+      await api.launchRDP(id)
+    } catch (err) {
+      const u = toUserError(err)
+      const s = this.list.find((x) => x.id === id)
+      if (s) {
+        s.error = u.code
+        s.errorMessage = u.message
+      }
+      this.failureOf = id
+    }
   }
 
   /** `⌘1…⌘9`: by the order the server menu shows, which is folder by folder. */
@@ -199,7 +233,14 @@ class Servers {
   /** Connects a server that is idle or failed; errors land on the server. */
   async ensureConnected(id: string) {
     const s = this.list.find((x) => x.id === id)
-    if (!hasRuntime || !s || (s.state !== 'disconnected' && s.state !== 'failed')) return
+    // Connecting an RDP server over SSH fails, and must not start the client.
+    if (
+      !hasRuntime ||
+      !s ||
+      s.protocol === 'rdp' ||
+      (s.state !== 'disconnected' && s.state !== 'failed')
+    )
+      return
     s.error = s.errorMessage = s.errorDetail = undefined
     try {
       await api.connect(id)
@@ -278,8 +319,18 @@ class Servers {
   async remove(id: string) {
     await api.deleteServer(id)
     shortcuts.forgetServer(id)
+    dockPins.forgetServer(id)
     await this.reload()
-    if (this.activeId === id) this.select(this.list[0]?.id ?? '')
+    // select() on an RDP server starts the client. Deleting the open
+    // server must not do that, including when the first one left is RDP.
+    if (this.activeId === id) {
+      const next = workspaceToOpen(this.list, '')
+      if (next) this.select(next)
+      else {
+        this.activeId = ''
+        save('activeServer', { id: '' })
+      }
+    }
   }
 
   async reorder(ids: string[]) {

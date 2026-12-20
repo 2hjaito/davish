@@ -61,4 +61,9 @@ export interface AppDef {
    * never talks to the server. Left out, the app needs a shell.
    */
   sftp?: boolean
+  /**
+   * True when the app is local and can show while a Remote Desktop server
+   * is selected. Left out, the app needs SSH, which an RDP server does not open.
+   */
+  rdp?: boolean
 }

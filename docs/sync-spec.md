@@ -407,7 +407,7 @@ Local records are pushed with `base_version: 0`. If the account already has reco
 - **Show what will be sent.** A screen lists the ciphertext batch (ids, sizes, versions) so the user can verify that nothing readable is there.
 - **Nothing runs when sync is not used.** With no account linked, or sync turned off, the client creates no HTTP client for the sync API, reads no keychain entry of sync and runs no timer.
 - **Nothing of sync is on the start-up path.** Keychain reads and network calls start after the first window is drawn; Argon2id runs only when the user unlocks, off the interface thread, with progress. The start time with sync on, off and never used must not differ beyond measurement noise.
-- **Beta flag.** Until the client is complete for a beta, sync can be turned on only with `DAVISH_SYNC_BETA=1`; a release build offers no other way. Then Settings shows a "Sync (beta)" switch.
+- **Beta switch.** Settings → Account shows a "Sync between computers" switch under the davish.app account heading, off by default. Until it is turned on, Settings asks nothing of sync, the engine does not start and no keychain entry of sync is read. A build or run with `NoAccount` or `DAVISH_NO_ACCOUNT=1` shows no switch at all.
 - **No keychain** (a Linux desktop without Secret Service): tokens and the Secret Key are not stored. The person signs in and types the passphrase and Secret Key at each start; a line says why.
 
 ### 8.7 Deletions that arrive by sync

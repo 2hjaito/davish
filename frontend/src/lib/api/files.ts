@@ -111,19 +111,20 @@ export interface CompressPlan {
   sudo: string
 }
 
-export const filesPlanCompress = (
+/** Several items of one folder into one archive named Archive. */
+export const filesPlanCompressMany = (
   serverID: string,
-  path: string,
+  paths: string[],
   format: ArchiveFormat,
-): Promise<CompressPlan> => App.FilesPlanCompress(serverID, path, format)
+): Promise<CompressPlan> => App.FilesPlanCompressMany(serverID, paths, format)
 
 /** Runs plan.command; fails with FS_STALE when the plan no longer holds. */
-export const filesCompress = (
+export const filesCompressMany = (
   serverID: string,
-  path: string,
+  paths: string[],
   format: ArchiveFormat,
   plan: CompressPlan,
-): Promise<CompressPlan> => App.FilesCompress(serverID, path, format, plan.command)
+): Promise<CompressPlan> => App.FilesCompressMany(serverID, paths, format, plan.command)
 
 export interface SaveResult {
   entry: Entry

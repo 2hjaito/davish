@@ -213,9 +213,11 @@ export function ExportFileName():Promise<string>;
 
 export function FilesAccess(arg1:string,arg2:string):Promise<fs.Access>;
 
+export function FilesAccounts(arg1:string):Promise<fs.Accounts>;
+
 export function FilesCancelSearch(arg1:string):Promise<void>;
 
-export function FilesCompress(arg1:string,arg2:string,arg3:string,arg4:string):Promise<fs.CompressPlan>;
+export function FilesCompressMany(arg1:string,arg2:Array<string>,arg3:string,arg4:string):Promise<fs.CompressPlan>;
 
 export function FilesCreate(arg1:string,arg2:string):Promise<void>;
 
@@ -227,9 +229,17 @@ export function FilesListAsRoot(arg1:string,arg2:string):Promise<Array<fs.Entry>
 
 export function FilesMkdir(arg1:string,arg2:string):Promise<void>;
 
-export function FilesPlanCompress(arg1:string,arg2:string,arg3:string):Promise<fs.CompressPlan>;
+export function FilesMove(arg1:string,arg2:Array<string>,arg3:string):Promise<void>;
+
+export function FilesPerm(arg1:string,arg2:fs.PermRequest,arg3:string):Promise<void>;
+
+export function FilesPlanCompressMany(arg1:string,arg2:Array<string>,arg3:string):Promise<fs.CompressPlan>;
 
 export function FilesPlanListAsRoot(arg1:string):Promise<fs.RootReadPlan>;
+
+export function FilesPlanMove(arg1:string,arg2:Array<string>,arg3:string):Promise<fs.MovePlan>;
+
+export function FilesPlanPerm(arg1:string,arg2:fs.PermRequest):Promise<fs.PermPlan>;
 
 export function FilesPlanReadAsRoot(arg1:string):Promise<fs.RootReadPlan>;
 
@@ -359,6 +369,8 @@ export function KeysRemove(arg1:string,arg2:sshkeys.KeyPlan):Promise<void>;
 
 export function KeysServer(arg1:string):Promise<Array<sshkeys.ServerKey>>;
 
+export function LaunchRDP(arg1:string):Promise<void>;
+
 export function ListServers():Promise<Array<app.ServerView>>;
 
 export function LockDisable(arg1:string):Promise<void>;
@@ -435,6 +447,8 @@ export function NginxRemove(arg1:string,arg2:string,arg3:boolean,arg4:string):Pr
 
 export function NginxRenderSite(arg1:nginx.NewSite):Promise<string>;
 
+export function NginxRenewStatus(arg1:string):Promise<nginx.Renew>;
+
 export function NginxSiteOptions(arg1:string):Promise<nginx.SiteOptions>;
 
 export function NginxTest(arg1:string):Promise<nginx.TestResult>;
@@ -492,6 +506,8 @@ export function SSHConfigHosts():Promise<Array<sshconfig.Candidate>>;
 export function SaveCredential(arg1:store.Credential,arg2:string):Promise<app.CredentialView>;
 
 export function SaveServer(arg1:app.ServerInput):Promise<app.ServerView>;
+
+export function SaveTextFile(arg1:string,arg2:string,arg3:string):Promise<string>;
 
 export function SecurityApply(arg1:string,arg2:string,arg3:string,arg4:string):Promise<void>;
 

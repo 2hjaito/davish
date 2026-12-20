@@ -223,6 +223,7 @@ export namespace app {
 	    color?: string;
 	    tag?: string;
 	    group?: string;
+	    notes?: string;
 	    jumpID?: string;
 	    proxyCommand?: string;
 	    proxyTrust?: string;
@@ -230,8 +231,8 @@ export namespace app {
 	    distro?: string;
 	    updatedAt?: string;
 	    version?: number;
-	    /** Empty or "ssh" is a full login; "sftp" is SFTP only. */
 	    protocol?: string;
+	    domain?: string;
 	    password: string;
 	    passphrase: string;
 	    credentialID?: string;
@@ -252,6 +253,7 @@ export namespace app {
 	        this.color = source["color"];
 	        this.tag = source["tag"];
 	        this.group = source["group"];
+	        this.notes = source["notes"];
 	        this.jumpID = source["jumpID"];
 	        this.proxyCommand = source["proxyCommand"];
 	        this.proxyTrust = source["proxyTrust"];
@@ -260,6 +262,7 @@ export namespace app {
 	        this.updatedAt = source["updatedAt"];
 	        this.version = source["version"];
 	        this.protocol = source["protocol"];
+	        this.domain = source["domain"];
 	        this.password = source["password"];
 	        this.passphrase = source["passphrase"];
 	        this.credentialID = source["credentialID"];
@@ -276,6 +279,7 @@ export namespace app {
 	    color?: string;
 	    tag?: string;
 	    group?: string;
+	    notes?: string;
 	    jumpID?: string;
 	    proxyCommand?: string;
 	    proxyTrust?: string;
@@ -283,8 +287,8 @@ export namespace app {
 	    distro?: string;
 	    updatedAt?: string;
 	    version?: number;
-	    /** Empty or "ssh" is a full login; "sftp" is SFTP only. */
 	    protocol?: string;
+	    domain?: string;
 	    hasPassword: boolean;
 	    hasPassphrase: boolean;
 	    state: string;
@@ -305,6 +309,7 @@ export namespace app {
 	        this.color = source["color"];
 	        this.tag = source["tag"];
 	        this.group = source["group"];
+	        this.notes = source["notes"];
 	        this.jumpID = source["jumpID"];
 	        this.proxyCommand = source["proxyCommand"];
 	        this.proxyTrust = source["proxyTrust"];
@@ -313,6 +318,7 @@ export namespace app {
 	        this.updatedAt = source["updatedAt"];
 	        this.version = source["version"];
 	        this.protocol = source["protocol"];
+	        this.domain = source["domain"];
 	        this.hasPassword = source["hasPassword"];
 	        this.hasPassphrase = source["hasPassphrase"];
 	        this.state = source["state"];
@@ -2654,6 +2660,52 @@ export namespace fs {
 	        this.sudoEdit = source["sudoEdit"];
 	    }
 	}
+	export class Account {
+	    name: string;
+	    id: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new Account(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.name = source["name"];
+	        this.id = source["id"];
+	    }
+	}
+	export class Accounts {
+	    users: Account[];
+	    groups: Account[];
+	
+	    static createFrom(source: any = {}) {
+	        return new Accounts(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.users = this.convertValues(source["users"], Account);
+	        this.groups = this.convertValues(source["groups"], Account);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
 	export class CompressPlan {
 	    output: string;
 	    command: string;
@@ -2748,6 +2800,74 @@ export namespace fs {
 	        this.uid = source["uid"];
 	        this.gid = source["gid"];
 	        this.data = source["data"];
+	    }
+	}
+	export class MovePlan {
+	    dest: string;
+	    conflicts: string[];
+	
+	    static createFrom(source: any = {}) {
+	        return new MovePlan(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.dest = source["dest"];
+	        this.conflicts = source["conflicts"];
+	    }
+	}
+	export class PermPlan {
+	    items: Entry[];
+	    command: string;
+	    sudo: string;
+	    ssh: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new PermPlan(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.items = this.convertValues(source["items"], Entry);
+	        this.command = source["command"];
+	        this.sudo = source["sudo"];
+	        this.ssh = source["ssh"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class PermRequest {
+	    paths: string[];
+	    mode: number;
+	    owner: string;
+	    group: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new PermRequest(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.paths = source["paths"];
+	        this.mode = source["mode"];
+	        this.owner = source["owner"];
+	        this.group = source["group"];
 	    }
 	}
 	export class RemovePlan {
@@ -4250,6 +4370,30 @@ export namespace nginx {
 	        this.sharedCerts = source["sharedCerts"];
 	        this.command = source["command"];
 	        this.sudo = source["sudo"];
+	    }
+	}
+	export class Renew {
+	    certbot: boolean;
+	    state: string;
+	    timer?: string;
+	    next?: string;
+	    cron?: string;
+	    enable?: string;
+	    dryRun: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Renew(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.certbot = source["certbot"];
+	        this.state = source["state"];
+	        this.timer = source["timer"];
+	        this.next = source["next"];
+	        this.cron = source["cron"];
+	        this.enable = source["enable"];
+	        this.dryRun = source["dryRun"];
 	    }
 	}
 	export class SSLPlan {

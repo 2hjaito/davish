@@ -27,6 +27,14 @@ const mem: NotifyNew = {
 }
 
 suite('describe', () => {
+  it('points a Let’s Encrypt certificate near expiry at the renewal state', () => {
+    const cert = { ...mem, id: 's1:cert', kind: 'cert-expiring' as const, value: 10 }
+    const le = describe({ ...cert, target: '/etc/letsencrypt/live/a.com/fullchain.pem' }, 'web-1')
+    expect(le.body).toContain('Tự gia hạn HTTPS')
+    const own = describe({ ...cert, target: '/etc/ssl/certs/a.pem' }, 'web-1')
+    expect(own.body).not.toContain('Tự gia hạn HTTPS')
+  })
+
   it('writes memory alerts', () => {
     const n = describe(mem, 'web-1')
     expect(n.title).toBe('RAM trên web-1 sắp đầy')

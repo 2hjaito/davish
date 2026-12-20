@@ -254,7 +254,9 @@
   const watching = new Map<string, () => void>()
   $effect(() => {
     const ids = new Set(
-      servers.list.filter((x) => x.state === 'connected' && x.protocol !== 'sftp').map((x) => x.id),
+      servers.list
+        .filter((x) => x.state === 'connected' && x.protocol !== 'sftp' && x.protocol !== 'rdp')
+        .map((x) => x.id),
     )
     for (const [id, off] of watching)
       if (!ids.has(id)) {
@@ -285,6 +287,7 @@
               onclick={() => servers.select(srv.id)}>{srv.name}</button
             >
             {#if srv.protocol === 'sftp'}<span class="proto">{s.overview.sftpOnly}</span>{/if}
+            {#if srv.protocol === 'rdp'}<span class="proto">{s.overview.rdp}</span>{/if}
             {#if srv.tag}<TagChip tag={srv.tag} color={srv.color} />{/if}
             {#if al.count}
               <span class="badge {al.level}" title={al.latest}>
@@ -305,7 +308,14 @@
       <td class="muted" colspan="4">{s.status[srv.state]}</td>
     {/if}
     <td class="acts">
-      {#if srv.state === 'connected' && srv.protocol !== 'sftp'}
+      {#if srv.protocol === 'rdp'}
+        <button
+          class="icon"
+          title={s.overview.openRDP}
+          aria-label={s.overview.openRDP}
+          onclick={() => servers.select(srv.id)}><Icon name="server" size={13} /></button
+        >
+      {:else if srv.state === 'connected' && srv.protocol !== 'sftp'}
         <button
           class="icon"
           title={s.map.open}
@@ -313,14 +323,14 @@
           onclick={() => (mapOf = srv.id)}><Icon name="globe" size={13} /></button
         >
       {/if}
-      {#if linked(srv.state)}
+      {#if srv.protocol !== 'rdp' && linked(srv.state)}
         <button
           class="icon"
           title={s.overview.disconnect}
           aria-label={s.overview.disconnect}
           onclick={() => void servers.disconnect(srv.id)}><Icon name="power" size={13} /></button
         >
-      {:else}
+      {:else if srv.protocol !== 'rdp'}
         <button
           class="icon"
           title={s.overview.connect}
@@ -353,6 +363,7 @@
           <span class="dot" style:background={dotColor[srv.state]}></span>
           <span class="name">{srv.name}</span>
           {#if srv.protocol === 'sftp'}<span class="proto">{s.overview.sftpOnly}</span>{/if}
+          {#if srv.protocol === 'rdp'}<span class="proto">{s.overview.rdp}</span>{/if}
           {#if srv.tag}<TagChip tag={srv.tag} color={srv.color} />{/if}
           {#if al.count}
             <span class="badge {al.level}" title={al.latest}>
@@ -403,22 +414,28 @@
     {/if}
 
     <footer>
-      {#if srv.state === 'connected' && srv.protocol !== 'sftp'}
-        <button class="btn" onclick={() => (mapOf = srv.id)}>
-          <Icon name="globe" size={13} />
-          {s.map.open}
-        </button>
-      {/if}
-      {#if srv.state === 'disconnected'}
-        <button class="btn" onclick={() => void servers.ensureConnected(srv.id)}
-          >{s.overview.connect}</button
+      {#if srv.protocol === 'rdp'}
+        <button class="btn btn-primary" onclick={() => servers.select(srv.id)}
+          >{s.overview.openRDP}</button
         >
-      {:else if srv.state === 'failed'}
-        <button class="btn" onclick={() => void servers.reconnect(srv.id)}>{s.reconnect}</button>
-      {:else if linked(srv.state)}
-        <button class="btn" onclick={() => void servers.disconnect(srv.id)}
-          >{s.overview.disconnect}</button
-        >
+      {:else}
+        {#if srv.state === 'connected' && srv.protocol !== 'sftp'}
+          <button class="btn" onclick={() => (mapOf = srv.id)}>
+            <Icon name="globe" size={13} />
+            {s.map.open}
+          </button>
+        {/if}
+        {#if srv.state === 'disconnected'}
+          <button class="btn" onclick={() => void servers.ensureConnected(srv.id)}
+            >{s.overview.connect}</button
+          >
+        {:else if srv.state === 'failed'}
+          <button class="btn" onclick={() => void servers.reconnect(srv.id)}>{s.reconnect}</button>
+        {:else if linked(srv.state)}
+          <button class="btn" onclick={() => void servers.disconnect(srv.id)}
+            >{s.overview.disconnect}</button
+          >
+        {/if}
       {/if}
       <button
         class="btn"
@@ -429,12 +446,14 @@
         <Icon name="copy" size={13} />
       </button>
       <button class="btn" onclick={() => ui.editServer(srv.id)}>{s.edit}</button>
-      {#if srv.id !== servers.activeId}
-        <button class="btn btn-primary" onclick={() => servers.select(srv.id)}
-          >{s.overview.switch}</button
-        >
-      {:else}
-        <span class="here">{s.overview.here}</span>
+      {#if srv.protocol !== 'rdp'}
+        {#if srv.id !== servers.activeId}
+          <button class="btn btn-primary" onclick={() => servers.select(srv.id)}
+            >{s.overview.switch}</button
+          >
+        {:else}
+          <span class="here">{s.overview.here}</span>
+        {/if}
       {/if}
     </footer>
   </article>

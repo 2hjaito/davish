@@ -5,11 +5,12 @@ import type { app } from '../../../wailsjs/go/models'
 export type AuthMethod = 'agent' | 'key' | 'password'
 
 /** How Davish uses the connection. Missing and "ssh" are a full login. */
-export type ServerProtocol = 'ssh' | 'sftp'
+export type ServerProtocol = 'ssh' | 'sftp' | 'rdp'
 
 /** What a saved server says, with the empty default read as SSH. */
 export function serverProtocol(v: string | undefined): ServerProtocol {
-  return v === 'sftp' ? 'sftp' : 'ssh'
+  if (v === 'sftp' || v === 'rdp') return v
+  return 'ssh'
 }
 export type ConnState = 'disconnected' | 'connecting' | 'connected' | 'reconnecting' | 'failed'
 
@@ -30,14 +31,18 @@ export interface ServerInfo {
   tag?: string
   /** The folder it is listed under in All servers (one level). */
   group?: string
+  /** The user's own Markdown about the server; not for secrets. */
+  notes?: string
   jumpID?: string
   /** ssh ProxyCommand: its stdin/stdout carry the connection, '' when none. */
   proxyCommand?: string
   controlPath?: string
   /** Logo key of the system it runs, found when it connects (internal/platform/distro.go). */
   distro?: string
-  /** "sftp" opens only Files. Missing or "ssh" is a full login. */
+  /** "sftp" opens only Files. "rdp" opens Remote Desktop. Missing or "ssh" is a full login. */
   protocol?: ServerProtocol
+  /** Windows domain of an RDP login. Not a secret. */
+  domain?: string
   hasPassword: boolean
   hasPassphrase: boolean
   state: ConnState
@@ -55,11 +60,14 @@ export interface ServerDraft {
   color: string
   tag: string
   group: string
+  notes: string
   jumpID: string
   proxyCommand: string
   controlPath: string
-  /** "ssh" or "sftp". The backend stores "ssh" as empty. */
+  /** "ssh", "sftp" or "rdp". The backend stores "ssh" as empty. */
   protocol: ServerProtocol
+  /** Windows domain of an RDP login. Not a secret. */
+  domain: string
   password: string
   passphrase: string
   /** The saved login picked in the form (ADR 0045); its secret is copied on save. */
@@ -294,5 +302,8 @@ export const serverProxyPlan = (id: string): Promise<ProxyPlan> => App.ServerPro
 export const confirmServerProxy = (id: string, hash: string): Promise<void> =>
   App.ConfirmServerProxy(id, hash)
 export const disconnect = (id: string): Promise<void> => App.Disconnect(id)
+
+/** Opens the server in the system Remote Desktop client. The password stays in the keychain. */
+export const launchRDP = (id: string): Promise<void> => App.LaunchRDP(id)
 export const acceptHostKey = (id: string, fingerprint: string): Promise<void> =>
   App.AcceptHostKey(id, fingerprint)

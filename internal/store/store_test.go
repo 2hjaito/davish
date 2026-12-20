@@ -126,9 +126,11 @@ func TestValidate(t *testing.T) {
 		{"user with a space", func(s *Server) { s.User = `DOMAIN\j doe` }},
 		{"user with a quote", func(s *Server) { s.User = `j'doe` }},
 		{"unknown auth", func(s *Server) { s.Auth = "magic" }},
-		{"unknown connection type", func(s *Server) { s.Protocol = "rdp" }},
+		{"unknown connection type", func(s *Server) { s.Protocol = "telnet" }},
 		{"key without path", func(s *Server) { s.Auth = AuthKey }},
 		{"bad color", func(s *Server) { s.Color = "red" }},
+		{"notes too long", func(s *Server) { s.Notes = strings.Repeat("a", 20001) }},
+		{"notes with a control character", func(s *Server) { s.Notes = "a\x00b" }},
 		{"relative control path", func(s *Server) { s.ControlPath = "mux.sock" }},
 		{"control path with jump", func(s *Server) { s.ControlPath = "/tmp/m.sock"; s.JumpID = "other" }},
 		{"proxy command with jump", func(s *Server) {
@@ -681,5 +683,50 @@ func TestProtocolDefaultsToSSHAndSFTPOnlyIsStored(t *testing.T) {
 	again, err := s.Server(ctx, saved.ID)
 	if err != nil || !again.SFTPOnly() {
 		t.Fatalf("reloaded = %+v, %v", again, err)
+	}
+}
+
+func TestRDPStoresDomainAndDefaultsThePort(t *testing.T) {
+	ctx := context.Background()
+	s, _, dir := newTestStore(t)
+	srv := vps()
+	srv.Protocol = ProtocolRDP
+	srv.Port = 0
+	srv.Domain = " CORP "
+	srv.Auth = AuthKey
+	srv.KeyPath = "/tmp/id"
+	srv.JumpID = "0123456789abcdef"
+	srv.ProxyCommand = "nc %h %p"
+	saved, err := s.Save(ctx, srv)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !saved.RDP() || saved.Port != 3389 || saved.Domain != "CORP" {
+		t.Fatalf("saved = %+v", saved)
+	}
+	if saved.Auth != AuthPassword || saved.KeyPath != "" || saved.JumpID != "" || saved.ProxyCommand != "" {
+		t.Fatalf("rdp kept ssh-only fields: %+v", saved)
+	}
+	onDisk, err := os.ReadFile(filepath.Join(dir, "servers.json")) //nolint:gosec // path is under t.TempDir()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(onDisk), "/tmp/id") || strings.Contains(string(onDisk), "nc %h") {
+		t.Fatalf("servers.json kept an SSH-only field:\n%s", onDisk)
+	}
+	bad := vps()
+	bad.Protocol = ProtocolRDP
+	bad.Domain = `CORP\ada`
+	if _, err := s.Save(ctx, bad); err == nil {
+		t.Fatal("a domain with a backslash was accepted")
+	}
+}
+
+// Notes are text: line breaks, tabs and Markdown are kept as typed.
+func TestValidateKeepsNotes(t *testing.T) {
+	srv := Server{Name: "web", Host: "example.com", Port: 22, User: "deploy", Auth: AuthAgent,
+		Notes: "# web-1\r\n\n- shop.example.com\tbehind nginx\n`/srv/shop` · **prod**"}
+	if err := validate(srv); err != nil {
+		t.Errorf("notes refused: %v", err)
 	}
 }
