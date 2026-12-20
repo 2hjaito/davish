@@ -4,6 +4,9 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ## [Unreleased]
 
+### Sửa
+- **Server cũ khai báo AES-GCM lại kết nối được**: OpenSSH 6.2 build với OpenSSL cũ hơn 1.0 (như trên FreeBSD 9.2) liệt kê `aes*-gcm@openssh.com` nhưng không dùng được, và cắt kết nối khi client chọn nó. Khi server ngắt lúc trao đổi khóa, Davish giờ thử lại một lần với thứ tự cipher của OpenSSH (chacha20-poly1305 và AES-CTR trước AES-GCM). Server đang kết nối được vẫn giữ thứ tự của Go.
+
 ## [1.17.1] - 2026-12-19
 
 ### Thêm
