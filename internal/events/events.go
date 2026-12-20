@@ -17,6 +17,7 @@ const (
 	TransferProgress  = "transfer:progress"
 	TransferDone      = "transfer:done"
 	NotifyNew         = "notify:new"
+	NotifyClear       = "notify:clear"
 	AuditEntry        = "audit:entry"
 	LockState         = "lock:state"
 	TunnelChanged     = "tunnel:changed"

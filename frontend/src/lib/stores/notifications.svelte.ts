@@ -1,4 +1,4 @@
-import { onNotifyNew, type NotifyNew } from '../api/events'
+import { onNotifyClear, onNotifyNew, type NotifyNew } from '../api/events'
 import type { LogSource } from '../api/logs'
 import { hasRuntime } from '../api/runtime'
 import { formatPct } from '../format'
@@ -129,14 +129,19 @@ class Notifications {
   #timers = new Map<string, ReturnType<typeof setTimeout>>()
 
   /**
-   * Listens to notify:new; nameOf turns a server id into the name to show.
-   * Returns the function that stops listening.
+   * Listens to notify:new and notify:clear; nameOf turns a server id into
+   * the name to show. Returns the function that stops listening.
    */
   init(nameOf: (serverID: string) => string, showLogs?: ShowLogs, showDisk?: ShowDisk): () => void {
     if (!hasRuntime) return () => {}
-    return onNotifyNew((p) =>
+    const stopNew = onNotifyNew((p) =>
       this.add(describe(p, nameOf(p.serverID), Date.now(), showLogs, showDisk)),
     )
+    const stopClear = onNotifyClear((p) => this.dismiss(p.id))
+    return () => {
+      stopNew()
+      stopClear()
+    }
   }
 
   /**

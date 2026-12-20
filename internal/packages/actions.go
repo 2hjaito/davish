@@ -124,34 +124,60 @@ type Alert struct {
 // AlertSecurityUpdates is the kind of the alert.
 const AlertSecurityUpdates = "security-updates"
 
-// CheckSecurity reads the updates and notifies when security fixes are
-// pending, once per count per app run. It is quiet on a server without a
-// known package manager.
-func (s *Service) CheckSecurity(ctx context.Context, serverID string) error {
-	inv, err := s.Inventory(ctx, serverID)
-	var ae *apperr.Error
-	if errors.As(err, &ae) && ae.Code == apperr.CmdMissing {
-		return nil
-	}
-	if err != nil {
-		return err
-	}
+// Clear is the notify:clear payload: the id of the notification to dismiss.
+type Clear struct {
+	ID string `json:"id"`
+}
+
+func securityAlertID(serverID string) string {
+	return serverID + ":security-updates"
+}
+
+// notifySecurity counts the security fixes in inv and tells the frontend
+// when that count changed. Inventory calls it, so a refresh in Packages
+// and the start-up check share one path.
+func (s *Service) notifySecurity(serverID string, inv Inventory) {
 	n := 0
 	for _, u := range inv.Updates {
 		if u.Security {
 			n++
 		}
 	}
+	id := securityAlertID(serverID)
 	s.mu.Lock()
-	same := s.notified[serverID] == n
-	s.notified[serverID] = n
+	prev := s.notified[serverID]
+	if n == prev {
+		s.mu.Unlock()
+		return
+	}
+	if n == 0 {
+		delete(s.notified, serverID)
+	} else {
+		s.notified[serverID] = n
+	}
 	s.mu.Unlock()
-	if n == 0 || same {
-		return nil
+	if s.emit == nil {
+		return
+	}
+	if n == 0 {
+		s.emit.Emit(events.NotifyClear, Clear{ID: id})
+		return
 	}
 	s.emit.Emit(events.NotifyNew, Alert{
-		ID: serverID + ":security-updates", Level: "warn", ServerID: serverID,
+		ID: id, Level: "warn", ServerID: serverID,
 		Kind: AlertSecurityUpdates, Value: float64(n),
 	})
-	return nil
+}
+
+// CheckSecurity reads the updates and notifies when security fixes are
+// pending. Inventory does the counting, so a later refresh updates or
+// clears the same alert. It is quiet on a server without a known package
+// manager.
+func (s *Service) CheckSecurity(ctx context.Context, serverID string) error {
+	_, err := s.Inventory(ctx, serverID)
+	var ae *apperr.Error
+	if errors.As(err, &ae) && ae.Code == apperr.CmdMissing {
+		return nil
+	}
+	return err
 }

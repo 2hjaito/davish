@@ -20,6 +20,7 @@ export const Events = {
   TransferProgress: 'transfer:progress',
   TransferDone: 'transfer:done',
   NotifyNew: 'notify:new',
+  NotifyClear: 'notify:clear',
   AuditEntry: 'audit:entry',
   LockState: 'lock:state',
   TunnelChanged: 'tunnel:changed',
@@ -175,6 +176,11 @@ export interface NotifyNew {
   target?: string
 }
 
+/** The id of a notification to dismiss (internal/packages Clear). */
+export interface NotifyClear {
+  id: string
+}
+
 /** Total is 0 until a folder has been walked; bps is bytes per second. */
 export interface TransferProgress {
   jobID: string
@@ -234,6 +240,7 @@ export const onFleetJob = (h: (p: FleetJob) => void) => on(Events.FleetJob, h)
 export const onSysmonTick = (h: (p: SysmonTick) => void) => on(Events.SysmonTick, h)
 export const onSysmonStatus = (h: (p: SysmonStatus) => void) => on(Events.SysmonStatus, h)
 export const onNotifyNew = (h: (p: NotifyNew) => void) => on(Events.NotifyNew, h)
+export const onNotifyClear = (h: (p: NotifyClear) => void) => on(Events.NotifyClear, h)
 export const onTransferProgress = (h: (p: TransferProgress) => void) =>
   on(Events.TransferProgress, h)
 export const onTransferDone = (h: (p: TransferDone) => void) => on(Events.TransferDone, h)
