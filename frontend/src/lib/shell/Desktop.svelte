@@ -33,6 +33,7 @@
   import Window from '../wm/Window.svelte'
   import { wm } from '../wm/windowManager.svelte'
   import Spotlight from '../spotlight/Spotlight.svelte'
+  import QuickSwitch from './QuickSwitch.svelte'
   import DesktopIcons from './DesktopIcons.svelte'
   import { widgets } from '../stores/widgets.svelte'
   import { wallpaperImage } from '../stores/wallpaperImage.svelte'
@@ -356,6 +357,7 @@
   {/if}
   <MenuBar />
   <Spotlight open={ui.spotlight} onclose={() => (ui.spotlight = false)} />
+  <QuickSwitch open={ui.serverSwitch} onclose={() => (ui.serverSwitch = false)} />
   <Launchpad
     open={ui.launchpad}
     {serverID}

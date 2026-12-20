@@ -1759,6 +1759,12 @@ const en = {
     dragToReorder: 'Drag to reorder',
     tagFilter: 'Filter by tag',
     tagAll: 'All',
+    switch: {
+      label: 'Switch server…',
+      placeholder: 'Server name, host or tag',
+      none: 'No server matches.',
+      hint: '↑↓ select · Enter switch to it · Esc close',
+    },
     status: {
       connected: 'connected',
       connecting: 'connecting…',

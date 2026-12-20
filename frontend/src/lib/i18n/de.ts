@@ -1809,6 +1809,12 @@ const de = {
     dragToReorder: 'Zum Umsortieren ziehen',
     tagFilter: 'Nach Tag filtern',
     tagAll: 'Alle',
+    switch: {
+      label: 'Server wechseln…',
+      placeholder: 'Servername, Host oder Tag',
+      none: 'Kein Server passt.',
+      hint: '↑↓ wählen · Enter wechseln · Esc schließen',
+    },
     status: {
       connected: 'verbunden',
       connecting: 'wird verbunden…',

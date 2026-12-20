@@ -1765,6 +1765,12 @@ const ar = {
     dragToReorder: 'اسحب لإعادة الترتيب',
     tagFilter: 'تصفية حسب الوسم',
     tagAll: 'الكل',
+    switch: {
+      label: 'تبديل الخادم…',
+      placeholder: 'اسم الخادم أو المضيف أو الوسم',
+      none: 'لا يوجد خادم مطابق.',
+      hint: '↑↓ اختيار · Enter تبديل · Esc إغلاق',
+    },
     status: {
       connected: 'متصل',
       connecting: 'جارٍ الاتصال…',

@@ -1794,6 +1794,12 @@ const es = {
     dragToReorder: 'Arrastra para reordenar',
     tagFilter: 'Filtrar por etiqueta',
     tagAll: 'Todas',
+    switch: {
+      label: 'Cambiar de servidor…',
+      placeholder: 'Nombre, host o etiqueta',
+      none: 'Ningún servidor coincide.',
+      hint: '↑↓ elegir · Enter cambiar · Esc cerrar',
+    },
     status: {
       connected: 'conectado',
       connecting: 'conectando…',

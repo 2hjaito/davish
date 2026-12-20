@@ -1752,6 +1752,12 @@ const vi = {
     dragToReorder: 'Kéo để sắp xếp',
     tagFilter: 'Lọc theo nhãn',
     tagAll: 'Tất cả',
+    switch: {
+      label: 'Chuyển máy chủ…',
+      placeholder: 'Tên, host hoặc thẻ',
+      none: 'Không có máy chủ nào khớp.',
+      hint: '↑↓ chọn · Enter chuyển · Esc đóng',
+    },
     status: {
       connected: 'đã kết nối',
       connecting: 'đang kết nối…',

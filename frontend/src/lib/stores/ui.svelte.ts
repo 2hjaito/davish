@@ -8,6 +8,8 @@ export type HelpTopic = { kind: 'app'; appId: string } | { kind: 'shortcuts' } |
 class Ui {
   serverDialog = $state<ServerDialog>(null)
   spotlight = $state(false)
+  /** The server switcher: ⌘⇧O, a search box over names, hosts and tags. */
+  serverSwitch = $state(false)
   launchpad = $state(false)
   importDialog = $state(false)
   /** Export or import of the encrypted .davish file (ADR 0041). */
