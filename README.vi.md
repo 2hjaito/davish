@@ -47,6 +47,7 @@ Không cài gì lên server.
 - [Nhật ký lệnh](FEATURES.vi.md#nhật-ký-lệnh): mọi lệnh Davish đã chạy, xuất thành script chạy lại các thay đổi qua ssh
 - [Files](FEATURES.vi.md#files): SFTP kiểu Finder, kéo thả, copy giữa server, tìm theo tên và nội dung trên server, giữ chuột trên file để mở vòng thao tác
 - [Chỉ SFTP](FEATURES.vi.md#chỉ-sftp): tài khoản hosting chỉ cho SFTP vẫn kết nối như thường, và mở Files, không mở shell
+- [Remote Desktop](FEATURES.vi.md#remote-desktop): server RDP mở chương trình của máy, mật khẩu nằm trong keychain
 - [Editor](FEATURES.vi.md#editor): CodeMirror, lưu atomic, có sao lưu, tùy chỉnh được
 - [Logs](FEATURES.vi.md#logs): journal, file, container, theo dõi trực tiếp và tìm trong toàn bộ lịch sử trên server
 - [Monitor](FEATURES.vi.md#monitor): CPU, RAM, ổ đĩa, mạng, GPU (NVIDIA, AMD, Intel), tiến trình, trên server Linux và Windows, và của chính máy này khi chưa kết nối server
@@ -119,6 +120,7 @@ sudo apt install ./Davish-…-linux-amd64.deb   # Debian, Ubuntu (tải file .de
 |---|---|
 | Tất cả | OpenSSH server có subsystem SFTP |
 | Chỉ SFTP | subsystem SFTP, không cần shell (`ForceCommand internal-sftp` là đủ) |
+| Remote Desktop | máy Windows bật Remote Desktop; Davish mở `mstsc` hoặc FreeRDP trên máy này |
 | Services, Logs (journal) | systemd; muốn đọc log hệ thống thì user thuộc nhóm `adm` hoặc `systemd-journal` |
 | Docker | lệnh `docker`; user thuộc nhóm `docker` (chưa có thì Davish gợi ý lệnh cài) |
 | Ollama | SSH cho phép chuyển tiếp cổng (`AllowTcpForwarding`, mặc định bật) |

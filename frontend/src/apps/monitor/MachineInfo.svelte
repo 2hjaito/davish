@@ -10,6 +10,7 @@
   import { openDisk } from '../../lib/wm/intents.svelte'
   import { backend as dockerBackend } from '../docker/backend'
   import Card from './Card.svelte'
+  import ReadmeDialog from './ReadmeDialog.svelte'
   import { useByMount } from './dockerDisks'
   import { mockInfo } from './mock'
 
@@ -29,6 +30,8 @@
   /** Docker's data and the containers' mounts; null without docker or access. */
   let docker = $state.raw<DiskUse | null>(null)
   let showBridges = $state(false)
+  /** The README dialog is open. */
+  let readme = $state(false)
 
   $effect(() => {
     const id = serverID
@@ -141,7 +144,14 @@
 {:else if info}
   <div class="machine">
     <div class="pair">
-      <Card title={si.system} icon="server">{@render rows(systemRows)}</Card>
+      <Card title={si.system} icon="server">
+        {#snippet aside()}
+          <button type="button" class="readme-open" onclick={() => (readme = true)}
+            >{t.monitor.readme.open}</button
+          >
+        {/snippet}
+        {@render rows(systemRows)}
+      </Card>
       <Card title={si.hardware} icon="cpu">{@render rows(hardwareRows)}</Card>
     </div>
 
@@ -253,7 +263,19 @@
   </div>
 {/if}
 
+<ReadmeDialog {serverID} open={readme} onclose={() => (readme = false)} />
+
 <style>
+  /* A quiet text button in the card's corner, like the section links. */
+  .readme-open {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font-size: var(--text-xs);
+    font-weight: 600;
+  }
+
   .machine {
     display: flex;
     flex-direction: column;

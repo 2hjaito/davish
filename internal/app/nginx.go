@@ -61,6 +61,14 @@ func (a *App) NginxCheckCerts(serverID string) error {
 	return a.nginx.CheckCerts(a.ctx, serverID)
 }
 
+// NginxRenewStatus tells whether the server's certificates renew on their own.
+func (a *App) NginxRenewStatus(serverID string) (nginx.Renew, error) {
+	if err := a.lock.Check(); err != nil {
+		return nginx.Renew{}, err
+	}
+	return a.nginx.RenewStatus(a.ctx, serverID)
+}
+
 // NginxPlanRemove describes deleting a site file and the link enabling it,
 // with withCerts also the Let's Encrypt certificates only it uses.
 func (a *App) NginxPlanRemove(serverID, sitePath string, withCerts bool) (nginx.RemovePlan, error) {

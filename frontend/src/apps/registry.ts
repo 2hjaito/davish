@@ -200,6 +200,7 @@ export const apps: AppDef[] = [
     id: 'settings',
     platforms: EVERYWHERE,
     sftp: true,
+    rdp: true,
     label: t.apps.settings,
     icon: 'settings',
     theme: 'light',
@@ -223,6 +224,7 @@ export const apps: AppDef[] = [
     id: 'servers',
     platforms: EVERYWHERE,
     sftp: true,
+    rdp: true,
     label: t.apps.servers,
     icon: 'server',
     theme: 'light',
@@ -332,6 +334,7 @@ export function isAvailable(
 ): boolean {
   if (!app) return false
   if (protocol === 'sftp') return app.sftp === true
+  if (protocol === 'rdp') return app.rdp === true
   if (!os || os === 'unknown') return true
   return (app.platforms ?? POSIX).includes(os)
 }

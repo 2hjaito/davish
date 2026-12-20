@@ -31,7 +31,7 @@
     type UploadItem,
     type UploadRequest,
   } from '../../lib/api/transfer'
-  import { formatPct } from '../../lib/format'
+  import { formatBytes, formatPct } from '../../lib/format'
   import { t } from '../../lib/i18n'
   import { titled } from '../../lib/keys/bindings.svelte'
   import { useCommands } from '../../lib/keys/handlers.svelte'
@@ -72,10 +72,13 @@
     within,
   } from './listing'
   import { cameFrom, type FolderView, lastDir, rememberDir } from './memory'
+  import { forgetRecent, recentDirs, rememberRecent } from './recent'
+  import { type FilesTab, makeTab, savedTabs, saveTabs, stepTab, withoutTab } from './tabs'
   import { mockHome, mockIsDir, mockList } from './mockFs'
   import { folderOpensAt, insideAny, listUnder, rootListing, type SudoIO } from './rootTrees'
   import { contentAllowed, mockSearch, modeOf, type Scope, SCOPES, searchToken } from './search'
   import SearchResults from './SearchResults.svelte'
+  import { keep, NONE, ordered, type Selection, single } from './selection'
   import { type DropTarget, dropTargetAt, homes } from './remotes.svelte'
   import UploadConflictDialog, { type Answer } from './UploadConflictDialog.svelte'
 
@@ -125,9 +128,23 @@
     token: string
   } | null>(null)
   const searching = $derived(found !== null && found.result === null && found.error === '')
-  let selected = $state<string | null>(null)
+  /** Folders opened lately on this server, newest first (the sidebar's Recent). */
+  let recent = $state<string[]>(untrack(() => recentDirs(win.serverID)))
+  let sel = $state.raw<Selection>(NONE)
+  /** The row the keyboard is on; single-item actions use it. */
+  const selected = $derived(sel.focus)
+  /** More than one row selected: only Download and Delete act on them all. */
+  const many = $derived(sel.paths.size > 1)
   let back = $state<string[]>([])
   let forward = $state<string[]>([])
+  /**
+   * The window's tabs. The one on screen is tabs[active]; while it shows,
+   * its folder and history live in cwd, back and forward.
+   */
+  let tabs = $state<FilesTab[]>([makeTab()])
+  let active = $state(0)
+  /** A tab switch is listing the other folder: nothing to copy yet. */
+  let switching = false
   let search = $state<HTMLInputElement>()
   let main = $state<HTMLDivElement>()
   let root = $state<HTMLDivElement>()
@@ -156,6 +173,12 @@
   const entries = $derived(
     filterEntries(sortEntries(visible, order), scope === 'here' ? query : ''),
   )
+  // A row the filter hides, or a reload took away, leaves the selection:
+  // nothing acts on a row that is not on screen.
+  $effect(() => {
+    const rows = entries.map((e) => e.path)
+    untrack(() => (sel = keep(sel, rows)))
+  })
   const title = $derived(cwd === null ? (server?.name ?? '') : baseName(cwd))
   const busy = $derived(summarize(transfers.list, win.serverID))
   const canTransfer = $derived(hasRuntime && connected && cwd !== null)
@@ -205,36 +228,52 @@
     for (const o of others) if (o.online) homes.ensure(o.server.id)
   })
 
+  /** The folder row of this list a drag of several is over, highlighted. */
+  let moveHover = $state<string | null>(null)
+  /** The folder row under the pointer, if any, for a drag of several. */
+  function folderAt(x: number, y: number): Entry | null {
+    const row = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-path]')
+    const p = row?.dataset.path
+    return entries.find((e) => e.path === p && e.dir && e.kind === 'dir') ?? null
+  }
   /** The other server's folder a drag is over, highlighted. */
   let dropHover = $state<DropTarget | null>(null)
   /** The entry being sent to another server from the keyboard. */
-  let copying = $state<Entry | null>(null)
+  let copying = $state<Entry[] | null>(null)
 
-  async function copyTo(entry: Entry, target: DropTarget) {
+  async function copyTo(entries: Entry[], target: DropTarget) {
     const name = servers.list.find((s) => s.id === target.serverID)?.name ?? target.serverID
     try {
       if (!hasRuntime) {
         // The browser preview has no Go side: show what would start.
-        transfers.add([
-          {
-            id: `demo-${Date.now()}`,
-            kind: 'copy',
+        transfers.add(
+          entries.map((entry, i) => ({
+            id: `demo-${Date.now()}-${i}`,
+            kind: 'copy' as const,
             serverID: target.serverID,
             fromServerID: win.serverID,
             name: entry.name,
             src: entry.path,
             dst: `${target.path === '/' ? '' : target.path}/${entry.name}`,
             dir: entry.dir,
-          },
-        ])
+          })),
+        )
         return
       }
-      transfers.add(await transferCopy(win.serverID, [entry.path], target.serverID, target.path))
+      transfers.add(
+        await transferCopy(
+          win.serverID,
+          entries.map((e) => e.path),
+          target.serverID,
+          target.path,
+        ),
+      )
     } catch (e) {
+      const what = entries.length === 1 ? (entries[0]?.name ?? '') : t.files.count(entries.length)
       notifications.add({
-        id: `copy-${win.serverID}-${entry.path}`,
+        id: `copy-${win.serverID}-${entries[0]?.path ?? ''}`,
         level: 'error',
-        title: t.transfers.copyFailed(entry.name),
+        title: t.transfers.copyFailed(what),
         body: `${toUserError(e).message} (${name})`,
         serverID: win.serverID,
         at: Date.now(),
@@ -292,9 +331,8 @@
       if (arriving) {
         query = ''
         endSearch()
-        selected = (from && cameFrom(from, path)) ?? view?.selected ?? null
+        sel = single((from && cameFrom(from, path)) ?? view?.selected ?? null)
       }
-      if (selected !== null && !entries.some((e) => e.path === selected)) selected = null
       cwd = path
       listing = entries
       listedAsRoot = asRoot
@@ -302,6 +340,7 @@
       error = ''
       denied = null
       rememberDir(id, path)
+      recent = rememberRecent(id, path)
       if (arriving) {
         await tick()
         list?.restore(view?.scrollTop ?? 0, selected)
@@ -336,6 +375,14 @@
     // left this server, if that folder still opens.
     const want = asked
     asked = null
+    // The tabs of the last run come back, each with its folder; the one on
+    // screen is listed now, the others when they are opened.
+    const saved = savedTabs(win.serverID)
+    if (saved && tabs.length === 1 && tabs[0]?.cwd === null) {
+      tabs = saved.paths.map((p) => makeTab(p))
+      active = saved.active
+      if (!want && (await show(saved.paths[saved.active] ?? '/', true))) return
+    }
     if (want && (await show(want))) return
     const last = lastDir(win.serverID)
     if (last && last !== home && (await show(last, true))) return
@@ -355,7 +402,7 @@
   async function changed(path: string | null) {
     if (cwd === null || !(await show(cwd))) return
     if (path === null || !listing.some((e) => e.path === path)) return
-    selected = path
+    sel = single(path)
     await tick()
     list?.restore(null, path)
   }
@@ -448,14 +495,84 @@
   }
 
   async function download() {
-    if (!canTransfer || selected === null) return
+    const paths = pickedPaths()
+    if (!canTransfer || paths.length === 0) return
     try {
-      transfers.add(await transferDownload(win.serverID, [selected]))
+      transfers.add(await transferDownload(win.serverID, paths))
       error = ''
     } catch (e) {
       error = toUserError(e).message
     }
   }
+
+  /** Copies what is on screen into its tab, and keeps the tabs for next time. */
+  function keepTab() {
+    const tab = tabs[active]
+    if (!tab || switching) return
+    tab.cwd = cwd
+    tab.back = [...back]
+    tab.forward = [...forward]
+    saveTabs(win.serverID, tabs, active)
+  }
+
+  // Every move in the tab on screen is its tab's.
+  $effect(() => {
+    void cwd
+    void back.length
+    void forward.length
+    untrack(keepTab)
+  })
+
+  /** Shows tab i: its history, then its folder, listed again. */
+  async function showTab(i: number) {
+    const to = tabs[i]
+    if (!to) return
+    switching = true
+    active = i
+    back = [...to.back]
+    forward = [...to.forward]
+    try {
+      const path = to.cwd ?? home ?? '/'
+      if (path !== cwd && !(await show(path)) && path !== (home ?? '/')) await show(home ?? '/')
+    } finally {
+      switching = false
+      keepTab()
+    }
+  }
+
+  function switchTab(i: number) {
+    if (i === active || !tabs[i]) return
+    keepTab()
+    void showTab(i)
+  }
+
+  /** Opens a tab after the one on screen, at path (the folder on screen by default). */
+  function newTab(path: string | null = cwd) {
+    keepTab()
+    tabs.splice(active + 1, 0, makeTab(path))
+    void showTab(active + 1)
+  }
+
+  function closeTab(i = active) {
+    if (tabs.length <= 1) return
+    keepTab()
+    const shown = i === active
+    const left = withoutTab(tabs, i, active)
+    tabs = left.tabs
+    if (shown) void showTab(left.active)
+    else {
+      active = left.active
+      saveTabs(win.serverID, tabs, active)
+    }
+  }
+
+  /** A folder from the sidebar: a new tab with Ctrl or Cmd held, else here. */
+  function goFrom(e: MouseEvent, path: string) {
+    if (e.metaKey || e.ctrlKey) newTab(path)
+    else void go(path)
+  }
+
+  const tabLabel = (tab: FilesTab) => (tab.cwd === null ? '…' : baseName(tab.cwd) || '/')
 
   async function go(path: string) {
     if (path === cwd) return
@@ -557,7 +674,7 @@
       endSearch()
     } else await go(dir)
     if (!listing.some((e) => e.path === hit.path)) return
-    selected = hit.path
+    sel = single(hit.path)
     await tick()
     list?.restore(null, hit.path)
   }
@@ -656,6 +773,7 @@
         path,
         serverID: id,
         open: other ? () => openFilesAt(other, path) : () => void go(path),
+        openTab: other ? undefined : () => newTab(path),
       },
       e.clientX,
       e.clientY,
@@ -667,12 +785,25 @@
     const bar = (e.target as Element).closest('.toolbar, .pathbar, input')
     if (bar || !connected || cwd === null) return
     e.preventDefault()
-    selected = null
+    sel = NONE
     actions?.showMenu(null, e.clientX, e.clientY)
   }
 
   useAppMenu(
     () => [
+      {
+        label: t.files.tabs.new,
+        command: 'files.newTab',
+        run: () => newTab(),
+        disabled: !connected || cwd === null,
+      },
+      {
+        label: t.files.tabs.close,
+        command: 'files.closeTab',
+        run: () => closeTab(),
+        disabled: tabs.length <= 1,
+      },
+      null,
       {
         label: t.files.newFile,
         command: 'files.newFile',
@@ -689,7 +820,21 @@
     () => void reload(),
   )
 
-  const selectedEntry = () => listing.find((x) => x.path === selected) ?? null
+  /** The selection in the order shown. */
+  const pickedPaths = () =>
+    ordered(
+      sel,
+      entries.map((e) => e.path),
+    )
+  const pickedEntries = () => {
+    const picked = new Set(pickedPaths())
+    return entries.filter((e) => picked.has(e.path))
+  }
+  /** What the selected files weigh; folders are not counted. */
+  const pickedSize = () =>
+    formatBytes(pickedEntries().reduce((n, e) => n + (e.dir ? 0 : e.size), 0))
+  /** The one selected entry; null with none, or with several. */
+  const selectedEntry = () => (many ? null : (listing.find((x) => x.path === selected) ?? null))
   /** An item action on the selected entry, as the drag menu runs it. */
   const onEntry = (id: ActionId) => ({
     run: () => actions?.act(id, selectedEntry()),
@@ -697,6 +842,16 @@
   })
 
   useCommands({
+    'files.newTab': { run: () => newTab(), when: () => connected && cwd !== null },
+    'files.closeTab': { run: () => closeTab(), when: () => tabs.length > 1 },
+    'files.nextTab': {
+      run: () => switchTab(stepTab(tabs.length, active, 1)),
+      when: () => tabs.length > 1,
+    },
+    'files.prevTab': {
+      run: () => switchTab(stepTab(tabs.length, active, -1)),
+      when: () => tabs.length > 1,
+    },
     'files.back': () => void goBack(),
     'files.forward': () => void goForward(),
     'files.up': { run: () => cwd !== null && void go(parentPath(cwd)), when: () => cwd !== null },
@@ -707,16 +862,22 @@
     'files.transfers': () => openTransfers(win.serverID),
     'files.copyToServer': {
       run: () => {
-        copying = selectedEntry()
+        const es = pickedEntries()
+        copying = es.length > 0 ? es : null
       },
-      when: () => connected && selectedEntry() !== null,
+      when: () => connected && sel.paths.size > 0,
     },
     'files.rename': onEntry('rename'),
-    'files.delete': onEntry('delete'),
+    'files.delete': {
+      run: () =>
+        many ? actions?.removeMany(pickedEntries()) : actions?.act('delete', selectedEntry()),
+      when: () => connected && sel.paths.size > 0,
+    },
     'files.copyPath': onEntry('copyPath'),
     'files.compress': {
-      run: () => actions?.act('compress', selectedEntry()),
-      when: () => connected && !sftpOnly && selectedEntry() !== null,
+      run: () =>
+        many ? actions?.compressMany(pickedEntries()) : actions?.act('compress', selectedEntry()),
+      when: () => connected && !sftpOnly && sel.paths.size > 0,
     },
     'files.addToDesktop': onEntry('desktop'),
     // Works with nothing selected: it opens in the folder on screen.
@@ -739,13 +900,43 @@
           disabled={!connected}
           aria-label={p.label}
           title={p.label}
-          onclick={() => void go(p.path)}
+          onclick={(e) => goFrom(e, p.path)}
           oncontextmenu={(e) => onFolderMenu(e, p.path)}
         >
           <Icon name={p.icon} size={16} />
           <span class="label">{p.label}</span>
         </button>
       {/each}
+
+      <!-- Folders opened lately on this server, newest first. -->
+      {#if recent.length > 0}
+        <span class="group recent-head">
+          {t.files.recent}
+          <button
+            type="button"
+            class="clear"
+            title={t.files.recentClear}
+            onclick={() => {
+              forgetRecent(win.serverID)
+              recent = []
+            }}>{t.files.recentClearShort}</button
+          >
+        </span>
+        {#each recent as p (p)}
+          <button
+            class="place"
+            class:active={cwd === p}
+            disabled={!connected}
+            aria-label={p}
+            title={p}
+            onclick={(e) => goFrom(e, p)}
+            oncontextmenu={(e) => onFolderMenu(e, p)}
+          >
+            <Icon name="folder" size={16} />
+            <span class="label">{baseName(p) || '/'}</span>
+          </button>
+        {/each}
+      {/if}
 
       {#each others as o (o.server.id)}
         <span class="group other" title={o.online ? '' : t.files.otherOffline}>
@@ -820,7 +1011,7 @@
         class="tool"
         aria-label={t.files.download}
         title={titled(t.files.download, 'files.download')}
-        disabled={!canTransfer || selected === null}
+        disabled={!canTransfer || sel.paths.size === 0}
         onclick={() => void download()}
       >
         <Icon name="download" size={15} strokeWidth={2.2} />
@@ -847,6 +1038,46 @@
         />
       </label>
     </div>
+
+    <!-- Tabs show from the second one on, as in Finder. -->
+    {#if tabs.length > 1}
+      <div class="tabs" role="tablist" aria-label={t.files.tabs.label}>
+        {#each tabs as tab, i (tab.id)}
+          <div class="tab" class:active={i === active}>
+            <button
+              type="button"
+              role="tab"
+              class="tab-open"
+              aria-selected={i === active}
+              title={tab.cwd ?? ''}
+              onclick={() => switchTab(i)}
+              onauxclick={(e) => e.button === 1 && closeTab(i)}
+            >
+              <Icon name="folder" size={13} />
+              <span class="tab-label">{tabLabel(tab)}</span>
+            </button>
+            <button
+              type="button"
+              class="tab-close"
+              aria-label={t.files.tabs.close}
+              title={titled(t.files.tabs.close, 'files.closeTab')}
+              onclick={() => closeTab(i)}
+            >
+              <Icon name="close" size={11} strokeWidth={2.4} />
+            </button>
+          </div>
+        {/each}
+        <button
+          type="button"
+          class="tab-new"
+          aria-label={t.files.tabs.new}
+          title={titled(t.files.tabs.new, 'files.newTab')}
+          onclick={() => newTab()}
+        >
+          <Icon name="plus" size={13} strokeWidth={2.4} />
+        </button>
+      </div>
+    {/if}
 
     {#if connected && cwd !== null && (query.trim() !== '' || found)}
       <div class="scopes" role="group" aria-label={t.files.searchScope}>
@@ -913,14 +1144,27 @@
       <FileList
         {entries}
         {order}
-        {selected}
+        selection={sel}
+        dropPath={moveHover}
         now={fetchedAt}
         onsort={sortBy}
-        onselect={(path) => (selected = path)}
+        onselect={(s) => (sel = s)}
         onopen={openEntry}
-        ondrag={(entry, phase, x, y) => actions?.drag(entry, phase, x, y)}
+        ondrag={(entry, phase, x, y) =>
+          actions?.drag(
+            entry,
+            phase,
+            x,
+            y,
+            many && sel.paths.has(entry.path) ? pickedEntries() : undefined,
+          )}
         onmenu={(entry, x, y) => {
-          selected = entry.path
+          // A right click inside a selection of several acts on all of them.
+          if (many && sel.paths.has(entry.path)) {
+            actions?.showManyMenu(pickedEntries(), x, y)
+            return
+          }
+          sel = single(entry.path)
           actions?.showMenu(entry, x, y)
         }}
         bind:this={list}
@@ -959,6 +1203,8 @@
           onclick={() => openTransfers(win.serverID)}
           >{t.files.transferring(busy.count, formatPct(busy.fraction * 100))}</button
         >
+      {:else if many}
+        <span class="count">{t.files.selectedCount(sel.paths.size, pickedSize())}</span>
       {:else if cwd !== null && connected}
         <span class="count">{t.files.count(visible.length)}</span>
       {/if}
@@ -989,16 +1235,20 @@
   onflash={showFlash}
   dropAt={dropTargetAt}
   onhover={(target) => (dropHover = target)}
-  ondropcopy={(entry, target) => void copyTo(entry, target)}
+  ondropcopy={(entries, target) => void copyTo(entries, target)}
+  oncopyto={(entries) => (copying = entries)}
+  onopentab={(entry) => newTab(entry.path)}
+  {folderAt}
+  onhoverfolder={(p) => (moveHover = p)}
 />
 
 <CopyToDialog
-  entry={copying}
+  entries={copying}
   {others}
   onclose={() => (copying = null)}
-  oncopy={(entry, target) => {
+  oncopy={(entries, target) => {
     copying = null
-    void copyTo(entry, target)
+    void copyTo(entries, target)
   }}
 />
 
@@ -1039,6 +1289,26 @@
     font-weight: 600;
     color: var(--fg-subtle);
     padding: 6px 8px 4px;
+  }
+
+  .recent-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-top: 8px;
+  }
+
+  .recent-head .clear {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 500;
+    color: var(--fg-subtle);
+  }
+
+  .recent-head .clear:hover {
+    color: var(--accent);
   }
 
   .place {
@@ -1120,6 +1390,107 @@
     outline: 2px solid var(--accent);
     outline-offset: -2px;
     background: var(--accent-soft);
+  }
+
+  /* A row of tabs under the toolbar, from the second tab on. */
+  .tabs {
+    flex-shrink: 0;
+    display: flex;
+    align-items: stretch;
+    gap: 1px;
+    height: 28px;
+    padding: 0 6px;
+    border-bottom: 1px solid var(--divider-soft);
+    background: var(--fill-soft);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tab {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 90px;
+    max-width: 220px;
+    display: flex;
+    align-items: center;
+    border-radius: var(--control-radius) var(--control-radius) 0 0;
+  }
+
+  .tab.active {
+    background: var(--content-bg);
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+
+  .tab:not(.active):hover {
+    background: var(--row-hover);
+  }
+
+  .tab-open {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 100%;
+    padding: 0 22px 0 8px;
+    border: 0;
+    background: none;
+    color: var(--fg-muted);
+    font-size: var(--text-xs);
+  }
+
+  .tab.active .tab-open {
+    color: var(--fg);
+    font-weight: 600;
+  }
+
+  .tab-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The close button shows on hover and on the tab on screen. */
+  .tab-close {
+    position: absolute;
+    right: 4px;
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--fg-muted);
+    opacity: 0;
+  }
+
+  .tab:hover .tab-close,
+  .tab.active .tab-close,
+  .tab-close:focus-visible {
+    opacity: 1;
+  }
+
+  .tab-close:hover {
+    background: var(--row-hover);
+    color: var(--fg);
+  }
+
+  .tab-new {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    border: 0;
+    background: none;
+    color: var(--fg-muted);
+  }
+
+  .tab-new:hover {
+    color: var(--fg);
   }
 
   .toolbar {

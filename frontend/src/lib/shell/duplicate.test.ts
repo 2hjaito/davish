@@ -77,6 +77,13 @@ describe('duplicateDraft', () => {
     expect(duplicateDraft(server({ protocol: 'sftp' }), ['app']).protocol).toBe('sftp')
   })
 
+  it('keeps a Remote Desktop connection and its domain, and not a password', () => {
+    const d = duplicateDraft(server({ protocol: 'rdp', domain: 'CORP', port: 3389 }), ['app'])
+    expect(d.protocol).toBe('rdp')
+    expect(d.domain).toBe('CORP')
+    expect(d.password).toBe('')
+  })
+
   it('fills the optional fields the way the dialog does', () => {
     const d = duplicateDraft(
       server({

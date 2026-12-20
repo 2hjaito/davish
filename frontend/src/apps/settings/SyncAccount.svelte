@@ -17,6 +17,7 @@
   import { t } from '../../lib/i18n'
   import SyncKeys from './SyncKeys.svelte'
 
+  // The title and the switch above this card are Settings' own.
   let { initial }: { initial: SyncStatus } = $props()
 
   // The card follows the backend from here on; initial is only the start.
@@ -68,7 +69,6 @@
   )
 </script>
 
-<h3>{t.sync.title} <span class="badge">{t.sync.beta}</span></h3>
 <div class="card">
   {#if status.state === 'signed-in'}
     <div class="row">
@@ -120,24 +120,6 @@
 {/if}
 
 <style>
-  h3 {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin: 6px 0 -4px 12px;
-    font-size: var(--text-sm);
-    font-weight: 600;
-    color: var(--fg-muted);
-  }
-
-  .badge {
-    padding: 0 6px;
-    border-radius: 999px;
-    background: var(--accent-soft);
-    color: var(--accent);
-    font-size: var(--text-xxs);
-  }
-
   .intro {
     margin: 0 12px;
     color: var(--fg-muted);

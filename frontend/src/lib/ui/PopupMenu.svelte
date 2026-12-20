@@ -29,9 +29,11 @@
     alignRight?: boolean
     /** Opens above y; by default it does when it would leave the window. */
     up?: boolean
+    /** Stacking order, for a menu over a layer above the windows (Launchpad). */
+    zIndex?: number
   }
 
-  let { x, y, label, actions, onclose, anchor, alignRight = false, up }: Props = $props()
+  let { x, y, label, actions, onclose, anchor, alignRight = false, up, zIndex }: Props = $props()
 
   let menu = $state<HTMLElement>()
   let width = $state(0)
@@ -70,6 +72,7 @@
   aria-label={label}
   style:left="{x}px"
   style:top="{y}px"
+  style:z-index={zIndex}
   style:translate="{left ? '-100%' : '0'}
   {above ? '-100%' : '0'}"
 >

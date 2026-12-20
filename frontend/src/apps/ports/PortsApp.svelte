@@ -16,7 +16,8 @@
   import type { IconName } from '../../lib/ui/icons'
   import StatusList, { type StatusItem } from '../../lib/ui/StatusList.svelte'
   import { getWindowContext } from '../../lib/wm/context'
-  import { openInBrowser, openTerminalAt } from '../../lib/wm/intents.svelte'
+  import { canPublish, upstreamFor } from '../../lib/publish'
+  import { openInBrowser, openTerminalAt, publishSite } from '../../lib/wm/intents.svelte'
   import { ADMIN_PORTS, closeAllCommand, closeCommand, exposedAdmin, openCommand } from './firewall'
   import type { AppProps } from '../types'
   import { backend } from './backend'
@@ -264,6 +265,15 @@
               onclick={() => openInBrowser(win.serverID, current.port)}
               >{t.ports.openInDavish}</button
             >
+            {#if canPublish(current, sshPort)}
+              <!-- A new nginx site in front of this port, then HTTPS. -->
+              <button
+                type="button"
+                class="btn"
+                onclick={() => publishSite(win.serverID, upstreamFor(current.addr, current.port))}
+                >{t.ports.publish}</button
+              >
+            {/if}
           </div>
         </header>
 

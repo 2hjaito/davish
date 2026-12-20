@@ -612,6 +612,7 @@ const es = {
       `El puerto ${port} de este ordenador está ocupado, así que se usa otro.`,
     conns: (n: number) => (n === 1 ? '1 conexión' : `${n} conexiones`),
     openBrowser: 'Abrir en el navegador',
+    publish: 'Publicar en un dominio con HTTPS…',
     openInDavish: 'Abrir en Davish',
     copy: 'Copiar dirección',
     copied: 'Copiado',
@@ -1104,6 +1105,9 @@ const es = {
     snapLeft: 'Ajustar a la izquierda',
     snapRight: 'Ajustar a la derecha',
     bringAll: 'Traer todo al frente',
+    nextWindow: 'Ventana siguiente',
+    previousWindow: 'Ventana anterior',
+    openWindows: 'Ventanas abiertas',
     closeAll: 'Cerrar todas las ventanas de este servidor',
     noWindows: 'No hay ventanas abiertas',
     tour: 'Recorrido rápido',
@@ -1886,6 +1890,8 @@ const es = {
       switch: 'Cambiar a él',
       here: 'Este servidor',
       sftpOnly: 'SFTP',
+      rdp: 'RDP',
+      openRDP: 'Abrir',
       hint: 'Las lecturas solo se recogen mientras esta ventana está abierta. Las alertas llegan por las notificaciones.',
     },
     map: {
@@ -2090,6 +2096,14 @@ const es = {
     protocolSSHHint: 'Terminal, servicios, Docker y las demás apps.',
     protocolSFTP: 'Solo SFTP',
     protocolSFTPHint: 'Solo Archivos, sin shell. Para cuentas que solo permiten SFTP.',
+    protocolRDP: 'RDP',
+    protocolRDPHint: 'Abre el Escritorio remoto de este equipo. Davish no abre un shell.',
+    domain: 'Dominio',
+    domainHint: 'Opcional. No es la contraseña.',
+    passwordWindows:
+      'En Windows también queda en el Administrador de credenciales, fuera del bloqueo de Davish.',
+    passwordLinux:
+      'En Linux, guarda una contraseña. FreeRDP no puede pedirla aquí. El primer certificado se recuerda; uno distinto después se rechaza.',
     name: 'Nombre visible',
     namePlaceholder: 'p. ej. mi-vps',
     host: 'Host',
@@ -2123,6 +2137,10 @@ const es = {
       'Se muestra junto al nombre del servidor para distinguir entornos. El color de abajo la tiñe.',
     group: 'Grupo',
     groupPlaceholder: 'p. ej. my-amazing-app',
+    notes: 'Notas',
+    notesPlaceholder: 'Qué corre aquí, para quién, cómo se despliega…',
+    notesHint:
+      'Markdown, guardado en este equipo y en su README. No para contraseñas: van en el inicio de sesión de arriba.',
     groupHint: 'Los servidores con el mismo grupo se muestran juntos en Todos los servidores.',
     color: 'Color',
     colorNone: 'Sin color',
@@ -2215,6 +2233,8 @@ const es = {
     showLogs: 'Mostrar registros',
     certExpiring: (server: string) => `Un certificado TLS de ${server} caduca pronto`,
     certExpired: (server: string) => `Un certificado TLS de ${server} ha caducado`,
+    certRenewHint:
+      'Los certificados de Let’s Encrypt se renuevan 30 días antes de caducar, así que puede que la renovación automática no funcione. Revisa la renovación automática de HTTPS en Nginx.',
     certBody: (path: string, days: number) =>
       days >= 0
         ? `A ${path} le ${days === 1 ? 'queda' : 'quedan'} ${days} ${days === 1 ? 'día' : 'días'}.`
@@ -2230,7 +2250,12 @@ const es = {
     label: 'Dock',
     open: 'Abrir',
     show: 'Mostrar',
-    keep: 'Mantener en el Dock',
+    keepAll: 'Mantener en el Dock en todos los servidores',
+    keepOnlyOn: (server: string) => `Mantener en el Dock solo en ${server}`,
+    keepOn: (server: string) => `Mantener en el Dock en ${server}`,
+    removeAll: 'Quitar del Dock en todos los servidores',
+    removeOnlyFrom: (server: string) => `Quitar del Dock solo en ${server}`,
+    remove: 'Quitar del Dock',
     close: 'Cerrar',
   },
   launchpad: {
@@ -2239,8 +2264,10 @@ const es = {
     none: 'Ninguna app coincide.',
     pin: (app: string) => `Fijar ${app} en el Dock`,
     unpin: (app: string) => `Quitar ${app} del Dock`,
+    unpinHere: (app: string, server: string) => `Quitar ${app} del Dock en ${server}`,
     unavailable: (os: string) => `Aún no disponible en servidores ${os}`,
     unavailableSFTP: 'Solo SFTP: esta app necesita un shell',
+    unavailableRDP: 'El Escritorio remoto se abre fuera de Davish',
     hint: '←→↑↓ elegir · Intro abrir · Esc cerrar',
     all: 'Todas',
     recent: 'Recientes',
@@ -2254,7 +2281,8 @@ const es = {
       system: 'Sistema',
     },
     resetDock: 'Restaurar el Dock por defecto',
-    resetConfirm: 'Haz clic otra vez para restaurar',
+    resetAll: 'En todos los servidores',
+    resetOn: (server: string) => `Solo en ${server}`,
   },
   deploys: {
     doneTitle: (repo: string, server: string) => `${repo} desplegado en ${server}`,
@@ -2394,6 +2422,17 @@ const es = {
       '\x1b[33mSesión simulada:\x1b[0m sin conexión SSH real. Escribe \x1b[1mhelp\x1b[0m para ver los comandos.',
   },
   files: {
+    tabs: {
+      open: 'Abrir en una pestaña nueva',
+      label: 'Pestañas',
+      new: 'Nueva pestaña',
+      close: 'Cerrar pestaña',
+      next: 'Pestaña siguiente',
+      previous: 'Pestaña anterior',
+    },
+    recent: 'Recientes',
+    recentClear: 'Olvidar las carpetas abiertas hace poco en este servidor',
+    recentClearShort: 'Borrar',
     places: 'Lugares',
     back: 'Atrás',
     forward: 'Adelante',
@@ -2492,7 +2531,71 @@ const es = {
       'Esta carpeta no está vacía. Todos sus archivos y subcarpetas se borrarán del servidor para siempre; no hay papelera.',
     deleteLink: 'Solo se borra el enlace; aquello a lo que apunta se queda.',
     typeName: (name: string) => `Escribe «${name}» para confirmar`,
+    compressManyTitle: (n: number) => `Comprimir ${n.toLocaleString('es-ES')} elementos`,
+    compressManyHint:
+      'Van a un solo archivo llamado Archive, junto a ellos; no se sobrescribe nada.',
+    compressManyAction: (n: number) => `Comprimir ${n.toLocaleString('es-ES')} elementos…`,
+    copyToManyTitle: (n: number) => `Copiar ${n.toLocaleString('es-ES')} elementos a otro servidor`,
+    copyToManyAction: (n: number) =>
+      `Copiar ${n.toLocaleString('es-ES')} elementos a otro servidor…`,
+    dragManyHint: 'Suelta en una carpeta de otro servidor en la barra lateral para copiar',
+    perm: {
+      menu: 'Permisos…',
+      title: (name: string) => `Permisos de «${name}»`,
+      manyTitle: (n: number) => `Permisos de ${n.toLocaleString('es-ES')} elementos`,
+      mode: 'Modo',
+      owner: 'Propietario',
+      group: 'Grupo',
+      others: 'Otros',
+      read: 'Leer',
+      write: 'Escribir',
+      run: 'Ejecutar',
+      keep: (name: string) => `Sin cambios (${name})`,
+      linksLeft: (n: number) =>
+        `${n === 1 ? 'Se deja fuera un enlace' : `Se dejan fuera ${n.toLocaleString('es-ES')} enlaces`}: los permisos de un enlace son los de aquello a lo que apunta.`,
+      noAccounts:
+        'No se pudieron leer los usuarios y grupos del servidor, así que el propietario y el grupo no cambian.',
+      notInside:
+        'Solo cambian estos elementos; lo que hay dentro de una carpeta conserva sus propios permisos.',
+      ssh: 'Esto está en una carpeta .ssh. SSH rechaza las claves que otros pueden leer o escribir, así que un modo erróneo aquí puede dejarte sin acceso a este servidor.',
+      nothing: 'Todavía no hay nada que cambiar.',
+      apply: 'Aplicar',
+      applying: 'Aplicando…',
+    },
+    move: {
+      menu: 'Mover a…',
+      title: (name: string) => `Mover «${name}»`,
+      manyTitle: (n: number) => `Mover ${n.toLocaleString('es-ES')} elementos`,
+      dest: 'A la carpeta',
+      parent: 'Carpeta superior',
+      real: (path: string) => `Esa carpeta es ${path}.`,
+      conflicts: (n: number) =>
+        `${n === 1 ? 'Un nombre ya está' : `${n.toLocaleString('es-ES')} nombres ya están`} en esa carpeta. No se mueve nada hasta cambiarlo o quitarlo allí.`,
+      taken: 'ya está allí',
+      hint: 'No se reemplaza nada: un nombre que ya está en la carpeta detiene el movimiento.',
+      action: 'Mover',
+      moving: 'Moviendo…',
+      stopped: (why: string) => `Detenido: ${why} Lo que se movió antes queda en la nueva carpeta.`,
+      done: (n: number) =>
+        `${n === 1 ? '1 elemento movido' : `${n.toLocaleString('es-ES')} elementos movidos`}`,
+      dropHere: (name: string) => `Suelta para mover a «${name}»`,
+    },
     deleting: 'Eliminando…',
+    nSelected: (n: number) => `${n.toLocaleString('es-ES')} seleccionados`,
+    selectedCount: (n: number, size: string) =>
+      `${n.toLocaleString('es-ES')} seleccionados · ${size}`,
+    downloadMany: (n: number) => `Descargar ${n.toLocaleString('es-ES')} elementos`,
+    deleteManyTitle: (n: number) => `¿Eliminar ${n.toLocaleString('es-ES')} elementos?`,
+    deleteManyAction: (n: number) => `Eliminar ${n.toLocaleString('es-ES')} elementos`,
+    deleteMany: 'Estos elementos se eliminarán del servidor para siempre; no hay papelera.',
+    deleteManyNonEmpty: (n: number) =>
+      `Estos elementos se eliminarán del servidor para siempre; no hay papelera. ${n === 1 ? 'Una carpeta no está vacía' : `${n} carpetas no están vacías`}: todo su contenido se elimina también.`,
+    deleteManyOrder: 'Se eliminan uno a uno, en este orden; el primero que falle detiene el resto.',
+    manyLink: 'solo el enlace',
+    manyNonEmpty: 'carpeta con contenido',
+    manyEmptyDir: 'carpeta vacía',
+    manyStopped: (name: string, done: number, total: number, why: string) =>
+      `Detenido en «${name}» tras eliminar ${done} de ${total}: ${why}`,
     renameTitle: (name: string) => `Renombrar «${name}»`,
     newName: 'Nombre nuevo',
     renameSlash: 'El nombre no puede contener /.',
@@ -2636,7 +2739,7 @@ const es = {
     title: 'Cuenta de davish.app',
     beta: 'Beta',
     intro:
-      'Vincula este equipo a tu cuenta de davish.app. La sincronización de servidores, ajustes y comandos guardados, cifrada de extremo a extremo, llegará en próximos pasos de la beta. Sin cuenta, Davish funciona igual que antes y nada sale de este equipo.',
+      'Vincula este equipo a tu cuenta de davish.app para sincronizar servidores, ajustes y comandos guardados, con cifrado de extremo a extremo. Sin cuenta, Davish funciona igual que antes y nada sale de este equipo.',
     signIn: 'Iniciar sesión',
     create: 'Crear cuenta',
     waiting: 'Confirma este código en davish.app',
@@ -3087,6 +3190,9 @@ const es = {
     gpu: 'Aceleración por GPU',
     gpuHint:
       'Dibuja con WebGL, más rápido con salidas grandes. El fondo del terminal pasa a ser sólido en lugar de cristal esmerilado.',
+    rightClickActs: 'El clic derecho copia o pega',
+    rightClickActsHint:
+      'El clic derecho copia la selección, o pega si no hay nada seleccionado, en lugar de abrir el menú. Mantén Ctrl o Alt para el menú.',
     termSolid: 'Fondo sólido',
     termSolidHint:
       'Dibuja el terminal sobre un color sólido en lugar de cristal esmerilado. Siempre activo con la aceleración por GPU, Rendimiento → Fondos sólidos o un esquema distinto de Davish.',
@@ -3136,9 +3242,9 @@ const es = {
     gitAvatars: 'Fotos de los autores en Git',
     gitAvatarsHint:
       'Carga las fotos de los autores de commits y de tu cuenta de GitHub desde GitHub y Gravatar, que ven el usuario de GitHub o un hash del correo. Desactivado, Git muestra iniciales y Davish no se conecta a ellos.',
-    accountFeatures: 'Cuenta de davish.app',
+    accountFeatures: 'Sincronizar entre equipos',
     accountFeaturesHint:
-      'Inicio de sesión, sincronización y todo lo demás que habla con davish.app. Desactivado, Ajustes no muestra la tarjeta de Cuenta y Davish no contacta con davish.app; una sesión ya iniciada sigue en el llavero hasta que lo actives de nuevo o cierres la sesión.',
+      'Servidores, ajustes y comandos guardados, con cifrado de extremo a extremo. Desactivado, Davish no contacta con davish.app.',
     lockAfters: { 0: 'Nunca', 5: '5 min', 15: '15 min', 30: '30 min', 60: '1 hora' },
     sudoPrompt: 'Escribir contraseñas de sudo en Davish',
     sudoPromptHint:
@@ -3166,6 +3272,39 @@ const es = {
     minute: 'min',
   },
   monitor: {
+    readme: {
+      open: 'README…',
+      title: (name: string) => `README de ${name}`,
+      intro:
+        'Escrito con lo que Davish lee ahora en el servidor, solo lectura. Lo cierran tus notas de la configuración del servidor. Las tareas de cron muestran solo el programa, nunca sus argumentos.',
+      reading: 'Leyendo el servidor…',
+      again: 'Leer de nuevo',
+      copy: 'Copiar',
+      copied: 'Copiado',
+      copyFailed: 'No se pudo copiar',
+      save: 'Guardar…',
+      saveTitle: 'Guardar el README',
+      saved: (path: string) => `Guardado en ${path}`,
+      words: {
+        generated: (date: string) => `Escrito por Davish el ${date}`,
+        system: 'Sistema',
+        websites: 'Sitios web',
+        services: 'Servicios',
+        containers: 'Contenedores',
+        ports: 'Puertos en escucha',
+        cron: 'Tareas programadas',
+        notes: 'Notas',
+        notesEmpty: 'Aún no hay notas: añádelas en la configuración del servidor.',
+        none: 'Ninguno.',
+        unreadable: (why: string) => `No se pudo leer: ${why}`,
+        https: (until: string) => `HTTPS, certificado hasta ${until}`,
+        httpsNoDate: 'HTTPS',
+        httpOnly: 'Solo HTTP',
+        disabled: 'desactivado',
+        publicPort: 'abierto a Internet',
+        threads: (n: number) => `${n} hilos`,
+      },
+    },
     sections: 'Secciones de Monitor',
     overview: 'Resumen',
     processes: 'Procesos',
@@ -3639,6 +3778,7 @@ const es = {
     } as Record<string, string>,
     cpu: 'CPU',
     memory: 'Memoria',
+    publish: (port: number) => `Publicar :${port} en un dominio con HTTPS…`,
     ports: 'Puertos',
     mounts: 'Montajes',
     error: 'Error de Docker',
@@ -4327,6 +4467,31 @@ const es = {
       testFailed: 'nginx -t ha fallado, así que se ha repuesto el archivo anterior. nginx dijo:',
       done: (n: string) => `${n} cambiado y nginx recargado.`,
     },
+    renew: {
+      title: 'Renovación automática de HTTPS',
+      on: 'Activada',
+      off: 'Desactivada',
+      unknown: 'No se sabe',
+      timer: (unit: string) =>
+        `Los certificados de Let’s Encrypt se renuevan solos: el temporizador ${unit} ejecuta certbot renew dos veces al día y certbot renueva lo que vence.`,
+      next: (when: string) => `Próxima ejecución: ${when}`,
+      cron: (file: string) =>
+        `Los certificados de Let’s Encrypt se renuevan solos: ${file} ejecuta certbot renew.`,
+      offBody:
+        'Aquí nada renueva los certificados de Let’s Encrypt: caducan a los 90 días si no se ejecuta certbot renew.',
+      rootCrontab:
+        'Davish lee esto sin root, así que no ve una línea en el crontab propio de root. Prueba la renovación para estar seguro.',
+      unknownBody:
+        'Este servidor no tiene systemd ni /etc/cron.d, así que Davish no puede saber ni configurar la renovación. Añade certbot renew al cron que use el servidor.',
+      enableTimer: 'Activa el temporizador que instaló certbot, en Terminal:',
+      enableCron:
+        'Escribe un archivo de cron que ejecuta certbot renew dos veces al día, en Terminal. Nunca se reemplaza un archivo que ya exista:',
+      dryRunHint:
+        'Probar la renovación consulta el servidor de pruebas de Let’s Encrypt, en Terminal; ningún certificado cambia.',
+      dryRun: 'Probar renovación',
+      enable: 'Activar renovación automática',
+      close: 'Cerrar',
+    },
     ssl: {
       open: 'Activar HTTPS…',
       title: 'Activar HTTPS',
@@ -4355,6 +4520,7 @@ const es = {
       },
       upstream: 'Proxy hacia',
       upstreamHint: 'host:puerto o una URL, p. ej. 127.0.0.1:3000',
+      https: 'Activar HTTPS cuando el sitio esté listo (Let’s Encrypt)',
       websocket: 'Pasar las conexiones WebSocket',
       root: 'Carpeta',
       rootHint: 'Se crea si no existe.',
@@ -4485,6 +4651,10 @@ const es = {
     SFTP_ONLY: 'Solo SFTP: Davish no ejecuta comandos en este servidor.',
     SFTP_DIR_NONEMPTY:
       'Solo SFTP: no se puede borrar una carpeta que no está vacía. Borra primero lo que hay dentro.',
+    RDP_UNSUPPORTED: 'Este equipo aún no abre el Escritorio remoto.',
+    RDP_CLIENT_MISSING: 'No está Conexión a Escritorio remoto (mstsc) ni FreeRDP (xfreerdp).',
+    RDP_PASSWORD_NEEDED:
+      'En Linux, guarda una contraseña para este servidor. Si no, FreeRDP espera una respuesta que Davish no puede dar.',
     CONN_AGENT_SIGN_TIMEOUT:
       'El agente SSH no firmó el inicio de sesión a tiempo. Si te pide confirmar el uso de la clave (Bitwarden muestra "Confirm SSH key usage"), busca su ventana, apruébalo y vuelve a conectar.',
     CONN_AGENT_SIGN_FAILED:

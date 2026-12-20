@@ -5,8 +5,17 @@
   import { DOCK_SIZES, settings } from '../stores/settings.svelte'
   import { ms } from '../motion'
   import AppIcon from '../ui/AppIcon.svelte'
-  import { moveItem } from './dockItems'
-  import { approach, magnify, MAX_LIFT, MAX_SCALE, nearestSlot, slotCenters } from './magnify'
+  import { moveItem, separatorAt } from './dockItems'
+  import { choiceLabel } from './pinLabels'
+  import {
+    approach,
+    magnify,
+    MAX_LIFT,
+    MAX_SCALE,
+    nearestSlot,
+    type Separator,
+    slotCenters,
+  } from './magnify'
 
   /** An app's tile, or Launchpad's. */
   interface Tile {
@@ -21,6 +30,10 @@
     onlaunch: (id: Tile['id']) => boolean
     /** Closes every window of the app in this workspace. */
     onclose: (appId: AppId) => void
+    /** The open server, whose pins the Dock shows; '' when there is none. */
+    serverID: string
+    /** Its name, for the menu's "only on" items. */
+    serverName: string
     height?: number
     width?: number
   }
@@ -30,6 +43,8 @@
     isOpen,
     onlaunch,
     onclose,
+    serverID,
+    serverName,
     height = $bindable(0),
     width = $bindable(0),
   }: Props = $props()
@@ -84,11 +99,24 @@
   let frame = 0
   let last = 0
 
-  /** Where the Dock's center is on its axis, its tile size and the distance between tiles. */
+  /**
+   * The slot of the line between the apps kept in the Dock and the open
+   * ones that are not, as on macOS; -1 when every app is kept. A drag stays
+   * among the kept apps, so it does not move.
+   */
+  const split = $derived(
+    separatorAt(apps, (id) => id === 'launchpad' || dockPins.has(id, serverID)),
+  )
+
+  /**
+   * Where the Dock's center is on its axis, its tile size, the distance
+   * between tiles and the separator's place and room.
+   */
   interface Geometry {
     center: number
     tile: number
     step: number
+    sep: Separator | null
   }
 
   function measure(): Geometry {
@@ -96,11 +124,16 @@
     const r = dock.getBoundingClientRect()
     const el = dock.querySelector<HTMLElement>('.tile')
     const tile = (vertical ? el?.offsetHeight : el?.offsetWidth) ?? 0
-    const gap = parseFloat(getComputedStyle(dock).getPropertyValue('--dock-gap')) || 0
+    const style = getComputedStyle(dock)
+    const gap = parseFloat(style.getPropertyValue('--dock-gap')) || 0
     return {
       center: vertical ? r.top + r.height / 2 : r.left + r.width / 2,
       tile,
       step: tile + gap,
+      sep:
+        split > 0
+          ? { before: split, size: parseFloat(style.getPropertyValue('--dock-sep')) || 0 }
+          : null,
     }
   }
 
@@ -110,7 +143,7 @@
       targets = apps.map(() => 1)
     } else {
       const g = geometry ?? measure()
-      targets = magnify(at - g.center, apps.length, g.step)
+      targets = magnify(at - g.center, apps.length, g.step, g.sep)
     }
     if (scales.length !== apps.length) scales = apps.map(() => 1)
     if (ms(1) === 0) {
@@ -196,7 +229,7 @@
 
   /** The slot centers as laid out now, magnified, in px from the Dock's center. */
   function centers(g: Geometry): number[] {
-    return slotCenters(apps.length, scales, g.step, g.tile)
+    return slotCenters(apps.length, scales, g.step, g.tile, g.sep)
   }
 
   /** How far the dragged tile is off its slot: under the pointer, however magnify moves the slot. */
@@ -235,10 +268,11 @@
   function onPress(e: PointerEvent, app: Tile, i: number) {
     press = null
     dragged = false
-    if (e.button !== 0 || app.id === 'launchpad' || !dockPins.has(app.id)) return
-    // Pinned tiles come first, right after Launchpad, in one run.
-    const min = apps.findIndex((a) => dockPins.has(a.id))
-    const max = min + apps.filter((a) => dockPins.has(a.id)).length - 1
+    if (e.button !== 0 || app.id === 'launchpad' || !dockPins.has(app.id, serverID)) return
+    // Pinned tiles come first, right after Launchpad, in one run that ends
+    // at the separator, or at the end when every app is pinned.
+    const min = apps.findIndex((a) => dockPins.has(a.id, serverID))
+    const max = (split > 0 ? split : apps.length) - 1
     const geometry = measure()
     const at = along(e)
     // A tile still easing into place is grabbed where it is drawn.
@@ -292,7 +326,7 @@
     // Saved as "before the tile now after it", so pins this server does not
     // show (apps of another system) keep their places.
     const after = order[d.to + 1]
-    dockPins.move(d.id, after && dockPins.has(after.id) ? after.id : null)
+    dockPins.move(d.id, after && dockPins.has(after.id, serverID) ? after.id : null)
   }
 
   /** Calls a drag off: every tile eases back to where it was. */
@@ -435,6 +469,7 @@
     <div
       class="slot"
       class:moving
+      class:after-sep={i === split}
       style:--scale={scale}
       style:--lift="{(MAX_LIFT * (scale - 1)) / (MAX_SCALE - 1)}px"
       style:translate={shift === 0 ? undefined : vertical ? `0 ${shift}px` : `${shift}px 0`}
@@ -473,14 +508,11 @@
       >{open ? t.dock.show : t.dock.open}</button
     >
     <div class="divider"></div>
-    <button
-      role="menuitemcheckbox"
-      aria-checked={dockPins.has(m.app.id)}
-      onclick={() => pick(() => dockPins.toggle(m.app.id))}
-    >
-      <span class="check">{dockPins.has(m.app.id) ? '✓' : ''}</span>
-      {t.dock.keep}
-    </button>
+    {#each dockPins.choices(m.app.id, serverID) as c (c)}
+      <button role="menuitem" onclick={() => pick(() => dockPins.apply(c, m.app.id, serverID))}
+        >{choiceLabel(c, serverName)}</button
+      >
+    {/each}
     {#if open}
       <div class="divider"></div>
       <button role="menuitem" onclick={() => pick(() => onclose(m.app.id))}>{t.dock.close}</button>
@@ -529,10 +561,6 @@
     outline: none;
   }
 
-  .menu .check {
-    width: 14px;
-  }
-
   .menu .divider {
     height: 1px;
     margin: 4px 8px;
@@ -541,10 +569,17 @@
 
   /*
    * Tiles shrink so every one stays on screen, however many are pinned. The
-   * 84px holds the dock's padding, a margin and what magnify adds at the edges.
+   * 84px holds the dock's padding, a margin and what magnify adds at the edges;
+   * --sep-room the separator, when there is one.
    */
   .dock {
-    --dock-tile: min(var(--dock-size), calc((100vw - 84px) / var(--count) - var(--dock-gap)));
+    --sep-room: 0px;
+    --dot-size: 5px;
+    --dot-gap: 4px;
+    --dock-tile: min(
+      var(--dock-size),
+      calc((100vw - 84px - var(--sep-room)) / var(--count) - var(--dock-gap))
+    );
     --dock-tile-radius: calc(var(--dock-tile) * 0.27);
     /* Which way a tile lifts and bounces: away from the Dock's edge. */
     --away-x: 0;
@@ -581,7 +616,7 @@
   .dock[data-pos='right'] {
     --dock-tile: min(
       var(--dock-size),
-      calc((100vh - var(--menubar-h) - 84px) / var(--count) - var(--dock-gap))
+      calc((100vh - var(--menubar-h) - 84px - var(--sep-room)) / var(--count) - var(--dock-gap))
     );
     --away-y: 0;
     /* Centered in the space under the menu bar. */
@@ -602,6 +637,45 @@
     right: var(--dock-bottom);
     align-items: flex-end;
     padding: calc(12px - var(--dock-gap) / 2) 7px calc(12px - var(--dock-gap) / 2) 9px;
+  }
+
+  /*
+   * The gap between the Dock and its edge still counts as the Dock, as on
+   * macOS: a pointer that overshoots the tiles toward the edge keeps the
+   * magnify and does not start the autohide timer.
+   */
+  .dock::before {
+    content: '';
+    position: absolute;
+  }
+
+  .dock[data-pos='bottom']::before {
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: calc(var(--dock-bottom) + 2px);
+  }
+
+  .dock[data-pos='top']::before {
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    /* The 8px under the menu bar, not onto it. */
+    height: 8px;
+  }
+
+  .dock[data-pos='left']::before {
+    top: 0;
+    bottom: 0;
+    right: 100%;
+    width: calc(var(--dock-bottom) + 2px);
+  }
+
+  .dock[data-pos='right']::before {
+    top: 0;
+    bottom: 0;
+    left: 100%;
+    width: calc(var(--dock-bottom) + 2px);
   }
 
   /* Past its edge, shadow and all. */
@@ -643,7 +717,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
+    gap: var(--dot-gap);
     padding: 0 calc(var(--dock-gap) / 2);
     margin: 0 calc((var(--scale) - 1) * var(--dock-tile) / 2);
   }
@@ -667,6 +741,56 @@
 
   [data-pos='right'] .slot {
     flex-direction: row;
+  }
+
+  .dock:has(> .after-sep) {
+    --sep-room: var(--dock-sep);
+  }
+
+  /*
+   * The line between the apps kept in the Dock and the open ones, as on
+   * macOS. The first open app's slot keeps the separator's room in its
+   * margin, which magnify reads from --dock-sep, and draws the line in the
+   * middle of it, level with the tiles. The pointer passes through to the Dock.
+   */
+  .slot.after-sep {
+    margin-left: calc((var(--scale) - 1) * var(--dock-tile) / 2 + var(--dock-sep));
+  }
+
+  .slot.after-sep::before {
+    content: '';
+    position: absolute;
+    right: calc(100% + (var(--scale) - 1) * var(--dock-tile) / 2 + var(--dock-sep) / 2 - 0.5px);
+    top: calc(var(--dock-tile) * 0.06);
+    width: 1px;
+    height: calc(var(--dock-tile) * 0.88);
+    background: var(--dock-separator);
+    pointer-events: none;
+  }
+
+  [data-pos='top'] .slot.after-sep::before {
+    top: calc(var(--dot-size) + var(--dot-gap) + var(--dock-tile) * 0.06);
+  }
+
+  [data-pos='left'] .slot.after-sep,
+  [data-pos='right'] .slot.after-sep {
+    margin-left: 0;
+    margin-top: calc((var(--scale) - 1) * var(--dock-tile) / 2 + var(--dock-sep));
+  }
+
+  [data-pos='left'] .slot.after-sep::before,
+  [data-pos='right'] .slot.after-sep::before {
+    right: auto;
+    top: auto;
+    bottom: calc(100% + (var(--scale) - 1) * var(--dock-tile) / 2 + var(--dock-sep) / 2 - 0.5px);
+    left: calc(var(--dock-tile) * 0.06);
+    width: calc(var(--dock-tile) * 0.88);
+    height: 1px;
+  }
+
+  /* On the left the dot comes first, between the tile and the edge. */
+  [data-pos='left'] .slot.after-sep::before {
+    left: calc(var(--dot-size) + var(--dot-gap) + var(--dock-tile) * 0.06);
   }
 
   /*
@@ -803,8 +927,8 @@
   }
 
   .dot {
-    width: 5px;
-    height: 5px;
+    width: var(--dot-size);
+    height: var(--dot-size);
     border-radius: 50%;
     background: var(--dock-dot);
     opacity: 0;

@@ -54,8 +54,12 @@
     '.cm-scroller': { fontFamily: 'var(--font-mono)', lineHeight: '1.55' },
     '.cm-content': { caretColor: 'var(--accent)', padding: '6px 0' },
     '&.cm-focused': { outline: 'none' },
+    // The gutter stays put while long lines scroll sideways under it. Its
+    // own background hides them; --content-bg is 90% opaque, so an inset
+    // shadow lays it a second time, as Docker's sticky header does.
     '.cm-gutters': {
-      backgroundColor: 'transparent',
+      background: 'var(--content-bg)',
+      boxShadow: 'inset 0 0 0 99em var(--content-bg)',
       color: 'var(--editor-gutter-fg)',
       border: 'none',
       paddingLeft: '6px',

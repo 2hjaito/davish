@@ -4,6 +4,12 @@
 
 Every app in Davish, what it does and what it runs on the server. The interface is in English, Vietnamese, Simplified Chinese, Spanish, German, Korean or French; screenshots show demo data from the browser preview, and some are still of the Vietnamese interface.
 
+## Remote Desktop
+
+A server can be saved as **RDP**. Opening its card starts the computer's own Remote Desktop client: Remote Desktop Connection (`mstsc`) on Windows, FreeRDP (`xfreerdp`) on Linux. Davish does not include an RDP client, and it does not open a shell or any of the SSH apps for that server. macOS is not supported yet.
+
+The optional password is stored in the system keychain, never in Davish's config. Windows receives it through Credential Manager (`TERMSRV/<host>`), not on a command line, and only for an entry Davish itself wrote. A password already saved in Remote Desktop is left alone. That copy stays outside Davish's lock, and the dialog says so. Linux receives it on the client's standard input (`/from-stdin`). Nothing is written to an `.rdp` file or a temporary file. Leave the password empty and the client asks for it.
+
 ## SFTP-only
 
 A server can be saved as **SFTP only** instead of a full SSH login. Davish still connects over SSH, checks the host key and signs in the same way, then opens only the SFTP subsystem. It never starts a shell and never runs a command on that server, which is what a hosting account with `ForceCommand internal-sftp` allows.
@@ -290,7 +296,7 @@ What a file brings is checked again as if you had typed it: a record that is not
 
 ## Spotlight & Launchpad
 
-A real menu bar (File, View, Go, Window, Help and the focused app's own commands) with every shortcut listed under `⌘/`, and a `?` on each app explaining what it does and which commands it runs. `⌘K` (or the magnifier in the menu bar) to open an app, a service, a container, a folder, a `/path`, or `> a command` typed into a terminal. Launchpad (`⌘⇧A`) starts with the five apps you opened last, then every app in groups (files & terminal, monitoring, web & containers, security & access, development, system), with a tab per group and a search across all of them; `+` pins an app to the Dock, `−` takes it off, and one button puts the Dock back as it came.
+A real menu bar (File, View, Go, Window, Help and the focused app's own commands) with every shortcut listed under `⌘/`, and a `?` on each app explaining what it does and which commands it runs. `⌘K` (or the magnifier in the menu bar) to open an app, a service, a container, a folder, a `/path`, or `> a command` typed into a terminal. Launchpad (`⌘⇧A`) starts with the five apps you opened last, then every app in groups (files & terminal, monitoring, web & containers, security & access, development, system), with a tab per group and a search across all of them; `+` pins an app to the Dock on all servers or only on the one open, `−` takes it off the same way (an outlined `−` marks a pin of this server alone), and one button puts the Dock back as it came, everywhere or on this server. The Dock's right-click menu offers the same choices, and its order is the same on every server.
 
 <table><tr>
   <td><img src="assets/screenshots/spotlight.jpg" alt="Spotlight"></td>

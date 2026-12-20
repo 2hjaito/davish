@@ -196,9 +196,12 @@ export function openFilesAt(serverID: string, path: string) {
 }
 
 export interface SelectRequest {
-  appId: 'services' | 'docker' | 'packages' | 'keys' | 'disk' | 'browser'
+  appId: 'services' | 'docker' | 'packages' | 'keys' | 'disk' | 'browser' | 'nginx'
   serverID: string
-  /** A unit name, a container name, a program id, a Keys filter or a mount. */
+  /**
+   * A unit name, a container name, a program id, a Keys filter, a mount, or
+   * for nginx the upstream of a new site to offer.
+   */
   key: string
 }
 
@@ -228,6 +231,13 @@ export function openInBrowser(serverID: string, port: number) {
     title: t.apps.browser,
     size: BROWSER_SIZE,
   })
+}
+
+export const NGINX_SIZE = { w: 920, h: 600 }
+
+/** Opens Nginx on serverID with a new site offered for upstream (host:port). */
+export function publishSite(serverID: string, upstream: string) {
+  openSelected('nginx', serverID, upstream, { title: t.apps.nginx, size: NGINX_SIZE })
 }
 
 /** Opens appId on serverID with key selected, as Spotlight does. */

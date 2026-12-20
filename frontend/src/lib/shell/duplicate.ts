@@ -39,10 +39,12 @@ export function duplicateDraft(source: ServerInfo, taken: readonly string[]): Se
     color: source.color ?? '',
     tag: source.tag ?? '',
     group: source.group ?? '',
+    notes: source.notes ?? '',
     jumpID: source.jumpID ?? '',
     proxyCommand: source.proxyCommand ?? '',
     controlPath: '',
-    protocol: source.protocol === 'sftp' ? 'sftp' : 'ssh',
+    protocol: source.protocol === 'sftp' || source.protocol === 'rdp' ? source.protocol : 'ssh',
+    domain: source.domain ?? '',
     password: '',
     passphrase: '',
   }

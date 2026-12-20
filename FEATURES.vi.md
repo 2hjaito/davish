@@ -4,6 +4,12 @@
 
 Mọi app trong Davish, làm được gì và chạy gì trên server. Ảnh chụp dùng dữ liệu mẫu của bản xem trước trên trình duyệt.
 
+## Remote Desktop
+
+Server có thể lưu ở dạng **RDP**. Mở thẻ của nó là chạy chương trình Remote Desktop của máy: Remote Desktop Connection (`mstsc`) trên Windows, FreeRDP (`xfreerdp`) trên Linux. Davish không kèm sẵn client RDP, và không mở shell hay app SSH nào cho server đó. macOS chưa được hỗ trợ.
+
+Mật khẩu, nếu có, nằm trong keychain hệ thống, không nằm trong cấu hình của Davish. Windows nhận mật khẩu qua Credential Manager (`TERMSRV/<host>`), không qua dòng lệnh, và chỉ với mục do chính Davish ghi. Mật khẩu đã lưu trong Remote Desktop được giữ nguyên. Bản sao đó nằm ngoài khóa của Davish, và hộp thoại nói rõ điều này. Linux nhận mật khẩu trên stdin của chương trình (`/from-stdin`). Không có file `.rdp` hay file tạm nào được ghi. Để trống mật khẩu thì chương trình sẽ hỏi.
+
 ## Chỉ SFTP
 
 Server có thể lưu ở dạng **Chỉ SFTP** thay vì đăng nhập SSH đầy đủ. Davish vẫn kết nối qua SSH, kiểm tra host key và đăng nhập như thường, rồi chỉ mở subsystem SFTP. Nó không mở shell và không chạy lệnh nào trên server đó, đúng với tài khoản hosting dùng `ForceCommand internal-sftp`.
@@ -288,7 +294,7 @@ Những gì file mang tới được kiểm tra lại như thể bạn tự gõ:
 
 ## Spotlight & Launchpad
 
-`⌘K` (hoặc kính lúp trên menu bar) để mở app, dịch vụ, container, thư mục, một `/đường/dẫn`, hoặc `> một lệnh` gõ sẵn vào Terminal. Launchpad (`⌘⇧A`) mở đầu bằng 5 app bạn mở gần nhất, rồi tới mọi app chia theo nhóm (tệp & terminal, giám sát, web & container, bảo mật & truy cập, phát triển, hệ thống), mỗi nhóm một tab, ô tìm kiếm tìm trên mọi nhóm; `+` ghim app vào Dock, `−` bỏ ra, và một nút đưa Dock về như lúc mới cài.
+`⌘K` (hoặc kính lúp trên menu bar) để mở app, dịch vụ, container, thư mục, một `/đường/dẫn`, hoặc `> một lệnh` gõ sẵn vào Terminal. Launchpad (`⌘⇧A`) mở đầu bằng 5 app bạn mở gần nhất, rồi tới mọi app chia theo nhóm (tệp & terminal, giám sát, web & container, bảo mật & truy cập, phát triển, hệ thống), mỗi nhóm một tab, ô tìm kiếm tìm trên mọi nhóm; `+` ghim app vào Dock ở mọi server hoặc chỉ ở server đang mở, `−` bỏ ra cũng theo cách đó (dấu `−` viền rỗng là app chỉ ghim ở server này), và một nút đưa Dock về như lúc mới cài, ở mọi server hoặc chỉ server này. Menu chuột phải của Dock có cùng các lựa chọn, và thứ tự Dock giống nhau ở mọi server.
 
 <table><tr>
   <td><img src="assets/screenshots/spotlight.jpg" alt="Spotlight"></td>

@@ -617,6 +617,7 @@ const de = {
       `Port ${port} auf diesem Computer ist belegt, daher wird ein anderer verwendet.`,
     conns: (n: number) => (n === 1 ? '1 Verbindung' : `${n} Verbindungen`),
     openBrowser: 'Im Browser öffnen',
+    publish: 'Unter einer Domain mit HTTPS veröffentlichen…',
     openInDavish: 'In Davish öffnen',
     copy: 'Adresse kopieren',
     copied: 'Kopiert',
@@ -1118,6 +1119,9 @@ const de = {
     snapLeft: 'Links anordnen',
     snapRight: 'Rechts anordnen',
     bringAll: 'Alle nach vorne bringen',
+    nextWindow: 'Nächstes Fenster',
+    previousWindow: 'Vorheriges Fenster',
+    openWindows: 'Offene Fenster',
     closeAll: 'Alle Fenster dieses Servers schließen',
     noWindows: 'Keine offenen Fenster',
     tour: 'Kurzer Rundgang',
@@ -1902,6 +1906,8 @@ const de = {
       switch: 'Dorthin wechseln',
       here: 'Dieser Server',
       sftpOnly: 'SFTP',
+      rdp: 'RDP',
+      openRDP: 'Öffnen',
       hint: 'Messwerte werden nur gesammelt, solange dieses Fenster offen ist. Warnungen kommen über die Benachrichtigungen.',
     },
     map: {
@@ -2111,6 +2117,14 @@ const de = {
     protocolSSHHint: 'Terminal, Dienste, Docker und die anderen Apps.',
     protocolSFTP: 'Nur SFTP',
     protocolSFTPHint: 'Nur Dateien, ohne Shell. Für Konten, die nur SFTP erlauben.',
+    protocolRDP: 'RDP',
+    protocolRDPHint: 'Öffnet den Remotedesktop dieses Computers. Davish startet keine Shell.',
+    domain: 'Domäne',
+    domainHint: 'Optional. Kein Passwort.',
+    passwordWindows:
+      'Unter Windows bleibt es auch in der Anmeldeinformationsverwaltung, außerhalb der Sperre von Davish.',
+    passwordLinux:
+      'Unter Linux ein Passwort speichern. FreeRDP kann hier nicht danach fragen. Das erste Zertifikat wird gemerkt; ein später anderes wird abgelehnt.',
     name: 'Anzeigename',
     namePlaceholder: 'z. B. my-vps',
     host: 'Host',
@@ -2144,6 +2158,10 @@ const de = {
       'Erscheint neben dem Servernamen, damit du Umgebungen auseinanderhalten kannst. Die Farbe unten färbt ihn ein.',
     group: 'Gruppe',
     groupPlaceholder: 'z. B. my-amazing-app',
+    notes: 'Notizen',
+    notesPlaceholder: 'Was hier läuft, für wen, wie deployt wird…',
+    notesHint:
+      'Markdown, auf diesem Computer gespeichert und im README. Nicht für Passwörter: die gehören oben zur Anmeldung.',
     groupHint: 'Server mit derselben Gruppe stehen in „Alle Server“ zusammen.',
     color: 'Farbe',
     colorNone: 'Keine Farbe',
@@ -2240,6 +2258,8 @@ const de = {
     showLogs: 'Logs anzeigen',
     certExpiring: (server: string) => `Ein TLS-Zertifikat auf ${server} läuft bald ab`,
     certExpired: (server: string) => `Ein TLS-Zertifikat auf ${server} ist abgelaufen`,
+    certRenewHint:
+      'Let’s-Encrypt-Zertifikate werden 30 Tage vor Ablauf verlängert, die automatische Verlängerung läuft also vielleicht nicht. Prüfe sie in Nginx.',
     certBody: (path: string, days: number) =>
       days >= 0
         ? `${path} ist noch ${days} ${days === 1 ? 'Tag' : 'Tage'} gültig.`
@@ -2255,7 +2275,12 @@ const de = {
     label: 'Dock',
     open: 'Öffnen',
     show: 'Anzeigen',
-    keep: 'Im Dock behalten',
+    keepAll: 'Auf allen Servern im Dock behalten',
+    keepOnlyOn: (server: string) => `Nur auf ${server} im Dock behalten`,
+    keepOn: (server: string) => `Auf ${server} im Dock behalten`,
+    removeAll: 'Auf allen Servern aus dem Dock entfernen',
+    removeOnlyFrom: (server: string) => `Nur auf ${server} aus dem Dock entfernen`,
+    remove: 'Aus dem Dock entfernen',
     close: 'Schließen',
   },
   launchpad: {
@@ -2264,8 +2289,10 @@ const de = {
     none: 'Keine passenden Apps.',
     pin: (app: string) => `${app} im Dock ablegen`,
     unpin: (app: string) => `${app} aus dem Dock entfernen`,
+    unpinHere: (app: string, server: string) => `${app} auf ${server} aus dem Dock entfernen`,
     unavailable: (os: string) => `Auf ${os}-Servern noch nicht verfügbar`,
     unavailableSFTP: 'Nur SFTP: diese App braucht eine Shell',
+    unavailableRDP: 'Remotedesktop öffnet außerhalb von Davish',
     hint: '←→↑↓ auswählen · Enter öffnen · Esc schließen',
     all: 'Alle',
     recent: 'Zuletzt verwendet',
@@ -2279,7 +2306,8 @@ const de = {
       system: 'System',
     },
     resetDock: 'Standard-Dock wiederherstellen',
-    resetConfirm: 'Zum Wiederherstellen erneut klicken',
+    resetAll: 'Auf allen Servern',
+    resetOn: (server: string) => `Nur auf ${server}`,
   },
   deploys: {
     doneTitle: (repo: string, server: string) => `${repo} auf ${server} bereitgestellt`,
@@ -2423,6 +2451,17 @@ const de = {
       '\x1b[33mSimulierte Sitzung:\x1b[0m keine echte SSH-Verbindung. Tippe \x1b[1mhelp\x1b[0m ein, um die Befehle zu sehen.',
   },
   files: {
+    tabs: {
+      open: 'In neuem Tab öffnen',
+      label: 'Tabs',
+      new: 'Neuer Tab',
+      close: 'Tab schließen',
+      next: 'Nächster Tab',
+      previous: 'Vorheriger Tab',
+    },
+    recent: 'Zuletzt',
+    recentClear: 'Die zuletzt geöffneten Ordner dieses Servers vergessen',
+    recentClearShort: 'Leeren',
     places: 'Orte',
     back: 'Zurück',
     forward: 'Vorwärts',
@@ -2520,7 +2559,72 @@ const de = {
       'Dieser Ordner ist nicht leer. Alle Dateien und Unterordner darin werden endgültig vom Server gelöscht, es gibt keinen Papierkorb.',
     deleteLink: 'Nur der Link wird gelöscht, sein Ziel bleibt erhalten.',
     typeName: (name: string) => `Gib „${name}“ ein, um zu bestätigen`,
+    compressManyTitle: (n: number) => `${n.toLocaleString('de-DE')} Elemente komprimieren`,
+    compressManyHint: 'Sie kommen in ein Archiv namens Archive daneben; nichts wird überschrieben.',
+    compressManyAction: (n: number) => `${n.toLocaleString('de-DE')} Elemente komprimieren…`,
+    copyToManyTitle: (n: number) =>
+      `${n.toLocaleString('de-DE')} Elemente auf einen anderen Server kopieren`,
+    copyToManyAction: (n: number) =>
+      `${n.toLocaleString('de-DE')} Elemente auf einen anderen Server kopieren…`,
+    dragManyHint: 'Zum Kopieren auf einem Ordner eines anderen Servers in der Seitenleiste ablegen',
+    perm: {
+      menu: 'Rechte…',
+      title: (name: string) => `Rechte von „${name}“`,
+      manyTitle: (n: number) => `Rechte von ${n.toLocaleString('de-DE')} Elementen`,
+      mode: 'Modus',
+      owner: 'Besitzer',
+      group: 'Gruppe',
+      others: 'Andere',
+      read: 'Lesen',
+      write: 'Schreiben',
+      run: 'Ausführen',
+      keep: (name: string) => `Unverändert (${name})`,
+      linksLeft: (n: number) =>
+        `${n === 1 ? 'Ein Link wird' : `${n.toLocaleString('de-DE')} Links werden`} ausgelassen: Die Rechte eines Links sind die seines Ziels.`,
+      noAccounts:
+        'Die Benutzer und Gruppen des Servers konnten nicht gelesen werden, daher bleiben Besitzer und Gruppe unverändert.',
+      notInside:
+        'Nur diese Elemente ändern sich; der Inhalt eines Ordners behält seine eigenen Rechte.',
+      ssh: 'Dies liegt in einem .ssh-Ordner. SSH lehnt Schlüssel ab, die andere lesen oder schreiben können; ein falscher Modus hier kann dich von diesem Server aussperren.',
+      nothing: 'Noch nichts zu ändern.',
+      apply: 'Anwenden',
+      applying: 'Wird angewendet…',
+    },
+    move: {
+      menu: 'Verschieben nach…',
+      title: (name: string) => `„${name}“ verschieben`,
+      manyTitle: (n: number) => `${n.toLocaleString('de-DE')} Elemente verschieben`,
+      dest: 'In den Ordner',
+      parent: 'Übergeordneter Ordner',
+      real: (path: string) => `Dieser Ordner ist ${path}.`,
+      conflicts: (n: number) =>
+        `${n === 1 ? 'Ein Name ist' : `${n.toLocaleString('de-DE')} Namen sind`} schon in diesem Ordner. Nichts wird verschoben, bis er dort umbenannt oder entfernt ist.`,
+      taken: 'schon vorhanden',
+      hint: 'Nichts wird ersetzt: Ein Name, der im Ordner schon existiert, hält das Verschieben an.',
+      action: 'Verschieben',
+      moving: 'Wird verschoben…',
+      stopped: (why: string) =>
+        `Angehalten: ${why} Was vorher verschoben wurde, bleibt im neuen Ordner.`,
+      done: (n: number) =>
+        `${n === 1 ? '1 Element' : `${n.toLocaleString('de-DE')} Elemente`} verschoben`,
+      dropHere: (name: string) => `Ablegen, um nach „${name}“ zu verschieben`,
+    },
     deleting: 'Wird gelöscht…',
+    nSelected: (n: number) => `${n.toLocaleString('de-DE')} ausgewählt`,
+    selectedCount: (n: number, size: string) => `${n.toLocaleString('de-DE')} ausgewählt · ${size}`,
+    downloadMany: (n: number) => `${n.toLocaleString('de-DE')} Elemente herunterladen`,
+    deleteManyTitle: (n: number) => `${n.toLocaleString('de-DE')} Elemente löschen?`,
+    deleteManyAction: (n: number) => `${n.toLocaleString('de-DE')} Elemente löschen`,
+    deleteMany: 'Diese Elemente werden endgültig vom Server gelöscht; es gibt keinen Papierkorb.',
+    deleteManyNonEmpty: (n: number) =>
+      `Diese Elemente werden endgültig vom Server gelöscht; es gibt keinen Papierkorb. ${n === 1 ? 'Ein Ordner ist' : `${n} Ordner sind`} nicht leer: der gesamte Inhalt wird mitgelöscht.`,
+    deleteManyOrder:
+      'Sie werden einzeln in dieser Reihenfolge gelöscht; der erste Fehler hält den Rest an.',
+    manyLink: 'nur der Link',
+    manyNonEmpty: 'Ordner mit Inhalt',
+    manyEmptyDir: 'leerer Ordner',
+    manyStopped: (name: string, done: number, total: number, why: string) =>
+      `Bei „${name}“ angehalten, ${done} von ${total} gelöscht: ${why}`,
     renameTitle: (name: string) => `„${name}“ umbenennen`,
     newName: 'Neuer Name',
     renameSlash: 'Der Name darf kein / enthalten.',
@@ -2667,7 +2771,7 @@ const de = {
     title: 'davish.app-Konto',
     beta: 'Beta',
     intro:
-      'Verbinde diesen Computer mit deinem davish.app-Konto. Das Ende-zu-Ende-verschlüsselte Synchronisieren von Servern, Einstellungen und gespeicherten Befehlen folgt in späteren Schritten der Beta. Ohne Konto funktioniert Davish wie bisher und nichts verlässt diesen Computer.',
+      'Verbinde diesen Computer mit deinem davish.app-Konto, um Server, Einstellungen und gespeicherte Befehle Ende-zu-Ende-verschlüsselt zu synchronisieren. Ohne Konto funktioniert Davish wie bisher und nichts verlässt diesen Computer.',
     signIn: 'Anmelden',
     create: 'Konto erstellen',
     waiting: 'Bestätige diesen Code auf davish.app',
@@ -3122,6 +3226,9 @@ const de = {
     gpu: 'GPU-Beschleunigung',
     gpuHint:
       'Zeichnet mit WebGL, schneller bei großen Ausgaben. Der Terminal-Hintergrund wird deckend statt Milchglas.',
+    rightClickActs: 'Rechtsklick kopiert oder fügt ein',
+    rightClickActsHint:
+      'Ein Rechtsklick kopiert die Auswahl oder fügt ein, wenn nichts ausgewählt ist, statt das Menü zu öffnen. Strg oder Alt öffnet das Menü.',
     termSolid: 'Deckender Hintergrund',
     termSolidHint:
       'Zeichnet das Terminal auf einer deckenden Farbe statt auf Milchglas. Immer aktiv bei GPU-Beschleunigung, Leistung → Deckende Flächen oder einem anderen Farbschema als Davish.',
@@ -3171,9 +3278,9 @@ const de = {
     gitAvatars: 'Bilder der Git-Autoren',
     gitAvatarsHint:
       'Lädt die Bilder der Commit-Autoren und deines GitHub-Kontos von GitHub und Gravatar, die dabei den GitHub-Namen oder einen Hash der E-Mail-Adresse sehen. Aus zeigt Git Initialen, und Davish kontaktiert sie nicht.',
-    accountFeatures: 'davish.app-Konto',
+    accountFeatures: 'Zwischen Computern synchronisieren',
     accountFeaturesHint:
-      'Anmeldung, Synchronisierung und alles andere, was mit davish.app spricht. Aus zeigt Einstellungen keine Konto-Karte und Davish kontaktiert davish.app nicht; eine bestehende Anmeldung bleibt im Schlüsselbund, bis du es wieder einschaltest oder dich abmeldest.',
+      'Server, Einstellungen und gespeicherte Befehle, Ende-zu-Ende-verschlüsselt. Aus, kontaktiert Davish davish.app nicht.',
     lockAfters: { 0: 'Nie', 5: '5 min', 15: '15 min', 30: '30 min', 60: '1 Stunde' },
     sudoPrompt: 'sudo-Passwörter in Davish eingeben',
     sudoPromptHint:
@@ -3201,6 +3308,39 @@ const de = {
     minute: 'min',
   },
   monitor: {
+    readme: {
+      open: 'README…',
+      title: (name: string) => `README von ${name}`,
+      intro:
+        'Geschrieben aus dem, was Davish jetzt auf dem Server liest, nur lesend. Am Ende stehen deine Notizen aus den Servereinstellungen. Cron-Jobs zeigen nur das Programm, nie seine Argumente.',
+      reading: 'Server wird gelesen…',
+      again: 'Neu lesen',
+      copy: 'Kopieren',
+      copied: 'Kopiert',
+      copyFailed: 'Kopieren nicht möglich',
+      save: 'Speichern…',
+      saveTitle: 'README speichern',
+      saved: (path: string) => `Gespeichert unter ${path}`,
+      words: {
+        generated: (date: string) => `Von Davish geschrieben am ${date}`,
+        system: 'System',
+        websites: 'Websites',
+        services: 'Dienste',
+        containers: 'Container',
+        ports: 'Offene Ports',
+        cron: 'Geplante Jobs',
+        notes: 'Notizen',
+        notesEmpty: 'Noch keine Notizen: in den Servereinstellungen hinzufügen.',
+        none: 'Keine.',
+        unreadable: (why: string) => `Nicht lesbar: ${why}`,
+        https: (until: string) => `HTTPS, Zertifikat bis ${until}`,
+        httpsNoDate: 'HTTPS',
+        httpOnly: 'Nur HTTP',
+        disabled: 'deaktiviert',
+        publicPort: 'aus dem Internet erreichbar',
+        threads: (n: number) => `${n} Threads`,
+      },
+    },
     sections: 'Monitor-Bereiche',
     overview: 'Übersicht',
     processes: 'Prozesse',
@@ -3675,6 +3815,7 @@ const de = {
     } as Record<string, string>,
     cpu: 'CPU',
     memory: 'Arbeitsspeicher',
+    publish: (port: number) => `:${port} unter einer Domain mit HTTPS veröffentlichen…`,
     ports: 'Ports',
     mounts: 'Mounts',
     error: 'Docker-Fehler',
@@ -4373,6 +4514,31 @@ const de = {
         'nginx -t ist fehlgeschlagen, daher wurde die alte Datei wiederhergestellt. Ausgabe von nginx:',
       done: (n: string) => `${n} geändert und nginx neu geladen.`,
     },
+    renew: {
+      title: 'HTTPS automatisch verlängern',
+      on: 'Ein',
+      off: 'Aus',
+      unknown: 'Unklar',
+      timer: (unit: string) =>
+        `Let’s-Encrypt-Zertifikate werden automatisch verlängert: Der Timer ${unit} führt zweimal täglich certbot renew aus, und certbot verlängert, was fällig ist.`,
+      next: (when: string) => `Nächster Lauf: ${when}`,
+      cron: (file: string) =>
+        `Let’s-Encrypt-Zertifikate werden automatisch verlängert: ${file} führt certbot renew aus.`,
+      offBody:
+        'Hier verlängert nichts die Let’s-Encrypt-Zertifikate: Sie laufen nach 90 Tagen ab, wenn certbot renew nicht läuft.',
+      rootCrontab:
+        'Davish liest das ohne root, eine Zeile in der eigenen Crontab von root ist daher nicht sichtbar. Teste die Verlängerung, um sicherzugehen.',
+      unknownBody:
+        'Dieser Server hat weder systemd noch /etc/cron.d, daher kann Davish die Verlängerung weder prüfen noch einrichten. Füge certbot renew dem Cron des Servers hinzu.',
+      enableTimer: 'Schaltet den von certbot installierten Timer ein, im Terminal:',
+      enableCron:
+        'Schreibt eine Cron-Datei, die zweimal täglich certbot renew ausführt, im Terminal. Eine vorhandene Datei wird nie ersetzt:',
+      dryRunHint:
+        'Der Test fragt den Staging-Server von Let’s Encrypt, im Terminal; kein Zertifikat ändert sich.',
+      dryRun: 'Verlängerung testen',
+      enable: 'Automatische Verlängerung einschalten',
+      close: 'Schließen',
+    },
     ssl: {
       open: 'HTTPS einschalten…',
       title: 'HTTPS einschalten',
@@ -4401,6 +4567,7 @@ const de = {
       },
       upstream: 'Weiterleiten an',
       upstreamHint: 'host:port oder eine URL, z. B. 127.0.0.1:3000',
+      https: 'HTTPS einschalten, sobald die Site läuft (Let’s Encrypt)',
       websocket: 'WebSocket-Verbindungen durchreichen',
       root: 'Ordner',
       rootHint: 'Wird angelegt, falls er nicht existiert.',
@@ -4535,6 +4702,11 @@ const de = {
     SFTP_ONLY: 'Nur SFTP: Davish führt auf diesem Server keine Befehle aus.',
     SFTP_DIR_NONEMPTY:
       'Nur SFTP: ein Ordner mit Inhalt kann nicht gelöscht werden. Lösche zuerst den Inhalt.',
+    RDP_UNSUPPORTED: 'Dieser Computer öffnet Remotedesktop noch nicht.',
+    RDP_CLIENT_MISSING:
+      'Remotedesktopverbindung (mstsc) oder FreeRDP (xfreerdp) wurde nicht gefunden.',
+    RDP_PASSWORD_NEEDED:
+      'Unter Linux ein Passwort für diesen Server speichern. Sonst wartet FreeRDP auf eine Antwort, die Davish nicht geben kann.',
     CONN_AGENT_SIGN_TIMEOUT:
       'Der SSH-Agent hat die Anmeldung nicht rechtzeitig signiert. Fragt er, ob der Schlüssel verwendet werden darf (Bitwarden zeigt „Confirm SSH key usage“), such sein Fenster, bestätige und verbinde dich erneut.',
     CONN_AGENT_SIGN_FAILED:

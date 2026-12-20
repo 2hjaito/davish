@@ -7,7 +7,7 @@ import type { OS } from './keys'
 const def = (
   id: string,
   group: Group,
-  more: Pick<CommandDef, 'whileTyping' | 'scope'> = {},
+  more: Pick<CommandDef, 'whileTyping' | 'scope' | 'overTerminal'> = {},
 ): CommandDef => ({ id, group, label: () => id, defaults: { mac: [], other: [] }, ...more })
 
 const spotlight = def('global.spotlight', 'global')
@@ -23,6 +23,7 @@ const newTab = def('terminal.newTab', 'terminal')
 const closeTab = def('terminal.closeTab', 'terminal')
 const copy = def('terminal.copy', 'terminal', { scope: 'terminal' })
 const save = def('editor.save', 'editor')
+const nextWindow = def('global.nextWindow', 'global', { overTerminal: true })
 
 // A small registry: who each key is bound to, Global listed first so the
 // order candidates gives is its own.
@@ -46,6 +47,7 @@ const HOLDERS: Record<string, CommandDef[]> = {
   'cmd+alt+c': [copyPath],
   'ctrl+alt+s': [rename],
   'cmd+s': [save],
+  'ctrl+tab': [nextWindow],
 }
 
 const holders = (key: string) => HOLDERS[key] ?? []
@@ -94,6 +96,13 @@ describe('candidates', () => {
     expect(ids('ctrl+shift+t', term)).toEqual(['terminal.newTab'])
     expect(ids('ctrl+k', term)).toEqual([])
     expect(ids('ctrl+k', ctx({ os: 'linux', app: 'terminal' }))).toEqual(['global.spotlight'])
+  })
+
+  it('lets a command that takes the key over the shell run in a terminal', () => {
+    for (const os of ['mac', 'linux', 'windows'] as const) {
+      const term = ctx({ os, app: 'terminal', inTerminal: true })
+      expect(ids('ctrl+tab', term)).toEqual(['global.nextWindow'])
+    }
   })
 
   it('also lets ⌘ keys through in a terminal on macOS', () => {

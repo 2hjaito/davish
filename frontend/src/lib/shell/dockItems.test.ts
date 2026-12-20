@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { dockApps } from '../../apps/registry'
-import { DEFAULT_PINS, dockItems, moveItem, movePin, togglePin } from './dockItems'
+import { DEFAULT_PINS, dockItems, moveItem, separatorAt } from './dockItems'
 
 const all = [{ id: 'terminal' }, { id: 'files' }, { id: 'logs' }, { id: 'audit' }]
 
@@ -22,35 +22,24 @@ describe('dockItems', () => {
   })
 })
 
-describe('togglePin', () => {
-  it('pins at the end and unpins in place', () => {
-    expect(togglePin(['terminal'], 'logs')).toEqual(['terminal', 'logs'])
-    expect(togglePin(['terminal', 'logs', 'files'], 'logs')).toEqual(['terminal', 'files'])
-  })
-})
+describe('separatorAt', () => {
+  const kept = (id: string) => id === 'launchpad' || id === 'terminal' || id === 'files'
+  const tiles = (...ids: string[]) => ids.map((id) => ({ id }))
 
-describe('movePin', () => {
-  it('moves a pin to just before another', () => {
-    expect(movePin(['a', 'b', 'c', 'd'], 'd', 'b')).toEqual(['a', 'd', 'b', 'c'])
-    expect(movePin(['a', 'b', 'c', 'd'], 'a', 'c')).toEqual(['b', 'a', 'c', 'd'])
+  it('comes before the first open app that is not kept', () => {
+    expect(separatorAt(tiles('launchpad', 'terminal', 'files', 'audit', 'logs'), kept)).toBe(3)
   })
 
-  it('moves a pin to the end when nothing follows it', () => {
-    expect(movePin(['a', 'b', 'c'], 'a', null)).toEqual(['b', 'c', 'a'])
-    expect(movePin(['a', 'b', 'c'], 'a', 'running')).toEqual(['b', 'c', 'a'])
+  it('follows Launchpad when nothing is pinned', () => {
+    expect(separatorAt(tiles('launchpad', 'audit'), kept)).toBe(1)
   })
 
-  it('keeps pins the dock is not showing in their places', () => {
-    // 'win' is pinned but hidden on this server; 'c' is dropped before 'b'.
-    expect(movePin(['a', 'win', 'b', 'c'], 'c', 'b')).toEqual(['a', 'win', 'c', 'b'])
+  it('is not there when every app shown is kept', () => {
+    expect(separatorAt(tiles('launchpad', 'terminal', 'files'), kept)).toBe(-1)
   })
 
-  it('pins an app that was not pinned', () => {
-    expect(movePin(['a', 'b'], 'x', 'b')).toEqual(['a', 'x', 'b'])
-  })
-
-  it('leaves the pins as they were when dropped in place', () => {
-    expect(movePin(['a', 'b', 'c'], 'b', 'c')).toEqual(['a', 'b', 'c'])
+  it('is not there at the start of the dock', () => {
+    expect(separatorAt(tiles('audit', 'logs'), kept)).toBe(-1)
   })
 })
 

@@ -219,7 +219,7 @@ func Cancel(dir string) error {
 
 // run carries a confirmed link to its end from whatever step it reached.
 func (l *Linker) run(ctx context.Context, st *State) (Result, error) {
-	res := Result{Backup: st.Backup}
+	res := Result{Backup: st.Backup, NotJoined: []Pair{}}
 	if st.Pending != nil {
 		// A batch that may have reached the server goes again, unchanged,
 		// before anything is worked out: its op_id answers as the first

@@ -50,14 +50,15 @@
   import { updates } from '../stores/updates.svelte'
   import SleepScreen from './SleepScreen.svelte'
   import { fadeOut } from '../motion'
-  import { openApp } from './menuModel.svelte'
+  import { openApp, windowSwitch } from './menuModel.svelte'
+  import { switchWindow } from '../wm/switchWindow'
   import { takeUnchecked } from './serverChecks'
 
   // The bar's height lives in tokens.css; windows start under it.
   const MENUBAR_H = parseFloat(
     getComputedStyle(document.documentElement).getPropertyValue('--menubar-h'),
   )
-  const DOCK_BOTTOM = 14
+  const DOCK_BOTTOM = 4
 
   let innerWidth = $state(window.innerWidth)
   let innerHeight = $state(window.innerHeight)
@@ -66,6 +67,7 @@
 
   const serverID = $derived(servers.activeId)
   const focused = $derived(wm.focused(serverID))
+  const serverName = $derived(servers.active?.name ?? serverID)
 
   $effect(() => {
     const full = { x: 0, y: MENUBAR_H, w: innerWidth, h: innerHeight - MENUBAR_H }
@@ -88,6 +90,10 @@
       w: Math.max(320, full.w - (pos === 'left' || pos === 'right' ? side : 0)),
       h: Math.max(200, full.h - (pos === 'bottom' ? side : top)),
     }
+    // Windows opened before this measurement — a cold start measures a moment
+    // after the first window opens — take their saved size back here. untrack:
+    // refit reads and writes window state, and this effect owns only the area.
+    untrack(() => wm.refit())
   })
 
   function launch(app: AppDef): boolean {
@@ -98,7 +104,7 @@
     { id: 'launchpad' as const, label: t.launchpad.label },
     ...dockItems(
       availableOn(apps, servers.platformOf(serverID), servers.protocolOf(serverID)),
-      dockPins.ids,
+      dockPins.idsOn(serverID),
       (id) => wm.isOpen(id, serverID),
     ),
   ])
@@ -228,6 +234,8 @@
    * preview, Files, like the mockup).
    */
   function showWorkspace(id: string) {
+    // Remote Desktop is the system client, not a Davish workspace.
+    if (servers.rdp(id)) return
     const allowed = (appId: string) =>
       isAvailable(getApp(appId), servers.platformOf(id), servers.protocolOf(id))
     if (wm.hasLayout(id)) {
@@ -313,6 +321,7 @@
   // item's, or one of these. keybindings.json is read again each time Davish
   // comes back to the front, so a hand edit applies on return.
   void bindings.load()
+  windowSwitch.step = switchWindow
   onDestroy(
     registerGlobalCommands(
       Object.fromEntries(
@@ -349,6 +358,8 @@
   <Spotlight open={ui.spotlight} onclose={() => (ui.spotlight = false)} />
   <Launchpad
     open={ui.launchpad}
+    {serverID}
+    {serverName}
     platform={servers.platformOf(serverID)}
     protocol={servers.protocolOf(serverID)}
     onclose={() => (ui.launchpad = false)}
@@ -407,6 +418,8 @@
   {:else}
     <Dock
       apps={dockTiles}
+      {serverID}
+      {serverName}
       isOpen={(id) => wm.isOpen(id, serverID)}
       onlaunch={launchTile}
       onclose={(id) =>
