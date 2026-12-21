@@ -402,6 +402,47 @@ const de = {
       lockOut:
         'Davish löscht diese Regel nicht: Sie lässt womöglich SSH herein, und keine andere Regel tut das sicher. Füge zuerst eine weitere Regel für den SSH-Port hinzu, oder lösche sie im Terminal, wenn du sicher bist.',
       gone: 'Die Regel ist nicht mehr aufgeführt: Die Regeln haben sich seit dem Lesen geändert. Aktualisiere und versuche es erneut.',
+      add: 'Regel hinzufügen…',
+      none: 'Noch keine Regeln.',
+      addTitle: 'ufw-Regel hinzufügen',
+      fieldAction: 'Aktion',
+      actions: {
+        allow: 'Erlauben',
+        deny: 'Verwerfen',
+        reject: 'Abweisen',
+        limit: 'Begrenzen',
+      },
+      actionHints: {
+        allow: 'Lässt passende Verbindungen herein.',
+        deny: 'Verwirft passende Verbindungen ohne Antwort.',
+        reject: 'Weist passende Verbindungen mit einer Antwort ab.',
+        limit:
+          'Lässt Verbindungen herein, weist aber eine Adresse ab, die 6 oder mehr in 30 Sekunden öffnet.',
+      },
+      fieldPort: 'Port',
+      fieldProto: 'Protokoll',
+      protoBoth: 'Beide',
+      portHint:
+        'Ein Port, ein Bereich wie 6000:6010 oder eine Liste wie 80,443. Ein Bereich oder eine Liste braucht TCP oder UDP.',
+      fieldFrom: 'Von',
+      fromAny: 'Überall',
+      fromHint:
+        'Leer lassen für überall, oder eine Adresse bzw. einen Bereich wie 203.0.113.7 oder 10.0.0.0/8 angeben.',
+      next: 'Weiter',
+      confirmAddTitle: 'Diese ufw-Regel hinzufügen?',
+      addBody: {
+        allow:
+          'ufw fügt diese Regel nach den bestehenden an: Passende Verbindungen werden hereingelassen, außer eine frühere Regel weist sie ab. Davish führt aus:',
+        deny: 'ufw fügt diese Regel nach den bestehenden an: Passende Verbindungen werden verworfen, außer eine frühere Regel lässt sie herein. Davish führt aus:',
+        reject:
+          'ufw fügt diese Regel nach den bestehenden an: Passende Verbindungen werden mit einer Antwort abgewiesen, außer eine frühere Regel lässt sie herein. Davish führt aus:',
+        limit:
+          'ufw fügt diese Regel nach den bestehenden an: Passende Verbindungen werden hereingelassen, aber eine Adresse, die 6 oder mehr in 30 Sekunden öffnet, wird eine Weile abgewiesen, außer eine frühere Regel entscheidet zuerst. Davish führt aus:',
+      },
+      addAction: 'Regel hinzufügen',
+      added: 'Regel hinzugefügt.',
+      addLockOut:
+        'Davish fügt diese Regel nicht hinzu: Sie könnte die SSH-Anmeldung abweisen, die Davish nutzt. Grenze sie auf andere Ports oder Adressen ein, oder füge sie im Terminal hinzu, wenn du sicher bist.',
     },
   },
   disk: {

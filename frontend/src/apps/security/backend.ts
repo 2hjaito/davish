@@ -1,6 +1,7 @@
 // The security call, or demo data in the plain browser preview.
 import { hasRuntime } from '../../lib/api/runtime'
 import {
+  securityAddRule,
   securityApply,
   securityDeleteRule,
   securityDisablePassword,
@@ -8,6 +9,7 @@ import {
   securityPasswordPlan,
   securityPasswordStatus,
   securityPlan,
+  securityPlanAddRule,
   securityPlanDeleteRule,
   securityPlanUnban,
   securityReport,
@@ -15,6 +17,7 @@ import {
   type HourCount,
   type PasswordPlan,
   type PasswordStatus,
+  type RuleSpec,
   type SecurityAction,
   type SecurityReport,
 } from '../../lib/api/security'
@@ -163,6 +166,19 @@ function demoPlanDeleteRule(line: string) {
   })
 }
 
+// The preview builds the rule as internal/security/rules.go does, for the
+// forms its form makes, without checking the fields.
+function demoRuleLine(r: RuleSpec) {
+  if (!r.from) return `ufw ${r.action} ${r.port}${r.proto ? `/${r.proto}` : ''}`
+  const to = r.port ? ` to any port ${r.port}${r.proto ? ` proto ${r.proto}` : ''}` : ''
+  return `ufw ${r.action} from ${r.from}${to}`
+}
+
+function demoAddRule(r: RuleSpec) {
+  demo.ufw.added = [...(demo.ufw.added ?? []), demoRuleLine(r)]
+  return new Promise<void>((res) => setTimeout(res, 300))
+}
+
 function demoDeleteRule(line: string) {
   demo.ufw.added = (demo.ufw.added ?? []).filter((l) => l !== line)
   return new Promise<void>((r) => setTimeout(r, 300))
@@ -210,6 +226,8 @@ export const backend = hasRuntime
       unban: securityUnban,
       planDeleteRule: securityPlanDeleteRule,
       deleteRule: securityDeleteRule,
+      planAddRule: securityPlanAddRule,
+      addRule: securityAddRule,
       passwordStatus: securityPasswordStatus,
       passwordPlan: securityPasswordPlan,
       disablePassword: securityDisablePassword,
@@ -229,6 +247,11 @@ export const backend = hasRuntime
       unban: (_serverID: string, _jail: string, _ip: string, _command: string) => Promise.resolve(),
       planDeleteRule: (line: string, _root: boolean) => demoPlanDeleteRule(line),
       deleteRule: (_serverID: string, line: string, _command: string) => demoDeleteRule(line),
+      planAddRule: (spec: RuleSpec, _root: boolean) => {
+        const line = demoRuleLine(spec)
+        return Promise.resolve({ command: `sudo -n ${line}`, terminal: `sudo ${line}` })
+      },
+      addRule: (_serverID: string, spec: RuleSpec, _command: string) => demoAddRule(spec),
       passwordStatus: (_serverID: string) => Promise.resolve(demoPasswordStatus()),
       passwordPlan: (_root: boolean) => Promise.resolve(demoPasswordPlan()),
       disablePassword: (_serverID: string, _command: string) => demoSetPassword(true),

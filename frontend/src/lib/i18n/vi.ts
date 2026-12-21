@@ -393,6 +393,46 @@ const vi = {
       lockOut:
         'Davish không xóa rule này: có thể chính nó đang cho SSH vào, và không rule nào khác chắc chắn làm việc đó. Hãy thêm một rule khác cho cổng SSH trước, hoặc xóa trong Terminal nếu bạn chắc chắn.',
       gone: 'Rule không còn trong danh sách: các rule đã thay đổi từ lúc đọc. Hãy làm mới rồi thử lại.',
+      add: 'Thêm rule…',
+      none: 'Chưa có rule nào.',
+      addTitle: 'Thêm rule ufw',
+      fieldAction: 'Hành động',
+      actions: {
+        allow: 'Cho phép',
+        deny: 'Chặn',
+        reject: 'Từ chối',
+        limit: 'Giới hạn',
+      },
+      actionHints: {
+        allow: 'Cho các kết nối khớp đi vào.',
+        deny: 'Bỏ các kết nối khớp, không trả lời.',
+        reject: 'Từ chối các kết nối khớp, có trả lời.',
+        limit: 'Cho kết nối vào, nhưng từ chối địa chỉ mở từ 6 kết nối trở lên trong 30 giây.',
+      },
+      fieldPort: 'Cổng',
+      fieldProto: 'Giao thức',
+      protoBoth: 'Cả hai',
+      portHint:
+        'Một cổng, một dải như 6000:6010, hoặc danh sách như 80,443. Dải và danh sách cần chọn TCP hoặc UDP.',
+      fieldFrom: 'Từ',
+      fromAny: 'Mọi nơi',
+      fromHint:
+        'Để trống là mọi nơi, hoặc nhập một địa chỉ hay dải như 203.0.113.7 hoặc 10.0.0.0/8.',
+      next: 'Tiếp',
+      confirmAddTitle: 'Thêm rule ufw này?',
+      addBody: {
+        allow:
+          'ufw sẽ thêm rule này sau các rule hiện có: kết nối khớp sẽ được cho vào, trừ khi một rule đứng trước từ chối. Davish sẽ chạy:',
+        deny: 'ufw sẽ thêm rule này sau các rule hiện có: kết nối khớp sẽ bị bỏ, trừ khi một rule đứng trước cho vào. Davish sẽ chạy:',
+        reject:
+          'ufw sẽ thêm rule này sau các rule hiện có: kết nối khớp sẽ bị từ chối có trả lời, trừ khi một rule đứng trước cho vào. Davish sẽ chạy:',
+        limit:
+          'ufw sẽ thêm rule này sau các rule hiện có: kết nối khớp được cho vào, nhưng địa chỉ mở từ 6 kết nối trở lên trong 30 giây sẽ bị từ chối một lúc, trừ khi một rule đứng trước quyết định trước. Davish sẽ chạy:',
+      },
+      addAction: 'Thêm rule',
+      added: 'Đã thêm rule.',
+      addLockOut:
+        'Davish không thêm rule này: nó có thể từ chối chính kết nối SSH Davish đang dùng. Hãy thu hẹp về cổng hoặc địa chỉ khác, hoặc thêm trong Terminal nếu bạn chắc chắn.',
     },
   },
   disk: {

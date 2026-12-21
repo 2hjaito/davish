@@ -399,6 +399,47 @@ const es = {
       lockOut:
         'Davish no eliminará esta regla: puede ser la que deja entrar SSH, y ninguna otra lo hace con seguridad. Añade antes otra regla para el puerto SSH, o elimínala en Terminal si estás seguro.',
       gone: 'La regla ya no aparece: las reglas cambiaron desde que se leyeron. Actualiza y vuelve a intentarlo.',
+      add: 'Añadir regla…',
+      none: 'Aún no hay reglas.',
+      addTitle: 'Añadir una regla de ufw',
+      fieldAction: 'Acción',
+      actions: {
+        allow: 'Permitir',
+        deny: 'Denegar',
+        reject: 'Rechazar',
+        limit: 'Limitar',
+      },
+      actionHints: {
+        allow: 'Deja pasar las conexiones que coinciden.',
+        deny: 'Descarta las conexiones que coinciden sin responder.',
+        reject: 'Rechaza las conexiones que coinciden con una respuesta.',
+        limit:
+          'Deja pasar las conexiones, pero rechaza una dirección que abre 6 o más en 30 segundos.',
+      },
+      fieldPort: 'Puerto',
+      fieldProto: 'Protocolo',
+      protoBoth: 'Ambos',
+      portHint:
+        'Un puerto, un rango como 6000:6010 o una lista como 80,443. Un rango o una lista necesita TCP o UDP.',
+      fieldFrom: 'Desde',
+      fromAny: 'Cualquier lugar',
+      fromHint:
+        'Déjalo vacío para cualquier lugar, o indica una dirección o rango como 203.0.113.7 o 10.0.0.0/8.',
+      next: 'Siguiente',
+      confirmAddTitle: '¿Añadir esta regla de ufw?',
+      addBody: {
+        allow:
+          'ufw añadirá esta regla después de las existentes: las conexiones que coinciden pasan, salvo que una regla anterior las rechace. Davish ejecutará:',
+        deny: 'ufw añadirá esta regla después de las existentes: las conexiones que coinciden se descartan, salvo que una regla anterior las deje pasar. Davish ejecutará:',
+        reject:
+          'ufw añadirá esta regla después de las existentes: las conexiones que coinciden se rechazan con una respuesta, salvo que una regla anterior las deje pasar. Davish ejecutará:',
+        limit:
+          'ufw añadirá esta regla después de las existentes: las conexiones que coinciden pasan, pero una dirección que abre 6 o más en 30 segundos se rechaza un tiempo, salvo que una regla anterior decida antes. Davish ejecutará:',
+      },
+      addAction: 'Añadir regla',
+      added: 'Regla añadida.',
+      addLockOut:
+        'Davish no añadirá esta regla: puede rechazar el inicio de sesión SSH que usa Davish. Restríngela a otros puertos o direcciones, o añádela en Terminal si estás seguro.',
     },
   },
   disk: {

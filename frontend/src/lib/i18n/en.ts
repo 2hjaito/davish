@@ -385,6 +385,47 @@ const en = {
       lockOut:
         'Davish will not delete this rule: it may be what lets SSH in, and no other rule surely does. Add another rule for the SSH port first, or delete it in Terminal if you are sure.',
       gone: 'The rule is no longer listed: the rules changed since they were read. Refresh and try again.',
+      add: 'Add rule…',
+      none: 'No rules yet.',
+      addTitle: 'Add a ufw rule',
+      fieldAction: 'Action',
+      actions: {
+        allow: 'Allow',
+        deny: 'Deny',
+        reject: 'Reject',
+        limit: 'Limit',
+      },
+      actionHints: {
+        allow: 'Lets matching connections in.',
+        deny: 'Drops matching connections without a reply.',
+        reject: 'Refuses matching connections with a reply.',
+        limit:
+          'Lets connections in, but refuses an address that opens 6 or more within 30 seconds.',
+      },
+      fieldPort: 'Port',
+      fieldProto: 'Protocol',
+      protoBoth: 'Both',
+      portHint:
+        'One port, a range such as 6000:6010, or a list such as 80,443. A range or a list needs TCP or UDP.',
+      fieldFrom: 'From',
+      fromAny: 'Anywhere',
+      fromHint:
+        'Leave empty for anywhere, or give an address or range such as 203.0.113.7 or 10.0.0.0/8.',
+      next: 'Next',
+      confirmAddTitle: 'Add this ufw rule?',
+      addBody: {
+        allow:
+          'ufw will add this rule after the existing ones: connections it matches are let in, unless an earlier rule refuses them. Davish will run:',
+        deny: 'ufw will add this rule after the existing ones: connections it matches are dropped, unless an earlier rule lets them in. Davish will run:',
+        reject:
+          'ufw will add this rule after the existing ones: connections it matches are refused with a reply, unless an earlier rule lets them in. Davish will run:',
+        limit:
+          'ufw will add this rule after the existing ones: connections it matches are let in, but an address that opens 6 or more within 30 seconds is refused for a while, unless an earlier rule decides first. Davish will run:',
+      },
+      addAction: 'Add rule',
+      added: 'Rule added.',
+      addLockOut:
+        'Davish will not add this rule: it may refuse the SSH login Davish uses. Narrow it to other ports or addresses, or add it in Terminal if you are sure.',
     },
   },
   disk: {

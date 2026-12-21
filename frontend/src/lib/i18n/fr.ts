@@ -404,6 +404,47 @@ const fr = {
       lockOut:
         'Davish ne supprimera pas cette règle : c’est peut-être elle qui laisse entrer SSH, et aucune autre ne le fait à coup sûr. Ajoutez d’abord une autre règle pour le port SSH, ou supprimez-la dans le Terminal si vous êtes sûr.',
       gone: 'La règle n’est plus listée : les règles ont changé depuis leur lecture. Actualisez et réessayez.',
+      add: 'Ajouter une règle…',
+      none: 'Aucune règle pour l’instant.',
+      addTitle: 'Ajouter une règle ufw',
+      fieldAction: 'Action',
+      actions: {
+        allow: 'Autoriser',
+        deny: 'Bloquer',
+        reject: 'Rejeter',
+        limit: 'Limiter',
+      },
+      actionHints: {
+        allow: 'Laisse entrer les connexions correspondantes.',
+        deny: 'Abandonne les connexions correspondantes sans réponse.',
+        reject: 'Refuse les connexions correspondantes avec une réponse.',
+        limit:
+          'Laisse entrer les connexions, mais refuse une adresse qui en ouvre 6 ou plus en 30 secondes.',
+      },
+      fieldPort: 'Port',
+      fieldProto: 'Protocole',
+      protoBoth: 'Les deux',
+      portHint:
+        'Un port, une plage comme 6000:6010 ou une liste comme 80,443. Une plage ou une liste demande TCP ou UDP.',
+      fieldFrom: 'Depuis',
+      fromAny: 'Partout',
+      fromHint:
+        'Laissez vide pour partout, ou indiquez une adresse ou une plage comme 203.0.113.7 ou 10.0.0.0/8.',
+      next: 'Suivant',
+      confirmAddTitle: 'Ajouter cette règle ufw ?',
+      addBody: {
+        allow:
+          'ufw ajoutera cette règle après les règles existantes : les connexions correspondantes entrent, sauf si une règle précédente les refuse. Davish exécutera :',
+        deny: 'ufw ajoutera cette règle après les règles existantes : les connexions correspondantes sont abandonnées, sauf si une règle précédente les laisse entrer. Davish exécutera :',
+        reject:
+          'ufw ajoutera cette règle après les règles existantes : les connexions correspondantes sont refusées avec une réponse, sauf si une règle précédente les laisse entrer. Davish exécutera :',
+        limit:
+          'ufw ajoutera cette règle après les règles existantes : les connexions correspondantes entrent, mais une adresse qui en ouvre 6 ou plus en 30 secondes est refusée un moment, sauf si une règle précédente décide d’abord. Davish exécutera :',
+      },
+      addAction: 'Ajouter la règle',
+      added: 'Règle ajoutée.',
+      addLockOut:
+        'Davish n’ajoutera pas cette règle : elle pourrait refuser la connexion SSH qu’utilise Davish. Limitez-la à d’autres ports ou adresses, ou ajoutez-la dans le Terminal si vous êtes sûr.',
     },
   },
   disk: {
