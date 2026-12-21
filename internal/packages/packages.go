@@ -62,7 +62,8 @@ type Service struct {
 	emit Emitter
 
 	// mu guards notified: the security fix count last notified per
-	// server, so a check on every connection does not repeat an alert.
+	// server, so a refresh does not repeat an alert, and a drop to 0
+	// can clear it.
 	mu       sync.Mutex
 	notified map[string]int
 }
@@ -214,6 +215,7 @@ func (s *Service) Inventory(ctx context.Context, serverID string) (Inventory, er
 		}
 		inv.ListsAge = parseListsAge(out)
 	}
+	s.notifySecurity(serverID, inv)
 	return inv, nil
 }
 

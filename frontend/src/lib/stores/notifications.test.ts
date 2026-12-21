@@ -1,10 +1,12 @@
 import { describe as suite, expect, it, vi } from 'vitest'
 
-import type { NotifyNew } from '../api/events'
+import type { NotifyClear, NotifyNew } from '../api/events'
 
 const api = vi.hoisted(() => ({
   off: vi.fn(),
+  offClear: vi.fn(),
   emit: undefined as ((p: NotifyNew) => void) | undefined,
+  emitClear: undefined as ((p: NotifyClear) => void) | undefined,
 }))
 
 vi.mock('../api/runtime', () => ({ hasRuntime: true }))
@@ -12,6 +14,10 @@ vi.mock('../api/events', () => ({
   onNotifyNew: (h: (p: NotifyNew) => void) => {
     api.emit = h
     return api.off
+  },
+  onNotifyClear: (h: (p: NotifyClear) => void) => {
+    api.emitClear = h
+    return api.offClear
   },
 }))
 
@@ -103,6 +109,32 @@ suite('notifications', () => {
 
     stop()
     expect(api.off).toHaveBeenCalledOnce()
+    expect(api.offClear).toHaveBeenCalledOnce()
+  })
+
+  it('dismisses a notification on notify:clear and ignores an unknown id', () => {
+    notifications.list = []
+    notifications.bannerIds = []
+    const stop = notifications.init((id) => (id === 's1' ? 'web-1' : id))
+    api.emit?.({
+      id: 's1:security-updates',
+      level: 'warn',
+      serverID: 's1',
+      kind: 'security-updates',
+      value: 3,
+      threshold: 0,
+    })
+    api.emit?.({ ...mem, id: 's1:disk:/', kind: 'disk-high', mount: '/', value: 86 })
+    expect(notifications.list.map((n) => n.id)).toEqual(['s1:disk:/', 's1:security-updates'])
+
+    api.emitClear?.({ id: 's1:security-updates' })
+    expect(notifications.list.map((n) => n.id)).toEqual(['s1:disk:/'])
+    expect(notifications.unread).toBe(1)
+
+    api.emitClear?.({ id: 'missing' })
+    expect(notifications.list.map((n) => n.id)).toEqual(['s1:disk:/'])
+
+    stop()
   })
 })
 

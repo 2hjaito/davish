@@ -8,6 +8,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Server FreeBSD trong Monitor** (#514): Monitor và danh sách tiến trình giờ đọc được server FreeBSD (CPU, bộ nhớ, swap, ổ đĩa, mạng, thời gian chạy, trang Thông tin), từ 9.x tới 14.x, thay vì chờ mãi số liệu đầu tiên. Terminal, Files, Cron, Keys, Git, Database và Logs cũng mở được trên FreeBSD; các app dựa vào systemd, apt, Docker hay công cụ GNU (Services, Packages, Docker, Ports, Disk, Security, Nginx, Ollama) tạm thời vẫn bị xám ở đó.
 
 ### Sửa
+- **Cảnh báo bản vá bảo mật tự hết sau khi đã cài** (#546): khi Packages làm mới và thấy ít bản vá bảo mật hơn, hoặc không còn, thông báo trên menu bar và dấu trên Tất cả server giờ cập nhật hoặc biến mất. Trước đây chúng ở lại cho đến khi tự bỏ hoặc khởi động lại Davish.
 - **Server cũ khai báo AES-GCM lại kết nối được**: OpenSSH 6.2 build với OpenSSL cũ hơn 1.0 (như trên FreeBSD 9.2) liệt kê `aes*-gcm@openssh.com` nhưng không dùng được, và cắt kết nối khi client chọn nó. Khi server ngắt lúc trao đổi khóa, Davish giờ thử lại một lần với thứ tự cipher của OpenSSH (chacha20-poly1305 và AES-CTR trước AES-GCM). Server đang kết nối được vẫn giữ thứ tự của Go.
 
 ## [1.17.1] - 2026-12-19
