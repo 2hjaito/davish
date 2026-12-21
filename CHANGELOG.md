@@ -4,6 +4,8 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ## [Unreleased]
 
+## [1.17.2] - 2026-12-21
+
 ### Thêm
 - **Server FreeBSD trong Monitor** (#514): Monitor và danh sách tiến trình giờ đọc được server FreeBSD (CPU, bộ nhớ, swap, ổ đĩa, mạng, thời gian chạy, trang Thông tin), từ 9.x tới 14.x, thay vì chờ mãi số liệu đầu tiên. Terminal, Files, Cron, Keys, Git, Database và Logs cũng mở được trên FreeBSD; các app dựa vào systemd, apt, Docker hay công cụ GNU (Services, Packages, Docker, Ports, Disk, Security, Nginx, Ollama) tạm thời vẫn bị xám ở đó.
 
