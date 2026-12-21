@@ -160,3 +160,42 @@ func TestAddRuleListsBackAndDeletes(t *testing.T) {
 		}
 	}
 }
+
+// Before ufw is turned on, Davish knows whether a rule lets its SSH login
+// in. Turning ufw off keeps the rules. ufw is never turned on here.
+func TestCheckEnableAndDisable(t *testing.T) {
+	ctx := context.Background()
+	m, id := testsshd.ConnectAs(t, testsshd.Sudoer)
+	run := audit.NewRunner(m, audit.New(discard{}))
+	k := sudo.New(run)
+	if err := k.SetPassword(ctx, id, []byte(testsshd.SudoPassword)); err != nil {
+		t.Fatal(err)
+	}
+	s := security.New(run)
+	s.UseRoot(k)
+	t.Cleanup(func() { k.Run(ctx, id, "test", "ufw delete allow 22/tcp", nil) }) //nolint:errcheck,gosec // best effort
+
+	c, err := s.CheckEnable(ctx, id, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.SSHAllowed || c.SSHPort != 22 || c.DefaultIncoming != "deny" || c.Command != "sudo ufw enable" {
+		t.Fatalf("without a rule: %+v", c)
+	}
+	if res, err := k.Run(ctx, id, "test", "ufw allow 22/tcp", nil); err != nil || res.Exit != 0 {
+		t.Fatalf("allow 22/tcp: %v", err)
+	}
+	if c, err = s.CheckEnable(ctx, id, true); err != nil || !c.SSHAllowed {
+		t.Fatalf("with allow 22/tcp: %+v %v", c, err)
+	}
+
+	off := security.PlanDisableUFW(false)
+	if err := s.DisableUFW(ctx, id, off.Command); err != nil {
+		t.Fatalf("disable: %v", err)
+	}
+	res, err := k.Run(ctx, id, "test", "ufw status; ufw show added", nil)
+	if err != nil || !strings.Contains(string(res.Stdout), "Status: inactive") ||
+		!strings.Contains(string(res.Stdout), "ufw allow 22/tcp\n") {
+		t.Errorf("after disable: %v\n%s", err, res.Stdout)
+	}
+}

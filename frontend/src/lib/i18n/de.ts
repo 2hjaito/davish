@@ -386,6 +386,25 @@ const de = {
     needsPassword:
       'sudo fragt auf diesem Server nach einem Passwort. Führe den Befehl im Terminal aus, um es einzugeben.',
     ufwRules: 'ufw-Regeln',
+    toggle: {
+      turnOn: 'Einschalten…',
+      turnOff: 'Ausschalten…',
+      onTitle: 'ufw einschalten?',
+      onBody:
+        'ufw wendet dann die unten aufgeführten Regeln an und bleibt nach einem Neustart an: Eingehende Verbindungen, die keine Regel erlaubt, werden abgewiesen. ufw fragt im Terminal womöglich, ob es weitergehen soll, da SSH-Verbindungen unterbrochen werden können. Davish öffnet das Terminal mit:',
+      onBodyAllow:
+        'ufw wendet dann die unten aufgeführten Regeln an und bleibt nach einem Neustart an. Standardmäßig lässt es eingehende Verbindungen herein, also ändern nur Verwerfen-, Abweisen- und Begrenzen-Regeln etwas. ufw fragt im Terminal womöglich, ob es weitergehen soll. Davish öffnet das Terminal mit:',
+      blocked: (port: number) =>
+        `Keine Regel lässt SSH auf Port ${port} sicher herein, und ufw weist eingehende Verbindungen standardmäßig ab. Jetzt einzuschalten kann diese Verbindung trennen und dich aus dem Server aussperren. Füge zuerst eine Regel hinzu, die den SSH-Port erlaubt.`,
+      blockedUnknown:
+        'Davish konnte nicht feststellen, welchen Port diese SSH-Anmeldung nutzt, und kann daher nicht prüfen, ob eine Regel sie hereinlässt. ufw jetzt einzuschalten kann dich aussperren. Füge zuerst eine Regel für den SSH-Port hinzu, oder schalte ufw im Terminal ein, wenn du sicher bist.',
+      addSSH: 'SSH-Regel hinzufügen…',
+      offTitle: 'ufw ausschalten?',
+      offBody:
+        'ufw wendet dann keine Regel mehr an und bleibt nach einem Neustart aus: Jeder Port, auf dem der Server lauscht, ist dann erreichbar, außer eine andere Firewall steht davor. Die Regeln bleiben erhalten, bis du es wieder einschaltest. Davish führt aus:',
+      offAction: 'Ausschalten',
+      offDone: 'ufw ist aus.',
+    },
     rule: {
       title: 'Regeln wie hinzugefügt',
       hint: 'Jede Regel als der Befehl, der sie hinzugefügt hat. Gelöscht wird über diesen Text, nie über die Regelnummer, die sich zwischendurch ändern kann.',

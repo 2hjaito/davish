@@ -378,6 +378,25 @@ const vi = {
     working: 'Đang chạy…',
     needsPassword: 'sudo đòi mật khẩu trên server này. Chạy lệnh trong Terminal để nhập mật khẩu.',
     ufwRules: 'Rule của ufw',
+    toggle: {
+      turnOn: 'Bật…',
+      turnOff: 'Tắt…',
+      onTitle: 'Bật ufw?',
+      onBody:
+        'ufw sẽ bắt đầu áp dụng các rule liệt kê bên dưới, và vẫn bật sau khi khởi động lại: kết nối vào mà không rule nào cho phép sẽ bị từ chối. ufw có thể hỏi trong Terminal có tiếp tục không, vì việc này có thể làm gián đoạn kết nối SSH. Davish mở Terminal với:',
+      onBodyAllow:
+        'ufw sẽ bắt đầu áp dụng các rule liệt kê bên dưới, và vẫn bật sau khi khởi động lại. Mặc định của nó cho kết nối vào, nên chỉ các rule chặn, từ chối và giới hạn mới thay đổi điều gì đó. ufw có thể hỏi trong Terminal có tiếp tục không. Davish mở Terminal với:',
+      blocked: (port: number) =>
+        `Không rule nào chắc chắn cho SSH vào ở cổng ${port}, và mặc định ufw từ chối kết nối vào. Bật nó lúc này có thể cắt kết nối này và khóa bạn khỏi server. Hãy thêm một rule cho phép cổng SSH trước.`,
+      blockedUnknown:
+        'Davish không biết kết nối SSH này dùng cổng nào, nên không kiểm tra được có rule cho nó vào hay không. Bật ufw lúc này có thể khóa bạn khỏi server. Hãy thêm rule cho cổng SSH trước, hoặc bật ufw trong Terminal nếu bạn chắc chắn.',
+      addSSH: 'Thêm rule cho SSH…',
+      offTitle: 'Tắt ufw?',
+      offBody:
+        'ufw sẽ ngừng áp dụng mọi rule, và vẫn tắt sau khi khởi động lại: khi đó mọi cổng server đang nghe đều có thể được truy cập, trừ khi có tường lửa khác đứng trước. Các rule được giữ lại để khi bật lại. Davish sẽ chạy:',
+      offAction: 'Tắt',
+      offDone: 'Đã tắt ufw.',
+    },
     rule: {
       title: 'Rule theo lệnh đã thêm',
       hint: 'Mỗi rule hiện bằng đúng lệnh đã thêm nó. Xóa là theo nội dung đó, không theo số thứ tự, vì số thứ tự có thể đổi giữa chừng.',

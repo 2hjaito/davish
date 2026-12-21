@@ -7,6 +7,7 @@
   import { toUserError } from '../../lib/api/errors'
   import type {
     PasswordPlan,
+    EnableCheck,
     PasswordStatus,
     RuleSpec,
     SecurityAction,
@@ -19,6 +20,7 @@
   import { supersedes } from '../../lib/stores/latest'
   import { sudoPrompt, withSudo } from '../../lib/stores/sudoPrompt.svelte'
   import ConfirmCommand from '../../lib/ui/ConfirmCommand.svelte'
+  import Dialog from '../../lib/ui/Dialog.svelte'
   import Empty from '../../lib/ui/Empty.svelte'
   import FilterShell, { type FilterItem } from '../../lib/ui/FilterShell.svelte'
   import Icon from '../../lib/ui/Icon.svelte'
@@ -408,6 +410,7 @@
   // Adding one ufw rule (#325): a form gathers the fields, the backend
   // builds and checks the command, the confirm dialog shows it.
   let addOpen = $state(false)
+  let addInitial = $state.raw<Partial<RuleSpec> | undefined>(undefined)
   let ruleAdd = $state.raw<{ spec: RuleSpec; plan: SecurityPlan } | null>(null)
 
   async function planAddRule(spec: RuleSpec) {
@@ -451,6 +454,85 @@
     ruleBusy = false
     if (ok) {
       flash = s.rule.added
+      await refresh()
+    }
+  }
+
+  // Turning ufw on and off (#325). On goes to Terminal, where ufw asks its
+  // own question, and only once a rule surely lets the SSH login in. Off
+  // runs as the other actions do: it locks no one out.
+  let enable = $state.raw<EnableCheck | null>(null)
+  let enableBlocked = $state.raw<EnableCheck | null>(null)
+  let ufwOff = $state.raw<SecurityPlan | null>(null)
+
+  async function startEnable() {
+    actionError = null
+    flash = ''
+    let check: EnableCheck | null = null
+    try {
+      const read = async () => {
+        check = await backend.checkEnable(win.serverID, !(report?.root ?? false))
+      }
+      if (!(await withSudo(win.serverID, 'sudo ufw show added', read))) return
+    } catch (e) {
+      actionError = { message: toUserError(e).message, terminal: '' }
+      return
+    }
+    const c = check as EnableCheck | null
+    if (!c) return
+    if (c.sshAllowed) enable = c
+    else enableBlocked = c
+  }
+
+  function enableInTerminal() {
+    if (enable) sudo(enable.command)
+    enable = null
+  }
+
+  function addSSHRule() {
+    const port = enableBlocked?.sshPort
+    enableBlocked = null
+    addInitial = { action: 'allow', port: port ? String(port) : '', proto: 'tcp', from: '' }
+    addOpen = true
+  }
+
+  function openAddRule() {
+    addInitial = undefined
+    addOpen = true
+  }
+
+  async function startDisable() {
+    actionError = null
+    flash = ''
+    ufwOff = await backend.planDisableUFW(report?.root ?? false)
+  }
+
+  function offToTerminal() {
+    if (ufwOff) sudo(ufwOff.terminal)
+    ufwOff = null
+  }
+
+  async function disableUFW() {
+    const p = ufwOff
+    if (!p) return
+    if (!canRun) return offToTerminal()
+    ruleBusy = true
+    let ok = false
+    try {
+      ok = await withSudo(win.serverID, p.terminal, () =>
+        backend.disableUFW(win.serverID, p.command),
+      )
+    } catch (e) {
+      const u = toUserError(e)
+      actionError = {
+        message: u.code === 'CMD_NEEDS_ROOT' ? s.needsPassword : u.message,
+        terminal: p.terminal,
+      }
+    }
+    ufwOff = null
+    ruleBusy = false
+    if (ok) {
+      flash = s.toggle.offDone
       await refresh()
     }
   }
@@ -913,6 +995,9 @@
         <p class:ok={r.ufw.active} class:warn-text={!r.ufw.active}>
           {r.ufw.active ? s.active : s.inactive}
         </p>
+        <button class="btn" onclick={() => void (r.ufw.active ? startDisable() : startEnable())}
+          >{r.ufw.active ? s.toggle.turnOff : s.toggle.turnOn}</button
+        >
         {#if denied.size}
           <button class="link" onclick={() => open('blocked')}
             >{s.views.blocked}: {denied.size}</button
@@ -963,7 +1048,7 @@
   {#if r.ufw.installed && !r.ufw.needsRoot}
     <div class="rules-head">
       <h3>{s.rule.title}</h3>
-      <button class="btn" onclick={() => (addOpen = true)}>{s.rule.add}</button>
+      <button class="btn" onclick={openAddRule}>{s.rule.add}</button>
     </div>
     <p class="hint">{r.ufw.added?.length ? s.rule.hint : s.rule.none}</p>
     <div class="rules">
@@ -1049,7 +1134,49 @@
   onconfirm={() => void passwordRun()}
 />
 
-<AddRuleDialog open={addOpen} onclose={() => (addOpen = false)} onnext={planAddRule} />
+<AddRuleDialog
+  open={addOpen}
+  initial={addInitial}
+  onclose={() => (addOpen = false)}
+  onnext={planAddRule}
+/>
+
+<ConfirmCommand
+  command={enable?.command ?? null}
+  title={s.toggle.onTitle}
+  body={enable?.defaultIncoming === 'allow' ? s.toggle.onBodyAllow : s.toggle.onBody}
+  action={s.confirm.openTerminal}
+  tone="primary"
+  busy={false}
+  onclose={() => (enable = null)}
+  onconfirm={enableInTerminal}
+/>
+
+<Dialog open={!!enableBlocked} title={s.toggle.onTitle} onclose={() => (enableBlocked = null)}>
+  <p class="blocked">
+    {enableBlocked?.sshPort ? s.toggle.blocked(enableBlocked.sshPort) : s.toggle.blockedUnknown}
+  </p>
+  {#snippet footer()}
+    <span class="spacer"></span>
+    <button type="button" class="btn" onclick={() => (enableBlocked = null)}
+      >{t.common.cancel}</button
+    >
+    <button type="button" class="btn btn-primary" onclick={addSSHRule}>{s.toggle.addSSH}</button>
+  {/snippet}
+</Dialog>
+
+<ConfirmCommand
+  command={ufwOff ? (report?.root ? ufwOff.command : ufwOff.terminal) : null}
+  title={s.toggle.offTitle}
+  body={canRun ? s.toggle.offBody : s.confirm.needsPassword}
+  action={!canRun ? s.confirm.openTerminal : ruleBusy ? s.working : s.toggle.offAction}
+  tone="danger"
+  onterminal={canRun ? offToTerminal : undefined}
+  terminalLabel={s.confirm.inTerminal}
+  busy={ruleBusy}
+  onclose={() => !ruleBusy && (ufwOff = null)}
+  onconfirm={() => void disableUFW()}
+/>
 
 <ConfirmCommand
   command={ruleAdd ? (report?.root ? ruleAdd.plan.command : ruleAdd.plan.terminal) : null}
@@ -1558,6 +1685,16 @@
   .jail-ip {
     margin-top: 2px;
     padding-left: 12px;
+  }
+
+  .blocked {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: 1.5;
+  }
+
+  .spacer {
+    flex: 1;
   }
 
   .rules-head {

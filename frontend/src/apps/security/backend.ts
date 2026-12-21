@@ -3,14 +3,17 @@ import { hasRuntime } from '../../lib/api/runtime'
 import {
   securityAddRule,
   securityApply,
+  securityCheckEnable,
   securityDeleteRule,
   securityDisablePassword,
+  securityDisableUFW,
   securityEnablePassword,
   securityPasswordPlan,
   securityPasswordStatus,
   securityPlan,
   securityPlanAddRule,
   securityPlanDeleteRule,
+  securityPlanDisableUFW,
   securityPlanUnban,
   securityReport,
   securityUnban,
@@ -228,6 +231,9 @@ export const backend = hasRuntime
       deleteRule: securityDeleteRule,
       planAddRule: securityPlanAddRule,
       addRule: securityAddRule,
+      checkEnable: securityCheckEnable,
+      planDisableUFW: securityPlanDisableUFW,
+      disableUFW: securityDisableUFW,
       passwordStatus: securityPasswordStatus,
       passwordPlan: securityPasswordPlan,
       disablePassword: securityDisablePassword,
@@ -252,6 +258,23 @@ export const backend = hasRuntime
         return Promise.resolve({ command: `sudo -n ${line}`, terminal: `sudo ${line}` })
       },
       addRule: (_serverID: string, spec: RuleSpec, _command: string) => demoAddRule(spec),
+      // The preview's check mirrors internal/security/toggle.go for its own
+      // rules: a rule for port 22 lets its make-believe login in.
+      checkEnable: (_serverID: string, _viaSudo: boolean) =>
+        Promise.resolve({
+          sshAllowed: (demo.ufw.added ?? []).some((l) =>
+            /^ufw (allow|limit) (22|OpenSSH)\b/.test(l),
+          ),
+          sshPort: 22,
+          defaultIncoming: 'deny',
+          command: 'sudo ufw enable',
+        }),
+      planDisableUFW: (_root: boolean) =>
+        Promise.resolve({ command: 'sudo -n ufw disable', terminal: 'sudo ufw disable' }),
+      disableUFW: (_serverID: string, _command: string) => {
+        demo.ufw.active = false
+        return new Promise<void>((r) => setTimeout(r, 300))
+      },
       passwordStatus: (_serverID: string) => Promise.resolve(demoPasswordStatus()),
       passwordPlan: (_root: boolean) => Promise.resolve(demoPasswordPlan()),
       disablePassword: (_serverID: string, _command: string) => demoSetPassword(true),

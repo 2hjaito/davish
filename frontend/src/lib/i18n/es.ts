@@ -383,6 +383,25 @@ const es = {
     needsPassword:
       'sudo pide contraseña en este servidor. Ejecuta el comando en Terminal para introducirla.',
     ufwRules: 'Reglas de ufw',
+    toggle: {
+      turnOn: 'Encender…',
+      turnOff: 'Apagar…',
+      onTitle: '¿Encender ufw?',
+      onBody:
+        'ufw empezará a aplicar las reglas de abajo y seguirá encendido tras reiniciar: las conexiones entrantes que ninguna regla permite se rechazan. ufw puede preguntar en Terminal si continuar, ya que puede cortar conexiones SSH. Davish abre Terminal con:',
+      onBodyAllow:
+        'ufw empezará a aplicar las reglas de abajo y seguirá encendido tras reiniciar. Su política por defecto deja pasar las conexiones entrantes, así que solo cambian algo las reglas de denegar, rechazar y limitar. ufw puede preguntar en Terminal si continuar. Davish abre Terminal con:',
+      blocked: (port: number) =>
+        `Ninguna regla deja entrar SSH con seguridad en el puerto ${port}, y ufw rechaza por defecto las conexiones entrantes. Encenderlo ahora puede cortar esta conexión y dejarte fuera del servidor. Añade antes una regla que permita el puerto SSH.`,
+      blockedUnknown:
+        'Davish no pudo saber qué puerto usa este inicio de sesión SSH, así que no puede comprobar que una regla lo deje entrar. Encender ufw ahora puede dejarte fuera. Añade antes una regla para el puerto SSH, o enciende ufw en Terminal si estás seguro.',
+      addSSH: 'Añadir regla SSH…',
+      offTitle: '¿Apagar ufw?',
+      offBody:
+        'ufw dejará de aplicar todas las reglas y seguirá apagado tras reiniciar: cualquier puerto en el que escuche el servidor podrá alcanzarse, salvo que haya otro cortafuegos delante. Las reglas se conservan para cuando lo vuelvas a encender. Davish ejecutará:',
+      offAction: 'Apagar',
+      offDone: 'ufw está apagado.',
+    },
     rule: {
       title: 'Reglas tal como se añadieron',
       hint: 'Cada regla aparece como el comando que la añadió. Se borra por ese texto, nunca por el número de regla, que puede cambiar entretanto.',

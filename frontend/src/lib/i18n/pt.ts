@@ -385,6 +385,25 @@ const pt = {
     needsPassword:
       'O sudo pede senha neste servidor. Execute o comando no Terminal para digitá-la.',
     ufwRules: 'regras do ufw',
+    toggle: {
+      turnOn: 'Ligar…',
+      turnOff: 'Desligar…',
+      onTitle: 'Ligar o ufw?',
+      onBody:
+        'O ufw vai começar a aplicar as regras listadas abaixo e continua ligado após reiniciar: conexões de entrada que nenhuma regra permite são recusadas. O ufw pode perguntar no Terminal se deve continuar, pois isso pode interromper conexões SSH. O Davish abre o Terminal com:',
+      onBodyAllow:
+        'O ufw vai começar a aplicar as regras listadas abaixo e continua ligado após reiniciar. A política padrão dele deixa as conexões de entrada passarem, então só as regras de descartar, rejeitar e limitar mudam algo. O ufw pode perguntar no Terminal se deve continuar. O Davish abre o Terminal com:',
+      blocked: (port: number) =>
+        `Nenhuma regra deixa o SSH entrar com certeza na porta ${port}, e o ufw recusa conexões de entrada por padrão. Ligá-lo agora pode cortar esta conexão e trancar você fora do servidor. Adicione antes uma regra que permita a porta SSH.`,
+      blockedUnknown:
+        'O Davish não conseguiu saber qual porta este login SSH usa, então não pode verificar se uma regra o deixa entrar. Ligar o ufw agora pode trancar você fora. Adicione antes uma regra para a porta SSH, ou ligue o ufw no Terminal se tiver certeza.',
+      addSSH: 'Adicionar regra SSH…',
+      offTitle: 'Desligar o ufw?',
+      offBody:
+        'O ufw vai parar de aplicar todas as regras e continua desligado após reiniciar: qualquer porta em que o servidor escuta pode então ser alcançada, a menos que outro firewall esteja na frente. As regras são mantidas para quando você ligar de novo. O Davish vai executar:',
+      offAction: 'Desligar',
+      offDone: 'O ufw está desligado.',
+    },
     rule: {
       title: 'Regras como foram adicionadas',
       hint: 'Cada regra aparece como o comando que a adicionou. A exclusão é feita por esse texto, nunca pelo número da regra, que pode mudar no meio-tempo.',

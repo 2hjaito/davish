@@ -5076,6 +5076,24 @@ export namespace security {
 	        this.last = source["last"];
 	    }
 	}
+	export class EnableCheck {
+	    sshAllowed: boolean;
+	    sshPort: number;
+	    defaultIncoming: string;
+	    command: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new EnableCheck(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.sshAllowed = source["sshAllowed"];
+	        this.sshPort = source["sshPort"];
+	        this.defaultIncoming = source["defaultIncoming"];
+	        this.command = source["command"];
+	    }
+	}
 	export class Jail {
 	    name: string;
 	    banned: string[];
