@@ -198,7 +198,11 @@
     top: 0;
     z-index: 1;
     padding: 0;
-    background: var(--content-bg);
+    /* --content-bg is 90% opaque: two layers keep the rows scrolling under the
+       header from showing through (as in Docker and Database). */
+    background:
+      linear-gradient(var(--content-bg), var(--content-bg)),
+      linear-gradient(var(--content-bg), var(--content-bg));
   }
 
   .sort {
