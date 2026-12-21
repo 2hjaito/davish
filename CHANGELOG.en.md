@@ -4,6 +4,8 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+## [1.17.2] - 2026-12-21
+
 ### Added
 - **FreeBSD servers in Monitor** (#514): Monitor and its processes list now read a FreeBSD server (CPU, memory, swap, disk, network, uptime, the Info page), from 9.x to 14.x, where it used to wait for the first readings forever. Terminal, Files, Cron, Keys, Git, Database and Logs open on FreeBSD too; apps built on systemd, apt, Docker or GNU tools (Services, Packages, Docker, Ports, Disk, Security, Nginx, Ollama) stay greyed out there for now.
 
