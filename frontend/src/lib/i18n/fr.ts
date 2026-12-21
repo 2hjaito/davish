@@ -388,6 +388,25 @@ const fr = {
     needsPassword:
       'sudo demande un mot de passe sur ce serveur. Exécutez la commande dans Terminal pour l’entrer.',
     ufwRules: 'Règles ufw',
+    toggle: {
+      turnOn: 'Activer…',
+      turnOff: 'Désactiver…',
+      onTitle: 'Activer ufw ?',
+      onBody:
+        'ufw commencera à appliquer les règles listées ci-dessous et restera actif après un redémarrage : les connexions entrantes qu’aucune règle n’autorise sont refusées. ufw peut demander dans le Terminal s’il faut continuer, car cela peut couper les connexions SSH. Davish ouvre le Terminal avec :',
+      onBodyAllow:
+        'ufw commencera à appliquer les règles listées ci-dessous et restera actif après un redémarrage. Sa politique par défaut laisse entrer les connexions, donc seules les règles de blocage, de rejet et de limite changent quelque chose. ufw peut demander dans le Terminal s’il faut continuer. Davish ouvre le Terminal avec :',
+      blocked: (port: number) =>
+        `Aucune règle ne laisse entrer SSH à coup sûr sur le port ${port}, et ufw refuse par défaut les connexions entrantes. L’activer maintenant peut couper cette connexion et vous bloquer hors du serveur. Ajoutez d’abord une règle qui autorise le port SSH.`,
+      blockedUnknown:
+        'Davish n’a pas pu savoir quel port utilise cette connexion SSH, il ne peut donc pas vérifier qu’une règle la laisse entrer. Activer ufw maintenant peut vous bloquer dehors. Ajoutez d’abord une règle pour le port SSH, ou activez ufw dans le Terminal si vous êtes sûr.',
+      addSSH: 'Ajouter une règle SSH…',
+      offTitle: 'Désactiver ufw ?',
+      offBody:
+        'ufw cessera d’appliquer toutes les règles et restera désactivé après un redémarrage : chaque port sur lequel le serveur écoute pourra alors être atteint, sauf si un autre pare-feu se trouve devant. Les règles sont conservées pour quand vous le réactiverez. Davish exécutera :',
+      offAction: 'Désactiver',
+      offDone: 'ufw est désactivé.',
+    },
     rule: {
       title: 'Règles telles qu’ajoutées',
       hint: 'Chaque règle apparaît comme la commande qui l’a ajoutée. La suppression se fait par ce texte, jamais par le numéro de règle, qui peut changer entre-temps.',

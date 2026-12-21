@@ -12,9 +12,11 @@
     onclose: () => void
     /** Plans the rule; throws with what is wrong with it. */
     onnext: (spec: RuleSpec) => Promise<void>
+    /** Fields to start from, such as the SSH port before turning ufw on. */
+    initial?: Partial<RuleSpec>
   }
 
-  let { open, onclose, onnext }: Props = $props()
+  let { open, onclose, onnext, initial }: Props = $props()
   const s = $derived(t.security.rule)
 
   const actions = ['allow', 'deny', 'reject', 'limit'] as const
@@ -26,7 +28,14 @@
   let busy = $state(false)
 
   $effect(() => {
-    if (open) error = ''
+    if (!open) return
+    error = ''
+    if (initial) {
+      action = initial.action ?? 'allow'
+      port = initial.port ?? ''
+      proto = (initial.proto ?? 'tcp') as '' | 'tcp' | 'udp'
+      from = initial.from ?? ''
+    }
   })
 
   async function next() {

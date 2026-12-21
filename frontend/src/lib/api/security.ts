@@ -125,6 +125,30 @@ export interface RuleSpec {
   from: string
 }
 
+/** What turning ufw on would do to the SSH login (internal/security/toggle.go). */
+export interface EnableCheck {
+  /** A rule surely lets the SSH login in, or incoming is allowed by default. */
+  sshAllowed: boolean
+  /** The port the login came in on, 0 when unknown. */
+  sshPort: number
+  /** 'deny', 'reject', 'allow' or '' when unknown. */
+  defaultIncoming: string
+  /** What Terminal gets once confirmed: `sudo ufw enable`. */
+  command: string
+}
+
+/** Reads what turning ufw on would do (#325); viaSudo when the login is not root. */
+export const securityCheckEnable = (serverID: string, viaSudo: boolean): Promise<EnableCheck> =>
+  App.SecurityCheckEnable(serverID, viaSudo)
+
+/** The command that turns ufw off. */
+export const securityPlanDisableUFW = (root: boolean): Promise<SecurityPlan> =>
+  App.SecurityPlanDisableUFW(root)
+
+/** Runs the command securityPlanDisableUFW gave, once confirmed. */
+export const securityDisableUFW = (serverID: string, command: string): Promise<void> =>
+  App.SecurityDisableUFW(serverID, command)
+
 /** The command that adds one ufw rule (#325). */
 export const securityPlanAddRule = (spec: RuleSpec, root: boolean): Promise<SecurityPlan> =>
   App.SecurityPlanAddRule(spec, root)

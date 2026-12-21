@@ -513,9 +513,13 @@ export function SecurityAddRule(arg1:string,arg2:security.RuleSpec,arg3:string):
 
 export function SecurityApply(arg1:string,arg2:string,arg3:string,arg4:string):Promise<void>;
 
+export function SecurityCheckEnable(arg1:string,arg2:boolean):Promise<security.EnableCheck>;
+
 export function SecurityDeleteRule(arg1:string,arg2:string,arg3:string):Promise<void>;
 
 export function SecurityDisablePassword(arg1:string,arg2:string):Promise<void>;
+
+export function SecurityDisableUFW(arg1:string,arg2:string):Promise<void>;
 
 export function SecurityEnablePassword(arg1:string,arg2:string):Promise<void>;
 
@@ -528,6 +532,8 @@ export function SecurityPlan(arg1:string,arg2:string,arg3:boolean):Promise<secur
 export function SecurityPlanAddRule(arg1:security.RuleSpec,arg2:boolean):Promise<security.Plan>;
 
 export function SecurityPlanDeleteRule(arg1:string,arg2:boolean):Promise<security.Plan>;
+
+export function SecurityPlanDisableUFW(arg1:boolean):Promise<security.Plan>;
 
 export function SecurityPlanUnban(arg1:string,arg2:string,arg3:boolean):Promise<security.Plan>;
 

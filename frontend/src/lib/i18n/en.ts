@@ -370,6 +370,25 @@ const en = {
     needsPassword:
       'sudo asks for a password on this server. Run the command in Terminal to enter it.',
     ufwRules: 'ufw rules',
+    toggle: {
+      turnOn: 'Turn on…',
+      turnOff: 'Turn off…',
+      onTitle: 'Turn on ufw?',
+      onBody:
+        'ufw will start applying the rules listed below, and stay on after a reboot: incoming connections that no rule allows are refused. ufw may ask in Terminal whether to go on, since it can disrupt SSH connections. Davish opens Terminal with:',
+      onBodyAllow:
+        'ufw will start applying the rules listed below, and stay on after a reboot. Its default lets incoming connections in, so only the deny, reject and limit rules change anything. ufw may ask in Terminal whether to go on. Davish opens Terminal with:',
+      blocked: (port: number) =>
+        `No rule surely lets SSH in on port ${port}, and ufw refuses incoming connections by default. Turning it on now may cut this connection and lock you out of the server. Add a rule that allows the SSH port first.`,
+      blockedUnknown:
+        'Davish could not tell which port this SSH login uses, so it cannot check that a rule lets it in. Turning ufw on now may lock you out. Add a rule for the SSH port first, or turn ufw on in Terminal if you are sure.',
+      addSSH: 'Add SSH rule…',
+      offTitle: 'Turn off ufw?',
+      offBody:
+        'ufw will stop applying every rule, and stay off after a reboot: every port the server listens on can then be reached, unless another firewall stands in front of it. The rules are kept for when you turn it back on. Davish will run:',
+      offAction: 'Turn off',
+      offDone: 'ufw is off.',
+    },
     rule: {
       title: 'Rules as added',
       hint: 'Each rule as the command that added it. A delete goes by that text, never by the rule number, which can change in between.',

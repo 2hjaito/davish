@@ -104,3 +104,26 @@ func (a *App) SecurityAddRule(serverID string, spec security.RuleSpec, command s
 	}
 	return a.security.AddRule(a.change(), serverID, spec, command)
 }
+
+// SecurityCheckEnable reads what turning ufw on would do to the SSH login
+// (#325). viaSudo is whether the rules are read through sudo.
+func (a *App) SecurityCheckEnable(serverID string, viaSudo bool) (security.EnableCheck, error) {
+	if err := a.lock.Check(); err != nil {
+		return security.EnableCheck{}, err
+	}
+	return a.security.CheckEnable(a.ctx, serverID, viaSudo)
+}
+
+// SecurityPlanDisableUFW gives the command that turns ufw off.
+func (a *App) SecurityPlanDisableUFW(root bool) security.Plan {
+	return security.PlanDisableUFW(root)
+}
+
+// SecurityDisableUFW runs the command SecurityPlanDisableUFW gave, once
+// confirmed.
+func (a *App) SecurityDisableUFW(serverID, command string) error {
+	if err := a.lock.Check(); err != nil {
+		return err
+	}
+	return a.security.DisableUFW(a.change(), serverID, command)
+}
