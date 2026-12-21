@@ -50,7 +50,7 @@ Nothing to install on the server.
 - [Remote Desktop](FEATURES.md#remote-desktop): an RDP server opens the computer's own client, with the password kept in the keychain
 - [Editor](FEATURES.md#editor): CodeMirror with atomic saves, backups and options
 - [Logs](FEATURES.md#logs): journal, files and containers, live, and search their whole history on the server
-- [Monitor](FEATURES.md#monitor): CPU, memory, disks, network, GPUs (NVIDIA, AMD, Intel), processes, on Linux and Windows servers, and this computer's own until a server is connected
+- [Monitor](FEATURES.md#monitor): CPU, memory, disks, network, GPUs (NVIDIA, AMD, Intel), processes, on Linux, Windows and FreeBSD servers, and this computer's own until a server is connected
 - [All servers](FEATURES.md#all-servers): every server's health and alerts in one window, in folders by group and filtered by state, group or tag, a map of what each one serves, and one command run on several servers, a terminal tab each
 
 **Services and apps**
@@ -70,7 +70,7 @@ Nothing to install on the server.
 - [Ports & tunnels](FEATURES.md#ports--tunnels): listening ports, tunnels to `127.0.0.1`
 - [Browser](FEATURES.md#browser): open the server's `localhost:3000` inside Davish
 - [Disk](FEATURES.md#disk): where the space goes as a tree, what could not be measured and why, delete and clean up
-- [Security](FEATURES.md#security): failed logins per hour and by address, users targeted, open sessions, ufw, fail2ban
+- [Security](FEATURES.md#security): failed logins per hour and by address, users targeted, open sessions, fail2ban, and ufw: add and delete rules, turn it on or off
 - [SSH keys](FEATURES.md#ssh-keys): authorized_keys, deploy keys, your own keys
 - [~/.ssh/config, Ansible and ProxyJump](FEATURES.md#sshconfig-ansible-and-proxyjump): import hosts from ssh config, an INI inventory, PuTTY, Tabby, Voltius or FinalShell, connect through a bastion
 - [Export and import your setup](FEATURES.md#export-and-import-your-setup): servers, groups and tags in one encrypted `.davish` file, with a preview before anything changes

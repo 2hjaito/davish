@@ -50,7 +50,7 @@ Không cài gì lên server.
 - [Remote Desktop](FEATURES.vi.md#remote-desktop): server RDP mở chương trình của máy, mật khẩu nằm trong keychain
 - [Editor](FEATURES.vi.md#editor): CodeMirror, lưu atomic, có sao lưu, tùy chỉnh được
 - [Logs](FEATURES.vi.md#logs): journal, file, container, theo dõi trực tiếp và tìm trong toàn bộ lịch sử trên server
-- [Monitor](FEATURES.vi.md#monitor): CPU, RAM, ổ đĩa, mạng, GPU (NVIDIA, AMD, Intel), tiến trình, trên server Linux và Windows, và của chính máy này khi chưa kết nối server
+- [Monitor](FEATURES.vi.md#monitor): CPU, RAM, ổ đĩa, mạng, GPU (NVIDIA, AMD, Intel), tiến trình, trên server Linux, Windows và FreeBSD, và của chính máy này khi chưa kết nối server
 - [Tất cả server](FEATURES.vi.md#tất-cả-server): tình trạng và cảnh báo của mọi server trong một cửa sổ, xếp thư mục theo nhóm và lọc theo trạng thái, nhóm hoặc nhãn, bản đồ những gì mỗi server đang phục vụ, và chạy một lệnh trên nhiều server, mỗi server một tab terminal
 
 **Dịch vụ và ứng dụng**
@@ -70,7 +70,7 @@ Không cài gì lên server.
 - [Cổng và tunnel](FEATURES.vi.md#cổng-và-tunnel): cổng đang nghe, tunnel về `127.0.0.1`
 - [Trình duyệt](FEATURES.vi.md#trình-duyệt): mở `localhost:3000` của server ngay trong Davish
 - [Ổ đĩa](FEATURES.vi.md#ổ-đĩa): nặng ở đâu dạng cây, phần chưa đo được và lý do, xóa và dọn dẹp
-- [An ninh](FEATURES.vi.md#an-ninh): đăng nhập sai theo giờ và theo IP, user bị nhắm, phiên đang mở, ufw, fail2ban
+- [An ninh](FEATURES.vi.md#an-ninh): đăng nhập sai theo giờ và theo IP, user bị nhắm, phiên đang mở, fail2ban, và ufw: thêm, xóa rule, bật hoặc tắt
 - [Khóa SSH](FEATURES.vi.md#khóa-ssh): authorized_keys, deploy key, key trên máy
 - [~/.ssh/config, Ansible và ProxyJump](FEATURES.vi.md#sshconfig-ansible-và-proxyjump): nhập host từ ssh config, inventory INI, PuTTY, Tabby, Voltius hoặc FinalShell, kết nối qua bastion
 - [Xuất và nhập cấu hình](FEATURES.vi.md#xuất-và-nhập-cấu-hình): server, nhóm và thẻ trong một file `.davish` mã hóa, xem trước trước khi đổi gì

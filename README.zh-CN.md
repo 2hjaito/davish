@@ -49,7 +49,7 @@
 - [仅 SFTP](FEATURES.md#sftp-only)：只允许 SFTP 的主机账户同样连接，打开文件，不打开 shell
 - [编辑器](FEATURES.md#editor)：基于 CodeMirror，原子保存、自动备份，可自定义
 - [日志](FEATURES.md#logs)：journal、日志文件和容器日志，实时查看，并可在服务器上搜索全部历史
-- [监控](FEATURES.md#monitor)：CPU、内存、磁盘、网络、GPU（NVIDIA、AMD、Intel）、进程，支持 Linux 和 Windows 服务器；连接服务器之前显示本机的数据
+- [监控](FEATURES.md#monitor)：CPU、内存、磁盘、网络、GPU（NVIDIA、AMD、Intel）、进程，支持 Linux、Windows 和 FreeBSD 服务器；连接服务器之前显示本机的数据
 - [所有服务器](FEATURES.md#all-servers)：在一个窗口里查看所有服务器的状态和告警（按分组文件夹排列，可按状态、分组或标签筛选）、每台服务器对外提供什么的地图，以及在多台服务器上运行同一条命令（每台一个终端标签页）
 
 **服务与应用**
@@ -69,7 +69,7 @@
 - [端口与隧道](FEATURES.md#ports--tunnels)：监听中的端口，隧道到 `127.0.0.1`
 - [浏览器](FEATURES.md#browser)：在 Davish 里直接打开服务器上的 `localhost:3000`
 - [磁盘](FEATURES.md#disk)：用目录树查看空间去向，说明哪些没能统计及原因，可删除和清理
-- [安全](FEATURES.md#security)：按小时和按 IP 统计的失败登录、被尝试的用户、当前会话、ufw、fail2ban
+- [安全](FEATURES.md#security)：按小时和按 IP 统计的失败登录、被尝试的用户、当前会话、fail2ban，以及 ufw：添加和删除规则、开启或关闭
 - [SSH 密钥](FEATURES.md#ssh-keys)：authorized_keys、部署密钥、本机密钥
 - [~/.ssh/config、Ansible 与 ProxyJump](FEATURES.md#sshconfig-ansible-and-proxyjump)：从 ssh config、INI inventory、PuTTY、Tabby、Voltius 或 FinalShell 导入主机，经由堡垒机连接
 - [导出与导入配置](FEATURES.md#export-and-import-your-setup)：把服务器、分组和标签放进一个加密的 `.davish` 文件，改动前先预览
