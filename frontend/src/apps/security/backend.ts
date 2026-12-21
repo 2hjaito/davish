@@ -2,11 +2,13 @@
 import { hasRuntime } from '../../lib/api/runtime'
 import {
   securityApply,
+  securityDeleteRule,
   securityDisablePassword,
   securityEnablePassword,
   securityPasswordPlan,
   securityPasswordStatus,
   securityPlan,
+  securityPlanDeleteRule,
   securityPlanUnban,
   securityReport,
   securityUnban,
@@ -103,6 +105,12 @@ const demo: SecurityReport = {
       '22/tcp                     ALLOW       Anywhere',
       '80,443/tcp                 ALLOW       Anywhere',
     ],
+    added: [
+      'ufw deny from 218.92.0.34',
+      'ufw deny from 61.177.172.140',
+      'ufw allow 22/tcp',
+      "ufw allow 80,443/tcp comment 'web'",
+    ],
   },
   fail2ban: {
     installed: true,
@@ -140,6 +148,23 @@ function demoApply(action: SecurityAction, ip: string) {
   if (action === 'unblock') demo.ufw.lines = demo.ufw.lines.filter((l) => l !== rule)
   if (action === 'ban') f.banned = [...(f.banned ?? []), ip]
   if (action === 'unban') f.banned = (f.banned ?? []).filter((b) => b !== ip)
+  return new Promise<void>((r) => setTimeout(r, 300))
+}
+
+// The preview's rule delete mirrors internal/security/rules.go, without
+// the quoting a real comment needs.
+function demoPlanDeleteRule(line: string) {
+  const rule = line.replace(/ comment '.*'$/, '').replace(/^ufw /, '')
+  const listed = `ufw show added | grep -qxF -e '${line}'`
+  const script = `${listed} || exit 3; ufw delete ${rule} || exit; ! ${listed} || { echo 'ufw still lists the rule' >&2; exit 1; }`
+  return Promise.resolve({
+    command: `sudo -n sh -c "${script}"`,
+    terminal: `sudo sh -c "${script}"`,
+  })
+}
+
+function demoDeleteRule(line: string) {
+  demo.ufw.added = (demo.ufw.added ?? []).filter((l) => l !== line)
   return new Promise<void>((r) => setTimeout(r, 300))
 }
 
@@ -183,6 +208,8 @@ export const backend = hasRuntime
       apply: securityApply,
       planUnban: securityPlanUnban,
       unban: securityUnban,
+      planDeleteRule: securityPlanDeleteRule,
+      deleteRule: securityDeleteRule,
       passwordStatus: securityPasswordStatus,
       passwordPlan: securityPasswordPlan,
       disablePassword: securityDisablePassword,
@@ -200,6 +227,8 @@ export const backend = hasRuntime
           terminal: `sudo fail2ban-client set ${jail} unbanip ${ip}`,
         }),
       unban: (_serverID: string, _jail: string, _ip: string, _command: string) => Promise.resolve(),
+      planDeleteRule: (line: string, _root: boolean) => demoPlanDeleteRule(line),
+      deleteRule: (_serverID: string, line: string, _command: string) => demoDeleteRule(line),
       passwordStatus: (_serverID: string) => Promise.resolve(demoPasswordStatus()),
       passwordPlan: (_root: boolean) => Promise.resolve(demoPasswordPlan()),
       disablePassword: (_serverID: string, _command: string) => demoSetPassword(true),

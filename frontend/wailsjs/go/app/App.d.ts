@@ -511,6 +511,8 @@ export function SaveTextFile(arg1:string,arg2:string,arg3:string):Promise<string
 
 export function SecurityApply(arg1:string,arg2:string,arg3:string,arg4:string):Promise<void>;
 
+export function SecurityDeleteRule(arg1:string,arg2:string,arg3:string):Promise<void>;
+
 export function SecurityDisablePassword(arg1:string,arg2:string):Promise<void>;
 
 export function SecurityEnablePassword(arg1:string,arg2:string):Promise<void>;
@@ -520,6 +522,8 @@ export function SecurityPasswordPlan(arg1:boolean):Promise<security.PasswordPlan
 export function SecurityPasswordStatus(arg1:string):Promise<security.PasswordStatus>;
 
 export function SecurityPlan(arg1:string,arg2:string,arg3:boolean):Promise<security.Plan>;
+
+export function SecurityPlanDeleteRule(arg1:string,arg2:boolean):Promise<security.Plan>;
 
 export function SecurityPlanUnban(arg1:string,arg2:string,arg3:boolean):Promise<security.Plan>;
 

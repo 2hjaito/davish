@@ -385,6 +385,22 @@ const pt = {
     needsPassword:
       'O sudo pede senha neste servidor. Execute o comando no Terminal para digitá-la.',
     ufwRules: 'regras do ufw',
+    rule: {
+      title: 'Regras como foram adicionadas',
+      hint: 'Cada regra aparece como o comando que a adicionou. A exclusão é feita por esse texto, nunca pelo número da regra, que pode mudar no meio-tempo.',
+      delete: 'Excluir…',
+      confirmTitle: 'Excluir esta regra do ufw?',
+      bodyAllow: (rule: string) =>
+        `O ufw vai excluir a regra “${rule}” e sua cópia IPv6. As conexões que ela deixava entrar passam então pelas outras regras e pela política padrão, que podem recusá-las. O Davish vai executar:`,
+      bodyDeny: (rule: string) =>
+        `O ufw vai excluir a regra “${rule}” e sua cópia IPv6. As conexões que ela recusava passam então pelas outras regras e pela política padrão, que podem deixá-las entrar. O Davish vai executar:`,
+      inactive: 'O ufw está desligado: a regra é excluída e nada mais muda até o ufw ser ligado.',
+      action: 'Excluir regra',
+      done: (rule: string) => `“${rule}” excluída.`,
+      lockOut:
+        'O Davish não vai excluir esta regra: ela pode ser a que deixa o SSH entrar, e nenhuma outra deixa com certeza. Adicione antes outra regra para a porta SSH, ou exclua no Terminal se tiver certeza.',
+      gone: 'A regra não está mais na lista: as regras mudaram desde a leitura. Atualize e tente de novo.',
+    },
   },
   disk: {
     sections: 'Discos',

@@ -386,6 +386,23 @@ const de = {
     needsPassword:
       'sudo fragt auf diesem Server nach einem Passwort. Führe den Befehl im Terminal aus, um es einzugeben.',
     ufwRules: 'ufw-Regeln',
+    rule: {
+      title: 'Regeln wie hinzugefügt',
+      hint: 'Jede Regel als der Befehl, der sie hinzugefügt hat. Gelöscht wird über diesen Text, nie über die Regelnummer, die sich zwischendurch ändern kann.',
+      delete: 'Löschen…',
+      confirmTitle: 'Diese ufw-Regel löschen?',
+      bodyAllow: (rule: string) =>
+        `ufw löscht die Regel „${rule}“ und ihre IPv6-Kopie. Verbindungen, die sie hereinließ, treffen dann auf die übrigen Regeln und die Standardrichtlinie, die sie ablehnen können. Davish führt aus:`,
+      bodyDeny: (rule: string) =>
+        `ufw löscht die Regel „${rule}“ und ihre IPv6-Kopie. Verbindungen, die sie ablehnte, treffen dann auf die übrigen Regeln und die Standardrichtlinie, die sie hereinlassen können. Davish führt aus:`,
+      inactive:
+        'ufw ist aus: Die Regel wird gelöscht, sonst ändert sich nichts, bis ufw eingeschaltet wird.',
+      action: 'Regel löschen',
+      done: (rule: string) => `„${rule}“ gelöscht.`,
+      lockOut:
+        'Davish löscht diese Regel nicht: Sie lässt womöglich SSH herein, und keine andere Regel tut das sicher. Füge zuerst eine weitere Regel für den SSH-Port hinzu, oder lösche sie im Terminal, wenn du sicher bist.',
+      gone: 'Die Regel ist nicht mehr aufgeführt: Die Regeln haben sich seit dem Lesen geändert. Aktualisiere und versuche es erneut.',
+    },
   },
   disk: {
     sections: 'Datenträger',

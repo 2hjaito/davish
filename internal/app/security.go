@@ -76,3 +76,18 @@ func (a *App) SecurityUnban(serverID, jail, ip, command string) error {
 	}
 	return a.security.Unban(a.change(), serverID, jail, ip, command)
 }
+
+// SecurityPlanDeleteRule gives the command that deletes one ufw rule, as
+// `ufw show added` lists it (#325).
+func (a *App) SecurityPlanDeleteRule(line string, root bool) (security.Plan, error) {
+	return security.PlanDeleteRule(line, root)
+}
+
+// SecurityDeleteRule runs the command SecurityPlanDeleteRule gave, once
+// confirmed.
+func (a *App) SecurityDeleteRule(serverID, line, command string) error {
+	if err := a.lock.Check(); err != nil {
+		return err
+	}
+	return a.security.DeleteRule(a.change(), serverID, line, command)
+}

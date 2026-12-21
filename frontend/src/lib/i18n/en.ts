@@ -370,6 +370,22 @@ const en = {
     needsPassword:
       'sudo asks for a password on this server. Run the command in Terminal to enter it.',
     ufwRules: 'ufw rules',
+    rule: {
+      title: 'Rules as added',
+      hint: 'Each rule as the command that added it. A delete goes by that text, never by the rule number, which can change in between.',
+      delete: 'Delete…',
+      confirmTitle: 'Delete this ufw rule?',
+      bodyAllow: (rule: string) =>
+        `ufw will delete the rule “${rule}” and its IPv6 copy. Connections it let in then meet the other rules and the default policy, which may refuse them. Davish will run:`,
+      bodyDeny: (rule: string) =>
+        `ufw will delete the rule “${rule}” and its IPv6 copy. Connections it refused then meet the other rules and the default policy, which may let them in. Davish will run:`,
+      inactive: 'ufw is off: the rule is deleted, and nothing else changes until ufw is turned on.',
+      action: 'Delete rule',
+      done: (rule: string) => `Deleted “${rule}”.`,
+      lockOut:
+        'Davish will not delete this rule: it may be what lets SSH in, and no other rule surely does. Add another rule for the SSH port first, or delete it in Terminal if you are sure.',
+      gone: 'The rule is no longer listed: the rules changed since they were read. Refresh and try again.',
+    },
   },
   disk: {
     sections: 'Disks',
