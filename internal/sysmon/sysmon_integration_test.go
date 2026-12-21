@@ -317,7 +317,10 @@ func TestNotifiesFailedServiceAndRestartLoop(t *testing.T) {
 	t.Cleanup(s.Close)
 	s.Watch(id)
 
-	deadline := time.Now().Add(15 * time.Second)
+	// Health is read with the first snapshot and then every 30s. The first
+	// read can catch the crash-looping container in its short "running"
+	// moment, so wait for two more reads before giving up.
+	deadline := time.Now().Add(75 * time.Second)
 	for !(rec.has(sysmon.AlertServiceFailed, "davish-crash.service") &&
 		rec.has(sysmon.AlertContainerRestarting, "davish-crashloop")) {
 		if time.Now().After(deadline) {
