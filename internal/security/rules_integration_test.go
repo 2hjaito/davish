@@ -92,3 +92,71 @@ func TestDeleteRuleRemovesOnlyThatRule(t *testing.T) {
 		t.Errorf("the SSH rule went:\n%s", added)
 	}
 }
+
+// An added rule is listed back exactly as Davish built it, so the same
+// line deletes it; a deny that would shut out the SSH login is refused
+// and nothing is added.
+func TestAddRuleListsBackAndDeletes(t *testing.T) {
+	ctx := context.Background()
+	m, id := testsshd.ConnectAs(t, testsshd.Sudoer)
+	run := audit.NewRunner(m, audit.New(discard{}))
+	k := sudo.New(run)
+	if err := k.SetPassword(ctx, id, []byte(testsshd.SudoPassword)); err != nil {
+		t.Fatal(err)
+	}
+	s := security.New(run)
+	s.UseRoot(k)
+	shown := func() string {
+		t.Helper()
+		res, err := k.Run(ctx, id, "test", "ufw show added", nil)
+		if err != nil || res.Exit != 0 {
+			t.Fatalf("ufw show added: %v %s", err, res.Stderr)
+		}
+		return string(res.Stdout)
+	}
+	specs := map[string]security.RuleSpec{
+		"ufw allow 8101/tcp":                                     {Action: "allow", Port: "8101", Proto: "tcp"},
+		"ufw allow 8102,8103/udp":                                {Action: "allow", Port: "8102,8103", Proto: "udp"},
+		"ufw limit 8104:8106/tcp":                                {Action: "limit", Port: "8104:8106", Proto: "tcp"},
+		"ufw allow from 10.20.0.0/16 to any port 8107 proto tcp": {Action: "allow", Port: "8107", Proto: "tcp", From: "10.20.0.0/16"},
+		"ufw deny from 203.0.113.60":                             {Action: "deny", From: "203.0.113.60"},
+	}
+	t.Cleanup(func() {
+		for line := range specs {
+			k.Run(ctx, id, "test", "ufw delete "+strings.TrimPrefix(line, "ufw "), nil) //nolint:errcheck,gosec // best effort
+		}
+	})
+	for line, spec := range specs {
+		plan, err := security.PlanAddRule(spec, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := s.AddRule(ctx, id, spec, plan.Command); err != nil {
+			t.Fatalf("add %q: %v", line, err)
+		}
+		if !strings.Contains(shown(), line+"\n") {
+			t.Fatalf("%q is not listed back:\n%s", line, shown())
+		}
+	}
+
+	ssh := security.RuleSpec{Action: "deny", Port: "22", Proto: "tcp"}
+	plan, _ := security.PlanAddRule(ssh, false)
+	if err := s.AddRule(ctx, id, ssh, plan.Command); code(err) != apperr.SecWouldLockOut {
+		t.Errorf("deny 22/tcp: %v", err)
+	}
+	if strings.Contains(shown(), "ufw deny 22/tcp") {
+		t.Error("deny 22/tcp was added")
+	}
+
+	// The listed line deletes the rule, and only that one.
+	del, _ := security.PlanDeleteRule("ufw allow 8101/tcp", false)
+	if err := s.DeleteRule(ctx, id, "ufw allow 8101/tcp", del.Command); err != nil {
+		t.Fatalf("delete: %v", err)
+	}
+	after := shown()
+	for line := range specs {
+		if got := strings.Contains(after, line+"\n"); got != (line != "ufw allow 8101/tcp") {
+			t.Errorf("%q listed %v after the delete:\n%s", line, got, after)
+		}
+	}
+}

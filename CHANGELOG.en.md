@@ -5,6 +5,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- **Adding ufw rules in Security** (#325): **Add rule…** in Security → Firewall opens a form: the action (Allow, Deny, Reject, Limit), a port, range or list of ports, the protocol and a source address. Davish builds the `ufw` command from the checked fields and shows it, with its effect, before it runs (a new rule goes after the existing ones, and the first rule that matches decides). A deny or reject that may refuse the SSH login Davish uses is refused.
 - **Deleting ufw rules in Security** (#325): Security → Firewall lists ufw's rules as the commands that added them (`ufw show added`), each with **Delete…**. The confirmation says what the rule does and so what deleting it changes, and shows the exact command. A rule is named by its text, never by its number, which can change between the list and the delete; the command checks the rule is listed before and gone after. Davish refuses a rule that may be what lets SSH in when no other rule surely does. `route` rules cannot be deleted from here yet.
 
 ## [1.17.2] - 2026-12-21

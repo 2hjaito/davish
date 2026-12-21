@@ -400,6 +400,47 @@ const pt = {
       lockOut:
         'O Davish não vai excluir esta regra: ela pode ser a que deixa o SSH entrar, e nenhuma outra deixa com certeza. Adicione antes outra regra para a porta SSH, ou exclua no Terminal se tiver certeza.',
       gone: 'A regra não está mais na lista: as regras mudaram desde a leitura. Atualize e tente de novo.',
+      add: 'Adicionar regra…',
+      none: 'Ainda não há regras.',
+      addTitle: 'Adicionar uma regra do ufw',
+      fieldAction: 'Ação',
+      actions: {
+        allow: 'Permitir',
+        deny: 'Descartar',
+        reject: 'Rejeitar',
+        limit: 'Limitar',
+      },
+      actionHints: {
+        allow: 'Deixa entrar as conexões correspondentes.',
+        deny: 'Descarta as conexões correspondentes sem resposta.',
+        reject: 'Recusa as conexões correspondentes com uma resposta.',
+        limit:
+          'Deixa entrar as conexões, mas recusa um endereço que abre 6 ou mais em 30 segundos.',
+      },
+      fieldPort: 'Porta',
+      fieldProto: 'Protocolo',
+      protoBoth: 'Ambos',
+      portHint:
+        'Uma porta, um intervalo como 6000:6010 ou uma lista como 80,443. Intervalo ou lista precisa de TCP ou UDP.',
+      fieldFrom: 'De',
+      fromAny: 'Qualquer lugar',
+      fromHint:
+        'Deixe vazio para qualquer lugar, ou informe um endereço ou faixa como 203.0.113.7 ou 10.0.0.0/8.',
+      next: 'Avançar',
+      confirmAddTitle: 'Adicionar esta regra do ufw?',
+      addBody: {
+        allow:
+          'O ufw vai adicionar esta regra depois das existentes: as conexões correspondentes entram, a menos que uma regra anterior as recuse. O Davish vai executar:',
+        deny: 'O ufw vai adicionar esta regra depois das existentes: as conexões correspondentes são descartadas, a menos que uma regra anterior as deixe entrar. O Davish vai executar:',
+        reject:
+          'O ufw vai adicionar esta regra depois das existentes: as conexões correspondentes são recusadas com uma resposta, a menos que uma regra anterior as deixe entrar. O Davish vai executar:',
+        limit:
+          'O ufw vai adicionar esta regra depois das existentes: as conexões correspondentes entram, mas um endereço que abre 6 ou mais em 30 segundos é recusado por um tempo, a menos que uma regra anterior decida antes. O Davish vai executar:',
+      },
+      addAction: 'Adicionar regra',
+      added: 'Regra adicionada.',
+      addLockOut:
+        'O Davish não vai adicionar esta regra: ela pode recusar o login SSH que o Davish usa. Restrinja a outras portas ou endereços, ou adicione no Terminal se tiver certeza.',
     },
   },
   disk: {

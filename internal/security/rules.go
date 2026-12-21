@@ -403,3 +403,159 @@ func addedLines(lines []string) []string {
 	}
 	return out
 }
+
+// RuleSpec is a ufw rule to add, field by field (#325). Davish builds the
+// command from these; nothing typed reaches the shell as it was typed.
+type RuleSpec struct {
+	Action string `json:"action"` // allow, deny, reject or limit
+	// Port is one port, a range such as 6000:6010 or a list such as
+	// 80,443; "" for every port, which needs From.
+	Port string `json:"port"`
+	// Proto is tcp, udp or "" for both. A range or a list needs one.
+	Proto string `json:"proto"`
+	// From is an address or range the rule is about, "" for anywhere.
+	From string `json:"from"`
+}
+
+// maxPortList is how many ports ufw takes in one list.
+const maxPortList = 15
+
+// portSpec checks a port, range or list and gives it back cleaned.
+func portSpec(s string) (string, bool) {
+	parts := strings.Split(strings.TrimSpace(s), ",")
+	if len(parts) > maxPortList {
+		return "", false
+	}
+	port := func(p string) (int, bool) {
+		n, err := strconv.Atoi(p)
+		return n, err == nil && n >= 1 && n <= 65535 && strconv.Itoa(n) == p
+	}
+	for i, p := range parts {
+		p = strings.TrimSpace(p)
+		lo, hi, isRange := strings.Cut(p, ":")
+		a, ok := port(lo)
+		if !ok {
+			return "", false
+		}
+		if isRange {
+			b, ok := port(hi)
+			if !ok || b <= a {
+				return "", false
+			}
+		}
+		parts[i] = p
+	}
+	return strings.Join(parts, ","), true
+}
+
+// ruleArgs gives the words after "ufw" for spec, in the form `ufw show
+// added` prints back.
+func ruleArgs(spec RuleSpec) ([]string, error) {
+	bad := func(why string) ([]string, error) { return nil, apperr.New(apperr.InvalidInput, why) }
+	switch spec.Action {
+	case "allow", "deny", "reject", "limit":
+	default:
+		return bad("unknown rule action")
+	}
+	switch spec.Proto {
+	case "", "tcp", "udp":
+	default:
+		return bad("the protocol is tcp, udp or both")
+	}
+	port := ""
+	if strings.TrimSpace(spec.Port) != "" {
+		p, ok := portSpec(spec.Port)
+		if !ok {
+			return bad("not a port, range or list of ports")
+		}
+		if strings.ContainsAny(p, ":,") && spec.Proto == "" {
+			return bad("a range or a list of ports needs tcp or udp")
+		}
+		port = p
+	}
+	from := ""
+	if strings.TrimSpace(spec.From) != "" {
+		a, err := address(spec.From)
+		if err != nil {
+			return nil, err
+		}
+		from = a
+	}
+	if port == "" && from == "" {
+		return bad("a rule needs a port or an address")
+	}
+	if port == "" && spec.Proto != "" {
+		return bad("a protocol needs a port")
+	}
+	if from == "" {
+		if spec.Proto != "" {
+			port += "/" + spec.Proto
+		}
+		return []string{spec.Action, port}, nil
+	}
+	args := []string{spec.Action, "from", from}
+	if port != "" {
+		args = append(args, "to", "any", "port", port)
+		if spec.Proto != "" {
+			args = append(args, "proto", spec.Proto)
+		}
+	}
+	return args, nil
+}
+
+// PlanAddRule gives the command that adds spec. ufw appends it after the
+// rules there, and the first rule that matches decides.
+func PlanAddRule(spec RuleSpec, root bool) (Plan, error) {
+	args, err := ruleArgs(spec)
+	if err != nil {
+		return Plan{}, err
+	}
+	line := shellx.Cmd("ufw", args...).String()
+	p := Plan{Command: "sudo -n " + line, Terminal: "sudo " + line}
+	if root {
+		p.Command = line
+	}
+	return p, nil
+}
+
+// checkRuleAdd refuses a deny or reject that may shut out the SSH login
+// Davish uses: the connection it is on, and the user's way back in.
+func checkRuleAdd(spec RuleSpec, l sshLink) error {
+	if spec.Action != "deny" && spec.Action != "reject" {
+		return nil
+	}
+	args, err := ruleArgs(spec)
+	if err != nil {
+		return err
+	}
+	r, err := parseRule("ufw " + strings.Join(args, " "))
+	if err != nil {
+		return err
+	}
+	r.action = "allow" // what it would let in, had it been an allow
+	if r.grantsSSH(l) != grantsNone {
+		return apperr.New(apperr.SecWouldLockOut, "this rule may refuse the SSH login Davish uses")
+	}
+	return nil
+}
+
+// AddRule runs command, which must be what PlanAddRule gave for spec,
+// unless it may shut out the SSH login (checkRuleAdd).
+func (s *Service) AddRule(ctx context.Context, serverID string, spec RuleSpec, command string) error {
+	asRoot, err := PlanAddRule(spec, true)
+	if err != nil {
+		return err
+	}
+	withSudo, _ := PlanAddRule(spec, false)
+	if command != asRoot.Command && command != withSudo.Command {
+		return apperr.New(apperr.FSStale, "the command changed since it was confirmed")
+	}
+	var link sshLink
+	if res, err := s.run.RunLine(ctx, serverID, app, sshConnectionLine); err == nil && res.Exit == 0 {
+		link = parseSSHConnection(string(res.Stdout))
+	}
+	if err := checkRuleAdd(spec, link); err != nil {
+		return err
+	}
+	return s.runPlanned(ctx, serverID, asRoot, withSudo, command)
+}

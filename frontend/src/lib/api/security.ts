@@ -114,6 +114,25 @@ export const securityUnban = (
   command: string,
 ): Promise<void> => App.SecurityUnban(serverID, jail, ip, command)
 
+/** A ufw rule to add, field by field (internal/security/rules.go). */
+export interface RuleSpec {
+  action: 'allow' | 'deny' | 'reject' | 'limit'
+  /** One port, a range such as 6000:6010 or a list such as 80,443; '' for every port. */
+  port: string
+  /** 'tcp', 'udp' or '' for both. */
+  proto: string
+  /** An address or range, '' for anywhere. */
+  from: string
+}
+
+/** The command that adds one ufw rule (#325). */
+export const securityPlanAddRule = (spec: RuleSpec, root: boolean): Promise<SecurityPlan> =>
+  App.SecurityPlanAddRule(spec, root)
+
+/** Runs the command securityPlanAddRule gave, once confirmed. */
+export const securityAddRule = (serverID: string, spec: RuleSpec, command: string): Promise<void> =>
+  App.SecurityAddRule(serverID, spec, command)
+
 /** The command that deletes one ufw rule, as `ufw show added` lists it (#325). */
 export const securityPlanDeleteRule = (line: string, root: boolean): Promise<SecurityPlan> =>
   App.SecurityPlanDeleteRule(line, root)

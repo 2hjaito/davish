@@ -91,3 +91,16 @@ func (a *App) SecurityDeleteRule(serverID, line, command string) error {
 	}
 	return a.security.DeleteRule(a.change(), serverID, line, command)
 }
+
+// SecurityPlanAddRule gives the command that adds one ufw rule (#325).
+func (a *App) SecurityPlanAddRule(spec security.RuleSpec, root bool) (security.Plan, error) {
+	return security.PlanAddRule(spec, root)
+}
+
+// SecurityAddRule runs the command SecurityPlanAddRule gave, once confirmed.
+func (a *App) SecurityAddRule(serverID string, spec security.RuleSpec, command string) error {
+	if err := a.lock.Check(); err != nil {
+		return err
+	}
+	return a.security.AddRule(a.change(), serverID, spec, command)
+}

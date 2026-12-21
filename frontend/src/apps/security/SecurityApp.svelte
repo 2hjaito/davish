@@ -8,6 +8,7 @@
   import type {
     PasswordPlan,
     PasswordStatus,
+    RuleSpec,
     SecurityAction,
     SecurityPlan,
     SecurityReport,
@@ -26,6 +27,7 @@
   import { getWindowContext } from '../../lib/wm/context'
   import { openTerminalAt } from '../../lib/wm/intents.svelte'
   import type { AppProps } from '../types'
+  import AddRuleDialog from './AddRuleDialog.svelte'
   import { backend } from './backend'
   import BarList from './BarList.svelte'
   import HourBars from './HourBars.svelte'
@@ -399,6 +401,56 @@
     ruleBusy = false
     if (ok) {
       flash = s.rule.done(d.line)
+      await refresh()
+    }
+  }
+
+  // Adding one ufw rule (#325): a form gathers the fields, the backend
+  // builds and checks the command, the confirm dialog shows it.
+  let addOpen = $state(false)
+  let ruleAdd = $state.raw<{ spec: RuleSpec; plan: SecurityPlan } | null>(null)
+
+  async function planAddRule(spec: RuleSpec) {
+    const plan = await backend.planAddRule(spec, report?.root ?? false)
+    addOpen = false
+    actionError = null
+    flash = ''
+    ruleAdd = { spec, plan }
+  }
+
+  function addToTerminal() {
+    if (ruleAdd) sudo(ruleAdd.plan.terminal)
+    ruleAdd = null
+  }
+
+  async function addRule() {
+    const a = ruleAdd
+    if (!a) return
+    if (!canRun) return addToTerminal()
+    ruleBusy = true
+    let ok = false
+    try {
+      ok = await withSudo(win.serverID, a.plan.terminal, () =>
+        backend.addRule(win.serverID, a.spec, a.plan.command),
+      )
+    } catch (e) {
+      const u = toUserError(e)
+      actionError = {
+        message:
+          u.code === 'SEC_WOULD_LOCK_OUT'
+            ? s.rule.addLockOut
+            : u.code === 'CMD_NEEDS_ROOT'
+              ? s.needsPassword
+              : u.code === 'CMD_FAILED'
+                ? `${u.message} ${u.detail}`
+                : u.message,
+        terminal: u.code === 'SEC_WOULD_LOCK_OUT' ? '' : a.plan.terminal,
+      }
+    }
+    ruleAdd = null
+    ruleBusy = false
+    if (ok) {
+      flash = s.rule.added
       await refresh()
     }
   }
@@ -908,11 +960,14 @@
     <h3>{s.ufwRules}</h3>
     <pre class="raw selectable">{r.ufw.lines.join('\n')}</pre>
   {/if}
-  {#if r.ufw.installed && !r.ufw.needsRoot && r.ufw.added?.length}
-    <h3>{s.rule.title}</h3>
-    <p class="hint">{s.rule.hint}</p>
+  {#if r.ufw.installed && !r.ufw.needsRoot}
+    <div class="rules-head">
+      <h3>{s.rule.title}</h3>
+      <button class="btn" onclick={() => (addOpen = true)}>{s.rule.add}</button>
+    </div>
+    <p class="hint">{r.ufw.added?.length ? s.rule.hint : s.rule.none}</p>
     <div class="rules">
-      {#each r.ufw.added as line (line)}
+      {#each r.ufw.added ?? [] as line (line)}
         <div class="rule">
           <span class="mono selectable">{line}</span>
           <button class="btn" onclick={() => void askDeleteRule(line)}>{s.rule.delete}</button>
@@ -992,6 +1047,22 @@
   busy={pwBusy}
   onclose={() => !pwBusy && (pw = null)}
   onconfirm={() => void passwordRun()}
+/>
+
+<AddRuleDialog open={addOpen} onclose={() => (addOpen = false)} onnext={planAddRule} />
+
+<ConfirmCommand
+  command={ruleAdd ? (report?.root ? ruleAdd.plan.command : ruleAdd.plan.terminal) : null}
+  title={s.rule.confirmAddTitle}
+  body={!ruleAdd ? '' : canRun ? s.rule.addBody[ruleAdd.spec.action] : s.confirm.needsPassword}
+  action={!canRun ? s.confirm.openTerminal : ruleBusy ? s.working : s.rule.addAction}
+  tone={ruleAdd?.spec.action === 'allow' || ruleAdd?.spec.action === 'limit' ? 'primary' : 'danger'}
+  note={report && !report.ufw.active ? s.confirm.ufwInactive : ''}
+  onterminal={canRun ? addToTerminal : undefined}
+  terminalLabel={s.confirm.inTerminal}
+  busy={ruleBusy}
+  onclose={() => !ruleBusy && (ruleAdd = null)}
+  onconfirm={() => void addRule()}
 />
 
 <ConfirmCommand
@@ -1487,6 +1558,13 @@
   .jail-ip {
     margin-top: 2px;
     padding-left: 12px;
+  }
+
+  .rules-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
   }
 
   .rules {

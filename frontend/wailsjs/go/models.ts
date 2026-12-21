@@ -5340,6 +5340,24 @@ export namespace security {
 		    return a;
 		}
 	}
+	export class RuleSpec {
+	    action: string;
+	    port: string;
+	    proto: string;
+	    from: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new RuleSpec(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.action = source["action"];
+	        this.port = source["port"];
+	        this.proto = source["proto"];
+	        this.from = source["from"];
+	    }
+	}
 	
 
 }
