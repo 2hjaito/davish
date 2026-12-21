@@ -378,6 +378,22 @@ const vi = {
     working: 'Đang chạy…',
     needsPassword: 'sudo đòi mật khẩu trên server này. Chạy lệnh trong Terminal để nhập mật khẩu.',
     ufwRules: 'Rule của ufw',
+    rule: {
+      title: 'Rule theo lệnh đã thêm',
+      hint: 'Mỗi rule hiện bằng đúng lệnh đã thêm nó. Xóa là theo nội dung đó, không theo số thứ tự, vì số thứ tự có thể đổi giữa chừng.',
+      delete: 'Xóa…',
+      confirmTitle: 'Xóa rule ufw này?',
+      bodyAllow: (rule: string) =>
+        `ufw sẽ xóa rule “${rule}” và bản IPv6 của nó. Các kết nối rule này cho vào khi đó sẽ đi qua các rule khác và chính sách mặc định, có thể bị từ chối. Davish sẽ chạy:`,
+      bodyDeny: (rule: string) =>
+        `ufw sẽ xóa rule “${rule}” và bản IPv6 của nó. Các kết nối rule này từ chối khi đó sẽ đi qua các rule khác và chính sách mặc định, có thể được cho vào. Davish sẽ chạy:`,
+      inactive: 'ufw đang tắt: rule bị xóa, còn lại không có gì thay đổi cho tới khi bật ufw.',
+      action: 'Xóa rule',
+      done: (rule: string) => `Đã xóa “${rule}”.`,
+      lockOut:
+        'Davish không xóa rule này: có thể chính nó đang cho SSH vào, và không rule nào khác chắc chắn làm việc đó. Hãy thêm một rule khác cho cổng SSH trước, hoặc xóa trong Terminal nếu bạn chắc chắn.',
+      gone: 'Rule không còn trong danh sách: các rule đã thay đổi từ lúc đọc. Hãy làm mới rồi thử lại.',
+    },
   },
   disk: {
     sections: 'Ổ đĩa',

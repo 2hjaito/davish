@@ -388,6 +388,23 @@ const fr = {
     needsPassword:
       'sudo demande un mot de passe sur ce serveur. Exécutez la commande dans Terminal pour l’entrer.',
     ufwRules: 'Règles ufw',
+    rule: {
+      title: 'Règles telles qu’ajoutées',
+      hint: 'Chaque règle apparaît comme la commande qui l’a ajoutée. La suppression se fait par ce texte, jamais par le numéro de règle, qui peut changer entre-temps.',
+      delete: 'Supprimer…',
+      confirmTitle: 'Supprimer cette règle ufw ?',
+      bodyAllow: (rule: string) =>
+        `ufw supprimera la règle « ${rule} » et sa copie IPv6. Les connexions qu’elle laissait entrer passeront alors par les autres règles et la politique par défaut, qui peuvent les refuser. Davish exécutera :`,
+      bodyDeny: (rule: string) =>
+        `ufw supprimera la règle « ${rule} » et sa copie IPv6. Les connexions qu’elle refusait passeront alors par les autres règles et la politique par défaut, qui peuvent les laisser entrer. Davish exécutera :`,
+      inactive:
+        'ufw est désactivé : la règle est supprimée et rien d’autre ne change tant que ufw n’est pas activé.',
+      action: 'Supprimer la règle',
+      done: (rule: string) => `« ${rule} » supprimée.`,
+      lockOut:
+        'Davish ne supprimera pas cette règle : c’est peut-être elle qui laisse entrer SSH, et aucune autre ne le fait à coup sûr. Ajoutez d’abord une autre règle pour le port SSH, ou supprimez-la dans le Terminal si vous êtes sûr.',
+      gone: 'La règle n’est plus listée : les règles ont changé depuis leur lecture. Actualisez et réessayez.',
+    },
   },
   disk: {
     sections: 'Disques',

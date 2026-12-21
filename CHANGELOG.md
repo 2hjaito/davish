@@ -4,6 +4,9 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ## [Unreleased]
 
+### Thêm
+- **Xóa rule ufw trong Security** (#325): Security → Firewall liệt kê các rule ufw đúng như lệnh đã thêm chúng (`ufw show added`), mỗi rule có nút **Xóa…**. Hộp xác nhận nói rule đó đang làm gì và việc xóa thay đổi gì, hiện đúng lệnh sẽ chạy. Rule được chọn theo nội dung chứ không theo số thứ tự (số thứ tự có thể đổi giữa lúc xem và lúc xóa). Lệnh kiểm tra rule còn trong danh sách trước khi xóa và đã mất sau khi xóa. Davish từ chối xóa rule có thể là thứ đang cho SSH vào khi không rule nào khác chắc chắn làm việc đó. Rule `route` chưa xóa được từ đây.
+
 ## [1.17.2] - 2026-12-21
 
 ### Thêm

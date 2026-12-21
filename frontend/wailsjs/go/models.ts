@@ -5095,6 +5095,7 @@ export namespace security {
 	    needsRoot: boolean;
 	    active: boolean;
 	    lines: string[];
+	    added?: string[];
 	    banned?: string[];
 	    jails?: Jail[];
 	
@@ -5108,6 +5109,7 @@ export namespace security {
 	        this.needsRoot = source["needsRoot"];
 	        this.active = source["active"];
 	        this.lines = source["lines"];
+	        this.added = source["added"];
 	        this.banned = source["banned"];
 	        this.jails = this.convertValues(source["jails"], Jail);
 	    }

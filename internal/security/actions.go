@@ -202,19 +202,26 @@ func (s *Service) Apply(ctx context.Context, serverID, action, ip, command strin
 // runPlanned runs command, one of a plan's two forms, as root: through
 // sudo.Keeper when it is the sudo form and Davish has one.
 func (s *Service) runPlanned(ctx context.Context, serverID string, asRoot, withSudo Plan, command string) error {
-	var res audit.Result
-	var err error
+	res, err := s.runPlannedResult(ctx, serverID, asRoot, withSudo, command)
+	if err != nil {
+		return err
+	}
+	return actionError(res)
+}
+
+// runPlannedResult runs command and gives what it printed and its exit.
+func (s *Service) runPlannedResult(ctx context.Context, serverID string, asRoot, withSudo Plan, command string) (audit.Result, error) {
 	if command == withSudo.Command && s.root != nil {
 		// Through sudo.Keeper: without a password when sudo allows, else
 		// with the session's (SUDO_PASSWORD_REQUIRED asks for it). The
 		// line is the same, only how it reaches root differs.
-		res, err = s.root.Run(ctx, serverID, app, asRoot.Command, nil)
-	} else {
-		res, err = s.run.RunLine(ctx, serverID, app, command)
+		return s.root.Run(ctx, serverID, app, asRoot.Command, nil)
 	}
-	if err != nil {
-		return err
-	}
+	return s.run.RunLine(ctx, serverID, app, command)
+}
+
+// actionError turns a finished action into nil or the error to show.
+func actionError(res audit.Result) error {
 	if res.Exit == 0 {
 		return nil
 	}

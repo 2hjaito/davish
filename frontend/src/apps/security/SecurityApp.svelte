@@ -349,6 +349,66 @@
     return ''
   })
 
+  // Deleting one ufw rule (#325), named by the line `ufw show added` prints,
+  // never by its number. The dialog says what the rule did, so what its
+  // delete changes; Davish refuses the rule that may be what lets SSH in.
+  let ruleDel = $state.raw<{ line: string; plan: SecurityPlan } | null>(null)
+  let ruleBusy = $state(false)
+
+  async function askDeleteRule(line: string) {
+    actionError = null
+    flash = ''
+    try {
+      ruleDel = { line, plan: await backend.planDeleteRule(line, report?.root ?? false) }
+    } catch (e) {
+      actionError = { message: toUserError(e).message, terminal: '' }
+    }
+  }
+
+  function ruleToTerminal() {
+    if (ruleDel) sudo(ruleDel.plan.terminal)
+    ruleDel = null
+  }
+
+  async function deleteRule() {
+    const d = ruleDel
+    if (!d) return
+    if (!canRun) return ruleToTerminal()
+    ruleBusy = true
+    let ok = false
+    try {
+      const del = () => backend.deleteRule(win.serverID, d.line, d.plan.command)
+      ok = await withSudo(win.serverID, d.plan.terminal, del)
+    } catch (e) {
+      const u = toUserError(e)
+      actionError = {
+        message:
+          u.code === 'SEC_WOULD_LOCK_OUT'
+            ? s.rule.lockOut
+            : u.code === 'FS_STALE'
+              ? s.rule.gone
+              : u.code === 'CMD_NEEDS_ROOT'
+                ? s.needsPassword
+                : u.code === 'CMD_FAILED'
+                  ? `${u.message} ${u.detail}`
+                  : u.message,
+        terminal: u.code === 'SEC_WOULD_LOCK_OUT' || u.code === 'FS_STALE' ? '' : d.plan.terminal,
+      }
+    }
+    ruleDel = null
+    ruleBusy = false
+    if (ok) {
+      flash = s.rule.done(d.line)
+      await refresh()
+    }
+  }
+
+  /** What deleting the rule changes, from what the rule did. */
+  function ruleBody(line: string): string {
+    const lets = /^ufw (allow|limit)\b/.test(line)
+    return lets ? s.rule.bodyAllow(line) : s.rule.bodyDeny(line)
+  }
+
   // Password logins, turned off or back on from here (ADR 0029): the
   // dialog shows the whole script, and Davish then checks that the key
   // still logs in, and undoes the change if it does not.
@@ -848,6 +908,18 @@
     <h3>{s.ufwRules}</h3>
     <pre class="raw selectable">{r.ufw.lines.join('\n')}</pre>
   {/if}
+  {#if r.ufw.installed && !r.ufw.needsRoot && r.ufw.added?.length}
+    <h3>{s.rule.title}</h3>
+    <p class="hint">{s.rule.hint}</p>
+    <div class="rules">
+      {#each r.ufw.added as line (line)}
+        <div class="rule">
+          <span class="mono selectable">{line}</span>
+          <button class="btn" onclick={() => void askDeleteRule(line)}>{s.rule.delete}</button>
+        </div>
+      {/each}
+    </div>
+  {/if}
   <p class="hint">{s.firewallHint}</p>
 {/snippet}
 
@@ -920,6 +992,20 @@
   busy={pwBusy}
   onclose={() => !pwBusy && (pw = null)}
   onconfirm={() => void passwordRun()}
+/>
+
+<ConfirmCommand
+  command={ruleDel ? (report?.root ? ruleDel.plan.command : ruleDel.plan.terminal) : null}
+  title={s.rule.confirmTitle}
+  body={!ruleDel ? '' : canRun ? ruleBody(ruleDel.line) : s.confirm.needsPassword}
+  action={!canRun ? s.confirm.openTerminal : ruleBusy ? s.working : s.rule.action}
+  tone="danger"
+  note={report && !report.ufw.active ? s.rule.inactive : ''}
+  onterminal={canRun ? ruleToTerminal : undefined}
+  terminalLabel={s.confirm.inTerminal}
+  busy={ruleBusy}
+  onclose={() => !ruleBusy && (ruleDel = null)}
+  onconfirm={() => void deleteRule()}
 />
 
 <ConfirmCommand
@@ -1401,5 +1487,30 @@
   .jail-ip {
     margin-top: 2px;
     padding-left: 12px;
+  }
+
+  .rules {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .rule {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 6px;
+    border-radius: var(--control-radius);
+    font-size: var(--text-sm);
+  }
+
+  .rule:hover {
+    background: var(--fill-soft);
+  }
+
+  .rule .mono {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 </style>

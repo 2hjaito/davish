@@ -40,6 +40,8 @@ export interface Firewall {
   active: boolean
   lines: string[]
   banned?: string[]
+  /** ufw's rules as `ufw show added` prints them, one command each (#325). */
+  added?: string[]
   /** fail2ban's jails, sshd among them, each with what it bans now (#325). */
   jails?: { name: string; banned: string[] }[]
 }
@@ -111,6 +113,17 @@ export const securityUnban = (
   ip: string,
   command: string,
 ): Promise<void> => App.SecurityUnban(serverID, jail, ip, command)
+
+/** The command that deletes one ufw rule, as `ufw show added` lists it (#325). */
+export const securityPlanDeleteRule = (line: string, root: boolean): Promise<SecurityPlan> =>
+  App.SecurityPlanDeleteRule(line, root)
+
+/** Runs the command securityPlanDeleteRule gave, once confirmed. */
+export const securityDeleteRule = (
+  serverID: string,
+  line: string,
+  command: string,
+): Promise<void> => App.SecurityDeleteRule(serverID, line, command)
 
 export const securityApply = (
   serverID: string,

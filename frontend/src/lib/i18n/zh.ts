@@ -359,6 +359,22 @@ const zh = {
     working: '正在运行…',
     needsPassword: '这台服务器的 sudo 需要密码。请在终端中运行命令并输入密码。',
     ufwRules: 'ufw 规则',
+    rule: {
+      title: '按添加命令列出的规则',
+      hint: '每条规则显示为添加它的命令。删除按这段文字进行，而不是按规则编号，因为编号可能在此期间改变。',
+      delete: '删除…',
+      confirmTitle: '删除这条 ufw 规则？',
+      bodyAllow: (rule: string) =>
+        `ufw 将删除规则“${rule}”及其 IPv6 副本。此后它放行的连接将交由其他规则和默认策略处理，可能被拒绝。Davish 将运行：`,
+      bodyDeny: (rule: string) =>
+        `ufw 将删除规则“${rule}”及其 IPv6 副本。此后它拒绝的连接将交由其他规则和默认策略处理，可能被放行。Davish 将运行：`,
+      inactive: 'ufw 已关闭：规则会被删除，在开启 ufw 之前其他一切不变。',
+      action: '删除规则',
+      done: (rule: string) => `已删除“${rule}”。`,
+      lockOut:
+        'Davish 不会删除这条规则：它可能正是放行 SSH 的规则，而没有其他规则能确定放行。请先为 SSH 端口添加另一条规则，或在确定的情况下在终端中删除。',
+      gone: '该规则已不在列表中：读取之后规则已有变化。请刷新后重试。',
+    },
   },
   disk: {
     sections: '磁盘',
