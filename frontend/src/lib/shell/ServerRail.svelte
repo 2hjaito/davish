@@ -95,10 +95,10 @@
   }
 
   /*
-   * Every server has a dot, so wherever the pointer is, it is clear what to
-   * aim at: filled for a connection, a ring for a server never connected, a
-   * ring around the one whose desktop is on screen, and a warm halo when that
-   * server has something unread.
+   * Every server has a filled dot, so wherever the pointer is, it is clear
+   * what to aim at: grey with no connection, green when connected, red after
+   * a failure, amber while connecting. A ring marks the server whose desktop
+   * is on screen, and a warm halo marks one with something unread.
    */
   .dot {
     box-sizing: border-box;
@@ -106,8 +106,8 @@
     width: 9px;
     height: 9px;
     border-radius: 50%;
-    background: transparent;
-    box-shadow: inset 0 0 0 1.5px var(--fg-faint);
+    /* The grey a server with no connection has everywhere else in the app. */
+    background: var(--offline);
     transition:
       box-shadow var(--dur) var(--ease-out),
       background var(--dur) var(--ease-out);
@@ -136,7 +136,7 @@
       0 0 0 3.5px var(--fg-muted);
   }
 
-  /* An unread warning or error: a warm halo, kept even when the dot is full. */
+  /* An unread warning or error: a warm halo, kept outside the ring as well. */
   .dot.alert {
     box-shadow:
       0 0 0 2px var(--rail-gap, var(--panel, #1c1c1e)),
