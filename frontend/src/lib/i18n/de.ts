@@ -386,6 +386,83 @@ const de = {
     needsPassword:
       'sudo fragt auf diesem Server nach einem Passwort. Führe den Befehl im Terminal aus, um es einzugeben.',
     ufwRules: 'ufw-Regeln',
+    toggle: {
+      turnOn: 'Einschalten…',
+      turnOff: 'Ausschalten…',
+      onTitle: 'ufw einschalten?',
+      onBody:
+        'ufw wendet dann die unten aufgeführten Regeln an und bleibt nach einem Neustart an: Eingehende Verbindungen, die keine Regel erlaubt, werden abgewiesen. ufw fragt im Terminal womöglich, ob es weitergehen soll, da SSH-Verbindungen unterbrochen werden können. Davish öffnet das Terminal mit:',
+      onBodyAllow:
+        'ufw wendet dann die unten aufgeführten Regeln an und bleibt nach einem Neustart an. Standardmäßig lässt es eingehende Verbindungen herein, also ändern nur Verwerfen-, Abweisen- und Begrenzen-Regeln etwas. ufw fragt im Terminal womöglich, ob es weitergehen soll. Davish öffnet das Terminal mit:',
+      blocked: (port: number) =>
+        `Keine Regel lässt SSH auf Port ${port} sicher herein, und ufw weist eingehende Verbindungen standardmäßig ab. Jetzt einzuschalten kann diese Verbindung trennen und dich aus dem Server aussperren. Füge zuerst eine Regel hinzu, die den SSH-Port erlaubt.`,
+      blockedUnknown:
+        'Davish konnte nicht feststellen, welchen Port diese SSH-Anmeldung nutzt, und kann daher nicht prüfen, ob eine Regel sie hereinlässt. ufw jetzt einzuschalten kann dich aussperren. Füge zuerst eine Regel für den SSH-Port hinzu, oder schalte ufw im Terminal ein, wenn du sicher bist.',
+      addSSH: 'SSH-Regel hinzufügen…',
+      offTitle: 'ufw ausschalten?',
+      offBody:
+        'ufw wendet dann keine Regel mehr an und bleibt nach einem Neustart aus: Jeder Port, auf dem der Server lauscht, ist dann erreichbar, außer eine andere Firewall steht davor. Die Regeln bleiben erhalten, bis du es wieder einschaltest. Davish führt aus:',
+      offAction: 'Ausschalten',
+      offDone: 'ufw ist aus.',
+    },
+    rule: {
+      title: 'Regeln wie hinzugefügt',
+      hint: 'Jede Regel als der Befehl, der sie hinzugefügt hat. Gelöscht wird über diesen Text, nie über die Regelnummer, die sich zwischendurch ändern kann.',
+      delete: 'Löschen…',
+      confirmTitle: 'Diese ufw-Regel löschen?',
+      bodyAllow: (rule: string) =>
+        `ufw löscht die Regel „${rule}“ und ihre IPv6-Kopie. Verbindungen, die sie hereinließ, treffen dann auf die übrigen Regeln und die Standardrichtlinie, die sie ablehnen können. Davish führt aus:`,
+      bodyDeny: (rule: string) =>
+        `ufw löscht die Regel „${rule}“ und ihre IPv6-Kopie. Verbindungen, die sie ablehnte, treffen dann auf die übrigen Regeln und die Standardrichtlinie, die sie hereinlassen können. Davish führt aus:`,
+      inactive:
+        'ufw ist aus: Die Regel wird gelöscht, sonst ändert sich nichts, bis ufw eingeschaltet wird.',
+      action: 'Regel löschen',
+      done: (rule: string) => `„${rule}“ gelöscht.`,
+      lockOut:
+        'Davish löscht diese Regel nicht: Sie lässt womöglich SSH herein, und keine andere Regel tut das sicher. Füge zuerst eine weitere Regel für den SSH-Port hinzu, oder lösche sie im Terminal, wenn du sicher bist.',
+      gone: 'Die Regel ist nicht mehr aufgeführt: Die Regeln haben sich seit dem Lesen geändert. Aktualisiere und versuche es erneut.',
+      add: 'Regel hinzufügen…',
+      none: 'Noch keine Regeln.',
+      addTitle: 'ufw-Regel hinzufügen',
+      fieldAction: 'Aktion',
+      actions: {
+        allow: 'Erlauben',
+        deny: 'Verwerfen',
+        reject: 'Abweisen',
+        limit: 'Begrenzen',
+      },
+      actionHints: {
+        allow: 'Lässt passende Verbindungen herein.',
+        deny: 'Verwirft passende Verbindungen ohne Antwort.',
+        reject: 'Weist passende Verbindungen mit einer Antwort ab.',
+        limit:
+          'Lässt Verbindungen herein, weist aber eine Adresse ab, die 6 oder mehr in 30 Sekunden öffnet.',
+      },
+      fieldPort: 'Port',
+      fieldProto: 'Protokoll',
+      protoBoth: 'Beide',
+      portHint:
+        'Ein Port, ein Bereich wie 6000:6010 oder eine Liste wie 80,443. Ein Bereich oder eine Liste braucht TCP oder UDP.',
+      fieldFrom: 'Von',
+      fromAny: 'Überall',
+      fromHint:
+        'Leer lassen für überall, oder eine Adresse bzw. einen Bereich wie 203.0.113.7 oder 10.0.0.0/8 angeben.',
+      next: 'Weiter',
+      confirmAddTitle: 'Diese ufw-Regel hinzufügen?',
+      addBody: {
+        allow:
+          'ufw fügt diese Regel nach den bestehenden an: Passende Verbindungen werden hereingelassen, außer eine frühere Regel weist sie ab. Davish führt aus:',
+        deny: 'ufw fügt diese Regel nach den bestehenden an: Passende Verbindungen werden verworfen, außer eine frühere Regel lässt sie herein. Davish führt aus:',
+        reject:
+          'ufw fügt diese Regel nach den bestehenden an: Passende Verbindungen werden mit einer Antwort abgewiesen, außer eine frühere Regel lässt sie herein. Davish führt aus:',
+        limit:
+          'ufw fügt diese Regel nach den bestehenden an: Passende Verbindungen werden hereingelassen, aber eine Adresse, die 6 oder mehr in 30 Sekunden öffnet, wird eine Weile abgewiesen, außer eine frühere Regel entscheidet zuerst. Davish führt aus:',
+      },
+      addAction: 'Regel hinzufügen',
+      added: 'Regel hinzugefügt.',
+      addLockOut:
+        'Davish fügt diese Regel nicht hinzu: Sie könnte die SSH-Anmeldung abweisen, die Davish nutzt. Grenze sie auf andere Ports oder Adressen ein, oder füge sie im Terminal hinzu, wenn du sicher bist.',
+    },
   },
   disk: {
     sections: 'Datenträger',

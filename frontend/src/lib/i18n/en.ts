@@ -370,6 +370,82 @@ const en = {
     needsPassword:
       'sudo asks for a password on this server. Run the command in Terminal to enter it.',
     ufwRules: 'ufw rules',
+    toggle: {
+      turnOn: 'Turn on…',
+      turnOff: 'Turn off…',
+      onTitle: 'Turn on ufw?',
+      onBody:
+        'ufw will start applying the rules listed below, and stay on after a reboot: incoming connections that no rule allows are refused. ufw may ask in Terminal whether to go on, since it can disrupt SSH connections. Davish opens Terminal with:',
+      onBodyAllow:
+        'ufw will start applying the rules listed below, and stay on after a reboot. Its default lets incoming connections in, so only the deny, reject and limit rules change anything. ufw may ask in Terminal whether to go on. Davish opens Terminal with:',
+      blocked: (port: number) =>
+        `No rule surely lets SSH in on port ${port}, and ufw refuses incoming connections by default. Turning it on now may cut this connection and lock you out of the server. Add a rule that allows the SSH port first.`,
+      blockedUnknown:
+        'Davish could not tell which port this SSH login uses, so it cannot check that a rule lets it in. Turning ufw on now may lock you out. Add a rule for the SSH port first, or turn ufw on in Terminal if you are sure.',
+      addSSH: 'Add SSH rule…',
+      offTitle: 'Turn off ufw?',
+      offBody:
+        'ufw will stop applying every rule, and stay off after a reboot: every port the server listens on can then be reached, unless another firewall stands in front of it. The rules are kept for when you turn it back on. Davish will run:',
+      offAction: 'Turn off',
+      offDone: 'ufw is off.',
+    },
+    rule: {
+      title: 'Rules as added',
+      hint: 'Each rule as the command that added it. A delete goes by that text, never by the rule number, which can change in between.',
+      delete: 'Delete…',
+      confirmTitle: 'Delete this ufw rule?',
+      bodyAllow: (rule: string) =>
+        `ufw will delete the rule “${rule}” and its IPv6 copy. Connections it let in then meet the other rules and the default policy, which may refuse them. Davish will run:`,
+      bodyDeny: (rule: string) =>
+        `ufw will delete the rule “${rule}” and its IPv6 copy. Connections it refused then meet the other rules and the default policy, which may let them in. Davish will run:`,
+      inactive: 'ufw is off: the rule is deleted, and nothing else changes until ufw is turned on.',
+      action: 'Delete rule',
+      done: (rule: string) => `Deleted “${rule}”.`,
+      lockOut:
+        'Davish will not delete this rule: it may be what lets SSH in, and no other rule surely does. Add another rule for the SSH port first, or delete it in Terminal if you are sure.',
+      gone: 'The rule is no longer listed: the rules changed since they were read. Refresh and try again.',
+      add: 'Add rule…',
+      none: 'No rules yet.',
+      addTitle: 'Add a ufw rule',
+      fieldAction: 'Action',
+      actions: {
+        allow: 'Allow',
+        deny: 'Deny',
+        reject: 'Reject',
+        limit: 'Limit',
+      },
+      actionHints: {
+        allow: 'Lets matching connections in.',
+        deny: 'Drops matching connections without a reply.',
+        reject: 'Refuses matching connections with a reply.',
+        limit:
+          'Lets connections in, but refuses an address that opens 6 or more within 30 seconds.',
+      },
+      fieldPort: 'Port',
+      fieldProto: 'Protocol',
+      protoBoth: 'Both',
+      portHint:
+        'One port, a range such as 6000:6010, or a list such as 80,443. A range or a list needs TCP or UDP.',
+      fieldFrom: 'From',
+      fromAny: 'Anywhere',
+      fromHint:
+        'Leave empty for anywhere, or give an address or range such as 203.0.113.7 or 10.0.0.0/8.',
+      next: 'Next',
+      confirmAddTitle: 'Add this ufw rule?',
+      addBody: {
+        allow:
+          'ufw will add this rule after the existing ones: connections it matches are let in, unless an earlier rule refuses them. Davish will run:',
+        deny: 'ufw will add this rule after the existing ones: connections it matches are dropped, unless an earlier rule lets them in. Davish will run:',
+        reject:
+          'ufw will add this rule after the existing ones: connections it matches are refused with a reply, unless an earlier rule lets them in. Davish will run:',
+        limit:
+          'ufw will add this rule after the existing ones: connections it matches are let in, but an address that opens 6 or more within 30 seconds is refused for a while, unless an earlier rule decides first. Davish will run:',
+      },
+      addAction: 'Add rule',
+      added: 'Rule added.',
+      addLockOut:
+        'Davish will not add this rule: it may refuse the SSH login Davish uses. Narrow it to other ports or addresses, or add it in Terminal if you are sure.',
+    },
   },
   disk: {
     sections: 'Disks',

@@ -102,6 +102,8 @@ Bên dưới các thẻ GPU, bảng **Tiến trình** liệt kê các tiến tr�
 
 Trên server Windows (OpenSSH, Windows PowerShell 5.1, không cài thêm gì) Monitor đọc cùng các số liệu qua PowerShell và CIM: CPU, bộ nhớ, ổ đĩa, mạng, I/O đĩa và tiến trình. Windows không có load average, I/O wait hay steal nên các mục đó được ẩn. Các app cần Linux (Services, Docker, Logs, Cron, Nginx…) chưa dùng được trên server Windows; Launchpad hiện chúng mờ.
 
+Trên server FreeBSD (9.x tới 14.x, chỉ dùng công cụ có sẵn, không cài thêm gì) Monitor đọc CPU, bộ nhớ, swap, dung lượng ổ đĩa, mạng, thời gian chạy và tiến trình qua `sysctl`, `swapinfo`, `netstat`, `df` và `ps`. FreeBSD không đếm I/O wait hay steal nên hai mục đó luôn là 0; tốc độ đọc ghi đĩa và GPU chưa được đọc, và trang Tổng quan không có phần ổ đĩa vật lý và interface mạng. Terminal, Files, Editor, Cron, Khóa SSH, Git, Database và Logs cũng mở được. Các app dựa vào systemd, apt, Docker hay công cụ GNU (Services, Gói, Docker, Cổng, Ổ đĩa, An ninh, Nginx, Ollama) tạm thời vẫn bị mờ.
+
 ## Tất cả server
 
 Mọi server trong một cửa sổ, mở từ menu server, Launchpad hoặc Spotlight: đã kết nối chưa, CPU, RAM, ổ `/`, load, thời gian chạy và mạng, kèm số cảnh báo (service lỗi, container khởi động lại liên tục, ổ đầy…) và cảnh báo mới nhất. Kết nối hoặc chuyển sang server ngay trên thẻ của nó. Số liệu chỉ được thu khi cửa sổ đang mở, qua cùng phiên mà Monitor dùng. **Kết nối tất cả** nối các server đang hiện mà chưa kết nối, bốn cái một lúc, có nút Dừng, và không tự chạy khi mở app. Host key mới, lệnh proxy cần xác nhận hay mật khẩu chưa lưu không bật hộp thoại dồn dập; các server đó được liệt kê khi chạy xong, mỗi cái có nút riêng.
@@ -256,6 +258,17 @@ Xóa thư mục hoặc file, hoặc làm rỗng file như log để chương tr�
 Ai đăng nhập qua SSH và ai đang dò. Phía trên là số liệu 7 ngày (lần sai, user không tồn tại, số địa chỉ, đã ban, đăng nhập thành công), biểu đồ lần sai theo giờ, địa chỉ và user bị thử nhiều nhất, đánh dấu địa chỉ fail2ban đã ban hoặc ufw đã chặn. Bên dưới là ai đang đăng nhập lúc này, mọi địa chỉ kèm tên user đã thử, đăng nhập gần đây, ufw và fail2ban. Đăng nhập sai và Đã chặn là bảng bôi đen, copy được: mỗi địa chỉ kèm số lần, user đã thử, lần thử cuối, đã chặn hay chưa, nút Chặn hoặc Bỏ chặn ngay trên dòng; tick nhiều dòng để chặn một lần. Mọi lần chặn, bỏ chặn, ban, bỏ ban đều hiện đúng lệnh trước, xác nhận là chạy qua `sudo`, hỏi mật khẩu sudo một lần mỗi phiên; những gì cần root để đọc (`lastb`, ufw, fail2ban) cũng được đọc bằng root. **Cho phép đăng nhập bằng mật khẩu** là một công tắc: tắt thì trước hết thử key đăng nhập được qua một kết nối mới, sao lưu cấu hình sshd, thêm một file đứng trước các file khác, kiểm tra bằng `sshd -t` và `sshd -T`, reload sshd rồi thử lại key, và hoàn tác nếu key không còn đăng nhập được. Không cho tắt khi một khối `Match` hoặc `AuthenticationMethods` sẽ khiến người ta bị khóa hoặc thay đổi không có tác dụng, hoặc khi chính Davish đang đăng nhập bằng mật khẩu. Hộp thoại hiện cả script trước; cùng công tắc đó bật lại.
 
 <img src="assets/screenshots/security.jpg" alt="Lần đăng nhập sai theo giờ, địa chỉ và user bị thử nhiều nhất" width="100%">
+
+**Tường lửa** quản lý ufw. Các rule hiện bằng đúng lệnh đã thêm chúng, kể cả khi ufw đang tắt.
+
+- **Thêm rule…** nhận hành động (Cho phép, Chặn, Từ chối, Giới hạn), một cổng, dải hoặc danh sách cổng, giao thức và địa chỉ nguồn, rồi dựng lệnh `ufw` từ đó. Rule mới nằm sau các rule hiện có, và rule khớp đầu tiên quyết định.
+- **Xóa…** gọi rule theo nội dung, không theo số thứ tự, vì số thứ tự có thể đổi giữa chừng. Hộp xác nhận nói rõ xóa rule thì điều gì thay đổi. Chưa xóa được rule `route` từ đây.
+- **Bật…** trước hết kiểm tra có rule chắc chắn cho vào cổng SSH Davish đang dùng. Nếu không có, Davish dừng lại và đề nghị thêm rule đó, trừ khi mặc định ufw cho kết nối vào. Sau đó `sudo ufw enable` chạy trong Terminal, nơi ufw có thể tự hỏi lại.
+- **Tắt…** hiện lệnh và tác động: mọi cổng server đang nghe đều có thể được truy cập, trừ khi có tường lửa khác đứng trước. Các rule được giữ lại.
+
+Davish từ chối thêm rule chặn hoặc từ chối có thể cắt chính kết nối SSH của nó, và từ chối xóa rule có thể đang cho SSH vào khi không rule nào khác chắc chắn làm việc đó. Khi ấy bạn tự quyết định trong Terminal.
+
+<img src="assets/screenshots/firewall.jpg" alt="Các rule ufw, mỗi rule có nút Xóa, cùng nút thêm rule và tắt ufw" width="100%">
 
 ## Khóa SSH
 

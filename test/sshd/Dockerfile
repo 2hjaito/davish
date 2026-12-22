@@ -159,6 +159,12 @@ RUN useradd -m -s /bin/bash -G sudo,systemd-journal sudoer \
  && chmod 700 /home/sudoer/.ssh \
  && chmod 600 /home/sudoer/.ssh/authorized_keys
 
+# ufw for Security's rule delete (#325). It stays off: rules are added and
+# deleted while inactive, so no test can cut the SSH port.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ufw \
+ && rm -rf /var/lib/apt/lists/*
+
 EXPOSE 22
 STOPSIGNAL SIGRTMIN+3
 CMD ["/sbin/init"]

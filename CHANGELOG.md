@@ -4,7 +4,20 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ## [Unreleased]
 
+### Thêm
+- **Bật và tắt ufw trong Security** (#325): ô ufw ở Security → Firewall có nút **Bật…** hoặc **Tắt…**. Trước khi bật, Davish kiểm tra có rule nào chắc chắn cho cổng SSH đang dùng vào không; không có thì từ chối và đề nghị thêm rule cho cổng đó. Bật đi qua Terminal (`sudo ufw enable`) để ufw tự hỏi xác nhận. Tắt hiện đúng lệnh và tác động (mọi cổng server đang nghe đều vào được, rule vẫn được giữ).
+- **Thêm rule ufw trong Security** (#325): **Thêm rule…** ở Security → Firewall mở một form: hành động (Cho phép, Chặn, Từ chối, Giới hạn), cổng, dải hoặc danh sách cổng, giao thức, và địa chỉ nguồn. Davish tự dựng lệnh `ufw` từ các trường đã kiểm tra, hiện đúng lệnh và tác động trước khi chạy (rule mới đứng sau các rule hiện có, rule khớp đầu tiên quyết định). Rule chặn hoặc từ chối có thể chặn chính kết nối SSH Davish đang dùng sẽ bị từ chối.
+- **Xóa rule ufw trong Security** (#325): Security → Firewall liệt kê các rule ufw đúng như lệnh đã thêm chúng (`ufw show added`), mỗi rule có nút **Xóa…**. Hộp xác nhận nói rule đó đang làm gì và việc xóa thay đổi gì, hiện đúng lệnh sẽ chạy. Rule được chọn theo nội dung chứ không theo số thứ tự (số thứ tự có thể đổi giữa lúc xem và lúc xóa). Lệnh kiểm tra rule còn trong danh sách trước khi xóa và đã mất sau khi xóa. Davish từ chối xóa rule có thể là thứ đang cho SSH vào khi không rule nào khác chắc chắn làm việc đó. Rule `route` chưa xóa được từ đây.
+
+## [1.17.2] - 2026-12-21
+
+### Thêm
+- **Server FreeBSD trong Monitor** (#514): Monitor và danh sách tiến trình giờ đọc được server FreeBSD (CPU, bộ nhớ, swap, ổ đĩa, mạng, thời gian chạy, trang Thông tin), từ 9.x tới 14.x, thay vì chờ mãi số liệu đầu tiên. Terminal, Files, Cron, Keys, Git, Database và Logs cũng mở được trên FreeBSD; các app dựa vào systemd, apt, Docker hay công cụ GNU (Services, Packages, Docker, Ports, Disk, Security, Nginx, Ollama) tạm thời vẫn bị xám ở đó.
+
 ### Sửa
+- **Dock đều hai bên như macOS**: dấu chấm báo app đang mở giờ nằm trong khoảng đệm phía mép màn hình, nên Dock không còn dày hơn về phía đó; ở cả bốn cạnh.
+- **Tiêu đề bảng Monitor → Tiến trình và Ollama không còn lộ dòng bên dưới**: khi cuộn, các dòng hiện mờ xuyên qua hàng tiêu đề (và ở khe phía trên nó trong Ollama), như đã sửa cho Docker ở 1.17.0.
+- **Cảnh báo bản vá bảo mật tự hết sau khi đã cài** (#546): khi Packages làm mới và thấy ít bản vá bảo mật hơn, hoặc không còn, thông báo trên menu bar và dấu trên Tất cả server giờ cập nhật hoặc biến mất. Trước đây chúng ở lại cho đến khi tự bỏ hoặc khởi động lại Davish.
 - **Server cũ khai báo AES-GCM lại kết nối được**: OpenSSH 6.2 build với OpenSSL cũ hơn 1.0 (như trên FreeBSD 9.2) liệt kê `aes*-gcm@openssh.com` nhưng không dùng được, và cắt kết nối khi client chọn nó. Khi server ngắt lúc trao đổi khóa, Davish giờ thử lại một lần với thứ tự cipher của OpenSSH (chacha20-poly1305 và AES-CTR trước AES-GCM). Server đang kết nối được vẫn giữ thứ tự của Go.
 
 ## [1.17.1] - 2026-12-19

@@ -385,6 +385,82 @@ const pt = {
     needsPassword:
       'O sudo pede senha neste servidor. Execute o comando no Terminal para digitá-la.',
     ufwRules: 'regras do ufw',
+    toggle: {
+      turnOn: 'Ligar…',
+      turnOff: 'Desligar…',
+      onTitle: 'Ligar o ufw?',
+      onBody:
+        'O ufw vai começar a aplicar as regras listadas abaixo e continua ligado após reiniciar: conexões de entrada que nenhuma regra permite são recusadas. O ufw pode perguntar no Terminal se deve continuar, pois isso pode interromper conexões SSH. O Davish abre o Terminal com:',
+      onBodyAllow:
+        'O ufw vai começar a aplicar as regras listadas abaixo e continua ligado após reiniciar. A política padrão dele deixa as conexões de entrada passarem, então só as regras de descartar, rejeitar e limitar mudam algo. O ufw pode perguntar no Terminal se deve continuar. O Davish abre o Terminal com:',
+      blocked: (port: number) =>
+        `Nenhuma regra deixa o SSH entrar com certeza na porta ${port}, e o ufw recusa conexões de entrada por padrão. Ligá-lo agora pode cortar esta conexão e trancar você fora do servidor. Adicione antes uma regra que permita a porta SSH.`,
+      blockedUnknown:
+        'O Davish não conseguiu saber qual porta este login SSH usa, então não pode verificar se uma regra o deixa entrar. Ligar o ufw agora pode trancar você fora. Adicione antes uma regra para a porta SSH, ou ligue o ufw no Terminal se tiver certeza.',
+      addSSH: 'Adicionar regra SSH…',
+      offTitle: 'Desligar o ufw?',
+      offBody:
+        'O ufw vai parar de aplicar todas as regras e continua desligado após reiniciar: qualquer porta em que o servidor escuta pode então ser alcançada, a menos que outro firewall esteja na frente. As regras são mantidas para quando você ligar de novo. O Davish vai executar:',
+      offAction: 'Desligar',
+      offDone: 'O ufw está desligado.',
+    },
+    rule: {
+      title: 'Regras como foram adicionadas',
+      hint: 'Cada regra aparece como o comando que a adicionou. A exclusão é feita por esse texto, nunca pelo número da regra, que pode mudar no meio-tempo.',
+      delete: 'Excluir…',
+      confirmTitle: 'Excluir esta regra do ufw?',
+      bodyAllow: (rule: string) =>
+        `O ufw vai excluir a regra “${rule}” e sua cópia IPv6. As conexões que ela deixava entrar passam então pelas outras regras e pela política padrão, que podem recusá-las. O Davish vai executar:`,
+      bodyDeny: (rule: string) =>
+        `O ufw vai excluir a regra “${rule}” e sua cópia IPv6. As conexões que ela recusava passam então pelas outras regras e pela política padrão, que podem deixá-las entrar. O Davish vai executar:`,
+      inactive: 'O ufw está desligado: a regra é excluída e nada mais muda até o ufw ser ligado.',
+      action: 'Excluir regra',
+      done: (rule: string) => `“${rule}” excluída.`,
+      lockOut:
+        'O Davish não vai excluir esta regra: ela pode ser a que deixa o SSH entrar, e nenhuma outra deixa com certeza. Adicione antes outra regra para a porta SSH, ou exclua no Terminal se tiver certeza.',
+      gone: 'A regra não está mais na lista: as regras mudaram desde a leitura. Atualize e tente de novo.',
+      add: 'Adicionar regra…',
+      none: 'Ainda não há regras.',
+      addTitle: 'Adicionar uma regra do ufw',
+      fieldAction: 'Ação',
+      actions: {
+        allow: 'Permitir',
+        deny: 'Descartar',
+        reject: 'Rejeitar',
+        limit: 'Limitar',
+      },
+      actionHints: {
+        allow: 'Deixa entrar as conexões correspondentes.',
+        deny: 'Descarta as conexões correspondentes sem resposta.',
+        reject: 'Recusa as conexões correspondentes com uma resposta.',
+        limit:
+          'Deixa entrar as conexões, mas recusa um endereço que abre 6 ou mais em 30 segundos.',
+      },
+      fieldPort: 'Porta',
+      fieldProto: 'Protocolo',
+      protoBoth: 'Ambos',
+      portHint:
+        'Uma porta, um intervalo como 6000:6010 ou uma lista como 80,443. Intervalo ou lista precisa de TCP ou UDP.',
+      fieldFrom: 'De',
+      fromAny: 'Qualquer lugar',
+      fromHint:
+        'Deixe vazio para qualquer lugar, ou informe um endereço ou faixa como 203.0.113.7 ou 10.0.0.0/8.',
+      next: 'Avançar',
+      confirmAddTitle: 'Adicionar esta regra do ufw?',
+      addBody: {
+        allow:
+          'O ufw vai adicionar esta regra depois das existentes: as conexões correspondentes entram, a menos que uma regra anterior as recuse. O Davish vai executar:',
+        deny: 'O ufw vai adicionar esta regra depois das existentes: as conexões correspondentes são descartadas, a menos que uma regra anterior as deixe entrar. O Davish vai executar:',
+        reject:
+          'O ufw vai adicionar esta regra depois das existentes: as conexões correspondentes são recusadas com uma resposta, a menos que uma regra anterior as deixe entrar. O Davish vai executar:',
+        limit:
+          'O ufw vai adicionar esta regra depois das existentes: as conexões correspondentes entram, mas um endereço que abre 6 ou mais em 30 segundos é recusado por um tempo, a menos que uma regra anterior decida antes. O Davish vai executar:',
+      },
+      addAction: 'Adicionar regra',
+      added: 'Regra adicionada.',
+      addLockOut:
+        'O Davish não vai adicionar esta regra: ela pode recusar o login SSH que o Davish usa. Restrinja a outras portas ou endereços, ou adicione no Terminal se tiver certeza.',
+    },
   },
   disk: {
     sections: 'Discos',

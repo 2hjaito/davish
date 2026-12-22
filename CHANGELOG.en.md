@@ -4,7 +4,20 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Added
+- **Turning ufw on and off in Security** (#325): the ufw tile in Security → Firewall has **Turn on…** or **Turn off…**. Before turning on, Davish checks that a rule surely lets the SSH port it uses in; if none does, it refuses and offers to add one for that port. Turning on goes through Terminal (`sudo ufw enable`), where ufw asks for itself. Turning off shows the command and its effect (every port the server listens on can be reached; the rules are kept).
+- **Adding ufw rules in Security** (#325): **Add rule…** in Security → Firewall opens a form: the action (Allow, Deny, Reject, Limit), a port, range or list of ports, the protocol and a source address. Davish builds the `ufw` command from the checked fields and shows it, with its effect, before it runs (a new rule goes after the existing ones, and the first rule that matches decides). A deny or reject that may refuse the SSH login Davish uses is refused.
+- **Deleting ufw rules in Security** (#325): Security → Firewall lists ufw's rules as the commands that added them (`ufw show added`), each with **Delete…**. The confirmation says what the rule does and so what deleting it changes, and shows the exact command. A rule is named by its text, never by its number, which can change between the list and the delete; the command checks the rule is listed before and gone after. Davish refuses a rule that may be what lets SSH in when no other rule surely does. `route` rules cannot be deleted from here yet.
+
+## [1.17.2] - 2026-12-21
+
+### Added
+- **FreeBSD servers in Monitor** (#514): Monitor and its processes list now read a FreeBSD server (CPU, memory, swap, disk, network, uptime, the Info page), from 9.x to 14.x, where it used to wait for the first readings forever. Terminal, Files, Cron, Keys, Git, Database and Logs open on FreeBSD too; apps built on systemd, apt, Docker or GNU tools (Services, Packages, Docker, Ports, Disk, Security, Nginx, Ollama) stay greyed out there for now.
+
 ### Fixed
+- **The Dock is even on both sides, as on macOS**: the running dot now sits in the padding on the screen-edge side, so the Dock is no longer thicker there; on all four edges.
+- **Monitor → Processes and Ollama table headers stay clear of the rows**: scrolling showed the rows faintly through the header row (and in a gap above it in Ollama), as was fixed for Docker in 1.17.0.
+- **Security update alerts clear after the updates are applied** (#546): after Packages refreshes and finds fewer security fixes, or none, the notification in the menu bar and the badge on All Servers update or go away. They used to stay until dismissed by hand or Davish was restarted.
 - **Old servers whose sshd advertises AES-GCM connect again**: OpenSSH 6.2 built against an OpenSSL older than 1.0 (as on FreeBSD 9.2) lists `aes*-gcm@openssh.com` but cannot use it, and drops the connection when a client picks it. When a server hangs up during the key exchange, Davish now tries once more with the ciphers in OpenSSH's own order (chacha20-poly1305 and AES-CTR before AES-GCM). Servers that connect today keep Go's order.
 
 ## [1.17.1] - 2026-12-19

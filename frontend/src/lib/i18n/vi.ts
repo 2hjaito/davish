@@ -378,6 +378,81 @@ const vi = {
     working: 'Đang chạy…',
     needsPassword: 'sudo đòi mật khẩu trên server này. Chạy lệnh trong Terminal để nhập mật khẩu.',
     ufwRules: 'Rule của ufw',
+    toggle: {
+      turnOn: 'Bật…',
+      turnOff: 'Tắt…',
+      onTitle: 'Bật ufw?',
+      onBody:
+        'ufw sẽ bắt đầu áp dụng các rule liệt kê bên dưới, và vẫn bật sau khi khởi động lại: kết nối vào mà không rule nào cho phép sẽ bị từ chối. ufw có thể hỏi trong Terminal có tiếp tục không, vì việc này có thể làm gián đoạn kết nối SSH. Davish mở Terminal với:',
+      onBodyAllow:
+        'ufw sẽ bắt đầu áp dụng các rule liệt kê bên dưới, và vẫn bật sau khi khởi động lại. Mặc định của nó cho kết nối vào, nên chỉ các rule chặn, từ chối và giới hạn mới thay đổi điều gì đó. ufw có thể hỏi trong Terminal có tiếp tục không. Davish mở Terminal với:',
+      blocked: (port: number) =>
+        `Không rule nào chắc chắn cho SSH vào ở cổng ${port}, và mặc định ufw từ chối kết nối vào. Bật nó lúc này có thể cắt kết nối này và khóa bạn khỏi server. Hãy thêm một rule cho phép cổng SSH trước.`,
+      blockedUnknown:
+        'Davish không biết kết nối SSH này dùng cổng nào, nên không kiểm tra được có rule cho nó vào hay không. Bật ufw lúc này có thể khóa bạn khỏi server. Hãy thêm rule cho cổng SSH trước, hoặc bật ufw trong Terminal nếu bạn chắc chắn.',
+      addSSH: 'Thêm rule cho SSH…',
+      offTitle: 'Tắt ufw?',
+      offBody:
+        'ufw sẽ ngừng áp dụng mọi rule, và vẫn tắt sau khi khởi động lại: khi đó mọi cổng server đang nghe đều có thể được truy cập, trừ khi có tường lửa khác đứng trước. Các rule được giữ lại để khi bật lại. Davish sẽ chạy:',
+      offAction: 'Tắt',
+      offDone: 'Đã tắt ufw.',
+    },
+    rule: {
+      title: 'Rule theo lệnh đã thêm',
+      hint: 'Mỗi rule hiện bằng đúng lệnh đã thêm nó. Xóa là theo nội dung đó, không theo số thứ tự, vì số thứ tự có thể đổi giữa chừng.',
+      delete: 'Xóa…',
+      confirmTitle: 'Xóa rule ufw này?',
+      bodyAllow: (rule: string) =>
+        `ufw sẽ xóa rule “${rule}” và bản IPv6 của nó. Các kết nối rule này cho vào khi đó sẽ đi qua các rule khác và chính sách mặc định, có thể bị từ chối. Davish sẽ chạy:`,
+      bodyDeny: (rule: string) =>
+        `ufw sẽ xóa rule “${rule}” và bản IPv6 của nó. Các kết nối rule này từ chối khi đó sẽ đi qua các rule khác và chính sách mặc định, có thể được cho vào. Davish sẽ chạy:`,
+      inactive: 'ufw đang tắt: rule bị xóa, còn lại không có gì thay đổi cho tới khi bật ufw.',
+      action: 'Xóa rule',
+      done: (rule: string) => `Đã xóa “${rule}”.`,
+      lockOut:
+        'Davish không xóa rule này: có thể chính nó đang cho SSH vào, và không rule nào khác chắc chắn làm việc đó. Hãy thêm một rule khác cho cổng SSH trước, hoặc xóa trong Terminal nếu bạn chắc chắn.',
+      gone: 'Rule không còn trong danh sách: các rule đã thay đổi từ lúc đọc. Hãy làm mới rồi thử lại.',
+      add: 'Thêm rule…',
+      none: 'Chưa có rule nào.',
+      addTitle: 'Thêm rule ufw',
+      fieldAction: 'Hành động',
+      actions: {
+        allow: 'Cho phép',
+        deny: 'Chặn',
+        reject: 'Từ chối',
+        limit: 'Giới hạn',
+      },
+      actionHints: {
+        allow: 'Cho các kết nối khớp đi vào.',
+        deny: 'Bỏ các kết nối khớp, không trả lời.',
+        reject: 'Từ chối các kết nối khớp, có trả lời.',
+        limit: 'Cho kết nối vào, nhưng từ chối địa chỉ mở từ 6 kết nối trở lên trong 30 giây.',
+      },
+      fieldPort: 'Cổng',
+      fieldProto: 'Giao thức',
+      protoBoth: 'Cả hai',
+      portHint:
+        'Một cổng, một dải như 6000:6010, hoặc danh sách như 80,443. Dải và danh sách cần chọn TCP hoặc UDP.',
+      fieldFrom: 'Từ',
+      fromAny: 'Mọi nơi',
+      fromHint:
+        'Để trống là mọi nơi, hoặc nhập một địa chỉ hay dải như 203.0.113.7 hoặc 10.0.0.0/8.',
+      next: 'Tiếp',
+      confirmAddTitle: 'Thêm rule ufw này?',
+      addBody: {
+        allow:
+          'ufw sẽ thêm rule này sau các rule hiện có: kết nối khớp sẽ được cho vào, trừ khi một rule đứng trước từ chối. Davish sẽ chạy:',
+        deny: 'ufw sẽ thêm rule này sau các rule hiện có: kết nối khớp sẽ bị bỏ, trừ khi một rule đứng trước cho vào. Davish sẽ chạy:',
+        reject:
+          'ufw sẽ thêm rule này sau các rule hiện có: kết nối khớp sẽ bị từ chối có trả lời, trừ khi một rule đứng trước cho vào. Davish sẽ chạy:',
+        limit:
+          'ufw sẽ thêm rule này sau các rule hiện có: kết nối khớp được cho vào, nhưng địa chỉ mở từ 6 kết nối trở lên trong 30 giây sẽ bị từ chối một lúc, trừ khi một rule đứng trước quyết định trước. Davish sẽ chạy:',
+      },
+      addAction: 'Thêm rule',
+      added: 'Đã thêm rule.',
+      addLockOut:
+        'Davish không thêm rule này: nó có thể từ chối chính kết nối SSH Davish đang dùng. Hãy thu hẹp về cổng hoặc địa chỉ khác, hoặc thêm trong Terminal nếu bạn chắc chắn.',
+    },
   },
   disk: {
     sections: 'Ổ đĩa',

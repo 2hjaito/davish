@@ -82,6 +82,9 @@ type Firewall struct {
 	Active    bool `json:"active"`
 	// Lines is never nil: the app reads its length.
 	Lines []string `json:"lines"`
+	// Added is ufw's rules as `ufw show added` prints them, one command
+	// each, which is how a rule is deleted (#325). Never nil for ufw.
+	Added []string `json:"added,omitempty"`
 	// Banned is fail2ban's banned addresses in the sshd jail.
 	Banned []string `json:"banned,omitempty"`
 	// Jails are fail2ban's jails, sshd among them, each with its banned
@@ -160,7 +163,8 @@ const reportLine = `id -u` +
 	`; echo --who--; who 2>/dev/null` +
 	`; echo --lastb--; lastb -n 20 -i -w 2>&1 | grep -v '^$' | grep -v '^btmp begins'` +
 	`; echo --sudo--; sudo -n true 2>/dev/null && echo yes` +
-	`; echo --ufw--; command -v ufw >/dev/null && { echo INSTALLED; { sudo -n ufw status 2>/dev/null || ufw status 2>&1; } | head -n 1000; }` +
+	`; echo --ufw--; command -v ufw >/dev/null && { echo INSTALLED; { sudo -n ufw status 2>/dev/null || ufw status 2>&1; } | head -n 1000;` +
+	` echo ADDED; { sudo -n ufw show added 2>/dev/null || ufw show added 2>&1; } | head -n 1000; }` +
 	// Every jail, not only sshd (#325): the list, then each jail's status
 	// under a --jail-- line. A jail name reaches the shell as one word that
 	// is never evaluated, and the parser checks it again.
@@ -511,15 +515,20 @@ func parseWho(lines []string) []Session {
 }
 
 func parseUFW(lines []string) Firewall {
-	f := Firewall{Lines: []string{}}
+	f := Firewall{Lines: []string{}, Added: []string{}}
 	if first(lines) != "INSTALLED" {
 		return f
 	}
 	f.Installed = true
+	added := false
 	for _, l := range lines[1:] {
 		switch {
 		case strings.Contains(l, "need to be root"):
 			f.NeedsRoot = true
+		case l == "ADDED":
+			added = true
+		case added:
+			f.Added = append(f.Added, addedLines([]string{l})...)
 		case strings.HasPrefix(l, "Status:"):
 			f.Active = strings.Contains(l, "active") && !strings.Contains(l, "inactive")
 		default:

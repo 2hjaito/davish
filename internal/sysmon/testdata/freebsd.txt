@@ -1,0 +1,25 @@
+@@stat
+cpu 236165953 5717311 46645987 398580414 0 509369 0 0
+@@meminfo
+MemTotal: 3124172 kB
+MemFree: 156816 kB
+Cached: 2573672 kB
+MemAvailable: 2730488 kB
+SwapTotal: 4194304 kB
+SwapFree: 4193888 kB
+@@loadavg
+0.79 0.65 0.31 0/27 27
+@@uptime
+18262902
+@@netdev
+usbus: 0 0 0 0 0 0 0 0 0 0 0 0
+re0: 0 0 0 0 0 0 0 0 0 0 0 0
+em0: 474387716 0 0 0 0 0 0 0 3966317955 0 0 0
+@@df
+Filesystem     1024-blocks      Used     Avail Capacity  Mounted on
+/dev/raid/r0p2   468216848 133256948 297502556    31%    /
+devfs                    1         1         0   100%    /dev
+@@block
+ada1
+ada0
+@@end

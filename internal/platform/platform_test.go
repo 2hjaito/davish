@@ -31,7 +31,7 @@ func TestDetect(t *testing.T) {
 		{"windows drive root", probe("", "/C:", fail, nil), Windows},
 		{"git for windows", probe("MINGW64_NT-10.0-20348\n", "/C:/Users/ann", nil, nil), Windows},
 		{"cygwin", probe("CYGWIN_NT-10.0\n", "", nil, fail), Windows},
-		{"freebsd with a posix home", probe("FreeBSD\n", "/home/ann", nil, nil), Unknown},
+		{"freebsd with a posix home", probe("FreeBSD\n", "/home/ann", nil, nil), FreeBSD},
 		{"nothing answers", probe("", "", fail, fail), Unknown},
 		{"uname fails, posix home", probe("", "/home/ann", fail, nil), Unknown},
 	}

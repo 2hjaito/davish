@@ -533,7 +533,10 @@
     flex: 1;
     min-height: 0;
     overflow: auto;
-    padding: 4px 10px 10px;
+    /* The space above the table is a margin, not padding: padding leaves a
+       strip above the sticky header where scrolled rows show. */
+    margin-top: 4px;
+    padding: 0 10px 10px;
   }
 
   .table {
@@ -552,7 +555,11 @@
     font-size: var(--text-xs);
     font-weight: 600;
     color: var(--fg-label);
-    background: var(--content-bg);
+    /* --content-bg is 90% opaque: two layers keep the rows scrolling under the
+       header from showing through (as in Docker and Database). */
+    background:
+      linear-gradient(var(--content-bg), var(--content-bg)),
+      linear-gradient(var(--content-bg), var(--content-bg));
     border-bottom: 1px solid var(--divider);
     white-space: nowrap;
   }

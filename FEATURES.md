@@ -102,6 +102,8 @@ Below the GPU cards, a **Processes** table lists the processes on the GPUs, like
 
 On a Windows server (OpenSSH, Windows PowerShell 5.1, nothing installed) Monitor reads the same figures through PowerShell and CIM: CPU, memory, drives, network, disks and processes. Windows has no load average, I/O wait or steal time, so those are left out. The other apps that need Linux (Services, Docker, Logs, Cron, Nginx…) are not available on Windows servers yet; Launchpad shows them greyed out.
 
+On a FreeBSD server (9.x to 14.x, base tools only, nothing installed) Monitor reads CPU, memory, swap, disk usage, network, uptime and processes through `sysctl`, `swapinfo`, `netstat`, `df` and `ps`. FreeBSD keeps no I/O wait or steal counters, so those stay at zero; disk reads and writes and GPUs are not read, and Overview leaves out the drives and network interfaces. Terminal, Files, Editor, Cron, SSH keys, Git, Database and Logs open there too. The apps built on systemd, apt, Docker or GNU tools (Services, Packages, Docker, Ports, Disk, Security, Nginx, Ollama) are greyed out for now.
+
 ## All servers
 
 Every server in one window, from the server menu, Launchpad or Spotlight: connected or not, CPU, memory, the `/` disk, load, uptime and network, with its alerts (a failed service, a restart loop, a full disk…) counted and the latest one shown. Connect a server or switch to it from its card, or **Connect all** the servers shown that are down: four at a time, with a Stop, and nothing on its own at launch. A new host key, a proxy command to confirm or a password that is not saved never pops up one dialog after another; those servers are listed when the run ends, each with its button. Readings are collected only while the window is open, over the same session Monitor uses.
@@ -258,6 +260,17 @@ Delete a folder or file, or empty a file such as a log so the program writing it
 Who logs in over SSH and who keeps trying. At the top, the week in numbers (failed logins, unknown users, addresses, banned, successful logins), failed logins hour by hour, and the addresses and user names tried most, with those fail2ban banned or ufw blocks marked. Below, who is logged in right now, every address with the names it tried, recent logins, ufw and fail2ban. Failed logins and blocked addresses are tables you can select and copy from: each address with its tries, the names it tried, its last try and whether it is blocked, with Block or Unblock on the row; tick several to block them at once. Every block, unblock, ban or unban shows the exact commands first and runs once you confirm, through `sudo` with the sudo password asked once per session; what needs root to read (`lastb`, ufw, fail2ban) is read as root too. **Allow password login** is a switch: turning it off first checks that your key logs in over a new connection, backs up the sshd settings, adds a drop-in that sits before the others, checks it with `sshd -t` and `sshd -T`, reloads sshd and checks the key again, and undoes it if the key no longer logs in. It is not offered when a `Match` block or `AuthenticationMethods` would make it lock people out or not apply, or when Davish itself logs in with a password. The dialog shows the whole script first; the same switch turns it back on.
 
 <img src="assets/screenshots/en/security.jpg" alt="Failed logins per hour, the addresses and users tried most" width="100%">
+
+**Firewall** manages ufw. It lists the rules as the commands that added them, and works while ufw is off too.
+
+- **Add rule…** takes an action (Allow, Deny, Reject, Limit), a port, range or list, the protocol and a source address, and builds the `ufw` command from them. The new rule goes after the existing ones, and the first rule that matches decides.
+- **Delete…** names the rule by its text, never by its number, which can change in between. The confirmation says what deleting it changes. `route` rules cannot be deleted from here yet.
+- **Turn on…** first checks that a rule surely lets in the SSH port Davish uses. If none does, Davish does not go on and offers to add that rule, unless ufw lets incoming connections in by default. `sudo ufw enable` then runs in Terminal, where ufw may ask for itself.
+- **Turn off…** shows the command and its effect: every port the server listens on can be reached, unless another firewall stands in front. The rules are kept.
+
+Davish refuses to add a deny or reject rule that may block its own SSH login, and to delete a rule that may be what lets SSH in when no other rule surely does. In those cases the change is left to you, in Terminal.
+
+<img src="assets/screenshots/en/firewall.jpg" alt="ufw rules, each with Delete, and the buttons to add a rule or turn ufw off" width="100%">
 
 ## SSH keys
 

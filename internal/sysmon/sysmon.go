@@ -26,6 +26,15 @@ var collectScript string
 //go:embed collect.ps1
 var collectWinScript string
 
+//go:embed collect_freebsd.sh
+var collectFreeBSDScript string
+
+//go:embed procs_freebsd.sh
+var procsFreeBSDScript string
+
+//go:embed info_freebsd.sh
+var infoFreeBSDScript string
+
 //go:embed procs.ps1
 var procsWinScript string
 

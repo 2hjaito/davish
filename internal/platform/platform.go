@@ -22,6 +22,7 @@ const (
 	Linux   OS = "linux"
 	Windows OS = "windows"
 	Darwin  OS = "darwin"
+	FreeBSD OS = "freebsd"
 	Unknown OS = "unknown"
 )
 
@@ -122,6 +123,8 @@ func fromUname(out string) OS {
 		return Linux
 	case s == "Darwin":
 		return Darwin
+	case s == "FreeBSD":
+		return FreeBSD
 	case strings.HasPrefix(s, "MINGW"), strings.HasPrefix(s, "MSYS"), strings.HasPrefix(s, "CYGWIN"):
 		return Windows
 	}
