@@ -4,6 +4,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -27,11 +28,16 @@ func (e *fakeEnv) Setenv(k, v string) error {
 	return nil
 }
 
-// card adds a DRM card with a PCI vendor and the driver it is bound to.
+// card adds a DRM card with a PCI vendor and the driver it is bound to,
+// and the render node its driver makes.
 func card(t *testing.T, drm, name, vendor, driver string) {
 	t.Helper()
 	dev := filepath.Join(drm, name, "device")
 	if err := os.MkdirAll(dev, 0o750); err != nil {
+		t.Fatal(err)
+	}
+	node := filepath.Join(drm, "renderD"+strconv.Itoa(128+int(name[len(name)-1]-'0')))
+	if err := os.MkdirAll(node, 0o750); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(dev, "vendor"), []byte(vendor+"\n"), 0o600); err != nil {
@@ -57,7 +63,17 @@ func TestDecideGPU(t *testing.T) {
 		wantDmabuf string // "" when it must stay unset
 		wantReason string
 	}{
-		{name: "no cards (VM, container)", wantPolicy: GPUAlways, wantReason: "default"},
+		{name: "no GPU (VM, container): DMA-BUF off", wantPolicy: GPUAlways, wantDmabuf: "1", wantReason: "no GPU render node, " + dmabufEnv + "=1 set"},
+		{
+			name: "no GPU, user's 0 kept", env: map[string]string{dmabufEnv: "0"},
+			wantPolicy: GPUAlways, wantDmabuf: "0", wantReason: "kept as set",
+		},
+		{name: "no GPU, cannot set the workaround", failSet: true, wantPolicy: GPUAlways, wantReason: "could not set"},
+		{
+			// The user chose: their choice stands, GPU or not.
+			name: "no GPU, override always", env: map[string]string{GPUEnv: "always"},
+			wantPolicy: GPUAlways, wantReason: "is set",
+		},
 		{name: "Intel", cards: []c{{"card0", "0x8086", "i915"}}, wantPolicy: GPUAlways, wantReason: "default"},
 		{name: "AMD", cards: []c{{"card0", "0x1002", "amdgpu"}}, wantPolicy: GPUAlways, wantReason: "default"},
 		{name: "NVIDIA on nouveau", cards: []c{{"card0", "0x10de", "nouveau"}}, wantPolicy: GPUAlways, wantReason: "default"},
@@ -90,7 +106,7 @@ func TestDecideGPU(t *testing.T) {
 		{name: "override ondemand", env: map[string]string{GPUEnv: " OnDemand "}, wantPolicy: GPUOnDemand, wantReason: "is set"},
 		{
 			name: "garbage override is ignored, said so", env: map[string]string{GPUEnv: "fast"},
-			wantPolicy: GPUAlways, wantReason: "unknown value",
+			wantPolicy: GPUAlways, wantDmabuf: "1", wantReason: "unknown value",
 		},
 	}
 	for _, tt := range tests {
@@ -122,8 +138,37 @@ func TestDecideGPU(t *testing.T) {
 }
 
 func TestDecideGPUMissingSysfs(t *testing.T) {
-	got := DecideGPU(filepath.Join(t.TempDir(), "nope"), &fakeEnv{vars: map[string]string{}})
-	if got.Policy != GPUAlways {
+	env := &fakeEnv{vars: map[string]string{}}
+	got := DecideGPU(filepath.Join(t.TempDir(), "nope"), env)
+	if got.Policy != GPUAlways || got.Reason != "default" {
 		t.Errorf("got %+v", got)
+	}
+	// Nothing read, nothing known: the environment is left as it was.
+	if _, ok := env.vars[dmabufEnv]; ok {
+		t.Errorf("%s set without a sysfs to read", dmabufEnv)
+	}
+}
+
+func TestHasRenderNode(t *testing.T) {
+	drm := filepath.Join(t.TempDir(), "class", "drm")
+	// What a container shows: the folder, with no device in it.
+	if err := os.MkdirAll(filepath.Join(drm, "version"), 0o750); err != nil {
+		t.Fatal(err)
+	}
+	if hasRenderNode(drm) {
+		t.Error("render node found in an empty drm folder")
+	}
+	// A card with a display but no render node (a simple display driver) does not count.
+	if err := os.MkdirAll(filepath.Join(drm, "card0"), 0o750); err != nil {
+		t.Fatal(err)
+	}
+	if hasRenderNode(drm) {
+		t.Error("a card without a render node counted")
+	}
+	if err := os.MkdirAll(filepath.Join(drm, "renderD128"), 0o750); err != nil {
+		t.Fatal(err)
+	}
+	if !hasRenderNode(drm) {
+		t.Error("renderD128 not found")
 	}
 }
