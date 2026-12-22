@@ -121,6 +121,7 @@ export const COMMANDS: readonly CommandDef[] = [
   global('allServers', () => t.servers.overview.open, mod('o')),
   global('toggleConnection', () => t.keyboard.labels.toggleConnection),
   global('forgetSudo', () => t.sudo.forget),
+  global('newWindow', () => t.menu.newWindow, mod('n')),
   global('newTerminal', () => t.menu.newTerminal),
   global('openPath', () => t.menu.openPath),
   global('closeWindow', () => t.menu.closeWindow, mod('w')),
@@ -128,6 +129,9 @@ export const COMMANDS: readonly CommandDef[] = [
   // View
   global('spotlight', () => t.menu.spotlight, mod('k')),
   global('launchpad', () => t.menu.launchpad, mod('shift+a')),
+  // Next to ⌘O, which opens the whole list, and the way past the nine-server
+  // limit of ⌘1…⌘9.
+  global('serverSwitch', () => t.servers.switch.label, mod('shift+o')),
   global('refresh', () => t.menu.refresh, mod('r')),
   global('audit', () => t.menu.audit),
   global('transfers', () => t.menu.transfers),

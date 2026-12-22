@@ -76,3 +76,54 @@ func (a *App) SecurityUnban(serverID, jail, ip, command string) error {
 	}
 	return a.security.Unban(a.change(), serverID, jail, ip, command)
 }
+
+// SecurityPlanDeleteRule gives the command that deletes one ufw rule, as
+// `ufw show added` lists it (#325).
+func (a *App) SecurityPlanDeleteRule(line string, root bool) (security.Plan, error) {
+	return security.PlanDeleteRule(line, root)
+}
+
+// SecurityDeleteRule runs the command SecurityPlanDeleteRule gave, once
+// confirmed.
+func (a *App) SecurityDeleteRule(serverID, line, command string) error {
+	if err := a.lock.Check(); err != nil {
+		return err
+	}
+	return a.security.DeleteRule(a.change(), serverID, line, command)
+}
+
+// SecurityPlanAddRule gives the command that adds one ufw rule (#325).
+func (a *App) SecurityPlanAddRule(spec security.RuleSpec, root bool) (security.Plan, error) {
+	return security.PlanAddRule(spec, root)
+}
+
+// SecurityAddRule runs the command SecurityPlanAddRule gave, once confirmed.
+func (a *App) SecurityAddRule(serverID string, spec security.RuleSpec, command string) error {
+	if err := a.lock.Check(); err != nil {
+		return err
+	}
+	return a.security.AddRule(a.change(), serverID, spec, command)
+}
+
+// SecurityCheckEnable reads what turning ufw on would do to the SSH login
+// (#325). viaSudo is whether the rules are read through sudo.
+func (a *App) SecurityCheckEnable(serverID string, viaSudo bool) (security.EnableCheck, error) {
+	if err := a.lock.Check(); err != nil {
+		return security.EnableCheck{}, err
+	}
+	return a.security.CheckEnable(a.ctx, serverID, viaSudo)
+}
+
+// SecurityPlanDisableUFW gives the command that turns ufw off.
+func (a *App) SecurityPlanDisableUFW(root bool) security.Plan {
+	return security.PlanDisableUFW(root)
+}
+
+// SecurityDisableUFW runs the command SecurityPlanDisableUFW gave, once
+// confirmed.
+func (a *App) SecurityDisableUFW(serverID, command string) error {
+	if err := a.lock.Check(); err != nil {
+		return err
+	}
+	return a.security.DisableUFW(a.change(), serverID, command)
+}

@@ -950,12 +950,28 @@ export function SaveTextFile(arg1, arg2, arg3) {
   return window['go']['app']['App']['SaveTextFile'](arg1, arg2, arg3);
 }
 
+export function SecurityAddRule(arg1, arg2, arg3) {
+  return window['go']['app']['App']['SecurityAddRule'](arg1, arg2, arg3);
+}
+
 export function SecurityApply(arg1, arg2, arg3, arg4) {
   return window['go']['app']['App']['SecurityApply'](arg1, arg2, arg3, arg4);
 }
 
+export function SecurityCheckEnable(arg1, arg2) {
+  return window['go']['app']['App']['SecurityCheckEnable'](arg1, arg2);
+}
+
+export function SecurityDeleteRule(arg1, arg2, arg3) {
+  return window['go']['app']['App']['SecurityDeleteRule'](arg1, arg2, arg3);
+}
+
 export function SecurityDisablePassword(arg1, arg2) {
   return window['go']['app']['App']['SecurityDisablePassword'](arg1, arg2);
+}
+
+export function SecurityDisableUFW(arg1, arg2) {
+  return window['go']['app']['App']['SecurityDisableUFW'](arg1, arg2);
 }
 
 export function SecurityEnablePassword(arg1, arg2) {
@@ -972,6 +988,18 @@ export function SecurityPasswordStatus(arg1) {
 
 export function SecurityPlan(arg1, arg2, arg3) {
   return window['go']['app']['App']['SecurityPlan'](arg1, arg2, arg3);
+}
+
+export function SecurityPlanAddRule(arg1, arg2) {
+  return window['go']['app']['App']['SecurityPlanAddRule'](arg1, arg2);
+}
+
+export function SecurityPlanDeleteRule(arg1, arg2) {
+  return window['go']['app']['App']['SecurityPlanDeleteRule'](arg1, arg2);
+}
+
+export function SecurityPlanDisableUFW(arg1) {
+  return window['go']['app']['App']['SecurityPlanDisableUFW'](arg1);
 }
 
 export function SecurityPlanUnban(arg1, arg2, arg3) {

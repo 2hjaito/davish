@@ -5076,6 +5076,24 @@ export namespace security {
 	        this.last = source["last"];
 	    }
 	}
+	export class EnableCheck {
+	    sshAllowed: boolean;
+	    sshPort: number;
+	    defaultIncoming: string;
+	    command: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new EnableCheck(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.sshAllowed = source["sshAllowed"];
+	        this.sshPort = source["sshPort"];
+	        this.defaultIncoming = source["defaultIncoming"];
+	        this.command = source["command"];
+	    }
+	}
 	export class Jail {
 	    name: string;
 	    banned: string[];
@@ -5095,6 +5113,7 @@ export namespace security {
 	    needsRoot: boolean;
 	    active: boolean;
 	    lines: string[];
+	    added?: string[];
 	    banned?: string[];
 	    jails?: Jail[];
 	
@@ -5108,6 +5127,7 @@ export namespace security {
 	        this.needsRoot = source["needsRoot"];
 	        this.active = source["active"];
 	        this.lines = source["lines"];
+	        this.added = source["added"];
 	        this.banned = source["banned"];
 	        this.jails = this.convertValues(source["jails"], Jail);
 	    }
@@ -5337,6 +5357,24 @@ export namespace security {
 		    }
 		    return a;
 		}
+	}
+	export class RuleSpec {
+	    action: string;
+	    port: string;
+	    proto: string;
+	    from: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new RuleSpec(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.action = source["action"];
+	        this.port = source["port"];
+	        this.proto = source["proto"];
+	        this.from = source["from"];
+	    }
 	}
 	
 

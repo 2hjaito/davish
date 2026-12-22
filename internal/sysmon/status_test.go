@@ -137,7 +137,7 @@ func TestUnsupportedServerHasNoScripts(t *testing.T) {
 			t.Errorf("targetFor(%s) should be unsupported", os)
 		}
 	}
-	for _, os := range []platform.OS{platform.Linux, platform.Windows, platform.Unknown, ""} {
+	for _, os := range []platform.OS{platform.Linux, platform.Windows, platform.FreeBSD, platform.Unknown, ""} {
 		tg, ok := targetFor(os)
 		if !ok || tg.collect == "" || tg.procs == "" || tg.info == "" {
 			t.Errorf("targetFor(%q) = %+v, %v", os, tg, ok)

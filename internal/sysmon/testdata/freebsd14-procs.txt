@@ -1,0 +1,122 @@
+@@uptime
+61
+@@clk
+100
+@@pagesize
+4096
+@@meminfo
+MemTotal: 2061800 kB
+@@passwd
+root:0
+toor:0
+daemon:1
+operator:2
+bin:3
+tty:4
+kmem:5
+games:7
+news:8
+man:9
+sshd:22
+smmsp:25
+mailnull:26
+bind:53
+unbound:59
+proxy:62
+_pflogd:64
+_dhcp:65
+uucp:66
+pop:68
+auditdistd:78
+www:80
+ntpd:123
+_ypldap:160
+hast:845
+tests:977
+nobody:65534
+@@ps
+  0 root  [kernel]
+  1 root  /sbin/init
+  2 root  [clock]
+  3 root  [crypto]
+  4 root  [cam]
+  5 root  [busdma]
+  6 root  [rand_harvestq]
+  7 root  [pagedaemon]
+  8 root  [vmdaemon]
+  9 root  [bufdaemon]
+ 10 root  [audit]
+ 11 root  [idle]
+ 12 root  [intr]
+ 13 root  [geom]
+ 14 root  [sequencer 00]
+ 15 root  [vnlru]
+ 16 root  [syncer]
+291 root  dhclient: system.syslog (dhclient)
+294 root  dhclient: vtnet0 [priv] (dhclient)
+360 _dhcp dhclient: vtnet0 (dhclient)
+534 root  /sbin/devd
+738 root  /usr/sbin/syslogd -s
+828 root  sshd: /usr/sbin/sshd [listener] 0 of 10-100 startups (sshd)
+843 root  /usr/sbin/cron -s
+857 root  logger: system.syslog (logger)
+850 root  /bin/sh -o verify /etc/rc autoboot
+851 root  logger -p daemon.notice -t fsck
+852 root  sleep 60
+866 root  login [pam] (login)
+869 root  -sh (sh)
+943 root  sh /tmp/p.sh
+953 root  ps -axo pid,user,args
+954 root  sed 1d
+858 root  /usr/libexec/getty Pc ttyv0
+859 root  /usr/libexec/getty Pc ttyv1
+860 root  /usr/libexec/getty Pc ttyv2
+861 root  /usr/libexec/getty Pc ttyv3
+862 root  /usr/libexec/getty Pc ttyv4
+863 root  /usr/libexec/getty Pc ttyv5
+864 root  /usr/libexec/getty Pc ttyv6
+865 root  /usr/libexec/getty Pc ttyv7
+@@stat
+0 (kernel) D 0 0 0 0 0 0 0 0 0 0 12 0 0 0 0 0 33 0 100 0 132
+1 (init) S 0 0 0 0 0 0 0 0 0 0 41 0 0 0 0 0 1 0 100 0 264
+2 (clock) W 0 0 0 0 0 0 0 0 0 0 10 0 0 0 0 0 2 0 100 0 8
+3 (crypto) D 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 0 100 0 12
+4 (cam) D 0 0 0 0 0 0 0 0 0 0 21 0 0 0 0 0 3 0 100 0 12
+5 (busdma) D 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 100 0 4
+6 (rand_harvestq) D 0 0 0 0 0 0 0 0 0 0 6 0 0 0 0 0 1 0 100 0 4
+7 (pagedaemon) D 0 0 0 0 0 0 0 0 0 0 6 0 0 0 0 0 3 0 100 0 12
+8 (vmdaemon) D 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 100 0 4
+9 (bufdaemon) D 0 0 0 0 0 0 0 0 0 0 5 0 0 0 0 0 3 0 100 0 12
+10 (audit) D 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 100 0 4
+11 (idle) R 0 0 0 0 0 0 0 0 0 0 9568 0 0 0 0 0 2 0 100 0 8
+12 (intr) W 0 0 0 0 0 0 0 0 0 0 65 0 0 0 0 0 16 0 100 0 64
+13 (geom) D 0 0 0 0 0 0 0 0 0 0 7 0 0 0 0 0 3 0 100 0 12
+14 (sequencer 00) D 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 100 0 4
+15 (vnlru) D 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 100 0 4
+16 (syncer) D 0 0 0 0 0 0 0 0 0 0 4 0 0 0 0 0 1 0 100 0 4
+291 (dhclient) I 1 0 0 0 0 0 0 0 0 0 2 0 0 0 0 0 1 0 1200 0 628
+294 (dhclient) I 1 0 0 0 0 0 0 0 0 0 2 0 0 0 0 0 1 0 1300 0 672
+360 (dhclient) I 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 1400 0 678
+534 (devd) S 1 0 0 0 0 0 0 0 0 0 5 0 0 0 0 0 1 0 2100 0 998
+738 (syslogd) S 1 0 0 0 0 0 0 0 0 0 9 0 0 0 0 0 1 0 2400 0 642
+828 (sshd) I 1 0 0 0 0 0 0 0 0 0 2 0 0 0 0 0 1 0 2600 0 2231
+843 (cron) I 1 0 0 0 0 0 0 0 0 0 3 0 0 0 0 0 1 0 2600 0 625
+857 (logger) I 1 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0 2700 0 576
+850 (sh) I 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 2700 0 552
+851 (logger) I 1 0 0 0 0 0 0 0 0 0 3 0 0 0 0 0 1 0 2700 0 584
+852 (sleep) I 850 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0 2700 0 515
+866 (login) I 1 0 0 0 0 0 0 0 0 0 21 0 0 0 0 0 1 0 2700 0 735
+869 (sh) S 866 0 0 0 0 0 0 0 0 0 25 0 0 0 0 0 1 0 3600 0 786
+943 (sh) S 869 0 0 0 0 0 0 0 0 0 6 0 0 0 0 0 1 0 6100 0 725
+955 (ps) R 943 0 0 0 0 0 0 0 0 0 2 0 0 0 0 0 1 0 6100 0 696
+956 (sed) S 943 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0 6100 0 535
+957 (awk) S 943 0 0 0 0 0 0 0 0 0 2 0 0 0 0 0 1 0 6100 0 626
+858 (getty) I 1 0 0 0 0 0 0 0 0 0 4 0 0 0 0 0 1 0 2700 0 562
+859 (getty) I 1 0 0 0 0 0 0 0 0 0 3 0 0 0 0 0 1 0 2700 0 561
+860 (getty) I 1 0 0 0 0 0 0 0 0 0 3 0 0 0 0 0 1 0 2700 0 562
+861 (getty) I 1 0 0 0 0 0 0 0 0 0 3 0 0 0 0 0 1 0 2700 0 561
+862 (getty) I 1 0 0 0 0 0 0 0 0 0 4 0 0 0 0 0 1 0 2700 0 562
+863 (getty) I 1 0 0 0 0 0 0 0 0 0 3 0 0 0 0 0 1 0 2700 0 561
+864 (getty) I 1 0 0 0 0 0 0 0 0 0 2 0 0 0 0 0 1 0 2700 0 560
+865 (getty) I 1 0 0 0 0 0 0 0 0 0 2 0 0 0 0 0 1 0 2700 0 561
+@@end

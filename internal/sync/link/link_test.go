@@ -73,9 +73,15 @@ func fourCells(t *testing.T, newAccount func(t *testing.T) account) {
 	t.Run("new account, empty computer", func(t *testing.T) {
 		acc := newAccount(t)
 		c := newComputer(t)
-		p, _ := mergeAll(t, linker(c, acc.sign(t, "C")), false)
+		p, res := mergeAll(t, linker(c, acc.sign(t, "C")), false)
 		if !p.Empty() {
 			t.Errorf("preview of nothing on both sides: %+v", p)
+		}
+		// The page reads every list's length: an empty one must be [], not null.
+		for _, v := range []any{p, res} {
+			if j, _ := json.Marshal(v); strings.Contains(string(j), "null") {
+				t.Errorf("empty list sent as null: %s", j)
+			}
 		}
 		assertLinked(t, c)
 	})

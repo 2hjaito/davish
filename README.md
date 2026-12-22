@@ -50,7 +50,7 @@ Nothing to install on the server.
 - [Remote Desktop](FEATURES.md#remote-desktop): an RDP server opens the computer's own client, with the password kept in the keychain
 - [Editor](FEATURES.md#editor): CodeMirror with atomic saves, backups and options
 - [Logs](FEATURES.md#logs): journal, files and containers, live, and search their whole history on the server
-- [Monitor](FEATURES.md#monitor): CPU, memory, disks, network, GPUs (NVIDIA, AMD, Intel), processes, on Linux and Windows servers, and this computer's own until a server is connected
+- [Monitor](FEATURES.md#monitor): CPU, memory, disks, network, GPUs (NVIDIA, AMD, Intel), processes, on Linux, Windows and FreeBSD servers, and this computer's own until a server is connected
 - [All servers](FEATURES.md#all-servers): every server's health and alerts in one window, in folders by group and filtered by state, group or tag, a map of what each one serves, and one command run on several servers, a terminal tab each
 
 **Services and apps**
@@ -70,7 +70,7 @@ Nothing to install on the server.
 - [Ports & tunnels](FEATURES.md#ports--tunnels): listening ports, tunnels to `127.0.0.1`
 - [Browser](FEATURES.md#browser): open the server's `localhost:3000` inside Davish
 - [Disk](FEATURES.md#disk): where the space goes as a tree, what could not be measured and why, delete and clean up
-- [Security](FEATURES.md#security): failed logins per hour and by address, users targeted, open sessions, ufw, fail2ban
+- [Security](FEATURES.md#security): failed logins per hour and by address, users targeted, open sessions, fail2ban, and ufw: add and delete rules, turn it on or off
 - [SSH keys](FEATURES.md#ssh-keys): authorized_keys, deploy keys, your own keys
 - [~/.ssh/config, Ansible and ProxyJump](FEATURES.md#sshconfig-ansible-and-proxyjump): import hosts from ssh config, an INI inventory, PuTTY, Tabby, Voltius or FinalShell, connect through a bastion
 - [Export and import your setup](FEATURES.md#export-and-import-your-setup): servers, groups and tags in one encrypted `.davish` file, with a preview before anything changes
@@ -112,7 +112,7 @@ sudo apt install ./Davish-…-linux-amd64.deb   # Debian, Ubuntu (download the .
 - **macOS 12 or later.** Open `Davish-…-macos-universal.pkg` to install into Applications. The app is not signed yet, so macOS blocks it the first time: click **Done**, open **System Settings → Privacy & Security** and click **Open Anyway** next to the line about Davish (again for `Davish.app` if it is blocked). Or run `xattr -dr com.apple.quarantine` on the file.
 - **Windows 10 or later.** Run `Davish-…-windows-amd64-setup.exe`, or `Davish-…-windows-arm64-setup.exe` on an ARM PC (Snapdragon); it installs Davish for you only, in `%LOCALAPPDATA%\Programs\Davish`, with no admin rights, so it can update itself, and installs the WebView2 runtime if it is missing. Windows SmartScreen may warn about an unknown publisher: choose **More info** → **Run anyway**.
 - **Debian, Ubuntu and relatives (amd64).** `sudo apt install ./Davish-…-linux-amd64.deb` installs Davish and the GTK 3 and WebKitGTK 4.1 it needs, and adds it to the application menu. A `.deb` is owned by apt, so Davish cannot replace itself there: install the next one the same way.
-- **Any other Linux** with GTK 3 and WebKitGTK 4.1 (the `.tar.gz`). The window is drawn on the GPU, WebKitGTK's own default, except on the proprietary NVIDIA driver, where it stays off until it has been tested: start Davish with `DAVISH_WEBVIEW_GPU=always` to try it (Davish then sets `WEBKIT_DISABLE_DMABUF_RENDERER=1`, the usual fix for a blank window there, unless you set it yourself) and tell us how it went in [#185](https://github.com/2hjaito/davish/issues/185). If the window stays blank or flickers on any machine, start it with `DAVISH_WEBVIEW_GPU=never`; the app log (`~/.cache/davish/logs`) has a `linux webview gpu` line saying what was chosen and why.
+- **Any other Linux** with GTK 3 and WebKitGTK 4.1 (the `.tar.gz`). The window is drawn on the GPU, WebKitGTK's own default, except on the proprietary NVIDIA driver, where it stays off until it has been tested: start Davish with `DAVISH_WEBVIEW_GPU=always` to try it (Davish then sets `WEBKIT_DISABLE_DMABUF_RENDERER=1`, the usual fix for a blank window there, unless you set it yourself) and tell us how it went in [#185](https://github.com/2hjaito/davish/issues/185). On a machine with no GPU driver (a virtual machine, a container), Davish sets `WEBKIT_DISABLE_DMABUF_RENDERER=1` unless you set it yourself: WebKitGTK paints on the CPU there, and that way it scrolls and drags much more smoothly. If the window stays blank or flickers on any machine, start it with `DAVISH_WEBVIEW_GPU=never`; the app log (`~/.cache/davish/logs`) has a `linux webview gpu` line saying what was chosen and why.
 - **Without installing.** The `.zip` (macOS, Windows) and `.tar.gz` (Linux) run from wherever you unpack them, a USB stick included. Your servers and settings are still kept in your user folder (`~/.config/davish`, `~/Library/Application Support/davish` or `%AppData%\davish`), not next to the app.
 
 ### What the server needs

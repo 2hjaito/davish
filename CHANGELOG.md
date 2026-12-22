@@ -6,6 +6,29 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ### Thêm
 - Trong Cài đặt → Thanh menu, bạn có thể chọn thêm năm linh vật báo tải gồm Caine, Gecko (Tắc kè), TL Dragon (Rồng TL), Fox (Cáo) và Sdog (Chó).
+- **Nhiều cửa sổ Terminal, Files và Logs trên cùng một server** (#557): **Cửa sổ mới** (⌘N, Ctrl+N trên Windows và Linux, trong menu File hoặc menu nhấp phải của app trên Dock) mở thêm một cửa sổ của app đang dùng, đặt cạnh cửa sổ cũ để kéo ra hai nửa màn hình. Files mới mở đúng thư mục đang xem, tiện kéo thả giữa hai thư mục. Từ cửa sổ thứ hai, tiêu đề có số (Files 2) để phân biệt trong menu Window và Ctrl+Tab. Bố cục của server nhớ và mở lại đủ các cửa sổ. Bấm vào app trên Dock vẫn đưa cửa sổ trên cùng lên trước. Trong terminal trên Windows và Linux, Ctrl+N vẫn đi vào shell; dùng menu File.
+- **Chuyển server bằng bàn phím và ô Máy chủ trên Dock** (#521): ⌘⇧O (Ctrl+Shift+O trên Windows và Linux, hoặc mục **Chuyển máy chủ…** trong menu View) mở ô tìm theo tên, host hoặc tag; mũi tên để chọn, Enter để chuyển, app dùng gần nhất của server đó hiện lên. Không giới hạn chín server như ⌘1…⌘9. Ô Máy chủ ở cuối Dock mở cùng ô tìm đó.
+- **Bật và tắt ufw trong Security** (#325): ô ufw ở Security → Firewall có nút **Bật…** hoặc **Tắt…**. Trước khi bật, Davish kiểm tra có rule nào chắc chắn cho cổng SSH đang dùng vào không; không có thì từ chối và đề nghị thêm rule cho cổng đó. Bật đi qua Terminal (`sudo ufw enable`) để ufw tự hỏi xác nhận. Tắt hiện đúng lệnh và tác động (mọi cổng server đang nghe đều vào được, rule vẫn được giữ).
+- **Thêm rule ufw trong Security** (#325): **Thêm rule…** ở Security → Firewall mở một form: hành động (Cho phép, Chặn, Từ chối, Giới hạn), cổng, dải hoặc danh sách cổng, giao thức, và địa chỉ nguồn. Davish tự dựng lệnh `ufw` từ các trường đã kiểm tra, hiện đúng lệnh và tác động trước khi chạy (rule mới đứng sau các rule hiện có, rule khớp đầu tiên quyết định). Rule chặn hoặc từ chối có thể chặn chính kết nối SSH Davish đang dùng sẽ bị từ chối.
+- **Xóa rule ufw trong Security** (#325): Security → Firewall liệt kê các rule ufw đúng như lệnh đã thêm chúng (`ufw show added`), mỗi rule có nút **Xóa…**. Hộp xác nhận nói rule đó đang làm gì và việc xóa thay đổi gì, hiện đúng lệnh sẽ chạy. Rule được chọn theo nội dung chứ không theo số thứ tự (số thứ tự có thể đổi giữa lúc xem và lúc xóa). Lệnh kiểm tra rule còn trong danh sách trước khi xóa và đã mất sau khi xóa. Davish từ chối xóa rule có thể là thứ đang cho SSH vào khi không rule nào khác chắc chắn làm việc đó. Rule `route` chưa xóa được từ đây.
+
+### Sửa
+- **Linux không có GPU cuộn và kéo cửa sổ mượt hơn**: trên máy không có driver GPU (máy ảo, container), Davish tự đặt `WEBKIT_DISABLE_DMABUF_RENDERER=1` trừ khi bạn đã tự đặt. Ở đó WebKitGTK vẽ bằng CPU, và đường DMA-BUF làm cuộn danh sách, kéo cửa sổ chậm gấp 2 đến 3 lần trong lúc đo. Log có dòng `linux webview gpu` ghi lý do.
+
+## [1.17.2] - 2026-12-21
+
+### Thêm
+- **Server FreeBSD trong Monitor** (#514): Monitor và danh sách tiến trình giờ đọc được server FreeBSD (CPU, bộ nhớ, swap, ổ đĩa, mạng, thời gian chạy, trang Thông tin), từ 9.x tới 14.x, thay vì chờ mãi số liệu đầu tiên. Terminal, Files, Cron, Keys, Git, Database và Logs cũng mở được trên FreeBSD; các app dựa vào systemd, apt, Docker hay công cụ GNU (Services, Packages, Docker, Ports, Disk, Security, Nginx, Ollama) tạm thời vẫn bị xám ở đó.
+
+### Sửa
+- **Dock đều hai bên như macOS**: dấu chấm báo app đang mở giờ nằm trong khoảng đệm phía mép màn hình, nên Dock không còn dày hơn về phía đó; ở cả bốn cạnh.
+- **Tiêu đề bảng Monitor → Tiến trình và Ollama không còn lộ dòng bên dưới**: khi cuộn, các dòng hiện mờ xuyên qua hàng tiêu đề (và ở khe phía trên nó trong Ollama), như đã sửa cho Docker ở 1.17.0.
+- **Cảnh báo bản vá bảo mật tự hết sau khi đã cài** (#546): khi Packages làm mới và thấy ít bản vá bảo mật hơn, hoặc không còn, thông báo trên menu bar và dấu trên Tất cả server giờ cập nhật hoặc biến mất. Trước đây chúng ở lại cho đến khi tự bỏ hoặc khởi động lại Davish.
+- **Server cũ khai báo AES-GCM lại kết nối được**: OpenSSH 6.2 build với OpenSSL cũ hơn 1.0 (như trên FreeBSD 9.2) liệt kê `aes*-gcm@openssh.com` nhưng không dùng được, và cắt kết nối khi client chọn nó. Khi server ngắt lúc trao đổi khóa, Davish giờ thử lại một lần với thứ tự cipher của OpenSSH (chacha20-poly1305 và AES-CTR trước AES-GCM). Server đang kết nối được vẫn giữ thứ tự của Go.
+
+## [1.17.1] - 2026-12-19
+
+### Thêm
 - **Nhấp chuột phải trong terminal để sao chép hoặc dán** (Windows): phần đang chọn được sao chép và bỏ chọn, khi không chọn gì thì dán từ clipboard, như trong mintty và PuTTY; menu mở bằng Ctrl hoặc Alt, và vẫn tự mở ở nơi chương trình trong tab đọc chuột (tmux, vim, mc). Mặc định bật trên Windows, tắt trên Linux nơi menu là thói quen; đổi trong Cài đặt → Terminal.
 - **Vạch ngăn trong Dock** (#525): như Dock của macOS, một vạch mảnh tách các app giữ trong Dock với các app đang mở nhưng chưa giữ, nên dễ thấy icon nào sẽ biến mất khi đóng cửa sổ. Vạch chỉ hiện khi có app như vậy đang mở, và theo Dock ở mọi cạnh màn hình.
 - **Ghim Dock theo từng server**: giữ một app trên Dock ở mọi server hoặc chỉ ở server đang mở, từ menu chuột phải của Dock hoặc nút + trong Launchpad; bỏ ra cũng hỏi như vậy. Các biểu tượng giữ một thứ tự chung cho mọi server, và app chỉ ghim ở một server vẫn giữ chỗ của nó ở các server khác mà không hiện ra. Launchpad đánh dấu các app chỉ ghim ở server này, và **Khôi phục Dock mặc định** áp dụng cho mọi server hoặc chỉ server này. Các app bạn đã ghim trở thành ghim ở mọi server, nên Dock của bạn vẫn như cũ.
@@ -24,6 +47,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Cột số dòng của Editor không còn bị chữ đè**: khi cuộn ngang một dòng dài, chữ trôi dưới cột số dòng và lộ ra xuyên qua nó. Cột giờ có nền riêng che kín.
 - **Xóa server đang mở không còn tự chạy Remote Desktop**: server đang dùng bị xóa thì server kế tiếp được mở. Nếu server đó là RDP, hoặc mọi server còn lại đều là RDP, chương trình không được khởi động. Mở Davish khi server đang chọn là RDP cũng không khởi động nó. Kết nối tất cả bỏ qua server RDP.
 - **Bật được đồng bộ trong Cài đặt**: 1.17.0 có sẵn phần đồng bộ qua tài khoản davish.app nhưng chỉ bật được bằng biến môi trường. Giờ Cài đặt → Tài khoản có mục **Tài khoản davish.app (Beta)** với công tắc **Đồng bộ giữa các máy**, mặc định tắt; bật lên thì nút Tạo tài khoản và Đăng nhập hiện ngay bên dưới. Công tắc cũ trong Bảo mật chuyển về đây.
+- **Nút Liên kết máy này hoạt động trở lại**: bấm **Liên kết máy này…** trong Cài đặt → Tài khoản không hiện gì khi bản xem trước có một nhóm rỗng (gần như mọi lần). Khôi phục bản sao lưu cũng gặp lỗi tương tự.
 - **Cửa sổ giữ kích thước sau khi mở lại app** (#522): cửa sổ để cao lại bị thấp đi mỗi lần khởi động Davish và cứ thế cho tới khi kéo lại. Giờ cửa sổ lấy lại kích thước đã lưu ngay khi màn hình nền đo xong.
 - **CPU và bộ nhớ container trong Docker tự cập nhật** (#531): trước đây hai cột này chỉ đọc một lần rồi đứng yên tới khi bấm Làm mới. Giờ chúng đọc lại mỗi 5 giây khi cửa sổ Docker đang hiện, và danh sách container (trạng thái, health) mỗi 30 giây; cửa sổ thu nhỏ, bị ẩn hoặc ở server khác thì không đọc gì.
 - **Secret Key nào cũng gõ được khi bỏ tiền tố DK1**: khoảng một trên 32.768 khóa bị báo gõ sai khi nhập kiểu đó; gõ đủ tiền tố thì vẫn luôn đúng.

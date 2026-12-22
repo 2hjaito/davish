@@ -4,7 +4,35 @@ import type { LogSource } from '../api/logs'
 import { t } from '../i18n'
 import { servers } from '../stores/servers.svelte'
 import { sqliteFiles } from '../stores/sqliteFiles.svelte'
-import { wm } from './windowManager.svelte'
+import { type WindowState, wm } from './windowManager.svelte'
+
+/** A window, as a request names it: which window may take the request. */
+type Taker = Pick<WindowState, 'id' | 'serverID'>
+
+/**
+ * Requests waiting for an app's window, which takes them. One goes to the
+ * window it was sent to, when the app has several on the server (#557), else
+ * to the app's window there.
+ */
+class WindowRequests<R extends { serverID: string; windowId?: string }> {
+  list = $state<R[]>([])
+
+  #mine(r: R, win: Taker): boolean {
+    return r.serverID === win.serverID && (r.windowId === undefined || r.windowId === win.id)
+  }
+
+  /** Whether a request waits for win. */
+  waiting(win: Taker): boolean {
+    return this.list.some((r) => this.#mine(r, win))
+  }
+
+  /** Removes and returns the requests for win. */
+  take(win: Taker): R[] {
+    const taken = this.list.filter((r) => this.#mine(r, win))
+    if (taken.length > 0) this.list = this.list.filter((r) => !taken.includes(r))
+    return taken
+  }
+}
 
 /** Default window sizes the registry shares, for apps opened from here. */
 export const TRANSFERS_SIZE = { w: 460, h: 360 }
@@ -65,21 +93,12 @@ export interface TerminalRequest {
    * it goes through typeInput's check (GHSA-rxw6-gjr8-wqrr).
    */
   own?: boolean
+  /** The window to open the tab in, when the app has several. */
+  windowId?: string
 }
 
 /** Folders waiting for a terminal tab; the Terminal app takes them. */
-class TerminalRequests {
-  list = $state<TerminalRequest[]>([])
-
-  /** Removes and returns the requests for serverID. */
-  take(serverID: string): TerminalRequest[] {
-    const mine = this.list.filter((r) => r.serverID === serverID)
-    if (mine.length > 0) this.list = this.list.filter((r) => r.serverID !== serverID)
-    return mine
-  }
-}
-
-export const terminalRequests = new TerminalRequests()
+export const terminalRequests = new WindowRequests<TerminalRequest>()
 
 /**
  * Opens a terminal tab in dir, in serverID's Terminal window. input is
@@ -93,8 +112,8 @@ export function openTerminalAt(
   deploy?: string,
   run?: boolean,
 ) {
-  terminalRequests.list.push({ serverID, dir, input, deploy, run })
-  focusTerminal(serverID)
+  const win = focusTerminal(serverID)
+  if (win) terminalRequests.list.push({ serverID, dir, input, deploy, run, windowId: win.id })
 }
 
 /**
@@ -103,13 +122,13 @@ export function openTerminalAt(
  * several lines. Never for text built from a server's answer.
  */
 export function typeOwnCommand(serverID: string, command: string) {
-  terminalRequests.list.push({ serverID, input: command, own: true })
-  focusTerminal(serverID)
+  const win = focusTerminal(serverID)
+  if (win) terminalRequests.list.push({ serverID, input: command, own: true, windowId: win.id })
 }
 
-/** Brings serverID's Terminal window to the front, opening one if needed. */
-export function focusTerminal(serverID: string) {
-  wm.openOrFocus('terminal', serverID, { title: t.apps.terminal, size: TERMINAL_SIZE })
+/** Brings serverID's front Terminal window forward, opening one if needed. */
+export function focusTerminal(serverID: string): WindowState | undefined {
+  return wm.reveal('terminal', serverID, { title: t.apps.terminal, size: TERMINAL_SIZE })
 }
 
 export interface EditorRequest {
@@ -144,55 +163,53 @@ export function openFileInEditor(serverID: string, path: string, line?: number, 
 export interface LogsRequest {
   serverID: string
   source: LogSource
+  /** The window to follow it in, when the app has several. */
+  windowId?: string
 }
 
 /** Sources waiting to be followed; the Logs app takes them. */
-class LogsRequests {
-  list = $state<LogsRequest[]>([])
-
-  /** Removes and returns the requests for serverID. */
-  take(serverID: string): LogsRequest[] {
-    const mine = this.list.filter((r) => r.serverID === serverID)
-    if (mine.length > 0) this.list = this.list.filter((r) => r.serverID !== serverID)
-    return mine
-  }
-}
-
-export const logsRequests = new LogsRequests()
+export const logsRequests = new WindowRequests<LogsRequest>()
 
 /** Follows source in serverID's Logs window, as from Services or Docker. */
 export function openLogs(serverID: string, source: LogSource) {
-  logsRequests.list.push({ serverID, source })
-  wm.openOrFocus('logs', serverID, { title: t.apps.logs, size: LOGS_SIZE })
+  const win = wm.reveal('logs', serverID, { title: t.apps.logs, size: LOGS_SIZE })
+  if (win) logsRequests.list.push({ serverID, source, windowId: win.id })
 }
 
 export interface FilesRequest {
   serverID: string
   path: string
+  /** The window to show it in, when the app has several. */
+  windowId?: string
 }
 
 /** Folders waiting to be shown; the Files app takes them. */
-class FilesRequests {
-  list = $state<FilesRequest[]>([])
-
-  /** Removes and returns the requests for serverID. */
-  take(serverID: string): FilesRequest[] {
-    const mine = this.list.filter((r) => r.serverID === serverID)
-    if (mine.length > 0) this.list = this.list.filter((r) => r.serverID !== serverID)
-    return mine
-  }
-}
-
-export const filesRequests = new FilesRequests()
+export const filesRequests = new WindowRequests<FilesRequest>()
 
 /**
  * Shows path in serverID's Files window, switching to that server's
  * workspace: from another server's Files sidebar, or a finished copy.
  */
 export function openFilesAt(serverID: string, path: string) {
-  filesRequests.list.push({ serverID, path })
   servers.select(serverID)
-  wm.openOrFocus('files', serverID, { title: t.apps.files, size: FILES_SIZE })
+  const win = wm.reveal('files', serverID, { title: t.apps.files, size: FILES_SIZE })
+  if (win) filesRequests.list.push({ serverID, path, windowId: win.id })
+}
+
+/**
+ * The folder each Files window shows, by window id, for a new window to
+ * start in. A plain record: it is read once, when the window opens.
+ */
+export const filesFolders: Record<string, string> = {}
+
+/**
+ * Starts a window opened beside from (#557) where from is: a new Files
+ * window shows the same folder. Other apps start as they always do.
+ */
+export function seedNewWindow(from: WindowState | undefined, to: WindowState) {
+  if (to.appId !== 'files' || from?.appId !== 'files' || from.serverID !== to.serverID) return
+  const path = filesFolders[from.id]
+  if (path) filesRequests.list.push({ serverID: to.serverID, path, windowId: to.id })
 }
 
 export interface SelectRequest {

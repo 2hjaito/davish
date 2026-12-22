@@ -7,7 +7,9 @@
   import { toUserError } from '../../lib/api/errors'
   import type {
     PasswordPlan,
+    EnableCheck,
     PasswordStatus,
+    RuleSpec,
     SecurityAction,
     SecurityPlan,
     SecurityReport,
@@ -18,6 +20,7 @@
   import { supersedes } from '../../lib/stores/latest'
   import { sudoPrompt, withSudo } from '../../lib/stores/sudoPrompt.svelte'
   import ConfirmCommand from '../../lib/ui/ConfirmCommand.svelte'
+  import Dialog from '../../lib/ui/Dialog.svelte'
   import Empty from '../../lib/ui/Empty.svelte'
   import FilterShell, { type FilterItem } from '../../lib/ui/FilterShell.svelte'
   import Icon from '../../lib/ui/Icon.svelte'
@@ -26,6 +29,7 @@
   import { getWindowContext } from '../../lib/wm/context'
   import { openTerminalAt } from '../../lib/wm/intents.svelte'
   import type { AppProps } from '../types'
+  import AddRuleDialog from './AddRuleDialog.svelte'
   import { backend } from './backend'
   import BarList from './BarList.svelte'
   import HourBars from './HourBars.svelte'
@@ -348,6 +352,196 @@
       return s.confirm.ufwInactive
     return ''
   })
+
+  // Deleting one ufw rule (#325), named by the line `ufw show added` prints,
+  // never by its number. The dialog says what the rule did, so what its
+  // delete changes; Davish refuses the rule that may be what lets SSH in.
+  let ruleDel = $state.raw<{ line: string; plan: SecurityPlan } | null>(null)
+  let ruleBusy = $state(false)
+
+  async function askDeleteRule(line: string) {
+    actionError = null
+    flash = ''
+    try {
+      ruleDel = { line, plan: await backend.planDeleteRule(line, report?.root ?? false) }
+    } catch (e) {
+      actionError = { message: toUserError(e).message, terminal: '' }
+    }
+  }
+
+  function ruleToTerminal() {
+    if (ruleDel) sudo(ruleDel.plan.terminal)
+    ruleDel = null
+  }
+
+  async function deleteRule() {
+    const d = ruleDel
+    if (!d) return
+    if (!canRun) return ruleToTerminal()
+    ruleBusy = true
+    let ok = false
+    try {
+      const del = () => backend.deleteRule(win.serverID, d.line, d.plan.command)
+      ok = await withSudo(win.serverID, d.plan.terminal, del)
+    } catch (e) {
+      const u = toUserError(e)
+      actionError = {
+        message:
+          u.code === 'SEC_WOULD_LOCK_OUT'
+            ? s.rule.lockOut
+            : u.code === 'FS_STALE'
+              ? s.rule.gone
+              : u.code === 'CMD_NEEDS_ROOT'
+                ? s.needsPassword
+                : u.code === 'CMD_FAILED'
+                  ? `${u.message} ${u.detail}`
+                  : u.message,
+        terminal: u.code === 'SEC_WOULD_LOCK_OUT' || u.code === 'FS_STALE' ? '' : d.plan.terminal,
+      }
+    }
+    ruleDel = null
+    ruleBusy = false
+    if (ok) {
+      flash = s.rule.done(d.line)
+      await refresh()
+    }
+  }
+
+  // Adding one ufw rule (#325): a form gathers the fields, the backend
+  // builds and checks the command, the confirm dialog shows it.
+  let addOpen = $state(false)
+  let addInitial = $state.raw<Partial<RuleSpec> | undefined>(undefined)
+  let ruleAdd = $state.raw<{ spec: RuleSpec; plan: SecurityPlan } | null>(null)
+
+  async function planAddRule(spec: RuleSpec) {
+    const plan = await backend.planAddRule(spec, report?.root ?? false)
+    addOpen = false
+    actionError = null
+    flash = ''
+    ruleAdd = { spec, plan }
+  }
+
+  function addToTerminal() {
+    if (ruleAdd) sudo(ruleAdd.plan.terminal)
+    ruleAdd = null
+  }
+
+  async function addRule() {
+    const a = ruleAdd
+    if (!a) return
+    if (!canRun) return addToTerminal()
+    ruleBusy = true
+    let ok = false
+    try {
+      ok = await withSudo(win.serverID, a.plan.terminal, () =>
+        backend.addRule(win.serverID, a.spec, a.plan.command),
+      )
+    } catch (e) {
+      const u = toUserError(e)
+      actionError = {
+        message:
+          u.code === 'SEC_WOULD_LOCK_OUT'
+            ? s.rule.addLockOut
+            : u.code === 'CMD_NEEDS_ROOT'
+              ? s.needsPassword
+              : u.code === 'CMD_FAILED'
+                ? `${u.message} ${u.detail}`
+                : u.message,
+        terminal: u.code === 'SEC_WOULD_LOCK_OUT' ? '' : a.plan.terminal,
+      }
+    }
+    ruleAdd = null
+    ruleBusy = false
+    if (ok) {
+      flash = s.rule.added
+      await refresh()
+    }
+  }
+
+  // Turning ufw on and off (#325). On goes to Terminal, where ufw asks its
+  // own question, and only once a rule surely lets the SSH login in. Off
+  // runs as the other actions do: it locks no one out.
+  let enable = $state.raw<EnableCheck | null>(null)
+  let enableBlocked = $state.raw<EnableCheck | null>(null)
+  let ufwOff = $state.raw<SecurityPlan | null>(null)
+
+  async function startEnable() {
+    actionError = null
+    flash = ''
+    let check: EnableCheck | null = null
+    try {
+      const read = async () => {
+        check = await backend.checkEnable(win.serverID, !(report?.root ?? false))
+      }
+      if (!(await withSudo(win.serverID, 'sudo ufw show added', read))) return
+    } catch (e) {
+      actionError = { message: toUserError(e).message, terminal: '' }
+      return
+    }
+    const c = check as EnableCheck | null
+    if (!c) return
+    if (c.sshAllowed) enable = c
+    else enableBlocked = c
+  }
+
+  function enableInTerminal() {
+    if (enable) sudo(enable.command)
+    enable = null
+  }
+
+  function addSSHRule() {
+    const port = enableBlocked?.sshPort
+    enableBlocked = null
+    addInitial = { action: 'allow', port: port ? String(port) : '', proto: 'tcp', from: '' }
+    addOpen = true
+  }
+
+  function openAddRule() {
+    addInitial = undefined
+    addOpen = true
+  }
+
+  async function startDisable() {
+    actionError = null
+    flash = ''
+    ufwOff = await backend.planDisableUFW(report?.root ?? false)
+  }
+
+  function offToTerminal() {
+    if (ufwOff) sudo(ufwOff.terminal)
+    ufwOff = null
+  }
+
+  async function disableUFW() {
+    const p = ufwOff
+    if (!p) return
+    if (!canRun) return offToTerminal()
+    ruleBusy = true
+    let ok = false
+    try {
+      ok = await withSudo(win.serverID, p.terminal, () =>
+        backend.disableUFW(win.serverID, p.command),
+      )
+    } catch (e) {
+      const u = toUserError(e)
+      actionError = {
+        message: u.code === 'CMD_NEEDS_ROOT' ? s.needsPassword : u.message,
+        terminal: p.terminal,
+      }
+    }
+    ufwOff = null
+    ruleBusy = false
+    if (ok) {
+      flash = s.toggle.offDone
+      await refresh()
+    }
+  }
+
+  /** What deleting the rule changes, from what the rule did. */
+  function ruleBody(line: string): string {
+    const lets = /^ufw (allow|limit)\b/.test(line)
+    return lets ? s.rule.bodyAllow(line) : s.rule.bodyDeny(line)
+  }
 
   // Password logins, turned off or back on from here (ADR 0029): the
   // dialog shows the whole script, and Davish then checks that the key
@@ -801,6 +995,9 @@
         <p class:ok={r.ufw.active} class:warn-text={!r.ufw.active}>
           {r.ufw.active ? s.active : s.inactive}
         </p>
+        <button class="btn" onclick={() => void (r.ufw.active ? startDisable() : startEnable())}
+          >{r.ufw.active ? s.toggle.turnOff : s.toggle.turnOn}</button
+        >
         {#if denied.size}
           <button class="link" onclick={() => open('blocked')}
             >{s.views.blocked}: {denied.size}</button
@@ -847,6 +1044,21 @@
   {#if r.ufw.lines.length}
     <h3>{s.ufwRules}</h3>
     <pre class="raw selectable">{r.ufw.lines.join('\n')}</pre>
+  {/if}
+  {#if r.ufw.installed && !r.ufw.needsRoot}
+    <div class="rules-head">
+      <h3>{s.rule.title}</h3>
+      <button class="btn" onclick={openAddRule}>{s.rule.add}</button>
+    </div>
+    <p class="hint">{r.ufw.added?.length ? s.rule.hint : s.rule.none}</p>
+    <div class="rules">
+      {#each r.ufw.added ?? [] as line (line)}
+        <div class="rule">
+          <span class="mono selectable">{line}</span>
+          <button class="btn" onclick={() => void askDeleteRule(line)}>{s.rule.delete}</button>
+        </div>
+      {/each}
+    </div>
   {/if}
   <p class="hint">{s.firewallHint}</p>
 {/snippet}
@@ -920,6 +1132,78 @@
   busy={pwBusy}
   onclose={() => !pwBusy && (pw = null)}
   onconfirm={() => void passwordRun()}
+/>
+
+<AddRuleDialog
+  open={addOpen}
+  initial={addInitial}
+  onclose={() => (addOpen = false)}
+  onnext={planAddRule}
+/>
+
+<ConfirmCommand
+  command={enable?.command ?? null}
+  title={s.toggle.onTitle}
+  body={enable?.defaultIncoming === 'allow' ? s.toggle.onBodyAllow : s.toggle.onBody}
+  action={s.confirm.openTerminal}
+  tone="primary"
+  busy={false}
+  onclose={() => (enable = null)}
+  onconfirm={enableInTerminal}
+/>
+
+<Dialog open={!!enableBlocked} title={s.toggle.onTitle} onclose={() => (enableBlocked = null)}>
+  <p class="blocked">
+    {enableBlocked?.sshPort ? s.toggle.blocked(enableBlocked.sshPort) : s.toggle.blockedUnknown}
+  </p>
+  {#snippet footer()}
+    <span class="spacer"></span>
+    <button type="button" class="btn" onclick={() => (enableBlocked = null)}
+      >{t.common.cancel}</button
+    >
+    <button type="button" class="btn btn-primary" onclick={addSSHRule}>{s.toggle.addSSH}</button>
+  {/snippet}
+</Dialog>
+
+<ConfirmCommand
+  command={ufwOff ? (report?.root ? ufwOff.command : ufwOff.terminal) : null}
+  title={s.toggle.offTitle}
+  body={canRun ? s.toggle.offBody : s.confirm.needsPassword}
+  action={!canRun ? s.confirm.openTerminal : ruleBusy ? s.working : s.toggle.offAction}
+  tone="danger"
+  onterminal={canRun ? offToTerminal : undefined}
+  terminalLabel={s.confirm.inTerminal}
+  busy={ruleBusy}
+  onclose={() => !ruleBusy && (ufwOff = null)}
+  onconfirm={() => void disableUFW()}
+/>
+
+<ConfirmCommand
+  command={ruleAdd ? (report?.root ? ruleAdd.plan.command : ruleAdd.plan.terminal) : null}
+  title={s.rule.confirmAddTitle}
+  body={!ruleAdd ? '' : canRun ? s.rule.addBody[ruleAdd.spec.action] : s.confirm.needsPassword}
+  action={!canRun ? s.confirm.openTerminal : ruleBusy ? s.working : s.rule.addAction}
+  tone={ruleAdd?.spec.action === 'allow' || ruleAdd?.spec.action === 'limit' ? 'primary' : 'danger'}
+  note={report && !report.ufw.active ? s.confirm.ufwInactive : ''}
+  onterminal={canRun ? addToTerminal : undefined}
+  terminalLabel={s.confirm.inTerminal}
+  busy={ruleBusy}
+  onclose={() => !ruleBusy && (ruleAdd = null)}
+  onconfirm={() => void addRule()}
+/>
+
+<ConfirmCommand
+  command={ruleDel ? (report?.root ? ruleDel.plan.command : ruleDel.plan.terminal) : null}
+  title={s.rule.confirmTitle}
+  body={!ruleDel ? '' : canRun ? ruleBody(ruleDel.line) : s.confirm.needsPassword}
+  action={!canRun ? s.confirm.openTerminal : ruleBusy ? s.working : s.rule.action}
+  tone="danger"
+  note={report && !report.ufw.active ? s.rule.inactive : ''}
+  onterminal={canRun ? ruleToTerminal : undefined}
+  terminalLabel={s.confirm.inTerminal}
+  busy={ruleBusy}
+  onclose={() => !ruleBusy && (ruleDel = null)}
+  onconfirm={() => void deleteRule()}
 />
 
 <ConfirmCommand
@@ -1401,5 +1685,47 @@
   .jail-ip {
     margin-top: 2px;
     padding-left: 12px;
+  }
+
+  .blocked {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: 1.5;
+  }
+
+  .spacer {
+    flex: 1;
+  }
+
+  .rules-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .rules {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .rule {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 6px;
+    border-radius: var(--control-radius);
+    font-size: var(--text-sm);
+  }
+
+  .rule:hover {
+    background: var(--fill-soft);
+  }
+
+  .rule .mono {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 </style>

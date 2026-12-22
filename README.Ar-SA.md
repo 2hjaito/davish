@@ -50,7 +50,7 @@
 - [SFTP فقط](FEATURES.md#sftp-only): حساب استضافة يسمح بـ SFTP فقط يتصل بالطريقة نفسها ويفتح الملفات دون صدفة.
 - [المحرّر](FEATURES.md#editor) يستخدم CodeMirror ويدعم الحفظ الذرّي والنسخ الاحتياطية.
 - [السجلات](FEATURES.md#logs) تعرض سجلات النظام والملفات والحاويات مباشرةً، وتتيح البحث في السجل الكامل على الخادم.
-- [المراقبة](FEATURES.md#monitor) تعرض المعالج والذاكرة والأقراص والشبكة ومعالجات الرسومات والعمليات في خوادم Linux وWindows، وأرقام هذا الحاسوب نفسه قبل الاتصال بخادم.
+- [المراقبة](FEATURES.md#monitor) تعرض المعالج والذاكرة والأقراص والشبكة ومعالجات الرسومات والعمليات في خوادم Linux وWindows وFreeBSD، وأرقام هذا الحاسوب نفسه قبل الاتصال بخادم.
 - [جميع الخوادم](FEATURES.md#all-servers) تعرض الحالة والتنبيهات والخدمات التي يقدّمها كل خادم. تصفّح الخوادم حسب المجموعة أو الحالة أو الوسم، وشغّل أمرًا على عدة خوادم في علامات تبويب مستقلة.
 
 **الخدمات والتطبيقات**
@@ -70,7 +70,7 @@
 - [المنافذ والأنفاق](FEATURES.md#ports--tunnels) تعرض منافذ الاستماع وتتيح فتح أنفاق إلى `127.0.0.1`.
 - [المتصفح](FEATURES.md#browser) يفتح تطبيق الخادم، مثل `localhost:3000`، داخل Davish.
 - [الأقراص](FEATURES.md#disk) تعرض استهلاك المساحة كشجرة، وتوضّح البيانات التي تعذّر قياسها وسبب ذلك، وتتيح الحذف والتنظيف.
-- [الأمان](FEATURES.md#security) يعرض محاولات الدخول الفاشلة حسب الساعة والعنوان، والمستخدمين المستهدفين، والجلسات المفتوحة، وحالة ufw وfail2ban.
+- [الأمان](FEATURES.md#security) يعرض محاولات الدخول الفاشلة حسب الساعة والعنوان، والمستخدمين المستهدفين، والجلسات المفتوحة، وحالة fail2ban، ويدير ufw: إضافة القواعد وحذفها وتشغيله أو إيقافه.
 - [مفاتيح SSH](FEATURES.md#ssh-keys) تتيح إدارة `authorized_keys` ومفاتيح النشر ومفاتيحك الخاصة.
 - [إعدادات SSH وAnsible وProxyJump](FEATURES.md#sshconfig-ansible-and-proxyjump) تتيح استيراد المضيفين من إعدادات SSH أو جرد INI أو PuTTY أو Tabby أو Voltius أو FinalShell والاتصال عبر خادم وسيط.
 
@@ -111,7 +111,7 @@ sudo apt install ./Davish-…-linux-amd64.deb
 - **macOS 12 أو أحدث.** افتح `Davish-…-macos-universal.pkg` للتثبيت في «التطبيقات». قد يمنع macOS تشغيل النسخة غير الموقّعة أول مرة. راجع تفاصيل النظام في [دليل التثبيت بالإنجليزية](README.md#install). عند استخدام Homebrew 7 قد تحتاج إلى قبول مصدر Davish عبر `brew trust daeviz/davish`.
 - **Windows 10 أو أحدث.** شغّل `Davish-…-windows-amd64-setup.exe`، أو `Davish-…-windows-arm64-setup.exe` على أجهزة ARM (Snapdragon). يثبّت المثبّت WebView2 إذا كان مفقودًا. راجع [دليل التثبيت بالإنجليزية](README.md#install) إذا ظهر إشعار SmartScreen.
 - **Debian وUbuntu والأنظمة المشتقة منهما (amd64).** نزّل ملف `.deb` أولًا. يثبّت `apt` التطبيق مع GTK 3 وWebKitGTK 4.1 ويضيفه إلى قائمة التطبيقات. ثبّت الإصدارات اللاحقة من خلال `apt` أيضًا.
-- **توزيعات Linux الأخرى.** استخدم أرشيف `.tar.gz` مع GTK 3 وWebKitGTK 4.1. يستخدم التطبيق تسريع الرسومات افتراضيًا، ويعطّله مع تعريف NVIDIA المغلق إلى حين اختباره. جرّب `DAVISH_WEBVIEW_GPU=always` لتفعيله أو `DAVISH_WEBVIEW_GPU=never` إذا ظهرت نافذة فارغة أو بدأت تومض. يوضّح سجل `linux webview gpu` داخل `~/.cache/davish/logs` الخيار الذي استُخدم وسببه. راجع [المناقشة #185](https://github.com/2hjaito/davish/issues/185) لتفاصيل اختبار NVIDIA.
+- **توزيعات Linux الأخرى.** استخدم أرشيف `.tar.gz` مع GTK 3 وWebKitGTK 4.1. يستخدم التطبيق تسريع الرسومات افتراضيًا، ويعطّله مع تعريف NVIDIA المغلق إلى حين اختباره. وعلى جهاز بلا تعريف GPU (جهاز افتراضي أو حاوية) يضبط Davish المتغير `WEBKIT_DISABLE_DMABUF_RENDERER=1` ما لم تضبطه بنفسك، لأن WebKitGTK يرسم هناك بالمعالج فيصبح التمرير وسحب النوافذ أكثر سلاسة. جرّب `DAVISH_WEBVIEW_GPU=always` لتفعيله أو `DAVISH_WEBVIEW_GPU=never` إذا ظهرت نافذة فارغة أو بدأت تومض. يوضّح سجل `linux webview gpu` داخل `~/.cache/davish/logs` الخيار الذي استُخدم وسببه. راجع [المناقشة #185](https://github.com/2hjaito/davish/issues/185) لتفاصيل اختبار NVIDIA.
 - **من دون تثبيت.** يعمل ملف `.zip` (macOS وWindows) و`.tar.gz` (Linux) من أي مكان تفك ضغطه فيه، حتى من ذاكرة USB. تبقى قائمة الخوادم والإعدادات محفوظة في مجلد المستخدم (`~/.config/davish` أو `~/Library/Application Support/davish` أو `%AppData%\davish`)، لا بجانب التطبيق.
 
 ### متطلبات الخادم

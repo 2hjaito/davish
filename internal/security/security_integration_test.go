@@ -43,8 +43,8 @@ func code(err error) apperr.Code {
 }
 
 // sudoer reads what needs root, and runs an action, through sudo once the
-// password is given (ADR 0018). The test server has no ufw, so the action
-// reaching root shows as CMD_MISSING.
+// password is given (ADR 0018). ufw is installed and off on the test
+// server, so the block lands as a rule, which the test then lifts.
 func TestSudoerReadsAndActsThroughSudo(t *testing.T) {
 	ctx := context.Background()
 	m, id := testsshd.ConnectAs(t, testsshd.Sudoer)
@@ -76,8 +76,12 @@ func TestSudoerReadsAndActsThroughSudo(t *testing.T) {
 	if r.Root || !r.AsRoot || r.LastbDenied || r.AskSudo {
 		t.Fatalf("after the password: root %v asRoot %v lastbDenied %v ask %v", r.Root, r.AsRoot, r.LastbDenied, r.AskSudo)
 	}
-	if err := s.Apply(ctx, id, security.Block, "203.0.113.9", plan.Command); code(err) != apperr.CmdMissing {
+	if err := s.Apply(ctx, id, security.Block, "203.0.113.9", plan.Command); err != nil {
 		t.Fatalf("block through sudo: %v", err)
+	}
+	lift, _ := security.PlanAction(security.Unblock, "203.0.113.9", false)
+	if err := s.Apply(ctx, id, security.Unblock, "203.0.113.9", lift.Command); err != nil {
+		t.Fatalf("unblock through sudo: %v", err)
 	}
 }
 

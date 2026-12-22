@@ -383,6 +383,83 @@ const es = {
     needsPassword:
       'sudo pide contraseña en este servidor. Ejecuta el comando en Terminal para introducirla.',
     ufwRules: 'Reglas de ufw',
+    toggle: {
+      turnOn: 'Encender…',
+      turnOff: 'Apagar…',
+      onTitle: '¿Encender ufw?',
+      onBody:
+        'ufw empezará a aplicar las reglas de abajo y seguirá encendido tras reiniciar: las conexiones entrantes que ninguna regla permite se rechazan. ufw puede preguntar en Terminal si continuar, ya que puede cortar conexiones SSH. Davish abre Terminal con:',
+      onBodyAllow:
+        'ufw empezará a aplicar las reglas de abajo y seguirá encendido tras reiniciar. Su política por defecto deja pasar las conexiones entrantes, así que solo cambian algo las reglas de denegar, rechazar y limitar. ufw puede preguntar en Terminal si continuar. Davish abre Terminal con:',
+      blocked: (port: number) =>
+        `Ninguna regla deja entrar SSH con seguridad en el puerto ${port}, y ufw rechaza por defecto las conexiones entrantes. Encenderlo ahora puede cortar esta conexión y dejarte fuera del servidor. Añade antes una regla que permita el puerto SSH.`,
+      blockedUnknown:
+        'Davish no pudo saber qué puerto usa este inicio de sesión SSH, así que no puede comprobar que una regla lo deje entrar. Encender ufw ahora puede dejarte fuera. Añade antes una regla para el puerto SSH, o enciende ufw en Terminal si estás seguro.',
+      addSSH: 'Añadir regla SSH…',
+      offTitle: '¿Apagar ufw?',
+      offBody:
+        'ufw dejará de aplicar todas las reglas y seguirá apagado tras reiniciar: cualquier puerto en el que escuche el servidor podrá alcanzarse, salvo que haya otro cortafuegos delante. Las reglas se conservan para cuando lo vuelvas a encender. Davish ejecutará:',
+      offAction: 'Apagar',
+      offDone: 'ufw está apagado.',
+    },
+    rule: {
+      title: 'Reglas tal como se añadieron',
+      hint: 'Cada regla aparece como el comando que la añadió. Se borra por ese texto, nunca por el número de regla, que puede cambiar entretanto.',
+      delete: 'Eliminar…',
+      confirmTitle: '¿Eliminar esta regla de ufw?',
+      bodyAllow: (rule: string) =>
+        `ufw eliminará la regla «${rule}» y su copia IPv6. Las conexiones que dejaba pasar pasarán a las demás reglas y a la política por defecto, que pueden rechazarlas. Davish ejecutará:`,
+      bodyDeny: (rule: string) =>
+        `ufw eliminará la regla «${rule}» y su copia IPv6. Las conexiones que rechazaba pasarán a las demás reglas y a la política por defecto, que pueden dejarlas pasar. Davish ejecutará:`,
+      inactive:
+        'ufw está apagado: se elimina la regla y nada más cambia hasta que se encienda ufw.',
+      action: 'Eliminar regla',
+      done: (rule: string) => `Se eliminó «${rule}».`,
+      lockOut:
+        'Davish no eliminará esta regla: puede ser la que deja entrar SSH, y ninguna otra lo hace con seguridad. Añade antes otra regla para el puerto SSH, o elimínala en Terminal si estás seguro.',
+      gone: 'La regla ya no aparece: las reglas cambiaron desde que se leyeron. Actualiza y vuelve a intentarlo.',
+      add: 'Añadir regla…',
+      none: 'Aún no hay reglas.',
+      addTitle: 'Añadir una regla de ufw',
+      fieldAction: 'Acción',
+      actions: {
+        allow: 'Permitir',
+        deny: 'Denegar',
+        reject: 'Rechazar',
+        limit: 'Limitar',
+      },
+      actionHints: {
+        allow: 'Deja pasar las conexiones que coinciden.',
+        deny: 'Descarta las conexiones que coinciden sin responder.',
+        reject: 'Rechaza las conexiones que coinciden con una respuesta.',
+        limit:
+          'Deja pasar las conexiones, pero rechaza una dirección que abre 6 o más en 30 segundos.',
+      },
+      fieldPort: 'Puerto',
+      fieldProto: 'Protocolo',
+      protoBoth: 'Ambos',
+      portHint:
+        'Un puerto, un rango como 6000:6010 o una lista como 80,443. Un rango o una lista necesita TCP o UDP.',
+      fieldFrom: 'Desde',
+      fromAny: 'Cualquier lugar',
+      fromHint:
+        'Déjalo vacío para cualquier lugar, o indica una dirección o rango como 203.0.113.7 o 10.0.0.0/8.',
+      next: 'Siguiente',
+      confirmAddTitle: '¿Añadir esta regla de ufw?',
+      addBody: {
+        allow:
+          'ufw añadirá esta regla después de las existentes: las conexiones que coinciden pasan, salvo que una regla anterior las rechace. Davish ejecutará:',
+        deny: 'ufw añadirá esta regla después de las existentes: las conexiones que coinciden se descartan, salvo que una regla anterior las deje pasar. Davish ejecutará:',
+        reject:
+          'ufw añadirá esta regla después de las existentes: las conexiones que coinciden se rechazan con una respuesta, salvo que una regla anterior las deje pasar. Davish ejecutará:',
+        limit:
+          'ufw añadirá esta regla después de las existentes: las conexiones que coinciden pasan, pero una dirección que abre 6 o más en 30 segundos se rechaza un tiempo, salvo que una regla anterior decida antes. Davish ejecutará:',
+      },
+      addAction: 'Añadir regla',
+      added: 'Regla añadida.',
+      addLockOut:
+        'Davish no añadirá esta regla: puede rechazar el inicio de sesión SSH que usa Davish. Restríngela a otros puertos o direcciones, o añádela en Terminal si estás seguro.',
+    },
   },
   disk: {
     sections: 'Discos',
@@ -1092,6 +1169,7 @@ const es = {
     connect: (name: string) => `Conectar ${name}`,
     disconnect: (name: string) => `Desconectar ${name}`,
     newTerminal: 'Nuevo Terminal',
+    newWindow: 'Nueva ventana',
     openPath: 'Abrir ruta…',
     closeWindow: 'Cerrar ventana',
     lock: 'Bloquear Davish',
@@ -1794,6 +1872,12 @@ const es = {
     dragToReorder: 'Arrastra para reordenar',
     tagFilter: 'Filtrar por etiqueta',
     tagAll: 'Todas',
+    switch: {
+      label: 'Cambiar de servidor…',
+      placeholder: 'Nombre, host o etiqueta',
+      none: 'Ningún servidor coincide.',
+      hint: '↑↓ elegir · Enter cambiar · Esc cerrar',
+    },
     status: {
       connected: 'conectado',
       connecting: 'conectando…',
@@ -2248,6 +2332,7 @@ const es = {
   },
   dock: {
     label: 'Dock',
+    servers: 'Servidores',
     open: 'Abrir',
     show: 'Mostrar',
     keepAll: 'Mantener en el Dock en todos los servidores',

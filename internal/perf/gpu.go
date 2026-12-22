@@ -53,6 +53,11 @@ var OSEnv Env = osEnv{}
 //     machine this gets wrong.
 //   - Otherwise Always, WebKitGTK's own default: GPU compositing, which
 //     WebKitGTK drops to software by itself when it cannot get GL.
+//   - With no GPU render node (a VM, a container, a machine with no GPU
+//     driver), Always, and WEBKIT_DISABLE_DMABUF_RENDERER=1 unless the
+//     variable is set already. WebKit paints on the CPU there either way,
+//     and its DMA-BUF path made scrolling and dragging 2 to 3 times slower
+//     on a headless Wayland without a GPU (#432).
 //   - On the proprietary NVIDIA driver, Never, as before: that is where
 //     the blank window behind wails#2977 comes from, and nobody has tried
 //     the usual fix (WEBKIT_DISABLE_DMABUF_RENDERER=1 with the GPU on) on
@@ -77,6 +82,9 @@ func DecideGPU(drm string, env Env) GPUDecision {
 		d.Reason = GPUEnv + " has an unknown value, ignored; " + d.Reason
 		return d
 	}
+	if !hasRenderNode(drm) {
+		return GPUDecision{Policy: GPUAlways, Reason: noGPUWorkaround(env)}
+	}
 	if !nvidiaProprietary(drm) {
 		return GPUDecision{Policy: GPUAlways, Reason: "default"}
 	}
@@ -97,6 +105,31 @@ func dmabufWorkaround(env Env) string {
 		return "NVIDIA driver, could not set " + dmabufEnv + ": " + err.Error()
 	}
 	return "NVIDIA driver, " + dmabufEnv + "=1 set"
+}
+
+// noGPUWorkaround sets WEBKIT_DISABLE_DMABUF_RENDERER=1 when there is no
+// GPU to render on, unless the variable is set already (to anything, 0
+// included), and says what it did.
+func noGPUWorkaround(env Env) string {
+	if v, ok := env.LookupEnv(dmabufEnv); ok {
+		return "no GPU render node, " + dmabufEnv + "=" + v + " kept as set"
+	}
+	if err := env.Setenv(dmabufEnv, "1"); err != nil {
+		return "no GPU render node, could not set " + dmabufEnv + ": " + err.Error()
+	}
+	return "no GPU render node, " + dmabufEnv + "=1 set"
+}
+
+// hasRenderNode reports whether the kernel offers a DRM render node
+// (renderD128 and on), which every GPU driver WebKit can draw with
+// creates. A read error counts as yes, so an unreadable sysfs changes
+// nothing.
+func hasRenderNode(drm string) bool {
+	if _, err := os.Stat(drm); err != nil {
+		return true
+	}
+	nodes, err := filepath.Glob(filepath.Join(drm, "renderD[0-9]*"))
+	return err != nil || len(nodes) > 0
 }
 
 // withoutKey hides one variable, to decide again as if it were unset.

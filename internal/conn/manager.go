@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"log/slog"
 	"net"
 	"strconv"
@@ -837,7 +838,32 @@ const maxJumps = 8
 // dial opens one SSH connection to the server, through its jump chain if it
 // has one.
 func (m *Manager) dial(ctx context.Context, id string) (*ssh.Client, error) {
-	return m.dialVia(ctx, id, id, 0)
+	client, err := m.dialVia(ctx, id, id, 0, nil)
+	if err == nil || !handshakeAborted(err) {
+		return client, err
+	}
+	// The server hung up during the key exchange. That is what an old sshd
+	// does when the client picks a cipher it announces but was built without
+	// — so try again in OpenSSH's own order, which reaches the AES-CTR such a
+	// server can actually do. Servers that work with Go's order never come
+	// here, and nothing else is retried: a wrong password, an unreachable
+	// host or an unconfirmed host key must fail as it did.
+	m.log.Info("the server aborted the handshake; retrying in OpenSSH's cipher order",
+		"server", id, "err", err)
+	return m.dialVia(ctx, id, id, 0, transportCiphers)
+}
+
+// handshakeAborted tells a failed key exchange from everything else: the
+// server hangs up before any authentication is tried, or Go reports the
+// handshake itself as failed.
+func handshakeAborted(err error) bool {
+	if err == nil {
+		return false
+	}
+	if errors.Is(err, io.EOF) {
+		return true
+	}
+	return strings.Contains(err.Error(), "ssh: handshake failed")
 }
 
 // CheckKeyLogin logs in to server id over a new connection with its key
@@ -863,10 +889,27 @@ func (m *Manager) CheckKeyLogin(ctx context.Context, id string) error {
 	return c.Close()
 }
 
+// transportCiphers is what a dial offers, in OpenSSH's own preference order.
+// Go's default puts AES-GCM first, which some old servers cannot survive:
+// OpenSSH 6.2 lists aes*-gcm@openssh.com in its key exchange proposal, but
+// where it was built against an OpenSSL older than 1.0 nothing implements
+// those names, and sshd aborts the handshake instead of falling back to a
+// cipher it can do ("fatal: matching cipher is not supported", kex.c
+// choose_enc). A client that picks GCM first never reaches the AES-CTR such a
+// server can use, so CTR comes first, as it does in ssh(1).
+var transportCiphers = []string{
+	ssh.CipherChaCha20Poly1305,
+	ssh.CipherAES128CTR,
+	ssh.CipherAES192CTR,
+	ssh.CipherAES256CTR,
+	ssh.CipherAES128GCM,
+	ssh.CipherAES256GCM,
+}
+
 // dialVia connects to server id on behalf of target: a hop's unknown host
 // key is shown as target's prompt, and approving it reconnects target.
 // Every hop is a fresh connection with its own host key check and auth.
-func (m *Manager) dialVia(ctx context.Context, target, id string, depth int) (*ssh.Client, error) {
+func (m *Manager) dialVia(ctx context.Context, target, id string, depth int, ciphers []string) (*ssh.Client, error) {
 	srv, err := m.servers.Server(ctx, id)
 	if err != nil {
 		return nil, err
@@ -899,6 +942,9 @@ func (m *Manager) dialVia(ctx context.Context, target, id string, depth int) (*s
 		Timeout:           m.opts.DialTimeout,
 		BannerCallback:    m.loginBanner(target, addr, watch),
 	}
+	if len(ciphers) > 0 {
+		cfg.Ciphers = ciphers
+	}
 
 	var jump *ssh.Client
 	var nc net.Conn
@@ -914,7 +960,7 @@ func (m *Manager) dialVia(ctx context.Context, target, id string, depth int) (*s
 		if hop, herr := m.servers.Server(ctx, srv.JumpID); herr == nil && hop.SFTPOnly() {
 			return nil, apperr.New(apperr.InvalidInput, "an SFTP-only server cannot be a jump host")
 		}
-		if jump, err = m.dialVia(ctx, target, srv.JumpID, depth+1); err != nil {
+		if jump, err = m.dialVia(ctx, target, srv.JumpID, depth+1, ciphers); err != nil {
 			return nil, err
 		}
 		if nc, err = jump.DialContext(ctx, "tcp", addr); err != nil {

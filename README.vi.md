@@ -50,7 +50,7 @@ Không cài gì lên server.
 - [Remote Desktop](FEATURES.vi.md#remote-desktop): server RDP mở chương trình của máy, mật khẩu nằm trong keychain
 - [Editor](FEATURES.vi.md#editor): CodeMirror, lưu atomic, có sao lưu, tùy chỉnh được
 - [Logs](FEATURES.vi.md#logs): journal, file, container, theo dõi trực tiếp và tìm trong toàn bộ lịch sử trên server
-- [Monitor](FEATURES.vi.md#monitor): CPU, RAM, ổ đĩa, mạng, GPU (NVIDIA, AMD, Intel), tiến trình, trên server Linux và Windows, và của chính máy này khi chưa kết nối server
+- [Monitor](FEATURES.vi.md#monitor): CPU, RAM, ổ đĩa, mạng, GPU (NVIDIA, AMD, Intel), tiến trình, trên server Linux, Windows và FreeBSD, và của chính máy này khi chưa kết nối server
 - [Tất cả server](FEATURES.vi.md#tất-cả-server): tình trạng và cảnh báo của mọi server trong một cửa sổ, xếp thư mục theo nhóm và lọc theo trạng thái, nhóm hoặc nhãn, bản đồ những gì mỗi server đang phục vụ, và chạy một lệnh trên nhiều server, mỗi server một tab terminal
 
 **Dịch vụ và ứng dụng**
@@ -70,7 +70,7 @@ Không cài gì lên server.
 - [Cổng và tunnel](FEATURES.vi.md#cổng-và-tunnel): cổng đang nghe, tunnel về `127.0.0.1`
 - [Trình duyệt](FEATURES.vi.md#trình-duyệt): mở `localhost:3000` của server ngay trong Davish
 - [Ổ đĩa](FEATURES.vi.md#ổ-đĩa): nặng ở đâu dạng cây, phần chưa đo được và lý do, xóa và dọn dẹp
-- [An ninh](FEATURES.vi.md#an-ninh): đăng nhập sai theo giờ và theo IP, user bị nhắm, phiên đang mở, ufw, fail2ban
+- [An ninh](FEATURES.vi.md#an-ninh): đăng nhập sai theo giờ và theo IP, user bị nhắm, phiên đang mở, fail2ban, và ufw: thêm, xóa rule, bật hoặc tắt
 - [Khóa SSH](FEATURES.vi.md#khóa-ssh): authorized_keys, deploy key, key trên máy
 - [~/.ssh/config, Ansible và ProxyJump](FEATURES.vi.md#sshconfig-ansible-và-proxyjump): nhập host từ ssh config, inventory INI, PuTTY, Tabby, Voltius hoặc FinalShell, kết nối qua bastion
 - [Xuất và nhập cấu hình](FEATURES.vi.md#xuất-và-nhập-cấu-hình): server, nhóm và thẻ trong một file `.davish` mã hóa, xem trước trước khi đổi gì
@@ -111,7 +111,7 @@ sudo apt install ./Davish-…-linux-amd64.deb   # Debian, Ubuntu (tải file .de
 
 - **macOS 12 trở lên.** Mở `Davish-…-macos-universal.pkg` để cài vào Applications. App chưa được ký nên macOS sẽ chặn lần đầu: bấm **Done**, mở **Cài đặt hệ thống → Quyền riêng tư & Bảo mật**, bấm **Vẫn mở** ở dòng nhắc tới Davish (làm lại cho `Davish.app` nếu bị chặn). Hoặc chạy `xattr -dr com.apple.quarantine` trên file đó.
 - **Windows 10 trở lên.** Chạy `Davish-…-windows-amd64-setup.exe`, hoặc `Davish-…-windows-arm64-setup.exe` trên máy ARM (Snapdragon); bộ cài đặt Davish cho riêng bạn vào `%LOCALAPPDATA%\Programs\Davish`, không cần quyền admin, nhờ vậy app tự cập nhật được, và tự cài WebView2 runtime nếu máy chưa có. SmartScreen có thể cảnh báo nhà phát hành không xác định: chọn **More info** → **Run anyway**.
-- **Linux** có GTK 3 và WebKitGTK 4.1. Cửa sổ được vẽ bằng GPU, đúng mặc định của WebKitGTK, trừ driver NVIDIA độc quyền: ở đó GPU vẫn tắt cho tới khi được thử. Muốn thử thì chạy Davish với `DAVISH_WEBVIEW_GPU=always` (Davish sẽ đặt `WEBKIT_DISABLE_DMABUF_RENDERER=1`, cách sửa quen thuộc cho lỗi cửa sổ trắng, trừ khi bạn tự đặt) rồi báo kết quả ở [#185](https://github.com/2hjaito/davish/issues/185). Máy nào bị cửa sổ trắng hoặc nháy thì chạy với `DAVISH_WEBVIEW_GPU=never`; log của app (`~/.cache/davish/logs`) có dòng `linux webview gpu` ghi chế độ đã chọn và lý do.
+- **Linux** có GTK 3 và WebKitGTK 4.1. Cửa sổ được vẽ bằng GPU, đúng mặc định của WebKitGTK, trừ driver NVIDIA độc quyền: ở đó GPU vẫn tắt cho tới khi được thử. Muốn thử thì chạy Davish với `DAVISH_WEBVIEW_GPU=always` (Davish sẽ đặt `WEBKIT_DISABLE_DMABUF_RENDERER=1`, cách sửa quen thuộc cho lỗi cửa sổ trắng, trừ khi bạn tự đặt) rồi báo kết quả ở [#185](https://github.com/2hjaito/davish/issues/185). Máy không có driver GPU (máy ảo, container): Davish đặt `WEBKIT_DISABLE_DMABUF_RENDERER=1` trừ khi bạn tự đặt, vì ở đó WebKitGTK vẽ bằng CPU và như vậy cuộn, kéo cửa sổ mượt hơn nhiều. Máy nào bị cửa sổ trắng hoặc nháy thì chạy với `DAVISH_WEBVIEW_GPU=never`; log của app (`~/.cache/davish/logs`) có dòng `linux webview gpu` ghi chế độ đã chọn và lý do.
 - **Không cần cài.** Bản `.zip` (macOS, Windows) và `.tar.gz` (Linux) chạy được ngay ở chỗ bạn giải nén, kể cả USB. Danh sách server và cài đặt vẫn lưu trong thư mục người dùng (`~/.config/davish`, `~/Library/Application Support/davish` hoặc `%AppData%\davish`), không nằm cạnh app.
 
 ### Server cần gì

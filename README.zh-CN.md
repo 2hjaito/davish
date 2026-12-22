@@ -49,7 +49,7 @@
 - [仅 SFTP](FEATURES.md#sftp-only)：只允许 SFTP 的主机账户同样连接，打开文件，不打开 shell
 - [编辑器](FEATURES.md#editor)：基于 CodeMirror，原子保存、自动备份，可自定义
 - [日志](FEATURES.md#logs)：journal、日志文件和容器日志，实时查看，并可在服务器上搜索全部历史
-- [监控](FEATURES.md#monitor)：CPU、内存、磁盘、网络、GPU（NVIDIA、AMD、Intel）、进程，支持 Linux 和 Windows 服务器；连接服务器之前显示本机的数据
+- [监控](FEATURES.md#monitor)：CPU、内存、磁盘、网络、GPU（NVIDIA、AMD、Intel）、进程，支持 Linux、Windows 和 FreeBSD 服务器；连接服务器之前显示本机的数据
 - [所有服务器](FEATURES.md#all-servers)：在一个窗口里查看所有服务器的状态和告警（按分组文件夹排列，可按状态、分组或标签筛选）、每台服务器对外提供什么的地图，以及在多台服务器上运行同一条命令（每台一个终端标签页）
 
 **服务与应用**
@@ -69,7 +69,7 @@
 - [端口与隧道](FEATURES.md#ports--tunnels)：监听中的端口，隧道到 `127.0.0.1`
 - [浏览器](FEATURES.md#browser)：在 Davish 里直接打开服务器上的 `localhost:3000`
 - [磁盘](FEATURES.md#disk)：用目录树查看空间去向，说明哪些没能统计及原因，可删除和清理
-- [安全](FEATURES.md#security)：按小时和按 IP 统计的失败登录、被尝试的用户、当前会话、ufw、fail2ban
+- [安全](FEATURES.md#security)：按小时和按 IP 统计的失败登录、被尝试的用户、当前会话、fail2ban，以及 ufw：添加和删除规则、开启或关闭
 - [SSH 密钥](FEATURES.md#ssh-keys)：authorized_keys、部署密钥、本机密钥
 - [~/.ssh/config、Ansible 与 ProxyJump](FEATURES.md#sshconfig-ansible-and-proxyjump)：从 ssh config、INI inventory、PuTTY、Tabby、Voltius 或 FinalShell 导入主机，经由堡垒机连接
 - [导出与导入配置](FEATURES.md#export-and-import-your-setup)：把服务器、分组和标签放进一个加密的 `.davish` 文件，改动前先预览
@@ -110,7 +110,7 @@ sudo apt install ./Davish-…-linux-amd64.deb   # Debian、Ubuntu（先下载 .d
 
 - **macOS 12 或更高版本。** 打开 `Davish-…-macos-universal.pkg` 安装到"应用程序"。应用暂未签名，首次打开会被 macOS 拦截：点击 **完成**，然后打开 **系统设置 → 隐私与安全性**，在关于 Davish 的那一行点击 **仍要打开**（如果 `Davish.app` 也被拦截，再操作一次）。也可以对文件执行 `xattr -dr com.apple.quarantine`。
 - **Windows 10 或更高版本。** 运行 `Davish-…-windows-amd64-setup.exe`，ARM 电脑（骁龙）请运行 `Davish-…-windows-arm64-setup.exe`；安装程序只为当前用户把 Davish 安装到 `%LOCALAPPDATA%\Programs\Davish`，无需管理员权限，因此可以自动更新；如果缺少 WebView2 运行时会自动安装。Windows SmartScreen 可能提示未知发布者：选择 **更多信息** → **仍要运行**。
-- **Linux**，需要 GTK 3 和 WebKitGTK 4.1。窗口使用 GPU 绘制，这是 WebKitGTK 自己的默认设置；但在 NVIDIA 专有驱动上，经过测试之前 GPU 仍保持关闭。想试的话，用 `DAVISH_WEBVIEW_GPU=always` 启动 Davish（Davish 会设置 `WEBKIT_DISABLE_DMABUF_RENDERER=1`，这是解决该驱动下窗口空白的常用办法，除非你自己已设置），并在 [#185](https://github.com/2hjaito/davish/issues/185) 告诉我们结果。任何机器上如果窗口空白或闪烁，请用 `DAVISH_WEBVIEW_GPU=never` 启动；应用日志（`~/.cache/davish/logs`）中的 `linux webview gpu` 一行会说明所选模式及原因。
+- **Linux**，需要 GTK 3 和 WebKitGTK 4.1。窗口使用 GPU 绘制，这是 WebKitGTK 自己的默认设置；但在 NVIDIA 专有驱动上，经过测试之前 GPU 仍保持关闭。想试的话，用 `DAVISH_WEBVIEW_GPU=always` 启动 Davish（Davish 会设置 `WEBKIT_DISABLE_DMABUF_RENDERER=1`，这是解决该驱动下窗口空白的常用办法，除非你自己已设置），并在 [#185](https://github.com/2hjaito/davish/issues/185) 告诉我们结果。在没有 GPU 驱动的机器上（虚拟机、容器），Davish 会设置 `WEBKIT_DISABLE_DMABUF_RENDERER=1`（除非你自己已设置）：那里 WebKitGTK 用 CPU 绘制，这样滚动和拖动窗口会流畅得多。任何机器上如果窗口空白或闪烁，请用 `DAVISH_WEBVIEW_GPU=never` 启动；应用日志（`~/.cache/davish/logs`）中的 `linux webview gpu` 一行会说明所选模式及原因。
 - **免安装。** `.zip`（macOS、Windows）和 `.tar.gz`（Linux）解压到任意位置（包括 U 盘）即可运行。服务器列表和设置仍保存在用户目录中（`~/.config/davish`、`~/Library/Application Support/davish` 或 `%AppData%\davish`），不在应用旁边。
 
 ### 服务器需要什么

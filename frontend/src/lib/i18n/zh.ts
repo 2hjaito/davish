@@ -359,6 +359,80 @@ const zh = {
     working: '正在运行…',
     needsPassword: '这台服务器的 sudo 需要密码。请在终端中运行命令并输入密码。',
     ufwRules: 'ufw 规则',
+    toggle: {
+      turnOn: '开启…',
+      turnOff: '关闭…',
+      onTitle: '开启 ufw？',
+      onBody:
+        'ufw 将开始应用下面列出的规则，重启后仍保持开启：没有规则允许的入站连接会被拒绝。由于这可能中断 SSH 连接，ufw 可能会在终端中询问是否继续。Davish 将用以下命令打开终端：',
+      onBodyAllow:
+        'ufw 将开始应用下面列出的规则，重启后仍保持开启。它的默认策略允许入站连接，因此只有拒绝、驳回和限速规则会起作用。ufw 可能会在终端中询问是否继续。Davish 将用以下命令打开终端：',
+      blocked: (port: number) =>
+        `没有规则能确定放行端口 ${port} 上的 SSH，而 ufw 默认拒绝入站连接。现在开启可能会切断此连接，使你无法登录服务器。请先添加一条允许 SSH 端口的规则。`,
+      blockedUnknown:
+        'Davish 无法判断这个 SSH 登录使用哪个端口，因此无法确认有规则放行它。现在开启 ufw 可能使你无法登录。请先为 SSH 端口添加规则，或在确定的情况下在终端中开启 ufw。',
+      addSSH: '添加 SSH 规则…',
+      offTitle: '关闭 ufw？',
+      offBody:
+        'ufw 将停止应用所有规则，重启后仍保持关闭：届时服务器监听的每个端口都可被访问，除非前面还有其他防火墙。规则会保留，以便重新开启时使用。Davish 将运行：',
+      offAction: '关闭',
+      offDone: 'ufw 已关闭。',
+    },
+    rule: {
+      title: '按添加命令列出的规则',
+      hint: '每条规则显示为添加它的命令。删除按这段文字进行，而不是按规则编号，因为编号可能在此期间改变。',
+      delete: '删除…',
+      confirmTitle: '删除这条 ufw 规则？',
+      bodyAllow: (rule: string) =>
+        `ufw 将删除规则“${rule}”及其 IPv6 副本。此后它放行的连接将交由其他规则和默认策略处理，可能被拒绝。Davish 将运行：`,
+      bodyDeny: (rule: string) =>
+        `ufw 将删除规则“${rule}”及其 IPv6 副本。此后它拒绝的连接将交由其他规则和默认策略处理，可能被放行。Davish 将运行：`,
+      inactive: 'ufw 已关闭：规则会被删除，在开启 ufw 之前其他一切不变。',
+      action: '删除规则',
+      done: (rule: string) => `已删除“${rule}”。`,
+      lockOut:
+        'Davish 不会删除这条规则：它可能正是放行 SSH 的规则，而没有其他规则能确定放行。请先为 SSH 端口添加另一条规则，或在确定的情况下在终端中删除。',
+      gone: '该规则已不在列表中：读取之后规则已有变化。请刷新后重试。',
+      add: '添加规则…',
+      none: '还没有规则。',
+      addTitle: '添加 ufw 规则',
+      fieldAction: '操作',
+      actions: {
+        allow: '允许',
+        deny: '拒绝',
+        reject: '驳回',
+        limit: '限速',
+      },
+      actionHints: {
+        allow: '放行匹配的连接。',
+        deny: '丢弃匹配的连接，不作回应。',
+        reject: '拒绝匹配的连接并回应。',
+        limit: '放行连接，但 30 秒内打开 6 个及以上连接的地址会被拒绝。',
+      },
+      fieldPort: '端口',
+      fieldProto: '协议',
+      protoBoth: '两者',
+      portHint:
+        '一个端口、范围（如 6000:6010）或列表（如 80,443）。范围和列表需要选择 TCP 或 UDP。',
+      fieldFrom: '来源',
+      fromAny: '任意位置',
+      fromHint: '留空表示任意位置，或填写地址或范围，如 203.0.113.7 或 10.0.0.0/8。',
+      next: '下一步',
+      confirmAddTitle: '添加这条 ufw 规则？',
+      addBody: {
+        allow:
+          'ufw 会把这条规则加在现有规则之后：匹配的连接会被放行，除非前面的规则拒绝它们。Davish 将运行：',
+        deny: 'ufw 会把这条规则加在现有规则之后：匹配的连接会被丢弃，除非前面的规则放行它们。Davish 将运行：',
+        reject:
+          'ufw 会把这条规则加在现有规则之后：匹配的连接会被拒绝并回应，除非前面的规则放行它们。Davish 将运行：',
+        limit:
+          'ufw 会把这条规则加在现有规则之后：匹配的连接会被放行，但 30 秒内打开 6 个及以上连接的地址会被暂时拒绝，除非前面的规则先作决定。Davish 将运行：',
+      },
+      addAction: '添加规则',
+      added: '已添加规则。',
+      addLockOut:
+        'Davish 不会添加这条规则：它可能拒绝 Davish 正在使用的 SSH 登录。请缩小到其他端口或地址，或在确定的情况下在终端中添加。',
+    },
   },
   disk: {
     sections: '磁盘',
@@ -1026,6 +1100,7 @@ const zh = {
     connect: (name: string) => `连接 ${name}`,
     disconnect: (name: string) => `断开 ${name}`,
     newTerminal: '新建终端',
+    newWindow: '新建窗口',
     openPath: '打开路径…',
     closeWindow: '关闭窗口',
     lock: '锁定 Davish',
@@ -1700,6 +1775,12 @@ const zh = {
     dragToReorder: '拖动以排序',
     tagFilter: '按标签筛选',
     tagAll: '全部',
+    switch: {
+      label: '切换服务器…',
+      placeholder: '服务器名称、主机或标签',
+      none: '没有匹配的服务器。',
+      hint: '↑↓ 选择 · Enter 切换 · Esc 关闭',
+    },
     status: {
       connected: '已连接',
       connecting: '正在连接…',
@@ -2127,6 +2208,7 @@ const zh = {
   },
   dock: {
     label: '程序坞',
+    servers: '服务器',
     open: '打开',
     show: '显示',
     keepAll: '在所有服务器的程序坞中保留',

@@ -2,7 +2,9 @@
   import type { AppId } from '../../apps/types'
   import { t } from '../i18n'
   import { dockPins } from '../stores/dock.svelte'
+  import { servers } from '../stores/servers.svelte'
   import { DOCK_SIZES, settings } from '../stores/settings.svelte'
+  import { ui } from '../stores/ui.svelte'
   import { ms } from '../motion'
   import AppIcon from '../ui/AppIcon.svelte'
   import { moveItem, separatorAt } from './dockItems'
@@ -30,6 +32,10 @@
     onlaunch: (id: Tile['id']) => boolean
     /** Closes every window of the app in this workspace. */
     onclose: (appId: AppId) => void
+    /** Whether the app may have several windows on a server (#557). */
+    canNew: (appId: string) => boolean
+    /** Opens another window of the app beside the open ones. */
+    onnew: (appId: AppId) => void
     /** The open server, whose pins the Dock shows; '' when there is none. */
     serverID: string
     /** Its name, for the menu's "only on" items. */
@@ -43,6 +49,8 @@
     isOpen,
     onlaunch,
     onclose,
+    canNew,
+    onnew,
     serverID,
     serverName,
     height = $bindable(0),
@@ -432,7 +440,7 @@
   class:hidden
   data-pos={pos}
   aria-label={t.dock.label}
-  style:--count={apps.length}
+  style:--count={apps.length + 1}
   style:--dock-size="{DOCK_SIZES[settings.dockSize]}px"
   bind:this={dock}
   bind:offsetHeight={height}
@@ -491,6 +499,21 @@
       <span class="dot" class:on={isOpen(app.id)}></span>
     </div>
   {/each}
+
+  <!-- The server switcher beside the apps: one click instead of the menu, and
+       the dot says whether the server in front is connected. -->
+  <div class="slot server">
+    <span class="tooltip glass glass-strong" dir="auto" aria-hidden="true">{t.dock.servers}</span>
+    <button
+      class="tile"
+      data-own-tooltip
+      aria-label={servers.active ? `${t.dock.servers}: ${servers.active.name}` : t.dock.servers}
+      onclick={() => (ui.serverSwitch = true)}
+    >
+      <AppIcon id="servers" />
+    </button>
+    <span class="dot" class:on={servers.active?.state === 'connected'}></span>
+  </div>
 </nav>
 
 {#if menu}
@@ -507,6 +530,10 @@
     <button role="menuitem" onclick={() => pick(() => launch(m.app))}
       >{open ? t.dock.show : t.dock.open}</button
     >
+    {#if open && canNew(m.app.id)}
+      <button role="menuitem" onclick={() => pick(() => onnew(m.app.id))}>{t.menu.newWindow}</button
+      >
+    {/if}
     <div class="divider"></div>
     {#each dockPins.choices(m.app.id, serverID) as c (c)}
       <button role="menuitem" onclick={() => pick(() => dockPins.apply(c, m.app.id, serverID))}
@@ -575,7 +602,9 @@
   .dock {
     --sep-room: 0px;
     --dot-size: 5px;
-    --dot-gap: 4px;
+    /* The same on both sides of the tiles, as on macOS: the running dot sits
+       in the padding on the screen-edge side instead of adding to it. */
+    --dock-pad: 10px;
     --dock-tile: min(
       var(--dock-size),
       calc((100vw - 84px - var(--sep-room)) / var(--count) - var(--dock-gap))
@@ -600,7 +629,7 @@
     left: 50%;
     transform: translateX(-50%);
     align-items: flex-end;
-    padding: 9px calc(12px - var(--dock-gap) / 2) 7px;
+    padding: var(--dock-pad) calc(12px - var(--dock-gap) / 2);
   }
 
   .dock[data-pos='top'] {
@@ -609,7 +638,7 @@
     left: 50%;
     transform: translateX(-50%);
     align-items: flex-start;
-    padding: 7px calc(12px - var(--dock-gap) / 2) 9px;
+    padding: var(--dock-pad) calc(12px - var(--dock-gap) / 2);
   }
 
   .dock[data-pos='left'],
@@ -629,14 +658,14 @@
     --away-x: 1;
     left: var(--dock-bottom);
     align-items: flex-start;
-    padding: calc(12px - var(--dock-gap) / 2) 9px calc(12px - var(--dock-gap) / 2) 7px;
+    padding: calc(12px - var(--dock-gap) / 2) var(--dock-pad);
   }
 
   .dock[data-pos='right'] {
     --away-x: -1;
     right: var(--dock-bottom);
     align-items: flex-end;
-    padding: calc(12px - var(--dock-gap) / 2) 7px calc(12px - var(--dock-gap) / 2) 9px;
+    padding: calc(12px - var(--dock-gap) / 2) var(--dock-pad);
   }
 
   /*
@@ -710,6 +739,12 @@
    * reserves the extra width, so neighbours are pushed aside (and the dock
    * widens) instead of being overlapped.
    */
+  .slot.server {
+    /* Not magnified: it is not an app, and a moving tile would read as one. */
+    --scale: 1;
+    margin: 0;
+  }
+
   .slot {
     --scale: 1;
     --lift: 0px;
@@ -717,7 +752,6 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: var(--dot-gap);
     padding: 0 calc(var(--dock-gap) / 2);
     margin: 0 calc((var(--scale) - 1) * var(--dock-tile) / 2);
   }
@@ -727,20 +761,10 @@
     z-index: 1;
   }
 
-  /* The running dot stays on the screen-edge side of its tile. */
-  [data-pos='top'] .slot {
-    flex-direction: column-reverse;
-  }
-
   [data-pos='left'] .slot,
   [data-pos='right'] .slot {
-    flex-direction: row-reverse;
     padding: calc(var(--dock-gap) / 2) 0;
     margin: calc((var(--scale) - 1) * var(--dock-tile) / 2) 0;
-  }
-
-  [data-pos='right'] .slot {
-    flex-direction: row;
   }
 
   .dock:has(> .after-sep) {
@@ -768,10 +792,6 @@
     pointer-events: none;
   }
 
-  [data-pos='top'] .slot.after-sep::before {
-    top: calc(var(--dot-size) + var(--dot-gap) + var(--dock-tile) * 0.06);
-  }
-
   [data-pos='left'] .slot.after-sep,
   [data-pos='right'] .slot.after-sep {
     margin-left: 0;
@@ -786,11 +806,6 @@
     left: calc(var(--dock-tile) * 0.06);
     width: calc(var(--dock-tile) * 0.88);
     height: 1px;
-  }
-
-  /* On the left the dot comes first, between the tile and the edge. */
-  [data-pos='left'] .slot.after-sep::before {
-    left: calc(var(--dot-size) + var(--dot-gap) + var(--dock-tile) * 0.06);
   }
 
   /*
@@ -926,7 +941,11 @@
     transition-delay: 150ms;
   }
 
+  /* The running dot: in the Dock's padding on the screen-edge side of its tile,
+     centered between the tile and the Dock's edge. */
   .dot {
+    --dot-off: calc(100% + (var(--dock-pad) - var(--dot-size)) / 2);
+    position: absolute;
     width: var(--dot-size);
     height: var(--dot-size);
     border-radius: 50%;
@@ -941,5 +960,31 @@
   .dot.on {
     opacity: 1;
     transform: none;
+  }
+
+  [data-pos='bottom'] .dot,
+  [data-pos='top'] .dot {
+    left: calc(50% - var(--dot-size) / 2);
+  }
+
+  [data-pos='bottom'] .dot {
+    top: var(--dot-off);
+  }
+
+  [data-pos='top'] .dot {
+    bottom: var(--dot-off);
+  }
+
+  [data-pos='left'] .dot,
+  [data-pos='right'] .dot {
+    top: calc(50% - var(--dot-size) / 2);
+  }
+
+  [data-pos='left'] .dot {
+    right: var(--dot-off);
+  }
+
+  [data-pos='right'] .dot {
+    left: var(--dot-off);
   }
 </style>

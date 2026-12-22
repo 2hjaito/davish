@@ -40,6 +40,8 @@ export interface Firewall {
   active: boolean
   lines: string[]
   banned?: string[]
+  /** ufw's rules as `ufw show added` prints them, one command each (#325). */
+  added?: string[]
   /** fail2ban's jails, sshd among them, each with what it bans now (#325). */
   jails?: { name: string; banned: string[] }[]
 }
@@ -111,6 +113,60 @@ export const securityUnban = (
   ip: string,
   command: string,
 ): Promise<void> => App.SecurityUnban(serverID, jail, ip, command)
+
+/** A ufw rule to add, field by field (internal/security/rules.go). */
+export interface RuleSpec {
+  action: 'allow' | 'deny' | 'reject' | 'limit'
+  /** One port, a range such as 6000:6010 or a list such as 80,443; '' for every port. */
+  port: string
+  /** 'tcp', 'udp' or '' for both. */
+  proto: string
+  /** An address or range, '' for anywhere. */
+  from: string
+}
+
+/** What turning ufw on would do to the SSH login (internal/security/toggle.go). */
+export interface EnableCheck {
+  /** A rule surely lets the SSH login in, or incoming is allowed by default. */
+  sshAllowed: boolean
+  /** The port the login came in on, 0 when unknown. */
+  sshPort: number
+  /** 'deny', 'reject', 'allow' or '' when unknown. */
+  defaultIncoming: string
+  /** What Terminal gets once confirmed: `sudo ufw enable`. */
+  command: string
+}
+
+/** Reads what turning ufw on would do (#325); viaSudo when the login is not root. */
+export const securityCheckEnable = (serverID: string, viaSudo: boolean): Promise<EnableCheck> =>
+  App.SecurityCheckEnable(serverID, viaSudo)
+
+/** The command that turns ufw off. */
+export const securityPlanDisableUFW = (root: boolean): Promise<SecurityPlan> =>
+  App.SecurityPlanDisableUFW(root)
+
+/** Runs the command securityPlanDisableUFW gave, once confirmed. */
+export const securityDisableUFW = (serverID: string, command: string): Promise<void> =>
+  App.SecurityDisableUFW(serverID, command)
+
+/** The command that adds one ufw rule (#325). */
+export const securityPlanAddRule = (spec: RuleSpec, root: boolean): Promise<SecurityPlan> =>
+  App.SecurityPlanAddRule(spec, root)
+
+/** Runs the command securityPlanAddRule gave, once confirmed. */
+export const securityAddRule = (serverID: string, spec: RuleSpec, command: string): Promise<void> =>
+  App.SecurityAddRule(serverID, spec, command)
+
+/** The command that deletes one ufw rule, as `ufw show added` lists it (#325). */
+export const securityPlanDeleteRule = (line: string, root: boolean): Promise<SecurityPlan> =>
+  App.SecurityPlanDeleteRule(line, root)
+
+/** Runs the command securityPlanDeleteRule gave, once confirmed. */
+export const securityDeleteRule = (
+  serverID: string,
+  line: string,
+  command: string,
+): Promise<void> => App.SecurityDeleteRule(serverID, line, command)
 
 export const securityApply = (
   serverID: string,

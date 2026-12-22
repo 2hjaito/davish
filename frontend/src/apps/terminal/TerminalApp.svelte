@@ -89,7 +89,7 @@
     startOwn: req?.own,
   })
   // A window opened to show a folder starts there instead of at home.
-  const asked = untrack(() => terminalRequests.take(win.serverID))
+  const asked = untrack(() => terminalRequests.take(win))
   let tabs = $state<Tab[]>(asked.length > 0 ? asked.map((r) => tabAt(r)) : [tabAt()])
   let activeId = $state(1)
   const activeTab = $derived(tabs.find((x) => x.id === activeId))
@@ -332,9 +332,9 @@
 
   // "Open Terminal here" from Files, while this window is already open.
   $effect(() => {
-    if (!terminalRequests.list.some((r) => r.serverID === win.serverID)) return
+    if (!terminalRequests.waiting(win)) return
     untrack(() => {
-      for (const req of terminalRequests.take(win.serverID)) newTab(req)
+      for (const req of terminalRequests.take(win)) newTab(req)
     })
   })
 
