@@ -1100,6 +1100,7 @@ const zh = {
     connect: (name: string) => `连接 ${name}`,
     disconnect: (name: string) => `断开 ${name}`,
     newTerminal: '新建终端',
+    newWindow: '新建窗口',
     openPath: '打开路径…',
     closeWindow: '关闭窗口',
     lock: '锁定 Davish',

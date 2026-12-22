@@ -1143,6 +1143,7 @@ const ar = {
     connect: (name: string) => `الاتصال بـ ${name}`,
     disconnect: (name: string) => `قطع الاتصال بـ ${name}`,
     newTerminal: 'طرفية جديدة',
+    newWindow: 'نافذة جديدة',
     openPath: 'فتح مسار…',
     closeWindow: 'إغلاق النافذة',
     lock: 'قفل Davish',

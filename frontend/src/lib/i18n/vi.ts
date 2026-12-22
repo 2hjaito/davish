@@ -1126,6 +1126,7 @@ const vi = {
     connect: (name: string) => `Kết nối ${name}`,
     disconnect: (name: string) => `Ngắt kết nối ${name}`,
     newTerminal: 'Terminal mới',
+    newWindow: 'Cửa sổ mới',
     openPath: 'Mở đường dẫn…',
     closeWindow: 'Đóng cửa sổ',
     lock: 'Khóa Davish',

@@ -20,6 +20,7 @@ const TODAY: Record<string, { mac: string[]; other: string[] }> = {
   'global.allServers': mod('o'),
   'global.closeWindow': mod('w'),
   'global.lock': mod('l'),
+  'global.newWindow': mod('n'),
   'global.spotlight': mod('k'),
   'global.launchpad': mod('shift+a'),
   'global.refresh': mod('r'),

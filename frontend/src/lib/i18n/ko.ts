@@ -1142,6 +1142,7 @@ const ko = {
     connect: (name: string) => `${name} 연결`,
     disconnect: (name: string) => `${name} 연결 끊기`,
     newTerminal: '새 터미널',
+    newWindow: '새 창',
     openPath: '경로 열기…',
     closeWindow: '창 닫기',
     lock: 'Davish 잠그기',

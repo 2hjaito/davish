@@ -66,4 +66,9 @@ export interface AppDef {
    * is selected. Left out, the app needs SSH, which an RDP server does not open.
    */
   rdp?: boolean
+  /**
+   * True when a server may have more than one window of the app, opened with
+   * New Window (#557). Left out, the app has one window per server.
+   */
+  multiWindow?: boolean
 }

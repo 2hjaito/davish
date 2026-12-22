@@ -45,6 +45,7 @@
   import type { IconName } from '../../lib/ui/icons'
   import { getWindowContext } from '../../lib/wm/context'
   import {
+    filesFolders,
     filesRequests,
     openFileInEditor,
     openFilesAt,
@@ -377,7 +378,9 @@
     asked = null
     // The tabs of the last run come back, each with its folder; the one on
     // screen is listed now, the others when they are opened.
-    const saved = savedTabs(win.serverID)
+    // Only the first Files window of the server keeps its tabs for next time;
+    // a second one beside it (#557) starts with one tab.
+    const saved = win.seq === 1 ? savedTabs(win.serverID) : null
     if (saved && tabs.length === 1 && tabs[0]?.cwd === null) {
       tabs = saved.paths.map((p) => makeTab(p))
       active = saved.active
@@ -416,15 +419,22 @@
   // Another window asked to show a folder here (a sidebar entry of another
   // server's Files, a finished copy).
   $effect(() => {
-    if (!filesRequests.list.some((r) => r.serverID === win.serverID)) return
+    if (!filesRequests.waiting(win)) return
     untrack(() => {
-      const [req] = filesRequests.take(win.serverID).slice(-1)
+      const [req] = filesRequests.take(win).slice(-1)
       if (!req) return
       // Before the first listing, start() would land on the last folder
       // after this one: hand it the folder instead.
       if (cwd === null || !connected) asked = req.path
       else void go(req.path)
     })
+  })
+
+  // The folder on screen, for a new Files window opened from this one (#557).
+  $effect(() => {
+    const id = win.id
+    if (cwd !== null) filesFolders[id] = cwd
+    return () => delete filesFolders[id]
   })
 
   // Load on open and again whenever the server comes back.
@@ -512,7 +522,7 @@
     tab.cwd = cwd
     tab.back = [...back]
     tab.forward = [...forward]
-    saveTabs(win.serverID, tabs, active)
+    if (win.seq === 1) saveTabs(win.serverID, tabs, active)
   }
 
   // Every move in the tab on screen is its tab's.
@@ -562,7 +572,7 @@
     if (shown) void showTab(left.active)
     else {
       active = left.active
-      saveTabs(win.serverID, tabs, active)
+      if (win.seq === 1) saveTabs(win.serverID, tabs, active)
     }
   }
 
