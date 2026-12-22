@@ -1125,7 +1125,8 @@ const ko = {
       netSub: (tx: string) => `↓ 수신 · ↑ 송신 ${tx}`,
       loadSub: (l5: string, l15: string, cores: number) => `5분 ${l5} · 15분 ${l15} · ${cores}코어`,
       ioSub: (read: string, write: string) => `읽기 ${read} · 쓰기 ${write}`,
-      gpuSub: (name: string, vram: string, temp: number) => `${name} · ${vram} · ${temp}°C`,
+      gpuSub: (name: string, vram: string, temp: number) =>
+        [name, vram, temp > 0 ? `${temp}°C` : ''].filter(Boolean).join(' · '),
       swapSub: (total: string) => `전체 ${total}`,
       uptimeSub: (procs: number) => `프로세스 ${procs}개`,
       chartRange: '15분',

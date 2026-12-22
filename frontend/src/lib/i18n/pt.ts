@@ -1151,7 +1151,8 @@ const pt = {
       loadSub: (l5: string, l15: string, cores: number) =>
         `5 min ${l5} · 15 min ${l15} · ${cores} ${cores === 1 ? 'núcleo' : 'núcleos'}`,
       ioSub: (read: string, write: string) => `leitura ${read} · gravação ${write}`,
-      gpuSub: (name: string, vram: string, temp: number) => `${name} · ${vram} · ${temp}°C`,
+      gpuSub: (name: string, vram: string, temp: number) =>
+        [name, vram, temp > 0 ? `${temp}°C` : ''].filter(Boolean).join(' · '),
       swapSub: (total: string) => `de ${total}`,
       uptimeSub: (procs: number) => `${procs} ${procs === 1 ? 'processo' : 'processos'}`,
       chartRange: '15 minutos',

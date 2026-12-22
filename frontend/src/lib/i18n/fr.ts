@@ -1166,7 +1166,8 @@ const fr = {
       loadSub: (l5: string, l15: string, cores: number) =>
         `5 min ${l5} · 15 min ${l15} · ${cores} ${cores < 2 ? 'cœur' : 'cœurs'}`,
       ioSub: (read: string, write: string) => `lecture ${read} · écriture ${write}`,
-      gpuSub: (name: string, vram: string, temp: number) => `${name} · ${vram} · ${temp}°C`,
+      gpuSub: (name: string, vram: string, temp: number) =>
+        [name, vram, temp > 0 ? `${temp}°C` : ''].filter(Boolean).join(' · '),
       swapSub: (total: string) => `sur ${total}`,
       uptimeSub: (procs: number) => `${procs} ${procs < 2 ? 'processus' : 'processus'}`,
       chartRange: '15 minutes',
