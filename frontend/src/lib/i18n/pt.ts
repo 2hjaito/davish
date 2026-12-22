@@ -1870,6 +1870,12 @@ const pt = {
     dragToReorder: 'Arraste para reordenar',
     tagFilter: 'Filtrar por tag',
     tagAll: 'Todas',
+    switch: {
+      label: 'Trocar de servidor…',
+      placeholder: 'Nome, host ou etiqueta',
+      none: 'Nenhum servidor corresponde.',
+      hint: '↑↓ escolher · Enter trocar · Esc fechar',
+    },
     status: {
       connected: 'conectado',
       connecting: 'conectando…',
@@ -2328,6 +2334,7 @@ const pt = {
   },
   dock: {
     label: 'Dock',
+    servers: 'Servidores',
     open: 'Abrir',
     show: 'Mostrar',
     keepAll: 'Manter no Dock em todos os servidores',

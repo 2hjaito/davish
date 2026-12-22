@@ -175,6 +175,11 @@ export function buildMenus(): Menu[] {
           command: 'global.launchpad',
           run: () => (ui.launchpad = !ui.launchpad),
         },
+        {
+          label: t.servers.switch.label,
+          command: 'global.serverSwitch',
+          run: () => (ui.serverSwitch = !ui.serverSwitch),
+        },
         null,
         {
           label: m.refresh,

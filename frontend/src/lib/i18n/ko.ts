@@ -1838,6 +1838,12 @@ const ko = {
     dragToReorder: '끌어서 순서 변경',
     tagFilter: '태그로 필터',
     tagAll: '전체',
+    switch: {
+      label: '서버 전환…',
+      placeholder: '서버 이름, 호스트 또는 태그',
+      none: '일치하는 서버가 없습니다.',
+      hint: '↑↓ 선택 · Enter 전환 · Esc 닫기',
+    },
     status: {
       connected: '연결됨',
       connecting: '연결 중…',
@@ -2283,6 +2289,7 @@ const ko = {
   },
   dock: {
     label: 'Dock',
+    servers: '서버',
     open: '열기',
     show: '보기',
     keepAll: '모든 서버의 Dock에 유지',

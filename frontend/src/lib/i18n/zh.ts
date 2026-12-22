@@ -1774,6 +1774,12 @@ const zh = {
     dragToReorder: '拖动以排序',
     tagFilter: '按标签筛选',
     tagAll: '全部',
+    switch: {
+      label: '切换服务器…',
+      placeholder: '服务器名称、主机或标签',
+      none: '没有匹配的服务器。',
+      hint: '↑↓ 选择 · Enter 切换 · Esc 关闭',
+    },
     status: {
       connected: '已连接',
       connecting: '正在连接…',
@@ -2201,6 +2207,7 @@ const zh = {
   },
   dock: {
     label: '程序坞',
+    servers: '服务器',
     open: '打开',
     show: '显示',
     keepAll: '在所有服务器的程序坞中保留',

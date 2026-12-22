@@ -1887,6 +1887,12 @@ const fr = {
     dragToReorder: 'Glisser pour réorganiser',
     tagFilter: 'Filtrer par étiquette',
     tagAll: 'Toutes',
+    switch: {
+      label: 'Changer de serveur…',
+      placeholder: 'Nom, hôte ou étiquette',
+      none: 'Aucun serveur ne correspond.',
+      hint: '↑↓ choisir · Entrée changer · Échap fermer',
+    },
     status: {
       connected: 'connecté',
       connecting: 'connexion…',
@@ -2349,6 +2355,7 @@ const fr = {
   },
   dock: {
     label: 'Dock',
+    servers: 'Serveurs',
     open: 'Ouvrir',
     show: 'Afficher',
     keepAll: 'Garder dans le Dock sur tous les serveurs',

@@ -2,7 +2,9 @@
   import type { AppId } from '../../apps/types'
   import { t } from '../i18n'
   import { dockPins } from '../stores/dock.svelte'
+  import { servers } from '../stores/servers.svelte'
   import { DOCK_SIZES, settings } from '../stores/settings.svelte'
+  import { ui } from '../stores/ui.svelte'
   import { ms } from '../motion'
   import AppIcon from '../ui/AppIcon.svelte'
   import { moveItem, separatorAt } from './dockItems'
@@ -432,7 +434,7 @@
   class:hidden
   data-pos={pos}
   aria-label={t.dock.label}
-  style:--count={apps.length}
+  style:--count={apps.length + 1}
   style:--dock-size="{DOCK_SIZES[settings.dockSize]}px"
   bind:this={dock}
   bind:offsetHeight={height}
@@ -491,6 +493,21 @@
       <span class="dot" class:on={isOpen(app.id)}></span>
     </div>
   {/each}
+
+  <!-- The server switcher beside the apps: one click instead of the menu, and
+       the dot says whether the server in front is connected. -->
+  <div class="slot server">
+    <span class="tooltip glass glass-strong" dir="auto" aria-hidden="true">{t.dock.servers}</span>
+    <button
+      class="tile"
+      data-own-tooltip
+      aria-label={servers.active ? `${t.dock.servers}: ${servers.active.name}` : t.dock.servers}
+      onclick={() => (ui.serverSwitch = true)}
+    >
+      <AppIcon id="servers" />
+    </button>
+    <span class="dot" class:on={servers.active?.state === 'connected'}></span>
+  </div>
 </nav>
 
 {#if menu}
@@ -712,6 +729,12 @@
    * reserves the extra width, so neighbours are pushed aside (and the dock
    * widens) instead of being overlapped.
    */
+  .slot.server {
+    /* Not magnified: it is not an app, and a moving tile would read as one. */
+    --scale: 1;
+    margin: 0;
+  }
+
   .slot {
     --scale: 1;
     --lift: 0px;

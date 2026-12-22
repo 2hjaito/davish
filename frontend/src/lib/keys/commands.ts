@@ -128,6 +128,9 @@ export const COMMANDS: readonly CommandDef[] = [
   // View
   global('spotlight', () => t.menu.spotlight, mod('k')),
   global('launchpad', () => t.menu.launchpad, mod('shift+a')),
+  // Next to ⌘O, which opens the whole list, and the way past the nine-server
+  // limit of ⌘1…⌘9.
+  global('serverSwitch', () => t.servers.switch.label, mod('shift+o')),
   global('refresh', () => t.menu.refresh, mod('r')),
   global('audit', () => t.menu.audit),
   global('transfers', () => t.menu.transfers),
