@@ -39,6 +39,37 @@ export function railItems(list: readonly RailServer[]): RailRow[] {
   }))
 }
 
+export type DotTone = 'ok' | 'bad' | 'busy' | 'idle'
+
+/**
+ * How a row's dot is drawn: the connection state, a ring for the server in
+ * front, and a halo when that server has something worth reading.
+ */
+export interface DotLook {
+  tone: DotTone
+  /** A ring around the dot: this is the server whose desktop is on screen. */
+  active: boolean
+  /** A warm halo: a warning or an error came from this server and is unread. */
+  alert: boolean
+}
+
+/** The dot of one row. `alerts` holds the servers with an unread warning. */
+export function railDot(
+  row: Pick<RailRow, 'id' | 'state'>,
+  activeID: string,
+  alerts: ReadonlySet<string>,
+): DotLook {
+  const tone: DotTone =
+    row.state === 'connected'
+      ? 'ok'
+      : row.state === 'failed'
+        ? 'bad'
+        : row.state === 'connecting' || row.state === 'reconnecting'
+          ? 'busy'
+          : 'idle'
+  return { tone, active: row.id === activeID, alert: alerts.has(row.id) }
+}
+
 /** The row the rail marks as current, or undefined when that server is gone. */
 export function activeRow(rows: readonly RailRow[], activeID: string): RailRow | undefined {
   return rows.find((row) => row.id === activeID)

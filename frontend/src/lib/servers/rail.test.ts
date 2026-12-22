@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 
-import { activeRow, railItems, type RailServer } from './rail'
+import { activeRow, railDot, railItems, type RailServer } from './rail'
 
 const server = (id: string, name: string, more: Partial<RailServer> = {}): RailServer => ({
   id,
@@ -38,6 +38,36 @@ describe('railItems', () => {
 
   test('no servers, no rows', () => {
     expect(railItems([])).toEqual([])
+  })
+})
+
+describe('railDot', () => {
+  const none = new Set<string>()
+
+  test('a connected server is filled green', () => {
+    expect(railDot({ id: 'a', state: 'connected' }, 'b', none)).toEqual({
+      tone: 'ok',
+      active: false,
+      alert: false,
+    })
+  })
+
+  test('a failure is red, a server never connected keeps a ring', () => {
+    expect(railDot({ id: 'a', state: 'failed' }, 'b', none).tone).toBe('bad')
+    expect(railDot({ id: 'a', state: 'disconnected' }, 'b', none).tone).toBe('idle')
+    expect(railDot({ id: 'a', state: 'connecting' }, 'b', none).tone).toBe('busy')
+    expect(railDot({ id: 'a', state: 'reconnecting' }, 'b', none).tone).toBe('busy')
+  })
+
+  test('the server in front gets the ring', () => {
+    expect(railDot({ id: 'a', state: 'connected' }, 'a', none).active).toBe(true)
+    expect(railDot({ id: 'b', state: 'connected' }, 'a', none).active).toBe(false)
+  })
+
+  test('an unread warning is a halo on that server only', () => {
+    const alerts = new Set(['b'])
+    expect(railDot({ id: 'b', state: 'connected' }, 'a', alerts).alert).toBe(true)
+    expect(railDot({ id: 'a', state: 'connected' }, 'a', alerts).alert).toBe(false)
   })
 })
 

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { t } from '../i18n'
-  import { activeRow, railItems } from '../servers/rail'
+  import { activeRow, railDot, railItems } from '../servers/rail'
+  import { notifications } from '../stores/notifications.svelte'
   import { servers } from '../stores/servers.svelte'
   import { displayOrder } from './groups'
 
@@ -10,10 +11,16 @@
   // so no window moves when the pointer crosses it.
   const rows = $derived(railItems(displayOrder(servers.list)))
   const current = $derived(activeRow(rows, servers.activeId))
+  // An unread warning or error from a server: a warm halo, so it reads as
+  // "something happened there" rather than as a state of the connection.
+  const alerts = $derived(
+    new Set(notifications.list.filter((n) => n.level !== 'info').map((n) => n.serverID)),
+  )
 </script>
 
 <nav class="rail glass" aria-label={t.settings.serverRail}>
   {#each rows as row (row.id)}
+    {@const dot = railDot(row, servers.activeId, alerts)}
     <button
       class="row"
       class:active={row.id === servers.activeId}
@@ -21,7 +28,7 @@
       title={row.numbered ? `${row.index}. ${row.name}` : row.name}
       onclick={() => servers.select(row.id)}
     >
-      <span class="dot" class:on={row.state === 'connected'} class:bad={row.state === 'failed'}
+      <span class="dot" data-tone={dot.tone} class:active={dot.active} class:alert={dot.alert}
       ></span>
       {#if row.numbered}<span class="index">{row.index}</span>{/if}
       <span class="text">
@@ -87,20 +94,66 @@
     background: var(--hover, var(--selection));
   }
 
+  /*
+   * Every server has a dot, so wherever the pointer is, it is clear what to
+   * aim at: filled for a connection, a ring for a server never connected, a
+   * ring around the one whose desktop is on screen, and a warm halo when that
+   * server has something unread.
+   */
   .dot {
+    box-sizing: border-box;
     flex: none;
-    width: 8px;
-    height: 8px;
+    width: 9px;
+    height: 9px;
     border-radius: 50%;
-    background: var(--fg-faint);
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--fg-faint);
+    transition:
+      box-shadow var(--dur) var(--ease-out),
+      background var(--dur) var(--ease-out);
   }
 
-  .dot.on {
+  .dot[data-tone='ok'] {
     background: var(--ok);
+    box-shadow: none;
   }
 
-  .dot.bad {
+  .dot[data-tone='bad'] {
     background: var(--danger);
+    box-shadow: none;
+  }
+
+  .dot[data-tone='busy'] {
+    background: var(--warn);
+    box-shadow: none;
+    animation: pulse 1.4s var(--ease-out) infinite;
+  }
+
+  /* The server in front: a ring drawn outside the dot, over the rail's glass. */
+  .dot.active {
+    box-shadow:
+      0 0 0 2px var(--rail-gap, var(--panel, #1c1c1e)),
+      0 0 0 3.5px var(--fg-muted);
+  }
+
+  /* An unread warning or error: a warm halo, kept even when the dot is full. */
+  .dot.alert {
+    box-shadow:
+      0 0 0 2px var(--rail-gap, var(--panel, #1c1c1e)),
+      0 0 0 6px color-mix(in srgb, var(--warn) 45%, transparent);
+  }
+
+  .dot.active.alert {
+    box-shadow:
+      0 0 0 2px var(--rail-gap, var(--panel, #1c1c1e)),
+      0 0 0 3.5px var(--fg-muted),
+      0 0 0 7px color-mix(in srgb, var(--warn) 45%, transparent);
+  }
+
+  @keyframes pulse {
+    50% {
+      opacity: 0.45;
+    }
   }
 
   .index {
