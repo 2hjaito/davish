@@ -33,6 +33,7 @@
   import Window from '../wm/Window.svelte'
   import { wm } from '../wm/windowManager.svelte'
   import Spotlight from '../spotlight/Spotlight.svelte'
+  import ServerRail from './ServerRail.svelte'
   import QuickSwitch from './QuickSwitch.svelte'
   import DesktopIcons from './DesktopIcons.svelte'
   import { widgets } from '../stores/widgets.svelte'
@@ -368,6 +369,10 @@
     onclose={() => (ui.launchpad = false)}
     onlaunch={launch}
   />
+
+  {#if settings.serverRail}
+    <ServerRail />
+  {/if}
 
   {#if servers.ready && servers.list.length > 0}
     <DesktopIcons />

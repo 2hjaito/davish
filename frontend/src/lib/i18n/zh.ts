@@ -3028,6 +3028,9 @@ const zh = {
     dockPositions: { bottom: '底部', left: '左侧', right: '右侧', top: '顶部' },
     dockTransparent: '透明程序坞',
     dockTransparentHint: '去掉程序坞的玻璃背景，只留图标浮在壁纸上。',
+    serverRail: '左侧服务器栏',
+    serverRailHint:
+      '桌面旁的一列窄服务器栏：每台一个圆点，鼠标悬停时展开显示名称。关闭时，服务器仍在菜单和 Dock 图标中。',
     dockAutohide: '自动隐藏',
     dockAutohideHint: '隐藏程序坞；把鼠标移到屏幕底部边缘即可显示。最大化的窗口会使用这部分空间。',
     terminal: '终端',
