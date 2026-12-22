@@ -121,6 +121,7 @@ export const COMMANDS: readonly CommandDef[] = [
   global('allServers', () => t.servers.overview.open, mod('o')),
   global('toggleConnection', () => t.keyboard.labels.toggleConnection),
   global('forgetSudo', () => t.sudo.forget),
+  global('newWindow', () => t.menu.newWindow, mod('n')),
   global('newTerminal', () => t.menu.newTerminal),
   global('openPath', () => t.menu.openPath),
   global('closeWindow', () => t.menu.closeWindow, mod('w')),

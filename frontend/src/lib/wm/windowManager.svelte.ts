@@ -7,6 +7,11 @@ export interface WindowState {
   appId: string
   serverID: string
   title: string
+  /**
+   * Which window of its app on its server: 1 for the first, 2 for a second
+   * one opened beside it (#557), and so on. The lowest free number is reused.
+   */
+  seq: number
   /** Normal (unsnapped, unmaximized) geometry. */
   rect: Rect
   /**
@@ -76,6 +81,8 @@ export class WindowManager {
   #layouts: Record<string, LayoutWindow[]>
   /** Apps whose windows belong in a layout; the rest need context to reopen. */
   #inLayout: (appId: string) => boolean = () => true
+  /** Apps that may have more than one window on a server (#557). */
+  #many: (appId: string) => boolean = () => false
   // Plain records: guards and timer handles are bookkeeping, not UI state.
   #guards: Record<string, () => boolean> = {}
   #animTimers: Record<string, ReturnType<typeof setTimeout>> = {}
@@ -103,6 +110,16 @@ export class WindowManager {
     this.#inLayout = pred
   }
 
+  /** Tells which apps may open a second window on the same server. */
+  allowMany(pred: (appId: string) => boolean) {
+    this.#many = pred
+  }
+
+  /** Whether appId may have more than one window on a server. */
+  many(appId: string): boolean {
+    return this.#many(appId)
+  }
+
   /** Whether serverID ever had a layout saved, even an empty one. */
   hasLayout(serverID: string): boolean {
     return serverID in this.#layouts
@@ -123,7 +140,7 @@ export class WindowManager {
     let n = 0
     for (const l of this.layoutOf(serverID)) {
       const o = options(l.appId)
-      if (!o || this.isOpen(l.appId, serverID)) continue
+      if (!o || (this.isOpen(l.appId, serverID) && !this.#many(l.appId))) continue
       const w = this.open(l.appId, serverID, o)
       w.rect = fitRect(l.rect, this.area)
       if (w.rect.w !== l.rect.w || w.rect.h !== l.rect.h) w.wanted = { ...l.rect }
@@ -177,18 +194,47 @@ export class WindowManager {
     return this.windows.some((w) => w.appId === appId && w.serverID === serverID)
   }
 
-  /** Focuses the app's window on this server, or opens a new one. Returns true if opened. */
-  openOrFocus(appId: string, serverID: string, opts: OpenOptions): boolean {
+  /** The app's frontmost window on this server, the one asks to the app go to. */
+  front(appId: string, serverID: string): WindowState | undefined {
+    let top: WindowState | undefined
+    for (const w of this.windows) {
+      if (w.appId !== appId || w.serverID !== serverID) continue
+      if (!top || w.z > top.z) top = w
+    }
+    return top
+  }
+
+  /**
+   * Focuses the app's frontmost window on this server, or opens one. Returns
+   * the window, or undefined when the app may not open there.
+   */
+  reveal(appId: string, serverID: string, opts: OpenOptions): WindowState | undefined {
     // Every way the user opens an app comes through here; restored windows do not.
     recentApps.touch(appId)
-    const existing = this.windows.find((w) => w.appId === appId && w.serverID === serverID)
+    const existing = this.front(appId, serverID)
     if (existing) {
       this.focus(existing.id)
-      return false
+      return existing
     }
-    if (!this.#allowed(appId, serverID)) return false
-    this.open(appId, serverID, opts)
-    return true
+    if (!this.#allowed(appId, serverID)) return undefined
+    return this.open(appId, serverID, opts)
+  }
+
+  /** Focuses the app's window on this server, or opens a new one. Returns true if opened. */
+  openOrFocus(appId: string, serverID: string, opts: OpenOptions): boolean {
+    const before = this.front(appId, serverID)
+    const w = this.reveal(appId, serverID, opts)
+    return !!w && w !== before
+  }
+
+  /**
+   * Opens another window of an app that may have several (#557), even when
+   * one is open. Returns undefined for any other app.
+   */
+  openNew(appId: string, serverID: string, opts: OpenOptions): WindowState | undefined {
+    if (!this.#many(appId) || !this.#allowed(appId, serverID)) return undefined
+    recentApps.touch(appId)
+    return this.open(appId, serverID, opts)
   }
 
   /**
@@ -206,11 +252,14 @@ export class WindowManager {
     for (let i = 0; i < 10 && taken(rect); i++) {
       rect = fitRect({ ...rect, x: rect.x + CASCADE, y: rect.y + CASCADE }, this.area)
     }
+    const seq = this.#freeSeq(appId, serverID)
     const win: WindowState = {
       id: `w${nextId++}`,
       appId,
       serverID,
-      title: opts.title,
+      // The first keeps the app's name; the next ones are told apart by number.
+      title: seq === 1 ? opts.title : `${opts.title} ${seq}`,
+      seq,
       rect,
       z: this.#topZ() + 1,
       minimized: false,
@@ -222,7 +271,18 @@ export class WindowManager {
     if (wanted && (wanted.w !== rect.w || wanted.h !== rect.h)) win.wanted = wanted
     this.windows.push(win)
     this.#saveLayout(serverID)
-    return win
+    // The pushed object is wrapped in a proxy; hand back that one, so changes
+    // made through it show.
+    return this.windows[this.windows.length - 1] ?? win
+  }
+
+  #freeSeq(appId: string, serverID: string): number {
+    const used = this.windows
+      .filter((w) => w.appId === appId && w.serverID === serverID)
+      .map((w) => w.seq)
+    let n = 1
+    while (used.includes(n)) n++
+    return n
   }
 
   #defaultRect(opts: OpenOptions): Rect {

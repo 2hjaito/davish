@@ -1183,6 +1183,7 @@ const fr = {
     connect: (name: string) => `Se connecter à ${name}`,
     disconnect: (name: string) => `Déconnecter ${name}`,
     newTerminal: 'Nouveau Terminal',
+    newWindow: 'Nouvelle fenêtre',
     openPath: 'Ouvrir un chemin…',
     closeWindow: 'Fermer la fenêtre',
     lock: 'Verrouiller Davish',

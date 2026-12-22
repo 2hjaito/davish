@@ -1183,6 +1183,7 @@ const de = {
     connect: (name: string) => `${name} verbinden`,
     disconnect: (name: string) => `${name} trennen`,
     newTerminal: 'Neues Terminal',
+    newWindow: 'Neues Fenster',
     openPath: 'Pfad öffnen…',
     closeWindow: 'Fenster schließen',
     lock: 'Davish sperren',

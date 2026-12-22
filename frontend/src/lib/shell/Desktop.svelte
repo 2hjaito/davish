@@ -51,7 +51,7 @@
   import { updates } from '../stores/updates.svelte'
   import SleepScreen from './SleepScreen.svelte'
   import { fadeOut } from '../motion'
-  import { openApp, windowSwitch } from './menuModel.svelte'
+  import { openApp, openNewWindow, windowSwitch } from './menuModel.svelte'
   import { switchWindow } from '../wm/switchWindow'
   import { takeUnchecked } from './serverChecks'
 
@@ -221,6 +221,7 @@
 
   // Each server reopens the windows it had (.claude/docs/ARCHITECTURE.md §5.1).
   wm.keepInLayout((appId) => getApp(appId)?.layout !== false)
+  wm.allowMany((appId) => getApp(appId)?.multiWindow === true)
   wm.allowApp((appId, id) =>
     isAvailable(getApp(appId), servers.platformOf(id), servers.protocolOf(id)),
   )
@@ -429,6 +430,8 @@
           .visible(serverID)
           .filter((w) => w.appId === id)
           .forEach((w) => wm.close(w.id))}
+      canNew={(id) => wm.many(id)}
+      onnew={(id) => openNewWindow(id, serverID)}
       bind:height={dockHeight}
       bind:width={dockWidth}
     />

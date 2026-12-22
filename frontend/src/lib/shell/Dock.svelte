@@ -32,6 +32,10 @@
     onlaunch: (id: Tile['id']) => boolean
     /** Closes every window of the app in this workspace. */
     onclose: (appId: AppId) => void
+    /** Whether the app may have several windows on a server (#557). */
+    canNew: (appId: string) => boolean
+    /** Opens another window of the app beside the open ones. */
+    onnew: (appId: AppId) => void
     /** The open server, whose pins the Dock shows; '' when there is none. */
     serverID: string
     /** Its name, for the menu's "only on" items. */
@@ -45,6 +49,8 @@
     isOpen,
     onlaunch,
     onclose,
+    canNew,
+    onnew,
     serverID,
     serverName,
     height = $bindable(0),
@@ -524,6 +530,10 @@
     <button role="menuitem" onclick={() => pick(() => launch(m.app))}
       >{open ? t.dock.show : t.dock.open}</button
     >
+    {#if open && canNew(m.app.id)}
+      <button role="menuitem" onclick={() => pick(() => onnew(m.app.id))}>{t.menu.newWindow}</button
+      >
+    {/if}
     <div class="divider"></div>
     {#each dockPins.choices(m.app.id, serverID) as c (c)}
       <button role="menuitem" onclick={() => pick(() => dockPins.apply(c, m.app.id, serverID))}

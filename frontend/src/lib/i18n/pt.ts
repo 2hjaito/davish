@@ -1168,6 +1168,7 @@ const pt = {
     connect: (name: string) => `Conectar ${name}`,
     disconnect: (name: string) => `Desconectar ${name}`,
     newTerminal: 'Novo Terminal',
+    newWindow: 'Nova janela',
     openPath: 'Abrir caminho…',
     closeWindow: 'Fechar janela',
     lock: 'Bloquear o Davish',

@@ -30,11 +30,11 @@
   /** How long a journal may stay empty before the reasons are shown. */
   const QUIET_MS = 5000
 
-  // The source being typed, remembered per server.
-  const saved = load(`logs:${untrack(() => win.serverID)}`, {
-    kind: 'journal' as LogKind,
-    target: '',
-  })
+  // The source being typed, remembered per server by its first Logs window;
+  // a second one beside it (#557) starts afresh and leaves that alone.
+  const first = untrack(() => win.seq === 1)
+  const fresh = { kind: 'journal' as LogKind, target: '' }
+  const saved = first ? load(`logs:${untrack(() => win.serverID)}`, fresh) : fresh
   let kind = $state<LogKind>(KINDS.includes(saved.kind) ? saved.kind : 'journal')
   let target = $state(saved.target)
   /** What is being followed, or was last. */
@@ -63,7 +63,9 @@
   const shown = $derived(filterLines(lines, query))
   const problem = $derived(targetProblem(kind, target))
 
-  $effect(() => save(`logs:${win.serverID}`, { kind, target }))
+  $effect(() => {
+    if (first) save(`logs:${win.serverID}`, { kind, target })
+  })
 
   function label(src: LogSource): string {
     return src.kind === 'journal' && !src.target ? t.logs.wholeJournal : src.target
@@ -178,10 +180,9 @@
 
   // Requests from Services and Docker, now and while the window is open.
   $effect(() => {
-    const req = logsRequests.list.find((r) => r.serverID === win.serverID)
-    if (!req) return
+    if (!logsRequests.waiting(win)) return
     untrack(() => {
-      const [last] = logsRequests.take(win.serverID).slice(-1)
+      const [last] = logsRequests.take(win).slice(-1)
       if (!last) return
       kind = last.source.kind
       target = last.source.target

@@ -48,6 +48,7 @@ export const apps: AppDef[] = [
     icon: 'terminal',
     theme: 'dark',
     size: TERMINAL_SIZE,
+    multiWindow: true,
     load: () => import('./terminal/TerminalApp.svelte'),
   },
   {
@@ -58,6 +59,7 @@ export const apps: AppDef[] = [
     icon: 'files',
     theme: 'light',
     size: FILES_SIZE,
+    multiWindow: true,
     load: () => import('./files/FilesApp.svelte'),
   },
   {
@@ -93,6 +95,7 @@ export const apps: AppDef[] = [
     icon: 'logs',
     theme: 'dark',
     size: LOGS_SIZE,
+    multiWindow: true,
     load: () => import('./logs/LogsApp.svelte'),
   },
   {

@@ -1142,6 +1142,7 @@ const en = {
     connect: (name: string) => `Connect ${name}`,
     disconnect: (name: string) => `Disconnect ${name}`,
     newTerminal: 'New Terminal',
+    newWindow: 'New Window',
     openPath: 'Open path…',
     closeWindow: 'Close window',
     lock: 'Lock Davish',

@@ -14,7 +14,13 @@ import { updates } from '../stores/updates.svelte'
 import { addWidget } from '../widgets/actions'
 import { WIDGET_KINDS } from '../widgets/kinds'
 import { widgetAvailable, widgetDefs } from '../widgets/registry'
-import { openAudit, openServers, openTerminalAt, openTransfers } from '../wm/intents.svelte'
+import {
+  openAudit,
+  openServers,
+  openTerminalAt,
+  openTransfers,
+  seedNewWindow,
+} from '../wm/intents.svelte'
 import { wm } from '../wm/windowManager.svelte'
 import { appMenus, type Menu, type MenuEntry } from './menus.svelte'
 
@@ -44,6 +50,19 @@ async function copySupport() {
 export function openApp(appId: string) {
   const app = getApp(appId)
   if (app) wm.openOrFocus(app.id, servers.activeId, { title: app.label, size: app.size })
+}
+
+/**
+ * Opens another window of appId on serverID beside the ones it has (#557),
+ * starting where the app's front window is. Does nothing for an app that
+ * has one window per server.
+ */
+export function openNewWindow(appId: string, serverID = servers.activeId) {
+  const app = getApp(appId)
+  if (!app?.multiWindow) return
+  const from = wm.front(app.id, serverID)
+  const win = wm.openNew(app.id, serverID, { title: app.label, size: app.size })
+  if (win) seedNewWindow(from, win)
 }
 
 /**
@@ -131,6 +150,12 @@ export function buildMenus(): Menu[] {
             ),
         },
         null,
+        {
+          label: m.newWindow,
+          command: 'global.newWindow',
+          disabled: !focused || !focusedApp?.multiWindow,
+          run: () => focused && openNewWindow(focused.appId, id),
+        },
         {
           label: m.newTerminal,
           command: 'global.newTerminal',
