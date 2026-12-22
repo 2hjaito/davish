@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { MASCOTS } from '../mascot/mood'
+
 let stored: unknown = null
 const saves: [string, unknown][] = []
 const relaunch = vi.fn<() => Promise<void>>()
@@ -117,6 +119,40 @@ describe('i18n', () => {
     await i18n.loadLang('pt')
     expect(i18n.locale).toBe('pt-BR')
     expect(i18n.t.apps.settings).toBe('Configurações')
+  })
+
+  it('uses local mascot names before English in the picker and Settings search', async () => {
+    const i18n = await fresh()
+    const { mascotName, searchPanes } = await import('../../apps/settings/panes')
+    await i18n.loadLang('en')
+    const english = i18n.t.settings.mascotNames
+    expect(english).toMatchObject({
+      caine: 'Caine',
+      gecko: 'Gecko',
+      tldragon: 'TL Dragon',
+      fox: 'Fox',
+      sdog: 'Dog',
+    })
+    await i18n.loadLang('vi')
+    expect(i18n.t.settings.mascotNames).toMatchObject({
+      caine: 'Caine',
+      gecko: 'Tắc kè',
+      tldragon: 'Rồng TL',
+      fox: 'Cáo',
+      sdog: 'Chó',
+    })
+    for (const lang of i18n.LANGS) {
+      await i18n.loadLang(lang)
+      const local = i18n.t.settings.mascotNames
+      for (const id of MASCOTS) {
+        if (lang === 'vi' || lang === 'en') expect(local[id]).toBeTruthy()
+        const expected = local[id] ?? english[id]
+        expect(mascotName(id)).toBe(expected)
+        expect(searchPanes(mascotName(id))).toContain('menubar')
+      }
+    }
+    await i18n.loadLang('zh')
+    expect(mascotName('penguin')).toBe('企鹅')
   })
 
   it('saves the new language and restarts Davish', async () => {

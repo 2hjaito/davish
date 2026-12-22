@@ -1,1 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-68 -64 136 136" width="136" height="136"><g stroke="#3d2c25" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M-31,-14 Q-31,-38 -22,-39 Q-15,-35 -11,-27 Z" fill="#f6dfb8"/><path d="M31,-14 Q31,-38 22,-39 Q15,-35 11,-27 Z" fill="#f6dfb8"/><path d="M-26,-20 Q-26,-33 -21,-34 Q-17,-31 -15,-26 Z" fill="#f2b8a0" stroke="none"/><path d="M26,-20 Q26,-33 21,-34 Q17,-31 15,-26 Z" fill="#f2b8a0" stroke="none"/><ellipse cx="0" cy="0" rx="36" ry="30" fill="#f6dfb8"/><ellipse cx="-24" cy="12" rx="5" ry="3" fill="#f2a7a0" stroke="none"/><ellipse cx="24" cy="12" rx="5" ry="3" fill="#f2a7a0" stroke="none"/><ellipse cx="-14" cy="3" rx="3.5" ry="4.5" fill="#3d2c25" stroke="none"/><ellipse cx="14" cy="3" rx="3.5" ry="4.5" fill="#3d2c25" stroke="none"/><circle cx="-15" cy="1.5" r="1.3" fill="#fff" stroke="none"/><circle cx="13" cy="1.5" r="1.3" fill="#fff" stroke="none"/><path d="M-2.5,9 L2.5,9 L0,12 Z" fill="#3d2c25" stroke-width="1.5"/><path d="M-6,14 Q-3,18 0,14 Q3,18 6,14" fill="none" stroke-width="2"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-68 -64 136 136" width="136" height="136">
+  <g id="head" stroke="#101252" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="none" stroke="#FFFDF7" stroke-width="3.8" d="M-30,-2 L-42,-6 M-32,3 H-46 M-30,8 L-42,12
+        M30,-2 L42,-6 M32,3 H46 M30,8 L42,12"/>
+    <g stroke="none">
+      <path id="face-base" fill="#FFFDF7" d="M0,-30 Q9,-30 17,-27 Q26,-23 30,-14 Q36,-5 36,4
+        C36,21 19,30 0,30 C-19,30 -36,21 -36,4
+        Q-36,-5 -30,-14 Q-26,-23 -17,-27 Q-9,-30 0,-30 Z"/>
+      <path id="forehead" fill="#FFC447" d="M0,-30 Q9,-30 17,-27 Q26,-23 30,-14 Q32,-11 33.3,-8
+        C18,-7 5,-15 0,-30 Z"/>
+      <path id="ear-left" fill="#FFFDF7" d="M-17,-27 C-21,-32 -28,-36 -30,-34 C-32,-32 -33,-22 -30,-14 L-18,-15 Z"/>
+      <path id="ear-right" fill="#FFC447" d="M17,-27 C21,-32 28,-36 30,-34 C32,-32 33,-22 30,-14 L18,-15 Z"/>
+    </g>
+    <path fill="none" d="M-30,-14 Q-36,-5 -36,4 C-36,21 -19,30 0,30
+      C19,30 36,21 36,4 Q36,-5 30,-14
+      M-17,-27 C-21,-32 -28,-36 -30,-34 C-32,-32 -33,-22 -30,-14
+      M-17,-27 Q-9,-30 0,-30 Q9,-30 17,-27 C21,-32 28,-36 30,-34 C32,-32 33,-22 30,-14"/>
+    <g id="cheeks" fill="#FF98B6" stroke="none">
+      <ellipse cx="-21.5" cy="8.5" rx="7.2" ry="4"/>
+      <ellipse cx="21.5" cy="8.5" rx="7.2" ry="4"/>
+    </g>
+    <g id="eyes" fill="#101252" stroke="none">
+      <ellipse cx="-15" cy="-2" rx="6.1" ry="6.8"/>
+      <ellipse cx="15" cy="-2" rx="6.1" ry="6.8"/>
+      <circle cx="-13.2" cy="-3.9" r="2.3" fill="#FFFFFF"/>
+      <circle cx="13.2" cy="-3.9" r="2.3" fill="#FFFFFF"/>
+      <circle cx="-17.1" cy="0.6" r="1.35" fill="#A1ACFF"/>
+      <circle cx="17.1" cy="0.6" r="1.35" fill="#A1ACFF"/>
+    </g>
+    <g id="nose" stroke="none">
+      <path fill="#101252" d="M-3.6,3.4 C-3.6,0.6 3.6,0.6 3.6,3.4 Q3.6,5 0,6.8 Q-3.6,5 -3.6,3.4 Z"/>
+      <ellipse cx="0" cy="2.9" rx="1.6" ry="0.65" fill="#FFFFFF"/>
+    </g>
+    <path id="mouth" fill="none" stroke-width="2" d="M0,6 V9 M-6.5,9 Q-3.5,13.5 0,9 Q3.5,13.5 6.5,9"/>
+    <path id="whiskers" fill="none" stroke-width="2.4" d="M-30,-2 L-42,-6 M-32,3 H-46 M-30,8 L-42,12
+        M30,-2 L42,-6 M32,3 H46 M30,8 L42,12"/>
+  </g>
+</svg>

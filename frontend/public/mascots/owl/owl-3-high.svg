@@ -1,1 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-68 -64 136 136" width="136" height="136"><g stroke="#3d2c25" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M-28,-18 L-33,-38 L-24,-30 L-22,-40 L-14,-28 Z" fill="#a8744a"/><path d="M28,-18 L33,-38 L24,-30 L22,-40 L14,-28 Z" fill="#a8744a"/><ellipse cx="0" cy="0" rx="34" ry="32" fill="#a8744a"/><circle cx="-12" cy="0" r="13" fill="#f0dcc0" stroke-width="1.5"/><circle cx="12" cy="0" r="13" fill="#f0dcc0" stroke-width="1.5"/><circle cx="-12" cy="0" r="7.5" fill="#3d2c25" stroke="none"/><circle cx="-14" cy="-2.5" r="2" fill="#fff" stroke="none"/><path d="M6,0 L18,0 Q18,6 12,6 Q6,6 6,0 Z" fill="#3d2c25" stroke-width="1.5"/><path d="M-3,10 L3,10 L0,16 Z" fill="#f2a541" stroke-width="2"/><path d="M30,-14 Q25,-5 30,-3 Q35,-5 30,-14 Z" fill="#8ecae6" stroke-width="1.5"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-68 -64 136 136" width="136" height="136">
+  <g id="head" stroke="#10101C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path id="face-base" fill="#392A50" d="M-25 -21 C-31 -15 -34 -7 -34 2 C-34 20 -20 32 0 32 C20 32 34 20 34 2 C34 -7 31 -15 25 -21 V-26 H-25Z"/>
+    <path id="crest" fill="#392A50" d="M-25 -21 C-30 -25 -33 -30 -32 -35 Q-29 -32 -26 -32 C-30 -36 -30 -41 -28 -42 C-24 -36 -20 -37 -17 -33 L-17 -36 Q-13 -34 -11 -30 Q0 -34 11 -30 Q13 -34 17 -36 L17 -33 C20 -37 24 -36 28 -42 C30 -41 30 -36 26 -32 Q29 -32 32 -35 C33 -30 30 -25 25 -21"/>
+    <g id="eyes">
+      <circle cx="-14.5" cy="-2" r="14.25" fill="#E66B17"/>
+      <circle cx="14.5" cy="-2" r="14.25" fill="#E66B17"/>
+      <path fill="#090914" stroke="none" d="M-23 -3 Q-15 -5 -6 -9 C-3 6 -21 11 -23 -3Z M6 -4 Q14 -3 23 0 C20 10 5 7 6 -4Z"/>
+      <path fill="none" stroke-width="3.3" d="M-24 -3 Q-15 -5 -6 -9 M6 -4 Q15 -3 24 0"/>
+      <circle cx="-17" cy="-1" r="2.1" fill="#FFFFFF" stroke="none"/>
+      <circle cx="12" cy="1" r="1.7" fill="#FFFFFF" stroke="none"/>
+      <path fill="none" stroke="#FFCB47" stroke-width="1.8" d="M-24.5 1 Q-23 6 -18 8 M24.5 -5 Q23 -10 18 -12"/>
+    </g>
+    <path id="beak" fill="#FFD428" stroke-width="2" d="M-5 8 C-5 1.5 5 1.5 5 8 Q5 11 1 15 Q0 16 -1 15 Q-5 11 -5 8Z"/>
+    <path id="feathers" fill="none" stroke="#FFFFFF" stroke-width="2.1" d="M-13 18 C-13 22 -7 22 -7 18 M-3 21 C-3 25.5 3 25.5 3 21 M7 18 C7 22 13 22 13 18"/>
+    <g id="sweat">
+      <path fill="#50CEFF" stroke-width="2" d="M32 -28 C31 -24 26 -19 26 -14 C26 -5 39 -5 39 -14 C39 -19 33 -24 32 -28Z"/>
+      <path fill="none" stroke="#FFFFFF" stroke-width="2.3" d="M29.5 -14 Q29.5 -12 31.5 -11.5"/>
+    </g>
+  </g>
+</svg>

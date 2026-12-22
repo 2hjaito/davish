@@ -5,6 +5,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 ## [Unreleased]
 
 ### Thêm
+- Trong Cài đặt → Thanh menu, bạn có thể chọn thêm năm linh vật báo tải gồm Caine, Gecko (Tắc kè), TL Dragon (Rồng TL), Fox (Cáo) và Sdog (Chó).
 - **Nhấp chuột phải trong terminal để sao chép hoặc dán** (Windows): phần đang chọn được sao chép và bỏ chọn, khi không chọn gì thì dán từ clipboard, như trong mintty và PuTTY; menu mở bằng Ctrl hoặc Alt, và vẫn tự mở ở nơi chương trình trong tab đọc chuột (tmux, vim, mc). Mặc định bật trên Windows, tắt trên Linux nơi menu là thói quen; đổi trong Cài đặt → Terminal.
 - **Vạch ngăn trong Dock** (#525): như Dock của macOS, một vạch mảnh tách các app giữ trong Dock với các app đang mở nhưng chưa giữ, nên dễ thấy icon nào sẽ biến mất khi đóng cửa sổ. Vạch chỉ hiện khi có app như vậy đang mở, và theo Dock ở mọi cạnh màn hình.
 - **Ghim Dock theo từng server**: giữ một app trên Dock ở mọi server hoặc chỉ ở server đang mở, từ menu chuột phải của Dock hoặc nút + trong Launchpad; bỏ ra cũng hỏi như vậy. Các biểu tượng giữ một thứ tự chung cho mọi server, và app chỉ ghim ở một server vẫn giữ chỗ của nó ở các server khác mà không hiện ra. Launchpad đánh dấu các app chỉ ghim ở server này, và **Khôi phục Dock mặc định** áp dụng cho mọi server hoặc chỉ server này. Các app bạn đã ghim trở thành ghim ở mọi server, nên Dock của bạn vẫn như cũ.

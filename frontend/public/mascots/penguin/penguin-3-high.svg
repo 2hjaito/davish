@@ -1,1 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-68 -64 136 136" width="136" height="136"><g stroke="#3d2c25" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="0" cy="0" rx="34" ry="30" fill="#4a4f6b"/><path d="M0,-8 C-8,-18 -26,-14 -26,4 C-26,20 -10,26 0,26 C10,26 26,20 26,4 C26,-14 8,-18 0,-8 Z" fill="#fbe4dc" stroke-width="1.5"/><path d="M-17,1 L-7,1 Q-7,7 -12,7 Q-17,7 -17,1 Z" fill="#3d2c25" stroke-width="1.5"/><path d="M17,1 L7,1 Q7,7 12,7 Q17,7 17,1 Z" fill="#3d2c25" stroke-width="1.5"/><path d="M-6,10 L6,10 L0,16 Z" fill="#f28c28" stroke-width="2"/><path d="M30,-18 Q25,-9 30,-7 Q35,-9 30,-18 Z" fill="#8ecae6" stroke-width="1.5"/><path d="M-30,-10 Q-35,-1 -30,1 Q-25,-1 -30,-10 Z" fill="#8ecae6" stroke-width="1.5"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-68 -64 136 136" width="136" height="136" stroke-linecap="round" stroke-linejoin="round">
+  <g id="head" fill="#111B40">
+    <path id="plumage" fill="#263659" stroke="#111B40" stroke-width="3" d="M0 -30 C19 -30 30 -18 31 1 C33 4.5 34 7.3 34 10.5 C34 23 18 30 0 30 C-18 30 -34 23 -34 10.5 C-34 7.3 -33 4.5 -31 1 C-30 -18 -19 -30 0 -30Z"/>
+    <path id="crest" fill="#263659" stroke="#111B40" stroke-width="3" d="M-5.5 -28 C-6 -35 -0.5 -37 3 -34 C10 -36 17 -32.5 16 -26.5 Q15.5 -24 12.5 -26 Q9.6 -28.6 6 -27"/>
+    <path id="face-base" fill="#AFC7DA" d="M-1 -2 C-3.3 -8.5 -8 -13 -14 -13 C-23.5 -13 -31 1 -31 10 C-31 20 -17 26.7 0 26.7 C17 26.7 31 20 31 10 C31 1 23.5 -13 14 -13 C8 -13 3.3 -8.5 1 -2 Q0 0.4 -1 -2Z"/>
+    <path fill="none" stroke="#7187AC" stroke-width="1.4" d="M-27.5 -6 C-25 -18 -17 -25 -6 -26.8 M-2.4 -29.6 Q-2 -33 2.7 -31.5 Q8.3 -33 12 -29.4"/>
+    <path id="brows" fill="none" stroke="#111B40" stroke-width="3" d="M-19 -16 Q-14 -16.2 -11 -20 M11 -20 Q14 -16.2 19 -16"/>
+    <g id="eyes">
+      <path d="M-17.5 1 L-6.5 -0.5 C-5.7 9.9 -17 10 -17.5 1Z M6.5 -0.5 L17.5 1 C17 10 5.7 9.9 6.5 -0.5Z"/>
+      <path fill="none" stroke="#111B40" stroke-width="2.8" d="M-19 1.2 L-5.8 -0.6 M5.8 -0.6 L19 1.2"/>
+      <circle fill="#E4F6FF" cx="-14" cy="2.8" r="1.2"/>
+      <circle fill="#E4F6FF" cx="10" cy="2.8" r="1.2"/>
+    </g>
+    <g id="cheeks" fill="#CE9FB6">
+      <ellipse cx="-20" cy="11.5" rx="5.5" ry="3"/>
+      <ellipse cx="20" cy="11.5" rx="5.5" ry="3"/>
+    </g>
+    <g id="beak" stroke="#111B40" stroke-width="2">
+      <ellipse fill="#462338" cx="0" cy="12" rx="3.8" ry="4.5"/>
+      <path fill="#FF879E" stroke="none" d="M-2.6 13.5 Q0 12.2 2.6 13.5 C1.7 16 -1.7 16 -2.6 13.5Z"/>
+      <path fill="#FFBF43" d="M-5.8 9 Q0 1.4 5.8 9 C7 11.5 3.2 9.6 0 9.6 C-3.2 9.6 -7 11.5 -5.8 9Z"/>
+    </g>
+  </g>
+  <g id="sweat">
+    <path fill="#54D5FF" stroke="#101937" stroke-width="2.5" d="M30 -27 C29 -24 23 -17.7 23 -13 A7 7 0 0 0 37 -13 C37 -17.7 31 -24 30 -27Z"/>
+    <path fill="none" stroke="#E9FEFF" stroke-width="2.2" d="M26.5 -14 Q26 -11 28.8 -10"/>
+  </g>
+</svg>
