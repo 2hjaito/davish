@@ -11,6 +11,9 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Thêm rule ufw trong Security** (#325): **Thêm rule…** ở Security → Firewall mở một form: hành động (Cho phép, Chặn, Từ chối, Giới hạn), cổng, dải hoặc danh sách cổng, giao thức, và địa chỉ nguồn. Davish tự dựng lệnh `ufw` từ các trường đã kiểm tra, hiện đúng lệnh và tác động trước khi chạy (rule mới đứng sau các rule hiện có, rule khớp đầu tiên quyết định). Rule chặn hoặc từ chối có thể chặn chính kết nối SSH Davish đang dùng sẽ bị từ chối.
 - **Xóa rule ufw trong Security** (#325): Security → Firewall liệt kê các rule ufw đúng như lệnh đã thêm chúng (`ufw show added`), mỗi rule có nút **Xóa…**. Hộp xác nhận nói rule đó đang làm gì và việc xóa thay đổi gì, hiện đúng lệnh sẽ chạy. Rule được chọn theo nội dung chứ không theo số thứ tự (số thứ tự có thể đổi giữa lúc xem và lúc xóa). Lệnh kiểm tra rule còn trong danh sách trước khi xóa và đã mất sau khi xóa. Davish từ chối xóa rule có thể là thứ đang cho SSH vào khi không rule nào khác chắc chắn làm việc đó. Rule `route` chưa xóa được từ đây.
 
+### Sửa
+- **Linux không có GPU cuộn và kéo cửa sổ mượt hơn**: trên máy không có driver GPU (máy ảo, container), Davish tự đặt `WEBKIT_DISABLE_DMABUF_RENDERER=1` trừ khi bạn đã tự đặt. Ở đó WebKitGTK vẽ bằng CPU, và đường DMA-BUF làm cuộn danh sách, kéo cửa sổ chậm gấp 2 đến 3 lần trong lúc đo. Log có dòng `linux webview gpu` ghi lý do.
+
 ## [1.17.2] - 2026-12-21
 
 ### Thêm
