@@ -2909,6 +2909,12 @@ const zh = {
     profileHint: '名字和图片只保存在这台电脑上，显示在设置和锁屏中，不会发送到任何地方。',
     about: '关于 Davish',
     license: '开源，采用 GPL-3.0 许可证。',
+    dataFolder: '数据文件夹',
+    dataFolderLocal: '服务器和设置保存在这里。',
+    dataFolderHow:
+      '若要改为保存在应用旁边（便携版），请在 Davish 程序旁新建名为 davish-data 的文件夹，然后重新打开 Davish。已有的服务器不会自动迁移：请使用导出配置和导入配置。',
+    dataFolderPortable:
+      '便携模式：服务器和设置保存在这里，位于应用旁边。密码仍保存在本机的密码存储中，davish.app 账户已关闭。请勿在两台电脑上同时从此文件夹打开 Davish。',
     support: '支持 Davish',
     supportHint: '如果 Davish 对你有帮助，可以通过 GitHub Sponsors 支持它。',
     supportButton: '赞助…',

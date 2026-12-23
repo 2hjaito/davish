@@ -305,6 +305,12 @@ Mật khẩu, passphrase của khóa và khóa riêng không bao giờ có trong
 
 Những gì file mang tới được kiểm tra lại như thể bạn tự gõ: mục không phải server hợp lệ được liệt kê và bỏ qua, một mục hỏng không làm hỏng các mục khác. Lệnh proxy đến từ file không bao giờ được tin: nó nằm ở mục "Cần kiểm tra sau khi nhập", và Davish hỏi xác nhận ở lần kết nối đầu. Server dùng key cần có key ở cùng đường dẫn trên máy mới, server dùng mật khẩu thì nhập lại mật khẩu.
 
+### Davish portable, lưu dữ liệu cạnh app
+
+Trên Windows và Linux, Davish có thể lưu server và cài đặt cạnh file chạy thay vì trong thư mục người dùng. Tạo một thư mục tên `davish-data` đặt cạnh `Davish.exe` (hoặc file `davish`) rồi mở lại Davish: mọi thứ Davish lưu sẽ nằm ở đó, nên một Davish đặt trong thư mục chia sẻ hoặc đồng bộ sẽ hiện cùng danh sách server trên mọi máy mở nó. **Cài đặt → Giới thiệu → Thư mục dữ liệu** cho biết dữ liệu đang ở đâu và mở thư mục đó.
+
+Mật khẩu và passphrase vẫn nằm trong kho mật khẩu của từng máy, nên lần đầu trên máy mới phải nhập lại một lần. Server đang có không tự chuyển sang: xuất cấu hình rồi nhập vào Davish portable. Tài khoản davish.app bị tắt khi chạy portable, vì các máy dùng chung thư mục sẽ dùng chung một trạng thái sync. Đừng mở Davish từ cùng một thư mục trên hai máy cùng lúc: không có khóa file qua ổ mạng, máy này có thể ghi đè những gì máy kia vừa lưu. Log vẫn nằm trên từng máy. macOS không áp dụng: hệ điều hành có thể chạy app tải về từ một bản sao ở chỗ khác, nơi không có thư mục nào nằm cạnh.
+
 ## Spotlight & Launchpad
 
 `⌘K` (hoặc kính lúp trên menu bar) để mở app, dịch vụ, container, thư mục, một `/đường/dẫn`, hoặc `> một lệnh` gõ sẵn vào Terminal. Launchpad (`⌘⇧A`) mở đầu bằng 5 app bạn mở gần nhất, rồi tới mọi app chia theo nhóm (tệp & terminal, giám sát, web & container, bảo mật & truy cập, phát triển, hệ thống), mỗi nhóm một tab, ô tìm kiếm tìm trên mọi nhóm; `+` ghim app vào Dock ở mọi server hoặc chỉ ở server đang mở, `−` bỏ ra cũng theo cách đó (dấu `−` viền rỗng là app chỉ ghim ở server này), và một nút đưa Dock về như lúc mới cài, ở mọi server hoặc chỉ server này. Menu chuột phải của Dock có cùng các lựa chọn, và thứ tự Dock giống nhau ở mọi server.

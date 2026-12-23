@@ -20,9 +20,11 @@ import (
 
 // newSyncAuth wires the davish.app sign-in. It does no I/O, and nothing it
 // holds runs until the frontend asks, which it does only once the person has
-// turned the account on in Settings → Account (off by default).
+// turned the account on in Settings → Account (off by default). A portable
+// Davish has no account: the computers sharing its folder would share one
+// sync state while each signs in on its own (ADR 0047).
 func (a *App) newSyncAuth() *davsync.Auth {
-	beta := !davsync.AccountsRemoved()
+	beta := !davsync.AccountsRemoved() && !a.location.Portable
 	base, err := davsync.URL()
 	if err != nil {
 		a.log.Warn("sync: DAVISH_SYNC_URL refused, sync stays off", "err", err)
@@ -378,6 +380,11 @@ func (a *App) SyncStart() error {
 	if err := a.lock.Check(); err != nil {
 		return err
 	}
+	// settings.json in a portable folder may come from a computer that had
+	// the account on; this one has none (ADR 0047).
+	if a.location.Portable {
+		return nil
+	}
 	a.syncer.Start(a.ctx)
 	return nil
 }
@@ -399,10 +406,10 @@ func (a *App) SyncEngineStatus() engine.Status {
 
 // SyncAvailable tells whether this build and run offer davish.app account
 // features at all: they were not taken out (DAVISH_NO_ACCOUNT, a NoAccount
-// build). It reads the environment only, no keychain, so Settings can ask
-// before showing the switch.
+// build) and Davish is not portable. It reads the environment only, no
+// keychain, so Settings can ask before showing the switch.
 func (a *App) SyncAvailable() bool {
-	return !davsync.AccountsRemoved()
+	return !davsync.AccountsRemoved() && !a.location.Portable
 }
 
 // SyncStop stops the background engine, as when the person turns the

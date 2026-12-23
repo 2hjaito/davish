@@ -3006,6 +3006,12 @@ const vi = {
       'Tên và ảnh chỉ lưu trên máy này, hiện ở Cài đặt và màn hình khóa. Không gửi đi đâu.',
     about: 'Về Davish',
     license: 'Mã nguồn mở, giấy phép GPL-3.0.',
+    dataFolder: 'Thư mục dữ liệu',
+    dataFolderLocal: 'Server và cài đặt được lưu ở đây.',
+    dataFolderHow:
+      'Muốn lưu cạnh app (bản portable), tạo một thư mục tên davish-data đặt cạnh file chạy Davish rồi mở lại Davish. Server đang có không tự chuyển sang: dùng Xuất cấu hình và Nhập cấu hình.',
+    dataFolderPortable:
+      'Portable: server và cài đặt được lưu ở đây, cạnh app. Mật khẩu vẫn nằm trong kho mật khẩu của máy này, và tài khoản davish.app bị tắt. Đừng mở Davish từ thư mục này trên hai máy cùng lúc.',
     support: 'Ủng hộ Davish',
     supportHint: 'Nếu Davish giúp ích cho bạn, bạn có thể ủng hộ qua GitHub Sponsors.',
     supportButton: 'Ủng hộ…',
