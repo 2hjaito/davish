@@ -3024,6 +3024,26 @@ const en = {
     profileHint:
       'Your name and picture stay on this computer and show in Settings and on the lock screen. Nothing is sent anywhere.',
     about: 'About Davish',
+    mcp: 'AI agents (MCP)',
+    mcpIntro:
+      'Let the AI agent you already use (Claude Code, Codex, Cursor…) look at your servers through Davish, read-only. Davish talks to no AI provider itself.',
+    mcpEnable: 'Allow AI agents on this computer',
+    mcpEnableHint:
+      'Off by default. While on, an agent that runs Davish (see below) can read the servers you tick, while they are connected and Davish is unlocked.',
+    mcpBusy:
+      'Another Davish on this computer already answers agents. Quit it, then turn this off and on again.',
+    mcpServers: 'Servers an agent may read',
+    mcpServersHint:
+      'Only these, and only while connected. Every command an agent causes shows in the Command log as AI agent (MCP).',
+    mcpNoServers: 'Add a server first.',
+    mcpSetup: 'Add Davish to your agent',
+    mcpSetupHint:
+      'Paste one of these into your agent. Claude Code takes the line in a terminal; Codex reads ~/.codex/config.toml; Cursor and most others read JSON.',
+    mcpJson: 'Cursor and others (JSON)',
+    mcpCopy: 'Copy',
+    mcpCopied: 'Copied',
+    mcpWarn:
+      'What a tool returns (logs, process command lines, nginx sites, crontabs) goes to the AI provider your agent uses. Logs and command lines can hold passwords or tokens. No tool changes a server, runs a command you type, reads a file or reads environment variables.',
     license: 'Open source under the GPL-3.0 license.',
     dataFolder: 'Data folder',
     dataFolderLocal: 'Servers and settings are kept here.',
@@ -4266,6 +4286,7 @@ const en = {
     footer: (n: number) =>
       `Latest ${n} ${n === 1 ? 'command' : 'commands'} · at most 1000, cleared when the app quits`,
     apps: {
+      mcp: 'AI agent (MCP)',
       services: 'Services',
       docker: 'Docker',
       logs: 'Logs',

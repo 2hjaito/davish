@@ -46,6 +46,15 @@ While no server is connected, the menu bar shows the CPU, memory, disk and netwo
 
 The Ollama app talks to Ollama's API through your existing SSH connection, a forwarded channel to the address the server sees, like `ssh -L` but with no port opened on your computer or the server. Ollama's API has no password, so nothing listens anywhere. Finding Ollama only reads (`ps`, `systemctl show`, `docker ps`, `docker inspect`, keeping only `OLLAMA_HOST` from a container's environment). Pulling and deleting a model show the equivalent `curl` line first and go in the command log; chats are not saved.
 
+## AI agents (MCP)
+
+Settings → AI agents (MCP) is off by default. Turned on, it lets an AI agent on your computer (Claude Code, Codex, Cursor…) read the servers you tick, through the Davish already open (ADR 0048):
+
+- The agent runs `Davish mcp`, which relays to the app over a socket in your own config folder (`mcp.sock`, readable by you only), after presenting a random token the app writes next to it (`mcp.token`) each time the feature is turned on. No network port is opened.
+- Only servers you tick, only while they are connected, and only while Davish is unlocked. The agent gets no password, key or new connection.
+- The tools only read: system overview, top processes, disks, containers and their logs, services and their journal, nginx sites, listening ports, cron jobs. There is no tool that runs a command you or the agent type, changes a server, reads a file or reads environment variables, and no sudo. Every command a tool runs is in the command log as "AI agent (MCP)".
+- Davish sends nothing to an AI provider itself. What a tool returns goes wherever your agent sends it, and logs or process command lines can hold secrets.
+
 ## Network and telemetry
 
 - No telemetry, analytics or crash reporting.

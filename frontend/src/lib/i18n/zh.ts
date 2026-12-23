@@ -2908,6 +2908,25 @@ const zh = {
     avatarBad: '只支持 20 MB 以下的 PNG、JPEG 或 WebP 图片。',
     profileHint: '名字和图片只保存在这台电脑上，显示在设置和锁屏中，不会发送到任何地方。',
     about: '关于 Davish',
+    mcp: 'AI 助手 (MCP)',
+    mcpIntro:
+      '让你正在使用的 AI 助手（Claude Code、Codex、Cursor…）通过 Davish 以只读方式查看你的服务器。Davish 自身不连接任何 AI 服务商。',
+    mcpEnable: '允许本机上的 AI 助手',
+    mcpEnableHint:
+      '默认关闭。开启后，运行 Davish（见下方）的助手可以读取你勾选的服务器，前提是服务器已连接且 Davish 未锁定。',
+    mcpBusy: '本机上的另一个 Davish 已在响应助手。请退出它，然后关闭再重新开启此项。',
+    mcpServers: '助手可读取的服务器',
+    mcpServersHint:
+      '仅限这些服务器，且仅在已连接时。助手引起的每条命令都会以“AI 助手 (MCP)”显示在命令日志中。',
+    mcpNoServers: '请先添加服务器。',
+    mcpSetup: '将 Davish 添加到你的助手',
+    mcpSetupHint:
+      '把以下任一段粘贴到你的助手中。Claude Code 在终端中执行这行命令；Codex 读取 ~/.codex/config.toml；Cursor 和大多数其他助手读取 JSON。',
+    mcpJson: 'Cursor 及其他 (JSON)',
+    mcpCopy: '复制',
+    mcpCopied: '已复制',
+    mcpWarn:
+      '工具返回的内容（日志、进程命令行、nginx 站点、crontab）会发送给你的助手所用的 AI 服务商。日志和命令行可能包含密码或令牌。没有任何工具会修改服务器、执行你输入的命令、读取文件或读取环境变量。',
     license: '开源，采用 GPL-3.0 许可证。',
     dataFolder: '数据文件夹',
     dataFolderLocal: '服务器和设置保存在这里。',
@@ -4103,6 +4122,7 @@ const zh = {
     save: '保存为常用命令',
     footer: (n: number) => `最近 ${n} 条命令 · 最多 1000 条，应用退出时清空`,
     apps: {
+      mcp: 'AI 助手 (MCP)',
       services: '服务',
       docker: 'Docker',
       logs: '日志',

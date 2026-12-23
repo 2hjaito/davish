@@ -730,6 +730,18 @@ export function LogsStop(arg1) {
   return window['go']['app']['App']['LogsStop'](arg1);
 }
 
+export function MCPSetEnabled(arg1) {
+  return window['go']['app']['App']['MCPSetEnabled'](arg1);
+}
+
+export function MCPSetServers(arg1) {
+  return window['go']['app']['App']['MCPSetServers'](arg1);
+}
+
+export function MCPStatus() {
+  return window['go']['app']['App']['MCPStatus']();
+}
+
 export function MediaRelease(arg1) {
   return window['go']['app']['App']['MediaRelease'](arg1);
 }

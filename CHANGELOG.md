@@ -5,6 +5,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 ## [Unreleased]
 
 ### Thêm
+- **AI agent đọc server qua Davish (MCP)**: Cài đặt → AI agent (MCP) cho Claude Code, Codex, Cursor hoặc agent nào nói được MCP đọc các server bạn đánh dấu, qua Davish đang mở: tổng quan, tiến trình, ổ đĩa, container và log, dịch vụ và journal, site nginx, cổng, cron. Chỉ đọc, tắt mặc định, chỉ server được đánh dấu, đang kết nối và Davish không khóa; không có tool chạy lệnh tùy ý, ghi, đọc file hay sudo; mọi lệnh có trong Nhật ký lệnh. Davish không gọi nhà cung cấp AI nào và không mở cổng mạng.
 - **Lọc bảng MySQL/MariaDB và PostgreSQL theo cột**: trong Database, ô lọc của SQLite giờ có cả ở bảng MySQL/MariaDB và PostgreSQL: chọn cột, gõ chữ cần tìm, giữ các dòng có cột đó chứa chữ ấy (không phân biệt hoa thường; `%` và `_` là ký tự thường). Xuất bảng (CSV, JSON, XML, SQL) theo luôn bộ lọc đang áp dụng.
 - Trong Cài đặt → Thanh menu, bạn có thể chọn thêm bốn linh vật báo tải gồm Gecko (Tắc kè), TL Dragon (Rồng TL), Fox (Cáo) và Sdog (Chó).
 - **Davish portable lưu dữ liệu cạnh app** (#562): trên Windows và Linux, tạo thư mục `davish-data` cạnh file chạy rồi mở lại Davish thì server và cài đặt được lưu ở đó thay vì `%AppData%` hay `~/.config`, nên một Davish đặt trong thư mục chia sẻ hiện cùng danh sách server trên mọi máy. Mật khẩu vẫn ở kho mật khẩu của từng máy, tài khoản davish.app tắt khi chạy portable, và không nên mở từ cùng thư mục trên hai máy cùng lúc. Cài đặt → Giới thiệu cho biết dữ liệu đang ở đâu.

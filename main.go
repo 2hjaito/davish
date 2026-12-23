@@ -20,6 +20,7 @@ import (
 
 	"davish/internal/app"
 	"davish/internal/conn"
+	"davish/internal/mcp"
 	"davish/internal/perf"
 	"davish/internal/platform"
 	"davish/internal/profile"
@@ -53,6 +54,16 @@ func main() {
 	if err := profile.Check(); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(2)
+	}
+	// `Davish mcp` is the bridge an AI agent runs: it relays MCP between its
+	// stdio and the Davish already open, and opens no window (ADR 0048).
+	if len(os.Args) == 2 && os.Args[1] == "mcp" {
+		dir, err := store.LocalDir()
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		os.Exit(mcp.Bridge(dir, os.Stdin, os.Stdout))
 	}
 	// WebKit reads these while creating the webview, so they have to be set
 	// before wails.Run. A missing config dir just leaves the defaults.

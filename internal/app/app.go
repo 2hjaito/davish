@@ -32,6 +32,7 @@ import (
 	"davish/internal/localmon"
 	"davish/internal/lock"
 	"davish/internal/logs"
+	"davish/internal/mcp"
 	"davish/internal/media"
 	"davish/internal/nginx"
 	"davish/internal/ollama"
@@ -106,6 +107,8 @@ type App struct {
 	syncLink *davsync.Linking
 	// syncer runs the background engine once this computer can sync.
 	syncer *davsync.Syncer
+	// mcp serves read-only tools to the user's AI agent (ADR 0048).
+	mcp *mcp.Controller
 	// logFile is the app log, nil when it could not be opened.
 	logFile *applog.Writer
 	log     *slog.Logger
@@ -249,6 +252,7 @@ func New(version string) (*App, error) {
 		Emit:    func(s engine.Status) { emitter{a}.Emit("sync:engine", s) },
 		Deleted: func(d []engine.Deletion) { emitter{a}.Emit("sync:deleted", d) },
 	})
+	a.mcp = a.newMCP(dir, runner)
 	return a, nil
 }
 
@@ -261,6 +265,7 @@ func (a *App) Startup(ctx context.Context) {
 
 // Shutdown is called by Wails before the process exits.
 func (a *App) Shutdown(_ context.Context) {
+	a.mcp.Close()
 	a.syncer.Stop()
 	a.sync.Close()
 	a.lock.Close()

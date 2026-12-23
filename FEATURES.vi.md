@@ -311,6 +311,14 @@ Trên Windows và Linux, Davish có thể lưu server và cài đặt cạnh fil
 
 Mật khẩu và passphrase vẫn nằm trong kho mật khẩu của từng máy, nên lần đầu trên máy mới phải nhập lại một lần. Server đang có không tự chuyển sang: xuất cấu hình rồi nhập vào Davish portable. Tài khoản davish.app bị tắt khi chạy portable, vì các máy dùng chung thư mục sẽ dùng chung một trạng thái sync. Đừng mở Davish từ cùng một thư mục trên hai máy cùng lúc: không có khóa file qua ổ mạng, máy này có thể ghi đè những gì máy kia vừa lưu. Log vẫn nằm trên từng máy. macOS không áp dụng: hệ điều hành có thể chạy app tải về từ một bản sao ở chỗ khác, nơi không có thư mục nào nằm cạnh.
 
+## AI agent (MCP)
+
+Hỏi AI agent bạn đang dùng vì sao server chậm, và để nó tự xem. **Cài đặt → AI agent (MCP)** cho Claude Code, Codex, Cursor hoặc bất kỳ agent nào nói được Model Context Protocol đọc các server bạn đánh dấu, qua Davish đang mở. Davish không gọi nhà cung cấp AI nào và không cần khóa API: agent lo phần trò chuyện, Davish chỉ trả lời câu hỏi của nó.
+
+Bật lên, đánh dấu server, rồi dán dòng lệnh hoặc đoạn cấu hình Cài đặt hiện ra vào agent (`claude mcp add davish -- …/Davish mcp` cho Claude Code, vài dòng TOML cho Codex, JSON cho Cursor và phần lớn agent khác). Agent có mười một tool chỉ đọc: danh sách server, tổng quan (tải, bộ nhớ, thời gian chạy, ổ đĩa), tiến trình nặng nhất, dung lượng ổ đĩa, container và các dòng log cuối, dịch vụ và journal, site nginx, cổng đang mở và cron.
+
+Tính năng tắt mặc định; chỉ server bạn đánh dấu mới đọc được, chỉ khi đang kết nối và Davish không khóa. Không tool nào thay đổi server, chạy lệnh do agent tự nghĩ ra, đọc file hay đọc biến môi trường, và không gì chạy bằng sudo. Mọi lệnh tool chạy đều có trong [Nhật ký lệnh](#nhật-ký-lệnh) với tên *AI agent (MCP)*. Agent nối tới Davish qua một socket trong thư mục cấu hình của bạn, kèm token đổi mỗi lần bật tính năng, không mở cổng mạng nào. Những gì tool trả về sẽ đi tới nhà cung cấp AI mà agent dùng, và log hay dòng lệnh có thể chứa bí mật, nên chỉ đánh dấu những server bạn thấy ổn khi chia sẻ.
+
 ## Spotlight & Launchpad
 
 `⌘K` (hoặc kính lúp trên menu bar) để mở app, dịch vụ, container, thư mục, một `/đường/dẫn`, hoặc `> một lệnh` gõ sẵn vào Terminal. Launchpad (`⌘⇧A`) mở đầu bằng 5 app bạn mở gần nhất, rồi tới mọi app chia theo nhóm (tệp & terminal, giám sát, web & container, bảo mật & truy cập, phát triển, hệ thống), mỗi nhóm một tab, ô tìm kiếm tìm trên mọi nhóm; `+` ghim app vào Dock ở mọi server hoặc chỉ ở server đang mở, `−` bỏ ra cũng theo cách đó (dấu `−` viền rỗng là app chỉ ghim ở server này), và một nút đưa Dock về như lúc mới cài, ở mọi server hoặc chỉ server này. Menu chuột phải của Dock có cùng các lựa chọn, và thứ tự Dock giống nhau ở mọi server.
