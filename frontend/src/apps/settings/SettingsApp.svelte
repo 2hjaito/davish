@@ -1369,6 +1369,14 @@
             settings.terminalRightClickActs,
             (on) => settings.set('terminalRightClickActs', on),
           )}
+          {#if isMac}
+            {@render toggle(
+              t.settings.optionMeta,
+              t.settings.optionMetaHint,
+              settings.terminalOptionMeta,
+              (on) => settings.set('terminalOptionMeta', on),
+            )}
+          {/if}
           {@render toggle(t.settings.gpu, t.settings.gpuHint, settings.terminalGpu, (on) =>
             settings.set('terminalGpu', on),
           )}

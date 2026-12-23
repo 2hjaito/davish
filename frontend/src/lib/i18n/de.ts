@@ -3350,6 +3350,9 @@ const de = {
     rightClickActs: 'Rechtsklick kopiert oder fügt ein',
     rightClickActsHint:
       'Ein Rechtsklick kopiert die Auswahl oder fügt ein, wenn nichts ausgewählt ist, statt das Menü zu öffnen. Strg oder Alt öffnet das Menü.',
+    optionMeta: 'Option als Meta-Taste verwenden',
+    optionMetaHint:
+      'Option sendet Shell-Kurzbefehle wie ⌥B und ⌥F. Ausgeschaltet tippt die Taste die Zeichen der Tastaturbelegung, etwa | oder ~.',
     termSolid: 'Deckender Hintergrund',
     termSolidHint:
       'Zeichnet das Terminal auf einer deckenden Farbe statt auf Milchglas. Immer aktiv bei GPU-Beschleunigung, Leistung → Deckende Flächen oder einem anderen Farbschema als Davish.',

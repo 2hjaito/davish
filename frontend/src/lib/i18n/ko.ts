@@ -3234,6 +3234,9 @@ const ko = {
     rightClickActs: '오른쪽 클릭으로 복사 또는 붙여넣기',
     rightClickActsHint:
       '오른쪽 클릭은 선택한 내용을 복사하고, 선택한 내용이 없으면 붙여넣습니다. 메뉴를 열려면 Ctrl 또는 Alt를 누르세요.',
+    optionMeta: 'Option을 Meta 키로 사용',
+    optionMetaHint:
+      'Option이 ⌥B, ⌥F 같은 셸 단축키를 보냅니다. 끄면 | 또는 ~처럼 키보드 레이아웃의 문자를 입력합니다.',
     termSolid: '불투명 배경',
     termSolidHint:
       '터미널을 반투명 유리 대신 단색 배경에 그립니다. GPU 가속, 성능 → 불투명 배경, Davish 이외의 색 구성표를 사용하면 항상 켜집니다.',
