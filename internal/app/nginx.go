@@ -179,3 +179,29 @@ func (a *App) NginxContainerReload(serverID, container, command string) (nginx.R
 	}
 	return a.nginx.ContainerReload(a.change(), serverID, container, command)
 }
+
+// WebKinds returns the web servers configured on the server: nginx,
+// apache, caddy.
+func (a *App) WebKinds(serverID string) ([]string, error) {
+	if err := a.lock.Check(); err != nil {
+		return nil, err
+	}
+	return a.nginx.Kinds(a.ctx, serverID)
+}
+
+// ApacheList returns Apache's sites, read only.
+func (a *App) ApacheList(serverID string) ([]nginx.Site, error) {
+	if err := a.lock.Check(); err != nil {
+		return nil, err
+	}
+	return a.nginx.ListApache(a.ctx, serverID)
+}
+
+// CaddyList returns the site blocks of the Caddyfile and its imports, read
+// only.
+func (a *App) CaddyList(serverID string) ([]nginx.Site, error) {
+	if err := a.lock.Check(); err != nil {
+		return nil, err
+	}
+	return a.nginx.ListCaddy(a.ctx, serverID)
+}

@@ -1,5 +1,7 @@
 // The nginx calls, or demo data in the plain browser preview.
 import {
+  apacheList,
+  caddyList,
   nginxContainerFile,
   nginxContainerList,
   nginxContainerReload,
@@ -25,10 +27,14 @@ import {
   type RemovePlan,
   type SiteEdit,
   type TogglePlan,
+  type WebKind,
+  webKinds,
 } from '../../lib/api/nginx'
 import { nginxRenewStatus, type Renew } from '../../lib/api/renew'
 import { hasRuntime } from '../../lib/api/runtime'
 import {
+  mockApacheList,
+  mockCaddyList,
   mockContainerFile,
   mockContainerList,
   mockContainerReload,
@@ -52,6 +58,9 @@ import {
 export const backend = hasRuntime
   ? {
       list: nginxList,
+      kinds: webKinds,
+      apacheList,
+      caddyList,
       planToggle: nginxPlanToggle,
       toggle: nginxToggle,
       test: nginxTest,
@@ -74,6 +83,9 @@ export const backend = hasRuntime
     }
   : {
       list: (_serverID: string) => mockList(),
+      kinds: (_serverID: string) => Promise.resolve(['nginx', 'apache', 'caddy'] as WebKind[]),
+      apacheList: (_serverID: string) => mockApacheList(),
+      caddyList: (_serverID: string) => mockCaddyList(),
       planToggle: (_serverID: string, name: string, enable: boolean) =>
         mockPlanToggle(name, enable),
       toggle: (_serverID: string, plan: TogglePlan) => mockToggle(plan),

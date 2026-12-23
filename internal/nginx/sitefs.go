@@ -37,15 +37,41 @@ func (f sftpFS) readLink(p string) (string, error) { return f.sc.ReadLink(p) }
 
 func (f sftpFS) read(p string) (string, error) { return readFile(f.sc, p) }
 
+// layout is where a web server keeps its site files.
+type layout struct {
+	available, enabled string
+	// confDirs hold files that are always on; only names ending in .conf
+	// count.
+	confDirs []string
+	// files are single files that are always on, such as a main config
+	// that may hold sites itself.
+	files []string
+	parse func(string) Parsed
+	// toggle tells whether Davish turns the sites of available on and off.
+	toggle bool
+}
+
+var nginxLayout = layout{available: DirAvailable, enabled: DirEnabled, confDirs: []string{DirConfD}, parse: Parse, toggle: true}
+
 // listSites returns the sites of sites-available, sites-enabled and
 // conf.d, sorted by name, read but without their certificates.
-func listSites(fsys siteFS) []Site {
+func listSites(fsys siteFS) []Site { return listLayout(fsys, nginxLayout) }
+
+// listLayout returns the sites of l, sorted by name, read but without
+// their certificates.
+func listLayout(fsys siteFS, l layout) []Site {
 	sites := map[string]*Site{}
-	for _, name := range fsys.names(DirAvailable) {
-		sites[name] = &Site{Name: name, Path: path.Join(DirAvailable, name), Kind: KindSite, Toggleable: true}
+	if l.available != "" {
+		for _, name := range fsys.names(l.available) {
+			sites[name] = &Site{Name: name, Path: path.Join(l.available, name), Kind: KindSite, Toggleable: l.toggle}
+		}
 	}
-	for _, name := range fsys.names(DirEnabled) {
-		p := path.Join(DirEnabled, name)
+	var enabled []string
+	if l.enabled != "" {
+		enabled = fsys.names(l.enabled)
+	}
+	for _, name := range enabled {
+		p := path.Join(l.enabled, name)
 		link, err := fsys.isLink(p)
 		if err != nil {
 			continue
@@ -53,7 +79,7 @@ func listSites(fsys siteFS) []Site {
 		site := sites[name]
 		if link {
 			target, err := fsys.readLink(p)
-			if err == nil && site != nil && resolve(DirEnabled, target) == site.Path {
+			if err == nil && site != nil && resolve(l.enabled, target) == site.Path {
 				site.Enabled = true
 				continue
 			}
@@ -62,15 +88,20 @@ func listSites(fsys siteFS) []Site {
 		}
 		sites["enabled:"+name] = &Site{Name: name, Path: p, Kind: KindSite, Enabled: true}
 	}
-	for _, name := range fsys.names(DirConfD) {
-		if strings.HasSuffix(name, ".conf") {
-			sites["conf:"+name] = &Site{Name: name, Path: path.Join(DirConfD, name), Kind: KindConf, Enabled: true}
+	for _, dir := range l.confDirs {
+		for _, name := range fsys.names(dir) {
+			if strings.HasSuffix(name, ".conf") {
+				sites["conf:"+dir+"/"+name] = &Site{Name: name, Path: path.Join(dir, name), Kind: KindConf, Enabled: true}
+			}
 		}
+	}
+	for _, p := range l.files {
+		sites["file:"+p] = &Site{Name: path.Base(p), Path: p, Kind: KindConf, Enabled: true}
 	}
 
 	out := make([]Site, 0, len(sites))
 	for _, site := range sites {
-		readSite(fsys, site)
+		readSite(fsys, site, l.parse)
 		out = append(out, *site)
 	}
 	sortSites(out)
@@ -78,14 +109,14 @@ func listSites(fsys siteFS) []Site {
 }
 
 // readSite parses the site's file into its server blocks and upstreams.
-func readSite(fsys siteFS, site *Site) {
+func readSite(fsys siteFS, site *Site, parse func(string) Parsed) {
 	site.Servers, site.Upstreams, site.Certs = []Server{}, []string{}, []Cert{}
 	text, err := fsys.read(site.Path)
 	if err != nil {
 		site.Error = "unreadable"
 		return
 	}
-	p := Parse(text)
+	p := parse(text)
 	site.Servers, site.Upstreams = p.Servers, p.Upstreams
 }
 

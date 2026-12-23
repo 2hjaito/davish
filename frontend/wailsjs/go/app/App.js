@@ -18,6 +18,10 @@ export function AnsiblePickInventory(arg1) {
   return window['go']['app']['App']['AnsiblePickInventory'](arg1);
 }
 
+export function ApacheList(arg1) {
+  return window['go']['app']['App']['ApacheList'](arg1);
+}
+
 export function AuditEntries() {
   return window['go']['app']['App']['AuditEntries']();
 }
@@ -44,6 +48,10 @@ export function BrowserOpen(arg1, arg2) {
 
 export function BrowserSites() {
   return window['go']['app']['App']['BrowserSites']();
+}
+
+export function CaddyList(arg1) {
+  return window['go']['app']['App']['CaddyList'](arg1);
 }
 
 export function ConfirmServerProxy(arg1, arg2) {
@@ -1356,6 +1364,10 @@ export function WallpaperGet() {
 
 export function WallpaperSet(arg1) {
   return window['go']['app']['App']['WallpaperSet'](arg1);
+}
+
+export function WebKinds(arg1) {
+  return window['go']['app']['App']['WebKinds'](arg1);
 }
 
 export function WebviewGPU() {

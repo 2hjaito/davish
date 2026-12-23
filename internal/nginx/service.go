@@ -94,7 +94,11 @@ func (s *Service) List(_ context.Context, serverID string) ([]Site, error) {
 	if _, err := sc.Stat("/etc/nginx"); err != nil {
 		return nil, apperr.New(apperr.CmdMissing, "nginx is not installed on the server")
 	}
-	out := listSites(sftpFS{sc})
+	return s.withCerts(sc, serverID, listSites(sftpFS{sc})), nil
+}
+
+// withCerts reads the certificates of the enabled sites in out.
+func (s *Service) withCerts(sc *sftp.Client, serverID string, out []Site) []Site {
 	read := func(p string) ([]byte, error) {
 		text, err := readFile(sc, p)
 		return []byte(text), err
@@ -103,6 +107,38 @@ func (s *Service) List(_ context.Context, serverID string) ([]Site, error) {
 		if out[i].Enabled {
 			out[i].Certs = s.certs.check(read, serverID, out[i].Servers)
 		}
+	}
+	return out
+}
+
+func exists(sc *sftp.Client, p string) bool {
+	_, err := sc.Stat(p)
+	return err == nil
+}
+
+// Web servers Kinds can find.
+const (
+	WebNginx  = "nginx"
+	WebApache = "apache"
+	WebCaddy  = "caddy"
+)
+
+// Kinds returns the web servers whose config is on the server, in a fixed
+// order: nginx, Apache, Caddy. It only looks for their folders.
+func (s *Service) Kinds(_ context.Context, serverID string) ([]string, error) {
+	sc, err := s.conns.SFTP(serverID)
+	if err != nil {
+		return nil, err
+	}
+	out := []string{}
+	if exists(sc, "/etc/nginx") {
+		out = append(out, WebNginx)
+	}
+	if exists(sc, ApacheDebian) || exists(sc, ApacheRHEL) {
+		out = append(out, WebApache)
+	}
+	if exists(sc, Caddyfile) {
+		out = append(out, WebCaddy)
 	}
 	return out, nil
 }

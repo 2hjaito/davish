@@ -6,6 +6,7 @@ import type {
   NewSite,
   NginxContainer,
   NginxReload,
+  NginxServer,
   NginxSite,
   NginxTest,
   RemovePlan,
@@ -115,6 +116,28 @@ export const mockList = () =>
         Promise.reject({ code: 'CMD_MISSING', message: 'nginx is not installed' }),
       )
     : delay(sites.map((s) => ({ ...s })))
+
+// Apache and Caddy in the demo: one site each, read only (#278).
+const other = (path: string, names: string[], extra: Partial<NginxServer>): NginxSite => ({
+  name: path.split('/').pop() ?? path,
+  path,
+  kind: 'conf',
+  enabled: true,
+  toggleable: false,
+  servers: [{ names, listen: names, ssl: true, certs: [], proxyPass: [], line: 1, ...extra }],
+  upstreams: [],
+  certs: [],
+})
+
+export const mockApacheList = () =>
+  delay([
+    other('/etc/apache2/sites-available/wiki.conf', ['wiki.example.com'], {
+      root: '/var/www/wiki',
+    }),
+  ])
+
+export const mockCaddyList = () =>
+  delay([other('/etc/caddy/Caddyfile', ['app.example.com'], { proxyPass: ['127.0.0.1:8080'] })])
 
 export function mockPlanToggle(name: string, enable: boolean): Promise<TogglePlan> {
   const command = enable

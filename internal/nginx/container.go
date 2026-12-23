@@ -151,7 +151,7 @@ func containerSites(etc, data *tree, c container) []Site {
 	}
 	if text, err := etc.read(mainConf); err == nil && len(Parse(text).Servers) > 0 {
 		main := Site{Name: path.Base(mainConf), Path: mainConf, Kind: KindConf, Enabled: true}
-		readSite(etc, &main)
+		readSite(etc, &main, Parse)
 		sites = append(sites, main)
 	}
 	if managed && data != nil {
@@ -161,7 +161,7 @@ func containerSites(etc, data *tree, c container) []Site {
 					continue
 				}
 				site := Site{Name: dir + "/" + name, Path: path.Join(npmData, dir, name), Kind: KindConf, Enabled: true}
-				readSite(data, &site)
+				readSite(data, &site, Parse)
 				sites = append(sites, site)
 			}
 		}

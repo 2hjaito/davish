@@ -171,6 +171,8 @@ Khi server không có nginx riêng nhưng có một container Docker hoặc Podm
 
 **Sửa nhanh…** thêm tên miền, đổi địa chỉ proxy (gợi ý từ những gì đang nghe trên server), bật/tắt gzip, đặt giới hạn dung lượng tải lên. File hiện tại được sao lưu trước và trả lại nếu `nginx -t` lỗi.
 
+**Apache và Caddy** (#278): app giờ tên là Web server. Khi server có Apache (`/etc/apache2` trên Debian và Ubuntu, `/etc/httpd` trên RHEL và Fedora) hoặc Caddy (`/etc/caddy/Caddyfile` và các file mà dòng `import` ngoài cùng của nó chỉ tới), chọn ở đầu thanh bên để xem site: tên miền, địa chỉ lắng nghe, thư mục gốc, proxy và chứng chỉ TLS kèm hạn, mở từng file trong Editor đúng dòng. Phần này chỉ đọc qua SFTP, không chạy lệnh nào; bật/tắt, kiểm tra và reload hiện mới có cho nginx.
+
 <table><tr>
   <td><img src="assets/screenshots/nginx.jpg" alt="Site nginx với chứng chỉ TLS"></td>
   <td><img src="assets/screenshots/remove.jpg" alt="Xóa site nginx cùng chứng chỉ"></td>
