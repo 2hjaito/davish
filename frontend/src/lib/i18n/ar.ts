@@ -1126,7 +1126,7 @@ const ar = {
         `5 دقائق: ${l5} · 15 دقيقة: ${l15} · عدد الأنوية: ${cores}`,
       ioSub: (read: string, write: string) => `القراءة: ${ltr(read)} · الكتابة: ${ltr(write)}`,
       gpuSub: (name: string, vram: string, temp: number) =>
-        [name, vram, temp > 0 ? `${temp}°C` : ''].filter(Boolean).join(' · '),
+        [name, vram, temp > 0 ? `${temp}°C` : ''].filter(Boolean).map(ltr).join(' · '),
       swapSub: (total: string) => `من ${ltr(total)}`,
       uptimeSub: (procs: number) => `عدد العمليات: ${procs}`,
       chartRange: '15 دقيقة',

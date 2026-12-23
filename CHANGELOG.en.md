@@ -12,6 +12,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 - **Deleting ufw rules in Security** (#325): Security → Firewall lists ufw's rules as the commands that added them (`ufw show added`), each with **Delete…**. The confirmation says what the rule does and so what deleting it changes, and shows the exact command. A rule is named by its text, never by its number, which can change between the list and the delete; the command checks the rule is listed before and gone after. Davish refuses a rule that may be what lets SSH in when no other rule surely does. `route` rules cannot be deleted from here yet.
 
 ### Fixed
+- **A GPU whose counters cannot be read says unknown, not -1**: on a server with an Intel integrated GPU, the GPU popup in the menu bar showed `-1 %`, `-1 B / -1 B` and `-1 °C`, and its chart dipped below zero. The load now reads unknown, the line below shows only the card's name, and the chart stays at zero. An idle card still shows 0 %.
 - **Smoother scrolling and dragging on Linux without a GPU**: on a machine with no GPU driver (a virtual machine, a container), Davish sets `WEBKIT_DISABLE_DMABUF_RENDERER=1` unless you set it yourself. WebKitGTK paints on the CPU there, and its DMA-BUF path made scrolling a list and dragging a window 2 to 3 times slower when measured. The `linux webview gpu` log line says why.
 
 ## [1.17.2] - 2026-12-21

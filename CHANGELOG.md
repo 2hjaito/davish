@@ -12,6 +12,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Xóa rule ufw trong Security** (#325): Security → Firewall liệt kê các rule ufw đúng như lệnh đã thêm chúng (`ufw show added`), mỗi rule có nút **Xóa…**. Hộp xác nhận nói rule đó đang làm gì và việc xóa thay đổi gì, hiện đúng lệnh sẽ chạy. Rule được chọn theo nội dung chứ không theo số thứ tự (số thứ tự có thể đổi giữa lúc xem và lúc xóa). Lệnh kiểm tra rule còn trong danh sách trước khi xóa và đã mất sau khi xóa. Davish từ chối xóa rule có thể là thứ đang cho SSH vào khi không rule nào khác chắc chắn làm việc đó. Rule `route` chưa xóa được từ đây.
 
 ### Sửa
+- **GPU không đọc được chỉ số hiện "không rõ" thay vì -1**: trên server có GPU tích hợp của Intel, popup GPU ở menu bar từng ghi `-1 %`, `-1 B / -1 B` và `-1 °C`, biểu đồ tụt dưới 0. Giờ tải ghi "không rõ", dòng phụ chỉ còn tên card, biểu đồ dừng ở 0. Card thật đang rảnh vẫn hiện 0 %.
 - **Linux không có GPU cuộn và kéo cửa sổ mượt hơn**: trên máy không có driver GPU (máy ảo, container), Davish tự đặt `WEBKIT_DISABLE_DMABUF_RENDERER=1` trừ khi bạn đã tự đặt. Ở đó WebKitGTK vẽ bằng CPU, và đường DMA-BUF làm cuộn danh sách, kéo cửa sổ chậm gấp 2 đến 3 lần trong lúc đo. Log có dòng `linux webview gpu` ghi lý do.
 
 ## [1.17.2] - 2026-12-21
