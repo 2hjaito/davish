@@ -1323,7 +1323,7 @@ const fr = {
           'Clic droit sur un dossier de la barre latérale ou du chemin pour y ouvrir un terminal ou copier son chemin',
           'Double-cliquez sur un fichier pour l’ouvrir dans l’Éditeur',
           'Supprimez un fichier de root via sudo quand le serveur refuse\u00a0; les dossiers système et les fichiers nécessaires à la connexion ne sont jamais supprimés en tant que root',
-          'Activez Afficher la taille des dossiers dans les Réglages pour voir le poids de chaque dossier\u00a0; ≥ signifie qu’une partie n’a pas pu être lue',
+          'Activez Afficher la taille des dossiers dans les Réglages pour voir le poids de chaque dossier\u00a0; ≥ signifie qu’une partie n’a pas été comptée',
         ],
         keys: [
           'Entrée\u00a0: ouvrir',
@@ -2562,11 +2562,12 @@ const fr = {
     searchStopped: 'Recherche arrêtée',
     folderSize: {
       atLeast: (size: string) => `≥ ${size}`,
-      atLeastHint: 'Au moins cette taille\u00a0: une partie du contenu n’a pas pu être lue.',
+      atLeastHint:
+        'Au moins cette taille\u00a0: une partie du contenu n’a pas pu être lue ou est sur un autre disque.',
       measuring: 'Mesure en cours…',
       link: 'Un lien. Ouvrez-le pour voir les tailles à l’intérieur.',
       locked: 'Votre compte ne peut pas ouvrir ce dossier, sa taille est donc inconnue.',
-      otherDisk: 'Non mesuré\u00a0: ce dossier est sur un autre disque.',
+      otherDisk: 'Non mesuré\u00a0: ce dossier est sur un autre disque ou volume.',
       timeout: 'Non mesuré\u00a0: les 30 secondes étaient écoulées.',
       failed: (why: string) => `Ce serveur n’a pas pu mesurer la taille des dossiers\u00a0: ${why}`,
     },

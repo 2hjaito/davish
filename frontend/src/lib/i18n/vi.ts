@@ -1268,7 +1268,7 @@ const vi = {
           'Chuột phải thư mục ở thanh bên hoặc thanh đường dẫn để mở Terminal tại đó hoặc chép đường dẫn',
           'Nhấp đúp file để mở trong Editor',
           'Xóa file của root qua sudo khi server từ chối; thư mục hệ thống và các file cần để đăng nhập không bao giờ bị xóa bằng root',
-          'Bật Hiện dung lượng thư mục trong Cài đặt để xem mỗi thư mục nặng bao nhiêu; ≥ nghĩa là có phần không đọc được',
+          'Bật Hiện dung lượng thư mục trong Cài đặt để xem mỗi thư mục nặng bao nhiêu; ≥ nghĩa là có phần chưa được tính',
         ],
         keys: [
           'Enter: mở',
@@ -2479,11 +2479,11 @@ const vi = {
     searchStopped: 'Đã dừng tìm',
     folderSize: {
       atLeast: (size: string) => `≥ ${size}`,
-      atLeastHint: 'Ít nhất chừng này: có phần bên trong không đọc được.',
+      atLeastHint: 'Ít nhất chừng này: có phần bên trong không đọc được hoặc nằm trên ổ đĩa khác.',
       measuring: 'Đang đo…',
       link: 'Đây là liên kết. Mở ra để xem dung lượng bên trong.',
       locked: 'Tài khoản đăng nhập không mở được thư mục này, nên không rõ dung lượng.',
-      otherDisk: 'Chưa đo: thư mục này nằm trên ổ đĩa khác.',
+      otherDisk: 'Chưa đo: thư mục này nằm trên ổ đĩa hoặc phân vùng khác.',
       timeout: 'Chưa đo: đã hết 30 giây.',
       failed: (why: string) => `Server này không đo được dung lượng thư mục: ${why}`,
     },

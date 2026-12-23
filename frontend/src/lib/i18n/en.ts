@@ -1279,7 +1279,7 @@ const en = {
           'Right-click a folder in the sidebar or the path bar to open a terminal there or copy its path',
           'Double-click a file to open it in Editor',
           "Delete a root's file through sudo when the server refuses; system folders and the files needed to log in are never deleted as root",
-          'Turn on Show folder sizes in Settings to see how big each folder is; ≥ means some of it could not be read',
+          'Turn on Show folder sizes in Settings to see how big each folder is; ≥ means some of it was not counted',
         ],
         keys: [
           'Enter: open',
@@ -2492,11 +2492,12 @@ const en = {
     searchStopped: 'Search stopped',
     folderSize: {
       atLeast: (size: string) => `≥ ${size}`,
-      atLeastHint: 'At least this big: some of what is inside could not be read.',
+      atLeastHint:
+        'At least this big: some of what is inside could not be read or is on another disk.',
       measuring: 'Measuring…',
       link: 'A link. Open it to see the sizes inside.',
       locked: 'Your login cannot open this folder, so its size is unknown.',
-      otherDisk: 'Not measured: this folder is on another disk.',
+      otherDisk: 'Not measured: this folder is on another disk or volume.',
       timeout: 'Not measured: the 30 seconds ran out first.',
       failed: (why: string) => `This server could not measure folder sizes: ${why}`,
     },

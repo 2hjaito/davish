@@ -240,7 +240,7 @@ export const filesCancelSearch = (token: string): Promise<void> => App.FilesCanc
 
 /** What the subfolders of one folder hold (internal/fs.FolderSizes). */
 export interface FolderSizes {
-  /** size is in bytes; atLeast when something inside could not be read. */
+  /** size is in bytes; atLeast when something inside could not be read or is on another disk. */
   folders: { path: string; size: number; atLeast: boolean }[]
   /** Folders that could not be opened, the measured one itself included. */
   locked: string[]

@@ -1309,7 +1309,7 @@ const pt = {
           'Clique com o botão direito numa pasta na barra lateral ou na barra de caminho para abrir um terminal ali ou copiar o caminho dela',
           'Dê um duplo clique num arquivo para abri-lo no Editor',
           'Exclua um arquivo do root via sudo quando o servidor recusar; pastas do sistema e os arquivos necessários para fazer login nunca são excluídos como root',
-          'Ative Mostrar o tamanho das pastas nas Configurações para ver quanto cada pasta ocupa; ≥ significa que parte dela não pôde ser lida',
+          'Ative Mostrar o tamanho das pastas nas Configurações para ver quanto cada pasta ocupa; ≥ significa que parte dela não foi contada',
         ],
         keys: [
           'Enter: abrir',
@@ -2541,11 +2541,12 @@ const pt = {
     searchStopped: 'Busca interrompida',
     folderSize: {
       atLeast: (size: string) => `≥ ${size}`,
-      atLeastHint: 'Pelo menos este tamanho: parte do conteúdo não pôde ser lida.',
+      atLeastHint:
+        'Pelo menos este tamanho: parte do conteúdo não pôde ser lida ou está em outro disco.',
       measuring: 'Medindo…',
       link: 'Um link. Abra-o para ver os tamanhos lá dentro.',
       locked: 'Seu usuário não consegue abrir esta pasta, então o tamanho é desconhecido.',
-      otherDisk: 'Não medida: esta pasta está em outro disco.',
+      otherDisk: 'Não medida: esta pasta está em outro disco ou volume.',
       timeout: 'Não medida: os 30 segundos acabaram antes.',
       failed: (why: string) => `Este servidor não conseguiu medir o tamanho das pastas: ${why}`,
     },

@@ -5,12 +5,14 @@ package fs_test
 import (
 	"context"
 	"errors"
+	"maps"
 	"slices"
 	"testing"
 	"time"
 
 	"davish/internal/fs"
 	"davish/internal/shellx"
+	"davish/internal/testsshd"
 )
 
 func TestFolderSizes(t *testing.T) {
@@ -56,6 +58,32 @@ func TestFolderSizes(t *testing.T) {
 	}
 	if len(got.Folders) != 1 || got.Folders[0].Path != e.path("lnk/kid") || got.Folders[0].Size < 2_000_000 {
 		t.Errorf("through a link = %+v", got.Folders)
+	}
+}
+
+// What du skips because it is on another disk is missing from the sum.
+func TestFolderSizesWithADiskMountedInside(t *testing.T) {
+	e := setup(t)
+	e.run(t, "cd "+shellx.Quote(e.dir)+" && mkdir -p mnt/backup plain top && ln -s . again")
+	inside, top := e.path("mnt/backup"), e.path("top")
+	testsshd.Exec(t, "mount", "-t", "tmpfs", "tmpfs", inside)
+	t.Cleanup(func() { testsshd.Exec(t, "umount", inside) })
+	testsshd.Exec(t, "mount", "-t", "tmpfs", "tmpfs", top)
+	t.Cleanup(func() { testsshd.Exec(t, "umount", top) })
+
+	for _, dir := range []string{e.dir, e.path("again")} {
+		got, err := e.svc.FolderSizes(t.Context(), e.id, dir, "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		atLeast := map[string]bool{}
+		for _, f := range got.Folders {
+			atLeast[f.Path] = f.AtLeast
+		}
+		want := map[string]bool{dir + "/mnt": true, dir + "/plain": false}
+		if !maps.Equal(atLeast, want) || got.Partial {
+			t.Errorf("%s: at least = %v, partial %v; want %v, top not among them", dir, atLeast, got.Partial, want)
+		}
 	}
 }
 

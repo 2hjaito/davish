@@ -2,6 +2,8 @@ package fs
 
 import (
 	"context"
+	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -18,7 +20,8 @@ const sizesTimeout = 30 * time.Second
 type FolderSize struct {
 	Path string `json:"path"`
 	Size int64  `json:"size"`
-	// AtLeast is set when something inside could not be read.
+	// AtLeast is set when something inside was not counted: it could not be
+	// read, or is on another disk.
 	AtLeast bool `json:"atLeast"`
 }
 
@@ -30,7 +33,7 @@ type FolderSizes struct {
 	// Folders. It holds the measured folder itself when that was refused.
 	Locked []string `json:"locked"`
 	// Partial is set when time ran out: a folder in neither list was not
-	// reached. Otherwise it is on another disk.
+	// reached. Otherwise it is on another disk or btrfs subvolume.
 	Partial bool `json:"partial"`
 }
 
@@ -50,107 +53,250 @@ func (s *Service) FolderSizes(ctx context.Context, serverID, dir, token string) 
 	return parseSizes(dir, res)
 }
 
-// sizesLine measures dir's subfolders on its own filesystem (-x), adding up
-// what the Size column shows for files: -b counts content, not disk blocks,
-// and -l counts a hard-linked file in every folder that has it, or all
-// backups but the first would look empty. -D follows dir itself when it is a
-// link. Records end with NUL (-0), so a name with a new line forges no row.
-// The C locale keeps du's messages in the words parseSizes reads.
+// sizesScript measures the subfolders of the folder in $1. Fixed text: the
+// folder is an argument, never part of it. It prints, each ended by a NUL: the
+// folder's real path, the type of its filesystem, the server's mounts, du's
+// rows, the btrfs subvolumes inside, and "end".
+//
+// du stays on the folder's own filesystem (-x) and adds up what the Size
+// column shows for files: -b counts content, not disk blocks, and -l counts a
+// hard-linked file in every folder that has it, or all backups but the first
+// would look empty. -D follows the folder itself when it is a link. Rows end
+// with a new line, not with -0: Ubuntu 26.04's du hands over what it has
+// finished only at a new line, and would lose it all when time runs out.
+//
+// du says nothing about what -x made it skip. The mounts tell, except for
+// btrfs subvolumes, which are no mounts; their top folder is always inode 256.
+//
+// The C locale keeps du's messages in the words readDoubts knows.
+const sizesScript = `export LC_ALL=C; t=$(stat -f -c %T -- "$1" 2>/dev/null); ` +
+	`printf '%s\0' "$(readlink -f -- "$1")" "$t" "$(cat /proc/self/mountinfo)"; ` +
+	`du -b -l -D -x -d 1 -- "$1"; s=$?; printf '\0'; ` +
+	`[ "$t" = btrfs ] && find -H "$1" -xdev -mindepth 2 -type d -inum 256 -print0 2>/dev/null; ` +
+	`printf 'end\0'; exit $s`
+
+// sizesLine runs sizesScript on dir, for sizesTimeout at most.
 //
 // Closing the SSH session does not end du: it would read on until its
 // timeout, one more for each folder passed through. So a loop beside it
-// writes a NUL every second, an empty record to parseSizes. That write fails
-// once nobody listens; the loop then ends du, and itself.
+// writes a NUL to stderr every second. That fails once nobody listens; the
+// loop then ends the script, and itself. Not to stdout: Ubuntu 26.04's du
+// writes a row in pieces, and the NUL could land in the middle.
 func sizesLine(dir string) string {
-	du := shellx.Cmd("timeout", strconv.Itoa(int(sizesTimeout/time.Second)),
-		"du", "-b", "-l", "-D", "-x", "-d", "1", "-0", "--", dir).String()
-	return `export LC_ALL=C; ` + du + ` & p=$!; ` +
-		`(trap '' PIPE; while sleep 1 >/dev/null 2>&1 && kill -0 $p 2>/dev/null; do printf '\0' 2>/dev/null || { kill $p; exit; }; done) & w=$!; ` +
+	run := shellx.Cmd("timeout", strconv.Itoa(int(sizesTimeout/time.Second)), "sh", "-c", sizesScript, "sh", dir).String()
+	return run + ` & p=$!; ` +
+		`(trap '' PIPE; while sleep 1 >/dev/null 2>&1 && kill -0 $p 2>/dev/null; do printf '\0' >&2 2>/dev/null || { kill $p; exit; }; done) & w=$!; ` +
 		`wait $p; s=$?; kill $w 2>/dev/null; exit $s`
 }
 
 // parseSizes reads what sizesLine printed. du gives a folder it could not
-// open the size of its bare entry, so its messages decide which sizes hold.
+// open the size of its bare entry, and leaves out other disks without a word,
+// so its messages and the mounts decide which sizes hold.
 func parseSizes(dir string, res audit.Result) (FolderSizes, error) {
-	out := FolderSizes{Folders: []FolderSize{}, Locked: []string{}, Partial: res.Exit == 124}
-	doubt := readDoubts(dir, string(res.Stderr))
-	out.Locked = append(out.Locked, doubt.locked...)
-	locked := map[string]bool{}
-	for _, p := range doubt.locked {
-		locked[p] = true
+	out := FolderSizes{Folders: []FolderSize{}, Locked: []string{}}
+	parts := strings.Split(string(res.Stdout), "\x00")
+	for len(parts) < 4 {
+		parts = append(parts, "")
 	}
-	finished := false
-	for _, rec := range strings.Split(string(res.Stdout), "\x00") {
-		num, p, ok := strings.Cut(rec, "\t")
-		if !ok {
-			continue
-		}
-		n, err := strconv.ParseInt(num, 10, 64)
-		if err != nil {
-			continue
-		}
-		if p == dir {
-			finished = true
-			continue
-		}
-		if !locked[p] {
-			out.Folders = append(out.Folders, FolderSize{Path: p, Size: n, AtLeast: doubt.all || doubt.atLeast[p]})
+	realDir, fstype, mounts, after := parts[0], parts[1], parts[2], parts[4:]
+	rows := duRows(dir, parts[3])
+	known := map[string]bool{}
+	for _, r := range rows {
+		known[r.Path] = true
+	}
+	d := readDoubts(dir, strings.ReplaceAll(string(res.Stderr), "\x00", ""), known)
+
+	points, ok := mountPoints(mounts)
+	if !ok {
+		d.all = true
+	}
+	for _, p := range points {
+		d.skipped(realDir, p, dir)
+	}
+	complete := len(after) > 0 && slices.Contains(after, "end")
+	for _, p := range after {
+		d.skipped(dir, p, dir)
+	}
+	if fstype == "btrfs" && !complete {
+		d.all = true
+	}
+
+	for _, r := range rows {
+		if r.Path != dir && !d.locked[r.Path] {
+			r.AtLeast = d.all || d.atLeast[r.Path]
+			out.Folders = append(out.Folders, r)
 		}
 	}
-	// du names dir last. Without it, and in time, du did not run: its
-	// options are GNU's.
-	if !finished && !out.Partial {
-		return FolderSizes{}, apperr.New(apperr.CmdFailed, firstLine(res.Stderr))
+	for p := range d.locked {
+		out.Locked = append(out.Locked, p)
+	}
+	slices.Sort(out.Locked)
+	// du names dir last. Without it time ran out, or dir could not be
+	// reached, or du did not run: its options are GNU's.
+	if !known[dir] {
+		out.Partial = res.Exit == 124
+		if !out.Partial && !d.locked[dir] {
+			return FolderSizes{}, apperr.New(apperr.CmdFailed, firstLine(res.Stderr))
+		}
 	}
 	return out, nil
 }
 
+// duRows reads du's rows for dir and its direct subfolders. A new line in a
+// name does not start a row: one starts with a size and dir's own path, and
+// no name can hold the "/" of that. A row cut off by the timeout is dropped.
+func duRows(dir, s string) []FolderSize {
+	var rows []FolderSize
+	s = s[:strings.LastIndexByte(s, '\n')+1]
+	for s != "" {
+		size, rest, ok := rowStart(dir, s)
+		if !ok {
+			return rows
+		}
+		end := len(dir)
+		for {
+			i := strings.IndexByte(rest[end:], '\n')
+			if i < 0 {
+				return rows
+			}
+			end += i
+			if _, _, next := rowStart(dir, rest[end+1:]); next || rest[end+1:] == "" {
+				break
+			}
+			end++
+		}
+		rows = append(rows, FolderSize{Path: rest[:end], Size: size})
+		s = rest[end+1:]
+	}
+	return rows
+}
+
+// rowStart reads "<size>\t" when dir's path, or one below it, follows. rest
+// starts with that path.
+func rowStart(dir, s string) (size int64, rest string, ok bool) {
+	i := 0
+	for i < len(s) && s[i] >= '0' && s[i] <= '9' {
+		i++
+	}
+	if i == len(s) || s[i] != '\t' {
+		return 0, "", false
+	}
+	size, err := strconv.ParseInt(s[:i], 10, 64)
+	rest = s[i+1:]
+	if err != nil || !strings.HasPrefix(rest, below(dir)) && !strings.HasPrefix(rest, dir+"\n") {
+		return 0, "", false
+	}
+	return size, rest, true
+}
+
+// below is what the path of everything in dir starts with.
+func below(dir string) string { return strings.TrimSuffix(dir, "/") + "/" }
+
+// childOf is the direct child of dir that p is, or is inside of (deeper).
+func childOf(dir, p string) (child string, deeper, ok bool) {
+	rel, ok := strings.CutPrefix(p, below(dir))
+	if !ok || rel == "" {
+		return "", false, false
+	}
+	name, _, deeper := strings.Cut(rel, "/")
+	return name, deeper, true
+}
+
+// mountPoints reads /proc/self/mountinfo; ok is false when it holds none, as
+// where /proc is missing.
+func mountPoints(info string) (points []string, ok bool) {
+	for _, l := range strings.Split(info, "\n") {
+		if f := strings.Fields(l); len(f) > 4 {
+			points = append(points, octal.ReplaceAllStringFunc(f[4], func(o string) string {
+				n, _ := strconv.ParseUint(o[1:], 8, 8) // the pattern is a byte
+				return string([]byte{byte(n)})
+			}))
+		}
+	}
+	return points, len(points) > 0
+}
+
+// octal is how the kernel writes a space, tab, new line or backslash there.
+var octal = regexp.MustCompile(`\\[0-3][0-7]{2}`)
+
 // doubts are the folders whose size du got wrong.
 type doubts struct {
 	// locked could not be opened at all.
-	locked []string
-	// atLeast hold something that could not be read.
+	locked map[string]bool
+	// atLeast hold something that was not counted.
 	atLeast map[string]bool
-	// all is set by a message that names no folder.
+	// all is set when it is not known which folders those are.
 	all bool
 }
 
-func readDoubts(dir, stderr string) doubts {
-	d := doubts{atLeast: map[string]bool{}}
-	prefix := strings.TrimSuffix(dir, "/") + "/"
+// skipped notes that du left out p, a path under root, and so a part of dir's
+// subfolder of the same name. A subfolder that is p itself has no row at all.
+func (d *doubts) skipped(root, p, dir string) {
+	if child, deeper, ok := childOf(root, p); ok && deeper {
+		d.atLeast[below(dir)+child] = true
+	}
+}
+
+// readDoubts reads du's messages. known are the paths it printed a size for.
+func readDoubts(dir, stderr string, known map[string]bool) *doubts {
+	d := &doubts{locked: map[string]bool{}, atLeast: map[string]bool{}}
 	for _, l := range strings.Split(stderr, "\n") {
 		// A file deleted while du ran takes nothing away from the sum.
 		if !strings.HasPrefix(l, "du: ") || strings.HasSuffix(l, ": No such file or directory") {
 			continue
 		}
-		var p string
-		ok := false
-		if i := strings.IndexAny(l, `'"`); i >= 0 {
-			p, _, ok = quotedPath(l[i:])
-		}
-		if ok && p == dir {
-			d.locked = append(d.locked, dir)
-			continue
-		}
-		rel, below := strings.CutPrefix(p, prefix)
-		if !ok || !below {
+		child, deeper, ok := blamed(dir, l, known)
+		switch {
+		case !ok:
 			d.all = true
-			continue
-		}
-		child, _, deeper := strings.Cut(rel, "/")
-		if deeper {
-			d.atLeast[prefix+child] = true
-		} else {
-			d.locked = append(d.locked, p)
+		case deeper:
+			d.atLeast[child] = true
+		default:
+			d.locked[child] = true
 		}
 	}
 	return d
 }
 
+// blamed is the folder a message of du is about: dir, or the subfolder that
+// holds what it names. Of the two ways to quote a name (see quotedPath) the
+// one that gives a folder du printed is right.
+func blamed(dir, l string, known map[string]bool) (child string, deeper, ok bool) {
+	i := strings.IndexAny(l, `'"`)
+	if i < 0 {
+		return "", false, false
+	}
+	var names []string
+	if p, rest, ok := quotedPath(l[i:]); ok && strings.HasPrefix(rest, ": ") {
+		names = append(names, p)
+	}
+	var old strings.Builder
+	if rest, closed := unescape(&old, l[i+1:]); l[i] == '\'' && closed && strings.HasPrefix(rest, ": ") {
+		names = append(names, old.String())
+	}
+	for _, p := range names {
+		if p == dir {
+			return dir, false, true
+		}
+		if name, deeper, ok := childOf(dir, p); ok && known[below(dir)+name] {
+			return below(dir) + name, deeper, true
+		}
+	}
+	// A plain name du printed no size for: a file in dir, or a folder time
+	// ran out in. With a backslash it may be a folder read wrongly.
+	if len(names) > 0 && !strings.Contains(l, `\`) {
+		if name, deeper, ok := childOf(dir, names[0]); ok {
+			return below(dir) + name, deeper, true
+		}
+	}
+	return "", false, false
+}
+
 // quotedPath reads the name s starts with, quoted as GNU tools quote one in
 // a message: like a shell, in single quotes, in double quotes when it holds
 // an apostrophe, with bytes outside ASCII as octal in a $'\303' of their own.
-// rest is what follows the name.
+// Before coreutils 8.25 it was all in one pair of single quotes, with the
+// escapes that unescape reads. rest is what follows the name.
 func quotedPath(s string) (name, rest string, ok bool) {
 	var b strings.Builder
 	for {
@@ -183,7 +329,8 @@ var escapes = map[byte]byte{
 	'a': '\a', 'b': '\b', 'f': '\f', 'n': '\n', 'r': '\r', 't': '\t', 'v': '\v', '\\': '\\', '\'': '\'',
 }
 
-// unescape writes the inside of $'…' to b and returns what follows it.
+// unescape writes what s holds before the next bare apostrophe to b, its
+// escapes read, and returns what follows that apostrophe.
 func unescape(b *strings.Builder, s string) (rest string, closed bool) {
 	for i := 0; i < len(s); i++ {
 		switch {

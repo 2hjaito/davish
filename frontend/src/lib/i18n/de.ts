@@ -1323,7 +1323,7 @@ const de = {
           'Rechtsklick auf einen Ordner in der Seitenleiste oder Pfadleiste, um dort ein Terminal zu öffnen oder seinen Pfad zu kopieren',
           'Doppelklick auf eine Datei öffnet sie im Editor',
           'Dateien, die root gehören, über sudo löschen, wenn der Server es verweigert; Systemordner und die zum Anmelden nötigen Dateien werden nie als root gelöscht',
-          'Schalte in den Einstellungen Ordnergrößen anzeigen ein, um zu sehen, wie groß jeder Ordner ist; ≥ heißt, dass ein Teil nicht lesbar war',
+          'Schalte in den Einstellungen Ordnergrößen anzeigen ein, um zu sehen, wie groß jeder Ordner ist; ≥ heißt, dass ein Teil nicht mitgezählt ist',
         ],
         keys: [
           'Enter: öffnen',
@@ -2568,11 +2568,12 @@ const de = {
     searchStopped: 'Suche gestoppt',
     folderSize: {
       atLeast: (size: string) => `≥ ${size}`,
-      atLeastHint: 'Mindestens so groß: Ein Teil des Inhalts war nicht lesbar.',
+      atLeastHint:
+        'Mindestens so groß: Ein Teil des Inhalts war nicht lesbar oder liegt auf einem anderen Datenträger.',
       measuring: 'Wird gemessen…',
-      link: 'Eine Verknüpfung. Öffne sie, um die Größen darin zu sehen.',
+      link: 'Ein Link. Öffne ihn, um die Größen darin zu sehen.',
       locked: 'Dein Benutzer kann diesen Ordner nicht öffnen, daher ist seine Größe unbekannt.',
-      otherDisk: 'Nicht gemessen: Dieser Ordner liegt auf einem anderen Datenträger.',
+      otherDisk: 'Nicht gemessen: Dieser Ordner liegt auf einem anderen Datenträger oder Volume.',
       timeout: 'Nicht gemessen: Die 30 Sekunden waren vorher um.',
       failed: (why: string) => `Dieser Server konnte die Ordnergrößen nicht messen: ${why}`,
     },

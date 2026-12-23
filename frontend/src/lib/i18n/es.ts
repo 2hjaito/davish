@@ -1309,7 +1309,7 @@ const es = {
           'Clic derecho en una carpeta de la barra lateral o de la ruta para abrir un terminal allí o copiar su ruta',
           'Doble clic en un archivo para abrirlo en Editor',
           'Elimina un archivo de root con sudo cuando el servidor lo rechaza; las carpetas del sistema y los archivos para iniciar sesión nunca se eliminan como root',
-          'Activa Mostrar el tamaño de las carpetas en Ajustes para ver cuánto ocupa cada una; ≥ indica que parte no se pudo leer',
+          'Activa Mostrar el tamaño de las carpetas en Ajustes para ver cuánto ocupa cada una; ≥ indica que parte no se ha contado',
         ],
         keys: [
           'Intro: abrir',
@@ -2539,11 +2539,12 @@ const es = {
     searchStopped: 'Búsqueda detenida',
     folderSize: {
       atLeast: (size: string) => `≥ ${size}`,
-      atLeastHint: 'Al menos este tamaño: parte del contenido no se pudo leer.',
+      atLeastHint:
+        'Al menos este tamaño: parte del contenido no se pudo leer o está en otro disco.',
       measuring: 'Midiendo…',
       link: 'Es un enlace. Ábrelo para ver los tamaños de dentro.',
       locked: 'Tu usuario no puede abrir esta carpeta, así que su tamaño se desconoce.',
-      otherDisk: 'Sin medir: esta carpeta está en otro disco.',
+      otherDisk: 'Sin medir: esta carpeta está en otro disco o volumen.',
       timeout: 'Sin medir: se agotaron los 30 segundos.',
       failed: (why: string) => `Este servidor no pudo medir el tamaño de las carpetas: ${why}`,
     },
