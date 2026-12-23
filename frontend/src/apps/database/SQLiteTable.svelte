@@ -18,13 +18,11 @@
     total: number
     /** Reads a page another way than from an SQLite file. */
     read?: (offset: number, q: SQLiteQuery) => Promise<SQLiteRows>
-    /** Offer the column filter (SQLite only for now). */
-    filters?: boolean
     /** Hears the sort and filter applied, for an export of the same rows. */
     onquery?: (q: SQLiteQuery) => void
   }
 
-  let { serverID, file, table, total, read, filters = true, onquery }: Props = $props()
+  let { serverID, file, table, total, read, onquery }: Props = $props()
   const d = t.database.sqlite
 
   let page = $state.raw<SQLiteRows | null>(null)
@@ -165,39 +163,37 @@
   {:else if !page}
     <p class="muted pad">{t.database.loading}</p>
   {:else}
-    {#if filters}
-      <form
-        class="filter"
-        onsubmit={(e) => {
-          e.preventDefault()
-          apply()
-        }}
-      >
-        <Icon name="search" size={13} />
-        <select class="input" bind:value={column} aria-label={d.filterColumn}>
-          {#each page.columns as c, i (i)}<option value={i === 0 ? '' : c.name}>{c.name}</option
-            >{/each}
-        </select>
-        <input
-          class="input"
-          bind:value={contains}
-          placeholder={d.filterContains}
-          aria-label={d.filterContains}
-          maxlength={1024}
-        />
-        <button class="btn" type="submit" disabled={loading}>{d.filter}</button>
-        {#if filtered}
-          <button
-            class="btn"
-            type="button"
-            onclick={() => {
-              contains = ''
-              apply()
-            }}>{d.clearFilter}</button
-          >
-        {/if}
-      </form>
-    {/if}
+    <form
+      class="filter"
+      onsubmit={(e) => {
+        e.preventDefault()
+        apply()
+      }}
+    >
+      <Icon name="search" size={13} />
+      <select class="input" bind:value={column} aria-label={d.filterColumn}>
+        {#each page.columns as c, i (i)}<option value={i === 0 ? '' : c.name}>{c.name}</option
+          >{/each}
+      </select>
+      <input
+        class="input"
+        bind:value={contains}
+        placeholder={d.filterContains}
+        aria-label={d.filterContains}
+        maxlength={1024}
+      />
+      <button class="btn" type="submit" disabled={loading}>{d.filter}</button>
+      {#if filtered}
+        <button
+          class="btn"
+          type="button"
+          onclick={() => {
+            contains = ''
+            apply()
+          }}>{d.clearFilter}</button
+        >
+      {/if}
+    </form>
     {#if page.allColumns > page.columns.length}
       <p class="muted pad small">{d.someColumns(page.columns.length, page.allColumns)}</p>
     {/if}

@@ -4106,9 +4106,9 @@ const de = {
           hint: 'Anweisungen, die die Zeilen in dieselbe Datenbank-Engine laden.',
         },
       },
-      note: 'Davish liest die ganze Tabelle in der angezeigten Reihenfolge (bei SQLite mit dem Filter), nur lesend, je 1.000 Zeilen, und speichert sie auf diesem Computer. Bei 1.000.000 Zeilen oder 500 MB endet der Export. Zeilen, die sich währenddessen ändern, können fehlen oder doppelt vorkommen.',
+      note: 'Davish liest die ganze Tabelle in der angezeigten Reihenfolge (mit dem Filter), nur lesend, je 1.000 Zeilen, und speichert sie auf diesem Computer. Bei 1.000.000 Zeilen oder 500 MB endet der Export. Zeilen, die sich währenddessen ändern, können fehlen oder doppelt vorkommen.',
       noteServer:
-        'Davish liest die ganze Tabelle in der angezeigten Reihenfolge (bei SQLite mit dem Filter), nur lesend, je 1.000 Zeilen, und schreibt sie in eine neue Datei auf dem Server. Bei 1.000.000 Zeilen oder 500 MB endet der Export. Zeilen, die sich währenddessen ändern, können fehlen oder doppelt vorkommen.',
+        'Davish liest die ganze Tabelle in der angezeigten Reihenfolge (mit dem Filter), nur lesend, je 1.000 Zeilen, und schreibt sie in eine neue Datei auf dem Server. Bei 1.000.000 Zeilen oder 500 MB endet der Export. Zeilen, die sich währenddessen ändern, können fehlen oder doppelt vorkommen.',
       private: 'Die Datei enthält die Daten der Tabelle unverändert und unverschlüsselt.',
       save: 'Exportieren…',
       saveTitle: 'Export speichern',

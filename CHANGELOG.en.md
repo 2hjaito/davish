@@ -5,6 +5,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- **Filtering MySQL/MariaDB and PostgreSQL tables by a column**: in Database, SQLite's filter now works on MySQL/MariaDB and PostgreSQL tables too: pick a column, type some text, and only the rows whose column contains it stay (ignoring case; `%` and `_` are plain characters). Exporting the table (CSV, JSON, XML, SQL) follows the filter in use.
 - In Settings → Menu bar, you can now choose Gecko, TL Dragon, Fox or Sdog (Dog) as load mascots.
 - **A portable Davish keeps its data next to it** (#562): on Windows and Linux, create a `davish-data` folder beside the program and open Davish again, and servers and settings are saved there instead of `%AppData%` or `~/.config`, so a Davish in a shared folder shows the same servers on every computer. Passwords stay in each computer's password store, the davish.app account is off when portable, and the folder should not be open on two computers at once. Settings → About shows where the data is.
 - **A server column on the left** (#563): turn it on in Settings → Dock (off by default). Folded, each server is a dot (grey not connected, green connected, red failed, amber connecting) with its ⌘1…⌘9 number, a ring around the server on screen and a halo when a server has an unread warning. Hovering or tabbing into it widens it over the desktop to show names and `user@host`, and no window moves. Click to switch; right-click to Edit, Duplicate, Connect or Disconnect; drag to reorder the servers.

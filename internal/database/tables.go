@@ -294,6 +294,42 @@ func cell(kind string, c column) string {
 		" THEN 'T' || left(" + q + "::text, " + n + ") ELSE 't' || " + q + "::text END"
 }
 
+// maxFilter bounds the text a filter looks for, as for SQLite.
+const maxFilter = 1024
+
+// filterSQL is the WHERE clause that keeps rows whose column, read as text,
+// contains text, ignoring case as SQLite's LIKE does. The text reaches SQL in
+// hex (lit), with LIKE's wildcards escaped by "!", so it is only ever looked
+// for; "" when q filters nothing. q.Column must be a column of the table.
+func filterSQL(kind string, q SQLiteQuery) string {
+	if q.Column == "" || q.Contains == "" {
+		return ""
+	}
+	pattern := lit(kind, "%"+strings.NewReplacer("!", "!!", "%", "!%", "_", "!_").Replace(q.Contains)+"%")
+	col := sqlIdent(kind, q.Column)
+	if kind == MySQL {
+		// Both sides in utf8mb4 with its default collation, so they compare
+		// without a collation clash and without regard to case.
+		return " WHERE CONVERT(" + col + " USING utf8mb4) LIKE " + pattern + " ESCAPE '!'"
+	}
+	return " WHERE " + col + "::text ILIKE " + pattern + " ESCAPE '!'"
+}
+
+// checkQuery reports a sort or filter column the table does not have, and a
+// filter too long to send: the names reach SQL quoted, but an unknown one is
+// a mistake to report, not to run.
+func checkQuery(cols []column, q SQLiteQuery) error {
+	for _, name := range []string{q.Sort, q.Column} {
+		if name != "" && !slices.ContainsFunc(cols, func(c column) bool { return c.Name == name }) {
+			return apperr.New(apperr.InvalidInput, "no such column")
+		}
+	}
+	if len(q.Contains) > maxFilter {
+		return apperr.New(apperr.InvalidInput, "the filter is too long")
+	}
+	return nil
+}
+
 // rowsSQL reads one page of schema.table (db.table for MySQL), each row a
 // JSON array of cells.
 func rowsSQL(kind, db, schema, table string, cols []column, offset int, q SQLiteQuery) string {
@@ -307,6 +343,7 @@ func rowsSQL(kind, db, schema, table string, cols []column, offset int, q SQLite
 	} else {
 		b.WriteString("SELECT json_build_array(" + strings.Join(exprs, ", ") + ")::text FROM " + sqlIdent(Postgres, schema) + "." + sqlIdent(Postgres, table))
 	}
+	b.WriteString(filterSQL(kind, q))
 	if q.Sort != "" {
 		b.WriteString(" ORDER BY " + sqlIdent(kind, q.Sort))
 		if q.Desc {
@@ -335,17 +372,14 @@ func parseRow(r string, n int) ([]SQLiteCell, bool) {
 }
 
 // Rows reads one page of up to sqlitePage rows of a table or view, read-only,
-// from offset, sorted by q.Sort when set. schema is PostgreSQL's; "" for
-// MySQL. Filtering is not offered for these engines yet.
+// from offset, sorted by q.Sort and filtered by q.Column and q.Contains when
+// set. schema is PostgreSQL's; "" for MySQL.
 func (s *Service) Rows(ctx context.Context, serverID, kind, db, schema, table string, offset int, q SQLiteQuery) (SQLiteRows, error) {
 	if err := checkKind(kind); err != nil {
 		return SQLiteRows{}, err
 	}
 	if badName(db) || badName(table) || (kind == Postgres && badName(schema)) || offset < 0 || offset > 1<<40 {
 		return SQLiteRows{}, apperr.New(apperr.InvalidInput, "no such table, or a bad page")
-	}
-	if q.Column != "" || q.Contains != "" {
-		return SQLiteRows{}, apperr.New(apperr.InvalidInput, "filtering is not offered here")
 	}
 	if kind == MySQL {
 		schema = ""
@@ -358,10 +392,8 @@ func (s *Service) Rows(ctx context.Context, serverID, kind, db, schema, table st
 	if len(cols) == 0 {
 		return SQLiteRows{}, apperr.New(apperr.NotFound, "no such table")
 	}
-	// Sort only by a column the table has: the name reaches SQL quoted, but
-	// an unknown one is a mistake to report, not to run.
-	if q.Sort != "" && !slices.ContainsFunc(cols, func(c column) bool { return c.Name == q.Sort }) {
-		return SQLiteRows{}, apperr.New(apperr.InvalidInput, "no such column")
+	if err := checkQuery(cols, q); err != nil {
+		return SQLiteRows{}, err
 	}
 	page := SQLiteRows{Offset: offset, Columns: []SQLiteColumn{}, Rows: [][]SQLiteCell{}, AllColumns: len(cols)}
 	if len(cols) > sqliteMaxCols {

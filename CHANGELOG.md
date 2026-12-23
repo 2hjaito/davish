@@ -5,6 +5,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 ## [Unreleased]
 
 ### Thêm
+- **Lọc bảng MySQL/MariaDB và PostgreSQL theo cột**: trong Database, ô lọc của SQLite giờ có cả ở bảng MySQL/MariaDB và PostgreSQL: chọn cột, gõ chữ cần tìm, giữ các dòng có cột đó chứa chữ ấy (không phân biệt hoa thường; `%` và `_` là ký tự thường). Xuất bảng (CSV, JSON, XML, SQL) theo luôn bộ lọc đang áp dụng.
 - Trong Cài đặt → Thanh menu, bạn có thể chọn thêm bốn linh vật báo tải gồm Gecko (Tắc kè), TL Dragon (Rồng TL), Fox (Cáo) và Sdog (Chó).
 - **Davish portable lưu dữ liệu cạnh app** (#562): trên Windows và Linux, tạo thư mục `davish-data` cạnh file chạy rồi mở lại Davish thì server và cài đặt được lưu ở đó thay vì `%AppData%` hay `~/.config`, nên một Davish đặt trong thư mục chia sẻ hiện cùng danh sách server trên mọi máy. Mật khẩu vẫn ở kho mật khẩu của từng máy, tài khoản davish.app tắt khi chạy portable, và không nên mở từ cùng thư mục trên hai máy cùng lúc. Cài đặt → Giới thiệu cho biết dữ liệu đang ở đâu.
 - **Cột server bên trái** (#563): bật trong Cài đặt → Dock (tắt sẵn). Thu gọn, mỗi server là một chấm (xám chưa kết nối, xanh đã kết nối, đỏ lỗi, vàng đang kết nối) kèm số ⌘1…⌘9, có vòng quanh server đang xem và quầng sáng khi server có cảnh báo chưa đọc. Rê chuột hoặc Tab tới thì cột mở rộng đè lên màn hình nền, hiện tên và `user@host`, không cửa sổ nào bị đẩy đi. Bấm để chuyển server; nhấp phải để Sửa, Nhân bản, Kết nối hoặc Ngắt kết nối; kéo để đổi thứ tự server.

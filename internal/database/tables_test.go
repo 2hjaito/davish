@@ -83,8 +83,11 @@ func TestRowsChecksSortAndFilter(t *testing.T) {
 	if _, err := s.Rows(ctx, "srv", MySQL, "shop", "", "users", 0, SQLiteQuery{Sort: "nope"}); err == nil {
 		t.Error("sorted by a column the table does not have")
 	}
-	if _, err := s.Rows(ctx, "srv", MySQL, "shop", "", "users", 0, SQLiteQuery{Column: "name", Contains: "x"}); err == nil {
-		t.Error("a filter was accepted")
+	if _, err := s.Rows(ctx, "srv", MySQL, "shop", "", "users", 0, SQLiteQuery{Column: "nope", Contains: "x"}); err == nil {
+		t.Error("filtered by a column the table does not have")
+	}
+	if _, err := s.Rows(ctx, "srv", MySQL, "shop", "", "users", 0, SQLiteQuery{Column: "name", Contains: strings.Repeat("x", maxFilter+1)}); err == nil {
+		t.Error("a filter longer than the limit was accepted")
 	}
 	if _, err := s.Rows(ctx, "srv", "mongo", "shop", "", "users", 0, SQLiteQuery{}); err == nil {
 		t.Error("another engine was accepted")
@@ -96,5 +99,40 @@ func TestRowsChecksSortAndFilter(t *testing.T) {
 	last := f.inputs[len(f.inputs)-1]
 	if !strings.Contains(last, "FROM `shop`.`us``ers` ORDER BY `name` DESC LIMIT 101 OFFSET 0") || !strings.Contains(last, "READ ONLY") {
 		t.Errorf("read = %s", last)
+	}
+	if _, err := s.Rows(ctx, "srv", MySQL, "shop", "", "users", 0, SQLiteQuery{Sort: "id", Column: "name", Contains: "an"}); err != nil {
+		t.Fatal(err)
+	}
+	last = f.inputs[len(f.inputs)-1]
+	if !strings.Contains(last, "FROM `shop`.`users` WHERE CONVERT(`name` USING utf8mb4) LIKE ") || !strings.Contains(last, " ORDER BY `id` LIMIT") {
+		t.Errorf("filtered read = %s", last)
+	}
+}
+
+// The text a filter looks for reaches SQL only in hex, with LIKE's own
+// wildcards escaped, so "%" finds a percent sign and nothing is run.
+func TestFilterSQL(t *testing.T) {
+	if got := filterSQL(MySQL, SQLiteQuery{Column: "a"}); got != "" {
+		t.Errorf("no text = %q", got)
+	}
+	if got := filterSQL(Postgres, SQLiteQuery{Contains: "x"}); got != "" {
+		t.Errorf("no column = %q", got)
+	}
+	text := `50%_off!'; DROP TABLE t; --`
+	escaped := "%" + `50!%!_off!!'; DROP TABLE t; --` + "%"
+	for _, kind := range []string{MySQL, Postgres} {
+		got := filterSQL(kind, SQLiteQuery{Column: `we"i` + "`rd", Contains: text})
+		if !strings.Contains(got, lit(kind, escaped)) || !strings.HasSuffix(got, " ESCAPE '!'") {
+			t.Errorf("%s: %s", kind, got)
+		}
+		if strings.Contains(got, "DROP") || strings.Contains(got, "50%") {
+			t.Errorf("%s: the text reached SQL as text: %s", kind, got)
+		}
+	}
+	if got := filterSQL(Postgres, SQLiteQuery{Column: `a"b`, Contains: "x"}); !strings.HasPrefix(got, ` WHERE "a""b"::text ILIKE `) {
+		t.Errorf("postgres: %s", got)
+	}
+	if got := filterSQL(MySQL, SQLiteQuery{Column: "a`b", Contains: "x"}); !strings.HasPrefix(got, " WHERE CONVERT(`a``b` USING utf8mb4) LIKE ") {
+		t.Errorf("mysql: %s", got)
 	}
 }

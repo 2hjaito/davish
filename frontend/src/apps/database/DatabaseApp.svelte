@@ -1024,7 +1024,6 @@
         file={s.db}
         table={shownName(tb)}
         total={Math.max(tb.rows, 0)}
-        filters={false}
         onquery={(q) => (tableQuery = q)}
         read={(at, q) => backend.rows(win.serverID, s.kind, s.db, tb.schema ?? '', tb.name, at, q)}
       />

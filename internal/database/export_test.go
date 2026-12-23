@@ -198,7 +198,6 @@ func TestExportRejects(t *testing.T) {
 	for _, r := range []ExportRequest{
 		{Kind: "oracle", DB: "d", Table: "t", Format: FormatCSV},
 		{Kind: MySQL, DB: "", Table: "t", Format: FormatCSV},
-		{Kind: Postgres, DB: "d", Table: "t", Format: FormatCSV, Query: SQLiteQuery{Column: "a", Contains: "x"}},
 		{Kind: SQLite, DB: "relative.db", Table: "t", Format: FormatCSV},
 	} {
 		if _, err := s.exportSource(ctx, "srv", r); err == nil {
@@ -234,6 +233,11 @@ func TestExportRowsSQL(t *testing.T) {
 	sorted := exportRowsSQL(ExportRequest{Kind: Postgres, DB: "d", Schema: "s", Table: "t", Query: SQLiteQuery{Sort: "name", Desc: true}}, cols, 0)
 	if !strings.Contains(sorted, `ORDER BY "name" DESC, "i`+"`"+`d"`) {
 		t.Errorf("ties of a sort are broken by the key: %s", sorted)
+	}
+	// The export filters as the table view does, before it orders.
+	filtered := exportRowsSQL(ExportRequest{Kind: Postgres, DB: "d", Schema: "s", Table: "t", Query: SQLiteQuery{Column: "name", Contains: "x"}}, cols, 0)
+	if !strings.Contains(filtered, `FROM "s"."t" WHERE "name"::text ILIKE `) || !strings.Contains(filtered, ` ESCAPE '!' ORDER BY "i`+"`"+`d"`) {
+		t.Errorf("filtered export: %s", filtered)
 	}
 }
 

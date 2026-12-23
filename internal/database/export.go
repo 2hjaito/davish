@@ -58,7 +58,7 @@ type ExportRequest struct {
 	// View says the table is a view, which PostgreSQL cannot order by ctid.
 	View   bool   `json:"view,omitempty"`
 	Format string `json:"format"`
-	// Query sorts the rows, and for SQLite filters them, as the table view does.
+	// Query sorts and filters the rows, as the table view does.
 	Query SQLiteQuery `json:"query"`
 }
 
@@ -189,6 +189,7 @@ func exportRowsSQL(r ExportRequest, cols []column, offset int) string {
 	} else {
 		b.WriteString("SELECT json_build_array(" + strings.Join(exprs, ", ") + ")::text FROM " + sqlIdent(Postgres, r.Schema) + "." + sqlIdent(Postgres, r.Table))
 	}
+	b.WriteString(filterSQL(r.Kind, r.Query))
 	b.WriteString(exportOrder(r.Kind, pk, r.View, r.Query))
 	b.WriteString(" LIMIT " + strconv.Itoa(exportBatch) + " OFFSET " + strconv.Itoa(offset) + ";")
 	return b.String()
@@ -286,9 +287,6 @@ func (s *Service) exportSource(ctx context.Context, serverID string, r ExportReq
 	if badName(r.DB) || badName(r.Table) || (r.Kind == Postgres && badName(r.Schema)) {
 		return exportSource{}, apperr.New(apperr.InvalidInput, "no such table")
 	}
-	if r.Query.Column != "" || r.Query.Contains != "" {
-		return exportSource{}, apperr.New(apperr.InvalidInput, "filtering is not offered here")
-	}
 	if r.Kind == MySQL {
 		r.Schema = ""
 	}
@@ -300,8 +298,8 @@ func (s *Service) exportSource(ctx context.Context, serverID string, r ExportReq
 	if len(cols) == 0 {
 		return exportSource{}, apperr.New(apperr.NotFound, "no such table")
 	}
-	if r.Query.Sort != "" && !slices.ContainsFunc(cols, func(c column) bool { return c.Name == r.Query.Sort }) {
-		return exportSource{}, apperr.New(apperr.InvalidInput, "no such column")
+	if err := checkQuery(cols, r.Query); err != nil {
+		return exportSource{}, err
 	}
 	src := exportSource{}
 	for _, c := range cols {

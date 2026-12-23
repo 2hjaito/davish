@@ -4103,9 +4103,9 @@ const fr = {
           hint: 'Des instructions qui chargent les lignes dans le même moteur.',
         },
       },
-      note: 'Davish lit toute la table dans l’ordre affiché (avec le filtre, pour SQLite), en lecture seule, 1 000 lignes à la fois, et l’enregistre sur cet ordinateur. Il s’arrête à 1 000 000 de lignes ou 500 Mo. Des lignes modifiées pendant l’export peuvent manquer ou être en double.',
+      note: 'Davish lit toute la table dans l’ordre affiché (avec le filtre), en lecture seule, 1 000 lignes à la fois, et l’enregistre sur cet ordinateur. Il s’arrête à 1 000 000 de lignes ou 500 Mo. Des lignes modifiées pendant l’export peuvent manquer ou être en double.',
       noteServer:
-        'Davish lit toute la table dans l’ordre affiché (avec le filtre, pour SQLite), en lecture seule, 1 000 lignes à la fois, et l’écrit dans un nouveau fichier sur le serveur. Il s’arrête à 1 000 000 de lignes ou 500 Mo. Des lignes modifiées pendant l’export peuvent manquer ou être en double.',
+        'Davish lit toute la table dans l’ordre affiché (avec le filtre), en lecture seule, 1 000 lignes à la fois, et l’écrit dans un nouveau fichier sur le serveur. Il s’arrête à 1 000 000 de lignes ou 500 Mo. Des lignes modifiées pendant l’export peuvent manquer ou être en double.',
       private: 'Le fichier contient les données de la table telles quelles, sans chiffrement.',
       save: 'Exporter…',
       saveTitle: 'Enregistrer l’export',
