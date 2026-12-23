@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="136" height="136" viewBox="-68 -64 136 136"
+     stroke="#30252A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+  <g id="head">
+    <path id="rim" fill="none" stroke="#B3C0D1" stroke-width="5.5"
+          d="M-29 -11 Q-35 -16 -39 -26 L-32 -25 Q-36 -32 -35 -39 Q-24 -37 -17 -28 L-15 -17
+             M29 -11 Q35 -16 39 -26 L32 -25 Q36 -32 35 -39 Q24 -37 17 -28 L15 -17
+             M-33 1 Q-32 -20 -11 -25 Q-12 -29 -10 -31 L-5 -28 Q-3 -34 1 -35 L5 -28 L11 -31 Q12 -28 11 -25
+             Q32 -20 33 1 L40 -3 Q39 7 32 12 C29 24 16 30 0 30 C-16 30 -29 24 -32 12 Q-39 7 -40 -3 Z"/>
+    <g id="horns" fill="#77869D">
+      <path d="M-29 -11 Q-35 -16 -39 -26 L-32 -25 Q-36 -32 -35 -39 Q-24 -37 -17 -28 L-15 -17 Z"/>
+      <path d="M29 -11 Q35 -16 39 -26 L32 -25 Q36 -32 35 -39 Q24 -37 17 -28 L15 -17 Z"/>
+    </g>
+    <path id="face-base" fill="#4B4F5D"
+          d="M-33 1 Q-32 -20 -11 -25 Q-12 -29 -10 -31 L-5 -28 Q-3 -34 1 -35 L5 -28 L11 -31 Q12 -28 11 -25
+             Q32 -20 33 1 L40 -3 Q39 7 32 12 C29 24 16 30 0 30 C-16 30 -29 24 -32 12 Q-39 7 -40 -3 Z"/>
+    <path id="spark" fill="#B7EBFF" stroke="#B7EBFF" stroke-width="1.2"
+          d="M0 -21 L5 -21 L1 -15 L5 -15 L-3 -6 L-1 -12 L-5 -12 Z"/>
+    <g id="cheeks" fill="#F7A8B8" stroke="none">
+      <ellipse cx="-22" cy="14" rx="4.5" ry="2.7"/>
+      <ellipse cx="22" cy="14" rx="4.5" ry="2.7"/>
+    </g>
+    <g id="eyes">
+      <ellipse cx="-13.5" cy="3" rx="8.8" ry="10" fill="#E0FD5B" stroke-width="2"/>
+      <ellipse cx="13.5" cy="3" rx="8.8" ry="10" fill="#E0FD5B" stroke-width="2"/>
+      <ellipse cx="-12.5" cy="3.6" rx="4.7" ry="6.8" fill="#16151D" stroke="none"/>
+      <ellipse cx="12.5" cy="3.6" rx="4.7" ry="6.8" fill="#16151D" stroke="none"/>
+      <circle cx="-14" cy="1" r="2" fill="#FFFFFF" stroke="none"/>
+      <circle cx="11" cy="1" r="2" fill="#FFFFFF" stroke="none"/>
+    </g>
+  </g>
+</svg>

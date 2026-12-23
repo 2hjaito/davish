@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="136" height="136" viewBox="-68 -64 136 136">
+  <g id="head" fill="#3d2c25" stroke="#3d2c25" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+    <path id="face-base" fill="#ffb665" d="M-14 -23Q0 -28 14 -23C21 -31 30 -39 33 -36Q37 -31 32 -8Q36 -2 37 5L33 4L38 12C33 23 16 32 0 32S-33 23 -38 12L-33 4L-37 5Q-36 -2 -32 -8Q-37 -31 -33 -36C-30 -39 -21 -31 -14 -23Z"/>
+    <path fill="#ffb3aa" stroke="#86402f" stroke-width="1.6" d="M-30 -29Q-27 -29 -20 -21Q-25 -19 -29 -14Q-31 -23 -30 -29Z M30 -29Q27 -29 20 -21Q25 -19 29 -14Q31 -23 30 -29Z"/>
+    <path fill="#fff1d5" stroke="none" d="M-36.4 12L-31 6C-20 3 -12 14 0 9C12 14 20 3 31 6L36.4 12C31 23 15 30.7 0 30.7S-31 23 -36.4 12Z"/>
+    <g id="cheeks" stroke="none" fill="#ff9298">
+      <ellipse cx="-22" cy="12" rx="6" ry="3.8"/>
+      <ellipse cx="22" cy="12" rx="6" ry="3.8"/>
+    </g>
+    <g id="eyes" stroke="none">
+      <path d="M-19 2Q-13 -7 -7 2 M7 2Q13 -7 19 2" stroke="#3d2c25" fill="none" stroke-width="3"/>
+    </g>
+    <path stroke="none" d="M-4 10C-4 7.5 4 7.5 4 10Q4 12 0 13.5Q-4 12 -4 10Z"/>
+    <path id="mouth" d="M-6 16Q0 18 6 16C5 26 -5 26 -6 16Z" fill="#f57576" stroke-width="2"/>
+  </g>
+</svg>

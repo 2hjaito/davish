@@ -3251,6 +3251,10 @@ const de = {
       dracula: 'Dracula',
       owl: 'Eule',
       penguin: 'Pinguin',
+      gecko: 'Gecko',
+      tldragon: 'TL Dragon',
+      fox: 'Fox',
+      sdog: 'Dog',
     },
     menubarStats: 'Messwerte in der Menüleiste',
     menubarStatsHint:

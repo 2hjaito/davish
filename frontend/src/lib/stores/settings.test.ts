@@ -1,6 +1,6 @@
 import { allMascots } from '../mascot/mood'
 import { STAT_IDS } from '../shell/statIds'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import {
   clampDim,
@@ -324,6 +324,55 @@ describe('menubarMascots', () => {
       expect(settings.menubarMascots).toEqual({ ...allMascots('cat'), mem: 'owl', gpu: 'off' })
     } finally {
       reset()
+    }
+  })
+
+  it('restores a mix of new, existing and disabled mascots from storage', async () => {
+    const storage = new Map<string, string>()
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => storage.get(key) ?? null,
+      setItem: (key: string, value: string) => storage.set(key, value),
+    })
+    try {
+      settings.setMascot('cpu', 'chick')
+      settings.setMascot('mem', 'gecko')
+      settings.setMascot('disk', 'sdog')
+      settings.setMascot('net', 'tldragon')
+      settings.setMascot('load', 'owl')
+      settings.setMascot('io', 'fox')
+      settings.setMascot('gpu', 'off')
+      settings.set('menubarOrder', ['uptime', ...STAT_IDS.filter((id) => id !== 'uptime')])
+      await settings.reload()
+      expect(settings.menubarOrder).toEqual(['uptime', ...STAT_IDS.slice(0, -1)])
+      expect(settings.menubarMascots).toEqual({
+        ...allMascots('cat'),
+        cpu: 'chick',
+        mem: 'gecko',
+        disk: 'sdog',
+        net: 'tldragon',
+        load: 'owl',
+        io: 'fox',
+        gpu: 'off',
+      })
+    } finally {
+      settings.set('menubarOrder', [...STAT_IDS])
+      reset()
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it.each(['gecko2', 'caine'])('resets only the reading with saved ID %s', async (id) => {
+    const saved = { ...allMascots('fox'), cpu: id, mem: 'gecko', gpu: 'off' }
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) =>
+        key === 'davish:settings' ? JSON.stringify({ menubarMascots: saved }) : null,
+    })
+    try {
+      await settings.reload()
+      expect(settings.menubarMascots).toEqual({ ...saved, cpu: 'cat' })
+    } finally {
+      vi.unstubAllGlobals()
+      await settings.reload()
     }
   })
 

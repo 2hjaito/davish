@@ -1,1 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-68 -64 136 136" width="136" height="136"><g stroke="#3d2c25" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M-28,-18 L-30,-38 L-14,-28 Z" fill="#b8875a"/><path d="M28,-18 L30,-38 L14,-28 Z" fill="#b8875a"/><ellipse cx="0" cy="0" rx="34" ry="32" fill="#b8875a"/><circle cx="-12" cy="0" r="13" fill="#f3e6d0" stroke-width="1.5"/><circle cx="12" cy="0" r="13" fill="#f3e6d0" stroke-width="1.5"/><circle cx="-12" cy="0" r="6" fill="#3d2c25" stroke="none"/><circle cx="12" cy="0" r="6" fill="#3d2c25" stroke="none"/><circle cx="-14" cy="-2" r="1.8" fill="#fff" stroke="none"/><circle cx="10" cy="-2" r="1.8" fill="#fff" stroke="none"/><path d="M-3,10 L3,10 L0,16 Z" fill="#f2a541" stroke-width="2"/><path d="M-8,23 Q-6,26 -4,23 M4,23 Q6,26 8,23" fill="none" stroke-width="1.5"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-68 -64 136 136" width="136" height="136">
+  <g id="head" stroke="#10101C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path id="face-base" fill="#505461" d="M-25 -21 C-31 -15 -34 -7 -34 2 C-34 20 -20 32 0 32 C20 32 34 20 34 2 C34 -7 31 -15 25 -21 V-26 H-25Z"/>
+    <path id="crest" fill="#505461" d="M-25 -21 C-30 -24 -31 -31 -29.5 -36 Q-29 -38 -27.5 -36 C-24 -32 -20 -29 -15 -29 Q0 -35 15 -29 C20 -29 24 -32 27.5 -36 Q29 -38 29.5 -36 C31 -31 30 -24 25 -21"/>
+    <g id="eyes">
+      <circle cx="-14.5" cy="-2" r="14.25" fill="#FF970F"/>
+      <circle cx="14.5" cy="-2" r="14.25" fill="#FF970F"/>
+      <g stroke="none">
+        <circle cx="-14" cy="-2" r="8.4" fill="#090914"/>
+        <circle cx="14" cy="-2" r="8.4" fill="#090914"/>
+        <circle cx="-17" cy="-5" r="3" fill="#FFFFFF"/>
+        <circle cx="11" cy="-5" r="3" fill="#FFFFFF"/>
+        <circle cx="-10.5" cy="1.5" r="1.25" fill="#FFFFFF"/>
+        <circle cx="17.5" cy="1.5" r="1.25" fill="#FFFFFF"/>
+      </g>
+    </g>
+    <path id="beak" fill="#FFD428" stroke-width="2" d="M-5 8 C-5 1.5 5 1.5 5 8 Q5 11 1 15 Q0 16 -1 15 Q-5 11 -5 8Z"/>
+    <path id="feathers" fill="none" stroke="#FFFFFF" stroke-width="2.1" d="M-13 18 C-13 22 -7 22 -7 18 M-3 21 C-3 25.5 3 25.5 3 21 M7 18 C7 22 13 22 13 18"/>
+  </g>
+</svg>

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="136px" height="136px" viewBox="-68 -64 136 136">
+  <title>sdog</title>
+  <g id="head" stroke="#45332B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path id="face-base" fill="#D99B58" d="M0 -35 C-21 -35 -32 -25 -37 -8
+      C-39 -1 -40 3 -44 7 Q-48 12 -41.5 12
+      C-47 21 -40 29 -34 29 Q-36 35 -26 35
+      C-20 40 -13 40 -7 40 Q-4 45 0 42
+      Q5 46 9 40 C16 40 22 39 27 35 Q36 35 34 29
+      C40 29 47 21 41.5 12 Q48 12 44 7
+      C40 3 39 -1 37 -8 C32 -25 21 -35 0 -35Z"/>
+    <path id="ruff" fill="#B9783F" stroke="none" d="M-41.55 16 Q-39 24 -29 23 Q-32 28 -24 28
+      Q-21 28 -17 30 C-10 36 10 36 17 30 Q21 28 24 28
+      Q32 28 29 23 Q39 24 41.55 16 Q43.5 26.2 32.5 28 Q35 34.3 26.7 33.85
+      Q20 39 8 38.5 Q5 44 0 40.5 Q-4 43 -6.5 38.5
+      Q-20 39 -25.6 33.85 Q-35 34.4 -32.5 28 Q-43.5 26.2 -41.55 16Z"/>
+    <path fill="#D99B58" stroke="none" d="M-11 -33 L-9 -36.5 H9 L11 -33 V-30 H-11Z"/>
+    <path id="tuft" fill="#D99B58" d="M-12 -33.7 C-13 -41 -7 -45 -1 -38.5
+      C4 -47 11 -40 12 -33.7"/>
+    <g id="ears">
+      <path fill="#D99B58" d="M-27.4 -25.35 C-41 -20 -42 -7 -51 1 Q-54 5 -46 4
+        Q-48 9 -41 7 C-33 5 -30 -3 -31 -8"/>
+      <path fill="#D99B58" d="M27.4 -25.35 C41 -20 42 -7 51 1 Q54 5 46 4
+        Q48 9 41 7 C33 5 30 -3 31 -8"/>
+      <path fill="#B9783F" stroke="none" d="M-49 2 Q-40 1 -33 -10 Q-34 3 -44 5.7 L-43 1.5Z
+        M49 2 Q40 1 33 -10 Q34 3 44 5.7 L43 1.5Z"/>
+    </g>
+    <path fill="#D99B58" stroke="none" d="M-44 9 H-39 V19 H-44Z M44 9 H39 V19 H44Z"/>
+    <path fill="#D99B58" d="M-44 10 C-53 16 -48 21 -42.8 19 M44 10 C53 16 48 21 42.8 19"/>
+    <g id="sweat">
+      <path fill="#79D9FA" stroke-width="2" d="M34 -35 C32 -28 26 -24 26 -19
+        C26 -10 39 -10 39 -19 Q39 -25 34 -35Z"/>
+      <path fill="none" stroke="#FFFFFF" stroke-width="2.2" d="M30 -21 Q28 -18 31 -17"/>
+    </g>
+    <g id="eyes">
+      <path fill="#392C25" stroke="none" d="M-20 -7 Q-15.5 -8 -12 -9 C-11 0 -20 0 -20 -7Z
+        M20 -7 Q15.5 -8 12 -9 C11 0 20 0 20 -7Z"/>
+      <path d="M-21 -7 L-11 -9 M21 -7 L11 -9" stroke="#392C25" stroke-width="2.4"/>
+    </g>
+    <g id="mouth">
+      <path fill="#572E2A" d="M-14 15 Q-13 32 0 32 Q13 32 14 15Z"/>
+      <path fill="#FF8896" stroke-width="2.2" d="M-7 22 Q0 19 7 22 L7 32
+        C7 40.5 -8 40.5 -7 32Z"/>
+      <path fill="none" stroke="#BB5360" stroke-width="1.7" d="M0 22 V31"/>
+    </g>
+    <g id="muzzle" fill="#F2CA91" stroke-width="2">
+      <path stroke="none" d="M-13 1 C-10 -8 10 -8 13 1Z"/>
+      <path fill="none" stroke-width="1.25" d="M-9 -4 Q0 -9 9 -4"/>
+      <path d="M-13 0 C-15 2 -17 6 -18.5 10 C-21 16 -21 24 -14 25
+        C-9 26 -3 21 0 15 C3 21 9 26 14 25
+        C21 24 21 16 18.5 10 C17 6 15 2 13 0"/>
+      <path d="M0 6 V15" fill="none" stroke-width="1.65"/>
+    </g>
+    <g id="nose" stroke="none">
+      <path fill="#30231F" d="M0 -3 C-7 -3 -10 -1 -9.4 2.6
+        C-9 5.3 -3.5 8 0 8 C3.5 8 9 5.3 9.4 2.6 C10 -1 7 -3 0 -3Z"/>
+      <path fill="#FFFFFF" d="M-6 0.7 Q-5 -1.2 -2 -1 Q0 -0.6 -1.8 0.6 L-5 1.7 Q-6.5 2 -6 0.7Z"/>
+    </g>
+  </g>
+</svg>

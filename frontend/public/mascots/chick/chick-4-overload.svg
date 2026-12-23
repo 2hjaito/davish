@@ -1,1 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-68 -64 136 136" width="136" height="136"><g stroke="#3d2c25" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M-16,-22 Q-20,-40 -8,-46 Q-8,-36 0,-34 Q-2,-50 10,-54 Q8,-40 16,-34 Q22,-40 18,-22 Z" fill="#e63946" stroke-width="2"/><path d="M-7,-25 Q-7,-34 0,-38 Q2,-31 8,-29 Q9,-26 7,-25 Z" fill="#ffd23f" stroke-width="1.5"/><ellipse cx="0" cy="0" rx="34" ry="30" fill="#ff8a3d"/><path d="M-21,-9 L-8,-3" fill="none" stroke-width="3.5"/><path d="M21,-9 L8,-3" fill="none" stroke-width="3.5"/><ellipse cx="-13" cy="2" rx="3" ry="3.5" fill="#3d2c25" stroke="none"/><ellipse cx="13" cy="2" rx="3" ry="3.5" fill="#3d2c25" stroke="none"/><path d="M-6,7 L6,7 L0,11 Z" fill="#f28c28" stroke-width="2"/><path d="M-5,13 L5,13 L0,17 Z" fill="#f28c28" stroke-width="2"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-68 -64 136 136" width="136" height="136">
+  <defs>
+    <linearGradient id="chick-heat" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E11D2E"/>
+      <stop offset="25%" stop-color="#FF3545"/>
+      <stop offset="45%" stop-color="#FFAAA0"/>
+      <stop offset="65%" stop-color="#FFFAEB" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#FFFAEB" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g id="head" stroke="#422B34" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round">
+    <path id="face-base" fill="#FFFAEB" stroke="none" d="M0 -33 C-22 -33 -36 -20 -40 -3 C-42 4 -45 7 -45 15 C-45 35 -24 44 0 44 C24 44 45 35 45 15 C45 7 42 4 40 -3 C36 -20 22 -33 0 -33 Z"/>
+    <g id="overload-effect">
+      <path fill="url(#chick-heat)" d="M0 -33 C-22 -33 -36 -20 -40 -3 C-42 4 -45 7 -45 15 C-45 35 -24 44 0 44 C24 44 45 35 45 15 C45 7 42 4 40 -3 C36 -20 22 -33 0 -33 Z"/>
+      <path fill="#E11D2E" d="M-12 -31 C-20 -37 -18 -45 -14 -50 Q-13 -43 -8 -43 C-10 -50 0 -52 -2 -58 Q9 -54 8 -42 Q14 -44 14 -49 C21 -41 17 -35 12 -31"/>
+      <path fill="#FF772C" stroke="none" d="M-9 -30 Q-14 -35 -13 -41 Q-10 -37 -6 -37 Q-6 -42 1 -50 Q1 -41 6 -38 Q9 -38 13 -41 C13 -34 8 -29 0 -25 Z"/>
+      <path fill="#FFE16A" stroke="none" d="M0 -25 C-13 -33 -5 -40 0 -34 C5 -40 13 -33 0 -25 Z"/>
+      <path fill="#FF7932" stroke="#A62F32" stroke-width="2" d="M-25 -37 Q-32 -38 -31 -48 Q-20 -43 -25 -37 Z M25 -35 Q23 -41 32 -44 Q32 -36 25 -35 Z"/>
+      <circle cx="22" cy="-53" r="2.6" fill="#FF6434" stroke="none"/>
+    </g>
+    <g id="cheeks" fill="#FFA7B7" stroke="none">
+      <ellipse cx="-28" cy="16" rx="8" ry="4.8"/>
+      <ellipse cx="28" cy="16" rx="8" ry="4.8"/>
+      <path fill="none" stroke="#FFE1DB" stroke-width="1.8" d="M-31 16 L-30 14 M-27 17 L-26 15 M25 16 L26 14 M29 17 L30 15"/>
+    </g>
+    <g id="eyes" stroke="#192849">
+      <path fill="none" stroke-width="3.6" d="M-28 4 C-31 -10 -12 -15 -8 -2 C-4 11 -21 16 -24 5 C-26 -3 -15 -6 -14 1 Q-14 5 -18 4 M8 4 C5 -10 24 -15 28 -2 C32 11 15 16 12 5 C10 -3 21 -6 22 1 Q22 5 18 4"/>
+    </g>
+    <g id="beak" stroke="#623127" stroke-width="2.3">
+      <path fill="#FFA12A" d="M-9 20 C-9 4 9 4 9 20 C9 32 -9 32 -9 20 Z"/>
+      <path fill="#732839" stroke="none" d="M-6.5 19 C-6.5 8 6.5 8 6.5 19 C6.5 28 -6.5 28 -6.5 19 Z"/>
+      <path fill="#FF849B" stroke="none" d="M-5.8 22 Q0 16 5.8 22 C4 27 -4 27 -5.8 22 Z"/>
+    </g>
+  </g>
+</svg>

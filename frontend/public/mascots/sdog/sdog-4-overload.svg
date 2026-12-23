@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="136px" height="136px" viewBox="-68 -64 136 136">
+  <title>sdog</title>
+  <defs>
+    <linearGradient id="sdog-heat" gradientUnits="userSpaceOnUse" x1="0" y1="-49" x2="0" y2="43">
+      <stop offset="0%" stop-color="#E11D2E"/>
+      <stop offset="25%" stop-color="#FF3545"/>
+      <stop offset="45%" stop-color="#FF8065"/>
+      <stop offset="55%" stop-color="#FFBA91"/>
+      <stop offset="70%" stop-color="#F5E4C4"/>
+      <stop offset="100%" stop-color="#F5E4C4"/>
+    </linearGradient>
+  </defs>
+  <g id="head" stroke="#45332B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path id="face-base" fill="#F5E4C4" d="M0 -35 C-21 -35 -32 -25 -37 -8
+      C-39 -1 -40 3 -44 7 Q-48 12 -41.5 12
+      C-47 21 -40 29 -34 29 Q-36 35 -26 35
+      C-20 40 -13 40 -7 40 Q-4 45 0 42
+      Q5 46 9 40 C16 40 22 39 27 35 Q36 35 34 29
+      C40 29 47 21 41.5 12 Q48 12 44 7
+      C40 3 39 -1 37 -8 C32 -25 21 -35 0 -35Z"/>
+    <path id="ruff" fill="#DFC9A7" stroke="none" d="M-41.55 16 Q-39 24 -29 23 Q-32 28 -24 28
+      Q-21 28 -17 30 C-10 36 10 36 17 30 Q21 28 24 28
+      Q32 28 29 23 Q39 24 41.55 16 Q43.5 26.2 32.5 28 Q35 34.3 26.7 33.85
+      Q20 39 8 38.5 Q5 44 0 40.5 Q-4 43 -6.5 38.5
+      Q-20 39 -25.6 33.85 Q-35 34.4 -32.5 28 Q-43.5 26.2 -41.55 16Z"/>
+    <g id="overload-effect">
+      <g id="steam" fill="#FFFFFF" stroke-width="2.3">
+        <path d="M-49 -18 Q-47 -34 -53 -34 C-64 -32 -66 -45 -57 -48
+          C-57 -59 -44 -61 -41 -52 C-31 -56 -27 -43 -37 -40 Q-34 -33 -38 -20Z"/>
+        <path d="M49 -18 Q47 -34 53 -34 C63 -33 65 -46 56 -48
+          C59 -58 44 -62 41 -52 C31 -56 27 -43 37 -40 Q34 -33 38 -20Z"/>
+        <path fill="none" stroke-width="1.7" d="M-48 -42 Q-43 -41 -43 -35 M48 -42 Q43 -41 43 -35"/>
+      </g>
+      <path fill="none" stroke-width="2.7" d="M-55 1 Q-61 7 -59 12 M-57 20 L-54 24
+        M55 1 Q61 7 59 12 M57 20 L54 24"/>
+      <path id="fluffed-fur" fill="url(#sdog-heat)" d="M-42.7 20
+        C-51 24 -55 16 -48 10 Q-59 6 -46 -3 Q-54 -7 -41 -17
+        Q-45 -30 -32 -29 Q-37 -41 -22 -36 Q-24 -45 -12 -39
+        C-14 -51 -6 -55 -1 -43 C5 -57 13 -49 12 -39
+        Q23 -46 23 -36 Q37 -41 32 -29 Q45 -30 41 -17
+        Q54 -7 46 -3 Q59 6 48 10 C55 16 51 24 42.7 20"/>
+    </g>
+    <g id="ears" fill="url(#sdog-heat)">
+      <path d="M-34 -23 C-44 -21 -51 -16 -60 -19 Q-64 -16 -56 -12
+        Q-61 -10 -54 -8 C-45 -5 -36 -8 -33 -13"/>
+      <path d="M34 -23 C44 -21 51 -16 60 -19 Q64 -16 56 -12
+        Q61 -10 54 -8 C45 -5 36 -8 33 -13"/>
+    </g>
+    <g id="cheeks" fill="#FE7264" stroke="none">
+      <ellipse cx="-29" cy="5" rx="6.1" ry="3.2"/>
+      <ellipse cx="29" cy="5" rx="6.1" ry="3.2"/>
+    </g>
+    <g id="eyes">
+      <path stroke="#392C25" fill="none" stroke-width="2.3" d="M-12.5 -7
+        C-10.5 -16 -22.5 -20 -25.5 -12 C-28.5 -4 -16.5 -1 -15.5 -8
+        C-15 -13 -22.5 -13 -21.5 -9 Q-20.5 -7 -19.5 -9
+        M12.5 -7 C10.5 -16 22.5 -20 25.5 -12 C28.5 -4 16.5 -1 15.5 -8
+        C15 -13 22.5 -13 21.5 -9 Q20.5 -7 19.5 -9"/>
+    </g>
+    <g id="mouth">
+      <path fill="#572E2A" d="M-16 12 C-18 44 18 44 16 12Z"/>
+      <path fill="#FF8896" stroke-width="2.4" d="M-8 24 C-4 18 6 18 9 24
+        Q12 32 19 35 C28 42 19 54 9 49 Q-5 42 -8 24Z"/>
+      <path fill="none" stroke="#BB5360" stroke-width="2" d="M1 24 Q3 32 10 37"/>
+    </g>
+    <path fill="none" stroke-width="1.8" d="M-26 13 Q-27 17 -25 20 M26 13 Q27 17 25 20"/>
+    <g id="muzzle" fill="#FFF3DB" stroke-width="2">
+      <path stroke="none" d="M-13 1 C-10 -8 10 -8 13 1Z"/>
+      <path fill="none" stroke-width="1.25" d="M-9 -4 Q0 -9 9 -4"/>
+      <path d="M-13 0 C-16 2 -18 5 -20 9 C-26 21 -17 26 -11 22
+        Q-5 19 0 12 Q5 19 11 22 C17 26 26 21 20 9 C18 5 16 2 13 0"/>
+      <path d="M0 6 V12" fill="none" stroke-width="1.65"/>
+    </g>
+    <g id="nose" stroke="none">
+      <path fill="#30231F" d="M0 -3 C-7 -3 -10 -1 -9.4 2.6
+        C-9 5.3 -3.5 8 0 8 C3.5 8 9 5.3 9.4 2.6 C10 -1 7 -3 0 -3Z"/>
+      <path fill="#FFFFFF" d="M-6 0.7 Q-5 -1.2 -2 -1 Q0 -0.6 -1.8 0.6 L-5 1.7 Q-6.5 2 -6 0.7Z"/>
+    </g>
+  </g>
+</svg>

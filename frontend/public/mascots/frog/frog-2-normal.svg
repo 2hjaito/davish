@@ -1,1 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-68 -64 136 136" width="136" height="136"><g stroke="#3d2c25" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><circle cx="-17" cy="-20" r="11" fill="#7cc96a"/><circle cx="17" cy="-20" r="11" fill="#7cc96a"/><ellipse cx="0" cy="2" rx="38" ry="26" fill="#7cc96a"/><circle cx="-17" cy="-20" r="6.5" fill="#fff" stroke-width="1.5"/><circle cx="17" cy="-20" r="6.5" fill="#fff" stroke-width="1.5"/><circle cx="-17" cy="-19" r="3" fill="#3d2c25" stroke="none"/><circle cx="17" cy="-19" r="3" fill="#3d2c25" stroke="none"/><ellipse cx="-26" cy="8" rx="5" ry="3" fill="#f2a7a0" stroke="none"/><ellipse cx="26" cy="8" rx="5" ry="3" fill="#f2a7a0" stroke="none"/><path d="M-14,6 Q0,15 14,6" fill="none"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-68 -64 136 136" width="136" height="136">
+  <g id="head" stroke="#492C2C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path id="face-base" fill="#B9DC79"
+        d="M-38 5
+           C-38 -2 -35 -7 -31.5 -11.5
+           C-30.5 -13 -31 -15.5 -31 -18
+           C-31 -25.2 -25.2 -31 -18 -31
+           C-12.4 -31 -10 -27.3 -8 -26.2
+           C-6.6 -25.4 -4 -26.8 0 -26.8
+           C4 -26.8 6.6 -25.4 8 -26.2
+           C10 -27.3 12.4 -31 18 -31
+           C25.2 -31 31 -25.2 31 -18
+           C31 -15.5 30.5 -13 31.5 -11.5
+           C35 -7 38 -2 38 5
+           C38 20.5 23 28 0 28 C-23 28 -38 20.5 -38 5 Z"/>
+    <path id="chin" fill="#FFF9E8" stroke="none"
+        d="M-30.4 18.8 C-22 18 -15 10 0 10 C15 10 22 18 30.4 18.8
+           C24 24.1 13.6 26.75 0 26.75 C-13.6 26.75 -24 24.1 -30.4 18.8 Z"/>
+    <ellipse cx="0" cy="-20.3" rx="6.1" ry="1.9" fill="#EAF9C2" stroke="none"/>
+    <g id="cheeks" fill="#FF9DA9" stroke="none">
+      <ellipse cx="-24" cy="1" rx="6.2" ry="4.9"/>
+      <ellipse cx="24" cy="1" rx="6.2" ry="4.9"/>
+    </g>
+    <g id="eyes">
+      <circle cx="-18" cy="-16" r="8.3" fill="#4D2A2C" stroke="none"/>
+      <circle cx="18" cy="-16" r="8.3" fill="#4D2A2C" stroke="none"/>
+      <circle cx="-20.4" cy="-18.6" r="3.1" fill="#FFFFFF" stroke="none"/>
+      <circle cx="15.6" cy="-18.6" r="3.1" fill="#FFFFFF" stroke="none"/>
+      <circle cx="-15.2" cy="-12.8" r="1.55" fill="#FFF7E3" stroke="none"/>
+      <circle cx="20.8" cy="-12.8" r="1.55" fill="#FFF7E3" stroke="none"/>
+    </g>
+    <path id="mouth" d="M-4.8 -5 C-3.7 1 3.7 1 4.8 -5" fill="none" stroke-width="2.8"/>
+  </g>
+</svg>
