@@ -4,6 +4,7 @@ package database_test
 
 import (
 	"context"
+	"slices"
 	"strings"
 	"testing"
 
@@ -89,6 +90,31 @@ func TestTablesAndRows(t *testing.T) {
 		}
 		if !blob {
 			t.Errorf("%s: no binary cell in %+v", kind, page.Rows)
+		}
+		// A filter keeps the rows whose column contains the text, whatever
+		// its case; "%" is a percent sign, not "anything"; a number is read
+		// as its text.
+		for _, c := range []struct {
+			q    database.SQLiteQuery
+			want []string
+		}{
+			{database.SQLiteQuery{Column: "note", Contains: "FIR"}, []string{"1"}},
+			{database.SQLiteQuery{Column: "note", Contains: "%"}, nil},
+			{database.SQLiteQuery{Column: "note", Contains: "_"}, nil},
+			{database.SQLiteQuery{Column: "price", Contains: "9.5", Sort: "id"}, []string{"1"}},
+			{database.SQLiteQuery{Column: "id", Contains: "2"}, []string{"2"}},
+		} {
+			p, err := s.Rows(ctx, id, kind, "shop", o.Schema, "orders", 0, c.q)
+			if err != nil {
+				t.Fatalf("%s filter %+v: %v", kind, c.q, err)
+			}
+			var ids []string
+			for _, r := range p.Rows {
+				ids = append(ids, r[0].Text)
+			}
+			if !slices.Equal(ids, c.want) {
+				t.Errorf("%s filter %+v = %v, want %v", kind, c.q, ids, c.want)
+			}
 		}
 		if odd := strings.TrimPrefix(odd, "/"); kind == database.MySQL {
 			p, err := s.Rows(ctx, id, kind, "shop", "", odd, 0, database.SQLiteQuery{})

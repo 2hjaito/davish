@@ -4062,9 +4062,9 @@ const es = {
         xml: { label: 'XML', hint: 'Un <row> por fila y un <column> por valor.' },
         sql: { label: 'SQL INSERT', hint: 'Sentencias que cargan las filas en el mismo motor.' },
       },
-      note: 'Davish lee la tabla entera en el orden mostrado (con el filtro, en SQLite), solo lectura, de 1.000 en 1.000 filas, y la guarda en este equipo. Se detiene en 1.000.000 de filas o 500 MB. Las filas que cambien mientras tanto pueden faltar o repetirse.',
+      note: 'Davish lee la tabla entera en el orden mostrado (con el filtro), solo lectura, de 1.000 en 1.000 filas, y la guarda en este equipo. Se detiene en 1.000.000 de filas o 500 MB. Las filas que cambien mientras tanto pueden faltar o repetirse.',
       noteServer:
-        'Davish lee la tabla entera en el orden mostrado (con el filtro, en SQLite), solo lectura, de 1.000 en 1.000 filas, y la escribe en un archivo nuevo en el servidor. Se detiene en 1.000.000 de filas o 500 MB. Las filas que cambien mientras tanto pueden faltar o repetirse.',
+        'Davish lee la tabla entera en el orden mostrado (con el filtro), solo lectura, de 1.000 en 1.000 filas, y la escribe en un archivo nuevo en el servidor. Se detiene en 1.000.000 de filas o 500 MB. Las filas que cambien mientras tanto pueden faltar o repetirse.',
       private: 'El archivo guarda los datos de la tabla tal cual, sin cifrar.',
       save: 'Exportar…',
       saveTitle: 'Guardar la exportación',

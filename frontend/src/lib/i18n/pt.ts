@@ -4059,9 +4059,9 @@ const pt = {
         xml: { label: 'XML', hint: 'Um <row> por linha, um <column> por valor.' },
         sql: { label: 'SQL INSERT', hint: 'Comandos que carregam as linhas no mesmo banco.' },
       },
-      note: 'O Davish lê a tabela inteira na ordem exibida (com o filtro, no SQLite), somente leitura, 1.000 linhas por vez, e salva neste computador. Para em 1.000.000 de linhas ou 500 MB. Linhas alteradas durante a exportação podem faltar ou se repetir.',
+      note: 'O Davish lê a tabela inteira na ordem exibida (com o filtro), somente leitura, 1.000 linhas por vez, e salva neste computador. Para em 1.000.000 de linhas ou 500 MB. Linhas alteradas durante a exportação podem faltar ou se repetir.',
       noteServer:
-        'O Davish lê a tabela inteira na ordem exibida (com o filtro, no SQLite), somente leitura, 1.000 linhas por vez, e grava em um arquivo novo no servidor. Para em 1.000.000 de linhas ou 500 MB. Linhas alteradas durante a exportação podem faltar ou se repetir.',
+        'O Davish lê a tabela inteira na ordem exibida (com o filtro), somente leitura, 1.000 linhas por vez, e grava em um arquivo novo no servidor. Para em 1.000.000 de linhas ou 500 MB. Linhas alteradas durante a exportação podem faltar ou se repetir.',
       private: 'O arquivo guarda os dados da tabela como estão, sem criptografia.',
       save: 'Exportar…',
       saveTitle: 'Salvar a exportação',

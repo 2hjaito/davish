@@ -3979,9 +3979,9 @@ const en = {
         xml: { label: 'XML', hint: 'A <row> per row, a <column> per value.' },
         sql: { label: 'SQL INSERT', hint: 'Statements that load the rows into the same engine.' },
       },
-      note: 'Davish reads the whole table in the order shown (with the filter, for SQLite), read-only, 1,000 rows at a time, and saves it on this computer. It stops at 1,000,000 rows or 500 MB. Rows changed while it runs may be missed or repeated.',
+      note: 'Davish reads the whole table in the order shown (with the filter), read-only, 1,000 rows at a time, and saves it on this computer. It stops at 1,000,000 rows or 500 MB. Rows changed while it runs may be missed or repeated.',
       noteServer:
-        'Davish reads the whole table in the order shown (with the filter, for SQLite), read-only, 1,000 rows at a time, and writes it to a new file on the server. It stops at 1,000,000 rows or 500 MB. Rows changed while it runs may be missed or repeated.',
+        'Davish reads the whole table in the order shown (with the filter), read-only, 1,000 rows at a time, and writes it to a new file on the server. It stops at 1,000,000 rows or 500 MB. Rows changed while it runs may be missed or repeated.',
       private: 'The file holds the table’s data as it is, not encrypted.',
       save: 'Export…',
       saveTitle: 'Save the export',
