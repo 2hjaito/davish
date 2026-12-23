@@ -1,1 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-68 -64 136 136" width="136" height="136"><g stroke="#3d2c25" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M-4,-28 Q-8,-40 -2,-42 M2,-28 Q4,-40 10,-38" fill="none"/><ellipse cx="0" cy="0" rx="34" ry="30" fill="#ffd95a"/><ellipse cx="-22" cy="10" rx="5" ry="3" fill="#f7a8b8" stroke="none"/><ellipse cx="22" cy="10" rx="5" ry="3" fill="#f7a8b8" stroke="none"/><ellipse cx="-13" cy="0" rx="3.5" ry="0.9" fill="#3d2c25" stroke="none"/><ellipse cx="13" cy="0" rx="3.5" ry="0.9" fill="#3d2c25" stroke="none"/><path d="M-5,6 L5,6 L0,12 Z" fill="#f28c28" stroke-width="2"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-68 -64 136 136" width="136" height="136">
+  <g id="head" stroke="#422B34" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round">
+    <path id="face-base" fill="#FFFAEB" d="M0 -33 C-22 -33 -36 -20 -40 -3 C-42 4 -45 7 -45 15 C-45 35 -24 44 0 44 C24 44 45 35 45 15 C45 7 42 4 40 -3 C36 -20 22 -33 0 -33 Z"/>
+    <g id="crest">
+      <path fill="#FF6069" d="M-2 -27 C-6 -32 -15 -42 -11 -49 C-7 -56 2 -53 3 -45 C9 -54 21 -48 17 -40 C14 -33 4 -29 -2 -27 Z"/>
+      <path fill="none" stroke="#FFB6AE" stroke-width="2.5" d="M-7 -46 Q-6 -49 -3.5 -47.5"/>
+    </g>
+    <g id="cheeks" fill="#FFA7B7" stroke="none">
+      <ellipse cx="-28" cy="16" rx="8" ry="4.8"/>
+      <ellipse cx="28" cy="16" rx="8" ry="4.8"/>
+      <path fill="none" stroke="#FFE1DB" stroke-width="1.8" d="M-31 16 L-30 14 M-27 17 L-26 15 M25 16 L26 14 M29 17 L30 15"/>
+    </g>
+    <g id="eyes" stroke="#192849">
+      <path fill="none" stroke-width="3.5" d="M-24 4 Q-17 8 -10 4 M10 4 Q17 8 24 4"/>
+    </g>
+    <g id="beak" stroke="#623127" stroke-width="2.2">
+      <path fill="#FF9131" d="M-6.5 12 Q0 23 6.5 12 Z"/>
+      <path fill="#FFB432" d="M-7.5 10 C-4 5 4 5 7.5 10 C9.5 13 4 12 0 14 C-4 12 -9.5 13 -7.5 10 Z"/>
+    </g>
+  </g>
+</svg>

@@ -3148,6 +3148,10 @@ const en = {
       dracula: 'Dracula',
       owl: 'Owl',
       penguin: 'Penguin',
+      gecko: 'Gecko',
+      tldragon: 'TL Dragon',
+      fox: 'Fox',
+      sdog: 'Dog',
     },
     menubarStats: 'Readings in the menu bar',
     menubarStatsHint:

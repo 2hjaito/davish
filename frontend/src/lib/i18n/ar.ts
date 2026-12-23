@@ -3129,6 +3129,10 @@ const ar = {
       dracula: 'دراكولا',
       owl: 'بومة',
       penguin: 'بطريق',
+      gecko: 'Gecko',
+      tldragon: 'TL Dragon',
+      fox: 'Fox',
+      sdog: 'Dog',
     },
     menubarStats: 'القراءات في شريط القوائم',
     menubarStatsHint:

@@ -3139,6 +3139,10 @@ const ko = {
       dracula: '드라큘라',
       owl: '부엉이',
       penguin: '펭귄',
+      gecko: 'Gecko',
+      tldragon: 'TL Dragon',
+      fox: 'Fox',
+      sdog: 'Dog',
     },
     menubarStats: '메뉴 막대의 측정값',
     menubarStatsHint:

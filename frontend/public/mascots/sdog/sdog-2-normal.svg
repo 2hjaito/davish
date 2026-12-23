@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="136px" height="136px" viewBox="-68 -64 136 136">
+  <title>sdog</title>
+  <g id="head" stroke="#45332B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path id="face-base" fill="#F5E4C4" d="M0 -35 C-21 -35 -32 -25 -37 -8
+      C-39 -1 -40 3 -44 7 Q-48 12 -41.5 12
+      C-47 21 -40 29 -34 29 Q-36 35 -26 35
+      C-20 40 -13 40 -7 40 Q-4 45 0 42
+      Q5 46 9 40 C16 40 22 39 27 35 Q36 35 34 29
+      C40 29 47 21 41.5 12 Q48 12 44 7
+      C40 3 39 -1 37 -8 C32 -25 21 -35 0 -35Z"/>
+    <path id="ruff" fill="#DFC9A7" stroke="none" d="M-41.55 16 Q-39 24 -29 23 Q-32 28 -24 28
+      Q-21 28 -17 30 C-10 36 10 36 17 30 Q21 28 24 28
+      Q32 28 29 23 Q39 24 41.55 16 Q43.5 26.2 32.5 28 Q35 34.3 26.7 33.85
+      Q20 39 8 38.5 Q5 44 0 40.5 Q-4 43 -6.5 38.5
+      Q-20 39 -25.6 33.85 Q-35 34.4 -32.5 28 Q-43.5 26.2 -41.55 16Z"/>
+    <path fill="#F5E4C4" stroke="none" d="M-11 -33 L-9 -36.5 H9 L11 -33 V-30 H-11Z"/>
+    <path id="tuft" fill="#F5E4C4" d="M-12 -33.7 C-13 -41 -7 -45 -1 -38.5
+      C4 -47 11 -40 12 -33.7"/>
+    <g id="ears" fill="#F5E4C4">
+      <path d="M-27.4 -25.35 C-35 -23 -43 -14 -54 -11 Q-57 -9 -48 -7.5
+        Q-52 -4 -44 -4 C-37 -3 -32 -6 -30 -10"/>
+      <path d="M27.4 -25.35 C35 -23 43 -14 54 -11 Q57 -9 48 -7.5
+        Q52 -4 44 -4 C37 -3 32 -6 30 -10"/>
+      <path fill="#DFC9A7" stroke="none" d="M-51 -10 Q-40 -9 -32 -14 Q-34 -5 -47 -5.5 L-45 -8Z
+        M51 -10 Q40 -9 32 -14 Q34 -5 47 -5.5 L45 -8Z"/>
+    </g>
+    <g id="cheeks" fill="#F5B3A2" stroke="none">
+      <ellipse cx="-26" cy="1.5" rx="6.1" ry="3.2"/>
+      <ellipse cx="26" cy="1.5" rx="6.1" ry="3.2"/>
+    </g>
+    <g id="eyes">
+      <ellipse cx="-15.5" cy="-7" rx="3.3" ry="2.65" transform="rotate(-27 -15.5 -7)" fill="#392C25" stroke="none"/>
+      <ellipse cx="15.5" cy="-7" rx="3.3" ry="2.65" transform="rotate(27 15.5 -7)" fill="#392C25" stroke="none"/>
+      <circle cx="-16.2" cy="-7.8" r="1" fill="#FFFFFF" stroke="none"/>
+      <circle cx="14.8" cy="-7.8" r="1" fill="#FFFFFF" stroke="none"/>
+    </g>
+    <g id="mouth">
+      <path fill="#FFF3DB" stroke-width="1.8" d="M-15 20 C-14 27 -10 32 -4 32 Q-1 36 2 33 Q9 34 14 21Z"/>
+      <path fill="#45332B" stroke="none" d="M-10 20 Q0 23.5 10 20 L0 13Z"/>
+    </g>
+    <g id="muzzle" fill="#FFF3DB" stroke-width="2">
+      <path stroke="none" d="M-13 1 C-10 -8 10 -8 13 1Z"/>
+      <path fill="none" stroke-width="1.25" d="M-9 -4 Q0 -9 9 -4"/>
+      <path d="M-13 0 C-15 2 -17 6 -18.5 10 C-21 16 -21 24 -14 25
+        C-9 26 -3 21 0 18 C3 21 9 26 14 25
+        C21 24 21 16 18.5 10 C17 6 15 2 13 0"/>
+      <path d="M0 6 V18" fill="none" stroke-width="1.65"/>
+    </g>
+    <g id="nose" stroke="none">
+      <path fill="#30231F" d="M0 -3 C-7 -3 -10 -1 -9.4 2.6
+        C-9 5.3 -3.5 8 0 8 C3.5 8 9 5.3 9.4 2.6 C10 -1 7 -3 0 -3Z"/>
+      <path fill="#FFFFFF" d="M-6 0.7 Q-5 -1.2 -2 -1 Q0 -0.6 -1.8 0.6 L-5 1.7 Q-6.5 2 -6 0.7Z"/>
+    </g>
+  </g>
+</svg>

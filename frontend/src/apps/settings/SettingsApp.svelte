@@ -38,7 +38,7 @@
   import PopupMenu from '../../lib/ui/PopupMenu.svelte'
   import { getWindowContext } from '../../lib/wm/context'
   import TitleBar from '../../lib/wm/TitleBar.svelte'
-  import { type MascotStat, MASCOT_STATS, MASCOTS, mascotSrc } from '../../lib/mascot/mood'
+  import { isMascotStat, MASCOTS, mascotSrc } from '../../lib/mascot/mood'
   import { moveItem } from '../../lib/shell/dockItems'
   import { type StatId } from '../../lib/shell/statIds'
   import { relaunch } from '../../lib/api/update'
@@ -57,6 +57,7 @@
   import PaneIcon from './PaneIcon.svelte'
   import SavedLogins from './SavedLogins.svelte'
   import { type Pane, PANES, paneLabel, searchPanes } from './panes'
+  import { readingSlots, readingTarget } from './reorder'
   import ThemePreview from './ThemePreview.svelte'
   import type { AppProps } from '../types'
 
@@ -158,41 +159,44 @@
     to: number
     /** Where the dragged row is, relative to where it sits in the list. */
     dy: number
-    /** One row's height, with its divider: what the others slide by. */
+    /** The other rows slide by the height of the dragged row. */
     h: number
+    slots: ReturnType<typeof readingSlots>
     startY: number
+    pointerY: number
     settling: boolean
   }
-  let drag = $state<Drag | null>(null)
+  let content: HTMLDivElement
+  let drag = $state.raw<Drag | null>(null)
   const order = $derived(settings.menubarOrder)
 
   function dragStart(e: PointerEvent, id: StatId) {
     if (e.button !== 0 || drag) return
     const grip = e.currentTarget
     const row = grip instanceof HTMLElement ? grip.closest('[data-stat]') : null
-    if (!(grip instanceof HTMLElement) || !(row instanceof HTMLElement)) return
+    if (!(grip instanceof HTMLElement) || !row?.parentElement) return
     grip.setPointerCapture(e.pointerId)
     const from = order.indexOf(id)
+    const rows = Array.from(row.parentElement.children, (el) => el.getBoundingClientRect())
     drag = {
       id,
       from,
       to: from,
       dy: 0,
-      h: row.offsetHeight + 1,
-      startY: e.clientY,
+      h: rows[from]!.height,
+      slots: readingSlots(rows, from),
+      startY: e.clientY + content.scrollTop,
+      pointerY: e.clientY,
       settling: false,
     }
   }
 
-  function dragMove(e: PointerEvent) {
-    if (!drag || drag.settling) return
-    const last = order.length - 1
-    const dy = Math.min(
-      Math.max(e.clientY - drag.startY, -drag.from * drag.h),
-      (last - drag.from) * drag.h,
-    )
-    const to = Math.min(Math.max(Math.round(drag.from + dy / drag.h), 0), last)
-    drag = { ...drag, dy, to }
+  function dragMove(pointerY = drag?.pointerY) {
+    if (!drag || drag.settling || pointerY === undefined) return
+    const { slots } = drag
+    const delta = pointerY + content.scrollTop - drag.startY
+    const dy = Math.min(Math.max(delta, slots[0]!.offset), slots[slots.length - 1]!.offset)
+    drag = { ...drag, pointerY, dy, to: readingTarget(slots, delta) }
   }
 
   function dragEnd(save: boolean) {
@@ -200,7 +204,7 @@
     if (!d || d.settling) return
     const to = save ? d.to : d.from
     // The row glides into its slot, then the order is saved.
-    drag = { ...d, dy: (to - d.from) * d.h, settling: true }
+    drag = { ...d, to, dy: d.slots[to]!.offset, settling: true }
     setTimeout(() => {
       if (to !== d.from) settings.set('menubarOrder', moveItem(order, d.from, to))
       drag = null
@@ -224,8 +228,6 @@
     const to = from + d
     if (to >= 0 && to < order.length) settings.set('menubarOrder', moveItem(order, from, to))
   }
-
-  const hasMascot = (id: StatId): id is MascotStat => MASCOT_STATS.some((s) => s === id)
 
   function toggleStat(id: StatId, on: boolean) {
     const now = settings.menubarStats
@@ -569,7 +571,7 @@
       <h2 class="title">{paneLabel(pane)}</h2>
     </div>
 
-    <div class="content">
+    <div class="content" bind:this={content} onscroll={() => dragMove()}>
       {#if pane === 'general'}
         <div class="card">
           <div class="row">
@@ -1136,7 +1138,7 @@
                 aria-label={t.settings.reorder}
                 title={t.settings.reorder}
                 onpointerdown={(e) => dragStart(e, id)}
-                onpointermove={dragMove}
+                onpointermove={(e) => dragMove(e.clientY)}
                 onpointerup={() => dragEnd(true)}
                 onpointercancel={() => dragEnd(false)}
                 onkeydown={(e) => nudge(e, id)}
@@ -1149,7 +1151,7 @@
                 </svg>
               </button>
               <span class="name">{t.menubar.stats.names[id]}</span>
-              {#if hasMascot(id)}
+              {#if isMascotStat(id)}
                 {@const choice = settings.menubarMascots[id]}
                 <div class="mascot-pick" role="radiogroup" aria-label={t.menubar.stats.names[id]}>
                   <button
@@ -2146,6 +2148,8 @@
   .mascot-pick {
     display: flex;
     flex-wrap: wrap;
+    /* Keep the original seven buttons on one line and leave room for the reading's name. */
+    max-width: min(262px, 60%);
     gap: 4px;
     justify-content: flex-end;
   }

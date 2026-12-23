@@ -3127,6 +3127,10 @@ const vi = {
       dracula: 'Dracula',
       owl: 'Cú',
       penguin: 'Cánh cụt',
+      gecko: 'Tắc kè',
+      tldragon: 'Rồng TL',
+      fox: 'Cáo',
+      sdog: 'Chó',
     },
     menubarStats: 'Số liệu trên thanh menu',
     menubarStatsHint:

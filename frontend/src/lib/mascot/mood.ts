@@ -1,6 +1,7 @@
 // The mood of a load mascot in the menu bar: how a reading's load, averaged
 // over a few seconds, maps to one of four faces. Pure, so it can be tested
 // without the bar.
+import { STAT_IDS } from '../shell/statIds'
 import type { Sample } from '../stores/metrics.svelte'
 
 export const MOODS = ['idle', 'normal', 'high', 'overload'] as const
@@ -20,7 +21,18 @@ export const MOOD_HYSTERESIS = 5
 /** How far back the average reaches, so a one second spike does not change the face. */
 export const MOOD_WINDOW_MS = 5000
 
-export const MASCOTS = ['cat', 'chick', 'frog', 'dracula', 'owl', 'penguin'] as const
+export const MASCOTS = [
+  'cat',
+  'chick',
+  'frog',
+  'dracula',
+  'owl',
+  'penguin',
+  'gecko',
+  'tldragon',
+  'fox',
+  'sdog',
+] as const
 
 export type MascotId = (typeof MASCOTS)[number]
 
@@ -37,9 +49,12 @@ export const blinkSrc = (id: MascotId) =>
 export const isMascot = (v: unknown): v is MascotId => MASCOTS.includes(v as MascotId)
 
 /** The readings a mascot can stand for, in bar order: a share of something, or a rate put on a scale. */
-export const MASCOT_STATS = ['cpu', 'mem', 'disk', 'net', 'load', 'io', 'gpu', 'swap'] as const
+export const MASCOT_STATS = STAT_IDS.filter((id) => id !== 'uptime')
 
 export type MascotStat = (typeof MASCOT_STATS)[number]
+
+export const isMascotStat = (id: string): id is MascotStat =>
+  MASCOT_STATS.includes(id as MascotStat)
 
 /** A mascot, or 'off' for the reading's ring. */
 export type MascotChoice = MascotId | 'off'
@@ -58,9 +73,7 @@ export const DEFAULT_MASCOTS = allMascots(DEFAULT_MASCOT)
 
 /** The mascot for a reading, or null where it keeps its ring (off, or not a share). */
 export function mascotFor(choices: MascotChoices, id: string): MascotId | null {
-  const stat = MASCOT_STATS.find((s) => s === id)
-  const choice = stat ? choices[stat] : 'off'
-  return choice === 'off' ? null : choice
+  return isMascotStat(id) && choices[id] !== 'off' ? choices[id] : null
 }
 
 /** The mood a load has on its own, with no memory of the one before. */

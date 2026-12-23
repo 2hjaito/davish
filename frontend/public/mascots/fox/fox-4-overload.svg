@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="136" height="136" viewBox="-68 -64 136 136">
+  <g id="head" fill="#3d2c25" stroke="#3d2c25" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+    <g id="overload-effect" stroke-width="2">
+      <path fill="#ef3442" d="M-16 -19Q-21 -33 -12 -44Q-11 -35 -6 -35Q-7 -49 6 -56Q3 -42 12 -38L16 -44Q22 -31 15 -19Z"/>
+      <path fill="#ffd442" d="M-9 -20Q-10 -32 1 -40Q0 -34 7 -31L10 -20Z"/>
+    </g>
+    <path id="face-base" fill="#ff4931" d="M-14 -23Q0 -28 14 -23C21 -31 30 -39 33 -36Q37 -31 32 -8Q36 -2 37 5L33 4L38 12C33 23 16 32 0 32S-33 23 -38 12L-33 4L-37 5Q-36 -2 -32 -8Q-37 -31 -33 -36C-30 -39 -21 -31 -14 -23Z"/>
+    <path fill="#ffb3aa" stroke="#86402f" stroke-width="1.6" d="M-30 -29Q-27 -29 -20 -21Q-25 -19 -29 -14Q-31 -23 -30 -29Z M30 -29Q27 -29 20 -21Q25 -19 29 -14Q31 -23 30 -29Z"/>
+    <path fill="#fff1d5" stroke="none" d="M-36.4 12L-31 6C-20 3 -12 14 0 9C12 14 20 3 31 6L36.4 12C31 23 15 30.7 0 30.7S-31 23 -36.4 12Z"/>
+    <path d="M-21 -11L-7 -5 M21 -11L7 -5" stroke-width="3.5"/>
+    <g id="eyes" stroke="none">
+      <path d="M-18 -2L-9 3L-18 6 M18 -2L9 3L18 6" stroke="#3d2c25" stroke-width="3.5" fill="none"/>
+    </g>
+    <path stroke="none" d="M-4 10C-4 7.5 4 7.5 4 10Q4 12 0 13.5Q-4 12 -4 10Z"/>
+    <path id="mouth" d="M-7 22Q0 10 7 22Q0 25 -7 22Z" fill="#f57576" stroke-width="2"/>
+  </g>
+</svg>

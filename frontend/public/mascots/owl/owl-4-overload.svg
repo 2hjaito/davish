@@ -1,1 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-68 -64 136 136" width="136" height="136"><g stroke="#3d2c25" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M-28,-18 L-30,-38 L-14,-28 Z" fill="#8b3a2b"/><path d="M28,-18 L30,-38 L14,-28 Z" fill="#8b3a2b"/><ellipse cx="0" cy="0" rx="34" ry="32" fill="#8b3a2b"/><circle cx="-12" cy="0" r="13" fill="#f2c9a8" stroke-width="1.5"/><circle cx="12" cy="0" r="13" fill="#f2c9a8" stroke-width="1.5"/><circle cx="-12" cy="2" r="6" fill="#ffd23f" stroke-width="1.5"/><circle cx="12" cy="2" r="6" fill="#ffd23f" stroke-width="1.5"/><ellipse cx="-12" cy="2" rx="1.4" ry="4.2" fill="#2b1a1d" stroke="none"/><ellipse cx="12" cy="2" rx="1.4" ry="4.2" fill="#2b1a1d" stroke="none"/><path d="M-24,-12 L-5,-4" fill="none" stroke-width="3.5"/><path d="M24,-12 L5,-4" fill="none" stroke-width="3.5"/><path d="M-3,11 L3,11 L0,17 Z" fill="#f2a541" stroke-width="2"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-68 -64 136 136" width="136" height="136">
+  <defs>
+    <linearGradient id="owl-heat" gradientUnits="userSpaceOnUse" x1="0" y1="-48" x2="0" y2="32">
+      <stop offset="0%" stop-color="#E11D2E"/>
+      <stop offset="25%" stop-color="#FF3545"/>
+      <stop offset="45%" stop-color="#982F49"/>
+      <stop offset="65%" stop-color="#505461"/>
+      <stop offset="100%" stop-color="#505461"/>
+    </linearGradient>
+  </defs>
+  <g id="head" stroke="#10101C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path id="face-base" fill="#505461" d="M-25 -21 C-31 -15 -34 -7 -34 2 C-34 20 -20 32 0 32 C20 32 34 20 34 2 C34 -7 31 -15 25 -21 V-26 H-25Z"/>
+    <path id="crest" fill="url(#owl-heat)" d="M-33.94 4 Q-34 3 -34 2 C-34 -7 -31 -15 -25 -21 C-31 -25 -34 -31 -33 -37 Q-30 -34 -27 -34 C-32 -40 -30 -47 -27 -48 C-26 -41 -21 -40 -19 -37 Q-20 -41 -18 -43 C-16 -38 -10 -36 -10 -30 Q0 -34 10 -30 C10 -36 16 -38 18 -43 Q20 -41 19 -37 C21 -40 26 -41 27 -48 C30 -47 32 -40 27 -34 Q30 -34 33 -37 C34 -31 31 -25 25 -21 C31 -15 34 -7 34 2 Q34 3 33.94 4"/>
+    <g id="overload-effect" fill="#FFE539" stroke="#E33118" stroke-width="1.8">
+      <path d="M-27 -11 L-41 -24 L-38 -16 L-46 -17 L-29 -7 L-34 -13Z M27 -11 L41 -24 L38 -16 L46 -17 L29 -7 L34 -13Z"/>
+      <path d="M-31 1 L-44 2 L-43 6Z M31 1 L44 2 L43 6Z M-29 10 L-38 18 L-35 20Z M29 10 L38 18 L35 20Z"/>
+    </g>
+    <g id="eyes">
+      <circle cx="-14.5" cy="-2" r="14.25" fill="#FF4818"/>
+      <circle cx="14.5" cy="-2" r="14.25" fill="#FF4818"/>
+      <g stroke="none" fill="#4D1022">
+        <circle cx="-14.5" cy="-2" r="10.4"/>
+        <circle cx="14.5" cy="-2" r="10.4"/>
+      </g>
+      <path fill="none" stroke="#FFF551" stroke-width="2.6" d="M-14.5 -2 C-14.5 -4.8 -18.5 -4.5 -18.5 -1.5 C-18.5 4.5 -9 4.5 -9 -2 C-9 -11 -22 -11.5 -23 -3 M14.5 -2 C14.5 -4.8 18.5 -4.5 18.5 -1.5 C18.5 4.5 9 4.5 9 -2 C9 -11 22 -11.5 23 -3"/>
+    </g>
+    <path fill="#E65C33" stroke-width="2" d="M-4.5 9 Q-4 17 0 17 Q4 17 4.5 9Z"/>
+    <path id="beak" fill="#FFD428" stroke-width="2" d="M-5 8 C-5 1.5 5 1.5 5 8 Q5 10 1 12 Q0 12.5 -1 12 Q-5 10 -5 8Z"/>
+    <path id="feathers" fill="none" stroke="#FFFFFF" stroke-width="2.1" d="M-13 18 C-13 22 -7 22 -7 18 M-3 21 C-3 25.5 3 25.5 3 21 M7 18 C7 22 13 22 13 18"/>
+  </g>
+</svg>

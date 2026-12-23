@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="136" height="136" viewBox="-68 -64 136 136"
+     stroke="#30252A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="tldragon-overload-heat" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FF1717"/>
+      <stop offset="15%" stop-color="#F52235"/>
+      <stop offset="30%" stop-color="#C72B49"/>
+      <stop offset="45%" stop-color="#593252"/>
+      <stop offset="55%" stop-color="#292E50"/>
+      <stop offset="100%" stop-color="#292E50"/>
+    </linearGradient>
+    <linearGradient id="tldragon-horn-left" x1="17%" y1="0%" x2="55%" y2="92%">
+      <stop offset="0%" stop-color="#36F4FF"/>
+      <stop offset="31%" stop-color="#36F4FF"/>
+      <stop offset="44%" stop-color="#7DDEFF"/>
+      <stop offset="53%" stop-color="#FFABC8"/>
+      <stop offset="63%" stop-color="#FF394B"/>
+      <stop offset="74%" stop-color="#F52235"/>
+      <stop offset="100%" stop-color="#C72B49"/>
+    </linearGradient>
+    <linearGradient id="tldragon-horn-right" x1="83%" y1="0%" x2="45%" y2="92%">
+      <stop offset="0%" stop-color="#36F4FF"/>
+      <stop offset="31%" stop-color="#36F4FF"/>
+      <stop offset="44%" stop-color="#7DDEFF"/>
+      <stop offset="53%" stop-color="#FFABC8"/>
+      <stop offset="63%" stop-color="#FF394B"/>
+      <stop offset="74%" stop-color="#F52235"/>
+      <stop offset="100%" stop-color="#C72B49"/>
+    </linearGradient>
+  </defs>
+  <g id="overload-effect" stroke="#0062FF" fill="#E0FFFF">
+    <path d="M-35 -38 L-19 -54 L-16 -46 L5 -58 L2 -47 L19 -54 L18 -46 L35 -38
+             L33 -34 L13 -41 L13 -47 L-5 -39 L-2 -50 L-18 -40 L-21 -47 L-33 -34 Z"/>
+    <path d="M-33 -38 L-60 -33 L-51 -25 L-62 -9 L-55 -11 L-58 3 L-47 -17 L-54 -16 L-43 -26 L-51 -31 L-34 -34 Z"/>
+    <path d="M33 -38 L60 -33 L51 -25 L62 -9 L55 -11 L58 3 L47 -17 L54 -16 L43 -26 L51 -31 L34 -34 Z"/>
+    <path fill="#E63946" stroke="#E63946" stroke-width="1.2"
+          d="M-15 -22 C-21 -30 -16 -37 -12 -40 Q-13 -36 -9 -35
+             C-5 -34 -3 -37 3.5 -39.5 Q3 -37 5 -37 C8 -37 7 -40 10 -42.5
+             C9 -37 15 -35 16 -36.5 Q19 -33 17 -27 L14 -22 Z"/>
+    <path fill="#FF6B35" stroke="none"
+          d="M-14 -23 Q-18 -30 -13 -36 Q-12 -32 -8 -32 Q-4 -32 0 -36
+             Q6 -32 9 -39 Q9 -36 13 -33 Q17 -29 13 -23 Z"/>
+    <path fill="#FFD23F" stroke="none"
+          d="M-12 -24 Q-16 -29 -13 -34 Q-10 -30 -6 -31 L3 -32
+             Q6 -33 9 -37 Q10 -33 12 -32 Q14 -30 12 -24 Z"/>
+  </g>
+  <g id="head">
+    <path id="rim" fill="none" stroke="#B3C0D1" stroke-width="5.5"
+          d="M-29 -11 Q-35 -16 -39 -26 L-32 -25 Q-36 -32 -35 -39 Q-24 -37 -17 -28 L-15 -17
+             M29 -11 Q35 -16 39 -26 L32 -25 Q36 -32 35 -39 Q24 -37 17 -28 L15 -17
+             M-33 1 Q-32 -20 -11 -25 Q-12 -29 -10 -31 L-5 -28 Q-3 -34 1 -35 L5 -28 L11 -31 Q12 -28 11 -25
+             Q32 -20 33 1 L40 -3 Q39 7 32 12 C29 24 16 30 0 30 C-16 30 -29 24 -32 12 Q-39 7 -40 -3 Z"/>
+    <g id="horns">
+      <path fill="url(#tldragon-horn-left)" d="M-29 -11 Q-35 -16 -39 -26 L-32 -25 Q-36 -32 -35 -39 Q-24 -37 -17 -28 L-15 -17 Z"/>
+      <path fill="url(#tldragon-horn-right)" d="M29 -11 Q35 -16 39 -26 L32 -25 Q36 -32 35 -39 Q24 -37 17 -28 L15 -17 Z"/>
+    </g>
+    <path id="face-base" fill="url(#tldragon-overload-heat)"
+          d="M-33 1 Q-32 -20 -11 -25 Q-12 -29 -10 -31 L-5 -28 Q-3 -34 1 -35 L5 -28 L11 -31 Q12 -28 11 -25
+             Q32 -20 33 1 L40 -3 Q39 7 32 12 C29 24 16 30 0 30 C-16 30 -29 24 -32 12 Q-39 7 -40 -3 Z"/>
+    <path id="spark" fill="#A0FAFF" stroke="#A0FAFF" stroke-width="1.2"
+          d="M0 -21 L5 -21 L1 -15 L5 -15 L-3 -6 L-1 -12 L-5 -12 Z"/>
+    <g id="eyes">
+      <ellipse cx="-13.5" cy="3" rx="10" ry="12" fill="#F5FF52" stroke-width="2"/>
+      <ellipse cx="13.5" cy="3" rx="10" ry="12" fill="#F5FF52" stroke-width="2"/>
+      <path fill="none" stroke="#241531" stroke-width="2.55"
+            d="M-12 1.5 C-12.3 0.8 -13.4 0.5 -14.2 1.5 C-15 2.5 -15 4.6 -13.6 5.8
+               C-12.1 7.1 -9.7 6.8 -8.4 4.4 C-7.2 2 -7.7 -1.7 -10.2 -3.5
+               C-12.8 -5.4 -16.6 -4.4 -18.3 -0.6 C-20.1 3.1 -19.1 8.4 -15.3 10.8"/>
+      <path fill="none" stroke="#241531" stroke-width="2.55"
+            d="M12 1.5 C12.3 0.8 13.4 0.5 14.2 1.5 C15 2.5 15 4.6 13.6 5.8
+               C12.1 7.1 9.7 6.8 8.4 4.4 C7.2 2 7.7 -1.7 10.2 -3.5
+               C12.8 -5.4 16.6 -4.4 18.3 -0.6 C20.1 3.1 19.1 8.4 15.3 10.8"/>
+    </g>
+  </g>
+</svg>

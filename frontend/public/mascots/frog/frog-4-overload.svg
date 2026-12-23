@@ -1,1 +1,70 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-68 -64 136 136" width="136" height="136"><g stroke="#3d2c25" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><circle cx="-17" cy="-20" r="11" fill="#e63946"/><circle cx="17" cy="-20" r="11" fill="#e63946"/><ellipse cx="0" cy="2" rx="38" ry="26" fill="#e63946"/><circle cx="-25" cy="-2" r="3.5" fill="#2b1a1d" stroke="none"/><circle cx="24" cy="-4" r="3" fill="#2b1a1d" stroke="none"/><circle cx="28" cy="10" r="2.5" fill="#2b1a1d" stroke="none"/><circle cx="-17" cy="-19" r="6.5" fill="#ffd23f" stroke-width="1.5"/><circle cx="17" cy="-19" r="6.5" fill="#ffd23f" stroke-width="1.5"/><ellipse cx="-17" cy="-19" rx="1.4" ry="4" fill="#2b1a1d" stroke="none"/><ellipse cx="17" cy="-19" rx="1.4" ry="4" fill="#2b1a1d" stroke="none"/><path d="M-27,-32 L-11,-25" fill="none" stroke-width="3.5"/><path d="M27,-32 L11,-25" fill="none" stroke-width="3.5"/><path d="M-12,6 L12,6 Q12,15 0,15 Q-12,15 -12,6 Z" fill="#2b1a1d" stroke-width="2"/><path d="M-8,6.5 L8,6.5" fill="none" stroke="#fff" stroke-width="2"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-68 -64 136 136" width="136" height="136">
+  <defs>
+    <linearGradient id="frog-heat" gradientUnits="userSpaceOnUse" x1="0" y1="-31" x2="0" y2="28">
+      <stop offset="0%" stop-color="#E11D2E"/>
+      <stop offset="25%" stop-color="#FF3545"/>
+      <stop offset="45%" stop-color="#FFAD70"/>
+      <stop offset="65%" stop-color="#B9DC79"/>
+      <stop offset="100%" stop-color="#B9DC79"/>
+    </linearGradient>
+  </defs>
+  <g id="head" stroke="#492C2C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path id="face-base" fill="#B9DC79"
+        d="M-38 5
+           C-38 -2 -35 -7 -31.5 -11.5
+           C-30.5 -13 -31 -15.5 -31 -18
+           C-31 -25.2 -25.2 -31 -18 -31
+           C-12.4 -31 -10 -27.3 -8 -26.2
+           C-6.6 -25.4 -4 -26.8 0 -26.8
+           C4 -26.8 6.6 -25.4 8 -26.2
+           C10 -27.3 12.4 -31 18 -31
+           C25.2 -31 31 -25.2 31 -18
+           C31 -15.5 30.5 -13 31.5 -11.5
+           C35 -7 38 -2 38 5
+           C38 20.5 23 28 0 28 C-23 28 -38 20.5 -38 5 Z"/>
+    <path fill="url(#frog-heat)"
+        d="M-37.9 7.5 Q-38 6.3 -38 5
+           C-38 -2 -35 -7 -31.5 -11.5
+           C-30.5 -13 -31 -15.5 -31 -18
+           C-31 -25.2 -25.2 -31 -18 -31
+           C-12.4 -31 -10 -27.3 -8 -26.2
+           C-6.6 -25.4 -4 -26.8 0 -26.8
+           C4 -26.8 6.6 -25.4 8 -26.2
+           C10 -27.3 12.4 -31 18 -31
+           C25.2 -31 31 -25.2 31 -18
+           C31 -15.5 30.5 -13 31.5 -11.5
+           C35 -7 38 -2 38 5 Q38 6.3 37.9 7.5"/>
+    <path id="chin" fill="#FFF9E8" stroke="none"
+        d="M-30.4 18.8 C-22 18 -15 10 0 10 C15 10 22 18 30.4 18.8
+           C24 24.1 13.6 26.75 0 26.75 C-13.6 26.75 -24 24.1 -30.4 18.8 Z"/>
+    <ellipse cx="0" cy="-20.3" rx="6.1" ry="1.9" fill="#FFADA0" stroke="none"/>
+    <g id="cheeks" fill="#FF827B" stroke="none">
+      <path d="M-34 6 C-33 15 -21 19 -15 11 M34 6 C33 15 21 19 15 11"
+          fill="none" stroke="#965533" stroke-width="2.2"/>
+      <ellipse cx="-24" cy="3.2" rx="8.6" ry="7.5"/>
+      <ellipse cx="24" cy="3.2" rx="8.6" ry="7.5"/>
+      <path d="M-29 1 Q-28 -1 -26 -1 M19 1 Q20 -1 22 -1"
+          fill="none" stroke="#FFD1BB" stroke-width="1.9"/>
+    </g>
+    <g id="eyes">
+      <circle cx="-18" cy="-16" r="10" fill="#FFF9E8" stroke="none"/>
+      <circle cx="18" cy="-16" r="10" fill="#FFF9E8" stroke="none"/>
+      <path d="M-24.5 -11.5 C-30 -20 -19 -28 -12.7 -22 C-6.4 -16 -13 -6 -20 -10
+               C-26 -13 -22 -21 -17 -19.4 C-13 -18 -15 -13 -18.2 -15
+               M24.5 -11.5 C30 -20 19 -28 12.7 -22 C6.4 -16 13 -6 20 -10
+               C26 -13 22 -21 17 -19.4 C13 -18 15 -13 18.2 -15"
+          fill="none" stroke-width="2.7"/>
+    </g>
+    <ellipse id="mouth" cx="0" cy="0" rx="4.2" ry="5.2" fill="#F47573" stroke-width="2.8"/>
+    <g id="overload-effect" stroke-width="2">
+      <circle cx="-41" cy="-23" r="6.6" fill="#FFB28C" stroke="#D74B39"/>
+      <circle cx="-32" cy="-40" r="3.8" fill="#FFE1B0" stroke="#E76C42"/>
+      <circle cx="39" cy="-33" r="7.6" fill="#FF9475" stroke="#D84332"/>
+      <circle cx="46" cy="-15" r="3.7" fill="#FFCF93" stroke="#DE5435"/>
+      <path d="M-44.5 -23 Q-44.4 -26 -41.6 -26.5 M35 -33 Q35 -36 38.3 -37"
+          fill="none" stroke="#FFF9E8" stroke-width="2.5"/>
+      <path d="M-8 -38 L-13 -40 M-3 -43 L-4 -50 M4 -42 L8 -47 M8 -37 L13 -37"
+          fill="none" stroke="#F15C3A" stroke-width="3"/>
+    </g>
+  </g>
+</svg>
