@@ -187,7 +187,16 @@ func (a *App) FilesSearch(serverID string, q fs.SearchQuery, token string) (fs.S
 	return a.files.Search(a.ctx, serverID, q, token)
 }
 
-// FilesCancelSearch stops a running FilesSearch.
+// FilesFolderSizes measures the subfolders of dir; token names it for
+// FilesCancelSearch.
+func (a *App) FilesFolderSizes(serverID, dir, token string) (fs.FolderSizes, error) {
+	if err := a.lock.Check(); err != nil {
+		return fs.FolderSizes{}, err
+	}
+	return a.files.FolderSizes(a.ctx, serverID, dir, token)
+}
+
+// FilesCancelSearch stops a running FilesSearch or FilesFolderSizes.
 func (a *App) FilesCancelSearch(token string) {
 	a.files.CancelSearch(token)
 }

@@ -2802,6 +2802,56 @@ export namespace fs {
 	        this.data = source["data"];
 	    }
 	}
+	export class FolderSize {
+	    path: string;
+	    size: number;
+	    atLeast: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new FolderSize(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.path = source["path"];
+	        this.size = source["size"];
+	        this.atLeast = source["atLeast"];
+	    }
+	}
+	export class FolderSizes {
+	    folders: FolderSize[];
+	    locked: string[];
+	    partial: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new FolderSizes(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.folders = this.convertValues(source["folders"], FolderSize);
+	        this.locked = source["locked"];
+	        this.partial = source["partial"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
 	export class MovePlan {
 	    dest: string;
 	    conflicts: string[];

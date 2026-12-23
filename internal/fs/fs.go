@@ -76,8 +76,8 @@ type Service struct {
 	log   *slog.Logger
 
 	mu sync.Mutex
-	// searches holds the cancel of each running Search, by the token the
-	// frontend chose, so its Stop button can end it.
+	// searches holds the cancel of each running Search and FolderSizes, by
+	// the token the frontend chose, so it can end them.
 	searches map[string]context.CancelFunc
 }
 
