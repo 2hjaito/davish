@@ -237,3 +237,20 @@ export const filesSearch = (
 ): Promise<SearchResult> => App.FilesSearch(serverID, q, token) as Promise<SearchResult>
 
 export const filesCancelSearch = (token: string): Promise<void> => App.FilesCancelSearch(token)
+
+/** What the subfolders of one folder hold (internal/fs.FolderSizes). */
+export interface FolderSizes {
+  /** size is in bytes; atLeast when something inside could not be read. */
+  folders: { path: string; size: number; atLeast: boolean }[]
+  /** Folders that could not be opened, the measured one itself included. */
+  locked: string[]
+  /** Time ran out: a folder in neither list was not reached. */
+  partial: boolean
+}
+
+/** Runs du in dir, 30 s at most; token names it for filesCancelSearch. */
+export const filesFolderSizes = (
+  serverID: string,
+  dir: string,
+  token: string,
+): Promise<FolderSizes> => App.FilesFolderSizes(serverID, dir, token)
