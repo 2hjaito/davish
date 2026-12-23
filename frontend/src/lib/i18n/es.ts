@@ -179,7 +179,7 @@ const es = {
     transfers: 'Transferencias',
     audit: 'Registro de comandos',
     cron: 'Cron',
-    nginx: 'Nginx',
+    nginx: 'Servidor web',
     keys: 'Claves SSH',
     packages: 'Paquetes',
     git: 'Git',
@@ -1554,6 +1554,7 @@ const es = {
           'Sitio nuevo: proxy inverso, estático o PHP-FPM, con vista previa de la configuración',
           'Activar HTTPS: comprueba el DNS y escribe certbot --nginx en un terminal',
           'Cambio rápido: añadir dominios, cambiar el upstream, gzip, client_max_body_size',
+          'Apache y Caddy: sus sitios, dominios, proxies y certificados, solo lectura; los archivos se abren en el Editor',
         ],
         keys: [],
         runs: [
@@ -1563,6 +1564,7 @@ const es = {
           'systemctl reload nginx (con confirmación)',
           'Sitio nuevo: printf | tee, ln -s, nginx -t, reload; se vuelve a desactivar si la prueba falla (con confirmación)',
           'openssl x509 para leer la caducidad de los certificados',
+          'Apache y Caddy: lee /etc/apache2, /etc/httpd y /etc/caddy por SFTP, no ejecuta ningún comando',
           'Si el servidor lo rechaza por falta de root (activar, desactivar, eliminar, crear o editar un sitio, probar, recargar): el mismo comando de nuevo con sudo, pidiendo la contraseña de sudo una vez por sesión si hace falta. certbot se queda en Terminal',
         ],
       },
@@ -4494,6 +4496,15 @@ const es = {
       'La crontab ha cambiado desde que la abriste. Se ha recargado la lista; inténtalo de nuevo.',
   },
   nginx: {
+    kinds: {
+      section: 'Servidor web',
+      nginx: 'Nginx',
+      apache: 'Apache',
+      caddy: 'Caddy',
+      readOnly:
+        'Por ahora solo lectura: Davish lista los sitios y abre sus archivos en el Editor. Activar, probar y recargar solo funciona con nginx.',
+      loading: (n: string) => `Leyendo la configuración de ${n}…`,
+    },
     sections: 'Filtros de sitios',
     filters: { all: 'Todos', enabled: 'Activados', disabled: 'Desactivados' },
     search: 'Buscar sitios',

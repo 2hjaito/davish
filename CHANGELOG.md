@@ -5,6 +5,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 ## [Unreleased]
 
 ### Thêm
+- **Web server đọc được Apache và Caddy** (#278): app Nginx đổi tên thành Web server. Server có Apache (`/etc/apache2` hoặc `/etc/httpd`) hay Caddy (`/etc/caddy/Caddyfile` và các file nó `import`) thì chọn ở đầu thanh bên để xem site: tên miền, địa chỉ lắng nghe, thư mục gốc, proxy, chứng chỉ TLS và hạn, mở file trong Editor đúng dòng. Chỉ đọc qua SFTP, không chạy lệnh; bật/tắt, kiểm tra và reload vẫn chỉ cho nginx.
 - **AI agent đọc server qua Davish (MCP)**: Cài đặt → AI agent (MCP) cho Claude Code, Codex, Cursor hoặc agent nào nói được MCP đọc các server bạn đánh dấu, qua Davish đang mở: tổng quan, tiến trình, ổ đĩa, container và log, dịch vụ và journal, site nginx, cổng, cron. Chỉ đọc, tắt mặc định, chỉ server được đánh dấu, đang kết nối và Davish không khóa; không có tool chạy lệnh tùy ý, ghi, đọc file hay sudo; mọi lệnh có trong Nhật ký lệnh. Davish không gọi nhà cung cấp AI nào và không mở cổng mạng.
 - **Lọc bảng MySQL/MariaDB và PostgreSQL theo cột**: trong Database, ô lọc của SQLite giờ có cả ở bảng MySQL/MariaDB và PostgreSQL: chọn cột, gõ chữ cần tìm, giữ các dòng có cột đó chứa chữ ấy (không phân biệt hoa thường; `%` và `_` là ký tự thường). Xuất bảng (CSV, JSON, XML, SQL) theo luôn bộ lọc đang áp dụng.
 - Trong Cài đặt → Thanh menu, bạn có thể chọn thêm bốn linh vật báo tải gồm Gecko (Tắc kè), TL Dragon (Rồng TL), Fox (Cáo) và Sdog (Chó).

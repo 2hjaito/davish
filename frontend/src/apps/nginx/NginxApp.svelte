@@ -12,6 +12,7 @@
     NginxTest,
     RemovePlan,
     TogglePlan,
+    WebKind,
   } from '../../lib/api/nginx'
   import { t } from '../../lib/i18n'
   import { load, save } from '../../lib/stores/persist'
@@ -34,6 +35,7 @@
   import ContainerSection from './ContainerSection.svelte'
   import { fileTarget, lookForNginx, pickContainer } from './containers'
   import FileDialog from './FileDialog.svelte'
+  import KindSection from './KindSection.svelte'
   import ResultDialog from './ResultDialog.svelte'
   import NewSiteDialog from './NewSiteDialog.svelte'
   import RenewCard from './RenewCard.svelte'
@@ -41,15 +43,34 @@
   import EditSiteDialog from './EditSiteDialog.svelte'
   import RemoveDialog from './RemoveDialog.svelte'
   import SiteInspector from './SiteInspector.svelte'
-  import { type Filter, FILTERS, mainName, matches, siteKey, visible, worstCert } from './sites'
+  import {
+    type Filter,
+    FILTERS,
+    mainName,
+    matches,
+    pickKind,
+    siteKey,
+    visible,
+    worstCert,
+  } from './sites'
 
   let { win }: AppProps = $props()
 
   const ctx = getWindowContext()
 
-  // containers: the container last managed on each server, by server ID.
-  const saved = load('nginx', { filter: 'all' as Filter, containers: {} as Record<string, string> })
+  // containers: the container last managed on each server, by server ID;
+  // kinds: the web server last shown on each server.
+  const saved = load('nginx', {
+    filter: 'all' as Filter,
+    containers: {} as Record<string, string>,
+    kinds: {} as Record<string, WebKind>,
+  })
   let chosen = $state<Record<string, string>>({ ...saved.containers })
+  let chosenKinds = $state<Record<string, WebKind>>({ ...saved.kinds })
+  /** The web servers configured on the server (#278). */
+  let kinds = $state.raw<WebKind[]>([])
+  /** The one shown: nginx is managed, Apache and Caddy only read. */
+  let kind = $state<WebKind>('nginx')
   let filter = $state<Filter>(FILTERS.includes(saved.filter) ? saved.filter : 'all')
   let query = $state('')
   let sites = $state.raw<NginxSite[] | null>(null)
@@ -88,7 +109,7 @@
     { kind: 'test'; test: NginxTest } | { kind: 'reload'; reload: NginxReload } | null
   >(null)
 
-  $effect(() => save('nginx', { filter, containers: chosen }))
+  $effect(() => save('nginx', { filter, containers: chosen, kinds: chosenKinds }))
 
   /** No nginx on the server, and the app manages one in a container instead. */
   const containerMode = $derived(containers.length > 0 && !installAnyway)
@@ -136,7 +157,16 @@
     const current = attempt()
     loading = true
     try {
-      sites = await backend.list(win.serverID)
+      const found = await backend.kinds(win.serverID).catch((): WebKind[] => [])
+      if (!current()) return
+      kinds = found
+      kind = pickKind(found, chosenKinds[win.serverID])
+      sites =
+        kind === 'nginx'
+          ? await backend.list(win.serverID)
+          : kind === 'apache'
+            ? await backend.apacheList(win.serverID)
+            : await backend.caddyList(win.serverID)
       error = ''
       missing = false
       containers = []
@@ -144,7 +174,7 @@
       picked = null
     } catch (e) {
       const u = toUserError(e)
-      const isMissing = u.code === 'CMD_MISSING'
+      const isMissing = u.code === 'CMD_MISSING' && kind === 'nginx'
       // Looked up before anything changes, so the install screen does not
       // show for a moment before the container does.
       const found =
@@ -354,7 +384,23 @@
   onrefresh={() => void refresh()}
 >
   {#snippet sidebarTop()}
-    {#if connected && containerMode}
+    {#if connected && kinds.length > 1}
+      <KindSection
+        {kinds}
+        current={kind}
+        onpick={(k) => {
+          if (k === kind) return
+          chosenKinds = { ...chosenKinds, [win.serverID]: k }
+          selected = null
+          flash = ''
+          sites = null
+          void refresh()
+        }}
+      />
+    {/if}
+    {#if kind !== 'nginx'}
+      <!-- Apache and Caddy are only read: no containers, no renewal card. -->
+    {:else if connected && containerMode}
       <ContainerSection
         serverID={win.serverID}
         {containers}
@@ -370,35 +416,37 @@
     {/if}
   {/snippet}
   {#snippet actions()}
-    {#if !containerMode}
+    {#if kind === 'nginx'}
+      {#if !containerMode}
+        <button
+          class="tool"
+          aria-label={t.nginx.newSite.open}
+          title={t.nginx.newSite.open}
+          disabled={!connected || busy}
+          onclick={() => (creating = true)}
+        >
+          <Icon name="plus" size={15} strokeWidth={2.4} />
+        </button>
+      {/if}
       <button
         class="tool"
-        aria-label={t.nginx.newSite.open}
-        title={t.nginx.newSite.open}
-        disabled={!connected || busy}
-        onclick={() => (creating = true)}
+        aria-label={t.nginx.test}
+        title={t.nginx.test}
+        disabled={!connected || busy || noTarget}
+        onclick={() => void test()}
       >
-        <Icon name="plus" size={15} strokeWidth={2.4} />
+        <Icon name="check" size={15} strokeWidth={2.4} />
+      </button>
+      <button
+        class="tool"
+        aria-label={t.nginx.reload}
+        title={t.nginx.reload}
+        disabled={!connected || busy || noTarget}
+        onclick={() => void askReload()}
+      >
+        <Icon name="zap" size={15} strokeWidth={2.2} />
       </button>
     {/if}
-    <button
-      class="tool"
-      aria-label={t.nginx.test}
-      title={t.nginx.test}
-      disabled={!connected || busy || noTarget}
-      onclick={() => void test()}
-    >
-      <Icon name="check" size={15} strokeWidth={2.4} />
-    </button>
-    <button
-      class="tool"
-      aria-label={t.nginx.reload}
-      title={t.nginx.reload}
-      disabled={!connected || busy || noTarget}
-      onclick={() => void askReload()}
-    >
-      <Icon name="zap" size={15} strokeWidth={2.2} />
-    </button>
   {/snippet}
   {#snippet placeholder()}
     {#if !connected}
@@ -416,7 +464,7 @@
         serverID={win.serverID}
         {error}
         icon="globe2"
-        loading={t.nginx.loading}
+        loading={kind === 'nginx' ? t.nginx.loading : t.nginx.kinds.loading(t.nginx.kinds[kind])}
         onretry={() => void refresh()}
       />
     {/if}
@@ -442,6 +490,7 @@
       <SiteInspector
         site={current}
         container={inContainer}
+        readonly={kind !== 'nginx'}
         {busy}
         {flash}
         onopen={(s, line) => openFile(s.path, s.hostPath, line)}

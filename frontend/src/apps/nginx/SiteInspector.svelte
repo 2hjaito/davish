@@ -19,14 +19,27 @@
     onreload: () => void
     onssl: (site: NginxSite) => void
     onedit: (site: NginxSite) => void
+    /** Apache or Caddy (#278): only shown, with the file to open. */
+    readonly?: boolean
   }
 
-  let { site, container, busy, flash, onopen, ontoggle, onremove, onreload, onssl, onedit }: Props =
-    $props()
+  let {
+    site,
+    container,
+    busy,
+    flash,
+    onopen,
+    ontoggle,
+    onremove,
+    onreload,
+    onssl,
+    onedit,
+    readonly = false,
+  }: Props = $props()
 
   // In a container only reading, testing and reloading: changes that write
   // files and links run on the server's own nginx (#370).
-  const onServer = $derived(container === null)
+  const onServer = $derived(container === null && !readonly)
   const editable = $derived('editor' in fileTarget(site.path, site.hostPath, container))
   const note = $derived(siteNote(site, container))
 
@@ -82,6 +95,7 @@
     <p class="hint">{t.nginx.fileInEnabled}</p>
   {/if}
   {#if note}<p class="hint">{t.nginx.container.notes[note]}</p>{/if}
+  {#if readonly}<p class="hint">{t.nginx.kinds.readOnly}</p>{/if}
 
   {#if flash}
     <div class="flash" role="status">

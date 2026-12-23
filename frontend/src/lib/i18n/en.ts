@@ -169,7 +169,7 @@ const en = {
     transfers: 'Transfers',
     audit: 'Command log',
     cron: 'Cron',
-    nginx: 'Nginx',
+    nginx: 'Web server',
     keys: 'SSH keys',
     packages: 'Packages',
     git: 'Git',
@@ -1524,6 +1524,7 @@ const en = {
           'New site: reverse proxy, static or PHP-FPM, with a config preview',
           'Turn on HTTPS: checks DNS, then types certbot --nginx into a terminal',
           'Quick change: add domains, change the upstream, gzip, client_max_body_size',
+          'Apache and Caddy: their sites, domains, proxies and certificates, read only; files open in the Editor',
         ],
         keys: [],
         runs: [
@@ -1533,6 +1534,7 @@ const en = {
           'systemctl reload nginx (with confirmation)',
           'New site: printf | tee, ln -s, nginx -t, reload; turned off again if the test fails (with confirmation)',
           'openssl x509 to read certificate expiry',
+          'Apache and Caddy: reads /etc/apache2, /etc/httpd and /etc/caddy over SFTP, runs no command',
           'When the server refuses for lack of root (enable, disable, remove, create or edit a site, test, reload): the same command again through sudo, asking for the sudo password once per session if needed. certbot stays in Terminal',
         ],
       },
@@ -4398,6 +4400,15 @@ const en = {
     stale: 'The crontab changed since you opened it. The list was reloaded; please try again.',
   },
   nginx: {
+    kinds: {
+      section: 'Web server',
+      nginx: 'Nginx',
+      apache: 'Apache',
+      caddy: 'Caddy',
+      readOnly:
+        'Read only for now: Davish lists the sites and opens their files in the Editor. Enabling, testing and reloading are for nginx only.',
+      loading: (n: string) => `Reading the ${n} config…`,
+    },
     sections: 'Site filters',
     filters: { all: 'All', enabled: 'Enabled', disabled: 'Disabled' },
     search: 'Search sites',

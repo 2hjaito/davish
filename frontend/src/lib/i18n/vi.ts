@@ -181,7 +181,7 @@ const vi = {
     transfers: 'Chuyển file',
     audit: 'Nhật ký lệnh',
     cron: 'Cron',
-    nginx: 'Nginx',
+    nginx: 'Web server',
     keys: 'Khóa SSH',
     packages: 'Gói',
     git: 'Git',
@@ -1508,6 +1508,7 @@ const vi = {
           'Site mới: reverse proxy, tĩnh hoặc PHP-FPM, xem trước cấu hình',
           'Bật HTTPS: kiểm tra DNS rồi gõ sẵn certbot --nginx vào Terminal',
           'Sửa nhanh: thêm tên miền, đổi upstream, gzip, client_max_body_size',
+          'Apache và Caddy: site, tên miền, proxy và chứng chỉ, chỉ xem; file mở trong Editor',
         ],
         keys: [],
         runs: [
@@ -1517,6 +1518,7 @@ const vi = {
           'systemctl reload nginx (có xác nhận)',
           'Site mới: printf | tee, ln -s, nginx -t, reload; kiểm tra lỗi thì tắt lại (có xác nhận)',
           'openssl x509 để đọc hạn chứng chỉ',
+          'Apache và Caddy: đọc /etc/apache2, /etc/httpd và /etc/caddy qua SFTP, không chạy lệnh nào',
           'Server từ chối vì thiếu quyền (bật/tắt, xóa, tạo, sửa site, test, reload): chạy lại đúng lệnh đó qua sudo, hỏi mật khẩu sudo một lần mỗi phiên nếu cần. certbot vẫn qua Terminal',
         ],
       },
@@ -4372,6 +4374,15 @@ const vi = {
     stale: 'Crontab đã thay đổi từ lúc bạn mở. Danh sách đã được tải lại, hãy thử lại.',
   },
   nginx: {
+    kinds: {
+      section: 'Web server',
+      nginx: 'Nginx',
+      apache: 'Apache',
+      caddy: 'Caddy',
+      readOnly:
+        'Hiện chỉ xem: Davish liệt kê site và mở file trong Editor. Bật/tắt, kiểm tra và tải lại mới có cho nginx.',
+      loading: (n: string) => `Đang đọc cấu hình ${n}…`,
+    },
     sections: 'Bộ lọc site',
     filters: { all: 'Tất cả', enabled: 'Đang bật', disabled: 'Đã tắt' },
     search: 'Tìm site',

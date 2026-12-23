@@ -93,6 +93,21 @@ export interface NginxReload {
 export const nginxList = (serverID: string): Promise<NginxSite[]> =>
   App.NginxList(serverID) as Promise<NginxSite[]>
 
+/** A web server the app can show (#278); only nginx is managed, the rest are read. */
+export type WebKind = 'nginx' | 'apache' | 'caddy'
+
+/** The web servers whose config is on the server, nginx first. */
+export const webKinds = (serverID: string): Promise<WebKind[]> =>
+  App.WebKinds(serverID) as Promise<WebKind[]>
+
+/** Apache's sites, read only. */
+export const apacheList = (serverID: string): Promise<NginxSite[]> =>
+  App.ApacheList(serverID) as Promise<NginxSite[]>
+
+/** The site blocks of the Caddyfile and the files it imports, read only. */
+export const caddyList = (serverID: string): Promise<NginxSite[]> =>
+  App.CaddyList(serverID) as Promise<NginxSite[]>
+
 export const nginxPlanToggle = (
   serverID: string,
   name: string,

@@ -1,7 +1,7 @@
-import { expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
 import type { NginxSite } from '../../lib/api/nginx'
-import { certState, daysLeft, mainName, stateLabel, visible, worstCert } from './sites'
+import { certState, daysLeft, mainName, pickKind, stateLabel, visible, worstCert } from './sites'
 
 const site = (name: string, enabled: boolean, names: string[], notAfter?: number): NginxSite => ({
   name,
@@ -52,4 +52,18 @@ it('says a site is always on only for conf.d files', () => {
   expect(stateLabel({ ...on, kind: 'conf', path: '/data/nginx/proxy_host/1.conf' })).toBe('on')
   expect(stateLabel(on)).toBe('on')
   expect(stateLabel(site('y', false, []))).toBe('off')
+})
+
+describe('pickKind', () => {
+  it('keeps the last pick while it is there', () => {
+    expect(pickKind(['nginx', 'caddy'], 'caddy')).toBe('caddy')
+    expect(pickKind(['nginx'], 'caddy')).toBe('nginx')
+  })
+  it('prefers nginx, then the first found', () => {
+    expect(pickKind(['nginx', 'apache'], undefined)).toBe('nginx')
+    expect(pickKind(['apache', 'caddy'], undefined)).toBe('apache')
+  })
+  it('falls back to nginx when nothing is found, to look for a container', () => {
+    expect(pickKind([], 'apache')).toBe('nginx')
+  })
 })

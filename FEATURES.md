@@ -173,6 +173,8 @@ When the server has no nginx of its own but a running Docker or Podman container
 
 **Quick change…** adds domains, points the proxy elsewhere (with what listens on the server as suggestions), turns gzip on or off and sets the upload size limit. The current file is backed up first and put back if `nginx -t` fails.
 
+**Apache and Caddy** (#278): the app is called Web server now. When the server has Apache (`/etc/apache2` on Debian and Ubuntu, `/etc/httpd` on RHEL and Fedora) or Caddy (`/etc/caddy/Caddyfile` and the files its top-level `import` lines name), pick it at the top of the sidebar to see its sites: domains, listen addresses, document root, proxies and TLS certificates with their expiry, and open each file in the Editor at the right line. These are only read, over SFTP, with no command run; enabling, testing and reloading are for nginx only for now.
+
 <table><tr>
   <td><img src="assets/screenshots/nginx.jpg" alt="Nginx site with TLS certificate"></td>
   <td><img src="assets/screenshots/remove.jpg" alt="Deleting an nginx site with its certificate"></td>

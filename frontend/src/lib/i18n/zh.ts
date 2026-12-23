@@ -172,7 +172,7 @@ const zh = {
     transfers: '传输',
     audit: '命令日志',
     cron: 'Cron',
-    nginx: 'Nginx',
+    nginx: 'Web 服务器',
     keys: 'SSH 密钥',
     packages: '软件包',
     git: 'Git',
@@ -1471,6 +1471,7 @@ const zh = {
           '新建站点：反向代理、静态或 PHP-FPM，可预览配置',
           '开启 HTTPS：先检查 DNS，再把 certbot --nginx 输入到终端',
           '快速修改：添加域名、更改 upstream、gzip、client_max_body_size',
+          'Apache 和 Caddy：站点、域名、代理和证书，只读；文件在编辑器中打开',
         ],
         keys: [],
         runs: [
@@ -1480,6 +1481,7 @@ const zh = {
           'systemctl reload nginx（需确认）',
           '新建站点：printf | tee、ln -s、nginx -t、reload；测试失败则重新停用（需确认）',
           '用 openssl x509 读取证书到期时间',
+          'Apache 和 Caddy：通过 SFTP 读取 /etc/apache2、/etc/httpd 和 /etc/caddy，不运行任何命令',
           '服务器因权限不足拒绝时（启用、停用、删除、新建或编辑站点、测试、重载）：通过 sudo 再次运行同一命令，必要时每个会话询问一次 sudo 密码。certbot 仍在终端中运行',
         ],
       },
@@ -4232,6 +4234,15 @@ const zh = {
     stale: '自你打开后 crontab 已被修改。列表已重新加载，请再试一次。',
   },
   nginx: {
+    kinds: {
+      section: 'Web 服务器',
+      nginx: 'Nginx',
+      apache: 'Apache',
+      caddy: 'Caddy',
+      readOnly:
+        '目前只读：Davish 列出站点并在编辑器中打开其文件。启用、测试和重新加载仅适用于 nginx。',
+      loading: (n: string) => `正在读取 ${n} 配置…`,
+    },
     sections: '站点筛选',
     filters: { all: '全部', enabled: '已启用', disabled: '已停用' },
     search: '搜索站点',

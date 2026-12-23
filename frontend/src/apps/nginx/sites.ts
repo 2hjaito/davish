@@ -1,5 +1,5 @@
 // Pure helpers of the Nginx app.
-import type { NginxCert, NginxSite } from '../../lib/api/nginx'
+import type { NginxCert, NginxSite, WebKind } from '../../lib/api/nginx'
 
 export type Filter = 'all' | 'enabled' | 'disabled'
 
@@ -61,4 +61,15 @@ export function worstCert(s: NginxSite, now = Date.now()): CertState | null {
   const order: CertState[] = ['expired', 'soon', 'unknown', 'ok']
   const states = s.certs.map((c) => certState(c, now))
   return order.find((o) => states.includes(o)) ?? null
+}
+
+/**
+ * The web server to show: the one picked last on this server if it is still
+ * there, else nginx, else the first found. nginx also when none is found, so
+ * the app can look for an nginx container or offer to install it.
+ */
+export function pickKind(found: WebKind[], last: WebKind | undefined): WebKind {
+  if (last && found.includes(last)) return last
+  if (found.includes('nginx')) return 'nginx'
+  return found[0] ?? 'nginx'
 }
