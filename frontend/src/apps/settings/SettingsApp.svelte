@@ -47,6 +47,15 @@
   import { servers } from '../../lib/stores/servers.svelte'
   import { NAMED_PRESETS, type NamedPreset } from '../../lib/perf'
   import { isLinux, isMac } from '../../lib/shell/platform'
+  import {
+    type McpSnippet,
+    type McpStatus,
+    mcpSetEnabled,
+    mcpSetServers,
+    mcpSnippets,
+    mcpStatus,
+  } from '../../lib/api/mcp'
+  import { copyText } from '../../lib/api/clipboard'
   import { type DataFolder, dataFolder, dataFolderReveal } from '../../lib/api/datafolder'
   import { perfCheck } from '../../lib/shell/perfCheck.svelte'
   import { syncDot } from '../../lib/stores/syncDot.svelte'
@@ -298,6 +307,45 @@
       .then((f) => (folder = f))
       .catch(() => (folder = null))
   })
+
+  // Settings → MCP (ADR 0048): the switch, the servers an agent may read and
+  // the text to add Davish to an agent. Go keeps the choice in mcp.json.
+  let mcp = $state<McpStatus | null>(null)
+  let mcpMsg = $state('')
+  let copied = $state('')
+  $effect(() => {
+    if (pane !== 'mcp' || !hasRuntime) return
+    void mcpStatus()
+      .then((s) => (mcp = s))
+      .catch((err) => (mcpMsg = toUserError(err).message))
+  })
+
+  async function mcpChange(work: () => Promise<McpStatus>) {
+    mcpMsg = ''
+    try {
+      mcp = await work()
+    } catch (err) {
+      mcpMsg = toUserError(err).message
+    }
+  }
+
+  function mcpServer(id: string, on: boolean) {
+    const now = mcp?.servers ?? []
+    void mcpChange(() => mcpSetServers(on ? [...now, id] : now.filter((x) => x !== id)))
+  }
+
+  async function copySnippet(sn: McpSnippet) {
+    if (!(await copyText(sn.text))) return
+    copied = sn.id
+    setTimeout(() => (copied = ''), 1500)
+  }
+
+  const snippetName = (id: McpSnippet['id']) =>
+    id === 'claude'
+      ? 'Claude Code'
+      : id === 'codex'
+        ? 'Codex (~/.codex/config.toml)'
+        : t.settings.mcpJson
 
   let editingName = $state(false)
   // The picture's menu (Choose…, Remove), under the picture like macOS.
@@ -1489,6 +1537,52 @@
           )}
         </div>
         <SavedLogins />
+      {:else if pane === 'mcp'}
+        <p class="intro">{t.settings.mcpIntro}</p>
+        <div class="card">
+          {@render toggle(
+            t.settings.mcpEnable,
+            t.settings.mcpEnableHint,
+            mcp?.enabled ?? false,
+            (on) => mcpChange(() => mcpSetEnabled(on)),
+          )}
+          {#if mcp?.busy}<div class="row"><small class="msg">{t.settings.mcpBusy}</small></div>{/if}
+          {#if mcpMsg}<div class="row"><small class="msg">{mcpMsg}</small></div>{/if}
+        </div>
+
+        {#if mcp?.enabled}
+          <h3>{t.settings.mcpServers}</h3>
+          <div class="card">
+            {#each servers.list as srv (srv.id)}
+              {@render toggle(
+                srv.name,
+                `${srv.user}@${srv.host}`,
+                mcp.servers.includes(srv.id),
+                (on) => mcpServer(srv.id, on),
+              )}
+            {:else}
+              <div class="row"><small class="msg">{t.settings.mcpNoServers}</small></div>
+            {/each}
+          </div>
+          <p class="intro">{t.settings.mcpServersHint}</p>
+
+          <h3>{t.settings.mcpSetup}</h3>
+          <p class="intro">{t.settings.mcpSetupHint}</p>
+          <div class="card">
+            {#each mcpSnippets(mcp.command) as sn (sn.id)}
+              <div class="row stack">
+                <span class="snippet-head">
+                  <span class="label">{snippetName(sn.id)}</span>
+                  <button class="btn" onclick={() => void copySnippet(sn)}
+                    >{copied === sn.id ? t.settings.mcpCopied : t.settings.mcpCopy}</button
+                  >
+                </span>
+                <pre class="snippet" dir="ltr">{sn.text}</pre>
+              </div>
+            {/each}
+          </div>
+          <p class="intro">{t.settings.mcpWarn}</p>
+        {/if}
       {/if}
     </div>
   </div>
@@ -1851,6 +1945,25 @@
     margin: 0 12px;
     color: var(--fg-muted);
     font-size: var(--text-sm);
+  }
+
+  .snippet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .snippet {
+    margin: 0;
+    padding: 8px 10px;
+    border-radius: var(--control-radius);
+    background: var(--fill-soft);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    user-select: text;
   }
 
   .folder-path {

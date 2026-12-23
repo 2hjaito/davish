@@ -3084,6 +3084,26 @@ const es = {
     profileHint:
       'Tu nombre e imagen se quedan en este equipo y se ven en Ajustes y en la pantalla de bloqueo. No se envía nada.',
     about: 'Acerca de Davish',
+    mcp: 'Agentes de IA (MCP)',
+    mcpIntro:
+      'Deja que el agente de IA que ya usas (Claude Code, Codex, Cursor…) consulte tus servidores a través de Davish, solo lectura. Davish no se comunica con ningún proveedor de IA.',
+    mcpEnable: 'Permitir agentes de IA en este equipo',
+    mcpEnableHint:
+      'Desactivado por defecto. Mientras esté activo, un agente que ejecute Davish (ver abajo) puede leer los servidores que marques, mientras estén conectados y Davish esté desbloqueado.',
+    mcpBusy:
+      'Otro Davish de este equipo ya responde a los agentes. Ciérralo y luego desactiva y vuelve a activar esta opción.',
+    mcpServers: 'Servidores que un agente puede leer',
+    mcpServersHint:
+      'Solo estos, y solo mientras estén conectados. Cada comando que provoca un agente aparece en el Registro de comandos como Agente de IA (MCP).',
+    mcpNoServers: 'Primero añade un servidor.',
+    mcpSetup: 'Añadir Davish a tu agente',
+    mcpSetupHint:
+      'Pega uno de estos en tu agente. Claude Code acepta la línea en una terminal; Codex lee ~/.codex/config.toml; Cursor y la mayoría de los demás leen JSON.',
+    mcpJson: 'Cursor y otros (JSON)',
+    mcpCopy: 'Copiar',
+    mcpCopied: 'Copiado',
+    mcpWarn:
+      'Lo que devuelve una herramienta (registros, líneas de comando de procesos, sitios de nginx, crontabs) va al proveedor de IA que usa tu agente. Los registros y las líneas de comando pueden contener contraseñas o tokens. Ninguna herramienta cambia un servidor, ejecuta un comando que escribas, lee un archivo ni lee variables de entorno.',
     license: 'Código abierto con licencia GPL-3.0.',
     dataFolder: 'Carpeta de datos',
     dataFolderLocal: 'Los servidores y los ajustes se guardan aquí.',
@@ -4358,6 +4378,7 @@ const es = {
     footer: (n: number) =>
       `${n === 1 ? 'Último comando' : `Últimos ${n} comandos`} · 1000 como mucho, se borran al salir de la app`,
     apps: {
+      mcp: 'Agente de IA (MCP)',
       services: 'Servicios',
       docker: 'Docker',
       logs: 'Registros',

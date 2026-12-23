@@ -74,6 +74,7 @@ Không cài gì lên server.
 - [Khóa SSH](FEATURES.vi.md#khóa-ssh): authorized_keys, deploy key, key trên máy
 - [~/.ssh/config, Ansible và ProxyJump](FEATURES.vi.md#sshconfig-ansible-và-proxyjump): nhập host từ ssh config, inventory INI, PuTTY, Tabby, Voltius hoặc FinalShell, kết nối qua bastion
 - [Xuất và nhập cấu hình](FEATURES.vi.md#xuất-và-nhập-cấu-hình): server, nhóm và thẻ trong một file `.davish` mã hóa, xem trước trước khi đổi gì
+- [AI agent (MCP)](FEATURES.vi.md#ai-agent-mcp): cho Claude Code, Codex hay Cursor đọc các server bạn cho phép, chỉ đọc, mọi lệnh đều có trong Nhật ký lệnh
 
 **Desktop**
 

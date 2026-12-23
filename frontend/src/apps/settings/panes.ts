@@ -17,6 +17,7 @@ export const PANES = [
   'files',
   'alerts',
   'security',
+  'mcp',
   'about',
 ] as const
 
@@ -102,6 +103,8 @@ function words(p: Pane): string[] {
       return [s.alertMem, s.alertDisk, s.alertHold]
     case 'security':
       return [s.sudoPrompt, s.sudoForget, s.gitAvatars]
+    case 'mcp':
+      return [s.mcpEnable, s.mcpServers, s.mcpSetup, 'MCP', 'AI', 'Claude Code', 'Codex', 'Cursor']
     case 'about':
       return ['Davish', s.updates, s.autoUpdate, s.checkNow]
   }

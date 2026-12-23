@@ -74,6 +74,7 @@ Nothing to install on the server.
 - [SSH keys](FEATURES.md#ssh-keys): authorized_keys, deploy keys, your own keys
 - [~/.ssh/config, Ansible and ProxyJump](FEATURES.md#sshconfig-ansible-and-proxyjump): import hosts from ssh config, an INI inventory, PuTTY, Tabby, Voltius or FinalShell, connect through a bastion
 - [Export and import your setup](FEATURES.md#export-and-import-your-setup): servers, groups and tags in one encrypted `.davish` file, with a preview before anything changes
+- [AI agents (MCP)](FEATURES.md#ai-agents-mcp): let Claude Code, Codex or Cursor read the servers you allow, read-only, with every command in the command log
 
 **The desktop**
 

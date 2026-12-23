@@ -4001,6 +4001,31 @@ export namespace logs {
 
 }
 
+export namespace mcp {
+	
+	export class Status {
+	    enabled: boolean;
+	    servers: string[];
+	    running: boolean;
+	    busy: boolean;
+	    command: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Status(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.enabled = source["enabled"];
+	        this.servers = source["servers"];
+	        this.running = source["running"];
+	        this.busy = source["busy"];
+	        this.command = source["command"];
+	    }
+	}
+
+}
+
 export namespace nginx {
 	
 	export class Cert {

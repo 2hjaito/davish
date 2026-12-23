@@ -3017,6 +3017,26 @@ const ko = {
     profileHint:
       '이름과 사진은 이 컴퓨터에만 보관하며 설정과 잠금 화면에 표시합니다. 어디에도 보내지 않습니다.',
     about: 'Davish 정보',
+    mcp: 'AI 에이전트 (MCP)',
+    mcpIntro:
+      '이미 쓰고 있는 AI 에이전트(Claude Code, Codex, Cursor…)가 Davish를 통해 서버를 읽기 전용으로 살펴보게 합니다. Davish는 직접 어떤 AI 제공자와도 통신하지 않습니다.',
+    mcpEnable: '이 컴퓨터의 AI 에이전트 허용',
+    mcpEnableHint:
+      '기본값은 꺼짐입니다. 켜 두면 Davish를 실행하는 에이전트(아래 참고)가 체크한 서버를 읽을 수 있습니다. 서버가 연결되어 있고 Davish가 잠겨 있지 않을 때만입니다.',
+    mcpBusy:
+      '이 컴퓨터의 다른 Davish가 이미 에이전트에 응답하고 있습니다. 그것을 종료한 뒤 이 항목을 껐다가 다시 켜세요.',
+    mcpServers: '에이전트가 읽을 수 있는 서버',
+    mcpServersHint:
+      '이 서버들만, 연결되어 있을 때만 읽을 수 있습니다. 에이전트가 일으킨 모든 명령은 명령 기록에 AI 에이전트 (MCP)로 표시됩니다.',
+    mcpNoServers: '먼저 서버를 추가하세요.',
+    mcpSetup: '에이전트에 Davish 추가',
+    mcpSetupHint:
+      '아래 중 하나를 에이전트에 붙여 넣으세요. Claude Code는 터미널에서 이 줄을 실행하고, Codex는 ~/.codex/config.toml을 읽고, Cursor와 대부분의 다른 에이전트는 JSON을 읽습니다.',
+    mcpJson: 'Cursor 및 기타 (JSON)',
+    mcpCopy: '복사',
+    mcpCopied: '복사됨',
+    mcpWarn:
+      '도구가 돌려주는 내용(로그, 프로세스 명령줄, nginx 사이트, crontab)은 에이전트가 쓰는 AI 제공자에게 전송됩니다. 로그와 명령줄에는 비밀번호나 토큰이 들어 있을 수 있습니다. 서버를 바꾸거나, 입력한 명령을 실행하거나, 파일이나 환경 변수를 읽는 도구는 없습니다.',
     license: 'GPL-3.0 라이선스의 오픈 소스입니다.',
     dataFolder: '데이터 폴더',
     dataFolderLocal: '서버와 설정이 여기에 저장됩니다.',
@@ -4250,6 +4270,7 @@ const ko = {
     save: '명령으로 저장',
     footer: (n: number) => `최근 명령 ${n}개 · 최대 1000개, 앱을 종료하면 지워집니다`,
     apps: {
+      mcp: 'AI 에이전트 (MCP)',
       services: '서비스',
       docker: 'Docker',
       logs: '로그',

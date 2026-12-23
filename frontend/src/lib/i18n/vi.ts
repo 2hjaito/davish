@@ -3005,6 +3005,26 @@ const vi = {
     profileHint:
       'Tên và ảnh chỉ lưu trên máy này, hiện ở Cài đặt và màn hình khóa. Không gửi đi đâu.',
     about: 'Về Davish',
+    mcp: 'AI agent (MCP)',
+    mcpIntro:
+      'Cho AI agent bạn đang dùng (Claude Code, Codex, Cursor…) xem server qua Davish, chỉ đọc. Davish không tự gọi nhà cung cấp AI nào.',
+    mcpEnable: 'Cho phép AI agent trên máy này',
+    mcpEnableHint:
+      'Tắt mặc định. Khi bật, agent chạy Davish (xem bên dưới) đọc được các server bạn đánh dấu, lúc server đang kết nối và Davish không khóa.',
+    mcpBusy:
+      'Một Davish khác trên máy này đang trả lời agent. Thoát nó rồi tắt và bật lại mục này.',
+    mcpServers: 'Server agent được đọc',
+    mcpServersHint:
+      'Chỉ các server này, và chỉ khi đang kết nối. Mọi lệnh agent gây ra đều hiện trong Nhật ký lệnh với tên AI agent (MCP).',
+    mcpNoServers: 'Hãy thêm server trước.',
+    mcpSetup: 'Thêm Davish vào agent',
+    mcpSetupHint:
+      'Dán một trong các đoạn này vào agent. Claude Code nhận dòng lệnh trong terminal; Codex đọc ~/.codex/config.toml; Cursor và phần lớn agent khác đọc JSON.',
+    mcpJson: 'Cursor và agent khác (JSON)',
+    mcpCopy: 'Sao chép',
+    mcpCopied: 'Đã chép',
+    mcpWarn:
+      'Những gì tool trả về (log, dòng lệnh của tiến trình, site nginx, crontab) sẽ được gửi tới nhà cung cấp AI mà agent của bạn dùng. Log và dòng lệnh có thể chứa mật khẩu hay token. Không tool nào thay đổi server, chạy lệnh bạn gõ, đọc file hay đọc biến môi trường.',
     license: 'Mã nguồn mở, giấy phép GPL-3.0.',
     dataFolder: 'Thư mục dữ liệu',
     dataFolderLocal: 'Server và cài đặt được lưu ở đây.',
@@ -4239,6 +4259,7 @@ const vi = {
     save: 'Lưu thành lệnh hay dùng',
     footer: (n: number) => `${n} lệnh gần nhất · tối đa 1000, mất khi thoát app`,
     apps: {
+      mcp: 'AI agent (MCP)',
       services: 'Dịch vụ',
       docker: 'Docker',
       logs: 'Logs',

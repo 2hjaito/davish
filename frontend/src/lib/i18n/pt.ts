@@ -3086,6 +3086,26 @@ const pt = {
     profileHint:
       'Seu nome e sua foto ficam neste computador e aparecem em Configurações e na tela de bloqueio. Nada é enviado para lugar nenhum.',
     about: 'Sobre o Davish',
+    mcp: 'Agentes de IA (MCP)',
+    mcpIntro:
+      'Deixe o agente de IA que você já usa (Claude Code, Codex, Cursor…) ver seus servidores pelo Davish, somente leitura. O Davish não fala com nenhum provedor de IA.',
+    mcpEnable: 'Permitir agentes de IA neste computador',
+    mcpEnableHint:
+      'Desligado por padrão. Ligado, um agente que executa o Davish (veja abaixo) pode ler os servidores marcados, enquanto estiverem conectados e o Davish estiver desbloqueado.',
+    mcpBusy:
+      'Outro Davish neste computador já responde aos agentes. Feche-o, depois desligue e ligue esta opção de novo.',
+    mcpServers: 'Servidores que um agente pode ler',
+    mcpServersHint:
+      'Só estes, e só enquanto conectados. Cada comando que um agente causa aparece no Log de comandos como Agente de IA (MCP).',
+    mcpNoServers: 'Adicione um servidor primeiro.',
+    mcpSetup: 'Adicionar o Davish ao seu agente',
+    mcpSetupHint:
+      'Cole um destes no seu agente. O Claude Code recebe a linha num terminal; o Codex lê ~/.codex/config.toml; o Cursor e a maioria dos outros leem JSON.',
+    mcpJson: 'Cursor e outros (JSON)',
+    mcpCopy: 'Copiar',
+    mcpCopied: 'Copiado',
+    mcpWarn:
+      'O que uma ferramenta retorna (logs, linhas de comando de processos, sites nginx, crontabs) vai para o provedor de IA que o seu agente usa. Logs e linhas de comando podem conter senhas ou tokens. Nenhuma ferramenta altera um servidor, executa um comando digitado, lê um arquivo ou lê variáveis de ambiente.',
     license: 'Código aberto sob a licença GPL-3.0.',
     dataFolder: 'Pasta de dados',
     dataFolderLocal: 'Os servidores e as configurações ficam guardados aqui.',
@@ -4356,6 +4376,7 @@ const pt = {
     footer: (n: number) =>
       `Últimos ${n} ${n === 1 ? 'comando' : 'comandos'} · no máximo 1000, apagados quando o app é encerrado`,
     apps: {
+      mcp: 'Agente de IA (MCP)',
       services: 'Serviços',
       docker: 'Docker',
       logs: 'Logs',

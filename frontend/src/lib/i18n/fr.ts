@@ -3113,6 +3113,26 @@ const fr = {
     profileHint:
       'Votre nom et votre photo restent sur cet ordinateur et s’affichent dans les Réglages et sur l’écran de verrouillage. Rien n’est envoyé nulle part.',
     about: 'À propos de Davish',
+    mcp: 'Agents IA (MCP)',
+    mcpIntro:
+      'Laissez l’agent IA que vous utilisez déjà (Claude Code, Codex, Cursor…) consulter vos serveurs via Davish, en lecture seule. Davish ne contacte lui-même aucun fournisseur d’IA.',
+    mcpEnable: 'Autoriser les agents IA sur cet ordinateur',
+    mcpEnableHint:
+      'Désactivé par défaut. Une fois activé, un agent qui lance Davish (voir ci-dessous) peut lire les serveurs cochés, tant qu’ils sont connectés et que Davish est déverrouillé.',
+    mcpBusy:
+      'Un autre Davish sur cet ordinateur répond déjà aux agents. Quittez-le, puis désactivez et réactivez cette option.',
+    mcpServers: 'Serveurs qu’un agent peut lire',
+    mcpServersHint:
+      'Seulement ceux-ci, et seulement s’ils sont connectés. Chaque commande déclenchée par un agent apparaît dans le Journal des commandes sous Agent IA (MCP).',
+    mcpNoServers: 'Ajoutez d’abord un serveur.',
+    mcpSetup: 'Ajouter Davish à votre agent',
+    mcpSetupHint:
+      'Collez l’un de ces textes dans votre agent. Claude Code prend la ligne dans un terminal ; Codex lit ~/.codex/config.toml ; Cursor et la plupart des autres lisent du JSON.',
+    mcpJson: 'Cursor et autres (JSON)',
+    mcpCopy: 'Copier',
+    mcpCopied: 'Copié',
+    mcpWarn:
+      'Ce que renvoie un outil (journaux, lignes de commande des processus, sites nginx, crontabs) part chez le fournisseur d’IA de votre agent. Journaux et lignes de commande peuvent contenir des mots de passe ou des jetons. Aucun outil ne modifie un serveur, n’exécute une commande saisie, ne lit un fichier ni ne lit les variables d’environnement.',
     license: 'Open source sous licence GPL-3.0.',
     dataFolder: 'Dossier de données',
     dataFolderLocal: 'Les serveurs et les réglages sont enregistrés ici.',
@@ -4401,6 +4421,7 @@ const fr = {
     footer: (n: number) =>
       `${n} ${n < 2 ? 'dernière commande' : 'dernières commandes'} · 1000 au maximum, effacées à la fermeture de l’app`,
     apps: {
+      mcp: 'Agent IA (MCP)',
       services: 'Services',
       docker: 'Docker',
       logs: 'Journaux',

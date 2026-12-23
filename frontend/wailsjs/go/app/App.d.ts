@@ -21,6 +21,7 @@ import {keybindings} from '../models';
 import {sshkeys} from '../models';
 import {lock} from '../models';
 import {logs} from '../models';
+import {mcp} from '../models';
 import {sysmon} from '../models';
 import {nginx} from '../models';
 import {ollama} from '../models';
@@ -398,6 +399,12 @@ export function LogsStart(arg1:string,arg2:logs.Source):Promise<logs.Started>;
 export function LogsStartAsRoot(arg1:string,arg2:logs.Source):Promise<logs.Started>;
 
 export function LogsStop(arg1:string):Promise<void>;
+
+export function MCPSetEnabled(arg1:boolean):Promise<mcp.Status>;
+
+export function MCPSetServers(arg1:Array<string>):Promise<mcp.Status>;
+
+export function MCPStatus():Promise<mcp.Status>;
 
 export function MediaRelease(arg1:string):Promise<void>;
 

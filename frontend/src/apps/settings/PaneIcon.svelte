@@ -33,6 +33,7 @@
     files: ['#6ad3ff', '#1a8ae0'],
     alerts: ['#ff7a70', '#d9231a'],
     security: ['#b88cff', '#6a2ee0'],
+    mcp: ['#5ee3b0', '#0f8f63'],
   }
 
   const uid = $props.id()
@@ -121,6 +122,13 @@
         <rect x="15" y="28" width="34" height="24" rx="6" fill="#fff" />
         <circle cx="32" cy="38" r="3.5" fill="#6a2ee0" />
         <rect x="30.5" y="39" width="3" height="7" rx="1.5" fill="#6a2ee0" />
+      {:else if pane === 'mcp'}
+        <!-- A speech bubble with a spark: an agent asking. -->
+        <path
+          d="M18 14h28a7 7 0 0 1 7 7v16a7 7 0 0 1-7 7H31l-9 7v-7h-4a7 7 0 0 1-7-7V21a7 7 0 0 1 7-7Z"
+          fill="#fff"
+        />
+        <path d="M32 19l2.6 7.4L42 29l-7.4 2.6L32 39l-2.6-7.4L22 29l7.4-2.6Z" fill="#0f8f63" />
       {/if}
     </svg>
   {/if}

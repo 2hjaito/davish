@@ -3119,6 +3119,26 @@ const de = {
     profileHint:
       'Dein Name und dein Bild bleiben auf diesem Computer und erscheinen in den Einstellungen und auf dem Sperrbildschirm. Nichts wird irgendwohin gesendet.',
     about: 'Über Davish',
+    mcp: 'KI-Agenten (MCP)',
+    mcpIntro:
+      'Lass den KI-Agenten, den du schon nutzt (Claude Code, Codex, Cursor…), deine Server über Davish ansehen, nur lesend. Davish selbst spricht mit keinem KI-Anbieter.',
+    mcpEnable: 'KI-Agenten auf diesem Computer erlauben',
+    mcpEnableHint:
+      'Standardmäßig aus. Solange es an ist, kann ein Agent, der Davish ausführt (siehe unten), die angehakten Server lesen, solange sie verbunden sind und Davish entsperrt ist.',
+    mcpBusy:
+      'Ein anderes Davish auf diesem Computer antwortet Agenten bereits. Beende es, dann schalte dies aus und wieder ein.',
+    mcpServers: 'Server, die ein Agent lesen darf',
+    mcpServersHint:
+      'Nur diese und nur, solange sie verbunden sind. Jeder Befehl, den ein Agent auslöst, steht im Befehlsprotokoll als KI-Agent (MCP).',
+    mcpNoServers: 'Füge zuerst einen Server hinzu.',
+    mcpSetup: 'Davish zu deinem Agenten hinzufügen',
+    mcpSetupHint:
+      'Füge einen dieser Texte in deinen Agenten ein. Claude Code nimmt die Zeile im Terminal; Codex liest ~/.codex/config.toml; Cursor und die meisten anderen lesen JSON.',
+    mcpJson: 'Cursor und andere (JSON)',
+    mcpCopy: 'Kopieren',
+    mcpCopied: 'Kopiert',
+    mcpWarn:
+      'Was ein Werkzeug zurückgibt (Logs, Befehlszeilen von Prozessen, nginx-Sites, Crontabs), geht an den KI-Anbieter deines Agenten. Logs und Befehlszeilen können Passwörter oder Tokens enthalten. Kein Werkzeug ändert einen Server, führt einen eingegebenen Befehl aus, liest eine Datei oder liest Umgebungsvariablen.',
     license: 'Open Source unter der GPL-3.0-Lizenz.',
     dataFolder: 'Datenordner',
     dataFolderLocal: 'Server und Einstellungen werden hier gespeichert.',
@@ -4402,6 +4422,7 @@ const de = {
     footer: (n: number) =>
       `${n} ${n === 1 ? 'Befehl' : 'Befehle'} · höchstens die letzten 1000, beim Beenden der App geleert`,
     apps: {
+      mcp: 'KI-Agent (MCP)',
       services: 'Dienste',
       docker: 'Docker',
       logs: 'Logs',
