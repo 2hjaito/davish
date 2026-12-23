@@ -3133,6 +3133,9 @@ const vi = {
     dockPositions: { bottom: 'Dưới', left: 'Trái', right: 'Phải', top: 'Trên' },
     dockTransparent: 'Nền Dock trong suốt',
     dockTransparentHint: 'Bỏ lớp kính của Dock, chỉ còn các icon trên hình nền.',
+    serverRail: 'Cột máy chủ bên trái',
+    serverRailHint:
+      'Một cột hẹp các máy chủ bên cạnh màn hình nền: mỗi máy một chấm, rê chuột vào sẽ rộng ra để hiện tên. Khi tắt, máy chủ vẫn ở trong menu và ô trên Dock.',
     dockAutohide: 'Tự động ẩn',
     dockAutohideHint:
       'Ẩn Dock, đưa chuột xuống cạnh dưới màn hình để hiện lại. Cửa sổ phóng to dùng cả phần đó.',

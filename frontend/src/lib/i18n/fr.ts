@@ -3249,6 +3249,9 @@ const fr = {
     dockTransparent: 'Dock transparent',
     dockTransparentHint:
       'Retire le verre du Dock\u00a0: seules les icônes restent sur le fond d’écran.',
+    serverRail: 'Colonne de serveurs à gauche',
+    serverRailHint:
+      "Une colonne étroite de serveurs le long du bureau : un point chacun, qui s'élargit au survol pour montrer les noms. Éteinte, les serveurs restent dans le menu et la tuile du Dock.",
     dockAutohide: 'Masquer automatiquement',
     dockAutohideHint:
       'Masque le Dock\u00a0; placez le pointeur au bord inférieur de l’écran pour l’afficher. Les fenêtres agrandies utilisent cet espace.',

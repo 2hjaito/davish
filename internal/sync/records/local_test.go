@@ -148,6 +148,7 @@ var settingsFields = map[string]bool{
 	"theme": true, "wallpaperDim": true, "wallpaperAccent": true, "outlineFill": true, "monoFont": true, "systemMonoFont": true,
 	"windowDrag": true, "filesShowHidden": true,
 	"dockTransparent": true, "dockSize": true, "dockPosition": true, "dockAutohide": true,
+	"serverRail":     true,
 	"terminalScheme": true, "terminalFont": true, "terminalFontSize": true, "terminalScrollback": true,
 	"terminalCursor": true, "terminalBlink": true, "terminalAbbrev": true, "terminalSolid": true,
 	"editorWrap": true, "editorWhitespace": true, "editorLineNumbers": true, "editorIndent": true,

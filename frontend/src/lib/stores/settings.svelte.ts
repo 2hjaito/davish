@@ -213,6 +213,8 @@ interface SettingsData extends StoredPerf {
   dockAutohide: boolean
   dockPosition: DockPosition
   dockTransparent: boolean
+  /** The server column on the left: off until someone asks for it. */
+  serverRail: boolean
   /** Null until the first launch of a build that has the setting. */
   startup: StartupView | null
   menubarStats: StatId[]
@@ -272,6 +274,7 @@ const defaults: SettingsData = {
   dockAutohide: false,
   dockPosition: 'bottom',
   dockTransparent: false,
+  serverRail: false,
   startup: null,
   menubarStats: [...DEFAULT_STATS],
   menubarMascots: { ...DEFAULT_MASCOTS },
@@ -539,6 +542,10 @@ class Settings {
   /** The Dock without its glass: only the icons float over the wallpaper. */
   get dockTransparent() {
     return this.#data.dockTransparent === true
+  }
+  /** The server rail on the left, off unless asked for. */
+  get serverRail() {
+    return this.#data.serverRail === true
   }
   /** The readings the menu bar shows; unknown ids from other versions drop out. */
   get menubarStats(): StatId[] {
