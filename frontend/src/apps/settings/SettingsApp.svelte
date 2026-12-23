@@ -46,7 +46,8 @@
   import { sudoForget } from '../../lib/api/sudo'
   import { servers } from '../../lib/stores/servers.svelte'
   import { NAMED_PRESETS, type NamedPreset } from '../../lib/perf'
-  import { isLinux } from '../../lib/shell/platform'
+  import { isLinux, isMac } from '../../lib/shell/platform'
+  import { type DataFolder, dataFolder, dataFolderReveal } from '../../lib/api/datafolder'
   import { perfCheck } from '../../lib/shell/perfCheck.svelte'
   import { syncDot } from '../../lib/stores/syncDot.svelte'
   import { ui } from '../../lib/stores/ui.svelte'
@@ -287,6 +288,16 @@
     await s.syncStop().catch(() => {})
     syncDot.state = ''
   }
+
+  // Where servers and settings live, in About: the config folder or a
+  // portable davish-data folder next to the app (#562).
+  let folder = $state<DataFolder | null>(null)
+  $effect(() => {
+    if (pane !== 'about' || !hasRuntime) return
+    void dataFolder()
+      .then((f) => (folder = f))
+      .catch(() => (folder = null))
+  })
 
   let editingName = $state(false)
   // The picture's menu (Choose…, Remove), under the picture like macOS.
@@ -817,6 +828,28 @@
             >
           </div>
         </div>
+
+        {#if folder}
+          <div class="card">
+            <div class="row">
+              <span class="head">
+                <span class="label">{t.settings.dataFolder}</span>
+                <small
+                  >{folder.portable
+                    ? t.settings.dataFolderPortable
+                    : t.settings.dataFolderLocal}</small
+                >
+                <small class="folder-path" dir="ltr">{folder.dir}</small>
+              </span>
+              <button class="btn" onclick={() => void dataFolderReveal().catch(() => {})}
+                >{t.transfers.reveal}</button
+              >
+            </div>
+            {#if !folder.portable && !isMac}
+              <p class="intro folder-how">{t.settings.dataFolderHow}</p>
+            {/if}
+          </div>
+        {/if}
 
         <h3>{t.settings.updates}</h3>
         <div class="card">
@@ -1818,6 +1851,16 @@
     margin: 0 12px;
     color: var(--fg-muted);
     font-size: var(--text-sm);
+  }
+
+  .folder-path {
+    font-family: var(--font-mono);
+    overflow-wrap: anywhere;
+    user-select: text;
+  }
+
+  .folder-how {
+    margin: 0 0 9px;
   }
 
   .card {

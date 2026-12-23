@@ -3120,6 +3120,12 @@ const de = {
       'Dein Name und dein Bild bleiben auf diesem Computer und erscheinen in den Einstellungen und auf dem Sperrbildschirm. Nichts wird irgendwohin gesendet.',
     about: 'Über Davish',
     license: 'Open Source unter der GPL-3.0-Lizenz.',
+    dataFolder: 'Datenordner',
+    dataFolderLocal: 'Server und Einstellungen werden hier gespeichert.',
+    dataFolderHow:
+      'Um sie stattdessen neben der App zu speichern (portabel), lege neben dem Davish-Programm einen Ordner namens davish-data an und öffne Davish erneut. Vorhandene Server ziehen nicht von selbst um: Nutze Einrichtung exportieren und Einrichtung importieren.',
+    dataFolderPortable:
+      'Portabel: Server und Einstellungen werden hier gespeichert, neben der App. Passwörter bleiben im Passwortspeicher dieses Computers, und das davish.app-Konto ist aus. Öffne Davish aus diesem Ordner nicht auf zwei Computern gleichzeitig.',
     support: 'Davish unterstützen',
     supportHint: 'Wenn dir Davish hilft, kannst du es über GitHub Sponsors unterstützen.',
     supportButton: 'Sponsern…',

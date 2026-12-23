@@ -3025,6 +3025,12 @@ const en = {
       'Your name and picture stay on this computer and show in Settings and on the lock screen. Nothing is sent anywhere.',
     about: 'About Davish',
     license: 'Open source under the GPL-3.0 license.',
+    dataFolder: 'Data folder',
+    dataFolderLocal: 'Servers and settings are kept here.',
+    dataFolderHow:
+      'To keep them next to the app instead (portable), create a folder named davish-data beside the Davish program and open Davish again. Servers you already have do not move by themselves: use Export setup and Import setup.',
+    dataFolderPortable:
+      "Portable: servers and settings are kept here, next to the app. Passwords stay in this computer's password store, and the davish.app account is off. Do not open Davish from this folder on two computers at once.",
     support: 'Support Davish',
     supportHint: 'If Davish helps you, you can support it on GitHub Sponsors.',
     supportButton: 'Sponsor…',

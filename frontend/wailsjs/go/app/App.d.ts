@@ -5,6 +5,7 @@ import {audit} from '../models';
 import {app} from '../models';
 import {ports} from '../models';
 import {cron} from '../models';
+import {store} from '../models';
 import {database} from '../models';
 import {deploy} from '../models';
 import {diag} from '../models';
@@ -26,7 +27,6 @@ import {ollama} from '../models';
 import {packages} from '../models';
 import {puttyimport} from '../models';
 import {sshconfig} from '../models';
-import {store} from '../models';
 import {security} from '../models';
 import {svc} from '../models';
 import {shortcut} from '../models';
@@ -72,6 +72,10 @@ export function CronPlan(arg1:string,arg2:cron.Change):Promise<cron.Plan>;
 export function CronPreview(arg1:string,arg2:string):Promise<cron.Preview>;
 
 export function CronRuns(arg1:string,arg2:string):Promise<cron.Runs>;
+
+export function DataFolder():Promise<store.Location>;
+
+export function DataFolderReveal():Promise<void>;
 
 export function DatabaseCreate(arg1:string,arg2:string,arg3:string,arg4:string):Promise<database.CreateResult>;
 

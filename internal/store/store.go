@@ -23,7 +23,6 @@ import (
 	"unicode/utf8"
 
 	"davish/internal/apperr"
-	"davish/internal/profile"
 )
 
 // AuthMethod is how the app authenticates to a server.
@@ -157,16 +156,6 @@ func (s *Store) OnChange(f func()) { s.changed.Store(&f) }
 // New returns a Store keeping its files in dir and secrets in secrets.
 func New(dir string, secrets *Secrets) *Store {
 	return &Store{dir: dir, secrets: secrets}
-}
-
-// DefaultDir is os.UserConfigDir()/davish, or davish-<profile> under
-// DAVISH_PROFILE (internal/profile).
-func DefaultDir() (string, error) {
-	base, err := os.UserConfigDir()
-	if err != nil {
-		return "", fmt.Errorf("locate config dir: %w", err)
-	}
-	return filepath.Join(base, profile.Suffix("davish")), nil
 }
 
 // Servers returns all saved servers in display order.

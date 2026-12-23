@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"os"
 	"path/filepath"
@@ -57,6 +58,9 @@ type App struct {
 	// wails is the runtime context for events from background goroutines;
 	// nil until Startup, and EventsEmit aborts the process on any other ctx.
 	wails atomic.Pointer[context.Context]
+
+	// location is where the data lives: the config folder or a portable one.
+	location store.Location
 
 	store       *store.Store
 	settings    *store.Settings
@@ -137,13 +141,26 @@ func lockOptions(st *store.Store, secrets *store.Secrets, o lock.Options) lock.O
 	return o
 }
 
-// New wires the services with their config under os.UserConfigDir()/davish.
+// New wires the services with their config under os.UserConfigDir()/davish,
+// or in the portable folder next to the executable (store.Locate).
 func New(version string) (*App, error) {
-	dir, err := store.DefaultDir()
+	loc, err := store.Locate()
 	if err != nil {
 		return nil, err
 	}
-	a := &App{ctx: context.Background(), version: version}
+	dir := loc.Dir
+	// The lock's marker goes with the keychain that holds its password, so it
+	// stays on this computer even when the data travels in a portable folder.
+	markerDir := dir
+	if loc.Portable {
+		if markerDir, err = store.LocalDir(); err != nil {
+			return nil, err
+		}
+		if err := os.MkdirAll(markerDir, 0o700); err != nil {
+			return nil, fmt.Errorf("create config dir: %w", err)
+		}
+	}
+	a := &App{ctx: context.Background(), version: version, location: loc}
 	log := slog.New(slog.NewTextHandler(os.Stderr, nil))
 	if logDir, err := applog.DefaultDir(); err == nil {
 		if w, err := applog.Open(logDir); err == nil {
@@ -151,14 +168,14 @@ func New(version string) (*App, error) {
 		}
 	}
 	a.log = log
-	log.Info("davish started", "version", version, "os", goruntime.GOOS, "arch", goruntime.GOARCH)
+	log.Info("davish started", "version", version, "os", goruntime.GOOS, "arch", goruntime.GOARCH, "portable", loc.Portable)
 	a.secrets = store.NewSecrets(store.OSKeyring{})
 	a.store = store.New(dir, a.secrets)
 	a.lock = lock.New(store.OSKeyring{}, lock.NewBiometric(), emitter{a}, log,
 		func() error {
 			a.databases.ForgetLogins()
 			return a.store.ForgetSecrets(context.Background())
-		}, lockOptions(a.store, a.secrets, lock.Options{EndSessions: a.endSessions, MarkerPath: filepath.Join(dir, "lock.on")}))
+		}, lockOptions(a.store, a.secrets, lock.Options{EndSessions: a.endSessions, MarkerPath: filepath.Join(markerDir, "lock.on")}))
 	a.settings = store.NewSettings(dir, log)
 	a.wallpaper = wallpaper.New(dir)
 	a.keybindings = keybindings.New(dir)
