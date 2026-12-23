@@ -334,7 +334,7 @@ describe('menubarMascots', () => {
       setItem: (key: string, value: string) => storage.set(key, value),
     })
     try {
-      settings.setMascot('cpu', 'caine')
+      settings.setMascot('cpu', 'chick')
       settings.setMascot('mem', 'gecko')
       settings.setMascot('disk', 'sdog')
       settings.setMascot('net', 'tldragon')
@@ -346,7 +346,7 @@ describe('menubarMascots', () => {
       expect(settings.menubarOrder).toEqual(['uptime', ...STAT_IDS.slice(0, -1)])
       expect(settings.menubarMascots).toEqual({
         ...allMascots('cat'),
-        cpu: 'caine',
+        cpu: 'chick',
         mem: 'gecko',
         disk: 'sdog',
         net: 'tldragon',
@@ -361,8 +361,8 @@ describe('menubarMascots', () => {
     }
   })
 
-  it('replaces a saved Gecko 2 with the cat only on the affected reading', async () => {
-    const saved = { ...allMascots('fox'), cpu: 'gecko2', mem: 'gecko', gpu: 'off' }
+  it.each(['gecko2', 'caine'])('resets only the reading with saved ID %s', async (id) => {
+    const saved = { ...allMascots('fox'), cpu: id, mem: 'gecko', gpu: 'off' }
     vi.stubGlobal('localStorage', {
       getItem: (key: string) =>
         key === 'davish:settings' ? JSON.stringify({ menubarMascots: saved }) : null,

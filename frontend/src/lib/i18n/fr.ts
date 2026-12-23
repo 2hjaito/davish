@@ -3234,6 +3234,10 @@ const fr = {
       dracula: 'Dracula',
       owl: 'Hibou',
       penguin: 'Manchot',
+      gecko: 'Gecko',
+      tldragon: 'TL Dragon',
+      fox: 'Fox',
+      sdog: 'Dog',
     },
     menubarStats: 'Indicateurs de la barre des menus',
     menubarStatsHint:

@@ -28,7 +28,6 @@ export const MASCOTS = [
   'dracula',
   'owl',
   'penguin',
-  'caine',
   'gecko',
   'tldragon',
   'fox',

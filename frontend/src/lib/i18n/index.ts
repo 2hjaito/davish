@@ -2,7 +2,6 @@
 // chosen strings are loaded; switching saves the choice and restarts Davish.
 import { hasRuntime } from '../api/runtime'
 import { relaunch } from '../api/update'
-import type { MascotId } from '../mascot/mood'
 import type { IconName } from '../ui/icons'
 import { flushPersist, load, save } from '../stores/persist'
 import type vi from './vi'
@@ -12,11 +11,6 @@ export type { AgoUnit } from './vi'
 export const LANGS = ['vi', 'en', 'zh', 'es', 'de', 'ko', 'fr', 'ar', 'pt'] as const
 
 export type Lang = (typeof LANGS)[number]
-
-// Only these additions can fall back to English while translations arrive.
-type OptionalMascot = 'caine' | 'gecko' | 'tldragon' | 'fox' | 'sdog'
-type MascotNames = Record<Exclude<MascotId, OptionalMascot>, string> &
-  Partial<Record<OptionalMascot, string>>
 
 // vi.ts is `as const`; another language must match its shape, not its text.
 // Icon names stay literal since they are not translated.
@@ -31,9 +25,7 @@ type Widen<T> = T extends IconName
           ? { readonly [K in keyof T]: Widen<T[K]> }
           : readonly Widen<U>[]
         : T extends object
-          ? {
-              readonly [K in keyof T]: K extends 'mascotNames' ? Readonly<MascotNames> : Widen<T[K]>
-            }
+          ? { readonly [K in keyof T]: Widen<T[K]> }
           : T
 
 export type Messages = Widen<typeof vi>

@@ -115,9 +115,8 @@ describe('windowAverage', () => {
 describe('isMascot', () => {
   it('keeps the picker order with Sdog last and rejects retired IDs', () => {
     expect(MASCOTS.slice(0, 6)).toEqual(['cat', 'chick', 'frog', 'dracula', 'owl', 'penguin'])
-    expect(MASCOTS.slice(6, 10)).toEqual(['caine', 'gecko', 'tldragon', 'fox'])
-    expect(MASCOTS[10]).toBe('sdog')
-    expect(MASCOTS).toHaveLength(11)
+    expect(MASCOTS.slice(6)).toEqual(['gecko', 'tldragon', 'fox', 'sdog'])
+    expect(MASCOTS).toHaveLength(10)
     expect(new Set(MASCOTS).size).toBe(MASCOTS.length)
     expect(DEFAULT_MASCOT).toBe('cat')
     for (const m of MASCOTS) expect(isMascot(m)).toBe(true)
@@ -131,11 +130,10 @@ describe('isMascot', () => {
 describe('mascotSrc', () => {
   const files = import.meta.glob('/public/mascots/*/*.svg', { query: '?url' })
 
-  it('contains exactly 55 pictures across the registered mascot folders', () => {
-    const paths = Object.keys(files)
-    const official = paths.filter((path) => isMascot(path.split('/').at(-2)))
-    expect(official).toHaveLength(55)
-    expect(paths.some((path) => path.startsWith('/public/mascots/gecko2/'))).toBe(false)
+  it('contains exactly 50 pictures across the registered mascot folders', () => {
+    const paths = Object.keys(files).filter((path) => !path.startsWith('/public/mascots/temp/'))
+    expect(paths).toHaveLength(50)
+    for (const path of paths) expect(isMascot(path.split('/').at(-2))).toBe(true)
   })
 
   it.each(MASCOTS)('resolves every picture for %s to an existing SVG', (id) => {

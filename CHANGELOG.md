@@ -5,7 +5,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 ## [Unreleased]
 
 ### Thêm
-- Trong Cài đặt → Thanh menu, bạn có thể chọn thêm năm linh vật báo tải gồm Caine, Gecko (Tắc kè), TL Dragon (Rồng TL), Fox (Cáo) và Sdog (Chó).
+- Trong Cài đặt → Thanh menu, bạn có thể chọn thêm bốn linh vật báo tải gồm Gecko (Tắc kè), TL Dragon (Rồng TL), Fox (Cáo) và Sdog (Chó).
 - **Nhiều cửa sổ Terminal, Files và Logs trên cùng một server** (#557): **Cửa sổ mới** (⌘N, Ctrl+N trên Windows và Linux, trong menu File hoặc menu nhấp phải của app trên Dock) mở thêm một cửa sổ của app đang dùng, đặt cạnh cửa sổ cũ để kéo ra hai nửa màn hình. Files mới mở đúng thư mục đang xem, tiện kéo thả giữa hai thư mục. Từ cửa sổ thứ hai, tiêu đề có số (Files 2) để phân biệt trong menu Window và Ctrl+Tab. Bố cục của server nhớ và mở lại đủ các cửa sổ. Bấm vào app trên Dock vẫn đưa cửa sổ trên cùng lên trước. Trong terminal trên Windows và Linux, Ctrl+N vẫn đi vào shell; dùng menu File.
 - **Chuyển server bằng bàn phím và ô Máy chủ trên Dock** (#521): ⌘⇧O (Ctrl+Shift+O trên Windows và Linux, hoặc mục **Chuyển máy chủ…** trong menu View) mở ô tìm theo tên, host hoặc tag; mũi tên để chọn, Enter để chuyển, app dùng gần nhất của server đó hiện lên. Không giới hạn chín server như ⌘1…⌘9. Ô Máy chủ ở cuối Dock mở cùng ô tìm đó.
 - **Bật và tắt ufw trong Security** (#325): ô ufw ở Security → Firewall có nút **Bật…** hoặc **Tắt…**. Trước khi bật, Davish kiểm tra có rule nào chắc chắn cho cổng SSH đang dùng vào không; không có thì từ chối và đề nghị thêm rule cho cổng đó. Bật đi qua Terminal (`sudo ufw enable`) để ufw tự hỏi xác nhận. Tắt hiện đúng lệnh và tác động (mọi cổng server đang nghe đều vào được, rule vẫn được giữ).

@@ -3210,6 +3210,10 @@ const pt = {
       dracula: 'Drácula',
       owl: 'Coruja',
       penguin: 'Pinguim',
+      gecko: 'Gecko',
+      tldragon: 'TL Dragon',
+      fox: 'Fox',
+      sdog: 'Dog',
     },
     menubarStats: 'Leituras na barra de menus',
     menubarStatsHint:

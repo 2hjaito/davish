@@ -1,6 +1,5 @@
 // Every user-facing string lives here; en.ts follows its shape. Import
 // through lib/i18n, never this file directly.
-import type { MascotId } from '../mascot/mood'
 import { isMac } from '../shell/platform'
 
 /** The units of Docker's relative times ("6 days ago"). */
@@ -3121,12 +3120,11 @@ const vi = {
       dracula: 'Dracula',
       owl: 'Cú',
       penguin: 'Cánh cụt',
-      caine: 'Caine',
       gecko: 'Tắc kè',
       tldragon: 'Rồng TL',
       fox: 'Cáo',
       sdog: 'Chó',
-    } satisfies Record<MascotId, string>,
+    },
     menubarStats: 'Số liệu trên thanh menu',
     menubarStatsHint:
       'Rê chuột vào một số liệu để xem biểu đồ 15 phút. GPU và Swap chỉ hiện khi server có.',

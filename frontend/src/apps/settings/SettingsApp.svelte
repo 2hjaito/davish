@@ -55,7 +55,7 @@
   import KeyboardPane from './KeyboardPane.svelte'
   import PaneIcon from './PaneIcon.svelte'
   import SavedLogins from './SavedLogins.svelte'
-  import { mascotName, type Pane, PANES, paneLabel, searchPanes } from './panes'
+  import { type Pane, PANES, paneLabel, searchPanes } from './panes'
   import { readingSlots, readingTarget } from './reorder'
   import ThemePreview from './ThemePreview.svelte'
   import type { AppProps } from '../types'
@@ -1136,8 +1136,8 @@
                       class="mascot-mini"
                       role="radio"
                       aria-checked={choice === m}
-                      aria-label={mascotName(m)}
-                      title={mascotName(m)}
+                      aria-label={t.settings.mascotNames[m]}
+                      title={t.settings.mascotNames[m]}
                       onclick={() => settings.setMascot(id, m)}
                     >
                       <img src={mascotSrc(m, 'normal')} alt="" draggable="false" />

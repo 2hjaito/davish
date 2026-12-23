@@ -1,6 +1,5 @@
 // English strings, the same shape as vi.ts (ADR 0010).
 import type { AgoUnit, Messages } from '.'
-import { englishMascotNames } from '../mascot/names'
 import { isMac } from '../shell/platform'
 
 const en = {
@@ -3135,7 +3134,18 @@ const en = {
     reorder: 'Drag to change the order',
     mascotPick: 'Choose a mascot',
     mascotOff: 'Off',
-    mascotNames: englishMascotNames,
+    mascotNames: {
+      cat: 'Cat',
+      chick: 'Chick',
+      frog: 'Frog',
+      dracula: 'Dracula',
+      owl: 'Owl',
+      penguin: 'Penguin',
+      gecko: 'Gecko',
+      tldragon: 'TL Dragon',
+      fox: 'Fox',
+      sdog: 'Dog',
+    },
     menubarStats: 'Readings in the menu bar',
     menubarStatsHint:
       'Hover a reading to see its last 15 minutes. GPU and Swap show only when the server has them.',
