@@ -1083,7 +1083,8 @@ const zh = {
       loadSub: (l5: string, l15: string, cores: number) =>
         `5 分钟 ${l5} · 15 分钟 ${l15} · ${cores} 核`,
       ioSub: (read: string, write: string) => `读取 ${read} · 写入 ${write}`,
-      gpuSub: (name: string, vram: string, temp: number) => `${name} · ${vram} · ${temp}°C`,
+      gpuSub: (name: string, vram: string, temp: number) =>
+        [name, vram, temp > 0 ? `${temp}°C` : ''].filter(Boolean).join(' · '),
       swapSub: (total: string) => `共 ${total}`,
       uptimeSub: (procs: number) => `${procs} 个进程`,
       chartRange: '15 分钟',

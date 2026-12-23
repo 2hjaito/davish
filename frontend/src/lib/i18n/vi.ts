@@ -1109,7 +1109,8 @@ const vi = {
       loadSub: (l5: string, l15: string, cores: number) =>
         `5 phút ${l5} · 15 phút ${l15} · ${cores} nhân`,
       ioSub: (read: string, write: string) => `đọc ${read} · ghi ${write}`,
-      gpuSub: (name: string, vram: string, temp: number) => `${name} · ${vram} · ${temp}°C`,
+      gpuSub: (name: string, vram: string, temp: number) =>
+        [name, vram, temp > 0 ? `${temp}°C` : ''].filter(Boolean).join(' · '),
       swapSub: (total: string) => `trên tổng ${total}`,
       uptimeSub: (procs: number) => `${procs} tiến trình`,
       chartRange: '15 phút',
