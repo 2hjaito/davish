@@ -78,6 +78,14 @@ export function CronRuns(arg1, arg2) {
   return window['go']['app']['App']['CronRuns'](arg1, arg2);
 }
 
+export function DataFolder() {
+  return window['go']['app']['App']['DataFolder']();
+}
+
+export function DataFolderReveal() {
+  return window['go']['app']['App']['DataFolderReveal']();
+}
+
 export function DatabaseCreate(arg1, arg2, arg3, arg4) {
   return window['go']['app']['App']['DatabaseCreate'](arg1, arg2, arg3, arg4);
 }

@@ -3018,6 +3018,12 @@ const ko = {
       '이름과 사진은 이 컴퓨터에만 보관하며 설정과 잠금 화면에 표시합니다. 어디에도 보내지 않습니다.',
     about: 'Davish 정보',
     license: 'GPL-3.0 라이선스의 오픈 소스입니다.',
+    dataFolder: '데이터 폴더',
+    dataFolderLocal: '서버와 설정이 여기에 저장됩니다.',
+    dataFolderHow:
+      '앱 옆에 저장하려면(포터블) Davish 프로그램 옆에 davish-data 폴더를 만들고 Davish를 다시 여세요. 기존 서버는 저절로 옮겨지지 않습니다. 설정 내보내기와 설정 가져오기를 사용하세요.',
+    dataFolderPortable:
+      '포터블: 서버와 설정이 앱 옆인 여기에 저장됩니다. 비밀번호는 이 컴퓨터의 비밀번호 저장소에 그대로 있고, davish.app 계정은 꺼져 있습니다. 두 컴퓨터에서 동시에 이 폴더의 Davish를 열지 마세요.',
     support: 'Davish 후원하기',
     supportHint: 'Davish가 도움이 되었다면 GitHub Sponsors로 후원할 수 있습니다.',
     supportButton: '후원하기…',

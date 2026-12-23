@@ -3085,6 +3085,12 @@ const es = {
       'Tu nombre e imagen se quedan en este equipo y se ven en Ajustes y en la pantalla de bloqueo. No se envía nada.',
     about: 'Acerca de Davish',
     license: 'Código abierto con licencia GPL-3.0.',
+    dataFolder: 'Carpeta de datos',
+    dataFolderLocal: 'Los servidores y los ajustes se guardan aquí.',
+    dataFolderHow:
+      'Para guardarlos junto a la app (portable), crea una carpeta llamada davish-data junto al programa Davish y vuelve a abrir Davish. Los servidores que ya tienes no se mueven solos: usa Exportar configuración e Importar configuración.',
+    dataFolderPortable:
+      'Portable: los servidores y los ajustes se guardan aquí, junto a la app. Las contraseñas siguen en el almacén de contraseñas de este equipo y la cuenta de davish.app está desactivada. No abras Davish desde esta carpeta en dos equipos a la vez.',
     support: 'Apoya a Davish',
     supportHint: 'Si Davish te resulta útil, puedes apoyarlo en GitHub Sponsors.',
     supportButton: 'Patrocinar…',

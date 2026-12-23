@@ -3087,6 +3087,12 @@ const pt = {
       'Seu nome e sua foto ficam neste computador e aparecem em Configurações e na tela de bloqueio. Nada é enviado para lugar nenhum.',
     about: 'Sobre o Davish',
     license: 'Código aberto sob a licença GPL-3.0.',
+    dataFolder: 'Pasta de dados',
+    dataFolderLocal: 'Os servidores e as configurações ficam guardados aqui.',
+    dataFolderHow:
+      'Para guardá-los ao lado do app (portátil), crie uma pasta chamada davish-data ao lado do programa Davish e abra o Davish de novo. Os servidores que você já tem não mudam sozinhos: use Exportar configuração e Importar configuração.',
+    dataFolderPortable:
+      'Portátil: os servidores e as configurações ficam aqui, ao lado do app. As senhas continuam no armazenamento de senhas deste computador, e a conta davish.app fica desligada. Não abra o Davish desta pasta em dois computadores ao mesmo tempo.',
     support: 'Apoie o Davish',
     supportHint: 'Se o Davish ajuda você, dá para apoiá-lo pelo GitHub Sponsors.',
     supportButton: 'Patrocinar…',

@@ -3114,6 +3114,12 @@ const fr = {
       'Votre nom et votre photo restent sur cet ordinateur et s’affichent dans les Réglages et sur l’écran de verrouillage. Rien n’est envoyé nulle part.',
     about: 'À propos de Davish',
     license: 'Open source sous licence GPL-3.0.',
+    dataFolder: 'Dossier de données',
+    dataFolderLocal: 'Les serveurs et les réglages sont enregistrés ici.',
+    dataFolderHow:
+      "Pour les garder à côté de l'app (portable), créez un dossier nommé davish-data à côté du programme Davish, puis rouvrez Davish. Les serveurs existants ne se déplacent pas seuls : utilisez Exporter la configuration et Importer la configuration.",
+    dataFolderPortable:
+      "Portable : les serveurs et les réglages sont enregistrés ici, à côté de l'app. Les mots de passe restent dans le trousseau de cet ordinateur, et le compte davish.app est désactivé. N'ouvrez pas Davish depuis ce dossier sur deux ordinateurs à la fois.",
     support: 'Soutenir Davish',
     supportHint: 'Si Davish vous est utile, vous pouvez le soutenir sur GitHub Sponsors.',
     supportButton: 'Sponsoriser…',

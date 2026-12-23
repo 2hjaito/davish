@@ -5650,6 +5650,20 @@ export namespace store {
 	        this.updatedAt = source["updatedAt"];
 	    }
 	}
+	export class Location {
+	    dir: string;
+	    portable: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new Location(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.dir = source["dir"];
+	        this.portable = source["portable"];
+	    }
+	}
 
 }
 
