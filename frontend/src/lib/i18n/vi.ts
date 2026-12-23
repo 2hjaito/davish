@@ -1109,7 +1109,8 @@ const vi = {
       loadSub: (l5: string, l15: string, cores: number) =>
         `5 phút ${l5} · 15 phút ${l15} · ${cores} nhân`,
       ioSub: (read: string, write: string) => `đọc ${read} · ghi ${write}`,
-      gpuSub: (name: string, vram: string, temp: number) => `${name} · ${vram} · ${temp}°C`,
+      gpuSub: (name: string, vram: string, temp: number) =>
+        [name, vram, temp > 0 ? `${temp}°C` : ''].filter(Boolean).join(' · '),
       swapSub: (total: string) => `trên tổng ${total}`,
       uptimeSub: (procs: number) => `${procs} tiến trình`,
       chartRange: '15 phút',
@@ -3137,6 +3138,9 @@ const vi = {
     dockPositions: { bottom: 'Dưới', left: 'Trái', right: 'Phải', top: 'Trên' },
     dockTransparent: 'Nền Dock trong suốt',
     dockTransparentHint: 'Bỏ lớp kính của Dock, chỉ còn các icon trên hình nền.',
+    serverRail: 'Cột máy chủ bên trái',
+    serverRailHint:
+      'Một cột hẹp các máy chủ bên cạnh màn hình nền: mỗi máy một chấm, rê chuột vào sẽ rộng ra để hiện tên. Khi tắt, máy chủ vẫn ở trong menu và ô trên Dock.',
     dockAutohide: 'Tự động ẩn',
     dockAutohideHint:
       'Ẩn Dock, đưa chuột xuống cạnh dưới màn hình để hiện lại. Cửa sổ phóng to dùng cả phần đó.',

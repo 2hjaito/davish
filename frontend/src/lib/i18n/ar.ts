@@ -1126,7 +1126,7 @@ const ar = {
         `5 دقائق: ${l5} · 15 دقيقة: ${l15} · عدد الأنوية: ${cores}`,
       ioSub: (read: string, write: string) => `القراءة: ${ltr(read)} · الكتابة: ${ltr(write)}`,
       gpuSub: (name: string, vram: string, temp: number) =>
-        `${ltr(name)} · ${ltr(vram)} · ${ltr(`${temp}°C`)}`,
+        [name, vram, temp > 0 ? `${temp}°C` : ''].filter(Boolean).map(ltr).join(' · '),
       swapSub: (total: string) => `من ${ltr(total)}`,
       uptimeSub: (procs: number) => `عدد العمليات: ${procs}`,
       chartRange: '15 دقيقة',
@@ -3140,6 +3140,9 @@ const ar = {
     dockPositions: { bottom: 'أسفل', left: 'يسار', right: 'يمين', top: 'أعلى' },
     dockTransparent: 'شريط تطبيقات شفاف',
     dockTransparentHint: 'يعطّل تأثير الزجاج ويعرض الأيقونات فوق الخلفية مباشرةً.',
+    serverRail: 'عمود الخوادم على اليسار',
+    serverRailHint:
+      'عمود ضيق للخوادم بجانب سطح المكتب: نقطة لكل خادم، يتوسّع عند المرور عليه ليعرض الأسماء. وعند إيقافه تبقى الخوادم في القائمة وفي مربّع الـ Dock.',
     dockAutohide: 'إخفاء تلقائي',
     dockAutohideHint:
       'يخفي الشريط حتى تحرّك المؤشر إلى الحافة السفلية للشاشة، ويتيح للنوافذ المكبّرة استخدام المساحة.',

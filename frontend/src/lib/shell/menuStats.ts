@@ -243,19 +243,31 @@ export function statView(id: StatId, s: Sample): StatView | null {
     case 'gpu': {
       const g = s.gpus[0]
       if (!g) return null
+      // -1 is the collector's "not available": an Intel iGPU has no load or
+      // memory counter to read, and printing that as -1 % says the opposite of
+      // what it means. The reading stays in the list, showing the app's own
+      // word for unknown, and the ring stays empty.
+      const util = g.util >= 0 ? g.util : null
+      const vram = g.memTotal > 0 ? `${formatBytes(g.memUsed)} / ${formatBytes(g.memTotal)}` : ''
       return {
         id,
         label: m.names.gpu,
-        ring: clamp01(g.util / 100),
+        ring: util === null ? 0 : clamp01(util / 100),
         icon: 'gpu',
         short: m.short.gpu,
-        inner: ringPct(g.util),
-        text: formatPct(g.util),
-        level: level(g.util, 90, 98),
-        hero: formatPct(g.util),
-        sub: m.gpuSub(g.name, `${formatBytes(g.memUsed)} / ${formatBytes(g.memTotal)}`, g.temp),
+        inner: util === null ? '' : ringPct(util),
+        text: util === null ? t.monitor.unknown : formatPct(util),
+        level: util === null ? '' : level(util, 90, 98),
+        hero: util === null ? t.monitor.unknown : formatPct(util),
+        sub: m.gpuSub(g.name, vram, g.temp > 0 ? g.temp : 0),
         chart: {
-          series: [{ label: m.names.gpu, color: COLORS[0], value: (x) => x.gpus[0]?.util ?? 0 }],
+          series: [
+            {
+              label: m.names.gpu,
+              color: COLORS[0],
+              value: (x) => Math.max(0, x.gpus[0]?.util ?? 0),
+            },
+          ],
           format: formatPct,
           max: 100,
         },

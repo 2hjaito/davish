@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { t } from '../i18n'
 import type { Sample } from '../stores/metrics.svelte'
 import { firstMockTick } from '../stores/mockMetrics'
 import {
@@ -38,6 +39,27 @@ describe('statViews', () => {
   it('skips disk I/O when no disk is counted', () => {
     expect(statViews(['io'], sample({ disks: [] }), STAT_IDS)).toEqual([])
     expect(statViews(['io'], sample(), STAT_IDS).map((v) => v.id)).toEqual(['io'])
+  })
+
+  it('says unknown for a GPU whose counters cannot be read, not -1', () => {
+    // An Intel iGPU reports -1 for load, memory and temperature.
+    const gpu = {
+      index: 0,
+      name: 'Intel 2nd Generation Core Processor Family Integrated Graphics',
+      util: -1,
+      memUsed: -1,
+      memTotal: -1,
+      temp: -1,
+      power: -1,
+    }
+    const view = statView('gpu', sample({ gpus: [gpu] }))
+    expect(view?.text).toBe(t.monitor.unknown)
+    expect(view?.hero).toBe(t.monitor.unknown)
+    expect(view?.ring).toBe(0)
+    expect(view?.inner).toBe('')
+    // The name stays, the numbers that do not exist do not.
+    expect(view?.sub).toBe(gpu.name)
+    expect(view?.chart?.series[0]?.value({ gpus: [gpu] } as never)).toBe(0)
   })
 
   it('shows GPU by default once the server has one', () => {

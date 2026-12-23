@@ -1166,7 +1166,8 @@ const de = {
       loadSub: (l5: string, l15: string, cores: number) =>
         `5 min ${l5} · 15 min ${l15} · ${cores} ${cores === 1 ? 'Kern' : 'Kerne'}`,
       ioSub: (read: string, write: string) => `Lesen ${read} · Schreiben ${write}`,
-      gpuSub: (name: string, vram: string, temp: number) => `${name} · ${vram} · ${temp}°C`,
+      gpuSub: (name: string, vram: string, temp: number) =>
+        [name, vram, temp > 0 ? `${temp}°C` : ''].filter(Boolean).join(' · '),
       swapSub: (total: string) => `von ${total}`,
       uptimeSub: (procs: number) => `${procs} ${procs === 1 ? 'Prozess' : 'Prozesse'}`,
       chartRange: '15 Minuten',
@@ -3262,6 +3263,9 @@ const de = {
     dockPositions: { bottom: 'Unten', left: 'Links', right: 'Rechts', top: 'Oben' },
     dockTransparent: 'Transparentes Dock',
     dockTransparentHint: 'Entfernt das Glas des Docks: nur die Symbole über dem Hintergrundbild.',
+    serverRail: 'Serverspalte links',
+    serverRailHint:
+      'Eine schmale Spalte mit Servern neben dem Schreibtisch: je ein Punkt, beim Überfahren auf Namen verbreitert. Aus bleiben die Server im Menü und in der Dock-Kachel.',
     dockAutohide: 'Automatisch ausblenden',
     dockAutohideHint:
       'Blendet das Dock aus; bewege den Zeiger an den unteren Bildschirmrand, um es einzublenden. Maximierte Fenster nutzen diesen Platz.',
