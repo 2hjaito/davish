@@ -3155,6 +3155,9 @@ const en = {
     dockPositions: { bottom: 'Bottom', left: 'Left', right: 'Right', top: 'Top' },
     dockTransparent: 'Transparent Dock',
     dockTransparentHint: 'Drops the Dock’s glass: only the icons over the wallpaper.',
+    serverRail: 'Server column on the left',
+    serverRailHint:
+      'A narrow column of servers beside the desktop: a dot each, widening over it on hover to show names. Off, the servers stay in the menu and the Dock tile.',
     dockAutohide: 'Automatically hide',
     dockAutohideHint:
       'Hides the Dock; move the pointer to the bottom edge of the screen to show it. Maximized windows use that space.',

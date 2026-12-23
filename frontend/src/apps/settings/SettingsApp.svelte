@@ -1190,6 +1190,12 @@
             settings.dockAutohide,
             (on) => settings.set('dockAutohide', on),
           )}
+          {@render toggle(
+            t.settings.serverRail,
+            t.settings.serverRailHint,
+            settings.serverRail,
+            (on) => settings.set('serverRail', on),
+          )}
         </div>
       {:else if pane === 'terminal'}
         <div class="card">

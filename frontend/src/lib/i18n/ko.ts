@@ -3146,6 +3146,9 @@ const ko = {
     dockPositions: { bottom: '아래', left: '왼쪽', right: '오른쪽', top: '위' },
     dockTransparent: '투명한 Dock',
     dockTransparentHint: 'Dock의 유리 배경을 없애고 배경화면 위에 아이콘만 표시합니다.',
+    serverRail: '왼쪽 서버 열',
+    serverRailHint:
+      '바탕 화면 옆의 좁은 서버 열입니다. 서버마다 점 하나이며, 마우스를 올리면 이름이 보이도록 넓어집니다. 끄면 서버는 메뉴와 Dock 타일에 남습니다.',
     dockAutohide: '자동으로 숨기기',
     dockAutohideHint:
       'Dock을 숨깁니다. 포인터를 화면 아래쪽 가장자리로 옮기면 표시합니다. 최대화한 창은 이 공간까지 사용합니다.',
