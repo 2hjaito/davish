@@ -1309,6 +1309,7 @@ const es = {
           'Clic derecho en una carpeta de la barra lateral o de la ruta para abrir un terminal allí o copiar su ruta',
           'Doble clic en un archivo para abrirlo en Editor',
           'Elimina un archivo de root con sudo cuando el servidor lo rechaza; las carpetas del sistema y los archivos para iniciar sesión nunca se eliminan como root',
+          'Activa Mostrar el tamaño de las carpetas en Ajustes para ver cuánto ocupa cada una; ≥ indica que parte no se pudo leer',
         ],
         keys: [
           'Intro: abrir',
@@ -1322,6 +1323,7 @@ const es = {
           'SFTP para leer y escribir',
           'rm, tar/zip para eliminar y comprimir (con confirmación)',
           'find, grep para buscar en el árbol (solo lectura)',
+          'du para medir la carpeta que abres, con Mostrar el tamaño de las carpetas activado (solo lectura, 30 segundos como mucho)',
         ],
       },
       monitor: {
@@ -2535,6 +2537,16 @@ const es = {
     searchingContent: (dir: string) => `Buscando contenido en ${dir}…`,
     searchStop: 'Detener',
     searchStopped: 'Búsqueda detenida',
+    folderSize: {
+      atLeast: (size: string) => `≥ ${size}`,
+      atLeastHint: 'Al menos este tamaño: parte del contenido no se pudo leer.',
+      measuring: 'Midiendo…',
+      link: 'Es un enlace. Ábrelo para ver los tamaños de dentro.',
+      locked: 'Tu usuario no puede abrir esta carpeta, así que su tamaño se desconoce.',
+      otherDisk: 'Sin medir: esta carpeta está en otro disco.',
+      timeout: 'Sin medir: se agotaron los 30 segundos.',
+      failed: (why: string) => `Este servidor no pudo medir el tamaño de las carpetas: ${why}`,
+    },
     openWithSudo: 'Abrir con sudo…',
     rootListTitle: (name: string) => `¿Listar «${name}» como root?`,
     rootReadBody:
@@ -3339,6 +3351,9 @@ const es = {
     filesHidden: 'Mostrar archivos ocultos',
     filesHiddenHint:
       'Los nombres que empiezan por punto, como .env o .ssh. Ocultarlos solo ordena la lista; los archivos siguen ahí.',
+    filesFolderSizes: 'Mostrar el tamaño de las carpetas',
+    filesFolderSizesHint:
+      'Mide cada carpeta que abres en Archivos, durante 30 segundos como mucho. El servidor lee todo su contenido, lo que puede mantener ocupado el disco de un servidor pequeño.',
     lock: 'Bloqueo de la app',
     lockIntro:
       'Tapa Davish y bloquea cualquier acción en los servidores mientras no estás. Las sesiones SSH, los registros y las transferencias siguen funcionando.',

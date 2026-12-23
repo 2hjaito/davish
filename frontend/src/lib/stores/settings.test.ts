@@ -219,6 +219,13 @@ describe('editor settings', () => {
     expect(settings.filesShowHidden).toBe(false)
     settings.set('filesShowHidden', true)
   })
+
+  it('measures folders in Files only once told to', () => {
+    expect(settings.filesFolderSizes).toBe(false)
+    settings.set('filesFolderSizes', true)
+    expect(settings.filesFolderSizes).toBe(true)
+    settings.set('filesFolderSizes', false)
+  })
 })
 
 describe('the widgets knob in settings', () => {

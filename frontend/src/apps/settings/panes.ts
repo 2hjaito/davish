@@ -98,7 +98,7 @@ function words(p: Pane): string[] {
         s.backup,
       ]
     case 'files':
-      return [s.filesHidden]
+      return [s.filesHidden, s.filesFolderSizes]
     case 'alerts':
       return [s.alertMem, s.alertDisk, s.alertHold]
     case 'security':

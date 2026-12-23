@@ -1309,6 +1309,7 @@ const pt = {
           'Clique com o botão direito numa pasta na barra lateral ou na barra de caminho para abrir um terminal ali ou copiar o caminho dela',
           'Dê um duplo clique num arquivo para abri-lo no Editor',
           'Exclua um arquivo do root via sudo quando o servidor recusar; pastas do sistema e os arquivos necessários para fazer login nunca são excluídos como root',
+          'Ative Mostrar o tamanho das pastas nas Configurações para ver quanto cada pasta ocupa; ≥ significa que parte dela não pôde ser lida',
         ],
         keys: [
           'Enter: abrir',
@@ -1322,6 +1323,7 @@ const pt = {
           'SFTP para ler e gravar',
           'rm, tar/zip para excluir e compactar (com confirmação)',
           'find, grep para pesquisar na árvore (somente leitura)',
+          'du para medir a pasta que você abre, com Mostrar o tamanho das pastas ativado (somente leitura, no máximo 30 segundos)',
         ],
       },
       monitor: {
@@ -2537,6 +2539,16 @@ const pt = {
     searchingContent: (dir: string) => `Buscando conteúdo em ${dir}…`,
     searchStop: 'Parar',
     searchStopped: 'Busca interrompida',
+    folderSize: {
+      atLeast: (size: string) => `≥ ${size}`,
+      atLeastHint: 'Pelo menos este tamanho: parte do conteúdo não pôde ser lida.',
+      measuring: 'Medindo…',
+      link: 'Um link. Abra-o para ver os tamanhos lá dentro.',
+      locked: 'Seu usuário não consegue abrir esta pasta, então o tamanho é desconhecido.',
+      otherDisk: 'Não medida: esta pasta está em outro disco.',
+      timeout: 'Não medida: os 30 segundos acabaram antes.',
+      failed: (why: string) => `Este servidor não conseguiu medir o tamanho das pastas: ${why}`,
+    },
     openWithSudo: 'Abrir com sudo…',
     rootListTitle: (name: string) => `Listar “${name}” como root?`,
     rootReadBody:
@@ -3340,6 +3352,9 @@ const pt = {
     filesHidden: 'Mostrar arquivos ocultos',
     filesHiddenHint:
       'Nomes que começam com ponto, como .env ou .ssh. Ocultá-los só organiza a lista; os arquivos continuam lá.',
+    filesFolderSizes: 'Mostrar o tamanho das pastas',
+    filesFolderSizesHint:
+      'Mede cada pasta que você abre em Arquivos, por no máximo 30 segundos. O servidor lê tudo o que há nela, o que pode ocupar o disco de um servidor pequeno.',
     lock: 'Bloqueio do app',
     lockIntro:
       'Cobre o Davish e bloqueia todas as ações nos servidores enquanto você está longe. Sessões SSH, logs e transferências continuam em execução.',
