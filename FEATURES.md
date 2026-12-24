@@ -54,6 +54,8 @@ Finder-style browser over SFTP: upload, download, drag and drop from your OS, re
 
 Right-click a folder in the sidebar or in the path bar to open it, open a terminal there, add it to the desktop or copy its path. A folder of another server in the sidebar gets the same menu, without the desktop, and its terminal opens on that server.
 
+**Run in Terminal** is in the right-click menu of a file that can be executed, or whose name ends in `.sh`: a terminal tab opens in the file's folder with `./name` typed (`sh ./name` when it has no execute bit), and nothing runs until you press Enter, so you can read or change the line first.
+
 Settings → Files can hide names that start with a dot (they show by default); it only tidies the list, the files stay on the server.
 
 Settings → Files → **Show folder sizes** gives folders a size in the Size column, like files; sorting by size and the total of a selection count them too. `≥` means part of the folder could not be read or is on another disk, `--` that its size is unknown; hovering says why. It is off by default, because measuring makes the server read everything in the folder: `du` runs for each folder you open, for at most 30 seconds, and stops when you leave. Not on SFTP-only servers or Alpine.

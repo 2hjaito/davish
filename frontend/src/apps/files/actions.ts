@@ -38,6 +38,7 @@ export type MenuId =
   | 'openTab'
   | 'sudoOpen'
   | 'database'
+  | 'run'
   | 'download'
   | 'permissions'
   | 'move'
@@ -45,15 +46,19 @@ export type MenuId =
   | 'newFolder'
   | 'refresh'
 
-/** A file named like a SQLite database also opens in Database. */
+/**
+ * A file named like a SQLite database also opens in Database; one that
+ * runs (see runnable) is offered Run in Terminal.
+ */
 export function menuFor(
-  e?: Pick<Entry, 'dir' | 'name'> & Partial<Pick<Entry, 'kind'>>,
+  e?: Pick<Entry, 'dir' | 'name'> & Partial<Pick<Entry, 'kind' | 'perm'>>,
 ): (MenuId | null)[] {
   return [
     'open',
     'sudoOpen',
     ...(e?.dir ? (['openTab'] as const) : []),
     ...(e && !e.dir && looksLikeSQLite(e.name) ? (['database'] as const) : []),
+    ...(e && runnable(e) ? (['run'] as const) : []),
     'terminal',
     null,
     'desktop',
@@ -91,11 +96,38 @@ export function blankMenu(): (MenuId | null)[] {
 }
 
 /** Actions that run a command. An SFTP-only server shows them disabled. */
-const NEEDS_SHELL = new Set<MenuId>(['terminal', 'compress', 'sudoOpen', 'database', 'permissions'])
+const NEEDS_SHELL = new Set<MenuId>([
+  'terminal',
+  'run',
+  'compress',
+  'sudoOpen',
+  'database',
+  'permissions',
+])
 
 /** Whether this menu entry needs a shell, so an SFTP-only server cannot run it. */
 export function needsShell(id: MenuId): boolean {
   return NEEDS_SHELL.has(id)
+}
+
+/**
+ * Whether a file can be run from Files: it has an execute bit, or is named
+ * as a shell script. Only offered, never run: see runLine.
+ */
+export function runnable(e: Pick<Entry, 'dir' | 'name'> & Partial<Pick<Entry, 'perm'>>): boolean {
+  return !e.dir && (((e.perm ?? 0) & 0o111) !== 0 || /\.sh$/i.test(e.name))
+}
+
+/**
+ * The line Run in Terminal types in the file's folder, for the user to read
+ * and run with Enter: ./name when it can be executed, else sh ./name. The
+ * name is quoted unless it holds only characters a shell leaves alone.
+ */
+export function runLine(e: Pick<Entry, 'name'> & Partial<Pick<Entry, 'perm'>>): string {
+  const self = /^[\w.+@%=:,-]+$/.test(e.name)
+    ? './' + e.name
+    : `./'${e.name.replaceAll("'", `'\\''`)}'`
+  return ((e.perm ?? 0) & 0o111) !== 0 ? self : 'sh ' + self
 }
 
 export const FORMATS: { id: ArchiveFormat; label: string }[] = [
