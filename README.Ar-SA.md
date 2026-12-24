@@ -58,7 +58,7 @@
 - [الخدمات](FEATURES.md#services) تعرض وحدات systemd وحالتها وسجلاتها.
 - [Docker](FEATURES.md#docker) يعرض مشاريع Compose في بطاقات أو جدول، إلى جانب الصور وطبقاتها ووحدات التخزين.
 - [Cron](FEATURES.md#cron) يعرض مواعيد المهام بصياغة واضحة.
-- [خادم الويب](FEATURES.md#nginx) يعرض مواقع nginx وانتهاء شهادات TLS ويشغّل `nginx -t` قبل إعادة التحميل، ويعرض مواقع Apache وCaddy للقراءة فقط.
+- [خادم الويب](FEATURES.md#nginx) يعرض مواقع nginx وانتهاء شهادات TLS ويشغّل `nginx -t` قبل إعادة التحميل، ويعرض مواقع Apache وCaddy وOpenLiteSpeed للقراءة فقط.
 - [الحزم](FEATURES.md#packages) تعرض التحديثات مع تقديم الإصلاحات الأمنية، وتقدّم أمر التثبيت عند غياب Docker أو nginx أو Git أو أحد أنظمة قواعد البيانات.
 - [قواعد البيانات](FEATURES.md#database) تدعم MariaDB وMySQL وPostgreSQL وMongoDB وSQLite. تشمل الاستعراض والإنشاء والنسخ والاستعادة وقراءة جداول SQLite، مع حفظ بيانات دخول MongoDB في سلسلة المفاتيح.
 - [Ollama](FEATURES.md#ollama) يعثر على Ollama في الحاويات وعلى الخادم، ويعرض النماذج وينزّلها ويحدّثها ويحذفها، مع ساحة لمحادثة نموذج.
@@ -124,7 +124,7 @@ sudo apt install ./Davish-…-linux-amd64.deb
 | Docker | أداة `docker` ومستخدم ضمن مجموعة `docker`. يعرض Davish أمر التثبيت عند غياب الأداة |
 | Ollama | أن يسمح SSH بتمرير المنافذ (`AllowTcpForwarding`، مفعّل افتراضيًا) |
 | Cron | أداة `crontab` |
-| خادم الويب | nginx مع `sites-available` و`sites-enabled`، أو `conf.d`؛ وApache وCaddy للقراءة فقط |
+| خادم الويب | nginx مع `sites-available` و`sites-enabled`، أو `conf.d`؛ وApache وCaddy وOpenLiteSpeed للقراءة فقط |
 
 يعرض Davish الأمر الفعلي قبل العمليات التي تحتاج إلى صلاحيات الجذر، مثل إيقاف خدمة نظام أو تعديل ملف يملكه المستخدم الجذر. بعدها يطلب كلمة مرور `sudo` للجلسة أو يفتح الطرفية بالأمر جاهزًا للمراجعة والتنفيذ. الإجراءات التي قد تمنعك من الاتصال بالخادم تُترك للتنفيذ في الطرفية.
 

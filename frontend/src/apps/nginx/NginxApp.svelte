@@ -69,7 +69,7 @@
   let chosenKinds = $state<Record<string, WebKind>>({ ...saved.kinds })
   /** The web servers configured on the server (#278). */
   let kinds = $state.raw<WebKind[]>([])
-  /** The one shown: nginx is managed, Apache and Caddy only read. */
+  /** The one shown: nginx is managed, Apache, Caddy and OpenLiteSpeed only read. */
   let kind = $state<WebKind>('nginx')
   let filter = $state<Filter>(FILTERS.includes(saved.filter) ? saved.filter : 'all')
   let query = $state('')
@@ -166,7 +166,9 @@
           ? await backend.list(win.serverID)
           : kind === 'apache'
             ? await backend.apacheList(win.serverID)
-            : await backend.caddyList(win.serverID)
+            : kind === 'caddy'
+              ? await backend.caddyList(win.serverID)
+              : await backend.liteSpeedList(win.serverID)
       error = ''
       missing = false
       containers = []
@@ -399,7 +401,7 @@
       />
     {/if}
     {#if kind !== 'nginx'}
-      <!-- Apache and Caddy are only read: no containers, no renewal card. -->
+      <!-- Apache, Caddy and OpenLiteSpeed are only read: no containers, no renewal card. -->
     {:else if connected && containerMode}
       <ContainerSection
         serverID={win.serverID}

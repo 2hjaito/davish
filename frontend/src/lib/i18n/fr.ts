@@ -1570,7 +1570,7 @@ const fr = {
           'Nouveau site\u00a0: reverse proxy, statique ou PHP-FPM, avec aperçu de la config',
           'Activer HTTPS\u00a0: vérifie le DNS, puis saisit certbot --nginx dans un terminal',
           'Modification rapide\u00a0: ajouter des domaines, changer l’upstream, gzip, client_max_body_size',
-          'Apache et Caddy\u00a0: leurs sites, domaines, proxys et certificats, en lecture seule\u00a0; les fichiers s’ouvrent dans l’éditeur',
+          'Apache, Caddy et OpenLiteSpeed\u00a0: leurs sites, domaines, proxys et certificats, en lecture seule\u00a0; les fichiers s’ouvrent dans l’éditeur',
         ],
         keys: [],
         runs: [
@@ -1580,7 +1580,7 @@ const fr = {
           'systemctl reload nginx (avec confirmation)',
           'Nouveau site\u00a0: printf | tee, ln -s, nginx -t, reload\u00a0; désactivé de nouveau si le test échoue (avec confirmation)',
           'openssl x509 pour lire l’expiration des certificats',
-          'Apache et Caddy\u00a0: lit /etc/apache2, /etc/httpd et /etc/caddy par SFTP, n’exécute aucune commande',
+          'Apache, Caddy et OpenLiteSpeed\u00a0: lit /etc/apache2, /etc/httpd, /etc/caddy et /usr/local/lsws par SFTP, n’exécute aucune commande',
           'Quand le serveur refuse faute de droits root (activer, désactiver, retirer, créer ou modifier un site, tester, recharger)\u00a0: la même commande est relancée via sudo, en demandant le mot de passe sudo une fois par session si nécessaire. certbot reste dans Terminal',
         ],
       },
@@ -4564,6 +4564,7 @@ const fr = {
       nginx: 'Nginx',
       apache: 'Apache',
       caddy: 'Caddy',
+      litespeed: 'OpenLiteSpeed',
       readOnly:
         'En lecture seule pour l’instant : Davish liste les sites et ouvre leurs fichiers dans l’éditeur. Activer, tester et recharger ne fonctionnent qu’avec nginx.',
       loading: (n: string) => `Lecture de la configuration ${n}…`,

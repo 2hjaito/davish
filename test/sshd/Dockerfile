@@ -63,11 +63,12 @@ RUN mkdir -p /srv/davish-site && echo 'davish site' > /srv/davish-site/davish.ht
  && ln -s /etc/nginx/sites-available/davish-site /etc/nginx/sites-enabled/davish-site \
  && chown -R tester:tester /etc/nginx
 
-# Apache and Caddy configs without the servers themselves: the Nginx app
-# only reads them (#278), and two more daemons would fight nginx for port
-# 80. Owned by root, as on a real server.
+# Apache, Caddy and OpenLiteSpeed configs without the servers themselves:
+# the Web server app only reads them (#278), and more daemons would fight
+# nginx for port 80. Owned by root, as on a real server.
 COPY webservers/apache2/ /etc/apache2/
 COPY webservers/caddy/ /etc/caddy/
+COPY webservers/lsws/ /usr/local/lsws/
 RUN mkdir -p /etc/apache2/sites-enabled \
  && ln -s ../sites-available/shop.conf /etc/apache2/sites-enabled/shop.conf
 

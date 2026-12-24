@@ -181,7 +181,7 @@ func (a *App) NginxContainerReload(serverID, container, command string) (nginx.R
 }
 
 // WebKinds returns the web servers configured on the server: nginx,
-// apache, caddy.
+// apache, caddy, litespeed.
 func (a *App) WebKinds(serverID string) ([]string, error) {
 	if err := a.lock.Check(); err != nil {
 		return nil, err
@@ -204,4 +204,12 @@ func (a *App) CaddyList(serverID string) ([]nginx.Site, error) {
 		return nil, err
 	}
 	return a.nginx.ListCaddy(a.ctx, serverID)
+}
+
+// LiteSpeedList returns OpenLiteSpeed's virtual hosts, read only.
+func (a *App) LiteSpeedList(serverID string) ([]nginx.Site, error) {
+	if err := a.lock.Check(); err != nil {
+		return nil, err
+	}
+	return a.nginx.ListLiteSpeed(a.ctx, serverID)
 }

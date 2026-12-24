@@ -94,7 +94,7 @@ export const nginxList = (serverID: string): Promise<NginxSite[]> =>
   App.NginxList(serverID) as Promise<NginxSite[]>
 
 /** A web server the app can show (#278); only nginx is managed, the rest are read. */
-export type WebKind = 'nginx' | 'apache' | 'caddy'
+export type WebKind = 'nginx' | 'apache' | 'caddy' | 'litespeed'
 
 /** The web servers whose config is on the server, nginx first. */
 export const webKinds = (serverID: string): Promise<WebKind[]> =>
@@ -107,6 +107,10 @@ export const apacheList = (serverID: string): Promise<NginxSite[]> =>
 /** The site blocks of the Caddyfile and the files it imports, read only. */
 export const caddyList = (serverID: string): Promise<NginxSite[]> =>
   App.CaddyList(serverID) as Promise<NginxSite[]>
+
+/** OpenLiteSpeed's virtual hosts, one per entry, read only. */
+export const liteSpeedList = (serverID: string): Promise<NginxSite[]> =>
+  App.LiteSpeedList(serverID) as Promise<NginxSite[]>
 
 export const nginxPlanToggle = (
   serverID: string,

@@ -1529,7 +1529,7 @@ const ko = {
           '새 사이트: 리버스 프록시, 정적 파일, PHP-FPM. 설정 미리 보기 제공',
           'HTTPS 켜기: DNS를 확인한 뒤 certbot --nginx를 터미널에 입력',
           '빠른 변경: 도메인 추가, upstream 변경, gzip, client_max_body_size',
-          'Apache와 Caddy: 사이트, 도메인, 프록시, 인증서를 읽기 전용으로 표시; 파일은 편집기에서 열림',
+          'Apache, Caddy, OpenLiteSpeed: 사이트, 도메인, 프록시, 인증서를 읽기 전용으로 표시; 파일은 편집기에서 열림',
         ],
         keys: [],
         runs: [
@@ -1539,7 +1539,7 @@ const ko = {
           'systemctl reload nginx(확인 후)',
           '새 사이트: printf | tee, ln -s, nginx -t, reload. 검사에 실패하면 다시 비활성화(확인 후)',
           '인증서 만료일은 openssl x509로 읽기',
-          'Apache와 Caddy: SFTP로 /etc/apache2, /etc/httpd, /etc/caddy를 읽으며 명령은 실행하지 않음',
+          'Apache, Caddy, OpenLiteSpeed: SFTP로 /etc/apache2, /etc/httpd, /etc/caddy, /usr/local/lsws를 읽으며 명령은 실행하지 않음',
           'root 권한이 없어 서버가 거부하면(사이트 활성화, 비활성화, 삭제, 생성, 편집, 검사, 다시 불러오기) 같은 명령을 sudo로 다시 실행하며, 필요하면 세션당 한 번 sudo 비밀번호 입력. certbot은 터미널에서만 실행',
         ],
       },
@@ -4409,6 +4409,7 @@ const ko = {
       nginx: 'Nginx',
       apache: 'Apache',
       caddy: 'Caddy',
+      litespeed: 'OpenLiteSpeed',
       readOnly:
         '지금은 읽기 전용입니다. Davish는 사이트를 나열하고 파일을 편집기에서 엽니다. 활성화, 테스트, 다시 불러오기는 nginx에서만 됩니다.',
       loading: (n: string) => `${n} 설정을 읽는 중…`,

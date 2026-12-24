@@ -1556,7 +1556,7 @@ const pt = {
           'Novo site: proxy reverso, estático ou PHP-FPM, com prévia da configuração',
           'Ativar HTTPS: verifica o DNS e depois digita certbot --nginx num terminal',
           'Alteração rápida: adicionar domínios, mudar o upstream, gzip, client_max_body_size',
-          'Apache e Caddy: sites, domínios, proxies e certificados, só leitura; os arquivos abrem no Editor',
+          'Apache, Caddy e OpenLiteSpeed: sites, domínios, proxies e certificados, só leitura; os arquivos abrem no Editor',
         ],
         keys: [],
         runs: [
@@ -1566,7 +1566,7 @@ const pt = {
           'systemctl reload nginx (com confirmação)',
           'Novo site: printf | tee, ln -s, nginx -t, reload; desativado de novo se o teste falhar (com confirmação)',
           'openssl x509 para ler a validade do certificado',
-          'Apache e Caddy: lê /etc/apache2, /etc/httpd e /etc/caddy por SFTP, não executa nenhum comando',
+          'Apache, Caddy e OpenLiteSpeed: lê /etc/apache2, /etc/httpd, /etc/caddy e /usr/local/lsws por SFTP, não executa nenhum comando',
           'Quando o servidor recusa por falta de root (ativar, desativar, remover, criar ou editar um site, testar, recarregar): o mesmo comando de novo via sudo, pedindo a senha do sudo uma vez por sessão, se necessário. O certbot continua no Terminal',
         ],
       },
@@ -4517,6 +4517,7 @@ const pt = {
       nginx: 'Nginx',
       apache: 'Apache',
       caddy: 'Caddy',
+      litespeed: 'OpenLiteSpeed',
       readOnly:
         'Só leitura por enquanto: o Davish lista os sites e abre os arquivos no Editor. Ativar, testar e recarregar só funcionam com o nginx.',
       loading: (n: string) => `Lendo a configuração do ${n}…`,
