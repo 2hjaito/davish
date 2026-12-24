@@ -2653,6 +2653,8 @@ const fr = {
       resize: 'Redimensionner le volet de détails',
       secret: 'Peut contenir des mots de passe ou des clés\u00a0: il ne s’affiche pas tout seul.',
       reveal: 'Afficher',
+      source: 'Source',
+      formatted: 'Mis en forme',
     },
     newFile: 'Nouveau fichier…',
     newFolder: 'Nouveau dossier…',

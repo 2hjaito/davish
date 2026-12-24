@@ -2491,6 +2491,8 @@ const zh = {
       resize: '调整详细信息面板宽度',
       secret: '可能包含密码或密钥，因此不会自动显示。',
       reveal: '显示',
+      source: '源文本',
+      formatted: '格式化',
     },
     newFile: '新建文件…',
     newFolder: '新建文件夹…',

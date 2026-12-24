@@ -31,8 +31,8 @@ export function kindOf(e: Pick<Entry, 'dir' | 'kind'>): 'folder' | 'link' | 'fil
 export const PREVIEW_PICTURE_MAX = 20 << 20
 /** Only files up to this size are read for a text preview. */
 export const PREVIEW_TEXT_MAX = 256 << 10
-/** Lines of text the pane shows. */
-export const PREVIEW_LINES = 40
+/** Lines of text the pane shows; the pane scrolls as one with the details below. */
+export const PREVIEW_LINES = 400
 /** How long a row stays selected before it is read: arrowing down the list reads nothing. */
 export const PREVIEW_DELAY_MS = 150
 

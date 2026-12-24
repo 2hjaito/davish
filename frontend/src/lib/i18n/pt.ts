@@ -2631,6 +2631,8 @@ const pt = {
       resize: 'Redimensionar o painel de detalhes',
       secret: 'Pode conter senhas ou chaves, por isso não é exibido sozinho.',
       reveal: 'Mostrar',
+      source: 'Código-fonte',
+      formatted: 'Formatado',
     },
     newFile: 'Novo arquivo…',
     newFolder: 'Nova pasta…',

@@ -2582,6 +2582,8 @@ const en = {
       resize: 'Resize the details pane',
       secret: 'May hold passwords or keys, so it is not shown on its own.',
       reveal: 'Show',
+      source: 'Source',
+      formatted: 'Formatted',
     },
     newFile: 'New file…',
     newFolder: 'New folder…',

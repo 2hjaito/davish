@@ -2567,6 +2567,8 @@ const vi = {
       resize: 'Đổi độ rộng khung chi tiết',
       secret: 'Có thể chứa mật khẩu hoặc khóa nên không tự hiện.',
       reveal: 'Hiện',
+      source: 'Mã nguồn',
+      formatted: 'Đã định dạng',
     },
     newFile: 'Tệp mới…',
     newFolder: 'Thư mục mới…',

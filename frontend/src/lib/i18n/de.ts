@@ -2658,6 +2658,8 @@ const de = {
       resize: 'Breite des Detailbereichs ändern',
       secret: 'Kann Passwörter oder Schlüssel enthalten und wird daher nicht von selbst angezeigt.',
       reveal: 'Anzeigen',
+      source: 'Quelltext',
+      formatted: 'Formatiert',
     },
     newFile: 'Neue Datei…',
     newFolder: 'Neuer Ordner…',

@@ -2630,6 +2630,8 @@ const es = {
       resize: 'Cambiar el ancho del panel de detalles',
       secret: 'Puede contener contraseñas o claves, así que no se muestra por sí solo.',
       reveal: 'Mostrar',
+      source: 'Código fuente',
+      formatted: 'Con formato',
     },
     newFile: 'Nuevo archivo…',
     newFolder: 'Nueva carpeta…',
