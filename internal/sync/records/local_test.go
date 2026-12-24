@@ -166,7 +166,7 @@ var settingsFields = map[string]bool{
 	// Whether ⌥ must type characters depends on this machine's keyboard layout.
 	"terminalOptionMeta": false,
 	// Whether Files shows its details pane is about this screen's room.
-	"filesDetails": false,
+	"filesDetails": false, "filesDetailsWidth": false,
 	// Not classified as travelling yet (not on the .davish allowlist either).
 	"terminalPrompt": false, "menubarStats": false, "menubarOrder": false, "menubarMascots": false,
 	"alertMem": false, "alertDisk": false, "alertHold": false,

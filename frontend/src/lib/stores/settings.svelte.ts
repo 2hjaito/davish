@@ -235,6 +235,7 @@ interface SettingsData extends StoredPerf {
   filesShowHidden: boolean
   filesFolderSizes: boolean
   filesDetails: boolean
+  filesDetailsWidth: number
   lockAfter: number
   sudoForgetAfter: number
   /** Whether Davish asks for a sudo password at all (#284); off, it only uses root or sudo without one. */
@@ -249,6 +250,14 @@ interface SettingsData extends StoredPerf {
 
 /** The choices for forgetting an unused sudo password, in minutes; 0 is never. */
 export const SUDO_FORGET_AFTER = [5, 15, 60, 0]
+
+/** The details pane of Files: how narrow and wide it may be dragged. */
+export const DETAILS_WIDTH = { min: 200, max: 420, default: 248 }
+
+export function clampDetailsWidth(v: unknown): number {
+  if (typeof v !== 'number' || !Number.isFinite(v)) return DETAILS_WIDTH.default
+  return Math.round(Math.min(DETAILS_WIDTH.max, Math.max(DETAILS_WIDTH.min, v)))
+}
 
 const defaults: SettingsData = {
   theme: 'system',
@@ -294,6 +303,7 @@ const defaults: SettingsData = {
   filesShowHidden: true,
   filesFolderSizes: false,
   filesDetails: false,
+  filesDetailsWidth: DETAILS_WIDTH.default,
   lockAfter: 15,
   sudoForgetAfter: 15,
   sudoPrompt: true,
@@ -632,6 +642,10 @@ class Settings {
   /** Files shows the details pane beside the list; off by default. */
   get filesDetails() {
     return this.#data.filesDetails === true
+  }
+  /** How wide the details pane is, in px, as the user dragged it. */
+  get filesDetailsWidth() {
+    return clampDetailsWidth(this.#data.filesDetailsWidth)
   }
 
   /** Look for a new Davish on GitHub on its own (ADR 0009). */

@@ -25,3 +25,38 @@ export function kindOf(e: Pick<Entry, 'dir' | 'kind'>): 'folder' | 'link' | 'fil
   if (e.kind === 'link') return 'link'
   return e.dir ? 'folder' : 'file'
 }
+
+/** Pictures larger than this are not drawn in the pane; the Viewer still opens them. */
+export const PREVIEW_PICTURE_MAX = 20 << 20
+/** Only files up to this size are read for a text preview. */
+export const PREVIEW_TEXT_MAX = 256 << 10
+/** Lines of text the pane shows. */
+export const PREVIEW_LINES = 40
+/** How long a row stays selected before it is read: arrowing down the list reads nothing. */
+export const PREVIEW_DELAY_MS = 150
+
+export type Preview = 'picture' | 'text' | 'tooLarge' | 'none'
+
+/**
+ * What the pane may show of a selected row: a picture the Viewer opens, the
+ * first lines of a small file, or nothing. Folders and empty files have no
+ * preview; a video neither.
+ */
+export function previewOf(
+  e: Pick<Entry, 'dir' | 'size'>,
+  media: 'picture' | 'video' | null,
+): Preview {
+  if (e.dir || e.size === 0 || media === 'video') return 'none'
+  if (media === 'picture') return e.size <= PREVIEW_PICTURE_MAX ? 'picture' : 'tooLarge'
+  return e.size <= PREVIEW_TEXT_MAX ? 'text' : 'tooLarge'
+}
+
+/**
+ * The first lines of data as text, or null when it is not text: a NUL byte
+ * in its first 8 KB, as git and grep decide.
+ */
+export function textHead(data: Uint8Array, lines = PREVIEW_LINES): string | null {
+  if (data.subarray(0, 8192).includes(0)) return null
+  const text = new TextDecoder().decode(data)
+  return text.split('\n', lines).join('\n')
+}
