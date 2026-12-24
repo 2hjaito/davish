@@ -234,6 +234,7 @@ interface SettingsData extends StoredPerf {
   editorIndent: EditorIndent
   filesShowHidden: boolean
   filesFolderSizes: boolean
+  filesDetails: boolean
   lockAfter: number
   sudoForgetAfter: number
   /** Whether Davish asks for a sudo password at all (#284); off, it only uses root or sudo without one. */
@@ -292,6 +293,7 @@ const defaults: SettingsData = {
   editorIndent: '2',
   filesShowHidden: true,
   filesFolderSizes: false,
+  filesDetails: false,
   lockAfter: 15,
   sudoForgetAfter: 15,
   sudoPrompt: true,
@@ -626,6 +628,10 @@ class Settings {
   /** Files measures the subfolders of each folder it opens; off, it asks nothing of the server. */
   get filesFolderSizes() {
     return this.#data.filesFolderSizes === true
+  }
+  /** Files shows the details pane beside the list; off by default. */
+  get filesDetails() {
+    return this.#data.filesDetails === true
   }
 
   /** Look for a new Davish on GitHub on its own (ADR 0009). */

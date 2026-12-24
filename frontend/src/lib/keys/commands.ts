@@ -236,6 +236,7 @@ export const COMMANDS: readonly CommandDef[] = [
   cmd('files.uploadFolder', 'files', () => t.files.uploadFolder, mod('shift+u')),
   cmd('files.download', 'files', () => t.files.download, mod('d')),
   cmd('files.transfers', 'files', () => t.transfers.open, mod('alt+l')),
+  cmd('files.details', 'files', () => t.files.details.toggle, mod('i')),
   // What acts on the selected file never runs from the search box.
   onFile('copyToServer', () => t.keyboard.labels.copyToServer, mod('alt+s')),
   onFile('rename', () => t.files.actions.rename, { mac: ['f2'], other: ['f2'] }),

@@ -3,6 +3,7 @@
   import { tick, untrack } from 'svelte'
 
   import { toUserError } from '../../lib/api/errors'
+  import { copyText } from '../../lib/api/clipboard'
   import {
     type Entry,
     filesCancelSearch,
@@ -58,6 +59,7 @@
   import type { AppProps } from '../types'
   import type { ActionId } from './actions'
   import CopyToDialog from './CopyToDialog.svelte'
+  import DetailsPane from './DetailsPane.svelte'
   import FileActions from './FileActions.svelte'
   import FileList from './FileList.svelte'
   import { FolderMeasure } from './folderMeasure.svelte'
@@ -902,6 +904,7 @@
     'files.uploadFolder': () => void pickAndUpload(true),
     'files.download': () => void download(),
     'files.transfers': () => openTransfers(win.serverID),
+    'files.details': () => settings.set('filesDetails', !settings.filesDetails),
     'files.copyToServer': {
       run: () => {
         const es = pickedEntries()
@@ -1060,6 +1063,16 @@
       </button>
       <button
         class="tool"
+        class:on={settings.filesDetails}
+        aria-label={t.files.details.toggle}
+        aria-pressed={settings.filesDetails}
+        title={titled(t.files.details.toggle, 'files.details')}
+        onclick={() => settings.set('filesDetails', !settings.filesDetails)}
+      >
+        <Icon name="info" size={15} strokeWidth={2.2} />
+      </button>
+      <button
+        class="tool"
         aria-label={t.files.refresh}
         title={t.files.refresh}
         disabled={!connected || loading}
@@ -1163,57 +1176,75 @@
       </div>
     {/if}
 
-    {#if !connected}
-      <Empty icon="server" title={t.files.offline} hint={t.files.offlineHint} />
-    {:else if cwd === null}
-      {#if !error}<Empty icon="folder" title={t.files.loading} />{/if}
-    {:else if found}
-      <SearchResults
-        from={found.from}
-        query={found.query}
-        mode={found.mode}
-        matchCase={found.matchCase}
-        result={found.result}
-        running={searching}
-        error={found.error}
-        onopen={(hit) => void openHit(hit)}
-        onreveal={(hit) => void revealHit(hit)}
-        onstop={stopSearch}
-      />
-    {:else if entries.length === 0}
-      <Empty icon="folder" title={query ? t.files.noMatch : t.files.empty} />
-    {:else}
-      <FileList
-        {entries}
-        {order}
-        selection={sel}
-        dropPath={moveHover}
-        now={fetchedAt}
-        {cell}
-        failure={measure.current.state === 'failed' ? measure.current.message : ''}
-        onsort={sortBy}
-        onselect={(s) => (sel = s)}
-        onopen={openEntry}
-        ondrag={(entry, phase, x, y) =>
-          actions?.drag(
-            entry,
-            phase,
-            x,
-            y,
-            many && sel.paths.has(entry.path) ? pickedEntries() : undefined,
-          )}
-        onmenu={(entry, x, y) => {
-          // A right click inside a selection of several acts on all of them.
-          if (many && sel.paths.has(entry.path)) {
-            actions?.showManyMenu(pickedEntries(), x, y)
-            return
-          }
-          sel = single(entry.path)
-          actions?.showMenu(entry, x, y)
-        }}
-        bind:this={list}
-      />
-    {/if}
+    <div class="content">
+      <div class="listing">
+        {#if !connected}
+          <Empty icon="server" title={t.files.offline} hint={t.files.offlineHint} />
+        {:else if cwd === null}
+          {#if !error}<Empty icon="folder" title={t.files.loading} />{/if}
+        {:else if found}
+          <SearchResults
+            from={found.from}
+            query={found.query}
+            mode={found.mode}
+            matchCase={found.matchCase}
+            result={found.result}
+            running={searching}
+            error={found.error}
+            onopen={(hit) => void openHit(hit)}
+            onreveal={(hit) => void revealHit(hit)}
+            onstop={stopSearch}
+          />
+        {:else if entries.length === 0}
+          <Empty icon="folder" title={query ? t.files.noMatch : t.files.empty} />
+        {:else}
+          <FileList
+            {entries}
+            {order}
+            selection={sel}
+            dropPath={moveHover}
+            now={fetchedAt}
+            {cell}
+            failure={measure.current.state === 'failed' ? measure.current.message : ''}
+            onsort={sortBy}
+            onselect={(s) => (sel = s)}
+            onopen={openEntry}
+            ondrag={(entry, phase, x, y) =>
+              actions?.drag(
+                entry,
+                phase,
+                x,
+                y,
+                many && sel.paths.has(entry.path) ? pickedEntries() : undefined,
+              )}
+            onmenu={(entry, x, y) => {
+              // A right click inside a selection of several acts on all of them.
+              if (many && sel.paths.has(entry.path)) {
+                actions?.showManyMenu(pickedEntries(), x, y)
+                return
+              }
+              sel = single(entry.path)
+              actions?.showMenu(entry, x, y)
+            }}
+            bind:this={list}
+          />
+        {/if}
+      </div>
+      {#if settings.filesDetails && connected && cwd !== null && !found}
+        <DetailsPane
+          serverID={win.serverID}
+          folder={cwd}
+          count={visible.length}
+          picked={pickedEntries()}
+          pickedSize={many ? pickedSize() : ''}
+          {cell}
+          onopen={openEntry}
+          onmenu={(entry, x, y) => actions?.showMenu(entry, x, y)}
+          oncopy={(path) =>
+            void copyText(path).then((ok) => showFlash(ok ? t.files.copied : t.files.copyFailed))}
+        />
+      {/if}
+    </div>
 
     <nav class="pathbar" aria-label={t.files.path}>
       <div class="crumbs">
@@ -1429,6 +1460,28 @@
     border-left: 1px solid var(--divider-soft);
   }
 
+  /* The list, and the details pane beside it when it is on. */
+  .content {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    container-type: inline-size;
+  }
+
+  .listing {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Too narrow for both: the list keeps the room. */
+  @container (max-width: 520px) {
+    .content > :global(.details) {
+      display: none;
+    }
+  }
+
   /* Wails adds this class while files are dragged over the window. */
   .main:global(.wails-drop-target-active) {
     outline: 2px solid var(--accent);
@@ -1571,6 +1624,11 @@
   .nav button:hover:not(:disabled),
   .tool:hover:not(:disabled) {
     background: var(--fill-soft);
+  }
+
+  .tool.on {
+    background: var(--accent-soft);
+    color: var(--accent);
   }
 
   .nav button:disabled,

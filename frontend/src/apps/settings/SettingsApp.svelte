@@ -1201,7 +1201,12 @@
               <span class="name">{t.menubar.stats.names[id]}</span>
               {#if isMascotStat(id)}
                 {@const choice = settings.menubarMascots[id]}
-                <div class="mascot-pick" role="radiogroup" aria-label={t.menubar.stats.names[id]}>
+                <div
+                  class="mascot-pick"
+                  role="radiogroup"
+                  aria-label={t.menubar.stats.names[id]}
+                  style:--cols={Math.ceil((MASCOTS.length + 1) / 2)}
+                >
                   <button
                     class="mascot-mini"
                     role="radio"
@@ -2272,11 +2277,12 @@
     fill: currentColor;
   }
 
+  /* Two even rows: Off and the mascots split in half, the longer row on top. */
   .mascot-pick {
     display: flex;
     flex-wrap: wrap;
-    /* Keep the original seven buttons on one line and leave room for the reading's name. */
-    max-width: min(262px, 60%);
+    width: calc(var(--cols) * 34px + (var(--cols) - 1) * 4px);
+    max-width: 60%;
     gap: 4px;
     justify-content: flex-end;
   }
