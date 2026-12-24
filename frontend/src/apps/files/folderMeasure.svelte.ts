@@ -9,15 +9,26 @@ export interface MeasureIO {
   cancel(token: string): void
 }
 
+/**
+ * How long a folder stays on screen before it is measured. Passing through
+ * folders quickly then starts no du at all: each one holds an SSH session
+ * until it notices it was cancelled, and sshd allows only 10 at a time.
+ */
+export const MEASURE_DELAY_MS = 150
+
 export class FolderMeasure {
   current = $state.raw<Measured>({ state: 'off' })
 
   readonly #io: MeasureIO
+  readonly #delay: number
   /** The measurement under way; an answer to any other comes too late. */
   #running: string | null = null
+  /** The measurement waiting for MEASURE_DELAY_MS to pass. */
+  #waiting: ReturnType<typeof setTimeout> | undefined
 
-  constructor(io: MeasureIO) {
+  constructor(io: MeasureIO, delay = MEASURE_DELAY_MS) {
     this.#io = io
+    this.#delay = delay
   }
 
   /** Measures dir, listed as entries, in place of what runs now. */
@@ -27,11 +38,14 @@ export class FolderMeasure {
       return
     }
     this.stop({ state: 'pending' })
-    void this.#run(serverID, dir)
+    const run = () => void this.#run(serverID, dir)
+    if (this.#delay > 0) this.#waiting = setTimeout(run, this.#delay)
+    else run()
   }
 
   /** Ends what runs now, on the server too, and leaves next in its place. */
   stop(next: Measured = { state: 'off' }) {
+    clearTimeout(this.#waiting)
     if (this.#running !== null) this.#io.cancel(this.#running)
     this.#running = null
     this.current = next

@@ -1,8 +1,8 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { Entry, EntryKind, FolderSizes } from '../../lib/api/files'
 import { t } from '../../lib/i18n'
-import { FolderMeasure } from './folderMeasure.svelte'
+import { FolderMeasure, MEASURE_DELAY_MS } from './folderMeasure.svelte'
 
 const entry = (name: string, kind: EntryKind): Entry => ({
   name,
@@ -25,7 +25,7 @@ const sizes = (size: number): FolderSizes => ({
 })
 
 /** A server whose answers come when the test says so. */
-function server() {
+function server(delay = 0) {
   const asked: {
     dir: string
     token: string
@@ -33,11 +33,14 @@ function server() {
     refuse: (e: unknown) => void
   }[] = []
   const cancelled: string[] = []
-  const measure = new FolderMeasure({
-    measure: (_id, dir, token) =>
-      new Promise((answer, refuse) => asked.push({ dir, token, answer, refuse })),
-    cancel: (token) => cancelled.push(token),
-  })
+  const measure = new FolderMeasure(
+    {
+      measure: (_id, dir, token) =>
+        new Promise((answer, refuse) => asked.push({ dir, token, answer, refuse })),
+      cancel: (token) => cancelled.push(token),
+    },
+    delay,
+  )
   return { asked, cancelled, measure }
 }
 
@@ -117,5 +120,46 @@ describe('FolderMeasure', () => {
     asked[0]?.answer(sizes(5))
     await settled()
     expect(measure.current).toEqual({ state: 'sftpOnly' })
+  })
+})
+
+describe('FolderMeasure, waiting before it measures', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('measures a folder only once it has stayed on screen', () => {
+    vi.useFakeTimers()
+    const { asked, measure } = server(MEASURE_DELAY_MS)
+    measure.start('s1', '/srv', folders)
+    expect(measure.current).toEqual({ state: 'pending' })
+    vi.advanceTimersByTime(MEASURE_DELAY_MS - 1)
+    expect(asked).toEqual([])
+    vi.advanceTimersByTime(1)
+    expect(asked.map((a) => a.dir)).toEqual(['/srv'])
+  })
+
+  // Each du holds an SSH session until it notices the cancel; passing
+  // through folders must not start one per folder.
+  it('starts nothing for the folders passed through quickly', () => {
+    vi.useFakeTimers()
+    const { asked, cancelled, measure } = server(MEASURE_DELAY_MS)
+    for (const dir of ['/a', '/b', '/c', '/d']) {
+      measure.start('s1', dir, folders)
+      vi.advanceTimersByTime(MEASURE_DELAY_MS / 2)
+    }
+    vi.advanceTimersByTime(MEASURE_DELAY_MS)
+    expect(asked.map((a) => a.dir)).toEqual(['/d'])
+    expect(cancelled).toEqual([])
+  })
+
+  it('starts nothing when stopped while it waits', () => {
+    vi.useFakeTimers()
+    const { asked, measure } = server(MEASURE_DELAY_MS)
+    measure.start('s1', '/srv', folders)
+    measure.stop()
+    vi.advanceTimersByTime(MEASURE_DELAY_MS * 2)
+    expect(asked).toEqual([])
+    expect(measure.current).toEqual({ state: 'off' })
   })
 })
