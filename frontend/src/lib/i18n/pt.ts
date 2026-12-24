@@ -108,6 +108,7 @@ const pt = {
     onDesktop: (n: number) => (n === 0 ? 'Fora da área de trabalho' : `${n} na área de trabalho`),
     addSmall: 'Adicionar pequeno',
     addMedium: 'Adicionar médio',
+    addLarge: 'Adicionar alto',
     offTitle: 'Os widgets estão desativados',
     offHint:
       'O modo de desempenho Leve os oculta. Ative-os em Configurações → Desempenho → Avançado.',

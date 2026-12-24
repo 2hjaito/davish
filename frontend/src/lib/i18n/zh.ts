@@ -103,6 +103,7 @@ const zh = {
     onDesktop: (n: number) => (n === 0 ? '不在桌面上' : `桌面上有 ${n} 个`),
     addSmall: '添加小号',
     addMedium: '添加中号',
+    addLarge: '添加高版',
     offTitle: '小组件已关闭',
     offHint: '“轻量”性能预设会隐藏它们。请在“设置 → 性能 → 高级”中重新打开。',
     openSettings: '打开设置',

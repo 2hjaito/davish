@@ -108,6 +108,7 @@ const fr = {
     onDesktop: (n: number) => (n === 0 ? 'Pas sur le bureau' : `${n} sur le bureau`),
     addSmall: 'Ajouter petit',
     addMedium: 'Ajouter moyen',
+    addLarge: 'Ajouter en hauteur',
     offTitle: 'Les widgets sont désactivés',
     offHint:
       'Le préréglage de performance Léger les masque. Activez-les dans Réglages → Performances → Avancé.',

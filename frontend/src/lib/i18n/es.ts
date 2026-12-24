@@ -108,6 +108,7 @@ const es = {
     onDesktop: (n: number) => (n === 0 ? 'No está en el escritorio' : `${n} en el escritorio`),
     addSmall: 'Añadir pequeño',
     addMedium: 'Añadir mediano',
+    addLarge: 'Añadir alto',
     offTitle: 'Los widgets están desactivados',
     offHint: 'El preajuste Ligero los oculta. Actívalos en Ajustes → Rendimiento → Avanzado.',
     openSettings: 'Abrir Ajustes',

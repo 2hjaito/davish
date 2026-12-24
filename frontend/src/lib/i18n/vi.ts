@@ -110,6 +110,7 @@ const vi = {
     onDesktop: (n: number) => (n === 0 ? 'Chưa có trên desktop' : `${n} trên desktop`),
     addSmall: 'Thêm cỡ nhỏ',
     addMedium: 'Thêm cỡ vừa',
+    addLarge: 'Thêm dạng cao',
     offTitle: 'Widget đang tắt',
     offHint: 'Mức hiệu năng Nhẹ ẩn chúng. Bật lại trong Cài đặt → Hiệu năng → Nâng cao.',
     openSettings: 'Mở Cài đặt',

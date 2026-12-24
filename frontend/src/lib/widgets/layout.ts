@@ -13,11 +13,14 @@ import {
 } from '../shell/iconGrid'
 import { isWidgetKind, WIDGET_KINDS, type WidgetKind } from './kinds'
 
-export type WidgetSize = 'S' | 'M'
+export type WidgetSize = 'S' | 'M' | 'L'
 
 export const WIDGET_SIZES: Record<WidgetSize, { cols: number; rows: number }> = {
   S: { cols: 2, rows: 1 },
   M: { cols: 2, rows: 2 },
+  // For a list that does not fit in two rows: a server with four or more
+  // mounts had its Disk widget cut in half. Same width, one row more.
+  L: { cols: 2, rows: 3 },
 }
 
 /**
@@ -194,7 +197,7 @@ export function sanitizeWidgets(raw: unknown): Record<string, WidgetItem[]> {
       if (typeof v !== 'object' || v === null) continue
       const { id, kind, size, col, row } = v as Record<string, unknown>
       if (typeof id !== 'string' || id === '' || id.length > 40 || ids.has(id)) continue
-      if (!isWidgetKind(kind) || (size !== 'S' && size !== 'M')) continue
+      if (!isWidgetKind(kind) || (size !== 'S' && size !== 'M' && size !== 'L')) continue
       if (!INT.test(String(col)) || !INT.test(String(row))) continue
       ids.add(id)
       kept.push({ id, kind, size, col: Number(col), row: Number(row) })
