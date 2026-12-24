@@ -18,6 +18,10 @@ describe('searchPanes', () => {
     expect(searchPanes('cuộn lại')).toEqual(['terminal'])
   })
 
+  it('finds the terminal row for Option as the Meta key', () => {
+    expect(searchPanes('phím meta')).toEqual(['terminal'])
+  })
+
   it('has a Files pane, found by its row', () => {
     expect(searchPanes('file ẩn')).toEqual(['files'])
   })

@@ -3341,6 +3341,9 @@ const fr = {
     rightClickActs: 'Clic droit copie ou colle',
     rightClickActsHint:
       'Un clic droit copie la sélection, ou colle si rien n’est sélectionné, au lieu d’ouvrir le menu. Maintenez Ctrl ou Alt pour le menu.',
+    optionMeta: 'Utiliser Option comme touche Meta',
+    optionMetaHint:
+      'Option envoie les raccourcis du shell comme ⌥B et ⌥F. Désactivé, elle tape les caractères de votre clavier, comme | ou ~.',
     termSolid: 'Fond opaque',
     termSolidHint:
       'Dessine le terminal sur une couleur unie au lieu du verre dépoli. Toujours actif avec l’accélération GPU, Performances → Fonds pleins ou un jeu de couleurs autre que Davish.',

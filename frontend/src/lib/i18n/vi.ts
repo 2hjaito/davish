@@ -3222,6 +3222,9 @@ const vi = {
     rightClickActs: 'Chuột phải sao chép hoặc dán',
     rightClickActsHint:
       'Nhấp chuột phải để sao chép phần đã chọn, hoặc dán khi không có gì được chọn, thay vì mở menu. Giữ Ctrl hoặc Alt để mở menu.',
+    optionMeta: 'Dùng Option làm phím Meta',
+    optionMetaHint:
+      'Option gửi phím tắt của shell như ⌥B và ⌥F. Khi tắt, phím này gõ các ký tự của bố cục bàn phím, như | hoặc ~.',
     termSolid: 'Nền đặc',
     termSolidHint:
       'Vẽ terminal trên màu đặc thay cho kính mờ. Luôn bật khi dùng tăng tốc GPU, Hiệu năng → Nền đặc hoặc bảng màu khác Davish.',

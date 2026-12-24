@@ -106,6 +106,18 @@ describe('terminalOpaque', () => {
   })
 })
 
+describe('terminalOptionMeta', () => {
+  // ⌥ types |, ~, { and more on many layouts (French ⌥⇧L is |): as Meta it
+  // sends Escape sequences instead, and none of them can be typed (#570).
+  it('leaves ⌥ to the keyboard layout until turned on', () => {
+    expect(settings.terminalOptionMeta).toBe(false)
+    settings.set('terminalOptionMeta', true)
+    expect(settings.terminalOptionMeta).toBe(true)
+    settings.set('terminalOptionMeta', false)
+    expect(settings.terminalOptionMeta).toBe(false)
+  })
+})
+
 describe('clampScheme', () => {
   it.each([...TERMINAL_SCHEMES])('keeps %s', (id) => {
     expect(clampScheme(id)).toBe(id)
