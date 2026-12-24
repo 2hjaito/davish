@@ -108,6 +108,7 @@ const en = {
     remove: 'Remove widget',
     small: 'Small',
     medium: 'Medium',
+    large: 'Tall',
     resize: 'Size',
     finish: 'Done',
     waiting: 'Waiting for data…',

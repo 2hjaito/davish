@@ -119,6 +119,7 @@ const pt = {
     remove: 'Remover widget',
     small: 'Pequeno',
     medium: 'Médio',
+    large: 'Alto',
     resize: 'Tamanho',
     finish: 'Concluir',
     waiting: 'Aguardando dados…',

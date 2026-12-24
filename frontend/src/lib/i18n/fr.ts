@@ -119,6 +119,7 @@ const fr = {
     remove: 'Retirer le widget',
     small: 'Petit',
     medium: 'Moyen',
+    large: 'Haut',
     resize: 'Taille',
     finish: 'Terminé',
     waiting: 'En attente de données…',

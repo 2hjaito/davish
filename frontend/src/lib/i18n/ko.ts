@@ -117,6 +117,7 @@ const ko = {
     remove: '위젯 제거',
     small: '작게',
     medium: '중간',
+    large: '높게',
     resize: '크기',
     finish: '완료',
     waiting: '데이터를 기다리는 중…',

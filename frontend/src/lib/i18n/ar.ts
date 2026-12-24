@@ -112,6 +112,7 @@ const ar = {
     remove: 'إزالة الأداة المصغّرة',
     small: 'صغير',
     medium: 'متوسط',
+    large: 'طويل',
     resize: 'الحجم',
     finish: 'تم',
     waiting: 'بانتظار البيانات…',

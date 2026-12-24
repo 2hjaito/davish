@@ -113,6 +113,7 @@ const zh = {
     remove: '移除小组件',
     small: '小',
     medium: '中',
+    large: '高',
     resize: '大小',
     finish: '完成',
     waiting: '等待数据…',

@@ -120,6 +120,7 @@ const de = {
     remove: 'Widget entfernen',
     small: 'Klein',
     medium: 'Mittel',
+    large: 'Hoch',
     resize: 'Größe',
     finish: 'Fertig',
     waiting: 'Warte auf Daten…',

@@ -118,6 +118,7 @@ const es = {
     remove: 'Quitar widget',
     small: 'Pequeño',
     medium: 'Mediano',
+    large: 'Alto',
     resize: 'Tamaño',
     finish: 'Listo',
     waiting: 'Esperando datos…',

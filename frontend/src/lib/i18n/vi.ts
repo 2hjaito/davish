@@ -120,6 +120,7 @@ const vi = {
     remove: 'Xóa widget',
     small: 'Nhỏ',
     medium: 'Vừa',
+    large: 'Cao',
     resize: 'Kích thước',
     finish: 'Xong',
     waiting: 'Đang chờ dữ liệu…',
