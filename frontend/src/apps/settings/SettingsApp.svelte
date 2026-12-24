@@ -1284,6 +1284,12 @@
             settings.serverRail,
             (on) => settings.set('serverRail', on),
           )}
+          {@render toggle(
+            t.settings.dockServerTile,
+            t.settings.dockServerTileHint,
+            settings.dockServerTile,
+            (on) => settings.set('dockServerTile', on),
+          )}
         </div>
       {:else if pane === 'terminal'}
         <div class="card">

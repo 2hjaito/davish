@@ -86,9 +86,15 @@ const de = {
       needsRoot: 'Braucht sudo: öffne Docker',
       failed: 'Docker konnte nicht gelesen werden',
     },
+    servers: {
+      connected: (n: number, total: number) => `${n} von ${total} verbunden`,
+      more: (n: number) => `+${n} weitere`,
+    },
     intro:
       'Kleine Live-Ansichten auf dem Schreibtisch dieses Servers, hinter deinen Fenstern. Jeder Server hat seine eigenen.',
     about: {
+      servers:
+        'Alle Server, der aktuelle mit Ring, jeweils mit Verbindungspunkt. Ein Klick wechselt zu ihm; der Rest öffnet sich im Serverwechsler.',
       disk: 'Wie voll jeder Datenträger ist, so wie der Monitor ihn liest. Wird orange, wenn die Warnschwelle für Datenträger aus den Einstellungen näher rückt, und rot, wenn sie überschritten ist.',
       memory:
         'Wie viel Arbeitsspeicher belegt, als Cache gehalten und frei ist, dazu der Swap, aus der Abfrage, die die Menüleiste ohnehin macht. Wird orange ab der RAM-Warnschwelle aus den Einstellungen und rot ab 95 %.',
@@ -2366,6 +2372,7 @@ const de = {
   dock: {
     label: 'Dock',
     servers: 'Server',
+    serverTile: (name: string) => `Server: ${name}`,
     open: 'Öffnen',
     show: 'Anzeigen',
     keepAll: 'Auf allen Servern im Dock behalten',
@@ -3327,6 +3334,9 @@ const de = {
     dockPositions: { bottom: 'Unten', left: 'Links', right: 'Rechts', top: 'Oben' },
     dockTransparent: 'Transparentes Dock',
     dockTransparentHint: 'Entfernt das Glas des Docks: nur die Symbole über dem Hintergrundbild.',
+    dockServerTile: 'Server-Kachel im Dock',
+    dockServerTileHint:
+      'Die letzte Kachel zeigt das Kürzel des aktuellen Servers und öffnet den Serverwechsler. Ausgeschaltet wechseln das Servermenü und sein Kurzbefehl weiterhin.',
     serverRail: 'Serverspalte links',
     serverRailHint:
       'Eine schmale Spalte mit Servern neben dem Schreibtisch: je ein Punkt, beim Überfahren auf Namen verbreitert. Aus bleiben die Server im Menü und in der Dock-Kachel.',

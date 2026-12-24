@@ -89,9 +89,15 @@ const vi = {
       needsRoot: 'Cần sudo: mở Docker',
       failed: 'Không đọc được Docker',
     },
+    servers: {
+      connected: (n: number, total: number) => `${n}/${total} đã kết nối`,
+      more: (n: number) => `+${n} nữa`,
+    },
     intro:
       'Các khung xem trực tiếp nhỏ nằm trên desktop của server này, sau cửa sổ. Mỗi server có widget riêng.',
     about: {
+      servers:
+        'Mọi máy chủ, máy đang dùng có viền, kèm chấm kết nối. Bấm để chuyển sang máy đó; phần còn lại mở trong hộp chuyển máy chủ.',
       disk: 'Mỗi ổ đĩa đầy bao nhiêu, theo số đọc của Monitor. Đổi sang vàng và đỏ khi gần tới và vượt ngưỡng cảnh báo ổ đĩa trong Cài đặt.',
       memory:
         'RAM dùng bao nhiêu, bao nhiêu là cache, còn trống bao nhiêu, và swap, từ số đọc mà thanh menu đã lấy. Đổi sang vàng ở ngưỡng cảnh báo RAM trong Cài đặt và đỏ từ 95%.',
@@ -2287,6 +2293,7 @@ const vi = {
   dock: {
     label: 'Dock',
     servers: 'Máy chủ',
+    serverTile: (name: string) => `Máy chủ: ${name}`,
     open: 'Mở',
     show: 'Hiện',
     keepAll: 'Giữ trên Dock ở mọi server',
@@ -3201,6 +3208,9 @@ const vi = {
     dockPositions: { bottom: 'Dưới', left: 'Trái', right: 'Phải', top: 'Trên' },
     dockTransparent: 'Nền Dock trong suốt',
     dockTransparentHint: 'Bỏ lớp kính của Dock, chỉ còn các icon trên hình nền.',
+    dockServerTile: 'Ô máy chủ trên Dock',
+    dockServerTileHint:
+      'Ô cuối Dock hiện chữ viết tắt của máy chủ đang dùng và mở hộp chuyển máy chủ. Khi tắt, vẫn chuyển được bằng menu máy chủ và phím tắt của nó.',
     serverRail: 'Cột máy chủ bên trái',
     serverRailHint:
       'Một cột hẹp các máy chủ bên cạnh màn hình nền: mỗi máy một chấm, rê chuột vào sẽ rộng ra để hiện tên. Khi tắt, máy chủ vẫn ở trong menu và ô trên Dock.',

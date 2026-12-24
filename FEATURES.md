@@ -78,7 +78,7 @@ The first time a script runs, Davish shows the server name and the exact command
 
 ## Widgets
 
-Small live views on each server's desktop, behind your windows: **Monitor** (CPU, memory and network), **Disk**, **RAM** (used, cache and free, with swap), **Docker** health and **Services**. Each comes small or medium, and a click opens its app. Add one from the Widgets app or **View → Add widget**; in edit mode, drag one to a free place, change its size or remove it. Monitor, Disk and RAM show what the menu bar already reads, with no command added; Docker and Services run one read-only list a minute while Davish is in front. **Settings → Performance**, or the Light preset, turns them all off.
+Small live views on each server's desktop, behind your windows: **Monitor** (CPU, memory and network), **Disk**, **RAM** (used, cache and free, with swap), **Docker** health, **Services** and **Servers** (every server as a monogram with its connection dot; a click switches to it). Each comes small or medium, and a click opens its app. Add one from the Widgets app or **View → Add widget**; in edit mode, drag one to a free place, change its size or remove it. Monitor, Disk and RAM show what the menu bar already reads, with no command added; Docker and Services run one read-only list a minute while Davish is in front. **Settings → Performance**, or the Light preset, turns them all off.
 
 ## Editor
 

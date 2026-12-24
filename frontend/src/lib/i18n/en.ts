@@ -75,9 +75,15 @@ const en = {
       needsRoot: 'Needs sudo: open Docker',
       failed: 'Could not read Docker',
     },
+    servers: {
+      connected: (n: number, total: number) => `${n} of ${total} connected`,
+      more: (n: number) => `+${n} more`,
+    },
     intro:
       'Small live views that sit on the desktop of this server, behind your windows. Each server has its own.',
     about: {
+      servers:
+        'Every server, the one in front ringed, each with its connection dot. A click switches to it; the rest open in the server switcher.',
       disk: 'How full each disk is, as the Monitor reads it. Turns amber and red as the disk alert threshold in Settings is near and passed.',
       memory:
         'How much memory is used, held as cache and free, and swap, from the reading the menu bar already takes. Turns amber at the memory alert threshold in Settings and red from 95%.',
@@ -2297,6 +2303,7 @@ const en = {
   dock: {
     label: 'Dock',
     servers: 'Servers',
+    serverTile: (name: string) => `Server: ${name}`,
     open: 'Open',
     show: 'Show',
     keepAll: 'Keep in Dock on all servers',
@@ -3223,6 +3230,9 @@ const en = {
     dockPositions: { bottom: 'Bottom', left: 'Left', right: 'Right', top: 'Top' },
     dockTransparent: 'Transparent Dock',
     dockTransparentHint: 'Drops the Dock’s glass: only the icons over the wallpaper.',
+    dockServerTile: 'Server tile in the Dock',
+    dockServerTileHint:
+      'The last tile shows the server in front as a monogram and opens the server switcher. Off, the server menu and its shortcut still switch.',
     serverRail: 'Server column on the left',
     serverRailHint:
       'A narrow column of servers beside the desktop: a dot each, widening over it on hover to show names. Off, the servers stay in the menu and the Dock tile.',

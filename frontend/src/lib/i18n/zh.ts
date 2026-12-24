@@ -85,8 +85,14 @@ const zh = {
       needsRoot: '需要 sudo：请打开 Docker',
       failed: '无法读取 Docker',
     },
+    servers: {
+      connected: (n: number, total: number) => `已连接 ${n}/${total}`,
+      more: (n: number) => `另外 ${n} 台`,
+    },
     intro: '显示在此服务器桌面上的小型实时视图，位于窗口后面。每台服务器各有自己的小组件。',
     about: {
+      servers:
+        '所有服务器，当前服务器带外圈，并显示连接状态点。点击即切换；其余的在服务器切换器中打开。',
       disk: '每个磁盘用了多少，来自监控的读数。接近和超过“设置”中的磁盘告警阈值时变为黄色和红色。',
       memory:
         '内存已用多少、缓存多少、可用多少，以及 Swap，来自菜单栏已有的读数。达到“设置”中的内存告警阈值时变为黄色，95% 起变为红色。',
@@ -2217,6 +2223,7 @@ const zh = {
   dock: {
     label: '程序坞',
     servers: '服务器',
+    serverTile: (name: string) => `服务器：${name}`,
     open: '打开',
     show: '显示',
     keepAll: '在所有服务器的程序坞中保留',
@@ -3095,6 +3102,9 @@ const zh = {
     dockPositions: { bottom: '底部', left: '左侧', right: '右侧', top: '顶部' },
     dockTransparent: '透明程序坞',
     dockTransparentHint: '去掉程序坞的玻璃背景，只留图标浮在壁纸上。',
+    dockServerTile: '程序坞中的服务器图块',
+    dockServerTileHint:
+      '程序坞末尾的图块以缩写显示当前服务器，并打开服务器切换器。关闭后仍可通过服务器菜单及其快捷键切换。',
     serverRail: '左侧服务器栏',
     serverRailHint:
       '桌面旁的一列窄服务器栏：每台一个圆点，鼠标悬停时展开显示名称。关闭时，服务器仍在菜单和 Dock 图标中。',

@@ -78,7 +78,7 @@ Lần đầu chạy một script, Davish hiện tên server và đúng lệnh. C
 
 ## Widget
 
-Các ô nhỏ hiện số liệu trực tiếp trên màn hình nền của từng server, nằm sau cửa sổ: **Monitor** (CPU, RAM và mạng), **Ổ đĩa**, **RAM** (đang dùng, cache và còn trống, kèm swap), tình trạng **Docker** và **Services**. Mỗi widget có cỡ nhỏ hoặc vừa, bấm vào là mở app tương ứng. Thêm widget từ app Widgets hoặc **Xem → Thêm widget**; ở chế độ sửa, kéo widget tới chỗ trống, đổi cỡ hoặc gỡ đi. Monitor, Ổ đĩa và RAM dùng chính số liệu thanh menu đã đọc, không chạy thêm lệnh nào; Docker và Services chạy một lệnh liệt kê chỉ đọc mỗi phút khi Davish đang ở phía trước. **Cài đặt → Hiệu năng**, hoặc chế độ Nhẹ, tắt hết widget.
+Các ô nhỏ hiện số liệu trực tiếp trên màn hình nền của từng server, nằm sau cửa sổ: **Monitor** (CPU, RAM và mạng), **Ổ đĩa**, **RAM** (đang dùng, cache và còn trống, kèm swap), tình trạng **Docker**, **Services** và **Máy chủ** (mọi server dạng chữ viết tắt kèm chấm kết nối; bấm để chuyển sang server đó). Mỗi widget có cỡ nhỏ hoặc vừa, bấm vào là mở app tương ứng. Thêm widget từ app Widgets hoặc **Xem → Thêm widget**; ở chế độ sửa, kéo widget tới chỗ trống, đổi cỡ hoặc gỡ đi. Monitor, Ổ đĩa và RAM dùng chính số liệu thanh menu đã đọc, không chạy thêm lệnh nào; Docker và Services chạy một lệnh liệt kê chỉ đọc mỗi phút khi Davish đang ở phía trước. **Cài đặt → Hiệu năng**, hoặc chế độ Nhẹ, tắt hết widget.
 
 ## Editor
 

@@ -86,9 +86,15 @@ const pt = {
       needsRoot: 'Precisa de sudo: abra o Docker',
       failed: 'Não foi possível ler o Docker',
     },
+    servers: {
+      connected: (n: number, total: number) => `${n} de ${total} conectados`,
+      more: (n: number) => `+${n} mais`,
+    },
     intro:
       'Pequenas visões ao vivo que ficam na área de trabalho deste servidor, atrás das suas janelas. Cada servidor tem as suas.',
     about: {
+      servers:
+        'Todos os servidores, o atual com um anel, cada um com seu ponto de conexão. Um clique muda para ele; o resto abre no seletor de servidores.',
       disk: 'Quanto cada disco está cheio, como o Monitor lê. Fica âmbar e vermelho quando o limite de alerta de disco, em Configurações, está próximo e é ultrapassado.',
       memory:
         'Quanta memória está em uso, guardada como cache e livre, e o swap, a partir da leitura que a barra de menus já faz. Fica âmbar no limite de alerta de memória, em Configurações, e vermelha a partir de 95%.',
@@ -2344,6 +2350,7 @@ const pt = {
   dock: {
     label: 'Dock',
     servers: 'Servidores',
+    serverTile: (name: string) => `Servidor: ${name}`,
     open: 'Abrir',
     show: 'Mostrar',
     keepAll: 'Manter no Dock em todos os servidores',
@@ -3292,6 +3299,9 @@ const pt = {
     dockPositions: { bottom: 'Embaixo', left: 'Esquerda', right: 'Direita', top: 'Em cima' },
     dockTransparent: 'Dock transparente',
     dockTransparentHint: 'Tira o vidro do Dock: só os ícones sobre o papel de parede.',
+    dockServerTile: 'Bloco do servidor no Dock',
+    dockServerTileHint:
+      'O último bloco mostra as iniciais do servidor atual e abre o seletor de servidores. Desligado, o menu de servidores e seu atalho continuam trocando.',
     serverRail: 'Coluna de servidores à esquerda',
     serverRailHint:
       'Uma coluna estreita de servidores ao lado da área de trabalho: um ponto cada, que se alarga ao passar o rato para mostrar os nomes. Desligada, os servidores ficam no menu e no ícone do Dock.',

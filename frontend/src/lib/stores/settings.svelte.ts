@@ -216,6 +216,7 @@ interface SettingsData extends StoredPerf {
   dockTransparent: boolean
   /** The server column on the left: off until someone asks for it. */
   serverRail: boolean
+  dockServerTile: boolean
   /** Null until the first launch of a build that has the setting. */
   startup: StartupView | null
   menubarStats: StatId[]
@@ -288,6 +289,7 @@ const defaults: SettingsData = {
   dockPosition: 'bottom',
   dockTransparent: false,
   serverRail: false,
+  dockServerTile: true,
   startup: null,
   menubarStats: [...DEFAULT_STATS],
   menubarMascots: { ...DEFAULT_MASCOTS },
@@ -569,6 +571,10 @@ class Settings {
   /** The server rail on the left, off unless asked for. */
   get serverRail() {
     return this.#data.serverRail === true
+  }
+  /** The server tile at the Dock's end, on unless taken off. */
+  get dockServerTile() {
+    return this.#data.dockServerTile !== false
   }
   /** The readings the menu bar shows; unknown ids from other versions drop out. */
   get menubarStats(): StatId[] {

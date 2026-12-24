@@ -54,6 +54,12 @@ export const widgetDefs: Record<WidgetKind, WidgetDef> = {
     opens: 'monitor',
     load: () => import('./MemoryWidget.svelte'),
   },
+  // Every server, not only this one: a click switches to it, so it opens no app.
+  servers: {
+    label: () => t.dock.servers,
+    sizes: ['S', 'M'],
+    load: () => import('./ServersWidget.svelte'),
+  },
 }
 
 /** Does this kind of widget work on a server running os: the app it opens does. */
