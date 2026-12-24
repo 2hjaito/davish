@@ -4,6 +4,8 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+## [1.18.0] - 2026-12-24
+
 ### Added
 - **Details pane in Files**: the **i** button in the toolbar (`⌘I`, `Ctrl+I` on Windows and Linux) shows a pane beside the list, as in Finder and Explorer. For the selected item it gives its kind, size (a folder's when Show folder sizes is on), date modified, permissions as `rwxr-xr-x` and in octal, owner and group by name, where a link points and its full path, with buttons to open it, copy the path or open its menu. A picture is shown, and the first 40 lines of a text file up to 256 KB. Drag its edge to resize it. Several selected show their count and total; nothing selected describes the folder on screen. It hides when the window is too narrow, and it only uses what the list already knows, plus the user and group names read from `/etc/passwd` and `/etc/group` over SFTP and, for the preview, the selected file itself.
 - **Run in Terminal from Files**: right-click a file that can be executed, or a `.sh` file, and choose **Run in Terminal**. A terminal tab opens in its folder with `./name` typed (`sh ./name` without the execute bit); nothing runs until you press Enter.

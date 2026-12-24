@@ -4,6 +4,8 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ## [Unreleased]
 
+## [1.18.0] - 2026-12-24
+
 ### Thêm
 - **Khung chi tiết trong Files**: nút **i** trên thanh công cụ (`⌘I`, `Ctrl+I` trên Windows và Linux) mở một khung cạnh danh sách, như Finder và Explorer. Với mục đang chọn, khung cho biết loại, dung lượng (của thư mục khi bật Hiện dung lượng thư mục), ngày sửa, quyền dạng `rwxr-xr-x` và bát phân, chủ và nhóm theo tên, link trỏ tới đâu và đường dẫn đầy đủ, kèm nút mở, chép đường dẫn hoặc mở menu. Ảnh được hiện, file văn bản tới 256 KB hiện 40 dòng đầu. Kéo mép khung để đổi độ rộng. Chọn nhiều mục thì hiện số mục và tổng dung lượng; không chọn gì thì mô tả thư mục đang mở. Khung tự ẩn khi cửa sổ quá hẹp, và chỉ dùng những gì danh sách đã có, cộng tên user và nhóm đọc từ `/etc/passwd` và `/etc/group` qua SFTP và, để xem trước, chính file đang chọn.
 - **Chạy trong Terminal từ Files**: chuột phải file chạy được, hoặc file `.sh`, rồi chọn **Chạy trong Terminal**. Một tab terminal mở ở thư mục của file với `./tên` gõ sẵn (`sh ./tên` khi không có quyền chạy); không có gì chạy cho tới khi bạn bấm Enter.
