@@ -179,6 +179,8 @@ When the server has no nginx of its own but a running Docker or Podman container
 
 **Apache and Caddy** (#278): the app is called Web server now. When the server has Apache (`/etc/apache2` on Debian and Ubuntu, `/etc/httpd` on RHEL and Fedora) or Caddy (`/etc/caddy/Caddyfile` and the files its top-level `import` lines name), pick it at the top of the sidebar to see its sites: domains, listen addresses, document root, proxies and TLS certificates with their expiry, and open each file in the Editor at the right line. These are only read, over SFTP, with no command run; enabling, testing and reloading are for nginx only for now.
 
+**OpenLiteSpeed** (#278): with `/usr/local/lsws/conf/httpd_config.conf` on the server, OpenLiteSpeed is in the same picker. Each virtual host of the main config is one entry: its domains and listen addresses come from the listeners' `map` lines, then its own config file (`configFile`) adds the document root, the external apps of type proxy and the `vhssl` certificate (or the listener's when it has none). A virtual host no listener maps serves nothing and shows as off. Also read only, over SFTP; `vhTemplate` members are not listed yet.
+
 <table><tr>
   <td><img src="assets/screenshots/nginx.jpg" alt="Nginx site with TLS certificate"></td>
   <td><img src="assets/screenshots/remove.jpg" alt="Deleting an nginx site with its certificate"></td>

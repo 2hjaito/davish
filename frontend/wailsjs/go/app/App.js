@@ -698,6 +698,10 @@ export function ListServers() {
   return window['go']['app']['App']['ListServers']();
 }
 
+export function LiteSpeedList(arg1) {
+  return window['go']['app']['App']['LiteSpeedList'](arg1);
+}
+
 export function LockDisable(arg1) {
   return window['go']['app']['App']['LockDisable'](arg1);
 }

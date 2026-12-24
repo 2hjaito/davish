@@ -19,7 +19,7 @@
     onreload: () => void
     onssl: (site: NginxSite) => void
     onedit: (site: NginxSite) => void
-    /** Apache or Caddy (#278): only shown, with the file to open. */
+    /** Apache, Caddy or OpenLiteSpeed (#278): only shown, with the file to open. */
     readonly?: boolean
   }
 

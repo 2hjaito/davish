@@ -118,13 +118,14 @@ func exists(sc *sftp.Client, p string) bool {
 
 // Web servers Kinds can find.
 const (
-	WebNginx  = "nginx"
-	WebApache = "apache"
-	WebCaddy  = "caddy"
+	WebNginx     = "nginx"
+	WebApache    = "apache"
+	WebCaddy     = "caddy"
+	WebLiteSpeed = "litespeed"
 )
 
 // Kinds returns the web servers whose config is on the server, in a fixed
-// order: nginx, Apache, Caddy. It only looks for their folders.
+// order: nginx, Apache, Caddy, OpenLiteSpeed. It only looks for their folders.
 func (s *Service) Kinds(_ context.Context, serverID string) ([]string, error) {
 	sc, err := s.conns.SFTP(serverID)
 	if err != nil {
@@ -139,6 +140,9 @@ func (s *Service) Kinds(_ context.Context, serverID string) ([]string, error) {
 	}
 	if exists(sc, Caddyfile) {
 		out = append(out, WebCaddy)
+	}
+	if exists(sc, LiteSpeedConfig) {
+		out = append(out, WebLiteSpeed)
 	}
 	return out, nil
 }

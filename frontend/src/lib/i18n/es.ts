@@ -1556,7 +1556,7 @@ const es = {
           'Sitio nuevo: proxy inverso, estático o PHP-FPM, con vista previa de la configuración',
           'Activar HTTPS: comprueba el DNS y escribe certbot --nginx en un terminal',
           'Cambio rápido: añadir dominios, cambiar el upstream, gzip, client_max_body_size',
-          'Apache y Caddy: sus sitios, dominios, proxies y certificados, solo lectura; los archivos se abren en el Editor',
+          'Apache, Caddy y OpenLiteSpeed: sus sitios, dominios, proxies y certificados, solo lectura; los archivos se abren en el Editor',
         ],
         keys: [],
         runs: [
@@ -1566,7 +1566,7 @@ const es = {
           'systemctl reload nginx (con confirmación)',
           'Sitio nuevo: printf | tee, ln -s, nginx -t, reload; se vuelve a desactivar si la prueba falla (con confirmación)',
           'openssl x509 para leer la caducidad de los certificados',
-          'Apache y Caddy: lee /etc/apache2, /etc/httpd y /etc/caddy por SFTP, no ejecuta ningún comando',
+          'Apache, Caddy y OpenLiteSpeed: lee /etc/apache2, /etc/httpd, /etc/caddy y /usr/local/lsws por SFTP, no ejecuta ningún comando',
           'Si el servidor lo rechaza por falta de root (activar, desactivar, eliminar, crear o editar un sitio, probar, recargar): el mismo comando de nuevo con sudo, pidiendo la contraseña de sudo una vez por sesión si hace falta. certbot se queda en Terminal',
         ],
       },
@@ -4520,6 +4520,7 @@ const es = {
       nginx: 'Nginx',
       apache: 'Apache',
       caddy: 'Caddy',
+      litespeed: 'OpenLiteSpeed',
       readOnly:
         'Por ahora solo lectura: Davish lista los sitios y abre sus archivos en el Editor. Activar, probar y recargar solo funciona con nginx.',
       loading: (n: string) => `Leyendo la configuración de ${n}…`,

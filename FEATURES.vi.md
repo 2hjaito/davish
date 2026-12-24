@@ -177,6 +177,8 @@ Khi server không có nginx riêng nhưng có một container Docker hoặc Podm
 
 **Apache và Caddy** (#278): app giờ tên là Web server. Khi server có Apache (`/etc/apache2` trên Debian và Ubuntu, `/etc/httpd` trên RHEL và Fedora) hoặc Caddy (`/etc/caddy/Caddyfile` và các file mà dòng `import` ngoài cùng của nó chỉ tới), chọn ở đầu thanh bên để xem site: tên miền, địa chỉ lắng nghe, thư mục gốc, proxy và chứng chỉ TLS kèm hạn, mở từng file trong Editor đúng dòng. Phần này chỉ đọc qua SFTP, không chạy lệnh nào; bật/tắt, kiểm tra và reload hiện mới có cho nginx.
 
+**OpenLiteSpeed** (#278): server có `/usr/local/lsws/conf/httpd_config.conf` thì OpenLiteSpeed nằm trong cùng danh sách chọn. Mỗi virtual host của file cấu hình chính là một mục: tên miền và địa chỉ lắng nghe lấy từ dòng `map` của listener, rồi file cấu hình riêng (`configFile`) cho thêm thư mục gốc, các ứng dụng ngoài kiểu proxy và chứng chỉ trong `vhssl` (không có thì dùng của listener). Virtual host không listener nào trỏ tới thì không phục vụ gì và hiện là tắt. Cũng chỉ đọc qua SFTP; thành viên của `vhTemplate` chưa được liệt kê.
+
 <table><tr>
   <td><img src="assets/screenshots/nginx.jpg" alt="Site nginx với chứng chỉ TLS"></td>
   <td><img src="assets/screenshots/remove.jpg" alt="Xóa site nginx cùng chứng chỉ"></td>
