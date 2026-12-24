@@ -6,6 +6,7 @@
   import {
     type Entry,
     filesCancelSearch,
+    filesFolderSizes,
     filesHome,
     filesList,
     filesListAsRoot,
@@ -59,6 +60,8 @@
   import CopyToDialog from './CopyToDialog.svelte'
   import FileActions from './FileActions.svelte'
   import FileList from './FileList.svelte'
+  import { FolderMeasure } from './folderMeasure.svelte'
+  import { selectionSize, sizeCells } from './folderSizes'
   import {
     baseName,
     crumbs,
@@ -75,7 +78,7 @@
   import { cameFrom, type FolderView, lastDir, rememberDir } from './memory'
   import { forgetRecent, recentDirs, rememberRecent } from './recent'
   import { type FilesTab, makeTab, savedTabs, saveTabs, stepTab, withoutTab } from './tabs'
-  import { mockHome, mockIsDir, mockList } from './mockFs'
+  import { mockFolderSizes, mockHome, mockIsDir, mockList } from './mockFs'
   import { folderOpensAt, insideAny, listUnder, rootListing, type SudoIO } from './rootTrees'
   import { contentAllowed, mockSearch, modeOf, type Scope, SCOPES, searchToken } from './search'
   import SearchResults from './SearchResults.svelte'
@@ -171,9 +174,36 @@
   const connected = $derived(!hasRuntime || server?.state === 'connected')
   /** What the folder holds, less the hidden names when Settings says so. */
   const visible = $derived(visibleEntries(listing, settings.filesShowHidden))
-  const entries = $derived(
-    filterEntries(sortEntries(visible, order), scope === 'here' ? query : ''),
+  /** The sizes of the folders on screen, when Settings asks for them. */
+  const measure = new FolderMeasure(
+    hasRuntime
+      ? { measure: filesFolderSizes, cancel: (token) => void filesCancelSearch(token) }
+      : { measure: (_id, dir) => mockFolderSizes(dir), cancel: () => {} },
   )
+  const cell = $derived(sizeCells(measure.current))
+  const folderBytes = (e: Entry) => {
+    const c = cell(e)
+    return c.kind === 'bytes' ? c.bytes : null
+  }
+  const entries = $derived(
+    filterEntries(sortEntries(visible, order, folderBytes), scope === 'here' ? query : ''),
+  )
+  // Every listing is a new array, so a refresh measures again. Whatever ends
+  // this run (another folder, the setting, the window closing) ends the du.
+  $effect(() => {
+    const dir = cwd
+    const here = listing
+    if (!settings.filesFolderSizes || !connected || dir === null) {
+      untrack(() => measure.stop())
+      return
+    }
+    if (sftpOnly) {
+      untrack(() => measure.stop({ state: 'sftpOnly' }))
+      return
+    }
+    untrack(() => measure.start(win.serverID, dir, here))
+    return () => untrack(() => measure.stop({ state: 'pending' }))
+  })
   // A row the filter hides, or a reload took away, leaves the selection:
   // nothing acts on a row that is not on screen.
   $effect(() => {
@@ -840,9 +870,11 @@
     const picked = new Set(pickedPaths())
     return entries.filter((e) => picked.has(e.path))
   }
-  /** What the selected files weigh; folders are not counted. */
-  const pickedSize = () =>
-    formatBytes(pickedEntries().reduce((n, e) => n + (e.dir ? 0 : e.size), 0))
+  /** What the selected rows weigh; folders count once they are measured. */
+  const pickedSize = () => {
+    const { bytes, atLeast } = selectionSize(pickedEntries(), cell)
+    return atLeast ? t.files.folderSize.atLeast(formatBytes(bytes)) : formatBytes(bytes)
+  }
   /** The one selected entry; null with none, or with several. */
   const selectedEntry = () => (many ? null : (listing.find((x) => x.path === selected) ?? null))
   /** An item action on the selected entry, as the drag menu runs it. */
@@ -1157,6 +1189,8 @@
         selection={sel}
         dropPath={moveHover}
         now={fetchedAt}
+        {cell}
+        failure={measure.current.state === 'failed' ? measure.current.message : ''}
         onsort={sortBy}
         onselect={(s) => (sel = s)}
         onopen={openEntry}

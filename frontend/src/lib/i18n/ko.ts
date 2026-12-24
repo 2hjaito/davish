@@ -1282,6 +1282,7 @@ const ko = {
           '사이드바나 경로 막대의 폴더를 오른쪽 클릭해 그곳에서 터미널 열기 또는 경로 복사',
           '파일을 더블 클릭해 편집기에서 열기',
           '서버가 거부하면 root 소유 파일을 sudo로 삭제합니다. 시스템 폴더와 로그인에 필요한 파일은 root로 삭제하지 않습니다',
+          '설정에서 폴더 크기 표시를 켜면 각 폴더의 크기를 볼 수 있습니다. ≥는 일부가 포함되지 않았다는 뜻입니다',
         ],
         keys: [
           'Enter: 열기',
@@ -1295,6 +1296,7 @@ const ko = {
           '읽기와 쓰기는 SFTP',
           '삭제와 압축은 rm, tar/zip(확인 후)',
           '트리 검색은 find, grep(읽기 전용)',
+          '폴더 크기 표시를 켜면 여는 폴더를 du로 측정(읽기 전용, 최대 30초)',
         ],
       },
       monitor: {
@@ -2490,6 +2492,16 @@ const ko = {
     searchingContent: (dir: string) => `${dir}에서 내용을 검색하는 중…`,
     searchStop: '중지',
     searchStopped: '검색이 중지되었습니다',
+    folderSize: {
+      atLeast: (size: string) => `≥ ${size}`,
+      atLeastHint: '최소 이 크기입니다. 안에 읽을 수 없거나 다른 디스크에 있는 항목이 있습니다.',
+      measuring: '측정 중…',
+      link: '링크입니다. 열면 안에 있는 항목의 크기를 볼 수 있습니다.',
+      locked: '로그인한 계정으로 이 폴더를 열 수 없어 크기를 알 수 없습니다.',
+      otherDisk: '측정하지 않음: 이 폴더는 다른 디스크 또는 볼륨에 있습니다.',
+      timeout: '측정하지 못함: 30초가 먼저 지났습니다.',
+      failed: (why: string) => `이 서버에서 폴더 크기를 측정하지 못했습니다: ${why}`,
+    },
     openWithSudo: 'sudo로 열기…',
     rootListTitle: (name: string) => `“${name}” 폴더를 root로 나열할까요?`,
     rootReadBody:
@@ -3262,6 +3274,9 @@ const ko = {
     filesHidden: '숨김 파일 표시',
     filesHiddenHint:
       '.env나 .ssh처럼 점으로 시작하는 이름입니다. 숨기면 목록만 정리되며 파일은 그대로 있습니다.',
+    filesFolderSizes: '폴더 크기 표시',
+    filesFolderSizesHint:
+      '파일 탐색기에서 여는 폴더마다 최대 30초 동안 크기를 측정합니다. 서버가 폴더 안의 모든 내용을 읽으므로 작은 서버에서는 디스크가 바빠질 수 있습니다.',
     lock: '앱 잠금',
     lockIntro:
       '자리를 비운 동안 Davish를 가리고 서버에 대한 모든 작업을 막습니다. SSH 세션, 로그, 전송은 계속 실행됩니다.',

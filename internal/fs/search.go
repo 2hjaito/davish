@@ -95,8 +95,8 @@ func (s *Service) Search(ctx context.Context, serverID string, q SearchQuery, to
 	return out.SearchResult, nil
 }
 
-// CancelSearch stops a running Search; find or grep ends with its session
-// or, at the latest, at its own timeout.
+// CancelSearch stops a running Search or FolderSizes; find or grep ends with
+// its session or, at the latest, at its own timeout.
 func (s *Service) CancelSearch(token string) {
 	s.mu.Lock()
 	cancel := s.searches[token]
@@ -319,5 +319,5 @@ func firstLine(b []byte) string {
 			return cleanText([]byte(l))
 		}
 	}
-	return "search failed"
+	return "the command failed"
 }

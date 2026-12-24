@@ -1,6 +1,6 @@
 // Demo directory tree for running the frontend outside Wails (vite dev,
 // previews), shaped like the real file bindings.
-import type { Entry } from '../../lib/api/files'
+import type { Entry, FolderSizes } from '../../lib/api/files'
 import { t } from '../../lib/i18n'
 import { joinPath } from './listing'
 
@@ -157,4 +157,25 @@ export function mockWalk(dir: string): { path: string; dir: boolean }[] {
     if (n.dir) out.push(...mockWalk(path))
   }
   return out
+}
+
+/** Demo sizes that show every kind of row: a locked folder, one read only in part. */
+export async function mockFolderSizes(dir: string): Promise<FolderSizes> {
+  await new Promise((r) => setTimeout(r, 600))
+  const total = (path: string): number =>
+    Object.entries(tree[path] ?? {}).reduce(
+      (sum, [name, n]) => sum + (n.dir ? total(joinPath(path, name)) : n.size),
+      0,
+    )
+  const all = Object.entries(tree[dir] ?? {})
+    .filter(([, n]) => n.dir)
+    .map(([name]) => joinPath(dir, name))
+  const refused = (path: string): boolean => path === '/opt/lightrag'
+  return {
+    folders: all
+      .filter((path) => !refused(path))
+      .map((path) => ({ path, size: total(path), atLeast: path === '/etc/nginx' })),
+    locked: all.filter(refused),
+    partial: false,
+  }
 }

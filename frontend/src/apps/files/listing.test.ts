@@ -81,6 +81,23 @@ describe('sortEntries', () => {
     ])
   })
 
+  describe('with folder sizes', () => {
+    const three = [entry('a', true), entry('b', true), entry('c', true), entry('f', false, 5000)]
+    const bytes: Record<string, number | null> = { a: 10, b: 900, c: null }
+    const sorted = (key: 'name' | 'size' | 'modified', desc: boolean) =>
+      names(sortEntries(three, { key, desc }, (e) => bytes[e.name] ?? null))
+
+    it('sorts folders by size too, unknown ones last, all before the files', () => {
+      expect(sorted('size', true)).toEqual(['b', 'a', 'c', 'f'])
+      expect(sorted('size', false)).toEqual(['a', 'b', 'c', 'f'])
+    })
+
+    it('leaves the other orders alone', () => {
+      expect(sorted('name', true)).toEqual(['c', 'b', 'a', 'f'])
+      expect(sorted('modified', true)).toEqual(['a', 'b', 'c', 'f'])
+    })
+  })
+
   it('does not change its input', () => {
     const copy = [...list]
     sortEntries(list, { key: 'size', desc: false })

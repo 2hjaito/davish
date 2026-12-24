@@ -1459,6 +1459,12 @@
             settings.filesShowHidden,
             (on) => settings.set('filesShowHidden', on),
           )}
+          {@render toggle(
+            t.settings.filesFolderSizes,
+            t.settings.filesFolderSizesHint,
+            settings.filesFolderSizes,
+            (on) => settings.set('filesFolderSizes', on),
+          )}
         </div>
       {:else if pane === 'alerts'}
         <div class="card">

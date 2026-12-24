@@ -390,6 +390,10 @@ export function FilesCreate(arg1, arg2) {
   return window['go']['app']['App']['FilesCreate'](arg1, arg2);
 }
 
+export function FilesFolderSizes(arg1, arg2, arg3) {
+  return window['go']['app']['App']['FilesFolderSizes'](arg1, arg2, arg3);
+}
+
 export function FilesHome(arg1) {
   return window['go']['app']['App']['FilesHome'](arg1);
 }

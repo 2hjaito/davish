@@ -146,7 +146,7 @@ func TestFromSnippets(t *testing.T) {
 var settingsFields = map[string]bool{
 	// Looks and habits.
 	"theme": true, "wallpaperDim": true, "wallpaperAccent": true, "outlineFill": true, "monoFont": true, "systemMonoFont": true,
-	"windowDrag": true, "filesShowHidden": true,
+	"windowDrag": true, "filesShowHidden": true, "filesFolderSizes": true,
 	"dockTransparent": true, "dockSize": true, "dockPosition": true, "dockAutohide": true,
 	"serverRail":     true,
 	"terminalScheme": true, "terminalFont": true, "terminalFontSize": true, "terminalScrollback": true,

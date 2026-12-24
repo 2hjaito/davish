@@ -1323,6 +1323,7 @@ const de = {
           'Rechtsklick auf einen Ordner in der Seitenleiste oder Pfadleiste, um dort ein Terminal zu öffnen oder seinen Pfad zu kopieren',
           'Doppelklick auf eine Datei öffnet sie im Editor',
           'Dateien, die root gehören, über sudo löschen, wenn der Server es verweigert; Systemordner und die zum Anmelden nötigen Dateien werden nie als root gelöscht',
+          'Schalte in den Einstellungen Ordnergrößen anzeigen ein, um zu sehen, wie groß jeder Ordner ist; ≥ heißt, dass ein Teil nicht mitgezählt ist',
         ],
         keys: [
           'Enter: öffnen',
@@ -1336,6 +1337,7 @@ const de = {
           'SFTP zum Lesen und Schreiben',
           'rm, tar/zip zum Löschen und Komprimieren (mit Bestätigung)',
           'find, grep zum Durchsuchen des Verzeichnisbaums (nur lesend)',
+          'du misst den geöffneten Ordner, wenn Ordnergrößen anzeigen eingeschaltet ist (nur lesend, höchstens 30 Sekunden)',
         ],
       },
       monitor: {
@@ -2564,6 +2566,17 @@ const de = {
     searchingContent: (dir: string) => `Suche Inhalte in ${dir}…`,
     searchStop: 'Stoppen',
     searchStopped: 'Suche gestoppt',
+    folderSize: {
+      atLeast: (size: string) => `≥ ${size}`,
+      atLeastHint:
+        'Mindestens so groß: Ein Teil des Inhalts war nicht lesbar oder liegt auf einem anderen Datenträger.',
+      measuring: 'Wird gemessen…',
+      link: 'Ein Link. Öffne ihn, um die Größen darin zu sehen.',
+      locked: 'Dein Benutzer kann diesen Ordner nicht öffnen, daher ist seine Größe unbekannt.',
+      otherDisk: 'Nicht gemessen: Dieser Ordner liegt auf einem anderen Datenträger oder Volume.',
+      timeout: 'Nicht gemessen: Die 30 Sekunden waren vorher um.',
+      failed: (why: string) => `Dieser Server konnte die Ordnergrößen nicht messen: ${why}`,
+    },
     openWithSudo: 'Mit sudo öffnen…',
     rootListTitle: (name: string) => `„${name}“ als root auflisten?`,
     rootReadBody:
@@ -3378,6 +3391,9 @@ const de = {
     filesHidden: 'Versteckte Dateien anzeigen',
     filesHiddenHint:
       'Namen, die mit einem Punkt beginnen, wie .env oder .ssh. Ausblenden räumt nur die Liste auf; die Dateien sind weiterhin da.',
+    filesFolderSizes: 'Ordnergrößen anzeigen',
+    filesFolderSizesHint:
+      'Misst jeden Ordner, den du in Dateien öffnest, höchstens 30 Sekunden lang. Der Server liest dafür alles darin, was die Festplatte eines kleinen Servers beschäftigen kann.',
     lock: 'App-Sperre',
     lockIntro:
       'Verdeckt Davish und blockiert jede Aktion auf Servern, während du weg bist. SSH-Sitzungen, Logs und Übertragungen laufen weiter.',

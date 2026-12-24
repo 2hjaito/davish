@@ -56,6 +56,8 @@ Right-click a folder in the sidebar or in the path bar to open it, open a termin
 
 Settings → Files can hide names that start with a dot (they show by default); it only tidies the list, the files stay on the server.
 
+Settings → Files → **Show folder sizes** gives folders a size in the Size column, like files; sorting by size and the total of a selection count them too. `≥` means part of the folder could not be read or is on another disk, `--` that its size is unknown; hovering says why. It is off by default, because measuring makes the server read everything in the folder: `du` runs for each folder you open, for at most 30 seconds, and stops when you leave. Not on SFTP-only servers or Alpine.
+
 The search box filters the folder on screen. Pick **Subfolders** or **Contents** and press Enter to search the server instead: `find` by name across the whole tree, or `grep` through the files for a line (binary files, `.git` and `node_modules` are skipped). Up to 500 results arrive in a few seconds with the exact command that ran; a content result opens in the Editor at its line, and the folder button shows it in its folder. Places the account cannot read are counted, not retried as root, and **Stop** ends a long search.
 
 ![Searching file contents on the server](assets/screenshots/en/files-search.jpg)

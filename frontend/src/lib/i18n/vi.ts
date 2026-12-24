@@ -1268,6 +1268,7 @@ const vi = {
           'Chuột phải thư mục ở thanh bên hoặc thanh đường dẫn để mở Terminal tại đó hoặc chép đường dẫn',
           'Nhấp đúp file để mở trong Editor',
           'Xóa file của root qua sudo khi server từ chối; thư mục hệ thống và các file cần để đăng nhập không bao giờ bị xóa bằng root',
+          'Bật Hiện dung lượng thư mục trong Cài đặt để xem mỗi thư mục nặng bao nhiêu; ≥ nghĩa là có phần chưa được tính',
         ],
         keys: [
           'Enter: mở',
@@ -1281,6 +1282,7 @@ const vi = {
           'SFTP để đọc, ghi',
           'rm, tar/zip khi xóa và nén (có xác nhận)',
           'find, grep để tìm trong cả cây (chỉ đọc)',
+          'du để đo thư mục đang mở, khi bật Hiện dung lượng thư mục (chỉ đọc, tối đa 30 giây)',
         ],
       },
       monitor: {
@@ -2475,6 +2477,16 @@ const vi = {
     searchingContent: (dir: string) => `Đang tìm nội dung trong ${dir}…`,
     searchStop: 'Dừng',
     searchStopped: 'Đã dừng tìm',
+    folderSize: {
+      atLeast: (size: string) => `≥ ${size}`,
+      atLeastHint: 'Ít nhất chừng này: có phần bên trong không đọc được hoặc nằm trên ổ đĩa khác.',
+      measuring: 'Đang đo…',
+      link: 'Đây là liên kết. Mở ra để xem dung lượng bên trong.',
+      locked: 'Tài khoản đăng nhập không mở được thư mục này, nên không rõ dung lượng.',
+      otherDisk: 'Chưa đo: thư mục này nằm trên ổ đĩa hoặc phân vùng khác.',
+      timeout: 'Chưa đo: đã hết 30 giây.',
+      failed: (why: string) => `Server này không đo được dung lượng thư mục: ${why}`,
+    },
     openWithSudo: 'Mở bằng sudo…',
     rootListTitle: (name: string) => `Liệt kê “${name}” bằng quyền root?`,
     rootReadBody:
@@ -3250,6 +3262,9 @@ const vi = {
     filesHidden: 'Hiện file ẩn',
     filesHiddenHint:
       'Tên bắt đầu bằng dấu chấm, như .env hay .ssh. Ẩn chỉ làm danh sách gọn hơn; file vẫn còn đó.',
+    filesFolderSizes: 'Hiện dung lượng thư mục',
+    filesFolderSizesHint:
+      'Đo từng thư mục bạn mở trong Files, tối đa 30 giây. Server phải đọc mọi thứ bên trong, nên ổ đĩa của server nhỏ có thể bận.',
     lock: 'Khóa app',
     lockIntro:
       'Che Davish và chặn mọi thao tác lên server khi bạn rời máy. Phiên SSH, log và transfer vẫn chạy.',

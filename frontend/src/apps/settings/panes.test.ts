@@ -22,8 +22,9 @@ describe('searchPanes', () => {
     expect(searchPanes('phím meta')).toEqual(['terminal'])
   })
 
-  it('has a Files pane, found by its row', () => {
+  it('has a Files pane, found by its rows', () => {
     expect(searchPanes('file ẩn')).toEqual(['files'])
+    expect(searchPanes('dung lượng thư mục')).toEqual(['files'])
   })
 
   it('ignores case and Vietnamese accents', () => {

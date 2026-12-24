@@ -1323,6 +1323,7 @@ const fr = {
           'Clic droit sur un dossier de la barre latérale ou du chemin pour y ouvrir un terminal ou copier son chemin',
           'Double-cliquez sur un fichier pour l’ouvrir dans l’Éditeur',
           'Supprimez un fichier de root via sudo quand le serveur refuse\u00a0; les dossiers système et les fichiers nécessaires à la connexion ne sont jamais supprimés en tant que root',
+          'Activez Afficher la taille des dossiers dans les Réglages pour voir le poids de chaque dossier\u00a0; ≥ signifie qu’une partie n’a pas été comptée',
         ],
         keys: [
           'Entrée\u00a0: ouvrir',
@@ -1336,6 +1337,7 @@ const fr = {
           'SFTP pour lire et écrire',
           'rm, tar/zip pour supprimer et compresser (avec confirmation)',
           'find, grep pour parcourir l’arborescence (lecture seule)',
+          'du pour mesurer le dossier ouvert, quand Afficher la taille des dossiers est activé (lecture seule, 30 secondes au plus)',
         ],
       },
       monitor: {
@@ -2558,6 +2560,17 @@ const fr = {
     searchingContent: (dir: string) => `Recherche des contenus dans ${dir}…`,
     searchStop: 'Arrêter',
     searchStopped: 'Recherche arrêtée',
+    folderSize: {
+      atLeast: (size: string) => `≥ ${size}`,
+      atLeastHint:
+        'Au moins cette taille\u00a0: une partie du contenu n’a pas pu être lue ou est sur un autre disque.',
+      measuring: 'Mesure en cours…',
+      link: 'Un lien. Ouvrez-le pour voir les tailles à l’intérieur.',
+      locked: 'Votre compte ne peut pas ouvrir ce dossier, sa taille est donc inconnue.',
+      otherDisk: 'Non mesuré\u00a0: ce dossier est sur un autre disque ou volume.',
+      timeout: 'Non mesuré\u00a0: les 30 secondes étaient écoulées.',
+      failed: (why: string) => `Ce serveur n’a pas pu mesurer la taille des dossiers\u00a0: ${why}`,
+    },
     openWithSudo: 'Ouvrir avec sudo…',
     rootListTitle: (name: string) => `Lister « ${name} » en tant que root\u00a0?`,
     rootReadBody:
@@ -3369,6 +3382,9 @@ const fr = {
     filesHidden: 'Afficher les fichiers cachés',
     filesHiddenHint:
       'Les noms qui commencent par un point, comme .env ou .ssh. Les masquer ne fait que ranger la liste\u00a0; les fichiers sont toujours là.',
+    filesFolderSizes: 'Afficher la taille des dossiers',
+    filesFolderSizesHint:
+      'Mesure chaque dossier ouvert dans Fichiers, pendant 30 secondes au plus. Le serveur lit tout son contenu, ce qui peut occuper le disque d’un petit serveur.',
     lock: 'Verrouillage de l’app',
     lockIntro:
       'Recouvre Davish et bloque toute action sur les serveurs pendant votre absence. Les sessions SSH, les journaux et les transferts continuent.',

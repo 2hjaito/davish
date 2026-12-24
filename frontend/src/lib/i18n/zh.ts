@@ -1231,6 +1231,7 @@ const zh = {
           '右键侧边栏或路径栏中的文件夹，在该处打开终端或复制其路径',
           '双击文件在编辑器中打开',
           '服务器拒绝时通过 sudo 删除 root 的文件；系统文件夹和登录所需的文件绝不会以 root 身份删除',
+          '在设置中打开“显示文件夹大小”，查看每个文件夹有多大；≥ 表示其中部分内容未计入',
         ],
         keys: [
           '回车：打开',
@@ -1244,6 +1245,7 @@ const zh = {
           '用 SFTP 读写',
           '用 rm、tar/zip 删除和压缩（需确认）',
           'find、grep 用于搜索整个目录树（只读）',
+          '打开“显示文件夹大小”后，用 du 统计所打开的文件夹（只读，最多 30 秒）',
         ],
       },
       monitor: {
@@ -2404,6 +2406,16 @@ const zh = {
     searchingContent: (dir: string) => `正在 ${dir} 中搜索内容…`,
     searchStop: '停止',
     searchStopped: '已停止搜索',
+    folderSize: {
+      atLeast: (size: string) => `≥ ${size}`,
+      atLeastHint: '至少这么大：其中部分内容无法读取，或位于另一个磁盘上。',
+      measuring: '正在统计…',
+      link: '这是链接。打开它即可查看里面的大小。',
+      locked: '你的登录账号无法打开此文件夹，因此大小未知。',
+      otherDisk: '未统计：此文件夹位于另一个磁盘或卷上。',
+      timeout: '未统计：30 秒已用完。',
+      failed: (why: string) => `此服务器无法统计文件夹大小：${why}`,
+    },
     openWithSudo: '用 sudo 打开…',
     rootListTitle: (name: string) => `以 root 身份列出“${name}”？`,
     rootReadBody: '你的 SSH 用户无法读取它。Davish 将通过 sudo 用以下命令读取，该命令只读取：',
@@ -3137,6 +3149,9 @@ const zh = {
     files: '文件',
     filesHidden: '显示隐藏文件',
     filesHiddenHint: '以点开头的名称，如 .env 或 .ssh。隐藏只是让列表更整洁，文件仍然存在。',
+    filesFolderSizes: '显示文件夹大小',
+    filesFolderSizesHint:
+      '统计你在“文件”中打开的每个文件夹，最多 30 秒。服务器需要读取其中的全部内容，小型服务器的磁盘可能会因此繁忙。',
     lock: '应用锁',
     lockIntro: '你离开时遮住 Davish 并阻止对服务器的所有操作。SSH 会话、日志和传输会继续运行。',
     lockNew: '锁定密码',

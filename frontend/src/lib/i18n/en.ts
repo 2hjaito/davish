@@ -1279,6 +1279,7 @@ const en = {
           'Right-click a folder in the sidebar or the path bar to open a terminal there or copy its path',
           'Double-click a file to open it in Editor',
           "Delete a root's file through sudo when the server refuses; system folders and the files needed to log in are never deleted as root",
+          'Turn on Show folder sizes in Settings to see how big each folder is; ≥ means some of it was not counted',
         ],
         keys: [
           'Enter: open',
@@ -1292,6 +1293,7 @@ const en = {
           'SFTP to read and write',
           'rm, tar/zip to delete and compress (with confirmation)',
           'find, grep to search the tree (read only)',
+          'du to measure the folder you open, when Show folder sizes is on (read only, 30 seconds at most)',
         ],
       },
       monitor: {
@@ -2488,6 +2490,17 @@ const en = {
     searchingContent: (dir: string) => `Searching contents in ${dir}…`,
     searchStop: 'Stop',
     searchStopped: 'Search stopped',
+    folderSize: {
+      atLeast: (size: string) => `≥ ${size}`,
+      atLeastHint:
+        'At least this big: some of what is inside could not be read or is on another disk.',
+      measuring: 'Measuring…',
+      link: 'A link. Open it to see the sizes inside.',
+      locked: 'Your login cannot open this folder, so its size is unknown.',
+      otherDisk: 'Not measured: this folder is on another disk or volume.',
+      timeout: 'Not measured: the 30 seconds ran out first.',
+      failed: (why: string) => `This server could not measure folder sizes: ${why}`,
+    },
     openWithSudo: 'Open with sudo…',
     rootListTitle: (name: string) => `List “${name}” as root?`,
     rootReadBody:
@@ -3273,6 +3286,9 @@ const en = {
     filesHidden: 'Show hidden files',
     filesHiddenHint:
       'Names that start with a dot, such as .env or .ssh. Hiding them only tidies the list; the files are still there.',
+    filesFolderSizes: 'Show folder sizes',
+    filesFolderSizesHint:
+      'Measures each folder you open in Files, for at most 30 seconds. The server reads everything inside it, which can keep a small server’s disk busy.',
     lock: 'App lock',
     lockIntro:
       'Covers Davish and blocks every action on servers while you are away. SSH sessions, logs and transfers keep running.',

@@ -230,6 +230,8 @@ export function FilesCompressMany(arg1:string,arg2:Array<string>,arg3:string,arg
 
 export function FilesCreate(arg1:string,arg2:string):Promise<void>;
 
+export function FilesFolderSizes(arg1:string,arg2:string,arg3:string):Promise<fs.FolderSizes>;
+
 export function FilesHome(arg1:string):Promise<string>;
 
 export function FilesList(arg1:string,arg2:string):Promise<Array<fs.Entry>>;

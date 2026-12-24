@@ -7,6 +7,7 @@
   import { formatBytes } from '../../lib/format'
   import { t } from '../../lib/i18n'
   import Icon from '../../lib/ui/Icon.svelte'
+  import type { SizeCell } from './folderSizes'
   import {
     formatModTime,
     scrollToRow,
@@ -24,6 +25,10 @@
     selection: Selection
     /** When the listing was fetched; dates read "today" relative to it. */
     now: Date
+    /** What the Size column shows for a row. */
+    cell: (entry: Entry) => SizeCell
+    /** What the server said when it could not measure folders. */
+    failure?: string
     onsort: (key: SortKey) => void
     onselect: (selection: Selection) => void
     onopen: (entry: Entry) => void
@@ -43,6 +48,8 @@
     order,
     selection,
     now,
+    cell,
+    failure = '',
     onsort,
     onselect,
     onopen,
@@ -197,6 +204,16 @@
     return order.desc ? 'descending' : 'ascending'
   }
 
+  /** Why a size reads as it does; nothing for a plain one. */
+  function sizeTitle(c: SizeCell): string | undefined {
+    if (c.kind === 'pending') return t.files.folderSize.measuring
+    if (c.kind === 'bytes') return c.atLeast ? t.files.folderSize.atLeastHint : undefined
+    if (c.why === null) return undefined
+    if (c.why === 'sftpOnly') return t.files.sftpOnlyNeedsShell
+    if (c.why === 'failed') return t.files.folderSize.failed(failure)
+    return t.files.folderSize[c.why]
+  }
+
   function icon(e: Entry) {
     if (e.dir) return 'folder'
     return e.kind === 'link' ? 'link' : 'file'
@@ -245,6 +262,7 @@
     <div class="rows" style:height="{entries.length * ROW_H}px">
       {#each rows as e, i (e.path)}
         {@const index = win.start + i}
+        {@const size = cell(e)}
         <button
           id="{listId}-{index}"
           class="row"
@@ -272,8 +290,14 @@
             <Icon name={icon(e)} size={16} strokeWidth={e.dir ? 1.5 : 1.8} />
             <span class="label">{e.name}</span>
           </span>
-          <span class="meta num">
-            {#if e.dir}<span class="none">--</span>{:else}{formatBytes(e.size)}{/if}
+          <span class="meta num" title={sizeTitle(size)}>
+            {#if size.kind === 'bytes'}
+              {size.atLeast
+                ? t.files.folderSize.atLeast(formatBytes(size.bytes))
+                : formatBytes(size.bytes)}
+            {:else}
+              <span class="none">{size.kind === 'pending' ? '…' : '--'}</span>
+            {/if}
           </span>
           <span class="meta">{formatModTime(e.modTime, now, t.files)}</span>
         </button>
@@ -295,7 +319,8 @@
     height: 30px;
     width: 100%;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 76px 116px;
+    /* The size column fits "≥ 1.023,9 MB". */
+    grid-template-columns: minmax(0, 1fr) 88px 116px;
     gap: 14px;
     padding: 0 10px;
     border: 0;
@@ -419,7 +444,7 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Folders have no size. Plain figures keep the two dashes tight. */
+  /* A folder without a known size. Plain figures keep the two dashes tight. */
   .none {
     font-variant-numeric: normal;
     color: var(--fg-subtle);

@@ -56,6 +56,8 @@ Chuột phải một thư mục ở thanh bên hoặc thanh đường dẫn đ�
 
 Cài đặt → Files có thể ẩn các tên bắt đầu bằng dấu chấm (mặc định hiện); chỉ làm danh sách gọn hơn, file vẫn còn trên server.
 
+Cài đặt → Files → **Hiện dung lượng thư mục** cho thư mục có dung lượng ở cột Dung lượng như file; sắp xếp theo dung lượng và tổng của các mục đang chọn cũng tính cả thư mục. `≥` nghĩa là có phần không đọc được hoặc nằm trên ổ đĩa khác, `--` là không rõ dung lượng; di chuột vào để xem lý do. Mặc định tắt, vì đo là server phải đọc mọi thứ trong thư mục: `du` chạy cho mỗi thư mục bạn mở, tối đa 30 giây, và dừng khi bạn rời đi. Không có trên server chỉ có SFTP và Alpine.
+
 Ô tìm lọc thư mục đang xem. Chọn **Cả cây** hoặc **Nội dung** rồi nhấn Enter để tìm trên server: `find` theo tên trong cả cây thư mục, hoặc `grep` trong nội dung file (bỏ qua file nhị phân, `.git` và `node_modules`). Tối đa 500 kết quả, kèm đúng lệnh đã chạy; kết quả nội dung mở trong Editor đúng dòng, nút thư mục hiện file trong thư mục chứa nó. Chỗ không có quyền đọc chỉ được đếm, không thử lại bằng root; nút **Dừng** ngắt lần tìm lâu.
 
 ![Tìm nội dung file trên server](assets/screenshots/files-search.jpg)
