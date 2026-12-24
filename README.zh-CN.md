@@ -201,3 +201,11 @@ Windows 和 macOS 版本目前尚未进行代码签名，因此首次打开时�
    <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=2hjaito/davish&type=date&legend=top-left" />
  </picture>
 </a>
+
+## 贡献者
+
+感谢每一位提交 pull request 的人。想加入？请先阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
+<a href="https://github.com/2hjaito/davish/graphs/contributors">
+  <img alt="贡献者" src="https://contrib.rocks/image?repo=2hjaito/davish" />
+</a>

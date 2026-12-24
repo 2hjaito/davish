@@ -205,3 +205,11 @@ Nếu davish giúp bạn tiết kiệm thời gian, một ⭐ trên GitHub sẽ 
    <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=2hjaito/davish&type=date&legend=top-left" />
  </picture>
 </a>
+
+## Người đóng góp
+
+Cảm ơn mọi người đã gửi pull request. Muốn tham gia? Bắt đầu từ [CONTRIBUTING.md](CONTRIBUTING.md).
+
+<a href="https://github.com/2hjaito/davish/graphs/contributors">
+  <img alt="Người đóng góp" src="https://contrib.rocks/image?repo=2hjaito/davish" />
+</a>
