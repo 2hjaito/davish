@@ -2,6 +2,7 @@
 // the listing already holds, so opening the pane asks nothing of the server
 // (the owner's name is read from /etc/passwd over SFTP, as Permissions does).
 import type { Entry } from '../../lib/api/files'
+import { type Accounts, filesAccounts } from '../../lib/api/perm'
 
 /** The mode as ls writes it and in octal, with setuid, setgid and sticky when set. */
 export function permText(e: Pick<Entry, 'mode' | 'perm'>): { symbolic: string; octal: string } {
@@ -30,8 +31,8 @@ export function kindOf(e: Pick<Entry, 'dir' | 'kind'>): 'folder' | 'link' | 'fil
 export const PREVIEW_PICTURE_MAX = 20 << 20
 /** Only files up to this size are read for a text preview. */
 export const PREVIEW_TEXT_MAX = 256 << 10
-/** Lines of text the pane shows. */
-export const PREVIEW_LINES = 40
+/** Lines of text the pane shows; the pane scrolls as one with the details below. */
+export const PREVIEW_LINES = 400
 /** How long a row stays selected before it is read: arrowing down the list reads nothing. */
 export const PREVIEW_DELAY_MS = 150
 
@@ -59,4 +60,38 @@ export function textHead(data: Uint8Array, lines = PREVIEW_LINES): string | null
   if (data.subarray(0, 8192).includes(0)) return null
   const text = new TextDecoder().decode(data)
   return text.split('\n', lines).join('\n')
+}
+
+/**
+ * Names that often hold passwords, tokens or private keys. The pane does not
+ * read them until asked, so picking one while the screen is shared shows
+ * nothing. A list of names, not a promise: a secret elsewhere still shows.
+ */
+const SECRET_NAMES = [
+  /^\.env(\..+)?$/i,
+  /\.(pem|key|p12|pfx|jks|keystore)$/i,
+  /^id_(rsa|dsa|ecdsa|ed25519)$/,
+  /credentials/i,
+  /\.secrets?$/i,
+  /^secrets?\.(ya?ml|json|toml)$/i,
+  /^\.(netrc|pgpass|htpasswd)$/,
+]
+
+/** Whether a file is named like one that holds secrets. */
+export function mayHoldSecrets(name: string): boolean {
+  return SECRET_NAMES.some((re) => re.test(name))
+}
+
+// Not reactive: only the promise for each server is kept.
+const accountCache = new Map<string, Promise<Accounts>>()
+
+/** The users and groups of a server, read once; a failed read is tried again next time. */
+export function accountsOf(serverID: string): Promise<Accounts> {
+  let p = accountCache.get(serverID)
+  if (!p) {
+    p = filesAccounts(serverID)
+    p.catch(() => accountCache.delete(serverID))
+    accountCache.set(serverID, p)
+  }
+  return p
 }

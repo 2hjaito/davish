@@ -4,6 +4,7 @@ import {
   accountName,
   fullDate,
   kindOf,
+  mayHoldSecrets,
   permText,
   PREVIEW_PICTURE_MAX,
   PREVIEW_TEXT_MAX,
@@ -84,5 +85,35 @@ describe('textHead', () => {
   })
   it('calls a file with a NUL byte binary', () => {
     expect(textHead(new Uint8Array([0x7f, 0x45, 0x4c, 0x46, 0, 1]))).toBeNull()
+  })
+})
+
+describe('mayHoldSecrets', () => {
+  it('knows the usual names', () => {
+    for (const n of [
+      '.env',
+      '.env.production',
+      'server.key',
+      'cert.pem',
+      'id_ed25519',
+      'aws-credentials',
+      '.git-credentials',
+      'secrets.yaml',
+      '.pgpass',
+      '.htpasswd',
+    ])
+      expect(mayHoldSecrets(n), n).toBe(true)
+  })
+  // Narrow: a public key, an example file or ordinary text is shown.
+  it('leaves the rest alone', () => {
+    for (const n of [
+      'id_ed25519.pub',
+      'CLAUDE.md',
+      'environment.ts',
+      'keyboard.txt',
+      'README.md',
+      'deploy.sh',
+    ])
+      expect(mayHoldSecrets(n), n).toBe(false)
   })
 })
