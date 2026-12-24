@@ -3328,6 +3328,9 @@ const pt = {
     rightClickActs: 'Clique direito copia ou cola',
     rightClickActsHint:
       'O clique direito copia a seleção, ou cola quando nada está selecionado, em vez de abrir o menu. Segure Ctrl ou Alt para o menu.',
+    optionMeta: 'Usar Option como tecla Meta',
+    optionMetaHint:
+      'Option envia atalhos do shell como ⌥B e ⌥F. Desativado, digita os caracteres do layout do teclado, como | ou ~.',
     termSolid: 'Fundo sólido',
     termSolidHint:
       'Desenha o terminal sobre uma cor sólida em vez de vidro fosco. Sempre ativo com aceleração por GPU, Desempenho → Preenchimentos sólidos ou um esquema de cores diferente do Davish.',

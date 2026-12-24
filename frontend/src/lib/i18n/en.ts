@@ -3258,6 +3258,9 @@ const en = {
     rightClickActs: 'Right-click copies or pastes',
     rightClickActsHint:
       'A right click copies the selection, or pastes when nothing is selected, instead of opening the menu. Hold Ctrl or Alt for the menu.',
+    optionMeta: 'Use Option as Meta key',
+    optionMetaHint:
+      'Option sends shell shortcuts such as ⌥B and ⌥F. Off, it types the characters of your keyboard layout, such as | or ~.',
     termSolid: 'Solid background',
     termSolidHint:
       'Draws the terminal on a solid color instead of frosted glass. Always on with GPU acceleration, Performance → Solid fills or a color scheme other than Davish.',

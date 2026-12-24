@@ -3327,6 +3327,9 @@ const es = {
     rightClickActs: 'El clic derecho copia o pega',
     rightClickActsHint:
       'El clic derecho copia la selección, o pega si no hay nada seleccionado, en lugar de abrir el menú. Mantén Ctrl o Alt para el menú.',
+    optionMeta: 'Usar Opción como tecla Meta',
+    optionMetaHint:
+      'Opción envía atajos del shell como ⌥B y ⌥F. Si está desactivado, escribe los caracteres de tu teclado, como | o ~.',
     termSolid: 'Fondo sólido',
     termSolidHint:
       'Dibuja el terminal sobre un color sólido en lugar de cristal esmerilado. Siempre activo con la aceleración por GPU, Rendimiento → Fondos sólidos o un esquema distinto de Davish.',

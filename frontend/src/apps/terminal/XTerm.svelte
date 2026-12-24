@@ -292,7 +292,7 @@
       fontSize: untrack(() => settings.terminalFontSize),
       lineHeight: LINE_HEIGHT,
       scrollback: untrack(() => settings.terminalScrollback),
-      macOptionIsMeta: true,
+      macOptionIsMeta: untrack(() => settings.terminalOptionMeta),
       theme: theme(false),
     })
     const f = new FitAddon()
@@ -380,6 +380,11 @@
   $effect(() => {
     const lines = settings.terminalScrollback
     if (term && term.options.scrollback !== lines) term.options.scrollback = lines
+  })
+
+  $effect(() => {
+    const meta = settings.terminalOptionMeta
+    if (term) term.options.macOptionIsMeta = meta
   })
 
   $effect(() => {

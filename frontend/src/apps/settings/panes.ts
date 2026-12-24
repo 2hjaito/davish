@@ -84,6 +84,7 @@ function words(p: Pane): string[] {
         s.termBlink,
         s.prompt,
         s.abbrev,
+        s.optionMeta,
         s.gpu,
         s.termSolid,
         s.scrollback,

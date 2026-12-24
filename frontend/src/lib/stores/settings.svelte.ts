@@ -207,6 +207,7 @@ interface SettingsData extends StoredPerf {
   terminalPrompt: boolean
   terminalAbbrev: boolean
   terminalRightClickActs: boolean
+  terminalOptionMeta: boolean
   monoFont: MonoFont
   systemMonoFont: string
   dockSize: DockSize
@@ -269,6 +270,7 @@ const defaults: SettingsData = {
   // Windows terminals copy and paste with the right button; on Linux the menu
   // opens, as most terminals there do.
   terminalRightClickActs: !isLinux,
+  terminalOptionMeta: false,
   monoFont: 'jetbrains',
   systemMonoFont: '',
   dockSize: 'medium',
@@ -446,6 +448,13 @@ class Settings {
   get terminalRightClickActs() {
     const v = this.#data.terminalRightClickActs
     return typeof v === 'boolean' ? v : !isLinux
+  }
+  /**
+   * On macOS, whether ⌥ in the terminal is the Meta key (⌥B sends Esc b). Off
+   * by default, as in macOS Terminal: many layouts type |, ~ or { with ⌥.
+   */
+  get terminalOptionMeta() {
+    return this.#data.terminalOptionMeta === true
   }
   get terminalGpu() {
     return this.#data.terminalGpu === true

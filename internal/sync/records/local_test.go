@@ -163,6 +163,8 @@ var settingsFields = map[string]bool{
 	// The right button copies and pastes on Windows and opens the menu on Linux,
 	// so its default belongs to the machine, not to the person.
 	"terminalRightClickActs": false,
+	// Whether ⌥ must type characters depends on this machine's keyboard layout.
+	"terminalOptionMeta": false,
 	// Not classified as travelling yet (not on the .davish allowlist either).
 	"terminalPrompt": false, "menubarStats": false, "menubarOrder": false, "menubarMascots": false,
 	"alertMem": false, "alertDisk": false, "alertHold": false,
