@@ -206,3 +206,11 @@ If davish saves you time, a ⭐ on GitHub helps a lot!
    <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=2hjaito/davish&type=date&legend=top-left" />
  </picture>
 </a>
+
+## Contributors
+
+Thanks to everyone who has sent a pull request. Want to join them? Start with [CONTRIBUTING.md](CONTRIBUTING.md).
+
+<a href="https://github.com/2hjaito/davish/graphs/contributors">
+  <img alt="Contributors" src="https://contrib.rocks/image?repo=2hjaito/davish" />
+</a>
