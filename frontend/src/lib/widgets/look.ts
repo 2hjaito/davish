@@ -10,4 +10,5 @@ export const LOOK: Record<WidgetKind, { accent: string; icon: IconName }> = {
   services: { accent: 'var(--widget-services)', icon: 'services' },
   disk: { accent: 'var(--widget-disk)', icon: 'disk' },
   memory: { accent: 'var(--widget-memory)', icon: 'memory' },
+  servers: { accent: 'var(--widget-servers)', icon: 'server' },
 }

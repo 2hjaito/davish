@@ -85,7 +85,7 @@ type Bundle struct {
 var settingKeys = []string{
 	"theme", "wallpaperDim", "wallpaperAccent", "outlineFill", "monoFont", "systemMonoFont",
 	"windowDrag", "filesShowHidden", "filesFolderSizes",
-	"dockTransparent", "dockSize", "dockPosition", "dockAutohide", "serverRail",
+	"dockTransparent", "dockSize", "dockPosition", "dockAutohide", "serverRail", "dockServerTile",
 	"terminalScheme", "terminalFont", "terminalFontSize", "terminalScrollback",
 	"terminalCursor", "terminalBlink", "terminalAbbrev", "terminalSolid",
 	"editorWrap", "editorWhitespace", "editorLineNumbers", "editorIndent",

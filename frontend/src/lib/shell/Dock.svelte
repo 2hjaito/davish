@@ -66,12 +66,17 @@
 
   // The right-click menu, like the macOS Dock's: open, keep in Dock, close.
   // style places it beside the tile, on the screen's side of the Dock.
-  let menu = $state<{ app: Tile & { id: AppId }; style: string } | null>(null)
+  // The server tile's artwork loads after the first screen; the tile is
+  // empty until then, a moment at launch.
+  const serverMark = import('../ui/ServerMark.svelte')
+
+  // app is null on the server tile, whose menu is its own.
+  let menu = $state<{ app: (Tile & { id: AppId }) | null; style: string } | null>(null)
   let menuEl = $state<HTMLElement>()
 
-  function openMenu(e: MouseEvent, app: Tile) {
+  function openMenu(e: MouseEvent, app: Tile | null) {
     e.preventDefault()
-    if (app.id === 'launchpad') return
+    if (app?.id === 'launchpad') return
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
     const x = Math.min(Math.max(r.left + r.width / 2, MENU_EDGE), window.innerWidth - MENU_EDGE)
     const y = Math.min(Math.max(r.top + r.height / 2, MENU_EDGE), window.innerHeight - MENU_EDGE)
@@ -81,7 +86,7 @@
       left: `left: ${r.right + 10}px; top: ${y}px; translate: 0 -50%`,
       right: `right: ${window.innerWidth - r.left + 10}px; top: ${y}px; translate: 0 -50%`,
     }[pos]
-    menu = { app: { ...app, id: app.id }, style }
+    menu = { app: app && { ...app, id: app.id }, style }
     requestAnimationFrame(() =>
       menuEl?.querySelector<HTMLElement>('button:not(:disabled)')?.focus(),
     )
@@ -500,24 +505,46 @@
     </div>
   {/each}
 
-  <!-- The server switcher beside the apps: one click instead of the menu, and
-       the dot says whether the server in front is connected. -->
-  <div class="slot server">
-    <span class="tooltip glass glass-strong" dir="auto" aria-hidden="true">{t.dock.servers}</span>
-    <button
-      class="tile"
-      data-own-tooltip
-      aria-label={servers.active ? `${t.dock.servers}: ${servers.active.name}` : t.dock.servers}
-      onclick={() => (ui.serverSwitch = true)}
-    >
-      <AppIcon id="servers" />
-    </button>
-    <span class="dot" class:on={servers.active?.state === 'connected'}></span>
-  </div>
+  <!-- The server switcher beside the apps: one click instead of the menu. It
+       wears the monogram of the server in front, and the dot says whether that
+       server is connected. Settings or its own menu takes it off the Dock. -->
+  {#if settings.dockServerTile}
+    {@const label = servers.active ? t.dock.serverTile(servers.active.name) : t.dock.servers}
+    <div class="slot server">
+      <span class="tooltip glass glass-strong" dir="auto" aria-hidden="true">{label}</span>
+      <button
+        class="tile"
+        data-own-tooltip
+        aria-label={label}
+        onclick={() => (ui.serverSwitch = true)}
+        oncontextmenu={(e) => openMenu(e, null)}
+      >
+        {#await serverMark then M}<M.default server={servers.active} />{/await}
+      </button>
+      <span class="dot" class:on={servers.active?.state === 'connected'}></span>
+    </div>
+  {/if}
 </nav>
 
-{#if menu}
-  {@const m = menu}
+{#if menu && !menu.app}
+  <div
+    bind:this={menuEl}
+    class="menu glass glass-strong"
+    role="menu"
+    aria-label={t.dock.servers}
+    style={menu.style}
+  >
+    <p class="name">{servers.active?.name ?? t.dock.servers}</p>
+    <button role="menuitem" onclick={() => pick(() => (ui.serverSwitch = true))}
+      >{t.servers.switch.label}</button
+    >
+    <div class="divider"></div>
+    <button role="menuitem" onclick={() => pick(() => settings.set('dockServerTile', false))}
+      >{t.dock.remove}</button
+    >
+  </div>
+{:else if menu?.app}
+  {@const m = { ...menu, app: menu.app }}
   {@const open = isOpen(m.app.id)}
   <div
     bind:this={menuEl}

@@ -74,7 +74,7 @@ function words(p: Pane): string[] {
         ...MASCOTS.map((id) => s.mascotNames[id]),
       ]
     case 'dock':
-      return [s.dockSize, s.dockPosition, s.dockTransparent, s.dockAutohide]
+      return [s.dockSize, s.dockPosition, s.dockTransparent, s.dockAutohide, s.dockServerTile]
     case 'terminal':
       return [
         s.fontSize,

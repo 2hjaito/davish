@@ -86,9 +86,15 @@ const fr = {
       needsRoot: 'Sudo requis\u00a0: ouvrez Docker',
       failed: 'Impossible de lire Docker',
     },
+    servers: {
+      connected: (n: number, total: number) => `${n} sur ${total} connectés`,
+      more: (n: number) => `+${n} de plus`,
+    },
     intro:
       'De petites vues en direct posées sur le bureau de ce serveur, derrière vos fenêtres. Chaque serveur a les siennes.',
     about: {
+      servers:
+        'Tous les serveurs, celui au premier plan entouré, chacun avec son point de connexion. Un clic bascule dessus ; les autres s’ouvrent dans le sélecteur de serveurs.',
       disk: 'Taux de remplissage de chaque disque, tel que lu par le Moniteur. Passe à l’orange puis au rouge à l’approche et au dépassement du seuil d’alerte disque des Réglages.',
       memory:
         'Mémoire utilisée, en cache et libre, et le swap, d’après la lecture que fait déjà la barre des menus. Passe à l’orange au seuil d’alerte RAM des Réglages et au rouge dès 95\u00a0%.',
@@ -2365,6 +2371,7 @@ const fr = {
   dock: {
     label: 'Dock',
     servers: 'Serveurs',
+    serverTile: (name: string) => `Serveur : ${name}`,
     open: 'Ouvrir',
     show: 'Afficher',
     keepAll: 'Garder dans le Dock sur tous les serveurs',
@@ -3318,6 +3325,9 @@ const fr = {
     dockTransparent: 'Dock transparent',
     dockTransparentHint:
       'Retire le verre du Dock\u00a0: seules les icônes restent sur le fond d’écran.',
+    dockServerTile: 'Tuile du serveur dans le Dock',
+    dockServerTileHint:
+      'La dernière tuile affiche les initiales du serveur au premier plan et ouvre le sélecteur de serveurs. Désactivée, le menu des serveurs et son raccourci permettent toujours de changer.',
     serverRail: 'Colonne de serveurs à gauche',
     serverRailHint:
       "Une colonne étroite de serveurs le long du bureau : un point chacun, qui s'élargit au survol pour montrer les noms. Éteinte, les serveurs restent dans le menu et la tuile du Dock.",

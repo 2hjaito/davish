@@ -33,4 +33,9 @@ describe('widgetAvailable', () => {
     for (const os of ['linux', 'darwin', 'windows'] as const)
       expect(widgetAvailable('memory', os)).toBe(widgetAvailable('monitor', os))
   })
+
+  it('offers the server list on every system: it reads no server', () => {
+    for (const os of ['linux', 'darwin', 'windows', 'unknown', undefined] as const)
+      expect(widgetAvailable('servers', os)).toBe(true)
+  })
 })

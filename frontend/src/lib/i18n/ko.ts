@@ -86,9 +86,15 @@ const ko = {
       needsRoot: 'sudo 필요: Docker 앱 열기',
       failed: 'Docker를 읽지 못했습니다',
     },
+    servers: {
+      connected: (n: number, total: number) => `${total}대 중 ${n}대 연결됨`,
+      more: (n: number) => `+${n}대 더`,
+    },
     intro:
       '이 서버의 데스크톱에서 창 뒤에 놓이는 작은 실시간 화면입니다. 서버마다 따로 구성합니다.',
     about: {
+      servers:
+        '모든 서버를 보여 주며 현재 서버에는 테두리가, 각 서버에는 연결 상태 점이 표시됩니다. 클릭하면 그 서버로 전환하고, 나머지는 서버 전환기에서 열립니다.',
       disk: '모니터가 읽은 값으로 각 디스크의 사용량을 보여줍니다. 설정의 디스크 경고 기준에 가까워지면 주황색, 넘으면 빨간색이 됩니다.',
       memory:
         '메뉴 막대가 이미 읽는 값으로 RAM의 사용 중, 캐시, 여유와 스왑을 보여줍니다. 설정의 RAM 경고 기준부터 주황색, 95%부터 빨간색이 됩니다.',
@@ -2299,6 +2305,7 @@ const ko = {
   dock: {
     label: 'Dock',
     servers: '서버',
+    serverTile: (name: string) => `서버: ${name}`,
     open: '열기',
     show: '보기',
     keepAll: '모든 서버의 Dock에 유지',
@@ -3213,6 +3220,9 @@ const ko = {
     dockPositions: { bottom: '아래', left: '왼쪽', right: '오른쪽', top: '위' },
     dockTransparent: '투명한 Dock',
     dockTransparentHint: 'Dock의 유리 배경을 없애고 배경화면 위에 아이콘만 표시합니다.',
+    dockServerTile: 'Dock의 서버 타일',
+    dockServerTileHint:
+      'Dock 끝의 타일은 현재 서버를 약어로 보여 주고 서버 전환기를 엽니다. 꺼도 서버 메뉴와 그 단축키로 전환할 수 있습니다.',
     serverRail: '왼쪽 서버 열',
     serverRailHint:
       '바탕 화면 옆의 좁은 서버 열입니다. 서버마다 점 하나이며, 마우스를 올리면 이름이 보이도록 넓어집니다. 끄면 서버는 메뉴와 Dock 타일에 남습니다.',

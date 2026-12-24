@@ -92,6 +92,7 @@ const WIDGET_LABELS: Record<WidgetKind, () => string> = {
   services: () => t.apps.services,
   disk: () => t.apps.disk,
   memory: () => t.menubar.ram,
+  servers: () => t.dock.servers,
 }
 
 // What the container inspector's and the unit inspector's menus offer.
