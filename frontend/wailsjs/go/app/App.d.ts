@@ -384,6 +384,8 @@ export function LaunchRDP(arg1:string):Promise<void>;
 
 export function ListServers():Promise<Array<app.ServerView>>;
 
+export function LiteSpeedList(arg1:string):Promise<Array<nginx.Site>>;
+
 export function LockDisable(arg1:string):Promise<void>;
 
 export function LockNow():Promise<void>;

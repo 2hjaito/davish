@@ -117,7 +117,7 @@ export const mockList = () =>
       )
     : delay(sites.map((s) => ({ ...s })))
 
-// Apache and Caddy in the demo: one site each, read only (#278).
+// Apache, Caddy and OpenLiteSpeed in the demo: one site each, read only (#278).
 const other = (path: string, names: string[], extra: Partial<NginxServer>): NginxSite => ({
   name: path.split('/').pop() ?? path,
   path,
@@ -392,3 +392,11 @@ export const mockContainerReload = (command: string): Promise<NginxReload> =>
     },
     500,
   )
+
+export const mockLiteSpeedList = () =>
+  delay([
+    other('/usr/local/lsws/conf/vhosts/shop/vhconf.conf', ['shop.example.com'], {
+      root: '/home/shop.example.com/public_html',
+      proxyPass: ['127.0.0.1:3000'],
+    }),
+  ])

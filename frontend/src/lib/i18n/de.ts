@@ -1570,7 +1570,7 @@ const de = {
           'Neue Site: Reverse Proxy, statisch oder PHP-FPM, mit Vorschau der Konfiguration',
           'HTTPS einschalten: prüft DNS und tippt dann certbot --nginx in ein Terminal ein',
           'Schnelle Änderung: Domains hinzufügen, Upstream ändern, gzip, client_max_body_size',
-          'Apache und Caddy: Sites, Domains, Proxys und Zertifikate, nur lesend; Dateien öffnen sich im Editor',
+          'Apache, Caddy und OpenLiteSpeed: Sites, Domains, Proxys und Zertifikate, nur lesend; Dateien öffnen sich im Editor',
         ],
         keys: [],
         runs: [
@@ -1580,7 +1580,7 @@ const de = {
           'systemctl reload nginx (mit Bestätigung)',
           'Neue Site: printf | tee, ln -s, nginx -t, reload; wird wieder deaktiviert, wenn der Test fehlschlägt (mit Bestätigung)',
           'openssl x509 zum Lesen des Zertifikatsablaufs',
-          'Apache und Caddy: liest /etc/apache2, /etc/httpd und /etc/caddy über SFTP, führt keinen Befehl aus',
+          'Apache, Caddy und OpenLiteSpeed: liest /etc/apache2, /etc/httpd, /etc/caddy und /usr/local/lsws über SFTP, führt keinen Befehl aus',
           'Wenn der Server mangels root-Rechten ablehnt (Site aktivieren, deaktivieren, entfernen, anlegen oder bearbeiten, testen, neu laden): derselbe Befehl erneut über sudo, bei Bedarf mit einmaliger Abfrage des sudo-Passworts pro Sitzung. certbot bleibt im Terminal',
         ],
       },
@@ -4566,6 +4566,7 @@ const de = {
       nginx: 'Nginx',
       apache: 'Apache',
       caddy: 'Caddy',
+      litespeed: 'OpenLiteSpeed',
       readOnly:
         'Vorerst nur lesend: Davish listet die Sites auf und öffnet ihre Dateien im Editor. Aktivieren, Testen und Neuladen gibt es nur für nginx.',
       loading: (n: string) => `${n}-Konfiguration wird gelesen…`,

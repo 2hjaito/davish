@@ -2,6 +2,7 @@
 import {
   apacheList,
   caddyList,
+  liteSpeedList,
   nginxContainerFile,
   nginxContainerList,
   nginxContainerReload,
@@ -35,6 +36,7 @@ import { hasRuntime } from '../../lib/api/runtime'
 import {
   mockApacheList,
   mockCaddyList,
+  mockLiteSpeedList,
   mockContainerFile,
   mockContainerList,
   mockContainerReload,
@@ -61,6 +63,7 @@ export const backend = hasRuntime
       kinds: webKinds,
       apacheList,
       caddyList,
+      liteSpeedList,
       planToggle: nginxPlanToggle,
       toggle: nginxToggle,
       test: nginxTest,
@@ -83,9 +86,11 @@ export const backend = hasRuntime
     }
   : {
       list: (_serverID: string) => mockList(),
-      kinds: (_serverID: string) => Promise.resolve(['nginx', 'apache', 'caddy'] as WebKind[]),
+      kinds: (_serverID: string) =>
+        Promise.resolve(['nginx', 'apache', 'caddy', 'litespeed'] as WebKind[]),
       apacheList: (_serverID: string) => mockApacheList(),
       caddyList: (_serverID: string) => mockCaddyList(),
+      liteSpeedList: (_serverID: string) => mockLiteSpeedList(),
       planToggle: (_serverID: string, name: string, enable: boolean) =>
         mockPlanToggle(name, enable),
       toggle: (_serverID: string, plan: TogglePlan) => mockToggle(plan),

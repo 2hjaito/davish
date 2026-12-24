@@ -1528,7 +1528,7 @@ const ar = {
           'أنشئ موقعًا بوكيل عكسي أو ملفات ثابتة أو PHP-FPM مع معاينة الإعداد',
           'لتفعيل HTTPS، يتحقق Davish من DNS ثم يكتب certbot --nginx في الطرفية',
           'تعديلات سريعة تشمل إضافة النطاقات وتغيير الوجهة الخلفية وgzip وclient_max_body_size',
-          'Apache وCaddy: المواقع والنطاقات والوكلاء والشهادات للقراءة فقط، وتُفتح الملفات في المحرر',
+          'Apache وCaddy وOpenLiteSpeed: المواقع والنطاقات والوكلاء والشهادات للقراءة فقط، وتُفتح الملفات في المحرر',
         ],
         keys: [],
         runs: [
@@ -1538,7 +1538,7 @@ const ar = {
           'systemctl reload nginx بعد التأكيد',
           'عند إنشاء موقع، ينفّذ printf | tee وln -s وnginx -t ثم يعيد التحميل بعد التأكيد. يُعطّل الموقع مجددًا إذا فشل الاختبار.',
           'openssl x509 لقراءة تاريخ انتهاء الشهادة',
-          'Apache وCaddy: يقرأ /etc/apache2 و/etc/httpd و/etc/caddy عبر SFTP دون تشغيل أي أمر',
+          'Apache وCaddy وOpenLiteSpeed: يقرأ /etc/apache2 و/etc/httpd و/etc/caddy و/usr/local/lsws عبر SFTP دون تشغيل أي أمر',
           'إذا رفض الخادم التفعيل أو التعطيل أو الحذف أو الإنشاء أو التحرير أو الاختبار أو إعادة التحميل بسبب الصلاحيات، يُعاد الأمر عبر sudo مع طلب كلمة مروره مرةً لكل جلسة عند الحاجة. يُشغّل certbot في الطرفية.',
         ],
       },
@@ -4404,6 +4404,7 @@ const ar = {
       nginx: 'Nginx',
       apache: 'Apache',
       caddy: 'Caddy',
+      litespeed: 'OpenLiteSpeed',
       readOnly:
         'للقراءة فقط حاليًا: يعرض Davish المواقع ويفتح ملفاتها في المحرر. التفعيل والاختبار وإعادة التحميل متاحة لـ nginx فقط.',
       loading: (n: string) => `جارٍ قراءة إعدادات ${ltr(n)}…`,
