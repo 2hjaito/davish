@@ -54,6 +54,10 @@ Trình duyệt kiểu Finder qua SFTP: tải lên, tải xuống, kéo thả t�
 
 Chuột phải một thư mục ở thanh bên hoặc thanh đường dẫn để mở nó, mở Terminal tại đó, thêm vào màn hình nền hoặc chép đường dẫn. Thư mục của server khác ở thanh bên cũng có menu này, trừ mục thêm vào màn hình nền, và Terminal mở trên chính server đó.
 
+**Chạy trong Terminal** có trong menu chuột phải của file chạy được, hoặc có tên đuôi `.sh`: một tab terminal mở ở thư mục của file với `./tên` gõ sẵn (`sh ./tên` khi file không có quyền chạy), và không có gì chạy cho tới khi bạn bấm Enter, nên bạn đọc hoặc sửa dòng lệnh trước được.
+
+**Khung chi tiết**: nút **i** trên thanh công cụ (`⌘I`) mở một khung cạnh danh sách. Với mục đang chọn: loại, dung lượng, ngày sửa, quyền (`rwxr-xr-x` và bát phân), chủ và nhóm theo tên, đích của link và đường dẫn đầy đủ, kèm nút mở, chép đường dẫn hoặc hiện menu. Chọn nhiều mục thì hiện số mục và tổng dung lượng; không chọn gì thì khung mô tả thư mục đang mở. Khung tự ẩn khi cửa sổ không đủ rộng cho cả hai.
+
 Cài đặt → Files có thể ẩn các tên bắt đầu bằng dấu chấm (mặc định hiện); chỉ làm danh sách gọn hơn, file vẫn còn trên server.
 
 Cài đặt → Files → **Hiện dung lượng thư mục** cho thư mục có dung lượng ở cột Dung lượng như file; sắp xếp theo dung lượng và tổng của các mục đang chọn cũng tính cả thư mục. `≥` nghĩa là có phần không đọc được hoặc nằm trên ổ đĩa khác, `--` là không rõ dung lượng; di chuột vào để xem lý do. Mặc định tắt, vì đo là server phải đọc mọi thứ trong thư mục: `du` chạy cho mỗi thư mục bạn mở, tối đa 30 giây, và dừng khi bạn rời đi. Không có trên server chỉ có SFTP và Alpine.

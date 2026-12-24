@@ -27,6 +27,7 @@
     needsShell,
     type MenuId,
     petalsFor,
+    runLine,
   } from './actions'
   import CompressDialog from './CompressDialog.svelte'
   import DeleteDialog from './DeleteDialog.svelte'
@@ -34,7 +35,7 @@
   import MoveDialog from './MoveDialog.svelte'
   import PermDialog from './PermDialog.svelte'
   import type { DragPhase } from './FileList.svelte'
-  import { baseName } from './listing'
+  import { baseName, parentPath } from './listing'
   import NewEntryDialog from './NewEntryDialog.svelte'
   import type { DropTarget } from './remotes.svelte'
   import RenameDialog from './RenameDialog.svelte'
@@ -250,6 +251,11 @@
     if (id === 'move') return { label: t.files.move.menu, run: () => moveTo([entry]) }
     if (id === 'database')
       return { label: t.files.openInDatabase, run: () => openSQLite(serverID, entry.path) }
+    if (id === 'run')
+      return {
+        label: t.common.runInTerminal,
+        run: () => openTerminalAt(serverID, parentPath(entry.path), runLine(entry)),
+      }
     if (id === 'newFile' || id === 'newFolder' || id === 'refresh') return blankAction(id)
     return {
       label: t.files.actions[id],

@@ -7,6 +7,8 @@ import {
   needsShell,
   petalsFor,
   renameProblem,
+  runLine,
+  runnable,
   stemLength,
 } from './actions'
 
@@ -138,5 +140,31 @@ describe('open in a new tab', () => {
     expect(menuFor({ dir: true, name: 'a', kind: 'dir' })).toContain('openTab')
     expect(menuFor({ dir: false, name: 'a', kind: 'file' })).not.toContain('openTab')
     expect(folderMenu(false)).not.toContain('openTab')
+  })
+})
+
+describe('Run in Terminal', () => {
+  it('is offered for a file that can be executed or is named as a shell script', () => {
+    expect(runnable({ dir: false, name: 'deploy', perm: 0o755 })).toBe(true)
+    expect(runnable({ dir: false, name: 'setup.SH', perm: 0o644 })).toBe(true)
+    expect(runnable({ dir: false, name: 'notes.txt', perm: 0o644 })).toBe(false)
+    expect(runnable({ dir: true, name: 'bin', perm: 0o755 })).toBe(false)
+    expect(menuFor({ dir: false, name: 'deploy', perm: 0o700 })).toContain('run')
+    expect(menuFor({ dir: false, name: 'notes.txt', perm: 0o644 })).not.toContain('run')
+    expect(needsShell('run')).toBe(true)
+  })
+
+  it('types ./name, or sh ./name without the execute bit', () => {
+    expect(runLine({ name: 'deploy.sh', perm: 0o755 })).toBe('./deploy.sh')
+    expect(runLine({ name: 'deploy.sh', perm: 0o644 })).toBe('sh ./deploy.sh')
+  })
+
+  // A name is typed, not run: it must not turn into more than one word or
+  // into a command of its own.
+  it('quotes a name a shell would read differently', () => {
+    expect(runLine({ name: 'my script.sh', perm: 0o755 })).toBe("./'my script.sh'")
+    expect(runLine({ name: "it's.sh", perm: 0o755 })).toBe("./'it'\\''s.sh'")
+    expect(runLine({ name: 'a;rm -rf ~.sh', perm: 0o644 })).toBe("sh ./'a;rm -rf ~.sh'")
+    expect(runLine({ name: '$(id).sh', perm: 0o755 })).toBe("./'$(id).sh'")
   })
 })

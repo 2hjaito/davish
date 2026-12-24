@@ -67,6 +67,7 @@ const TODAY: Record<string, { mac: string[]; other: string[] }> = {
   'files.download': mod('d'),
   'files.copyToServer': mod('alt+s'),
   'files.transfers': mod('alt+l'),
+  'files.details': mod('i'),
   'files.rename': { mac: ['f2'], other: ['f2'] },
   'files.delete': { mac: ['cmd+backspace', 'delete'], other: ['ctrl+backspace', 'delete'] },
   'files.copyPath': mod('alt+c'),
