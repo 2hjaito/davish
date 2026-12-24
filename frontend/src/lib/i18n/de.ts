@@ -2656,6 +2656,8 @@ const de = {
       binary: 'Kein Text, daher keine Vorschau',
       unreadable: 'Konnte für die Vorschau nicht gelesen werden',
       resize: 'Breite des Detailbereichs ändern',
+      secret: 'Kann Passwörter oder Schlüssel enthalten und wird daher nicht von selbst angezeigt.',
+      reveal: 'Anzeigen',
     },
     newFile: 'Neue Datei…',
     newFolder: 'Neuer Ordner…',

@@ -4,23 +4,16 @@
   // the row or its right-click menu, so no action has a second way in.
   import { untrack } from 'svelte'
   import { type Entry, filesRead } from '../../lib/api/files'
-  import { mediaKind, mediaRelease, mediaURL } from '../../lib/api/media'
-  import { type Accounts, filesAccounts } from '../../lib/api/perm'
+  import { mediaRelease, mediaURL } from '../../lib/api/media'
+  import type { Accounts } from '../../lib/api/perm'
   import { hasRuntime } from '../../lib/api/runtime'
   import { formatBytes } from '../../lib/format'
   import { locale, t } from '../../lib/i18n'
   import Icon from '../../lib/ui/Icon.svelte'
   import { clampDetailsWidth, settings } from '../../lib/stores/settings.svelte'
-  import {
-    accountName,
-    fullDate,
-    kindOf,
-    permText,
-    PREVIEW_DELAY_MS,
-    previewOf,
-    textHead,
-  } from './details'
+  import { accountName, accountsOf, fullDate, kindOf, permText } from './details'
   import type { SizeCell } from './folderSizes'
+  import { FilePreview } from './filePreview.svelte'
   import { baseName } from './listing'
 
   interface Props {
@@ -44,75 +37,50 @@
 
   const one = $derived(picked.length === 1 ? picked[0] : null)
 
-  // Names for uid and gid, read once per server from /etc/passwd and
-  // /etc/group over SFTP; numbers until then, or for good if that fails.
+  // Names for uid and gid, from /etc/passwd and /etc/group over SFTP;
+  // numbers until then, or if they cannot be read.
   let accounts = $state.raw<Accounts | null>(null)
-  let askedFor = ''
+  const wantAccounts = $derived(hasRuntime && one !== null)
   $effect(() => {
-    if (!hasRuntime || !one || askedFor === serverID) return
-    askedFor = serverID
     const id = serverID
-    filesAccounts(id).then(
+    if (!wantAccounts) return
+    let live = true
+    accountsOf(id).then(
       (a) => {
-        if (id === serverID) accounts = a
+        if (live) accounts = a
       },
       () => {},
     )
+    return () => {
+      live = false
+    }
   })
 
   // What the pane shows of the selected file, read a moment after it is
   // picked; a row passed through on the way down the list reads nothing.
-  type Shown =
-    | { kind: 'none' }
-    | { kind: 'picture'; url: string }
-    | { kind: 'text'; text: string }
-    | { kind: 'note'; text: string }
-  let shown = $state.raw<Shown>({ kind: 'none' })
+  const preview = new FilePreview(
+    {
+      read: async (id, path) => (await filesRead(id, path)).data,
+      pictureURL: mediaURL,
+      release: (url) => void mediaRelease(url),
+    },
+    hasRuntime,
+  )
   // A new listing brings new rows; only a different file is read again.
   const previewKey = $derived(one ? `${one.path}\0${one.size}\0${one.modTime}` : '')
   $effect(() => {
-    if (!previewKey) {
-      shown = { kind: 'none' }
-      return
-    }
-    const e = untrack(() => one)
-    const id = untrack(() => serverID)
-    shown = { kind: 'none' }
-    if (!e) return
-    const what = previewOf(e, mediaKind(e.path))
-    if (what === 'none') return
-    if (what === 'tooLarge') {
-      shown = { kind: 'note', text: t.files.details.tooLarge }
-      return
-    }
-    // The browser preview has pictures, but no files to read.
-    if (what === 'text' && !hasRuntime) return
-    let live = true
-    let url = ''
-    const timer = setTimeout(async () => {
-      try {
-        if (what === 'picture') {
-          url = await mediaURL(id, e.path)
-          if (live) shown = { kind: 'picture', url }
-          else void mediaRelease(url)
-          return
-        }
-        const head = textHead((await filesRead(id, e.path)).data)
-        if (!live) return
-        shown =
-          head === null
-            ? { kind: 'note', text: t.files.details.binary }
-            : { kind: 'text', text: head }
-      } catch {
-        if (live) shown = { kind: 'note', text: t.files.details.unreadable }
-      }
-    }, PREVIEW_DELAY_MS)
-    return () => {
-      live = false
-      clearTimeout(timer)
-      if (url) void mediaRelease(url)
-    }
+    const key = previewKey
+    untrack(() => {
+      if (key && one) preview.show(serverID, one)
+      else preview.stop()
+    })
+    return () => untrack(() => preview.stop())
   })
+
+  /** Why there is no preview, when the pane says so. */
+  function why(kind: 'tooLarge' | 'binary' | 'unreadable' | 'secret'): string {
+    return t.files.details[kind]
+  }
 
   // Dragging the edge next to the list makes the pane wider or narrower; the
   // width is kept once the drag ends.
@@ -187,12 +155,20 @@
       <span class="name">{one.name}</span>
       <span class="sub">{t.files.details[kindOf(one)]}</span>
     </div>
+    {@const shown = preview.shown}
     {#if shown.kind === 'picture'}
       <img class="picture" src={shown.url} alt={one.name} draggable="false" />
     {:else if shown.kind === 'text'}
       <pre class="text">{shown.text}</pre>
-    {:else if shown.kind === 'note'}
-      <p class="note">{shown.text}</p>
+    {:else if shown.kind === 'secret'}
+      <p class="note">
+        {why('secret')}
+        <button type="button" class="btn btn-sm" onclick={() => preview.show(serverID, one, true)}
+          >{t.files.details.reveal}</button
+        >
+      </p>
+    {:else if shown.kind !== 'none'}
+      <p class="note">{why(shown.kind)}</p>
     {/if}
     <dl>
       <dt>{t.files.size}</dt>
@@ -318,6 +294,10 @@
 
   .note {
     margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
     text-align: center;
     font-size: var(--text-xs);
     color: var(--fg-subtle);

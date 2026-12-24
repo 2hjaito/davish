@@ -2580,6 +2580,8 @@ const en = {
       binary: 'Not text, so no preview',
       unreadable: 'Could not be read for a preview',
       resize: 'Resize the details pane',
+      secret: 'May hold passwords or keys, so it is not shown on its own.',
+      reveal: 'Show',
     },
     newFile: 'New file…',
     newFolder: 'New folder…',

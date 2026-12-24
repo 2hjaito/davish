@@ -2629,6 +2629,8 @@ const pt = {
       binary: 'Não é texto, então sem pré-visualização',
       unreadable: 'Não foi possível ler para pré-visualizar',
       resize: 'Redimensionar o painel de detalhes',
+      secret: 'Pode conter senhas ou chaves, por isso não é exibido sozinho.',
+      reveal: 'Mostrar',
     },
     newFile: 'Novo arquivo…',
     newFolder: 'Nova pasta…',

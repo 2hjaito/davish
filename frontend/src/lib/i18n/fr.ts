@@ -2651,6 +2651,8 @@ const fr = {
       binary: 'Pas du texte, donc pas d’aperçu',
       unreadable: 'Lecture impossible pour l’aperçu',
       resize: 'Redimensionner le volet de détails',
+      secret: 'Peut contenir des mots de passe ou des clés\u00a0: il ne s’affiche pas tout seul.',
+      reveal: 'Afficher',
     },
     newFile: 'Nouveau fichier…',
     newFolder: 'Nouveau dossier…',
