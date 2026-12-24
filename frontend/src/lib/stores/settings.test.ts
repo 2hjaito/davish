@@ -4,6 +4,8 @@ import { describe, expect, it, vi } from 'vitest'
 
 import {
   clampDim,
+  clampDetailsWidth,
+  DETAILS_WIDTH,
   WALLPAPER_DIM,
   clampFontSize,
   cleanFontName,
@@ -442,5 +444,15 @@ describe('menubarOrder', () => {
     } finally {
       reset()
     }
+  })
+})
+
+describe('filesDetailsWidth', () => {
+  it('stays within what the pane can be dragged to', () => {
+    expect(clampDetailsWidth(undefined)).toBe(DETAILS_WIDTH.default)
+    expect(clampDetailsWidth('300')).toBe(DETAILS_WIDTH.default)
+    expect(clampDetailsWidth(50)).toBe(DETAILS_WIDTH.min)
+    expect(clampDetailsWidth(9999)).toBe(DETAILS_WIDTH.max)
+    expect(clampDetailsWidth(300.4)).toBe(300)
   })
 })

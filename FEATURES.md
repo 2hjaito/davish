@@ -56,7 +56,9 @@ Right-click a folder in the sidebar or in the path bar to open it, open a termin
 
 **Run in Terminal** is in the right-click menu of a file that can be executed, or whose name ends in `.sh`: a terminal tab opens in the file's folder with `./name` typed (`sh ./name` when it has no execute bit), and nothing runs until you press Enter, so you can read or change the line first.
 
-**Details pane**: the **i** button in the toolbar (`⌘I`) opens a pane beside the list. For the selected item: kind, size, date modified, permissions (`rwxr-xr-x` and octal), owner and group by name, a link's target and the full path, with buttons to open it, copy the path or show its menu. Several selected show their count and total size; with nothing selected the pane describes the folder on screen. It hides itself when the window is too narrow for both.
+**Details pane**: the **i** button in the toolbar (`⌘I`) opens a pane beside the list. For the selected item: kind, size, date modified, permissions (`rwxr-xr-x` and octal), owner and group by name, a link's target and the full path, with buttons to open it, copy the path or show its menu. A picture shows above them, and a small text file its first 40 lines, read a moment after you pick it so moving down the list reads nothing; a file over 256 KB (a picture over 20 MB) or one that is not text says so instead. Drag the pane's edge to make it wider. Several selected show their count and total size; with nothing selected the pane describes the folder on screen. It hides itself when the window is too narrow for both.
+
+![The details pane beside the file list, previewing a picture](assets/screenshots/en/files-details.jpg)
 
 Settings → Files can hide names that start with a dot (they show by default); it only tidies the list, the files stay on the server.
 
