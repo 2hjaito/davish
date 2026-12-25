@@ -4,16 +4,18 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ## [Unreleased]
 
-### Sửa
-- **Tất cả server giữ thứ tự bạn đã xếp** (#582): thêm kiểu xếp **Như đã xếp**, giờ là mặc định, cạnh Cảnh báo trước và Theo tên, nên server không còn nhảy lên đầu khi vừa kết nối kèm cảnh báo; thứ tự khớp menu, cột server và ⌘1…⌘9. Lựa chọn được nhớ. Cảm ơn @veneamin-hermes.
-- **Widget Ổ đĩa không còn cắt phân vùng cuối, thêm cỡ Cao** (#581): cỡ vừa hiện 4 phân vùng, cỡ **Cao** mới (rộng như cũ, cao thêm một hàng) hiện 6, phần còn lại đếm ở "+n nữa". Thêm bằng **Thêm dạng cao** trong app Widget hoặc đổi cỡ lúc sửa widget. Cảm ơn @veneamin-hermes.
-
 ### Thêm
 - **Trợ lý AI trong Davish**: app mới trên Launchpad để hỏi về máy chủ đang mở bằng lời của bạn ("vì sao chậm?", "cái gì làm đầy ổ đĩa?"). Davish chạy Claude Code đã cài và đăng nhập trên máy bạn, không cần khóa API; agent chỉ đọc được máy chủ này qua các công cụ chỉ đọc của Davish, không có shell, không đọc hay ghi file, không dùng cài đặt của bạn và không lưu phiên. Mỗi bước agent đọc gì hiện ngay trong câu trả lời, lệnh có trong Nhật ký lệnh; lệnh một dòng trong câu trả lời có nút Chạy trong Terminal (gõ sẵn, bạn tự nhấn Enter). Những gì công cụ đọc được đi tới nhà cung cấp AI của Claude Code và tính vào gói của bạn; Davish không tự gửi gì.
 - **Widget Máy chủ**: widget mới liệt kê mọi server theo thứ tự của menu, mỗi server có chữ viết tắt trên nền màu riêng và chấm kết nối, server đang dùng có viền. Bấm để chuyển server; server còn lại mở trong hộp chuyển máy chủ. Cỡ nhỏ là một hàng chữ viết tắt, cỡ vừa có tên. Không đọc gì từ server.
 
+
 ### Đổi
 - **Ô máy chủ trên Dock** giờ hiện chữ viết tắt của server đang dùng trên nền màu riêng của nó, thay vì icon giống hệt app Tất cả server. Nhấp phải chọn **Bỏ khỏi Dock**, hoặc tắt trong Cài đặt → Dock; menu máy chủ và phím tắt vẫn chuyển được server.
+
+### Sửa
+- **Tất cả server giữ thứ tự bạn đã xếp** (#582): thêm kiểu xếp **Như đã xếp**, giờ là mặc định, cạnh Cảnh báo trước và Theo tên, nên server không còn nhảy lên đầu khi vừa kết nối kèm cảnh báo; thứ tự khớp menu, cột server và ⌘1…⌘9. Lựa chọn được nhớ. Cảm ơn @veneamin-hermes.
+- **Widget Ổ đĩa không còn cắt phân vùng cuối, thêm cỡ Cao** (#581): cỡ vừa hiện 4 phân vùng, cỡ **Cao** mới (rộng như cũ, cao thêm một hàng) hiện 6, phần còn lại đếm ở "+n nữa". Thêm bằng **Thêm dạng cao** trong app Widget hoặc đổi cỡ lúc sửa widget. Cảm ơn @veneamin-hermes.
+
 
 ## [1.18.0] - 2026-12-24
 

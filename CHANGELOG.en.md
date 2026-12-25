@@ -4,16 +4,18 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
-### Fixed
-- **All servers keeps the order you arranged** (#582): a third sort, **As arranged**, now the default beside Alerts first and By name, so a server no longer jumps to the top when it connects with an alert; the order matches the menu, the server column and ⌘1…⌘9. The choice is remembered. Thanks @veneamin-hermes.
-- **The Disk widget no longer cuts its last mount, and comes tall** (#581): medium shows four mounts, the new **Tall** size (same width, one row more) shows six, and the rest are counted in "+n more". Add it with **Add tall** in the Widgets app, or change the size while editing widgets. Thanks @veneamin-hermes.
-
 ### Added
 - **An Assistant inside Davish**: a new app in Launchpad to ask about the server on screen in your own words ("why is it slow?", "what fills the disk?"). Davish runs the Claude Code installed and signed in on your computer, with no API key; the agent reads only this server, through Davish's read-only tools, with no shell, no file reads or writes, none of your settings and no session saved. Each step and what it read shows in the answer, and the commands are in the Command log; a one-line command in an answer has Run in Terminal (typed, you press Enter). What the tools read goes to Claude Code's AI provider and counts against your plan; Davish sends nothing itself.
 - **Servers widget**: a new widget lists every server in the menu's order, each as a monogram on its own color with its connection dot, the one in use ringed. Click one to switch to it; the rest open in the server switcher. Small is one row of monograms, medium adds names. It reads nothing from the servers.
 
+
 ### Changed
 - **The server tile in the Dock** now shows the monogram of the server in use on its own color, instead of the same icon as the All servers app. Right-click it and choose **Remove from Dock**, or turn it off in Settings → Dock; the server menu and its shortcut still switch servers.
+
+### Fixed
+- **All servers keeps the order you arranged** (#582): a third sort, **As arranged**, now the default beside Alerts first and By name, so a server no longer jumps to the top when it connects with an alert; the order matches the menu, the server column and ⌘1…⌘9. The choice is remembered. Thanks @veneamin-hermes.
+- **The Disk widget no longer cuts its last mount, and comes tall** (#581): medium shows four mounts, the new **Tall** size (same width, one row more) shows six, and the rest are counted in "+n more". Add it with **Add tall** in the Widgets app, or change the size while editing widgets. Thanks @veneamin-hermes.
+
 
 ## [1.18.0] - 2026-12-24
 
