@@ -109,6 +109,7 @@ const de = {
       n === 0 ? 'Nicht auf dem Schreibtisch' : `${n} auf dem Schreibtisch`,
     addSmall: 'Klein hinzufügen',
     addMedium: 'Mittel hinzufügen',
+    addLarge: 'Hoch hinzufügen',
     offTitle: 'Widgets sind aus',
     offHint:
       'Die Leistungsvorgabe „Leicht“ blendet sie aus. Schalte sie unter Einstellungen → Leistung → Erweitert ein.',
@@ -119,6 +120,7 @@ const de = {
     remove: 'Widget entfernen',
     small: 'Klein',
     medium: 'Mittel',
+    large: 'Hoch',
     resize: 'Größe',
     finish: 'Fertig',
     waiting: 'Warte auf Daten…',

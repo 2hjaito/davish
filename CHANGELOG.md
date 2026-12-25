@@ -6,6 +6,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ### Sửa
 - **Tất cả server giữ thứ tự bạn đã xếp** (#582): thêm kiểu xếp **Như đã xếp**, giờ là mặc định, cạnh Cảnh báo trước và Theo tên, nên server không còn nhảy lên đầu khi vừa kết nối kèm cảnh báo; thứ tự khớp menu, cột server và ⌘1…⌘9. Lựa chọn được nhớ. Cảm ơn @veneamin-hermes.
+- **Widget Ổ đĩa không còn cắt phân vùng cuối, thêm cỡ Cao** (#581): cỡ vừa hiện 4 phân vùng, cỡ **Cao** mới (rộng như cũ, cao thêm một hàng) hiện 6, phần còn lại đếm ở "+n nữa". Thêm bằng **Thêm dạng cao** trong app Widget hoặc đổi cỡ lúc sửa widget. Cảm ơn @veneamin-hermes.
 
 ### Thêm
 - **Widget Máy chủ**: widget mới liệt kê mọi server theo thứ tự của menu, mỗi server có chữ viết tắt trên nền màu riêng và chấm kết nối, server đang dùng có viền. Bấm để chuyển server; server còn lại mở trong hộp chuyển máy chủ. Cỡ nhỏ là một hàng chữ viết tắt, cỡ vừa có tên. Không đọc gì từ server.

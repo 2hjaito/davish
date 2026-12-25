@@ -34,7 +34,10 @@
     s?.level === 'danger' ? d.almostFull : s?.level === 'warn' ? d.filling : '',
   )
 
-  const NAMED = 5
+  // How many mounts fit: four in the two-row card, six in the three-row one,
+  // which is what the tall size is for. Five were attempted before, and a
+  // server with four mounts had the last one cut in half.
+  const NAMED = $derived(size === 'L' ? 6 : 4)
   const rows = $derived(s ? s.rows.slice(0, NAMED) : [])
   const more = $derived(s ? s.rows.length - rows.length : 0)
   const top = $derived(s?.fullest ?? null)
@@ -69,7 +72,7 @@
         >
         {#if state}<span class="state {tone}">{state}</span>{/if}
       </div>
-      <ul>
+      <ul class={size.toLowerCase()}>
         {#each rows as r (r.path)}
           <li title={d.of(formatBytes(r.used), formatBytes(r.size))}>
             <div class="line">

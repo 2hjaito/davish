@@ -66,6 +66,9 @@
             {#if def.sizes.includes('M')}
               <button class="btn" onclick={() => add(kind, 'M')}>{w.addMedium}</button>
             {/if}
+            {#if def.sizes.includes('L')}
+              <button class="btn" onclick={() => add(kind, 'L')}>{w.addLarge}</button>
+            {/if}
           </div>
         </section>
       {/each}

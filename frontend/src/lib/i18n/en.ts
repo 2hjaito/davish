@@ -97,6 +97,7 @@ const en = {
     onDesktop: (n: number) => (n === 0 ? 'Not on the desktop' : `${n} on the desktop`),
     addSmall: 'Add small',
     addMedium: 'Add medium',
+    addLarge: 'Add tall',
     offTitle: 'Widgets are off',
     offHint:
       'The Light performance preset hides them. Turn them on in Settings → Performance → Advanced.',
@@ -107,6 +108,7 @@ const en = {
     remove: 'Remove widget',
     small: 'Small',
     medium: 'Medium',
+    large: 'Tall',
     resize: 'Size',
     finish: 'Done',
     waiting: 'Waiting for data…',

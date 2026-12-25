@@ -44,7 +44,7 @@ export const widgetDefs: Record<WidgetKind, WidgetDef> = {
   },
   disk: {
     label: () => t.apps.disk,
-    sizes: ['S', 'M'],
+    sizes: ['S', 'M', 'L'],
     opens: 'disk',
     load: () => import('./DiskWidget.svelte'),
   },
