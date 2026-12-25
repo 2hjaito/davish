@@ -149,6 +149,8 @@ var settingsFields = map[string]bool{
 	"windowDrag": true, "filesShowHidden": true, "filesFolderSizes": true,
 	"dockTransparent": true, "dockSize": true, "dockPosition": true, "dockAutohide": true,
 	"serverRail": true, "dockServerTile": true,
+	// A path on this computer, and a note read on this computer.
+	"assistantCli": false, "assistantNoticeSeen": false,
 	"terminalScheme": true, "terminalFont": true, "terminalFontSize": true, "terminalScrollback": true,
 	"terminalCursor": true, "terminalBlink": true, "terminalAbbrev": true, "terminalSolid": true,
 	"editorWrap": true, "editorWhitespace": true, "editorLineNumbers": true, "editorIndent": true,

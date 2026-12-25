@@ -31,6 +31,7 @@ export type AppId =
   | 'servers'
   | 'snippets'
   | 'widgets'
+  | 'assistant'
 
 export interface AppProps {
   win: WindowState

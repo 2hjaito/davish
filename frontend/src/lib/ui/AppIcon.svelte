@@ -460,6 +460,36 @@
     <path d="M32 33 51 22v21L32 53Z" fill="#f2c79a" />
     <path d="M32 33 13 22v21l19 10Z" fill="#fde3c4" />
     <path d="M22.5 17 41.5 27.5v7l-4-2v-5.3L18.5 19Z" fill="#b8540f" opacity="0.85" />
+  {:else if id === 'assistant'}
+    <defs>
+      <linearGradient id={ref('bg')} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#ff9ac1" />
+        <stop offset="1" stop-color="#6a45e8" />
+      </linearGradient>
+      <linearGradient id={ref('star')} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#ff6fa8" />
+        <stop offset="1" stop-color="#6a45e8" />
+      </linearGradient>
+    </defs>
+    <rect width="64" height="64" fill={url('bg')} />
+    <path
+      d="M17 13h30a7 7 0 0 1 7 7v17a7 7 0 0 1-7 7H31l-10 8.5V44h-4a7 7 0 0 1-7-7V20a7 7 0 0 1 7-7Z"
+      fill="#3a1d8a"
+      opacity="0.25"
+      transform="translate(0 2)"
+    />
+    <path
+      d="M17 13h30a7 7 0 0 1 7 7v17a7 7 0 0 1-7 7H31l-10 8.5V44h-4a7 7 0 0 1-7-7V20a7 7 0 0 1 7-7Z"
+      fill="#fff"
+    />
+    <path
+      d="M32 18.5c.9 5.2 3.3 7.6 8.5 8.5-5.2.9-7.6 3.3-8.5 8.5-.9-5.2-3.3-7.6-8.5-8.5 5.2-.9 7.6-3.3 8.5-8.5Z"
+      fill={url('star')}
+    />
+    <path
+      d="M43 16c.4 2 1.3 2.9 3.3 3.3-2 .4-2.9 1.3-3.3 3.3-.4-2-1.3-2.9-3.3-3.3 2-.4 2.9-1.3 3.3-3.3Z"
+      fill="#ffb4cf"
+    />
   {:else if id === 'launchpad'}
     <defs>
       <linearGradient id={ref('bg')} x1="0" y1="0" x2="0" y2="1">

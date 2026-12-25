@@ -27,6 +27,7 @@ export const Events = {
   OllamaPull: 'ollama:pull',
   OllamaChat: 'ollama:chat',
   DatabaseExport: 'database:export',
+  AssistantEvent: 'assistant:event',
 } as const
 
 export type EventName = (typeof Events)[keyof typeof Events]
@@ -276,3 +277,18 @@ export interface OllamaChatEvent {
 
 export const onOllamaPull = (h: (p: PullProgress) => void) => on(Events.OllamaPull, h)
 export const onOllamaChat = (h: (p: OllamaChatEvent) => void) => on(Events.OllamaChat, h)
+
+/** One thing the Assistant's agent did (internal/assistant/stream.go). */
+export interface AssistantEvent {
+  session: string
+  kind: 'ready' | 'text' | 'tool' | 'toolResult' | 'done' | 'error' | 'exit'
+  text?: string
+  /** The Davish tool called, without its mcp__davish__ prefix. */
+  tool?: string
+  /** Pairs a tool call with its result. */
+  id?: string
+  input?: Record<string, unknown>
+  failed?: boolean
+}
+
+export const onAssistantEvent = (h: (p: AssistantEvent) => void) => on(Events.AssistantEvent, h)
