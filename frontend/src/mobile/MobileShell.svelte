@@ -24,6 +24,7 @@
   import MobileDock from './MobileDock.svelte'
   import MobileHeader from './MobileHeader.svelte'
   import ServerDrawer from './ServerDrawer.svelte'
+  import TerminalKeys from './TerminalKeys.svelte'
 
   // The phone app's screen (ADR 0050, M74 step 4): a home screen per server
   // and one app at a time over the whole screen. The apps are the desktop's,
@@ -80,9 +81,11 @@
 
   // The server on screen connects as soon as it is shown, as on the
   // desktop; a phone app starts on one, not on the welcome of a desktop.
+  // Back from the background too: the phone may have dropped the connection
+  // while Davish was behind (ADR 0050, "reconnects and says so").
   $effect(() => {
     const id = serverID
-    if (servers.ready && id && servers.list.some((s) => s.id === id)) {
+    if (!hidden && servers.ready && id && servers.list.some((s) => s.id === id)) {
       untrack(() => void servers.ensureConnected(id))
     }
   })
@@ -133,6 +136,9 @@
         onhome={home}
       >
         {#await loadApp(app) then AppView}<AppView {win} />{/await}
+        {#snippet footer()}
+          {#if app.id === 'terminal'}<TerminalKeys />{/if}
+        {/snippet}
       </AppScreen>
     {/if}
   {/each}
