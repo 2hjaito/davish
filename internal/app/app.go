@@ -18,6 +18,7 @@ import (
 
 	"davish/internal/apperr"
 	"davish/internal/applog"
+	"davish/internal/assistant"
 	"davish/internal/audit"
 	"davish/internal/conn"
 	"davish/internal/cron"
@@ -109,6 +110,8 @@ type App struct {
 	syncer *davsync.Syncer
 	// mcp serves read-only tools to the user's AI agent (ADR 0048).
 	mcp *mcp.Controller
+	// assistant runs the Assistant app's agent (ADR 0049).
+	assistant *assistant.Manager
 	// logFile is the app log, nil when it could not be opened.
 	logFile *applog.Writer
 	log     *slog.Logger
@@ -253,6 +256,7 @@ func New(version string) (*App, error) {
 		Deleted: func(d []engine.Deletion) { emitter{a}.Emit("sync:deleted", d) },
 	})
 	a.mcp = a.newMCP(dir, runner)
+	a.assistant = a.newAssistant(dir)
 	return a, nil
 }
 
@@ -265,6 +269,7 @@ func (a *App) Startup(ctx context.Context) {
 
 // Shutdown is called by Wails before the process exits.
 func (a *App) Shutdown(_ context.Context) {
+	a.assistant.StopAll()
 	a.mcp.Close()
 	a.syncer.Stop()
 	a.sync.Close()
@@ -328,6 +333,9 @@ func (e emitter) Emit(name string, payload any) {
 	}
 	if e.a.media != nil {
 		e.a.media.Observe(name, payload)
+	}
+	if e.a.assistant != nil {
+		e.a.assistant.Observe(name, payload)
 	}
 	if ctx := e.a.wails.Load(); ctx != nil {
 		runtime.EventsEmit(*ctx, name, payload)
