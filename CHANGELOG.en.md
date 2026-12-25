@@ -13,6 +13,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 - **The server tile in the Dock** now shows the monogram of the server in use on its own color, instead of the same icon as the All servers app. Right-click it and choose **Remove from Dock**, or turn it off in Settings → Dock; the server menu and its shortcut still switch servers.
 
 ### Fixed
+- **Installing with Homebrew no longer warns that `postflight` is deprecated** (#583): the cask uses Homebrew's newer `postflight_steps` to clear the unsigned app's quarantine flag.
 - **All servers keeps the order you arranged** (#582): a third sort, **As arranged**, now the default beside Alerts first and By name, so a server no longer jumps to the top when it connects with an alert; the order matches the menu, the server column and ⌘1…⌘9. The choice is remembered. Thanks @veneamin-hermes.
 - **The Disk widget no longer cuts its last mount, and comes tall** (#581): medium shows four mounts, the new **Tall** size (same width, one row more) shows six, and the rest are counted in "+n more". Add it with **Add tall** in the Widgets app, or change the size while editing widgets. Thanks @veneamin-hermes.
 

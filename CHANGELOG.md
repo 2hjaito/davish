@@ -13,6 +13,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Ô máy chủ trên Dock** giờ hiện chữ viết tắt của server đang dùng trên nền màu riêng của nó, thay vì icon giống hệt app Tất cả server. Nhấp phải chọn **Bỏ khỏi Dock**, hoặc tắt trong Cài đặt → Dock; menu máy chủ và phím tắt vẫn chuyển được server.
 
 ### Sửa
+- **Cài bằng Homebrew không còn cảnh báo `postflight` is deprecated** (#583): cask dùng `postflight_steps` mới của Homebrew để gỡ cờ quarantine của app chưa ký.
 - **Tất cả server giữ thứ tự bạn đã xếp** (#582): thêm kiểu xếp **Như đã xếp**, giờ là mặc định, cạnh Cảnh báo trước và Theo tên, nên server không còn nhảy lên đầu khi vừa kết nối kèm cảnh báo; thứ tự khớp menu, cột server và ⌘1…⌘9. Lựa chọn được nhớ. Cảm ơn @veneamin-hermes.
 - **Widget Ổ đĩa không còn cắt phân vùng cuối, thêm cỡ Cao** (#581): cỡ vừa hiện 4 phân vùng, cỡ **Cao** mới (rộng như cũ, cao thêm một hàng) hiện 6, phần còn lại đếm ở "+n nữa". Thêm bằng **Thêm dạng cao** trong app Widget hoặc đổi cỡ lúc sửa widget. Cảm ơn @veneamin-hermes.
 
