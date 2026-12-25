@@ -28,7 +28,7 @@ func TestApacheAndCaddyAreRead(t *testing.T) {
 	if err != nil || len(ap) != 2 {
 		t.Fatalf("ListApache = %+v, %v", ap, err)
 	}
-	if ap[0].Name != "off.conf" || ap[0].Enabled || ap[1].Name != "shop.conf" || !ap[1].Enabled || ap[1].Toggleable {
+	if ap[0].Name != "off.conf" || ap[0].Enabled || ap[1].Name != "shop.conf" || !ap[1].Enabled || !ap[1].Toggleable {
 		t.Errorf("apache sites = %+v", ap)
 	}
 	if srv := ap[1].Servers; len(srv) != 1 || srv[0].Names[0] != "shop.test" || srv[0].ProxyPass[0] != "http://127.0.0.1:3000/" {

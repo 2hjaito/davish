@@ -58,7 +58,7 @@ Nothing to install on the server.
 - [Services](FEATURES.md#services): systemd units, status, journal
 - [Docker](FEATURES.md#docker): one card per compose project (or a table), images and layers, volumes
 - [Cron](FEATURES.md#cron): schedules in plain words
-- [Web server](FEATURES.md#nginx): nginx sites, `nginx -t` before reload, TLS expiry; Apache, Caddy and OpenLiteSpeed sites, read only
+- [Web server](FEATURES.md#nginx): nginx sites, `nginx -t` before reload, TLS expiry; Apache and Caddy tested and reloaded, Apache sites on and off; OpenLiteSpeed read only
 - [Packages](FEATURES.md#packages): updates with security fixes first, runtimes; one-click install command when Docker, nginx, git or a database is missing
 - [Database](FEATURES.md#database): MariaDB/MySQL, PostgreSQL, MongoDB and SQLite; find, create, dump and restore, read SQLite tables, MongoDB login kept in the keychain
 - [Ollama](FEATURES.md#ollama): find Ollama in containers and on the server, list, pull, update and delete models, and a playground to chat with one
@@ -128,7 +128,7 @@ sudo apt install ./Davish-…-linux-amd64.deb   # Debian, Ubuntu (download the .
 | Docker | the `docker` CLI; a user in the `docker` group (Davish offers the install command when it is missing) |
 | Ollama | SSH port forwarding allowed (`AllowTcpForwarding`, the default) |
 | Cron | `crontab` |
-| Web server | nginx with `sites-available` / `sites-enabled` or `conf.d`; Apache, Caddy and OpenLiteSpeed read only |
+| Web server | nginx with `sites-available` / `sites-enabled` or `conf.d`; Apache and Caddy (test, reload, Apache sites on Debian/Ubuntu); OpenLiteSpeed read only |
 
 Actions that need root (stopping a system service, editing a root-owned file) show the exact command first, then run through `sudo` with the password asked once per session, or go to a terminal with `sudo` typed in. Nothing runs as root silently, and what could lock you out of the server stays in the terminal.
 

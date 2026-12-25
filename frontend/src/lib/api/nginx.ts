@@ -129,6 +129,31 @@ export const nginxReloadCommand = (): Promise<string> => App.NginxReloadCommand(
 export const nginxReload = (serverID: string): Promise<NginxReload> =>
   App.NginxReload(serverID) as Promise<NginxReload>
 
+/** Apache or Caddy (#278): the same steps as nginx's, by kind. */
+export type ManagedKind = 'apache' | 'caddy'
+
+export const webPlanToggle = (
+  serverID: string,
+  kind: ManagedKind,
+  name: string,
+  enable: boolean,
+): Promise<TogglePlan> => App.WebPlanToggle(serverID, kind, name, enable)
+
+export const webToggle = (serverID: string, kind: ManagedKind, plan: TogglePlan): Promise<void> =>
+  App.WebToggle(serverID, kind, plan.name, plan.enable, plan.command)
+
+export const webTest = (serverID: string, kind: ManagedKind): Promise<NginxTest> =>
+  App.WebTest(serverID, kind) as Promise<NginxTest>
+
+export const webReloadCommand = (serverID: string, kind: ManagedKind): Promise<string> =>
+  App.WebReloadCommand(serverID, kind)
+
+export const webReload = (
+  serverID: string,
+  kind: ManagedKind,
+  command: string,
+): Promise<NginxReload> => App.WebReload(serverID, kind, command) as Promise<NginxReload>
+
 export const nginxPlanRemove = (
   serverID: string,
   path: string,

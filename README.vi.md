@@ -58,7 +58,7 @@ Không cài gì lên server.
 - [Services](FEATURES.vi.md#services): dịch vụ systemd, trạng thái, journal
 - [Docker](FEATURES.vi.md#docker): mỗi project compose một thẻ (hoặc dạng bảng), image và layer, volume
 - [Cron](FEATURES.vi.md#cron): lịch nói bằng lời
-- [Web server](FEATURES.vi.md#nginx): site nginx, `nginx -t` trước khi reload, hạn TLS; site Apache, Caddy và OpenLiteSpeed, chỉ xem
+- [Web server](FEATURES.vi.md#nginx): site nginx, `nginx -t` trước khi reload, hạn TLS; Apache và Caddy kiểm tra và reload, bật/tắt site Apache; OpenLiteSpeed chỉ xem
 - [Gói](FEATURES.vi.md#gói): bản cập nhật, bản vá bảo mật lên đầu, runtime; thiếu Docker, nginx, git hay database thì gõ sẵn lệnh cài
 - [Database](FEATURES.vi.md#database): MariaDB/MySQL, PostgreSQL, MongoDB và SQLite; dò, tạo, dump và khôi phục, xem dữ liệu bảng SQLite, đăng nhập MongoDB lưu trong keychain
 - [Ollama](FEATURES.vi.md#ollama): tìm Ollama trong container và trên server, xem, tải, cập nhật và xoá model, cùng playground để chat với model
@@ -127,7 +127,7 @@ sudo apt install ./Davish-…-linux-amd64.deb   # Debian, Ubuntu (tải file .de
 | Docker | lệnh `docker`; user thuộc nhóm `docker` (chưa có thì Davish gợi ý lệnh cài) |
 | Ollama | SSH cho phép chuyển tiếp cổng (`AllowTcpForwarding`, mặc định bật) |
 | Cron | `crontab` |
-| Web server | nginx với `sites-available` / `sites-enabled` hoặc `conf.d`; Apache, Caddy và OpenLiteSpeed chỉ xem |
+| Web server | nginx với `sites-available` / `sites-enabled` hoặc `conf.d`; Apache và Caddy (kiểm tra, reload, site Apache trên Debian/Ubuntu); OpenLiteSpeed chỉ xem |
 
 Thao tác cần root (dừng dịch vụ hệ thống, sửa file của root) hiện đúng lệnh trước, rồi chạy qua `sudo` với mật khẩu hỏi một lần mỗi phiên, hoặc chuyển sang Terminal với `sudo` gõ sẵn. Không có gì chạy ngầm bằng root, và những gì có thể khóa bạn khỏi server vẫn chỉ qua Terminal.
 

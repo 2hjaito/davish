@@ -4526,9 +4526,34 @@ const en = {
       apache: 'Apache',
       caddy: 'Caddy',
       litespeed: 'OpenLiteSpeed',
-      readOnly:
-        'Read only for now: Davish lists the sites and opens their files in the Editor. Enabling, testing and reloading are for nginx only.',
       loading: (n: string) => `Reading the ${n} config…`,
+    },
+    web: {
+      test: (n: string) => `Test the ${n} config`,
+      reload: (n: string) => `Test, then reload ${n}`,
+      confirmBody: {
+        enable: (n: string) =>
+          `Creates a link in sites-enabled. The site takes effect only after ${n} reloads. Command to run:`,
+        disable: (n: string) =>
+          `Removes the link in sites-enabled (the file in sites-available stays). Once ${n} reloads, the site stops being served. Command to run:`,
+      },
+      toggled: {
+        enable: (site: string, n: string) => `Enabled ${site}. Reload ${n} to apply.`,
+        disable: (site: string, n: string) => `Disabled ${site}. Reload ${n} to apply.`,
+      },
+      reloadTitle: (n: string) => `Reload ${n}?`,
+      reloadBody: (n: string) =>
+        `The config is tested first; ${n} reloads only if that passes, and lets open connections finish. Command to run:`,
+      resultTitle: (n: string) => `${n} config test`,
+      testFailed: (n: string) => `The config has errors; ${n} was not reloaded.`,
+      testNeedsRoot: (n: string) =>
+        `A full test of the ${n} config needs root (certificate keys, log files).`,
+      reloaded: (n: string) => `${n} reloaded. The new config takes effect within a few seconds.`,
+      reloadNeedsRoot: (n: string) => `Reloading ${n} needs root.`,
+      output: (n: string) => `${n} output`,
+      alwaysOn: (n: string) =>
+        `${n} serves this file whenever it runs: change it in the Editor, then test and reload from the toolbar.`,
+      readOnly: 'Read only: Davish lists the virtual hosts and opens their files in the Editor.',
     },
     sections: 'Site filters',
     filters: { all: 'All', enabled: 'Enabled', disabled: 'Disabled' },

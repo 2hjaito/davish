@@ -4499,9 +4499,34 @@ const vi = {
       apache: 'Apache',
       caddy: 'Caddy',
       litespeed: 'OpenLiteSpeed',
-      readOnly:
-        'Hiện chỉ xem: Davish liệt kê site và mở file trong Editor. Bật/tắt, kiểm tra và tải lại mới có cho nginx.',
       loading: (n: string) => `Đang đọc cấu hình ${n}…`,
+    },
+    web: {
+      test: (n: string) => `Kiểm tra cấu hình ${n}`,
+      reload: (n: string) => `Kiểm tra rồi reload ${n}`,
+      confirmBody: {
+        enable: (n: string) =>
+          `Tạo link trong sites-enabled. Site chỉ có hiệu lực sau khi ${n} reload. Lệnh sẽ chạy:`,
+        disable: (n: string) =>
+          `Xóa link trong sites-enabled (file trong sites-available vẫn còn). Sau khi ${n} reload, site không còn được phục vụ. Lệnh sẽ chạy:`,
+      },
+      toggled: {
+        enable: (site: string, n: string) => `Đã bật ${site}. Reload ${n} để áp dụng.`,
+        disable: (site: string, n: string) => `Đã tắt ${site}. Reload ${n} để áp dụng.`,
+      },
+      reloadTitle: (n: string) => `Reload ${n}?`,
+      reloadBody: (n: string) =>
+        `Cấu hình được kiểm tra trước; chỉ khi đạt thì ${n} mới reload, và để các kết nối đang mở chạy xong. Lệnh sẽ chạy:`,
+      resultTitle: (n: string) => `Kết quả kiểm tra cấu hình ${n}`,
+      testFailed: (n: string) => `Cấu hình có lỗi; ${n} chưa được reload.`,
+      testNeedsRoot: (n: string) =>
+        `Kiểm tra đầy đủ cấu hình ${n} cần quyền root (khóa chứng chỉ, file log).`,
+      reloaded: (n: string) => `Đã reload ${n}. Cấu hình mới có hiệu lực sau vài giây.`,
+      reloadNeedsRoot: (n: string) => `Reload ${n} cần quyền root.`,
+      output: (n: string) => `Output của ${n}`,
+      alwaysOn: (n: string) =>
+        `${n} luôn phục vụ file này khi đang chạy: sửa trong Editor, rồi kiểm tra và reload ở thanh công cụ.`,
+      readOnly: 'Chỉ đọc: Davish liệt kê các virtual host và mở file của chúng trong Editor.',
     },
     sections: 'Bộ lọc site',
     filters: { all: 'Tất cả', enabled: 'Đang bật', disabled: 'Đã tắt' },

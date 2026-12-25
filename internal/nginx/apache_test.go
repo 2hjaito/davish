@@ -56,8 +56,7 @@ func TestParseApacheEmpty(t *testing.T) {
 	}
 }
 
-// Debian's layout reads like nginx's but nothing is toggleable from
-// Davish; RHEL's has only always-on files.
+// Debian's layout reads like nginx's; RHEL's has only always-on files.
 func TestListApacheLayouts(t *testing.T) {
 	tr := newTree()
 	if err := tr.add("/etc/apache2", tarOf(t,
@@ -68,7 +67,7 @@ func TestListApacheLayouts(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := listLayout(tr, layout{available: ApacheAvailable, enabled: ApacheEnabled, parse: ParseApache})
-	if len(got) != 2 || !got[0].Enabled || got[1].Enabled || got[0].Toggleable || got[1].Toggleable {
+	if len(got) != 2 || !got[0].Enabled || got[1].Enabled {
 		t.Fatalf("sites = %+v", got)
 	}
 	if got[0].Servers[0].Names[0] != "a.test" {

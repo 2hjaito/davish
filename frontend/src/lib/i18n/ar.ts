@@ -4501,9 +4501,34 @@ const ar = {
       apache: 'Apache',
       caddy: 'Caddy',
       litespeed: 'OpenLiteSpeed',
-      readOnly:
-        'للقراءة فقط حاليًا: يعرض Davish المواقع ويفتح ملفاتها في المحرر. التفعيل والاختبار وإعادة التحميل متاحة لـ nginx فقط.',
       loading: (n: string) => `جارٍ قراءة إعدادات ${ltr(n)}…`,
+    },
+    web: {
+      test: (n: string) => `اختبار إعدادات ${n}`,
+      reload: (n: string) => `اختبار ثم إعادة تحميل ${n}`,
+      confirmBody: {
+        enable: (n: string) =>
+          `ينشئ رابطًا في sites-enabled. لا يسري الموقع إلا بعد إعادة تحميل ${n}. الأمر الذي سيُنفَّذ:`,
+        disable: (n: string) =>
+          `يزيل الرابط من sites-enabled (يبقى الملف في sites-available). بعد إعادة تحميل ${n} يتوقف تقديم الموقع. الأمر الذي سيُنفَّذ:`,
+      },
+      toggled: {
+        enable: (site: string, n: string) => `تم تفعيل ${site}. أعد تحميل ${n} للتطبيق.`,
+        disable: (site: string, n: string) => `تم تعطيل ${site}. أعد تحميل ${n} للتطبيق.`,
+      },
+      reloadTitle: (n: string) => `إعادة تحميل ${n}؟`,
+      reloadBody: (n: string) =>
+        `تُختبر الإعدادات أولًا؛ ولا يُعاد تحميل ${n} إلا إذا نجح الاختبار، مع ترك الاتصالات المفتوحة تكتمل. الأمر الذي سيُنفَّذ:`,
+      resultTitle: (n: string) => `نتيجة اختبار إعدادات ${n}`,
+      testFailed: (n: string) => `في الإعدادات أخطاء؛ لم يُعَد تحميل ${n}.`,
+      testNeedsRoot: (n: string) =>
+        `الاختبار الكامل لإعدادات ${n} يحتاج صلاحيات root (مفاتيح الشهادات، ملفات السجل).`,
+      reloaded: (n: string) => `أُعيد تحميل ${n}. تسري الإعدادات الجديدة خلال ثوانٍ.`,
+      reloadNeedsRoot: (n: string) => `إعادة تحميل ${n} تحتاج صلاحيات root.`,
+      output: (n: string) => `مخرجات ${n}`,
+      alwaysOn: (n: string) =>
+        `يقدّم ${n} هذا الملف ما دام يعمل: عدّله في المحرر، ثم اختبر وأعد التحميل من شريط الأدوات.`,
+      readOnly: 'للقراءة فقط: يعرض Davish المضيفات الافتراضية ويفتح ملفاتها في المحرر.',
     },
     sections: 'عوامل تصفية المواقع',
     filters: { all: 'الكل', enabled: 'مفعّل', disabled: 'معطّل' },

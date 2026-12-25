@@ -4668,9 +4668,37 @@ const de = {
       apache: 'Apache',
       caddy: 'Caddy',
       litespeed: 'OpenLiteSpeed',
-      readOnly:
-        'Vorerst nur lesend: Davish listet die Sites auf und öffnet ihre Dateien im Editor. Aktivieren, Testen und Neuladen gibt es nur für nginx.',
       loading: (n: string) => `${n}-Konfiguration wird gelesen…`,
+    },
+    web: {
+      test: (n: string) => `${n}-Konfiguration testen`,
+      reload: (n: string) => `Testen, dann ${n} neu laden`,
+      confirmBody: {
+        enable: (n: string) =>
+          `Legt einen Link in sites-enabled an. Die Site wirkt erst, nachdem ${n} neu geladen wurde. Auszuführender Befehl:`,
+        disable: (n: string) =>
+          `Entfernt den Link in sites-enabled (die Datei in sites-available bleibt). Sobald ${n} neu lädt, wird die Site nicht mehr ausgeliefert. Auszuführender Befehl:`,
+      },
+      toggled: {
+        enable: (site: string, n: string) =>
+          `${site} aktiviert. ${n} neu laden, um es zu übernehmen.`,
+        disable: (site: string, n: string) =>
+          `${site} deaktiviert. ${n} neu laden, um es zu übernehmen.`,
+      },
+      reloadTitle: (n: string) => `${n} neu laden?`,
+      reloadBody: (n: string) =>
+        `Zuerst wird die Konfiguration getestet; nur wenn das klappt, lädt ${n} neu und lässt offene Verbindungen zu Ende laufen. Auszuführender Befehl:`,
+      resultTitle: (n: string) => `${n}-Konfigurationstest`,
+      testFailed: (n: string) => `Die Konfiguration hat Fehler; ${n} wurde nicht neu geladen.`,
+      testNeedsRoot: (n: string) =>
+        `Ein vollständiger Test der ${n}-Konfiguration braucht root (Zertifikatsschlüssel, Logdateien).`,
+      reloaded: (n: string) =>
+        `${n} neu geladen. Die neue Konfiguration wirkt in wenigen Sekunden.`,
+      reloadNeedsRoot: (n: string) => `${n} neu zu laden braucht root.`,
+      output: (n: string) => `${n}-Ausgabe`,
+      alwaysOn: (n: string) =>
+        `${n} liefert diese Datei aus, solange es läuft: im Editor ändern, dann in der Werkzeugleiste testen und neu laden.`,
+      readOnly: 'Nur lesen: Davish listet die virtuellen Hosts und öffnet ihre Dateien im Editor.',
     },
     sections: 'Site-Filter',
     filters: { all: 'Alle', enabled: 'Aktiviert', disabled: 'Deaktiviert' },

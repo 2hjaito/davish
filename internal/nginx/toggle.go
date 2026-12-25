@@ -31,6 +31,12 @@ func CheckName(name string) error {
 // link in sites-enabled) or off (removing that link). Only a link is ever
 // removed, never a file.
 func (s *Service) PlanToggle(_ context.Context, serverID, name string, enable bool) (TogglePlan, error) {
+	return s.planToggleIn(serverID, DirAvailable, DirEnabled, name, enable)
+}
+
+// planToggleIn is PlanToggle for the sites of available, turned on by a
+// link in enabled.
+func (s *Service) planToggleIn(serverID, available, enabled, name string, enable bool) (TogglePlan, error) {
 	if err := CheckName(name); err != nil {
 		return TogglePlan{}, err
 	}
@@ -38,7 +44,7 @@ func (s *Service) PlanToggle(_ context.Context, serverID, name string, enable bo
 	if err != nil {
 		return TogglePlan{}, err
 	}
-	avail, link := path.Join(DirAvailable, name), path.Join(DirEnabled, name)
+	avail, link := path.Join(available, name), path.Join(enabled, name)
 	if _, err := sc.Stat(avail); err != nil {
 		return TogglePlan{}, apperr.New(apperr.NotFound, "no such site in sites-available")
 	}
@@ -65,6 +71,11 @@ func (s *Service) Toggle(ctx context.Context, serverID, name string, enable bool
 	if err != nil {
 		return err
 	}
+	return s.runToggle(ctx, serverID, plan, command)
+}
+
+// runToggle runs command after checking it is still plan's.
+func (s *Service) runToggle(ctx context.Context, serverID string, plan TogglePlan, command string) error {
 	if plan.Command != command {
 		return apperr.New(apperr.FSStale, "the site changed since the change was confirmed")
 	}

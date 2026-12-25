@@ -57,7 +57,7 @@
 - [服务](FEATURES.md#services)：systemd 单元、状态、journal
 - [Docker](FEATURES.md#docker)：每个 compose 项目一张卡片（也可切换为表格）、镜像与镜像层、数据卷
 - [Cron](FEATURES.md#cron)：用自然语言描述的定时任务
-- [Web 服务器](FEATURES.md#nginx)：nginx 站点管理，重载前先执行 `nginx -t`，TLS 证书到期提醒；Apache、Caddy 和 OpenLiteSpeed 站点只读查看
+- [Web 服务器](FEATURES.md#nginx)：nginx 站点管理，重载前先执行 `nginx -t`，TLS 证书到期提醒；Apache 和 Caddy 可测试与重载，Apache 站点可启用/停用；OpenLiteSpeed 只读
 - [软件包](FEATURES.md#packages)：优先显示安全更新，运行时管理；缺少 Docker、nginx、git 或数据库时一键给出安装命令
 - [数据库](FEATURES.md#database)：MariaDB/MySQL、PostgreSQL、MongoDB 和 SQLite；查找、创建、导出与恢复、查看 SQLite 表数据，MongoDB 登录信息保存在钥匙串
 - [Ollama](FEATURES.md#ollama)：在容器和服务器上查找 Ollama，查看、拉取、更新和删除模型，并可在试用中与模型对话
@@ -125,7 +125,7 @@ sudo apt install ./Davish-…-linux-amd64.deb   # Debian、Ubuntu（先下载 .d
 | Docker | `docker` 命令行；用户在 `docker` 组中（缺少时 Davish 会给出安装命令） |
 | Ollama | SSH 允许端口转发（`AllowTcpForwarding`，默认开启） |
 | Cron | `crontab` |
-| Web 服务器 | 使用 `sites-available` / `sites-enabled` 或 `conf.d` 的 nginx；Apache、Caddy 和 OpenLiteSpeed 只读 |
+| Web 服务器 | 使用 `sites-available` / `sites-enabled` 或 `conf.d` 的 nginx；Apache 和 Caddy（测试、重载，Debian/Ubuntu 上的 Apache 站点）；OpenLiteSpeed 只读 |
 
 需要 root 的操作（停止系统服务、编辑属于 root 的文件）会先显示确切的命令，然后通过 `sudo` 运行（每个会话只询问一次密码），或交给一个已输入 `sudo` 命令的终端。没有任何操作会悄悄以 root 运行，可能把你锁在服务器外的操作仍只在终端中进行。
 

@@ -733,4 +733,14 @@ export function WallpaperSet(arg1:string):Promise<void>;
 
 export function WebKinds(arg1:string):Promise<Array<string>>;
 
+export function WebPlanToggle(arg1:string,arg2:string,arg3:string,arg4:boolean):Promise<nginx.TogglePlan>;
+
+export function WebReload(arg1:string,arg2:string,arg3:string):Promise<nginx.ReloadResult>;
+
+export function WebReloadCommand(arg1:string,arg2:string):Promise<string>;
+
+export function WebTest(arg1:string,arg2:string):Promise<nginx.TestResult>;
+
+export function WebToggle(arg1:string,arg2:string,arg3:string,arg4:boolean,arg5:string):Promise<void>;
+
 export function WebviewGPU():Promise<string>;
