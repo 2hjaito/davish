@@ -148,7 +148,7 @@ var settingsFields = map[string]bool{
 	"theme": true, "wallpaperDim": true, "wallpaperAccent": true, "outlineFill": true, "monoFont": true, "systemMonoFont": true,
 	"windowDrag": true, "filesShowHidden": true, "filesFolderSizes": true,
 	"dockTransparent": true, "dockSize": true, "dockPosition": true, "dockAutohide": true,
-	"serverRail": true, "dockServerTile": true,
+	"serverRail": true, "serverRailSide": true, "serverRailY": true, "dockServerTile": true,
 	// A path on this computer, and a note read on this computer.
 	"assistantCli": false, "assistantNoticeSeen": false,
 	"terminalScheme": true, "terminalFont": true, "terminalFontSize": true, "terminalScrollback": true,

@@ -10,6 +10,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 - **Servers widget**: a new widget lists every server in the menu's order, each as a monogram on its own color with its connection dot, the one in use ringed. Click one to switch to it; the rest open in the server switcher. Small is one row of monograms, medium adds names. It reads nothing from the servers.
 
 ### Changed
+- **The server column is a drawer at the screen's edge**: in place of a column of dots always on screen, a small handle (with an orange dot for an unread warning); a click slides the list of servers out with it, and another click, a click elsewhere or Esc puts it away. Drag the handle up or down, or to the right edge, and it stays there; with the Dock on the left it starts on the right. The list is as tall as its servers, the server in front is clearly marked, and no tooltip covers the names. It loads only when turned on.
 - **The server tile in the Dock** now shows the monogram of the server in use on its own color, instead of the same icon as the All servers app. Right-click it and choose **Remove from Dock**, or turn it off in Settings → Dock; the server menu and its shortcut still switch servers.
 
 ### Fixed
