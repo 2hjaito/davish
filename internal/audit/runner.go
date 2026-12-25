@@ -175,7 +175,7 @@ func run(ctx context.Context, client *ssh.Client, line string, stdin []byte) (Re
 		// Opening a session is a round trip too, and can hang the same way.
 		s, err := client.NewSession()
 		if err != nil {
-			done <- outcome{err: apperr.Wrap(apperr.ConnNotConnected, "cannot open a session", err)}
+			done <- outcome{err: apperr.Session(err)}
 			return
 		}
 		mu.Lock()

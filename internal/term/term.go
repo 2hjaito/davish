@@ -177,7 +177,7 @@ func (s *Service) Run(ctx context.Context, serverID string, cols, rows int, comm
 func (s *Service) open(serverID string, client *ssh.Client, cols, rows int, command string, onStart func(string)) (string, <-chan int, error) {
 	sess, err := client.NewSession()
 	if err != nil {
-		return "", nil, apperr.Wrap(apperr.ConnNotConnected, "cannot open a session", err)
+		return "", nil, apperr.Session(err)
 	}
 	stdin, stdout, err := startShell(sess, cols, rows, command)
 	if err != nil {

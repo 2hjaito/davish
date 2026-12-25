@@ -2463,6 +2463,19 @@ const vi = {
     lost: '[Mất kết nối]',
     lostBar: 'Phiên terminal đã mất kết nối tới server.',
     reopen: 'Mở lại',
+    limit: {
+      waiting: 'Server không cho mở thêm phiên trên kết nối này.',
+      title: 'Server đã đủ số phiên cho phép',
+      body: 'sshd của server cho một số phiên cố định trên mỗi kết nối (MaxSessions, mặc định 10). Mỗi tab Terminal là một phiên; đóng bớt một tab để mở tab này:',
+      list: 'Các tab Terminal trên server này',
+      close: 'Đóng',
+      closeHint: 'Đóng tab sẽ dừng mọi thứ đang chạy trong tab đó.',
+      none: 'Không còn tab Terminal nào khác giữ phiên trên server này.',
+      others:
+        'Logs đang theo dõi file, Monitor và Files cũng dùng phiên. Giới hạn này là MaxSessions trong /etc/ssh/sshd_config của server.',
+      notNow: 'Để sau',
+      retry: 'Thử lại',
+    },
     startFailed: 'Không mở được phiên terminal.',
     openInFiles: 'Mở thư mục này trong Files',
     newTab: 'Tab mới',
@@ -4789,6 +4802,8 @@ const vi = {
     CONN_PASSPHRASE_WRONG:
       'Passphrase đã lưu không mở được private key này. Hãy sửa server và nhập lại.',
     CONN_NOT_CONNECTED: 'Server chưa được kết nối.',
+    CONN_SESSION_LIMIT:
+      'Server không cho mở thêm phiên trên kết nối này (MaxSessions). Đóng bớt một terminal hoặc màn hình của app khác rồi thử lại.',
     CONN_CONTROL_SOCKET: 'Không dùng được control socket.',
     SFTP_UNAVAILABLE:
       'Server đã kết nối nhưng không mở SFTP, thứ Davish dùng để đọc và ghi file. Hãy bật SFTP trong SSH server (trên NAS QNAP: Control Panel → Network & File Services → Telnet / SSH → Enable SFTP).',

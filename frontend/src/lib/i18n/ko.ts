@@ -2478,6 +2478,19 @@ const ko = {
     lost: '[연결 끊김]',
     lostBar: '터미널 세션의 서버 연결이 끊겼습니다.',
     reopen: '다시 열기',
+    limit: {
+      waiting: '서버가 이 연결에서 더 이상 세션을 허용하지 않습니다.',
+      title: '서버의 세션 한도에 도달했습니다',
+      body: '서버의 sshd는 연결마다 정해진 수의 세션만 허용합니다(MaxSessions, 기본 10). 터미널 탭 하나가 세션 하나입니다. 이 탭을 열려면 탭을 하나 닫으세요:',
+      list: '이 서버의 터미널 탭',
+      close: '닫기',
+      closeHint: '탭을 닫으면 그 안에서 실행 중인 것이 끝납니다.',
+      none: '이 서버에서 세션을 가진 다른 터미널 탭이 없습니다.',
+      others:
+        '파일을 따라가는 Logs, Monitor, Files도 세션을 사용합니다. 한도는 서버 /etc/ssh/sshd_config의 MaxSessions입니다.',
+      notNow: '나중에',
+      retry: '다시 시도',
+    },
     startFailed: '터미널 세션을 열지 못했습니다.',
     openInFiles: '이 폴더를 파일 탐색기에서 열기',
     newTab: '새 탭',
@@ -4804,6 +4817,8 @@ const ko = {
     CONN_PASSPHRASE_WRONG:
       '저장한 암호문구로 이 개인 키를 열 수 없습니다. 서버를 편집해 다시 입력하세요.',
     CONN_NOT_CONNECTED: '서버가 연결되어 있지 않습니다.',
+    CONN_SESSION_LIMIT:
+      '서버가 이 연결에서 더 이상 세션을 허용하지 않습니다(MaxSessions). 터미널이나 다른 앱 화면을 닫고 다시 시도하세요.',
     CONN_CONTROL_SOCKET: '컨트롤 소켓을 사용할 수 없습니다.',
     SFTP_UNAVAILABLE:
       '서버는 연결되었지만 SFTP를 시작하지 않았습니다. Davish는 파일을 읽고 쓸 때 SFTP를 사용합니다. 서버의 SSH 설정에서 SFTP를 켜세요(QNAP NAS: Control Panel → Network & File Services → Telnet / SSH → Enable SFTP).',

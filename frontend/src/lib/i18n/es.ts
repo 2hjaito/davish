@@ -2523,6 +2523,19 @@ const es = {
     lost: '[Conexión perdida]',
     lostBar: 'La sesión de terminal ha perdido la conexión con el servidor.',
     reopen: 'Reabrir',
+    limit: {
+      waiting: 'El servidor no permite más sesiones en esta conexión.',
+      title: 'El servidor llegó a su límite de sesiones',
+      body: 'El sshd del servidor permite un número fijo de sesiones por conexión (MaxSessions, 10 si no se cambió). Cada pestaña de Terminal usa una; cierra una pestaña para abrir esta:',
+      list: 'Pestañas de Terminal en este servidor',
+      close: 'Cerrar',
+      closeHint: 'Cerrar una pestaña termina lo que se ejecute en ella.',
+      none: 'Ninguna otra pestaña de Terminal tiene una sesión en este servidor.',
+      others:
+        'Logs que siguen un archivo, Monitor y Files también usan sesiones. El límite es MaxSessions en /etc/ssh/sshd_config del servidor.',
+      notNow: 'Ahora no',
+      retry: 'Reintentar',
+    },
     startFailed: 'No se pudo abrir una sesión de terminal.',
     openInFiles: 'Abrir esta carpeta en Archivos',
     newTab: 'Nueva pestaña',
@@ -4922,6 +4935,8 @@ const es = {
     CONN_PASSPHRASE_WRONG:
       'La frase de contraseña guardada no abre esta clave privada. Edita el servidor y escríbela de nuevo.',
     CONN_NOT_CONNECTED: 'El servidor no está conectado.',
+    CONN_SESSION_LIMIT:
+      'El servidor no permite más sesiones en esta conexión (MaxSessions). Cierra una terminal o la vista de otra app y vuelve a intentarlo.',
     CONN_CONTROL_SOCKET: 'No se pudo usar el control socket.',
     SFTP_UNAVAILABLE:
       'El servidor está conectado pero no inició SFTP, que Davish usa para leer y escribir archivos. Activa SFTP en su servidor SSH (en un NAS QNAP: Control Panel → Network & File Services → Telnet / SSH → Enable SFTP).',

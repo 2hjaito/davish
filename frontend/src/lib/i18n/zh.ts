@@ -2392,6 +2392,19 @@ const zh = {
     lost: '[连接已断开]',
     lostBar: '终端会话与服务器的连接已断开。',
     reopen: '重新打开',
+    limit: {
+      waiting: '服务器不允许在此连接上再开会话。',
+      title: '服务器已达会话上限',
+      body: '服务器的 sshd 对每个连接只允许固定数量的会话（MaxSessions，默认 10）。每个终端标签页占一个；关闭一个标签页即可打开这个：',
+      list: '此服务器上的终端标签页',
+      close: '关闭',
+      closeHint: '关闭标签页会结束其中正在运行的内容。',
+      none: '此服务器上没有其他终端标签页占用会话。',
+      others:
+        '跟踪文件的日志、监视器和文件也会使用会话。此上限是服务器 /etc/ssh/sshd_config 中的 MaxSessions。',
+      notNow: '稍后',
+      retry: '重试',
+    },
     startFailed: '无法打开终端会话。',
     openInFiles: '在文件中打开这个文件夹',
     newTab: '新建标签',
@@ -4636,6 +4649,8 @@ const zh = {
       '这是 PuTTY 的 .ppk 密钥，Davish 暂时无法读取。请在 PuTTYgen 中选择 Conversions → Export OpenSSH key，然后使用导出的文件。',
     CONN_PASSPHRASE_WRONG: '已保存的密码短语无法解开此私钥。请编辑服务器并重新输入。',
     CONN_NOT_CONNECTED: '服务器未连接。',
+    CONN_SESSION_LIMIT:
+      '服务器不允许在此连接上再开会话（MaxSessions）。请关闭一个终端或其他应用的视图后重试。',
     CONN_CONTROL_SOCKET: '无法使用 control socket。',
     SFTP_UNAVAILABLE:
       '服务器已连接，但没有启动 SFTP，而 Davish 需要它来读写文件。请在服务器的 SSH 设置中开启 SFTP（QNAP NAS：Control Panel → Network & File Services → Telnet / SSH → Enable SFTP）。',

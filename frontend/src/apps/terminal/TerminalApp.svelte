@@ -4,6 +4,7 @@
   import { untrack } from 'svelte'
 
   import { benchConfig } from '../../lib/api/bench'
+  import { toUserError } from '../../lib/api/errors'
   import { onTermData, onTermExit } from '../../lib/api/events'
   import { filesHome } from '../../lib/api/files'
   import { hasRuntime } from '../../lib/api/runtime'
@@ -24,6 +25,7 @@
   import { notifications } from '../../lib/stores/notifications.svelte'
   import { servers } from '../../lib/stores/servers.svelte'
   import { settings } from '../../lib/stores/settings.svelte'
+  import { terminalTabs } from '../../lib/stores/terminalTabs.svelte'
   import Icon from '../../lib/ui/Icon.svelte'
   import PopupMenu from '../../lib/ui/PopupMenu.svelte'
   import { getWindowContext } from '../../lib/wm/context'
@@ -40,6 +42,7 @@
   import DeployProgress from './DeployProgress.svelte'
   import { MockShell } from './mockShell'
   import { schemeFor } from './schemes'
+  import SessionLimitDialog from './SessionLimitDialog.svelte'
   import { mayType, multiline as isMultiline } from './typeInput'
   import XTerm from './XTerm.svelte'
 
@@ -229,17 +232,47 @@
       start
         .then((id) => {
           tab.session = id
+          if (limited === tab.id) limited = null
           // Typed once the prompt is drawn: input written earlier is echoed
           // by the terminal before the prompt, so it looks misplaced.
           if (tab.startInput) typeWhenQuiet(tab, 3000)
         })
-        .catch(() => {
-          term.write(`\r\n\x1b[31m${t.terminal.startFailed}\x1b[0m\r\n`)
+        .catch((e: unknown) => {
+          if (!tab.local && toUserError(e).code === 'CONN_SESSION_LIMIT') {
+            // The server's MaxSessions: offer to close other tabs instead.
+            if (limited !== tab.id) term.write(`\r\n\x1b[33m${t.terminal.limit.waiting}\x1b[0m\r\n`)
+            limited = tab.id
+          } else term.write(`\r\n\x1b[31m${t.terminal.startFailed}\x1b[0m\r\n`)
           tab.lost = 'failed'
         })
         .finally(() => (tab.starting = false))
     }
   })
+
+  /** The tab the server refused a session (MaxSessions), while the dialog offers to make room. */
+  let limited = $state<number | null>(null)
+
+  /** Asks again for the session of the limited tab. */
+  function retryLimited() {
+    const tab = tabs.find((x) => x.id === limited)
+    if (!tab) {
+      limited = null
+      return
+    }
+    tab.lost = undefined
+  }
+
+  // Other windows' dialogs list this window's tabs, and may close them.
+  $effect(() =>
+    terminalTabs.add(win.id, {
+      serverID: win.serverID,
+      tabs: () =>
+        tabs
+          .filter((x) => x.session && !x.local)
+          .map((x) => ({ windowId: win.id, tabId: x.id, label: title(x) })),
+      close: (id) => closeTab(id),
+    }),
+  )
 
   function reopen(tab: Tab) {
     tab.lost = undefined
@@ -338,11 +371,13 @@
     })
   })
 
-  function closeTab(id: number) {
+  /** Closes a tab; resolves once its session is closed on the server. */
+  function closeTab(id: number): Promise<void> {
     const i = tabs.findIndex((tb) => tb.id === id)
-    if (i === -1) return
+    if (i === -1) return Promise.resolve()
+    if (limited === id) limited = null
     const session = tabs[i]?.session
-    if (session) void termClose(session)
+    const closed = session ? termClose(session).catch(() => {}) : Promise.resolve()
     const nonce = tabs[i]?.deploy
     if (nonce) {
       deploys.stop(nonce)
@@ -354,6 +389,7 @@
     const next = tabs[Math.min(i, tabs.length - 1)]
     if (next) activeId = next.id
     else wm.close(win.id)
+    return closed
   }
 
   // The tabs scroll when they do not fit; the wheel moves them sideways, and
@@ -700,6 +736,12 @@
       <li class="foot" role="presentation">{t.snippets.suggestHint}</li>
     </ul>
   {/if}
+  <SessionLimitDialog
+    serverID={limited !== null ? win.serverID : null}
+    waiting={limited !== null ? { windowId: win.id, tabId: limited } : null}
+    onretry={retryLimited}
+    onclose={() => (limited = null)}
+  />
   {#if multiline}
     {@const m = multiline}
     <Dialog open title={t.snippets.multilineTitle} onclose={() => (multiline = null)}>

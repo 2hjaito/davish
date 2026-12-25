@@ -133,7 +133,7 @@ func (s *Service) start(ctx context.Context, serverID string, src Source, asRoot
 	}
 	sess, err := client.NewSession()
 	if err != nil {
-		return Started{}, apperr.Wrap(apperr.ConnNotConnected, "cannot open a session", err)
+		return Started{}, apperr.Session(err)
 	}
 	stdout, err := sess.StdoutPipe()
 	if err != nil {

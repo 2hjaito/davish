@@ -2552,6 +2552,19 @@ const de = {
     lost: '[Verbindung verloren]',
     lostBar: 'Die Terminalsitzung hat die Verbindung zum Server verloren.',
     reopen: 'Erneut öffnen',
+    limit: {
+      waiting: 'Der Server erlaubt auf dieser Verbindung keine weiteren Sitzungen.',
+      title: 'Der Server hat sein Sitzungslimit erreicht',
+      body: 'Der sshd des Servers erlaubt pro Verbindung eine feste Zahl von Sitzungen (MaxSessions, 10, sofern nicht geändert). Jeder Terminal-Tab belegt eine; schließe einen Tab, um diesen zu öffnen:',
+      list: 'Terminal-Tabs auf diesem Server',
+      close: 'Schließen',
+      closeHint: 'Einen Tab zu schließen beendet, was darin läuft.',
+      none: 'Kein anderer Terminal-Tab hält eine Sitzung auf diesem Server.',
+      others:
+        'Logs, die einer Datei folgen, Monitor und Files nutzen ebenfalls Sitzungen. Das Limit ist MaxSessions in /etc/ssh/sshd_config des Servers.',
+      notNow: 'Nicht jetzt',
+      retry: 'Erneut versuchen',
+    },
     startFailed: 'Die Terminalsitzung konnte nicht geöffnet werden.',
     openInFiles: 'Diesen Ordner in Dateien öffnen',
     newTab: 'Neuer Tab',
@@ -4976,6 +4989,8 @@ const de = {
     CONN_PASSPHRASE_WRONG:
       'Die gespeicherte Passphrase öffnet diesen privaten Schlüssel nicht. Bearbeite den Server und gib sie erneut ein.',
     CONN_NOT_CONNECTED: 'Der Server ist nicht verbunden.',
+    CONN_SESSION_LIMIT:
+      'Der Server erlaubt auf dieser Verbindung keine weiteren Sitzungen (MaxSessions). Schließe ein Terminal oder die Ansicht einer anderen App und versuche es erneut.',
     CONN_CONTROL_SOCKET: 'Der Control-Socket konnte nicht verwendet werden.',
     SFTP_UNAVAILABLE:
       'Der Server ist verbunden, hat aber kein SFTP gestartet, das Davish zum Lesen und Schreiben von Dateien braucht. Schalte SFTP in seinem SSH-Server ein (auf einem QNAP-NAS: Control Panel → Network & File Services → Telnet / SSH → Enable SFTP).',
