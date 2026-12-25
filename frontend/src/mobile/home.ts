@@ -12,7 +12,14 @@ import { widgetAvailable } from '../lib/widgets/registry'
 export const DOCK_APPS: readonly AppId[] = ['terminal', 'services', 'docker', 'logs']
 
 /** The grid above the Dock. */
-export const GRID_APPS: readonly AppId[] = ['monitor', 'disk', 'cron', 'ports', 'packages', 'settings']
+export const GRID_APPS: readonly AppId[] = [
+  'monitor',
+  'disk',
+  'cron',
+  'ports',
+  'packages',
+  'settings',
+]
 
 /**
  * The grid of a server: an SFTP-only one has none of the apps above, only
