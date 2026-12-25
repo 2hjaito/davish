@@ -1,20 +1,24 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { bindings, call, Events, PLUGIN, runtime, type NativeBridge } from './bridge'
+import { BACK_EVENT, bindings, call, Events, PLUGIN, runtime, type NativeBridge } from './bridge'
 
 function fakeNative(answer: (o: { method: string; args: string }) => Promise<unknown>) {
-  let listener: ((d: unknown) => void) | undefined
+  const listeners = new Map<string, (d: unknown) => void>()
   const native: NativeBridge = {
     nativePromise: vi.fn((plugin: string, method: string, options: unknown) => {
       expect(plugin).toBe(PLUGIN)
       expect(method).toBe('call')
       return answer(options as { method: string; args: string })
     }),
-    addListener: vi.fn((_p: string, _e: string, cb: (d: unknown) => void) => {
-      listener = cb
+    addListener: vi.fn((_p: string, e: string, cb: (d: unknown) => void) => {
+      listeners.set(e, cb)
     }),
   }
-  return { native, fire: (d: unknown) => listener?.(d) }
+  return {
+    native,
+    fire: (d: unknown) => listeners.get('event')?.(d),
+    back: () => listeners.get('back')?.({}),
+  }
 }
 
 describe('call', () => {
@@ -121,5 +125,15 @@ describe('runtime', () => {
       rt.WindowMinimise()
       rt.OnFileDrop()
     }).not.toThrow()
+  })
+
+  it("turns Android's Back button into an event", () => {
+    const { native, back } = fakeNative(async () => ({}))
+    const rt = runtime(native, new Events())
+    const cb = vi.fn()
+    rt.EventsOnMultiple(BACK_EVENT, cb, -1)
+    back()
+    back()
+    expect(cb).toHaveBeenCalledTimes(2)
   })
 })

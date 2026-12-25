@@ -2,6 +2,7 @@ package app.davish.mobile;
 
 import android.content.pm.PackageManager;
 import android.util.Log;
+import androidx.activity.OnBackPressedCallback;
 import app.davish.mobilecore.Events;
 import app.davish.mobilecore.Mobilecore;
 import com.getcapacitor.JSObject;
@@ -37,6 +38,28 @@ public class DavishCorePlugin extends Plugin implements Events {
             // Calls then answer "core not started" with the reason logged.
             Log.e(TAG, "core did not start: " + e.getMessage());
         }
+        // The webview decides what Back does (close the drawer, go to the
+        // home screen); when there is nothing left, it calls background.
+        getActivity().runOnUiThread(() ->
+            getActivity()
+                .getOnBackPressedDispatcher()
+                .addCallback(
+                    getActivity(),
+                    new OnBackPressedCallback(true) {
+                        @Override
+                        public void handleOnBackPressed() {
+                            notifyListeners("back", new JSObject());
+                        }
+                    }
+                )
+        );
+    }
+
+    /** Leaves the app the way Home does: it keeps running behind. */
+    @PluginMethod
+    public void background(PluginCall call) {
+        getActivity().runOnUiThread(() -> getActivity().moveTaskToBack(true));
+        call.resolve();
     }
 
     @PluginMethod

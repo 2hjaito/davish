@@ -13,6 +13,9 @@ export interface NativeBridge {
 
 export const PLUGIN = 'DavishCore'
 
+/** The event Android's Back button becomes (lib/api/mobile/system.ts). */
+export const BACK_EVENT = 'mobile:back'
+
 type Callback = (...data: unknown[]) => void
 interface Listener {
   callback: Callback
@@ -124,6 +127,8 @@ export function runtime(native: NativeBridge, events: Events) {
     }
     events.emit(d.name, payload)
   })
+  // Android's Back button, for the phone's shell (system.ts).
+  native.addListener(PLUGIN, 'back', () => events.emit(BACK_EVENT))
   const nothing = () => {}
   return {
     EventsOnMultiple: (name: string, cb: Callback, max: number) => events.on(name, cb, max),
