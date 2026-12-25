@@ -44,7 +44,7 @@
 <style>
   .bar {
     position: absolute;
-    top: calc(env(safe-area-inset-top, 0px) + 10px);
+    top: calc(var(--sat) + 10px);
     left: 10px;
     right: 10px;
     height: 44px;

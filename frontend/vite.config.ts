@@ -9,6 +9,7 @@ const wails = JSON.parse(readFileSync(new URL('../wails.json', import.meta.url),
 }
 
 const mainScript = '<script src="./src/main.ts" type="module"></script>'
+const viewport = 'content="width=device-width, initial-scale=1.0"'
 
 /**
  * The phone app's build (vite build --mode mobile, ADR 0050) runs the Go
@@ -24,6 +25,9 @@ function mobileEntry(): Plugin {
       order: 'pre',
       handler(html) {
         if (!html.includes(mainScript)) throw new Error('index.html: main.ts script tag not found')
+        if (!html.includes(viewport)) throw new Error('index.html: viewport meta not found')
+        // The page runs under the phone's system bars (Capacitor's SystemBars).
+        html = html.replace(viewport, `${viewport.slice(0, -1)}, viewport-fit=cover"`)
         return html.replace(
           mainScript,
           `<script src="./src/lib/api/mobile/install.ts" type="module"></script>\n    ${mainScript}`,

@@ -66,7 +66,7 @@
 <style>
   .home {
     position: absolute;
-    inset: calc(env(safe-area-inset-top, 0px) + 68px) 16px 124px 34px;
+    inset: calc(var(--sat) + 68px) 16px 124px 34px;
     overflow-y: auto;
     scrollbar-width: none;
   }
@@ -127,7 +127,7 @@
   /* The edge of the server list, as the desktop rail's tab (#590). */
   .handle {
     position: absolute;
-    top: calc(env(safe-area-inset-top, 0px) + 76px);
+    top: calc(var(--sat) + 76px);
     left: 0;
     width: 24px;
     height: 56px;

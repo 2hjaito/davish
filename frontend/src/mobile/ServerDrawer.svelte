@@ -77,8 +77,7 @@
     left: 0;
     width: min(82vw, 340px);
     box-sizing: border-box;
-    padding: calc(env(safe-area-inset-top, 0px) + 18px) 12px
-      calc(env(safe-area-inset-bottom, 0px) + 16px);
+    padding: calc(var(--sat) + 18px) 12px calc(var(--sab) + 16px);
     border-left: 0;
     border-radius: 0 26px 26px 0;
     display: flex;

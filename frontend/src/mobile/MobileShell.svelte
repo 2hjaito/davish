@@ -4,6 +4,7 @@
   import { getApp, isAvailable, loadApp } from '../apps/registry'
   import type { AppId } from '../apps/types'
   import { hasRuntime } from '../lib/api/runtime'
+  import { onBack, toBackground } from '../lib/api/mobile/system'
   import { monitorSetIdle } from '../lib/api/monitor'
   import Banners from '../lib/shell/Banners.svelte'
   import ConnErrorDialog from '../lib/shell/ConnErrorDialog.svelte'
@@ -91,6 +92,17 @@
   function home() {
     for (const w of wm.visible(serverID)) if (!w.minimized) wm.minimize(w.id)
   }
+
+  // Android's Back: the drawer closes, an app goes back to the home screen,
+  // and from the home screen the app goes behind the launcher, still
+  // running, as Home would.
+  $effect(() =>
+    onBack(() => {
+      if (drawer) drawer = false
+      else if (front) home()
+      else toBackground()
+    }),
+  )
 </script>
 
 <svelte:window bind:innerWidth bind:innerHeight />
@@ -140,13 +152,18 @@
   /* The desktop's banners (top right, 340px) drop from the top across the
      screen, as a phone's notifications do. */
   .phone :global(.banners) {
-    top: calc(env(safe-area-inset-top, 0px) + 10px);
+    top: calc(var(--sat) + 10px);
     left: 10px;
     right: 10px;
     width: auto;
   }
 
   .phone {
+    /* The system bars' room: Capacitor's SystemBars (insetsHandling css)
+       sets --safe-area-inset-*, a browser knows env(). */
+    --sat: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+    --sab: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+
     position: fixed;
     inset: 0;
     overflow: clip;

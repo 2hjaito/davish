@@ -58,8 +58,8 @@
     inset: 0;
     display: flex;
     flex-direction: column;
-    padding-top: env(safe-area-inset-top, 0px);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-top: var(--sat);
+    padding-bottom: var(--sab);
     z-index: 15;
     visibility: hidden;
     translate: 0 4%;

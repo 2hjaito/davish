@@ -35,7 +35,7 @@
     position: absolute;
     left: 12px;
     right: 12px;
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+    bottom: calc(var(--sab) + 12px);
     height: 90px;
     box-sizing: border-box;
     display: flex;

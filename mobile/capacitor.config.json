@@ -7,5 +7,11 @@
     "captureInput": true,
     "webContentsDebuggingEnabled": false
   },
-  "loggingBehavior": "none"
+  "loggingBehavior": "none",
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
 }
