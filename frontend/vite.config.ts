@@ -38,7 +38,21 @@ export default defineConfig(({ mode }) => ({
   // The manifest lets scripts/bundle-budget.mjs tell the first screen's
   // chunks from those loaded later. The phone app's build goes elsewhere,
   // so the budget measures only the desktop.
-  build: { manifest: true, outDir: mode === 'mobile' ? 'dist-mobile' : 'dist' },
+  build: {
+    manifest: true,
+    outDir: mode === 'mobile' ? 'dist-mobile' : 'dist',
+    // The bridge must run before any module that reads hasRuntime. Merged
+    // into the entry it would run after the entry's static imports, so it
+    // gets a chunk of its own, the entry's first import.
+    rolldownOptions:
+      mode === 'mobile'
+        ? {
+            output: {
+              codeSplitting: { groups: [{ name: 'mobile-bridge', test: /lib\/api\/mobile\// }] },
+            },
+          }
+        : undefined,
+  },
   define: { __APP_VERSION__: JSON.stringify(wails.info.productVersion) },
   // Lets *.svelte.test.ts load Svelte's client build (see below); the
   // other tests keep the server one.
