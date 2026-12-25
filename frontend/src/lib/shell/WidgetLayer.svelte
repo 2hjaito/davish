@@ -156,8 +156,9 @@
     return spot ? footprintBox(footprintAt(spot.col, spot.row, item.size, grid), wm.area) : null
   })
 
-  const SIZES: WidgetSize[] = ['S', 'M']
-  const sizeLabel = (s: WidgetSize) => (s === 'S' ? t.widgets.small : t.widgets.medium)
+  const SIZES: WidgetSize[] = ['S', 'M', 'L']
+  const sizeLabel = (s: WidgetSize) =>
+    s === 'S' ? t.widgets.small : s === 'M' ? t.widgets.medium : t.widgets.large
 
   function onKeyDown(ev: KeyboardEvent) {
     if (editing && ev.key === 'Escape') ui.widgetEdit = false

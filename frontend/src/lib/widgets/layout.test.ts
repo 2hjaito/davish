@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { type Grid, gridOf } from '../shell/iconGrid'
 import {
   cellsOf,
+  WIDGET_SIZES,
   countKinds,
   footprint,
   footprintBox,
@@ -137,6 +138,18 @@ describe('sanitizeWidgets', () => {
 
   it.each([null, undefined, 'x', 5, [], [ok]])('gives nothing for %j', (junk) => {
     expect(sanitizeWidgets(junk)).toEqual({})
+  })
+
+  it('keeps the tall size, and drops one it does not know', () => {
+    const kept = sanitizeWidgets({
+      srv: [
+        { id: 'l1', kind: 'disk', size: 'L', col: 0, row: 0 },
+        { id: 'x1', kind: 'disk', size: 'XL', col: 2, row: 0 },
+      ],
+    })
+    expect(kept.srv?.map((w) => w.size)).toEqual(['L'])
+    // Same width as the others, one row taller.
+    expect(WIDGET_SIZES.L).toEqual({ cols: WIDGET_SIZES.M.cols, rows: WIDGET_SIZES.M.rows + 1 })
   })
 
   it('drops a widget of a kind or size it does not know, or with bad numbers', () => {
