@@ -31,6 +31,9 @@
   // app there (a notification's "Show logs") opens it here too; only the
   // frontmost one of the server is drawn, and Home minimizes them all.
 
+  // Shared parts that lay out differently on a phone (FilterShell) read this.
+  document.documentElement.dataset.phone = 'true'
+
   let innerWidth = $state(window.innerWidth)
   let innerHeight = $state(window.innerHeight)
   let drawer = $state(false)
