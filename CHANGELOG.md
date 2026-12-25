@@ -5,6 +5,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 ## [Unreleased]
 
 ### Sửa
+- **Cài bằng Homebrew không còn cảnh báo `postflight` is deprecated** (#583): cask dùng `postflight_steps` mới của Homebrew để gỡ cờ quarantine của app chưa ký.
 - **Tất cả server giữ thứ tự bạn đã xếp** (#582): thêm kiểu xếp **Như đã xếp**, giờ là mặc định, cạnh Cảnh báo trước và Theo tên, nên server không còn nhảy lên đầu khi vừa kết nối kèm cảnh báo; thứ tự khớp menu, cột server và ⌘1…⌘9. Lựa chọn được nhớ. Cảm ơn @veneamin-hermes.
 
 ### Thêm

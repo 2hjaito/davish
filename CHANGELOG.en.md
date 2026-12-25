@@ -5,6 +5,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Fixed
+- **Installing with Homebrew no longer warns that `postflight` is deprecated** (#583): the cask uses Homebrew's newer `postflight_steps` to clear the unsigned app's quarantine flag.
 - **All servers keeps the order you arranged** (#582): a third sort, **As arranged**, now the default beside Alerts first and By name, so a server no longer jumps to the top when it connects with an alert; the order matches the menu, the server column and ⌘1…⌘9. The choice is remembered. Thanks @veneamin-hermes.
 
 ### Added
