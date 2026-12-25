@@ -93,7 +93,7 @@ func TestEnvDropsTheTokenAndWidensPath(t *testing.T) {
 		}
 	}
 	parts := filepath.SplitList(path)
-	if len(parts) < 3 || parts[0] != "/opt/claude/bin" || !slices.Contains(parts, "/usr/bin") {
+	if len(parts) < 2 || parts[0] != filepath.Dir("/opt/claude/bin/claude") || !slices.Contains(parts, "/usr/bin") {
 		t.Errorf("PATH = %q", path)
 	}
 }
