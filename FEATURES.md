@@ -333,6 +333,14 @@ Turn it on, tick the servers, and paste the line or snippet Settings shows into 
 
 It is off by default, and only servers you tick can be read, only while they are connected and Davish is unlocked. No tool changes a server, runs a command the agent makes up, reads a file or reads environment variables, and nothing runs with sudo. Every command a tool runs is in the [command log](#command-log) as *AI agent (MCP)*. The agent reaches Davish through a socket in your own config folder with a token that changes each time you turn the feature on, and no network port is opened. What a tool returns goes to the AI provider your agent uses, and logs or command lines can hold secrets, so tick only the servers you are comfortable sharing.
 
+## Assistant
+
+Ask about a server without leaving Davish. The **Assistant** (in Launchpad) is a chat about the server on screen: ask "why is it slow?" or "what is filling the disk?", and the Claude Code installed and signed in on your computer reads the server with the same eleven read-only tools as [AI agents (MCP)](#ai-agents-mcp), then explains what it found. You need no API key in Davish and do not have to turn MCP on: each conversation gets its own access to this one server, which ends when the conversation does.
+
+Each step shows in the answer (Read disk usage, Read the journal…) and opens to what it read; the commands are in the [command log](#command-log). A one-line command in an answer has **Run in Terminal**, which types it at a prompt on that server and leaves Enter to you; longer ones can be copied. Davish starts Claude Code with none of its own tools (no shell, no file reads or writes, no web), none of your settings, hooks or other MCP servers, in an empty folder, and with nothing saved to disk, so the agent can only read this server, through Davish. What the tools read goes to the AI provider your Claude Code uses and counts against your plan; Davish sends nothing itself.
+
+![The Assistant answering why a server is slow, with the tools it used](assets/screenshots/en/assistant.jpg)
+
 ## Spotlight & Launchpad
 
 A real menu bar (File, View, Go, Window, Help and the focused app's own commands) with every shortcut listed under `⌘/`, and a `?` on each app explaining what it does and which commands it runs. `⌘K` (or the magnifier in the menu bar) to open an app, a service, a container, a folder, a `/path`, or `> a command` typed into a terminal. Launchpad (`⌘⇧A`) starts with the five apps you opened last, then every app in groups (files & terminal, monitoring, web & containers, security & access, development, system), with a tab per group and a search across all of them; `+` pins an app to the Dock on all servers or only on the one open, `−` takes it off the same way (an outlined `−` marks a pin of this server alone), and one button puts the Dock back as it came, everywhere or on this server. The Dock's right-click menu offers the same choices, and its order is the same on every server.
