@@ -4870,6 +4870,7 @@ const ko = {
     LOCK_BIOMETRIC_FAILED: 'Touch ID 인증에 실패했습니다.',
     GIT_DIRTY: '저장소에 커밋하지 않은 변경 사항이 있어 이 작업을 막았습니다.',
     PLATFORM_UNSUPPORTED: '이 앱은 아직 이 서버의 운영체제를 지원하지 않습니다.',
+    DESKTOP_ONLY: '데스크톱 앱에서만 할 수 있습니다.',
     GIT_AUTH_FAILED: '원격 저장소가 인증을 거부했습니다(또는 호스트 키를 아직 신뢰하지 않습니다).',
     GIT_NOT_FAST_FORWARD:
       'fast-forward할 수 없습니다. 서버의 브랜치와 원격 브랜치가 갈라졌습니다. 터미널에서 merge하거나 rebase하세요.',

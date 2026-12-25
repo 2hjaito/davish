@@ -11,7 +11,6 @@ import (
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 
-	"davish/internal/store"
 	davsync "davish/internal/sync"
 	"davish/internal/sync/api"
 	"davish/internal/sync/engine"
@@ -33,7 +32,7 @@ func (a *App) newSyncAuth() *davsync.Auth {
 	return davsync.NewAuth(davsync.AuthConfig{
 		Beta:    beta,
 		BaseURL: base,
-		Keyring: store.OSKeyring{},
+		Keyring: a.keyring,
 		Device:  api.DeviceInfo{Name: deviceName(), OS: goruntime.GOOS, AppVersion: a.version},
 		Emit:    func(s davsync.Status) { emitter{a}.Emit("sync:status", s) },
 		Log:     a.log,
@@ -261,7 +260,11 @@ func (a *App) SyncSaveKit(title, text string) (string, error) {
 	if len(text) > 64<<10 {
 		return "", fmt.Errorf("emergency kit too large")
 	}
-	path, err := runtime.SaveFileDialog(a.ctx, runtime.SaveDialogOptions{
+	ctx, err := a.desktop()
+	if err != nil {
+		return "", err
+	}
+	path, err := runtime.SaveFileDialog(ctx, runtime.SaveDialogOptions{
 		Title:           title,
 		DefaultFilename: "davish-emergency-kit.txt",
 		Filters:         []runtime.FileFilter{{DisplayName: "Text", Pattern: "*.txt"}},

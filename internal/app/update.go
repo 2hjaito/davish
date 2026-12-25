@@ -19,19 +19,27 @@ func (a *App) UpdateInstall(version string) error {
 
 // UpdateRestart starts the installed version and quits this one.
 func (a *App) UpdateRestart() error {
+	ctx, err := a.desktop()
+	if err != nil {
+		return err
+	}
 	if err := a.updates.Restart(); err != nil {
 		return err
 	}
-	runtime.Quit(a.ctx)
+	runtime.Quit(ctx)
 	return nil
 }
 
 // Relaunch quits and starts Davish again (.claude/docs/adr/0010-english-ui.md).
 func (a *App) Relaunch() error {
+	ctx, err := a.desktop()
+	if err != nil {
+		return err
+	}
 	if err := a.updates.Relaunch(); err != nil {
 		return err
 	}
-	runtime.Quit(a.ctx)
+	runtime.Quit(ctx)
 	return nil
 }
 

@@ -4991,6 +4991,7 @@ const pt = {
     GIT_DIRTY: 'O repositório tem alterações não commitadas, então esta ação está bloqueada.',
     PLATFORM_UNSUPPORTED:
       'O sistema operacional deste servidor ainda não é compatível com este app.',
+    DESKTOP_ONLY: 'Isso só funciona no app para computador.',
     GIT_AUTH_FAILED:
       'O remoto recusou a autenticação (ou a chave de host dele ainda não é confiável).',
     GIT_NOT_FAST_FORWARD:

@@ -61,6 +61,11 @@ type App struct {
 	// nil until Startup, and EventsEmit aborts the process on any other ctx.
 	wails atomic.Pointer[context.Context]
 
+	// keyring holds the secrets: the OS keychain, or the phone's (Options).
+	keyring store.Keyring
+	// events replaces the Wails events when set (Options.Events).
+	events func(name string, payload any)
+
 	// location is where the data lives: the config folder or a portable one.
 	location store.Location
 
@@ -147,9 +152,35 @@ func lockOptions(st *store.Store, secrets *store.Secrets, o lock.Options) lock.O
 	return o
 }
 
+// Options are what differs between the desktop app and the phone's headless
+// core (cmd/mobilecore, ADR 0050). The zero value is the desktop.
+type Options struct {
+	// Keyring holds the secrets; nil is the OS keychain (go-keyring), which
+	// does not exist on a phone.
+	Keyring store.Keyring
+	// Biometric unlocks the app lock; nil is Touch ID on macOS, none elsewhere.
+	Biometric lock.Biometric
+	// Events receives every event the services emit; nil sends them to the
+	// Wails webview once Startup ran.
+	Events func(name string, payload any)
+}
+
 // New wires the services with their config under os.UserConfigDir()/davish,
 // or in the portable folder next to the executable (store.Locate).
 func New(version string) (*App, error) {
+	return NewWithOptions(version, Options{})
+}
+
+// NewWithOptions is New with the keychain, biometric unlock and event sink
+// replaced, for an App that runs without Wails. A plain function, so Wails
+// does not bind it.
+func NewWithOptions(version string, opts Options) (*App, error) {
+	if opts.Keyring == nil {
+		opts.Keyring = store.OSKeyring{}
+	}
+	if opts.Biometric == nil {
+		opts.Biometric = lock.NewBiometric()
+	}
 	loc, err := store.Locate()
 	if err != nil {
 		return nil, err
@@ -166,7 +197,7 @@ func New(version string) (*App, error) {
 			return nil, fmt.Errorf("create config dir: %w", err)
 		}
 	}
-	a := &App{ctx: context.Background(), version: version, location: loc}
+	a := &App{ctx: context.Background(), version: version, location: loc, keyring: opts.Keyring, events: opts.Events}
 	log := slog.New(slog.NewTextHandler(os.Stderr, nil))
 	if logDir, err := applog.DefaultDir(); err == nil {
 		if w, err := applog.Open(logDir); err == nil {
@@ -175,9 +206,9 @@ func New(version string) (*App, error) {
 	}
 	a.log = log
 	log.Info("davish started", "version", version, "os", goruntime.GOOS, "arch", goruntime.GOARCH, "portable", loc.Portable)
-	a.secrets = store.NewSecrets(store.OSKeyring{})
+	a.secrets = store.NewSecrets(a.keyring)
 	a.store = store.New(dir, a.secrets)
-	a.lock = lock.New(store.OSKeyring{}, lock.NewBiometric(), emitter{a}, log,
+	a.lock = lock.New(a.keyring, opts.Biometric, emitter{a}, log,
 		func() error {
 			a.databases.ForgetLogins()
 			return a.store.ForgetSecrets(context.Background())
@@ -226,8 +257,11 @@ func New(version string) (*App, error) {
 	a.databases.UseServerFiles(a.files)
 	a.ollama = ollama.New(a.conns, runner, a.audit, emitter{a}, ollama.Options{})
 	a.ollama.UseRoot(a.sudo)
-	// The app replaced by the last update is no longer needed.
-	update.Cleanup(goruntime.GOOS, os.Executable)
+	// The app replaced by the last update is no longer needed. A phone app
+	// is updated by the OS, and its executable is the system's app_process.
+	if goruntime.GOOS != "android" && goruntime.GOOS != "ios" {
+		update.Cleanup(goruntime.GOOS, os.Executable)
+	}
 	a.updates = update.New(version, emitter{a}, log, update.Options{})
 	a.ports = ports.NewLister(runner)
 	a.disk = disk.New(runner, a.files)
@@ -265,6 +299,25 @@ func (a *App) Startup(ctx context.Context) {
 	a.ctx = ctx
 	a.wails.Store(&ctx)
 	a.lock.Watch(ctx)
+}
+
+// StartHeadless is Startup for an App that runs without Wails, such as the
+// phone's core: ctx carries no webview, so the bindings that open native
+// dialogs or quit answer DESKTOP_ONLY. A plain function, so Wails does not
+// bind it.
+func StartHeadless(ctx context.Context, a *App) {
+	a.ctx = ctx
+	a.lock.Watch(ctx)
+}
+
+// desktop is the Wails context the native dialogs and Quit need. The Wails
+// runtime aborts the whole process when it is given any other context, so
+// a headless App gets DESKTOP_ONLY instead.
+func (a *App) desktop() (context.Context, error) {
+	if ctx := a.wails.Load(); ctx != nil {
+		return *ctx, nil
+	}
+	return nil, apperr.New(apperr.DesktopOnly, "only the desktop app can do this")
 }
 
 // Shutdown is called by Wails before the process exits.
@@ -336,6 +389,10 @@ func (e emitter) Emit(name string, payload any) {
 	}
 	if e.a.assistant != nil {
 		e.a.assistant.Observe(name, payload)
+	}
+	if e.a.events != nil {
+		e.a.events(name, payload)
+		return
 	}
 	if ctx := e.a.wails.Load(); ctx != nil {
 		runtime.EventsEmit(*ctx, name, payload)

@@ -42,7 +42,11 @@ func (a *App) ExportEncrypted(title, passphrase string) (string, error) {
 	if err != nil {
 		return "", exportErr(err)
 	}
-	path, err := runtime.SaveFileDialog(a.ctx, runtime.SaveDialogOptions{
+	ctx, err := a.desktop()
+	if err != nil {
+		return "", err
+	}
+	path, err := runtime.SaveFileDialog(ctx, runtime.SaveDialogOptions{
 		Title:           title,
 		DefaultFilename: a.ExportFileName(),
 		Filters:         []runtime.FileFilter{{DisplayName: "Davish", Pattern: "*.davish"}},
@@ -61,7 +65,11 @@ func (a *App) ImportPickFile(title string) (string, error) {
 	if err := a.lock.Check(); err != nil {
 		return "", err
 	}
-	return runtime.OpenFileDialog(a.ctx, runtime.OpenDialogOptions{
+	ctx, err := a.desktop()
+	if err != nil {
+		return "", err
+	}
+	return runtime.OpenFileDialog(ctx, runtime.OpenDialogOptions{
 		Title:   title,
 		Filters: []runtime.FileFilter{{DisplayName: "Davish", Pattern: "*.davish"}},
 	})

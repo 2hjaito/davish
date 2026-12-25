@@ -4990,6 +4990,7 @@ const es = {
     LOCK_BIOMETRIC_FAILED: 'Touch ID no ha funcionado.',
     GIT_DIRTY: 'El repositorio tiene cambios sin commit, así que esta acción está bloqueada.',
     PLATFORM_UNSUPPORTED: 'Esta aplicación aún no admite el sistema operativo de este servidor.',
+    DESKTOP_ONLY: 'Esto solo funciona en la aplicación de escritorio.',
     GIT_AUTH_FAILED:
       'El remoto ha rechazado la autenticación (o todavía no se confía en su clave de host).',
     GIT_NOT_FAST_FORWARD:

@@ -12,7 +12,11 @@ func (a *App) SaveTextFile(name, title, text string) (string, error) {
 	if err := a.lock.Check(); err != nil {
 		return "", err
 	}
-	path, err := runtime.SaveFileDialog(a.ctx, runtime.SaveDialogOptions{Title: title, DefaultFilename: name})
+	ctx, err := a.desktop()
+	if err != nil {
+		return "", err
+	}
+	path, err := runtime.SaveFileDialog(ctx, runtime.SaveDialogOptions{Title: title, DefaultFilename: name})
 	if err != nil || path == "" {
 		return "", err
 	}
