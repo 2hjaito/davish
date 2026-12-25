@@ -1,0 +1,34 @@
+import { describe, expect, it } from 'vitest'
+
+import { apps } from '../apps/registry'
+import { appsFor, DOCK_APPS, gridIds, widgetsFor } from './home'
+
+const ids = (list: { id: string }[]) => list.map((a) => a.id)
+
+describe('the phone home screen', () => {
+  it('docks the four on-call apps of a Linux server, in order', () => {
+    expect(ids(appsFor(apps, DOCK_APPS, 'linux', 'ssh'))).toEqual([
+      'terminal',
+      'services',
+      'docker',
+      'logs',
+    ])
+  })
+
+  it('keeps the grid to a few apps, not the whole desktop', () => {
+    const grid = ids(appsFor(apps, gridIds('ssh'), 'linux', 'ssh'))
+    expect(grid).toEqual(['monitor', 'disk', 'cron', 'ports', 'packages', 'settings'])
+    expect(grid).not.toContain('editor')
+    expect(grid).not.toContain('files')
+  })
+
+  it('gives an SFTP-only server Files and nothing that needs a shell', () => {
+    expect(ids(appsFor(apps, DOCK_APPS, 'linux', 'sftp'))).toEqual([])
+    expect(ids(appsFor(apps, gridIds('sftp'), 'linux', 'sftp'))).toEqual(['files'])
+    expect(widgetsFor('linux', 'sftp')).toEqual([])
+  })
+
+  it('shows the four widgets on a Linux server', () => {
+    expect(widgetsFor('linux', 'ssh')).toEqual(['monitor', 'services', 'disk', 'docker'])
+  })
+})
