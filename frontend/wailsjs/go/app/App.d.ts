@@ -513,7 +513,7 @@ export function PackagesInventory(arg1:string):Promise<packages.Inventory>;
 
 export function PackagesNpmGlobals(arg1:string):Promise<Array<packages.NpmGlobal>>;
 
-export function PackagesPlan(arg1:string,arg2:string,arg3:Array<string>):Promise<string>;
+export function PackagesPlan(arg1:string,arg2:string,arg3:Array<string>,arg4:boolean):Promise<string>;
 
 export function PackagesSetup(arg1:string,arg2:string):Promise<packages.Setup>;
 

@@ -162,6 +162,33 @@ func TestParseListsAge(t *testing.T) {
 	}
 }
 
+// A login that is already root takes no sudo — and a minimal image has none
+// installed, so typing it fails before the package manager is reached.
+func TestPlanActionAsRoot(t *testing.T) {
+	tests := []struct {
+		m, op string
+		names []string
+		want  string
+	}{
+		{Apt, OpRefresh, nil, "apt-get update"},
+		{Apt, OpUpgrade, []string{"linux-image-amd64"}, "apt-get install --only-upgrade linux-image-amd64"},
+		{Apt, OpUpgradeAll, nil, "apt-get update && apt-get upgrade"},
+		{Apt, OpInstall, []string{"g++"}, "apt-get install g++"},
+		{Dnf, OpInstall, []string{"httpd"}, "dnf install httpd"},
+		{Apk, OpUpgrade, []string{"musl"}, "apk add -u musl"},
+		{Zypper, OpRemove, []string{"nginx"}, "zypper remove nginx"},
+	}
+	for _, tt := range tests {
+		got, err := PlanAction(tt.m, tt.op, tt.names, true)
+		if err != nil {
+			t.Fatalf("%s %s %v: %v", tt.m, tt.op, tt.names, err)
+		}
+		if got != tt.want {
+			t.Errorf("%s %s %v = %q; want %q", tt.m, tt.op, tt.names, got, tt.want)
+		}
+	}
+}
+
 func TestPlanAction(t *testing.T) {
 	tests := []struct {
 		m, op string
@@ -178,6 +205,7 @@ func TestPlanAction(t *testing.T) {
 		{Apk, OpRefresh, nil, "sudo apk update"},
 		{Zypper, OpInstall, []string{"nginx"}, "sudo zypper install nginx"},
 		{Zypper, OpRemove, []string{"nginx"}, "sudo zypper remove nginx"},
+		// A login that is already root: see TestPlanActionAsRoot.
 		{Zypper, OpUpgrade, []string{"curl", "libcurl4"}, "sudo zypper update curl libcurl4"},
 		{Zypper, OpUpgradeAll, nil, "sudo zypper refresh && sudo zypper update"},
 		{Zypper, OpUpgradeSecurity, nil, "sudo zypper patch --category security"},
@@ -188,7 +216,7 @@ func TestPlanAction(t *testing.T) {
 		{ZypperDup, OpRefresh, nil, "sudo zypper refresh"},
 	}
 	for _, tt := range tests {
-		got, err := PlanAction(tt.m, tt.op, tt.names)
+		got, err := PlanAction(tt.m, tt.op, tt.names, false)
 		if err != nil || got != tt.want {
 			t.Errorf("%s %s %v = %q, %v; want %q", tt.m, tt.op, tt.names, got, err, tt.want)
 		}
@@ -207,7 +235,7 @@ func TestPlanAction(t *testing.T) {
 		{Apt, OpInstall, []string{"a;rm"}},
 		{"pacman", OpInstall, []string{"x"}},
 	} {
-		if got, err := PlanAction(bad.m, bad.op, bad.names); err == nil {
+		if got, err := PlanAction(bad.m, bad.op, bad.names, false); err == nil {
 			t.Errorf("%s %s %v planned %q", bad.m, bad.op, bad.names, got)
 		}
 	}
