@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The desktop's app icon (build/appicon.png), a little smaller than the
+     adaptive canvas: the launcher's mask then cuts inside its blue square. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/davish_icon"
+    android:inset="4%" />
