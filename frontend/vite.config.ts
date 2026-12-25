@@ -1,5 +1,6 @@
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import { readFileSync } from 'node:fs'
+import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
 
 // The version shown in About comes from wails.json, the one the build stamps.
@@ -7,11 +8,37 @@ const wails = JSON.parse(readFileSync(new URL('../wails.json', import.meta.url),
   info: { productVersion: string }
 }
 
-export default defineConfig({
-  plugins: [svelte()],
+const mainScript = '<script src="./src/main.ts" type="module"></script>'
+
+/**
+ * The phone app's build (vite build --mode mobile, ADR 0050) runs the Go
+ * core through Capacitor instead of Wails: its page loads
+ * lib/api/mobile/install.ts before main.ts. The desktop build never
+ * includes it.
+ */
+function mobileEntry(): Plugin {
+  return {
+    name: 'davish-mobile-entry',
+    transformIndexHtml: {
+      // Before Vite bundles the page's scripts.
+      order: 'pre',
+      handler(html) {
+        if (!html.includes(mainScript)) throw new Error('index.html: main.ts script tag not found')
+        return html.replace(
+          mainScript,
+          `<script src="./src/lib/api/mobile/install.ts" type="module"></script>\n    ${mainScript}`,
+        )
+      },
+    },
+  }
+}
+
+export default defineConfig(({ mode }) => ({
+  plugins: mode === 'mobile' ? [svelte(), mobileEntry()] : [svelte()],
   // The manifest lets scripts/bundle-budget.mjs tell the first screen's
-  // chunks from those loaded later.
-  build: { manifest: true },
+  // chunks from those loaded later. The phone app's build goes elsewhere,
+  // so the budget measures only the desktop.
+  build: { manifest: true, outDir: mode === 'mobile' ? 'dist-mobile' : 'dist' },
   define: { __APP_VERSION__: JSON.stringify(wails.info.productVersion) },
   // Lets *.svelte.test.ts load Svelte's client build (see below); the
   // other tests keep the server one.
@@ -39,4 +66,4 @@ export default defineConfig({
       },
     ],
   },
-})
+}))
