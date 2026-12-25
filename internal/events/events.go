@@ -25,4 +25,5 @@ const (
 	OllamaPull        = "ollama:pull"
 	OllamaChat        = "ollama:chat"
 	DatabaseExport    = "database:export"
+	AssistantEvent    = "assistant:event"
 )

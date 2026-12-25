@@ -57,12 +57,15 @@ type Controller struct {
 }
 
 // NewController reads the saved choice and opens the socket when MCP is on.
-// deps.Gate is replaced by the controller itself.
+// deps.Gate is set per connection: the controller itself for outside
+// agents, one server for a Grant.
 func NewController(env Env, deps Deps) *Controller {
 	c := &Controller{env: env}
-	deps.Gate = c
-	srv := NewServer(deps)
-	c.host = NewHost(env.SocketDir, func() *Server { return srv }, env.Log)
+	c.host = NewHost(env.SocketDir, func(g Gate) *Server {
+		d := deps
+		d.Gate = g
+		return NewServer(d)
+	}, env.Log)
 	c.cfg = loadConfig(env.ConfigDir, env.Log)
 	if c.cfg.Enabled {
 		c.start()
@@ -97,7 +100,7 @@ func (c *Controller) save() error {
 // start opens the socket; c.mu is held or not yet shared.
 func (c *Controller) start() {
 	c.busy = false
-	switch err := c.host.Start(); {
+	switch err := c.host.Start(c); {
 	case errors.Is(err, ErrBusy):
 		c.busy = true
 	case err != nil:
@@ -142,13 +145,50 @@ func (c *Controller) SetServers(ids []string) (Status, error) {
 	return c.Status(), err
 }
 
-// Close closes the socket, leaving the choice as saved.
+// Close shuts outside agents out, leaving the choice as saved. Grants end
+// with their own revoke.
 func (c *Controller) Close() { c.host.Stop() }
+
+// Grant lets one agent read one server, for the assistant (ADR 0049): it
+// works with MCP off and does not touch the allow list, and the lock still
+// stops every call. revoke ends it.
+func (c *Controller) Grant(serverID string) (token string, revoke func(), err error) {
+	return c.host.Grant(oneServer{c: c, id: serverID})
+}
+
+// oneServer is the Gate of a Grant: the one server, while Davish is unlocked.
+type oneServer struct {
+	c  *Controller
+	id string
+}
+
+func (g oneServer) list() ([]ServerRef, error) {
+	if err := g.c.env.Locked(); err != nil {
+		return nil, errLocked
+	}
+	out := []ServerRef{}
+	for _, s := range g.c.env.Servers() {
+		if s.ID == g.id {
+			out = append(out, s)
+		}
+	}
+	return out, nil
+}
+
+func (g oneServer) Servers() ([]ServerRef, error) { return g.list() }
+
+func (g oneServer) Use(server string) (string, error) {
+	list, err := g.list()
+	if err != nil {
+		return "", err
+	}
+	return pick(list, server, "is not the server this conversation is about")
+}
 
 // allowed lists the allowed servers, or why none may be read now.
 func (c *Controller) allowed() ([]ServerRef, error) {
 	if err := c.env.Locked(); err != nil {
-		return nil, errors.New("davish is locked: ask the user to unlock it")
+		return nil, errLocked
 	}
 	c.mu.Lock()
 	cfg := c.cfg
@@ -180,6 +220,14 @@ func (c *Controller) Use(server string) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	return pick(list, server, "is not a server the user allowed in Davish (Settings → AI agents (MCP))")
+}
+
+var errLocked = errors.New("davish is locked: ask the user to unlock it")
+
+// pick resolves server, by ID or exact name, among list and checks it is
+// connected; notListed ends the error for one that is not there.
+func pick(list []ServerRef, server, notListed string) (string, error) {
 	if server == "" {
 		return "", errors.New("say which server: call list_servers for their ids")
 	}
@@ -188,7 +236,7 @@ func (c *Controller) Use(server string) (string, error) {
 		i = slices.IndexFunc(list, func(s ServerRef) bool { return s.Name == server })
 	}
 	if i < 0 {
-		return "", fmt.Errorf("%q is not a server the user allowed in Davish (Settings → AI agents (MCP))", server)
+		return "", fmt.Errorf("%q %s", server, notListed)
 	}
 	if list[i].State != "connected" {
 		return "", fmt.Errorf("%s is not connected: ask the user to connect to it in Davish", list[i].Name)

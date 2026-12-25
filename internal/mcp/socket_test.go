@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 )
@@ -31,8 +32,8 @@ func shortDir(t *testing.T) string {
 func startHost(t *testing.T) (*Host, string) {
 	t.Helper()
 	dir := shortDir(t)
-	h := NewHost(dir, testServer, slog.New(slog.DiscardHandler))
-	if err := h.Start(); err != nil {
+	h := NewHost(dir, anyGate, slog.New(slog.DiscardHandler))
+	if err := h.Start(nil); err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(h.Stop)
@@ -107,15 +108,95 @@ func TestStopRemovesTheSocketAndToken(t *testing.T) {
 	if h.Running() {
 		t.Error("still running")
 	}
-	if err := h.Start(); err != nil { // and starts again, with a new token
+	if err := h.Start(nil); err != nil { // and starts again, with a new token
 		t.Fatal(err)
 	}
 }
 
 func TestSecondHostIsBusy(t *testing.T) {
 	_, dir := startHost(t)
-	other := NewHost(dir, testServer, slog.New(slog.DiscardHandler))
-	if err := other.Start(); !errors.Is(err, ErrBusy) {
+	other := NewHost(dir, anyGate, slog.New(slog.DiscardHandler))
+	if err := other.Start(nil); !errors.Is(err, ErrBusy) {
 		t.Errorf("second start = %v", err)
+	}
+}
+
+// anyGate builds the test server whatever the gate.
+func anyGate(Gate) *Server { return testServer() }
+
+// ask sends one tools/list through the bridge with token and says whether it was answered.
+func ask(t *testing.T, dir, token string) bool {
+	t.Helper()
+	t.Setenv(TokenEnv, token)
+	in := strings.NewReader(`{"jsonrpc":"2.0","id":1,"method":"tools/list"}` + "\n")
+	var out bytes.Buffer
+	return Bridge(dir, in, &out) == 0 && strings.Contains(out.String(), `"tools"`)
+}
+
+func TestGrantWithoutTheFeature(t *testing.T) {
+	dir := shortDir(t)
+	h := NewHost(dir, anyGate, slog.New(slog.DiscardHandler))
+	token, revoke, err := h.Grant(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if h.Running() {
+		t.Error("a grant let outside agents in")
+	}
+	if !ask(t, dir, token) {
+		t.Fatal("the granted token was refused")
+	}
+	if ask(t, dir, "guess") {
+		t.Error("a wrong token was answered")
+	}
+	revoke()
+	if ask(t, dir, token) {
+		t.Error("a revoked token was answered")
+	}
+}
+
+func TestStopKeepsGrants(t *testing.T) {
+	h, dir := startHost(t)
+	token, revoke, err := h.Grant(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer revoke()
+	h.Stop()
+	if _, err := os.Stat(filepath.Join(dir, TokenName)); !os.IsNotExist(err) {
+		t.Error("the token file stayed")
+	}
+	if !ask(t, dir, token) {
+		t.Error("stopping outside agents ended the grant")
+	}
+}
+
+func TestGateFollowsTheToken(t *testing.T) {
+	dir := shortDir(t)
+	var got []Gate
+	var mu sync.Mutex
+	h := NewHost(dir, func(g Gate) *Server {
+		mu.Lock()
+		got = append(got, g)
+		mu.Unlock()
+		return testServer()
+	}, slog.New(slog.DiscardHandler))
+	outside := oneServer{id: "outside"}
+	if err := h.Start(outside); err != nil {
+		t.Fatal(err)
+	}
+	defer h.Stop()
+	token, revoke, err := h.Grant(oneServer{id: "granted"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer revoke()
+	if !ask(t, dir, token) || !ask(t, dir, "") {
+		t.Fatal("not answered")
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	if len(got) != 2 || got[0].(oneServer).id != "granted" || got[1].(oneServer).id != "outside" {
+		t.Errorf("gates = %v", got)
 	}
 }
