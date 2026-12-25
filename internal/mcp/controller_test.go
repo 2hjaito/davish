@@ -102,3 +102,53 @@ func TestABrokenConfigStaysOff(t *testing.T) {
 		t.Error("a broken mcp.json turned MCP on")
 	}
 }
+
+func TestGrantOpensOneServer(t *testing.T) {
+	w := &world{servers: []ServerRef{
+		{ID: "a", Name: "web", State: "connected"},
+		{ID: "b", Name: "db", State: "connected"},
+		{ID: "c", Name: "off", State: "disconnected"},
+	}}
+	c, _, sock := newController(t, w)
+	// MCP stays off: a grant does not need it and does not turn it on.
+	_, revoke, err := c.Grant("a")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if st := c.Status(); st.Enabled || st.Running {
+		t.Errorf("status = %+v", st)
+	}
+	if _, err := os.Stat(filepath.Join(sock, TokenName)); !os.IsNotExist(err) {
+		t.Error("a grant wrote the outside agents' token")
+	}
+	g := oneServer{c: c, id: "a"}
+	list, err := g.Servers()
+	if err != nil || len(list) != 1 || list[0].ID != "a" {
+		t.Errorf("servers = %v, %v", list, err)
+	}
+	for _, s := range []string{"a", "web"} {
+		if id, err := g.Use(s); err != nil || id != "a" {
+			t.Errorf("Use(%q) = %q, %v", s, id, err)
+		}
+	}
+	for _, s := range []string{"b", "db", "", "c"} {
+		if _, err := g.Use(s); err == nil {
+			t.Errorf("Use(%q) allowed", s)
+		}
+	}
+	if _, err := (oneServer{c: c, id: "c"}).Use("c"); err == nil || !strings.Contains(err.Error(), "not connected") {
+		t.Errorf("disconnected = %v", err)
+	}
+	w.locked = errors.New("locked")
+	if _, err := g.Use("a"); err == nil {
+		t.Error("used while locked")
+	}
+	if _, err := g.Servers(); err == nil {
+		t.Error("listed while locked")
+	}
+	revoke()
+	revoke() // twice is fine
+	if _, err := os.Stat(filepath.Join(sock, SocketName)); !os.IsNotExist(err) {
+		t.Error("the socket stayed open after the last grant")
+	}
+}

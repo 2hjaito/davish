@@ -37,37 +37,49 @@ type hello struct {
 	Token string `json:"token"`
 }
 
-// Host serves MCP on the local socket while the feature is on. A bridge
-// must first send the token from TokenName; anything else is closed.
+// Host serves MCP on the local socket. Each connection must first send a
+// token, and the token decides the Gate its tools go through: the token in
+// TokenName, written while the feature is on, opens the user's allow list
+// for outside agents; a token from Grant opens one server, for the
+// assistant's own agent (ADR 0049). Anything else is closed.
 type Host struct {
 	dir    string
-	server func() *Server
+	server func(Gate) *Server
 	log    *slog.Logger
 
 	mu     sync.Mutex
 	ln     net.Listener
-	token  string
 	cancel context.CancelFunc
-	conns  map[net.Conn]struct{}
+	// gates holds every live token; global is the one in TokenName, or "".
+	gates  map[string]Gate
+	global string
+	conns  map[net.Conn]string
 }
 
-// NewHost serves in dir, building the Server for each connection.
-func NewHost(dir string, server func() *Server, log *slog.Logger) *Host {
-	return &Host{dir: dir, server: server, log: log, conns: map[net.Conn]struct{}{}}
+// NewHost serves in dir, building the Server for each connection with the
+// Gate its token opens.
+func NewHost(dir string, server func(Gate) *Server, log *slog.Logger) *Host {
+	return &Host{dir: dir, server: server, log: log, gates: map[string]Gate{}, conns: map[net.Conn]string{}}
 }
 
-// Running tells whether the socket is open.
+// Running tells whether outside agents can connect: the feature is on and
+// the socket open.
 func (h *Host) Running() bool {
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	return h.ln != nil
+	return h.global != ""
 }
 
-// Start opens the socket and writes a fresh token. It does nothing when
-// already running, and returns ErrBusy when another app holds the socket.
-func (h *Host) Start() error {
-	h.mu.Lock()
-	defer h.mu.Unlock()
+func newToken() (string, error) {
+	var raw [32]byte
+	if _, err := rand.Read(raw[:]); err != nil {
+		return "", fmt.Errorf("mcp token: %w", err)
+	}
+	return hex.EncodeToString(raw[:]), nil
+}
+
+// open starts listening unless it is already; h.mu is held.
+func (h *Host) open() error {
 	if h.ln != nil {
 		return nil
 	}
@@ -80,11 +92,6 @@ func (h *Host) Start() error {
 		return ErrBusy
 	}
 	_ = os.Remove(path) // a socket left by a Davish that did not close
-	var raw [32]byte
-	if _, err := rand.Read(raw[:]); err != nil {
-		return fmt.Errorf("mcp token: %w", err)
-	}
-	token := hex.EncodeToString(raw[:])
 	ln, err := net.Listen("unix", path)
 	if err != nil {
 		return fmt.Errorf("mcp socket: %w", err)
@@ -92,39 +99,101 @@ func (h *Host) Start() error {
 	// Only this user may connect; on Windows the user's profile folder
 	// already keeps others out, and the token is checked either way.
 	_ = os.Chmod(path, 0o600)
-	if err := writePrivate(filepath.Join(h.dir, TokenName), token); err != nil {
-		_ = ln.Close()
-		_ = os.Remove(path)
-		return err
-	}
 	ctx, cancel := context.WithCancel(context.Background())
-	h.ln, h.token, h.cancel = ln, token, cancel
-	go h.accept(ctx, ln, token)
+	h.ln, h.cancel = ln, cancel
+	go h.accept(ctx, ln)
 	return nil
 }
 
-// Stop closes the socket and every bridge on it, and removes the token.
-func (h *Host) Stop() {
-	h.mu.Lock()
-	defer h.mu.Unlock()
-	if h.ln == nil {
+// closeIfIdle stops listening once no token is left; h.mu is held.
+func (h *Host) closeIfIdle() {
+	if h.ln == nil || len(h.gates) > 0 {
 		return
 	}
 	h.cancel()
 	_ = h.ln.Close()
-	for c := range h.conns {
-		_ = c.Close()
-	}
-	h.ln, h.token, h.cancel = nil, "", nil
+	h.ln, h.cancel = nil, nil
 	_ = os.Remove(filepath.Join(h.dir, SocketName))
-	_ = os.Remove(filepath.Join(h.dir, TokenName))
 }
 
-func (h *Host) accept(ctx context.Context, ln net.Listener, token string) {
+// drop forgets a token and closes the connections that used it; h.mu is held.
+func (h *Host) drop(token string) {
+	delete(h.gates, token)
+	for c, t := range h.conns {
+		if t == token {
+			_ = c.Close()
+		}
+	}
+}
+
+// Start lets outside agents in through gate: it opens the socket if need be
+// and writes a fresh token to TokenName. It does nothing when already
+// started, and returns ErrBusy when another app holds the socket.
+func (h *Host) Start(gate Gate) error {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.global != "" {
+		return nil
+	}
+	if err := h.open(); err != nil {
+		return err
+	}
+	token, err := newToken()
+	if err == nil {
+		err = writePrivate(filepath.Join(h.dir, TokenName), token)
+	}
+	if err != nil {
+		h.closeIfIdle()
+		return err
+	}
+	h.gates[token], h.global = gate, token
+	return nil
+}
+
+// Stop shuts outside agents out: their token goes, with its file and every
+// bridge using it. The socket stays open while a Grant is live.
+func (h *Host) Stop() {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.global != "" {
+		h.drop(h.global)
+		h.global = ""
+		_ = os.Remove(filepath.Join(h.dir, TokenName))
+	}
+	h.closeIfIdle()
+}
+
+// Grant opens the socket for one more token, whose connections go through
+// gate, whether or not outside agents are let in. The token is written
+// nowhere: the caller hands it to the agent it starts. revoke forgets it and
+// closes what used it.
+func (h *Host) Grant(gate Gate) (token string, revoke func(), err error) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if err := h.open(); err != nil {
+		return "", nil, err
+	}
+	if token, err = newToken(); err != nil {
+		h.closeIfIdle()
+		return "", nil, err
+	}
+	h.gates[token] = gate
+	var once sync.Once
+	return token, func() {
+		once.Do(func() {
+			h.mu.Lock()
+			defer h.mu.Unlock()
+			h.drop(token)
+			h.closeIfIdle()
+		})
+	}, nil
+}
+
+func (h *Host) accept(ctx context.Context, ln net.Listener) {
 	for {
 		c, err := ln.Accept()
 		if err != nil {
-			return // closed by Stop
+			return // closed
 		}
 		h.mu.Lock()
 		if h.ln != ln {
@@ -132,13 +201,27 @@ func (h *Host) accept(ctx context.Context, ln net.Listener, token string) {
 			_ = c.Close()
 			return
 		}
-		h.conns[c] = struct{}{}
+		h.conns[c] = ""
 		h.mu.Unlock()
-		go h.serve(ctx, c, token)
+		go h.serve(ctx, c)
 	}
 }
 
-func (h *Host) serve(ctx context.Context, c net.Conn, token string) {
+// gateFor finds the gate of a token, comparing every live one in constant time.
+func (h *Host) gateFor(token string) (Gate, bool) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	var found Gate
+	ok := false
+	for t, g := range h.gates {
+		if subtle.ConstantTimeCompare([]byte(token), []byte(t)) == 1 {
+			found, ok = g, true
+		}
+	}
+	return found, ok
+}
+
+func (h *Host) serve(ctx context.Context, c net.Conn) {
 	defer func() {
 		h.mu.Lock()
 		delete(h.conns, c)
@@ -152,14 +235,28 @@ func (h *Host) serve(ctx context.Context, c net.Conn, token string) {
 		return
 	}
 	var hi hello
-	if json.Unmarshal([]byte(strings.TrimSpace(line)), &hi) != nil ||
-		subtle.ConstantTimeCompare([]byte(hi.Token), []byte(token)) != 1 {
+	var gate Gate
+	ok := json.Unmarshal([]byte(strings.TrimSpace(line)), &hi) == nil && hi.Token != ""
+	if ok {
+		gate, ok = h.gateFor(hi.Token)
+	}
+	if ok {
+		h.mu.Lock()
+		// The token may have been revoked between the check and here.
+		if _, live := h.gates[hi.Token]; live {
+			h.conns[c] = hi.Token
+		} else {
+			ok = false
+		}
+		h.mu.Unlock()
+	}
+	if !ok {
 		h.log.Warn("mcp: a connection without the right token was closed", "op", "mcp")
 		return
 	}
 	_ = c.SetReadDeadline(time.Time{})
 	h.log.Info("mcp: an agent connected", "op", "mcp")
-	if err := h.server().Serve(ctx, r, c); err != nil && ctx.Err() == nil {
+	if err := h.server(gate).Serve(ctx, r, c); err != nil && ctx.Err() == nil {
 		h.log.Warn("mcp: session ended", "op", "mcp", "err", err)
 	}
 }
@@ -202,10 +299,18 @@ func Bridge(dir string, in io.Reader, out io.Writer) int {
 	return 0
 }
 
+// TokenEnv names the variable that carries a granted token to the bridge
+// the assistant's agent starts; without it the bridge reads TokenName.
+const TokenEnv = "DAVISH_MCP_TOKEN" //nolint:gosec // the name of a variable, not a secret
+
 func dial(dir string) (net.Conn, error) {
-	token, err := os.ReadFile(filepath.Join(dir, TokenName)) //nolint:gosec // this computer's config folder
-	if err != nil {
-		return nil, err
+	token := []byte(os.Getenv(TokenEnv))
+	if len(token) == 0 {
+		var err error
+		token, err = os.ReadFile(filepath.Join(dir, TokenName)) //nolint:gosec // this computer's config folder
+		if err != nil {
+			return nil, err
+		}
 	}
 	c, err := net.DialTimeout("unix", filepath.Join(dir, SocketName), 3*time.Second)
 	if err != nil {
