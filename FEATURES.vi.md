@@ -331,6 +331,14 @@ Bật lên, đánh dấu server, rồi dán dòng lệnh hoặc đoạn cấu h�
 
 Tính năng tắt mặc định; chỉ server bạn đánh dấu mới đọc được, chỉ khi đang kết nối và Davish không khóa. Không tool nào thay đổi server, chạy lệnh do agent tự nghĩ ra, đọc file hay đọc biến môi trường, và không gì chạy bằng sudo. Mọi lệnh tool chạy đều có trong [Nhật ký lệnh](#nhật-ký-lệnh) với tên *AI agent (MCP)*. Agent nối tới Davish qua một socket trong thư mục cấu hình của bạn, kèm token đổi mỗi lần bật tính năng, không mở cổng mạng nào. Những gì tool trả về sẽ đi tới nhà cung cấp AI mà agent dùng, và log hay dòng lệnh có thể chứa bí mật, nên chỉ đánh dấu những server bạn thấy ổn khi chia sẻ.
 
+## Trợ lý AI
+
+Hỏi về một server mà không rời Davish. **Trợ lý AI** (trong Launchpad) là khung chat về server đang mở: hỏi "vì sao chậm?" hay "cái gì làm đầy ổ đĩa?", Claude Code đã cài và đăng nhập trên máy bạn sẽ đọc server bằng đúng mười một công cụ chỉ đọc của [AI agent (MCP)](#ai-agent-mcp), rồi giải thích những gì nó thấy. Không cần khóa API trong Davish, cũng không phải bật MCP: mỗi cuộc trò chuyện có quyền đọc riêng cho đúng server này, hết khi cuộc trò chuyện kết thúc.
+
+Mỗi bước hiện ngay trong câu trả lời (Đã đọc dung lượng ổ đĩa, Đã đọc journal…), bấm vào để xem nó đọc được gì; các lệnh có trong [Nhật ký lệnh](#nhật-ký-lệnh). Lệnh một dòng trong câu trả lời có nút **Chạy trong Terminal**: lệnh được gõ sẵn ở dấu nhắc của server đó, bạn tự nhấn Enter; lệnh dài hơn thì sao chép. Davish chạy Claude Code không kèm công cụ nào của chính nó (không shell, không đọc hay ghi file, không web), không dùng cài đặt, hook hay MCP server khác của bạn, trong một thư mục rỗng và không lưu gì ra đĩa, nên agent chỉ đọc được server này, qua Davish. Những gì công cụ đọc được đi tới nhà cung cấp AI mà Claude Code của bạn dùng và tính vào gói của bạn; Davish không tự gửi gì.
+
+![Trợ lý AI trả lời vì sao server chậm, kèm các công cụ nó đã dùng](assets/screenshots/assistant.jpg)
+
 ## Spotlight & Launchpad
 
 `⌘K` (hoặc kính lúp trên menu bar) để mở app, dịch vụ, container, thư mục, một `/đường/dẫn`, hoặc `> một lệnh` gõ sẵn vào Terminal. Launchpad (`⌘⇧A`) mở đầu bằng 5 app bạn mở gần nhất, rồi tới mọi app chia theo nhóm (tệp & terminal, giám sát, web & container, bảo mật & truy cập, phát triển, hệ thống), mỗi nhóm một tab, ô tìm kiếm tìm trên mọi nhóm; `+` ghim app vào Dock ở mọi server hoặc chỉ ở server đang mở, `−` bỏ ra cũng theo cách đó (dấu `−` viền rỗng là app chỉ ghim ở server này), và một nút đưa Dock về như lúc mới cài, ở mọi server hoặc chỉ server này. Menu chuột phải của Dock có cùng các lựa chọn, và thứ tự Dock giống nhau ở mọi server.
