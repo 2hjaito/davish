@@ -149,8 +149,9 @@ jobs:
         if: always()
         run: make sshd-down
 
-  # The phone app's Go core (cmd/mobilecore, ADR 0050) as an Android
-  # library, so a change in internal/* that breaks gomobile shows here.
+  # The phone app (ADR 0050): its Go core as an Android library, then the
+  # debug APK, so a change in internal/* or lib/api that breaks the phone
+  # shows here.
   mobile-core:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -161,8 +162,24 @@ jobs:
         with:
           go-version-file: go.mod
 
-      # The runner image has the Android SDK, an NDK and JDK 17.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            mobile/package-lock.json
+
+      # The runner image has the Android SDK, an NDK and JDK 17 and 21.
       - name: Build mobilecore.aar
         run: |
           export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME" JAVA_HOME="$JAVA_HOME_17_X64"
-          scripts/mobile-core.sh "$RUNNER_TEMP/mobilecore.aar"
+          scripts/mobile-core.sh
+
+      - name: Build the debug APK
+        run: |
+          (cd frontend && npm ci)
+          cd mobile
+          npm ci
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          npm run apk
