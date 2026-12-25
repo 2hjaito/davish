@@ -2334,6 +2334,13 @@ const ar = {
     remove: 'إزالة من شريط التطبيقات',
     close: 'إغلاق',
   },
+  // The phone app's home screen (ADR 0050).
+  mobile: {
+    home: 'الشاشة الرئيسية',
+    servers: 'الخوادم',
+    openServers: 'فتح قائمة الخوادم',
+    switchServer: (name: string) => `تبديل الخادم، الحالي ${name}`,
+  },
   launchpad: {
     label: 'مشغّل التطبيقات',
     search: 'البحث عن تطبيقات',

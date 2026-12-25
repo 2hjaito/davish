@@ -2399,6 +2399,13 @@ const fr = {
     remove: 'Retirer du Dock',
     close: 'Fermer',
   },
+  // The phone app's home screen (ADR 0050).
+  mobile: {
+    home: 'Écran d’accueil',
+    servers: 'Serveurs',
+    openServers: 'Ouvrir la liste des serveurs',
+    switchServer: (name: string) => `Changer de serveur, actuellement ${name}`,
+  },
   launchpad: {
     label: 'Launchpad',
     search: 'Rechercher des apps',

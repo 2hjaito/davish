@@ -2321,6 +2321,13 @@ const vi = {
     remove: 'Bỏ khỏi Dock',
     close: 'Đóng',
   },
+  // The phone app's home screen (ADR 0050).
+  mobile: {
+    home: 'Màn hình chính',
+    servers: 'Máy chủ',
+    openServers: 'Mở danh sách máy chủ',
+    switchServer: (name: string) => `Đổi máy chủ, đang ở ${name}`,
+  },
   launchpad: {
     label: 'Launchpad',
     search: 'Tìm app',

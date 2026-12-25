@@ -2333,6 +2333,13 @@ const ko = {
     remove: 'Dock에서 제거',
     close: '닫기',
   },
+  // The phone app's home screen (ADR 0050).
+  mobile: {
+    home: '홈 화면',
+    servers: '서버',
+    openServers: '서버 목록 열기',
+    switchServer: (name: string) => `서버 전환, 현재 ${name}`,
+  },
   launchpad: {
     label: 'Launchpad',
     search: '앱 검색',

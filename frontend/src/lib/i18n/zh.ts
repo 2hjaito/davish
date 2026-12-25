@@ -2251,6 +2251,13 @@ const zh = {
     remove: '从程序坞中移除',
     close: '关闭',
   },
+  // The phone app's home screen (ADR 0050).
+  mobile: {
+    home: '主屏幕',
+    servers: '服务器',
+    openServers: '打开服务器列表',
+    switchServer: (name: string) => `切换服务器，当前为 ${name}`,
+  },
   launchpad: {
     label: 'Launchpad',
     search: '搜索应用',
