@@ -3,9 +3,17 @@
   // text, never markup. Links are shown with their target in a tooltip but
   // do not navigate (a click would take the app's own page away), and
   // images are named, not fetched.
+  import type { Snippet } from 'svelte'
+
   import { type Block, type Inline, parseMarkdown } from './markdown'
 
-  let { text }: { text: string } = $props()
+  interface Props {
+    text: string
+    /** Draws a code block in place of the plain one, given its text. */
+    code?: Snippet<[string]>
+  }
+
+  let { text, code }: Props = $props()
 
   const blocks = $derived(parseMarkdown(text))
 </script>
@@ -46,7 +54,7 @@
   {:else if b.type === 'quote'}
     <blockquote>{@render inline(b.inline)}</blockquote>
   {:else if b.type === 'code'}
-    <pre>{b.text}</pre>
+    {#if code}{@render code(b.text)}{:else}<pre>{b.text}</pre>{/if}
   {:else if b.type === 'rule'}
     <hr />
   {:else if b.type === 'table'}

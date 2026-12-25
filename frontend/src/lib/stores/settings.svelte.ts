@@ -217,6 +217,10 @@ interface SettingsData extends StoredPerf {
   /** The server column on the left: off until someone asks for it. */
   serverRail: boolean
   dockServerTile: boolean
+  /** Where the Assistant finds claude, when not where it looks by itself. */
+  assistantCli: string
+  /** The Assistant's note on where data goes has been read. */
+  assistantNoticeSeen: boolean
   /** Null until the first launch of a build that has the setting. */
   startup: StartupView | null
   menubarStats: StatId[]
@@ -290,6 +294,8 @@ const defaults: SettingsData = {
   dockTransparent: false,
   serverRail: false,
   dockServerTile: true,
+  assistantCli: '',
+  assistantNoticeSeen: false,
   startup: null,
   menubarStats: [...DEFAULT_STATS],
   menubarMascots: { ...DEFAULT_MASCOTS },
@@ -575,6 +581,14 @@ class Settings {
   /** The server tile at the Dock's end, on unless taken off. */
   get dockServerTile() {
     return this.#data.dockServerTile !== false
+  }
+  /** An absolute path to claude, or '' to let the Assistant look for it. */
+  get assistantCli(): string {
+    const v = this.#data.assistantCli
+    return typeof v === 'string' ? v.trim() : ''
+  }
+  get assistantNoticeSeen() {
+    return this.#data.assistantNoticeSeen === true
   }
   /** The readings the menu bar shows; unknown ids from other versions drop out. */
   get menubarStats(): StatId[] {
