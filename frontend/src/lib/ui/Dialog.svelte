@@ -46,6 +46,8 @@
     border-radius: var(--menu-radius);
     color: var(--fg);
     max-height: calc(100vh - 80px);
+    /* A phone is narrower than most dialogs: keep 12px of screen each side. */
+    max-width: calc(100vw - 64px);
     overflow-y: auto;
   }
 
