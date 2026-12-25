@@ -1,0 +1,10 @@
+{
+  "appId": "app.davish.mobile",
+  "appName": "Davish",
+  "webDir": "../frontend/dist-mobile",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}
