@@ -1,0 +1,85 @@
+package app.davish.mobile;
+
+import android.content.pm.PackageManager;
+import android.util.Log;
+import app.davish.mobilecore.Events;
+import app.davish.mobilecore.Mobilecore;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import java.io.File;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/**
+ * The Go core (cmd/mobilecore, ADR 0050) for the webview: "call" runs one
+ * of the desktop bindings by name, and the core's events arrive as "event"
+ * listeners with the payload as JSON. lib/api/mobile/bridge.ts is the other
+ * side.
+ */
+@CapacitorPlugin(name = "DavishCore")
+public class DavishCorePlugin extends Plugin implements Events {
+
+    private static final String TAG = "DavishCore";
+
+    // A binding can wait seconds on a server (connect, a sudo command), so
+    // each call runs on its own thread instead of the plugin's one queue.
+    private final ExecutorService calls = Executors.newCachedThreadPool();
+
+    @Override
+    public void load() {
+        File data = new File(getContext().getFilesDir(), "davish");
+        try {
+            Mobilecore.start(data.getAbsolutePath(), version(), new KeystoreKeyring(getContext()), new Fingerprint(this), this);
+        } catch (Exception e) {
+            // Calls then answer "core not started" with the reason logged.
+            Log.e(TAG, "core did not start: " + e.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void call(PluginCall call) {
+        String method = call.getString("method");
+        String args = call.getString("args", "[]");
+        if (method == null) {
+            call.reject("{\"code\":\"INVALID_INPUT\",\"message\":\"no method\"}");
+            return;
+        }
+        calls.execute(() -> {
+            try {
+                JSObject out = new JSObject();
+                out.put("result", Mobilecore.call(method, args));
+                call.resolve(out);
+            } catch (Exception e) {
+                // The message is the {code,message} JSON lib/api reads.
+                call.reject(e.getMessage());
+            }
+        });
+    }
+
+    /** Called by the core from its own threads. */
+    @Override
+    public void emit(String name, String payloadJSON) {
+        JSObject ev = new JSObject();
+        ev.put("name", name);
+        ev.put("payload", payloadJSON);
+        notifyListeners("event", ev);
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        Mobilecore.stop();
+        calls.shutdown();
+    }
+
+    private String version() {
+        try {
+            String v = getContext().getPackageManager().getPackageInfo(getContext().getPackageName(), 0).versionName;
+            return v != null ? v : "dev";
+        } catch (PackageManager.NameNotFoundException e) {
+            return "dev";
+        }
+    }
+}
