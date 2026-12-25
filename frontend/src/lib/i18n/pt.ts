@@ -2383,6 +2383,7 @@ const pt = {
     home: 'Tela inicial',
     servers: 'Servidores',
     openServers: 'Abrir a lista de servidores',
+    terminalKeys: 'Teclas do terminal',
     switchServer: (name: string) => `Trocar de servidor, agora em ${name}`,
   },
   launchpad: {

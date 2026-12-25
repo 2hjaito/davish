@@ -15,9 +15,11 @@
     shown: boolean
     onhome: () => void
     children: Snippet
+    /** Under the app, such as the Terminal's extra keys. */
+    footer?: Snippet
   }
 
-  let { win, title, theme, shown, onhome, children }: Props = $props()
+  let { win, title, theme, shown, onhome, children, footer }: Props = $props()
 
   // What an app reads from its window (lib/wm/context): the phone's screen
   // has no frame to drag or maximize, and the app shown is the one in front.
@@ -50,6 +52,7 @@
     <span class="spacer"></span>
   </header>
   <div class="body">{@render children()}</div>
+  {@render footer?.()}
 </section>
 
 <style>

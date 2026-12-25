@@ -2405,6 +2405,7 @@ const de = {
     home: 'Startbildschirm',
     servers: 'Server',
     openServers: 'Serverliste öffnen',
+    terminalKeys: 'Terminal-Tasten',
     switchServer: (name: string) => `Server wechseln, gerade ${name}`,
   },
   launchpad: {

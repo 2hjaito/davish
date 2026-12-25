@@ -2338,6 +2338,7 @@ const ko = {
     home: '홈 화면',
     servers: '서버',
     openServers: '서버 목록 열기',
+    terminalKeys: '터미널 보조 키',
     switchServer: (name: string) => `서버 전환, 현재 ${name}`,
   },
   launchpad: {

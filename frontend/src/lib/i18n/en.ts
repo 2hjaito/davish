@@ -2336,6 +2336,7 @@ const en = {
     home: 'Home screen',
     servers: 'Servers',
     openServers: 'Open the server list',
+    terminalKeys: 'Terminal keys',
     switchServer: (name: string) => `Switch server, now on ${name}`,
   },
   launchpad: {

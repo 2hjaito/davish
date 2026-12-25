@@ -2326,6 +2326,7 @@ const vi = {
     home: 'Màn hình chính',
     servers: 'Máy chủ',
     openServers: 'Mở danh sách máy chủ',
+    terminalKeys: 'Phím phụ của Terminal',
     switchServer: (name: string) => `Đổi máy chủ, đang ở ${name}`,
   },
   launchpad: {

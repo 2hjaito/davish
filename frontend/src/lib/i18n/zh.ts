@@ -2256,6 +2256,7 @@ const zh = {
     home: '主屏幕',
     servers: '服务器',
     openServers: '打开服务器列表',
+    terminalKeys: '终端附加键',
     switchServer: (name: string) => `切换服务器，当前为 ${name}`,
   },
   launchpad: {

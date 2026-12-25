@@ -2339,6 +2339,7 @@ const ar = {
     home: 'الشاشة الرئيسية',
     servers: 'الخوادم',
     openServers: 'فتح قائمة الخوادم',
+    terminalKeys: 'مفاتيح الطرفية',
     switchServer: (name: string) => `تبديل الخادم، الحالي ${name}`,
   },
   launchpad: {
