@@ -1,0 +1,196 @@
+<script lang="ts">
+  import { t } from '../lib/i18n'
+  import { railDot } from '../lib/servers/rail'
+  import { displayOrder } from '../lib/shell/groups'
+  import { notifications } from '../lib/stores/notifications.svelte'
+  import { servers } from '../lib/stores/servers.svelte'
+  import { ui } from '../lib/stores/ui.svelte'
+  import Icon from '../lib/ui/Icon.svelte'
+  import ServerMark from '../lib/ui/ServerMark.svelte'
+  import { fadeOut } from '../lib/motion'
+
+  interface Props {
+    open: boolean
+    onclose: () => void
+  }
+
+  let { open, onclose }: Props = $props()
+
+  // The desktop server menu's order and dots (lib/servers/rail).
+  const list = $derived(displayOrder(servers.list))
+  const alerts = $derived(
+    new Set(
+      notifications.list.flatMap((n) => (n.serverID && n.level !== 'info' ? [n.serverID] : [])),
+    ),
+  )
+
+  function pick(id: string) {
+    servers.select(id)
+    onclose()
+  }
+
+  function add() {
+    onclose()
+    ui.addServer()
+  }
+</script>
+
+{#if open}
+  <!-- The backdrop is a plain tap target; the list itself is reached by keyboard too. -->
+  <div class="scrim" role="presentation" onclick={onclose} out:fadeOut></div>
+  <aside class="drawer glass glass-strong" aria-label={t.mobile.servers}>
+    <h2>{t.mobile.servers}</h2>
+    <ul>
+      {#each list as s (s.id)}
+        {@const dot = railDot(s, servers.activeId, alerts)}
+        <li>
+          <button class:active={dot.active} onclick={() => pick(s.id)}>
+            <span class="mark"><ServerMark server={s} size={40} /></span>
+            <span class="text">
+              <span class="name">{s.name}</span>
+              <span class="host">{s.user}@{s.host}</span>
+            </span>
+            <span class="dot {dot.tone}" class:alert={dot.alert}></span>
+          </button>
+        </li>
+      {/each}
+    </ul>
+    <button class="add" onclick={add}>
+      <Icon name="plus" size={14} />
+      {t.menu.addServer}
+    </button>
+  </aside>
+{/if}
+
+<style>
+  .scrim {
+    position: absolute;
+    inset: 0;
+    background: var(--overlay);
+    z-index: 20;
+  }
+
+  .drawer {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(82vw, 340px);
+    box-sizing: border-box;
+    padding: calc(env(safe-area-inset-top, 0px) + 18px) 12px
+      calc(env(safe-area-inset-bottom, 0px) + 16px);
+    border-left: 0;
+    border-radius: 0 26px 26px 0;
+    display: flex;
+    flex-direction: column;
+    z-index: 21;
+    color: var(--fg);
+    animation: slide var(--dur-slow) var(--ease-out);
+  }
+
+  @keyframes slide {
+    from {
+      translate: -100% 0;
+    }
+  }
+
+  h2 {
+    margin: 0 8px 12px;
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  ul {
+    flex: 1;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-y: auto;
+  }
+
+  li button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px;
+    border: 0;
+    border-radius: 14px;
+    background: none;
+    color: inherit;
+    text-align: start;
+    font: inherit;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  li button.active,
+  li button:active {
+    background: var(--accent-soft);
+  }
+
+  .mark {
+    flex: none;
+    line-height: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: var(--tile-shadow);
+  }
+
+  .text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .name {
+    font-weight: 600;
+    font-size: var(--text-lg);
+  }
+
+  .host {
+    font-size: var(--text-sm);
+    color: var(--fg-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dot {
+    flex: none;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--offline);
+  }
+
+  .dot.ok {
+    background: var(--ok);
+  }
+
+  .dot.bad {
+    background: var(--danger);
+  }
+
+  .dot.busy {
+    background: var(--warn);
+  }
+
+  .dot.alert {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 40%, transparent);
+  }
+
+  .add {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 44px;
+    margin-top: 10px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--accent);
+    color: var(--fg-on-accent);
+    font: 600 var(--text-lg) var(--font-ui);
+  }
+</style>
