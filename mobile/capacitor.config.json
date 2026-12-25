@@ -6,5 +6,6 @@
     "allowMixedContent": false,
     "captureInput": true,
     "webContentsDebuggingEnabled": false
-  }
+  },
+  "loggingBehavior": "none"
 }
