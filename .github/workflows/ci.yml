@@ -148,3 +148,21 @@ jobs:
       - name: Stop test sshd
         if: always()
         run: make sshd-down
+
+  # The phone app's Go core (cmd/mobilecore, ADR 0050) as an Android
+  # library, so a change in internal/* that breaks gomobile shows here.
+  mobile-core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      # The runner image has the Android SDK, an NDK and JDK 17.
+      - name: Build mobilecore.aar
+        run: |
+          export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME" JAVA_HOME="$JAVA_HOME_17_X64"
+          scripts/mobile-core.sh "$RUNNER_TEMP/mobilecore.aar"
