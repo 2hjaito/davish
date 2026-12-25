@@ -5,6 +5,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 ## [Unreleased]
 
 ### Thêm
+- **Trợ lý AI trong Davish**: app mới trên Launchpad để hỏi về máy chủ đang mở bằng lời của bạn ("vì sao chậm?", "cái gì làm đầy ổ đĩa?"). Davish chạy Claude Code đã cài và đăng nhập trên máy bạn, không cần khóa API; agent chỉ đọc được máy chủ này qua các công cụ chỉ đọc của Davish, không có shell, không đọc hay ghi file, không dùng cài đặt của bạn và không lưu phiên. Mỗi bước agent đọc gì hiện ngay trong câu trả lời, lệnh có trong Nhật ký lệnh; lệnh một dòng trong câu trả lời có nút Chạy trong Terminal (gõ sẵn, bạn tự nhấn Enter). Những gì công cụ đọc được đi tới nhà cung cấp AI của Claude Code và tính vào gói của bạn; Davish không tự gửi gì.
 - **Widget Máy chủ**: widget mới liệt kê mọi server theo thứ tự của menu, mỗi server có chữ viết tắt trên nền màu riêng và chấm kết nối, server đang dùng có viền. Bấm để chuyển server; server còn lại mở trong hộp chuyển máy chủ. Cỡ nhỏ là một hàng chữ viết tắt, cỡ vừa có tên. Không đọc gì từ server.
 
 ### Đổi
