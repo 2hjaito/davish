@@ -55,6 +55,17 @@ Settings → AI agents (MCP) is off by default. Turned on, it lets an AI agent o
 - The tools only read: system overview, top processes, disks, containers and their logs, services and their journal, nginx sites, listening ports, cron jobs. There is no tool that runs a command you or the agent type, changes a server, reads a file or reads environment variables, and no sudo. Every command a tool runs is in the command log as "AI agent (MCP)".
 - Davish sends nothing to an AI provider itself. What a tool returns goes wherever your agent sends it, and logs or process command lines can hold secrets.
 
+## Assistant
+
+The Assistant app (ADR 0049) runs the Claude Code installed on your computer as a child process of Davish, about one server at a time:
+
+- Davish starts it in print mode with no built-in tool (`--tools ""`: no shell, no file reads or writes, no web), only Davish's MCP server (`--strict-mcp-config`), none of your settings, hooks or slash commands (`--setting-sources ""`, `--disable-slash-commands`), nothing saved to disk (`--no-session-persistence`), and an empty working folder. It refuses a Claude Code whose help lacks any of these switches, and stops an agent whose first message lists a tool that is not Davish's.
+- Your question goes to the agent's standard input, never onto its command line.
+- Each conversation gets its own random token for the MCP socket. That token opens only the one server of the conversation, works whether or not Settings → AI agents (MCP) is on, never changes which servers outside agents may read, and is refused while Davish is locked. It reaches only the `Davish mcp` bridge, through a config file readable by you only that is deleted when the conversation ends; it is kept out of the agent's own environment.
+- Closing the window, Stop, locking Davish and quitting end the agent; one that does not exit is killed after three seconds.
+- The tools and the command log are those of AI agents (MCP) above. A command in an answer is only typed into a terminal, through the same check as other text not written by you, and only when it is one line; Enter is yours.
+- Davish holds no API key and calls no AI provider. Claude Code uses its own sign-in, and what the tools read goes to its provider.
+
 ## Network and telemetry
 
 - No telemetry, analytics or crash reporting.
