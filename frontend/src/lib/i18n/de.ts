@@ -2034,7 +2034,7 @@ const de = {
         certExpiring: 'Das Zertifikat läuft bald ab',
       },
       openIn: (app: string) => `In ${app} öffnen`,
-      sort: { alerts: 'Warnungen zuerst', name: 'Nach Name' },
+      sort: { order: 'Wie angeordnet', alerts: 'Warnungen zuerst', name: 'Nach Name' },
       filter: 'Server filtern',
     },
   },

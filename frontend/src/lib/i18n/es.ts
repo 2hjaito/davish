@@ -2018,7 +2018,7 @@ const es = {
         certExpiring: 'El certificado caduca pronto',
       },
       openIn: (app: string) => `Abrir en ${app}`,
-      sort: { alerts: 'Alertas primero', name: 'Por nombre' },
+      sort: { order: 'Como está ordenado', alerts: 'Alertas primero', name: 'Por nombre' },
       filter: 'Filtrar servidores',
     },
   },

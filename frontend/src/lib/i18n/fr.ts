@@ -2034,7 +2034,7 @@ const fr = {
         certExpiring: 'Le certificat expire bientôt',
       },
       openIn: (app: string) => `Ouvrir dans ${app}`,
-      sort: { alerts: 'Alertes d’abord', name: 'Par nom' },
+      sort: { order: 'Tel que disposé', alerts: 'Alertes d’abord', name: 'Par nom' },
       filter: 'Filtrer les serveurs',
     },
   },

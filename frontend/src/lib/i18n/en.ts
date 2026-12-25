@@ -1981,7 +1981,7 @@ const en = {
         certExpiring: 'The certificate expires soon',
       },
       openIn: (app: string) => `Open in ${app}`,
-      sort: { alerts: 'Alerts first', name: 'By name' },
+      sort: { order: 'As arranged', alerts: 'Alerts first', name: 'By name' },
       filter: 'Filter servers',
     },
   },

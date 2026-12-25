@@ -1984,7 +1984,7 @@ const ko = {
         certExpiring: '인증서가 곧 만료됩니다',
       },
       openIn: (app: string) => `${app} 앱에서 열기`,
-      sort: { alerts: '경고 우선', name: '이름순' },
+      sort: { order: '배열한 대로', alerts: '경고 우선', name: '이름순' },
       filter: '서버 필터',
     },
   },

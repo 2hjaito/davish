@@ -1985,7 +1985,7 @@ const ar = {
         certExpiring: 'ستنتهي صلاحية الشهادة قريبًا',
       },
       openIn: (app: string) => `فتح في ${app}`,
-      sort: { alerts: 'التنبيهات أولًا', name: 'حسب الاسم' },
+      sort: { order: 'كما رُتِّبت', alerts: 'التنبيهات أولًا', name: 'حسب الاسم' },
       filter: 'تصفية الخوادم',
     },
   },

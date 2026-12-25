@@ -1973,7 +1973,7 @@ const vi = {
         certExpiring: 'Chứng chỉ sắp hết hạn',
       },
       openIn: (app: string) => `Mở trong ${app}`,
-      sort: { alerts: 'Cảnh báo trước', name: 'Theo tên' },
+      sort: { order: 'Như đã xếp', alerts: 'Cảnh báo trước', name: 'Theo tên' },
       filter: 'Lọc server',
     },
   },
