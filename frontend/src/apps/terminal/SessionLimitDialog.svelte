@@ -46,7 +46,7 @@
 <Dialog open={serverID !== null} title={l.title} width={480} {onclose}>
   <p>{l.body}</p>
   {#if open.length > 0}
-    <ul aria-label={l.list}>
+    <ul aria-label={l.list} tabindex="-1">
       {#each open as x (key(x))}
         <li>
           <span class="label" title={x.label}>{x.label}</span>
@@ -71,8 +71,13 @@
   {#snippet footer()}
     <span class="spacer"></span>
     <button type="button" class="btn" onclick={onclose}>{l.notNow}</button>
-    <button type="button" class="btn btn-primary" disabled={closing !== null} onclick={onretry}
-      >{l.retry}</button
+    <!-- svelte-ignore a11y_autofocus -->
+    <button
+      type="button"
+      class="btn btn-primary"
+      autofocus
+      disabled={closing !== null}
+      onclick={onretry}>{l.retry}</button
     >
   {/snippet}
 </Dialog>
