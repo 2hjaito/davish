@@ -1,0 +1,153 @@
+<script lang="ts">
+  import { apps } from '../apps/registry'
+  import type { AppId } from '../apps/types'
+  import { t } from '../lib/i18n'
+  import { notifications } from '../lib/stores/notifications.svelte'
+  import { servers } from '../lib/stores/servers.svelte'
+  import Icon from '../lib/ui/Icon.svelte'
+  import { widgetDefs } from '../lib/widgets/registry'
+  import AppTile from './AppTile.svelte'
+  import { appsFor, gridIds, widgetsFor } from './home'
+
+  interface Props {
+    serverID: string
+    onopen: (id: AppId) => void
+    onservers: () => void
+  }
+
+  let { serverID, onopen, onservers }: Props = $props()
+
+  const platform = $derived(servers.platformOf(serverID))
+  const protocol = $derived(servers.protocolOf(serverID))
+  const kinds = $derived(widgetsFor(platform, protocol))
+  const grid = $derived(appsFor(apps, gridIds(protocol), platform, protocol))
+  // The handle carries the same warm dot as the desktop rail: another
+  // server has a warning or an error unread.
+  const alert = $derived(
+    notifications.list.some((n) => n.serverID && n.serverID !== serverID && n.level !== 'info'),
+  )
+</script>
+
+<button class="handle glass" aria-label={t.mobile.openServers} onclick={onservers}>
+  <Icon name="chevronRight" size={14} />
+  {#if alert}<span class="alert"></span>{/if}
+</button>
+
+<main class="home">
+  {#if kinds.length > 0}
+    <div class="widgets">
+      {#each kinds as kind (kind)}
+        {@const def = widgetDefs[kind]}
+        {@const opens = def.opens}
+        <div
+          class="widget"
+          role="button"
+          tabindex="0"
+          aria-label={def.label()}
+          onclick={() => opens && onopen(opens)}
+          onkeydown={(e) => e.key === 'Enter' && opens && onopen(opens)}
+        >
+          {#await def.load() then m}<m.default {serverID} size="S" />{/await}
+        </div>
+      {/each}
+    </div>
+  {/if}
+
+  <div class="apps">
+    {#each grid as app (app.id)}
+      <button class="app" onclick={() => onopen(app.id)}>
+        <span class="icon"><AppTile id={app.id} /></span>
+        <span class="label">{app.label}</span>
+      </button>
+    {/each}
+  </div>
+</main>
+
+<style>
+  .home {
+    position: absolute;
+    inset: calc(env(safe-area-inset-top, 0px) + 68px) 16px 124px 34px;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .widgets {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .widget {
+    height: 104px;
+    border-radius: 20px;
+    overflow: hidden;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  .widget:active,
+  .app:active .icon {
+    transform: scale(0.95);
+  }
+
+  .apps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: 18px;
+    margin-top: 26px;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--desk-label, var(--fg));
+    font: 500 var(--text-xs) var(--font-ui);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .icon {
+    line-height: 0;
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  .label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The edge of the server list, as the desktop rail's tab (#590). */
+  .handle {
+    position: absolute;
+    top: calc(env(safe-area-inset-top, 0px) + 76px);
+    left: 0;
+    width: 24px;
+    height: 56px;
+    padding: 0;
+    border-left: 0;
+    border-radius: 0 14px 14px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--fg-muted);
+    z-index: 5;
+  }
+
+  .alert {
+    position: absolute;
+    top: 7px;
+    right: 5px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--warn);
+  }
+</style>
