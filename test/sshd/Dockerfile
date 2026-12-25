@@ -65,13 +65,15 @@ RUN mkdir -p /srv/davish-site && echo 'davish site' > /srv/davish-site/davish.ht
 
 # Apache and Caddy for the Web server app (#278), on ports that leave 80
 # and 443 to nginx: Apache on 8081, Caddy on 8082 and 8443 with automatic HTTPS
-# off. Their stock sites go, so the tests see only test/sshd/webservers.
+# off. Their stock sites go, so the tests see only test/sshd/webservers, and
+# so does Apache's index.html, which nginx's default site would serve first.
 # As for nginx, tester owns sites-enabled and may reload both (polkit).
 RUN apt-get update \
  && apt-get install -y --no-install-recommends apache2 caddy \
  && rm -rf /var/lib/apt/lists/* \
  && sed -i 's/^Listen 80$/Listen 8081/; /Listen 443/d' /etc/apache2/ports.conf \
  && rm -f /etc/apache2/sites-enabled/* /etc/apache2/sites-available/* \
+ && rm -f /var/www/html/index.html \
  && a2enmod -q proxy proxy_http
 COPY webservers/apache2/ /etc/apache2/
 COPY webservers/caddy/ /etc/caddy/
