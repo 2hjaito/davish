@@ -25,5 +25,11 @@ await loadLang()
 document.documentElement.lang = lang
 document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
 const { default: App } = await import('./App.svelte')
+// The phone app (vite build --mode mobile) draws its own shell; the desktop
+// build drops this branch and never loads it.
+const shell =
+  import.meta.env.MODE === 'mobile'
+    ? (await import('./mobile/MobileShell.svelte')).default
+    : undefined
 
-export default mount(App, { target })
+export default mount(App, { target, props: { shell } })

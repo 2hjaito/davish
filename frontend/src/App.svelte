@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { untrack } from 'svelte'
+  import { type Component, untrack } from 'svelte'
   import { MediaQuery } from 'svelte/reactivity'
 
   import { startBench } from './lib/api/bench'
@@ -13,6 +13,14 @@
   import { wallpaperImage } from './lib/stores/wallpaperImage.svelte'
   import { mixWallpaper, wallpaperMode } from './lib/wallpaper'
   import { toneOf } from './lib/wallpaperTone'
+
+  interface Props {
+    /** What draws the app once unlocked: the desktop, or the phone's shell (main.ts). */
+    shell?: Component
+  }
+
+  let { shell = Desktop }: Props = $props()
+  const Shell = $derived(shell)
 
   const systemDark = new MediaQuery('prefers-color-scheme: dark')
 
@@ -86,6 +94,6 @@
 <!-- Started locked: nothing connects or loads until the first unlock.
      Locked later: the lock only covers the desktop, which keeps running. -->
 {#if appLock.ready}
-  {#if appLock.everUnlocked}<Desktop />{/if}
+  {#if appLock.everUnlocked}<Shell />{/if}
   {#if appLock.state.locked}<LockScreen />{/if}
 {/if}

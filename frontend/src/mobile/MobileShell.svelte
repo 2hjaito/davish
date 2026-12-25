@@ -1,0 +1,177 @@
+<script lang="ts">
+  import { untrack } from 'svelte'
+
+  import { getApp, isAvailable, loadApp } from '../apps/registry'
+  import type { AppId } from '../apps/types'
+  import { hasRuntime } from '../lib/api/runtime'
+  import { monitorSetIdle } from '../lib/api/monitor'
+  import Banners from '../lib/shell/Banners.svelte'
+  import ConnErrorDialog from '../lib/shell/ConnErrorDialog.svelte'
+  import HostKeyDialog from '../lib/shell/HostKeyDialog.svelte'
+  import ProxyConfirmDialog from '../lib/shell/ProxyConfirmDialog.svelte'
+  import SudoDialog from '../lib/shell/SudoDialog.svelte'
+  import Welcome from '../lib/shell/Welcome.svelte'
+  import { audit } from '../lib/stores/audit.svelte'
+  import { appLock } from '../lib/stores/lock.svelte'
+  import { notifications } from '../lib/stores/notifications.svelte'
+  import { servers } from '../lib/stores/servers.svelte'
+  import { ui } from '../lib/stores/ui.svelte'
+  import { openDisk, openLogs } from '../lib/wm/intents.svelte'
+  import { wm } from '../lib/wm/windowManager.svelte'
+  import AppScreen from './AppScreen.svelte'
+  import HomeScreen from './HomeScreen.svelte'
+  import MobileDock from './MobileDock.svelte'
+  import MobileHeader from './MobileHeader.svelte'
+  import ServerDrawer from './ServerDrawer.svelte'
+
+  // The phone app's screen (ADR 0050, M74 step 4): a home screen per server
+  // and one app at a time over the whole screen. The apps are the desktop's,
+  // in windows the window manager keeps as on the desktop, so what opens an
+  // app there (a notification's "Show logs") opens it here too; only the
+  // frontmost one of the server is drawn, and Home minimizes them all.
+
+  let innerWidth = $state(window.innerWidth)
+  let innerHeight = $state(window.innerHeight)
+  let drawer = $state(false)
+
+  const serverID = $derived(servers.activeId)
+  const front = $derived(wm.focused(serverID))
+
+  // Every app is as large as the screen.
+  $effect(() => {
+    const all = { x: 0, y: 0, w: innerWidth, h: innerHeight }
+    wm.screen = all
+    wm.area = all
+  })
+
+  wm.allowApp((appId, id) =>
+    isAvailable(getApp(appId), servers.platformOf(id), servers.protocolOf(id)),
+  )
+
+  // Load saved servers and follow connection events for the app's lifetime.
+  $effect(() => {
+    let stop = () => {}
+    let disposed = false
+    void servers.init().then((off) => (disposed ? off() : (stop = off)))
+    return () => {
+      disposed = true
+      stop()
+    }
+  })
+
+  $effect(() =>
+    notifications.init(
+      (id) => servers.list.find((s) => s.id === id)?.name ?? id,
+      openLogs,
+      openDisk,
+    ),
+  )
+  $effect(() => audit.init())
+
+  // In the background or locked, metrics are read every 30s, enough for alerts.
+  let hidden = $state(document.hidden)
+  $effect(() => {
+    if (hasRuntime) void monitorSetIdle(hidden || appLock.state.locked)
+  })
+
+  // The server on screen connects as soon as it is shown, as on the
+  // desktop; a phone app starts on one, not on the welcome of a desktop.
+  $effect(() => {
+    const id = serverID
+    if (servers.ready && id && servers.list.some((s) => s.id === id)) {
+      untrack(() => void servers.ensureConnected(id))
+    }
+  })
+
+  function open(id: AppId) {
+    const app = getApp(id)
+    if (app && serverID) wm.reveal(app.id, serverID, { title: app.label, size: app.size })
+  }
+
+  function home() {
+    for (const w of wm.visible(serverID)) if (!w.minimized) wm.minimize(w.id)
+  }
+</script>
+
+<svelte:window bind:innerWidth bind:innerHeight />
+<svelte:document onvisibilitychange={() => (hidden = document.hidden)} />
+
+<div class="phone">
+  {#if servers.ready && servers.list.length === 0}
+    <Welcome onadd={() => ui.addServer()} onimport={() => (ui.importDialog = true)} />
+  {:else if servers.ready}
+    <MobileHeader {serverID} onservers={() => (drawer = true)} />
+    <HomeScreen {serverID} onopen={open} onservers={() => (drawer = true)} />
+    <MobileDock {serverID} onopen={open} />
+  {/if}
+
+  <!-- Every app stays mounted, as on the desktop, so a Terminal keeps its
+       session while the home screen or another server is in front. -->
+  {#each wm.windows as win (win.id)}
+    {@const app = getApp(win.appId)}
+    {#if app}
+      <AppScreen
+        {win}
+        title={win.title}
+        theme={app.theme}
+        shown={win.serverID === serverID && front?.id === win.id}
+        onhome={home}
+      >
+        {#await loadApp(app) then AppView}<AppView {win} />{/await}
+      </AppScreen>
+    {/if}
+  {/each}
+
+  <ServerDrawer open={drawer} onclose={() => (drawer = false)} />
+  <Banners />
+  {#if ui.serverDialog}
+    {#await import('../lib/shell/ServerDialog.svelte') then m}<m.default />{/await}
+  {/if}
+  {#if servers.loginCheck}
+    {#await import('../lib/shell/LoginCheckDialog.svelte') then m}<m.default />{/await}
+  {/if}
+  <HostKeyDialog />
+  <ProxyConfirmDialog />
+  <ConnErrorDialog />
+  <SudoDialog />
+</div>
+
+<style>
+  /* The desktop's banners (top right, 340px) drop from the top across the
+     screen, as a phone's notifications do. */
+  .phone :global(.banners) {
+    top: calc(env(safe-area-inset-top, 0px) + 10px);
+    left: 10px;
+    right: 10px;
+    width: auto;
+  }
+
+  .phone {
+    position: fixed;
+    inset: 0;
+    overflow: clip;
+    /* The desktop's wallpaper (Desktop.svelte), the blobs placed for a tall screen. */
+    background-color: var(--wallpaper-base);
+    background-image:
+      radial-gradient(
+        circle at 15% 12%,
+        color-mix(in srgb, var(--wallpaper-accent) var(--wallpaper-mix), var(--wallpaper-base)) 0,
+        transparent 45%
+      ),
+      radial-gradient(
+        circle at 90% 40%,
+        color-mix(in srgb, var(--wallpaper-pink) var(--wallpaper-mix), var(--wallpaper-base)) 0,
+        transparent 40%
+      ),
+      radial-gradient(
+        circle at 30% 85%,
+        color-mix(in srgb, var(--wallpaper-teal) var(--wallpaper-mix), var(--wallpaper-base)) 0,
+        transparent 45%
+      ),
+      radial-gradient(
+        circle at 80% 95%,
+        color-mix(in srgb, var(--wallpaper-gold) var(--wallpaper-mix), var(--wallpaper-base)) 0,
+        transparent 35%
+      );
+  }
+</style>
