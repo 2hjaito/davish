@@ -10,6 +10,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Widget Máy chủ**: widget mới liệt kê mọi server theo thứ tự của menu, mỗi server có chữ viết tắt trên nền màu riêng và chấm kết nối, server đang dùng có viền. Bấm để chuyển server; server còn lại mở trong hộp chuyển máy chủ. Cỡ nhỏ là một hàng chữ viết tắt, cỡ vừa có tên. Không đọc gì từ server.
 
 ### Đổi
+- **Cột máy chủ thành ngăn kéo ở mép màn hình**: thay cột chấm luôn nằm đó, giờ chỉ còn một tay nắm nhỏ (có chấm cam khi có cảnh báo chưa đọc); bấm vào thì danh sách server trượt ra liền với tay nắm, bấm lần nữa, bấm ra ngoài hoặc Esc thì cất vào. Kéo tay nắm lên xuống hoặc sang mép phải, vị trí được nhớ; Dock bên trái thì tay nắm mặc định ở mép phải. Danh sách cao vừa số server, dòng server đang xem được tô rõ, không còn tooltip đè lên tên. Cột chỉ được tải khi bật.
 - **Ô máy chủ trên Dock** giờ hiện chữ viết tắt của server đang dùng trên nền màu riêng của nó, thay vì icon giống hệt app Tất cả server. Nhấp phải chọn **Bỏ khỏi Dock**, hoặc tắt trong Cài đặt → Dock; menu máy chủ và phím tắt vẫn chuyển được server.
 
 ### Sửa

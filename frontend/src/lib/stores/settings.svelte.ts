@@ -216,6 +216,10 @@ interface SettingsData extends StoredPerf {
   dockTransparent: boolean
   /** The server column on the left: off until someone asks for it. */
   serverRail: boolean
+  /** The edge the server rail's tab sits on; '' follows the Dock (right when the Dock is on the left). */
+  serverRailSide: '' | 'left' | 'right'
+  /** Where the tab sits along its edge: 0 at the top, 1 at the bottom; below 0 until dragged. */
+  serverRailY: number
   dockServerTile: boolean
   /** Where the Assistant finds claude, when not where it looks by itself. */
   assistantCli: string
@@ -293,6 +297,8 @@ const defaults: SettingsData = {
   dockPosition: 'bottom',
   dockTransparent: false,
   serverRail: false,
+  serverRailSide: '',
+  serverRailY: -1,
   dockServerTile: true,
   assistantCli: '',
   assistantNoticeSeen: false,
@@ -577,6 +583,19 @@ class Settings {
   /** The server rail on the left, off unless asked for. */
   get serverRail() {
     return this.#data.serverRail === true
+  }
+  /** The edge of the server rail: as dragged, else away from a Dock on the left. */
+  get serverRailSide(): 'left' | 'right' {
+    const v = this.#data.serverRailSide
+    if (v === 'left' || v === 'right') return v
+    return this.dockPosition === 'left' ? 'right' : 'left'
+  }
+  /** Until dragged: at the top on the left, lower on the right, out of the notifications' corner. */
+  get serverRailY(): number {
+    const v = this.#data.serverRailY
+    if (typeof v !== 'number' || !Number.isFinite(v) || v < 0)
+      return this.serverRailSide === 'right' ? 0.25 : 0
+    return Math.min(1, v)
   }
   /** The server tile at the Dock's end, on unless taken off. */
   get dockServerTile() {

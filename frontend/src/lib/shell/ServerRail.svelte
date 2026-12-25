@@ -3,13 +3,15 @@
   import { activeRow, railDot, railItems } from '../servers/rail'
   import { notifications } from '../stores/notifications.svelte'
   import { servers, type Server } from '../stores/servers.svelte'
+  import { settings } from '../stores/settings.svelte'
   import { ui } from '../stores/ui.svelte'
+  import Icon from '../ui/Icon.svelte'
   import { displayOrder, sections } from './groups'
 
   // The rail is the server menu, sideways: same order, same dots, same folder
-  // headings and the same actions on a right click. Folded it is a column of
-  // dots with the numerals ⌘1…⌘9 use; hovering or focusing it widens over the
-  // desktop, so no window moves when the pointer crosses it.
+  // headings and the same actions on a right click. It stays out of the way
+  // as a small tab at the left edge; the pointer on the tab or the edge, or
+  // focus, slides the list out over the desktop, so no window moves.
   const rows = $derived(railItems(displayOrder(servers.list)))
   const current = $derived(activeRow(rows, servers.activeId))
   // The menu draws folders as headings; the rail does the same, so a folder
@@ -49,6 +51,85 @@
     servers.list = ids.flatMap((id) => servers.list.find((s) => s.id === id) ?? [])
   }
 
+  // Where the tab sits: on the left or right edge, at a fraction of the room
+  // between the menu bar and the Dock. Dragging the tab moves it, and
+  // dragging it past the middle of the screen moves it to the other edge.
+  const TAB_H = 54
+  const TOP = 10 // below the menu bar
+  const BOTTOM = 84 // above the Dock
+  let innerWidth = $state(1280)
+  let innerHeight = $state(800)
+  let panelH = $state(0)
+  const menubar = $derived(
+    typeof document === 'undefined'
+      ? 34
+      : parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--menubar-h')) ||
+          34,
+  )
+  const room = $derived(Math.max(0, innerHeight - menubar - TOP - BOTTOM - TAB_H))
+
+  /** The list is out. */
+  let open = $state(false)
+
+  /** A drag in progress: where the tab is drawn until it is dropped. */
+  let drag = $state<{
+    startX: number
+    startY: number
+    top: number
+    side: 'left' | 'right'
+    moved: boolean
+  } | null>(null)
+  const side = $derived(drag?.side ?? settings.serverRailSide)
+  const tabTop = $derived(drag ? drag.top : menubar + TOP + room * settings.serverRailY)
+  /** The drawer, handle and list together, moved up as far as it must for the list to fit above the Dock. */
+  const drawerTop = $derived(
+    open && !drag
+      ? Math.max(menubar + TOP, Math.min(tabTop, innerHeight - BOTTOM - panelH))
+      : tabTop,
+  )
+  let drawerEl = $state<HTMLElement>()
+  let swallowClick = false
+
+  function onTabDown(e: PointerEvent) {
+    if (e.button !== 0) return
+    ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+    drag = {
+      startX: e.clientX,
+      startY: e.clientY,
+      top: tabTop,
+      side: settings.serverRailSide,
+      moved: false,
+    }
+  }
+
+  function onTabMove(e: PointerEvent) {
+    if (!drag) return
+    const moved = drag.moved || Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 4
+    if (!moved) return
+    if (!drag.moved) open = false
+    const top = Math.min(Math.max(e.clientY - TAB_H / 2, menubar + TOP), menubar + TOP + room)
+    drag = { ...drag, moved: true, top, side: e.clientX > innerWidth / 2 ? 'right' : 'left' }
+  }
+
+  function onTabUp() {
+    if (!drag) return
+    if (drag.moved) {
+      settings.set('serverRailSide', drag.side)
+      settings.set('serverRailY', room > 0 ? (drag.top - menubar - TOP) / room : 0)
+      swallowClick = true
+    }
+    drag = null
+  }
+
+  function show() {
+    if (!drag) open = true
+  }
+
+  // A click anywhere outside the drawer, as on a phone's side panel, puts it away.
+  function onWindowDown(e: PointerEvent) {
+    if (open && !menu && drawerEl && !drawerEl.contains(e.target as Node)) open = false
+  }
+
   function drop() {
     if (!dragging) return
     dragging = null
@@ -61,44 +142,88 @@
   )
 </script>
 
-<nav class="rail glass" aria-label={t.settings.serverRail}>
-  {#each groups as group (group.name)}
-    {#if group.name}<p class="folder" title={group.name}>{group.name}</p>{/if}
-    {#each group.servers as server (server.id)}
-      {@const row = rowOf.get(server.id)}
-      {#if row}
-        {@const dot = railDot(row, servers.activeId, alerts)}
-        <button
-          class="row"
-          class:active={row.id === servers.activeId}
-          class:dragging={dragging === row.id}
-          aria-current={row.id === servers.activeId ? 'true' : undefined}
-          title={row.numbered ? `${row.index}. ${row.name}` : row.name}
-          draggable="true"
-          ondragstart={(e) => {
-            dragging = row.id
-            e.dataTransfer?.setData('text/plain', row.id)
-          }}
-          ondragover={(e) => dragOver(e, row.id)}
-          ondrop={drop}
-          ondragend={drop}
-          onclick={() => servers.select(row.id)}
-          oncontextmenu={(e) => openMenu(e, row.id)}
-        >
-          <span class="dot" data-tone={dot.tone} class:active={dot.active} class:alert={dot.alert}
-          ></span>
-          {#if row.numbered}<span class="index">{row.index}</span>{/if}
-          <span class="text">
-            <span class="name">{row.name}</span>
-            <span class="host">{row.user}@{row.host}</span>
-          </span>
-        </button>
-      {/if}
+<svelte:window bind:innerWidth bind:innerHeight onpointerdown={onWindowDown} />
+
+<!-- A drawer at the screen's edge: a handle that stays out, and the list,
+     which slides out with it on a click and back on another. -->
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div
+  class="drawer"
+  class:open
+  class:right={side === 'right'}
+  class:dragging={drag?.moved}
+  style:top="{drawerTop}px"
+  bind:this={drawerEl}
+  onkeydown={(e) => {
+    if (e.key === 'Escape' && open) {
+      open = false
+      drawerEl?.querySelector<HTMLElement>('.tab')?.focus()
+    }
+  }}
+>
+  <nav
+    class="rail glass"
+    bind:clientHeight={panelH}
+    aria-label={t.settings.serverRail}
+    inert={!open}
+  >
+    {#each groups as group (group.name)}
+      {#if group.name}<p class="folder" title={group.name}>{group.name}</p>{/if}
+      {#each group.servers as server (server.id)}
+        {@const row = rowOf.get(server.id)}
+        {#if row}
+          {@const dot = railDot(row, servers.activeId, alerts)}
+          <button
+            class="row"
+            class:active={row.id === servers.activeId}
+            class:dragging={dragging === row.id}
+            aria-current={row.id === servers.activeId ? 'true' : undefined}
+            draggable="true"
+            ondragstart={(e) => {
+              dragging = row.id
+              e.dataTransfer?.setData('text/plain', row.id)
+            }}
+            ondragover={(e) => dragOver(e, row.id)}
+            ondrop={drop}
+            ondragend={drop}
+            onclick={() => servers.select(row.id)}
+            oncontextmenu={(e) => openMenu(e, row.id)}
+          >
+            <span class="dot" data-tone={dot.tone} class:active={dot.active} class:alert={dot.alert}
+            ></span>
+            {#if row.numbered}<span class="index">{row.index}</span>{/if}
+            <span class="text">
+              <span class="name">{row.name}</span>
+              <span class="host">{row.user}@{row.host}</span>
+            </span>
+          </button>
+        {/if}
+      {/each}
+    {:else}
+      <p class="empty">{t.servers.none}</p>
     {/each}
-  {:else}
-    <p class="empty">{t.servers.none}</p>
-  {/each}
-</nav>
+  </nav>
+  <button
+    class="tab glass"
+    aria-label={t.settings.serverRail}
+    aria-expanded={open}
+    onpointerdown={onTabDown}
+    onpointermove={onTabMove}
+    onpointerup={onTabUp}
+    onpointercancel={() => (drag = null)}
+    onclick={() => {
+      if (swallowClick) {
+        swallowClick = false
+        return
+      }
+      if (open) open = false
+      else show()
+    }}
+  >
+    <Icon name="server" size={15} strokeWidth={2.2} />
+    {#if alerts.size > 0 && !open}<span class="badge"></span>{/if}
+  </button>
+</div>
 
 {#if menu}
   {@const server = servers.list.find((s) => s.id === menu?.id)}
@@ -141,28 +266,121 @@
 {/if}
 
 <style>
-  .rail {
+  /* The drawer: the list and its handle, at the screen's edge. Closed,
+     the list is pushed off screen and only the handle shows. */
+  .drawer {
+    --w: 240px;
     position: fixed;
-    top: calc(var(--menubar-h) + 10px);
-    left: 10px;
-    bottom: 84px;
+    left: 0;
     z-index: 850;
+    display: flex;
+    align-items: flex-start;
+    transform: translateX(calc(-1 * var(--w)));
+    transition:
+      transform var(--dur) var(--ease-out),
+      top var(--dur) var(--ease-out);
+  }
+
+  .drawer.open {
+    transform: none;
+  }
+
+  .drawer.dragging {
+    transition: none;
+  }
+
+  .drawer.right {
+    right: 0;
+    left: auto;
+    flex-direction: row-reverse;
+    transform: translateX(var(--w));
+  }
+
+  .drawer.right.open {
+    transform: none;
+  }
+
+  .rail {
     display: flex;
     flex-direction: column;
     gap: 2px;
-    width: 46px;
+    box-sizing: border-box;
+    width: var(--w);
+    /* As tall as its servers, scrolling only when they do not fit above the Dock. */
+    max-height: calc(100vh - var(--menubar-h) - 94px);
     padding: 6px 5px;
-    border-radius: var(--dock-radius);
+    border: 1px solid var(--divider);
+    border-left: 0;
+    border-radius: 0 0 14px 0;
     overflow-x: hidden;
     overflow-y: auto;
-    transition: width var(--dur) var(--ease-out);
-    /* Folded it must not take the pointer when it is not wanted. */
-    pointer-events: auto;
+    opacity: 0;
+    transition: opacity var(--dur) var(--ease-out);
   }
 
-  .rail:hover,
-  .rail:focus-within {
-    width: 240px;
+  .open .rail {
+    opacity: 1;
+  }
+
+  .right .rail {
+    border: 1px solid var(--divider);
+    border-right: 0;
+    border-radius: 0 0 0 14px;
+  }
+
+  /* The handle, on the drawer's outer edge, flush with the list's top. */
+  .tab {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 54px;
+    margin-left: -1px;
+    padding: 0 0 0 2px;
+    border: 1px solid var(--divider);
+    border-left: 0;
+    border-radius: 0 12px 12px 0;
+    box-shadow: 4px 2px 10px rgba(0, 0, 0, 0.14);
+    color: var(--fg-muted);
+    cursor: default;
+    touch-action: none;
+  }
+
+  .tab:hover,
+  .tab:focus-visible,
+  .open .tab {
+    color: var(--fg);
+  }
+
+  .dragging .tab {
+    cursor: grabbing;
+  }
+
+  .right .tab {
+    margin: 0 -1px 0 0;
+    padding: 0 2px 0 0;
+    border: 1px solid var(--divider);
+    border-right: 0;
+    border-radius: 12px 0 0 12px;
+    box-shadow: -4px 2px 10px rgba(0, 0, 0, 0.14);
+  }
+
+  /* An unread warning or error on some server: seen without opening the list. */
+  .badge {
+    position: absolute;
+    top: 7px;
+    right: 5px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--warn);
+  }
+
+  .right .badge {
+    right: auto;
+    left: 5px;
   }
 
   .row {
@@ -181,8 +399,14 @@
     cursor: default;
   }
 
-  .row.active {
-    background: var(--selection);
+  /* The server in front, unfolded: its row, tinted enough to read over glass. */
+  .row.active,
+  .row.active:hover {
+    background: color-mix(in srgb, var(--accent) 28%, transparent);
+  }
+
+  .row.active .name {
+    font-weight: 650;
   }
 
   .row.dragging {
@@ -245,7 +469,7 @@
   }
 
   .row:hover {
-    background: var(--hover, var(--selection));
+    background: color-mix(in srgb, var(--fg) 8%, transparent);
   }
 
   /*
@@ -283,25 +507,9 @@
     animation: pulse 1.4s var(--ease-out) infinite;
   }
 
-  /* The server in front: a ring drawn outside the dot, over the rail's glass. */
-  .dot.active {
-    box-shadow:
-      0 0 0 2px var(--rail-gap, var(--panel, #1c1c1e)),
-      0 0 0 3.5px var(--fg-muted);
-  }
-
-  /* An unread warning or error: a warm halo, kept outside the ring as well. */
+  /* An unread warning or error: a soft warm halo around the dot. */
   .dot.alert {
-    box-shadow:
-      0 0 0 2px var(--rail-gap, var(--panel, #1c1c1e)),
-      0 0 0 6px color-mix(in srgb, var(--warn) 45%, transparent);
-  }
-
-  .dot.active.alert {
-    box-shadow:
-      0 0 0 2px var(--rail-gap, var(--panel, #1c1c1e)),
-      0 0 0 3.5px var(--fg-muted),
-      0 0 0 7px color-mix(in srgb, var(--warn) 45%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 40%, transparent);
   }
 
   @keyframes pulse {
@@ -323,13 +531,6 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-    opacity: 0;
-    transition: opacity var(--dur) var(--ease-out);
-  }
-
-  .rail:hover .text,
-  .rail:focus-within .text {
-    opacity: 1;
   }
 
   .name,

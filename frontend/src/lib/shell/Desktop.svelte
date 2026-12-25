@@ -33,7 +33,6 @@
   import Window from '../wm/Window.svelte'
   import { wm } from '../wm/windowManager.svelte'
   import Spotlight from '../spotlight/Spotlight.svelte'
-  import ServerRail from './ServerRail.svelte'
   import QuickSwitch from './QuickSwitch.svelte'
   import DesktopIcons from './DesktopIcons.svelte'
   import { widgets } from '../stores/widgets.svelte'
@@ -370,8 +369,9 @@
     onlaunch={launch}
   />
 
+  <!-- Loaded once turned on: most people never use it, and it is not on the first screen. -->
   {#if settings.serverRail}
-    <ServerRail />
+    {#await import('./ServerRail.svelte') then rail}<rail.default />{/await}
   {/if}
 
   {#if servers.ready && servers.list.length > 0}
