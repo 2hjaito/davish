@@ -16,8 +16,8 @@ set -euo pipefail
 
 # The x/mobile commit gomobile and gobind come from. Raise it on purpose.
 MOBILE_VERSION=v0.0.0-20261210021432-8278c22f72ca
-# The oldest Android the core supports (Android 7.0).
-ANDROID_API=24
+# The oldest Android the core supports (Android 8.0, as the Capacitor shell).
+ANDROID_API=26
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 out=${1:-$root/mobile/android/app/libs/mobilecore.aar}

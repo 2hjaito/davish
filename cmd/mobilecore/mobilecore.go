@@ -25,16 +25,16 @@ import (
 )
 
 // Keyring keeps secrets in the phone's keystore (Android Keystore, iOS
-// Keychain). Get must fail with the message KeyringNotFound when there is
-// no such secret.
+// Keychain). Get and Delete must fail with the message KeyringNotFound
+// when there is no such secret.
 type Keyring interface {
 	Set(service, user, secret string) error
 	Get(service, user string) (string, error)
 	Delete(service, user string) error
 }
 
-// KeyringNotFound is the error message Keyring.Get fails with when the
-// secret does not exist; the error text needs only to contain it.
+// KeyringNotFound is the error message Keyring.Get and Delete fail with
+// when the secret does not exist; the error text needs only to contain it.
 const KeyringNotFound = "davish: keyring: not found"
 
 // Biometric unlocks the app lock with the phone's fingerprint or face.
@@ -148,15 +148,24 @@ func useDataDir(dir string) error {
 type keyring struct{ k Keyring }
 
 func (k keyring) Set(service, user, secret string) error { return k.k.Set(service, user, secret) }
-func (k keyring) Delete(service, user string) error      { return k.k.Delete(service, user) }
 
 func (k keyring) Get(service, user string) (string, error) {
 	s, err := k.k.Get(service, user)
-	// A Java or Swift exception may reach Go with its class name in front.
+	return s, notFound(err)
+}
+
+func (k keyring) Delete(service, user string) error {
+	return notFound(k.k.Delete(service, user))
+}
+
+// notFound turns the shell's "not found" into store.ErrNoSecret, as the
+// desktop keychain does. A Java or Swift exception may reach Go with its
+// class name in front of the message.
+func notFound(err error) error {
 	if err != nil && strings.Contains(err.Error(), KeyringNotFound) {
-		return "", store.ErrNoSecret
+		return store.ErrNoSecret
 	}
-	return s, err
+	return err
 }
 
 // biometric adapts the shell's Biometric to lock.Biometric; the sheet the

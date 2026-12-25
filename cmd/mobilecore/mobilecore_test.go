@@ -39,6 +39,9 @@ func (k *fakeKeyring) Get(service, user string) (string, error) {
 func (k *fakeKeyring) Delete(service, user string) error {
 	k.mu.Lock()
 	defer k.mu.Unlock()
+	if _, ok := k.m[service+"\x00"+user]; !ok {
+		return errors.New(KeyringNotFound)
+	}
 	delete(k.m, service+"\x00"+user)
 	return nil
 }
@@ -125,9 +128,18 @@ func TestStartNeedsAbsoluteDir(t *testing.T) {
 }
 
 func TestKeyringNotFoundIsNoSecret(t *testing.T) {
-	_, err := keyring{&fakeKeyring{m: map[string]string{}}}.Get("s", "u")
-	if !errors.Is(err, store.ErrNoSecret) {
-		t.Fatalf("err = %v, want store.ErrNoSecret", err)
+	k := keyring{&fakeKeyring{m: map[string]string{}}}
+	if _, err := k.Get("s", "u"); !errors.Is(err, store.ErrNoSecret) {
+		t.Fatalf("Get: err = %v, want store.ErrNoSecret", err)
+	}
+	if err := k.Delete("s", "u"); !errors.Is(err, store.ErrNoSecret) {
+		t.Fatalf("Delete: err = %v, want store.ErrNoSecret", err)
+	}
+	if err := k.Set("s", "u", "x"); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := k.Get("s", "u"); got != "x" || err != nil {
+		t.Fatalf("Get = %q, %v", got, err)
 	}
 }
 
