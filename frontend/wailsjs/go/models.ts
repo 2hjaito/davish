@@ -559,6 +559,29 @@ export namespace appimport {
 
 }
 
+export namespace assistant {
+	
+	export class Info {
+	    path: string;
+	    version: string;
+	    problem: string;
+	    detail?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Info(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.path = source["path"];
+	        this.version = source["version"];
+	        this.problem = source["problem"];
+	        this.detail = source["detail"];
+	    }
+	}
+
+}
+
 export namespace audit {
 	
 	export class Entry {

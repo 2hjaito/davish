@@ -22,6 +22,22 @@ export function ApacheList(arg1) {
   return window['go']['app']['App']['ApacheList'](arg1);
 }
 
+export function AssistantFind(arg1) {
+  return window['go']['app']['App']['AssistantFind'](arg1);
+}
+
+export function AssistantSend(arg1, arg2) {
+  return window['go']['app']['App']['AssistantSend'](arg1, arg2);
+}
+
+export function AssistantStart(arg1, arg2) {
+  return window['go']['app']['App']['AssistantStart'](arg1, arg2);
+}
+
+export function AssistantStop(arg1) {
+  return window['go']['app']['App']['AssistantStop'](arg1);
+}
+
 export function AuditEntries() {
   return window['go']['app']['App']['AuditEntries']();
 }
