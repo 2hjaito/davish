@@ -2017,7 +2017,7 @@ const pt = {
         certExpiring: 'O certificado expira em breve',
       },
       openIn: (app: string) => `Abrir em ${app}`,
-      sort: { alerts: 'Alertas primeiro', name: 'Por nome' },
+      sort: { order: 'Como está ordenado', alerts: 'Alertas primeiro', name: 'Por nome' },
       filter: 'Filtrar servidores',
     },
   },

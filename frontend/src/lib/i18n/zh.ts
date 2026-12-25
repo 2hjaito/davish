@@ -1915,7 +1915,7 @@ const zh = {
         certExpiring: '证书即将过期',
       },
       openIn: (app: string) => `在${app}中打开`,
-      sort: { alerts: '告警优先', name: '按名称' },
+      sort: { order: '按排列', alerts: '告警优先', name: '按名称' },
       filter: '筛选服务器',
     },
   },

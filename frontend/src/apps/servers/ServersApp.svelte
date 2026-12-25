@@ -81,7 +81,17 @@
   // The sidebar filters by connection state, group or tag; the search also
   // matches names, hosts, tags and groups, and servers with alerts come first.
   let query = $state('')
-  let sort = $state<'alerts' | 'name'>('alerts')
+  // The order the servers were put in is one order everywhere: the menu, the
+  // rail, the number row. Sorting by alerts rearranges this window only, which
+  // read as the server running away when a connection brought an alert with
+  // it; the choice is the user's and it is remembered.
+  let sort = $state<'order' | 'alerts' | 'name'>(
+    load<'order' | 'alerts' | 'name'>('serversSort', 'order'),
+  )
+  function chooseSort(k: 'order' | 'alerts' | 'name') {
+    sort = k
+    save('serversSort', k)
+  }
   const many = $derived(servers.list.length >= 4)
   let chosen = $state(load<string>('serversFilter', 'all'))
   const filter = $derived(activeFilter(servers.list, chosen))
@@ -98,6 +108,7 @@
         (!q || `${x.name} ${x.host} ${x.tag ?? ''} ${x.group ?? ''}`.toLowerCase().includes(q)),
     )
     if (sort === 'name') return [...list].sort((a, b) => a.name.localeCompare(b.name))
+    if (sort === 'order') return list
     const weight = (id: string) => alertsFor(notifications.list, id).count
     return [...list].sort((a, b) => weight(b.id) - weight(a.id))
   })
@@ -551,8 +562,8 @@
     {#if !multi && !mapped}
       {#if many}
         <div class="segmented" role="group">
-          {#each ['alerts', 'name'] as const as k (k)}
-            <button type="button" aria-pressed={sort === k} onclick={() => (sort = k)}
+          {#each ['order', 'alerts', 'name'] as const as k (k)}
+            <button type="button" aria-pressed={sort === k} onclick={() => chooseSort(k)}
               >{s.map.sort[k]}</button
             >
           {/each}
