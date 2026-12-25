@@ -10,6 +10,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 - **Servers widget**: a new widget lists every server in the menu's order, each as a monogram on its own color with its connection dot, the one in use ringed. Click one to switch to it; the rest open in the server switcher. Small is one row of monograms, medium adds names. It reads nothing from the servers.
 
 ### Changed
+- **Opening one more Terminal tab when the server is at its session limit**: a server allows a fixed number of sessions per connection (sshd's `MaxSessions`, 10 by default). A new tab used to say it could not open a session, as if the connection had dropped; Davish now says why and lists the Terminal tabs open on that server, in every window, to close one, and the new tab opens once there is room. Logs and the other apps name this error too.
 - **The server tile in the Dock** now shows the monogram of the server in use on its own color, instead of the same icon as the All servers app. Right-click it and choose **Remove from Dock**, or turn it off in Settings → Dock; the server menu and its shortcut still switch servers.
 
 ### Fixed

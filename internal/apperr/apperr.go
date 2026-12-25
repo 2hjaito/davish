@@ -2,7 +2,11 @@
 // user-facing messages.
 package apperr
 
-import "errors"
+import (
+	"errors"
+
+	"golang.org/x/crypto/ssh"
+)
 
 // Code is a stable error identifier shared with the frontend.
 type Code string
@@ -24,7 +28,10 @@ const (
 	ConnKeyPPK           Code = "CONN_KEY_PPK"
 	ConnPassphraseWrong  Code = "CONN_PASSPHRASE_WRONG"
 	ConnNotConnected     Code = "CONN_NOT_CONNECTED"
-	ConnControlSocket    Code = "CONN_CONTROL_SOCKET"
+	// ConnSessionLimit: the connection is up, but the server refused one more
+	// session on it (sshd's MaxSessions, 10 by default).
+	ConnSessionLimit  Code = "CONN_SESSION_LIMIT"
+	ConnControlSocket Code = "CONN_CONTROL_SOCKET"
 	// SFTPUnavailable: the server is connected but would not start SFTP,
 	// which QNAP QTS ships turned off (#344).
 	SFTPUnavailable Code = "SFTP_UNAVAILABLE"
@@ -159,6 +166,18 @@ func New(code Code, message string) *Error {
 // without exposing it to the frontend.
 func Wrap(code Code, message string, cause error) *Error {
 	return &Error{Code: code, Message: message, cause: cause}
+}
+
+// Session names why a new session on a live connection could not open: the
+// server's limit on sessions when it refused the channel (OpenSSH answers
+// "open failed" past MaxSessions; some servers say administratively
+// prohibited), else a connection that is gone.
+func Session(err error) *Error {
+	if oe, ok := errors.AsType[*ssh.OpenChannelError](err); ok &&
+		(oe.Reason == ssh.ConnectionFailed || oe.Reason == ssh.Prohibited) {
+		return Wrap(ConnSessionLimit, "the server allows no more sessions on this connection", err)
+	}
+	return Wrap(ConnNotConnected, "cannot open a session", err)
 }
 
 func (e *Error) Error() string { return string(e.Code) + ": " + e.Message }

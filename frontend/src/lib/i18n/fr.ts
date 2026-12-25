@@ -2546,6 +2546,19 @@ const fr = {
     lost: '[Connexion perdue]',
     lostBar: 'La session de terminal a perdu sa connexion au serveur.',
     reopen: 'Rouvrir',
+    limit: {
+      waiting: 'Le serveur n’accepte plus de session sur cette connexion.',
+      title: 'Le serveur a atteint sa limite de sessions',
+      body: 'Le sshd du serveur accepte un nombre fixe de sessions par connexion (MaxSessions, 10 par défaut). Chaque onglet Terminal en utilise une ; fermez un onglet pour ouvrir celui-ci :',
+      list: 'Onglets Terminal sur ce serveur',
+      close: 'Fermer',
+      closeHint: 'Fermer un onglet arrête ce qui s’y exécute.',
+      none: 'Aucun autre onglet Terminal ne tient de session sur ce serveur.',
+      others:
+        'Les Logs qui suivent un fichier, Monitor et Files utilisent aussi des sessions. La limite est MaxSessions dans /etc/ssh/sshd_config du serveur.',
+      notNow: 'Plus tard',
+      retry: 'Réessayer',
+    },
     startFailed: 'Impossible d’ouvrir une session de terminal.',
     openInFiles: 'Ouvrir ce dossier dans Fichiers',
     newTab: 'Nouvel onglet',
@@ -4970,6 +4983,8 @@ const fr = {
     CONN_PASSPHRASE_WRONG:
       'La phrase secrète enregistrée n’ouvre pas cette clé privée. Modifiez le serveur et saisissez-la de nouveau.',
     CONN_NOT_CONNECTED: 'Le serveur n’est pas connecté.',
+    CONN_SESSION_LIMIT:
+      'Le serveur n’accepte plus de session sur cette connexion (MaxSessions). Fermez un terminal ou la vue d’une autre app, puis réessayez.',
     CONN_CONTROL_SOCKET: 'Le socket de contrôle n’a pas pu être utilisé.',
     SFTP_UNAVAILABLE:
       'Le serveur est connecté mais n’a pas démarré SFTP, dont Davish se sert pour lire et écrire les fichiers. Activez SFTP dans son serveur SSH (sur un NAS QNAP : Control Panel → Network & File Services → Telnet / SSH → Enable SFTP).',

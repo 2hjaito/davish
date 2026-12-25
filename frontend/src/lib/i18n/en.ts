@@ -2476,6 +2476,19 @@ const en = {
     lost: '[Connection lost]',
     lostBar: 'The terminal session lost its connection to the server.',
     reopen: 'Reopen',
+    limit: {
+      waiting: 'The server allows no more sessions on this connection.',
+      title: 'The server is at its session limit',
+      body: "The server's sshd allows a fixed number of sessions on each connection (MaxSessions, 10 unless changed). Each Terminal tab is one; close a tab to open this one:",
+      list: 'Terminal tabs on this server',
+      close: 'Close',
+      closeHint: 'Closing a tab ends whatever runs in it.',
+      none: 'No other Terminal tab holds a session on this server.',
+      others:
+        "Logs that follow a file, Monitor and Files use sessions too. The limit is MaxSessions in the server's /etc/ssh/sshd_config.",
+      notNow: 'Not now',
+      retry: 'Try again',
+    },
     startFailed: 'Could not open a terminal session.',
     openInFiles: 'Open this folder in Files',
     newTab: 'New tab',
@@ -4818,6 +4831,8 @@ const en = {
     CONN_PASSPHRASE_WRONG:
       'The saved passphrase does not open this private key. Edit the server and type it again.',
     CONN_NOT_CONNECTED: 'The server is not connected.',
+    CONN_SESSION_LIMIT:
+      "The server allows no more sessions on this connection (MaxSessions). Close a terminal or another app's view and try again.",
     CONN_CONTROL_SOCKET: 'Control socket could not be used.',
     SFTP_UNAVAILABLE:
       'The server is connected but did not start SFTP, which Davish uses to read and write files. Turn SFTP on in its SSH server (on a QNAP NAS: Control Panel → Network & File Services → Telnet / SSH → Enable SFTP).',
