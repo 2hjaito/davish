@@ -53,11 +53,11 @@ cask "davish" do
 
   app "Davish.app"
 
-  # The app is not signed yet, so macOS would block the first start. A plain
-  # postflight runs on every Homebrew; the newer postflight_steps does not.
-  postflight do
-    system_command "/usr/bin/xattr",
-                   args: ["-dr", "com.apple.quarantine", "#{appdir}/Davish.app"]
+  # The app is not signed yet, so macOS would block the first start.
+  # Homebrew warns on a plain postflight since October 2026 (#583);
+  # postflight_steps fills in {{appdir}} itself.
+  postflight_steps do
+    run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{appdir}}/Davish.app"]
   end
 
   zap trash: [
