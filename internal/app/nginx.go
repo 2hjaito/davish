@@ -213,3 +213,45 @@ func (a *App) LiteSpeedList(serverID string) ([]nginx.Site, error) {
 	}
 	return a.nginx.ListLiteSpeed(a.ctx, serverID)
 }
+
+// WebPlanToggle returns the exact command that turns a site of kind on or
+// off: nginx, or Apache on Debian and Ubuntu.
+func (a *App) WebPlanToggle(serverID, kind, name string, enable bool) (nginx.TogglePlan, error) {
+	if err := a.lock.Check(); err != nil {
+		return nginx.TogglePlan{}, err
+	}
+	return a.nginx.WebPlanToggle(a.ctx, serverID, kind, name, enable)
+}
+
+// WebToggle runs the confirmed command from WebPlanToggle.
+func (a *App) WebToggle(serverID, kind, name string, enable bool, command string) error {
+	if err := a.lock.Check(); err != nil {
+		return err
+	}
+	return a.nginx.WebToggle(a.change(), serverID, kind, name, enable, command)
+}
+
+// WebTest tests the config of Apache or Caddy.
+func (a *App) WebTest(serverID, kind string) (nginx.TestResult, error) {
+	if err := a.lock.Check(); err != nil {
+		return nginx.TestResult{}, err
+	}
+	return a.nginx.WebTest(a.ctx, serverID, kind)
+}
+
+// WebReloadCommand is what WebReload runs for Apache or Caddy, for the
+// confirmation.
+func (a *App) WebReloadCommand(serverID, kind string) (string, error) {
+	if err := a.lock.Check(); err != nil {
+		return "", err
+	}
+	return a.nginx.WebReloadCommand(a.ctx, serverID, kind)
+}
+
+// WebReload runs the confirmed command from WebReloadCommand.
+func (a *App) WebReload(serverID, kind, command string) (nginx.ReloadResult, error) {
+	if err := a.lock.Check(); err != nil {
+		return nginx.ReloadResult{}, err
+	}
+	return a.nginx.WebReload(a.change(), serverID, kind, command)
+}

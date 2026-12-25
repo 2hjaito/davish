@@ -117,7 +117,7 @@ export const mockList = () =>
       )
     : delay(sites.map((s) => ({ ...s })))
 
-// Apache, Caddy and OpenLiteSpeed in the demo: one site each, read only (#278).
+// Apache, Caddy and OpenLiteSpeed in the demo: one site each (#278).
 const other = (path: string, names: string[], extra: Partial<NginxServer>): NginxSite => ({
   name: path.split('/').pop() ?? path,
   path,
@@ -131,9 +131,14 @@ const other = (path: string, names: string[], extra: Partial<NginxServer>): Ngin
 
 export const mockApacheList = () =>
   delay([
-    other('/etc/apache2/sites-available/wiki.conf', ['wiki.example.com'], {
-      root: '/var/www/wiki',
-    }),
+    // Debian's layout: a site of sites-available, on and off by its link.
+    {
+      ...other('/etc/apache2/sites-available/wiki.conf', ['wiki.example.com'], {
+        root: '/var/www/wiki',
+      }),
+      kind: 'site' as const,
+      toggleable: true,
+    },
   ])
 
 export const mockCaddyList = () =>

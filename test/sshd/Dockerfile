@@ -63,14 +63,22 @@ RUN mkdir -p /srv/davish-site && echo 'davish site' > /srv/davish-site/davish.ht
  && ln -s /etc/nginx/sites-available/davish-site /etc/nginx/sites-enabled/davish-site \
  && chown -R tester:tester /etc/nginx
 
-# Apache, Caddy and OpenLiteSpeed configs without the servers themselves:
-# the Web server app only reads them (#278), and more daemons would fight
-# nginx for port 80. Owned by root, as on a real server.
+# Apache and Caddy for the Web server app (#278), on ports that leave 80
+# and 443 to nginx: Apache on 8081, Caddy on 8082 and 8443 with automatic HTTPS
+# off. Their stock sites go, so the tests see only test/sshd/webservers.
+# As for nginx, tester owns sites-enabled and may reload both (polkit).
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends apache2 caddy \
+ && rm -rf /var/lib/apt/lists/* \
+ && sed -i 's/^Listen 80$/Listen 8081/; /Listen 443/d' /etc/apache2/ports.conf \
+ && rm -f /etc/apache2/sites-enabled/* /etc/apache2/sites-available/* \
+ && a2enmod -q proxy proxy_http
 COPY webservers/apache2/ /etc/apache2/
 COPY webservers/caddy/ /etc/caddy/
+# OpenLiteSpeed: its config only, read by the app; no server runs.
 COPY webservers/lsws/ /usr/local/lsws/
-RUN mkdir -p /etc/apache2/sites-enabled \
- && ln -s ../sites-available/shop.conf /etc/apache2/sites-enabled/shop.conf
+RUN ln -s ../sites-available/shop.conf /etc/apache2/sites-enabled/shop.conf \
+ && chown -R tester:tester /etc/apache2/sites-enabled
 
 # Docker runs inside this container, never the host's. tester is in the
 # docker group, as on most servers that use Docker.

@@ -4353,9 +4353,33 @@ const zh = {
       apache: 'Apache',
       caddy: 'Caddy',
       litespeed: 'OpenLiteSpeed',
-      readOnly:
-        '目前只读：Davish 列出站点并在编辑器中打开其文件。启用、测试和重新加载仅适用于 nginx。',
       loading: (n: string) => `正在读取 ${n} 配置…`,
+    },
+    web: {
+      test: (n: string) => `测试 ${n} 配置`,
+      reload: (n: string) => `测试后重新加载 ${n}`,
+      confirmBody: {
+        enable: (n: string) =>
+          `在 sites-enabled 中创建链接。站点在 ${n} 重新加载后才生效。将运行的命令：`,
+        disable: (n: string) =>
+          `删除 sites-enabled 中的链接（sites-available 中的文件保留）。${n} 重新加载后，该站点不再提供服务。将运行的命令：`,
+      },
+      toggled: {
+        enable: (site: string, n: string) => `已启用 ${site}。重新加载 ${n} 以应用。`,
+        disable: (site: string, n: string) => `已停用 ${site}。重新加载 ${n} 以应用。`,
+      },
+      reloadTitle: (n: string) => `重新加载 ${n}？`,
+      reloadBody: (n: string) =>
+        `先测试配置；只有通过后 ${n} 才会重新加载，并让已打开的连接完成。将运行的命令：`,
+      resultTitle: (n: string) => `${n} 配置测试结果`,
+      testFailed: (n: string) => `配置有错误；${n} 未重新加载。`,
+      testNeedsRoot: (n: string) => `完整测试 ${n} 配置需要 root 权限（证书密钥、日志文件）。`,
+      reloaded: (n: string) => `${n} 已重新加载。新配置将在几秒内生效。`,
+      reloadNeedsRoot: (n: string) => `重新加载 ${n} 需要 root 权限。`,
+      output: (n: string) => `${n} 输出`,
+      alwaysOn: (n: string) =>
+        `${n} 运行时始终使用此文件：在编辑器中修改，然后在工具栏中测试并重新加载。`,
+      readOnly: '只读：Davish 列出虚拟主机，并在编辑器中打开它们的文件。',
     },
     sections: '站点筛选',
     filters: { all: '全部', enabled: '已启用', disabled: '已停用' },

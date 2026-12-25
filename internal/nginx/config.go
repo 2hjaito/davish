@@ -1,7 +1,7 @@
 // Package nginx reads nginx sites on a server, turns them on and off,
 // tests the configuration and reloads it, and watches TLS certificates.
-// It also reads the sites of Apache, Caddy and OpenLiteSpeed, without
-// changing them.
+// It also reads, tests and reloads Apache and Caddy, and reads the sites
+// of OpenLiteSpeed without changing them.
 package nginx
 
 import "strings"

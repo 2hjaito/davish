@@ -19,8 +19,10 @@
     onreload: () => void
     onssl: (site: NginxSite) => void
     onedit: (site: NginxSite) => void
-    /** Apache, Caddy or OpenLiteSpeed (#278): only shown, with the file to open. */
+    /** OpenLiteSpeed (#278): only shown, with the file to open. */
     readonly?: boolean
+    /** Apache or Caddy by name (#278): turned on and off where the layout has links, nothing else. */
+    web?: string
   }
 
   let {
@@ -35,11 +37,14 @@
     onssl,
     onedit,
     readonly = false,
+    web,
   }: Props = $props()
 
   // In a container only reading, testing and reloading: changes that write
   // files and links run on the server's own nginx (#370).
   const onServer = $derived(container === null && !readonly)
+  /** nginx's own actions: certificates, the site editor, deleting. */
+  const nginxOnly = $derived(onServer && !web)
   const editable = $derived('editor' in fileTarget(site.path, site.hostPath, container))
   const note = $derived(siteNote(site, container))
 
@@ -72,12 +77,12 @@
         {site.enabled ? t.nginx.disable : t.nginx.enable}
       </button>
     {/if}
-    {#if onServer && site.enabled && !site.servers.some((s) => s.ssl)}
+    {#if nginxOnly && site.enabled && !site.servers.some((s) => s.ssl)}
       <button type="button" class="btn" disabled={busy} onclick={() => onssl(site)}>
         {t.nginx.ssl.open}
       </button>
     {/if}
-    {#if onServer && (site.kind === 'conf' || site.toggleable)}
+    {#if nginxOnly && (site.kind === 'conf' || site.toggleable)}
       <button type="button" class="btn" disabled={busy} onclick={() => onedit(site)}>
         {t.nginx.edit.open}
       </button>
@@ -85,17 +90,19 @@
     <button type="button" class="btn" onclick={() => onopen(site)}>
       {editable ? t.nginx.openFile : t.nginx.container.showFile}
     </button>
-    {#if onServer}
+    {#if nginxOnly}
       <button type="button" class="btn remove" disabled={busy} onclick={() => onremove(site)}>
         {t.nginx.remove}
       </button>
     {/if}
   </div>
-  {#if onServer && !site.toggleable && site.kind === 'site'}
+  {#if nginxOnly && !site.toggleable && site.kind === 'site'}
     <p class="hint">{t.nginx.fileInEnabled}</p>
+  {:else if web && !site.toggleable}
+    <p class="hint">{t.nginx.web.alwaysOn(web)}</p>
   {/if}
   {#if note}<p class="hint">{t.nginx.container.notes[note]}</p>{/if}
-  {#if readonly}<p class="hint">{t.nginx.kinds.readOnly}</p>{/if}
+  {#if readonly}<p class="hint">{t.nginx.web.readOnly}</p>{/if}
 
   {#if flash}
     <div class="flash" role="status">

@@ -12,9 +12,12 @@
     /** Opens the file an issue names: in the Editor, or read-only from a container. */
     onopen: (issue: NginxIssue) => void
     onclose: () => void
+    /** Apache or Caddy by name (#278); nginx when left out. */
+    web?: string
   }
 
-  let { serverID, result, onopen, onclose }: Props = $props()
+  let { serverID, result, onopen, onclose, web }: Props = $props()
+  const w = t.nginx.web
 
   const test = $derived(result?.kind === 'test' ? result.test : result?.reload.test)
   const reload = $derived(result?.kind === 'reload' ? result.reload : null)
@@ -29,28 +32,38 @@
 
 <Dialog
   open={result !== null}
-  title={result ? t.nginx.resultTitle[result.kind] : ''}
+  title={!result
+    ? ''
+    : web && result.kind === 'test'
+      ? w.resultTitle(web)
+      : t.nginx.resultTitle[result.kind]}
   width={540}
   {onclose}
 >
   {#if test}
     {#if reload?.reloaded}
-      <p class="state ok"><Icon name="check" size={15} strokeWidth={2.6} /> {t.nginx.reloaded}</p>
+      <p class="state ok">
+        <Icon name="check" size={15} strokeWidth={2.6} />
+        {web ? w.reloaded(web) : t.nginx.reloaded}
+      </p>
     {:else if reload?.needsRoot}
       <NeedsRoot
         {serverID}
         command={reload.sudo}
-        message={t.nginx.reloadNeedsRoot}
+        message={web ? w.reloadNeedsRoot(web) : t.nginx.reloadNeedsRoot}
         onopen={onclose}
       />
     {:else if test.ok}
       <p class="state ok"><Icon name="check" size={15} strokeWidth={2.6} /> {t.nginx.testOk}</p>
     {:else if test.needsRoot}
-      <p class="state warn"><Icon name="lock" size={15} /> {t.nginx.testNeedsRoot}</p>
+      <p class="state warn">
+        <Icon name="lock" size={15} />
+        {web ? w.testNeedsRoot(web) : t.nginx.testNeedsRoot}
+      </p>
     {:else}
       <p class="state bad">
         <Icon name="warning" size={15} />
-        {reload ? t.nginx.testFailed : t.nginx.testFailedOnly}
+        {reload ? (web ? w.testFailed(web) : t.nginx.testFailed) : t.nginx.testFailedOnly}
       </p>
     {/if}
 
@@ -70,7 +83,7 @@
     {/if}
 
     <details>
-      <summary>{t.nginx.output}</summary>
+      <summary>{web ? w.output(web) : t.nginx.output}</summary>
       <!-- Server output is shown as text only (.claude/docs/SECURITY.md). -->
       <pre class="output">{test.output}</pre>
     </details>

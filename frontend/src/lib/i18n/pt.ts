@@ -4619,9 +4619,34 @@ const pt = {
       apache: 'Apache',
       caddy: 'Caddy',
       litespeed: 'OpenLiteSpeed',
-      readOnly:
-        'Só leitura por enquanto: o Davish lista os sites e abre os arquivos no Editor. Ativar, testar e recarregar só funcionam com o nginx.',
       loading: (n: string) => `Lendo a configuração do ${n}…`,
+    },
+    web: {
+      test: (n: string) => `Testar a configuração do ${n}`,
+      reload: (n: string) => `Testar e depois recarregar o ${n}`,
+      confirmBody: {
+        enable: (n: string) =>
+          `Cria um link em sites-enabled. O site só passa a valer depois que o ${n} recarregar. Comando a executar:`,
+        disable: (n: string) =>
+          `Remove o link em sites-enabled (o arquivo em sites-available continua). Quando o ${n} recarregar, o site deixa de ser servido. Comando a executar:`,
+      },
+      toggled: {
+        enable: (site: string, n: string) => `${site} ativado. Recarregue o ${n} para aplicar.`,
+        disable: (site: string, n: string) => `${site} desativado. Recarregue o ${n} para aplicar.`,
+      },
+      reloadTitle: (n: string) => `Recarregar o ${n}?`,
+      reloadBody: (n: string) =>
+        `A configuração é testada primeiro; o ${n} só recarrega se passar, e deixa as conexões abertas terminarem. Comando a executar:`,
+      resultTitle: (n: string) => `Teste da configuração do ${n}`,
+      testFailed: (n: string) => `A configuração tem erros; o ${n} não foi recarregado.`,
+      testNeedsRoot: (n: string) =>
+        `Um teste completo da configuração do ${n} precisa de root (chaves de certificado, arquivos de log).`,
+      reloaded: (n: string) => `${n} recarregado. A nova configuração vale em poucos segundos.`,
+      reloadNeedsRoot: (n: string) => `Recarregar o ${n} precisa de root.`,
+      output: (n: string) => `Saída do ${n}`,
+      alwaysOn: (n: string) =>
+        `O ${n} serve este arquivo sempre que está rodando: mude-o no Editor e depois teste e recarregue pela barra de ferramentas.`,
+      readOnly: 'Somente leitura: o Davish lista os hosts virtuais e abre seus arquivos no Editor.',
     },
     sections: 'Filtros de sites',
     filters: { all: 'Todos', enabled: 'Ativados', disabled: 'Desativados' },

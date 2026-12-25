@@ -4511,9 +4511,36 @@ const ko = {
       apache: 'Apache',
       caddy: 'Caddy',
       litespeed: 'OpenLiteSpeed',
-      readOnly:
-        '지금은 읽기 전용입니다. Davish는 사이트를 나열하고 파일을 편집기에서 엽니다. 활성화, 테스트, 다시 불러오기는 nginx에서만 됩니다.',
       loading: (n: string) => `${n} 설정을 읽는 중…`,
+    },
+    web: {
+      test: (n: string) => `${n} 설정 테스트`,
+      reload: (n: string) => `테스트 후 ${n} 다시 로드`,
+      confirmBody: {
+        enable: (n: string) =>
+          `sites-enabled에 링크를 만듭니다. 사이트는 ${n}이(가) 다시 로드된 뒤에 적용됩니다. 실행할 명령:`,
+        disable: (n: string) =>
+          `sites-enabled의 링크를 제거합니다(sites-available의 파일은 남습니다). ${n}이(가) 다시 로드되면 사이트가 더 이상 제공되지 않습니다. 실행할 명령:`,
+      },
+      toggled: {
+        enable: (site: string, n: string) =>
+          `${site}을(를) 켰습니다. 적용하려면 ${n}을(를) 다시 로드하세요.`,
+        disable: (site: string, n: string) =>
+          `${site}을(를) 껐습니다. 적용하려면 ${n}을(를) 다시 로드하세요.`,
+      },
+      reloadTitle: (n: string) => `${n}을(를) 다시 로드할까요?`,
+      reloadBody: (n: string) =>
+        `먼저 설정을 테스트하고, 통과할 때만 ${n}이(가) 다시 로드되며 열린 연결은 끝까지 처리됩니다. 실행할 명령:`,
+      resultTitle: (n: string) => `${n} 설정 테스트 결과`,
+      testFailed: (n: string) => `설정에 오류가 있어 ${n}을(를) 다시 로드하지 않았습니다.`,
+      testNeedsRoot: (n: string) =>
+        `${n} 설정을 완전히 테스트하려면 root 권한이 필요합니다(인증서 키, 로그 파일).`,
+      reloaded: (n: string) => `${n}을(를) 다시 로드했습니다. 새 설정은 몇 초 안에 적용됩니다.`,
+      reloadNeedsRoot: (n: string) => `${n}을(를) 다시 로드하려면 root 권한이 필요합니다.`,
+      output: (n: string) => `${n} 출력`,
+      alwaysOn: (n: string) =>
+        `${n}은(는) 실행 중일 때 항상 이 파일을 사용합니다: Editor에서 수정한 뒤 도구 막대에서 테스트하고 다시 로드하세요.`,
+      readOnly: '읽기 전용: Davish는 가상 호스트를 나열하고 해당 파일을 Editor에서 엽니다.',
     },
     sections: '사이트 필터',
     filters: { all: '전체', enabled: '활성', disabled: '비활성' },

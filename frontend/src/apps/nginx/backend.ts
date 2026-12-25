@@ -22,12 +22,18 @@ import {
   nginxSiteOptions,
   nginxTest,
   nginxToggle,
+  webPlanToggle,
+  webReload,
+  webReloadCommand,
+  webTest,
+  webToggle,
   type CreatePlan,
   type EditPlan,
   type NewSite,
   type RemovePlan,
   type SiteEdit,
   type TogglePlan,
+  type ManagedKind,
   type WebKind,
   webKinds,
 } from '../../lib/api/nginx'
@@ -69,6 +75,11 @@ export const backend = hasRuntime
       test: nginxTest,
       reloadCommand: nginxReloadCommand,
       reload: nginxReload,
+      webPlanToggle,
+      webToggle,
+      webTest,
+      webReloadCommand,
+      webReload,
       planRemove: nginxPlanRemove,
       remove: nginxRemove,
       siteOptions: nginxSiteOptions,
@@ -97,6 +108,23 @@ export const backend = hasRuntime
       test: (_serverID: string) => mockTest(),
       reloadCommand: () => Promise.resolve('nginx -t && systemctl reload nginx'),
       reload: (_serverID: string) => mockReload(),
+      webPlanToggle: (_serverID: string, kind: ManagedKind, name: string, enable: boolean) =>
+        mockPlanToggle(name, enable).then((p) => ({
+          ...p,
+          command: p.command.replaceAll(
+            '/etc/nginx/',
+            kind === 'apache' ? '/etc/apache2/' : '/etc/caddy/',
+          ),
+        })),
+      webToggle: (_serverID: string, _kind: ManagedKind, plan: TogglePlan) => mockToggle(plan),
+      webTest: (_serverID: string, _kind: ManagedKind) => mockTest(),
+      webReloadCommand: (_serverID: string, kind: ManagedKind) =>
+        Promise.resolve(
+          kind === 'apache'
+            ? 'apache2ctl -t && systemctl reload apache2'
+            : 'caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile && systemctl reload caddy',
+        ),
+      webReload: (_serverID: string, _kind: ManagedKind, _command: string) => mockReload(),
       planRemove: (_serverID: string, path: string, withCerts: boolean) =>
         mockPlanRemove(path, withCerts),
       remove: (_serverID: string, plan: RemovePlan) => mockRemove(plan),

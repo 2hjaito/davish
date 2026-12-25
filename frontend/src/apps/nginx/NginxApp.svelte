@@ -13,6 +13,7 @@
     RemovePlan,
     TogglePlan,
     WebKind,
+    ManagedKind,
   } from '../../lib/api/nginx'
   import { t } from '../../lib/i18n'
   import { load, save } from '../../lib/stores/persist'
@@ -91,6 +92,8 @@
   let selected = $state<string | null>(null)
   let busy = $state(false)
   let toggling = $state.raw<TogglePlan | null>(null)
+  /** The server the plan in toggling is for. */
+  let toggleKind = $state<WebKind>('nginx')
   let removing = $state.raw<RemovePlan | null>(null)
   let creating = $state(false)
   let sslNames = $state.raw<string[] | null>(null)
@@ -105,6 +108,8 @@
   let reloadCommand = $state<string | null>(null)
   /** The container reloadCommand runs in, null for the server's own nginx. */
   let reloadIn: string | null = null
+  /** Apache or Caddy when the reload asked is theirs (#278). */
+  let reloadWeb = $state<ManagedKind | null>(null)
   let result = $state.raw<
     { kind: 'test'; test: NginxTest } | { kind: 'reload'; reload: NginxReload } | null
   >(null)
@@ -115,6 +120,11 @@
   const containerMode = $derived(containers.length > 0 && !installAnyway)
   /** In a container whose config could not be read: nothing to test or reload. */
   const noTarget = $derived(containerMode && !inContainer)
+  /** Apache or Caddy (#278): tested, reloaded, and on Debian turned on and off, like nginx. */
+  const managed = $derived<ManagedKind | null>(kind === 'apache' || kind === 'caddy' ? kind : null)
+  const webName = $derived(managed ? t.nginx.kinds[managed] : '')
+  /** The name result is about, when it is Apache's or Caddy's. */
+  let resultWeb = $state('')
   const server = $derived(servers.list.find((s) => s.id === win.serverID))
   const connected = $derived(server?.state === 'connected')
   const shown = $derived(sites ? visible(sites, filter, query) : [])
@@ -242,7 +252,10 @@
     toggleSudo = ''
     flash = ''
     try {
-      toggling = await backend.planToggle(win.serverID, site.name, !site.enabled)
+      toggleKind = kind
+      toggling = managed
+        ? await backend.webPlanToggle(win.serverID, managed, site.name, !site.enabled)
+        : await backend.planToggle(win.serverID, site.name, !site.enabled)
     } catch (e) {
       flash = toUserError(e).message
     }
@@ -254,9 +267,16 @@
     toggling = null
     busy = true
     try {
-      if (!(await withSudo(win.serverID, plan.sudo, () => backend.toggle(win.serverID, plan))))
-        return
-      flash = t.nginx.toggled[plan.enable ? 'enable' : 'disable'](plan.name)
+      const k = toggleKind
+      const run = () =>
+        k === 'apache' || k === 'caddy'
+          ? backend.webToggle(win.serverID, k, plan)
+          : backend.toggle(win.serverID, plan)
+      if (!(await withSudo(win.serverID, plan.sudo, run))) return
+      flash =
+        k === 'apache' || k === 'caddy'
+          ? t.nginx.web.toggled[plan.enable ? 'enable' : 'disable'](plan.name, t.nginx.kinds[k])
+          : t.nginx.toggled[plan.enable ? 'enable' : 'disable'](plan.name)
     } catch (e) {
       const ue = toUserError(e)
       if (ue.code === 'CMD_NEEDS_ROOT') toggleSudo = plan.sudo
@@ -297,12 +317,24 @@
 
   async function test() {
     const c = inContainer
+    const w = managed
     busy = true
     try {
+      if (w) {
+        // The test alone: the first step of the reload line.
+        const line = (await backend.webReloadCommand(win.serverID, w)).split(' && ')[0]
+        await withSudo(win.serverID, `sudo ${line}`, async () => {
+          const test = await backend.webTest(win.serverID, w)
+          resultWeb = t.nginx.kinds[w]
+          result = { kind: 'test', test }
+        })
+        return
+      }
       await withSudo(win.serverID, `sudo ${c ? c.test : 'nginx -t'}`, async () => {
         const test = c
           ? await backend.containerTest(win.serverID, c.container)
           : await backend.test(win.serverID)
+        resultWeb = ''
         result = { kind: 'test', test }
       })
     } catch (e) {
@@ -314,7 +346,16 @@
 
   async function askReload() {
     reloadIn = inContainer?.container ?? null
-    reloadCommand = inContainer ? inContainer.reload : await backend.reloadCommand()
+    reloadWeb = managed
+    try {
+      reloadCommand = managed
+        ? await backend.webReloadCommand(win.serverID, managed)
+        : inContainer
+          ? inContainer.reload
+          : await backend.reloadCommand()
+    } catch (e) {
+      flash = toUserError(e).message
+    }
   }
 
   /** cmd as it runs with sudo: each step as root. */
@@ -327,13 +368,17 @@
   async function reload() {
     const cmd = reloadCommand ?? ''
     const c = reloadIn
+    const w = reloadWeb
     reloadCommand = null
     busy = true
     try {
       await withSudo(win.serverID, asSudo(cmd), async () => {
-        const r = c
-          ? await backend.containerReload(win.serverID, c, cmd)
-          : await backend.reload(win.serverID)
+        const r = w
+          ? await backend.webReload(win.serverID, w, cmd)
+          : c
+            ? await backend.containerReload(win.serverID, c, cmd)
+            : await backend.reload(win.serverID)
+        resultWeb = w ? t.nginx.kinds[w] : ''
         result = { kind: 'reload', reload: r }
         if (r.reloaded) flash = ''
       })
@@ -401,7 +446,7 @@
       />
     {/if}
     {#if kind !== 'nginx'}
-      <!-- Apache, Caddy and OpenLiteSpeed are only read: no containers, no renewal card. -->
+      <!-- Apache, Caddy and OpenLiteSpeed: no containers, no renewal card. -->
     {:else if connected && containerMode}
       <ContainerSection
         serverID={win.serverID}
@@ -418,8 +463,8 @@
     {/if}
   {/snippet}
   {#snippet actions()}
-    {#if kind === 'nginx'}
-      {#if !containerMode}
+    {#if kind === 'nginx' || managed}
+      {#if kind === 'nginx' && !containerMode}
         <button
           class="tool"
           aria-label={t.nginx.newSite.open}
@@ -432,8 +477,8 @@
       {/if}
       <button
         class="tool"
-        aria-label={t.nginx.test}
-        title={t.nginx.test}
+        aria-label={managed ? t.nginx.web.test(webName) : t.nginx.test}
+        title={managed ? t.nginx.web.test(webName) : t.nginx.test}
         disabled={!connected || busy || noTarget}
         onclick={() => void test()}
       >
@@ -441,8 +486,8 @@
       </button>
       <button
         class="tool"
-        aria-label={t.nginx.reload}
-        title={t.nginx.reload}
+        aria-label={managed ? t.nginx.web.reload(webName) : t.nginx.reload}
+        title={managed ? t.nginx.web.reload(webName) : t.nginx.reload}
         disabled={!connected || busy || noTarget}
         onclick={() => void askReload()}
       >
@@ -492,7 +537,8 @@
       <SiteInspector
         site={current}
         container={inContainer}
-        readonly={kind !== 'nginx'}
+        readonly={kind === 'litespeed'}
+        web={webName || undefined}
         {busy}
         {flash}
         onopen={(s, line) => openFile(s.path, s.hostPath, line)}
@@ -513,7 +559,9 @@
   title={toggling
     ? t.nginx.confirmTitle[toggling.enable ? 'enable' : 'disable'](toggling.name)
     : ''}
-  body={t.nginx.confirmBody[toggling?.enable ? 'enable' : 'disable']}
+  body={toggleKind === 'apache' || toggleKind === 'caddy'
+    ? t.nginx.web.confirmBody[toggling?.enable ? 'enable' : 'disable'](t.nginx.kinds[toggleKind])
+    : t.nginx.confirmBody[toggling?.enable ? 'enable' : 'disable']}
   action={toggling?.enable ? t.nginx.enable : t.nginx.disable}
   tone={toggling?.enable ? 'primary' : 'danger'}
   onclose={() => (toggling = null)}
@@ -521,8 +569,8 @@
 />
 <ConfirmCommand
   command={reloadCommand}
-  title={t.nginx.reloadTitle}
-  body={t.nginx.reloadBody}
+  title={reloadWeb ? t.nginx.web.reloadTitle(t.nginx.kinds[reloadWeb]) : t.nginx.reloadTitle}
+  body={reloadWeb ? t.nginx.web.reloadBody(t.nginx.kinds[reloadWeb]) : t.nginx.reloadBody}
   action={t.nginx.reloadAction}
   tone="primary"
   onclose={() => (reloadCommand = null)}
@@ -556,6 +604,7 @@
 <ResultDialog
   serverID={win.serverID}
   {result}
+  web={resultWeb || undefined}
   onopen={(is: NginxIssue) => openFile(is.file ?? '', is.hostPath, is.line)}
   onclose={() => (result = null)}
 />

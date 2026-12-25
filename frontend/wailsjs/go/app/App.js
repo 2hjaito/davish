@@ -1394,6 +1394,26 @@ export function WebKinds(arg1) {
   return window['go']['app']['App']['WebKinds'](arg1);
 }
 
+export function WebPlanToggle(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['WebPlanToggle'](arg1, arg2, arg3, arg4);
+}
+
+export function WebReload(arg1, arg2, arg3) {
+  return window['go']['app']['App']['WebReload'](arg1, arg2, arg3);
+}
+
+export function WebReloadCommand(arg1, arg2) {
+  return window['go']['app']['App']['WebReloadCommand'](arg1, arg2);
+}
+
+export function WebTest(arg1, arg2) {
+  return window['go']['app']['App']['WebTest'](arg1, arg2);
+}
+
+export function WebToggle(arg1, arg2, arg3, arg4, arg5) {
+  return window['go']['app']['App']['WebToggle'](arg1, arg2, arg3, arg4, arg5);
+}
+
 export function WebviewGPU() {
   return window['go']['app']['App']['WebviewGPU']();
 }

@@ -4667,9 +4667,37 @@ const fr = {
       apache: 'Apache',
       caddy: 'Caddy',
       litespeed: 'OpenLiteSpeed',
-      readOnly:
-        'En lecture seule pour l’instant : Davish liste les sites et ouvre leurs fichiers dans l’éditeur. Activer, tester et recharger ne fonctionnent qu’avec nginx.',
       loading: (n: string) => `Lecture de la configuration ${n}…`,
+    },
+    web: {
+      test: (n: string) => `Tester la configuration de ${n}`,
+      reload: (n: string) => `Tester, puis recharger ${n}`,
+      confirmBody: {
+        enable: (n: string) =>
+          `Crée un lien dans sites-enabled. Le site ne prend effet qu’après le rechargement de ${n}. Commande exécutée :`,
+        disable: (n: string) =>
+          `Supprime le lien dans sites-enabled (le fichier de sites-available reste). Une fois ${n} rechargé, le site n’est plus servi. Commande exécutée :`,
+      },
+      toggled: {
+        enable: (site: string, n: string) => `${site} activé. Rechargez ${n} pour appliquer.`,
+        disable: (site: string, n: string) => `${site} désactivé. Rechargez ${n} pour appliquer.`,
+      },
+      reloadTitle: (n: string) => `Recharger ${n} ?`,
+      reloadBody: (n: string) =>
+        `La configuration est d’abord testée ; ${n} ne se recharge que si le test passe, et laisse les connexions ouvertes se terminer. Commande exécutée :`,
+      resultTitle: (n: string) => `Test de la configuration de ${n}`,
+      testFailed: (n: string) =>
+        `La configuration contient des erreurs ; ${n} n’a pas été rechargé.`,
+      testNeedsRoot: (n: string) =>
+        `Un test complet de la configuration de ${n} demande root (clés de certificat, fichiers de log).`,
+      reloaded: (n: string) =>
+        `${n} rechargé. La nouvelle configuration s’applique en quelques secondes.`,
+      reloadNeedsRoot: (n: string) => `Recharger ${n} demande root.`,
+      output: (n: string) => `Sortie de ${n}`,
+      alwaysOn: (n: string) =>
+        `${n} sert ce fichier dès qu’il tourne : modifiez-le dans l’Éditeur, puis testez et rechargez depuis la barre d’outils.`,
+      readOnly:
+        'Lecture seule : Davish liste les hôtes virtuels et ouvre leurs fichiers dans l’Éditeur.',
     },
     sections: 'Filtres des sites',
     filters: { all: 'Tous', enabled: 'Activés', disabled: 'Désactivés' },

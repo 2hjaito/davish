@@ -18,8 +18,8 @@ const (
 	ApacheMain      = "/etc/httpd/conf/httpd.conf"
 )
 
-// ListApache returns Apache's sites, read only: Davish does not turn them
-// on or off.
+// ListApache returns Apache's sites. On Debian and Ubuntu those of
+// sites-available turn on and off with a link, as nginx's do.
 func (s *Service) ListApache(_ context.Context, serverID string) ([]Site, error) {
 	sc, err := s.conns.SFTP(serverID)
 	if err != nil {
@@ -28,7 +28,7 @@ func (s *Service) ListApache(_ context.Context, serverID string) ([]Site, error)
 	var l layout
 	switch {
 	case exists(sc, ApacheDebian):
-		l = layout{available: ApacheAvailable, enabled: ApacheEnabled, parse: ParseApache}
+		l = layout{available: ApacheAvailable, enabled: ApacheEnabled, parse: ParseApache, toggle: true}
 	case exists(sc, ApacheRHEL):
 		l = layout{confDirs: []string{ApacheConfD}, parse: ParseApache}
 		if exists(sc, ApacheMain) {
