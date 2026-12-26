@@ -110,3 +110,10 @@ export function alertConfig(body: string, locked: boolean, watch: boolean): void
     ?.nativePromise(PLUGIN, 'alertConfig', { body, locked, watch })
     .catch(() => {})
 }
+
+/** Files picked with the phone's chooser, copied into the app's cache; none if cancelled. */
+export async function pickFiles(): Promise<string[]> {
+  const r = (await native()?.nativePromise(PLUGIN, 'pickFiles', {})) as
+    { paths?: string[] } | undefined
+  return r?.paths ?? []
+}

@@ -1,5 +1,6 @@
 import Capacitor
 import Foundation
+import UniformTypeIdentifiers
 import LocalAuthentication
 import Mobilecore
 import UIKit
@@ -26,6 +27,7 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "shareImage", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "askNotify", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "alertConfig", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "pickFiles", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "confirmBiometric", returnType: CAPPluginReturnPromise),
     ]
 
@@ -240,6 +242,29 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
         return rows.first { ($0["id"] as? String) == id }?["name"] as? String
     }
 
+    private var picker: FilePicker?
+
+    /// Picks files to upload with the Files app's picker, and copies them
+    /// into one folder of Davish's cache, emptied first; resolves their paths.
+    @objc func pickFiles(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard let vc = self.bridge?.viewController else {
+                call.reject("no window")
+                return
+            }
+            let dir = Self.dataDir().appendingPathComponent("cache/upload", isDirectory: true)
+            let p = FilePicker(into: dir) { paths in
+                call.resolve(["paths": paths])
+                self.picker = nil
+            }
+            self.picker = p
+            let doc = UIDocumentPickerViewController(forOpeningContentTypes: [.item], asCopy: true)
+            doc.allowsMultipleSelection = true
+            doc.delegate = p
+            vc.present(doc, animated: true)
+        }
+    }
+
     /// Shows the share sheet with items, anchored for an iPad's popover.
     private func present(_ call: CAPPluginCall, items: [Any]) {
         DispatchQueue.main.async {
@@ -284,5 +309,39 @@ final class EventSink: NSObject, MobilecoreEventsProtocol {
 
     func emit(_ name: String?, payloadJSON: String?) {
         plugin?.emit(name: name ?? "", payload: payloadJSON ?? "null")
+    }
+}
+
+/// Copies what the document picker gives into dir, one folder per file so
+/// two files of the same name both go.
+final class FilePicker: NSObject, UIDocumentPickerDelegate {
+    private let dir: URL
+    private let done: ([String]) -> Void
+
+    init(into dir: URL, done: @escaping ([String]) -> Void) {
+        self.dir = dir
+        self.done = done
+    }
+
+    func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+        let fm = FileManager.default
+        try? fm.removeItem(at: dir)
+        var paths: [String] = []
+        for (i, url) in urls.enumerated() {
+            let into = dir.appendingPathComponent(String(i), isDirectory: true)
+            let out = into.appendingPathComponent(url.lastPathComponent)
+            do {
+                try fm.createDirectory(at: into, withIntermediateDirectories: true)
+                try fm.copyItem(at: url, to: out)
+                paths.append(out.path)
+            } catch {
+                continue
+            }
+        }
+        done(paths)
+    }
+
+    func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+        done([])
     }
 }
