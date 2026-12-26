@@ -82,7 +82,7 @@
       <p class="note">{n.noRights}</p>
     {:else}
       <NeedsRoot {serverID} command={setup.command} message={n.needsRoot} {onopen} />
-      {#if tool === 'docker'}
+      {#if tool === 'docker' && setup.relogin}
         <p class="note warn"><Icon name="warning" size={13} />{n.dockerGroup}</p>
       {/if}
       {#if setup.relogin}

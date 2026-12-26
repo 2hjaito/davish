@@ -91,9 +91,10 @@ func Destructive(command string) bool {
 	return false
 }
 
-// Detector tells a server's package manager; packages.Service in the app.
+// Detector tells a server's package manager and whether its login is root;
+// packages.Service in the app.
 type Detector interface {
-	Detect(ctx context.Context, serverID string) (string, error)
+	DetectLogin(ctx context.Context, serverID string) (manager string, root bool, err error)
 }
 
 // Skip is a server left out of a prepared run, with an apperr code or
@@ -111,7 +112,8 @@ type Update struct {
 
 // PlanUpdate builds the package update command for each server, with
 // sudo -n: Davish never types a sudo password for a run (.claude/docs/adr/0021),
-// so a server whose sudo wants one fails and says why.
+// so a server whose sudo wants one fails and says why. A login that is
+// already root takes no sudo, which its server may not even have.
 func PlanUpdate(ctx context.Context, d Detector, serverIDs []string) Update {
 	type res struct {
 		item Item
@@ -126,12 +128,12 @@ func PlanUpdate(ctx context.Context, d Detector, serverIDs []string) Update {
 			defer wg.Done()
 			slots <- struct{}{}
 			defer func() { <-slots }()
-			m, err := d.Detect(ctx, id)
+			m, root, err := d.DetectLogin(ctx, id)
 			if err != nil {
 				out[i].skip = &Skip{ServerID: id, Reason: code(err)}
 				return
 			}
-			line, err := packages.PlanAction(m, packages.OpUpgradeAll, nil)
+			line, err := packages.PlanAction(m, packages.OpUpgradeAll, nil, root)
 			if err != nil {
 				out[i].skip = &Skip{ServerID: id, Reason: "noManager"}
 				return

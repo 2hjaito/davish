@@ -80,9 +80,14 @@ export const packagesApps = (serverID: string): Promise<ServerApp[]> =>
   App.PackagesApps(serverID) as Promise<ServerApp[]>
 export const packagesNpmGlobals = (serverID: string): Promise<NpmGlobal[]> =>
   App.PackagesNpmGlobals(serverID)
-/** The sudo command to type into a terminal; nothing runs. */
-export const packagesPlan = (manager: Manager, op: PackageOp, names: string[]): Promise<string> =>
-  App.PackagesPlan(manager, op, names)
+/** The command to type into a terminal; nothing runs. */
+export const packagesPlan = (
+  manager: Manager,
+  op: PackageOp,
+  names: string[],
+  /** The login is already root: no sudo, and none installed. */
+  root: boolean,
+): Promise<string> => App.PackagesPlan(manager, op, names, root)
 export const packagesCheckSecurity = (serverID: string): Promise<void> =>
   App.PackagesCheckSecurity(serverID)
 
