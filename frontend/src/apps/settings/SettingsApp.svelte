@@ -2597,4 +2597,15 @@
   .phone-keys {
     font-family: var(--font-mono);
   }
+
+  /* A phone: the choices and the steppers grow towards a finger's target. */
+  :global([data-phone]) .segmented button {
+    min-height: 34px;
+    padding: 6px 14px;
+  }
+
+  :global([data-phone]) .stepper button {
+    min-width: 40px;
+    min-height: 38px;
+  }
 </style>
