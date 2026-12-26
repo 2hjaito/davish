@@ -24,6 +24,7 @@ export const GRID_APPS: readonly AppId[] = [
   'security',
   'nginx',
   'packages',
+  'audit',
   'keys',
   'settings',
 ]

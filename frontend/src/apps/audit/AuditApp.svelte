@@ -221,6 +221,22 @@
     width: 52px;
   }
 
+  /* A phone names the app above already, and has no room for one row:
+     the search takes its own line, the switches and Export the next. */
+  :global([data-phone]) .title {
+    visibility: hidden;
+  }
+
+  :global([data-phone]) .bar {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    row-gap: 8px;
+  }
+
+  :global([data-phone]) .search {
+    flex-basis: 100%;
+  }
+
   .body {
     flex: 1;
     min-height: 0;
@@ -359,6 +375,15 @@
 
   .copy:hover {
     background: var(--fill-soft);
+  }
+
+  /* No hover on a touch screen: the row's buttons are always there. */
+  :global([data-phone]) .copy {
+    opacity: 1;
+  }
+
+  :global([data-phone]) .copy:disabled {
+    opacity: 0.35;
   }
 
   .copy.done {
