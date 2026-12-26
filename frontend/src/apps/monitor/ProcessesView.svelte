@@ -250,4 +250,12 @@
     text-align: center;
     color: var(--fg-subtle);
   }
+
+  /* A narrow phone keeps the name, CPU and memory: PID, user, threads and
+     age (columns 1, 3, 6, 7 of columns above) left the name a few letters. */
+  :global([data-phone]:not([data-wide]))
+    .mon-procs
+    :is(th, td):is(:nth-child(1), :nth-child(3), :nth-child(6), :nth-child(7)) {
+    display: none;
+  }
 </style>

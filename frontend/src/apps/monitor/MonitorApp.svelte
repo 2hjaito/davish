@@ -380,4 +380,53 @@
       padding-left: 12px;
     }
   }
+
+  /* A narrow phone: the sections become a row of chips above the content,
+     as the lists' filters do (FilterShell), instead of a column that took
+     half the screen. The chip names the section, so the heading goes. */
+  :global([data-phone]:not([data-wide])) .monitor {
+    flex-direction: column;
+  }
+
+  :global([data-phone]:not([data-wide])) .sidebar {
+    width: auto;
+  }
+
+  :global([data-phone]:not([data-wide])) .sidebar :global(.titlebar),
+  :global([data-phone]:not([data-wide])) .group,
+  :global([data-phone]:not([data-wide])) .title {
+    display: none;
+  }
+
+  :global([data-phone]:not([data-wide])) .items {
+    flex-direction: row;
+    gap: 6px;
+    padding: 6px 12px 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+
+  :global([data-phone]:not([data-wide])) .items::-webkit-scrollbar {
+    display: none;
+  }
+
+  :global([data-phone]:not([data-wide])) .item {
+    flex: none;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: var(--fill-soft);
+  }
+
+  :global([data-phone]:not([data-wide])) .item.active {
+    background: var(--sidebar-active);
+  }
+
+  :global([data-phone]:not([data-wide])) .main {
+    border-left: 0;
+  }
+
+  :global([data-phone]:not([data-wide])) .toolbar {
+    padding: 0 8px 0 12px;
+  }
 </style>
