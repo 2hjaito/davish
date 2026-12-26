@@ -183,3 +183,36 @@ jobs:
           npm ci
           export JAVA_HOME="$JAVA_HOME_21_X64"
           npm run apk
+
+  # The iOS shell (ADR 0050): the core as an xcframework, then the app for
+  # the simulator and, unsigned, for a device. Nothing is signed or published.
+  mobile-ios:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            mobile/package-lock.json
+
+      - name: Build Mobilecore.xcframework
+        run: scripts/mobile-core.sh ios
+
+      - name: Build the app
+        run: |
+          (cd frontend && npm ci)
+          cd mobile
+          npm ci
+          npm run ios
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+          ../scripts/build-ios.sh
