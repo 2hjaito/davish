@@ -198,7 +198,7 @@ jobs:
           export ANDROID_KEYSTORE="$RUNNER_TEMP/android.jks"
           trap 'rm -f "$ANDROID_KEYSTORE"' EXIT
           printf '%s' "$ANDROID_KEYSTORE_B64" | base64 -d > "$ANDROID_KEYSTORE"
-          scripts/sign-apk.sh apk/app-release-unsigned.apk "dist/Davish-${GITHUB_REF_NAME#v}-android.apk" \
+          scripts/sign-apk.sh apk/app-release-unsigned.apk "dist/Davish-${GITHUB_REF_NAME}-android.apk" \
             | sed -n 's/.*SHA-256 digest: //p' | head -1 > apk/cert.txt
 
       # No build cache here: the signing step runs Go with the key in its

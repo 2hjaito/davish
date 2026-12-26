@@ -1,6 +1,8 @@
 package app
 
 import (
+	goruntime "runtime"
+
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 
 	"davish/internal/update"
@@ -17,16 +19,20 @@ func (a *App) UpdateInstall(version string) error {
 	return a.updates.Install(a.ctx, version)
 }
 
-// UpdateRestart starts the installed version and quits this one.
+// UpdateRestart starts the installed version and quits this one. On
+// Android it opens the system installer on the downloaded APK instead, and
+// Davish keeps running until Android replaces it.
 func (a *App) UpdateRestart() error {
 	ctx, err := a.desktop()
-	if err != nil {
+	if err != nil && goruntime.GOOS != "android" {
 		return err
 	}
 	if err := a.updates.Restart(); err != nil {
 		return err
 	}
-	runtime.Quit(ctx)
+	if ctx != nil {
+		runtime.Quit(ctx)
+	}
 	return nil
 }
 

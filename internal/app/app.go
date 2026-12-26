@@ -267,7 +267,16 @@ func NewWithOptions(version string, opts Options) (*App, error) {
 	if goruntime.GOOS != "android" && goruntime.GOOS != "ios" {
 		update.Cleanup(goruntime.GOOS, os.Executable)
 	}
-	a.updates = update.New(version, emitter{a}, log, update.Options{})
+	var upd update.Options
+	if goruntime.GOOS == "android" {
+		// The phone's shell opens Android's installer on the verified APK
+		// (frontend/src/mobile, the DavishCore plugin's installApk).
+		upd.Handoff = func(path string) error {
+			emitter{a}.Emit("update:install", path)
+			return nil
+		}
+	}
+	a.updates = update.New(version, emitter{a}, log, upd)
 	a.ports = ports.NewLister(runner)
 	a.disk = disk.New(runner, a.files)
 	a.disk.UseRoot(a.sudo)

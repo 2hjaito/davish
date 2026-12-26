@@ -67,6 +67,13 @@ type Options struct {
 	LocalAppData string
 	// Start runs a program without waiting; default exec. Tests record it.
 	Start func(name string, args ...string) error
+	// Stage is where a phone downloads the APK (GOOS android); its shell
+	// can read from there. Default os.UserCacheDir()/update.
+	Stage string
+	// Handoff gives the verified APK to the phone's installer, which asks
+	// the person and checks it carries the installed app's signature.
+	// Required on android; Restart calls it.
+	Handoff func(path string) error
 }
 
 // Release is a published version.
@@ -283,6 +290,11 @@ func assetSuffix(goos, goarch string) string {
 			return "-windows-arm64.zip"
 		}
 		return "-windows-amd64.zip"
+	case "android":
+		return "-android.apk"
+	case "ios":
+		// iOS lets no app install another: the release page it is.
+		return "-ios-none"
 	}
 	return "-linux-amd64.tar.gz"
 }
@@ -350,14 +362,18 @@ func (s *Service) install(ctx context.Context, version string) error {
 	if !rel.Signed {
 		return apperr.New(apperr.UpdateUnsigned, "the release is not signed for updating")
 	}
-	target, err := s.target()
-	if err != nil {
-		return err
-	}
-	// Something replaced or emptied the app while it ran (a rebuild, a
-	// reinstall): swapping it now would leave a bundle that cannot start.
-	if !s.complete(target) {
-		return apperr.New(apperr.UpdateBroken, "the running app is no longer complete on disk")
+	// A phone's app is not a file Davish can replace; Android installs it.
+	var target string
+	if s.opts.GOOS != "android" {
+		target, err = s.target()
+		if err != nil {
+			return err
+		}
+		// Something replaced or emptied the app while it ran (a rebuild, a
+		// reinstall): swapping it now would leave a bundle that cannot start.
+		if !s.complete(target) {
+			return apperr.New(apperr.UpdateBroken, "the running app is no longer complete on disk")
+		}
 	}
 
 	sums, err := s.fetch(ctx, rel.sums, 1<<20)
@@ -375,6 +391,9 @@ func (s *Service) install(ctx context.Context, version string) error {
 	}
 	if mv := s.move(rel); mv != nil {
 		return s.installSetup(ctx, rel, sums, mv)
+	}
+	if s.opts.GOOS == "android" {
+		return s.installAPK(ctx, rel, sums)
 	}
 	assetName := rel.asset.url[strings.LastIndex(rel.asset.url, "/")+1:]
 	want := checksum(sums, assetName)
@@ -418,6 +437,42 @@ func (s *Service) install(ctx context.Context, version string) error {
 		setInstalledVersion(target, rel.Version, s.log)
 	}
 	s.log.Info("update installed", "from", s.current, "to", rel.Version)
+	return nil
+}
+
+// installAPK downloads the phone app's APK into Stage, checked against the
+// signed checksum list, for Restart to hand to Android's installer. Android
+// itself refuses an APK not signed with the installed app's key.
+func (s *Service) installAPK(ctx context.Context, rel *Release, sums []byte) error {
+	if s.opts.Handoff == nil {
+		return apperr.New(apperr.UpdateNoWrite, "this build cannot install an APK")
+	}
+	name := rel.asset.url[strings.LastIndex(rel.asset.url, "/")+1:]
+	want := checksum(sums, name)
+	if want == "" {
+		return apperr.New(apperr.UpdateBadSignature, "the APK is not in the signed checksum list")
+	}
+	stage := s.opts.Stage
+	if stage == "" {
+		cache, err := os.UserCacheDir()
+		if err != nil {
+			return apperr.Wrap(apperr.UpdateNoWrite, "cannot find the cache folder", err)
+		}
+		stage = filepath.Join(cache, "update")
+	}
+	// One APK at a time: an earlier download is never handed over.
+	if err := os.RemoveAll(stage); err != nil {
+		return apperr.Wrap(apperr.UpdateNoWrite, "cannot clear the download folder", err)
+	}
+	if err := os.MkdirAll(stage, 0o700); err != nil {
+		return apperr.Wrap(apperr.UpdateNoWrite, "cannot create the download folder", err)
+	}
+	apk := filepath.Join(stage, "Davish.apk")
+	if err := s.download(ctx, rel.asset, apk, rel.Size, want); err != nil {
+		return err
+	}
+	s.ready, s.viaSetup = apk, false
+	s.log.Info("update downloaded", "from", s.current, "to", rel.Version)
 	return nil
 }
 
@@ -628,6 +683,12 @@ func (s *Service) Restart() error {
 	s.mu.Unlock()
 	if target == "" {
 		return apperr.New(apperr.InvalidInput, "no update is waiting")
+	}
+	if s.opts.GOOS == "android" {
+		if err := s.opts.Handoff(target); err != nil {
+			return fmt.Errorf("open the installer: %w", err)
+		}
+		return nil
 	}
 	if viaSetup {
 		// The installer waits for this app to quit, moves Davish, uninstalls
