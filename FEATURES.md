@@ -380,15 +380,17 @@ The same Davish on an Android phone, from the APK attached to each release, or o
 
 What else it does on a phone:
 
-- **Terminal tabs in tmux** when the server has it, so a dropped connection leaves the work running and the tab joins it again. The row of extra keys has Alt, locks Ctrl or Alt with a double tap, can be arranged in Settings, and opens your saved commands. Text shared from another app lands at the prompt, typed and not run.
+- **Terminal tabs in tmux** when the server has it, so a dropped connection leaves the work running and the tab joins it again. The row of extra keys has Alt, locks Ctrl or Alt with a double tap, can be arranged in Settings, pastes from the phone's clipboard, makes the font bigger or smaller, and opens your saved commands. Text shared from another app lands at the prompt, typed and not run.
 - **Files**: upload files picked on the phone, or shared to Davish from another app, into the folder you choose (on iPhone the share sheet keeps them until you open Davish); downloads go through the share sheet, and small text files open with a Save button.
 - **Web pages of a server** open in Davish's Browser through SSH: type `localhost:<port>` as on the server, or tap **Open in browser** on a tunnel in Ports. Plain HTTP is allowed to the phone's own loopback only.
-- **Alerts in the background** as the phone's notifications. On Android Davish keeps watching with a visible notification, which Settings → Alerts can turn off; with the app lock on no server is named.
+- **Alerts in the background** as the phone's notifications; a tap opens the server and what the alert is about, such as the failed service's log. A banner on screen goes away with a swipe up. On Android Davish keeps watching with a visible notification, which Settings → Alerts can turn off; with the app lock on no server is named.
 - **Widgets**: the servers' last state on the home screen, as a list or one server per widget, and on the iPhone's lock screen too. A Terminal quick action sits on the icon. Nothing shows while the app lock is on.
 - **No network**: the home screen shows each server's last readings with their time, and Davish connects again when the network comes back.
 - **From the computer**: All servers → **Send to phone** shows a QR code the phone scans to add the same servers. No password, key or passphrase is in it.
 - **Wake-on-LAN**, **share a server's status as a picture** (no host or address in it), **sync** with the davish.app account, and the fingerprint or Face ID before a destructive action if you turn it on.
 - **Tablets and keyboards**: lists and details side by side on a tablet or a phone on its side, the apps' keyboard shortcuts from a hardware keyboard (⌘/Ctrl+1…9 picks a server, ⌘/Ctrl+M goes home), and split view.
+- **Your Dock**: pick its four apps in Settings → Appearance; an app taken out goes to the grid.
+- **More apps for being on call**: Security (failed logins, sessions, ufw rules, fail2ban unbans), Web server (test and reload, turn a site on or off), Database (a list, then one table at a time) and the Command log.
 - **Siri** on iPhone answers "Server status in Davish" with the last state the app saw. It only reads: nothing runs on the servers.
 
 <table><tr>
