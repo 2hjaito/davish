@@ -39,4 +39,7 @@ export const mobile = {
     'يبقي Davish اتصالاته ويقرأ الخوادم كل 30 ثانية وهو خلف تطبيقات أخرى، لتصلك التنبيهات كإشعارات. يُظهر Android أنه يعمل، ويستهلك بطارية وبيانات أكثر.',
   sharedFiles: (n: number) => `ملفات من تطبيق آخر عددها ${n}. انتقل إلى المجلد ثم:`,
   uploadHere: 'الرفع هنا',
+  noNetwork: 'لا توجد شبكة',
+  notConnected: 'غير متصل',
+  lastReadings: (when: string) => `آخر القراءات، ${when}`,
 } satisfies MobileMessages

@@ -52,4 +52,7 @@ export const mobile = {
   sharedFiles: (n: number) =>
     `${n} ${n === 1 ? 'arquivo' : 'arquivos'} de outro app. Vá até a pasta e então:`,
   uploadHere: 'Enviar aqui',
+  noNetwork: 'Sem rede',
+  notConnected: 'Sem conexão',
+  lastReadings: (when: string) => `Últimas leituras, ${when}`,
 } satisfies MobileMessages

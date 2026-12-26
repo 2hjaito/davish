@@ -9,14 +9,21 @@
   import AppTile from './AppTile.svelte'
   import { displayOrder } from '../lib/shell/groups'
   import { appsFor, gridIds, isSwipe, swipeTarget, widgetsFor } from './home'
+  import type { Seen } from './lastSeen'
+  import { formatClock } from '../lib/format'
 
   interface Props {
     serverID: string
+    /** The server's last readings, shown while it is not connected. */
+    seen?: Seen | undefined
     onopen: (id: AppId) => void
     onservers: () => void
   }
 
-  let { serverID, onopen, onservers }: Props = $props()
+  let { serverID, seen, onopen, onservers }: Props = $props()
+
+  const connected = $derived(servers.list.find((s) => s.id === serverID)?.state === 'connected')
+  let online = $state(navigator.onLine)
 
   const platform = $derived(servers.platformOf(serverID))
   const protocol = $derived(servers.protocolOf(serverID))
@@ -50,7 +57,25 @@
   {#if alert}<span class="alert"></span>{/if}
 </button>
 
+<svelte:window ononline={() => (online = true)} onoffline={() => (online = false)} />
+
 <main class="home" onpointerdown={down} onpointerup={up} onpointercancel={() => (start = null)}>
+  {#if seen && !connected}
+    <!-- With no network, or the connection gone, the readings the phone
+         took last, with when: the live widgets below have nothing. -->
+    <section class="seen glass">
+      <p class="state">
+        <Icon name="clock" size={14} />
+        {online ? t.mobile.notConnected : t.mobile.noNetwork}
+      </p>
+      <p class="when">{t.mobile.lastReadings(formatClock(new Date(seen.at), t.menubar))}</p>
+      <p class="readings">
+        {#each seen.readings as r (r.label)}
+          <span><b>{r.label}</b> {r.value}</span>
+        {/each}
+      </p>
+    </section>
+  {/if}
   {#if kinds.length > 0}
     <div class="widgets">
       {#each kinds as kind (kind)}
@@ -88,6 +113,40 @@
     inset: calc(var(--sat) + 68px) 16px 124px 34px;
     overflow-y: auto;
     scrollbar-width: none;
+  }
+
+  .seen {
+    margin-bottom: 12px;
+    padding: 12px 14px;
+    border-radius: 20px;
+  }
+
+  .state {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font: 600 var(--text-md) var(--font-ui);
+  }
+
+  .when {
+    margin: 2px 0 0;
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+  }
+
+  .readings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    margin: 8px 0 0;
+    font: 500 var(--text-md) var(--font-ui);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .readings b {
+    color: var(--fg-muted);
+    font-weight: 500;
   }
 
   .widgets {

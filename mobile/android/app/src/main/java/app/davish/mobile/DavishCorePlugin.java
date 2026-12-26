@@ -3,6 +3,8 @@ package app.davish.mobile;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.net.ConnectivityManager;
+import android.net.Network;
 import android.net.Uri;
 import android.os.Build;
 import androidx.core.content.FileProvider;
@@ -36,6 +38,34 @@ public class DavishCorePlugin extends Plugin implements Events {
     // each call runs on its own thread instead of the plugin's one queue.
     private final ExecutorService calls = Executors.newCachedThreadPool();
 
+    /**
+     * Android's webview keeps navigator.onLine true unless the app says
+     * otherwise; the home screen reads it to tell "no network" from a
+     * server that is not connected.
+     */
+    private void watchNetwork() {
+        ConnectivityManager cm = getContext().getSystemService(ConnectivityManager.class);
+        if (cm == null) return;
+        setOnline(cm.getActiveNetwork() != null);
+        cm.registerDefaultNetworkCallback(
+            new ConnectivityManager.NetworkCallback() {
+                @Override
+                public void onAvailable(Network network) {
+                    setOnline(true);
+                }
+
+                @Override
+                public void onLost(Network network) {
+                    setOnline(false);
+                }
+            }
+        );
+    }
+
+    private void setOnline(boolean on) {
+        getActivity().runOnUiThread(() -> getBridge().getWebView().setNetworkAvailable(on));
+    }
+
     @Override
     public void load() {
         File data = new File(getContext().getFilesDir(), "davish");
@@ -47,6 +77,7 @@ public class DavishCorePlugin extends Plugin implements Events {
         }
         share(getActivity().getIntent());
         shortcut(getActivity().getIntent());
+        watchNetwork();
         // The webview decides what Back does (close the drawer, go to the
         // home screen); when there is nothing left, it calls background.
         getActivity().runOnUiThread(() ->

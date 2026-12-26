@@ -59,4 +59,7 @@ export const mobile = {
   sharedFiles: (n: number) =>
     `${n} ${n === 1 ? 'Datei' : 'Dateien'} aus einer anderen App. Geh zum Ordner, dann:`,
   uploadHere: 'Hier hochladen',
+  noNetwork: 'Kein Netz',
+  notConnected: 'Nicht verbunden',
+  lastReadings: (when: string) => `Letzte Werte, ${when}`,
 } satisfies MobileMessages
