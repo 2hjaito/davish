@@ -130,6 +130,24 @@ public class DavishCorePlugin extends Plugin implements Events {
         call.resolve();
     }
 
+    /**
+     * Offers text to the share sheet (the sync Emergency Kit, a server's
+     * status): nothing is written to the phone's storage on the way.
+     */
+    @PluginMethod
+    public void shareText(PluginCall call) {
+        String text = call.getString("text", "");
+        if (text.isEmpty() || text.length() > 16384) {
+            call.reject("no text");
+            return;
+        }
+        Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
+        String title = call.getString("title", "");
+        if (!title.isEmpty()) send.putExtra(Intent.EXTRA_SUBJECT, title);
+        getActivity().startActivity(Intent.createChooser(send, title.isEmpty() ? null : title));
+        call.resolve();
+    }
+
     /** The home-screen widget's rows, as JSON (DavishWidget). */
     @PluginMethod
     public void widget(PluginCall call) {

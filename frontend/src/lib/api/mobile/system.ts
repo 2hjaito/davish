@@ -82,3 +82,8 @@ export async function biometryKind(): Promise<'fingerprint' | 'face' | 'touch'> 
     return 'fingerprint'
   }
 }
+
+/** Offers text to the phone's share sheet; nothing is written to storage. */
+export function shareText(text: string, title = ''): Promise<unknown> {
+  return native()?.nativePromise(PLUGIN, 'shareText', { text, title }) ?? Promise.resolve()
+}

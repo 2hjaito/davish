@@ -41,6 +41,17 @@
 
   async function save() {
     error = ''
+    // A phone has no save dialog: the kit goes to the share sheet as text
+    // (Notes, a password manager), never into a file Davish keeps.
+    if (import.meta.env.MODE === 'mobile') {
+      try {
+        const m = await import('../../lib/api/mobile/system')
+        await m.shareText(kitText(kit), k.saveTitle)
+      } catch (e) {
+        error = toUserError(e).message
+      }
+      return
+    }
     try {
       const path = await syncSaveKit(k.saveTitle, kitText(kit))
       if (path) note = k.saved(path)
