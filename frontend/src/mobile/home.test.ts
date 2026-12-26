@@ -17,9 +17,18 @@ describe('the phone home screen', () => {
 
   it('keeps the grid to a few apps, not the whole desktop', () => {
     const grid = ids(appsFor(apps, gridIds('ssh'), 'linux', 'ssh'))
-    expect(grid).toEqual(['monitor', 'disk', 'cron', 'ports', 'packages', 'keys', 'settings'])
+    expect(grid).toEqual([
+      'servers',
+      'files',
+      'monitor',
+      'disk',
+      'cron',
+      'ports',
+      'packages',
+      'keys',
+      'settings',
+    ])
     expect(grid).not.toContain('editor')
-    expect(grid).not.toContain('files')
   })
 
   it('gives an SFTP-only server Files and nothing that needs a shell', () => {

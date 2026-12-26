@@ -13,6 +13,8 @@ export const DOCK_APPS: readonly AppId[] = ['terminal', 'services', 'docker', 'l
 
 /** The grid above the Dock. */
 export const GRID_APPS: readonly AppId[] = [
+  'servers',
+  'files',
   'monitor',
   'disk',
   'cron',

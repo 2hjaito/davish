@@ -393,6 +393,12 @@
     {/each}
   </div>
   <span class="spacer"></span>
+  <!-- A phone has no ⌘S: a Save button while the file has changes. -->
+  {#if import.meta.env.MODE === 'mobile' && active?.dirty}
+    <button class="btn btn-primary phone-save" onclick={() => active && void save(active)}
+      >{t.editor.save}</button
+    >
+  {/if}
 </TitleBar>
 
 <div class="body">
@@ -717,5 +723,9 @@
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  .phone-save {
+    margin-inline-end: 8px;
   }
 </style>
