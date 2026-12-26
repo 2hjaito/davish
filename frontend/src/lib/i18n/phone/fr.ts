@@ -31,4 +31,5 @@ export const mobile = {
   keys: 'Touches supplémentaires',
   keysHint:
     'La rangée au-dessus du clavier, dans l’ordre : esc, tab, ctrl, alt, ← ↑ ↓ →, home, end, pgup, pgdn, ou tout texte à taper. Touchez ctrl ou alt pour la touche suivante ; deux fois pour le garder actif.',
+  shareStatus: 'Partager l’état',
 } satisfies MobileMessages

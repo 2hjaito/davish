@@ -1944,6 +1944,9 @@ const ar = {
       add: 'إضافة',
       import: 'استيراد',
       disconnect: 'قطع الاتصال',
+      wake: 'إيقاظ',
+      wakeSent: (mac: string) =>
+        `أُرسل Wake-on-LAN إلى ${ltr(mac)}. لا يصل إلى الخادم إلا على الشبكة نفسها.`,
       server: 'الخادم',
       view: 'العرض',
       views: { cards: 'بطاقات', list: 'قائمة' },

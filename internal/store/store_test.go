@@ -730,3 +730,35 @@ func TestValidateKeepsNotes(t *testing.T) {
 		t.Errorf("notes refused: %v", err)
 	}
 }
+
+// The MAC is learned when a server connects: an edit keeps it, and neither
+// a new server nor an edit takes one from the caller.
+func TestSetMACAndSaveKeepsIt(t *testing.T) {
+	ctx := context.Background()
+	s, _, _ := newTestStore(t)
+	in := vps()
+	in.MAC = "52:54:00:00:00:01"
+	saved, err := s.Save(ctx, in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if saved.MAC != "" {
+		t.Errorf("a new server took the caller's MAC %q", saved.MAC)
+	}
+	if err := s.SetMAC(ctx, saved.ID, "52:54:00:12:34:56"); err != nil {
+		t.Fatal(err)
+	}
+	edit, _ := s.Server(ctx, saved.ID)
+	edit.Name = "renamed"
+	edit.MAC = "52:54:00:99:99:99"
+	if _, err := s.Save(ctx, edit); err != nil {
+		t.Fatal(err)
+	}
+	got, _ := s.Server(ctx, saved.ID)
+	if got.MAC != "52:54:00:12:34:56" || got.Name != "renamed" {
+		t.Errorf("after edit: %+v", got)
+	}
+	if err := s.SetMAC(ctx, "gone", "52:54:00:12:34:56"); err != nil {
+		t.Errorf("unknown server: %v", err)
+	}
+}

@@ -22,6 +22,7 @@ import (
 	"davish/internal/events"
 	"davish/internal/platform"
 	"davish/internal/store"
+	"davish/internal/wol"
 )
 
 // State is a server's connection state, as shown in the UI.
@@ -502,6 +503,12 @@ func (m *Manager) WaitPlatform(ctx context.Context, id string) platform.OS {
 	return cell.Wait(ctx)
 }
 
+// macSaver remembers a server's MAC address for Wake-on-LAN. store.Store
+// does.
+type macSaver interface {
+	SetMAC(ctx context.Context, id, mac string) error
+}
+
 // distroSaver is what a ServerSource may also do: remember the logo key, so
 // the lists show it before the server has connected again. store.Store does.
 type distroSaver interface {
@@ -536,7 +543,26 @@ func (m *Manager) detect(ctx context.Context, id string, l *link, client *ssh.Cl
 			m.log.Warn("could not save the distribution", "server", id, "err", err)
 		}
 	}
+	if saver, ok := m.servers.(macSaver); ok && os == platform.Linux {
+		m.learnMAC(ctx, id, client, saver)
+	}
 	m.publish(id, StateConnected, nil)
+}
+
+// learnMAC reads the server's MAC address, read only, so it can be woken
+// later (internal/wol). A server that does not answer keeps the one known.
+func (m *Manager) learnMAC(ctx context.Context, id string, client *ssh.Client, saver macSaver) {
+	ctx, cancel := context.WithTimeout(ctx, platform.DetectTimeout)
+	defer cancel()
+	out, err := execOutput(ctx, client, wol.MACCommand)
+	if err != nil {
+		return
+	}
+	if mac := wol.MACOf(out); mac != "" {
+		if err := saver.SetMAC(ctx, id, mac); err != nil {
+			m.log.Warn("could not save the MAC address", "server", id, "err", err)
+		}
+	}
 }
 
 // detectDistro gives the logo key: Windows and macOS are known from the OS,

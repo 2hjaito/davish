@@ -21,6 +21,8 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "shareFile", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "widget", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "biometry", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "shareText", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "shareImage", returnType: CAPPluginReturnPromise),
     ]
 
     // A binding can wait seconds on a server (connect, a sudo command), so
@@ -135,6 +137,42 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
         case .faceID: call.resolve(["kind": "face"])
         case .touchID: call.resolve(["kind": "touch"])
         default: call.resolve(["kind": "none"])
+        }
+    }
+
+    /// Offers text to the share sheet (the sync Emergency Kit, a server's
+    /// status): nothing is written to the phone's storage on the way.
+    @objc func shareText(_ call: CAPPluginCall) {
+        let text = call.getString("text") ?? ""
+        guard !text.isEmpty, text.count <= 16384 else {
+            call.reject("no text")
+            return
+        }
+        present(call, items: [text])
+    }
+
+    /// Offers a server's status picture to the share sheet, from memory.
+    @objc func shareImage(_ call: CAPPluginCall) {
+        guard let data = Data(base64Encoded: call.getString("png") ?? ""), data.count <= 8 * 1024 * 1024,
+              let image = UIImage(data: data) else {
+            call.reject("not a picture")
+            return
+        }
+        present(call, items: [image])
+    }
+
+    /// Shows the share sheet with items, anchored for an iPad's popover.
+    private func present(_ call: CAPPluginCall, items: [Any]) {
+        DispatchQueue.main.async {
+            guard let vc = self.bridge?.viewController else {
+                call.reject("no window")
+                return
+            }
+            let sheet = UIActivityViewController(activityItems: items, applicationActivities: nil)
+            sheet.popoverPresentationController?.sourceView = vc.view
+            sheet.popoverPresentationController?.sourceRect = CGRect(x: vc.view.bounds.midX, y: vc.view.bounds.maxY, width: 0, height: 0)
+            vc.present(sheet, animated: true)
+            call.resolve()
         }
     }
 

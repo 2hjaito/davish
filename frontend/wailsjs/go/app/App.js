@@ -1074,6 +1074,10 @@ export function ServerProxyPlan(arg1) {
   return window['go']['app']['App']['ServerProxyPlan'](arg1);
 }
 
+export function ServerWake(arg1) {
+  return window['go']['app']['App']['ServerWake'](arg1);
+}
+
 export function ServicesAct(arg1, arg2, arg3) {
   return window['go']['app']['App']['ServicesAct'](arg1, arg2, arg3);
 }
@@ -1380,6 +1384,10 @@ export function VoltiusForget() {
 
 export function VoltiusPickExport(arg1) {
   return window['go']['app']['App']['VoltiusPickExport'](arg1);
+}
+
+export function WakeAvailable() {
+  return window['go']['app']['App']['WakeAvailable']();
 }
 
 export function WallpaperClear() {

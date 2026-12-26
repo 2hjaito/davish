@@ -1943,6 +1943,9 @@ const ko = {
       add: '추가',
       import: '가져오기',
       disconnect: '연결 끊기',
+      wake: '깨우기',
+      wakeSent: (mac: string) =>
+        `${mac}(으)로 Wake-on-LAN을 보냈습니다. 같은 네트워크에 있는 서버에만 닿습니다.`,
       server: '서버',
       view: '보기',
       views: { cards: '카드', list: '목록' },

@@ -191,6 +191,22 @@
   const systemDark = new MediaQuery('prefers-color-scheme: dark')
   $effect(() => setBarsDark(resolveTheme(settings.theme, systemDark.current) === 'dark'))
 
+  // Sync with the davish.app account, as on the desktop: started after the
+  // unlock, off unless turned on in Settings → Account (lib/shell/linkResume).
+  // A phone has no window focus to pull on, so coming back from the
+  // background asks for a pull instead.
+  let syncStarted = false
+  $effect(() => {
+    if (syncStarted || appLock.state.locked || !hasRuntime) return
+    syncStarted = true
+    setTimeout(() => void import('../lib/shell/linkResume').then((m) => m.startSync()), 2000)
+  })
+  $effect(() => {
+    if (!hidden && syncStarted && settings.syncBeta) {
+      untrack(() => void import('../lib/api/sync').then((m) => m.syncWake().catch(() => {})))
+    }
+  })
+
   // Davish's own updates, as on the desktop: checked at start and every few
   // hours, installed from the same dialog. On Android, Restart hands the
   // verified APK to the system installer; iOS gets the release page.

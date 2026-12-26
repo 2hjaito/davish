@@ -1940,6 +1940,9 @@ const en = {
       add: 'Add',
       import: 'Import',
       disconnect: 'Disconnect',
+      wake: 'Wake',
+      wakeSent: (mac: string) =>
+        `Wake-on-LAN sent to ${mac}. It reaches the server only on the same network.`,
       server: 'Server',
       view: 'View',
       views: { cards: 'Cards', list: 'List' },

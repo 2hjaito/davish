@@ -6,6 +6,9 @@
   import { t } from '../../lib/i18n'
   import { metrics } from '../../lib/stores/metrics.svelte'
   import { notifications } from '../../lib/stores/notifications.svelte'
+  import { toUserError } from '../../lib/api/errors'
+  import { hasRuntime } from '../../lib/api/runtime'
+  import { serverWake, wakeAvailable } from '../../lib/api/servers'
   import { load, save } from '../../lib/stores/persist'
   import { type ConnState, type Server, servers } from '../../lib/stores/servers.svelte'
   import { ui } from '../../lib/stores/ui.svelte'
@@ -46,6 +49,40 @@
   let { win }: AppProps = $props()
 
   const s = t.servers
+
+  // Wake-on-LAN (internal/wol): offered for a server that is not connected
+  // and whose MAC address was read when it last was. The list is read again
+  // here, since the MAC is saved after a connect.
+  let canWake = $state(false)
+  if (hasRuntime) {
+    void wakeAvailable()
+      .then((ok) => (canWake = ok))
+      .catch(() => {})
+    void servers.reload().catch(() => {})
+  }
+  async function wake(srv: Server) {
+    try {
+      const mac = await serverWake(srv.id)
+      notifications.add({
+        id: `wake-${srv.id}`,
+        level: 'info',
+        title: s.overview.wake + ' · ' + srv.name,
+        body: s.overview.wakeSent(mac),
+        // Not the server's own news: it would count as an alert on its card.
+        serverID: '',
+        at: Date.now(),
+      })
+    } catch (e) {
+      notifications.add({
+        id: `wake-${srv.id}`,
+        level: 'error',
+        title: s.overview.wake + ' · ' + srv.name,
+        body: toUserError(e).message,
+        serverID: srv.id,
+        at: Date.now(),
+      })
+    }
+  }
 
   const dotColor: Record<ConnState, string> = {
     connected: 'var(--ok)',
@@ -430,11 +467,22 @@
           >{s.overview.openRDP}</button
         >
       {:else}
+        {#if import.meta.env.MODE === 'mobile' && srv.state === 'connected'}
+          <!-- A phone shares the status as a picture (mobile/statusImage.ts). -->
+          {#await import('../../mobile/ShareStatusButton.svelte') then m}
+            <m.default server={srv} />
+          {/await}
+        {/if}
         {#if srv.state === 'connected' && srv.protocol !== 'sftp'}
           <button class="btn" onclick={() => (mapOf = srv.id)}>
             <Icon name="globe" size={13} />
             {s.map.open}
           </button>
+        {/if}
+        {#if canWake && srv.mac && (srv.state === 'disconnected' || srv.state === 'failed')}
+          <button class="btn" title={srv.mac} onclick={() => void wake(srv)}
+            >{s.overview.wake}</button
+          >
         {/if}
         {#if srv.state === 'disconnected'}
           <button class="btn" onclick={() => void servers.ensureConnected(srv.id)}

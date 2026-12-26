@@ -35,4 +35,5 @@ export const mobile = {
   keys: 'Teclas extra',
   keysHint:
     'La fila sobre el teclado, en este orden: esc, tab, ctrl, alt, ← ↑ ↓ →, home, end, pgup, pgdn o cualquier texto para escribir. Toca ctrl o alt para la siguiente tecla; tócala dos veces para dejarla activa.',
+  shareStatus: 'Compartir estado',
 } satisfies MobileMessages

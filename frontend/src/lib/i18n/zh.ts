@@ -1876,6 +1876,9 @@ const zh = {
       add: '添加',
       import: '导入',
       disconnect: '断开连接',
+      wake: '唤醒',
+      wakeSent: (mac: string) =>
+        `已向 ${mac} 发送网络唤醒（Wake-on-LAN）。仅能唤醒同一网络中的服务器。`,
       server: '服务器',
       view: '视图',
       views: { cards: '卡片', list: '列表' },

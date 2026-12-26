@@ -22,4 +22,5 @@ export const mobile = {
   keys: '보조 키',
   keysHint:
     '키보드 위의 키 줄, 적은 순서대로: esc, tab, ctrl, alt, ← ↑ ↓ →, home, end, pgup, pgdn 또는 입력할 아무 텍스트. ctrl이나 alt를 한 번 누르면 다음 키에 적용되고, 두 번 누르면 계속 켜집니다.',
+  shareStatus: '상태 공유',
 } satisfies MobileMessages
