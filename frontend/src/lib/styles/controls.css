@@ -230,3 +230,20 @@ input[type='checkbox'].switch:checked::after {
 :root[data-phone] input[type='checkbox'].switch:checked::after {
   translate: 18px 0;
 }
+
+/* One height for the controls a toolbar lines up on a phone: segmented
+   choices and search fields match the 40px buttons and fields above. */
+:root[data-phone] .segmented {
+  min-height: 40px;
+  align-items: stretch;
+}
+
+:root[data-phone] .segmented > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+:root[data-phone] .search {
+  min-height: 40px;
+}

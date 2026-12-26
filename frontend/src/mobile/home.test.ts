@@ -15,7 +15,7 @@ describe('the phone home screen', () => {
     ])
   })
 
-  it('keeps the grid to a few apps, not the whole desktop', () => {
+  it('has every app that works on a phone, not the desktop-only ones', () => {
     const grid = ids(appsFor(apps, gridIds('ssh'), 'linux', 'ssh'))
     expect(grid).toEqual([
       'servers',
@@ -32,9 +32,14 @@ describe('the phone home screen', () => {
       'packages',
       'audit',
       'keys',
+      'git',
+      'deploy',
+      'editor',
+      'transfers',
+      'ollama',
       'settings',
     ])
-    expect(grid).not.toContain('editor')
+    for (const id of ['assistant', 'widgets', 'viewer']) expect(grid).not.toContain(id)
   })
 
   it('gives an SFTP-only server Files and nothing that needs a shell', () => {

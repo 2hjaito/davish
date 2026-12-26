@@ -11,7 +11,11 @@ import { widgetAvailable } from '../lib/widgets/registry'
 /** The Dock as it comes, like an iPhone's: four apps (mobile/dock.ts changes it). */
 export const DOCK_APPS: readonly AppId[] = ['terminal', 'services', 'docker', 'logs']
 
-/** The grid above the Dock. */
+/**
+ * The grid above the Dock: every app that works on a phone. Not here:
+ * Assistant (it runs the computer's Claude Code), Widgets (the desktop's
+ * own) and Viewer (opened from Files).
+ */
 export const GRID_APPS: readonly AppId[] = [
   'servers',
   'files',
@@ -27,6 +31,11 @@ export const GRID_APPS: readonly AppId[] = [
   'packages',
   'audit',
   'keys',
+  'git',
+  'deploy',
+  'editor',
+  'transfers',
+  'ollama',
   'settings',
 ]
 

@@ -738,7 +738,8 @@
 
   :global([data-phone]:not([data-wide])) .item {
     flex: none;
-    padding: 7px 12px;
+    min-height: 40px;
+    padding: 7px 14px;
     border-radius: 999px;
     background: var(--fill-soft);
   }

@@ -140,15 +140,14 @@
 
   let query = $state('')
   // The phone app's build (ADR 0050), written out so the desktop folds it.
-  // A phone has no keyboard shortcuts, menu bar, Dock, window dragging,
-  // Editor or Files to set up, and no Claude Code beside it for MCP.
+  // A phone has no menu bar or desktop Dock to set up (its Dock is in
+  // Appearance), and no Claude Code beside it for MCP. Keyboard (a hardware
+  // keyboard's shortcuts), Performance (the glass costs battery), Editor and
+  // Files do apply.
   const isPhone = import.meta.env.MODE === 'mobile'
   const found = $derived(
     isPhone
-      ? searchPanes(query).filter(
-          (p) =>
-            !['keyboard', 'performance', 'menubar', 'dock', 'editor', 'files', 'mcp'].includes(p),
-        )
+      ? searchPanes(query).filter((p) => !['menubar', 'dock', 'mcp'].includes(p))
       : searchPanes(query),
   )
 

@@ -6,7 +6,7 @@
   import { servers } from '../lib/stores/servers.svelte'
   import { ui } from '../lib/stores/ui.svelte'
   import Icon from '../lib/ui/Icon.svelte'
-  import ServerMark from '../lib/ui/ServerMark.svelte'
+  import OsIcon from '../lib/ui/OsIcon.svelte'
   import { fadeOut } from '../lib/motion'
 
   interface Props {
@@ -45,7 +45,7 @@
         {@const dot = railDot(s, servers.activeId, alerts)}
         <li>
           <button class:active={dot.active} onclick={() => pick(s.id)}>
-            <span class="mark"><ServerMark server={s} size={40} /></span>
+            <span class="mark"><OsIcon distro={s.distro} size={40} tile /></span>
             <span class="text">
               <span class="name">{s.name}</span>
               <span class="host">{s.user}@{s.host}</span>

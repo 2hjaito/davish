@@ -52,6 +52,7 @@
   import { notifications } from '../lib/stores/notifications.svelte'
   import { servers } from '../lib/stores/servers.svelte'
   import { resolveTheme, settings } from '../lib/stores/settings.svelte'
+  import { wallpaperImage } from '../lib/stores/wallpaperImage.svelte'
   import { MediaQuery } from 'svelte/reactivity'
   import { ui } from '../lib/stores/ui.svelte'
   import {
@@ -258,6 +259,13 @@
       )
   })
 
+  // The wallpaper picture chosen in Settings → Appearance, as the desktop
+  // draws it behind everything.
+  $effect(() => {
+    if (servers.ready) void wallpaperImage.ensure()
+  })
+  const picture = $derived(wallpaperImage.has && settings.knobs.wallpaperImage)
+
   // The phone's own bars follow Davish's theme, not only the system's.
   const systemDark = new MediaQuery('prefers-color-scheme: dark')
   $effect(() => setBarsDark(resolveTheme(settings.theme, systemDark.current) === 'dark'))
@@ -421,7 +429,13 @@
 />
 <svelte:document onvisibilitychange={() => (hidden = document.hidden)} />
 
-<div class="phone">
+<div class="phone" class:with-picture={picture}>
+  {#if picture}
+    <img class="picture" src={wallpaperImage.url} alt="" draggable="false" decoding="async" />
+    {#if settings.wallpaperDim > 0}
+      <div class="picture-dim" style:opacity={settings.wallpaperDim / 100}></div>
+    {/if}
+  {/if}
   {#if servers.ready && servers.list.length === 0}
     <Welcome onadd={() => ui.addServer()} onimport={() => (ui.importDialog = true)} />
     <!-- A new phone: take the servers from the computer (internal/handoff). -->
@@ -567,5 +581,28 @@
     align-items: center;
     gap: 8px;
     z-index: 6;
+  }
+
+  /* A chosen picture replaces the blobs, under everything (Desktop.svelte). */
+  .phone.with-picture {
+    background-image: none;
+  }
+
+  .picture,
+  .picture-dim {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .picture {
+    object-fit: cover;
+  }
+
+  .picture-dim {
+    background: #000;
   }
 </style>
