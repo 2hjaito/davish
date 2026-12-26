@@ -1989,6 +1989,13 @@ const de = {
         passphrase: 'Die Passphrase des Schlüssels hat nicht gepasst',
       },
     },
+    handoff: {
+      button: 'An Telefon senden',
+      title: 'Server an das Telefon senden',
+      hint: (n: number) =>
+        `Öffne in der Telefon-App Alle Server, tippe auf die Kamera und richte sie hierher. Die ${n} hier gelisteten Server gehen mit, samt der Sprungserver, die sie brauchen.`,
+      warn: 'Wer diesen Code sieht, erfährt Namen, Adressen und Benutzer dieser Server. Er enthält kein Passwort, keine Passphrase und keinen Schlüssel: Melde dich am Telefon mit einem dort erstellten oder importierten Schlüssel oder mit dem Passwort an.',
+    },
     overview: {
       add: 'Hinzufügen',
       import: 'Importieren',
@@ -5051,6 +5058,9 @@ const de = {
     GIT_DIRTY: 'Das Repo hat nicht committete Änderungen, daher ist diese Aktion blockiert.',
     PLATFORM_UNSUPPORTED:
       'Das Betriebssystem dieses Servers wird von dieser App noch nicht unterstützt.',
+    HANDOFF_TOO_LARGE:
+      'Zu viele Server für einen Code. Filtere die Liste (Tag, Ordner oder Suche) und versuche es erneut.',
+    HANDOFF_BAD: 'Dieser Code ist keine Davish-Serverliste.',
     DESKTOP_ONLY: 'Das geht nur in der Desktop-App.',
     GIT_AUTH_FAILED:
       'Das Remote hat die Authentifizierung abgelehnt (oder sein Hostschlüssel ist noch nicht vertrauenswürdig).',

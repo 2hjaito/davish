@@ -25,6 +25,7 @@
   import { toPush } from './alertPush'
   import { toUserError } from '../lib/api/errors'
   import { t } from '../lib/i18n'
+  import Icon from '../lib/ui/Icon.svelte'
   import {
     describeTransfer,
     type Transfer,
@@ -81,6 +82,7 @@
     document.documentElement.toggleAttribute('data-wide', innerWidth >= 700)
   })
   let drawer = $state(false)
+  let scanning = $state(false)
 
   const serverID = $derived(servers.activeId)
   const front = $derived(wm.focused(serverID))
@@ -316,6 +318,11 @@
 <div class="phone">
   {#if servers.ready && servers.list.length === 0}
     <Welcome onadd={() => ui.addServer()} onimport={() => (ui.importDialog = true)} />
+    <!-- A new phone: take the servers from the computer (internal/handoff). -->
+    <button class="scan btn btn-primary" onclick={() => (scanning = true)}>
+      <Icon name="camera" size={15} />
+      {t.mobile.scanTitle}
+    </button>
   {:else if servers.ready}
     <MobileHeader {serverID} onservers={() => (drawer = true)} />
     <HomeScreen {serverID} onopen={open} onservers={() => (drawer = true)} />
@@ -341,6 +348,18 @@
       </AppScreen>
     {/if}
   {/each}
+
+  {#if scanning}
+    {#await import('./Scanner.svelte') then m}
+      <m.default
+        onresult={(d) => {
+          scanning = false
+          void import('./handoff').then((h) => h.importScanned(d))
+        }}
+        onclose={() => (scanning = false)}
+      />
+    {/await}
+  {/if}
 
   <ServerDrawer open={drawer} onclose={() => (drawer = false)} />
   <UpdateDialog />
@@ -399,5 +418,16 @@
         color-mix(in srgb, var(--wallpaper-gold) var(--wallpaper-mix), var(--wallpaper-base)) 0,
         transparent 35%
       );
+  }
+
+  .scan {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--sab) + 28px);
+    translate: -50% 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 6;
   }
 </style>

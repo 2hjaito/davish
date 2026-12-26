@@ -45,4 +45,12 @@ export const mobile = {
   guard: 'Vor zerstörerischen Aktionen Fingerabdruck oder Gesicht verlangen',
   guardHint:
     'Stoppen, Entfernen oder Überschreiben auf einem Server fragt zuerst danach, damit ein entsperrtes Telefon es nicht mit einem Tippen tut. Ein Telefon ohne eingerichteten Fingerabdruck oder Gesicht wird nicht gefragt.',
+  scanTitle: 'Vom Computer scannen',
+  scanHint:
+    'Öffne am Computer Alle Server und wähle An Telefon senden, dann richte die Kamera auf den Code.',
+  scanNoCamera:
+    'Davish kann die Kamera nicht verwenden. Erlaube es in den Telefoneinstellungen und versuche es erneut.',
+  scanAdded: (n: number) =>
+    `${n} ${n === 1 ? 'Server' : 'Server'} hinzugefügt. Melde dich mit einem in SSH-Schlüssel erstellten oder importierten Schlüssel oder mit dem Passwort an.`,
+  scanNothing: 'Nichts Neues: Diese Server sind schon da.',
 } satisfies MobileMessages

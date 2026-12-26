@@ -20,6 +20,8 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>The camera reads the QR code with your server list that Davish shows on your computer.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Face ID unlocks Davish's app lock.</string>
 	<key>LSRequiresIPhoneOS</key>

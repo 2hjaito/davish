@@ -42,4 +42,11 @@ export const mobile = {
   guard: 'Ask for the fingerprint or face before a destructive action',
   guardHint:
     'Stopping, removing or overwriting something on a server asks for it first, so a phone left unlocked cannot do it with one tap. A phone without one set up is not asked.',
+  scanTitle: 'Scan from computer',
+  scanHint:
+    'On the computer, open All servers and choose Send to phone, then point the camera at the code.',
+  scanNoCamera: 'Davish cannot use the camera. Allow it in the phone’s settings and try again.',
+  scanAdded: (n: number) =>
+    `${n} ${n === 1 ? 'server' : 'servers'} added. Log in with a key made or imported in SSH keys, or with the password.`,
+  scanNothing: 'Nothing new: these servers are already here.',
 } satisfies MobileMessages

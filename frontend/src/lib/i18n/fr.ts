@@ -1989,6 +1989,13 @@ const fr = {
         passphrase: 'La phrase secrète de la clé n’a pas fonctionné',
       },
     },
+    handoff: {
+      button: 'Envoyer au téléphone',
+      title: 'Envoyer les serveurs au téléphone',
+      hint: (n: number) =>
+        `Dans l’app du téléphone, ouvrez Tous les serveurs, touchez l’appareil photo et visez ici. Les ${n} ${n === 1 ? 'serveur listé' : 'serveurs listés'} ici partent, avec les serveurs de rebond dont ils ont besoin.`,
+      warn: 'Quiconque voit ce code connaît les noms, adresses et utilisateurs de ces serveurs. Il ne contient ni mot de passe, ni phrase secrète, ni clé : sur le téléphone, connectez-vous avec une clé créée ou importée là-bas, ou avec le mot de passe.',
+    },
     overview: {
       add: 'Ajouter',
       import: 'Importer',
@@ -5045,6 +5052,9 @@ const fr = {
     GIT_DIRTY: 'Le dépôt contient des modifications non commitées, cette action est donc bloquée.',
     PLATFORM_UNSUPPORTED:
       'Le système d’exploitation de ce serveur n’est pas encore pris en charge par cette application.',
+    HANDOFF_TOO_LARGE:
+      'Trop de serveurs pour un seul code. Filtrez la liste (une étiquette, un dossier ou une recherche) et réessayez.',
+    HANDOFF_BAD: 'Ce code n’est pas une liste de serveurs Davish.',
     DESKTOP_ONLY: 'Cela ne fonctionne que dans l’application de bureau.',
     GIT_AUTH_FAILED:
       'Le dépôt distant a refusé l’authentification (ou sa clé d’hôte n’est pas encore approuvée).',

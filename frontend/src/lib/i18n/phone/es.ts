@@ -40,4 +40,12 @@ export const mobile = {
   guard: 'Pedir huella o rostro antes de una acción destructiva',
   guardHint:
     'Detener, eliminar o sobrescribir algo en un servidor lo pide antes, para que un teléfono desbloqueado no pueda hacerlo con un toque. Un teléfono sin huella ni rostro configurados no lo pide.',
+  scanTitle: 'Escanear desde el ordenador',
+  scanHint:
+    'En el ordenador, abre Todos los servidores y elige Enviar al teléfono; luego apunta la cámara al código.',
+  scanNoCamera:
+    'Davish no puede usar la cámara. Permítelo en los ajustes del teléfono y vuelve a intentarlo.',
+  scanAdded: (n: number) =>
+    `${n} ${n === 1 ? 'servidor añadido' : 'servidores añadidos'}. Inicia sesión con una clave creada o importada en Claves SSH, o con la contraseña.`,
+  scanNothing: 'Nada nuevo: estos servidores ya están aquí.',
 } satisfies MobileMessages

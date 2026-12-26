@@ -38,4 +38,12 @@ export const mobile = {
   guard: 'Pedir digital ou rosto antes de uma ação destrutiva',
   guardHint:
     'Parar, remover ou sobrescrever algo num servidor pede antes, para que um telefone deixado desbloqueado não faça isso com um toque. Um telefone sem digital ou rosto configurados não pede.',
+  scanTitle: 'Escanear do computador',
+  scanHint:
+    'No computador, abra Todos os servidores e escolha Enviar para o telefone; depois aponte a câmera para o código.',
+  scanNoCamera:
+    'O Davish não consegue usar a câmera. Permita nas configurações do telefone e tente de novo.',
+  scanAdded: (n: number) =>
+    `${n} ${n === 1 ? 'servidor adicionado' : 'servidores adicionados'}. Entre com uma chave criada ou importada em Chaves SSH, ou com a senha.`,
+  scanNothing: 'Nada novo: estes servidores já estão aqui.',
 } satisfies MobileMessages

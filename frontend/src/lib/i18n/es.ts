@@ -1973,6 +1973,13 @@ const es = {
         passphrase: 'La frase de paso de la clave no funcionó',
       },
     },
+    handoff: {
+      button: 'Enviar al teléfono',
+      title: 'Enviar servidores al teléfono',
+      hint: (n: number) =>
+        `En la app del teléfono, abre Todos los servidores, toca la cámara y apunta aquí. Se envían los ${n} ${n === 1 ? 'servidor' : 'servidores'} de esta lista, con los servidores de salto que necesitan.`,
+      warn: 'Quien vea este código conocerá los nombres, direcciones y usuarios de estos servidores. No contiene ninguna contraseña, frase de paso ni clave: en el teléfono, inicia sesión con una clave creada o importada allí, o con la contraseña.',
+    },
     overview: {
       add: 'Añadir',
       import: 'Importar',
@@ -4994,6 +5001,9 @@ const es = {
     LOCK_BIOMETRIC_FAILED: 'Touch ID no ha funcionado.',
     GIT_DIRTY: 'El repositorio tiene cambios sin commit, así que esta acción está bloqueada.',
     PLATFORM_UNSUPPORTED: 'Esta aplicación aún no admite el sistema operativo de este servidor.',
+    HANDOFF_TOO_LARGE:
+      'Demasiados servidores para un código. Filtra la lista (una etiqueta, una carpeta o una búsqueda) y vuelve a intentarlo.',
+    HANDOFF_BAD: 'Este código no es una lista de servidores de Davish.',
     DESKTOP_ONLY: 'Esto solo funciona en la aplicación de escritorio.',
     GIT_AUTH_FAILED:
       'El remoto ha rechazado la autenticación (o todavía no se confía en su clave de host).',

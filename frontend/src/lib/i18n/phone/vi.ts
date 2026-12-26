@@ -24,4 +24,11 @@ export const mobile = {
   guard: 'Hỏi vân tay hoặc khuôn mặt trước hành động phá hủy',
   guardHint:
     'Dừng, xóa hay ghi đè thứ gì trên server sẽ hỏi trước, để điện thoại bị bỏ quên khi đang mở khóa không làm được chỉ với một chạm. Máy chưa cài vân tay hay khuôn mặt thì không hỏi.',
+  scanTitle: 'Quét từ máy tính',
+  scanHint: 'Trên máy tính, mở All servers, chọn Gửi sang điện thoại, rồi đưa camera vào mã.',
+  scanNoCamera:
+    'Davish không dùng được camera. Hãy cho phép trong cài đặt của điện thoại rồi thử lại.',
+  scanAdded: (n: number) =>
+    `Đã thêm ${n} máy chủ. Đăng nhập bằng khóa tạo hoặc nhập trong SSH keys, hoặc bằng mật khẩu.`,
+  scanNothing: 'Không có gì mới: các máy chủ này đã có sẵn.',
 } as const

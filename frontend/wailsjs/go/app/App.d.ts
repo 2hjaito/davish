@@ -339,6 +339,10 @@ export function GitRun(arg1:string,arg2:string,arg3:string,arg4:string,arg5:stri
 
 export function GitStatus(arg1:string,arg2:string):Promise<git.Status>;
 
+export function HandoffCode(arg1:Array<string>):Promise<string>;
+
+export function HandoffImport(arg1:string):Promise<Array<app.ServerView>>;
+
 export function HostKeyChange(arg1:string):Promise<conn.HostKeyChange>;
 
 export function ImportAnsibleHosts(arg1:string,arg2:Array<string>):Promise<Array<app.ServerView>>;

@@ -90,6 +90,13 @@ export const wakeAvailable = (): Promise<boolean> => App.WakeAvailable()
 /** Sends Wake-on-LAN for the server from this device; resolves to its MAC. */
 export const serverWake = (id: string): Promise<string> => App.ServerWake(id)
 
+/** A QR code (PNG data URL) moving these servers to the phone app (internal/handoff). */
+export const handoffCode = (ids: string[]): Promise<string> => App.HandoffCode(ids)
+/** Saves the servers of a scanned code (base64); resolves to those added. */
+export async function handoffImport(data: string): Promise<ServerInfo[]> {
+  return (await App.HandoffImport(data)).map(info)
+}
+
 export async function listServers(): Promise<ServerInfo[]> {
   return (await App.ListServers()).map(info)
 }

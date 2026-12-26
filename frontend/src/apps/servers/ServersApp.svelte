@@ -8,7 +8,8 @@
   import { notifications } from '../../lib/stores/notifications.svelte'
   import { toUserError } from '../../lib/api/errors'
   import { hasRuntime } from '../../lib/api/runtime'
-  import { serverWake, wakeAvailable } from '../../lib/api/servers'
+  import { handoffCode, serverWake, wakeAvailable } from '../../lib/api/servers'
+  import Dialog from '../../lib/ui/Dialog.svelte'
   import { load, save } from '../../lib/stores/persist'
   import { type ConnState, type Server, servers } from '../../lib/stores/servers.svelte'
   import { ui } from '../../lib/stores/ui.svelte'
@@ -60,6 +61,24 @@
       .catch(() => {})
     void servers.reload().catch(() => {})
   }
+  // The servers listed here, to the phone app as a QR code (internal/handoff):
+  // no password or key goes in. The phone scans it from this same list.
+  let handoff = $state<{ src: string; error: string } | null>(null)
+  async function sendToPhone() {
+    handoff = { src: '', error: '' }
+    try {
+      handoff = { src: await handoffCode(shown.map((x) => x.id)), error: '' }
+    } catch (e) {
+      handoff = { src: '', error: toUserError(e).message }
+    }
+  }
+  let scanning = $state(false)
+  async function scanned(data: string) {
+    scanning = false
+    const m = await import('../../mobile/handoff')
+    await m.importScanned(data)
+  }
+
   async function wake(srv: Server) {
     try {
       const mac = await serverWake(srv.id)
@@ -659,12 +678,57 @@
       >
         <Icon name="terminal" size={15} strokeWidth={2.2} />
       </button>
+      {#if import.meta.env.MODE === 'mobile'}
+        <button
+          class="tool"
+          title={t.mobile.scanTitle}
+          aria-label={t.mobile.scanTitle}
+          onclick={() => (scanning = true)}
+        >
+          <Icon name="camera" size={15} strokeWidth={2.2} />
+        </button>
+      {:else}
+        <button
+          class="tool"
+          title={s.handoff.button}
+          aria-label={s.handoff.button}
+          disabled={shown.length === 0}
+          onclick={() => void sendToPhone()}
+        >
+          <Icon name="upload" size={15} strokeWidth={2.2} />
+        </button>
+      {/if}
     {/if}
   {/snippet}
   {#snippet placeholder()}
     <Empty icon="server" title={s.none} hint={s.overview.emptyHint} />
   {/snippet}
 </FilterShell>
+
+{#if import.meta.env.MODE === 'mobile' && scanning}
+  {#await import('../../mobile/Scanner.svelte') then m}
+    <m.default onresult={(d) => void scanned(d)} onclose={() => (scanning = false)} />
+  {/await}
+{/if}
+
+<Dialog
+  open={handoff !== null}
+  title={s.handoff.title}
+  width={420}
+  onclose={() => (handoff = null)}
+>
+  {#if handoff?.error}
+    <p class="handoff-text">{handoff.error}</p>
+  {:else if handoff?.src}
+    <img class="handoff-code" src={handoff.src} alt={s.handoff.title} />
+    <p class="handoff-text">{s.handoff.hint(shown.length)}</p>
+    <p class="handoff-text warn">{s.handoff.warn}</p>
+  {/if}
+  {#snippet footer()}
+    <span class="spacer"></span>
+    <button class="btn btn-primary" onclick={() => (handoff = null)}>{t.window.close}</button>
+  {/snippet}
+</Dialog>
 
 <style>
   .connect-all {
@@ -1086,5 +1150,29 @@
     margin: 14px 0 0;
     font-size: var(--text-xs);
     color: var(--fg-subtle);
+  }
+
+  .handoff-code {
+    display: block;
+    width: 100%;
+    max-width: 320px;
+    margin: 0 auto 12px;
+    image-rendering: pixelated;
+    background: #fff;
+    border-radius: 12px;
+  }
+
+  .handoff-text {
+    margin: 0 0 8px;
+    line-height: 1.45;
+  }
+
+  .handoff-text.warn {
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+  }
+
+  .spacer {
+    flex: 1;
   }
 </style>

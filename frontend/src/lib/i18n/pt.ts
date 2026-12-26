@@ -1974,6 +1974,13 @@ const pt = {
         passphrase: 'A frase secreta da chave não funcionou',
       },
     },
+    handoff: {
+      button: 'Enviar para o telefone',
+      title: 'Enviar servidores para o telefone',
+      hint: (n: number) =>
+        `No app do telefone, abra Todos os servidores, toque na câmera e aponte para cá. Vão os ${n} ${n === 1 ? 'servidor listado' : 'servidores listados'} aqui, com os servidores de salto de que precisam.`,
+      warn: 'Quem vir este código fica sabendo os nomes, endereços e usuários destes servidores. Ele não contém senha, frase secreta nem chave: no telefone, entre com uma chave criada ou importada lá, ou com a senha.',
+    },
     overview: {
       add: 'Adicionar',
       import: 'Importar',
@@ -4995,6 +5002,9 @@ const pt = {
     GIT_DIRTY: 'O repositório tem alterações não commitadas, então esta ação está bloqueada.',
     PLATFORM_UNSUPPORTED:
       'O sistema operacional deste servidor ainda não é compatível com este app.',
+    HANDOFF_TOO_LARGE:
+      'Servidores demais para um código. Filtre a lista (uma tag, uma pasta ou uma busca) e tente de novo.',
+    HANDOFF_BAD: 'Este código não é uma lista de servidores do Davish.',
     DESKTOP_ONLY: 'Isso só funciona no app para computador.',
     GIT_AUTH_FAILED:
       'O remoto recusou a autenticação (ou a chave de host dele ainda não é confiável).',
