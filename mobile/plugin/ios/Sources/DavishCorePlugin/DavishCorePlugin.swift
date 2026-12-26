@@ -35,6 +35,12 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
     private var sink: EventSink?
 
     override public func load() {
+        // The Home Screen quick action (mobile/ios/App/App/SceneDelegate.swift):
+        // one that launched the app waits in UserDefaults, a later one is posted.
+        NotificationCenter.default.addObserver(forName: Notification.Name("davish.quickAction"), object: nil, queue: .main) { [weak self] _ in
+            self?.takeQuickAction()
+        }
+        takeQuickAction()
         let sink = EventSink(plugin: self)
         self.sink = sink
         var err: NSError?
@@ -44,6 +50,14 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
             // Calls then answer "core not started"; the reason is not a secret.
             NSLog("DavishCore: core did not start: %@", err.localizedDescription)
         }
+    }
+
+    /// Passes a pending quick action to the webview, as Android's shortcut
+    /// does ("open" with the app; kept until the webview listens).
+    private func takeQuickAction() {
+        guard let app = UserDefaults.standard.string(forKey: "davish.quickAction") else { return }
+        UserDefaults.standard.removeObject(forKey: "davish.quickAction")
+        notifyListeners("open", data: ["app": app], retainUntilConsumed: true)
     }
 
     /// Application Support/davish, kept out of iCloud and device backups as

@@ -73,8 +73,33 @@ struct DavishProvider: TimelineProvider {
 
 struct DavishWidgetView: View {
     let entry: DavishEntry
+    @Environment(\.widgetFamily) private var family
 
     var body: some View {
+        switch family {
+        case .accessoryInline:
+            // One line on the lock screen: the first server and its readings.
+            if let row = entry.rows.first {
+                Text("\(row.name) · \(row.detail)")
+            } else {
+                Text("Davish")
+            }
+        case .accessoryRectangular:
+            // The lock screen's box: two servers, tinted by the system.
+            VStack(alignment: .leading, spacing: 2) {
+                ForEach(entry.rows.prefix(2), id: \.self) { row in
+                    Text("\(row.tone == "ok" ? "●" : "○") \(row.name)").font(.headline).lineLimit(1)
+                    Text(row.detail).font(.caption).lineLimit(1)
+                }
+                if entry.rows.isEmpty { Text("Davish").font(.headline) }
+            }
+            .widgetAccessoryBackground()
+        default:
+            home
+        }
+    }
+
+    private var home: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text("Davish").font(.caption).bold()
@@ -99,6 +124,15 @@ struct DavishWidgetView: View {
 }
 
 extension View {
+    /// A lock screen widget on iOS 17 still names its (clear) background.
+    @ViewBuilder func widgetAccessoryBackground() -> some View {
+        if #available(iOS 17.0, *) {
+            containerBackground(.clear, for: .widget)
+        } else {
+            self
+        }
+    }
+
     /// iOS 17 wants the background through containerBackground; iOS 16 has
     /// no such modifier.
     @ViewBuilder func widgetBackground(_ color: Color) -> some View {
@@ -117,7 +151,7 @@ struct DavishWidget: Widget {
             DavishWidgetView(entry: entry)
         }
         .configurationDisplayName("Davish")
-        .supportedFamilies([.systemMedium, .systemSmall])
+        .supportedFamilies([.systemMedium, .systemSmall, .accessoryRectangular, .accessoryInline])
     }
 }
 
