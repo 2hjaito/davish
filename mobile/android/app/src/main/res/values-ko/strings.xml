@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="shortcut_terminal">터미널</string>
+    <string name="widget_pick">이 위젯에 표시</string>
+    <string name="widget_all_servers">모든 서버</string>
 </resources>

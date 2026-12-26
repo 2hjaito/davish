@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="shortcut_terminal">الطرفية</string>
+    <string name="widget_pick">العرض على هذه الأداة</string>
+    <string name="widget_all_servers">كل الخوادم</string>
 </resources>

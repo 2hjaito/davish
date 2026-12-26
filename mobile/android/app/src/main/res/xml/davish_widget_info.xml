@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- No periodic update: the app refreshes it while it runs (DavishWidget). -->
+<!-- No periodic update: the app refreshes it while it runs (DavishWidget).
+     Each widget may be set to one server (WidgetConfigActivity), or list them. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:initialLayout="@layout/davish_widget"
     android:previewLayout="@layout/davish_widget"
-    android:minWidth="250dp"
+    android:configure="app.davish.mobile.WidgetConfigActivity"
+    android:widgetFeatures="reconfigurable|configuration_optional"
+    android:minWidth="110dp"
     android:minHeight="110dp"
     android:targetCellWidth="4"
     android:targetCellHeight="2"

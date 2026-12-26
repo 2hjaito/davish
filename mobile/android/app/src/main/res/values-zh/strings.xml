@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="shortcut_terminal">终端</string>
+    <string name="widget_pick">在此小组件上显示</string>
+    <string name="widget_all_servers">所有服务器</string>
 </resources>
