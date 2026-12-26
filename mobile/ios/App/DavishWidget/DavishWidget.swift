@@ -238,7 +238,7 @@ struct DavishServerWidget: Widget {
             ServerWidgetView(entry: entry)
         }
         .configurationDisplayName("Davish")
-        .description(LocalizedStringResource("widget.oneServer"))
+        .description(Text("widget.oneServer"))
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
