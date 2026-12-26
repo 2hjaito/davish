@@ -669,18 +669,21 @@
               >
             </div>
           {/if}
-          <div class="row stack">
-            {@render head(t.settings.startup, t.settings.startupHint)}
-            <div class="preset-line">
-              {@render segmented(
-                t.settings.startup,
-                STARTUP_VIEWS,
-                settings.startup ?? 'last',
-                (v) => t.settings.startups[v],
-                (v) => settings.set('startup', v),
-              )}
+          <!-- A phone opens on the last server; it has no server list to start on. -->
+          {#if !isPhone}
+            <div class="row stack">
+              {@render head(t.settings.startup, t.settings.startupHint)}
+              <div class="preset-line">
+                {@render segmented(
+                  t.settings.startup,
+                  STARTUP_VIEWS,
+                  settings.startup ?? 'last',
+                  (v) => t.settings.startups[v],
+                  (v) => settings.set('startup', v),
+                )}
+              </div>
             </div>
-          </div>
+          {/if}
         </div>
       {:else if pane === 'keyboard'}
         <KeyboardPane />
@@ -824,7 +827,7 @@
               )}
               <button class="btn" onclick={() => appLock.lock()}>{t.settings.lockNow}</button>
             </div>
-            <div class="row">
+            <div class="row" class:stack={isPhone}>
               {@render head(t.settings.lockAfter, t.settings.lockAfterHint)}
               {@render segmented(
                 t.settings.lockAfter,
@@ -911,7 +914,9 @@
           </div>
         </div>
 
-        {#if folder}
+        <!-- A phone has no folder to open, no portable copy and no updater
+             of the desktop kind. -->
+        {#if folder && !isPhone}
           <div class="card">
             <div class="row">
               <span class="head">
@@ -933,21 +938,23 @@
           </div>
         {/if}
 
-        <h3>{t.settings.updates}</h3>
-        <div class="card">
-          {@render toggle(
-            t.settings.autoUpdate,
-            t.settings.autoUpdateHint,
-            settings.autoUpdate,
-            (on) => settings.set('autoUpdate', on),
-          )}
-          <div class="row">
-            {@render head(t.settings.version(__APP_VERSION__))}
-            <button class="btn" disabled={!hasRuntime} onclick={() => void updates.check(true)}
-              >{t.settings.checkNow}</button
-            >
+        {#if !isPhone}
+          <h3>{t.settings.updates}</h3>
+          <div class="card">
+            {@render toggle(
+              t.settings.autoUpdate,
+              t.settings.autoUpdateHint,
+              settings.autoUpdate,
+              (on) => settings.set('autoUpdate', on),
+            )}
+            <div class="row">
+              {@render head(t.settings.version(__APP_VERSION__))}
+              <button class="btn" disabled={!hasRuntime} onclick={() => void updates.check(true)}
+                >{t.settings.checkNow}</button
+              >
+            </div>
           </div>
-        </div>
+        {/if}
       {:else if pane === 'appearance'}
         <div class="card">
           <div class="row stack">
