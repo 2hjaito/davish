@@ -78,4 +78,8 @@ export const mobile = {
   done: 'Done',
   removeFromHome: (app: string) => `Remove ${app} from the home screen`,
   running: 'Open',
+  widgetsIntro: 'Choose the widgets on the home screen, up to four.',
+  widgetOn: 'Add to home screen',
+  widgetOff: 'Remove from home screen',
+  widgetsFull: 'The home screen has four widgets: remove one to add another.',
 } satisfies MobileMessages

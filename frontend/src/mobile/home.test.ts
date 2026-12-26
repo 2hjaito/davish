@@ -46,9 +46,9 @@ describe('the phone home screen', () => {
   })
 
   it('has every other phone app in the library, none of the desktop-only ones', () => {
-    for (const id of ['git', 'deploy', 'editor', 'transfers', 'ollama'])
+    for (const id of ['git', 'deploy', 'editor', 'transfers', 'ollama', 'widgets'])
       expect(PHONE_APP_IDS).toContain(id)
-    for (const id of ['assistant', 'widgets', 'viewer']) expect(PHONE_APP_IDS).not.toContain(id)
+    for (const id of ['assistant', 'viewer']) expect(PHONE_APP_IDS).not.toContain(id)
     expect(new Set(PHONE_APP_IDS).size).toBe(PHONE_APP_IDS.length)
   })
 

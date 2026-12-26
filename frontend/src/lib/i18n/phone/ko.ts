@@ -48,4 +48,8 @@ export const mobile = {
   done: '완료',
   removeFromHome: (app: string) => `홈 화면에서 ${app} 제거`,
   running: '열린 앱',
+  widgetsIntro: '홈 화면에 표시할 위젯을 최대 네 개까지 고르세요.',
+  widgetOn: '홈 화면에 추가',
+  widgetOff: '홈 화면에서 제거',
+  widgetsFull: '홈 화면에 위젯이 네 개 있습니다. 하나를 제거한 뒤 추가하세요.',
 } satisfies MobileMessages

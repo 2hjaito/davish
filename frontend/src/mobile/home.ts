@@ -14,7 +14,7 @@ export const DOCK_APPS: readonly AppId[] = ['terminal', 'services', 'docker', 'l
 /**
  * The grid above the Dock, one page. The rest are in the app library
  * (LIBRARY_ONLY). Never on a phone: Assistant (it runs the computer's
- * Claude Code), Widgets (the desktop's own) and Viewer (opened from Files).
+ * Claude Code) and Viewer (opened from Files).
  */
 export const GRID_APPS: readonly AppId[] = [
   'servers',
@@ -38,7 +38,14 @@ export const GRID_APPS: readonly AppId[] = [
  * The phone's other apps, in the app library only (a swipe up):
  * the home screen holds one page and does not scroll.
  */
-export const LIBRARY_ONLY: readonly AppId[] = ['git', 'deploy', 'editor', 'transfers', 'ollama']
+export const LIBRARY_ONLY: readonly AppId[] = [
+  'git',
+  'deploy',
+  'editor',
+  'transfers',
+  'ollama',
+  'widgets',
+]
 
 /** Every app the phone shows, for the app library. */
 export const PHONE_APP_IDS: readonly AppId[] = [...DOCK_APPS, ...GRID_APPS, ...LIBRARY_ONLY]
@@ -77,8 +84,9 @@ export function appsFor<T extends AppDef>(
 export function widgetsFor(
   platform: Platform | undefined,
   protocol: ServerProtocol | undefined,
+  chosen: readonly WidgetKind[] = HOME_WIDGETS,
 ): WidgetKind[] {
-  return HOME_WIDGETS.filter((k) => widgetAvailable(k, platform, protocol))
+  return chosen.filter((k) => widgetAvailable(k, platform, protocol))
 }
 
 /**

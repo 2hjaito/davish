@@ -12,6 +12,7 @@
   import type { Seen } from './lastSeen'
   import { dockChoice } from './dockChoice.svelte'
   import { homeChoice } from './homeChoice.svelte'
+  import { homeWidgets } from './homeWidgets.svelte'
   import { claimBack } from '../lib/ui/backStack'
   import { haptic } from '../lib/api/mobile/system'
   import { formatClock } from '../lib/format'
@@ -38,7 +39,7 @@
 
   const platform = $derived(servers.platformOf(serverID))
   const protocol = $derived(servers.protocolOf(serverID))
-  const kinds = $derived(widgetsFor(platform, protocol))
+  const kinds = $derived(widgetsFor(platform, protocol, homeWidgets.kinds))
   // The person's page of apps (homeChoice), less those in the Dock.
   const grid = $derived(
     appsFor(

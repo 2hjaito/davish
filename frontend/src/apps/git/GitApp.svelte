@@ -31,6 +31,8 @@
   import RepoInspector, { type Selected } from './RepoInspector.svelte'
   import AccountCard from './AccountCard.svelte'
   import AccountPage from './AccountPage.svelte'
+  import Avatar from './Avatar.svelte'
+  import { accountName, accountPicture } from './account'
   import { identities } from './identities.svelte'
   import { groupRepos, myKey } from './groups'
 
@@ -66,6 +68,7 @@
   let diffError = $state('')
   let editingFolders = $state(false)
   /** The account page is open in place of a repository. */
+  const isPhone = import.meta.env.MODE === 'mobile'
   let showAccount = $state(false)
 
   $effect(() => save('git', { tab, folders, repo: lastRepo }))
@@ -344,7 +347,8 @@
   onrefresh={refresh}
 >
   {#snippet sidebarTop()}
-    {#if connected}
+    <!-- A phone has the account as a round picture in the toolbar instead. -->
+    {#if connected && !isPhone}
       <AccountCard
         {identity}
         active={showAccount}
@@ -356,46 +360,94 @@
     {/if}
   {/snippet}
   {#snippet actions()}
-    <div class="btn-group">
-      <button
-        type="button"
-        class="btn-sm"
-        title={titled(t.git.addFolder, 'git.addFolder')}
-        disabled={!connected}
-        onclick={() => (editingFolders = true)}
-      >
-        <Icon name="plus" size={13} />
-        {t.git.addFolder}
-      </button>
-      <button
-        type="button"
-        class="btn-sm"
-        title={titled(t.git.clone.title.clone, 'git.clone')}
-        disabled={!connected}
-        onclick={() => (cloneMode = 'clone')}
-      >
-        <Icon name="download" size={13} />
-        {t.git.clone.button}
-      </button>
+    {#if isPhone}
+      <!-- One row on a phone: everything else in ⋯, the account at the end. -->
       <ActionMenu
         small
         label={t.git.clone.more}
         actions={[
           {
+            label: t.git.addFolder,
+            disabled: !connected,
+            run: () => (editingFolders = true),
+          },
+          {
+            label: t.git.clone.title.clone,
+            disabled: !connected,
+            run: () => (cloneMode = 'clone'),
+          },
+          {
             label: t.git.clone.title.init,
-            keys: bindings.label('git.init'),
             disabled: !connected,
             run: () => (cloneMode = 'init'),
           },
           {
             label: t.git.clone.title.remote,
-            keys: bindings.label('git.setRemote'),
             disabled: !connected || !repo,
             run: () => (cloneMode = 'remote'),
           },
         ]}
       />
-    </div>
+      {#if connected}
+        <button
+          type="button"
+          class="avatar"
+          aria-label={t.git.account.title}
+          onclick={() => {
+            showAccount = true
+            void identities.load(win.serverID)
+          }}
+        >
+          <Avatar
+            name={accountName(identity) || '?'}
+            email={identity?.gitEmail ?? ''}
+            src={accountPicture(identity)}
+            size={32}
+          />
+        </button>
+      {/if}
+    {:else}
+      <div class="btn-group">
+        <button
+          type="button"
+          class="btn-sm"
+          title={titled(t.git.addFolder, 'git.addFolder')}
+          disabled={!connected}
+          onclick={() => (editingFolders = true)}
+        >
+          <Icon name="plus" size={13} />
+          {t.git.addFolder}
+        </button>
+        <button
+          type="button"
+          class="btn-sm"
+          title={titled(t.git.clone.title.clone, 'git.clone')}
+          disabled={!connected}
+          onclick={() => (cloneMode = 'clone')}
+        >
+          <Icon name="download" size={13} />
+          {t.git.clone.button}
+        </button>
+        <ActionMenu
+          small
+          label={t.git.clone.more}
+          actions={[
+            {
+              label: t.git.clone.title.init,
+              keys: bindings.label('git.init'),
+              disabled: !connected,
+              run: () => (cloneMode = 'init'),
+            },
+            {
+              label: t.git.clone.title.remote,
+              keys: bindings.label('git.setRemote'),
+              disabled: !connected || !repo,
+              run: () => (cloneMode = 'remote'),
+            },
+          ]}
+        />
+      </div>
+    {/if}
   {/snippet}
   {#snippet placeholder()}
     {#if !connected}
@@ -558,5 +610,15 @@
 
   .more:hover {
     background: var(--row-hover);
+  }
+
+  /* The account in a phone's toolbar: a round picture at its end. */
+  .avatar {
+    display: flex;
+    padding: 4px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    line-height: 0;
   }
 </style>

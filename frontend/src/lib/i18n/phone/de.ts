@@ -70,4 +70,8 @@ export const mobile = {
   done: 'Fertig',
   removeFromHome: (app: string) => `${app} vom Home-Bildschirm entfernen`,
   running: 'Geöffnet',
+  widgetsIntro: 'Wähle die Widgets auf dem Home-Bildschirm, bis zu vier.',
+  widgetOn: 'Zum Home-Bildschirm hinzufügen',
+  widgetOff: 'Vom Home-Bildschirm entfernen',
+  widgetsFull: 'Der Home-Bildschirm hat vier Widgets: entferne eines, um ein anderes hinzuzufügen.',
 } satisfies MobileMessages

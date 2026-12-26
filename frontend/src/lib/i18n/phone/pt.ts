@@ -63,4 +63,8 @@ export const mobile = {
   done: 'Concluído',
   removeFromHome: (app: string) => `Remover ${app} da tela inicial`,
   running: 'Abertos',
+  widgetsIntro: 'Escolha os widgets da tela inicial, até quatro.',
+  widgetOn: 'Adicionar à tela inicial',
+  widgetOff: 'Remover da tela inicial',
+  widgetsFull: 'A tela inicial já tem quatro widgets: remova um para adicionar outro.',
 } satisfies MobileMessages

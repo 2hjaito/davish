@@ -47,4 +47,8 @@ export const mobile = {
   done: '完成',
   removeFromHome: (app: string) => `从主屏幕移除 ${app}`,
   running: '已打开',
+  widgetsIntro: '选择主屏幕上的小组件，最多四个。',
+  widgetOn: '添加到主屏幕',
+  widgetOff: '从主屏幕移除',
+  widgetsFull: '主屏幕已有四个小组件：先移除一个再添加。',
 } satisfies MobileMessages

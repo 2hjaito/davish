@@ -61,4 +61,8 @@ export const mobile = {
   done: 'OK',
   removeFromHome: (app: string) => `Retirer ${app} de l’écran d’accueil`,
   running: 'Ouvertes',
+  widgetsIntro: 'Choisissez les widgets de l’écran d’accueil, quatre au plus.',
+  widgetOn: 'Ajouter à l’écran d’accueil',
+  widgetOff: 'Retirer de l’écran d’accueil',
+  widgetsFull: 'L’écran d’accueil a quatre widgets : retirez-en un pour en ajouter un autre.',
 } satisfies MobileMessages
