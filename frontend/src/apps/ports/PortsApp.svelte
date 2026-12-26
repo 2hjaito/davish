@@ -291,7 +291,12 @@
               <button
                 type="button"
                 class="btn btn-primary"
-                onclick={() => openURL(`http://${localAddr}/`)}>{t.ports.openBrowser}</button
+                onclick={() =>
+                  // A phone opens it in Davish's Browser: the phone's own browser
+                  // would leave Davish behind, and Android may freeze it there.
+                  import.meta.env.MODE === 'mobile'
+                    ? openInBrowser(win.serverID, tunnel.remotePort)
+                    : openURL(`http://${localAddr}/`)}>{t.ports.openBrowser}</button
               >
               <button type="button" class="btn" onclick={() => void copy()}
                 >{copied ? t.ports.copied : t.ports.copy}</button
