@@ -1939,4 +1939,19 @@
     flex: 1;
     min-width: 0;
   }
+
+  /* The toolbar's buttons left the folder's name a few letters on a narrow
+     phone: the search takes its own line under them. */
+  :global([data-phone]:not([data-wide])) .toolbar {
+    height: auto;
+    flex-wrap: wrap;
+    row-gap: 6px;
+    padding: 6px 10px 8px 8px;
+  }
+
+  :global([data-phone]:not([data-wide])) .search {
+    order: 1;
+    flex: 1 0 100%;
+    margin-left: 0;
+  }
 </style>
