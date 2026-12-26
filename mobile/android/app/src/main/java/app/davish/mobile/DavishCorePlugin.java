@@ -14,7 +14,9 @@ import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import androidx.activity.result.ActivityResult;
 import java.io.File;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -257,6 +259,81 @@ public class DavishCorePlugin extends Plugin implements Events {
         } catch (SecurityException ignored) {
             // notifications not allowed: nothing to show
         }
+    }
+
+    /**
+     * Picks files to upload with the phone's own chooser (Files on the
+     * server, ADR 0050), and copies them as streams into one folder in the
+     * app's cache, emptied first, so the core uploads them as it uploads a
+     * computer's files. Resolves the copies' paths; none when cancelled.
+     */
+    @PluginMethod
+    public void pickFiles(PluginCall call) {
+        Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("*/*")
+            .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+        startActivityForResult(call, pick, "pickedFiles");
+    }
+
+    @ActivityCallback
+    private void pickedFiles(PluginCall call, ActivityResult result) {
+        Intent data = result.getData();
+        java.util.List<Uri> uris = new java.util.ArrayList<>();
+        if (result.getResultCode() == android.app.Activity.RESULT_OK && data != null) {
+            if (data.getClipData() != null) {
+                for (int i = 0; i < data.getClipData().getItemCount(); i++) uris.add(data.getClipData().getItemAt(i).getUri());
+            } else if (data.getData() != null) {
+                uris.add(data.getData());
+            }
+        }
+        calls.execute(() -> {
+            File dir = new File(getContext().getFilesDir(), "davish/cache/upload");
+            deleteTree(dir);
+            com.getcapacitor.JSArray paths = new com.getcapacitor.JSArray();
+            int n = 0;
+            for (Uri uri : uris) {
+                // Each in its own folder: two files of the same name both go.
+                File into = new File(dir, String.valueOf(n++));
+                File out = new File(into, displayName(uri));
+                try {
+                    if (!into.mkdirs()) throw new java.io.IOException("no folder");
+                    try (java.io.InputStream in = getContext().getContentResolver().openInputStream(uri);
+                         java.io.OutputStream o = new java.io.FileOutputStream(out)) {
+                        if (in == null) throw new java.io.IOException("cannot read");
+                        byte[] buf = new byte[64 * 1024];
+                        for (int r; (r = in.read(buf)) > 0; ) o.write(buf, 0, r);
+                    }
+                    paths.put(out.getAbsolutePath());
+                } catch (java.io.IOException e) {
+                    Log.w(TAG, "a picked file could not be read");
+                }
+            }
+            JSObject res = new JSObject();
+            res.put("paths", paths);
+            call.resolve(res);
+        });
+    }
+
+    /** The file's name as the chooser shows it, safe as one path element. */
+    private String displayName(Uri uri) {
+        String name = null;
+        try (android.database.Cursor c = getContext().getContentResolver().query(uri, new String[] { android.provider.OpenableColumns.DISPLAY_NAME }, null, null, null)) {
+            if (c != null && c.moveToFirst()) name = c.getString(0);
+        } catch (RuntimeException ignored) {
+            // no name: a plain one below
+        }
+        if (name == null || name.isEmpty()) name = "file";
+        name = name.replace('/', '_').replace('\\', '_');
+        if (name.equals(".") || name.equals("..")) name = "file";
+        return name;
+    }
+
+    private static void deleteTree(File f) {
+        File[] kids = f.listFiles();
+        if (kids != null) for (File k : kids) deleteTree(k);
+        //noinspection ResultOfMethodCallIgnored
+        f.delete();
     }
 
     /** The home-screen widget's rows, as JSON (DavishWidget). */

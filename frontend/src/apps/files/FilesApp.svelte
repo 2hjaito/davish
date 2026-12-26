@@ -477,7 +477,8 @@
   // Uploads that finish in the folder on screen show up without a refresh.
   let seen: number | undefined
   $effect(() => {
-    const n = cwd === null ? undefined : transfers.landed[landingKey(win.serverID, cwd)]
+    // No upload yet counts as 0, so the first one to land refreshes too.
+    const n = cwd === null ? undefined : (transfers.landed[landingKey(win.serverID, cwd)] ?? 0)
     if (n !== undefined && seen !== undefined && n !== seen) untrack(() => reload(false))
     seen = n
   })

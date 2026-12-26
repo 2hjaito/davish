@@ -36,9 +36,14 @@ export interface UploadRequest {
 }
 
 /** Empty when the user canceled. */
-export const transferPickFiles = async (title: string): Promise<string[]> =>
-  (await App.TransferPickFiles(title)) ?? []
-export const transferPickFolder = (title: string): Promise<string> => App.TransferPickFolder(title)
+export const transferPickFiles = async (title: string): Promise<string[]> => {
+  // A phone has no file dialog: its own chooser, copies in the app's cache.
+  if (import.meta.env.MODE === 'mobile') return (await import('./mobile/system')).pickFiles()
+  return (await App.TransferPickFiles(title)) ?? []
+}
+/** A phone has no folder to pick: nothing there. */
+export const transferPickFolder = (title: string): Promise<string> =>
+  import.meta.env.MODE === 'mobile' ? Promise.resolve('') : App.TransferPickFolder(title)
 
 export const transferPlanUpload = (
   serverID: string,
