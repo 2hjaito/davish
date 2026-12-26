@@ -48,7 +48,7 @@ func TestPlanSetup(t *testing.T) {
 		{Apk, ToolSQLite, "sudo apk update && sudo apk add sqlite"},
 	}
 	for _, tt := range tests {
-		got, err := PlanSetup(tt.m, tt.tool)
+		got, err := PlanSetup(tt.m, tt.tool, false)
 		if err != nil || got.Command != tt.want {
 			t.Errorf("%s %s = %q, %v; want %q", tt.m, tt.tool, got.Command, err, tt.want)
 		}
@@ -58,16 +58,35 @@ func TestPlanSetup(t *testing.T) {
 	}
 }
 
+// A login that is already root takes no sudo in any step, and no docker group.
+func TestPlanSetupAsRoot(t *testing.T) {
+	tests := []struct {
+		m, tool string
+		want    string
+	}{
+		{Apt, ToolDocker, "apt-get update && apt-get install docker.io && { apt-get install docker-compose-v2 || apt-get install docker-compose || true; } && systemctl enable --now docker"},
+		{Apk, ToolDocker, "apk update && apk add docker && { apk add docker-cli-compose || true; } && rc-update add docker && rc-service docker start"},
+		{Dnf, ToolPostgres, "dnf install postgresql-server && postgresql-setup --initdb && systemctl enable --now postgresql"},
+		{Apt, ToolNginx, "apt-get update && apt-get install nginx && systemctl enable --now nginx"},
+	}
+	for _, tt := range tests {
+		got, err := PlanSetup(tt.m, tt.tool, true)
+		if err != nil || got.Command != tt.want || got.Relogin {
+			t.Errorf("%s %s = %+v, %v; want %q", tt.m, tt.tool, got, err, tt.want)
+		}
+	}
+}
+
 func TestPlanSetupUnknown(t *testing.T) {
-	got, err := PlanSetup("pacman", ToolNginx)
+	got, err := PlanSetup("pacman", ToolNginx, false)
 	if err != nil || got.Command != "" || got.Manager != "pacman" {
 		t.Errorf("unknown manager = %+v, %v", got, err)
 	}
-	got, err = PlanSetup("", ToolDocker)
+	got, err = PlanSetup("", ToolDocker, false)
 	if err != nil || got.Command != "" || got.Relogin {
 		t.Errorf("no manager = %+v, %v", got, err)
 	}
-	if got, err := PlanSetup(Apt, "rm -rf /"); err == nil {
+	if got, err := PlanSetup(Apt, "rm -rf /", false); err == nil {
 		t.Errorf("unknown tool planned %+v", got)
 	}
 }
@@ -100,6 +119,10 @@ func TestServiceSetup(t *testing.T) {
 	run = &fakeRunner{outs: []string{"apt\n", "1000\ndeploy\n" + installedMark + "\n"}}
 	if got, err := New(run, nil).Setup(context.Background(), "srv", ToolCertbot); err != nil || !got.Installed || got.CanInstall {
 		t.Errorf("installed = %+v, %v", got, err)
+	}
+	run = &fakeRunner{outs: []string{"apt-get\n", "0\nroot\n"}}
+	if got, err := New(run, nil).Setup(context.Background(), "srv", ToolGit); err != nil || got.Command != "apt-get update && apt-get install git" || !got.CanInstall {
+		t.Errorf("as root = %+v, %v", got, err)
 	}
 	// No command to run: the user cannot install it through Davish, but
 	// it may be there already.
