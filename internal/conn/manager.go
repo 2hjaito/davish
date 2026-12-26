@@ -91,6 +91,9 @@ type Options struct {
 	// DetectDistro gives the logo key of a connected server whose OS is
 	// known; nil takes a read of /etc/os-release.
 	DetectDistro func(ctx context.Context, client *ssh.Client, os platform.OS) string
+	// AccessSigner gives the key and certificate a Davish Access login
+	// uses (access.Signer, ADR 0051); nil refuses such logins.
+	AccessSigner func(secrets SecretSource, serverID string, now time.Time) (ssh.Signer, error)
 }
 
 func (o Options) withDefaults() Options {

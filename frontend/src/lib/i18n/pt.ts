@@ -4937,6 +4937,7 @@ const pt = {
       'Este servidor nunca foi conectado. Confira e aceite a chave de host dele.',
     CONN_UNREACHABLE: 'Não foi possível alcançar o servidor. Verifique o host, a porta e a rede.',
     CONN_SECRET_MISSING: 'Nenhuma senha ou frase secreta salva para este servidor.',
+    CONN_ACCESS_EXPIRED: 'Seu acesso a este servidor expirou. Peça um novo ao proprietário.',
     CONN_AGENT_UNAVAILABLE:
       'Nenhuma chave encontrada: o agente SSH está vazio ou não está em execução, e não há chave padrão em ~/.ssh. Se a sua chave está no 1Password ou no Bitwarden, desbloqueie-o e conecte de novo. Caso contrário, no Windows, inicie o serviço “OpenSSH Authentication Agent” e adicione a sua chave com ssh-add, ou escolha Chave privada. Agentes que só emitem um certificado durante a conexão (como o authentik) ainda não têm suporte.',
     CONN_KEY_UNREADABLE: 'Não foi possível ler o arquivo da chave privada.',

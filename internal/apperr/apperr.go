@@ -18,11 +18,14 @@ const (
 	// ConnHostKeyOpenSSH: an entry in OpenSSH's known_hosts refuses the key, a
 	// different key for the host or one marked @revoked. Davish never writes
 	// that file, so there is nothing to replace from the app.
-	ConnHostKeyOpenSSH   Code = "CONN_HOSTKEY_OPENSSH"
-	ConnAuthFailed       Code = "CONN_AUTH_FAILED"
-	ConnHostKeyUnknown   Code = "CONN_HOSTKEY_UNKNOWN"
-	ConnUnreachable      Code = "CONN_UNREACHABLE"
-	ConnSecretMissing    Code = "CONN_SECRET_MISSING"
+	ConnHostKeyOpenSSH Code = "CONN_HOSTKEY_OPENSSH"
+	ConnAuthFailed     Code = "CONN_AUTH_FAILED"
+	ConnHostKeyUnknown Code = "CONN_HOSTKEY_UNKNOWN"
+	ConnUnreachable    Code = "CONN_UNREACHABLE"
+	ConnSecretMissing  Code = "CONN_SECRET_MISSING"
+	// ConnAccessExpired: the Davish Access certificate for this server has
+	// expired, or none was received yet (ADR 0051).
+	ConnAccessExpired    Code = "CONN_ACCESS_EXPIRED"
 	ConnAgentUnavailable Code = "CONN_AGENT_UNAVAILABLE"
 	ConnKeyUnreadable    Code = "CONN_KEY_UNREADABLE"
 	ConnKeyPPK           Code = "CONN_KEY_PPK"

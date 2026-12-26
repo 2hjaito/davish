@@ -13,9 +13,12 @@ import (
 	goruntime "runtime"
 	"sync"
 	"sync/atomic"
+	"time"
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
+	"golang.org/x/crypto/ssh"
 
+	"davish/internal/access"
 	"davish/internal/apperr"
 	"davish/internal/applog"
 	"davish/internal/assistant"
@@ -229,7 +232,11 @@ func NewWithOptions(version string, opts Options) (*App, error) {
 	hostKeys := conn.NewHostKeys(filepath.Join(dir, "known_hosts"), opensshKnownHosts(goruntime.GOOS, home)...)
 	hostKeys.LogTo(log)
 	a.hostKeys = hostKeys
-	a.conns = conn.NewManager(a.store, a.secrets, hostKeys, emitter{a}, log, conn.Options{})
+	a.conns = conn.NewManager(a.store, a.secrets, hostKeys, emitter{a}, log, conn.Options{
+		AccessSigner: func(s conn.SecretSource, id string, now time.Time) (ssh.Signer, error) {
+			return access.Signer(s, id, now)
+		},
+	})
 	a.terms = term.New(a.conns, emitter{a}, log)
 	a.sysmon = sysmon.New(a.conns, emitter{a}, log, sysmon.Options{Local: localmon.New()})
 	a.audit = audit.New(emitter{a})

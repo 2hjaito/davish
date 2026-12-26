@@ -33,6 +33,10 @@ const (
 	AuthAgent    AuthMethod = "agent"
 	AuthKey      AuthMethod = "key"
 	AuthPassword AuthMethod = "password"
+	// AuthAccess logs in with a Davish Access certificate (ADR 0051): a key
+	// made on this device and a short-lived certificate from the server's
+	// owner, both in the keychain (SecretAccessKey, SecretAccessCert).
+	AuthAccess AuthMethod = "access"
 )
 
 // Protocol is how Davish uses the SSH connection. Empty and "ssh" are a
@@ -557,8 +561,10 @@ func validate(srv Server) error {
 		return invalid("port must be 1-65535")
 	case !ValidUser(srv.User):
 		return invalid("user is not a valid login name")
-	case srv.Auth != AuthAgent && srv.Auth != AuthKey && srv.Auth != AuthPassword:
+	case srv.Auth != AuthAgent && srv.Auth != AuthKey && srv.Auth != AuthPassword && srv.Auth != AuthAccess:
 		return invalid("unknown auth method")
+	case srv.Auth == AuthAccess && (!strings.HasPrefix(srv.User, "davish-") || srv.ProxyCommand != "" || srv.ControlPath != ""):
+		return invalid("an access login is a davish- account reached directly or through a jump server")
 	case srv.Auth == AuthKey && srv.KeyPath == "":
 		return invalid("key auth needs a key path")
 	case srv.Color != "" && !hexColor.MatchString(srv.Color):
