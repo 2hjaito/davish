@@ -2340,6 +2340,9 @@ const ko = {
     openServers: '서버 목록 열기',
     terminalKeys: '터미널 보조 키',
     switchServer: (name: string) => `서버 전환, 현재 ${name}`,
+    fingerprint: '지문 사용',
+    lockOnFingerprint: '지문이나 잠금 암호로 잠금을 해제합니다.',
+    importKey: '키 파일 가져오기',
   },
   launchpad: {
     label: 'Launchpad',

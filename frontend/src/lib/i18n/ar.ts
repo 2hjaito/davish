@@ -2341,6 +2341,9 @@ const ar = {
     openServers: 'فتح قائمة الخوادم',
     terminalKeys: 'مفاتيح الطرفية',
     switchServer: (name: string) => `تبديل الخادم، الحالي ${name}`,
+    fingerprint: 'استخدام البصمة',
+    lockOnFingerprint: 'افتح القفل ببصمتك أو بكلمة مرور القفل.',
+    importKey: 'استيراد ملف مفتاح',
   },
   launchpad: {
     label: 'مشغّل التطبيقات',

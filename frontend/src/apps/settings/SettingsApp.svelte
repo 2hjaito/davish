@@ -786,7 +786,11 @@
             <div class="row">
               {@render head(
                 t.settings.lockOn,
-                appLock.state.biometric ? t.settings.lockOnTouchID : t.settings.lockOnPassword,
+                !appLock.state.biometric
+                  ? t.settings.lockOnPassword
+                  : import.meta.env.MODE === 'mobile'
+                    ? t.mobile.lockOnFingerprint
+                    : t.settings.lockOnTouchID,
               )}
               <button class="btn" onclick={() => appLock.lock()}>{t.settings.lockNow}</button>
             </div>

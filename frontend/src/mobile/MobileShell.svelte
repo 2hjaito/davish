@@ -16,6 +16,7 @@
   import { appLock } from '../lib/stores/lock.svelte'
   import { notifications } from '../lib/stores/notifications.svelte'
   import { servers } from '../lib/stores/servers.svelte'
+  import { settings } from '../lib/stores/settings.svelte'
   import { ui } from '../lib/stores/ui.svelte'
   import { openDisk, openLogs } from '../lib/wm/intents.svelte'
   import { wm } from '../lib/wm/windowManager.svelte'
@@ -90,6 +91,25 @@
     }
   })
 
+  // Locks after settings.lockAfter minutes without a touch, as the desktop
+  // does; time spent behind the launcher counts, so coming back after that
+  // long finds Davish locked. Checked on return too: the timer may not
+  // run while the app is in the background.
+  let lastActive = Date.now()
+  const markActive = () => (lastActive = Date.now())
+  function lockIfIdle() {
+    const after = settings.lockAfter
+    if (!appLock.state.enabled || appLock.state.locked || after === 0) markActive()
+    else if (Date.now() - lastActive > after * 60_000) appLock.lock()
+  }
+  $effect(() => {
+    const timer = setInterval(lockIfIdle, 15_000)
+    return () => clearInterval(timer)
+  })
+  $effect(() => {
+    if (!hidden) untrack(lockIfIdle)
+  })
+
   function open(id: AppId) {
     const app = getApp(id)
     if (app && serverID) wm.reveal(app.id, serverID, { title: app.label, size: app.size })
@@ -111,7 +131,7 @@
   )
 </script>
 
-<svelte:window bind:innerWidth bind:innerHeight />
+<svelte:window bind:innerWidth bind:innerHeight onpointerdown={markActive} onkeydown={markActive} />
 <svelte:document onvisibilitychange={() => (hidden = document.hidden)} />
 
 <div class="phone">

@@ -2338,6 +2338,9 @@ const en = {
     openServers: 'Open the server list',
     terminalKeys: 'Terminal keys',
     switchServer: (name: string) => `Switch server, now on ${name}`,
+    fingerprint: 'Use fingerprint',
+    lockOnFingerprint: 'Unlock with your fingerprint or the lock password.',
+    importKey: 'Import a key file',
   },
   launchpad: {
     label: 'Launchpad',

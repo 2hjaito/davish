@@ -2328,6 +2328,9 @@ const vi = {
     openServers: 'Mở danh sách máy chủ',
     terminalKeys: 'Phím phụ của Terminal',
     switchServer: (name: string) => `Đổi máy chủ, đang ở ${name}`,
+    fingerprint: 'Dùng vân tay',
+    lockOnFingerprint: 'Mở khóa bằng vân tay hoặc mật khẩu khóa.',
+    importKey: 'Nhập file khóa',
   },
   launchpad: {
     label: 'Launchpad',

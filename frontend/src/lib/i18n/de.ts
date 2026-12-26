@@ -2407,6 +2407,9 @@ const de = {
     openServers: 'Serverliste öffnen',
     terminalKeys: 'Terminal-Tasten',
     switchServer: (name: string) => `Server wechseln, gerade ${name}`,
+    fingerprint: 'Fingerabdruck verwenden',
+    lockOnFingerprint: 'Mit Fingerabdruck oder Sperrpasswort entsperren.',
+    importKey: 'Schlüsseldatei importieren',
   },
   launchpad: {
     label: 'Launchpad',

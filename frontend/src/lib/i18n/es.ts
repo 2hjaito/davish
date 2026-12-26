@@ -2382,6 +2382,9 @@ const es = {
     openServers: 'Abrir la lista de servidores',
     terminalKeys: 'Teclas del terminal',
     switchServer: (name: string) => `Cambiar de servidor, ahora en ${name}`,
+    fingerprint: 'Usar huella digital',
+    lockOnFingerprint: 'Desbloquea con tu huella digital o la contraseña de bloqueo.',
+    importKey: 'Importar un archivo de clave',
   },
   launchpad: {
     label: 'Launchpad',

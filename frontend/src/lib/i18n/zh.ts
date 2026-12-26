@@ -2258,6 +2258,9 @@ const zh = {
     openServers: '打开服务器列表',
     terminalKeys: '终端附加键',
     switchServer: (name: string) => `切换服务器，当前为 ${name}`,
+    fingerprint: '使用指纹',
+    lockOnFingerprint: '用指纹或锁定密码解锁。',
+    importKey: '导入密钥文件',
   },
   launchpad: {
     label: 'Launchpad',
