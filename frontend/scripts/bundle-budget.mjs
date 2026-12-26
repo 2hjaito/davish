@@ -32,7 +32,13 @@ for (const chunk of Object.values(manifest)) {
 }
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const names = hashed.size
-  ? new RegExp([...hashed.keys()].sort((a, b) => b.length - a.length).map(escape).join('|'), 'g')
+  ? new RegExp(
+      [...hashed.keys()]
+        .sort((a, b) => b.length - a.length)
+        .map(escape)
+        .join('|'),
+      'g',
+    )
   : null
 const unhash = (text) => (names ? text.replace(names, (m) => hashed.get(m)) : text)
 
