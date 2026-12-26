@@ -29,3 +29,13 @@ export function installUpdate(path: string): Promise<unknown> {
 export function onUpdateInstall(callback: (path: string) => void): () => void {
   return native() ? EventsOn('update:install', callback) : () => {}
 }
+
+/**
+ * Light status and navigation bar icons over a dark theme, dark ones over a
+ * light theme (Capacitor's SystemBars: "DARK" is the style for dark pages).
+ */
+export function setBarsDark(dark: boolean): void {
+  void native()
+    ?.nativePromise('SystemBars', 'setStyle', { style: dark ? 'DARK' : 'LIGHT' })
+    .catch(() => {})
+}

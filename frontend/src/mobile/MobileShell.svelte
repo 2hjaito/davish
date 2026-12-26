@@ -4,7 +4,13 @@
   import { getApp, isAvailable, loadApp } from '../apps/registry'
   import type { AppId } from '../apps/types'
   import { hasRuntime } from '../lib/api/runtime'
-  import { installUpdate, onBack, onUpdateInstall, toBackground } from '../lib/api/mobile/system'
+  import {
+    installUpdate,
+    onBack,
+    onUpdateInstall,
+    setBarsDark,
+    toBackground,
+  } from '../lib/api/mobile/system'
   import { monitorSetIdle } from '../lib/api/monitor'
   import Banners from '../lib/shell/Banners.svelte'
   import ConnErrorDialog from '../lib/shell/ConnErrorDialog.svelte'
@@ -16,7 +22,8 @@
   import { appLock } from '../lib/stores/lock.svelte'
   import { notifications } from '../lib/stores/notifications.svelte'
   import { servers } from '../lib/stores/servers.svelte'
-  import { settings } from '../lib/stores/settings.svelte'
+  import { resolveTheme, settings } from '../lib/stores/settings.svelte'
+  import { MediaQuery } from 'svelte/reactivity'
   import { ui } from '../lib/stores/ui.svelte'
   import { openDisk, openLogs } from '../lib/wm/intents.svelte'
   import { takeBack } from '../lib/ui/backStack'
@@ -76,6 +83,10 @@
     ),
   )
   $effect(() => audit.init())
+
+  // The phone's own bars follow Davish's theme, not only the system's.
+  const systemDark = new MediaQuery('prefers-color-scheme: dark')
+  $effect(() => setBarsDark(resolveTheme(settings.theme, systemDark.current) === 'dark'))
 
   // Davish's own updates, as on the desktop: checked at start and every few
   // hours, installed from the same dialog. On Android, Restart hands the
