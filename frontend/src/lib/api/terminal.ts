@@ -6,6 +6,7 @@ import { decodeBase64 } from './base64'
 /**
  * prompt asks for Davish's powerline prompt; it applies when the login shell
  * is bash. dir, when set, is where the shell starts (home if it cannot).
+ * tmux, when set, is the tmux session to open or join (the phone's tabs).
  */
 export const termStart = (
   serverID: string,
@@ -13,7 +14,8 @@ export const termStart = (
   rows: number,
   prompt: boolean,
   dir = '',
-): Promise<string> => App.TermStart(serverID, cols, rows, prompt, dir)
+  tmux = '',
+): Promise<string> => App.TermStart(serverID, cols, rows, prompt, dir, tmux)
 /** The user's shell on this computer (ADR 0034); then the same as a server's. */
 export const termStartLocal = (cols: number, rows: number, prompt: boolean): Promise<string> =>
   App.TermStartLocal(cols, rows, prompt)

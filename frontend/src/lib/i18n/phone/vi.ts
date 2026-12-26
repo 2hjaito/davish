@@ -13,4 +13,10 @@ export const mobile = {
   fingerprint: 'Dùng vân tay',
   lockOnFingerprint: 'Mở khóa bằng vân tay hoặc mật khẩu khóa.',
   importKey: 'Nhập file khóa',
+  tmux: 'Giữ tab trong tmux',
+  tmuxHint:
+    'Mỗi tab mở trong một phiên tmux trên server (davish-1, davish-2…) nếu server có tmux, nên rớt mạng thì việc đang chạy vẫn còn; mở lại tab là vào lại phiên đó.',
+  keys: 'Phím phụ',
+  keysHint:
+    'Hàng phím trên bàn phím, theo thứ tự viết: esc, tab, ctrl, alt, ← ↑ ↓ →, home, end, pgup, pgdn, hoặc chữ bất kỳ để gõ. Chạm ctrl hay alt để áp cho phím kế tiếp; chạm hai lần để giữ.',
 } as const

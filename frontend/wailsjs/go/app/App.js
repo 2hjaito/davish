@@ -1290,8 +1290,8 @@ export function TermResize(arg1, arg2, arg3) {
   return window['go']['app']['App']['TermResize'](arg1, arg2, arg3);
 }
 
-export function TermStart(arg1, arg2, arg3, arg4, arg5) {
-  return window['go']['app']['App']['TermStart'](arg1, arg2, arg3, arg4, arg5);
+export function TermStart(arg1, arg2, arg3, arg4, arg5, arg6) {
+  return window['go']['app']['App']['TermStart'](arg1, arg2, arg3, arg4, arg5, arg6);
 }
 
 export function TermStartLocal(arg1, arg2, arg3) {

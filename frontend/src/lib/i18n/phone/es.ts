@@ -29,4 +29,10 @@ export const mobile = {
   fingerprint: 'Usar huella digital',
   lockOnFingerprint: 'Desbloquea con tu huella digital o la contraseña de bloqueo.',
   importKey: 'Importar un archivo de clave',
+  tmux: 'Mantener las pestañas en tmux',
+  tmuxHint:
+    'Si el servidor tiene tmux, cada pestaña se abre en una sesión de tmux (davish-1, davish-2…), así una conexión caída deja el trabajo en marcha; al abrir la pestaña de nuevo se vuelve a ella.',
+  keys: 'Teclas extra',
+  keysHint:
+    'La fila sobre el teclado, en este orden: esc, tab, ctrl, alt, ← ↑ ↓ →, home, end, pgup, pgdn o cualquier texto para escribir. Toca ctrl o alt para la siguiente tecla; tócala dos veces para dejarla activa.',
 } satisfies MobileMessages

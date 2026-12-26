@@ -45,6 +45,7 @@
   import SessionLimitDialog from './SessionLimitDialog.svelte'
   import { mayType, multiline as isMultiline } from './typeInput'
   import XTerm from './XTerm.svelte'
+  import { tmuxOn, tmuxSession } from '../../mobile/tmux'
 
   let { win }: AppProps = $props()
 
@@ -59,6 +60,8 @@
     cwd: string
     /** Where the shell starts, when another app asked for a folder. */
     startDir?: string
+    /** The tmux session the tab lives in, on a phone (mobile/tmux.ts). */
+    tmux?: string
     /** Typed at the first prompt, not run. */
     startInput?: string
     /** Nonce of the deploy run startInput starts, shown above the terminal. */
@@ -226,9 +229,21 @@
       if (!tab.ready || !term || tab.session || tab.starting || tab.lost) continue
       if (!tab.local && !online) continue
       tab.starting = true
+      // On a phone each tab lives in a tmux session, kept when it is
+      // reopened, so a dropped connection finds the work still running.
+      if (import.meta.env.MODE === 'mobile' && !tab.local && tmuxOn()) {
+        tab.tmux ??= tmuxSession(tabs.filter((x) => x !== tab).map((x) => x.tmux))
+      }
       const start = tab.local
         ? termStartLocal(term.cols, term.rows, settings.terminalPrompt)
-        : termStart(win.serverID, term.cols, term.rows, settings.terminalPrompt, tab.startDir)
+        : termStart(
+            win.serverID,
+            term.cols,
+            term.rows,
+            settings.terminalPrompt,
+            tab.startDir,
+            tab.tmux,
+          )
       start
         .then((id) => {
           tab.session = id
@@ -447,6 +462,16 @@
   function pick() {
     palette = palette?.mode === 'pick' ? null : { mode: 'pick', selection: '' }
   }
+
+  // On a phone the row of extra keys asks for the saved commands here
+  // (mobile/TerminalKeys.svelte), as the menu and its shortcut do.
+  let screenEl = $state<HTMLDivElement>()
+  $effect(() => {
+    const el = screenEl
+    if (import.meta.env.MODE !== 'mobile' || !el) return
+    el.addEventListener('mobilesnippets', pick)
+    return () => el.removeEventListener('mobilesnippets', pick)
+  })
 
   function keep(selection = views[activeId]?.selection() ?? '') {
     palette = { mode: 'save', selection }
@@ -685,6 +710,7 @@
 <div
   bind:clientWidth={screenW}
   bind:clientHeight={screenH}
+  bind:this={screenEl}
   class="screen"
   class:solid={settings.terminalOpaque}
   style:background={schemeFor(settings.terminalScheme)?.background}

@@ -13,6 +13,7 @@ import (
 	"io"
 	"log/slog"
 	"path"
+	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -27,6 +28,10 @@ import (
 
 //go:embed prompt.bash
 var promptScript string
+
+// tmuxName is a tmux session name Davish gives (davish-1…), safe on a
+// command line and to tmux, which reads "." and ":" as targets.
+var tmuxName = regexp.MustCompile(`^[A-Za-z0-9_-]{1,32}$`)
 
 // promptCommand starts bash with Davish's prompt. The script travels as one
 // quoted argument and bash reads it through process substitution, so nothing
@@ -122,6 +127,17 @@ func New(clients ClientSource, emit Emitter, log *slog.Logger) *Service {
 // shells open untouched. A non-empty dir is where the shell starts; if it
 // cannot be entered the shell starts in the home directory instead.
 func (s *Service) Start(ctx context.Context, serverID string, cols, rows int, prompt bool, dir string) (string, error) {
+	return s.StartIn(ctx, serverID, cols, rows, prompt, dir, "")
+}
+
+// StartIn is Start, and with a tmux session name the shell opens in that
+// tmux session: made if it does not exist, joined again if it does, so a
+// phone that lost its connection finds its work where it left it. A
+// server without tmux gets the shell Start gives.
+func (s *Service) StartIn(ctx context.Context, serverID string, cols, rows int, prompt bool, dir, tmux string) (string, error) {
+	if tmux != "" && !tmuxName.MatchString(tmux) {
+		return "", apperr.New(apperr.InvalidInput, "not a tmux session name")
+	}
 	if err := checkSize(cols, rows); err != nil {
 		return "", err
 	}
@@ -144,7 +160,7 @@ func (s *Service) Start(ctx context.Context, serverID string, cols, rows int, pr
 	// server gets its plain login shell (cmd.exe or PowerShell).
 	command := ""
 	if os != platform.Windows {
-		command = shellCommand(prompt && loginShellIsBash(client), dir)
+		command = shellCommand(prompt && loginShellIsBash(client), dir, tmux)
 	}
 	id, _, err := s.open(serverID, client, cols, rows, command, nil)
 	return id, err
@@ -227,14 +243,19 @@ func loginShellIsBash(client *ssh.Client) bool {
 }
 
 // shellCommand is what the session runs: empty for the plain login shell.
-func shellCommand(prompt bool, dir string) string {
+func shellCommand(prompt bool, dir, tmux string) string {
 	command := ""
 	if prompt {
 		command = promptCommand
-	} else if dir != "" {
+	} else if dir != "" || tmux != "" {
 		// sshd runs a command through the login shell with -c, which is not
 		// a login shell; exec one so profiles load as usual.
 		command = `exec "$SHELL" -l`
+	}
+	if tmux != "" {
+		// tmux when the server has it; the shell above when it does not.
+		command = "if command -v tmux >/dev/null 2>&1; then exec " +
+			shellx.Cmd("tmux", "new-session", "-A", "-s", tmux).String() + "; fi; " + command
 	}
 	if dir != "" {
 		command = shellx.Cmd("cd", "--", dir).String() + " 2>/dev/null; " + command

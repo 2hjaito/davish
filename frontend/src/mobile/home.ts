@@ -15,6 +15,7 @@ export const DOCK_APPS: readonly AppId[] = ['terminal', 'services', 'docker', 'l
 export const GRID_APPS: readonly AppId[] = [
   'servers',
   'files',
+  'snippets',
   'monitor',
   'disk',
   'cron',

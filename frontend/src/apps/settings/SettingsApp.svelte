@@ -1335,6 +1335,26 @@
           )}
         </div>
       {:else if pane === 'terminal'}
+        {#if isPhone}
+          <!-- The phone's tabs in tmux (mobile/tmux.ts); only the phone loads it. -->
+          {#await Promise.all( [import('../../mobile/tmux'), import('../../mobile/keys')] ) then [m, k]}
+            <div class="card">
+              {@render toggle(t.mobile.tmux, t.mobile.tmuxHint, m.tmuxOn(), m.setTmuxOn)}
+              <div class="row stack">
+                {@render head(t.mobile.keys, t.mobile.keysHint)}
+                <input
+                  class="input phone-keys"
+                  aria-label={t.mobile.keys}
+                  spellcheck="false"
+                  autocapitalize="off"
+                  autocomplete="off"
+                  value={k.keysSpec()}
+                  onchange={(e) => k.setKeysSpec(e.currentTarget.value)}
+                />
+              </div>
+            </div>
+          {/await}
+        {/if}
         <div class="card">
           <div class="row">
             {@render head(t.settings.fontSize, t.settings.fontSizeHint)}
@@ -2522,5 +2542,9 @@
     border-radius: 8px;
     background: none;
     color: var(--accent);
+  }
+
+  .phone-keys {
+    font-family: var(--font-mono);
   }
 </style>

@@ -1,49 +1,98 @@
 <script lang="ts">
   import { t } from '../lib/i18n'
-  import { activeInput, ctrlKeyOf, EXTRA_KEYS, type ExtraKey, keydown, typeText } from './keys'
+  import Icon from '../lib/ui/Icon.svelte'
+  import {
+    activeInput,
+    ctrlKeyOf,
+    type ExtraKey,
+    keydown,
+    keysSpec,
+    type Modifier,
+    type ModState,
+    parseKeys,
+    tapModifier,
+    typeText,
+  } from './keys'
 
   let row = $state<HTMLElement>()
-  /** Ctrl waits for the next character typed on the phone's keyboard. */
-  let ctrl = $state(false)
+  // The row as set in Settings → Terminal (mobile/keys.ts).
+  const keys = parseKeys(keysSpec())
+  /** Ctrl and Alt: off, for the next key, or locked on by a double tap. */
+  let mods = $state<Record<Modifier, ModState>>({ ctrl: 'off', alt: 'off' })
+  const lastTap: Record<Modifier, number> = { ctrl: 0, alt: 0 }
+  const DOUBLE_TAP_MS = 350
 
   const screen = () => row?.closest<HTMLElement>('.screen') ?? null
 
+  /**
+   * Opens the Terminal's list of saved commands, the one ⌘ menu and ; open
+   * on the desktop: a command is typed at the prompt, never run, and its
+   * {{placeholders}} are asked first. The event goes to the terminal on screen.
+   */
+  function snippets() {
+    const root = screen()
+    const input = root && activeInput(root)
+    input?.dispatchEvent(new CustomEvent('mobilesnippets', { bubbles: true }))
+  }
+  const anyMod = $derived(mods.ctrl !== 'off' || mods.alt !== 'off')
+
+  /** A key was sent: a modifier on for one key goes off; a locked one stays. */
+  function used() {
+    for (const m of ['ctrl', 'alt'] as const) if (mods[m] === 'once') mods[m] = 'off'
+  }
+
   function press(k: ExtraKey) {
-    if (k.kind === 'ctrl') {
-      ctrl = !ctrl
+    if (k.kind === 'mod') {
+      const now = Date.now()
+      mods[k.mod] = tapModifier(mods[k.mod], now - lastTap[k.mod] < DOUBLE_TAP_MS)
+      lastTap[k.mod] = now
       return
     }
     const root = screen()
     const input = root && activeInput(root)
     if (!input) return
     input.focus()
-    if (k.kind === 'text') typeText(input, k.text)
-    else input.dispatchEvent(keydown(k.key, k.keyCode))
+    const ctrl = mods.ctrl !== 'off'
+    const alt = mods.alt !== 'off'
+    if (k.kind === 'key') input.dispatchEvent(keydown(k.key, k.keyCode, ctrl, alt))
+    else if (k.text.length === 1 && (ctrl || alt)) sendChar(input, k.text)
+    else typeText(input, k.text)
+    used()
   }
 
-  // The next character typed becomes Ctrl with it (Ctrl and c is ^C). A
-  // phone keyboard types through beforeinput, a hardware one through keydown;
-  // whichever comes first is taken.
-  $effect(() => {
-    const root = screen()
-    if (!ctrl || !root) return
-    const isTerm = (t: EventTarget | null): t is HTMLTextAreaElement =>
-      t instanceof HTMLTextAreaElement && t.matches('.xterm-helper-textarea')
-    const send = (target: HTMLTextAreaElement, ch: string, e: Event): boolean => {
+  /** One character with the modifiers on: Ctrl and c is ^C, Alt and b is Esc b. */
+  function sendChar(target: HTMLTextAreaElement, ch: string): boolean {
+    const ctrl = mods.ctrl !== 'off'
+    if (ctrl) {
       const k = ctrlKeyOf(ch)
       if (!k) return false
+      target.dispatchEvent(keydown(k.key, k.keyCode, true, mods.alt !== 'off'))
+    } else {
+      typeText(target, '\x1b' + ch)
+    }
+    return true
+  }
+
+  // With a modifier on, the next character typed on the phone's keyboard
+  // takes it. A phone keyboard types through beforeinput, a hardware one
+  // through keydown; whichever comes first is taken.
+  $effect(() => {
+    const root = screen()
+    if (!anyMod || !root) return
+    const isTerm = (t: EventTarget | null): t is HTMLTextAreaElement =>
+      t instanceof HTMLTextAreaElement && t.matches('.xterm-helper-textarea')
+    const send = (target: HTMLTextAreaElement, ch: string, e: Event) => {
+      if (ch.length !== 1) return
       e.preventDefault()
       e.stopImmediatePropagation()
-      ctrl = false
-      target.dispatchEvent(keydown(k.key, k.keyCode, true))
-      return true
+      if (sendChar(target, ch)) used()
     }
     const onInput = (e: Event) => {
       const data = (e as InputEvent).data
       if (isTerm(e.target) && data) send(e.target, data, e)
     }
     const onKey = (e: KeyboardEvent) => {
-      if (isTerm(e.target) && e.isTrusted && !e.ctrlKey && e.key.length === 1)
+      if (isTerm(e.target) && e.isTrusted && !e.ctrlKey && !e.altKey && e.key.length === 1)
         send(e.target, e.key, e)
     }
     root.addEventListener('beforeinput', onInput, true)
@@ -58,10 +107,20 @@
 <!-- Keys a phone's keyboard lacks. Pressing one keeps the keyboard up: the
      terminal keeps the focus. -->
 <div class="keys" bind:this={row} role="toolbar" aria-label={t.mobile.terminalKeys}>
-  {#each EXTRA_KEYS as k (k.label)}
+  <button
+    class="saved"
+    aria-label={t.snippets.pickTitle}
+    title={t.snippets.pickTitle}
+    onpointerdown={(e) => e.preventDefault()}
+    onclick={snippets}
+  >
+    <Icon name="zap" size={16} />
+  </button>
+  {#each keys as k (k.label)}
     <button
-      class:on={k.kind === 'ctrl' && ctrl}
-      aria-pressed={k.kind === 'ctrl' ? ctrl : undefined}
+      class:on={k.kind === 'mod' && mods[k.mod] !== 'off'}
+      class:locked={k.kind === 'mod' && mods[k.mod] === 'locked'}
+      aria-pressed={k.kind === 'mod' ? mods[k.mod] !== 'off' : undefined}
       onpointerdown={(e) => e.preventDefault()}
       onclick={() => press(k)}>{k.label}</button
     >
@@ -100,5 +159,17 @@
   button.on {
     background: var(--accent);
     color: var(--fg-on-accent);
+  }
+
+  .saved {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Locked by a double tap: underlined, as a phone keyboard's caps lock. */
+  button.locked {
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
 </style>

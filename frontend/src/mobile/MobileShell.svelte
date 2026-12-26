@@ -166,7 +166,9 @@
         },
         (id) => {
           const sample = metrics.latest(id)
-          return sample ? (['cpu', 'mem'] as const).flatMap((k) => statView(k, sample) ?? []) : []
+          return sample
+            ? (['cpu', 'mem', 'disk'] as const).flatMap((k) => statView(k, sample) ?? [])
+            : []
         },
       ),
     ),
