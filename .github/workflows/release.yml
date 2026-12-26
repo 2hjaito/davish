@@ -160,8 +160,46 @@ jobs:
           name: android-unsigned
           path: apk/*
 
+  # The iOS app, unsigned (ADR 0050): Apple lets an app onto an iPhone only
+  # when signed, and the project has no Apple Developer account yet. A
+  # sideloading tool signs it with the user's own Apple ID; or they build it
+  # in Xcode (mobile/README.md).
+  ios:
+    needs: check
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            mobile/package-lock.json
+
+      - name: Build the unsigned IPA
+        run: |
+          scripts/mobile-core.sh ios
+          (cd frontend && npm ci)
+          cd mobile
+          npm ci
+          npm run ios
+          mkdir -p ../dist
+          ../scripts/build-ios.sh "../dist/Davish-${GITHUB_REF_NAME}-ios-unsigned.ipa"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-unsigned
+          path: dist/*
+
   release:
-    needs: [build, android]
+    needs: [build, android, ios]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     # The update signing key lives only in this environment, which is limited
