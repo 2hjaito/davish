@@ -36,7 +36,8 @@ refuses to install it over the last one. To sign by hand:
 
 ```bash
 JAVA_HOME=<jdk 21> npm run apk:release
-ANDROID_KEYSTORE=~/.config/davish-release/android.jks ANDROID_KEYSTORE_PASSWORD=… \
+read -rs ANDROID_KEYSTORE_PASSWORD && export ANDROID_KEYSTORE_PASSWORD  # typed, not in the history
+ANDROID_KEYSTORE=~/.config/davish-release/android.jks \
   ../scripts/sign-apk.sh android/app/build/outputs/apk/release/app-release-unsigned.apk Davish-android.apk
 ```
 
