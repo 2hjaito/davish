@@ -2401,16 +2401,6 @@ const de = {
     close: 'Schließen',
   },
   // The phone app's home screen (ADR 0050).
-  mobile: {
-    home: 'Startbildschirm',
-    servers: 'Server',
-    openServers: 'Serverliste öffnen',
-    terminalKeys: 'Terminal-Tasten',
-    switchServer: (name: string) => `Server wechseln, gerade ${name}`,
-    fingerprint: 'Fingerabdruck verwenden',
-    lockOnFingerprint: 'Mit Fingerabdruck oder Sperrpasswort entsperren.',
-    importKey: 'Schlüsseldatei importieren',
-  },
   launchpad: {
     label: 'Launchpad',
     search: 'Apps durchsuchen',

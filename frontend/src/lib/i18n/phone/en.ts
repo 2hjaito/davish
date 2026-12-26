@@ -1,4 +1,4 @@
-import type { Swaps } from '.'
+import type { MobileMessages, Swaps } from '.'
 
 // English: the device a person holds is a phone; other devices of theirs
 // may be computers or phones, so those are devices.
@@ -20,3 +20,15 @@ export default [
   ['computers', 'devices'],
   ['computer', 'device'],
 ] satisfies Swaps
+
+/** The phone app's own strings (ADR 0050), loaded only by the phone build. */
+export const mobile = {
+  home: 'Home screen',
+  servers: 'Servers',
+  openServers: 'Open the server list',
+  terminalKeys: 'Terminal keys',
+  switchServer: (name: string) => `Switch server, now on ${name}`,
+  fingerprint: 'Use fingerprint',
+  lockOnFingerprint: 'Unlock with your fingerprint or the lock password.',
+  importKey: 'Import a key file',
+} satisfies MobileMessages

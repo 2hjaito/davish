@@ -1,4 +1,4 @@
-import type { Swaps } from '.'
+import type { MobileMessages, Swaps } from '.'
 
 // Gerät is neuter where Computer is masculine: the articles follow it.
 export default [
@@ -23,3 +23,15 @@ export default [
   ['Rechners', 'Geräts'],
   ['Rechner', 'Gerät'],
 ] satisfies Swaps
+
+/** The phone app's own strings (ADR 0050), loaded only by the phone build. */
+export const mobile = {
+  home: 'Startbildschirm',
+  servers: 'Server',
+  openServers: 'Serverliste öffnen',
+  terminalKeys: 'Terminal-Tasten',
+  switchServer: (name: string) => `Server wechseln, gerade ${name}`,
+  fingerprint: 'Fingerabdruck verwenden',
+  lockOnFingerprint: 'Mit Fingerabdruck oder Sperrpasswort entsperren.',
+  importKey: 'Schlüsseldatei importieren',
+} satisfies MobileMessages

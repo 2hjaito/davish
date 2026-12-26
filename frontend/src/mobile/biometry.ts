@@ -3,7 +3,7 @@
 // "Face ID" is a name, not a phrase: it takes the place of "Touch ID" in
 // the catalogs' Touch ID strings (面容 ID for 触控 ID in Chinese, Apple's
 // names), so no new string is needed (biometry.test.ts checks every catalog).
-import type { Messages } from '../lib/i18n'
+import type { PhoneMessages } from '../lib/i18n'
 
 export type BiometryKind = 'fingerprint' | 'face' | 'touch'
 
@@ -15,7 +15,7 @@ export function faceID(text: string): string {
 /** The lock screen's button and Settings' hint for kind. */
 export function biometryWords(
   kind: BiometryKind,
-  t: Pick<Messages, 'lock' | 'settings' | 'mobile'>,
+  t: Pick<PhoneMessages, 'lock' | 'settings' | 'mobile'>,
 ): { button: string; hint: string } {
   if (kind === 'touch') return { button: t.lock.touchID, hint: t.settings.lockOnTouchID }
   if (kind === 'face')

@@ -2335,16 +2335,6 @@ const ar = {
     close: 'إغلاق',
   },
   // The phone app's home screen (ADR 0050).
-  mobile: {
-    home: 'الشاشة الرئيسية',
-    servers: 'الخوادم',
-    openServers: 'فتح قائمة الخوادم',
-    terminalKeys: 'مفاتيح الطرفية',
-    switchServer: (name: string) => `تبديل الخادم، الحالي ${name}`,
-    fingerprint: 'استخدام البصمة',
-    lockOnFingerprint: 'افتح القفل ببصمتك أو بكلمة مرور القفل.',
-    importKey: 'استيراد ملف مفتاح',
-  },
   launchpad: {
     label: 'مشغّل التطبيقات',
     search: 'البحث عن تطبيقات',

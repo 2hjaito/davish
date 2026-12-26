@@ -2322,16 +2322,6 @@ const vi = {
     close: 'Đóng',
   },
   // The phone app's home screen (ADR 0050).
-  mobile: {
-    home: 'Màn hình chính',
-    servers: 'Máy chủ',
-    openServers: 'Mở danh sách máy chủ',
-    terminalKeys: 'Phím phụ của Terminal',
-    switchServer: (name: string) => `Đổi máy chủ, đang ở ${name}`,
-    fingerprint: 'Dùng vân tay',
-    lockOnFingerprint: 'Mở khóa bằng vân tay hoặc mật khẩu khóa.',
-    importKey: 'Nhập file khóa',
-  },
   launchpad: {
     label: 'Launchpad',
     search: 'Tìm app',

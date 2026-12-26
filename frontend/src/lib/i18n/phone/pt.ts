@@ -1,4 +1,4 @@
-import type { Swaps } from '.'
+import type { MobileMessages, Swaps } from '.'
 
 export default [
   ['neste computador', 'neste telefone'],
@@ -16,3 +16,15 @@ export default [
   ['computadores', 'dispositivos'],
   ['computador', 'dispositivo'],
 ] satisfies Swaps
+
+/** The phone app's own strings (ADR 0050), loaded only by the phone build. */
+export const mobile = {
+  home: 'Tela inicial',
+  servers: 'Servidores',
+  openServers: 'Abrir a lista de servidores',
+  terminalKeys: 'Teclas do terminal',
+  switchServer: (name: string) => `Trocar de servidor, agora em ${name}`,
+  fingerprint: 'Usar impressão digital',
+  lockOnFingerprint: 'Desbloqueie com sua impressão digital ou a senha de bloqueio.',
+  importKey: 'Importar um arquivo de chave',
+} satisfies MobileMessages

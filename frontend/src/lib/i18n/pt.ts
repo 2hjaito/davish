@@ -2379,16 +2379,6 @@ const pt = {
     close: 'Fechar',
   },
   // The phone app's home screen (ADR 0050).
-  mobile: {
-    home: 'Tela inicial',
-    servers: 'Servidores',
-    openServers: 'Abrir a lista de servidores',
-    terminalKeys: 'Teclas do terminal',
-    switchServer: (name: string) => `Trocar de servidor, agora em ${name}`,
-    fingerprint: 'Usar impressão digital',
-    lockOnFingerprint: 'Desbloqueie com sua impressão digital ou a senha de bloqueio.',
-    importKey: 'Importar um arquivo de chave',
-  },
   launchpad: {
     label: 'Launchpad',
     search: 'Buscar apps',

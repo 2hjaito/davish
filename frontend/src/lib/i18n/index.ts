@@ -5,6 +5,7 @@ import { relaunch } from '../api/update'
 import type { IconName } from '../ui/icons'
 import { flushPersist, load, save } from '../stores/persist'
 import type vi from './vi'
+import type { MobileMessages } from './phone'
 
 export type { AgoUnit } from './vi'
 
@@ -14,7 +15,7 @@ export type Lang = (typeof LANGS)[number]
 
 // vi.ts is `as const`; another language must match its shape, not its text.
 // Icon names stay literal since they are not translated.
-type Widen<T> = T extends IconName
+export type Widen<T> = T extends IconName
   ? T
   : T extends string
     ? string
@@ -29,6 +30,9 @@ type Widen<T> = T extends IconName
           : T
 
 export type Messages = Widen<typeof vi>
+
+/** The catalog as the phone app has it, with its own strings. */
+export type PhoneMessages = Messages & { readonly mobile: MobileMessages }
 
 const LOCALES: Record<Lang, string> = {
   vi: 'vi-VN',
@@ -54,8 +58,11 @@ const LOADERS = {
   pt: () => import('./pt'),
 } satisfies Record<Lang, () => Promise<{ default: Messages }>>
 
-/** Every user-facing string, in the current language. */
-export let t: Messages
+/**
+ * Every user-facing string, in the current language. t.mobile exists only
+ * in the phone build (phone/index.ts); only phone code reads it.
+ */
+export let t: PhoneMessages
 /** The current language. */
 export let lang: Lang
 /** For Intl and toLocale*: numbers and dates follow the UI language. */
@@ -81,7 +88,8 @@ export function savedLang(): Lang {
 
 /** Loads the strings of pick (the saved language by default); call before mounting. */
 export async function loadLang(pick: Lang = savedLang()): Promise<void> {
-  t = (await LOADERS[pick]()).default
+  // The desktop's t has no mobile: only phone code, never loaded there, reads it.
+  t = (await LOADERS[pick]()).default as unknown as PhoneMessages
   // The phone app says "this phone" where the desktop says "this computer"
   // (phone/index.ts). Written out so the desktop build drops it.
   if (import.meta.env.MODE === 'mobile') t = (await import('./phone')).forPhone(t, pick)

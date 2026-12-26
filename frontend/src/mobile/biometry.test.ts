@@ -9,6 +9,7 @@ import ko from '../lib/i18n/ko'
 import pt from '../lib/i18n/pt'
 import vi from '../lib/i18n/vi'
 import zh from '../lib/i18n/zh'
+import { forPhone } from '../lib/i18n/phone'
 import { biometryWords, faceID } from './biometry'
 
 const catalogs = { ar, de, en, es, fr, ko, pt, vi, zh }
@@ -24,9 +25,10 @@ describe('faceID', () => {
   })
 
   it('keeps the fingerprint words on Android and Touch ID on an older iPhone', () => {
-    expect(biometryWords('fingerprint', en).button).toBe(en.mobile.fingerprint)
-    expect(biometryWords('touch', en).button).toBe(en.lock.touchID)
-    expect(biometryWords('face', en)).toEqual({
+    const t = forPhone(en, 'en')
+    expect(biometryWords('fingerprint', t).button).toBe(t.mobile.fingerprint)
+    expect(biometryWords('touch', t).button).toBe(en.lock.touchID)
+    expect(biometryWords('face', t)).toEqual({
       button: 'Use Face ID',
       hint: 'Unlock with Face ID or the lock password.',
     })
