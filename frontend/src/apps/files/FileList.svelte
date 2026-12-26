@@ -59,7 +59,9 @@
   }: Props = $props()
 
   // Must match .row's height in CSS; the virtual window is computed from it.
-  const ROW_H = 30
+  // A finger needs a taller row than a pointer: 44px, Apple's and Material's
+  // touch target, on a phone (the .row rule below matches it).
+  const ROW_H = import.meta.env.MODE === 'mobile' ? 44 : 30
 
   let scroller = $state<HTMLDivElement>()
   let scrollTop = $state(0)
@@ -469,5 +471,9 @@
 
   :global([data-phone]:not([data-wide])) .row > :nth-child(3) {
     display: none;
+  }
+
+  :global([data-phone]) .row {
+    height: 44px;
   }
 </style>
