@@ -273,12 +273,14 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
     /// The words for alert notifications and whether the app lock is on,
     /// set by the webview while it runs: it sleeps in the background.
     fileprivate var alertBody = ""
+    fileprivate var accessBody = ""
     fileprivate var alertLocked = false
     fileprivate var alerted = Set<String>()
     fileprivate var servers: [String: String] = [:]
 
     @objc func alertConfig(_ call: CAPPluginCall) {
         alertBody = call.getString("body") ?? ""
+        accessBody = call.getString("access") ?? ""
         alertLocked = call.getBool("locked") ?? false
         call.resolve()
     }
@@ -303,6 +305,21 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
             // Only ids: what a tap opens (AppDelegate), nothing to read.
             content.userInfo = ["alertID": id, "serverID": a["serverID"] as? String ?? ""]
             UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "davish-\(id)", content: content, trigger: nil))
+        }
+    }
+
+    /// Davish Access mail arrived while Davish is not active (ADR 0051): one
+    /// generic notification, with no name or server in it.
+    fileprivate func accessArrived() {
+        DispatchQueue.main.async {
+            guard UIApplication.shared.applicationState != .active, !self.accessBody.isEmpty else { return }
+            let content = UNMutableNotificationContent()
+            content.title = "Davish"
+            content.body = self.accessBody
+            content.sound = .default
+            // A tap opens Davish Access (AppDelegate passes the id on).
+            content.userInfo = ["alertID": "access-inbox", "serverID": ""]
+            UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "davish-access-inbox", content: content, trigger: nil))
         }
     }
 
@@ -366,6 +383,7 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
 
     fileprivate func emit(name: String, payload: String) {
         if name == "notify:new" { alert(payload) }
+        if name == "access:inbox" { accessArrived() }
         notifyListeners("event", data: ["name": name, "payload": payload])
     }
 }

@@ -968,6 +968,7 @@ const vi = {
       'Server chưa có key được remote chấp nhận. Tạo deploy key trên server trong Khóa SSH, rồi thêm public key vào repo trên GitHub/GitLab.',
   },
   access: {
+    inboxNew: 'Quyền truy cập: có yêu cầu, chứng chỉ hoặc danh sách server mới.',
     share: 'Chia sẻ server…',
     shareTitle: 'Chia sẻ danh sách',
     shareHint:

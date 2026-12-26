@@ -986,6 +986,7 @@ const ko = {
       '서버에 원격 저장소가 허용하는 키가 없습니다. SSH 키 앱에서 서버에 배포 키를 만든 뒤, 공개 키를 GitHub/GitLab 저장소에 추가하세요.',
   },
   access: {
+    inboxNew: '접근 권한: 새 요청, 인증서 또는 공유 목록이 도착했습니다.',
     share: '서버 공유…',
     shareTitle: '목록 공유',
     shareHint:

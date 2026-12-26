@@ -1017,6 +1017,7 @@ const de = {
       'Der Server hat keinen Schlüssel, den das Remote akzeptiert. Erstelle unter SSH-Schlüssel einen Deploy-Key auf dem Server und füge dann seinen öffentlichen Schlüssel dem Repo auf GitHub/GitLab hinzu.',
   },
   access: {
+    inboxNew: 'Zugang: Eine Anfrage, ein Zertifikat oder eine geteilte Liste ist angekommen.',
     share: 'Server teilen…',
     shareTitle: 'Eine Liste teilen',
     shareHint:

@@ -1019,6 +1019,7 @@ const fr = {
       'Le serveur n’a aucune clé acceptée par le dépôt distant. Créez une clé de déploiement sur le serveur dans Clés SSH, puis ajoutez sa clé publique au dépôt sur GitHub/GitLab.',
   },
   access: {
+    inboxNew: 'Accès : une demande, un certificat ou une liste partagée est arrivé.',
     share: 'Partager des serveurs…',
     shareTitle: 'Partager une liste',
     shareHint:

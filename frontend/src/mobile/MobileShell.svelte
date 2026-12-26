@@ -56,6 +56,7 @@
   import { MediaQuery } from 'svelte/reactivity'
   import { ui } from '../lib/stores/ui.svelte'
   import {
+    openAccess,
     openDisk,
     openFilesAt,
     openLogs,
@@ -126,6 +127,7 @@
       (id) => servers.list.find((s) => s.id === id)?.name ?? id,
       openLogs,
       openDisk,
+      () => openAccess(servers.activeId),
     ),
   )
   $effect(() => audit.init())
@@ -284,7 +286,9 @@
       askNotify()
     }
   })
-  $effect(() => alertConfig(t.mobile.alertLocked, appLock.state.enabled, watch.on))
+  $effect(() =>
+    alertConfig(t.mobile.alertLocked, appLock.state.enabled, watch.on, t.access.inboxNew),
+  )
 
   // Sync with the davish.app account, as on the desktop: started after the
   // unlock, off unless turned on in Settings → Account (lib/shell/linkResume).

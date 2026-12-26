@@ -1007,6 +1007,7 @@ const es = {
       'El servidor no tiene ninguna clave que el remoto acepte. Crea una deploy key en el servidor en Claves SSH y añade su clave pública al repositorio en GitHub/GitLab.',
   },
   access: {
+    inboxNew: 'Acceso: ha llegado una solicitud, un certificado o una lista compartida.',
     share: 'Compartir servidores…',
     shareTitle: 'Compartir una lista',
     shareHint:

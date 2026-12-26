@@ -983,6 +983,7 @@ const en = {
       'The server has no key the remote accepts. Create a deploy key on the server in SSH keys, then add its public key to the repo on GitHub/GitLab.',
   },
   access: {
+    inboxNew: 'Davish Access: a request, a certificate or a shared list arrived.',
     share: 'Share servers…',
     shareTitle: 'Share a list',
     shareHint:

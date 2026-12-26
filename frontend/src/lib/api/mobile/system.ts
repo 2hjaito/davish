@@ -124,9 +124,9 @@ export function askNotify(): void {
  * whether the app lock is on: the plugin turns the core's alerts into the
  * phone's notifications itself, since the webview sleeps there.
  */
-export function alertConfig(body: string, locked: boolean, watch: boolean): void {
+export function alertConfig(body: string, locked: boolean, watch: boolean, access = ''): void {
   void native()
-    ?.nativePromise(PLUGIN, 'alertConfig', { body, locked, watch })
+    ?.nativePromise(PLUGIN, 'alertConfig', { body, locked, watch, access })
     .catch(() => {})
 }
 

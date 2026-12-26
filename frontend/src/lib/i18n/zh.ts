@@ -946,6 +946,7 @@ const zh = {
       '服务器上没有远程接受的密钥。在 SSH 密钥中于服务器上创建部署密钥，然后把它的公钥添加到 GitHub/GitLab 的仓库中。',
   },
   access: {
+    inboxNew: '访问授权：收到新的请求、证书或共享列表。',
     share: '共享服务器…',
     shareTitle: '共享列表',
     shareHint:

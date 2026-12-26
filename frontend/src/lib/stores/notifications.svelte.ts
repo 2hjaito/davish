@@ -132,7 +132,12 @@ class Notifications {
    * Listens to notify:new and notify:clear; nameOf turns a server id into
    * the name to show. Returns the function that stops listening.
    */
-  init(nameOf: (serverID: string) => string, showLogs?: ShowLogs, showDisk?: ShowDisk): () => void {
+  init(
+    nameOf: (serverID: string) => string,
+    showLogs?: ShowLogs,
+    showDisk?: ShowDisk,
+    showAccess?: () => void,
+  ): () => void {
     if (!hasRuntime) return () => {}
     const stopNew = onNotifyNew((p) =>
       this.add(describe(p, nameOf(p.serverID), Date.now(), showLogs, showDisk)),
@@ -151,6 +156,7 @@ class Notifications {
             : t.access.inboxLists,
         serverID: '',
         at: Date.now(),
+        action: showAccess ? { label: t.apps.access, run: showAccess } : undefined,
       }),
     )
     return () => {
