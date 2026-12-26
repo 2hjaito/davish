@@ -1,6 +1,15 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { BACK_EVENT, bindings, call, Events, PLUGIN, runtime, type NativeBridge } from './bridge'
+import {
+  BACK_EVENT,
+  bindings,
+  call,
+  Events,
+  PLUGIN,
+  runtime,
+  SHARE_EVENT,
+  type NativeBridge,
+} from './bridge'
 
 function fakeNative(answer: (o: { method: string; args: string }) => Promise<unknown>) {
   const listeners = new Map<string, (d: unknown) => void>()
@@ -18,6 +27,7 @@ function fakeNative(answer: (o: { method: string; args: string }) => Promise<unk
     native,
     fire: (d: unknown) => listeners.get('event')?.(d),
     back: () => listeners.get('back')?.({}),
+    share: (d: unknown) => listeners.get('share')?.(d),
   }
 }
 
@@ -150,5 +160,16 @@ describe('runtime', () => {
     expect(() => rt.BrowserOpenURL('https://davish.app/device')).not.toThrow()
     await Promise.resolve()
     expect(calls).toEqual([[PLUGIN, 'openUrl', { url: 'https://davish.app/device' }]])
+  })
+
+  it('passes text shared from another app on, and only text', () => {
+    const { native, share } = fakeNative(async () => ({}))
+    const rt = runtime(native, new Events())
+    const cb = vi.fn()
+    rt.EventsOnMultiple(SHARE_EVENT, cb, -1)
+    share({ text: 'uptime' })
+    share({ text: 42 })
+    share(null)
+    expect(cb.mock.calls).toEqual([['uptime']])
   })
 })

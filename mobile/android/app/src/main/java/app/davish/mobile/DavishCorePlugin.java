@@ -43,6 +43,7 @@ public class DavishCorePlugin extends Plugin implements Events {
             // Calls then answer "core not started" with the reason logged.
             Log.e(TAG, "core did not start: " + e.getMessage());
         }
+        share(getActivity().getIntent());
         // The webview decides what Back does (close the drawer, go to the
         // home screen); when there is nothing left, it calls background.
         getActivity().runOnUiThread(() ->
@@ -58,6 +59,34 @@ public class DavishCorePlugin extends Plugin implements Events {
                     }
                 )
         );
+    }
+
+    /** The longest shared text passed on; a command line is far shorter. */
+    private static final int MAX_SHARED = 4096;
+
+    @Override
+    protected void handleOnNewIntent(Intent intent) {
+        share(intent);
+    }
+
+    /**
+     * Passes text shared from another app to the webview, which types it
+     * at a Terminal prompt without running it. Kept until the webview
+     * listens, for a share that started the app.
+     */
+    private void share(Intent intent) {
+        if (intent == null || !Intent.ACTION_SEND.equals(intent.getAction()) || !"text/plain".equals(intent.getType())) {
+            return;
+        }
+        CharSequence text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT);
+        if (text == null || text.length() == 0 || text.length() > MAX_SHARED) {
+            return;
+        }
+        JSObject ev = new JSObject();
+        ev.put("text", text.toString());
+        notifyListeners("share", ev, true);
+        // Handled once: a later restart of the activity must not share it again.
+        intent.setAction(Intent.ACTION_MAIN);
     }
 
     /** Leaves the app the way Home does: it keeps running behind. */

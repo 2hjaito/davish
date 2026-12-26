@@ -16,6 +16,9 @@ export const PLUGIN = 'DavishCore'
 /** The event Android's Back button becomes (lib/api/mobile/system.ts). */
 export const BACK_EVENT = 'mobile:back'
 
+/** The event text shared from another app becomes, with the text. */
+export const SHARE_EVENT = 'mobile:share'
+
 type Callback = (...data: unknown[]) => void
 interface Listener {
   callback: Callback
@@ -129,6 +132,10 @@ export function runtime(native: NativeBridge, events: Events) {
   })
   // Android's Back button, for the phone's shell (system.ts).
   native.addListener(PLUGIN, 'back', () => events.emit(BACK_EVENT))
+  native.addListener(PLUGIN, 'share', (d) => {
+    const text = (d as { text?: unknown } | null)?.text
+    if (typeof text === 'string') events.emit(SHARE_EVENT, text)
+  })
   const nothing = () => {}
   return {
     EventsOnMultiple: (name: string, cb: Callback, max: number) => events.on(name, cb, max),

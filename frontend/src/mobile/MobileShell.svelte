@@ -7,6 +7,7 @@
   import {
     installUpdate,
     onBack,
+    onShare,
     onUpdateInstall,
     setBarsDark,
     toBackground,
@@ -25,7 +26,7 @@
   import { resolveTheme, settings } from '../lib/stores/settings.svelte'
   import { MediaQuery } from 'svelte/reactivity'
   import { ui } from '../lib/stores/ui.svelte'
-  import { openDisk, openLogs } from '../lib/wm/intents.svelte'
+  import { openDisk, openLogs, openTerminalAt } from '../lib/wm/intents.svelte'
   import { takeBack } from '../lib/ui/backStack'
   import { wm } from '../lib/wm/windowManager.svelte'
   import AppScreen from './AppScreen.svelte'
@@ -83,6 +84,16 @@
     ),
   )
   $effect(() => audit.init())
+
+  // Text shared from another app (a command copied from a page) is typed
+  // at a new Terminal tab's prompt and never run. It is not the user's own
+  // typing, so it goes through the Terminal's check: a line with a control
+  // character or a new line is refused, not typed.
+  $effect(() =>
+    onShare((text) => {
+      if (serverID) openTerminalAt(serverID, undefined, text.trim())
+    }),
+  )
 
   // The phone's own bars follow Davish's theme, not only the system's.
   const systemDark = new MediaQuery('prefers-color-scheme: dark')
