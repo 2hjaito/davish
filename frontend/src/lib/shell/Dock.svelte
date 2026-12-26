@@ -506,7 +506,7 @@
   {/each}
 
   <!-- The server switcher beside the apps: one click instead of the menu. It
-       wears the logo of the system the server in front runs with its name,
+       wears the logo of the system the server in front runs with a corner label,
        and the dot says whether that server is connected. Settings or its own menu takes it off the Dock. -->
   {#if settings.dockServerTile}
     {@const label = servers.active ? t.dock.serverTile(servers.active.name) : t.dock.servers}

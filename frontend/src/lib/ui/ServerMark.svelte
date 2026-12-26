@@ -7,7 +7,7 @@
     /** The server shown; none draws the plain server artwork. */
     server?: { id: string; name: string; distro?: string } | null
     size?: number
-    /** Writes the server's name small under the logo, as the Dock's tile does. */
+    /** Adds a small corner label with the name's first two letters, as the Dock's tile does. */
     named?: boolean
   }
 
@@ -28,21 +28,21 @@
       : null,
   )
 
-  /** The name, cut to what fits the tile's width at its small size. */
-  const MAX = 10
-  const label = $derived.by(() => {
-    const chars = Array.from(server?.name ?? '')
-    return chars.length > MAX ? chars.slice(0, MAX - 1).join('') + '…' : chars.join('')
-  })
-  // The logo sits higher to leave the name its line.
-  const glyph = $derived(named ? 34 : 40)
-  const top = $derived(named ? 8 : 12)
+  /** The corner label: the name's first two letters. */
+  const label = $derived(
+    Array.from(server?.name.trim() ?? '')
+      .slice(0, 2)
+      .join('')
+      .toUpperCase(),
+  )
+  const glyph = 44
 </script>
 
 <!--
   The server tile's artwork, on AppIcon's 64×64 grid: the logo of the system
-  the server runs (a plain server glyph until it is known), with its name
-  small underneath on the Dock; before a server is picked, two rack units.
+  the server runs (a plain server glyph until it is known), with a small
+  corner label of its name's first two letters on the Dock; before a server
+  is picked, two rack units.
   The tile around it (squircle, sheen, shadow) is the Dock's.
 -->
 <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true">
@@ -54,7 +54,10 @@
       </linearGradient>
     </defs>
     <rect width="64" height="64" fill={url('bg')} />
-    <g transform="translate({(64 - glyph) / 2} {top})" style:color={logo?.color ?? '#3d4452'}>
+    <g
+      transform="translate({(64 - glyph) / 2} {(64 - glyph) / 2})"
+      style:color={logo?.color ?? '#3d4452'}
+    >
       {#if logo}
         <Icon def={logo} size={glyph} />
       {:else}
@@ -62,7 +65,8 @@
       {/if}
     </g>
     {#if named && label}
-      <text x="32" y="56" text-anchor="middle" font-size="9.5" font-weight="650" fill="#2b303b"
+      <rect x="37" y="45" width="24" height="16" rx="8" fill="#2b303b" />
+      <text x="49" y="56.5" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff"
         >{label}</text
       >
     {/if}

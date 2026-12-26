@@ -3340,7 +3340,7 @@ const es = {
     dockTransparentHint: 'Quita el cristal del Dock: solo los iconos sobre el fondo.',
     dockServerTile: 'Mosaico del servidor en el Dock',
     dockServerTileHint:
-      'El último mosaico muestra el logotipo del sistema del servidor actual con su nombre y abre el selector de servidores. Desactivado, el menú de servidores y su atajo siguen sirviendo para cambiar.',
+      'El último mosaico muestra el logotipo del sistema del servidor actual con las dos primeras letras de su nombre en una esquina y abre el selector de servidores. Desactivado, el menú de servidores y su atajo siguen sirviendo para cambiar.',
     serverRail: 'Columna de servidores a la izquierda',
     serverRailHint:
       'Una columna estrecha de servidores junto al escritorio: un punto cada uno, que se ensancha al pasar el ratón para mostrar los nombres. Apagada, los servidores siguen en el menú y en la placa del Dock.',
