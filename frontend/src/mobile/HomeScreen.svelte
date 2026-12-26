@@ -7,7 +7,8 @@
   import Icon from '../lib/ui/Icon.svelte'
   import { widgetDefs } from '../lib/widgets/registry'
   import AppTile from './AppTile.svelte'
-  import { appsFor, gridIds, widgetsFor } from './home'
+  import { displayOrder } from '../lib/shell/groups'
+  import { appsFor, gridIds, isSwipe, swipeTarget, widgetsFor } from './home'
 
   interface Props {
     serverID: string
@@ -23,6 +24,22 @@
   const grid = $derived(appsFor(apps, gridIds(protocol), platform, protocol))
   // The handle carries the same warm dot as the desktop rail: another
   // server has a warning or an error unread.
+  // A sideways swipe goes to the next or previous server, in the drawer's
+  // order, as a phone's home pages do.
+  let start: { x: number; y: number } | null = null
+  function down(e: PointerEvent) {
+    start = e.isPrimary ? { x: e.clientX, y: e.clientY } : null
+  }
+  function up(e: PointerEvent) {
+    if (!start || !e.isPrimary) return
+    const dx = e.clientX - start.x
+    const dy = e.clientY - start.y
+    start = null
+    if (!isSwipe(dx, dy)) return
+    const order = displayOrder(servers.list).map((s) => s.id)
+    const next = swipeTarget(order, serverID, dx < 0 ? 1 : -1)
+    if (next) servers.select(next)
+  }
   const alert = $derived(
     notifications.list.some((n) => n.serverID && n.serverID !== serverID && n.level !== 'info'),
   )
@@ -33,7 +50,7 @@
   {#if alert}<span class="alert"></span>{/if}
 </button>
 
-<main class="home">
+<main class="home" onpointerdown={down} onpointerup={up} onpointercancel={() => (start = null)}>
   {#if kinds.length > 0}
     <div class="widgets">
       {#each kinds as kind (kind)}
@@ -65,6 +82,8 @@
 
 <style>
   .home {
+    /* Vertical scrolling stays the browser's; a sideways move is a swipe. */
+    touch-action: pan-y;
     position: absolute;
     inset: calc(var(--sat) + 68px) 16px 124px 34px;
     overflow-y: auto;

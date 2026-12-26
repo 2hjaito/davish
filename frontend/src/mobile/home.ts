@@ -51,3 +51,19 @@ export function widgetsFor(
 ): WidgetKind[] {
   return HOME_WIDGETS.filter((k) => widgetAvailable(k, platform, protocol))
 }
+
+/**
+ * The server a horizontal swipe on the home screen goes to: the next one in
+ * order for a swipe to the left (dir 1), the one before for a swipe to the
+ * right (dir -1), stopping at either end as a phone's home pages do.
+ */
+export function swipeTarget(order: readonly string[], current: string, dir: 1 | -1): string | null {
+  const i = order.indexOf(current)
+  if (i < 0) return null
+  return order[i + dir] ?? null
+}
+
+/** Whether a finger's travel is a horizontal swipe, not a scroll or a tap. */
+export function isSwipe(dx: number, dy: number): boolean {
+  return Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)
+}
