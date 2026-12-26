@@ -21,6 +21,7 @@
   import { load, save } from '../stores/persist'
   import TitleBar from '../wm/TitleBar.svelte'
   import { claimBack } from './backStack'
+  import { pullToRefresh } from './pull'
   import Icon from './Icon.svelte'
   import { sidebarWidth, splitRatio, storedRatio, storedSidebar } from './split'
 
@@ -102,6 +103,11 @@
     )
       detailOpen = true
   }
+  // On a phone, pulling the list down from its top refreshes it.
+  $effect(() => {
+    if (isPhone && listEl) return pullToRefresh(listEl, () => onrefresh())
+  })
+
   // Android's Back closes the detail before it leaves the app.
   let detailEl = $state<HTMLElement>()
   $effect(() => {
