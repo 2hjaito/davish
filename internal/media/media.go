@@ -1,16 +1,16 @@
-// Package media serves a server's pictures and video to the webview.
+// Package media serves a server's pictures, video and audio to the webview.
 //
 // The webview cannot read SFTP, and the file bindings carry whole files as
 // base64, capped at fs.MaxRead. So the app's own asset server answers
-// /media/<token>/<name> by reading the file over SFTP as the <img> or
-// <video> asks for it. http.ServeContent answers Range requests, so a
+// /media/<token>/<name> by reading the file over SFTP as the <img>, <video>
+// or <audio> asks for it. http.ServeContent answers Range requests, so a
 // video seeks by fetching only the part it needs, at most Chunk at a time.
 //
 // What a token can reach:
 //   - A token names one file on one server, chosen in Go by URL. The page
 //     cannot ask for any other path: the name after the token is only there
 //     so the URL reads well, and is never looked at.
-//   - Only the picture and video types below are registered, and only
+//   - Only the picture, video and audio types below are registered, and only
 //     GET and HEAD are answered.
 //   - Nothing is served while the app is locked, and locking forgets every
 //     token. A server's tokens are forgotten as soon as it is no longer
@@ -204,9 +204,8 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 // types are set here rather than guessed from the system's table, which
 // differs between macOS, Linux and Windows. The pictures are those every
-// webview Davish runs on can draw. Video is MP4 only for now (#356): whether
-// it plays depends on the system's decoders, and the Viewer says when it
-// cannot. Other video formats and audio come once tried on every system.
+// webview Davish runs on can draw. Which video and audio formats play depends
+// on the system's decoders; the Viewer says when one cannot.
 var types = map[string]string{
 	".png":  "image/png",
 	".jpg":  "image/jpeg",
@@ -218,6 +217,19 @@ var types = map[string]string{
 	".ico":  "image/x-icon",
 	".svg":  "image/svg+xml",
 	".mp4":  "video/mp4",
+	".m4v":  "video/mp4",
+	".mov":  "video/quicktime",
+	".webm": "video/webm",
+	".ogv":  "video/ogg",
+	".mkv":  "video/x-matroska",
+	".mp3":  "audio/mpeg",
+	".m4a":  "audio/mp4",
+	".aac":  "audio/aac",
+	".wav":  "audio/wav",
+	".ogg":  "audio/ogg",
+	".oga":  "audio/ogg",
+	".opus": "audio/ogg",
+	".flac": "audio/flac",
 }
 
 // ContentType is the MIME type for p's extension, or "" when it is not a

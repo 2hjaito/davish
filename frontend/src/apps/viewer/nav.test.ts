@@ -16,7 +16,7 @@ const entry = (name: string, dir = false): Entry => ({
 })
 
 describe('mediaSiblings', () => {
-  it('keeps pictures and MP4 video, in the name order Files shows', () => {
+  it('keeps pictures, video and audio, in the name order Files shows', () => {
     const list = [
       entry('img10.png'),
       entry('notes.txt'),
@@ -26,7 +26,13 @@ describe('mediaSiblings', () => {
       entry('song.flac'),
       entry('a.svg'),
     ]
-    expect(mediaSiblings(list)).toEqual(['/p/a.svg', '/p/clip.mp4', '/p/Img2.JPG', '/p/img10.png'])
+    expect(mediaSiblings(list)).toEqual([
+      '/p/a.svg',
+      '/p/clip.mp4',
+      '/p/Img2.JPG',
+      '/p/img10.png',
+      '/p/song.flac',
+    ])
   })
 })
 

@@ -746,7 +746,7 @@
     }
   }
 
-  /** Pictures and video open in the Viewer, everything else in the Editor. */
+  /** Pictures, video and audio open in the Viewer, everything else in the Editor. */
   function openFile(path: string) {
     if (isMedia(path)) openFileInViewer(win.serverID, path)
     else openFileInEditor(win.serverID, path)

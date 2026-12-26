@@ -2,8 +2,8 @@ package app
 
 import "net/http"
 
-// MediaURL returns the URL the webview loads serverID's picture or video at
-// path from; the asset server reads it over SFTP (internal/media).
+// MediaURL returns the URL the webview loads serverID's picture, video or
+// audio file at path from; the asset server reads it over SFTP (internal/media).
 func (a *App) MediaURL(serverID, path string) (string, error) {
 	if err := a.lock.Check(); err != nil {
 		return "", err

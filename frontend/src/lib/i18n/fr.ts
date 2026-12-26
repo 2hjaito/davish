@@ -1428,10 +1428,10 @@ const fr = {
         runs: ['SFTP pour lire, écrire un fichier temporaire, puis le renommer'],
       },
       viewer: {
-        does: 'Regardez les images et lisez les vidéos MP4 du serveur sans les télécharger. Images : PNG, JPEG, GIF, WebP, AVIF, BMP, ICO et SVG. La lecture d’une vidéo dépend des décodeurs de ce système.',
+        does: 'Regardez les images et lisez la vidéo et l’audio du serveur sans les télécharger. Images : PNG, JPEG, GIF, WebP, AVIF, BMP, ICO et SVG. La vidéo et l’audio se lisent dans les formats que ce système sait décoder ; le MP4 (H.264) est le plus sûr.',
         actions: [
-          'S’ouvre d’un double-clic sur une image ou une vidéo MP4 dans Fichiers',
-          'Passe d’une image ou d’une vidéo à l’autre dans le même dossier',
+          'S’ouvre d’un double-clic sur une image, une vidéo ou un fichier audio dans Fichiers',
+          'Passe d’une image, d’une vidéo ou d’un audio à l’autre dans le même dossier',
           'Se met en pause quand Davish se verrouille et reprend à la même seconde après le déverrouillage',
         ],
         keys: ['← → : fichier précédent / suivant', 'Espace : lecture / pause'],
@@ -2894,13 +2894,15 @@ const fr = {
   },
   viewer: {
     emptyTitle: 'Aucun fichier ouvert',
-    emptyHint: 'Double-cliquez sur une image ou une vidéo MP4 dans Fichiers.',
+    emptyHint: 'Double-cliquez sur une image, une vidéo ou un fichier audio dans Fichiers.',
     cannotShow: (name: string) =>
       `Impossible d’afficher ${name} : le fichier n’existe plus, ne peut pas être lu ou n’est pas une image que ce système sait dessiner.`,
     cannotPlay: (name: string) =>
       `Impossible de lire ${name} ici : ce système n’a pas de décodeur pour son format. Téléchargez-le pour le lire ailleurs.`,
-    noVideoHere: (name: string) =>
-      `Impossible de lire ${name} : la Visionneuse ne lit pas encore de vidéo sous Linux. Téléchargez-le pour le lire ailleurs.`,
+    cannotRead: (name: string) =>
+      `Impossible de lire ${name} : le fichier n’existe plus ou ne peut pas être lu.`,
+    noPlaybackHere: (name: string) =>
+      `Impossible de lire ${name} : la Visionneuse ne lit pas encore de vidéo ni d’audio sous Linux. Téléchargez-le pour le lire ailleurs.`,
     disconnected: 'Le serveur n’est pas connecté. Le fichier revient quand il se reconnecte.',
     prev: 'Fichier précédent',
     next: 'Fichier suivant',

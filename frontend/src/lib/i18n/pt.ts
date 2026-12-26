@@ -1414,10 +1414,10 @@ const pt = {
         runs: ['SFTP para ler, gravar um arquivo temporário e depois renomeá-lo'],
       },
       viewer: {
-        does: 'Veja imagens e reproduza vídeos MP4 que estão no servidor sem baixá-los. Imagens: PNG, JPEG, GIF, WebP, AVIF, BMP, ICO e SVG. Se um vídeo toca depende dos decodificadores que este sistema tem.',
+        does: 'Veja imagens e reproduza vídeo e áudio que estão no servidor sem baixá-los. Imagens: PNG, JPEG, GIF, WebP, AVIF, BMP, ICO e SVG. Vídeo e áudio tocam nos formatos que este sistema consegue decodificar; MP4 (H.264) é o mais seguro.',
         actions: [
-          'Abre com um duplo clique numa imagem ou num vídeo MP4 em Arquivos',
-          'Percorre as outras imagens e vídeos da mesma pasta',
+          'Abre com um duplo clique numa imagem, num vídeo ou num áudio em Arquivos',
+          'Percorre as outras imagens, vídeos e áudios da mesma pasta',
           'Pausa quando o Davish bloqueia e volta no mesmo segundo depois de desbloquear',
         ],
         keys: ['← →: arquivo anterior / próximo', 'Espaço: reproduzir / pausar'],
@@ -2866,13 +2866,15 @@ const pt = {
   },
   viewer: {
     emptyTitle: 'Nenhum arquivo aberto',
-    emptyHint: 'Dê um duplo clique numa imagem ou num vídeo MP4 em Arquivos.',
+    emptyHint: 'Dê um duplo clique numa imagem, num vídeo ou num áudio em Arquivos.',
     cannotShow: (name: string) =>
       `Não é possível mostrar ${name}: o arquivo não existe mais, não pode ser lido, ou não é uma imagem que este sistema consiga desenhar.`,
     cannotPlay: (name: string) =>
       `Não é possível reproduzir ${name} aqui: este sistema não tem decodificador para o formato dele. Baixe-o para reproduzi-lo em outro lugar.`,
-    noVideoHere: (name: string) =>
-      `Não é possível reproduzir ${name}: o Visualizador ainda não reproduz vídeo no Linux. Baixe-o para reproduzi-lo em outro lugar.`,
+    cannotRead: (name: string) =>
+      `Não é possível reproduzir ${name}: o arquivo não existe mais ou não pode ser lido.`,
+    noPlaybackHere: (name: string) =>
+      `Não é possível reproduzir ${name}: o Visualizador ainda não reproduz vídeo nem áudio no Linux. Baixe-o para reproduzi-lo em outro lugar.`,
     disconnected: 'O servidor não está conectado. O arquivo volta quando ele reconectar.',
     prev: 'Arquivo anterior',
     next: 'Próximo arquivo',

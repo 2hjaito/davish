@@ -1428,10 +1428,10 @@ const de = {
         runs: ['SFTP zum Lesen, Schreiben in eine temporäre Datei, dann Umbenennen'],
       },
       viewer: {
-        does: 'Bilder auf dem Server ansehen und MP4-Videos abspielen, ohne sie herunterzuladen. Bilder: PNG, JPEG, GIF, WebP, AVIF, BMP, ICO und SVG. Ob ein Video abspielt, hängt von den Decodern dieses Systems ab.',
+        does: 'Bilder auf dem Server ansehen und Video und Audio abspielen, ohne sie herunterzuladen. Bilder: PNG, JPEG, GIF, WebP, AVIF, BMP, ICO und SVG. Video und Audio spielen in den Formaten, die dieses System dekodieren kann; MP4 (H.264) ist am sichersten.',
         actions: [
-          'Öffnet sich per Doppelklick auf ein Bild oder ein MP4-Video in Dateien',
-          'Blättert durch die anderen Bilder und Videos im selben Ordner',
+          'Öffnet sich per Doppelklick auf ein Bild, ein Video oder eine Audiodatei in Dateien',
+          'Blättert durch die anderen Bilder, Videos und Audiodateien im selben Ordner',
           'Pausiert, wenn Davish sperrt, und macht nach dem Entsperren an derselben Sekunde weiter',
         ],
         keys: ['← →: vorherige / nächste Datei', 'Leertaste: abspielen / pausieren'],
@@ -2895,13 +2895,15 @@ const de = {
   },
   viewer: {
     emptyTitle: 'Keine Datei geöffnet',
-    emptyHint: 'Doppelklicke in Dateien auf ein Bild oder ein MP4-Video.',
+    emptyHint: 'Doppelklicke in Dateien auf ein Bild, ein Video oder eine Audiodatei.',
     cannotShow: (name: string) =>
       `${name} kann nicht angezeigt werden: Die Datei fehlt, ist nicht lesbar oder kein Bild, das dieses System darstellen kann.`,
     cannotPlay: (name: string) =>
       `${name} kann hier nicht abgespielt werden: Dieses System hat keinen Decoder für das Format. Lade die Datei herunter, um sie woanders abzuspielen.`,
-    noVideoHere: (name: string) =>
-      `${name} kann nicht abgespielt werden: Der Bildbetrachter spielt unter Linux noch keine Videos ab. Lade die Datei herunter, um sie woanders abzuspielen.`,
+    cannotRead: (name: string) =>
+      `${name} kann nicht abgespielt werden: Die Datei ist weg oder kann nicht gelesen werden.`,
+    noPlaybackHere: (name: string) =>
+      `${name} kann nicht abgespielt werden: Der Bildbetrachter spielt unter Linux noch keine Videos oder Audiodateien ab. Lade die Datei herunter, um sie woanders abzuspielen.`,
     disconnected:
       'Der Server ist nicht verbunden. Die Datei erscheint wieder, sobald er neu verbunden ist.',
     prev: 'Vorherige Datei',

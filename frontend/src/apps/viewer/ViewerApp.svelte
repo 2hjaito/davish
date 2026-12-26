@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Shows a server's pictures and MP4 video, opened from Files; ← and →
+  // Shows a server's pictures, video and audio, opened from Files; ← and →
   // go through the others in the same folder. Go streams each one over SFTP
   // at a URL that names that one file (internal/media), in ranges of at most
   // 8 MB. Go forgets every URL on lock and a server's URLs on disconnect:
@@ -30,13 +30,13 @@
     url: (path) => mediaURL(win.serverID, path),
     release: (url) => void mediaRelease(url),
     // WebKitGTK's player only streams http(s), blob and file URLs, so it
-    // cannot read a video from wails:// whatever codecs are installed.
-    playsVideo: !isLinux,
+    // cannot read video or audio from wails:// whatever codecs are installed.
+    plays: !isLinux,
   })
   /** The files ← and → go through in the shown file's folder. */
   let siblings = $state<string[]>([])
-  /** The <video> on screen, if any. */
-  let player = $state<HTMLVideoElement | null>(null)
+  /** The <video> or <audio> on screen, if any. */
+  let player = $state<HTMLMediaElement | null>(null)
   let hasMetadata = false
   /**
    * The player's last second. A disconnect unmounts the player in the same
@@ -78,11 +78,15 @@
     const target = e.target as HTMLElement | null
     // A focused player seeks with ← and → and plays with Space itself; a
     // focused button clicks with Space.
-    if (target?.closest('input, textarea, select, button, [contenteditable], video')) return
+    if (target?.closest('input, textarea, select, button, [contenteditable], video, audio')) return
     if (e.key === 'ArrowLeft') step(-1)
     else if (e.key === 'ArrowRight') step(1)
-    else if (e.key === ' ' && player) void (player.paused ? player.play() : player.pause())
-    else return
+    else if (e.key === ' ' && player) {
+      // play() rejects when a load or pause interrupts it; a real failure
+      // reaches onerror, so the rejection itself says nothing new.
+      if (player.paused) player.play().catch(() => {})
+      else player.pause()
+    } else return
     e.preventDefault()
   }
 
@@ -172,14 +176,18 @@
     <Empty icon="camera" title={t.viewer.emptyTitle} hint={t.viewer.emptyHint} />
   {:else if !connected}
     <Empty icon="warning" title={name} hint={t.viewer.disconnected} />
-  {:else if media.noVideo}
-    <Empty icon="warning" title={name} hint={t.viewer.noVideoHere(name)} />
+  {:else if media.noPlayback}
+    <Empty icon="warning" title={name} hint={t.viewer.noPlaybackHere(name)} />
   {:else if media.error}
     <Empty icon="warning" title={name} hint={media.error} />
   {:else if media.unsupported}
     <Empty icon="warning" title={name} hint={t.viewer.cannotPlay(name)} />
   {:else if media.broken}
-    <Empty icon="warning" title={name} hint={t.viewer.cannotShow(name)} />
+    <Empty
+      icon="warning"
+      title={name}
+      hint={media.kind === 'picture' ? t.viewer.cannotShow(name) : t.viewer.cannotRead(name)}
+    />
   {:else if media.url}
     {#key media.url}
       {#if media.kind === 'video'}
@@ -196,6 +204,25 @@
           ontimeupdate={onTime}
           onerror={onPlayerError}
         ></video>
+      {:else if media.kind === 'audio'}
+        <div class="audio">
+          <svg class="note" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 18V5l12-2v13" />
+            <circle cx="6" cy="18" r="3" />
+            <circle cx="18" cy="16" r="3" />
+          </svg>
+          <span class="audio-name">{name}</span>
+          <audio
+            bind:this={player}
+            src={media.url}
+            controls
+            autoplay={media.autoplay}
+            preload="metadata"
+            onloadedmetadata={onMetadata}
+            ontimeupdate={onTime}
+            onerror={onPlayerError}
+          ></audio>
+        </div>
       {:else}
         <img
           src={media.url}
@@ -260,6 +287,37 @@
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
+  }
+
+  .audio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    width: min(480px, 90%);
+  }
+
+  .note {
+    width: 64px;
+    height: 64px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.6;
+  }
+
+  .audio-name {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+
+  audio {
+    width: 100%;
   }
 
   .nav {
