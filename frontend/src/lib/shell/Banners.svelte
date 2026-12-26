@@ -3,6 +3,26 @@
   import { fadeOut, popIn } from '../motion'
   import { levelIcon, notifications } from '../stores/notifications.svelte'
   import Icon from '../ui/Icon.svelte'
+
+  // A banner swiped up goes away, as a phone's notifications do; it stays
+  // in the bell. Only a clear upward move counts, not a tap.
+  const SWIPE_PX = 24
+  let swipe: { id: string; y: number } | null = null
+  let lift = $state<{ id: string; dy: number } | null>(null)
+
+  function down(e: PointerEvent, id: string) {
+    if (e.button !== 0) return
+    swipe = { id, y: e.clientY }
+  }
+  function move(e: PointerEvent) {
+    if (!swipe) return
+    lift = { id: swipe.id, dy: Math.min(0, e.clientY - swipe.y) }
+  }
+  function up(e: PointerEvent) {
+    if (swipe && swipe.y - e.clientY > SWIPE_PX) notifications.hideBanner(swipe.id)
+    swipe = null
+    lift = null
+  }
 </script>
 
 <!-- New notifications slide in under the menu bar for a few seconds, as on
@@ -14,6 +34,11 @@
       role="status"
       onpointerenter={() => notifications.holdBanner(n.id)}
       onpointerleave={() => notifications.releaseBanner(n.id)}
+      onpointerdown={(e) => down(e, n.id)}
+      onpointermove={move}
+      onpointerup={up}
+      onpointercancel={() => ((swipe = null), (lift = null))}
+      style:translate={lift?.id === n.id ? `0 ${lift.dy}px` : undefined}
       in:popIn
       out:fadeOut
     >
@@ -57,6 +82,8 @@
 
   .banner {
     position: relative;
+    /* The page does not scroll under a finger swiping a banner up. */
+    touch-action: none;
     display: flex;
     gap: 10px;
     align-items: flex-start;
