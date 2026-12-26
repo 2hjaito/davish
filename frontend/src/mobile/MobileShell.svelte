@@ -58,6 +58,7 @@
     openTransfers,
   } from '../lib/wm/intents.svelte'
   import { takeBack } from '../lib/ui/backStack'
+  import { resolveCommand } from '../lib/keys/handlers.svelte'
   import { wm } from '../lib/wm/windowManager.svelte'
   import AppScreen from './AppScreen.svelte'
   import HomeScreen from './HomeScreen.svelte'
@@ -311,6 +312,26 @@
     for (const w of wm.visible(serverID)) if (!w.minimized) wm.minimize(w.id)
   }
 
+  // A hardware keyboard (a tablet's, or one paired with a phone) gets the
+  // apps' own shortcuts, as on the desktop. Of the desktop-wide ones only
+  // those that mean something here: ⌘/Ctrl+1…9 picks a server, ⌘/Ctrl+M
+  // goes home. The rest move or arrange windows a phone does not have.
+  function onKey(e: KeyboardEvent) {
+    markActive()
+    const hit = resolveCommand(e)
+    if (!hit) return
+    const id = hit.command.id
+    let run: (() => void) | null = null
+    if (id === 'global.minimize') run = home
+    else if (id.startsWith('servers.select')) {
+      const n = Number(id.slice('servers.select'.length))
+      run = () => servers.selectIndex(n - 1)
+    } else if (hit.command.group !== 'global') run = hit.run
+    if (!run) return
+    e.preventDefault()
+    run()
+  }
+
   // Android's Back: the drawer closes, what the app on screen has open
   // closes (backStack.ts), an app goes back to the home screen,
   // and from the home screen the app goes behind the launcher, still
@@ -325,7 +346,7 @@
   )
 </script>
 
-<svelte:window bind:innerWidth bind:innerHeight onpointerdown={markActive} onkeydown={markActive} />
+<svelte:window bind:innerWidth bind:innerHeight onpointerdown={markActive} onkeydown={onKey} />
 <svelte:document onvisibilitychange={() => (hidden = document.hidden)} />
 
 <div class="phone">

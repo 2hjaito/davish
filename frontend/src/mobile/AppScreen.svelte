@@ -127,6 +127,15 @@
     color: var(--fg-on-dark);
   }
 
+  /* A phone on its side with the keyboard up has a strip of screen left:
+     the title row gives it to the app. Back, or closing the keyboard,
+     brings it back. */
+  @media (max-height: 300px) {
+    header {
+      display: none;
+    }
+  }
+
   h1 {
     margin: 0;
     font-size: var(--text-lg);
