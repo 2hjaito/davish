@@ -1,0 +1,9 @@
+/* Siri and Shortcuts: the read-only server status (StatusIntent.swift). */
+"intent.status.title" = "서버 상태";
+"intent.status.description" = "Davish가 서버에서 마지막으로 본 상태를 읽어 줍니다. 서버에서는 아무것도 실행하지 않습니다.";
+/* No rows: no servers yet, or the app lock is on. */
+"intent.status.none" = "알려 줄 서버가 없습니다. 앱 잠금이 켜져 있으면 Davish를 열어 확인하세요.";
+/* More servers than Siri reads out. */
+"intent.status.more" = "외 %d개";
+/* The time the readings were taken. */
+"intent.status.seen" = "%@ 기준.";

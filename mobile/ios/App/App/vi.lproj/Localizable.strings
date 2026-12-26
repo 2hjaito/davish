@@ -1,0 +1,9 @@
+/* Siri and Shortcuts: the read-only server status (StatusIntent.swift). */
+"intent.status.title" = "Trạng thái server";
+"intent.status.description" = "Đọc trạng thái Davish thấy lần cuối trên các server. Không chạy gì trên server.";
+/* No rows: no servers yet, or the app lock is on. */
+"intent.status.none" = "Davish chưa có server nào để báo. Nếu đang bật khóa app, hãy mở Davish để xem.";
+/* More servers than Siri reads out. */
+"intent.status.more" = "và %d server khác";
+/* The time the readings were taken. */
+"intent.status.seen" = "Số liệu lúc %@.";
