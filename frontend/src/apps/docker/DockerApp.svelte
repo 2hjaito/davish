@@ -66,7 +66,11 @@
   type View = 'cards' | 'rows'
   const saved = load('docker', { filter: 'all' as Any, view: 'rows' as View })
   let filter = $state<Any>(ALL.includes(saved.filter) ? saved.filter : 'all')
-  let view = $state<View>(saved.view === 'cards' ? 'cards' : 'rows')
+  // A narrow phone shows cards: a table's columns do not fit, and its
+  // toggle would leave the search a few letters (see the style below).
+  const narrowPhone =
+    import.meta.env.MODE === 'mobile' && !document.documentElement.hasAttribute('data-wide')
+  let view = $state<View>(narrowPhone || saved.view === 'cards' ? 'cards' : 'rows')
   let query = $state('')
   let containers = $state.raw<Container[] | null>(null)
   let images = $state.raw<Image[] | null>(null)
@@ -336,7 +340,7 @@
   onrefresh={() => void refresh()}
 >
   {#snippet actions()}
-    {#if kind === 'containers' && !page}
+    {#if kind === 'containers' && !page && !narrowPhone}
       <div class="segmented" role="group" aria-label={d.table.view}>
         {#each ['cards', 'rows'] as const as v (v)}
           <button
