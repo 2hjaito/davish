@@ -1,0 +1,107 @@
+import Capacitor
+import Foundation
+import Mobilecore
+import UIKit
+
+/// The Go core (cmd/mobilecore, ADR 0050) for the webview, as on Android:
+/// "call" runs one of the desktop bindings by name, and the core's events
+/// arrive as "event" listeners with the payload as JSON.
+/// frontend/src/lib/api/mobile/bridge.ts is the other side.
+@objc(DavishCorePlugin)
+public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "DavishCorePlugin"
+    public let jsName = "DavishCore"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "call", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "openUrl", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "background", returnType: CAPPluginReturnPromise),
+    ]
+
+    // A binding can wait seconds on a server (connect, a sudo command), so
+    // calls run side by side, off the main thread.
+    private let calls = DispatchQueue(label: "app.davish.core.calls", qos: .userInitiated, attributes: .concurrent)
+    private var sink: EventSink?
+
+    override public func load() {
+        let sink = EventSink(plugin: self)
+        self.sink = sink
+        var err: NSError?
+        // The version is the one built into the core (scripts/mobile-core.sh).
+        MobilecoreStart(Self.dataDir().path, "", Self.deviceName(), KeychainKeyring(), FaceID(), sink, &err)
+        if let err {
+            // Calls then answer "core not started"; the reason is not a secret.
+            NSLog("DavishCore: core did not start: %@", err.localizedDescription)
+        }
+    }
+
+    /// Application Support/davish, kept out of iCloud and device backups as
+    /// Android keeps its data out of its backups.
+    private static func dataDir() -> URL {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        var dir = base.appendingPathComponent("davish", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try? dir.setResourceValues(values)
+        return dir
+    }
+
+    /// The model, such as "iPhone"; iOS gives apps no personal device name.
+    private static func deviceName() -> String {
+        UIDevice.current.model
+    }
+
+    @objc func call(_ call: CAPPluginCall) {
+        guard let method = call.getString("method") else {
+            call.reject("{\"code\":\"INVALID_INPUT\",\"message\":\"no method\"}")
+            return
+        }
+        let args = call.getString("args") ?? "[]"
+        calls.async {
+            var err: NSError?
+            let result = MobilecoreCall(method, args, &err)
+            if let err {
+                // The message is the {code,message} JSON lib/api reads.
+                call.reject(err.localizedDescription)
+            } else {
+                call.resolve(["result": result])
+            }
+        }
+    }
+
+    /// Opens an https link in Safari; anything else is refused, so a page
+    /// in the webview cannot start another app through a crafted scheme.
+    @objc func openUrl(_ call: CAPPluginCall) {
+        guard let url = URL(string: call.getString("url") ?? ""), url.scheme == "https", url.host?.isEmpty == false else {
+            call.reject("not an https link")
+            return
+        }
+        DispatchQueue.main.async {
+            UIApplication.shared.open(url) { ok in
+                ok ? call.resolve() : call.reject("no browser")
+            }
+        }
+    }
+
+    /// Android's "go behind the launcher"; iOS has no such thing for an app.
+    @objc func background(_ call: CAPPluginCall) {
+        call.resolve()
+    }
+
+    fileprivate func emit(name: String, payload: String) {
+        notifyListeners("event", data: ["name": name, "payload": payload])
+    }
+}
+
+/// Receives the core's events on its own threads.
+final class EventSink: NSObject, MobilecoreEventsProtocol {
+    private weak var plugin: DavishCorePlugin?
+
+    init(plugin: DavishCorePlugin) {
+        self.plugin = plugin
+    }
+
+    func emit(_ name: String?, payloadJSON: String?) {
+        plugin?.emit(name: name ?? "", payload: payloadJSON ?? "null")
+    }
+}

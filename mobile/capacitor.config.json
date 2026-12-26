@@ -13,5 +13,8 @@
       "insetsHandling": "css",
       "initialViewportFitValueHint": "cover"
     }
+  },
+  "ios": {
+    "scrollEnabled": false
   }
 }

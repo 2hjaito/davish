@@ -1,0 +1,11 @@
+{
+  "name": "davish-core",
+  "private": true,
+  "version": "0.0.0",
+  "description": "The iOS side of the phone app's bridge to the Go core (ADR 0050), as a local Capacitor plugin so cap sync adds it to the Xcode project. Android's side lives in the app module.",
+  "capacitor": {
+    "ios": {
+      "src": "ios"
+    }
+  }
+}
