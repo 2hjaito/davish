@@ -52,6 +52,9 @@ public class DavishCorePlugin extends Plugin implements Events {
                 @Override
                 public void onAvailable(Network network) {
                     setOnline(true);
+                    // A new default network (Wi-Fi to mobile data, say):
+                    // connections made over the old one are likely dead.
+                    notifyListeners("network", new JSObject());
                 }
 
                 @Override

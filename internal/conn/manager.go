@@ -773,6 +773,41 @@ func (m *Manager) usesControl(ctx context.Context, id string) bool {
 	return err == nil && srv.ControlPath != ""
 }
 
+// Probe sends one keepalive to every connected server that takes them and
+// closes a connection that does not answer within timeout, so its
+// supervisor reconnects at once instead of after KeepaliveMisses missed
+// keepalives (45 s by default). A phone calls it when its network changes
+// or Davish comes back to the front: a connection made over the old
+// network is usually dead by then. Connections through a control socket
+// are left alone (see watch); it returns without waiting for the answers.
+func (m *Manager) Probe(timeout time.Duration) {
+	type target struct {
+		id     string
+		client *ssh.Client
+	}
+	m.mu.Lock()
+	var targets []target
+	for id, l := range m.conns {
+		if l.state == StateConnected && l.client != nil {
+			targets = append(targets, target{id, l.client})
+		}
+	}
+	m.mu.Unlock()
+	for _, t := range targets {
+		if m.usesControl(m.root, t.id) {
+			continue
+		}
+		m.wg.Add(1)
+		go func() {
+			defer m.wg.Done()
+			if !keepalive(t.client, timeout) {
+				m.log.Warn("connection did not answer a probe", "server", t.id)
+				t.client.Close() //nolint:errcheck,gosec // its supervisor reconnects
+			}
+		}()
+	}
+}
+
 // watch returns when the client closes, misses too many keepalives, or ctx
 // is canceled. With keepalives false it only waits for the client to close:
 // through a control socket OpenSSH's mux proxy does not forward

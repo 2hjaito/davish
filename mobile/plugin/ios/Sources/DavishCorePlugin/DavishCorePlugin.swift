@@ -2,6 +2,7 @@ import Capacitor
 import Foundation
 import UniformTypeIdentifiers
 import LocalAuthentication
+import Network
 import Mobilecore
 import UIKit
 import UserNotifications
@@ -36,6 +37,7 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
     // calls run side by side, off the main thread.
     private let calls = DispatchQueue(label: "app.davish.core.calls", qos: .userInitiated, attributes: .concurrent)
     private var sink: EventSink?
+    private let pathMonitor = NWPathMonitor()
 
     override public func load() {
         // The Home Screen quick action (mobile/ios/App/App/SceneDelegate.swift):
@@ -55,6 +57,12 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
             self?.takeSharedFiles()
         }
         takeSharedFiles()
+        // A new path (Wi-Fi to mobile data, say): connections made over the
+        // old one are likely dead, so the webview has them checked at once.
+        pathMonitor.pathUpdateHandler = { [weak self] path in
+            if path.status == .satisfied { self?.notifyListeners("network", data: [:]) }
+        }
+        pathMonitor.start(queue: DispatchQueue(label: "app.davish.network"))
         let sink = EventSink(plugin: self)
         self.sink = sink
         var err: NSError?

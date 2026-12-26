@@ -4,11 +4,13 @@
   import { getApp, isAvailable, loadApp } from '../apps/registry'
   import type { AppId } from '../apps/types'
   import { hasRuntime } from '../lib/api/runtime'
+  import { probeConnections } from '../lib/api/servers'
   import {
     installUpdate,
     onBack,
     onOpenApp,
     onOpenAlert,
+    onNetworkChange,
     onShare,
     onShareFiles,
     onUpdateInstall,
@@ -331,6 +333,19 @@
     if (!hidden && online && servers.ready && id && servers.list.some((s) => s.id === id)) {
       untrack(() => void servers.ensureConnected(id))
     }
+  })
+
+  // A connection made over a network the phone has left, or one that sat
+  // in the background, may be dead without knowing it: each is checked at
+  // once when the network changes or Davish comes back to the front, and
+  // the ones that do not answer reconnect now instead of after their
+  // missed keepalives (internal/conn Probe).
+  const probe = () => {
+    if (hasRuntime && servers.ready) void probeConnections().catch(() => {})
+  }
+  $effect(() => onNetworkChange(probe))
+  $effect(() => {
+    if (!hidden) untrack(probe)
   })
 
   // Locks after settings.lockAfter minutes without a touch, as the desktop
