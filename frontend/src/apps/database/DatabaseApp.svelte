@@ -35,6 +35,7 @@
   import { getWindowContext } from '../../lib/wm/context'
   import { openFileInEditor, openFilesAt, openTerminalAt } from '../../lib/wm/intents.svelte'
   import TitleBar from '../../lib/wm/TitleBar.svelte'
+  import { claimBack } from '../../lib/ui/backStack'
   import type { AppProps } from '../types'
   import { backend } from './backend'
   import SQLiteTable from './SQLiteTable.svelte'
@@ -591,6 +592,19 @@
   const sideKey = 'sidebar:database'
   let sideW = $state(storedSidebar(load<unknown>(sideKey, null)))
   let shell = $state<HTMLDivElement>()
+
+  // A phone shows the list, then what was picked in it over the whole
+  // screen; Back goes to the list again. A tablet keeps both side by side.
+  const isPhone = import.meta.env.MODE === 'mobile'
+  let phoneMain = $state(false)
+  let mainEl = $state<HTMLDivElement>()
+  function pickedOnPhone(e: MouseEvent) {
+    if (isPhone && e.target instanceof Element && e.target.closest('button.item')) phoneMain = true
+  }
+  $effect(() => {
+    if (isPhone && phoneMain && mainEl && !document.documentElement.hasAttribute('data-wide'))
+      return claimBack(mainEl, () => (phoneMain = false))
+  })
   let nav = $state<HTMLElement>()
   let resizing = $state(false)
 
@@ -872,12 +886,20 @@
   {/each}
 {/snippet}
 
-<div class="dbapp" class:blurred={!ctx.focused} class:resizing bind:this={shell}>
+<div
+  class="dbapp"
+  class:blurred={!ctx.focused}
+  class:resizing
+  class:phone-main={phoneMain}
+  bind:this={shell}
+>
+  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
   <nav
     class="sidebar"
     aria-label={d.title}
-    style:width={sideW === null ? undefined : `${sideW}px`}
+    style:width={sideW === null || isPhone ? undefined : `${sideW}px`}
     bind:this={nav}
+    onclick={pickedOnPhone}
   >
     <TitleBar bare />
     {#if connected && engines}
@@ -919,7 +941,7 @@
     onkeydown={sideKeyDown}
   ></div>
 
-  <div class="main">
+  <div class="main" bind:this={mainEl}>
     <!-- Pointer handlers here only add window dragging, as on the title bar. -->
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="toolbar" onpointerdown={ctx.startDrag} ondblclick={ctx.toggleMaximize}>
@@ -2438,5 +2460,34 @@
     .tool.find {
       display: none;
     }
+  }
+
+  /* A narrow phone: the list, or what was picked in it, over the whole
+     screen (Back goes to the list). */
+  :global([data-phone]:not([data-wide])) .sidebar {
+    flex: 1;
+    width: auto;
+  }
+
+  :global([data-phone]:not([data-wide])) .resizer,
+  :global([data-phone]:not([data-wide])) .main,
+  :global([data-phone]:not([data-wide])) .phone-main .sidebar {
+    display: none;
+  }
+
+  :global([data-phone]:not([data-wide])) .phone-main .main {
+    display: flex;
+  }
+
+  /* Its name on one line, the buttons on the next. */
+  :global([data-phone]:not([data-wide])) .toolbar {
+    height: auto;
+    flex-wrap: wrap;
+    row-gap: 6px;
+    padding: 8px 10px 8px 16px;
+  }
+
+  :global([data-phone]:not([data-wide])) .heading {
+    flex-basis: 100%;
   }
 </style>
