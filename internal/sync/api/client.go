@@ -462,7 +462,7 @@ func (c *Client) AccessMessages(ctx context.Context, token string) ([]AccessMess
 	var out struct {
 		Messages []AccessMessage `json:"messages"`
 	}
-	if err := c.call(ctx, http.MethodGet, "/v1/access/messages", nil, token, nil, &out, 1<<20); err != nil {
+	if err := c.call(ctx, http.MethodGet, "/v1/access/messages", nil, token, nil, &out, 8<<20); err != nil {
 		return nil, err
 	}
 	return out.Messages, nil

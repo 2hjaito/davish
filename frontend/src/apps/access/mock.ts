@@ -9,6 +9,7 @@ import type {
   Removal,
   Scan,
   ServerView,
+  Shared,
   UserPlan,
 } from '../../lib/api/access'
 
@@ -160,3 +161,17 @@ export const grant = async (): Promise<Grant> => ({
 
 export const text = async (kind: string) => `DAVISH-ACCESS1:${kind}.eyJkZW1vIjp0cnVlfQ.c2lnbmF0dXJl`
 export const nothing = async () => {}
+
+export const shared = async (): Promise<Shared[]> => [
+  {
+    owner: 'SHA256:ownerDemo',
+    list: {
+      ownerName: 'Dang',
+      servers: [
+        { name: 'shop-db', host: '198.51.100.9', port: 22, user: 'deploy' },
+        { name: 'shop-web', host: '203.0.113.7', port: 22, user: 'deploy' },
+      ],
+      commands: [{ name: 'Nginx errors', command: 'sudo tail -n 100 /var/log/nginx/error.log' }],
+    },
+  },
+]

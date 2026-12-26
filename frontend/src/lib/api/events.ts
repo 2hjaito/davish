@@ -235,8 +235,9 @@ function on<T>(name: EventName, handler: (payload: T) => void): Unsubscribe {
 
 export const onConnStatus = (h: (p: ConnStatus) => void) => on(Events.ConnStatus, h)
 /** Davish Access: requests or certificates arrived through the account. */
-export const onAccessInbox = (h: (p: { requests: number; granted: string[] }) => void) =>
-  on(Events.AccessInbox, h)
+export const onAccessInbox = (
+  h: (p: { requests: number; granted: string[]; lists: number }) => void,
+) => on(Events.AccessInbox, h)
 export const onHostKeyPrompt = (h: (p: HostKeyPrompt) => void) => on(Events.ConnHostKeyPrompt, h)
 export const onLoginCheck = (h: (p: LoginCheck) => void) => on(Events.ConnLoginCheck, h)
 export const onTermData = (h: (p: TermData) => void) => on(Events.TermData, h)

@@ -35,8 +35,10 @@ const (
 	RequestTTL = 10 * time.Minute
 	// InviteTTL is how long an invitation may be used.
 	InviteTTL = 7 * 24 * time.Hour
-	// maxMessage bounds a pasted or scanned text.
+	// maxMessage bounds a pasted or scanned text, and maxList a shared list
+	// (which travels only through the mailbox).
 	maxMessage = 8 << 10
+	maxList    = 60 << 10
 	maxReason  = 200
 	maxName    = 64
 )
@@ -162,7 +164,11 @@ func signed(kind string, body []byte) []byte {
 // checks the signature against the identity the caller trusts.
 func open(text, kind string) (body, sig []byte, err error) {
 	text = strings.TrimSpace(text)
-	if len(text) > maxMessage || !strings.HasPrefix(text, prefix+kind+".") {
+	limit := maxMessage
+	if kind == "list" {
+		limit = maxList
+	}
+	if len(text) > limit || !strings.HasPrefix(text, prefix+kind+".") {
 		return nil, nil, apperr.New(apperr.InvalidInput, "this is not a Davish Access "+kind)
 	}
 	parts := strings.Split(strings.TrimPrefix(text, prefix+kind+"."), ".")

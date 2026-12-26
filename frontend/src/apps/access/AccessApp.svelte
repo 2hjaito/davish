@@ -15,6 +15,7 @@
     type Member,
     type Removal,
     type Scan,
+    type Shared,
     type ServerView,
     type UserSpec,
   } from '../../lib/api/access'
@@ -24,6 +25,7 @@
   import { locale, t } from '../../lib/i18n'
   import { load, save } from '../../lib/stores/persist'
   import { servers } from '../../lib/stores/servers.svelte'
+  import { snippets } from '../../lib/stores/snippets.svelte'
   import { withSudo } from '../../lib/stores/sudoPrompt.svelte'
   import ConfirmCommand from '../../lib/ui/ConfirmCommand.svelte'
   import Dialog from '../../lib/ui/Dialog.svelte'
@@ -59,6 +61,9 @@
     accessView,
     accessPending,
     accessCheckInbox,
+    accessShare,
+    accessShared,
+    accessAddShared,
   } = backend
 
   type Filter = 'server' | 'approve' | 'log' | 'mine'
@@ -295,7 +300,7 @@
   async function pin() {
     if (!ask) return
     try {
-      await accessPin(ask.ask.member, ask.ask.name)
+      await accessPin(ask.ask.member, ask.ask.name, ask.ask.account ?? '', ask.ask.box ?? '')
       ask = await accessOpenRequest(requestText)
     } catch (e) {
       error = toUserError(e).message
@@ -361,6 +366,29 @@
     members = await accessMembers()
   }
 
+  // ---------- sharing a list (step 8) ----------
+  let sharing = $state(false)
+  let shareTo = $state<string[]>([])
+  let shareServers = $state<string[]>([])
+  let shareCommands = $state<string[]>([])
+  let shareNote = $state('')
+  const mineServers = $derived(servers.list.filter((s) => s.auth !== 'access'))
+  async function sendShare() {
+    error = ''
+    try {
+      const cmds = snippets.list
+        .filter((x) => shareCommands.includes(x.id))
+        .map((x) => ({ name: x.name, command: x.command, tags: x.tags }))
+      const sent = await accessShare(shareTo, shareServers, cmds, ownerName.trim())
+      shareNote = fill(a.shareSent, 'n', sent.length)
+      sharing = false
+    } catch (e) {
+      error = toUserError(e).message
+    }
+  }
+  const toggle = (list: string[], id: string) =>
+    list.includes(id) ? list.filter((x) => x !== id) : [...list, id]
+
   // ---------- the member's side ----------
   const mine = $derived(servers.list.filter((s) => s.auth === 'access'))
   let grants = $state.raw<Record<string, Grant>>({})
@@ -371,7 +399,24 @@
   let replyFor = $state<string | null>(null)
   let replyText = $state('')
 
+  let shared = $state.raw<Shared[]>([])
+  let addedShared = $state<string[]>([])
+  async function addShared(owner: string, i: number) {
+    try {
+      await accessAddShared(owner, i)
+      addedShared = [...addedShared, owner + i]
+      await servers.reload()
+    } catch (e) {
+      error = toUserError(e).message
+    }
+  }
+  function addCommand(c: { name: string; command: string; tags?: string[] }, key: string) {
+    snippets.add({ name: c.name, command: c.command, serverID: '', tags: c.tags })
+    addedShared = [...addedShared, key]
+  }
+
   async function loadMine() {
+    shared = await accessShared().catch(() => [])
     const out: Record<string, Grant> = {}
     for (const s of mine) out[s.id] = await accessGrant(s.id).catch(() => ({}) as Grant)
     grants = out
@@ -644,7 +689,13 @@
           {/if}
         </section>
         <section class="card">
-          <h3>{a.log.members}</h3>
+          <header class="row">
+            <h3>{a.log.members}</h3>
+            {#if members.length}
+              <button class="btn btn-sm" onclick={() => (sharing = true)}>{a.share}</button>
+            {/if}
+          </header>
+          {#if shareNote}<p class="ok"><Icon name="check" size={14} />{shareNote}</p>{/if}
           {#if members.length === 0}
             <p class="muted">{a.log.noMembers}</p>
           {:else}
@@ -720,6 +771,42 @@
             </ul>
           {/if}
         </section>
+        {#each shared as sh (sh.owner)}
+          <section class="card">
+            <h3>{a.sharedTitle} · {fill(a.sharedFrom, 'n', sh.list.ownerName || '—')}</h3>
+            <ul class="rows">
+              {#each sh.list.servers as e, i (e.host + e.port + i)}
+                <li class="line">
+                  <span class="grow"
+                    ><strong>{e.name}</strong>
+                    <small class="muted mono">{e.user}@{e.host}:{e.port}</small></span
+                  >
+                  {#if addedShared.includes(sh.owner + i)}
+                    <span class="chip">{a.added}</span>
+                  {:else}
+                    <button class="btn btn-sm" onclick={() => void addShared(sh.owner, i)}
+                      >{a.add}</button
+                    >
+                  {/if}
+                </li>
+              {/each}
+              {#each sh.list.commands as c, i (c.name + i)}
+                <li class="line">
+                  <span class="grow"
+                    ><strong>{c.name}</strong> <small class="muted mono">{c.command}</small></span
+                  >
+                  {#if addedShared.includes(sh.owner + 'c' + i)}
+                    <span class="chip">{a.added}</span>
+                  {:else}
+                    <button class="btn btn-sm" onclick={() => addCommand(c, sh.owner + 'c' + i)}
+                      >{a.addCommand}</button
+                    >
+                  {/if}
+                </li>
+              {/each}
+            </ul>
+          </section>
+        {/each}
       {/if}
     </div>
   {/snippet}
@@ -844,6 +931,58 @@
       >{/if}
     <button class="btn btn-primary" disabled={!replyText.trim()} onclick={() => void saveReply()}
       >{a.mine.save}</button
+    >
+  </div>
+</Dialog>
+
+<Dialog open={sharing} title={a.shareTitle} width={520} onclose={() => (sharing = false)}>
+  <p class="muted">{a.shareHint}</p>
+  <p><strong>{a.shareTo}</strong></p>
+  {#each members as m (m.fingerprint)}
+    <label class="check">
+      <input
+        type="checkbox"
+        disabled={!m.account}
+        checked={shareTo.includes(m.fingerprint)}
+        onchange={() => (shareTo = toggle(shareTo, m.fingerprint))}
+      />
+      {m.name || m.fingerprint}
+      {#if !m.account}<small class="muted">· {a.shareNoAccount}</small>{/if}
+    </label>
+  {/each}
+  <p><strong>{a.shareServers}</strong></p>
+  {#each mineServers as sv (sv.id)}
+    <label class="check">
+      <input
+        type="checkbox"
+        checked={shareServers.includes(sv.id)}
+        onchange={() => (shareServers = toggle(shareServers, sv.id))}
+      />
+      {sv.name} <small class="muted mono">{sv.user}@{sv.host}</small>
+    </label>
+  {/each}
+  {#if snippets.list.length}
+    <p><strong>{a.shareCommands}</strong></p>
+    {#each snippets.list as sn (sn.id)}
+      <label class="check">
+        <input
+          type="checkbox"
+          checked={shareCommands.includes(sn.id)}
+          onchange={() => (shareCommands = toggle(shareCommands, sn.id))}
+        />
+        {sn.name}
+      </label>
+    {/each}
+  {/if}
+  <label class="field">
+    <span>{a.ownerName}</span>
+    <input class="input" bind:value={ownerName} />
+  </label>
+  <div class="row end">
+    <button
+      class="btn btn-primary"
+      disabled={!shareTo.length || (!shareServers.length && !shareCommands.length)}
+      onclick={() => void sendShare()}>{a.shareSend}</button
     >
   </div>
 </Dialog>

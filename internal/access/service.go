@@ -291,9 +291,10 @@ func (s *Service) OpenRequest(ctx context.Context, text string) (AskView, error)
 	return v, err
 }
 
-// Pin remembers a member after the owner compared the safety number.
-func (s *Service) Pin(identity, name string) (Member, error) {
-	return s.book.Pin(identity, name, s.now())
+// Pin remembers a member after the owner compared the safety number, with
+// the account and box key its request carried.
+func (s *Service) Pin(identity, name, account, box string) (Member, error) {
+	return s.book.PinWith(identity, name, account, box, s.now())
 }
 
 // Unpin forgets a member.
@@ -319,6 +320,12 @@ func (s *Service) Approve(ctx context.Context, text string) (Approved, error) {
 	s.mu.Lock()
 	delete(s.pending, ask.ID)
 	s.mu.Unlock()
+	if ask.Account != "" {
+		// Where a shared list for this member goes from now on.
+		if m, ok := s.book.Member(ask.Identity); ok {
+			_, _ = s.book.PinWith(ask.Member, m.Name, ask.Account, ask.Box, s.now())
+		}
+	}
 	out := Approved{Reply: reply}
 	if s.mail != nil && ask.Account != "" && ask.Box != "" {
 		if box, err := SealBox(ask.Box, []byte(reply), s.rnd); err == nil && s.mail.Send(ctx, ask.Account, box) == nil {
@@ -512,6 +519,8 @@ type Inbox struct {
 	Requests int `json:"requests"`
 	// Granted lists the local server ids that just got a certificate.
 	Granted []string `json:"granted"`
+	// Lists is how many shared lists arrived newer than the ones kept.
+	Lists int `json:"lists"`
 }
 
 // CheckInbox reads the mailbox once: a request waits in Pending for the
@@ -556,6 +565,20 @@ func (s *Service) take(text string, now time.Time, out *Inbox) {
 			s.pending[ask.ID] = text
 		}
 		s.mu.Unlock()
+	case strings.HasPrefix(text, prefix+"list."):
+		l, err := OpenList(text)
+		if err != nil {
+			return
+		}
+		fp := identityFingerprint(l.Owner)
+		for _, inv := range s.book.Invites() {
+			if identityFingerprint(inv.Owner) == fp {
+				if saved, err := s.book.SaveShared(l); err == nil && saved {
+					out.Lists++
+				}
+				return
+			}
+		}
 	case strings.HasPrefix(text, prefix+"reply."):
 		for localID, inv := range s.book.Invites() {
 			rep, err := OpenReply(text, inv)
@@ -602,7 +625,7 @@ func (s *Service) WatchInbox(ctx context.Context, interval time.Duration, ready 
 	for {
 		if ready() {
 			if in, err := s.CheckInbox(ctx); err == nil {
-				if in.Requests > seen || len(in.Granted) > 0 {
+				if in.Requests > seen || len(in.Granted) > 0 || in.Lists > 0 {
 					found(in)
 				}
 				seen = in.Requests
@@ -614,4 +637,95 @@ func (s *Service) WatchInbox(ctx context.Context, interval time.Duration, ready 
 		case <-t.C:
 		}
 	}
+}
+
+// Shared is a list an owner shared with this device, as the app shows it.
+type Shared struct {
+	Owner string     `json:"owner"`
+	List  SharedList `json:"list"`
+}
+
+// SharedWithMe lists what owners shared with this device.
+func (s *Service) SharedWithMe() []Shared {
+	var out []Shared
+	for fp, l := range s.book.SharedLists() {
+		out = append(out, Shared{Owner: fp, List: l})
+	}
+	slices.SortFunc(out, func(a, b Shared) int { return strings.Compare(a.List.OwnerName, b.List.OwnerName) })
+	return out
+}
+
+// Share sends members the list, signed and sealed to each; it returns the
+// fingerprints of the members it went to. A member without an account or
+// box key (it never asked through the account) is left out.
+func (s *Service) Share(ctx context.Context, members []string, l SharedList) ([]string, error) {
+	if s.mail == nil || s.me(ctx) == "" {
+		return nil, apperr.New(apperr.InvalidInput, "sign in to davish.app to share a list")
+	}
+	id, err := LoadIdentity(s.kr, s.rnd)
+	if err != nil {
+		return nil, err
+	}
+	text, err := MakeList(id, l, s.now())
+	if err != nil {
+		return nil, err
+	}
+	sent := []string{}
+	for _, fp := range members {
+		m, ok := s.book.Member(fp)
+		if !ok || m.Account == "" || m.Box == "" {
+			continue
+		}
+		box, err := SealBox(m.Box, []byte(text), s.rnd)
+		if err != nil {
+			continue
+		}
+		if err := s.mail.Send(ctx, m.Account, box); err == nil {
+			sent = append(sent, fp)
+		}
+	}
+	return sent, nil
+}
+
+// SharedServers builds the shared entries of the owner's servers ids, with
+// their pinned host keys; secrets, key paths and proxies never go in.
+func (s *Service) SharedServers(ctx context.Context, ids []string) ([]SharedServer, error) {
+	var out []SharedServer
+	for _, id := range ids {
+		srv, err := s.servers.Server(ctx, id)
+		if err != nil {
+			return nil, err
+		}
+		e := SharedServer{Name: srv.Name, Host: srv.Host, Port: srv.Port, User: srv.User, Group: srv.Group}
+		if lines, err := s.hostKeys.KnownLines(net.JoinHostPort(srv.Host, strconv.Itoa(srv.Port))); err == nil && len(lines) > 0 {
+			if _, _, hk, _, _, err := ssh.ParseKnownHosts([]byte(lines[0])); err == nil {
+				e.HostKey = strings.TrimSpace(string(ssh.MarshalAuthorizedKey(hk)))
+			}
+		}
+		out = append(out, e)
+	}
+	return out, nil
+}
+
+// AddShared saves one server of a shared list on this device, logging in
+// the default way (the agent and the usual keys), and pins its host key
+// when the list carried one.
+func (s *Service) AddShared(ctx context.Context, owner string, index int) (store.Server, error) {
+	l, ok := s.book.SharedLists()[owner]
+	if !ok || index < 0 || index >= len(l.Servers) {
+		return store.Server{}, apperr.New(apperr.NotFound, "no such shared server")
+	}
+	e := l.Servers[index]
+	srv, err := s.servers.Save(ctx, store.Server{Name: e.Name, Host: e.Host, Port: e.Port, User: e.User, Group: e.Group, Auth: store.AuthAgent})
+	if err != nil {
+		return store.Server{}, err
+	}
+	if e.HostKey != "" {
+		if hk, _, _, _, err := ssh.ParseAuthorizedKey([]byte(e.HostKey)); err == nil {
+			if err := s.hostKeys.Add(net.JoinHostPort(e.Host, strconv.Itoa(e.Port)), hk); err != nil {
+				return srv, err
+			}
+		}
+	}
+	return srv, nil
 }

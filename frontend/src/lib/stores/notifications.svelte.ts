@@ -146,7 +146,9 @@ class Notifications {
         title: t.access.inboxTitle,
         body: p.granted.length
           ? t.access.inboxGranted
-          : t.access.inboxRequests.replace('{n}', String(p.requests)),
+          : p.requests
+            ? t.access.inboxRequests.replace('{n}', String(p.requests))
+            : t.access.inboxLists,
         serverID: '',
         at: Date.now(),
       }),

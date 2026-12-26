@@ -69,6 +69,8 @@ export interface Ask {
   member: string
   name: string
   expires: number
+  account?: string
+  box?: string
 }
 
 export interface Member {
@@ -76,6 +78,8 @@ export interface Member {
   fingerprint: string
   name: string
   pinned: string
+  account?: string
+  box?: string
 }
 
 export interface AskView {
@@ -157,8 +161,8 @@ export const accessRemoveUser = (serverID: string, name: string, command: string
 export const accessInvite = (serverID: string, user: string, ownerName: string) =>
   App.AccessInvite(serverID, user, ownerName)
 export const accessOpenRequest = (text: string) => call<AskView>(App.AccessOpenRequest(text))
-export const accessPin = (identity: string, name: string) =>
-  call<Member>(App.AccessPin(identity, name))
+export const accessPin = (identity: string, name: string, account: string, box: string) =>
+  call<Member>(App.AccessPin(identity, name, account, box))
 export const accessUnpin = (fingerprint: string) => App.AccessUnpin(fingerprint)
 export const accessMembers = () => call<Member[]>(App.AccessMembers())
 export const accessApprove = (text: string) =>
@@ -182,5 +186,32 @@ export const accessPending = () => call<string[]>(App.AccessPending())
 export interface Inbox {
   requests: number
   granted: string[]
+  lists: number
 }
 export const accessCheckInbox = () => call<Inbox>(App.AccessCheckInbox())
+
+export interface SharedServer {
+  name: string
+  host: string
+  port: number
+  user: string
+  hostKey?: string
+  group?: string
+}
+export interface SharedCommand {
+  name: string
+  command: string
+  tags?: string[]
+}
+export interface Shared {
+  owner: string
+  list: { ownerName: string; servers: SharedServer[]; commands: SharedCommand[] }
+}
+export const accessShare = (
+  members: string[],
+  serverIDs: string[],
+  commands: SharedCommand[],
+  ownerName: string,
+) => call<string[]>(App.AccessShare(members, serverIDs, commands as never, ownerName))
+export const accessShared = () => call<Shared[]>(App.AccessShared())
+export const accessAddShared = (owner: string, index: number) => App.AccessAddShared(owner, index)

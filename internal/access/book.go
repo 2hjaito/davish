@@ -32,6 +32,10 @@ type Member struct {
 	Fingerprint string    `json:"fingerprint"`
 	Name        string    `json:"name"`
 	Pinned      time.Time `json:"pinned"`
+	// Account and Box are the member's davish.app account and box key, from
+	// its latest request that carried them: where a shared list goes.
+	Account string `json:"account,omitempty"`
+	Box     string `json:"box,omitempty"`
 }
 
 // Issued is one line of the issuance log.
@@ -56,6 +60,9 @@ type bookData struct {
 	// the local id of the server each created: a reply is checked against
 	// the invitation's owner and CAs.
 	Invites map[string]Invite `json:"invites"`
+	// Shared are the lists owners shared with this device, by the owner's
+	// identity fingerprint.
+	Shared map[string]SharedList `json:"shared"`
 }
 
 // Book is safe for concurrent use.
@@ -67,7 +74,7 @@ type Book struct {
 
 // OpenBook reads the book at path; a missing file is an empty book.
 func OpenBook(path string) (*Book, error) {
-	b := &Book{path: path, d: bookData{Members: map[string]Member{}, Seen: map[string]int64{}, Invites: map[string]Invite{}}}
+	b := &Book{path: path, d: bookData{Members: map[string]Member{}, Seen: map[string]int64{}, Invites: map[string]Invite{}, Shared: map[string]SharedList{}}}
 	raw, err := os.ReadFile(path) //nolint:gosec // Davish's own config file
 	if errors.Is(err, fs.ErrNotExist) {
 		return b, nil
@@ -86,6 +93,9 @@ func OpenBook(path string) (*Book, error) {
 	}
 	if b.d.Invites == nil {
 		b.d.Invites = map[string]Invite{}
+	}
+	if b.d.Shared == nil {
+		b.d.Shared = map[string]SharedList{}
 	}
 	return b, nil
 }
@@ -136,6 +146,15 @@ func (b *Book) Members() []Member {
 // Pin remembers a member's identity, after the owner compared the safety
 // number. Pinning an identity again only renames it.
 func (b *Book) Pin(identity, name string, now time.Time) (Member, error) {
+	return b.PinWith(identity, name, "", "", now)
+}
+
+// PinWith is Pin that also keeps the member's account and box key when the
+// request carried them.
+func (b *Book) PinWith(identity, name, account, box string, now time.Time) (Member, error) {
+	if !mailboxFields(account, box) {
+		return Member{}, apperr.New(apperr.InvalidInput, "the account details are not valid")
+	}
 	if _, err := identityKey(identity); err != nil {
 		return Member{}, err
 	}
@@ -150,6 +169,9 @@ func (b *Book) Pin(identity, name string, now time.Time) (Member, error) {
 		m = Member{Identity: identity, Fingerprint: fp, Pinned: now}
 	}
 	m.Name = name
+	if account != "" {
+		m.Account, m.Box = account, box
+	}
 	b.d.Members[fp] = m
 	return m, b.save()
 }
@@ -251,6 +273,30 @@ func (b *Book) Invites() map[string]Invite {
 	defer b.mu.Unlock()
 	out := make(map[string]Invite, len(b.d.Invites))
 	for k, v := range b.d.Invites {
+		out[k] = v
+	}
+	return out
+}
+
+// SaveShared keeps l from its owner when it is newer than the one kept; it
+// tells whether it was.
+func (b *Book) SaveShared(l SharedList) (bool, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	fp := identityFingerprint(l.Owner)
+	if old, ok := b.d.Shared[fp]; ok && old.Version >= l.Version {
+		return false, nil
+	}
+	b.d.Shared[fp] = l
+	return true, b.save()
+}
+
+// SharedLists returns the lists kept, by owner fingerprint.
+func (b *Book) SharedLists() map[string]SharedList {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	out := make(map[string]SharedList, len(b.d.Shared))
+	for k, v := range b.d.Shared {
 		out[k] = v
 	}
 	return out

@@ -42,6 +42,8 @@ export function AcceptHostKey(arg1:string,arg2:string):Promise<void>;
 
 export function AccessAcceptInvite(arg1:string):Promise<store.Server>;
 
+export function AccessAddShared(arg1:string,arg2:number):Promise<store.Server>;
+
 export function AccessAnswer(arg1:string,arg2:string):Promise<access.Grant>;
 
 export function AccessApprove(arg1:string):Promise<access.Approved>;
@@ -68,7 +70,7 @@ export function AccessOpenRequest(arg1:string):Promise<access.AskView>;
 
 export function AccessPending():Promise<Array<string>>;
 
-export function AccessPin(arg1:string,arg2:string):Promise<access.Member>;
+export function AccessPin(arg1:string,arg2:string,arg3:string,arg4:string):Promise<access.Member>;
 
 export function AccessPlanRevoke(arg1:string,arg2:string,arg3:Array<string>):Promise<access.Plan>;
 
@@ -87,6 +89,10 @@ export function AccessRevoke(arg1:string,arg2:string,arg3:Array<string>,arg4:str
 export function AccessScan(arg1:string):Promise<access.Scan>;
 
 export function AccessSetup(arg1:string,arg2:string):Promise<void>;
+
+export function AccessShare(arg1:Array<string>,arg2:Array<string>,arg3:Array<access.SharedCommand>,arg4:string):Promise<Array<string>>;
+
+export function AccessShared():Promise<Array<access.Shared>>;
 
 export function AccessUnpin(arg1:string):Promise<void>;
 

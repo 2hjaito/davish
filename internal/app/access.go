@@ -96,12 +96,42 @@ func (a *App) AccessOpenRequest(text string) (access.AskView, error) {
 	return a.access.OpenRequest(a.ctx, text)
 }
 
-// AccessPin remembers a member after the safety number was compared.
-func (a *App) AccessPin(identity, name string) (access.Member, error) {
+// AccessPin remembers a member after the safety number was compared, with
+// the account and box key its request carried ("" for none).
+func (a *App) AccessPin(identity, name, account, box string) (access.Member, error) {
 	if err := a.lock.Check(); err != nil {
 		return access.Member{}, err
 	}
-	return a.access.Pin(identity, name)
+	return a.access.Pin(identity, name, account, box)
+}
+
+// AccessShare sends the chosen members a list of the chosen servers and
+// commands; it returns the fingerprints it went to.
+func (a *App) AccessShare(members, serverIDs []string, commands []access.SharedCommand, ownerName string) ([]string, error) {
+	if err := a.lock.Check(); err != nil {
+		return nil, err
+	}
+	servers, err := a.access.SharedServers(a.ctx, serverIDs)
+	if err != nil {
+		return nil, err
+	}
+	return a.access.Share(a.ctx, members, access.SharedList{OwnerName: ownerName, Servers: servers, Commands: commands})
+}
+
+// AccessShared lists what owners shared with this device.
+func (a *App) AccessShared() ([]access.Shared, error) {
+	if err := a.lock.Check(); err != nil {
+		return nil, err
+	}
+	return a.access.SharedWithMe(), nil
+}
+
+// AccessAddShared saves one shared server on this device.
+func (a *App) AccessAddShared(owner string, index int) (store.Server, error) {
+	if err := a.lock.Check(); err != nil {
+		return store.Server{}, err
+	}
+	return a.access.AddShared(a.ctx, owner, index)
 }
 
 // AccessUnpin forgets a member.

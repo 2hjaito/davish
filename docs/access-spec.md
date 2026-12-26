@@ -160,6 +160,17 @@ davish-api's mailbox (`/v1/access/messages`) stores the sealed bytes, who sent t
 | B6 | The API reads or changes a message | Sealed to the recipient's box key; the text inside is signed. Limit: the API sees who wrote to whom, when and how much | A tampered box, or one for another identity, does not open |
 | B8 | A forged reply sealed to the member | Accepted only when signed by the owner of an invitation this device accepted, with a certificate from its CAs | A reply signed by another key is dropped |
 
+### 5.2 A shared list (draft 1.2)
+
+An owner can send known members (pinned, and whose last request came through the account, so their account id and box key are known) a list of servers and saved commands: an address book for the team. The list is signed by the owner's identity, sealed to each member's box key, and goes through the mailbox (up to 60 KiB). It holds a server's name, host, port, user, group and pinned host key, and a command's name, text and tags; never a password, passphrase, key, key path, proxy command or notes. A member's device keeps a list only from an owner whose invitation it accepted, and only when it is newer than the one it holds from that owner. Nothing is added by arriving: the person adds a server (saved with the default login, its host key pinned from the list) or a command to their saved commands, and a command never runs by arriving.
+
+| # | Attack | Defence | Test |
+|---|---|---|---|
+| F1 | A stranger sends a list with a harmful command | Kept only from an owner whose invitation this device accepted; nothing is added or run by arriving | A list from an unknown owner is dropped |
+| F2 | An old list replayed to undo a change | A list replaces only an older one from the same owner | An older list is ignored |
+| F3 | A list smuggles a proxy command or odd user | Only the fields above; user and host are checked as a saved server's, commands refuse control characters | Bad hosts, users and commands are refused |
+| F4 | A removed member keeps the list | Limit: what was sent stays on that device, as with any address book | — |
+
 ## 6. Audit
 
 - The owner device keeps an append-only issuance log: time, member, server, user, duration, reason, serial, request id.

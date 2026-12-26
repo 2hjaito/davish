@@ -1017,6 +1017,22 @@ const de = {
       'Der Server hat keinen Schlüssel, den das Remote akzeptiert. Erstelle unter SSH-Schlüssel einen Deploy-Key auf dem Server und füge dann seinen öffentlichen Schlüssel dem Repo auf GitHub/GitLab hinzu.',
   },
   access: {
+    share: 'Server teilen…',
+    shareTitle: 'Eine Liste teilen',
+    shareHint:
+      'Schickt bekannten Geräten über davish.app eine Liste von Servern und gespeicherten Befehlen. Kein Passwort und kein Schlüssel geht mit; jede Person meldet sich mit ihren eigenen an.',
+    shareTo: 'Senden an',
+    shareServers: 'Server',
+    shareCommands: 'Gespeicherte Befehle',
+    shareSend: 'Senden',
+    shareSent: 'An {n} Gerät(e) gesendet.',
+    shareNoAccount: 'Noch nicht erreichbar: Dieses Gerät hat nicht über davish.app angefragt.',
+    sharedTitle: 'Mit mir geteilt',
+    sharedFrom: 'Von {n}',
+    add: 'Hinzufügen',
+    added: 'Hinzugefügt',
+    addCommand: 'Zu gespeicherten Befehlen hinzufügen',
+    inboxLists: 'Eine neue geteilte Serverliste ist angekommen.',
     pending: 'Wartende Anfragen',
     sentAsk:
       'Über davish.app gesendet. Das Zertifikat kommt nach der Genehmigung von selbst zurück.',

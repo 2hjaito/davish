@@ -10,6 +10,10 @@ export function AccessAcceptInvite(arg1) {
   return window['go']['app']['App']['AccessAcceptInvite'](arg1);
 }
 
+export function AccessAddShared(arg1, arg2) {
+  return window['go']['app']['App']['AccessAddShared'](arg1, arg2);
+}
+
 export function AccessAnswer(arg1, arg2) {
   return window['go']['app']['App']['AccessAnswer'](arg1, arg2);
 }
@@ -62,8 +66,8 @@ export function AccessPending() {
   return window['go']['app']['App']['AccessPending']();
 }
 
-export function AccessPin(arg1, arg2) {
-  return window['go']['app']['App']['AccessPin'](arg1, arg2);
+export function AccessPin(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['AccessPin'](arg1, arg2, arg3, arg4);
 }
 
 export function AccessPlanRevoke(arg1, arg2, arg3) {
@@ -100,6 +104,14 @@ export function AccessScan(arg1) {
 
 export function AccessSetup(arg1, arg2) {
   return window['go']['app']['App']['AccessSetup'](arg1, arg2);
+}
+
+export function AccessShare(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['AccessShare'](arg1, arg2, arg3, arg4);
+}
+
+export function AccessShared() {
+  return window['go']['app']['App']['AccessShared']();
 }
 
 export function AccessUnpin(arg1) {
