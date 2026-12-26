@@ -32,6 +32,12 @@ h1{font-size:92px;margin:0;letter-spacing:-3px;line-height:1}
 .w2{width:520px;right:60px;top:150px}
 .w3{width:480px;right:-30px;top:372px}
 .crop{background-repeat:no-repeat;overflow:hidden}
+/* the phone app's home screen, small and tilted like the windows */
+.phone{position:absolute;right:28px;bottom:24px;width:150px;height:326px;border-radius:26px;background:#101217;padding:6px;box-sizing:border-box;z-index:3;
+  transform:perspective(1600px) rotateY(-14deg) rotateX(3deg);
+  box-shadow:0 30px 70px rgba(0,0,0,.55),0 8px 18px rgba(0,0,0,.4),inset 0 0 0 1.5px #2c303a}
+.phone .screen{width:100%;height:100%;border-radius:21px;overflow:hidden;background:#000}
+.phone img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
 </style></head><body>
 <div class="l">
   <div class="brand"><img src="../assets/icon/png/davish-1024.png"><h1>Davish</h1></div>
@@ -40,6 +46,7 @@ h1{font-size:92px;margin:0;letter-spacing:-3px;line-height:1}
 </div>
 <div class="chips" id="chips"></div>
 <img class="w w1" id="s1"><div class="w w2 crop" id="s2"></div><div class="w w3 crop" id="s3"></div>
+<div class="phone"><div class="screen"><img src="../assets/screenshots/en/phone-home.jpg"></div></div>
 <script>
 // ?lang=en|vi|zh picks the text and screenshots of that README.
 const DOCK = "../assets/screenshots/en/docker-images.jpg";
