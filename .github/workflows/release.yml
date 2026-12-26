@@ -187,6 +187,7 @@ jobs:
           ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
+          set -o pipefail
           # The unsigned build came down with the others: it is never published.
           mkdir -p apk
           mv dist/app-release-unsigned.apk apk/
@@ -197,7 +198,8 @@ jobs:
           export ANDROID_KEYSTORE="$RUNNER_TEMP/android.jks"
           trap 'rm -f "$ANDROID_KEYSTORE"' EXIT
           printf '%s' "$ANDROID_KEYSTORE_B64" | base64 -d > "$ANDROID_KEYSTORE"
-          scripts/sign-apk.sh apk/app-release-unsigned.apk "dist/Davish-${GITHUB_REF_NAME#v}-android.apk"
+          scripts/sign-apk.sh apk/app-release-unsigned.apk "dist/Davish-${GITHUB_REF_NAME#v}-android.apk" \
+            | sed -n 's/.*SHA-256 digest: //p' | head -1 > apk/cert.txt
 
       # No build cache here: the signing step runs Go with the key in its
       # environment, so it builds from source only.
@@ -244,6 +246,10 @@ jobs:
             cat vi.md > notes.md
           fi
           test -s notes.md || echo "Davish ${GITHUB_REF_NAME}" > notes.md
+          # The APK's certificate, for README's "check it is ours".
+          if [ -s apk/cert.txt ]; then
+            printf '\nAndroid APK signing certificate SHA-256: `%s`\n' "$(cat apk/cert.txt)" >> notes.md
+          fi
           cat notes.md
 
       - name: Publish
