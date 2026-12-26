@@ -155,6 +155,17 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  /* Lower keys when the screen is short (on its side, keyboard up). */
+  @media (max-height: 300px) {
+    .keys {
+      padding: 3px 8px;
+    }
+
+    button {
+      height: 30px;
+    }
+  }
+
   button:active,
   button.on {
     background: var(--accent);
