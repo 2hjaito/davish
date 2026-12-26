@@ -26,10 +26,11 @@ func (a *App) PackagesNpmGlobals(serverID string) ([]packages.NpmGlobal, error) 
 	return a.packages.NpmGlobals(a.ctx, serverID)
 }
 
-// PackagesPlan is the sudo command for an action on packages, to type into
-// a terminal; Davish never runs it.
-func (a *App) PackagesPlan(manager, op string, names []string) (string, error) {
-	return packages.PlanAction(manager, op, names)
+// PackagesPlan is the command for an action on packages, to type into a
+// terminal; Davish never runs it. root says the login is already root, which
+// takes no sudo and needs none installed.
+func (a *App) PackagesPlan(manager, op string, names []string, root bool) (string, error) {
+	return packages.PlanAction(manager, op, names, root)
 }
 
 // PackagesCheckSecurity notifies pending security fixes, on connection.

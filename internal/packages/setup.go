@@ -105,8 +105,9 @@ var tools = map[string]tool{
 // PlanSetup is the command that installs tool with manager, then starts
 // its service at boot and now. For Docker it also adds the login user to
 // the docker group, so Davish can run docker without sudo; that group is
-// as good as root, which the UI says.
-func PlanSetup(manager, name string) (Setup, error) {
+// as good as root, which the UI says. A login that is already root takes no
+// sudo and needs no docker group.
+func PlanSetup(manager, name string, root bool) (Setup, error) {
 	t, ok := tools[name]
 	if !ok {
 		return Setup{}, apperr.New(apperr.InvalidInput, "unknown tool")
@@ -116,24 +117,24 @@ func PlanSetup(manager, name string) (Setup, error) {
 	if !ok {
 		return s, nil
 	}
-	install, err := PlanAction(manager, OpInstall, pkgs)
+	install, err := PlanAction(manager, OpInstall, pkgs, root)
 	if err != nil {
 		return Setup{}, err
 	}
-	sudo := func(args ...string) string { return shellx.Cmd("sudo", args...).String() }
+	sudo := sudoFor(root)
 
 	var steps []string
 	switch manager {
 	case Apt, Apk:
 		// A fresh server may never have fetched the package lists.
-		refresh, _ := PlanAction(manager, OpRefresh, nil)
+		refresh, _ := PlanAction(manager, OpRefresh, nil, root)
 		steps = append(steps, refresh)
 	}
 	steps = append(steps, install)
 	if alts := t.extra[family(manager)]; len(alts) > 0 {
 		var tries []string
 		for _, p := range alts {
-			line, err := PlanAction(manager, OpInstall, []string{p})
+			line, err := PlanAction(manager, OpInstall, []string{p}, root)
 			if err != nil {
 				return Setup{}, err
 			}
@@ -151,7 +152,7 @@ func PlanSetup(manager, name string) (Setup, error) {
 			steps = append(steps, sudo("systemctl", "enable", "--now", t.unit))
 		}
 	}
-	if name == ToolDocker {
+	if name == ToolDocker && !root {
 		// "$USER" is left for the server's shell to expand.
 		if manager == Apk {
 			steps = append(steps, sudo("addgroup")+` "$USER" docker`)
@@ -171,13 +172,19 @@ const privLine = `id -u; id -nG; sudo -n true 2>/dev/null && echo sudo-ok; true`
 // sudoGroups are the groups distributions give sudo rights by default.
 var sudoGroups = []string{"sudo", "wheel", "admin"}
 
-// parsePriv reads privLine's output.
+// isRoot tells from privLine's output whether the login is root.
+func isRoot(out []byte) bool {
+	ls := lines(out)
+	return len(ls) > 0 && strings.TrimSpace(ls[0]) == "0"
+}
+
+// parsePriv tells from privLine's output whether the login may install.
 func parsePriv(out []byte) bool {
 	ls := lines(out)
 	if len(ls) == 0 {
 		return false
 	}
-	if strings.TrimSpace(ls[0]) == "0" || slices.Contains(ls, "sudo-ok") {
+	if isRoot(out) || slices.Contains(ls, "sudo-ok") {
 		return true
 	}
 	return len(ls) > 1 && slices.ContainsFunc(strings.Fields(ls[1]), func(g string) bool {
@@ -197,15 +204,15 @@ func (s *Service) Setup(ctx context.Context, serverID, tool string) (Setup, erro
 	if err != nil {
 		return Setup{}, err
 	}
-	plan, err := PlanSetup(m, tool)
-	if err != nil {
-		return Setup{}, err
-	}
 	// The installed mark comes last, after privLine's lines. dash's
 	// command -v exits 127 for a missing program, which read takes for a
 	// missing shell command: end with true.
 	line := privLine + "; command -v " + shellx.Quote(t.bin) + " >/dev/null 2>&1 && echo " + installedMark + "; true"
 	out, err := s.read(ctx, serverID, line)
+	if err != nil {
+		return Setup{}, err
+	}
+	plan, err := PlanSetup(m, tool, isRoot(out))
 	if err != nil {
 		return Setup{}, err
 	}

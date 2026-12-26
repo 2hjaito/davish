@@ -133,6 +133,26 @@ func TestInventoryZypperOnTumbleweed(t *testing.T) {
 	}
 }
 
+func TestDetectLogin(t *testing.T) {
+	tests := []struct {
+		out, manager string
+		root         bool
+	}{
+		{"apt-get\nID=debian\nUID=0\n", Apt, true},
+		{"apt-get\nID=debian\nUID=1000\n", Apt, false},
+		{"zypper\nID=\"opensuse-tumbleweed\"\nUID=0\n", ZypperDup, true},
+		{"UID=0\n", "", true},
+		// No id: keep sudo.
+		{"apk\nID=alpine\nUID=\n", Apk, false},
+	}
+	for _, tt := range tests {
+		m, root, err := New(&fakeRunner{outs: []string{tt.out}}, nil).DetectLogin(context.Background(), "srv")
+		if err != nil || m != tt.manager || root != tt.root {
+			t.Errorf("%q = %q, %v, %v; want %q, %v", tt.out, m, root, err, tt.manager, tt.root)
+		}
+	}
+}
+
 func TestParseDetect(t *testing.T) {
 	tests := map[string]string{
 		"apt-get\nID=ubuntu\n":                 Apt,
@@ -162,6 +182,33 @@ func TestParseListsAge(t *testing.T) {
 	}
 }
 
+// A login that is already root takes no sudo — and a minimal image has none
+// installed, so typing it fails before the package manager is reached.
+func TestPlanActionAsRoot(t *testing.T) {
+	tests := []struct {
+		m, op string
+		names []string
+		want  string
+	}{
+		{Apt, OpRefresh, nil, "apt-get update"},
+		{Apt, OpUpgrade, []string{"linux-image-amd64"}, "apt-get install --only-upgrade linux-image-amd64"},
+		{Apt, OpUpgradeAll, nil, "apt-get update && apt-get upgrade"},
+		{Apt, OpInstall, []string{"g++"}, "apt-get install g++"},
+		{Dnf, OpInstall, []string{"httpd"}, "dnf install httpd"},
+		{Apk, OpUpgrade, []string{"musl"}, "apk add -u musl"},
+		{Zypper, OpRemove, []string{"nginx"}, "zypper remove nginx"},
+	}
+	for _, tt := range tests {
+		got, err := PlanAction(tt.m, tt.op, tt.names, true)
+		if err != nil {
+			t.Fatalf("%s %s %v: %v", tt.m, tt.op, tt.names, err)
+		}
+		if got != tt.want {
+			t.Errorf("%s %s %v = %q; want %q", tt.m, tt.op, tt.names, got, tt.want)
+		}
+	}
+}
+
 func TestPlanAction(t *testing.T) {
 	tests := []struct {
 		m, op string
@@ -188,7 +235,7 @@ func TestPlanAction(t *testing.T) {
 		{ZypperDup, OpRefresh, nil, "sudo zypper refresh"},
 	}
 	for _, tt := range tests {
-		got, err := PlanAction(tt.m, tt.op, tt.names)
+		got, err := PlanAction(tt.m, tt.op, tt.names, false)
 		if err != nil || got != tt.want {
 			t.Errorf("%s %s %v = %q, %v; want %q", tt.m, tt.op, tt.names, got, err, tt.want)
 		}
@@ -207,7 +254,7 @@ func TestPlanAction(t *testing.T) {
 		{Apt, OpInstall, []string{"a;rm"}},
 		{"pacman", OpInstall, []string{"x"}},
 	} {
-		if got, err := PlanAction(bad.m, bad.op, bad.names); err == nil {
+		if got, err := PlanAction(bad.m, bad.op, bad.names, false); err == nil {
 			t.Errorf("%s %s %v planned %q", bad.m, bad.op, bad.names, got)
 		}
 	}

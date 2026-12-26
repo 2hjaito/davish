@@ -51,6 +51,9 @@
   $effect(() => save('packages', { filter }))
 
   const server = $derived(servers.list.find((s) => s.id === win.serverID))
+  // A login that is already root needs no sudo, and a minimal image may not
+  // even have it installed.
+  const root = $derived(server?.user === 'root')
   const connected = $derived(server?.state === 'connected')
   const security = $derived(inv?.updates.filter((u) => u.security) ?? [])
   const listsDays = $derived(inv && inv.listsAge >= 0 ? Math.floor(inv.listsAge / 86400) : -1)
@@ -135,7 +138,7 @@
     if (!inv) return
     planError = ''
     try {
-      const cmd = await backend.plan(inv.manager, op, names)
+      const cmd = await backend.plan(inv.manager, op, names, root)
       openTerminalAt(win.serverID, undefined, cmd)
       installing = false
       installName = ''

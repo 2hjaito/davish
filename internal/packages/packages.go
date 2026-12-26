@@ -116,6 +116,18 @@ func (s *Service) Detect(ctx context.Context, serverID string) (string, error) {
 	return parseDetect(res.Stdout), nil
 }
 
+// uidLine follows detectLine's output with the login's user id.
+const uidLine = `echo "UID=$(id -u)"`
+
+// DetectLogin is Detect, and whether the login is root, in one command.
+func (s *Service) DetectLogin(ctx context.Context, serverID string) (manager string, root bool, err error) {
+	res, err := s.run.RunLine(ctx, serverID, app, detectLine+"; "+uidLine)
+	if err != nil {
+		return "", false, err
+	}
+	return parseDetect(res.Stdout), slices.Contains(lines(res.Stdout), "UID=0"), nil
+}
+
 // parseDetect reads detectLine's output: the manager, then os-release's ID.
 func parseDetect(out []byte) string {
 	var m, id string

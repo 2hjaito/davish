@@ -24,11 +24,23 @@ const (
 // packageName starts with a letter or digit, so it is never an option.
 var packageName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9+._:@~-]{0,127}$`)
 
-// PlanAction is the sudo command for op on the named packages with manager.
+// sudoFor writes a command line through sudo, or bare when the login is already
+// root: a minimal image may not even have sudo installed.
+func sudoFor(root bool) func(args ...string) string {
+	return func(args ...string) string {
+		if root {
+			return shellx.Cmd(args[0], args[1:]...).String()
+		}
+		return shellx.Cmd("sudo", args...).String()
+	}
+}
+
+// PlanAction is the command for op on the named packages with manager, through
+// sudo unless root says the login is already root.
 // Install, remove and upgrade need names; the others take none, except
 // upgrade-security on apt and apk, which have no such switch and upgrade
 // the names given.
-func PlanAction(manager, op string, names []string) (string, error) {
+func PlanAction(manager, op string, names []string, root bool) (string, error) {
 	for _, n := range names {
 		if !packageName.MatchString(n) {
 			return "", apperr.New(apperr.InvalidInput, "not a package name")
@@ -39,7 +51,7 @@ func PlanAction(manager, op string, names []string) (string, error) {
 	if needsNames != (len(names) > 0) {
 		return "", apperr.New(apperr.InvalidInput, "wrong packages for this action")
 	}
-	sudo := func(args ...string) string { return shellx.Cmd("sudo", args...).String() }
+	sudo := sudoFor(root)
 	with := func(args ...string) []string { return append(args, names...) }
 
 	switch manager {
