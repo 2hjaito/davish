@@ -41,4 +41,19 @@ export const mobile = {
   keysHint:
     'Die Leiste über der Tastatur, in dieser Reihenfolge: esc, tab, ctrl, alt, ← ↑ ↓ →, home, end, pgup, pgdn oder beliebiger Text zum Tippen. Tippe ctrl oder alt für die nächste Taste; zweimal tippen hält sie an.',
   shareStatus: 'Status teilen',
+  alertLocked: 'Ein Server braucht Aufmerksamkeit. Öffne Davish, um es zu sehen.',
+  guard: 'Vor zerstörerischen Aktionen Fingerabdruck oder Gesicht verlangen',
+  guardHint:
+    'Stoppen, Entfernen oder Überschreiben auf einem Server fragt zuerst danach, damit ein entsperrtes Telefon es nicht mit einem Tippen tut. Ein Telefon ohne eingerichteten Fingerabdruck oder Gesicht wird nicht gefragt.',
+  scanTitle: 'Vom Computer scannen',
+  scanHint:
+    'Öffne am Computer Alle Server und wähle An Telefon senden, dann richte die Kamera auf den Code.',
+  scanNoCamera:
+    'Davish kann die Kamera nicht verwenden. Erlaube es in den Telefoneinstellungen und versuche es erneut.',
+  scanAdded: (n: number) =>
+    `${n} ${n === 1 ? 'Server' : 'Server'} hinzugefügt. Melde dich mit einem in SSH-Schlüssel erstellten oder importierten Schlüssel oder mit dem Passwort an.`,
+  scanNothing: 'Nichts Neues: Diese Server sind schon da.',
+  watch: 'Im Hintergrund überwachen',
+  watchHint:
+    'Davish hält seine Verbindungen und liest die Server alle 30 Sekunden, während es hinter anderen Apps liegt, damit Warnungen als Benachrichtigungen ankommen. Android zeigt, dass es läuft; das kostet mehr Akku und Daten.',
 } satisfies MobileMessages

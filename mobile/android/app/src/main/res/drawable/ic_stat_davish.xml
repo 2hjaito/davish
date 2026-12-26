@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The status bar icon of an alert: Davish's three bars, one colour. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M5,5h9a2,2 0,0 1,0 4h-9a2,2 0,0 1,0 -4z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M5,10h14a2,2 0,0 1,0 4h-14a2,2 0,0 1,0 -4z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M5,15h9a2,2 0,0 1,0 4h-9a2,2 0,0 1,0 -4z" />
+</vector>

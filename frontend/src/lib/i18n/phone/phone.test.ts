@@ -53,7 +53,12 @@ const COMPUTER: Record<Lang, RegExp> = {
 describe('forPhone', () => {
   it.each(Object.keys(catalogs) as Lang[])('leaves no computer in the %s catalog', (lang) => {
     const left = strings(forPhone(catalogs[lang], lang))
-      .filter(([path, s]) => path !== 'errors.DESKTOP_ONLY' && COMPUTER[lang].test(s))
+      .filter(
+        // The phone's own strings name the computer on purpose (Scan from
+        // computer): it is the other device there.
+        ([path, s]) =>
+          path !== 'errors.DESKTOP_ONLY' && !path.startsWith('mobile.') && COMPUTER[lang].test(s),
+      )
       .map(([path, s]) => `${path}: ${s}`)
     expect(left).toEqual([])
   })

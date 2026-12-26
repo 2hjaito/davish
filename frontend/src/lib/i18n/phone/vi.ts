@@ -20,4 +20,18 @@ export const mobile = {
   keysHint:
     'Hàng phím trên bàn phím, theo thứ tự viết: esc, tab, ctrl, alt, ← ↑ ↓ →, home, end, pgup, pgdn, hoặc chữ bất kỳ để gõ. Chạm ctrl hay alt để áp cho phím kế tiếp; chạm hai lần để giữ.',
   shareStatus: 'Chia sẻ trạng thái',
+  alertLocked: 'Có máy chủ cần xem. Mở Davish để biết chi tiết.',
+  guard: 'Hỏi vân tay hoặc khuôn mặt trước hành động phá hủy',
+  guardHint:
+    'Dừng, xóa hay ghi đè thứ gì trên server sẽ hỏi trước, để điện thoại bị bỏ quên khi đang mở khóa không làm được chỉ với một chạm. Máy chưa cài vân tay hay khuôn mặt thì không hỏi.',
+  scanTitle: 'Quét từ máy tính',
+  scanHint: 'Trên máy tính, mở All servers, chọn Gửi sang điện thoại, rồi đưa camera vào mã.',
+  scanNoCamera:
+    'Davish không dùng được camera. Hãy cho phép trong cài đặt của điện thoại rồi thử lại.',
+  scanAdded: (n: number) =>
+    `Đã thêm ${n} máy chủ. Đăng nhập bằng khóa tạo hoặc nhập trong SSH keys, hoặc bằng mật khẩu.`,
+  scanNothing: 'Không có gì mới: các máy chủ này đã có sẵn.',
+  watch: 'Theo dõi khi chạy nền',
+  watchHint:
+    'Davish giữ kết nối và đọc máy chủ mỗi 30 giây khi nằm sau app khác, để cảnh báo tới bạn thành thông báo. Android sẽ hiện là nó đang chạy; tốn pin và dữ liệu hơn.',
 } as const

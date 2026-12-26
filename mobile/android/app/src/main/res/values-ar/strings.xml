@@ -3,4 +3,7 @@
     <string name="shortcut_terminal">الطرفية</string>
     <string name="widget_pick">العرض على هذه الأداة</string>
     <string name="widget_all_servers">كل الخوادم</string>
+    <string name="alerts_channel">تنبيهات الخوادم</string>
+    <string name="watch_channel">مراقبة الخوادم</string>
+    <string name="watch_text">يراقب خوادمك لتنبيهك عند حدوث مشكلة.</string>
 </resources>

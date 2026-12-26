@@ -1928,6 +1928,13 @@ const vi = {
         passphrase: 'Passphrase của key không đúng',
       },
     },
+    handoff: {
+      button: 'Gửi sang điện thoại',
+      title: 'Gửi máy chủ sang điện thoại',
+      hint: (n: number) =>
+        `Trên điện thoại, mở All servers, chạm biểu tượng camera rồi đưa vào đây. ${n} máy chủ đang hiện ở đây sẽ được gửi, kèm các máy nhảy chúng cần.`,
+      warn: 'Ai nhìn thấy mã này sẽ biết tên, địa chỉ và user của các máy chủ này. Mã không chứa mật khẩu, passphrase hay khóa nào: trên điện thoại, đăng nhập bằng khóa tạo hoặc nhập ở đó, hoặc bằng mật khẩu.',
+    },
     overview: {
       add: 'Thêm',
       import: 'Nhập',
@@ -4861,6 +4868,9 @@ const vi = {
     LOCK_BIOMETRIC_FAILED: 'Touch ID không thành công.',
     GIT_DIRTY: 'Repo có thay đổi chưa commit nên thao tác này bị chặn.',
     PLATFORM_UNSUPPORTED: 'Hệ điều hành của server này chưa được ứng dụng này hỗ trợ.',
+    HANDOFF_TOO_LARGE:
+      'Quá nhiều máy chủ cho một mã. Hãy lọc danh sách (theo thẻ, thư mục hoặc tìm kiếm) rồi thử lại.',
+    HANDOFF_BAD: 'Mã này không phải danh sách máy chủ của Davish.',
     DESKTOP_ONLY: 'Việc này chỉ làm được trong ứng dụng trên máy tính.',
     GIT_AUTH_FAILED: 'Remote từ chối xác thực (hoặc host key của remote chưa được tin).',
     GIT_NOT_FAST_FORWARD:

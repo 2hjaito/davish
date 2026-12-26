@@ -1936,6 +1936,13 @@ const en = {
         passphrase: 'The key’s passphrase did not work',
       },
     },
+    handoff: {
+      button: 'Send to phone',
+      title: 'Send servers to the phone',
+      hint: (n: number) =>
+        `In the phone app, open All servers, tap the camera and point it here. The ${n} ${n === 1 ? 'server' : 'servers'} listed here go, with the jump servers they need.`,
+      warn: 'Anyone who sees this code learns these servers’ names, addresses and users. It holds no password, passphrase or key: on the phone, log in with a key made or imported there, or with the password.',
+    },
     overview: {
       add: 'Add',
       import: 'Import',
@@ -4890,6 +4897,9 @@ const en = {
     LOCK_BIOMETRIC_FAILED: 'Touch ID did not succeed.',
     GIT_DIRTY: 'The repo has uncommitted changes, so this action is blocked.',
     PLATFORM_UNSUPPORTED: "This server's operating system is not supported by this app yet.",
+    HANDOFF_TOO_LARGE:
+      'Too many servers for one code. Filter the list (a tag, a folder or a search) and try again.',
+    HANDOFF_BAD: 'This code is not a Davish server list.',
     DESKTOP_ONLY: 'This only works in the desktop app.',
     GIT_AUTH_FAILED: 'The remote refused authentication (or its host key is not trusted yet).',
     GIT_NOT_FAST_FORWARD:

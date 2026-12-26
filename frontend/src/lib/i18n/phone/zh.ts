@@ -22,4 +22,17 @@ export const mobile = {
   keysHint:
     '键盘上方的一排键，按书写顺序：esc、tab、ctrl、alt、← ↑ ↓ →、home、end、pgup、pgdn，或任意要输入的文字。点一下 ctrl 或 alt 作用于下一个键；连点两下保持开启。',
   shareStatus: '分享状态',
+  alertLocked: '有服务器需要查看。打开 Davish 了解详情。',
+  guard: '执行破坏性操作前验证指纹或面容',
+  guardHint:
+    '在服务器上停止、删除或覆盖内容前先验证，这样手机在解锁状态下被他人拿到也无法一点即执行。未设置指纹或面容的手机不会询问。',
+  scanTitle: '从电脑扫描',
+  scanHint: '在电脑上打开“所有服务器”，选择“发送到手机”，然后将相机对准二维码。',
+  scanNoCamera: 'Davish 无法使用相机。请在手机设置中允许后重试。',
+  scanAdded: (n: number) =>
+    `已添加 ${n} 台服务器。请使用在 SSH 密钥中创建或导入的密钥登录，或使用密码。`,
+  scanNothing: '没有新内容：这些服务器已存在。',
+  watch: '在后台监视',
+  watchHint:
+    'Davish 在其他应用之后时仍保持连接并每 30 秒读取一次服务器，以便警报以通知形式送达。Android 会显示它正在运行；这会消耗更多电量和流量。',
 } satisfies MobileMessages

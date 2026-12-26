@@ -462,12 +462,12 @@
   }
 
   /* A phone has room for the name and the size only. */
-  :global([data-phone]) .row {
+  :global([data-phone]:not([data-wide])) .row {
     grid-template-columns: minmax(0, 1fr) 76px;
     gap: 10px;
   }
 
-  :global([data-phone]) .row > :nth-child(3) {
+  :global([data-phone]:not([data-wide])) .row > :nth-child(3) {
     display: none;
   }
 </style>

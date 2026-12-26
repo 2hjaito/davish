@@ -10,6 +10,8 @@
     onOpenApp,
     onShare,
     onUpdateInstall,
+    alertConfig,
+    askNotify,
     setBarsDark,
     shareFile,
     toBackground,
@@ -20,8 +22,10 @@
   import { statView } from '../lib/shell/menuStats'
   import { metrics } from '../lib/stores/metrics.svelte'
   import { widgetRows } from './widgetFeed'
+  import { watch } from './watch.svelte'
   import { toUserError } from '../lib/api/errors'
   import { t } from '../lib/i18n'
+  import Icon from '../lib/ui/Icon.svelte'
   import {
     describeTransfer,
     type Transfer,
@@ -29,7 +33,8 @@
     transferNoticeId,
     transfers,
   } from '../lib/stores/transfers.svelte'
-  import { monitorSetIdle } from '../lib/api/monitor'
+  import { monitorSetIdle, monitorSetThresholds } from '../lib/api/monitor'
+  import { sudoForgetAfter } from '../lib/api/sudo'
   import Banners from '../lib/shell/Banners.svelte'
   import ConnErrorDialog from '../lib/shell/ConnErrorDialog.svelte'
   import HostKeyDialog from '../lib/shell/HostKeyDialog.svelte'
@@ -72,7 +77,13 @@
 
   let innerWidth = $state(window.innerWidth)
   let innerHeight = $state(window.innerHeight)
+  // A tablet, or a phone on its side: lists keep their detail beside them,
+  // as on the desktop, instead of one column (FilterShell, Settings, Files).
+  $effect(() => {
+    document.documentElement.toggleAttribute('data-wide', innerWidth >= 700)
+  })
   let drawer = $state(false)
+  let scanning = $state(false)
 
   const serverID = $derived(servers.activeId)
   const front = $derived(wm.focused(serverID))
@@ -191,6 +202,20 @@
   const systemDark = new MediaQuery('prefers-color-scheme: dark')
   $effect(() => setBarsDark(resolveTheme(settings.theme, systemDark.current) === 'dark'))
 
+  // Warnings and errors that arrive while Davish is in the background show
+  // as the phone's own notifications. The webview sleeps there, so the
+  // plugin does it from the core's alerts; it gets the words and the lock
+  // state from here. The phone asks for the permission once, after the
+  // first unlock.
+  let askedNotify = false
+  $effect(() => {
+    if (!askedNotify && !appLock.state.locked && hasRuntime) {
+      askedNotify = true
+      askNotify()
+    }
+  })
+  $effect(() => alertConfig(t.mobile.alertLocked, appLock.state.enabled, watch.on))
+
   // Sync with the davish.app account, as on the desktop: started after the
   // unlock, off unless turned on in Settings → Account (lib/shell/linkResume).
   // A phone has no window focus to pull on, so coming back from the
@@ -219,6 +244,17 @@
       })
     }),
   )
+
+  // Settings that reach into the core, as the desktop sends them: the
+  // thresholds alerts fire at (Settings → Alerts) and how long an unused
+  // sudo password is kept (Settings → Security).
+  $effect(() => {
+    if (!hasRuntime) return
+    void monitorSetThresholds(settings.alertMem, settings.alertDisk, settings.alertHold)
+  })
+  $effect(() => {
+    if (hasRuntime) void sudoForgetAfter(settings.sudoForgetAfter).catch(() => {})
+  })
 
   // In the background or locked, metrics are read every 30s, enough for alerts.
   let hidden = $state(document.hidden)
@@ -285,6 +321,11 @@
 <div class="phone">
   {#if servers.ready && servers.list.length === 0}
     <Welcome onadd={() => ui.addServer()} onimport={() => (ui.importDialog = true)} />
+    <!-- A new phone: take the servers from the computer (internal/handoff). -->
+    <button class="scan btn btn-primary" onclick={() => (scanning = true)}>
+      <Icon name="camera" size={15} />
+      {t.mobile.scanTitle}
+    </button>
   {:else if servers.ready}
     <MobileHeader {serverID} onservers={() => (drawer = true)} />
     <HomeScreen {serverID} onopen={open} onservers={() => (drawer = true)} />
@@ -310,6 +351,18 @@
       </AppScreen>
     {/if}
   {/each}
+
+  {#if scanning}
+    {#await import('./Scanner.svelte') then m}
+      <m.default
+        onresult={(d) => {
+          scanning = false
+          void import('./handoff').then((h) => h.importScanned(d))
+        }}
+        onclose={() => (scanning = false)}
+      />
+    {/await}
+  {/if}
 
   <ServerDrawer open={drawer} onclose={() => (drawer = false)} />
   <UpdateDialog />
@@ -368,5 +421,16 @@
         color-mix(in srgb, var(--wallpaper-gold) var(--wallpaper-mix), var(--wallpaper-base)) 0,
         transparent 35%
       );
+  }
+
+  .scan {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--sab) + 28px);
+    translate: -50% 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 6;
   }
 </style>

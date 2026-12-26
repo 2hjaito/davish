@@ -3,6 +3,7 @@ import Foundation
 import LocalAuthentication
 import Mobilecore
 import UIKit
+import UserNotifications
 import WidgetKit
 
 /// The Go core (cmd/mobilecore, ADR 0050) for the webview, as on Android:
@@ -23,6 +24,9 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "biometry", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "shareText", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "shareImage", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "askNotify", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "alertConfig", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "confirmBiometric", returnType: CAPPluginReturnPromise),
     ]
 
     // A binding can wait seconds on a server (connect, a sudo command), so
@@ -31,6 +35,12 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
     private var sink: EventSink?
 
     override public func load() {
+        // The Home Screen quick action (mobile/ios/App/App/SceneDelegate.swift):
+        // one that launched the app waits in UserDefaults, a later one is posted.
+        NotificationCenter.default.addObserver(forName: Notification.Name("davish.quickAction"), object: nil, queue: .main) { [weak self] _ in
+            self?.takeQuickAction()
+        }
+        takeQuickAction()
         let sink = EventSink(plugin: self)
         self.sink = sink
         var err: NSError?
@@ -40,6 +50,14 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
             // Calls then answer "core not started"; the reason is not a secret.
             NSLog("DavishCore: core did not start: %@", err.localizedDescription)
         }
+    }
+
+    /// Passes a pending quick action to the webview, as Android's shortcut
+    /// does ("open" with the app; kept until the webview listens).
+    private func takeQuickAction() {
+        guard let app = UserDefaults.standard.string(forKey: "davish.quickAction") else { return }
+        UserDefaults.standard.removeObject(forKey: "davish.quickAction")
+        notifyListeners("open", data: ["app": app], retainUntilConsumed: true)
     }
 
     /// Application Support/davish, kept out of iCloud and device backups as
@@ -161,6 +179,67 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
         present(call, items: [image])
     }
 
+    /// Face ID or Touch ID before a destructive action, when Settings →
+    /// Security says so. An iPhone without one set up passes.
+    @objc func confirmBiometric(_ call: CAPPluginCall) {
+        let ctx = LAContext()
+        guard ctx.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil) else {
+            call.resolve(["ok": true])
+            return
+        }
+        ctx.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: call.getString("reason") ?? "Davish") { ok, _ in
+            call.resolve(["ok": ok])
+        }
+    }
+
+    /// Asks for permission to notify; iOS asks once and remembers.
+    @objc func askNotify(_ call: CAPPluginCall) {
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in
+            call.resolve()
+        }
+    }
+
+    /// The words for alert notifications and whether the app lock is on,
+    /// set by the webview while it runs: it sleeps in the background.
+    fileprivate var alertBody = ""
+    fileprivate var alertLocked = false
+    fileprivate var alerted = Set<String>()
+    fileprivate var servers: [String: String] = [:]
+
+    @objc func alertConfig(_ call: CAPPluginCall) {
+        alertBody = call.getString("body") ?? ""
+        alertLocked = call.getBool("locked") ?? false
+        call.resolve()
+    }
+
+    /// A warning or an error the core raised while Davish is not active,
+    /// once per alert: the server's name (none with the app lock on).
+    fileprivate func alert(_ payload: String) {
+        guard let data = payload.data(using: .utf8),
+              let a = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let id = a["id"] as? String, let level = a["level"] as? String else { return }
+        DispatchQueue.main.async {
+            if UIApplication.shared.applicationState == .active || self.alertBody.isEmpty {
+                self.alerted.insert(id)
+                return
+            }
+            guard level == "warn" || level == "error", !self.alerted.contains(id) else { return }
+            self.alerted.insert(id)
+            let content = UNMutableNotificationContent()
+            content.title = self.alertLocked ? "Davish" : (self.serverName(a["serverID"] as? String) ?? "Davish")
+            content.body = self.alertBody
+            content.sound = .default
+            UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "davish-\(id)", content: content, trigger: nil))
+        }
+    }
+
+    /// A server's name from the rows the widgets get.
+    private func serverName(_ id: String?) -> String? {
+        guard let id, let json = UserDefaults(suiteName: "group.app.davish.mobile")?.string(forKey: "rows"),
+              let rows = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [[String: Any]] else { return nil }
+        return rows.first { ($0["id"] as? String) == id }?["name"] as? String
+    }
+
     /// Shows the share sheet with items, anchored for an iPad's popover.
     private func present(_ call: CAPPluginCall, items: [Any]) {
         DispatchQueue.main.async {
@@ -190,6 +269,7 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     fileprivate func emit(name: String, payload: String) {
+        if name == "notify:new" { alert(payload) }
         notifyListeners("event", data: ["name": name, "payload": payload])
     }
 }

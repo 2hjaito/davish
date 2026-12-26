@@ -606,6 +606,14 @@ export function GitStatus(arg1, arg2) {
   return window['go']['app']['App']['GitStatus'](arg1, arg2);
 }
 
+export function HandoffCode(arg1) {
+  return window['go']['app']['App']['HandoffCode'](arg1);
+}
+
+export function HandoffImport(arg1) {
+  return window['go']['app']['App']['HandoffImport'](arg1);
+}
+
 export function HostKeyChange(arg1) {
   return window['go']['app']['App']['HostKeyChange'](arg1);
 }

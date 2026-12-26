@@ -3,4 +3,7 @@
     <string name="shortcut_terminal">终端</string>
     <string name="widget_pick">在此小组件上显示</string>
     <string name="widget_all_servers">所有服务器</string>
+    <string name="alerts_channel">服务器警报</string>
+    <string name="watch_channel">正在监视服务器</string>
+    <string name="watch_text">正在监视你的服务器，以便发出警报。</string>
 </resources>

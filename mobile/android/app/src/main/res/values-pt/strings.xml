@@ -2,4 +2,7 @@
 <resources>
     <string name="widget_pick">Mostrar neste widget</string>
     <string name="widget_all_servers">Todos os servidores</string>
+    <string name="alerts_channel">Alertas dos servidores</string>
+    <string name="watch_channel">Vigiando servidores</string>
+    <string name="watch_text">Vigiando seus servidores para avisar de alertas.</string>
 </resources>

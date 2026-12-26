@@ -1872,6 +1872,13 @@ const zh = {
         passphrase: '密钥口令不正确',
       },
     },
+    handoff: {
+      button: '发送到手机',
+      title: '将服务器发送到手机',
+      hint: (n: number) =>
+        `在手机应用中打开“所有服务器”，点按相机图标并对准这里。此处列出的 ${n} 台服务器将连同所需的跳板机一起发送。`,
+      warn: '看到此二维码的人会知道这些服务器的名称、地址和用户名。其中不含任何密码、口令或密钥：在手机上，请使用在手机上创建或导入的密钥登录，或使用密码。',
+    },
     overview: {
       add: '添加',
       import: '导入',
@@ -4705,6 +4712,8 @@ const zh = {
     LOCK_BIOMETRIC_FAILED: '触控 ID 未通过。',
     GIT_DIRTY: '仓库有未提交的更改，此操作已被阻止。',
     PLATFORM_UNSUPPORTED: '此应用暂不支持该服务器的操作系统。',
+    HANDOFF_TOO_LARGE: '服务器太多，一个二维码放不下。请筛选列表（按标签、文件夹或搜索）后重试。',
+    HANDOFF_BAD: '此二维码不是 Davish 服务器列表。',
     DESKTOP_ONLY: '此操作仅在桌面应用中可用。',
     GIT_AUTH_FAILED: '远程拒绝了认证（或它的主机密钥尚未被信任）。',
     GIT_NOT_FAST_FORWARD: '无法快进：服务器上的分支与远程已经分叉。请在终端中 merge 或 rebase。',

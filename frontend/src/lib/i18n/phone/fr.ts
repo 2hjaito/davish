@@ -32,4 +32,19 @@ export const mobile = {
   keysHint:
     'La rangée au-dessus du clavier, dans l’ordre : esc, tab, ctrl, alt, ← ↑ ↓ →, home, end, pgup, pgdn, ou tout texte à taper. Touchez ctrl ou alt pour la touche suivante ; deux fois pour le garder actif.',
   shareStatus: 'Partager l’état',
+  alertLocked: 'Un serveur demande votre attention. Ouvrez Davish pour le voir.',
+  guard: 'Demander l’empreinte ou le visage avant une action destructrice',
+  guardHint:
+    'Arrêter, supprimer ou écraser quelque chose sur un serveur le demande d’abord, pour qu’un téléphone laissé déverrouillé ne puisse pas le faire d’un toucher. Un téléphone sans empreinte ni visage configurés ne le demande pas.',
+  scanTitle: 'Scanner depuis l’ordinateur',
+  scanHint:
+    'Sur l’ordinateur, ouvrez Tous les serveurs et choisissez Envoyer au téléphone, puis visez le code avec l’appareil photo.',
+  scanNoCamera:
+    'Davish ne peut pas utiliser l’appareil photo. Autorisez-le dans les réglages du téléphone et réessayez.',
+  scanAdded: (n: number) =>
+    `${n} ${n === 1 ? 'serveur ajouté' : 'serveurs ajoutés'}. Connectez-vous avec une clé créée ou importée dans Clés SSH, ou avec le mot de passe.`,
+  scanNothing: 'Rien de nouveau : ces serveurs sont déjà là.',
+  watch: 'Surveiller en arrière-plan',
+  watchHint:
+    'Davish garde ses connexions et lit les serveurs toutes les 30 secondes lorsqu’il est derrière d’autres apps, pour que les alertes vous parviennent en notifications. Android indique qu’il tourne ; cela consomme plus de batterie et de données.',
 } satisfies MobileMessages

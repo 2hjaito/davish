@@ -23,4 +23,17 @@ export const mobile = {
   keysHint:
     '키보드 위의 키 줄, 적은 순서대로: esc, tab, ctrl, alt, ← ↑ ↓ →, home, end, pgup, pgdn 또는 입력할 아무 텍스트. ctrl이나 alt를 한 번 누르면 다음 키에 적용되고, 두 번 누르면 계속 켜집니다.',
   shareStatus: '상태 공유',
+  alertLocked: '확인이 필요한 서버가 있습니다. Davish를 열어 확인하세요.',
+  guard: '파괴적인 작업 전에 지문이나 얼굴 확인',
+  guardHint:
+    '서버에서 중지, 삭제, 덮어쓰기를 하기 전에 먼저 확인하여, 잠금 해제된 채 놓인 휴대폰으로 한 번에 실행할 수 없게 합니다. 지문이나 얼굴이 설정되지 않은 휴대폰은 묻지 않습니다.',
+  scanTitle: '컴퓨터에서 스캔',
+  scanHint: '컴퓨터에서 모든 서버를 열고 휴대폰으로 보내기를 선택한 다음 카메라를 코드에 맞추세요.',
+  scanNoCamera: 'Davish가 카메라를 사용할 수 없습니다. 휴대폰 설정에서 허용한 뒤 다시 시도하세요.',
+  scanAdded: (n: number) =>
+    `서버 ${n}개를 추가했습니다. SSH 키에서 만들거나 가져온 키 또는 비밀번호로 로그인하세요.`,
+  scanNothing: '새로운 항목이 없습니다. 이 서버들은 이미 있습니다.',
+  watch: '백그라운드에서 감시',
+  watchHint:
+    'Davish가 다른 앱 뒤에 있을 때도 연결을 유지하고 30초마다 서버를 읽어 경고를 알림으로 보내 줍니다. Android에 실행 중이라고 표시되며, 배터리와 데이터를 더 사용합니다.',
 } satisfies MobileMessages

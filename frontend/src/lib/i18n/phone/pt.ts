@@ -34,4 +34,19 @@ export const mobile = {
   keysHint:
     'A fileira acima do teclado, nesta ordem: esc, tab, ctrl, alt, ← ↑ ↓ →, home, end, pgup, pgdn ou qualquer texto para digitar. Toque em ctrl ou alt para a próxima tecla; toque duas vezes para manter ligado.',
   shareStatus: 'Compartilhar status',
+  alertLocked: 'Um servidor precisa de atenção. Abra o Davish para ver.',
+  guard: 'Pedir digital ou rosto antes de uma ação destrutiva',
+  guardHint:
+    'Parar, remover ou sobrescrever algo num servidor pede antes, para que um telefone deixado desbloqueado não faça isso com um toque. Um telefone sem digital ou rosto configurados não pede.',
+  scanTitle: 'Escanear do computador',
+  scanHint:
+    'No computador, abra Todos os servidores e escolha Enviar para o telefone; depois aponte a câmera para o código.',
+  scanNoCamera:
+    'O Davish não consegue usar a câmera. Permita nas configurações do telefone e tente de novo.',
+  scanAdded: (n: number) =>
+    `${n} ${n === 1 ? 'servidor adicionado' : 'servidores adicionados'}. Entre com uma chave criada ou importada em Chaves SSH, ou com a senha.`,
+  scanNothing: 'Nada novo: estes servidores já estão aqui.',
+  watch: 'Vigiar em segundo plano',
+  watchHint:
+    'O Davish mantém as conexões e lê os servidores a cada 30 segundos enquanto está atrás de outros apps, para que os alertas cheguem como notificações. O Android mostra que ele está rodando; usa mais bateria e dados.',
 } satisfies MobileMessages

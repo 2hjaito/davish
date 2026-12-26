@@ -4,7 +4,7 @@
 import { EventsOn } from '../../../../wailsjs/runtime/runtime'
 import { BACK_EVENT, type NativeBridge, OPEN_EVENT, PLUGIN, SHARE_EVENT } from './bridge'
 
-const native = (): NativeBridge | undefined =>
+export const native = (): NativeBridge | undefined =>
   (window as unknown as { Capacitor?: NativeBridge }).Capacitor
 
 /** Calls back on each press of Back; returns the function that stops it. */
@@ -91,4 +91,22 @@ export function shareText(text: string, title = ''): Promise<unknown> {
 /** Offers a PNG (base64) to the phone's share sheet. */
 export function shareImage(pngBase64: string): Promise<unknown> {
   return native()?.nativePromise(PLUGIN, 'shareImage', { png: pngBase64 }) ?? Promise.resolve()
+}
+
+/** Asks the phone for permission to show notifications (once). */
+export function askNotify(): void {
+  void native()
+    ?.nativePromise(PLUGIN, 'askNotify', {})
+    .catch(() => {})
+}
+
+/**
+ * The words for alerts shown while Davish is in the background, and
+ * whether the app lock is on: the plugin turns the core's alerts into the
+ * phone's notifications itself, since the webview sleeps there.
+ */
+export function alertConfig(body: string, locked: boolean, watch: boolean): void {
+  void native()
+    ?.nativePromise(PLUGIN, 'alertConfig', { body, locked, watch })
+    .catch(() => {})
 }
