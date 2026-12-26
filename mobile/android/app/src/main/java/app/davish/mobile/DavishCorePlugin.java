@@ -44,6 +44,7 @@ public class DavishCorePlugin extends Plugin implements Events {
             Log.e(TAG, "core did not start: " + e.getMessage());
         }
         share(getActivity().getIntent());
+        shortcut(getActivity().getIntent());
         // The webview decides what Back does (close the drawer, go to the
         // home screen); when there is nothing left, it calls background.
         getActivity().runOnUiThread(() ->
@@ -67,6 +68,18 @@ public class DavishCorePlugin extends Plugin implements Events {
     @Override
     protected void handleOnNewIntent(Intent intent) {
         share(intent);
+        shortcut(intent);
+    }
+
+    /** The launcher's "Terminal" shortcut (res/xml/shortcuts.xml). */
+    private void shortcut(Intent intent) {
+        if (intent == null || !"app.davish.mobile.OPEN_TERMINAL".equals(intent.getAction())) {
+            return;
+        }
+        JSObject ev = new JSObject();
+        ev.put("app", "terminal");
+        notifyListeners("open", ev, true);
+        intent.setAction(Intent.ACTION_MAIN);
     }
 
     /**

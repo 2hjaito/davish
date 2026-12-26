@@ -7,6 +7,7 @@
   import {
     installUpdate,
     onBack,
+    onOpenApp,
     onShare,
     onUpdateInstall,
     setBarsDark,
@@ -92,6 +93,14 @@
   $effect(() =>
     onShare((text) => {
       if (serverID) openTerminalAt(serverID, undefined, text.trim())
+    }),
+  )
+
+  // The launcher's long-press shortcut opens the Terminal of the server on
+  // screen; only the apps it names are opened.
+  $effect(() =>
+    onOpenApp((app) => {
+      if (app === 'terminal') open('terminal')
     }),
   )
 

@@ -2,7 +2,7 @@
 // Back button, leaving to the launcher, and installing an update. Only the mobile build imports
 // this; in a browser preview both do nothing.
 import { EventsOn } from '../../../../wailsjs/runtime/runtime'
-import { BACK_EVENT, type NativeBridge, PLUGIN, SHARE_EVENT } from './bridge'
+import { BACK_EVENT, type NativeBridge, OPEN_EVENT, PLUGIN, SHARE_EVENT } from './bridge'
 
 const native = (): NativeBridge | undefined =>
   (window as unknown as { Capacitor?: NativeBridge }).Capacitor
@@ -43,4 +43,9 @@ export function setBarsDark(dark: boolean): void {
 /** Calls back with text another app shared to Davish. */
 export function onShare(callback: (text: string) => void): () => void {
   return native() ? EventsOn(SHARE_EVENT, callback) : () => {}
+}
+
+/** Calls back with the app a launcher shortcut opens ("terminal"). */
+export function onOpenApp(callback: (app: string) => void): () => void {
+  return native() ? EventsOn(OPEN_EVENT, callback) : () => {}
 }

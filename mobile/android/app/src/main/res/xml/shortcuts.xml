@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press the Davish icon: open the Terminal of the server last on
+     screen (DavishCorePlugin passes the action to the webview). -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="terminal"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_terminal"
+        android:shortcutShortLabel="@string/shortcut_terminal">
+        <intent
+            android:action="app.davish.mobile.OPEN_TERMINAL"
+            android:targetPackage="app.davish.mobile"
+            android:targetClass="app.davish.mobile.MainActivity" />
+    </shortcut>
+</shortcuts>

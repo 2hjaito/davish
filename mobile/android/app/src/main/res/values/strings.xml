@@ -4,4 +4,6 @@
     <string name="title_activity_main">Davish</string>
     <string name="package_name">app.davish.mobile</string>
     <string name="custom_url_scheme">app.davish.mobile</string>
+    <!-- The launcher shortcut; the Terminal app's name as in frontend/src/lib/i18n. -->
+    <string name="shortcut_terminal">Terminal</string>
 </resources>

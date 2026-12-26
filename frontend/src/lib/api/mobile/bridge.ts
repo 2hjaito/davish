@@ -19,6 +19,9 @@ export const BACK_EVENT = 'mobile:back'
 /** The event text shared from another app becomes, with the text. */
 export const SHARE_EVENT = 'mobile:share'
 
+/** The event a launcher shortcut becomes, with the app it opens. */
+export const OPEN_EVENT = 'mobile:open'
+
 type Callback = (...data: unknown[]) => void
 interface Listener {
   callback: Callback
@@ -135,6 +138,10 @@ export function runtime(native: NativeBridge, events: Events) {
   native.addListener(PLUGIN, 'share', (d) => {
     const text = (d as { text?: unknown } | null)?.text
     if (typeof text === 'string') events.emit(SHARE_EVENT, text)
+  })
+  native.addListener(PLUGIN, 'open', (d) => {
+    const app = (d as { app?: unknown } | null)?.app
+    if (typeof app === 'string') events.emit(OPEN_EVENT, app)
   })
   const nothing = () => {}
   return {

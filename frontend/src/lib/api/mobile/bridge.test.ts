@@ -8,6 +8,7 @@ import {
   PLUGIN,
   runtime,
   SHARE_EVENT,
+  OPEN_EVENT,
   type NativeBridge,
 } from './bridge'
 
@@ -28,6 +29,7 @@ function fakeNative(answer: (o: { method: string; args: string }) => Promise<unk
     fire: (d: unknown) => listeners.get('event')?.(d),
     back: () => listeners.get('back')?.({}),
     share: (d: unknown) => listeners.get('share')?.(d),
+    openApp: (d: unknown) => listeners.get('open')?.(d),
   }
 }
 
@@ -171,5 +173,15 @@ describe('runtime', () => {
     share({ text: 42 })
     share(null)
     expect(cb.mock.calls).toEqual([['uptime']])
+  })
+
+  it("passes a launcher shortcut's app on", () => {
+    const { native, openApp } = fakeNative(async () => ({}))
+    const rt = runtime(native, new Events())
+    const cb = vi.fn()
+    rt.EventsOnMultiple(OPEN_EVENT, cb, -1)
+    openApp({ app: 'terminal' })
+    openApp({})
+    expect(cb.mock.calls).toEqual([['terminal']])
   })
 })
