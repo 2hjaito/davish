@@ -1,5 +1,6 @@
 <script lang="ts">
   import { t } from '../lib/i18n'
+  import Icon from '../lib/ui/Icon.svelte'
   import {
     activeInput,
     ctrlKeyOf,
@@ -22,6 +23,17 @@
   const DOUBLE_TAP_MS = 350
 
   const screen = () => row?.closest<HTMLElement>('.screen') ?? null
+
+  /**
+   * Opens the Terminal's list of saved commands, the one ⌘ menu and ; open
+   * on the desktop: a command is typed at the prompt, never run, and its
+   * {{placeholders}} are asked first. The event goes to the terminal on screen.
+   */
+  function snippets() {
+    const root = screen()
+    const input = root && activeInput(root)
+    input?.dispatchEvent(new CustomEvent('mobilesnippets', { bubbles: true }))
+  }
   const anyMod = $derived(mods.ctrl !== 'off' || mods.alt !== 'off')
 
   /** A key was sent: a modifier on for one key goes off; a locked one stays. */
@@ -95,6 +107,15 @@
 <!-- Keys a phone's keyboard lacks. Pressing one keeps the keyboard up: the
      terminal keeps the focus. -->
 <div class="keys" bind:this={row} role="toolbar" aria-label={t.mobile.terminalKeys}>
+  <button
+    class="saved"
+    aria-label={t.snippets.pickTitle}
+    title={t.snippets.pickTitle}
+    onpointerdown={(e) => e.preventDefault()}
+    onclick={snippets}
+  >
+    <Icon name="zap" size={16} />
+  </button>
   {#each keys as k (k.label)}
     <button
       class:on={k.kind === 'mod' && mods[k.mod] !== 'off'}
@@ -138,6 +159,12 @@
   button.on {
     background: var(--accent);
     color: var(--fg-on-accent);
+  }
+
+  .saved {
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   /* Locked by a double tap: underlined, as a phone keyboard's caps lock. */

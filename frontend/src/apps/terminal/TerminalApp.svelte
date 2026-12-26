@@ -463,6 +463,16 @@
     palette = palette?.mode === 'pick' ? null : { mode: 'pick', selection: '' }
   }
 
+  // On a phone the row of extra keys asks for the saved commands here
+  // (mobile/TerminalKeys.svelte), as the menu and its shortcut do.
+  let screenEl = $state<HTMLDivElement>()
+  $effect(() => {
+    const el = screenEl
+    if (import.meta.env.MODE !== 'mobile' || !el) return
+    el.addEventListener('mobilesnippets', pick)
+    return () => el.removeEventListener('mobilesnippets', pick)
+  })
+
   function keep(selection = views[activeId]?.selection() ?? '') {
     palette = { mode: 'save', selection }
   }
@@ -700,6 +710,7 @@
 <div
   bind:clientWidth={screenW}
   bind:clientHeight={screenH}
+  bind:this={screenEl}
   class="screen"
   class:solid={settings.terminalOpaque}
   style:background={schemeFor(settings.terminalScheme)?.background}

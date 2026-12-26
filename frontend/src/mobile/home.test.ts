@@ -20,6 +20,7 @@ describe('the phone home screen', () => {
     expect(grid).toEqual([
       'servers',
       'files',
+      'snippets',
       'monitor',
       'disk',
       'cron',
