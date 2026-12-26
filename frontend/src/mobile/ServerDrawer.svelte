@@ -12,9 +12,11 @@
   interface Props {
     open: boolean
     onclose: () => void
+    /** After a server is picked, with its id. */
+    onpicked?: (id: string) => void
   }
 
-  let { open, onclose }: Props = $props()
+  let { open, onclose, onpicked }: Props = $props()
 
   // The desktop server menu's order and dots (lib/servers/rail).
   const list = $derived(displayOrder(servers.list))
@@ -26,6 +28,7 @@
 
   function pick(id: string) {
     servers.select(id)
+    onpicked?.(id)
     onclose()
   }
 

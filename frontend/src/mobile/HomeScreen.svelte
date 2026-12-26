@@ -2,7 +2,6 @@
   import { apps } from '../apps/registry'
   import type { AppId } from '../apps/types'
   import { t } from '../lib/i18n'
-  import { notifications } from '../lib/stores/notifications.svelte'
   import { servers } from '../lib/stores/servers.svelte'
   import Icon from '../lib/ui/Icon.svelte'
   import { widgetDefs } from '../lib/widgets/registry'
@@ -22,10 +21,9 @@
     /** The server's last readings, shown while it is not connected. */
     seen?: Seen | undefined
     onopen: (id: AppId) => void
-    onservers: () => void
   }
 
-  let { serverID, seen, onopen, onservers }: Props = $props()
+  let { serverID, seen, onopen }: Props = $props()
 
   const connected = $derived(servers.list.find((s) => s.id === serverID)?.state === 'connected')
   let online = $state(navigator.onLine)
@@ -132,15 +130,7 @@
     const next = swipeTarget(order, serverID, dx < 0 ? 1 : -1)
     if (next) servers.select(next)
   }
-  const alert = $derived(
-    notifications.list.some((n) => n.serverID && n.serverID !== serverID && n.level !== 'info'),
-  )
 </script>
-
-<button class="handle glass" aria-label={t.mobile.openServers} onclick={onservers}>
-  <Icon name="chevronRight" size={14} />
-  {#if alert}<span class="alert"></span>{/if}
-</button>
 
 <svelte:window
   ononline={() => (online = true)}
@@ -337,33 +327,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-
-  /* The edge of the server list, as the desktop rail's tab (#590). */
-  .handle {
-    position: absolute;
-    top: calc(var(--sat) + 76px);
-    left: 0;
-    width: 24px;
-    height: 56px;
-    padding: 0;
-    border-left: 0;
-    border-radius: 0 14px 14px 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--fg-muted);
-    z-index: 5;
-  }
-
-  .alert {
-    position: absolute;
-    top: 7px;
-    right: 5px;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--warn);
   }
 
   /* A tablet, or a phone on its side: more widgets and apps in a row. */

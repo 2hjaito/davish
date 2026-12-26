@@ -71,6 +71,7 @@
   import MobileDock from './MobileDock.svelte'
   import MobileHeader from './MobileHeader.svelte'
   import ServerDrawer from './ServerDrawer.svelte'
+  import ServerHandle from './ServerHandle.svelte'
   import TerminalKeys from './TerminalKeys.svelte'
   import UpdateDialog from '../lib/shell/UpdateDialog.svelte'
   import { updates } from '../lib/stores/updates.svelte'
@@ -380,6 +381,14 @@
     if (app && serverID) wm.reveal(app.id, serverID, { title: app.label, size: app.size })
   }
 
+  // A server picked in the drawer while an app is open opens that app on
+  // it, as switching server on the desktop keeps the app in front.
+  function switchTo(id: string) {
+    const app = front ? getApp(front.appId) : undefined
+    if (app && isAvailable(app, servers.platformOf(id), servers.protocolOf(id)))
+      wm.reveal(app.id, id, { title: app.label, size: app.size })
+  }
+
   function home() {
     for (const w of wm.visible(serverID)) if (!w.minimized) wm.minimize(w.id)
   }
@@ -445,7 +454,7 @@
     </button>
   {:else if servers.ready}
     <MobileHeader {serverID} onservers={() => (drawer = true)} />
-    <HomeScreen {serverID} seen={seen[serverID]} onopen={open} onservers={() => (drawer = true)} />
+    <HomeScreen {serverID} seen={seen[serverID]} onopen={open} />
     <MobileDock {serverID} onopen={open} />
   {/if}
 
@@ -481,7 +490,12 @@
     {/await}
   {/if}
 
-  <ServerDrawer open={drawer} onclose={() => (drawer = false)} />
+  <ServerHandle
+    {serverID}
+    inApp={front !== undefined && front !== null}
+    onopen={() => (drawer = true)}
+  />
+  <ServerDrawer open={drawer} onclose={() => (drawer = false)} onpicked={switchTo} />
   <UpdateDialog />
   <Banners />
   {#if ui.serverDialog}

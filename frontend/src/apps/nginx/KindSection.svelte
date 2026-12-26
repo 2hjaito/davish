@@ -90,4 +90,23 @@
       justify-content: center;
     }
   }
+
+  /* A narrow phone draws the sidebar as a row of chips (FilterShell): no
+     heading, the picks as chips like the filters beside them. */
+  :global([data-phone]:not([data-wide])) .group,
+  :global([data-phone]:not([data-wide])) .gap {
+    display: none;
+  }
+
+  :global([data-phone]:not([data-wide])) .pick {
+    flex: none;
+    min-height: 40px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: var(--fill-soft);
+  }
+
+  :global([data-phone]:not([data-wide])) .pick.active {
+    background: var(--sidebar-active);
+  }
 </style>
