@@ -332,6 +332,7 @@
   searchLabel={t.git.search}
   filterSearchLabel={t.git.searchRepos}
   page={showAccount && connected ? accountPage : undefined}
+  onpageclose={() => (showAccount = false)}
   pageTitle={t.git.account.title}
   bind:query
   refreshing={!connected || finding}

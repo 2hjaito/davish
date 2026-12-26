@@ -21,9 +21,13 @@
     /** The server's last readings, shown while it is not connected. */
     seen?: Seen | undefined
     onopen: (id: AppId) => void
+    /** The app library is up (the shell opens it again on the way back). */
+    library?: boolean
+    /** An app opened from the library: Back returns to the library. */
+    onopenfromlibrary?: (id: AppId) => void
   }
 
-  let { serverID, seen, onopen }: Props = $props()
+  let { serverID, seen, onopen, library = $bindable(false), onopenfromlibrary }: Props = $props()
 
   // While it connects the live widgets are coming: the last readings are
   // for a server that is not connected and not on its way.
@@ -114,8 +118,6 @@
   // server has a warning or an error unread.
   // A sideways swipe goes to the next or previous server, in the drawer's
   // order, as a phone's home pages do.
-  // The app library: every app, over the home screen (AppLibrary.svelte).
-  let library = $state(false)
   let start: { x: number; y: number } | null = null
   function down(e: PointerEvent) {
     start = e.isPrimary ? { x: e.clientX, y: e.clientY } : null
@@ -224,7 +226,7 @@
 {#if library}
   <AppLibrary
     {serverID}
-    {onopen}
+    onopen={(id) => (onopenfromlibrary ?? onopen)(id)}
     onclose={() => (library = false)}
     onadd={(id) => {
       homeChoice.add(id)

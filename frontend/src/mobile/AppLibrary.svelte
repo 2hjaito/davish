@@ -10,6 +10,7 @@
   import Icon from '../lib/ui/Icon.svelte'
   import AppTile from './AppTile.svelte'
   import { appsFor, PHONE_APP_IDS } from './home'
+  import { wm } from '../lib/wm/windowManager.svelte'
 
   interface Props {
     serverID: string
@@ -65,6 +66,15 @@
       servers.protocolOf(serverID),
     ).toSorted((a, b) => a.label.localeCompare(b.label)),
   )
+  // The apps running on this server, the last used first: one tap goes
+  // back to one, as a phone's app switcher does.
+  const running = $derived(
+    wm
+      .visible(serverID)
+      .toSorted((a, b) => b.z - a.z)
+      .flatMap((w) => all.find((a) => a.id === w.appId) ?? [])
+      .filter((a, i, list) => list.findIndex((x) => x.id === a.id) === i),
+  )
   const shown = $derived(
     query.trim() ? all.filter((a) => fold(a.label).includes(fold(query.trim()))) : all,
   )
@@ -105,6 +115,24 @@
       bind:value={query}
     />
   </label>
+  {#if running.length > 0 && !query.trim()}
+    <h3 class="head">{t.mobile.running}</h3>
+    <div class="running">
+      {#each running as app (app.id)}
+        <button
+          class="app"
+          onclick={() => {
+            onclose()
+            onopen(app.id)
+          }}
+        >
+          <span class="icon"><AppTile id={app.id} size={52} /></span>
+          <span class="label">{app.label}</span>
+        </button>
+      {/each}
+    </div>
+    <h3 class="head">{t.mobile.allApps}</h3>
+  {/if}
   <div class="grid">
     {#each shown as app (app.id)}
       <button
@@ -226,5 +254,25 @@
     grid-column: 1 / -1;
     text-align: center;
     color: var(--fg-muted);
+  }
+
+  .head {
+    margin: 0;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--fg-muted);
+  }
+
+  .running {
+    flex: none;
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .running .app {
+    flex: none;
+    width: 68px;
   }
 </style>

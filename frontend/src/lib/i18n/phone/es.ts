@@ -64,4 +64,5 @@ export const mobile = {
   allApps: 'Todas las apps',
   done: 'Listo',
   removeFromHome: (app: string) => `Quitar ${app} de la pantalla de inicio`,
+  running: 'Abiertas',
 } satisfies MobileMessages

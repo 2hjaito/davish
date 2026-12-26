@@ -390,8 +390,17 @@
       wm.reveal(app.id, id, { title: app.label, size: app.size })
   }
 
+  // The app library, and whether the app on screen came from it: Back
+  // from that app goes to the library again, as it came.
+  let library = $state(false)
+  let fromLibrary = false
+
   function home() {
     for (const w of wm.visible(serverID)) if (!w.minimized) wm.minimize(w.id)
+    if (fromLibrary) {
+      fromLibrary = false
+      library = true
+    }
   }
 
   // A hardware keyboard (a tablet's, or one paired with a phone) gets the
@@ -455,7 +464,16 @@
     </button>
   {:else if servers.ready}
     <MobileHeader {serverID} onservers={() => (drawer = true)} />
-    <HomeScreen {serverID} seen={seen[serverID]} onopen={open} />
+    <HomeScreen
+      {serverID}
+      seen={seen[serverID]}
+      onopen={open}
+      bind:library
+      onopenfromlibrary={(id) => {
+        fromLibrary = true
+        open(id)
+      }}
+    />
     <MobileDock {serverID} onopen={open} />
   {/if}
 

@@ -45,4 +45,5 @@ export const mobile = {
   allApps: 'Tất cả app',
   done: 'Xong',
   removeFromHome: (app: string) => `Bỏ ${app} khỏi màn hình chính`,
+  running: 'Đang mở',
 } as const

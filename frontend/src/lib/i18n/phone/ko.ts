@@ -47,4 +47,5 @@ export const mobile = {
   allApps: '모든 앱',
   done: '완료',
   removeFromHome: (app: string) => `홈 화면에서 ${app} 제거`,
+  running: '열린 앱',
 } satisfies MobileMessages

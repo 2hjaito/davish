@@ -69,4 +69,5 @@ export const mobile = {
   allApps: 'Alle Apps',
   done: 'Fertig',
   removeFromHome: (app: string) => `${app} vom Home-Bildschirm entfernen`,
+  running: 'Geöffnet',
 } satisfies MobileMessages

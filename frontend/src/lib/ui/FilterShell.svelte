@@ -58,6 +58,8 @@
     sidebarTop?: Snippet
     /** Shown in place of the list and detail, under pageTitle. */
     page?: Snippet
+    /** Closes the page: a phone's Back does it before leaving the app. */
+    onpageclose?: () => void
     pageTitle?: string
     onrefresh: () => void
   }
@@ -82,6 +84,7 @@
     filterSearchLabel,
     sidebarTop,
     page,
+    onpageclose,
     pageTitle = '',
     onrefresh,
   }: Props = $props()
@@ -106,6 +109,12 @@
   // On a phone, pulling the list down from its top refreshes it.
   $effect(() => {
     if (isPhone && listEl) return pullToRefresh(listEl, () => onrefresh())
+  })
+
+  // Android's Back closes a page (Git's account, a server's map) first.
+  let pageEl = $state<HTMLElement>()
+  $effect(() => {
+    if (isPhone && page && onpageclose && pageEl) return claimBack(pageEl, onpageclose)
   })
 
   // Android's Back closes the detail before it leaves the app.
@@ -275,7 +284,7 @@
     </div>
 
     {#if page}
-      <div class="page">{@render page()}</div>
+      <div class="page" bind:this={pageEl}>{@render page()}</div>
     {:else if !ready}
       {@render placeholder()}
     {:else}
