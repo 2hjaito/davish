@@ -27,6 +27,7 @@ describe('the phone home screen', () => {
       'cron',
       'ports',
       'security',
+      'nginx',
       'packages',
       'keys',
       'settings',
