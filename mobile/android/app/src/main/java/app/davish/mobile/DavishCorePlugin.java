@@ -1,6 +1,9 @@
 package app.davish.mobile;
 
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.util.Log;
 import androidx.activity.OnBackPressedCallback;
 import app.davish.mobilecore.Events;
@@ -60,6 +63,28 @@ public class DavishCorePlugin extends Plugin implements Events {
     public void background(PluginCall call) {
         getActivity().runOnUiThread(() -> getActivity().moveTaskToBack(true));
         call.resolve();
+    }
+
+    /**
+     * Opens an https link in the phone's browser: the davish.app sign-in
+     * page, a release note. Anything else is refused, so a page in the
+     * webview cannot start another app through a crafted scheme.
+     */
+    @PluginMethod
+    public void openUrl(PluginCall call) {
+        String url = call.getString("url", "");
+        Uri uri = Uri.parse(url);
+        if (!"https".equals(uri.getScheme()) || uri.getHost() == null || uri.getHost().isEmpty()) {
+            call.reject("not an https link");
+            return;
+        }
+        Intent view = new Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE);
+        try {
+            getActivity().startActivity(view);
+            call.resolve();
+        } catch (ActivityNotFoundException e) {
+            call.reject("no browser");
+        }
     }
 
     @PluginMethod

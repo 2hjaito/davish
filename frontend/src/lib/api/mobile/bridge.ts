@@ -135,7 +135,9 @@ export function runtime(native: NativeBridge, events: Events) {
     EventsOff: (...names: string[]) => events.off(...names),
     EventsOffAll: () => events.offAll(),
     EventsEmit: (name: string, ...data: unknown[]) => events.emit(name, ...data),
-    BrowserOpenURL: (url: string) => void window.open(url, '_blank', 'noopener'),
+    // The phone's browser, not the webview: Davish's page stays as it was.
+    BrowserOpenURL: (url: string) =>
+      void native.nativePromise(PLUGIN, 'openUrl', { url }).catch(() => {}),
     ClipboardGetText: () => navigator.clipboard.readText(),
     ClipboardSetText: (text: string) =>
       navigator.clipboard.writeText(text).then(

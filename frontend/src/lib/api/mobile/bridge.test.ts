@@ -136,4 +136,19 @@ describe('runtime', () => {
     back()
     expect(cb).toHaveBeenCalledTimes(2)
   })
+
+  it("opens links in the phone's browser and ignores a refusal", async () => {
+    const calls: unknown[] = []
+    const native: NativeBridge = {
+      nativePromise: vi.fn((plugin: string, method: string, options: unknown) => {
+        calls.push([plugin, method, options])
+        return Promise.reject(new Error('not an https link'))
+      }),
+      addListener: vi.fn(),
+    }
+    const rt = runtime(native, new Events())
+    expect(() => rt.BrowserOpenURL('https://davish.app/device')).not.toThrow()
+    await Promise.resolve()
+    expect(calls).toEqual([[PLUGIN, 'openUrl', { url: 'https://davish.app/device' }]])
+  })
 })
