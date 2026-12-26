@@ -126,7 +126,7 @@
         </div>
       {/if}
       <button
-        class="pause"
+        class="pause tool"
         aria-pressed={frozen !== null}
         aria-label={frozen ? t.monitor.resume : t.monitor.pause}
         title={frozen ? t.monitor.resume : t.monitor.pause}

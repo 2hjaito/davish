@@ -25,7 +25,11 @@
 
   let { serverID, seen, onopen }: Props = $props()
 
-  const connected = $derived(servers.list.find((s) => s.id === serverID)?.state === 'connected')
+  // While it connects the live widgets are coming: the last readings are
+  // for a server that is not connected and not on its way.
+  const connected = $derived(
+    ['connected', 'connecting'].includes(servers.list.find((s) => s.id === serverID)?.state ?? ''),
+  )
   let online = $state(navigator.onLine)
 
   const platform = $derived(servers.platformOf(serverID))

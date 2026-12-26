@@ -826,7 +826,22 @@
     flex: 1 0 100%;
   }
 
+  /* Labelled tools (controls.css) take more room: on a narrow phone they
+     stay one row that scrolls sideways, as the chips above do, rather than
+     run off the screen. */
+  :global([data-phone]:not([data-wide])) .end {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  :global([data-phone]:not([data-wide])) .end::-webkit-scrollbar {
+    display: none;
+  }
+
   :global([data-phone]:not([data-wide])) .toolbar:global(:has(.actions > :nth-child(3))) .end {
-    margin-inline-start: auto;
+    flex: 1 0 100%;
+    justify-content: flex-start;
   }
 </style>

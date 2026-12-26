@@ -259,3 +259,32 @@ input[type='checkbox'].switch:checked::after {
   padding: 0;
   border-radius: 50%;
 }
+
+/* A phone has no hover, so a toolbar's icon buttons say what they do: the
+   name they carry for screen readers and tooltips shows under the icon, as
+   on a phone's own toolbars. */
+:root[data-phone] .toolbar .tool[aria-label] {
+  flex-direction: column;
+  gap: 2px;
+  min-width: 56px;
+  max-width: 84px;
+  height: auto;
+  padding: 4px 6px;
+  border-radius: 10px;
+}
+
+:root[data-phone] .toolbar .tool[aria-label]::after {
+  content: attr(aria-label);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  max-width: 100%;
+  overflow: hidden;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: var(--text-xxs);
+  line-height: 1.2;
+  color: var(--fg-muted);
+}
