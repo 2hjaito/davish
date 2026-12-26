@@ -85,6 +85,9 @@ func TestSetupWithoutSudo(t *testing.T) {
 	if got.Manager != packages.Apt || got.Command != want || got.CanInstall || got.Relogin || got.Installed {
 		t.Errorf("setup = %+v", got)
 	}
+	if mgr, root, err := s.DetectLogin(context.Background(), id); err != nil || mgr != packages.Apt || root {
+		t.Errorf("login = %q, root %v, %v", mgr, root, err)
+	}
 	if got, err := s.Setup(context.Background(), id, packages.ToolNginx); err != nil || !got.Installed {
 		t.Errorf("nginx setup = %+v, %v", got, err)
 	}

@@ -7,6 +7,7 @@ import (
 	"reflect"
 	"sort"
 	"strconv"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -334,24 +335,28 @@ func TestDestructive(t *testing.T) {
 	}
 }
 
+// detector maps a server to its package manager; an id starting with "root"
+// logs in as root.
 type detector map[string]string
 
-func (d detector) Detect(_ context.Context, id string) (string, error) {
+func (d detector) DetectLogin(_ context.Context, id string) (string, bool, error) {
 	if id == "down" {
-		return "", apperr.New(apperr.ConnNotConnected, "down")
+		return "", false, apperr.New(apperr.ConnNotConnected, "down")
 	}
-	return d[id], nil
+	return d[id], strings.HasPrefix(id, "root"), nil
 }
 
 func TestPlanUpdate(t *testing.T) {
-	d := detector{"a": "apt", "r": "dnf", "k": "apk", "z": "zypper", "tw": "zypper-dup", "none": ""}
-	u := PlanUpdate(context.Background(), d, []string{"a", "r", "k", "z", "tw", "none", "down"})
+	d := detector{"a": "apt", "r": "dnf", "k": "apk", "z": "zypper", "tw": "zypper-dup", "none": "", "root-a": "apt", "root-r": "dnf"}
+	u := PlanUpdate(context.Background(), d, []string{"a", "r", "k", "z", "tw", "none", "down", "root-a", "root-r"})
 	want := []Item{
 		{ServerID: "a", Command: "sudo -n apt-get update && sudo -n apt-get upgrade"},
 		{ServerID: "r", Command: "sudo -n dnf upgrade"},
 		{ServerID: "k", Command: "sudo -n apk update && sudo -n apk upgrade"},
 		{ServerID: "z", Command: "sudo -n zypper refresh && sudo -n zypper update"},
 		{ServerID: "tw", Command: "sudo -n zypper refresh && sudo -n zypper dist-upgrade"},
+		{ServerID: "root-a", Command: "apt-get update && apt-get upgrade"},
+		{ServerID: "root-r", Command: "dnf upgrade"},
 	}
 	if !reflect.DeepEqual(u.Items, want) {
 		t.Errorf("items = %+v", u.Items)
