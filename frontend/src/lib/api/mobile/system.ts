@@ -6,6 +6,7 @@ import {
   BACK_EVENT,
   type NativeBridge,
   OPEN_EVENT,
+  OPEN_ALERT_EVENT,
   PLUGIN,
   SHARE_EVENT,
   SHARE_FILES_EVENT,
@@ -55,6 +56,11 @@ export function onShare(callback: (text: string) => void): () => void {
 /** Calls back with the app a launcher shortcut opens ("terminal"). */
 export function onOpenApp(callback: (app: string) => void): () => void {
   return native() ? EventsOn(OPEN_EVENT, callback) : () => {}
+}
+
+/** Calls back with a tapped alert notification's id and server. */
+export function onOpenAlert(callback: (id: string, serverID: string) => void): () => void {
+  return native() ? EventsOn(OPEN_ALERT_EVENT, callback) : () => {}
 }
 
 /** A short buzz for a confirmed destructive action. */

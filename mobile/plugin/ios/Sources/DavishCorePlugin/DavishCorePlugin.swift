@@ -43,6 +43,11 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
             self?.takeQuickAction()
         }
         takeQuickAction()
+        // A tapped alert notification (mobile/ios/App/App/AppDelegate.swift).
+        NotificationCenter.default.addObserver(forName: Notification.Name("davish.openAlert"), object: nil, queue: .main) { [weak self] _ in
+            self?.takeOpenAlert()
+        }
+        takeOpenAlert()
         // Files from the share extension (mobile/ios/App/DavishShare), now
         // and each time Davish comes back to the front.
         NotificationCenter.default.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
@@ -58,6 +63,14 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
             // Calls then answer "core not started"; the reason is not a secret.
             NSLog("DavishCore: core did not start: %@", err.localizedDescription)
         }
+    }
+
+    /// Passes a tapped alert to the webview, as Android's notification does
+    /// ("openAlert" with its id and server; kept until the webview listens).
+    private func takeOpenAlert() {
+        guard let a = UserDefaults.standard.dictionary(forKey: "davish.openAlert") else { return }
+        UserDefaults.standard.removeObject(forKey: "davish.openAlert")
+        notifyListeners("openAlert", data: ["id": a["id"] as? String ?? "", "serverID": a["serverID"] as? String ?? ""], retainUntilConsumed: true)
     }
 
     /// Passes a pending quick action to the webview, as Android's shortcut
@@ -271,6 +284,8 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
             content.title = self.alertLocked ? "Davish" : (self.serverName(a["serverID"] as? String) ?? "Davish")
             content.body = self.alertBody
             content.sound = .default
+            // Only ids: what a tap opens (AppDelegate), nothing to read.
+            content.userInfo = ["alertID": id, "serverID": a["serverID"] as? String ?? ""]
             UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "davish-\(id)", content: content, trigger: nil))
         }
     }

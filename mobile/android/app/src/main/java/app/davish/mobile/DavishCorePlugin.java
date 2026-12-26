@@ -77,6 +77,7 @@ public class DavishCorePlugin extends Plugin implements Events {
         }
         share(getActivity().getIntent());
         shortcut(getActivity().getIntent());
+        openAlert(getActivity().getIntent());
         watchNetwork();
         // The webview decides what Back does (close the drawer, go to the
         // home screen); when there is nothing left, it calls background.
@@ -102,7 +103,24 @@ public class DavishCorePlugin extends Plugin implements Events {
     protected void handleOnNewIntent(Intent intent) {
         share(intent);
         shortcut(intent);
+        openAlert(intent);
     }
+
+    /**
+     * A tapped alert notification: the webview opens its server and what
+     * the alert points at (a service's log, the disk). Kept until the
+     * webview listens, for a tap that started the app.
+     */
+    private void openAlert(Intent intent) {
+        if (intent == null || !OPEN_ALERT.equals(intent.getAction())) return;
+        JSObject ev = new JSObject();
+        ev.put("id", intent.getStringExtra("alertID"));
+        ev.put("serverID", intent.getStringExtra("serverID"));
+        notifyListeners("openAlert", ev, true);
+        intent.setAction(Intent.ACTION_MAIN);
+    }
+
+    private static final String OPEN_ALERT = "app.davish.mobile.OPEN_ALERT";
 
     /** The launcher's "Terminal" shortcut (res/xml/shortcuts.xml). */
     private void shortcut(Intent intent) {
@@ -283,7 +301,7 @@ public class DavishCorePlugin extends Plugin implements Events {
      * is on, and the phone hides the text of a private notification.
      */
     /** Shows a notification: the alert channel, private, a tap opens Davish. */
-    private void showNotification(int tag, String title, String body) {
+    private void showNotification(int tag, String title, String body, String alertID, String serverID) {
         android.app.NotificationManager nm = getContext().getSystemService(android.app.NotificationManager.class);
         if (nm == null) return;
         if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(ALERTS) == null) {
@@ -291,9 +309,14 @@ public class DavishCorePlugin extends Plugin implements Events {
                 new android.app.NotificationChannel(ALERTS, getContext().getString(R.string.alerts_channel), android.app.NotificationManager.IMPORTANCE_HIGH)
             );
         }
-        Intent open = new Intent(getContext(), MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        Intent open = new Intent(getContext(), MainActivity.class)
+            .setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            .setAction(OPEN_ALERT)
+            .putExtra("alertID", alertID)
+            .putExtra("serverID", serverID);
+        // One request code per alert, so each keeps its own extras.
         android.app.PendingIntent tap = android.app.PendingIntent.getActivity(
-            getContext(), 0, open, android.app.PendingIntent.FLAG_IMMUTABLE | android.app.PendingIntent.FLAG_UPDATE_CURRENT);
+            getContext(), tag, open, android.app.PendingIntent.FLAG_IMMUTABLE | android.app.PendingIntent.FLAG_UPDATE_CURRENT);
         android.app.Notification.Builder b = Build.VERSION.SDK_INT >= 26
             ? new android.app.Notification.Builder(getContext(), ALERTS)
             : new android.app.Notification.Builder(getContext());
@@ -567,7 +590,7 @@ public class DavishCorePlugin extends Plugin implements Events {
                     if (r != null && a.optString("serverID").equals(r.optString("id"))) title = r.optString("name", title);
                 }
             }
-            showNotification(Math.abs(id.hashCode()), title, alertBody);
+            showNotification(Math.abs(id.hashCode()), title, alertBody, id, a.optString("serverID"));
         } catch (org.json.JSONException ignored) {
             // not an alert this side can read: the app shows it when opened
         }
