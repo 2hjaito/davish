@@ -17,7 +17,7 @@
   const rows = $derived(railItems(servers.list))
   const connected = $derived(rows.filter((r) => r.state === 'connected').length)
   /**
-   * As many as the size holds: four named rows, or one row of four monograms,
+   * As many as the size holds: four named rows, or one row of four system logos,
    * the last place going to "+n" when there are more.
    */
   const room = $derived(size === 'M' ? 4 : rows.length > 4 ? 3 : 4)
@@ -168,7 +168,7 @@
     cursor: inherit;
   }
 
-  /* The small size: the servers as monograms, the one in front ringed. */
+  /* The small size: the servers as their system logos, the one in front ringed. */
   .marks {
     display: flex;
     align-items: center;

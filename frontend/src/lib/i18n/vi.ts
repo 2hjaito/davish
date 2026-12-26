@@ -3251,7 +3251,7 @@ const vi = {
     dockTransparentHint: 'Bỏ lớp kính của Dock, chỉ còn các icon trên hình nền.',
     dockServerTile: 'Ô máy chủ trên Dock',
     dockServerTileHint:
-      'Ô cuối Dock hiện chữ viết tắt của máy chủ đang dùng và mở hộp chuyển máy chủ. Khi tắt, vẫn chuyển được bằng menu máy chủ và phím tắt của nó.',
+      'Ô cuối Dock hiện logo hệ điều hành của máy chủ đang dùng kèm nhãn hai chữ đầu tên ở góc, và mở hộp chuyển máy chủ. Khi tắt, vẫn chuyển được bằng menu máy chủ và phím tắt của nó.',
     serverRail: 'Cột máy chủ bên trái',
     serverRailHint:
       'Một cột hẹp các máy chủ bên cạnh màn hình nền: mỗi máy một chấm, rê chuột vào sẽ rộng ra để hiện tên. Khi tắt, máy chủ vẫn ở trong menu và ô trên Dock.',

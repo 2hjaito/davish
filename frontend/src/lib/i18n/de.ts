@@ -3377,7 +3377,7 @@ const de = {
     dockTransparentHint: 'Entfernt das Glas des Docks: nur die Symbole über dem Hintergrundbild.',
     dockServerTile: 'Server-Kachel im Dock',
     dockServerTileHint:
-      'Die letzte Kachel zeigt das Kürzel des aktuellen Servers und öffnet den Serverwechsler. Ausgeschaltet wechseln das Servermenü und sein Kurzbefehl weiterhin.',
+      'Die letzte Kachel zeigt das Logo des Systems des aktuellen Servers mit den ersten zwei Buchstaben seines Namens in einer Ecke und öffnet den Serverwechsler. Ausgeschaltet wechseln das Servermenü und sein Kurzbefehl weiterhin.',
     serverRail: 'Serverspalte links',
     serverRailHint:
       'Eine schmale Spalte mit Servern neben dem Schreibtisch: je ein Punkt, beim Überfahren auf Namen verbreitert. Aus bleiben die Server im Menü und in der Dock-Kachel.',
