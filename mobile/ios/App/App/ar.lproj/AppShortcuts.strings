@@ -1,0 +1,3 @@
+/* What to say to Siri; ${applicationName} is Davish. */
+"Server status in ${applicationName}" = "حالة الخوادم في ${applicationName}";
+"How are my servers in ${applicationName}" = "كيف حال خوادمي في ${applicationName}";

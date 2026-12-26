@@ -1,0 +1,3 @@
+/* What to say to Siri; ${applicationName} is Davish. */
+"Server status in ${applicationName}" = "${applicationName} 中的服务器状态";
+"How are my servers in ${applicationName}" = "${applicationName} 里我的服务器怎么样";

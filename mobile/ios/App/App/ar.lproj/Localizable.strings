@@ -1,0 +1,9 @@
+/* Siri and Shortcuts: the read-only server status (StatusIntent.swift). */
+"intent.status.title" = "حالة الخوادم";
+"intent.status.description" = "يقرأ الحالة التي رآها Davish آخر مرة على خوادمك. لا يُشغَّل أي شيء عليها.";
+/* No rows: no servers yet, or the app lock is on. */
+"intent.status.none" = "لا توجد خوادم لدى Davish للإخبار عنها. إذا كان قفل التطبيق مفعّلًا، افتح Davish لرؤيتها.";
+/* More servers than Siri reads out. */
+"intent.status.more" = "و%d غيرها";
+/* The time the readings were taken. */
+"intent.status.seen" = "حتى %@.";
