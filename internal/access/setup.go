@@ -330,7 +330,7 @@ for u in $(getent passwd | cut -d: -f1 | grep '^davish-'); do echo "DAVISH_USERS
 rm -f ` + DropIn + ` ` + pending + `
 sshd -t && ` + reload + ` || { echo DAVISH_RELOAD; exit 6; }
 rm -f ` + CAFile + ` ` + KRLFile + `
-rmdir ` + Principals + ` 2>/dev/null; rmdir ` + Dir + ` 2>/dev/null
+rmdir ` + Principals + ` ` + grants + ` 2>/dev/null; rmdir ` + Dir + ` 2>/dev/null
 true`
 
 // PlanSetup gives the commands for trusting cas on a server in state st.

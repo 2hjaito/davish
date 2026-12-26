@@ -389,12 +389,30 @@ func (s *Service) Log() []Issued { return s.book.Log() }
 
 // PlanRevoke gives the revoke command.
 func (s *Service) PlanRevoke(ctx context.Context, serverID, user string, serials []uint64) (Plan, error) {
-	return PlanRevoke(user, serials, s.asRoot(ctx, serverID))
+	ca, err := s.caLine()
+	if err != nil {
+		return Plan{}, err
+	}
+	return PlanRevoke(user, serials, ca, s.asRoot(ctx, serverID))
+}
+
+// caLine is this device's CA as an authorized_keys line: the certificates
+// in this device's log were signed by it.
+func (s *Service) caLine() (string, error) {
+	ca, err := LoadCA(s.kr)
+	if err != nil {
+		return "", err
+	}
+	return strings.TrimSpace(string(ssh.MarshalAuthorizedKey(ca.PublicKey()))), nil
 }
 
 // Revoke runs the confirmed revoke and marks the log.
 func (s *Service) Revoke(ctx context.Context, serverID, user string, serials []uint64, command string) error {
-	if err := Revoke(ctx, s.root, serverID, user, serials, s.asRoot(ctx, serverID), command); err != nil {
+	ca, err := s.caLine()
+	if err != nil {
+		return err
+	}
+	if err := Revoke(ctx, s.root, serverID, user, serials, ca, s.asRoot(ctx, serverID), command); err != nil {
 		return err
 	}
 	for _, n := range serials {

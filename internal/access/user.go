@@ -397,6 +397,8 @@ func userFailure(res audit.Result) error {
 		return apperr.New(apperr.CmdFailed, "the new account got groups it must not have, so it was removed again")
 	case strings.Contains(out, "DAVISH_BUSY"):
 		return apperr.New(apperr.CmdFailed, "the account's processes would not stop, so it was not removed")
+	case strings.Contains(out, "DAVISH_NOT_TRUSTED"):
+		return apperr.New(apperr.InvalidInput, "this server no longer trusts the key that signed the certificate")
 	case strings.Contains(out, "DAVISH_NO_USER"):
 		return apperr.New(apperr.InvalidInput, "there is no such account")
 	}

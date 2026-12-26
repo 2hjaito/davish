@@ -6,51 +6,63 @@ import (
 	"strconv"
 	"strings"
 
+	"golang.org/x/crypto/ssh"
+
 	"davish/internal/apperr"
 	"davish/internal/shellx"
 )
 
-// revokeLine adds serials to the server's KRL and stops user's processes,
-// since a certificate only gates logging in (spec 3.5, threats A6, D7).
-func revokeLine(user string, serials []uint64) string {
+// revokeLine adds serials of certificates signed by ca to the server's KRL
+// and stops user's processes, since a certificate only gates logging in
+// (spec 3.5, threats A6, D7). A serial in a KRL belongs to one CA, and
+// ssh-keygen -s reads only the first key of a file, so the signing CA is
+// written on its own: ca.pub may list several devices' CAs.
+func revokeLine(user string, serials []uint64, ca string) string {
 	return `set -u
 [ -f ` + KRLFile + ` ] && [ ! -L ` + KRLFile + ` ] || { echo DAVISH_NOT_SET_UP; exit 3; }
+grep -qxF ` + shellx.Quote(ca) + ` ` + CAFile + ` || { echo DAVISH_NOT_TRUSTED; exit 3; }
 t=$(mktemp ` + Dir + `/.revoke.XXXXXX) || exit 3
+c=$(mktemp ` + Dir + `/.revoke-ca.XXXXXX) || { rm -f "$t"; exit 3; }
 printf '%s' ` + shellx.Quote(RevocationSpec(serials)) + ` > "$t"
-ssh-keygen -q -k -u -s ` + CAFile + ` -f ` + KRLFile + ` "$t"; r=$?
-rm -f "$t"
+printf '%s\n' ` + shellx.Quote(ca) + ` > "$c"
+ssh-keygen -q -k -u -s "$c" -f ` + KRLFile + ` "$t"; r=$?
+rm -f "$t" "$c"
 [ $r -eq 0 ] || { echo DAVISH_KRL; exit 3; }
 chmod 644 ` + KRLFile + `
 pkill -KILL -u ` + shellx.Quote(user) + ` 2>/dev/null
 echo DAVISH_REVOKED`
 }
 
-// PlanRevoke gives the command that revokes serials of user's certificates.
-func PlanRevoke(user string, serials []uint64, root bool) (Plan, error) {
+// PlanRevoke gives the command that revokes serials of user's certificates
+// signed by ca (an authorized_keys line).
+func PlanRevoke(user string, serials []uint64, ca string, root bool) (Plan, error) {
 	if !ValidUser(user) {
 		return Plan{}, ErrUser
 	}
 	if RevocationSpec(serials) == "" {
 		return Plan{}, apperr.New(apperr.InvalidInput, "no certificate to revoke")
 	}
-	return form(revokeLine(user, serials), root), nil
+	if k, _, _, _, err := ssh.ParseAuthorizedKey([]byte(ca)); err != nil || k.Type() != ssh.KeyAlgoED25519 {
+		return Plan{}, apperr.New(apperr.InvalidInput, "not a CA key")
+	}
+	return form(revokeLine(user, serials, ca), root), nil
 }
 
 // Revoke runs PlanRevoke's command; command must be what it gave.
-func Revoke(ctx context.Context, root Runner, serverID, user string, serials []uint64, asRoot bool, command string) error {
-	p, err := PlanRevoke(user, serials, asRoot)
+func Revoke(ctx context.Context, root Runner, serverID, user string, serials []uint64, ca string, asRoot bool, command string) error {
+	p, err := PlanRevoke(user, serials, ca, asRoot)
 	if err != nil {
 		return err
 	}
 	if command != p.Command {
 		return apperr.New(apperr.FSStale, "the command changed since it was confirmed")
 	}
-	res, err := root.Run(ctx, serverID, app, revokeLine(user, serials), nil)
+	res, err := root.Run(ctx, serverID, app, revokeLine(user, serials, ca), nil)
 	if err != nil {
 		return err
 	}
 	if res.Exit != 0 || !strings.Contains(string(res.Stdout), "DAVISH_REVOKED") {
-		return failure(res)
+		return userFailure(res)
 	}
 	return nil
 }

@@ -261,15 +261,22 @@ func TestParseLogins(t *testing.T) {
 }
 
 func TestPlanRevoke(t *testing.T) {
-	p, err := PlanRevoke("davish-intern", []uint64{7, 9}, false)
+	ca := stringCA(newTestCA(t))
+	p, err := PlanRevoke("davish-intern", []uint64{7, 9}, ca, false)
 	if err != nil || !strings.Contains(p.Command, "serial: 7") || !strings.Contains(p.Command, "pkill -KILL -u davish-intern") {
 		t.Errorf("%v %q", err, p.Command)
 	}
-	if _, err := PlanRevoke("root", []uint64{7}, false); err == nil {
+	if _, err := PlanRevoke("root", []uint64{7}, ca, false); err == nil {
 		t.Error("revoke for root")
 	}
-	if _, err := PlanRevoke("davish-intern", nil, false); err == nil {
+	if _, err := PlanRevoke("davish-intern", nil, ca, false); err == nil {
 		t.Error("revoke of nothing")
+	}
+	if _, err := PlanRevoke("davish-intern", []uint64{7}, "not a key", false); err == nil {
+		t.Error("revoke with no CA")
+	}
+	if !strings.Contains(p.Command, "-s \"$c\"") || strings.Contains(p.Command, "-s /etc/ssh/davish/ca.pub") {
+		t.Error("the revoke does not name the signing CA on its own")
 	}
 }
 
