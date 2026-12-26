@@ -262,8 +262,9 @@ input[type='checkbox'].switch:checked::after {
 
 /* A phone has no hover, so a toolbar's icon buttons say what they do: the
    name they carry for screen readers and tooltips shows under the icon, as
-   on a phone's own toolbars. */
-:root[data-phone] .toolbar .tool[aria-label] {
+   on a phone's own toolbars. Not under the icons everyone reads (info,
+   help, refresh, close, more, search, pause, play). */
+:root[data-phone] .toolbar .tool[aria-label]:not(:has(svg:is([data-icon='info'],[data-icon='help'],[data-icon='refresh'],[data-icon='close'],[data-icon='more'],[data-icon='moreHorizontal'],[data-icon='moreVertical'],[data-icon='search'],[data-icon='pause'],[data-icon='play']))) {
   flex-direction: column;
   gap: 2px;
   min-width: 56px;
@@ -273,7 +274,7 @@ input[type='checkbox'].switch:checked::after {
   border-radius: 10px;
 }
 
-:root[data-phone] .toolbar .tool[aria-label]::after {
+:root[data-phone] .toolbar .tool[aria-label]:not(:has(svg:is([data-icon='info'],[data-icon='help'],[data-icon='refresh'],[data-icon='close'],[data-icon='more'],[data-icon='moreHorizontal'],[data-icon='moreVertical'],[data-icon='search'],[data-icon='pause'],[data-icon='play'])))::after {
   content: attr(aria-label);
   display: -webkit-box;
   -webkit-box-orient: vertical;
