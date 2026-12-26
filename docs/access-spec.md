@@ -45,6 +45,7 @@ All under root, directories `0755`, files `0644`, owner `root:root`.
 /etc/ssh/davish/ca.pub                   one CA public key per owner device
 /etc/ssh/davish/principals/davish-<name> one line: davish-<name>@<server id>
 /etc/ssh/davish/revoked.krl              key revocation list, may be empty
+/etc/ssh/davish/grants/davish-<name>     the folders shared with that user, one per line
 ```
 
 The drop-in:
@@ -98,6 +99,7 @@ Created only after a read-only scan (3.4) has been shown to the owner.
 
 - `useradd --create-home --shell /bin/bash --user-group davish-<name>`; password field `*` (no password, not locked, so certificate login works with PAM).
 - No supplementary groups except `systemd-journal` when the owner ticks "can read logs". After creation `id davish-<name>` is checked; any other group means the user is removed and an error shown.
+- Folders are absolute, clean paths of ordinary characters. Never shared whole: `/`, `/root`, `/etc`, `/home`, `/var`, `/usr`, `/opt`, `/srv`, `/boot`, `/tmp` (a folder inside them may be chosen). Never shared at all, nor anything under them: `/root`, `/etc/ssh`, `/etc/ssl/private`, `/proc`, `/sys`, `/dev`, `/run`, `/boot`, `/var/lib/docker`, `/var/backups`. The chosen folders are recorded in `grants/davish-<name>`, so removal takes back exactly those ACL entries.
 - Read access to the folders the owner chose: `setfacl -R -m u:davish-<name>:rX <folder>` and the default ACL for new files. Requires the `acl` package; when missing, Davish says so and does not install it.
 - Added to `/etc/cron.deny` and `/etc/at.deny`; `loginctl show-user` must not report lingering.
 - A process limit in `/etc/security/limits.d/50-davish-<name>.conf`.
@@ -107,6 +109,8 @@ Created only after a read-only scan (3.4) has been shown to the owner.
 Names: `davish-` followed by `[a-z][a-z0-9-]{1,20}`. Every argument goes through `shellx.Quote`.
 
 ### 3.4 Read-only scan before creating an access user
+
+The scan runs as `nobody` (`runuser -u nobody -- find … -readable`), so it lists what an unprivileged account can actually read, not what root sees.
 
 Listed to the owner, each with its path and mode:
 
