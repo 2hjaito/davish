@@ -25,17 +25,21 @@ final class KeychainKeyring: NSObject, MobilecoreKeyringProtocol {
         }
     }
 
-    func get(_ service: String?, user: String?) throws -> String {
+    // gomobile hands a function returning (string, error) to Swift with an
+    // error pointer, not as throws.
+    func get(_ service: String?, user: String?, error: NSErrorPointer) -> String {
         var q = query(service, user)
         q[kSecReturnData as String] = true
         q[kSecMatchLimit as String] = kSecMatchLimitOne
         var out: CFTypeRef?
         let status = SecItemCopyMatching(q as CFDictionary, &out)
         if status == errSecItemNotFound {
-            throw Self.failure(MobilecoreKeyringNotFound)
+            error?.pointee = Self.failure(MobilecoreKeyringNotFound)
+            return ""
         }
         guard status == errSecSuccess, let data = out as? Data, let text = String(data: data, encoding: .utf8) else {
-            throw Self.failure("keychain: cannot read (\(status))")
+            error?.pointee = Self.failure("keychain: cannot read (\(status))")
+            return ""
         }
         return text
     }
