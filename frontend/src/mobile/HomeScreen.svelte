@@ -9,10 +9,12 @@
   import AppTile from './AppTile.svelte'
   import { displayOrder } from '../lib/shell/groups'
   import AppLibrary from './AppLibrary.svelte'
-  import { appsFor, GRID_APPS, gridIds, isSwipe, isSwipeUp, swipeTarget, widgetsFor } from './home'
+  import { appsFor, gridIds, isSwipe, isSwipeUp, swipeTarget, widgetsFor } from './home'
   import type { Seen } from './lastSeen'
-  import { gridAround } from './dock'
   import { dockChoice } from './dockChoice.svelte'
+  import { homeChoice } from './homeChoice.svelte'
+  import { claimBack } from '../lib/ui/backStack'
+  import { haptic } from '../lib/api/mobile/system'
   import { formatClock } from '../lib/format'
 
   interface Props {
@@ -31,14 +33,81 @@
   const platform = $derived(servers.platformOf(serverID))
   const protocol = $derived(servers.protocolOf(serverID))
   const kinds = $derived(widgetsFor(platform, protocol))
-  // One page: an app moved out of the Dock may push the last one to the
-  // library, which has them all.
+  // The person's page of apps (homeChoice), less those in the Dock.
   const grid = $derived(
-    appsFor(apps, gridIds(protocol, gridAround(dockChoice.ids)), platform, protocol).slice(
-      0,
-      GRID_APPS.length,
+    appsFor(
+      apps,
+      gridIds(
+        protocol,
+        homeChoice.ids.filter((id) => !dockChoice.ids.includes(id)),
+      ),
+      platform,
+      protocol,
     ),
   )
+
+  // Arranging, as an iPhone's home screen: a touch and hold starts it, the
+  // icons jiggle, one dragged onto another takes its place, − takes one off
+  // the page (it stays in the library), Done or Back ends it.
+  let editing = $state(false)
+  let mainEl = $state<HTMLElement>()
+  $effect(() => {
+    if (editing && mainEl) return claimBack(mainEl, () => (editing = false))
+  })
+  const HOLD_MS = 450
+  let press: { x: number; y: number; timer: ReturnType<typeof setTimeout> } | null = null
+  let drag = $state<{ id: AppId; x: number; y: number; dx: number; dy: number } | null>(null)
+  // The click that ends a hold or a drag must not open the app.
+  let swallowClick = false
+  function appDown(e: PointerEvent, id: AppId) {
+    if (!e.isPrimary) return
+    const x = e.clientX
+    const y = e.clientY
+    if (editing) {
+      drag = { id, x, y, dx: 0, dy: 0 }
+      return
+    }
+    press = {
+      x,
+      y,
+      timer: setTimeout(() => {
+        press = null
+        editing = true
+        swallowClick = true
+        haptic()
+        drag = { id, x, y, dx: 0, dy: 0 }
+      }, HOLD_MS),
+    }
+  }
+  function appMove(e: PointerEvent) {
+    if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10) {
+      clearTimeout(press.timer)
+      press = null
+    }
+    if (drag) drag = { ...drag, dx: e.clientX - drag.x, dy: e.clientY - drag.y }
+  }
+  function appUp(e: PointerEvent) {
+    if (press) {
+      clearTimeout(press.timer)
+      press = null
+    }
+    if (!drag) return
+    const moved = Math.hypot(drag.dx, drag.dy) > 10
+    const over = document
+      .elementsFromPoint(e.clientX, e.clientY)
+      .map((el) => el.closest<HTMLElement>('[data-app]'))
+      .find((el) => el && el.dataset.app !== drag?.id)
+    if (moved && over?.dataset.app) homeChoice.move(drag.id, over.dataset.app as AppId)
+    if (moved) swallowClick = true
+    drag = null
+  }
+  function openApp(id: AppId) {
+    if (swallowClick) {
+      swallowClick = false
+      return
+    }
+    if (!editing) onopen(id)
+  }
   // The handle carries the same warm dot as the desktop rail: another
   // server has a warning or an error unread.
   // A sideways swipe goes to the next or previous server, in the drawer's
@@ -50,7 +119,7 @@
     start = e.isPrimary ? { x: e.clientX, y: e.clientY } : null
   }
   function up(e: PointerEvent) {
-    if (!start || !e.isPrimary) return
+    if (!start || !e.isPrimary || editing) return
     const dx = e.clientX - start.x
     const dy = e.clientY - start.y
     start = null
@@ -73,9 +142,24 @@
   {#if alert}<span class="alert"></span>{/if}
 </button>
 
-<svelte:window ononline={() => (online = true)} onoffline={() => (online = false)} />
+<svelte:window
+  ononline={() => (online = true)}
+  onoffline={() => (online = false)}
+  onpointermove={appMove}
+  onpointerup={appUp}
+/>
 
-<main class="home" onpointerdown={down} onpointerup={up} onpointercancel={() => (start = null)}>
+<main
+  class="home"
+  class:editing
+  bind:this={mainEl}
+  onpointerdown={down}
+  onpointerup={up}
+  onpointercancel={() => (start = null)}
+>
+  {#if editing}
+    <button class="done btn btn-primary" onclick={() => (editing = false)}>{t.mobile.done}</button>
+  {/if}
   {#if seen && !connected}
     <!-- With no network, or the connection gone, the readings the phone
          took last, with when: the live widgets below have nothing. -->
@@ -113,16 +197,47 @@
 
   <div class="apps">
     {#each grid as app (app.id)}
-      <button class="app" onclick={() => onopen(app.id)}>
+      <button
+        class="app"
+        class:dragging={drag?.id === app.id}
+        data-app={app.id}
+        style:translate={drag?.id === app.id ? `${drag.dx}px ${drag.dy}px` : undefined}
+        onpointerdown={(e) => appDown(e, app.id)}
+        oncontextmenu={(e) => e.preventDefault()}
+        onclick={() => openApp(app.id)}
+      >
         <span class="icon"><AppTile id={app.id} /></span>
         <span class="label">{app.label}</span>
+        {#if editing}
+          <span
+            class="remove"
+            role="button"
+            tabindex="0"
+            aria-label={t.mobile.removeFromHome(app.label)}
+            onpointerdown={(e) => e.stopPropagation()}
+            onclick={(e) => {
+              e.stopPropagation()
+              homeChoice.remove(app.id)
+            }}
+            onkeydown={(e) => e.key === 'Enter' && homeChoice.remove(app.id)}>−</span
+          >
+        {/if}
       </button>
     {/each}
   </div>
 </main>
 
 {#if library}
-  <AppLibrary {serverID} {onopen} onclose={() => (library = false)} />
+  <AppLibrary
+    {serverID}
+    {onopen}
+    onclose={() => (library = false)}
+    onadd={(id) => {
+      homeChoice.add(id)
+      library = false
+      editing = true
+    }}
+  />
 {/if}
 
 <style>
@@ -266,4 +381,57 @@
     }
   }
 
+  /* Arranging: the icons jiggle, the dragged one follows the finger. */
+  .editing .app .icon {
+    animation: jiggle 0.3s ease-in-out infinite alternate;
+  }
+
+  .editing .app:nth-child(even) .icon {
+    animation-delay: -0.15s;
+  }
+
+  @keyframes jiggle {
+    from {
+      rotate: -1.5deg;
+    }
+    to {
+      rotate: 1.5deg;
+    }
+  }
+
+  .app {
+    position: relative;
+  }
+
+  .app.dragging {
+    z-index: 5;
+    transition: none;
+  }
+
+  .app.dragging .icon {
+    animation: none;
+    scale: 1.12;
+  }
+
+  .remove {
+    position: absolute;
+    top: -6px;
+    left: calc(50% - 38px);
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--glass-bg-strong);
+    color: var(--fg);
+    font: 700 16px/1 var(--font-ui);
+    box-shadow: var(--tile-shadow);
+  }
+
+  .done {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 6;
+  }
 </style>

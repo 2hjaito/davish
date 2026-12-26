@@ -45,4 +45,6 @@ export const mobile = {
   dockHint: '홈 화면 아래쪽의 앱 네 개. Dock에서 뺀 앱은 위쪽 격자로 갑니다.',
   dockSlot: (n: number) => `${n}번 자리`,
   allApps: '모든 앱',
+  done: '완료',
+  removeFromHome: (app: string) => `홈 화면에서 ${app} 제거`,
 } satisfies MobileMessages

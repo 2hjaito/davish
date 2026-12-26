@@ -62,4 +62,6 @@ export const mobile = {
     'Las cuatro apps al pie de la pantalla de inicio. Una app que sale del Dock pasa a la cuadrícula de arriba.',
   dockSlot: (n: number) => `Posición ${n}`,
   allApps: 'Todas las apps',
+  done: 'Listo',
+  removeFromHome: (app: string) => `Quitar ${app} de la pantalla de inicio`,
 } satisfies MobileMessages

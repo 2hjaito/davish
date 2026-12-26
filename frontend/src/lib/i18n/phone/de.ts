@@ -67,4 +67,6 @@ export const mobile = {
     'Die vier Apps unten auf dem Home-Bildschirm. Eine App, die aus dem Dock genommen wird, kommt ins Raster darüber.',
   dockSlot: (n: number) => `Platz ${n}`,
   allApps: 'Alle Apps',
+  done: 'Fertig',
+  removeFromHome: (app: string) => `${app} vom Home-Bildschirm entfernen`,
 } satisfies MobileMessages

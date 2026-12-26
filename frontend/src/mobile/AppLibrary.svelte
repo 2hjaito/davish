@@ -15,9 +15,39 @@
     serverID: string
     onopen: (id: AppId) => void
     onclose: () => void
+    /** A touch and hold on an app puts it on the home screen. */
+    onadd: (id: AppId) => void
   }
 
-  let { serverID, onopen, onclose }: Props = $props()
+  let { serverID, onopen, onclose, onadd }: Props = $props()
+
+  // A touch and hold takes the app out to the home screen, as an iPhone's
+  // App Library does; the click after it must not open the app.
+  let hold: { x: number; y: number; timer: ReturnType<typeof setTimeout> } | null = null
+  let held = false
+  function holdDown(e: PointerEvent, id: AppId) {
+    if (!e.isPrimary) return
+    held = false
+    hold = {
+      x: e.clientX,
+      y: e.clientY,
+      timer: setTimeout(() => {
+        hold = null
+        held = true
+        onadd(id)
+      }, 450),
+    }
+  }
+  function holdMove(e: PointerEvent) {
+    if (hold && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 10) {
+      clearTimeout(hold.timer)
+      hold = null
+    }
+  }
+  function holdEnd() {
+    if (hold) clearTimeout(hold.timer)
+    hold = null
+  }
 
   let query = $state('')
   let sheet = $state<HTMLElement>()
@@ -79,7 +109,13 @@
     {#each shown as app (app.id)}
       <button
         class="app"
+        onpointerdown={(e) => holdDown(e, app.id)}
+        onpointermove={holdMove}
+        onpointerup={holdEnd}
+        onpointercancel={holdEnd}
+        oncontextmenu={(e) => e.preventDefault()}
         onclick={() => {
+          if (held) return
           onclose()
           onopen(app.id)
         }}

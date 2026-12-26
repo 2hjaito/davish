@@ -47,4 +47,6 @@ export const mobile = {
     'التطبيقات الأربعة أسفل الشاشة الرئيسية. التطبيق الذي يُزال من Dock ينتقل إلى الشبكة أعلاه.',
   dockSlot: (n: number) => `الموضع ${n}`,
   allApps: 'كل التطبيقات',
+  done: 'تم',
+  removeFromHome: (app: string) => `إزالة ${app} من الشاشة الرئيسية`,
 } satisfies MobileMessages

@@ -60,4 +60,6 @@ export const mobile = {
     'Os quatro apps na parte de baixo da tela inicial. Um app tirado do Dock vai para a grade acima.',
   dockSlot: (n: number) => `Posição ${n}`,
   allApps: 'Todos os apps',
+  done: 'Concluído',
+  removeFromHome: (app: string) => `Remover ${app} da tela inicial`,
 } satisfies MobileMessages

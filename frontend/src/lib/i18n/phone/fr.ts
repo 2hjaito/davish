@@ -58,4 +58,6 @@ export const mobile = {
     'Les quatre apps en bas de l’écran d’accueil. Une app retirée du Dock va dans la grille au-dessus.',
   dockSlot: (n: number) => `Place ${n}`,
   allApps: 'Toutes les apps',
+  done: 'OK',
+  removeFromHome: (app: string) => `Retirer ${app} de l’écran d’accueil`,
 } satisfies MobileMessages
