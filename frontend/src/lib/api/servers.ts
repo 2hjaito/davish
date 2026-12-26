@@ -317,6 +317,12 @@ export const confirmServerProxy = (id: string, hash: string): Promise<void> =>
   App.ConfirmServerProxy(id, hash)
 export const disconnect = (id: string): Promise<void> => App.Disconnect(id)
 
+/**
+ * Checks every connection at once and reconnects the ones that no longer
+ * answer; a phone calls it when its network changes.
+ */
+export const probeConnections = (): Promise<void> => App.ProbeConnections()
+
 /** Opens the server in the system Remote Desktop client. The password stays in the keychain. */
 export const launchRDP = (id: string): Promise<void> => App.LaunchRDP(id)
 export const acceptHostKey = (id: string, fingerprint: string): Promise<void> =>

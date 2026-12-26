@@ -527,6 +527,8 @@ export function PortsList(arg1:string):Promise<ports.List>;
 
 export function PortsProbe(arg1:string,arg2:string,arg3:number,arg4:string):Promise<string>;
 
+export function ProbeConnections():Promise<void>;
+
 export function PuttySessions():Promise<puttyimport.Listing>;
 
 export function Relaunch():Promise<void>;

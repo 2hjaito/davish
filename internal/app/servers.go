@@ -2,6 +2,7 @@ package app
 
 import (
 	"errors"
+	"time"
 
 	"davish/internal/apperr"
 	"davish/internal/conn"
@@ -161,6 +162,12 @@ func (a *App) Connect(id string) error {
 // Disconnect closes the server's connection.
 func (a *App) Disconnect(id string) {
 	a.conns.Disconnect(id)
+}
+
+// ProbeConnections checks every connection at once and reconnects the ones
+// that no longer answer; a phone calls it when its network changes.
+func (a *App) ProbeConnections() {
+	a.conns.Probe(5 * time.Second)
 }
 
 // AcceptHostKey trusts the host key the user approved, then connects.

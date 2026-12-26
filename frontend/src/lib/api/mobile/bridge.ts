@@ -25,6 +25,9 @@ export const SHARE_FILES_EVENT = 'mobile:shareFiles'
 /** The event a launcher shortcut becomes, with the app it opens. */
 export const OPEN_EVENT = 'mobile:open'
 
+/** The event a change of the phone's default network becomes. */
+export const NETWORK_EVENT = 'mobile:network'
+
 /** The event a tapped alert notification becomes, with its id and server. */
 export const OPEN_ALERT_EVENT = 'mobile:openAlert'
 
@@ -150,6 +153,7 @@ export function runtime(native: NativeBridge, events: Events) {
     if (Array.isArray(paths) && paths.every((p) => typeof p === 'string') && paths.length > 0)
       events.emit(SHARE_FILES_EVENT, paths)
   })
+  native.addListener(PLUGIN, 'network', () => events.emit(NETWORK_EVENT))
   native.addListener(PLUGIN, 'openAlert', (d) => {
     const a = d as { id?: unknown; serverID?: unknown } | null
     if (typeof a?.id === 'string' && a.id)

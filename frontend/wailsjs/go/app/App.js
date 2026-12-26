@@ -982,6 +982,10 @@ export function PortsProbe(arg1, arg2, arg3, arg4) {
   return window['go']['app']['App']['PortsProbe'](arg1, arg2, arg3, arg4);
 }
 
+export function ProbeConnections() {
+  return window['go']['app']['App']['ProbeConnections']();
+}
+
 export function PuttySessions() {
   return window['go']['app']['App']['PuttySessions']();
 }

@@ -7,6 +7,7 @@ import {
   type NativeBridge,
   OPEN_EVENT,
   OPEN_ALERT_EVENT,
+  NETWORK_EVENT,
   PLUGIN,
   SHARE_EVENT,
   SHARE_FILES_EVENT,
@@ -61,6 +62,11 @@ export function onOpenApp(callback: (app: string) => void): () => void {
 /** Calls back with a tapped alert notification's id and server. */
 export function onOpenAlert(callback: (id: string, serverID: string) => void): () => void {
   return native() ? EventsOn(OPEN_ALERT_EVENT, callback) : () => {}
+}
+
+/** Calls back when the phone's default network changes. */
+export function onNetworkChange(callback: () => void): () => void {
+  return native() ? EventsOn(NETWORK_EVENT, callback) : () => {}
 }
 
 /** A short buzz for a confirmed destructive action. */
