@@ -25,6 +25,9 @@ export const SHARE_FILES_EVENT = 'mobile:shareFiles'
 /** The event a launcher shortcut becomes, with the app it opens. */
 export const OPEN_EVENT = 'mobile:open'
 
+/** The event a tapped alert notification becomes, with its id and server. */
+export const OPEN_ALERT_EVENT = 'mobile:openAlert'
+
 type Callback = (...data: unknown[]) => void
 interface Listener {
   callback: Callback
@@ -146,6 +149,11 @@ export function runtime(native: NativeBridge, events: Events) {
     const paths = (d as { paths?: unknown } | null)?.paths
     if (Array.isArray(paths) && paths.every((p) => typeof p === 'string') && paths.length > 0)
       events.emit(SHARE_FILES_EVENT, paths)
+  })
+  native.addListener(PLUGIN, 'openAlert', (d) => {
+    const a = d as { id?: unknown; serverID?: unknown } | null
+    if (typeof a?.id === 'string' && a.id)
+      events.emit(OPEN_ALERT_EVENT, a.id, typeof a.serverID === 'string' ? a.serverID : '')
   })
   native.addListener(PLUGIN, 'open', (d) => {
     const app = (d as { app?: unknown } | null)?.app

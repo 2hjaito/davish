@@ -8,6 +8,7 @@
     installUpdate,
     onBack,
     onOpenApp,
+    onOpenAlert,
     onShare,
     onShareFiles,
     onUpdateInstall,
@@ -175,6 +176,25 @@
   $effect(() =>
     onOpenApp((app) => {
       if (app === 'terminal') open('terminal')
+    }),
+  )
+
+  // A tapped alert notification opens its server, then what the alert
+  // points at (a service's log, the disk), as its banner's button does.
+  // The alert itself may reach the webview a moment after the tap, when
+  // the phone wakes it: it is looked for for a few seconds.
+  $effect(() =>
+    onOpenAlert((id, server) => {
+      if (servers.list.some((s) => s.id === server)) servers.select(server)
+      let tries = 0
+      const look = () => {
+        const n = notifications.list.find((x) => x.id === id)
+        if (n) {
+          notifications.hideBanner(id)
+          n.action?.run()
+        } else if (++tries < 20) setTimeout(look, 250)
+      }
+      look()
     }),
   )
 
