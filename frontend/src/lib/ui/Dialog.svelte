@@ -1,6 +1,8 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
 
+  import { claimBack } from './backStack'
+
   interface Props {
     open: boolean
     title: string
@@ -20,6 +22,10 @@
     if (!el) return
     if (open && !el.open) el.showModal()
     if (!open && el.open) el.close()
+  })
+  // Android's Back closes it, as Esc does (backStack.ts).
+  $effect(() => {
+    if (import.meta.env.MODE === 'mobile' && open && el) return claimBack(el, () => onclose(), true)
   })
 </script>
 

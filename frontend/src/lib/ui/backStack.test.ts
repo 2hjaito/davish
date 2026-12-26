@@ -33,4 +33,17 @@ describe('backStack', () => {
     for (const off of offs) off()
     expect(takeBack()).toBe(false)
   })
+
+  it('serves only a modal dialog when asked for one', () => {
+    const detail = vi.fn()
+    const dialog = vi.fn()
+    const offDetail = claimBack(el(), detail)
+    expect(takeBack(true)).toBe(false)
+    const offDialog = claimBack(el(), dialog, true)
+    expect(takeBack(true)).toBe(true)
+    expect(dialog).toHaveBeenCalledOnce()
+    expect(detail).not.toHaveBeenCalled()
+    offDialog()
+    offDetail()
+  })
 })

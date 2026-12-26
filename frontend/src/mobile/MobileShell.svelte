@@ -381,12 +381,13 @@
     run()
   }
 
-  // Android's Back: the drawer closes, what the app on screen has open
+  // Android's Back: an open dialog closes, the drawer closes, what the app on screen has open
   // closes (backStack.ts), an app goes back to the home screen,
   // and from the home screen the app goes behind the launcher, still
   // running, as Home would.
   $effect(() =>
     onBack(() => {
+      if (takeBack(true)) return
       if (drawer) drawer = false
       else if (takeBack()) return
       else if (front) home()
