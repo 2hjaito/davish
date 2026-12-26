@@ -11,6 +11,7 @@
     onShare,
     onUpdateInstall,
     setBarsDark,
+    shareFile,
     toBackground,
     updateWidget,
   } from '../lib/api/mobile/system'
@@ -19,6 +20,15 @@
   import { statView } from '../lib/shell/menuStats'
   import { metrics } from '../lib/stores/metrics.svelte'
   import { widgetRows } from './widgetFeed'
+  import { toUserError } from '../lib/api/errors'
+  import { t } from '../lib/i18n'
+  import {
+    describeTransfer,
+    type Transfer,
+    type TransferActions,
+    transferNoticeId,
+    transfers,
+  } from '../lib/stores/transfers.svelte'
   import { monitorSetIdle } from '../lib/api/monitor'
   import Banners from '../lib/shell/Banners.svelte'
   import ConnErrorDialog from '../lib/shell/ConnErrorDialog.svelte'
@@ -33,7 +43,13 @@
   import { resolveTheme, settings } from '../lib/stores/settings.svelte'
   import { MediaQuery } from 'svelte/reactivity'
   import { ui } from '../lib/stores/ui.svelte'
-  import { openDisk, openLogs, openTerminalAt } from '../lib/wm/intents.svelte'
+  import {
+    openDisk,
+    openFilesAt,
+    openLogs,
+    openTerminalAt,
+    openTransfers,
+  } from '../lib/wm/intents.svelte'
   import { takeBack } from '../lib/ui/backStack'
   import { wm } from '../lib/wm/windowManager.svelte'
   import AppScreen from './AppScreen.svelte'
@@ -101,6 +117,34 @@
       if (serverID) openTerminalAt(serverID, undefined, text.trim())
     }),
   )
+
+  // Transfers say when they start and how they end, as on the desktop. A
+  // finished download is in Davish's own folder: its notification offers
+  // it to the phone's share sheet, to save it to Files or open it elsewhere.
+  $effect(() => {
+    const actions: TransferActions = {
+      showProgress: () => openTransfers(serverID),
+      showCopy: (j) => openFilesAt(j.serverID, j.dst.slice(0, j.dst.lastIndexOf('/')) || '/'),
+      nameOf: (id) => servers.list.find((s) => s.id === id)?.name ?? id,
+      reveal: (j) =>
+        void shareFile(j.dst).catch((e: unknown) =>
+          notifications.add({
+            id: `reveal-${j.id}`,
+            level: 'error',
+            title: t.transfers.reveal,
+            body: toUserError(e).message,
+            serverID: j.serverID,
+            at: Date.now(),
+          }),
+        ),
+    }
+    const notify = (j: Transfer) => {
+      const n = describeTransfer(j, actions)
+      if (n) notifications.add(n)
+      else notifications.dismiss(transferNoticeId(j))
+    }
+    return transfers.init(notify, notify)
+  })
 
   // The launcher's long-press shortcut opens the Terminal of the server on
   // screen; only the apps it names are opened.

@@ -102,6 +102,34 @@ public class DavishCorePlugin extends Plugin implements Events {
         intent.setAction(Intent.ACTION_MAIN);
     }
 
+    /**
+     * Offers a file Files downloaded to the share sheet, to save it to the
+     * phone's Files or another app. Only files in Davish's download folder.
+     */
+    @PluginMethod
+    public void shareFile(PluginCall call) {
+        File dir = new File(getContext().getFilesDir(), "davish/Downloads");
+        File file = new File(call.getString("path", ""));
+        try {
+            String inside = dir.getCanonicalPath() + File.separator;
+            if (!file.getCanonicalPath().startsWith(inside) || !file.isFile()) {
+                call.reject("not a downloaded file");
+                return;
+            }
+        } catch (java.io.IOException e) {
+            call.reject("not a downloaded file");
+            return;
+        }
+        Uri uri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", file);
+        String type = getContext().getContentResolver().getType(uri);
+        Intent send = new Intent(Intent.ACTION_SEND)
+            .setType(type != null ? type : "application/octet-stream")
+            .putExtra(Intent.EXTRA_STREAM, uri)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        getActivity().startActivity(Intent.createChooser(send, file.getName()));
+        call.resolve();
+    }
+
     /** The home-screen widget's rows, as JSON (DavishWidget). */
     @PluginMethod
     public void widget(PluginCall call) {

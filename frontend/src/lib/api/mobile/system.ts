@@ -63,3 +63,8 @@ export function updateWidget(rowsJSON: string): void {
     ?.nativePromise(PLUGIN, 'widget', { rows: rowsJSON })
     .catch(() => {})
 }
+
+/** Offers a downloaded file to the phone's share sheet (save, open with). */
+export function shareFile(path: string): Promise<unknown> {
+  return native()?.nativePromise(PLUGIN, 'shareFile', { path }) ?? Promise.resolve()
+}

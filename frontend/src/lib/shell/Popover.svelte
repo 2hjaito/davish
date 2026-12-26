@@ -78,4 +78,9 @@
   :global([dir='rtl']) .end {
     transform-origin: top left;
   }
+
+  /* On a phone the panel opens over busy widgets: opaque enough to read. */
+  :global([data-phone]) .popover {
+    background: linear-gradient(var(--content-bg), var(--content-bg)), var(--wallpaper-base);
+  }
 </style>
