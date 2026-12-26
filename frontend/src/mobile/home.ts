@@ -12,9 +12,9 @@ import { widgetAvailable } from '../lib/widgets/registry'
 export const DOCK_APPS: readonly AppId[] = ['terminal', 'services', 'docker', 'logs']
 
 /**
- * The grid above the Dock: every app that works on a phone. Not here:
- * Assistant (it runs the computer's Claude Code), Widgets (the desktop's
- * own) and Viewer (opened from Files).
+ * The grid above the Dock, one page. The rest are in the app library
+ * (LIBRARY_ONLY). Never on a phone: Assistant (it runs the computer's
+ * Claude Code), Widgets (the desktop's own) and Viewer (opened from Files).
  */
 export const GRID_APPS: readonly AppId[] = [
   'servers',
@@ -31,13 +31,22 @@ export const GRID_APPS: readonly AppId[] = [
   'packages',
   'audit',
   'keys',
-  'git',
-  'deploy',
-  'editor',
-  'transfers',
-  'ollama',
   'settings',
 ]
+
+/**
+ * The phone's other apps, in the app library only (a swipe up):
+ * the home screen holds one page and does not scroll.
+ */
+export const LIBRARY_ONLY: readonly AppId[] = ['git', 'deploy', 'editor', 'transfers', 'ollama']
+
+/** Every app the phone shows, for the app library. */
+export const PHONE_APP_IDS: readonly AppId[] = [...DOCK_APPS, ...GRID_APPS, ...LIBRARY_ONLY]
+
+/** Whether a move is an upward swipe: the app library opens. */
+export function isSwipeUp(dx: number, dy: number): boolean {
+  return dy < -60 && Math.abs(dy) > 2 * Math.abs(dx)
+}
 
 /**
  * The grid of a server: an SFTP-only one has none of the apps above, only

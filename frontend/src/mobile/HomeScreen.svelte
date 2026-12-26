@@ -8,7 +8,8 @@
   import { widgetDefs } from '../lib/widgets/registry'
   import AppTile from './AppTile.svelte'
   import { displayOrder } from '../lib/shell/groups'
-  import { appsFor, gridIds, isSwipe, swipeTarget, widgetsFor } from './home'
+  import AppLibrary from './AppLibrary.svelte'
+  import { appsFor, GRID_APPS, gridIds, isSwipe, isSwipeUp, swipeTarget, widgetsFor } from './home'
   import type { Seen } from './lastSeen'
   import { gridAround } from './dock'
   import { dockChoice } from './dockChoice.svelte'
@@ -30,13 +31,20 @@
   const platform = $derived(servers.platformOf(serverID))
   const protocol = $derived(servers.protocolOf(serverID))
   const kinds = $derived(widgetsFor(platform, protocol))
+  // One page: an app moved out of the Dock may push the last one to the
+  // library, which has them all.
   const grid = $derived(
-    appsFor(apps, gridIds(protocol, gridAround(dockChoice.ids)), platform, protocol),
+    appsFor(apps, gridIds(protocol, gridAround(dockChoice.ids)), platform, protocol).slice(
+      0,
+      GRID_APPS.length,
+    ),
   )
   // The handle carries the same warm dot as the desktop rail: another
   // server has a warning or an error unread.
   // A sideways swipe goes to the next or previous server, in the drawer's
   // order, as a phone's home pages do.
+  // The app library: every app, over the home screen (AppLibrary.svelte).
+  let library = $state(false)
   let start: { x: number; y: number } | null = null
   function down(e: PointerEvent) {
     start = e.isPrimary ? { x: e.clientX, y: e.clientY } : null
@@ -46,6 +54,10 @@
     const dx = e.clientX - start.x
     const dy = e.clientY - start.y
     start = null
+    if (isSwipeUp(dx, dy)) {
+      library = true
+      return
+    }
     if (!isSwipe(dx, dy)) return
     const order = displayOrder(servers.list).map((s) => s.id)
     const next = swipeTarget(order, serverID, dx < 0 ? 1 : -1)
@@ -109,13 +121,19 @@
   </div>
 </main>
 
+{#if library}
+  <AppLibrary {serverID} {onopen} onclose={() => (library = false)} />
+{/if}
+
 <style>
   .home {
-    /* Vertical scrolling stays the browser's; a sideways move is a swipe. */
-    touch-action: pan-y;
+    /* No scrolling: a sideways move changes server, an upward one opens the
+       app library, both read here. */
+    touch-action: none;
     position: absolute;
     inset: calc(var(--sat) + 68px) 16px 124px 34px;
-    overflow-y: auto;
+    /* One page, as a phone's home screen: the rest is in the app library. */
+    overflow: hidden;
     scrollbar-width: none;
   }
 
@@ -247,4 +265,5 @@
       inset: calc(var(--sat) + 60px) 16px 84px 34px;
     }
   }
+
 </style>

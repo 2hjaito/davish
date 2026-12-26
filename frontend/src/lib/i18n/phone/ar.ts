@@ -46,4 +46,5 @@ export const mobile = {
   dockHint:
     'التطبيقات الأربعة أسفل الشاشة الرئيسية. التطبيق الذي يُزال من Dock ينتقل إلى الشبكة أعلاه.',
   dockSlot: (n: number) => `الموضع ${n}`,
+  allApps: 'كل التطبيقات',
 } satisfies MobileMessages

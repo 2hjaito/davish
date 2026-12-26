@@ -43,4 +43,5 @@ export const mobile = {
   dock: '程序坞',
   dockHint: '主屏幕底部的四个应用。移出程序坞的应用会放到上方的网格中。',
   dockSlot: (n: number) => `位置 ${n}`,
+  allApps: '所有应用',
 } satisfies MobileMessages

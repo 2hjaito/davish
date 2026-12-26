@@ -42,4 +42,5 @@ export const mobile = {
   dock: 'Dock',
   dockHint: 'Bốn app ở cuối màn hình chính. App bỏ khỏi Dock sẽ nằm ở lưới app phía trên.',
   dockSlot: (n: number) => `Vị trí ${n}`,
+  allApps: 'Tất cả app',
 } as const

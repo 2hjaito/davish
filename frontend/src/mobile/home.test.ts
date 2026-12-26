@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest'
 
 import { apps } from '../apps/registry'
-import { appsFor, DOCK_APPS, gridIds, isSwipe, swipeTarget, widgetsFor } from './home'
+import {
+  appsFor,
+  DOCK_APPS,
+  gridIds,
+  isSwipe,
+  isSwipeUp,
+  PHONE_APP_IDS,
+  swipeTarget,
+  widgetsFor,
+} from './home'
 
 const ids = (list: { id: string }[]) => list.map((a) => a.id)
 
@@ -15,7 +24,7 @@ describe('the phone home screen', () => {
     ])
   })
 
-  it('has every app that works on a phone, not the desktop-only ones', () => {
+  it('keeps the home screen to one page of apps', () => {
     const grid = ids(appsFor(apps, gridIds('ssh'), 'linux', 'ssh'))
     expect(grid).toEqual([
       'servers',
@@ -32,14 +41,22 @@ describe('the phone home screen', () => {
       'packages',
       'audit',
       'keys',
-      'git',
-      'deploy',
-      'editor',
-      'transfers',
-      'ollama',
       'settings',
     ])
-    for (const id of ['assistant', 'widgets', 'viewer']) expect(grid).not.toContain(id)
+  })
+
+  it('has every other phone app in the library, none of the desktop-only ones', () => {
+    for (const id of ['git', 'deploy', 'editor', 'transfers', 'ollama'])
+      expect(PHONE_APP_IDS).toContain(id)
+    for (const id of ['assistant', 'widgets', 'viewer']) expect(PHONE_APP_IDS).not.toContain(id)
+    expect(new Set(PHONE_APP_IDS).size).toBe(PHONE_APP_IDS.length)
+  })
+
+  it('opens the library on an upward swipe only', () => {
+    expect(isSwipeUp(5, -120)).toBe(true)
+    expect(isSwipeUp(0, 120)).toBe(false)
+    expect(isSwipeUp(100, -80)).toBe(false)
+    expect(isSwipeUp(0, -30)).toBe(false)
   })
 
   it('gives an SFTP-only server Files and nothing that needs a shell', () => {

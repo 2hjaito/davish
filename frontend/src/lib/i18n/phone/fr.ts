@@ -57,4 +57,5 @@ export const mobile = {
   dockHint:
     'Les quatre apps en bas de l’écran d’accueil. Une app retirée du Dock va dans la grille au-dessus.',
   dockSlot: (n: number) => `Place ${n}`,
+  allApps: 'Toutes les apps',
 } satisfies MobileMessages

@@ -74,4 +74,5 @@ export const mobile = {
   dockHint:
     'The four apps at the bottom of the home screen. An app taken out of the Dock goes to the grid above.',
   dockSlot: (n: number) => `Place ${n}`,
+  allApps: 'All apps',
 } satisfies MobileMessages
