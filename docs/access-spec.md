@@ -76,6 +76,7 @@ Match User davish-*
 Read-only checks first; any failure stops before anything is written.
 
 1. `sshd -T` (with `sudo`) must not already set `TrustedUserCAKeys`, `AuthorizedPrincipalsFile` or `RevokedKeys`. Davish never overrides a CA setup it did not make.
+1. Logins limited by `AllowUsers`: the drop-in adds `AllowUsers davish-*` (sshd adds AllowUsers lines together). On a server without AllowUsers the line is left out, since there it would shut out every other account. `AllowGroups` stops the setup in this draft, as does a `DenyUsers` or `DenyGroups` pattern that could match `davish-*` (a pattern Davish cannot read counts as matching).
 2. The main config must include `sshd_config.d/*.conf` and `sshd -V` must report OpenSSH 8.2 or later.
 3. No existing account matches `davish-*` (the `Match` block would apply to it).
 4. The server clock is within 2 minutes of the owner device's, or the owner is warned.
@@ -197,6 +198,7 @@ Every row has a defence enforced by code, `sshd` or Linux, and a test required b
 | C5 | Symlink swapped in to redirect a root write | Temporary file in the root-owned directory then `mv`; refuse if the target is a link | A planted link stops setup and its target is unchanged |
 | C6 | Shell characters in names or folders | Name pattern; every argument through `shellx.Quote` | Bad names are refused |
 | C7 | The `Match` block catches an existing `davish-*` account | Setup stops when one exists | An existing `davish-x` stops setup |
+| C8 | The drop-in's `AllowUsers` line shuts out every other account on a server that had none | The line is added only when `sshd -T` already shows AllowUsers; `AllowGroups` and matching Deny patterns stop the setup | Status tests for each; the test container (which has AllowUsers) still lets its users in after setup |
 
 ### 7.4 Access user on the server
 
