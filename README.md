@@ -12,7 +12,7 @@ Nothing to install on the server.
 [![Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F2hjaito%2Fdavish%2Fstats%2Fdownloads.json)](https://github.com/2hjaito/davish/releases)
 [![Release](https://img.shields.io/github/v/release/2hjaito/davish?color=0a64d8)](https://github.com/2hjaito/davish/releases/latest)
 [![CI](https://github.com/2hjaito/davish/actions/workflows/ci.yml/badge.svg)](https://github.com/2hjaito/davish/actions/workflows/ci.yml)
-![Platforms](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-6b7180)
+![Platforms](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux%20%7C%20Android%20%7C%20iOS-6b7180)
 ![Go](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go&logoColor=white)
 ![Svelte](https://img.shields.io/badge/Svelte-5-FF3E00?logo=svelte&logoColor=white)
 [![Discord](https://profilyze.vercel.app/api/badge/social?platform=discord&value=Join+The+Code+Well&theme=outline)](https://discord.com/invite/eG5txdWaqr)
@@ -21,6 +21,11 @@ Nothing to install on the server.
 
 <p align="center">
   <img src="assets/demo.webp" alt="Davish demo: switching between servers, the action ring in Files, a picture and a video in the Viewer, the Terminal prompt with its git branch, the Git history, a database table exported to the server and opened in Editor, a site on the server in Browser, Docker, and desktop widgets, all over SSH" width="800">
+</p>
+
+<p align="center">
+  <img src="assets/mobile.jpg" alt="The phone app: a server's home screen with widgets and a Dock, the Terminal in tmux with a row of extra keys, a failed service with its log, and Files" width="800">
+  <br><sub>Davish on Android and iPhone: [install](#install).</sub>
 </p>
 
 </div>
