@@ -29,6 +29,7 @@ describe('the phone home screen', () => {
       'security',
       'nginx',
       'packages',
+      'audit',
       'keys',
       'settings',
     ])
