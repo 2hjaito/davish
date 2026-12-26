@@ -37,4 +37,5 @@ export const mobile = {
   keys: 'Extra keys',
   keysHint:
     'The row above the keyboard, in order: esc, tab, ctrl, alt, ← ↑ ↓ →, home, end, pgup, pgdn, or any text to type. Tap ctrl or alt for the next key; tap twice to keep it on.',
+  shareStatus: 'Share status',
 } satisfies MobileMessages

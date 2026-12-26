@@ -19,4 +19,5 @@ export const mobile = {
   keys: 'Phím phụ',
   keysHint:
     'Hàng phím trên bàn phím, theo thứ tự viết: esc, tab, ctrl, alt, ← ↑ ↓ →, home, end, pgup, pgdn, hoặc chữ bất kỳ để gõ. Chạm ctrl hay alt để áp cho phím kế tiếp; chạm hai lần để giữ.',
+  shareStatus: 'Chia sẻ trạng thái',
 } as const

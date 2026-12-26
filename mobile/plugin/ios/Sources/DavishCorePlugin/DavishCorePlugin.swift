@@ -22,6 +22,7 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "widget", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "biometry", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "shareText", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "shareImage", returnType: CAPPluginReturnPromise),
     ]
 
     // A binding can wait seconds on a server (connect, a sudo command), so
@@ -148,6 +149,16 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
             return
         }
         present(call, items: [text])
+    }
+
+    /// Offers a server's status picture to the share sheet, from memory.
+    @objc func shareImage(_ call: CAPPluginCall) {
+        guard let data = Data(base64Encoded: call.getString("png") ?? ""), data.count <= 8 * 1024 * 1024,
+              let image = UIImage(data: data) else {
+            call.reject("not a picture")
+            return
+        }
+        present(call, items: [image])
     }
 
     /// Shows the share sheet with items, anchored for an iPad's popover.

@@ -68,7 +68,8 @@
         level: 'info',
         title: s.overview.wake + ' · ' + srv.name,
         body: s.overview.wakeSent(mac),
-        serverID: srv.id,
+        // Not the server's own news: it would count as an alert on its card.
+        serverID: '',
         at: Date.now(),
       })
     } catch (e) {
@@ -466,6 +467,12 @@
           >{s.overview.openRDP}</button
         >
       {:else}
+        {#if import.meta.env.MODE === 'mobile' && srv.state === 'connected'}
+          <!-- A phone shares the status as a picture (mobile/statusImage.ts). -->
+          {#await import('../../mobile/ShareStatusButton.svelte') then m}
+            <m.default server={srv} />
+          {/await}
+        {/if}
         {#if srv.state === 'connected' && srv.protocol !== 'sftp'}
           <button class="btn" onclick={() => (mapOf = srv.id)}>
             <Icon name="globe" size={13} />

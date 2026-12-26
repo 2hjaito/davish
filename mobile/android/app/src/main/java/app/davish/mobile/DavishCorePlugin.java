@@ -148,6 +148,44 @@ public class DavishCorePlugin extends Plugin implements Events {
         call.resolve();
     }
 
+    /**
+     * Offers a server's status picture (frontend/src/mobile/statusImage.ts)
+     * to the share sheet. It is written to one file in the app's cache,
+     * replaced by the next one; the file provider shares only that folder.
+     */
+    @PluginMethod
+    public void shareImage(PluginCall call) {
+        byte[] png;
+        try {
+            png = android.util.Base64.decode(call.getString("png", ""), android.util.Base64.DEFAULT);
+        } catch (IllegalArgumentException e) {
+            call.reject("not a picture");
+            return;
+        }
+        if (png.length < 8 || png.length > 8 * 1024 * 1024 || png[1] != 'P' || png[2] != 'N' || png[3] != 'G') {
+            call.reject("not a picture");
+            return;
+        }
+        File dir = new File(getContext().getFilesDir(), "davish/cache/share");
+        File file = new File(dir, "status.png");
+        try {
+            if (!dir.isDirectory() && !dir.mkdirs()) throw new java.io.IOException("no folder");
+            try (java.io.FileOutputStream out = new java.io.FileOutputStream(file)) {
+                out.write(png);
+            }
+        } catch (java.io.IOException e) {
+            call.reject("cannot write the picture");
+            return;
+        }
+        Uri uri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", file);
+        Intent send = new Intent(Intent.ACTION_SEND)
+            .setType("image/png")
+            .putExtra(Intent.EXTRA_STREAM, uri)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        getActivity().startActivity(Intent.createChooser(send, null));
+        call.resolve();
+    }
+
     /** The home-screen widget's rows, as JSON (DavishWidget). */
     @PluginMethod
     public void widget(PluginCall call) {
