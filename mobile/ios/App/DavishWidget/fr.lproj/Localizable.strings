@@ -1,0 +1,3 @@
+/* The widget set to one server (DavishWidget.swift). */
+"widget.server" = "Serveur";
+"widget.oneServer" = "Un serveur, ses mesures en grand.";
