@@ -4986,6 +4986,8 @@ const fr = {
     CONN_HOSTKEY_UNKNOWN: 'Ce serveur n’a jamais été connecté. Vérifiez et acceptez sa clé d’hôte.',
     CONN_UNREACHABLE: 'Impossible de joindre le serveur. Vérifiez l’hôte, le port et le réseau.',
     CONN_SECRET_MISSING: 'Aucun mot de passe ni phrase secrète enregistré pour ce serveur.',
+    CONN_ACCESS_EXPIRED:
+      'Votre accès à ce serveur a expiré. Demandez-en un nouveau à son propriétaire.',
     CONN_AGENT_UNAVAILABLE:
       'Aucune clé trouvée\u00a0: l’agent SSH est vide ou ne fonctionne pas, et il n’y a pas de clé par défaut dans ~/.ssh. Si votre clé est dans 1Password ou Bitwarden, déverrouillez-le et reconnectez-vous. Sinon, sous Windows, démarrez le service «\u00a0OpenSSH Authentication Agent\u00a0» et ajoutez votre clé avec ssh-add, ou choisissez Clé privée. Les agents qui n’émettent un certificat que pendant la connexion (comme authentik) ne sont pas encore pris en charge.',
     CONN_KEY_UNREADABLE: 'Impossible de lire le fichier de clé privée.',

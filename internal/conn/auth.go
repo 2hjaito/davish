@@ -57,6 +57,18 @@ func (m *Manager) authMethods(srv store.Server, w *signWatch) ([]ssh.AuthMethod,
 		}
 		return nil, noop, err
 
+	case store.AuthAccess:
+		// A Davish Access certificate (ADR 0051): an expired one fails here,
+		// before any network traffic.
+		if m.opts.AccessSigner == nil {
+			return nil, noop, apperr.New(apperr.PlatformUnsupported, "access logins are not available here")
+		}
+		signer, err := m.opts.AccessSigner(m.secrets, srv.ID, time.Now())
+		if err != nil {
+			return nil, noop, err
+		}
+		return []ssh.AuthMethod{ssh.PublicKeys(signer)}, noop, nil
+
 	case store.AuthPassword:
 		pw, err := m.secrets.Get(srv.ID, store.SecretPassword)
 		if errors.Is(err, store.ErrNoSecret) {

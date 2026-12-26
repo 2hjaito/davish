@@ -4992,6 +4992,8 @@ const de = {
       'Mit diesem Server bestand noch nie eine Verbindung. Prüfe und akzeptiere seinen Hostschlüssel.',
     CONN_UNREACHABLE: 'Der Server ist nicht erreichbar. Prüfe Host, Port und Netzwerk.',
     CONN_SECRET_MISSING: 'Für diesen Server ist kein Passwort und keine Passphrase gespeichert.',
+    CONN_ACCESS_EXPIRED:
+      'Dein Zugang zu diesem Server ist abgelaufen. Bitte den Besitzer um einen neuen.',
     CONN_AGENT_UNAVAILABLE:
       'Kein Schlüssel gefunden: Der SSH-Agent ist leer oder läuft nicht, und in ~/.ssh gibt es keinen Standardschlüssel. Liegt dein Schlüssel in 1Password oder Bitwarden, entsperre die App und verbinde dich erneut. Sonst starte unter Windows den Dienst „OpenSSH Authentication Agent“ und füge deinen Schlüssel mit ssh-add hinzu, oder wähle „Privater Schlüssel“. Agents, die erst während der Verbindung ein Zertifikat ausstellen (etwa authentik), werden noch nicht unterstützt.',
     CONN_KEY_UNREADABLE: 'Die Datei mit dem privaten Schlüssel konnte nicht gelesen werden.',

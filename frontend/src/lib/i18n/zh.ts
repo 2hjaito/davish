@@ -4653,6 +4653,7 @@ const zh = {
     CONN_HOSTKEY_UNKNOWN: '从未连接过这台服务器。请核对并接受它的主机密钥。',
     CONN_UNREACHABLE: '无法连接到服务器。请检查主机、端口和网络。',
     CONN_SECRET_MISSING: '这台服务器没有保存密码或口令。',
+    CONN_ACCESS_EXPIRED: '你对此服务器的访问权限已过期。请向服务器所有者重新申请。',
     CONN_AGENT_UNAVAILABLE:
       '没有找到密钥：SSH agent 是空的或未运行，~/.ssh 中也没有默认密钥。如果密钥保存在 1Password 或 Bitwarden 中，请先解锁再重新连接。否则在 Windows 上，请启动“OpenSSH Authentication Agent”服务并用 ssh-add 添加密钥，或选择“私钥”。仅在连接过程中才签发证书的 agent（例如 authentik）暂不支持。',
     CONN_KEY_UNREADABLE: '无法读取私钥文件。',
