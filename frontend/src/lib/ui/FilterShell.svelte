@@ -750,6 +750,9 @@
 
   :global([data-phone]:not([data-wide])) .main {
     border-left: 0;
+    /* In the phone's column the main part must not grow past the screen,
+       or a page in it (Git's account) never scrolls. */
+    min-height: 0;
   }
 
   :global([data-phone]:not([data-wide])) .toolbar {

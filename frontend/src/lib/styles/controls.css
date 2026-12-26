@@ -259,3 +259,21 @@ input[type='checkbox'].switch:checked::after {
   padding: 0;
   border-radius: 50%;
 }
+
+/* A row of text with a button at its end, in any app: on a narrow phone
+   the text kept a few words a line beside the button. The text asks for
+   200px; when the row has not got them the button takes the next line,
+   at the end. Short text keeps one line. */
+:root[data-phone]:not([data-wide]) :is(.row, .note, .line):has(> .btn) {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+
+:root[data-phone]:not([data-wide]) :is(.row, .note, .line):has(> .btn) > :not(.btn) {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+:root[data-phone]:not([data-wide]) :is(.row, .note, .line):has(> .btn) > .btn {
+  margin-inline-start: auto;
+}
