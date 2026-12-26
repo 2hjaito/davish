@@ -102,6 +102,16 @@ public class DavishCorePlugin extends Plugin implements Events {
         intent.setAction(Intent.ACTION_MAIN);
     }
 
+    /** A short buzz for a confirmed destructive action. */
+    @PluginMethod
+    public void haptic(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            int kind = Build.VERSION.SDK_INT >= 30 ? android.view.HapticFeedbackConstants.CONFIRM : android.view.HapticFeedbackConstants.LONG_PRESS;
+            getBridge().getWebView().performHapticFeedback(kind);
+            call.resolve();
+        });
+    }
+
     /** Leaves the app the way Home does: it keeps running behind. */
     @PluginMethod
     public void background(PluginCall call) {

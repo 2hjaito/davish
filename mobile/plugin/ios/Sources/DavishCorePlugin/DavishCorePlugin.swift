@@ -15,6 +15,7 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "call", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openUrl", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "background", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "haptic", returnType: CAPPluginReturnPromise),
     ]
 
     // A binding can wait seconds on a server (connect, a sudo command), so
@@ -80,6 +81,14 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
             UIApplication.shared.open(url) { ok in
                 ok ? call.resolve() : call.reject("no browser")
             }
+        }
+    }
+
+    /// A short buzz for a confirmed destructive action.
+    @objc func haptic(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            UINotificationFeedbackGenerator().notificationOccurred(.warning)
+            call.resolve()
         }
     }
 

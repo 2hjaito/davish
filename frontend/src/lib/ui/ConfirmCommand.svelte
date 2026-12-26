@@ -42,6 +42,16 @@
     onclose,
     onconfirm,
   }: Props = $props()
+
+  // On a phone a confirmed action that interrupts or removes something
+  // gives a short buzz, as the phone's own deletes do. Written out so the
+  // desktop build drops it.
+  function confirm() {
+    if (import.meta.env.MODE === 'mobile' && tone === 'danger') {
+      void import('../api/mobile/system').then((m) => m.haptic())
+    }
+    onconfirm()
+  }
 </script>
 
 <!-- A destructive action shows the exact command first (.claude/docs/SECURITY.md). -->
@@ -62,9 +72,7 @@
     <!-- Cancelling is the safe choice, so it has the focus. -->
     <!-- svelte-ignore a11y_autofocus -->
     <button type="button" class="btn" autofocus onclick={onclose}>{t.common.cancel}</button>
-    <button type="button" class="btn btn-{tone}" disabled={busy} onclick={onconfirm}
-      >{action}</button
-    >
+    <button type="button" class="btn btn-{tone}" disabled={busy} onclick={confirm}>{action}</button>
   {/snippet}
 </Dialog>
 

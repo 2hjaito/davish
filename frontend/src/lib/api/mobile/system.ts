@@ -49,3 +49,10 @@ export function onShare(callback: (text: string) => void): () => void {
 export function onOpenApp(callback: (app: string) => void): () => void {
   return native() ? EventsOn(OPEN_EVENT, callback) : () => {}
 }
+
+/** A short buzz for a confirmed destructive action. */
+export function haptic(): void {
+  void native()
+    ?.nativePromise(PLUGIN, 'haptic', {})
+    .catch(() => {})
+}
