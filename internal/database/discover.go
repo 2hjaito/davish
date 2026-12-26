@@ -44,7 +44,7 @@ echo '#ps'; ps -eo comm= 2>/dev/null | sort -u
 echo '#mongod.conf'; cat /etc/mongod.conf 2>/dev/null
 echo '#sqlite3'; command -v sqlite3
 echo '#files'
-$S timeout 20 find /var/lib /opt /srv /home /root -maxdepth 6 \( -path /var/lib/docker -o -path /var/lib/containerd -o -name node_modules -o -name .git -o -name .cache -o ` + skipNewlineNames + ` \) -prune -o -type f \( -name '*.db' -o -name '*.sqlite' -o -name '*.sqlite3' \) -size +0 -print 2>/dev/null | head -n 300 | while IFS= read -r f; do
+$S timeout 20 find /var/lib /opt /srv /home /root -maxdepth 6 \( -path /var/lib/docker -o -path /var/lib/containerd -o -path /var/lib/containers -o -path '*/.local/share/containers' -o -name node_modules -o -name .git -o -name .cache -o ` + skipNewlineNames + ` \) -prune -o -type f \( -name '*.db' -o -name '*.sqlite' -o -name '*.sqlite3' \) -size +0 -print 2>/dev/null | head -n 300 | while IFS= read -r f; do
   if [ -r "$f" ]; then w=ok; elif [ -n "$S" ] && [ "$($S stat -c %u "$f" 2>/dev/null)" = 0 ]; then w=root; else continue; fi
   [ "$($S head -c 15 "$f" 2>/dev/null)" = "SQLite format 3" ] && printf '%s\t%s\t%s\n' "$w" "$($S stat -c %s "$f")" "$f"
 done
