@@ -20,6 +20,7 @@
   import { getWindowContext } from '../wm/context'
   import { load, save } from '../stores/persist'
   import TitleBar from '../wm/TitleBar.svelte'
+  import { claimBack } from './backStack'
   import Icon from './Icon.svelte'
   import { sidebarWidth, splitRatio, storedRatio, storedSidebar } from './split'
 
@@ -101,6 +102,11 @@
     )
       detailOpen = true
   }
+  // Android's Back closes the detail before it leaves the app.
+  let detailEl = $state<HTMLElement>()
+  $effect(() => {
+    if (isPhone && detailOpen && detailEl) return claimBack(detailEl, () => (detailOpen = false))
+  })
   const title = $derived(page ? pageTitle : (filters.find((f) => f.id === filter)?.label ?? ''))
 
   // The sidebar search ignores case and accents, like Settings.
@@ -285,7 +291,7 @@
             t.common.resizeSplit,
             Math.round((ratio ?? 0) * 100) || undefined,
           )}
-          <div class="detail" class:open={detailOpen}>
+          <div class="detail" class:open={detailOpen} bind:this={detailEl}>
             {#if isPhone}
               <button class="back" onclick={() => (detailOpen = false)}>
                 <Icon name="chevronLeft" size={15} />

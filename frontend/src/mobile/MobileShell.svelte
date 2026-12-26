@@ -19,6 +19,7 @@
   import { settings } from '../lib/stores/settings.svelte'
   import { ui } from '../lib/stores/ui.svelte'
   import { openDisk, openLogs } from '../lib/wm/intents.svelte'
+  import { takeBack } from '../lib/ui/backStack'
   import { wm } from '../lib/wm/windowManager.svelte'
   import AppScreen from './AppScreen.svelte'
   import HomeScreen from './HomeScreen.svelte'
@@ -119,12 +120,14 @@
     for (const w of wm.visible(serverID)) if (!w.minimized) wm.minimize(w.id)
   }
 
-  // Android's Back: the drawer closes, an app goes back to the home screen,
+  // Android's Back: the drawer closes, what the app on screen has open
+  // closes (backStack.ts), an app goes back to the home screen,
   // and from the home screen the app goes behind the launcher, still
   // running, as Home would.
   $effect(() =>
     onBack(() => {
       if (drawer) drawer = false
+      else if (takeBack()) return
       else if (front) home()
       else toBackground()
     }),
