@@ -1,25 +1,77 @@
 // The Terminal's row of extra keys on a phone (ADR 0050, M74 step 5): what
 // a phone's keyboard lacks. Keys reach xterm.js the way a keyboard's do, as
 // events on its hidden input, so the desktop Terminal is not changed.
+import { load, save } from '../lib/stores/persist'
+
+export type Modifier = 'ctrl' | 'alt'
 
 export type ExtraKey =
   | { kind: 'key'; label: string; key: string; keyCode: number }
   | { kind: 'text'; label: string; text: string }
-  | { kind: 'ctrl'; label: string }
+  | { kind: 'mod'; label: string; mod: Modifier }
 
-export const EXTRA_KEYS: readonly ExtraKey[] = [
-  { kind: 'key', label: 'esc', key: 'Escape', keyCode: 27 },
-  { kind: 'ctrl', label: 'ctrl' },
-  { kind: 'key', label: 'tab', key: 'Tab', keyCode: 9 },
-  { kind: 'text', label: '|', text: '|' },
-  { kind: 'text', label: '~', text: '~' },
-  { kind: 'text', label: '/', text: '/' },
-  { kind: 'text', label: '-', text: '-' },
-  { kind: 'key', label: '←', key: 'ArrowLeft', keyCode: 37 },
-  { kind: 'key', label: '↑', key: 'ArrowUp', keyCode: 38 },
-  { kind: 'key', label: '↓', key: 'ArrowDown', keyCode: 40 },
-  { kind: 'key', label: '→', key: 'ArrowRight', keyCode: 39 },
-]
+/** The named keys a row can hold; any other word is typed as written. */
+const NAMED: Record<string, ExtraKey> = {
+  esc: { kind: 'key', label: 'esc', key: 'Escape', keyCode: 27 },
+  tab: { kind: 'key', label: 'tab', key: 'Tab', keyCode: 9 },
+  ctrl: { kind: 'mod', label: 'ctrl', mod: 'ctrl' },
+  alt: { kind: 'mod', label: 'alt', mod: 'alt' },
+  '←': { kind: 'key', label: '←', key: 'ArrowLeft', keyCode: 37 },
+  '↑': { kind: 'key', label: '↑', key: 'ArrowUp', keyCode: 38 },
+  '↓': { kind: 'key', label: '↓', key: 'ArrowDown', keyCode: 40 },
+  '→': { kind: 'key', label: '→', key: 'ArrowRight', keyCode: 39 },
+  home: { kind: 'key', label: 'home', key: 'Home', keyCode: 36 },
+  end: { kind: 'key', label: 'end', key: 'End', keyCode: 35 },
+  pgup: { kind: 'key', label: 'pgup', key: 'PageUp', keyCode: 33 },
+  pgdn: { kind: 'key', label: 'pgdn', key: 'PageDown', keyCode: 34 },
+}
+const ALIASES: Record<string, string> = { left: '←', up: '↑', down: '↓', right: '→' }
+
+/** The row as it comes, until changed in Settings → Terminal. */
+export const DEFAULT_KEYS = 'esc ctrl alt tab | ~ / - ← ↑ ↓ →'
+
+const KEY = 'mobile:keys'
+
+/** The row as written in Settings → Terminal. */
+export function keysSpec(): string {
+  return load<string>(KEY, DEFAULT_KEYS)
+}
+
+export function setKeysSpec(spec: string): void {
+  save(KEY, spec.trim() || DEFAULT_KEYS)
+}
+
+/**
+ * The row a setting describes: words separated by spaces, each a named key
+ * (esc, tab, ctrl, alt, arrows, home, end, pgup, pgdn) or text to type.
+ * Repeats are dropped; an empty row is the default.
+ */
+export function parseKeys(spec: string): ExtraKey[] {
+  const seen = new Set<string>()
+  const keys: ExtraKey[] = []
+  for (const raw of spec.split(/\s+/)) {
+    const word = raw.slice(0, 12)
+    if (!word || seen.has(word.toLowerCase())) continue
+    seen.add(word.toLowerCase())
+    const name = ALIASES[word.toLowerCase()] ?? word.toLowerCase()
+    keys.push(NAMED[name] ?? { kind: 'text', label: word, text: word })
+  }
+  return keys.length > 0 ? keys : parseKeys(DEFAULT_KEYS)
+}
+
+export const EXTRA_KEYS: readonly ExtraKey[] = parseKeys(DEFAULT_KEYS)
+
+/**
+ * A modifier's state: off, on for the next key, or locked on. A tap turns
+ * it on or off; a second tap soon after the first locks it.
+ */
+export type ModState = 'off' | 'once' | 'locked'
+
+export function tapModifier(state: ModState, doubleTap: boolean): ModState {
+  if (state === 'off') return 'once'
+  if (state === 'once' && doubleTap) return 'locked'
+  return 'off'
+}
 
 /**
  * The key and keyCode of Ctrl with a typed character, as xterm.js reads
@@ -34,8 +86,19 @@ export function ctrlKeyOf(ch: string): { key: string; keyCode: number } | null {
 }
 
 /** A keydown xterm.js understands: its keyCode cannot be set by the constructor. */
-export function keydown(key: string, keyCode: number, ctrlKey = false): KeyboardEvent {
-  const ev = new KeyboardEvent('keydown', { key, ctrlKey, bubbles: true, cancelable: true })
+export function keydown(
+  key: string,
+  keyCode: number,
+  ctrlKey = false,
+  altKey = false,
+): KeyboardEvent {
+  const ev = new KeyboardEvent('keydown', {
+    key,
+    ctrlKey,
+    altKey,
+    bubbles: true,
+    cancelable: true,
+  })
   Object.defineProperty(ev, 'keyCode', { get: () => keyCode })
   Object.defineProperty(ev, 'which', { get: () => keyCode })
   return ev

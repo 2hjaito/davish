@@ -34,4 +34,7 @@ export const mobile = {
   tmux: 'Keep tabs in tmux',
   tmuxHint:
     'Each tab opens in a tmux session on the server (davish-1, davish-2…) when it has tmux, so a dropped connection leaves the work running; opening the tab again joins it.',
+  keys: 'Extra keys',
+  keysHint:
+    'The row above the keyboard, in order: esc, tab, ctrl, alt, ← ↑ ↓ →, home, end, pgup, pgdn, or any text to type. Tap ctrl or alt for the next key; tap twice to keep it on.',
 } satisfies MobileMessages

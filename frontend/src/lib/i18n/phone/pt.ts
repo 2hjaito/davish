@@ -30,4 +30,7 @@ export const mobile = {
   tmux: 'Manter as abas no tmux',
   tmuxHint:
     'Se o servidor tiver tmux, cada aba abre numa sessão tmux nele (davish-1, davish-2…), então uma conexão perdida deixa o trabalho rodando; abrir a aba de novo volta a ela.',
+  keys: 'Teclas extras',
+  keysHint:
+    'A fileira acima do teclado, nesta ordem: esc, tab, ctrl, alt, ← ↑ ↓ →, home, end, pgup, pgdn ou qualquer texto para digitar. Toque em ctrl ou alt para a próxima tecla; toque duas vezes para manter ligado.',
 } satisfies MobileMessages

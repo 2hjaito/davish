@@ -19,4 +19,7 @@ export const mobile = {
   tmux: '탭을 tmux에 유지',
   tmuxHint:
     '서버에 tmux가 있으면 각 탭이 그 서버의 tmux 세션(davish-1, davish-2…)에서 열립니다. 연결이 끊겨도 작업은 계속 실행되고, 탭을 다시 열면 그 세션으로 돌아갑니다.',
+  keys: '보조 키',
+  keysHint:
+    '키보드 위의 키 줄, 적은 순서대로: esc, tab, ctrl, alt, ← ↑ ↓ →, home, end, pgup, pgdn 또는 입력할 아무 텍스트. ctrl이나 alt를 한 번 누르면 다음 키에 적용되고, 두 번 누르면 계속 켜집니다.',
 } satisfies MobileMessages
