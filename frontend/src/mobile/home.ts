@@ -11,7 +11,11 @@ import { widgetAvailable } from '../lib/widgets/registry'
 /** The Dock as it comes, like an iPhone's: four apps (mobile/dock.ts changes it). */
 export const DOCK_APPS: readonly AppId[] = ['terminal', 'services', 'docker', 'logs']
 
-/** The grid above the Dock. */
+/**
+ * The grid above the Dock, one page. The rest are in the app library
+ * (LIBRARY_ONLY). Never on a phone: Assistant (it runs the computer's
+ * Claude Code) and Viewer (opened from Files).
+ */
 export const GRID_APPS: readonly AppId[] = [
   'servers',
   'files',
@@ -29,6 +33,27 @@ export const GRID_APPS: readonly AppId[] = [
   'keys',
   'settings',
 ]
+
+/**
+ * The phone's other apps, in the app library only (a swipe up):
+ * the home screen holds one page and does not scroll.
+ */
+export const LIBRARY_ONLY: readonly AppId[] = [
+  'git',
+  'deploy',
+  'editor',
+  'transfers',
+  'ollama',
+  'widgets',
+]
+
+/** Every app the phone shows, for the app library. */
+export const PHONE_APP_IDS: readonly AppId[] = [...DOCK_APPS, ...GRID_APPS, ...LIBRARY_ONLY]
+
+/** Whether a move is an upward swipe: the app library opens. */
+export function isSwipeUp(dx: number, dy: number): boolean {
+  return dy < -60 && Math.abs(dy) > 2 * Math.abs(dx)
+}
 
 /**
  * The grid of a server: an SFTP-only one has none of the apps above, only
@@ -59,8 +84,9 @@ export function appsFor<T extends AppDef>(
 export function widgetsFor(
   platform: Platform | undefined,
   protocol: ServerProtocol | undefined,
+  chosen: readonly WidgetKind[] = HOME_WIDGETS,
 ): WidgetKind[] {
-  return HOME_WIDGETS.filter((k) => widgetAvailable(k, platform, protocol))
+  return chosen.filter((k) => widgetAvailable(k, platform, protocol))
 }
 
 /**

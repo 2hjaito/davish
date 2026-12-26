@@ -57,4 +57,12 @@ export const mobile = {
   dockHint:
     'Les quatre apps en bas de l’écran d’accueil. Une app retirée du Dock va dans la grille au-dessus.',
   dockSlot: (n: number) => `Place ${n}`,
+  allApps: 'Toutes les apps',
+  done: 'OK',
+  removeFromHome: (app: string) => `Retirer ${app} de l’écran d’accueil`,
+  running: 'Ouvertes',
+  widgetsIntro: 'Choisissez les widgets de l’écran d’accueil, quatre au plus.',
+  widgetOn: 'Ajouter à l’écran d’accueil',
+  widgetOff: 'Retirer de l’écran d’accueil',
+  widgetsFull: 'L’écran d’accueil a quatre widgets : retirez-en un pour en ajouter un autre.',
 } satisfies MobileMessages

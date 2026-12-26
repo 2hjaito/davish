@@ -30,6 +30,10 @@
     wm.minimize(win.id)
   }
 
+  // A phone's home screen takes the widgets instead of a desktop: one
+  // button per widget puts it there or takes it off (mobile/homeWidgets).
+  const isPhone = import.meta.env.MODE === 'mobile'
+
   const add = (kind: (typeof WIDGET_KINDS)[number], size: WidgetSize) =>
     addWidget(win.serverID, kind, size, false)
 </script>
@@ -39,7 +43,34 @@
 </TitleBar>
 
 <div class="body">
-  {#if !on}
+  {#if isPhone}
+    {#await import('../../mobile/homeWidgets.svelte') then hw}
+      <p class="phone-intro">{t.mobile.widgetsIntro}</p>
+      <div class="gallery">
+        {#each WIDGET_KINDS.filter( (k) => widgetAvailable(k, servers.platformOf(win.serverID)) ) as kind (kind)}
+          {@const def = widgetDefs[kind]}
+          {@const shown = hw.homeWidgets.kinds.includes(kind)}
+          <section class="card" aria-label={def.label()}>
+            <div class="preview">
+              {#await def.load() then W}<W.default serverID={win.serverID} size="S" />{/await}
+            </div>
+            <h3><WidgetBadge {kind} size={20} />{def.label()}</h3>
+            <p class="about">{w.about[kind]}</p>
+            <div class="add">
+              <button
+                class="btn"
+                class:btn-primary={!shown}
+                disabled={!shown && hw.homeWidgets.full}
+                onclick={() => hw.homeWidgets.toggle(kind)}
+                >{shown ? t.mobile.widgetOff : t.mobile.widgetOn}</button
+              >
+            </div>
+          </section>
+        {/each}
+      </div>
+      {#if hw.homeWidgets.full}<p class="phone-intro">{t.mobile.widgetsFull}</p>{/if}
+    {/await}
+  {:else if !on}
     <Empty icon="widgets" title={w.offTitle} hint={w.offHint} />
     <div class="center">
       <button class="btn" onclick={() => openApp('settings')}>{w.openSettings}</button>
@@ -163,5 +194,17 @@
   .center {
     display: flex;
     justify-content: center;
+  }
+
+  .phone-intro {
+    margin: 0;
+    padding: 14px 16px 4px;
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+  }
+
+  /* A phone names the app in the header above. */
+  :global([data-phone]) .title {
+    visibility: hidden;
   }
 </style>

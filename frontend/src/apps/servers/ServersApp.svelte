@@ -621,6 +621,7 @@
   ready={servers.list.length > 0}
   footer={s.overview.connected(up, servers.list.length)}
   page={multi || mapped ? pageView : undefined}
+  onpageclose={() => (multi ? (multi = false) : (mapOf = null))}
   pageTitle={multi ? s.run.open : mapped ? s.map.title(mapped.name) : ''}
   onrefresh={() => (mapped && !multi ? mapView?.reload() : void servers.reload())}
   list={listView}

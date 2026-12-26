@@ -230,3 +230,50 @@ input[type='checkbox'].switch:checked::after {
 :root[data-phone] input[type='checkbox'].switch:checked::after {
   translate: 18px 0;
 }
+
+/* One height for the controls a toolbar lines up on a phone: segmented
+   choices and search fields match the 40px buttons and fields above. */
+:root[data-phone] .segmented {
+  min-height: 40px;
+  align-items: stretch;
+}
+
+:root[data-phone] .segmented > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+:root[data-phone] .search {
+  min-height: 40px;
+}
+
+/* Icon buttons in a toolbar line up with it too: a 40px round target, the
+   icon centred, whichever app draws them. */
+:root[data-phone] .tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+/* A row of text with a button at its end, in any app: on a narrow phone
+   the text kept a few words a line beside the button. The text asks for
+   200px; when the row has not got them the button takes the next line,
+   at the end. Short text keeps one line. */
+:root[data-phone]:not([data-wide]) :is(.row, .note, .line):has(> .btn) {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+
+:root[data-phone]:not([data-wide]) :is(.row, .note, .line):has(> .btn) > :not(.btn) {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+:root[data-phone]:not([data-wide]) :is(.row, .note, .line):has(> .btn) > .btn {
+  margin-inline-start: auto;
+}

@@ -122,13 +122,62 @@
   // The click that ends a drag must not also select a row.
   let swallowClick = false
 
+  // A phone drags to scroll, so its radial menu opens on a touch and hold
+  // instead: then the finger picks an action and lets go on it, as a drag
+  // does on the desktop; let go without moving and the full menu opens.
+  const isPhone = import.meta.env.MODE === 'mobile'
+  const HOLD_MS = 450
+  let holdTimer: ReturnType<typeof setTimeout> | undefined
+  let holdMoved = false
+
   function onRowPointerDown(ev: PointerEvent, e: Entry) {
     if (!ondrag || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return
     press = { entry: e, x: ev.clientX, y: ev.clientY, pointer: ev.pointerId }
+    if (isPhone) {
+      clearTimeout(holdTimer)
+      holdTimer = setTimeout(beginHold, HOLD_MS)
+    }
   }
+
+  function beginHold() {
+    if (!press || !ondrag) return
+    dragging = true
+    holdMoved = false
+    scroller?.setPointerCapture(press.pointer)
+    select(press.entry.path, { range: false, toggle: false })
+    ondrag(press.entry, 'start', press.x, press.y)
+    // Written out so the desktop build drops it, chunk and all.
+    if (import.meta.env.MODE === 'mobile')
+      void import('../../lib/api/mobile/system').then((m) => m.haptic())
+  }
+
+  // While the radial menu is up the finger picks, it does not scroll.
+  function noScroll(ev: TouchEvent) {
+    if (dragging) ev.preventDefault()
+  }
+  $effect(() => {
+    if (!isPhone || !scroller) return
+    const el = scroller
+    el.addEventListener('touchmove', noScroll, { passive: false })
+    return () => el.removeEventListener('touchmove', noScroll)
+  })
 
   function onpointermove(ev: PointerEvent) {
     if (!press || !ondrag || ev.pointerId !== press.pointer) return
+    if (isPhone) {
+      const moved = Math.hypot(ev.clientX - press.x, ev.clientY - press.y) >= DRAG_START
+      if (!dragging) {
+        // Moving before the hold is a scroll.
+        if (moved) {
+          clearTimeout(holdTimer)
+          press = null
+        }
+        return
+      }
+      if (moved) holdMoved = true
+      ondrag(press.entry, 'move', ev.clientX, ev.clientY)
+      return
+    }
     if (!dragging) {
       if (Math.hypot(ev.clientX - press.x, ev.clientY - press.y) < DRAG_START) return
       dragging = true
@@ -143,6 +192,18 @@
   }
 
   function endDrag(ev: PointerEvent, phase: 'end' | 'cancel') {
+    clearTimeout(holdTimer)
+    if (isPhone && press && dragging && ondrag && !holdMoved) {
+      // A hold let go where it started: the full menu, as a right click.
+      const entry = press.entry
+      ondrag(entry, 'cancel', press.x, press.y)
+      onmenu?.(entry, press.x, press.y)
+      swallowClick = true
+      setTimeout(() => (swallowClick = false))
+      press = null
+      dragging = false
+      return
+    }
     if (press && dragging && ondrag) {
       ondrag(press.entry, phase, ev.clientX, ev.clientY)
       // The click follows pointerup in the same task, if it comes at all.
@@ -287,7 +348,8 @@
             ev.preventDefault()
             // Empty space around the rows has a menu of its own.
             ev.stopPropagation()
-            onmenu?.(e, ev.clientX, ev.clientY)
+            // A phone's hold opens the radial menu, then the menu on letting go.
+            if (!isPhone) onmenu?.(e, ev.clientX, ev.clientY)
           }}
           title={e.kind === 'link' && e.target ? `${e.name} → ${e.target}` : e.name}
         >

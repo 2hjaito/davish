@@ -46,4 +46,12 @@ export const mobile = {
   dockHint:
     'التطبيقات الأربعة أسفل الشاشة الرئيسية. التطبيق الذي يُزال من Dock ينتقل إلى الشبكة أعلاه.',
   dockSlot: (n: number) => `الموضع ${n}`,
+  allApps: 'كل التطبيقات',
+  done: 'تم',
+  removeFromHome: (app: string) => `إزالة ${app} من الشاشة الرئيسية`,
+  running: 'المفتوحة',
+  widgetsIntro: 'اختر الأدوات على الشاشة الرئيسية، أربع على الأكثر.',
+  widgetOn: 'إضافة إلى الشاشة الرئيسية',
+  widgetOff: 'إزالة من الشاشة الرئيسية',
+  widgetsFull: 'على الشاشة الرئيسية أربع أدوات: أزل واحدة لإضافة أخرى.',
 } satisfies MobileMessages

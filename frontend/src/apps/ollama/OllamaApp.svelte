@@ -527,4 +527,67 @@
   .spacer {
     flex: 1;
   }
+
+  /* A narrow phone (ADR 0050): the instances as a row of chips above the
+     content, their two actions beside, the content full width; the
+     sidebar's column took half the screen. */
+  :global([data-phone]:not([data-wide])) .ollama {
+    flex-direction: column;
+  }
+
+  :global([data-phone]:not([data-wide])) .sidebar {
+    width: auto;
+  }
+
+  :global([data-phone]:not([data-wide])) .sidebar :global(.titlebar),
+  :global([data-phone]:not([data-wide])) .group {
+    display: none;
+  }
+
+  :global([data-phone]:not([data-wide])) .list {
+    flex: none;
+    flex-direction: row;
+    gap: 6px;
+    padding: 6px 12px 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+
+  :global([data-phone]:not([data-wide])) .list:not(:has(.row)) {
+    display: none;
+  }
+
+  :global([data-phone]:not([data-wide])) .row {
+    flex: none;
+    min-height: 40px;
+    padding-inline-end: 6px;
+    border-radius: 999px;
+    background: var(--fill-soft);
+  }
+
+  :global([data-phone]:not([data-wide])) .side-actions {
+    flex-direction: row;
+    gap: 8px;
+    padding: 8px 12px;
+    border-top: 0;
+    border-bottom: 1px solid var(--divider-soft);
+  }
+
+  :global([data-phone]:not([data-wide])) .side-btn {
+    min-height: 40px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--fill-soft);
+    color: var(--fg);
+  }
+
+  :global([data-phone]:not([data-wide])) .main {
+    border-inline-start: 0;
+  }
+
+  /* With no instance picked the heading only repeated the app's name. */
+  :global([data-phone]:not([data-wide])) .head:not(:has(.meta)) {
+    visibility: hidden;
+  }
 </style>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { claimBack } from '../../lib/ui/backStack'
   import { useAppMenu } from '../../lib/shell/menus.svelte'
   import { tick, untrack } from 'svelte'
 
@@ -641,6 +642,13 @@
       forward.push(from)
     }
   }
+
+  // Android's Back goes to the folder before, as a phone's file manager
+  // does, then leaves the app (lib/ui/backStack.ts).
+  $effect(() => {
+    if (import.meta.env.MODE === 'mobile' && root && back.length > 0)
+      return claimBack(root, () => void goBack())
+  })
 
   async function goForward() {
     const path = forward.at(-1)

@@ -58,6 +58,8 @@
     sidebarTop?: Snippet
     /** Shown in place of the list and detail, under pageTitle. */
     page?: Snippet
+    /** Closes the page: a phone's Back does it before leaving the app. */
+    onpageclose?: () => void
     pageTitle?: string
     onrefresh: () => void
   }
@@ -82,6 +84,7 @@
     filterSearchLabel,
     sidebarTop,
     page,
+    onpageclose,
     pageTitle = '',
     onrefresh,
   }: Props = $props()
@@ -106,6 +109,12 @@
   // On a phone, pulling the list down from its top refreshes it.
   $effect(() => {
     if (isPhone && listEl) return pullToRefresh(listEl, () => onrefresh())
+  })
+
+  // Android's Back closes a page (Git's account, a server's map) first.
+  let pageEl = $state<HTMLElement>()
+  $effect(() => {
+    if (isPhone && page && onpageclose && pageEl) return claimBack(pageEl, onpageclose)
   })
 
   // Android's Back closes the detail before it leaves the app.
@@ -261,21 +270,24 @@
         <!-- svelte-ignore a11y_no_static_element_interactions -->
         <span class="actions" onpointerdown={(e) => e.stopPropagation()}>{@render actions?.()}</span
         >
-        <button
-          class="tool"
-          aria-label={t.common.refresh}
-          title={t.common.refresh}
-          class:spin={refreshing}
-          onpointerdown={(e) => e.stopPropagation()}
-          onclick={onrefresh}
-        >
-          <Icon name="refresh" size={14} strokeWidth={2.2} />
-        </button>
+        <!-- A phone refreshes with a pull on the list instead. -->
+        {#if !isPhone}
+          <button
+            class="tool"
+            aria-label={t.common.refresh}
+            title={t.common.refresh}
+            class:spin={refreshing}
+            onpointerdown={(e) => e.stopPropagation()}
+            onclick={onrefresh}
+          >
+            <Icon name="refresh" size={14} strokeWidth={2.2} />
+          </button>
+        {/if}
       </span>
     </div>
 
     {#if page}
-      <div class="page">{@render page()}</div>
+      <div class="page" bind:this={pageEl}>{@render page()}</div>
     {:else if !ready}
       {@render placeholder()}
     {:else}
@@ -738,7 +750,8 @@
 
   :global([data-phone]:not([data-wide])) .item {
     flex: none;
-    padding: 7px 12px;
+    min-height: 40px;
+    padding: 7px 14px;
     border-radius: 999px;
     background: var(--fill-soft);
   }
@@ -749,6 +762,9 @@
 
   :global([data-phone]:not([data-wide])) .main {
     border-left: 0;
+    /* In the phone's column the main part must not grow past the screen,
+       or a page in it (Git's account) never scrolls. */
+    min-height: 0;
   }
 
   :global([data-phone]:not([data-wide])) .toolbar {
@@ -810,5 +826,37 @@
   /* A tablet shows the detail beside its list: no way back to show. */
   :global([data-wide]) .back {
     display: none;
+  }
+
+  /* With three tools or more beside it the search was left a few letters
+     on a narrow phone: it takes the first line, the tools the next. */
+  :global([data-phone]:not([data-wide])) .toolbar:global(:has(.actions > :nth-child(3))) {
+    height: auto;
+    flex-wrap: wrap;
+    row-gap: 6px;
+    padding-block: 6px 8px;
+  }
+
+  :global([data-phone]:not([data-wide])) .toolbar:global(:has(.actions > :nth-child(3))) .search {
+    flex: 1 0 100%;
+  }
+
+  /* Labelled tools (controls.css) take more room: on a narrow phone they
+     stay one row that scrolls sideways, as the chips above do, rather than
+     run off the screen. */
+  :global([data-phone]:not([data-wide])) .end {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  :global([data-phone]:not([data-wide])) .end::-webkit-scrollbar {
+    display: none;
+  }
+
+  :global([data-phone]:not([data-wide])) .toolbar:global(:has(.actions > :nth-child(3))) .end {
+    flex: 1 0 100%;
+    justify-content: flex-start;
   }
 </style>

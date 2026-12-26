@@ -59,4 +59,12 @@ export const mobile = {
   dockHint:
     'Os quatro apps na parte de baixo da tela inicial. Um app tirado do Dock vai para a grade acima.',
   dockSlot: (n: number) => `Posição ${n}`,
+  allApps: 'Todos os apps',
+  done: 'Concluído',
+  removeFromHome: (app: string) => `Remover ${app} da tela inicial`,
+  running: 'Abertos',
+  widgetsIntro: 'Escolha os widgets da tela inicial, até quatro.',
+  widgetOn: 'Adicionar à tela inicial',
+  widgetOff: 'Remover da tela inicial',
+  widgetsFull: 'A tela inicial já tem quatro widgets: remova um para adicionar outro.',
 } satisfies MobileMessages

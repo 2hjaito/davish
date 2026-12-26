@@ -42,4 +42,12 @@ export const mobile = {
   dock: 'Dock',
   dockHint: 'Bốn app ở cuối màn hình chính. App bỏ khỏi Dock sẽ nằm ở lưới app phía trên.',
   dockSlot: (n: number) => `Vị trí ${n}`,
+  allApps: 'Tất cả app',
+  done: 'Xong',
+  removeFromHome: (app: string) => `Bỏ ${app} khỏi màn hình chính`,
+  running: 'Đang mở',
+  widgetsIntro: 'Chọn widget hiện ở màn hình chính, tối đa bốn cái.',
+  widgetOn: 'Thêm vào màn hình chính',
+  widgetOff: 'Bỏ khỏi màn hình chính',
+  widgetsFull: 'Màn hình chính đã đủ bốn widget: bỏ một cái để thêm cái khác.',
 } as const

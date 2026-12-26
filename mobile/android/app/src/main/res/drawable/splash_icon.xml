@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The starting screen's icon (Android 12 and later): the splash shows a
+     288dp box cut to a 192dp circle, which turned the rounded square into a
+     disc. Inset so the whole square sits inside the circle, as the app's
+     icon looks everywhere else. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/davish_icon"
+    android:inset="52dp" />

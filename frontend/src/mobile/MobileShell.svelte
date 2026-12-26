@@ -52,6 +52,7 @@
   import { notifications } from '../lib/stores/notifications.svelte'
   import { servers } from '../lib/stores/servers.svelte'
   import { resolveTheme, settings } from '../lib/stores/settings.svelte'
+  import { wallpaperImage } from '../lib/stores/wallpaperImage.svelte'
   import { MediaQuery } from 'svelte/reactivity'
   import { ui } from '../lib/stores/ui.svelte'
   import {
@@ -70,6 +71,8 @@
   import MobileDock from './MobileDock.svelte'
   import MobileHeader from './MobileHeader.svelte'
   import ServerDrawer from './ServerDrawer.svelte'
+  import ServerHandle from './ServerHandle.svelte'
+  import HoldTip from './HoldTip.svelte'
   import TerminalKeys from './TerminalKeys.svelte'
   import UpdateDialog from '../lib/shell/UpdateDialog.svelte'
   import { updates } from '../lib/stores/updates.svelte'
@@ -258,6 +261,13 @@
       )
   })
 
+  // The wallpaper picture chosen in Settings → Appearance, as the desktop
+  // draws it behind everything.
+  $effect(() => {
+    if (servers.ready) void wallpaperImage.ensure()
+  })
+  const picture = $derived(wallpaperImage.has && settings.knobs.wallpaperImage)
+
   // The phone's own bars follow Davish's theme, not only the system's.
   const systemDark = new MediaQuery('prefers-color-scheme: dark')
   $effect(() => setBarsDark(resolveTheme(settings.theme, systemDark.current) === 'dark'))
@@ -372,8 +382,25 @@
     if (app && serverID) wm.reveal(app.id, serverID, { title: app.label, size: app.size })
   }
 
+  // A server picked in the drawer while an app is open opens that app on
+  // it, as switching server on the desktop keeps the app in front.
+  function switchTo(id: string) {
+    const app = front ? getApp(front.appId) : undefined
+    if (app && isAvailable(app, servers.platformOf(id), servers.protocolOf(id)))
+      wm.reveal(app.id, id, { title: app.label, size: app.size })
+  }
+
+  // The app library, and whether the app on screen came from it: Back
+  // from that app goes to the library again, as it came.
+  let library = $state(false)
+  let fromLibrary = false
+
   function home() {
     for (const w of wm.visible(serverID)) if (!w.minimized) wm.minimize(w.id)
+    if (fromLibrary) {
+      fromLibrary = false
+      library = true
+    }
   }
 
   // A hardware keyboard (a tablet's, or one paired with a phone) gets the
@@ -421,7 +448,13 @@
 />
 <svelte:document onvisibilitychange={() => (hidden = document.hidden)} />
 
-<div class="phone">
+<div class="phone" class:with-picture={picture}>
+  {#if picture}
+    <img class="picture" src={wallpaperImage.url} alt="" draggable="false" decoding="async" />
+    {#if settings.wallpaperDim > 0}
+      <div class="picture-dim" style:opacity={settings.wallpaperDim / 100}></div>
+    {/if}
+  {/if}
   {#if servers.ready && servers.list.length === 0}
     <Welcome onadd={() => ui.addServer()} onimport={() => (ui.importDialog = true)} />
     <!-- A new phone: take the servers from the computer (internal/handoff). -->
@@ -431,7 +464,16 @@
     </button>
   {:else if servers.ready}
     <MobileHeader {serverID} onservers={() => (drawer = true)} />
-    <HomeScreen {serverID} seen={seen[serverID]} onopen={open} onservers={() => (drawer = true)} />
+    <HomeScreen
+      {serverID}
+      seen={seen[serverID]}
+      onopen={open}
+      bind:library
+      onopenfromlibrary={(id) => {
+        fromLibrary = true
+        open(id)
+      }}
+    />
     <MobileDock {serverID} onopen={open} />
   {/if}
 
@@ -467,7 +509,13 @@
     {/await}
   {/if}
 
-  <ServerDrawer open={drawer} onclose={() => (drawer = false)} />
+  <ServerHandle
+    {serverID}
+    inApp={front !== undefined && front !== null}
+    onopen={() => (drawer = true)}
+  />
+  <HoldTip />
+  <ServerDrawer open={drawer} onclose={() => (drawer = false)} onpicked={switchTo} />
   <UpdateDialog />
   <Banners />
   {#if ui.serverDialog}
@@ -567,5 +615,28 @@
     align-items: center;
     gap: 8px;
     z-index: 6;
+  }
+
+  /* A chosen picture replaces the blobs, under everything (Desktop.svelte). */
+  .phone.with-picture {
+    background-image: none;
+  }
+
+  .picture,
+  .picture-dim {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .picture {
+    object-fit: cover;
+  }
+
+  .picture-dim {
+    background: #000;
   }
 </style>

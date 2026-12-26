@@ -140,15 +140,14 @@
 
   let query = $state('')
   // The phone app's build (ADR 0050), written out so the desktop folds it.
-  // A phone has no keyboard shortcuts, menu bar, Dock, window dragging,
-  // Editor or Files to set up, and no Claude Code beside it for MCP.
+  // A phone has no menu bar or desktop Dock to set up (its Dock is in
+  // Appearance), and no Claude Code beside it for MCP. Keyboard (a hardware
+  // keyboard's shortcuts), Performance (the glass costs battery), Editor and
+  // Files do apply.
   const isPhone = import.meta.env.MODE === 'mobile'
   const found = $derived(
     isPhone
-      ? searchPanes(query).filter(
-          (p) =>
-            !['keyboard', 'performance', 'menubar', 'dock', 'editor', 'files', 'mcp'].includes(p),
-        )
+      ? searchPanes(query).filter((p) => !['menubar', 'dock', 'mcp'].includes(p))
       : searchPanes(query),
   )
 
@@ -163,6 +162,15 @@
   $effect(() => {
     if (isPhone && paneOpen && mainEl && !document.documentElement.hasAttribute('data-wide'))
       return claimBack(mainEl, () => (paneOpen = false))
+  })
+
+  // As a phone's own settings: one bar, whose title names the open pane and
+  // whose back button returns to the list (AppScreen serves Back first).
+  const appTitle = t.apps.settings
+  $effect(() => {
+    if (!isPhone) return
+    win.title =
+      paneOpen && !document.documentElement.hasAttribute('data-wide') ? paneLabel(pane) : appTitle
   })
 
   // Typing shows the first pane that matches unless the current one does.
@@ -2531,24 +2539,78 @@
     padding: 8px 10px;
   }
 
+  /* As a phone's own settings: grouped rows on rounded cards, a hairline
+     between rows from the text on, a chevron at the end. The account, the
+     panes and About are three groups. */
   :global([data-phone]:not([data-wide])) .items {
-    padding: 0 10px 16px;
-    gap: 2px;
+    padding: 0 16px 16px;
+    gap: 0;
   }
 
   :global([data-phone]:not([data-wide])) .item,
   :global([data-phone]:not([data-wide])) .about {
-    padding: 9px 10px;
+    position: relative;
+    min-height: 46px;
+    padding: 8px 14px;
+    border-radius: 0;
+    background: var(--fill-soft);
+  }
+
+  :global([data-phone]:not([data-wide])) .about {
+    margin-bottom: 22px;
+    padding-block: 10px;
+    border-radius: 12px;
+  }
+
+  :global([data-phone]:not([data-wide])) .items > .item:first-child,
+  :global([data-phone]:not([data-wide])) .about + .item {
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+  }
+
+  :global([data-phone]:not([data-wide])) .item:has(+ .item.last),
+  :global([data-phone]:not([data-wide])) .item:last-child {
+    border-bottom-left-radius: 12px;
+    border-bottom-right-radius: 12px;
+  }
+
+  :global([data-phone]:not([data-wide])) .item.last {
+    margin-top: 22px;
+    border-radius: 12px;
+  }
+
+  :global([data-phone]:not([data-wide])) .item + .item:not(.last)::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 52px;
+    right: 0;
+    height: 1px;
+    background: var(--divider-soft);
+  }
+
+  :global([data-phone]:not([data-wide])) .item::after,
+  :global([data-phone]:not([data-wide])) .about::after {
+    content: '';
+    flex: none;
+    margin-inline-start: auto;
+    width: 8px;
+    height: 8px;
+    border-top: 2px solid var(--fg-subtle);
+    border-right: 2px solid var(--fg-subtle);
+    rotate: 45deg;
+  }
+
+  :global([data-phone]:not([data-wide])[dir='rtl']) .item::after,
+  :global([data-phone]:not([data-wide])[dir='rtl']) .about::after {
+    rotate: -135deg;
   }
 
   /* Nothing is "current" in a list that only opens panes. */
-  :global([data-phone]:not([data-wide])) .item.active {
-    background: none;
-    color: inherit;
-  }
-
+  :global([data-phone]:not([data-wide])) .item.active,
   :global([data-phone]:not([data-wide])) .about.active {
-    background: none;
+    background: var(--fill-soft);
+    color: inherit;
   }
 
   :global([data-phone]:not([data-wide])) .main {
@@ -2614,11 +2676,23 @@
      hint take the width and the field goes under them, as wide. */
   :global([data-phone]:not([data-wide]))
     .row:has(
-      input:is([type='text'], [type='password'], [type='number'], [type='url'], :not([type]))
+      input:is([type='text'], [type='password'], [type='number'], [type='url'], :not([type])),
+      .segmented
     ) {
     flex-direction: column;
     align-items: stretch;
     gap: 10px;
+  }
+
+  /* A row of choices (font, cursor, scrollback…) did the same: the choices
+     go under the name and share the width. */
+  :global([data-phone]:not([data-wide])) .row > .segmented {
+    display: flex;
+    width: 100%;
+  }
+
+  :global([data-phone]:not([data-wide])) .row > .segmented > button {
+    flex: 1;
   }
 
   :global([data-phone]:not([data-wide]))
@@ -2626,5 +2700,10 @@
     :is(input:not([type='checkbox']), label:has(input)) {
     width: 100%;
     max-width: none;
+  }
+
+  /* The phone's header above has the back button and the pane's name. */
+  :global([data-phone]:not([data-wide])) .main > .toolbar {
+    display: none;
   }
 </style>

@@ -569,6 +569,7 @@
 
   .segmented button {
     display: flex;
+    align-items: center;
     padding: 4px 7px;
     border: 0;
     border-radius: 6px;
@@ -578,7 +579,9 @@
     transition: background var(--dur-fast) var(--ease-out);
   }
 
-  .segmented button[aria-pressed='true'] {
+  /* The view toggle is pressed, the engine choice checked (a radio). */
+  .segmented button[aria-pressed='true'],
+  .segmented button[aria-checked='true'] {
     background: var(--chart-surface);
     color: var(--fg);
     font-weight: 600;

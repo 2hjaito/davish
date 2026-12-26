@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { takeBack } from '../lib/ui/backStack'
   import type { Snippet } from 'svelte'
 
   import { t } from '../lib/i18n'
@@ -39,6 +40,12 @@
     startDrag: () => {},
     toggleMaximize: () => {},
   })
+
+  // The header's back goes up one level, as a phone's: what the app has open
+  // (a pane, a detail) closes first, then the home screen (backStack.ts).
+  function back() {
+    if (!takeBack()) onhome()
+  }
 </script>
 
 <!-- One app, the whole screen: no window frame, no traffic lights. -->
@@ -46,9 +53,10 @@
      detail, a Settings pane) would otherwise take taps on the home screen. -->
 <section class="screen {theme}" class:shown aria-label={title} aria-hidden={!shown} inert={!shown}>
   <header>
-    <button class="home" onclick={onhome}>
-      <Icon name="chevronLeft" size={16} />
-      <span>{t.mobile.home}</span>
+    <!-- Only the chevron, as a phone's own back button: the name of the
+         home screen took half the header. -->
+    <button class="home" aria-label={t.mobile.home} title={t.mobile.home} onclick={back}>
+      <Icon name="chevronLeft" size={22} />
     </button>
     <h1>{title}</h1>
     <span class="spacer"></span>
