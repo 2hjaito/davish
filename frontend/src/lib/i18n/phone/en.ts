@@ -3,6 +3,18 @@ import type { MobileMessages, Swaps } from '.'
 // English: the device a person holds is a phone; other devices of theirs
 // may be computers or phones, so those are devices.
 export default [
+  // A finger taps: a right click is a touch and hold (the webview's
+  // context menu), a double click a double tap. The longer ones first.
+  ['Right-click', 'Touch and hold'],
+  ['right-click', 'touch and hold'],
+  ['Right click', 'Touch and hold'],
+  ['right click', 'touch and hold'],
+  ['Double-click', 'Double-tap'],
+  ['double-click', 'double-tap'],
+  ['Clicking', 'Tapping'],
+  ['clicking', 'tapping'],
+  ['Click', 'Tap'],
+  ['click', 'tap'],
   ['This Computer', 'This Phone'],
   ['this computer', 'this phone'],
   ['This computer', 'This phone'],
