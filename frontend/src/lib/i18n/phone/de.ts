@@ -74,4 +74,5 @@ export const mobile = {
   widgetOn: 'Zum Home-Bildschirm hinzufügen',
   widgetOff: 'Vom Home-Bildschirm entfernen',
   widgetsFull: 'Der Home-Bildschirm hat vier Widgets: entferne eines, um ein anderes hinzuzufügen.',
+  page: (n: number, total: number) => `Seite ${n} von ${total}`,
 } satisfies MobileMessages

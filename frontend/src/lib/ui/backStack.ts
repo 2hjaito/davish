@@ -31,10 +31,26 @@ export function claimBack(el: Element, close: () => void, modal = false): () => 
 export function takeBack(modalOnly = false): boolean {
   for (const c of [...claims].reverse()) {
     if (modalOnly && !c.modal) continue
-    if (c.el.isConnected && c.el.checkVisibility({ visibilityProperty: true })) {
+    if (c.el.isConnected && shown(c.el)) {
       c.close()
       return true
     }
   }
   return false
+}
+
+/**
+ * Whether el is drawn: not display:none or visibility:hidden, itself or
+ * above. checkVisibility does it where it exists; Safari has it only from
+ * iOS 17.4, so older iPhones walk up the tree.
+ */
+function shown(el: Element): boolean {
+  if (typeof el.checkVisibility === 'function')
+    return el.checkVisibility({ visibilityProperty: true })
+  for (let e: Element | null = el; e; e = e.parentElement) {
+    const cs = getComputedStyle(e)
+    if (cs.display === 'none' || cs.visibility === 'hidden' || cs.visibility === 'collapse')
+      return false
+  }
+  return true
 }

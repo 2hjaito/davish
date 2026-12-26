@@ -95,6 +95,20 @@
     })
   }
 
+  // The phone's paste key (mobile/keys.ts) hands the text up from xterm's
+  // input; term.paste keeps bracketed paste, where a synthetic paste event
+  // would not reach xterm on iOS's WebKit.
+  $effect(() => {
+    if (import.meta.env.MODE !== 'mobile' || !host) return
+    const el = host
+    const onPaste = (e: Event) => {
+      const text = (e as CustomEvent<string>).detail
+      if (text) term?.paste(text)
+    }
+    el.addEventListener('mobilepaste', onPaste)
+    return () => el.removeEventListener('mobilepaste', onPaste)
+  })
+
   // A key bound to a command (New tab, Copy, the saved-command picker) never
   // reaches the shell: it bubbles on to Desktop, which runs the command.
   const forShell = shellKeys((e) => resolve(e) !== null)

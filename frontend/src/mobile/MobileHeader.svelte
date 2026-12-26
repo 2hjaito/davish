@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { displayOrder } from '../lib/shell/groups'
+  import { isSwipe, swipeTarget } from './home'
   import { t } from '../lib/i18n'
   import { railDot } from '../lib/servers/rail'
   import NotificationMenu from '../lib/shell/NotificationMenu.svelte'
@@ -15,6 +17,10 @@
 
   let { serverID, onservers }: Props = $props()
 
+  let swipeFrom: { x: number; y: number } | null = null
+  // The click a swipe ends with must not open the drawer.
+  let swallow = false
+
   const server = $derived(servers.list.find((s) => s.id === serverID))
   const name = $derived(server?.name ?? '')
   const dot = $derived(server ? railDot(server, serverID, new Set()).tone : 'idle')
@@ -28,7 +34,32 @@
 </script>
 
 <!-- The desktop menu bar, cut down for a phone: the server, three readings, the bell. -->
-<header class="bar glass">
+<!-- A sideways swipe along the bar goes to the next or previous server,
+     in the drawer's order; the home screen's own sideways swipe turns its
+     pages. Pointer handlers only add the swipe; the bar's buttons stay
+     its controls. -->
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<header
+  class="bar glass"
+  onpointerdown={(e) => (swipeFrom = e.isPrimary ? { x: e.clientX, y: e.clientY } : null)}
+  onpointerup={(e) => {
+    if (!swipeFrom) return
+    const dx = e.clientX - swipeFrom.x
+    const dy = e.clientY - swipeFrom.y
+    swipeFrom = null
+    if (!isSwipe(dx, dy)) return
+    swallow = true
+    const order = displayOrder(servers.list).map((s) => s.id)
+    const next = swipeTarget(order, serverID, dx < 0 ? 1 : -1)
+    if (next) servers.select(next)
+  }}
+  onpointercancel={() => (swipeFrom = null)}
+  onclickcapture={(e) => {
+    if (!swallow) return
+    swallow = false
+    e.stopPropagation()
+  }}
+>
   <button class="server" aria-label={t.mobile.switchServer(name)} onclick={onservers}>
     <span class="dot {dot}"></span>
     <span class="name">{name}</span>

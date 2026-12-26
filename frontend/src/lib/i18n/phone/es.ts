@@ -69,4 +69,5 @@ export const mobile = {
   widgetOn: 'Añadir a la pantalla de inicio',
   widgetOff: 'Quitar de la pantalla de inicio',
   widgetsFull: 'La pantalla de inicio ya tiene cuatro widgets: quita uno para añadir otro.',
+  page: (n: number, total: number) => `Página ${n} de ${total}`,
 } satisfies MobileMessages

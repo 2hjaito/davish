@@ -1,6 +1,5 @@
 <script lang="ts">
   import { untrack } from 'svelte'
-  import type { AppId } from '../types'
 
   import { toUserError } from '../../lib/api/errors'
   import { lang, type Lang, LANGS, locale, switchLang, t } from '../../lib/i18n'
@@ -75,8 +74,6 @@
   // GitHub Sponsors, from .github/FUNDING.yml; opened in the system browser.
   const SPONSOR_URL = 'https://github.com/sponsors/2hjaito'
 
-  // The pane's name stands in for the window title, so win is not read.
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   let { win }: AppProps = $props()
   const ctx = getWindowContext()
 
@@ -1119,31 +1116,6 @@
             </label>
           {/if}
         </div>
-        {#if isPhone}
-          <!-- The phone's Dock (mobile/dock.ts); only the phone loads it. -->
-          {#await Promise.all( [import('../../mobile/dockChoice.svelte'), import('../../mobile/dock'), import('../registry')] ) then [d, m, r]}
-            <div class="card">
-              <div class="row stack">
-                {@render head(t.mobile.dock, t.mobile.dockHint)}
-              </div>
-              {#each d.dockChoice.ids as id, slot (slot)}
-                <div class="row">
-                  <span>{t.mobile.dockSlot(slot + 1)}</span>
-                  <select
-                    class="input pick"
-                    aria-label={t.mobile.dockSlot(slot + 1)}
-                    value={id}
-                    onchange={(e) => d.dockChoice.set(slot, e.currentTarget.value as AppId)}
-                  >
-                    {#each m.PHONE_APPS as a (a)}
-                      <option value={a}>{r.getApp(a)?.label ?? a}</option>
-                    {/each}
-                  </select>
-                </div>
-              {/each}
-            </div>
-          {/await}
-        {/if}
       {:else if pane === 'performance'}
         <div class="card">
           <div class="row stack">

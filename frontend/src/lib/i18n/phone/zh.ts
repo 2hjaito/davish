@@ -51,4 +51,5 @@ export const mobile = {
   widgetOn: '添加到主屏幕',
   widgetOff: '从主屏幕移除',
   widgetsFull: '主屏幕已有四个小组件：先移除一个再添加。',
+  page: (n: number, total: number) => `第 ${n} 页，共 ${total} 页`,
 } satisfies MobileMessages

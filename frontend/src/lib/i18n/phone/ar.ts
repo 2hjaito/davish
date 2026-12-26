@@ -54,4 +54,5 @@ export const mobile = {
   widgetOn: 'إضافة إلى الشاشة الرئيسية',
   widgetOff: 'إزالة من الشاشة الرئيسية',
   widgetsFull: 'على الشاشة الرئيسية أربع أدوات: أزل واحدة لإضافة أخرى.',
+  page: (n: number, total: number) => `الصفحة ${n} من ${total}`,
 } satisfies MobileMessages

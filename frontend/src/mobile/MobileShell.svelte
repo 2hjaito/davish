@@ -427,18 +427,37 @@
   // closes (backStack.ts), an app goes back to the home screen,
   // and from the home screen the app goes behind the launcher, still
   // running, as Home would.
-  $effect(() =>
-    onBack(() => {
-      if (takeBack(true)) return
-      if (drawer) drawer = false
-      else if (takeBack()) return
-      else if (front) home()
-      else toBackground()
-    }),
-  )
+  $effect(() => onBack(() => back(true)))
+
+  /** One step back; at the home screen Android's Back leaves the app. */
+  function back(leave: boolean) {
+    if (takeBack(true)) return
+    if (drawer) drawer = false
+    else if (takeBack()) return
+    else if (front) home()
+    else if (leave) toBackground()
+  }
+
+  // An iPhone has no Back button: a swipe in from the left edge does it, as
+  // in its own apps (the webview's own edge swipe is off). Android's system
+  // takes that swipe for its Back, which calls back() above.
+  const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent)
+  let edge: { x: number; y: number } | null = null
+  function edgeDown(e: PointerEvent) {
+    edge = isApple && e.isPrimary && e.clientX < 20 ? { x: e.clientX, y: e.clientY } : null
+  }
+  function edgeUp(e: PointerEvent) {
+    if (!edge) return
+    const dx = e.clientX - edge.x
+    const dy = e.clientY - edge.y
+    edge = null
+    if (dx > 70 && Math.abs(dy) < 60) back(false)
+  }
 </script>
 
 <svelte:window
+  onpointerdowncapture={edgeDown}
+  onpointerupcapture={edgeUp}
   bind:innerWidth
   bind:innerHeight
   onpointerdown={markActive}

@@ -6,6 +6,7 @@
   import AppTile from './AppTile.svelte'
   import { dockChoice } from './dockChoice.svelte'
   import { appsFor } from './home'
+  import { arrange } from './arrange.svelte'
 
   interface Props {
     serverID: string
@@ -20,11 +21,23 @@
 </script>
 
 <!-- An iPhone's Dock: four icons on one floating pane of glass, no labels,
-     no running dots. Which four is chosen in Settings → Appearance. -->
+     no running dots. While the home screen is arranged an icon dragged onto
+     one of these takes its place, and one of these dragged onto the home
+     screen changes places with the app it lands on (HomeScreen). -->
 {#if docked.length > 0}
-  <nav class="dock glass" aria-label={t.dock.label}>
+  <nav class="dock glass" class:editing={arrange.editing} aria-label={t.dock.label}>
     {#each docked as app (app.id)}
-      <button aria-label={app.label} onclick={() => onopen(app.id)}>
+      <button
+        aria-label={app.label}
+        data-dock-slot={dockChoice.ids.indexOf(app.id)}
+        data-app={app.id}
+        class:lifted={arrange.drag?.id === app.id}
+        onpointerdown={(e) => {
+          if (arrange.editing && e.isPrimary)
+            arrange.drag = { id: app.id, from: 'dock', x: e.clientX, y: e.clientY }
+        }}
+        onclick={() => !arrange.editing && onopen(app.id)}
+      >
         <AppTile id={app.id} />
       </button>
     {/each}
@@ -58,6 +71,27 @@
 
   button:active {
     transform: scale(0.94);
+  }
+
+  .editing button {
+    animation: jiggle 0.3s ease-in-out infinite alternate;
+  }
+
+  .editing button:nth-child(even) {
+    animation-delay: -0.15s;
+  }
+
+  @keyframes jiggle {
+    from {
+      rotate: -1.5deg;
+    }
+    to {
+      rotate: 1.5deg;
+    }
+  }
+
+  button.lifted {
+    opacity: 0.25;
   }
 
   /* A phone on its side is short: a lower Dock, smaller icons. */

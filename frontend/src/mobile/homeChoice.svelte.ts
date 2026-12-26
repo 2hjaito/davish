@@ -1,29 +1,50 @@
-// The phone's home screen apps in the person's order (mobile/homeOrder.ts),
+// The phone's home screen pages in the person's order (mobile/homeOrder.ts),
 // shared by the home screen and the app library; kept with the settings.
 import type { AppId } from '../apps/types'
-import { load, save } from '../lib/stores/persist'
-import { addApp, homeFrom, moveApp, removeApp } from './homeOrder'
+import { loadRaw, save } from '../lib/stores/persist'
+import {
+  addApp,
+  find,
+  moveApp,
+  moveToPage,
+  type Pages,
+  pagesFrom,
+  removeApp,
+  swapWithDock,
+} from './homeOrder'
 
 const KEY = 'mobile:home'
 
 class HomeChoice {
-  ids = $state<AppId[]>(homeFrom(load<unknown>(KEY, null)))
+  pages = $state<Pages>(pagesFrom(loadRaw(KEY)))
 
-  #set(ids: AppId[]) {
-    this.ids = ids
-    save(KEY, ids)
+  #set(pages: Pages) {
+    this.pages = pages
+    save(KEY, pages)
   }
 
-  add(id: AppId) {
-    this.#set(addApp(this.ids, id))
+  has(id: AppId) {
+    return find(this.pages, id) !== null
+  }
+
+  add(id: AppId, page: number) {
+    this.#set(addApp(this.pages, id, page))
   }
 
   remove(id: AppId) {
-    this.#set(removeApp(this.ids, id))
+    this.#set(removeApp(this.pages, id))
   }
 
   move(id: AppId, target: AppId) {
-    this.#set(moveApp(this.ids, id, target))
+    this.#set(moveApp(this.pages, id, target))
+  }
+
+  toPage(id: AppId, page: number) {
+    this.#set(moveToPage(this.pages, id, page))
+  }
+
+  swapWithDock(out: AppId, into: AppId) {
+    this.#set(swapWithDock(this.pages, out, into))
   }
 }
 

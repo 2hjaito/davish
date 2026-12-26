@@ -404,13 +404,17 @@
 
 /* A phone is held closer than a screen but its text was the desktop's,
    13px for body text where a phone's own apps use 15 to 17: every size
-   steps up, so the apps read like the phone's own. Set by the phone shell
-   (mobile/MobileShell.svelte); the desktop never has data-phone. */
+   steps up to iOS's ladder, so the apps read like the phone's own. Set by
+   the phone shell (mobile/MobileShell.svelte); the desktop never has
+   data-phone. */
 :root[data-phone] {
+  /* Apple's text styles at the default size (HIG Typography): Caption 1,
+     Footnote, Subhead, Callout, Headline. Body's 17 is Headline's here:
+     the desktop's layouts the phone keeps were drawn for 13. */
   --text-xxs: 12px;
-  --text-xs: 12.5px;
-  --text-sm: 14px;
-  --text-md: 15px;
+  --text-xs: 13px;
+  --text-sm: 15px;
+  --text-md: 16px;
   --text-lg: 17px;
 }
 
