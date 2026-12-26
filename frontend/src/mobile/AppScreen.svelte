@@ -42,7 +42,9 @@
 </script>
 
 <!-- One app, the whole screen: no window frame, no traffic lights. -->
-<section class="screen {theme}" class:shown aria-label={title} aria-hidden={!shown}>
+<!-- inert while hidden: a part inside that sets visibility: visible (an open
+     detail, a Settings pane) would otherwise take taps on the home screen. -->
+<section class="screen {theme}" class:shown aria-label={title} aria-hidden={!shown} inert={!shown}>
   <header>
     <button class="home" onclick={onhome}>
       <Icon name="chevronLeft" size={16} />
