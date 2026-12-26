@@ -2613,11 +2613,23 @@
      hint take the width and the field goes under them, as wide. */
   :global([data-phone]:not([data-wide]))
     .row:has(
-      input:is([type='text'], [type='password'], [type='number'], [type='url'], :not([type]))
+      input:is([type='text'], [type='password'], [type='number'], [type='url'], :not([type])),
+      .segmented
     ) {
     flex-direction: column;
     align-items: stretch;
     gap: 10px;
+  }
+
+  /* A row of choices (font, cursor, scrollback…) did the same: the choices
+     go under the name and share the width. */
+  :global([data-phone]:not([data-wide])) .row > .segmented {
+    display: flex;
+    width: 100%;
+  }
+
+  :global([data-phone]:not([data-wide])) .row > .segmented > button {
+    flex: 1;
   }
 
   :global([data-phone]:not([data-wide]))
