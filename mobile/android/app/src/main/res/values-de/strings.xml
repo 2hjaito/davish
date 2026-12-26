@@ -2,4 +2,5 @@
 <resources>
     <string name="widget_pick">Auf diesem Widget zeigen</string>
     <string name="widget_all_servers">Alle Server</string>
+    <string name="alerts_channel">Serverwarnungen</string>
 </resources>

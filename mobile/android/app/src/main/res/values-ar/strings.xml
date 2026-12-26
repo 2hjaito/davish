@@ -3,4 +3,5 @@
     <string name="shortcut_terminal">الطرفية</string>
     <string name="widget_pick">العرض على هذه الأداة</string>
     <string name="widget_all_servers">كل الخوادم</string>
+    <string name="alerts_channel">تنبيهات الخوادم</string>
 </resources>

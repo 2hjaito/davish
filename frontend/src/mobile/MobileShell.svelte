@@ -10,6 +10,8 @@
     onOpenApp,
     onShare,
     onUpdateInstall,
+    askNotify,
+    notify,
     setBarsDark,
     shareFile,
     toBackground,
@@ -20,6 +22,7 @@
   import { statView } from '../lib/shell/menuStats'
   import { metrics } from '../lib/stores/metrics.svelte'
   import { widgetRows } from './widgetFeed'
+  import { toPush } from './alertPush'
   import { toUserError } from '../lib/api/errors'
   import { t } from '../lib/i18n'
   import {
@@ -190,6 +193,29 @@
   // The phone's own bars follow Davish's theme, not only the system's.
   const systemDark = new MediaQuery('prefers-color-scheme: dark')
   $effect(() => setBarsDark(resolveTheme(settings.theme, systemDark.current) === 'dark'))
+
+  // Warnings and errors that arrive while Davish is in the background show
+  // as the phone's own notifications (alertPush.ts); the phone asks for the
+  // permission once, after the first unlock.
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- bookkeeping, never rendered
+  const pushed = new Set<string>()
+  let askedNotify = false
+  $effect(() => {
+    if (!askedNotify && !appLock.state.locked && hasRuntime) {
+      askedNotify = true
+      askNotify()
+    }
+  })
+  $effect(() => {
+    const list = notifications.list
+    untrack(() => {
+      for (const n of list) {
+        const p = toPush(n, hidden, appLock.state.enabled, pushed, t.mobile.alertLocked)
+        if (p) notify(p.tag, p.title, p.body)
+        pushed.add(n.id)
+      }
+    })
+  })
 
   // Sync with the davish.app account, as on the desktop: started after the
   // unlock, off unless turned on in Settings → Account (lib/shell/linkResume).

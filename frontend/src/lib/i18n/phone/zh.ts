@@ -22,4 +22,5 @@ export const mobile = {
   keysHint:
     '键盘上方的一排键，按书写顺序：esc、tab、ctrl、alt、← ↑ ↓ →、home、end、pgup、pgdn，或任意要输入的文字。点一下 ctrl 或 alt 作用于下一个键；连点两下保持开启。',
   shareStatus: '分享状态',
+  alertLocked: '有服务器需要查看。打开 Davish 了解详情。',
 } satisfies MobileMessages

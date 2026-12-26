@@ -71,4 +71,6 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Davish's own updates: Android asks the person before each install. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Alerts that arrive while Davish is in the background (Android 13+ asks). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 </manifest>

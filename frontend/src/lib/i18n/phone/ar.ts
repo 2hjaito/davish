@@ -24,4 +24,5 @@ export const mobile = {
   keysHint:
     'صف المفاتيح فوق لوحة المفاتيح، بالترتيب: esc وtab وctrl وalt و← ↑ ↓ → وhome وend وpgup وpgdn، أو أي نص للكتابة. المس ctrl أو alt للمفتاح التالي، والمسه مرتين لإبقائه مفعّلًا.',
   shareStatus: 'مشاركة الحالة',
+  alertLocked: 'هناك خادم يحتاج إلى نظرة. افتح Davish لترى ذلك.',
 } satisfies MobileMessages

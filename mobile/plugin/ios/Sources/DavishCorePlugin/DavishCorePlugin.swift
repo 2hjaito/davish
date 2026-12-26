@@ -3,6 +3,7 @@ import Foundation
 import LocalAuthentication
 import Mobilecore
 import UIKit
+import UserNotifications
 import WidgetKit
 
 /// The Go core (cmd/mobilecore, ADR 0050) for the webview, as on Android:
@@ -23,6 +24,8 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "biometry", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "shareText", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "shareImage", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "askNotify", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "notify", returnType: CAPPluginReturnPromise),
     ]
 
     // A binding can wait seconds on a server (connect, a sudo command), so
@@ -159,6 +162,25 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
             return
         }
         present(call, items: [image])
+    }
+
+    /// Asks for permission to notify; iOS asks once and remembers.
+    @objc func askNotify(_ call: CAPPluginCall) {
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in
+            call.resolve()
+        }
+    }
+
+    /// Shows an alert that arrived while Davish was in the background.
+    @objc func notify(_ call: CAPPluginCall) {
+        let content = UNMutableNotificationContent()
+        content.title = call.getString("title") ?? "Davish"
+        content.body = call.getString("body") ?? ""
+        content.sound = .default
+        let id = "davish-\(call.getInt("tag") ?? 1)"
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: nil)) { err in
+            err == nil ? call.resolve() : call.reject("not allowed")
+        }
     }
 
     /// Shows the share sheet with items, anchored for an iPad's popover.

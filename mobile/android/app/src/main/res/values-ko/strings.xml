@@ -3,4 +3,5 @@
     <string name="shortcut_terminal">터미널</string>
     <string name="widget_pick">이 위젯에 표시</string>
     <string name="widget_all_servers">모든 서버</string>
+    <string name="alerts_channel">서버 경고</string>
 </resources>

@@ -8,4 +8,5 @@
     <string name="shortcut_terminal">Terminal</string>
     <string name="widget_pick">Show on this widget</string>
     <string name="widget_all_servers">All servers</string>
+    <string name="alerts_channel">Server alerts</string>
 </resources>

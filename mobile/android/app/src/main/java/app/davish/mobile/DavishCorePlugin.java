@@ -186,6 +186,58 @@ public class DavishCorePlugin extends Plugin implements Events {
         call.resolve();
     }
 
+    private static final String ALERTS = "alerts";
+
+    /** Asks for permission to notify, once, where Android asks (13 and later). */
+    @PluginMethod
+    public void askNotify(PluginCall call) {
+        if (Build.VERSION.SDK_INT >= 33
+            && getContext().checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            getActivity().requestPermissions(new String[] { android.Manifest.permission.POST_NOTIFICATIONS }, 7);
+        }
+        call.resolve();
+    }
+
+    /**
+     * Shows an alert that arrived while Davish was in the background
+     * (frontend/src/mobile/alertPush.ts). A tap opens Davish. Private on
+     * the lock screen: the frontend sends a plain line while the app lock
+     * is on, and the phone hides the text of a private notification.
+     */
+    @PluginMethod
+    public void notify(PluginCall call) {
+        android.app.NotificationManager nm = getContext().getSystemService(android.app.NotificationManager.class);
+        if (nm == null) {
+            call.reject("no notifications");
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(ALERTS) == null) {
+            nm.createNotificationChannel(
+                new android.app.NotificationChannel(ALERTS, getContext().getString(R.string.alerts_channel), android.app.NotificationManager.IMPORTANCE_HIGH)
+            );
+        }
+        Intent open = new Intent(getContext(), MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        android.app.PendingIntent tap = android.app.PendingIntent.getActivity(
+            getContext(), 0, open, android.app.PendingIntent.FLAG_IMMUTABLE | android.app.PendingIntent.FLAG_UPDATE_CURRENT);
+        android.app.Notification.Builder b = Build.VERSION.SDK_INT >= 26
+            ? new android.app.Notification.Builder(getContext(), ALERTS)
+            : new android.app.Notification.Builder(getContext());
+        b.setSmallIcon(R.drawable.ic_stat_davish)
+            .setContentTitle(call.getString("title", "Davish"))
+            .setContentText(call.getString("body", ""))
+            .setStyle(new android.app.Notification.BigTextStyle().bigText(call.getString("body", "")))
+            .setContentIntent(tap)
+            .setAutoCancel(true)
+            .setVisibility(android.app.Notification.VISIBILITY_PRIVATE);
+        try {
+            nm.notify(call.getInt("tag", 1), b.build());
+        } catch (SecurityException e) {
+            call.reject("not allowed");
+            return;
+        }
+        call.resolve();
+    }
+
     /** The home-screen widget's rows, as JSON (DavishWidget). */
     @PluginMethod
     public void widget(PluginCall call) {

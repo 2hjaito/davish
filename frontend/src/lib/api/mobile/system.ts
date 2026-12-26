@@ -92,3 +92,17 @@ export function shareText(text: string, title = ''): Promise<unknown> {
 export function shareImage(pngBase64: string): Promise<unknown> {
   return native()?.nativePromise(PLUGIN, 'shareImage', { png: pngBase64 }) ?? Promise.resolve()
 }
+
+/** Asks the phone for permission to show notifications (once). */
+export function askNotify(): void {
+  void native()
+    ?.nativePromise(PLUGIN, 'askNotify', {})
+    .catch(() => {})
+}
+
+/** Shows a phone notification; tag replaces an earlier one with the same. */
+export function notify(tag: number, title: string, body: string): void {
+  void native()
+    ?.nativePromise(PLUGIN, 'notify', { tag, title, body })
+    .catch(() => {})
+}

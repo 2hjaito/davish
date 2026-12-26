@@ -34,4 +34,5 @@ export const mobile = {
   keysHint:
     'A fileira acima do teclado, nesta ordem: esc, tab, ctrl, alt, ← ↑ ↓ →, home, end, pgup, pgdn ou qualquer texto para digitar. Toque em ctrl ou alt para a próxima tecla; toque duas vezes para manter ligado.',
   shareStatus: 'Compartilhar status',
+  alertLocked: 'Um servidor precisa de atenção. Abra o Davish para ver.',
 } satisfies MobileMessages

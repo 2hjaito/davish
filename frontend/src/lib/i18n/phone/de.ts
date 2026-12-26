@@ -41,4 +41,5 @@ export const mobile = {
   keysHint:
     'Die Leiste über der Tastatur, in dieser Reihenfolge: esc, tab, ctrl, alt, ← ↑ ↓ →, home, end, pgup, pgdn oder beliebiger Text zum Tippen. Tippe ctrl oder alt für die nächste Taste; zweimal tippen hält sie an.',
   shareStatus: 'Status teilen',
+  alertLocked: 'Ein Server braucht Aufmerksamkeit. Öffne Davish, um es zu sehen.',
 } satisfies MobileMessages

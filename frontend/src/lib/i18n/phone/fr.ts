@@ -32,4 +32,5 @@ export const mobile = {
   keysHint:
     'La rangée au-dessus du clavier, dans l’ordre : esc, tab, ctrl, alt, ← ↑ ↓ →, home, end, pgup, pgdn, ou tout texte à taper. Touchez ctrl ou alt pour la touche suivante ; deux fois pour le garder actif.',
   shareStatus: 'Partager l’état',
+  alertLocked: 'Un serveur demande votre attention. Ouvrez Davish pour le voir.',
 } satisfies MobileMessages
