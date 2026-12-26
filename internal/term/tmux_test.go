@@ -35,13 +35,16 @@ func TestShellCommandTmux(t *testing.T) {
 	}
 	resolved, _ := filepath.EvalSymlinks(dir)
 
+	// PATH is only bin: sh and the fake shell are run by absolute path and
+	// use builtins, and a real tmux on the machine (CI runners have one) must
+	// not be found.
 	// No tmux on PATH: the login shell, in the folder.
-	if got := run(bin + ":/usr/bin:/bin"); got != "shell in "+resolved && got != "shell in "+dir {
+	if got := run(bin); got != "shell in "+resolved && got != "shell in "+dir {
 		t.Errorf("without tmux: %q", got)
 	}
 
 	write(filepath.Join(bin, "tmux"), `echo "tmux $* in $(pwd)"`)
-	if got := run(bin + ":/usr/bin:/bin"); got != "tmux new-session -A -s davish-1 in "+resolved && got != "tmux new-session -A -s davish-1 in "+dir {
+	if got := run(bin); got != "tmux new-session -A -s davish-1 in "+resolved && got != "tmux new-session -A -s davish-1 in "+dir {
 		t.Errorf("with tmux: %q", got)
 	}
 }
