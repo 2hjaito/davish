@@ -133,6 +133,26 @@ func TestInventoryZypperOnTumbleweed(t *testing.T) {
 	}
 }
 
+func TestDetectLogin(t *testing.T) {
+	tests := []struct {
+		out, manager string
+		root         bool
+	}{
+		{"apt-get\nID=debian\nUID=0\n", Apt, true},
+		{"apt-get\nID=debian\nUID=1000\n", Apt, false},
+		{"zypper\nID=\"opensuse-tumbleweed\"\nUID=0\n", ZypperDup, true},
+		{"UID=0\n", "", true},
+		// No id: keep sudo.
+		{"apk\nID=alpine\nUID=\n", Apk, false},
+	}
+	for _, tt := range tests {
+		m, root, err := New(&fakeRunner{outs: []string{tt.out}}, nil).DetectLogin(context.Background(), "srv")
+		if err != nil || m != tt.manager || root != tt.root {
+			t.Errorf("%q = %q, %v, %v; want %q, %v", tt.out, m, root, err, tt.manager, tt.root)
+		}
+	}
+}
+
 func TestParseDetect(t *testing.T) {
 	tests := map[string]string{
 		"apt-get\nID=ubuntu\n":                 Apt,

@@ -7,7 +7,8 @@ func (a *App) FleetCheck(command string, n int) fleet.Check {
 	return fleet.CheckCommand(command, n)
 }
 
-// FleetPlanUpdate builds each server's package update command (sudo -n).
+// FleetPlanUpdate builds each server's package update command (sudo -n, or
+// no sudo for a root login).
 func (a *App) FleetPlanUpdate(serverIDs []string) (fleet.Update, error) {
 	if err := a.lock.Check(); err != nil {
 		return fleet.Update{}, err
