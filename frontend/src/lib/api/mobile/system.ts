@@ -56,3 +56,10 @@ export function haptic(): void {
     ?.nativePromise(PLUGIN, 'haptic', {})
     .catch(() => {})
 }
+
+/** Hands the home-screen widget its rows (mobile/widgetFeed.ts) as JSON. */
+export function updateWidget(rowsJSON: string): void {
+  void native()
+    ?.nativePromise(PLUGIN, 'widget', { rows: rowsJSON })
+    .catch(() => {})
+}

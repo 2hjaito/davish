@@ -102,6 +102,18 @@ public class DavishCorePlugin extends Plugin implements Events {
         intent.setAction(Intent.ACTION_MAIN);
     }
 
+    /** The home-screen widget's rows, as JSON (DavishWidget). */
+    @PluginMethod
+    public void widget(PluginCall call) {
+        String rows = call.getString("rows", "[]");
+        if (rows.length() > 8192) {
+            call.reject("too long");
+            return;
+        }
+        DavishWidget.save(getContext(), rows);
+        call.resolve();
+    }
+
     /** A short buzz for a confirmed destructive action. */
     @PluginMethod
     public void haptic(PluginCall call) {

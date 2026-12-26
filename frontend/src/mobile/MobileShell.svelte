@@ -12,7 +12,13 @@
     onUpdateInstall,
     setBarsDark,
     toBackground,
+    updateWidget,
   } from '../lib/api/mobile/system'
+  import { railDot } from '../lib/servers/rail'
+  import { displayOrder } from '../lib/shell/groups'
+  import { statView } from '../lib/shell/menuStats'
+  import { metrics } from '../lib/stores/metrics.svelte'
+  import { widgetRows } from './widgetFeed'
   import { monitorSetIdle } from '../lib/api/monitor'
   import Banners from '../lib/shell/Banners.svelte'
   import ConnErrorDialog from '../lib/shell/ConnErrorDialog.svelte'
@@ -103,6 +109,37 @@
       if (app === 'terminal') open('terminal')
     }),
   )
+
+  // The Android home-screen widget gets the servers' last state: on each
+  // change, at most every 30 seconds (readings tick every few).
+  const widgetJSON = $derived(
+    JSON.stringify(
+      widgetRows(
+        displayOrder(servers.list),
+        (id) => {
+          const s = servers.list.find((x) => x.id === id)
+          return s ? railDot(s, '', new Set()).tone : 'idle'
+        },
+        (id) => {
+          const sample = metrics.latest(id)
+          return sample ? (['cpu', 'mem'] as const).flatMap((k) => statView(k, sample) ?? []) : []
+        },
+      ),
+    ),
+  )
+  let widgetSent = 0
+  let widgetTimer: ReturnType<typeof setTimeout> | undefined
+  $effect(() => {
+    // With the app lock on, the home screen shows no server at all.
+    const json = appLock.state.enabled ? '[]' : widgetJSON
+    if (!servers.ready) return
+    const wait = Math.max(0, widgetSent + 30_000 - Date.now())
+    clearTimeout(widgetTimer)
+    widgetTimer = setTimeout(() => {
+      widgetSent = Date.now()
+      updateWidget(json)
+    }, wait)
+  })
 
   // The phone's own bars follow Davish's theme, not only the system's.
   const systemDark = new MediaQuery('prefers-color-scheme: dark')
