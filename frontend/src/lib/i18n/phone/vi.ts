@@ -36,4 +36,7 @@ export const mobile = {
     'Davish giữ kết nối và đọc máy chủ mỗi 30 giây khi nằm sau app khác, để cảnh báo tới bạn thành thông báo. Android sẽ hiện là nó đang chạy; tốn pin và dữ liệu hơn.',
   sharedFiles: (n: number) => `${n} file từ app khác. Đi tới thư mục cần lưu rồi bấm:`,
   uploadHere: 'Tải lên đây',
+  noNetwork: 'Không có mạng',
+  notConnected: 'Chưa kết nối',
+  lastReadings: (when: string) => `Số liệu lần cuối, ${when}`,
 } as const

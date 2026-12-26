@@ -86,6 +86,8 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Tells the webview when the phone has no network (navigator.onLine). -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Davish's own updates: Android asks the person before each install. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Alerts that arrive while Davish is in the background (Android 13+ asks). -->

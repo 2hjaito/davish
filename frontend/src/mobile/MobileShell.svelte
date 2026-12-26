@@ -23,6 +23,8 @@
   import { statView } from '../lib/shell/menuStats'
   import { metrics } from '../lib/stores/metrics.svelte'
   import { widgetRows } from './widgetFeed'
+  import { remember, SEEN_KEY, type SeenMap } from './lastSeen'
+  import { load, save } from '../lib/stores/persist'
   import { watch } from './watch.svelte'
   import { toUserError } from '../lib/api/errors'
   import { t } from '../lib/i18n'
@@ -178,23 +180,22 @@
 
   // The Android home-screen widget gets the servers' last state: on each
   // change, at most every 30 seconds (readings tick every few).
-  const widgetJSON = $derived(
-    JSON.stringify(
-      widgetRows(
-        displayOrder(servers.list),
-        (id) => {
-          const s = servers.list.find((x) => x.id === id)
-          return s ? railDot(s, '', new Set()).tone : 'idle'
-        },
-        (id) => {
-          const sample = metrics.latest(id)
-          return sample
-            ? (['cpu', 'mem', 'disk'] as const).flatMap((k) => statView(k, sample) ?? [])
-            : []
-        },
-      ),
+  const rows = $derived(
+    widgetRows(
+      displayOrder(servers.list),
+      (id) => {
+        const s = servers.list.find((x) => x.id === id)
+        return s ? railDot(s, '', new Set()).tone : 'idle'
+      },
+      (id) => {
+        const sample = metrics.latest(id)
+        return sample
+          ? (['cpu', 'mem', 'disk'] as const).flatMap((k) => statView(k, sample) ?? [])
+          : []
+      },
     ),
   )
+  const widgetJSON = $derived(JSON.stringify(rows))
   let widgetSent = 0
   let widgetTimer: ReturnType<typeof setTimeout> | undefined
   $effect(() => {
@@ -207,6 +208,32 @@
       widgetSent = Date.now()
       updateWidget(json)
     }, wait)
+  })
+
+  // The last readings of each server, for the home screen to show when a
+  // server is not connected (lastSeen.ts). Written to storage at most
+  // every 30 seconds, and when Davish goes to the background.
+  let seen = $state<SeenMap>(load(SEEN_KEY, {}))
+  let seenSaved = 0
+  $effect(() => {
+    // Before the list loads every server would look removed.
+    if (!servers.ready) return
+    const next = remember(
+      untrack(() => seen),
+      rows,
+      Date.now(),
+    )
+    seen = next
+    if (Date.now() - seenSaved < 30_000) return
+    seenSaved = Date.now()
+    save(SEEN_KEY, next)
+  })
+  $effect(() => {
+    if (hidden)
+      save(
+        SEEN_KEY,
+        untrack(() => seen),
+      )
   })
 
   // The phone's own bars follow Davish's theme, not only the system's.
@@ -276,10 +303,12 @@
   // The server on screen connects as soon as it is shown, as on the
   // desktop; a phone app starts on one, not on the welcome of a desktop.
   // Back from the background too: the phone may have dropped the connection
-  // while Davish was behind (ADR 0050, "reconnects and says so").
+  // while Davish was behind (ADR 0050, "reconnects and says so"). And when
+  // the network comes back; with none, trying only shows an error.
+  let online = $state(navigator.onLine)
   $effect(() => {
     const id = serverID
-    if (!hidden && servers.ready && id && servers.list.some((s) => s.id === id)) {
+    if (!hidden && online && servers.ready && id && servers.list.some((s) => s.id === id)) {
       untrack(() => void servers.ensureConnected(id))
     }
   })
@@ -346,7 +375,14 @@
   )
 </script>
 
-<svelte:window bind:innerWidth bind:innerHeight onpointerdown={markActive} onkeydown={onKey} />
+<svelte:window
+  bind:innerWidth
+  bind:innerHeight
+  onpointerdown={markActive}
+  onkeydown={onKey}
+  ononline={() => (online = true)}
+  onoffline={() => (online = false)}
+/>
 <svelte:document onvisibilitychange={() => (hidden = document.hidden)} />
 
 <div class="phone">
@@ -359,7 +395,7 @@
     </button>
   {:else if servers.ready}
     <MobileHeader {serverID} onservers={() => (drawer = true)} />
-    <HomeScreen {serverID} onopen={open} onservers={() => (drawer = true)} />
+    <HomeScreen {serverID} seen={seen[serverID]} onopen={open} onservers={() => (drawer = true)} />
     <MobileDock {serverID} onopen={open} />
   {/if}
 
