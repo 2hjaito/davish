@@ -244,3 +244,14 @@ func (b *Book) Invite(localID string) (Invite, bool) {
 	inv, ok := b.d.Invites[localID]
 	return inv, ok
 }
+
+// Invites returns a copy of the accepted invitations, by local server id.
+func (b *Book) Invites() map[string]Invite {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	out := make(map[string]Invite, len(b.d.Invites))
+	for k, v := range b.d.Invites {
+		out[k] = v
+	}
+	return out
+}

@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"golang.org/x/crypto/ssh"
@@ -47,6 +48,21 @@ type Biometric interface {
 	Authenticate(ctx context.Context, reason string) error
 }
 
+// Mailbox is the account mailbox (sync.Mailbox); nil without accounts.
+type Mailbox interface {
+	Me(ctx context.Context) (string, error)
+	Send(ctx context.Context, to string, body []byte) error
+	List(ctx context.Context) ([]MailMessage, error)
+	Delete(ctx context.Context, id string) error
+}
+
+// MailMessage is a waiting sealed message.
+type MailMessage struct {
+	ID     string
+	Sender string
+	Body   []byte
+}
+
 // Service is safe for concurrent use; Book guards its own state.
 type Service struct {
 	root     RootRunner
@@ -57,8 +73,29 @@ type Service struct {
 	hostKeys HostKeyStore
 	bio      Biometric
 	book     *Book
+	mail     Mailbox
 	now      func() time.Time
 	rnd      io.Reader
+
+	mu sync.Mutex
+	// pending are requests that came through the mailbox, by request id,
+	// until approved or expired.
+	pending map[string]string
+}
+
+// UseMailbox lets requests and replies go through the account (step 7).
+func (s *Service) UseMailbox(m Mailbox) { s.mail = m }
+
+// me is this device's account id, "" without one.
+func (s *Service) me(ctx context.Context) string {
+	if s.mail == nil {
+		return ""
+	}
+	id, err := s.mail.Me(ctx)
+	if err != nil {
+		return ""
+	}
+	return id
 }
 
 // NewService wires the service; bookPath is the Book's file.
@@ -67,7 +104,7 @@ func NewService(root RootRunner, keys KeyChecker, kr store.Keyring, sec SecretSt
 	if err != nil {
 		return nil, err
 	}
-	return &Service{root: root, keys: keys, kr: kr, sec: sec, servers: servers, hostKeys: hostKeys, bio: bio, book: b, now: time.Now, rnd: rand.Reader}, nil
+	return &Service{root: root, keys: keys, kr: kr, sec: sec, servers: servers, hostKeys: hostKeys, bio: bio, book: b, now: time.Now, rnd: rand.Reader, pending: map[string]string{}}, nil
 }
 
 // asRoot tells whether the login is root, so plans use no sudo.
@@ -205,10 +242,14 @@ func (s *Service) Invite(ctx context.Context, serverID, user, ownerName string) 
 	if err != nil {
 		return "", err
 	}
-	return MakeInvite(id, Invite{
+	inv := Invite{
 		Server: serverID, Name: srv.Name, Host: srv.Host, Port: srv.Port, User: user,
 		HostKey: strings.TrimSpace(string(ssh.MarshalAuthorizedKey(hk))), CAs: st.CAs, OwnerName: ownerName,
-	}, s.now())
+	}
+	if me := s.me(ctx); me != "" {
+		inv.Account, inv.Box = me, id.BoxPublic()
+	}
+	return MakeInvite(id, inv, s.now())
 }
 
 // AskView is a request as the owner's approval screen shows it.
@@ -261,55 +302,79 @@ func (s *Service) Unpin(fingerprint string) error { return s.book.Unpin(fingerpr
 // Members lists the pinned members.
 func (s *Service) Members() []Member { return s.book.Members() }
 
+// Approved is a signed reply, and whether it went through the mailbox.
+type Approved struct {
+	Reply string `json:"reply"`
+	Sent  bool   `json:"sent"`
+}
+
 // Approve signs a request after every check of spec 5 and the owner's
-// biometric check where the OS has one, logs it, and returns the reply.
-func (s *Service) Approve(ctx context.Context, text string) (string, error) {
+// biometric check where the OS has one, logs it, and returns the reply. A
+// request that names its account gets the reply through the mailbox too.
+func (s *Service) Approve(ctx context.Context, text string) (Approved, error) {
+	reply, ask, err := s.approve(ctx, text)
+	if err != nil {
+		return Approved{}, err
+	}
+	s.mu.Lock()
+	delete(s.pending, ask.ID)
+	s.mu.Unlock()
+	out := Approved{Reply: reply}
+	if s.mail != nil && ask.Account != "" && ask.Box != "" {
+		if box, err := SealBox(ask.Box, []byte(reply), s.rnd); err == nil && s.mail.Send(ctx, ask.Account, box) == nil {
+			out.Sent = true
+		}
+	}
+	return out, nil
+}
+
+func (s *Service) approve(ctx context.Context, text string) (string, Ask, error) {
 	now := s.now()
 	ask, err := OpenRequest(text, now)
 	if err != nil {
-		return "", err
+		return "", Ask{}, err
 	}
 	if err := s.book.Check(ask, now); err != nil {
-		return "", err
+		return "", Ask{}, err
 	}
 	srv, err := s.servers.Server(ctx, ask.Server)
 	if err != nil {
-		return "", apperr.New(apperr.InvalidInput, "this request is for a server that is not on this device")
+		return "", Ask{}, apperr.New(apperr.InvalidInput, "this request is for a server that is not on this device")
 	}
 	st, err := ReadStatus(ctx, s.root, ask.Server, now)
 	if err != nil {
-		return "", err
+		return "", Ask{}, err
 	}
 	if !st.Ours || !slices.Contains(st.Users, ask.User) {
-		return "", apperr.New(apperr.InvalidInput, "the account asked for is not an access user on this server")
+		return "", Ask{}, apperr.New(apperr.InvalidInput, "the account asked for is not an access user on this server")
 	}
 	if s.bio != nil && s.bio.Available() {
 		if err := s.bio.Authenticate(ctx, "approve access to "+srv.Name); err != nil {
-			return "", apperr.Wrap(apperr.LockBiometricFailed, "the fingerprint check did not pass", err)
+			return "", Ask{}, apperr.Wrap(apperr.LockBiometricFailed, "the fingerprint check did not pass", err)
 		}
 	}
 	ca, err := LoadCA(s.kr)
 	if err != nil {
-		return "", err
+		return "", Ask{}, err
 	}
 	cert, err := SignRequest(ca, ask, now, s.rnd)
 	if err != nil {
-		return "", err
+		return "", Ask{}, err
 	}
 	id, err := LoadIdentity(s.kr, s.rnd)
 	if err != nil {
-		return "", err
+		return "", Ask{}, err
 	}
 	reply, err := MakeReply(id, ask, cert)
 	if err != nil {
-		return "", err
+		return "", Ask{}, err
 	}
 	m, _ := s.book.Member(ask.Identity)
 	err = s.book.Record(Issued{
 		Time: now, Member: ask.Identity, MemberName: m.Name, Server: ask.Server, User: ask.User,
 		Expires: time.Unix(int64(cert.ValidBefore), 0), Reason: ask.Reason, Serial: cert.Serial, Request: ask.ID, //nolint:gosec // a certificate's time
 	}, time.Unix(ask.Expires, 0), now)
-	return reply, err
+	return reply, ask, err
 }
 
 // Log returns the issuance log, newest first.
@@ -381,22 +446,42 @@ func (s *Service) AcceptInvite(ctx context.Context, text string) (store.Server, 
 	return srv, s.book.SaveInvite(srv.ID, inv)
 }
 
-// Ask makes this device's request for the access login localID.
-func (s *Service) Ask(localID string, d time.Duration, reason, name string) (string, error) {
+// Asked is a request, and whether it went through the mailbox.
+type Asked struct {
+	Request string `json:"request"`
+	Sent    bool   `json:"sent"`
+}
+
+// Ask makes this device's request for the access login localID, and sends
+// it through the mailbox when both sides have an account.
+func (s *Service) Ask(ctx context.Context, localID string, d time.Duration, reason, name string) (Asked, error) {
 	inv, ok := s.book.Invite(localID)
 	if !ok {
-		return "", apperr.New(apperr.InvalidInput, "this server did not come from an invitation")
+		return Asked{}, apperr.New(apperr.InvalidInput, "this server did not come from an invitation")
 	}
 	key, err := MemberKey(s.sec, localID, s.rnd)
 	if err != nil {
-		return "", err
+		return Asked{}, err
 	}
 	id, err := LoadIdentity(s.kr, s.rnd)
 	if err != nil {
-		return "", err
+		return Asked{}, err
 	}
-	text, _, err := MakeRequest(id, inv, key, d, reason, name, s.now(), s.rnd)
-	return text, err
+	me := ""
+	if inv.Account != "" {
+		me = s.me(ctx)
+	}
+	text, _, err := MakeRequest(id, inv, key, d, reason, name, me, s.now(), s.rnd)
+	if err != nil {
+		return Asked{}, err
+	}
+	out := Asked{Request: text}
+	if me != "" && inv.Box != "" {
+		if box, err := SealBox(inv.Box, []byte(text), s.rnd); err == nil && s.mail.Send(ctx, inv.Account, box) == nil {
+			out.Sent = true
+		}
+	}
+	return out, nil
 }
 
 // Answer takes the owner's reply for localID and stores its certificate.
@@ -419,4 +504,114 @@ func (s *Service) Grant(localID string) (Grant, error) {
 		return Grant{}, nil
 	}
 	return g, err
+}
+
+// Inbox is what one look at the mailbox found.
+type Inbox struct {
+	// Requests is how many requests now wait for this owner's approval.
+	Requests int `json:"requests"`
+	// Granted lists the local server ids that just got a certificate.
+	Granted []string `json:"granted"`
+}
+
+// CheckInbox reads the mailbox once: a request waits in Pending for the
+// owner; a reply from the owner of an invitation this device accepted is
+// saved as that server's certificate. Every message is deleted from the
+// server once read, whether it was used or not: one that does not open or
+// check is dropped.
+func (s *Service) CheckInbox(ctx context.Context) (Inbox, error) {
+	out := Inbox{Granted: []string{}}
+	if s.mail == nil {
+		return out, nil
+	}
+	msgs, err := s.mail.List(ctx)
+	if err != nil {
+		return out, err
+	}
+	id, err := LoadIdentity(s.kr, s.rnd)
+	if err != nil {
+		return out, err
+	}
+	now := s.now()
+	for _, m := range msgs {
+		if text, err := id.OpenBox(m.Body); err == nil {
+			s.take(string(text), now, &out)
+		}
+		_ = s.mail.Delete(ctx, m.ID)
+	}
+	out.Requests = len(s.Pending())
+	return out, nil
+}
+
+// take handles one opened message.
+func (s *Service) take(text string, now time.Time, out *Inbox) {
+	switch {
+	case strings.HasPrefix(text, prefix+"request."):
+		ask, err := OpenRequest(text, now)
+		if err != nil {
+			return
+		}
+		s.mu.Lock()
+		if len(s.pending) < 50 {
+			s.pending[ask.ID] = text
+		}
+		s.mu.Unlock()
+	case strings.HasPrefix(text, prefix+"reply."):
+		for localID, inv := range s.book.Invites() {
+			rep, err := OpenReply(text, inv)
+			if err != nil {
+				continue
+			}
+			if _, err := SaveGrant(s.sec, localID, rep.Cert, now); err == nil {
+				out.Granted = append(out.Granted, localID)
+			}
+			return
+		}
+	}
+}
+
+// Pending lists the requests that came through the mailbox and still wait,
+// as their texts; expired ones are dropped.
+func (s *Service) Pending() []string {
+	now := s.now()
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var out []string
+	for id, text := range s.pending {
+		if _, err := OpenRequest(text, now); err != nil {
+			delete(s.pending, id)
+			continue
+		}
+		out = append(out, text)
+	}
+	slices.Sort(out)
+	return out
+}
+
+// WatchInbox looks at the mailbox every interval until ctx ends, skipping
+// the turns where ready says no (the app is locked), and calls found when a
+// request arrived or a certificate was saved. Without an account each look
+// ends at once.
+func (s *Service) WatchInbox(ctx context.Context, interval time.Duration, ready func() bool, found func(Inbox)) {
+	if s.mail == nil {
+		return
+	}
+	t := time.NewTicker(interval)
+	defer t.Stop()
+	seen := 0
+	for {
+		if ready() {
+			if in, err := s.CheckInbox(ctx); err == nil {
+				if in.Requests > seen || len(in.Granted) > 0 {
+					found(in)
+				}
+				seen = in.Requests
+			}
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-t.C:
+		}
+	}
 }

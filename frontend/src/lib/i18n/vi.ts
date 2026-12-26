@@ -968,6 +968,12 @@ const vi = {
       'Server chưa có key được remote chấp nhận. Tạo deploy key trên server trong Khóa SSH, rồi thêm public key vào repo trên GitHub/GitLab.',
   },
   access: {
+    pending: 'Yêu cầu đang chờ',
+    sentAsk: 'Đã gửi qua davish.app. Chứng chỉ sẽ tự về khi được duyệt.',
+    sentReply: 'Đã gửi cho người xin qua davish.app.',
+    inboxTitle: 'Quyền truy cập',
+    inboxRequests: 'Có {n} yêu cầu quyền truy cập đang chờ bạn duyệt.',
+    inboxGranted: 'Đã nhận chứng chỉ; quyền truy cập đã sẵn sàng.',
     filters: {
       server: 'Server này',
       approve: 'Duyệt yêu cầu',

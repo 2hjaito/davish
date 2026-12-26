@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"regexp"
 	"strings"
 	"time"
 
@@ -112,19 +113,27 @@ type Invite struct {
 	Owner     string `json:"owner"`
 	OwnerName string `json:"ownerName"`
 	Expires   int64  `json:"expires"`
+	// Account and Box, when the owner is signed in to davish.app, let the
+	// member send requests through the account mailbox: the owner's
+	// account id and the box key to seal them to.
+	Account string `json:"account,omitempty"`
+	Box     string `json:"box,omitempty"`
 }
 
 // Ask is a member's request for a certificate.
 type Ask struct {
-	ID       string `json:"id"`
-	Server   string `json:"server"`
-	User     string `json:"user"`
-	Key      string `json:"key"`
-	Seconds  int64  `json:"seconds"`
-	Reason   string `json:"reason"`
-	Member   string `json:"member"`
-	Name     string `json:"name"`
-	Expires  int64  `json:"expires"`
+	ID      string `json:"id"`
+	Server  string `json:"server"`
+	User    string `json:"user"`
+	Key     string `json:"key"`
+	Seconds int64  `json:"seconds"`
+	Reason  string `json:"reason"`
+	Member  string `json:"member"`
+	Name    string `json:"name"`
+	Expires int64  `json:"expires"`
+	// Account and Box let the owner send the reply through the mailbox.
+	Account  string `json:"account,omitempty"`
+	Box      string `json:"box,omitempty"`
 	Identity string `json:"-"`
 }
 
@@ -204,6 +213,20 @@ func identityFingerprint(line string) string {
 	return ssh.FingerprintSHA256(k)
 }
 
+// mailboxFields accepts an empty pair or an account id with a box key.
+func mailboxFields(account, box string) bool {
+	if account == "" && box == "" {
+		return true
+	}
+	if !uuidText.MatchString(account) {
+		return false
+	}
+	_, err := decodeBox(box)
+	return err == nil
+}
+
+var uuidText = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
+
 func cleanText(s string, limit int) bool {
 	return len(s) <= limit && !strings.ContainsFunc(s, func(r rune) bool { return r < 0x20 || r == 0x7f })
 }
@@ -227,6 +250,9 @@ func (inv Invite) check() error {
 	}
 	if _, _, _, _, err := ssh.ParseAuthorizedKey([]byte(inv.HostKey)); err != nil {
 		return apperr.New(apperr.InvalidInput, "the invitation has no valid host key")
+	}
+	if !mailboxFields(inv.Account, inv.Box) {
+		return apperr.New(apperr.InvalidInput, "the invitation's account details are not valid")
 	}
 	if len(inv.CAs) == 0 || len(inv.CAs) > 8 {
 		return apperr.New(apperr.InvalidInput, "the invitation names no CA")
@@ -264,7 +290,7 @@ func OpenInvite(text string, now time.Time) (Invite, error) {
 }
 
 // MakeRequest seals a request for inv's account with this device's key.
-func MakeRequest(id *Identity, inv Invite, key ssh.PublicKey, d time.Duration, reason, name string, now time.Time, rnd io.Reader) (string, Ask, error) {
+func MakeRequest(id *Identity, inv Invite, key ssh.PublicKey, d time.Duration, reason, name, account string, now time.Time, rnd io.Reader) (string, Ask, error) {
 	var b [16]byte
 	if _, err := io.ReadFull(rnd, b[:]); err != nil {
 		return "", Ask{}, err
@@ -274,6 +300,9 @@ func MakeRequest(id *Identity, inv Invite, key ssh.PublicKey, d time.Duration, r
 		Key:     strings.TrimSpace(string(ssh.MarshalAuthorizedKey(key))),
 		Seconds: int64(d / time.Second), Reason: strings.TrimSpace(reason), Member: id.Public(),
 		Name: strings.TrimSpace(name), Expires: now.Add(RequestTTL).Unix(),
+	}
+	if account != "" {
+		r.Account, r.Box = account, id.BoxPublic()
 	}
 	if !cleanText(r.Reason, maxReason) || !cleanText(r.Name, maxName) {
 		return "", Ask{}, apperr.New(apperr.InvalidInput, "the reason or the name is too long")
@@ -300,7 +329,7 @@ func OpenRequest(text string, now time.Time) (Ask, error) {
 	if now.Unix() > r.Expires || r.Expires > now.Add(RequestTTL+time.Minute).Unix() {
 		return Ask{}, apperr.New(apperr.InvalidInput, "this request has expired; ask for a new one")
 	}
-	if !cleanText(r.Reason, maxReason) || !cleanText(r.Name, maxName) {
+	if !cleanText(r.Reason, maxReason) || !cleanText(r.Name, maxName) || !mailboxFields(r.Account, r.Box) {
 		return Ask{}, apperr.New(apperr.InvalidInput, "this request is damaged")
 	}
 	r.Identity = identityFingerprint(r.Member)

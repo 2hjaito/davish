@@ -57,6 +57,8 @@
     accessSetup,
     accessUnpin,
     accessView,
+    accessPending,
+    accessCheckInbox,
   } = backend
 
   type Filter = 'server' | 'approve' | 'log' | 'mine'
@@ -229,13 +231,19 @@
   }
 
   // ---------- QR and text to hand over ----------
-  let share = $state.raw<{ title: string; hint: string; text: string; src: string } | null>(null)
+  let share = $state.raw<{
+    title: string
+    hint: string
+    text: string
+    src: string
+    note?: string
+  } | null>(null)
   let copied = $state(false)
-  async function show(title: string, hint: string, text: string) {
+  async function show(title: string, hint: string, text: string, note = '') {
     copied = false
-    share = { title, hint, text, src: '' }
+    share = { title, hint, text, src: '', note }
     try {
-      share = { title, hint, text, src: await accessQR(text) }
+      share = { title, hint, text, src: await accessQR(text), note }
     } catch {
       // The text alone still works.
     }
@@ -263,6 +271,16 @@
   }
 
   // ---------- approving ----------
+  /** Requests that came through the account mailbox. */
+  let waiting = $state.raw<string[]>([])
+  async function loadPending() {
+    await accessCheckInbox().catch(() => {})
+    waiting = await accessPending().catch(() => [])
+  }
+  function pick(text: string) {
+    requestText = text
+    void readRequest()
+  }
   let requestText = $state('')
   let ask = $state.raw<AskView | null>(null)
   async function readRequest() {
@@ -290,7 +308,8 @@
     try {
       const reply = await withSudo(ask.ask.server, 'sudo sshd -T', async () => {
         const r = await accessApprove(requestText)
-        await show(a.approve.replyTitle, a.approve.replyHint, r)
+        await show(a.approve.replyTitle, a.approve.replyHint, r.reply, r.sent ? a.sentReply : '')
+        waiting = await accessPending().catch(() => [])
       })
       if (reply) {
         ask = null
@@ -382,8 +401,8 @@
     save('accessName', { name: askForm.name })
     asking = null
     try {
-      const text = await accessAsk(id, askForm.hours * 60, askForm.reason, askForm.name.trim())
-      await show(a.mine.askTitle, a.mine.askHint, text)
+      const r = await accessAsk(id, askForm.hours * 60, askForm.reason, askForm.name.trim())
+      await show(a.mine.askTitle, a.mine.askHint, r.request, r.sent ? a.sentAsk : '')
     } catch (e) {
       error = toUserError(e).message
     }
@@ -415,6 +434,7 @@
 
   async function refresh() {
     if (filter === 'server') await loadServer()
+    else if (filter === 'approve') await loadPending()
     else if (filter === 'log') await loadLog()
     else if (filter === 'mine') await loadMine()
   }
@@ -531,6 +551,19 @@
           {/if}
         {/if}
       {:else if filter === 'approve'}
+        {#if waiting.length}
+          <section class="card">
+            <h3>{a.pending}</h3>
+            <ul class="rows">
+              {#each waiting as p, i (p)}
+                <li class="line">
+                  <span class="grow mono">{i + 1}. {p.slice(0, 48)}…</span>
+                  <button class="btn btn-sm" onclick={() => pick(p)}>{a.approve.read}</button>
+                </li>
+              {/each}
+            </ul>
+          </section>
+        {/if}
         <section class="card">
           <label class="field">
             <span>{a.approve.paste}</span>
@@ -817,6 +850,7 @@
 
 <Dialog open={share !== null} title={share?.title ?? ''} width={440} onclose={() => (share = null)}>
   {#if share?.src}<img class="qr" src={share.src} alt={share.title} />{/if}
+  {#if share?.note}<p class="ok"><Icon name="check" size={14} />{share.note}</p>{/if}
   <p class="muted">{share?.hint}</p>
   <textarea class="mono" rows="3" readonly value={share?.text ?? ''}></textarea>
   <div class="row end">

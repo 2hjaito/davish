@@ -1019,6 +1019,12 @@ const fr = {
       'Le serveur n’a aucune clé acceptée par le dépôt distant. Créez une clé de déploiement sur le serveur dans Clés SSH, puis ajoutez sa clé publique au dépôt sur GitHub/GitLab.',
   },
   access: {
+    pending: 'Demandes en attente',
+    sentAsk: 'Envoyée par davish.app. Le certificat revient tout seul une fois approuvée.',
+    sentReply: 'Envoyé au membre par davish.app.',
+    inboxTitle: 'Accès',
+    inboxRequests: '{n} demande(s) d’accès attendent votre approbation.',
+    inboxGranted: 'Un certificat est arrivé ; l’accès est prêt.',
     filters: {
       server: 'Ce serveur',
       approve: 'Approuver une demande',

@@ -946,6 +946,12 @@ const zh = {
       '服务器上没有远程接受的密钥。在 SSH 密钥中于服务器上创建部署密钥，然后把它的公钥添加到 GitHub/GitLab 的仓库中。',
   },
   access: {
+    pending: '待处理的请求',
+    sentAsk: '已通过 davish.app 发送。批准后证书会自动返回。',
+    sentReply: '已通过 davish.app 发送给成员。',
+    inboxTitle: '访问授权',
+    inboxRequests: '有 {n} 个访问请求等待你批准。',
+    inboxGranted: '已收到证书，访问登录已就绪。',
     filters: {
       server: '此服务器',
       approve: '批准请求',

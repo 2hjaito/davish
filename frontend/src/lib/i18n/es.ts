@@ -1007,6 +1007,12 @@ const es = {
       'El servidor no tiene ninguna clave que el remoto acepte. Crea una deploy key en el servidor en Claves SSH y añade su clave pública al repositorio en GitHub/GitLab.',
   },
   access: {
+    pending: 'Solicitudes en espera',
+    sentAsk: 'Enviada por davish.app. El certificado vuelve solo cuando se apruebe.',
+    sentReply: 'Enviado al miembro por davish.app.',
+    inboxTitle: 'Acceso',
+    inboxRequests: '{n} solicitud(es) de acceso esperan tu aprobación.',
+    inboxGranted: 'Ha llegado un certificado; el acceso está listo.',
     filters: {
       server: 'Este servidor',
       approve: 'Aprobar una solicitud',

@@ -1017,6 +1017,13 @@ const de = {
       'Der Server hat keinen Schlüssel, den das Remote akzeptiert. Erstelle unter SSH-Schlüssel einen Deploy-Key auf dem Server und füge dann seinen öffentlichen Schlüssel dem Repo auf GitHub/GitLab hinzu.',
   },
   access: {
+    pending: 'Wartende Anfragen',
+    sentAsk:
+      'Über davish.app gesendet. Das Zertifikat kommt nach der Genehmigung von selbst zurück.',
+    sentReply: 'Über davish.app an das Mitglied gesendet.',
+    inboxTitle: 'Zugang',
+    inboxRequests: '{n} Zugangsanfrage(n) warten auf deine Genehmigung.',
+    inboxGranted: 'Ein Zertifikat ist angekommen; der Zugang ist bereit.',
     filters: {
       server: 'Dieser Server',
       approve: 'Anfrage genehmigen',

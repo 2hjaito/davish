@@ -983,6 +983,12 @@ const en = {
       'The server has no key the remote accepts. Create a deploy key on the server in SSH keys, then add its public key to the repo on GitHub/GitLab.',
   },
   access: {
+    pending: 'Waiting requests',
+    sentAsk: 'Sent through davish.app. The certificate comes back by itself once approved.',
+    sentReply: 'Sent to the member through davish.app.',
+    inboxTitle: 'Davish Access',
+    inboxRequests: '{n} access request(s) wait for your approval.',
+    inboxGranted: 'A certificate arrived; the access login is ready.',
     filters: {
       server: 'This server',
       approve: 'Approve a request',

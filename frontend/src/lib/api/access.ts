@@ -161,7 +161,8 @@ export const accessPin = (identity: string, name: string) =>
   call<Member>(App.AccessPin(identity, name))
 export const accessUnpin = (fingerprint: string) => App.AccessUnpin(fingerprint)
 export const accessMembers = () => call<Member[]>(App.AccessMembers())
-export const accessApprove = (text: string) => App.AccessApprove(text)
+export const accessApprove = (text: string) =>
+  call<{ reply: string; sent: boolean }>(App.AccessApprove(text))
 export const accessLog = () => call<Issued[]>(App.AccessLog())
 export const accessPlanRevoke = (serverID: string, user: string, serials: string[]) =>
   call<Plan>(App.AccessPlanRevoke(serverID, user, serials))
@@ -171,8 +172,15 @@ export const accessLogins = (serverID: string) => call<Login[]>(App.AccessLogins
 export const accessPreviewInvite = (text: string) => call<InviteView>(App.AccessPreviewInvite(text))
 export const accessAcceptInvite = (text: string) => App.AccessAcceptInvite(text)
 export const accessAsk = (serverID: string, minutes: number, reason: string, name: string) =>
-  App.AccessAsk(serverID, minutes, reason, name)
+  call<{ request: string; sent: boolean }>(App.AccessAsk(serverID, minutes, reason, name))
 export const accessAnswer = (serverID: string, text: string) =>
   call<Grant>(App.AccessAnswer(serverID, text))
 export const accessGrant = (serverID: string) => call<Grant>(App.AccessGrant(serverID))
 export const accessQR = (text: string) => App.AccessQR(text)
+export const accessPending = () => call<string[]>(App.AccessPending())
+/** What one look at the account mailbox found ("access:inbox" too). */
+export interface Inbox {
+  requests: number
+  granted: string[]
+}
+export const accessCheckInbox = () => call<Inbox>(App.AccessCheckInbox())

@@ -44,9 +44,11 @@ export function AccessAcceptInvite(arg1:string):Promise<store.Server>;
 
 export function AccessAnswer(arg1:string,arg2:string):Promise<access.Grant>;
 
-export function AccessApprove(arg1:string):Promise<string>;
+export function AccessApprove(arg1:string):Promise<access.Approved>;
 
-export function AccessAsk(arg1:string,arg2:number,arg3:string,arg4:string):Promise<string>;
+export function AccessAsk(arg1:string,arg2:number,arg3:string,arg4:string):Promise<access.Asked>;
+
+export function AccessCheckInbox():Promise<access.Inbox>;
 
 export function AccessCreateUser(arg1:string,arg2:access.UserSpec,arg3:string):Promise<void>;
 
@@ -63,6 +65,8 @@ export function AccessLogins(arg1:string):Promise<Array<access.Login>>;
 export function AccessMembers():Promise<Array<access.Member>>;
 
 export function AccessOpenRequest(arg1:string):Promise<access.AskView>;
+
+export function AccessPending():Promise<Array<string>>;
 
 export function AccessPin(arg1:string,arg2:string):Promise<access.Member>;
 

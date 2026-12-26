@@ -305,6 +305,7 @@ func NewWithOptions(version string, opts Options) (*App, error) {
 		return nil, err
 	}
 	a.sync = a.newSyncAuth()
+	a.access.UseMailbox(accessMailbox{davsync.NewMailbox(a.sync)})
 	a.syncKeys = davsync.NewKeys(a.sync)
 	a.syncLink = davsync.NewLinking(davsync.LinkingConfig{
 		Auth: a.sync, Keys: a.syncKeys, Dir: dir,
@@ -325,6 +326,7 @@ func (a *App) Startup(ctx context.Context) {
 	a.ctx = ctx
 	a.wails.Store(&ctx)
 	a.lock.Watch(ctx)
+	a.watchAccess(ctx)
 }
 
 // StartHeadless is Startup for an App that runs without Wails, such as the
@@ -334,6 +336,7 @@ func (a *App) Startup(ctx context.Context) {
 func StartHeadless(ctx context.Context, a *App) {
 	a.ctx = ctx
 	a.lock.Watch(ctx)
+	a.watchAccess(ctx)
 }
 
 // desktop is the Wails context the native dialogs and Quit need. The Wails

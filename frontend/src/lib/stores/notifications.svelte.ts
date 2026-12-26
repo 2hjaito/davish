@@ -1,4 +1,4 @@
-import { onNotifyClear, onNotifyNew, type NotifyNew } from '../api/events'
+import { onAccessInbox, onNotifyClear, onNotifyNew, type NotifyNew } from '../api/events'
 import type { LogSource } from '../api/logs'
 import { hasRuntime } from '../api/runtime'
 import { formatPct } from '../format'
@@ -138,9 +138,23 @@ class Notifications {
       this.add(describe(p, nameOf(p.serverID), Date.now(), showLogs, showDisk)),
     )
     const stopClear = onNotifyClear((p) => this.dismiss(p.id))
+    // Davish Access: a request waits, or a certificate came back.
+    const stopAccess = onAccessInbox((p) =>
+      this.add({
+        id: 'access-inbox',
+        level: 'info',
+        title: t.access.inboxTitle,
+        body: p.granted.length
+          ? t.access.inboxGranted
+          : t.access.inboxRequests.replace('{n}', String(p.requests)),
+        serverID: '',
+        at: Date.now(),
+      }),
+    )
     return () => {
       stopNew()
       stopClear()
+      stopAccess()
     }
   }
 

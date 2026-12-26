@@ -117,7 +117,7 @@ func TestRequestApproveReply(t *testing.T) {
 	_, inv := invite(t, owner, ca)
 	sec := secrets()
 	key, _ := MemberKey(sec, "local1", rand.Reader)
-	text, _, err := MakeRequest(member, inv, key, 2*time.Hour, "check the logs", "Intern An", now, rand.Reader)
+	text, _, err := MakeRequest(member, inv, key, 2*time.Hour, "check the logs", "Intern An", "", now, rand.Reader)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -188,7 +188,7 @@ func TestRequestRefused(t *testing.T) {
 	owner, member, ca := identity(t), identity(t), newTestCA(t)
 	_, inv := invite(t, owner, ca)
 	key := edKey(t)
-	text, _, err := MakeRequest(member, inv, key, time.Hour, "", "An", now, rand.Reader)
+	text, _, err := MakeRequest(member, inv, key, time.Hour, "", "An", "", now, rand.Reader)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -204,17 +204,17 @@ func TestRequestRefused(t *testing.T) {
 	if _, err := OpenRequest(strings.Repeat("x", maxMessage+1), now); err == nil {
 		t.Error("an oversized text opens")
 	}
-	if _, _, err := MakeRequest(member, inv, key, time.Hour, strings.Repeat("r", 201), "An", now, rand.Reader); err == nil {
+	if _, _, err := MakeRequest(member, inv, key, time.Hour, strings.Repeat("r", 201), "An", "", now, rand.Reader); err == nil {
 		t.Error("a long reason")
 	}
-	if _, _, err := MakeRequest(member, inv, key, time.Hour, "line\nbreak", "An", now, rand.Reader); err == nil {
+	if _, _, err := MakeRequest(member, inv, key, time.Hour, "line\nbreak", "An", "", now, rand.Reader); err == nil {
 		t.Error("a control character")
 	}
 	// A pinned name does not let another identity in under it.
 	book, _ := OpenBook(filepath.Join(t.TempDir(), "a.json"))
 	_, _ = book.Pin(member.Public(), "An", now)
 	impostor := identity(t)
-	itext, _, _ := MakeRequest(impostor, inv, key, time.Hour, "", "An", now, rand.Reader)
+	itext, _, _ := MakeRequest(impostor, inv, key, time.Hour, "", "An", "", now, rand.Reader)
 	iask, _ := OpenRequest(itext, now)
 	if err := book.Check(iask, now); err == nil {
 		t.Error("B1: an impostor with the same name passes")
@@ -228,7 +228,7 @@ func TestRateLimit(t *testing.T) {
 	book, _ := OpenBook(filepath.Join(t.TempDir(), "a.json"))
 	_, _ = book.Pin(member.Public(), "An", now)
 	for i := range MaxPerHour + 1 {
-		text, _, _ := MakeRequest(member, inv, edKey(t), time.Hour, "", "An", now, rand.Reader)
+		text, _, _ := MakeRequest(member, inv, edKey(t), time.Hour, "", "An", "", now, rand.Reader)
 		ask, _ := OpenRequest(text, now)
 		err := book.Check(ask, now)
 		if i < MaxPerHour && err != nil {
@@ -242,7 +242,7 @@ func TestRateLimit(t *testing.T) {
 		}
 		_ = book.Record(Issued{Time: now, Member: ask.Identity, Request: ask.ID}, time.Unix(ask.Expires, 0), now)
 	}
-	text, _, _ := MakeRequest(member, inv, edKey(t), time.Hour, "", "An", now.Add(61*time.Minute), rand.Reader)
+	text, _, _ := MakeRequest(member, inv, edKey(t), time.Hour, "", "An", "", now.Add(61*time.Minute), rand.Reader)
 	ask, _ := OpenRequest(text, now.Add(61*time.Minute))
 	if err := book.Check(ask, now.Add(61*time.Minute)); err != nil {
 		t.Errorf("an hour later: %v", err)

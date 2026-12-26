@@ -149,7 +149,16 @@ Signing asks for biometric or device authentication every time.
 3. **Approve.** The owner scans it. Davish checks the signature against the pinned identity key (unknown key: no Approve button), the expiry, that the request id has not been seen, that the access user exists on that server. It shows server name, environment label, user, duration, reason and the member's name; the owner approves with biometrics.
 4. **Certificate.** The owner's device shows the certificate as a QR code; the member's device scans it, checks that it certifies its own public key, and stores it with its expiry.
 
-A later draft sends requests through davish-api, end-to-end encrypted to the owner's identity key, with push notifications, at most 5 requests an hour per member, and no "approve all".
+### 5.1 Through the account (draft 1.1)
+
+When the owner is signed in to davish.app, the invitation also carries the owner's account id and **box key** (an X25519 key derived from the identity seed with HKDF-SHA256, info `davish/access/box/v1`), inside the signed body. A member signed in too adds its own account id and box key to the request, and sends it to the owner's account: sealed with an ephemeral X25519 key, HKDF-SHA256 and XChaCha20-Poly1305 (`DAB1` ‖ ephemeral key ‖ nonce ‖ ciphertext, the two public keys as additional data). The approved reply goes back the same way. The text inside stays the signed text of a QR code and is checked the same way, so the box only hides it from the server.
+
+davish-api's mailbox (`/v1/access/messages`) stores the sealed bytes, who sent them to whom and when, for a day at most; only confirmed accounts use it, an account sends 30 an hour and holds 50 waiting. A running Davish looks at the mailbox every minute (never while locked), keeps arriving requests for approval, saves a reply from the owner of an accepted invitation as that server's certificate, and deletes every message it read. It shows a notification for either. There are no push services: a device not running Davish sees its mail when it next runs. The QR flow stays, and works without any account.
+
+| # | Attack | Defence | Test |
+|---|---|---|---|
+| B6 | The API reads or changes a message | Sealed to the recipient's box key; the text inside is signed. Limit: the API sees who wrote to whom, when and how much | A tampered box, or one for another identity, does not open |
+| B8 | A forged reply sealed to the member | Accepted only when signed by the owner of an invitation this device accepted, with a certificate from its CAs | A reply signed by another key is dropped |
 
 ## 6. Audit
 

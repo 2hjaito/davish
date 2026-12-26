@@ -22,6 +22,10 @@ export function AccessAsk(arg1, arg2, arg3, arg4) {
   return window['go']['app']['App']['AccessAsk'](arg1, arg2, arg3, arg4);
 }
 
+export function AccessCheckInbox() {
+  return window['go']['app']['App']['AccessCheckInbox']();
+}
+
 export function AccessCreateUser(arg1, arg2, arg3) {
   return window['go']['app']['App']['AccessCreateUser'](arg1, arg2, arg3);
 }
@@ -52,6 +56,10 @@ export function AccessMembers() {
 
 export function AccessOpenRequest(arg1) {
   return window['go']['app']['App']['AccessOpenRequest'](arg1);
+}
+
+export function AccessPending() {
+  return window['go']['app']['App']['AccessPending']();
 }
 
 export function AccessPin(arg1, arg2) {

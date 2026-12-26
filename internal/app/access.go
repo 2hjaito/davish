@@ -1,6 +1,7 @@
 package app
 
 import (
+	"context"
 	"encoding/base64"
 	"strings"
 	"time"
@@ -10,6 +11,7 @@ import (
 	"davish/internal/access"
 	"davish/internal/apperr"
 	"davish/internal/store"
+	davsync "davish/internal/sync"
 )
 
 // Davish Access (ADR 0051): thin bindings over access.Service.
@@ -118,12 +120,29 @@ func (a *App) AccessMembers() ([]access.Member, error) {
 	return a.access.Members(), nil
 }
 
-// AccessApprove signs a request and returns the reply for the member.
-func (a *App) AccessApprove(text string) (string, error) {
+// AccessApprove signs a request and returns the reply for the member, sent
+// through the account mailbox when the request came with one.
+func (a *App) AccessApprove(text string) (access.Approved, error) {
 	if err := a.lock.Check(); err != nil {
-		return "", err
+		return access.Approved{}, err
 	}
 	return a.access.Approve(a.ctx, text)
+}
+
+// AccessPending lists the requests that came through the mailbox.
+func (a *App) AccessPending() ([]string, error) {
+	if err := a.lock.Check(); err != nil {
+		return nil, err
+	}
+	return a.access.Pending(), nil
+}
+
+// AccessCheckInbox looks at the mailbox now.
+func (a *App) AccessCheckInbox() (access.Inbox, error) {
+	if err := a.lock.Check(); err != nil {
+		return access.Inbox{}, err
+	}
+	return a.access.CheckInbox(a.ctx)
 }
 
 // AccessLog returns the issuance log, newest first.
@@ -183,12 +202,43 @@ func (a *App) AccessAcceptInvite(text string) (store.Server, error) {
 	return a.access.AcceptInvite(a.ctx, text)
 }
 
-// AccessAsk makes this device's request; minutes is the duration asked.
-func (a *App) AccessAsk(serverID string, minutes int, reason, name string) (string, error) {
+// AccessAsk makes this device's request; minutes is the duration asked. It
+// goes through the account mailbox when both sides have an account.
+func (a *App) AccessAsk(serverID string, minutes int, reason, name string) (access.Asked, error) {
 	if err := a.lock.Check(); err != nil {
-		return "", err
+		return access.Asked{}, err
 	}
-	return a.access.Ask(serverID, time.Duration(minutes)*time.Minute, reason, name)
+	return a.access.Ask(a.ctx, serverID, time.Duration(minutes)*time.Minute, reason, name)
+}
+
+// accessInboxEvery is how often a running Davish looks at the mailbox.
+const accessInboxEvery = time.Minute
+
+// watchAccess looks at the Davish Access mailbox while the app runs and
+// tells the frontend what arrived ("access:inbox"). It never runs while
+// the app is locked, and does nothing without an account.
+func (a *App) watchAccess(ctx context.Context) {
+	ready := func() bool { return a.lock.Check() == nil }
+	// The emitter takes no context: it reaches the frontend through Wails.
+	found := func(in access.Inbox) { emitter{a}.Emit("access:inbox", in) } //nolint:contextcheck // see above
+	go a.access.WatchInbox(ctx, accessInboxEvery, ready, found)
+}
+
+// accessMailbox gives access.Service the account mailbox.
+type accessMailbox struct{ m *davsync.Mailbox }
+
+func (x accessMailbox) Me(ctx context.Context) (string, error) { return x.m.Me(ctx) }
+func (x accessMailbox) Send(ctx context.Context, to string, body []byte) error {
+	return x.m.Send(ctx, to, body)
+}
+func (x accessMailbox) Delete(ctx context.Context, id string) error { return x.m.Delete(ctx, id) }
+func (x accessMailbox) List(ctx context.Context) ([]access.MailMessage, error) {
+	msgs, err := x.m.List(ctx)
+	out := make([]access.MailMessage, 0, len(msgs))
+	for _, m := range msgs {
+		out = append(out, access.MailMessage{ID: m.ID, Sender: m.Sender, Body: m.Body})
+	}
+	return out, err
 }
 
 // AccessAnswer takes the owner's reply and stores its certificate.

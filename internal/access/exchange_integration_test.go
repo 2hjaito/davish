@@ -54,7 +54,7 @@ func TestInviteAskApproveRevoke(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	askText, _, err := MakeRequest(member, inv, key, time.Hour, "read the nginx logs", "An", time.Now(), rand.Reader)
+	askText, _, err := MakeRequest(member, inv, key, time.Hour, "read the nginx logs", "An", "", time.Now(), rand.Reader)
 	if err != nil {
 		t.Fatal(err)
 	}

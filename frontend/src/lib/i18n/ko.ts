@@ -986,6 +986,12 @@ const ko = {
       '서버에 원격 저장소가 허용하는 키가 없습니다. SSH 키 앱에서 서버에 배포 키를 만든 뒤, 공개 키를 GitHub/GitLab 저장소에 추가하세요.',
   },
   access: {
+    pending: '대기 중인 요청',
+    sentAsk: 'davish.app으로 보냈습니다. 승인되면 인증서가 자동으로 돌아옵니다.',
+    sentReply: 'davish.app으로 구성원에게 보냈습니다.',
+    inboxTitle: '접근 권한',
+    inboxRequests: '승인을 기다리는 접근 요청이 {n}개 있습니다.',
+    inboxGranted: '인증서가 도착했습니다. 접근 준비가 되었습니다.',
     filters: {
       server: '이 서버',
       approve: '요청 승인',

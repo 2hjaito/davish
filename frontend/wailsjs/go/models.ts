@@ -1,5 +1,19 @@
 export namespace access {
 	
+	export class Approved {
+	    reply: string;
+	    sent: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new Approved(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.reply = source["reply"];
+	        this.sent = source["sent"];
+	    }
+	}
 	export class Ask {
 	    id: string;
 	    server: string;
@@ -10,6 +24,8 @@ export namespace access {
 	    member: string;
 	    name: string;
 	    expires: number;
+	    account?: string;
+	    box?: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new Ask(source);
@@ -26,6 +42,8 @@ export namespace access {
 	        this.member = source["member"];
 	        this.name = source["name"];
 	        this.expires = source["expires"];
+	        this.account = source["account"];
+	        this.box = source["box"];
 	    }
 	}
 	export class Policy {
@@ -143,6 +161,20 @@ export namespace access {
 		    return a;
 		}
 	}
+	export class Asked {
+	    request: string;
+	    sent: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new Asked(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.request = source["request"];
+	        this.sent = source["sent"];
+	    }
+	}
 	export class Grant {
 	    user: string;
 	    principal: string;
@@ -180,6 +212,20 @@ export namespace access {
 		    return a;
 		}
 	}
+	export class Inbox {
+	    requests: number;
+	    granted: string[];
+	
+	    static createFrom(source: any = {}) {
+	        return new Inbox(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.requests = source["requests"];
+	        this.granted = source["granted"];
+	    }
+	}
 	export class Invite {
 	    server: string;
 	    name: string;
@@ -191,6 +237,8 @@ export namespace access {
 	    owner: string;
 	    ownerName: string;
 	    expires: number;
+	    account?: string;
+	    box?: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new Invite(source);
@@ -208,6 +256,8 @@ export namespace access {
 	        this.owner = source["owner"];
 	        this.ownerName = source["ownerName"];
 	        this.expires = source["expires"];
+	        this.account = source["account"];
+	        this.box = source["box"];
 	    }
 	}
 	export class InviteView {
