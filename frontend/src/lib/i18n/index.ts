@@ -82,6 +82,9 @@ export function savedLang(): Lang {
 /** Loads the strings of pick (the saved language by default); call before mounting. */
 export async function loadLang(pick: Lang = savedLang()): Promise<void> {
   t = (await LOADERS[pick]()).default
+  // The phone app says "this phone" where the desktop says "this computer"
+  // (phone/index.ts). Written out so the desktop build drops it.
+  if (import.meta.env.MODE === 'mobile') t = (await import('./phone')).forPhone(t, pick)
   lang = pick
   locale = LOCALES[pick]
 }
