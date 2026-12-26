@@ -196,3 +196,37 @@ input[type='checkbox'].switch:checked {
 input[type='checkbox'].switch:checked::after {
   translate: 14px 0;
 }
+
+/* A finger needs bigger targets than a pointer: on a phone buttons and
+   fields grow towards the 44px touch target (the phone shell sets
+   data-phone; the desktop never has it). */
+:root[data-phone] .btn {
+  min-height: 40px;
+  padding: 8px 16px;
+}
+
+:root[data-phone] .btn-sm {
+  min-height: 32px;
+  padding: 5px 12px;
+}
+
+:root[data-phone] .input {
+  min-height: 40px;
+  padding: 8px 11px;
+}
+
+/* And switches the size of a phone's own (iOS 51×31, Android 52×32). */
+:root[data-phone] input[type='checkbox'].switch {
+  width: 46px;
+  height: 28px;
+  border-radius: 14px;
+}
+
+:root[data-phone] input[type='checkbox'].switch::after {
+  width: 24px;
+  height: 24px;
+}
+
+:root[data-phone] input[type='checkbox'].switch:checked::after {
+  translate: 18px 0;
+}

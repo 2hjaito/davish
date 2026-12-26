@@ -2597,4 +2597,34 @@
   .phone-keys {
     font-family: var(--font-mono);
   }
+
+  /* A phone: the choices and the steppers grow towards a finger's target. */
+  :global([data-phone]) .segmented button {
+    min-height: 34px;
+    padding: 6px 14px;
+  }
+
+  :global([data-phone]) .stepper button {
+    min-width: 40px;
+    min-height: 38px;
+  }
+
+  /* A row with a text field put its name and hint in a narrow column beside
+     the field on a narrow phone. As a phone's own settings do, the name and
+     hint take the width and the field goes under them, as wide. */
+  :global([data-phone]:not([data-wide]))
+    .row:has(
+      input:is([type='text'], [type='password'], [type='number'], [type='url'], :not([type]))
+    ) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  :global([data-phone]:not([data-wide]))
+    .row:has(input:not([type='checkbox']))
+    :is(input:not([type='checkbox']), label:has(input)) {
+    width: 100%;
+    max-width: none;
+  }
 </style>
