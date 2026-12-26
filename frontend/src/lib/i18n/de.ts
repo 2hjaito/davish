@@ -1993,6 +1993,9 @@ const de = {
       add: 'Hinzufügen',
       import: 'Importieren',
       disconnect: 'Trennen',
+      wake: 'Aufwecken',
+      wakeSent: (mac: string) =>
+        `Wake-on-LAN an ${mac} gesendet. Es erreicht den Server nur im selben Netz.`,
       server: 'Server',
       view: 'Ansicht',
       views: { cards: 'Karten', list: 'Liste' },

@@ -98,6 +98,10 @@ type Server struct {
 	// it when the server connects (SetDistro); Save never takes it from the
 	// caller, so editing a server keeps it.
 	Distro string `json:"distro,omitempty"`
+	// MAC is the address of the card the server's default route leaves
+	// through, for Wake-on-LAN. Davish reads it when a Linux server
+	// connects (SetMAC); like Distro, Save never takes it from the caller.
+	MAC string `json:"mac,omitempty"`
 	// UpdatedAt (RFC 3339, UTC) and Version say when and how often the user
 	// changed this server. Save sets them; an import keeps the ones it
 	// carries. They let a merge tell which copy of a server is newer
@@ -231,6 +235,7 @@ func (s *Store) Save(ctx context.Context, srv Server) (Server, error) {
 			return Server{}, err
 		}
 		srv.ProxyTrust = proxyTrust(nil, srv)
+		srv.MAC = "" // learned when it connects, never taken from the caller
 		srv.UpdatedAt, srv.Version = stamp(0)
 		f.Servers = append(f.Servers, srv)
 	} else {
@@ -239,6 +244,7 @@ func (s *Store) Save(ctx context.Context, srv Server) (Server, error) {
 			return Server{}, apperr.New(apperr.NotFound, "server not found")
 		}
 		srv.Distro = f.Servers[i].Distro
+		srv.MAC = f.Servers[i].MAC
 		srv.ProxyTrust = proxyTrust(&f.Servers[i], srv)
 		srv.UpdatedAt, srv.Version = stamp(f.Servers[i].Version)
 		f.Servers[i] = srv
@@ -291,6 +297,26 @@ func (s *Store) SetDistro(ctx context.Context, id, distro string) error {
 		return nil
 	}
 	f.Servers[i].Distro = distro
+	return s.write(f)
+}
+
+// SetMAC remembers the server's MAC address for Wake-on-LAN, read when it
+// connected; an unchanged one is not written again.
+func (s *Store) SetMAC(ctx context.Context, id, mac string) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	f, err := s.load()
+	if err != nil {
+		return err
+	}
+	i := slices.IndexFunc(f.Servers, func(x Server) bool { return x.ID == id })
+	if i < 0 || f.Servers[i].MAC == mac {
+		return nil
+	}
+	f.Servers[i].MAC = mac
 	return s.write(f)
 }
 

@@ -1978,6 +1978,9 @@ const pt = {
       add: 'Adicionar',
       import: 'Importar',
       disconnect: 'Desconectar',
+      wake: 'Acordar',
+      wakeSent: (mac: string) =>
+        `Wake-on-LAN enviado para ${mac}. Ele só chega ao servidor na mesma rede.`,
       server: 'Servidor',
       view: 'Visualização',
       views: { cards: 'Cartões', list: 'Lista' },

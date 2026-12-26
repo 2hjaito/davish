@@ -573,6 +573,8 @@ export function SecurityUnban(arg1:string,arg2:string,arg3:string,arg4:string):P
 
 export function ServerProxyPlan(arg1:string):Promise<conn.ProxyPlan>;
 
+export function ServerWake(arg1:string):Promise<string>;
+
 export function ServicesAct(arg1:string,arg2:string,arg3:string):Promise<void>;
 
 export function ServicesJournal(arg1:string,arg2:string):Promise<svc.Journal>;
@@ -726,6 +728,8 @@ export function VoltiusConnections(arg1:string,arg2:string,arg3:boolean):Promise
 export function VoltiusForget():Promise<void>;
 
 export function VoltiusPickExport(arg1:string):Promise<string>;
+
+export function WakeAvailable():Promise<boolean>;
 
 export function WallpaperClear():Promise<void>;
 

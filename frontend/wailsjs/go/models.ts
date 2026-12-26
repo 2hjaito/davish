@@ -229,6 +229,7 @@ export namespace app {
 	    proxyTrust?: string;
 	    controlPath?: string;
 	    distro?: string;
+	    mac?: string;
 	    updatedAt?: string;
 	    version?: number;
 	    protocol?: string;
@@ -259,6 +260,7 @@ export namespace app {
 	        this.proxyTrust = source["proxyTrust"];
 	        this.controlPath = source["controlPath"];
 	        this.distro = source["distro"];
+	        this.mac = source["mac"];
 	        this.updatedAt = source["updatedAt"];
 	        this.version = source["version"];
 	        this.protocol = source["protocol"];
@@ -285,6 +287,7 @@ export namespace app {
 	    proxyTrust?: string;
 	    controlPath?: string;
 	    distro?: string;
+	    mac?: string;
 	    updatedAt?: string;
 	    version?: number;
 	    protocol?: string;
@@ -315,6 +318,7 @@ export namespace app {
 	        this.proxyTrust = source["proxyTrust"];
 	        this.controlPath = source["controlPath"];
 	        this.distro = source["distro"];
+	        this.mac = source["mac"];
 	        this.updatedAt = source["updatedAt"];
 	        this.version = source["version"];
 	        this.protocol = source["protocol"];

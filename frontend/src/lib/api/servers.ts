@@ -39,6 +39,8 @@ export interface ServerInfo {
   controlPath?: string
   /** Logo key of the system it runs, found when it connects (internal/platform/distro.go). */
   distro?: string
+  /** MAC address for Wake-on-LAN, read when it connects (internal/wol). */
+  mac?: string
   /** "sftp" opens only Files. "rdp" opens Remote Desktop. Missing or "ssh" is a full login. */
   protocol?: ServerProtocol
   /** Windows domain of an RDP login. Not a secret. */
@@ -82,6 +84,11 @@ function info(v: app.ServerView): ServerInfo {
     protocol: serverProtocol(v.protocol),
   }
 }
+
+/** Whether this device can send Wake-on-LAN (not an iPhone). */
+export const wakeAvailable = (): Promise<boolean> => App.WakeAvailable()
+/** Sends Wake-on-LAN for the server from this device; resolves to its MAC. */
+export const serverWake = (id: string): Promise<string> => App.ServerWake(id)
 
 export async function listServers(): Promise<ServerInfo[]> {
   return (await App.ListServers()).map(info)

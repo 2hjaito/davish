@@ -1932,6 +1932,9 @@ const vi = {
       add: 'Thêm',
       import: 'Nhập',
       disconnect: 'Ngắt kết nối',
+      wake: 'Đánh thức',
+      wakeSent: (mac: string) =>
+        `Đã gửi Wake-on-LAN tới ${mac}. Gói này chỉ tới được server trong cùng mạng.`,
       server: 'Server',
       view: 'Kiểu xem',
       views: { cards: 'Thẻ', list: 'Danh sách' },
