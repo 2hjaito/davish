@@ -44,7 +44,8 @@ func TestShellCommandTmux(t *testing.T) {
 	}
 
 	write(filepath.Join(bin, "tmux"), `echo "tmux $* in $(pwd)"`)
-	if got := run(bin); got != "tmux new-session -A -s davish-1 in "+resolved && got != "tmux new-session -A -s davish-1 in "+dir {
+	want := "tmux new-session -A -s davish-1 ; set-option -t davish-1 mouse on in "
+	if got := run(bin); got != want+resolved && got != want+dir {
 		t.Errorf("with tmux: %q", got)
 	}
 }

@@ -254,8 +254,12 @@ func shellCommand(prompt bool, dir, tmux string) string {
 	}
 	if tmux != "" {
 		// tmux when the server has it; the shell above when it does not.
+		// Mouse on for Davish's session only (never -g: the person's own
+		// sessions keep their settings), so a swipe scrolls its history
+		// on a phone, as a wheel does.
 		command = "if command -v tmux >/dev/null 2>&1; then exec " +
-			shellx.Cmd("tmux", "new-session", "-A", "-s", tmux).String() + "; fi; " + command
+			shellx.Cmd("tmux", "new-session", "-A", "-s", tmux, ";", "set-option", "-t", tmux, "mouse", "on").String() +
+			"; fi; " + command
 	}
 	if dir != "" {
 		command = shellx.Cmd("cd", "--", dir).String() + " 2>/dev/null; " + command

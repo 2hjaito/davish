@@ -95,6 +95,48 @@
     })
   }
 
+  // On a phone a vertical swipe scrolls the history. xterm does it itself on
+  // its normal screen; on the alternate one (tmux, less, vim) it does not,
+  // so the swipe becomes wheel steps, which xterm passes on as the mouse
+  // wheel to a program that asked for the mouse (Davish's tmux has it on).
+  $effect(() => {
+    if (import.meta.env.MODE !== 'mobile' || !host) return
+    const el = host
+    const STEP_PX = 24
+    let lastY: number | null = null
+    const start = (e: TouchEvent) => {
+      lastY = e.touches.length === 1 ? (e.touches[0]?.clientY ?? null) : null
+    }
+    const move = (e: TouchEvent) => {
+      if (lastY === null || term?.buffer.active.type !== 'alternate') return
+      const y = e.touches[0]?.clientY
+      if (y === undefined) return
+      e.preventDefault()
+      const target = term.element
+      while (target && Math.abs(y - lastY) >= STEP_PX) {
+        const down = y < lastY
+        lastY += down ? -STEP_PX : STEP_PX
+        target.dispatchEvent(
+          new WheelEvent('wheel', {
+            deltaY: down ? STEP_PX : -STEP_PX,
+            deltaMode: 0,
+            bubbles: true,
+            cancelable: true,
+          }),
+        )
+      }
+    }
+    const end = () => (lastY = null)
+    el.addEventListener('touchstart', start, { passive: true })
+    el.addEventListener('touchmove', move, { passive: false })
+    el.addEventListener('touchend', end)
+    return () => {
+      el.removeEventListener('touchstart', start)
+      el.removeEventListener('touchmove', move)
+      el.removeEventListener('touchend', end)
+    }
+  })
+
   // The phone's paste key (mobile/keys.ts) hands the text up from xterm's
   // input; term.paste keeps bracketed paste, where a synthetic paste event
   // would not reach xterm on iOS's WebKit.
