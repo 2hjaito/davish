@@ -381,7 +381,7 @@ The same Davish on an Android phone, from the APK attached to each release, or o
 What else it does on a phone:
 
 - **Terminal tabs in tmux** when the server has it, so a dropped connection leaves the work running and the tab joins it again. The row of extra keys has Alt, locks Ctrl or Alt with a double tap, can be arranged in Settings, and opens your saved commands. Text shared from another app lands at the prompt, typed and not run.
-- **Files**: upload files picked on the phone, or (on Android) shared to Davish from another app, into the folder you choose; downloads go through the share sheet, and small text files open with a Save button.
+- **Files**: upload files picked on the phone, or shared to Davish from another app, into the folder you choose (on iPhone the share sheet keeps them until you open Davish); downloads go through the share sheet, and small text files open with a Save button.
 - **Web pages of a server** open in Davish's Browser through SSH: type `localhost:<port>` as on the server, or tap **Open in browser** on a tunnel in Ports. Plain HTTP is allowed to the phone's own loopback only.
 - **Alerts in the background** as the phone's notifications. On Android Davish keeps watching with a visible notification, which Settings → Alerts can turn off; with the app lock on no server is named.
 - **Widgets**: the servers' last state on the home screen, as a list or one server per widget, and on the iPhone's lock screen too. A Terminal quick action sits on the icon. Nothing shows while the app lock is on.

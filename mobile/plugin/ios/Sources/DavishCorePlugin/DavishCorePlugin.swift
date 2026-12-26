@@ -43,6 +43,12 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
             self?.takeQuickAction()
         }
         takeQuickAction()
+        // Files from the share extension (mobile/ios/App/DavishShare), now
+        // and each time Davish comes back to the front.
+        NotificationCenter.default.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
+            self?.takeSharedFiles()
+        }
+        takeSharedFiles()
         let sink = EventSink(plugin: self)
         self.sink = sink
         var err: NSError?
@@ -60,6 +66,40 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
         guard let app = UserDefaults.standard.string(forKey: "davish.quickAction") else { return }
         UserDefaults.standard.removeObject(forKey: "davish.quickAction")
         notifyListeners("open", data: ["app": app], retainUntilConsumed: true)
+    }
+
+    /// Moves what the share extension left in the App Group (Inbox/<batch>/
+    /// <n>/<name>) into one folder of Davish's cache, emptied first, and
+    /// posts the paths as Android's share intent does ("shareFiles", kept
+    /// until the webview listens). The App Group keeps nothing afterwards.
+    private func takeSharedFiles() {
+        let fm = FileManager.default
+        guard let group = fm.containerURL(forSecurityApplicationGroupIdentifier: "group.app.davish.mobile") else { return }
+        let inbox = group.appendingPathComponent("Inbox", isDirectory: true)
+        guard let batches = try? fm.contentsOfDirectory(at: inbox, includingPropertiesForKeys: nil), !batches.isEmpty else { return }
+        let dir = Self.dataDir().appendingPathComponent("cache/share", isDirectory: true)
+        try? fm.removeItem(at: dir)
+        var paths: [String] = []
+        for batch in batches.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
+            let slots = (try? fm.contentsOfDirectory(at: batch, includingPropertiesForKeys: nil)) ?? []
+            for slot in slots.sorted(by: { (Int($0.lastPathComponent) ?? 0) < (Int($1.lastPathComponent) ?? 0) }) {
+                for file in (try? fm.contentsOfDirectory(at: slot, includingPropertiesForKeys: nil)) ?? [] {
+                    let into = dir.appendingPathComponent(String(paths.count), isDirectory: true)
+                    let out = into.appendingPathComponent(file.lastPathComponent)
+                    do {
+                        try fm.createDirectory(at: into, withIntermediateDirectories: true)
+                        try fm.moveItem(at: file, to: out)
+                        paths.append(out.path)
+                    } catch {
+                        continue
+                    }
+                }
+            }
+            try? fm.removeItem(at: batch)
+        }
+        if !paths.isEmpty {
+            notifyListeners("shareFiles", data: ["paths": paths], retainUntilConsumed: true)
+        }
     }
 
     /// Application Support/davish, kept out of iCloud and device backups as

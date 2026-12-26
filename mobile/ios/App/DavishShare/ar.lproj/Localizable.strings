@@ -1,0 +1,5 @@
+/* The share extension (ShareViewController.swift). */
+"share.saving" = "جارٍ الحفظ لـ Davish…";
+/* %d: how many files were saved for the app to upload. */
+"share.saved" = "تم الحفظ: %d. افتح Davish وانتقل إلى المجلد على الخادم ثم اضغط «الرفع هنا».";
+"share.nothing" = "يقبل Davish الملفات والصور والفيديو فقط.";

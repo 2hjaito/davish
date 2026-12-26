@@ -66,11 +66,14 @@ it is signed, so either:
   In Xcode, select the **App** target → **Signing & Capabilities**, choose
   your team (your Apple ID), and change the bundle identifier to one of your
   own if Xcode says it is taken. Do the same for the **DavishWidget**
-  target (the home-screen widget). The two share data through the App Group
+  target (the home-screen widget) and the **DavishShare** target (Davish in
+  the share sheet). The three share data through the App Group
   `group.app.davish.mobile`: if Xcode refuses it, add an App Group of your
-  own to both targets and use its name in `DavishWidget.swift` and
+  own to all three targets and use its name in `DavishWidget.swift`,
+  `DavishShare/ShareViewController.swift`, `App/StatusIntent.swift` and
   `plugin/ios/Sources/DavishCorePlugin/DavishCorePlugin.swift`; without one
-  the widget only shows "Davish". Plug in the iPhone, pick it as the run
+  the widget only shows "Davish", and files shared to Davish do not reach
+  it. Plug in the iPhone, pick it as the run
   destination and press Run. The first time, the iPhone asks you to trust
   the developer in **Settings → General → VPN & Device Management**, and to
   turn on **Developer Mode** in **Settings → Privacy & Security**.

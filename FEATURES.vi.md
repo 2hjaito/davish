@@ -379,7 +379,7 @@ Vẫn là Davish, chạy trên điện thoại Android từ file APK đính kèm
 Những gì khác app làm được trên điện thoại:
 
 - **Tab Terminal trong tmux** khi server có tmux, nên rớt mạng thì việc đang chạy vẫn còn và tab vào lại được. Hàng phím phụ có Alt, chạm đúp để khóa Ctrl hoặc Alt, tự sắp xếp trong Settings, và mở được các lệnh đã lưu. Văn bản chia sẻ từ app khác vào sẵn dấu nhắc, chỉ gõ chứ không chạy.
-- **Files**: tải lên file chọn trên điện thoại, hoặc (trên Android) file chia sẻ sang Davish từ app khác, vào thư mục bạn chọn; file tải về đi qua bảng chia sẻ, file văn bản nhỏ mở kèm nút Lưu.
+- **Files**: tải lên file chọn trên điện thoại, hoặc file chia sẻ sang Davish từ app khác, vào thư mục bạn chọn (trên iPhone, bảng chia sẻ giữ file tới khi bạn mở Davish); file tải về đi qua bảng chia sẻ, file văn bản nhỏ mở kèm nút Lưu.
 - **Trang web của server** mở trong app Browser của Davish qua SSH: gõ `localhost:<cổng>` như khi đang ở trên server, hoặc bấm **Mở trong trình duyệt** ở một tunnel trong Ports. HTTP không mã hóa chỉ được phép tới địa chỉ nội bộ của chính điện thoại.
 - **Cảnh báo khi chạy nền** thành thông báo của điện thoại. Trên Android Davish tiếp tục theo dõi kèm một thông báo thường trực, tắt được trong Settings → Alerts; khi bật khóa app thì không ghi tên server.
 - **Widget**: trạng thái server lần cuối trên màn hình chính, dạng danh sách hoặc mỗi widget một server, và cả trên màn hình khóa iPhone. Icon app có phím tắt mở Terminal. Khi bật khóa app thì widget không hiện gì.
