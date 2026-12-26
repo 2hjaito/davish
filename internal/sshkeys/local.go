@@ -88,7 +88,7 @@ func readLocal(dir, name string) (LocalKey, error) {
 // over an existing file, encrypted with passphrase unless it is empty.
 // The private key file is 0600 and ~/.ssh 0700, as ssh requires.
 func GenerateLocal(dir, name, comment, passphrase string) (LocalKey, error) {
-	if !keyName.MatchString(name) || strings.HasSuffix(name, ".pub") || name == "authorized_keys" || name == "known_hosts" || name == "config" {
+	if !validName(name) {
 		return LocalKey{}, apperr.New(apperr.InvalidInput, "not a key file name")
 	}
 	if len(comment) > 100 || strings.ContainsAny(comment, "\r\n\x00") {
@@ -128,6 +128,61 @@ func GenerateLocal(dir, name, comment, passphrase string) (LocalKey, error) {
 		return LocalKey{}, err
 	}
 	return readLocal(dir, name)
+}
+
+// MaxImport is the largest private key file ImportLocal takes; an RSA
+// 16384 key in PEM is under 13 KiB.
+const MaxImport = 64 << 10
+
+// ImportLocal saves a private key brought from elsewhere (a phone has no
+// ~/.ssh to copy into) as dir/name, byte for byte, with dir/name.pub made
+// from it, never over an existing file. An encrypted key stays encrypted:
+// the OpenSSH format keeps its public half readable. A PuTTY .ppk, or an
+// old PEM key that is encrypted, is refused, as ssh-keygen can convert it.
+func ImportLocal(dir, name string, private []byte) (LocalKey, error) {
+	if !validName(name) {
+		return LocalKey{}, apperr.New(apperr.InvalidInput, "not a key file name")
+	}
+	if len(private) > MaxImport {
+		return LocalKey{}, apperr.New(apperr.ConnKeyUnreadable, "the file is too large for a private key")
+	}
+	if strings.HasPrefix(string(private), "PuTTY-User-Key-File-") {
+		return LocalKey{}, apperr.New(apperr.ConnKeyPPK, "a PuTTY key; convert it with puttygen first")
+	}
+	var pub ssh.PublicKey
+	raw, err := ssh.ParseRawPrivateKey(private)
+	var missing *ssh.PassphraseMissingError
+	switch {
+	case errors.As(err, &missing) && missing.PublicKey != nil:
+		pub = missing.PublicKey
+	case err != nil:
+		return LocalKey{}, apperr.New(apperr.ConnKeyUnreadable, "not a private key Davish can read")
+	default:
+		signer, serr := ssh.NewSignerFromKey(raw)
+		if serr != nil {
+			return LocalKey{}, apperr.New(apperr.ConnKeyUnreadable, "not a private key Davish can read")
+		}
+		pub = signer.PublicKey()
+	}
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return LocalKey{}, apperr.Wrap(apperr.FSPermissionDenied, "cannot create ~/.ssh", err)
+	}
+	p := filepath.Join(dir, name)
+	if err := writeNew(p, private, 0o600); err != nil {
+		return LocalKey{}, err
+	}
+	line := strings.TrimSpace(string(ssh.MarshalAuthorizedKey(pub)))
+	if err := writeNew(p+".pub", []byte(line+"\n"), 0o644); err != nil {
+		os.Remove(p) //nolint:errcheck,gosec // undo the half-made pair
+		return LocalKey{}, err
+	}
+	return readLocal(dir, name)
+}
+
+// validName is a key file name that is not one of ssh's other files.
+func validName(name string) bool {
+	return keyName.MatchString(name) && !strings.HasSuffix(name, ".pub") &&
+		name != "authorized_keys" && name != "known_hosts" && name != "config"
 }
 
 // writeNew creates path with data, failing if it exists.

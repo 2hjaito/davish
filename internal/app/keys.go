@@ -102,3 +102,16 @@ func (a *App) KeysGenerateLocal(name, comment, passphrase string) (sshkeys.Local
 	}
 	return sshkeys.GenerateLocal(dir, name, comment, passphrase)
 }
+
+// KeysImportLocal saves a private key file picked on this device (a phone
+// has no ~/.ssh to copy one into) as ~/.ssh/name with its .pub.
+func (a *App) KeysImportLocal(name, private string) (sshkeys.LocalKey, error) {
+	if err := a.lock.Check(); err != nil {
+		return sshkeys.LocalKey{}, err
+	}
+	dir, err := sshkeys.LocalDir()
+	if err != nil {
+		return sshkeys.LocalKey{}, err
+	}
+	return sshkeys.ImportLocal(dir, name, []byte(private))
+}
