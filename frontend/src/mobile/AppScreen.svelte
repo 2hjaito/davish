@@ -103,7 +103,10 @@
   header {
     flex: none;
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    /* The title keeps the middle; a long one squeezes the Home label,
+       which then ends in an ellipsis instead of taking a second line. */
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
+    gap: 4px;
     align-items: center;
     height: 48px;
     padding: 0 8px;
@@ -111,6 +114,9 @@
 
   .home {
     justify-self: start;
+    min-width: 0;
+    max-width: 100%;
+    white-space: nowrap;
     display: flex;
     align-items: center;
     gap: 2px;
@@ -121,6 +127,11 @@
     background: none;
     color: var(--accent);
     font: 500 var(--text-lg) var(--font-ui);
+  }
+
+  .home span {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .dark .home {
@@ -137,6 +148,10 @@
   }
 
   h1 {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     margin: 0;
     font-size: var(--text-lg);
     font-weight: 600;
