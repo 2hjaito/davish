@@ -52,4 +52,7 @@ export const mobile = {
   watch: 'Watch in the background',
   watchHint:
     'Davish keeps its connections and reads the servers every 30 seconds while it is behind other apps, so alerts reach you as notifications. Android shows that it runs; it uses more battery and data.',
+  sharedFiles: (n: number) =>
+    `${n} ${n === 1 ? 'file' : 'files'} from another app. Go to the folder, then:`,
+  uploadHere: 'Upload here',
 } satisfies MobileMessages

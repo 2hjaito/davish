@@ -9,6 +9,7 @@
     onBack,
     onOpenApp,
     onShare,
+    onShareFiles,
     onUpdateInstall,
     alertConfig,
     askNotify,
@@ -53,6 +54,7 @@
     openFilesAt,
     openLogs,
     openTerminalAt,
+    uploadToFiles,
     openTransfers,
   } from '../lib/wm/intents.svelte'
   import { takeBack } from '../lib/ui/backStack'
@@ -156,6 +158,14 @@
     }
     return transfers.init(notify, notify)
   })
+
+  // Files shared from another app go to the server on screen through
+  // Files, which waits for the folder before it uploads them.
+  $effect(() =>
+    onShareFiles((paths) => {
+      if (serverID) uploadToFiles(serverID, paths)
+    }),
+  )
 
   // The launcher's long-press shortcut opens the Terminal of the server on
   // screen; only the apps it names are opened.

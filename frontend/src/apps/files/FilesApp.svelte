@@ -448,6 +448,9 @@
     flashTimer = setTimeout(() => (flash = ''), 2500)
   }
 
+  /** Files from another app on this phone, waiting for Upload here. */
+  let pendingUpload = $state.raw<string[] | null>(null)
+
   // Another window asked to show a folder here (a sidebar entry of another
   // server's Files, a finished copy).
   $effect(() => {
@@ -455,6 +458,9 @@
     untrack(() => {
       const [req] = filesRequests.take(win).slice(-1)
       if (!req) return
+      // Files shared from another app wait for the folder to go to.
+      if (req.upload?.length) pendingUpload = req.upload
+      if (!req.path) return
       // Before the first listing, start() would land on the last folder
       // after this one: hand it the folder instead.
       if (cwd === null || !connected) asked = req.path
@@ -1011,6 +1017,22 @@
 
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="main" bind:this={main} oncontextmenu={onBlankMenu}>
+    {#if pendingUpload}
+      <!-- Files shared from another app on the phone (uploadToFiles). -->
+      <div class="upbar" role="status">
+        <span>{t.mobile.sharedFiles(pendingUpload.length)}</span>
+        <button class="btn" onclick={() => (pendingUpload = null)}>{t.keys.cancel}</button>
+        <button
+          class="btn btn-primary"
+          disabled={!canTransfer}
+          onclick={() => {
+            const paths = pendingUpload ?? []
+            pendingUpload = null
+            void upload(paths)
+          }}>{t.mobile.uploadHere}</button
+        >
+      </div>
+    {/if}
     <!-- Pointer handlers here only add window dragging, as on the title bar. -->
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="toolbar" onpointerdown={ctx.startDrag} ondblclick={ctx.toggleMaximize}>
@@ -1901,5 +1923,20 @@
 
   :global([data-phone]:not([data-wide])) .main {
     border-left: 0;
+  }
+
+  .upbar {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--accent-soft);
+    border-bottom: 1px solid var(--divider-soft);
+  }
+
+  .upbar span {
+    flex: 1;
+    min-width: 0;
   }
 </style>

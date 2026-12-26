@@ -35,4 +35,6 @@ export const mobile = {
   watch: '在后台监视',
   watchHint:
     'Davish 在其他应用之后时仍保持连接并每 30 秒读取一次服务器，以便警报以通知形式送达。Android 会显示它正在运行；这会消耗更多电量和流量。',
+  sharedFiles: (n: number) => `来自其他应用的 ${n} 个文件。进入目标文件夹后：`,
+  uploadHere: '上传到这里',
 } satisfies MobileMessages

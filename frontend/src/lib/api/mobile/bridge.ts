@@ -19,6 +19,9 @@ export const BACK_EVENT = 'mobile:back'
 /** The event text shared from another app becomes, with the text. */
 export const SHARE_EVENT = 'mobile:share'
 
+/** The event files shared from another app become, with their paths here. */
+export const SHARE_FILES_EVENT = 'mobile:shareFiles'
+
 /** The event a launcher shortcut becomes, with the app it opens. */
 export const OPEN_EVENT = 'mobile:open'
 
@@ -138,6 +141,11 @@ export function runtime(native: NativeBridge, events: Events) {
   native.addListener(PLUGIN, 'share', (d) => {
     const text = (d as { text?: unknown } | null)?.text
     if (typeof text === 'string') events.emit(SHARE_EVENT, text)
+  })
+  native.addListener(PLUGIN, 'shareFiles', (d) => {
+    const paths = (d as { paths?: unknown } | null)?.paths
+    if (Array.isArray(paths) && paths.every((p) => typeof p === 'string') && paths.length > 0)
+      events.emit(SHARE_FILES_EVENT, paths)
   })
   native.addListener(PLUGIN, 'open', (d) => {
     const app = (d as { app?: unknown } | null)?.app
