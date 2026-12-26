@@ -52,4 +52,5 @@ export const mobile = {
   widgetOn: '홈 화면에 추가',
   widgetOff: '홈 화면에서 제거',
   widgetsFull: '홈 화면에 위젯이 네 개 있습니다. 하나를 제거한 뒤 추가하세요.',
+  page: (n: number, total: number) => `${total}페이지 중 ${n}페이지`,
 } satisfies MobileMessages

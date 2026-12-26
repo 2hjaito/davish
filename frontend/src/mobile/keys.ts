@@ -79,16 +79,13 @@ export function nextFontSize(size: number, action: 'bigger' | 'smaller'): number
 }
 
 /**
- * Pastes text into the terminal as a keyboard's paste would: xterm.js reads
- * the paste event, and a shell with bracketed paste does not run it.
+ * Pastes text into the terminal on screen: XTerm.svelte listens for this
+ * event and calls xterm's paste, so a shell with bracketed paste does not
+ * run it. Works the same on Android and iOS.
  */
 export function pasteText(target: HTMLTextAreaElement, text: string): void {
   if (!text) return
-  const data = new DataTransfer()
-  data.setData('text/plain', text)
-  target.dispatchEvent(
-    new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }),
-  )
+  target.dispatchEvent(new CustomEvent('mobilepaste', { detail: text, bubbles: true }))
 }
 
 /**

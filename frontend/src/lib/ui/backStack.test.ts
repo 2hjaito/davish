@@ -46,4 +46,26 @@ describe('backStack', () => {
     offDialog()
     offDetail()
   })
+
+  it('works where checkVisibility is missing (Safari before iOS 17.4)', () => {
+    const styles = new Map<object, { display: string; visibility: string }>()
+    vi.stubGlobal(
+      'getComputedStyle',
+      (e: object) => styles.get(e) ?? { display: 'block', visibility: 'visible' },
+    )
+    const parent = { parentElement: null }
+    const hidden = { isConnected: true, parentElement: parent } as unknown as Element
+    styles.set(parent, { display: 'none', visibility: 'visible' })
+    const visible = { isConnected: true, parentElement: null } as unknown as Element
+    const a = vi.fn()
+    const b = vi.fn()
+    const offA = claimBack(visible, a)
+    const offB = claimBack(hidden, b)
+    expect(takeBack()).toBe(true)
+    expect(a).toHaveBeenCalledOnce()
+    expect(b).not.toHaveBeenCalled()
+    offA()
+    offB()
+    vi.unstubAllGlobals()
+  })
 })

@@ -2,7 +2,7 @@
 // rows of two at most, the home screen being one page. Kept with the
 // settings.
 import { WIDGET_KINDS, type WidgetKind } from '../lib/widgets/kinds'
-import { load, save } from '../lib/stores/persist'
+import { loadRaw, save } from '../lib/stores/persist'
 import { HOME_WIDGETS } from './home'
 
 const KEY = 'mobile:widgets'
@@ -20,7 +20,7 @@ export function widgetsFrom(stored: unknown): WidgetKind[] {
 }
 
 class HomeWidgets {
-  kinds = $state<WidgetKind[]>(widgetsFrom(load<unknown>(KEY, null)))
+  kinds = $state<WidgetKind[]>(widgetsFrom(loadRaw(KEY)))
 
   get full() {
     return this.kinds.length >= HOME_WIDGETS_MAX

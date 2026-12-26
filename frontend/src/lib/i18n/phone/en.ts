@@ -82,4 +82,5 @@ export const mobile = {
   widgetOn: 'Add to home screen',
   widgetOff: 'Remove from home screen',
   widgetsFull: 'The home screen has four widgets: remove one to add another.',
+  page: (n: number, total: number) => `Page ${n} of ${total}`,
 } satisfies MobileMessages

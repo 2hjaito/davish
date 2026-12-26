@@ -1,21 +1,21 @@
 <script lang="ts">
   import { apps } from '../apps/registry'
   import type { AppId } from '../apps/types'
-  import { t } from '../lib/i18n'
-  import { servers } from '../lib/stores/servers.svelte'
-  import Icon from '../lib/ui/Icon.svelte'
-  import { widgetDefs } from '../lib/widgets/registry'
-  import AppTile from './AppTile.svelte'
-  import { displayOrder } from '../lib/shell/groups'
-  import AppLibrary from './AppLibrary.svelte'
-  import { appsFor, gridIds, isSwipe, isSwipeUp, swipeTarget, widgetsFor } from './home'
-  import type { Seen } from './lastSeen'
-  import { dockChoice } from './dockChoice.svelte'
-  import { homeChoice } from './homeChoice.svelte'
-  import { homeWidgets } from './homeWidgets.svelte'
-  import { claimBack } from '../lib/ui/backStack'
   import { haptic } from '../lib/api/mobile/system'
   import { formatClock } from '../lib/format'
+  import { t } from '../lib/i18n'
+  import { servers } from '../lib/stores/servers.svelte'
+  import { claimBack } from '../lib/ui/backStack'
+  import Icon from '../lib/ui/Icon.svelte'
+  import { widgetDefs } from '../lib/widgets/registry'
+  import AppLibrary from './AppLibrary.svelte'
+  import AppTile from './AppTile.svelte'
+  import { arrange, dropTarget } from './arrange.svelte'
+  import { dockChoice } from './dockChoice.svelte'
+  import { appsFor, gridIds, isSwipeUp, widgetsFor } from './home'
+  import { homeChoice } from './homeChoice.svelte'
+  import { homeWidgets } from './homeWidgets.svelte'
+  import type { Seen } from './lastSeen'
 
   interface Props {
     serverID: string
@@ -40,189 +40,288 @@
   const platform = $derived(servers.platformOf(serverID))
   const protocol = $derived(servers.protocolOf(serverID))
   const kinds = $derived(widgetsFor(platform, protocol, homeWidgets.kinds))
-  // The person's page of apps (homeChoice), less those in the Dock.
-  const grid = $derived(
-    appsFor(
-      apps,
-      gridIds(
-        protocol,
-        homeChoice.ids.filter((id) => !dockChoice.ids.includes(id)),
-      ),
-      platform,
-      protocol,
-    ),
-  )
 
-  // Arranging, as an iPhone's home screen: a touch and hold starts it, the
-  // icons jiggle, one dragged onto another takes its place, − takes one off
-  // the page (it stays in the library), Done or Back ends it.
-  let editing = $state(false)
+  // The pages of apps (homeChoice), less those in the Dock and those this
+  // server cannot run. While arranging an empty page waits at the end, so
+  // an app can be taken to a new one.
+  const pages = $derived.by(() => {
+    if (protocol === 'sftp') return [appsFor(apps, gridIds(protocol), platform, protocol)]
+    const shown = homeChoice.pages.map((page) =>
+      appsFor(
+        apps,
+        page.filter((id) => !dockChoice.ids.includes(id)),
+        platform,
+        protocol,
+      ),
+    )
+    return arrange.editing ? [...shown, []] : shown
+  })
+
+  // Which page is in view, from the sideways scroll.
+  let pager = $state<HTMLElement>()
+  let current = $state(0)
+  // Pages sit PAGE_GAP apart, so no edge of the next one shows.
+  const PAGE_GAP = 32
+  function onScroll() {
+    if (pager) current = Math.round(pager.scrollLeft / Math.max(1, pager.clientWidth + PAGE_GAP))
+  }
+  function goTo(page: number) {
+    pager?.scrollTo({ left: page * (pager.clientWidth + PAGE_GAP), behavior: 'smooth' })
+  }
+
+  // Arranging, as an iPhone's home screen. Back or Done ends it.
   let mainEl = $state<HTMLElement>()
   $effect(() => {
-    if (editing && mainEl) return claimBack(mainEl, () => (editing = false))
+    if (arrange.editing && mainEl) return claimBack(mainEl, () => arrange.stop())
   })
+
   const HOLD_MS = 450
-  let press: { x: number; y: number; timer: ReturnType<typeof setTimeout> } | null = null
-  let drag = $state<{ id: AppId; x: number; y: number; dx: number; dy: number } | null>(null)
-  // The click that ends a hold or a drag must not open the app.
+  const EDGE_PX = 28
+  const EDGE_MS = 500
+  let press: { id: AppId; x: number; y: number; timer?: ReturnType<typeof setTimeout> } | null =
+    null
+  let edgeTimer: ReturnType<typeof setTimeout> | undefined
+  // The click a hold or a drag ends with must not open the app.
   let swallowClick = false
+
   function appDown(e: PointerEvent, id: AppId) {
     if (!e.isPrimary) return
-    const x = e.clientX
-    const y = e.clientY
-    if (editing) {
-      drag = { id, x, y, dx: 0, dy: 0 }
+    const { clientX: x, clientY: y } = e
+    // Arranging already: a move picks it up.
+    if (arrange.editing) {
+      press = { id, x, y }
       return
     }
     press = {
+      id,
       x,
       y,
       timer: setTimeout(() => {
         press = null
-        editing = true
+        arrange.start()
         swallowClick = true
         haptic()
-        drag = { id, x, y, dx: 0, dy: 0 }
+        arrange.drag = { id, from: 'page', x, y }
       }, HOLD_MS),
     }
   }
-  function appMove(e: PointerEvent) {
+
+  function onMove(e: PointerEvent) {
     if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10) {
+      if (arrange.editing && !arrange.drag)
+        arrange.drag = { id: press.id, from: 'page', x: e.clientX, y: e.clientY }
       clearTimeout(press.timer)
       press = null
     }
-    if (drag) drag = { ...drag, dx: e.clientX - drag.x, dy: e.clientY - drag.y }
+    const drag = arrange.drag
+    if (!drag) return
+    arrange.drag = { ...drag, x: e.clientX, y: e.clientY }
+    // Held at the screen's edge, the pages turn under the finger.
+    const edge = e.clientX < EDGE_PX ? -1 : e.clientX > innerWidth - EDGE_PX ? 1 : 0
+    if (!edge) {
+      clearTimeout(edgeTimer)
+      edgeTimer = undefined
+    } else if (!edgeTimer) {
+      edgeTimer = setTimeout(() => {
+        edgeTimer = undefined
+        const next = Math.min(Math.max(current + edge, 0), pages.length - 1)
+        if (next !== current) goTo(next)
+      }, EDGE_MS)
+    }
   }
-  function appUp(e: PointerEvent) {
+
+  function onUp(e: PointerEvent) {
     if (press) {
       clearTimeout(press.timer)
       press = null
     }
+    clearTimeout(edgeTimer)
+    edgeTimer = undefined
+    const drag = arrange.drag
     if (!drag) return
-    const moved = Math.hypot(drag.dx, drag.dy) > 10
-    const over = document
-      .elementsFromPoint(e.clientX, e.clientY)
-      .map((el) => el.closest<HTMLElement>('[data-app]'))
-      .find((el) => el && el.dataset.app !== drag?.id)
-    if (moved && over?.dataset.app) homeChoice.move(drag.id, over.dataset.app as AppId)
-    if (moved) swallowClick = true
-    drag = null
+    arrange.drag = null
+    swallowClick = true
+    setTimeout(() => (swallowClick = false), 400)
+    const to = dropTarget(e.clientX, e.clientY, drag.id)
+    if (!to) return
+    if (drag.from === 'page') {
+      if (to.kind === 'app') homeChoice.move(drag.id, to.id)
+      else if (to.kind === 'page') homeChoice.toPage(drag.id, to.page)
+      else {
+        // Into the Dock: the app there takes this one's place on the page.
+        const out = dockChoice.ids[to.slot]
+        if (!out) return
+        dockChoice.set(to.slot, drag.id)
+        homeChoice.swapWithDock(drag.id, out)
+      }
+    } else if (to.kind === 'app') {
+      // Out of the Dock onto an app: the two change places.
+      const slot = dockChoice.ids.indexOf(drag.id)
+      if (slot < 0) return
+      dockChoice.set(slot, to.id)
+      homeChoice.swapWithDock(to.id, drag.id)
+    }
   }
+
+  // While an icon is dragged the finger moves it, not the pages.
+  function noScroll(e: TouchEvent) {
+    if (arrange.drag) e.preventDefault()
+  }
+  $effect(() => {
+    window.addEventListener('touchmove', noScroll, { passive: false })
+    return () => window.removeEventListener('touchmove', noScroll)
+  })
+
   function openApp(id: AppId) {
     if (swallowClick) {
       swallowClick = false
       return
     }
-    if (!editing) onopen(id)
+    if (!arrange.editing) onopen(id)
   }
-  // The handle carries the same warm dot as the desktop rail: another
-  // server has a warning or an error unread.
-  // A sideways swipe goes to the next or previous server, in the drawer's
-  // order, as a phone's home pages do.
+
+  // A swipe up opens the app library, as an iPhone's; sideways turns pages
+  // (the browser scrolls them).
   let start: { x: number; y: number } | null = null
   function down(e: PointerEvent) {
     start = e.isPrimary ? { x: e.clientX, y: e.clientY } : null
   }
   function up(e: PointerEvent) {
-    if (!start || !e.isPrimary || editing) return
+    if (!start || !e.isPrimary || arrange.editing) return
     const dx = e.clientX - start.x
     const dy = e.clientY - start.y
     start = null
-    if (isSwipeUp(dx, dy)) {
-      library = true
-      return
-    }
-    if (!isSwipe(dx, dy)) return
-    const order = displayOrder(servers.list).map((s) => s.id)
-    const next = swipeTarget(order, serverID, dx < 0 ? 1 : -1)
-    if (next) servers.select(next)
+    if (isSwipeUp(dx, dy)) library = true
   }
+
+  const dragged = $derived(arrange.drag?.id)
 </script>
 
 <svelte:window
   ononline={() => (online = true)}
   onoffline={() => (online = false)}
-  onpointermove={appMove}
-  onpointerup={appUp}
+  onpointermove={onMove}
+  onpointerup={onUp}
+  onpointercancel={onUp}
 />
 
 <main
   class="home"
-  class:editing
+  class:editing={arrange.editing}
   bind:this={mainEl}
   onpointerdown={down}
   onpointerup={up}
   onpointercancel={() => (start = null)}
 >
-  {#if editing}
-    <button class="done btn btn-primary" onclick={() => (editing = false)}>{t.mobile.done}</button>
-  {/if}
-  {#if seen && !connected}
-    <!-- With no network, or the connection gone, the readings the phone
-         took last, with when: the live widgets below have nothing. -->
-    <section class="seen glass">
-      <p class="state">
-        <Icon name="clock" size={14} />
-        {online ? t.mobile.notConnected : t.mobile.noNetwork}
-      </p>
-      <p class="when">{t.mobile.lastReadings(formatClock(new Date(seen.at), t.menubar))}</p>
-      <p class="readings">
-        {#each seen.readings as r (r.label)}
-          <span><b>{r.label}</b> {r.value}</span>
-        {/each}
-      </p>
-    </section>
-  {/if}
-  {#if kinds.length > 0}
-    <div class="widgets">
-      {#each kinds as kind (kind)}
-        {@const def = widgetDefs[kind]}
-        {@const opens = def.opens}
-        <div
-          class="widget"
-          role="button"
-          tabindex="0"
-          aria-label={def.label()}
-          onclick={() => opens && onopen(opens)}
-          onkeydown={(e) => e.key === 'Enter' && opens && onopen(opens)}
-        >
-          {#await def.load() then m}<m.default {serverID} size="S" />{/await}
-        </div>
-      {/each}
+  {#if arrange.editing}
+    <div class="bar">
+      <button class="btn add-widget" onclick={() => onopen('widgets')}>
+        <Icon name="plus" size={15} />{t.apps.widgets}
+      </button>
+      <button class="btn btn-primary" onclick={() => arrange.stop()}>{t.mobile.done}</button>
     </div>
   {/if}
-
-  <div class="apps">
-    {#each grid as app (app.id)}
-      <button
-        class="app"
-        class:dragging={drag?.id === app.id}
-        data-app={app.id}
-        style:translate={drag?.id === app.id ? `${drag.dx}px ${drag.dy}px` : undefined}
-        onpointerdown={(e) => appDown(e, app.id)}
-        oncontextmenu={(e) => e.preventDefault()}
-        onclick={() => openApp(app.id)}
-      >
-        <span class="icon"><AppTile id={app.id} /></span>
-        <span class="label">{app.label}</span>
-        {#if editing}
-          <span
-            class="remove"
-            role="button"
-            tabindex="0"
-            aria-label={t.mobile.removeFromHome(app.label)}
-            onpointerdown={(e) => e.stopPropagation()}
-            onclick={(e) => {
-              e.stopPropagation()
-              homeChoice.remove(app.id)
-            }}
-            onkeydown={(e) => e.key === 'Enter' && homeChoice.remove(app.id)}>−</span
-          >
+  <div class="pager" bind:this={pager} onscroll={onScroll}>
+    {#each pages as page, i (i)}
+      <section class="page" data-page={i} aria-label={t.mobile.page(i + 1, pages.length)}>
+        {#if i === 0}
+          {#if seen && !connected}
+            <!-- With no network, or the connection gone, the readings the
+                 phone took last, with when: the live widgets have nothing. -->
+            <section class="seen glass">
+              <p class="state">
+                <Icon name="clock" size={14} />
+                {online ? t.mobile.notConnected : t.mobile.noNetwork}
+              </p>
+              <p class="when">
+                {t.mobile.lastReadings(formatClock(new Date(seen.at), t.menubar))}
+              </p>
+              <p class="readings">
+                {#each seen.readings as r (r.label)}
+                  <span><b>{r.label}</b> {r.value}</span>
+                {/each}
+              </p>
+            </section>
+          {/if}
+          {#if kinds.length > 0}
+            <div class="widgets">
+              {#each kinds as kind (kind)}
+                {@const def = widgetDefs[kind]}
+                {@const opens = def.opens}
+                <div
+                  class="widget"
+                  role="button"
+                  tabindex="0"
+                  aria-label={def.label()}
+                  onclick={() => !arrange.editing && opens && onopen(opens)}
+                  onkeydown={(e) => e.key === 'Enter' && opens && onopen(opens)}
+                >
+                  <div class="widget-body">
+                    {#await def.load() then m}<m.default {serverID} size="S" />{/await}
+                  </div>
+                  {#if arrange.editing}
+                    <button
+                      class="remove"
+                      aria-label={t.mobile.widgetOff}
+                      onclick={(e) => {
+                        e.stopPropagation()
+                        homeWidgets.toggle(kind)
+                      }}>−</button
+                    >
+                  {/if}
+                </div>
+              {/each}
+            </div>
+          {/if}
         {/if}
-      </button>
+        <div class="apps">
+          {#each page as app (app.id)}
+            <button
+              class="app"
+              class:lifted={dragged === app.id}
+              data-home-app={app.id}
+              onpointerdown={(e) => appDown(e, app.id)}
+              oncontextmenu={(e) => e.preventDefault()}
+              onclick={() => openApp(app.id)}
+            >
+              <span class="icon"><AppTile id={app.id} /></span>
+              <span class="label">{app.label}</span>
+              {#if arrange.editing}
+                <span
+                  class="remove"
+                  role="button"
+                  tabindex="0"
+                  aria-label={t.mobile.removeFromHome(app.label)}
+                  onpointerdown={(e) => e.stopPropagation()}
+                  onclick={(e) => {
+                    e.stopPropagation()
+                    homeChoice.remove(app.id)
+                  }}
+                  onkeydown={(e) => e.key === 'Enter' && homeChoice.remove(app.id)}>−</span
+                >
+              {/if}
+            </button>
+          {/each}
+        </div>
+      </section>
     {/each}
   </div>
 </main>
+
+{#if pages.length > 1}
+  <div class="dots" aria-hidden="true">
+    {#each pages as _page, i (i)}
+      <span class:on={i === current}></span>
+    {/each}
+  </div>
+{/if}
+
+{#if dragged && arrange.drag}
+  <!-- The icon under the finger, over everything, the Dock included. -->
+  <span class="ghost" style:left="{arrange.drag.x}px" style:top="{arrange.drag.y}px">
+    <AppTile id={dragged} />
+  </span>
+{/if}
 
 {#if library}
   <AppLibrary
@@ -230,23 +329,58 @@
     onopen={(id) => (onopenfromlibrary ?? onopen)(id)}
     onclose={() => (library = false)}
     onadd={(id) => {
-      homeChoice.add(id)
+      homeChoice.add(id, current)
       library = false
-      editing = true
+      arrange.start()
     }}
   />
 {/if}
 
 <style>
   .home {
-    /* No scrolling: a sideways move changes server, an upward one opens the
-       app library, both read here. */
-    touch-action: none;
     position: absolute;
-    inset: calc(var(--sat) + 68px) 16px 124px 34px;
-    /* One page, as a phone's home screen: the rest is in the app library. */
-    overflow: hidden;
+    inset: calc(var(--sat) + 68px) 16px 136px 34px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* The pages side by side; a sideways swipe turns them, one at a time. */
+  .pager {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    gap: 32px;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
     scrollbar-width: none;
+    touch-action: pan-x;
+  }
+
+  .pager::-webkit-scrollbar {
+    display: none;
+  }
+
+  .page {
+    flex: none;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .bar {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .add-widget {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
 
   .seen {
@@ -287,15 +421,21 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
+    margin-bottom: 26px;
   }
 
   .widget {
+    position: relative;
     height: 104px;
-    border-radius: 20px;
-    overflow: hidden;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  .widget-body {
+    height: 100%;
+    border-radius: 20px;
+    overflow: hidden;
   }
 
   .widget:active,
@@ -306,11 +446,13 @@
   .apps {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-content: start;
     row-gap: 18px;
-    margin-top: 26px;
+    padding-top: 4px;
   }
 
   .app {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -347,17 +489,45 @@
 
   @media (max-height: 500px) {
     .home {
-      inset: calc(var(--sat) + 60px) 16px 84px 34px;
+      inset: calc(var(--sat) + 60px) 16px 96px 34px;
     }
   }
 
-  /* Arranging: the icons jiggle, the dragged one follows the finger. */
+  /* The page dots, just above the Dock. */
+  .dots {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--sab) + 112px);
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  .dots span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--fg) 25%, transparent);
+  }
+
+  .dots span.on {
+    background: var(--fg);
+  }
+
+  /* Arranging: the icons jiggle; the picked one waits faded while its copy
+     follows the finger. */
   .editing .app .icon {
     animation: jiggle 0.3s ease-in-out infinite alternate;
   }
 
   .editing .app:nth-child(even) .icon {
     animation-delay: -0.15s;
+  }
+
+  .editing .widget {
+    animation: jiggle-small 0.3s ease-in-out infinite alternate;
   }
 
   @keyframes jiggle {
@@ -369,28 +539,40 @@
     }
   }
 
-  .app {
-    position: relative;
+  @keyframes jiggle-small {
+    from {
+      rotate: -0.5deg;
+    }
+    to {
+      rotate: 0.5deg;
+    }
   }
 
-  .app.dragging {
-    z-index: 5;
-    transition: none;
+  .app.lifted {
+    opacity: 0.25;
   }
 
-  .app.dragging .icon {
-    animation: none;
+  .ghost {
+    position: fixed;
+    z-index: 100;
+    translate: -50% -50%;
     scale: 1.12;
+    line-height: 0;
+    pointer-events: none;
+    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.3));
   }
 
   .remove {
     position: absolute;
     top: -6px;
     left: calc(50% - 38px);
-    width: 22px;
-    height: 22px;
+    z-index: 2;
+    width: 24px;
+    height: 24px;
     display: grid;
     place-items: center;
+    padding: 0;
+    border: 0;
     border-radius: 50%;
     background: var(--glass-bg-strong);
     color: var(--fg);
@@ -398,10 +580,7 @@
     box-shadow: var(--tile-shadow);
   }
 
-  .done {
-    position: absolute;
-    top: 0;
-    right: 0;
-    z-index: 6;
+  .widget .remove {
+    left: -6px;
   }
 </style>

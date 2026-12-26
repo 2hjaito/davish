@@ -74,6 +74,15 @@ export function load<T>(key: string, fallback: T): T {
   return stored as T
 }
 
+/**
+ * The stored value as it is, undefined when there is none: for a store
+ * that checks the shape itself. load() merges over a fallback of the same
+ * type, so a list stored under a null fallback would read as the fallback.
+ */
+export function loadRaw(key: string): unknown {
+  return read(key)
+}
+
 export function save(key: string, value: unknown): void {
   if (!cache) {
     try {

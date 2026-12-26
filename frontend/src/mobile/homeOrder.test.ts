@@ -1,38 +1,62 @@
 import { describe, expect, it } from 'vitest'
 
+import type { AppId } from '../apps/types'
 import { GRID_APPS } from './home'
-import { addApp, HOME_MAX, homeFrom, moveApp, removeApp } from './homeOrder'
+import {
+  addApp,
+  FIRST_PAGE_MAX,
+  moveApp,
+  moveToPage,
+  pagesFrom,
+  removeApp,
+  swapWithDock,
+} from './homeOrder'
 
-describe('the home screen order', () => {
-  it('starts as the default grid', () => {
-    expect(homeFrom(null)).toEqual(GRID_APPS)
+const ids = (...a: string[]) => a as AppId[]
+
+describe('the home screen pages', () => {
+  it('starts as one page of the default grid', () => {
+    expect(pagesFrom(null)).toEqual([GRID_APPS])
   })
 
-  it('keeps known apps once, a page at most', () => {
-    expect(homeFrom(['git', 'nope', 'git', 'files'])).toEqual(['git', 'files'])
-    expect(homeFrom(Array(40).fill(['files', 'git', 'logs']).flat()).length).toBeLessThanOrEqual(
-      HOME_MAX,
-    )
+  it('takes the single page of earlier versions as the first page', () => {
+    expect(pagesFrom(['files', 'git'])).toEqual([['files', 'git']])
   })
 
-  it('adds an app at the end, once, while there is room', () => {
-    expect(addApp(['files'], 'git')).toEqual(['files', 'git'])
-    expect(addApp(['files'], 'files')).toEqual(['files'])
-    const full = homeFrom([...GRID_APPS, 'git', 'deploy', 'editor', 'ollama'])
-    expect(addApp(full, 'transfers')).toEqual(full)
+  it('keeps known apps once, pages within their size, drops empty pages', () => {
+    expect(pagesFrom([['files', 'nope'], [], ['files', 'git']])).toEqual([['files'], ['git']])
+    const many = Array(30)
+      .fill('x')
+      .map((_, i) => GRID_APPS[i % GRID_APPS.length])
+    expect(pagesFrom([many])[0]!.length).toBeLessThanOrEqual(FIRST_PAGE_MAX)
   })
 
-  it('removes an app', () => {
-    expect(removeApp(['files', 'git'], 'files')).toEqual(['git'])
+  it('adds an app to a page, or a new page past the last', () => {
+    expect(addApp([ids('files')], 'git', 0)).toEqual([['files', 'git']])
+    expect(addApp([ids('files')], 'git', 1)).toEqual([['files'], ['git']])
+    expect(addApp([ids('files')], 'files', 1)).toEqual([['files']])
   })
 
-  it('moves an app to where another is', () => {
-    expect(moveApp(['a', 'b', 'c', 'd'] as never, 'a' as never, 'c' as never)).toEqual([
-      'b',
-      'c',
-      'a',
-      'd',
+  it('removes an app, dropping a page it leaves empty', () => {
+    expect(removeApp([ids('files'), ids('git')], 'git')).toEqual([['files']])
+  })
+
+  it('moves an app onto another, as an iPhone does', () => {
+    expect(moveApp([ids('a', 'b', 'c', 'd')], 'a' as AppId, 'c' as AppId)).toEqual([
+      ['b', 'c', 'a', 'd'],
     ])
-    expect(moveApp(['a', 'b', 'c'] as never, 'c' as never, 'a' as never)).toEqual(['c', 'a', 'b'])
+    expect(moveApp([ids('a', 'b', 'c')], 'c' as AppId, 'a' as AppId)).toEqual([['c', 'a', 'b']])
+    expect(moveApp([ids('a', 'b'), ids('c')], 'c' as AppId, 'b' as AppId)).toEqual([
+      ['a', 'c', 'b'],
+    ])
+  })
+
+  it('moves an app to the end of a page, or to a new one', () => {
+    expect(moveToPage([ids('a', 'b')], 'a' as AppId, 1)).toEqual([['b'], ['a']])
+    expect(moveToPage([ids('a'), ids('b')], 'b' as AppId, 0)).toEqual([['a', 'b']])
+  })
+
+  it('swaps an app with one from the Dock', () => {
+    expect(swapWithDock([ids('a', 'b')], 'b' as AppId, 'logs')).toEqual([['a', 'logs']])
   })
 })

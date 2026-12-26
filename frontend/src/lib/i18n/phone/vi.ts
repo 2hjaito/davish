@@ -50,4 +50,5 @@ export const mobile = {
   widgetOn: 'Thêm vào màn hình chính',
   widgetOff: 'Bỏ khỏi màn hình chính',
   widgetsFull: 'Màn hình chính đã đủ bốn widget: bỏ một cái để thêm cái khác.',
+  page: (n: number, total: number) => `Trang ${n}/${total}`,
 } as const

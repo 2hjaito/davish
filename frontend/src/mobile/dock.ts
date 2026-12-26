@@ -1,10 +1,10 @@
 // Which four apps sit in the phone's Dock (Settings → Appearance). Pure,
 // so it is tested without the UI; mobile/dock.svelte.ts keeps the choice.
 import type { AppId } from '../apps/types'
-import { DOCK_APPS, GRID_APPS } from './home'
+import { DOCK_APPS, GRID_APPS, PHONE_APP_IDS } from './home'
 
 /** Every app the phone shows, the Dock's first. */
-export const PHONE_APPS: readonly AppId[] = [...DOCK_APPS, ...GRID_APPS]
+export const PHONE_APPS: readonly AppId[] = PHONE_APP_IDS
 
 /**
  * The Dock a stored choice gives: known phone apps, each once, four of
@@ -31,9 +31,4 @@ export function setSlot(dock: readonly AppId[], slot: number, id: AppId): AppId[
   next[slot] = id
   if (from >= 0 && from !== slot) next[from] = was
   return next
-}
-
-/** The grid above a Dock: the phone's other apps, the grid's order first. */
-export function gridAround(dock: readonly AppId[]): AppId[] {
-  return [...GRID_APPS, ...DOCK_APPS].filter((id) => !dock.includes(id))
 }
