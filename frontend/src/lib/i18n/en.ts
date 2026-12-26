@@ -3273,7 +3273,7 @@ const en = {
     dockTransparentHint: 'Drops the Dock’s glass: only the icons over the wallpaper.',
     dockServerTile: 'Server tile in the Dock',
     dockServerTileHint:
-      'The last tile shows the server in front as a monogram and opens the server switcher. Off, the server menu and its shortcut still switch.',
+      'The last tile shows the logo of the system the server in front runs, with its name, and opens the server switcher. Off, the server menu and its shortcut still switch.',
     serverRail: 'Server column on the left',
     serverRailHint:
       'A narrow column of servers beside the desktop: a dot each, widening over it on hover to show names. Off, the servers stay in the menu and the Dock tile.',

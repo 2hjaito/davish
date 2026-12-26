@@ -3342,7 +3342,7 @@ const pt = {
     dockTransparentHint: 'Tira o vidro do Dock: só os ícones sobre o papel de parede.',
     dockServerTile: 'Bloco do servidor no Dock',
     dockServerTileHint:
-      'O último bloco mostra as iniciais do servidor atual e abre o seletor de servidores. Desligado, o menu de servidores e seu atalho continuam trocando.',
+      'O último bloco mostra o logotipo do sistema do servidor atual com o nome dele e abre o seletor de servidores. Desligado, o menu de servidores e seu atalho continuam trocando.',
     serverRail: 'Coluna de servidores à esquerda',
     serverRailHint:
       'Uma coluna estreita de servidores ao lado da área de trabalho: um ponto cada, que se alarga ao passar o rato para mostrar os nomes. Desligada, os servidores ficam no menu e no ícone do Dock.',

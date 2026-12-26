@@ -506,8 +506,8 @@
   {/each}
 
   <!-- The server switcher beside the apps: one click instead of the menu. It
-       wears the monogram of the server in front, and the dot says whether that
-       server is connected. Settings or its own menu takes it off the Dock. -->
+       wears the logo of the system the server in front runs with its name,
+       and the dot says whether that server is connected. Settings or its own menu takes it off the Dock. -->
   {#if settings.dockServerTile}
     {@const label = servers.active ? t.dock.serverTile(servers.active.name) : t.dock.servers}
     <div class="slot server">
@@ -519,7 +519,7 @@
         onclick={() => (ui.serverSwitch = true)}
         oncontextmenu={(e) => openMenu(e, null)}
       >
-        {#await serverMark then M}<M.default server={servers.active} />{/await}
+        {#await serverMark then M}<M.default server={servers.active} named />{/await}
       </button>
       <span class="dot" class:on={servers.active?.state === 'connected'}></span>
     </div>
