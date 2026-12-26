@@ -25,6 +25,7 @@ let package = Package(
             linkerSettings: [
                 .linkedFramework("LocalAuthentication"),
                 .linkedFramework("Security"),
+                .linkedFramework("WidgetKit"),
                 // Go's DNS resolver on iOS.
                 .linkedLibrary("resolv"),
             ]

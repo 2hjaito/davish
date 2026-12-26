@@ -2,6 +2,7 @@ import Capacitor
 import Foundation
 import Mobilecore
 import UIKit
+import WidgetKit
 
 /// The Go core (cmd/mobilecore, ADR 0050) for the webview, as on Android:
 /// "call" runs one of the desktop bindings by name, and the core's events
@@ -17,6 +18,7 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "background", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "haptic", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "shareFile", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "widget", returnType: CAPPluginReturnPromise),
     ]
 
     // A binding can wait seconds on a server (connect, a sudo command), so
@@ -106,6 +108,20 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
             vc.present(sheet, animated: true)
             call.resolve()
         }
+    }
+
+    /// The home-screen widget's rows, as JSON: kept in the App Group the
+    /// widget reads (mobile/ios/App/DavishWidget), then the widget redraws.
+    @objc func widget(_ call: CAPPluginCall) {
+        let rows = call.getString("rows") ?? "[]"
+        guard rows.utf8.count <= 8192, let shared = UserDefaults(suiteName: "group.app.davish.mobile") else {
+            call.reject("cannot keep the widget's rows")
+            return
+        }
+        shared.set(rows, forKey: "rows")
+        shared.set(Date().timeIntervalSince1970, forKey: "at")
+        WidgetCenter.shared.reloadAllTimelines()
+        call.resolve()
     }
 
     /// A short buzz for a confirmed destructive action.
