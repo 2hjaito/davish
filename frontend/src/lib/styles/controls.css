@@ -214,3 +214,19 @@ input[type='checkbox'].switch:checked::after {
   min-height: 40px;
   padding: 8px 11px;
 }
+
+/* And switches the size of a phone's own (iOS 51×31, Android 52×32). */
+:root[data-phone] input[type='checkbox'].switch {
+  width: 46px;
+  height: 28px;
+  border-radius: 14px;
+}
+
+:root[data-phone] input[type='checkbox'].switch::after {
+  width: 24px;
+  height: 24px;
+}
+
+:root[data-phone] input[type='checkbox'].switch:checked::after {
+  translate: 18px 0;
+}
