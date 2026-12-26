@@ -205,7 +205,6 @@ func TestPlanAction(t *testing.T) {
 		{Apk, OpRefresh, nil, "sudo apk update"},
 		{Zypper, OpInstall, []string{"nginx"}, "sudo zypper install nginx"},
 		{Zypper, OpRemove, []string{"nginx"}, "sudo zypper remove nginx"},
-		// A login that is already root: see TestPlanActionAsRoot.
 		{Zypper, OpUpgrade, []string{"curl", "libcurl4"}, "sudo zypper update curl libcurl4"},
 		{Zypper, OpUpgradeAll, nil, "sudo zypper refresh && sudo zypper update"},
 		{Zypper, OpUpgradeSecurity, nil, "sudo zypper patch --category security"},
