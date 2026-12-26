@@ -8,7 +8,7 @@ import type { Platform, ServerProtocol } from '../lib/api/servers'
 import type { WidgetKind } from '../lib/widgets/kinds'
 import { widgetAvailable } from '../lib/widgets/registry'
 
-/** The Dock, like an iPhone's: four apps, always in this order. */
+/** The Dock as it comes, like an iPhone's: four apps (mobile/dock.ts changes it). */
 export const DOCK_APPS: readonly AppId[] = ['terminal', 'services', 'docker', 'logs']
 
 /** The grid above the Dock. */
@@ -30,8 +30,11 @@ export const GRID_APPS: readonly AppId[] = [
  * The grid of a server: an SFTP-only one has none of the apps above, only
  * Files, which is all it can open.
  */
-export function gridIds(protocol: ServerProtocol | undefined): readonly AppId[] {
-  return protocol === 'sftp' ? ['files'] : GRID_APPS
+export function gridIds(
+  protocol: ServerProtocol | undefined,
+  grid: readonly AppId[] = GRID_APPS,
+): readonly AppId[] {
+  return protocol === 'sftp' ? ['files'] : grid
 }
 
 /** The widgets at the top, two to a row, at the desktop's small size. */

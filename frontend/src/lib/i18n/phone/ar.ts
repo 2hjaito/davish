@@ -42,4 +42,8 @@ export const mobile = {
   noNetwork: 'لا توجد شبكة',
   notConnected: 'غير متصل',
   lastReadings: (when: string) => `آخر القراءات، ${when}`,
+  dock: 'Dock',
+  dockHint:
+    'التطبيقات الأربعة أسفل الشاشة الرئيسية. التطبيق الذي يُزال من Dock ينتقل إلى الشبكة أعلاه.',
+  dockSlot: (n: number) => `الموضع ${n}`,
 } satisfies MobileMessages
