@@ -31,7 +31,6 @@
 {/snippet}
 
 <svg
-  data-icon={name}
   viewBox={icon.viewBox}
   width={size}
   height={size}

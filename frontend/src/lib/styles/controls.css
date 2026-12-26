@@ -259,33 +259,3 @@ input[type='checkbox'].switch:checked::after {
   padding: 0;
   border-radius: 50%;
 }
-
-/* A phone has no hover, so a toolbar's icon buttons say what they do: the
-   name they carry for screen readers and tooltips shows under the icon, as
-   on a phone's own toolbars. Not under the icons everyone reads (info,
-   help, refresh, close, more, search, pause, play). */
-:root[data-phone] .toolbar .tool[aria-label]:not(:has(svg:is([data-icon='info'],[data-icon='help'],[data-icon='refresh'],[data-icon='close'],[data-icon='more'],[data-icon='moreHorizontal'],[data-icon='moreVertical'],[data-icon='search'],[data-icon='pause'],[data-icon='play']))) {
-  flex-direction: column;
-  gap: 2px;
-  min-width: 56px;
-  max-width: 84px;
-  height: auto;
-  padding: 4px 6px;
-  border-radius: 10px;
-}
-
-:root[data-phone] .toolbar .tool[aria-label]:not(:has(svg:is([data-icon='info'],[data-icon='help'],[data-icon='refresh'],[data-icon='close'],[data-icon='more'],[data-icon='moreHorizontal'],[data-icon='moreVertical'],[data-icon='search'],[data-icon='pause'],[data-icon='play'])))::after {
-  content: attr(aria-label);
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  max-width: 100%;
-  overflow: hidden;
-  text-align: center;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  font-size: var(--text-xxs);
-  line-height: 1.2;
-  color: var(--fg-muted);
-}

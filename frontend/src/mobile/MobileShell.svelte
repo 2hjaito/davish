@@ -72,6 +72,7 @@
   import MobileHeader from './MobileHeader.svelte'
   import ServerDrawer from './ServerDrawer.svelte'
   import ServerHandle from './ServerHandle.svelte'
+  import HoldTip from './HoldTip.svelte'
   import TerminalKeys from './TerminalKeys.svelte'
   import UpdateDialog from '../lib/shell/UpdateDialog.svelte'
   import { updates } from '../lib/stores/updates.svelte'
@@ -495,6 +496,7 @@
     inApp={front !== undefined && front !== null}
     onopen={() => (drawer = true)}
   />
+  <HoldTip />
   <ServerDrawer open={drawer} onclose={() => (drawer = false)} onpicked={switchTo} />
   <UpdateDialog />
   <Banners />
