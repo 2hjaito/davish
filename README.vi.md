@@ -12,7 +12,7 @@ Không cài gì lên server.
 [![Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F2hjaito%2Fdavish%2Fstats%2Fdownloads.json)](https://github.com/2hjaito/davish/releases)
 [![Release](https://img.shields.io/github/v/release/2hjaito/davish?color=0a64d8)](https://github.com/2hjaito/davish/releases/latest)
 [![CI](https://github.com/2hjaito/davish/actions/workflows/ci.yml/badge.svg)](https://github.com/2hjaito/davish/actions/workflows/ci.yml)
-![Nền tảng](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-6b7180)
+![Nền tảng](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux%20%7C%20Android%20%7C%20iOS-6b7180)
 ![Go](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go&logoColor=white)
 ![Svelte](https://img.shields.io/badge/Svelte-5-FF3E00?logo=svelte&logoColor=white)
 [![Discord](https://profilyze.vercel.app/api/badge/social?platform=discord&value=Join+The+Code+Well&theme=outline)](https://discord.com/invite/eG5txdWaqr)
@@ -21,6 +21,11 @@ Không cài gì lên server.
 
 <p align="center">
   <img src="assets/demo.webp" alt="Demo Davish: chuyển giữa các server, vòng thao tác trong Files, xem ảnh và video bằng Viewer, prompt Terminal hiện nhánh git, lịch sử Git, xuất bảng database lên server rồi mở trong Editor, trang web trên server trong Browser, Docker và widget trên màn hình, tất cả qua SSH" width="800">
+</p>
+
+<p align="center">
+  <img src="assets/mobile.jpg" alt="App điện thoại: màn hình chính của một server với widget và Dock, Terminal trong tmux với hàng phím phụ, một dịch vụ lỗi kèm log, và Files" width="800">
+  <br><sub>Davish trên Android và iPhone: [cài đặt](#cài-đặt).</sub>
 </p>
 
 </div>

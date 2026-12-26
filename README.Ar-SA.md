@@ -14,7 +14,7 @@
 [![التنزيلات](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F2hjaito%2Fdavish%2Fstats%2Fdownloads.json)](https://github.com/2hjaito/davish/releases)
 [![الإصدار](https://img.shields.io/github/v/release/2hjaito/davish?color=0a64d8)](https://github.com/2hjaito/davish/releases/latest)
 [![الاختبارات الآلية](https://github.com/2hjaito/davish/actions/workflows/ci.yml/badge.svg)](https://github.com/2hjaito/davish/actions/workflows/ci.yml)
-![الأنظمة](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-6b7180)
+![الأنظمة](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux%20%7C%20Android%20%7C%20iOS-6b7180)
 ![Go](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go&logoColor=white)
 ![Svelte](https://img.shields.io/badge/Svelte-5-FF3E00?logo=svelte&logoColor=white)
 [![Discord](https://profilyze.vercel.app/api/badge/social?platform=discord&value=Join+The+Code+Well&theme=outline)](https://discord.com/invite/eG5txdWaqr)
@@ -23,6 +23,11 @@
 
 <p align="center">
   <img src="assets/demo.webp" alt="عرض Davish: التنقل بين الخوادم، وحلقة الإجراءات في Files، وصورة وفيديو في العارض، وموجّه الطرفية مع فرع git، وسجل Git، وتصدير جدول قاعدة بيانات إلى الخادم وفتحه في المحرر، وموقع على الخادم في المتصفح، وDocker، وأدوات سطح المكتب، كل ذلك عبر SSH" width="800">
+</p>
+
+<p align="center">
+  <img src="assets/mobile.jpg" alt="تطبيق الهاتف: الشاشة الرئيسية لخادم مع الأدوات وشريط التطبيقات، والطرفية داخل tmux مع صف مفاتيح إضافية، وخدمة متعطلة مع سجلها، والملفات" width="800">
+  <br><sub>Davish على Android وiPhone: [التثبيت](#التثبيت).</sub>
 </p>
 
 </div>

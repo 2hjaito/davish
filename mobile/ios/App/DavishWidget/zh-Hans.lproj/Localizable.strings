@@ -1,0 +1,3 @@
+/* The widget set to one server (DavishWidget.swift). */
+"widget.server" = "服务器";
+"widget.oneServer" = "单台服务器，读数以大字显示。";

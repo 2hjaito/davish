@@ -12,7 +12,7 @@
 [![Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2F2hjaito%2Fdavish%2Fstats%2Fdownloads.json)](https://github.com/2hjaito/davish/releases)
 [![Release](https://img.shields.io/github/v/release/2hjaito/davish?color=0a64d8)](https://github.com/2hjaito/davish/releases/latest)
 [![CI](https://github.com/2hjaito/davish/actions/workflows/ci.yml/badge.svg)](https://github.com/2hjaito/davish/actions/workflows/ci.yml)
-![Platforms](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-6b7180)
+![Platforms](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux%20%7C%20Android%20%7C%20iOS-6b7180)
 ![Go](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go&logoColor=white)
 ![Svelte](https://img.shields.io/badge/Svelte-5-FF3E00?logo=svelte&logoColor=white)
 [![Discord](https://profilyze.vercel.app/api/badge/social?platform=discord&value=Join+The+Code+Well&theme=outline)](https://discord.com/invite/eG5txdWaqr)
@@ -21,6 +21,11 @@
 
 <p align="center">
   <img src="assets/demo.webp" alt="Davish 演示：在服务器之间切换、Files 中的操作环、在查看器中打开图片和视频、显示 git 分支的终端提示符、Git 历史、把数据库表导出到服务器并在编辑器中打开、在浏览器中打开服务器上的网站、Docker 和桌面小组件，全部走 SSH" width="800">
+</p>
+
+<p align="center">
+  <img src="assets/mobile.jpg" alt="手机应用：服务器主屏幕（小组件与 Dock）、在 tmux 中运行且带附加键的终端、带日志的失败服务，以及文件" width="800">
+  <br><sub>Davish 手机版（Android 与 iPhone）：[安装](#安装)。</sub>
 </p>
 
 </div>

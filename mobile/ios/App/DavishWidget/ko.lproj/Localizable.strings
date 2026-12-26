@@ -1,0 +1,3 @@
+/* The widget set to one server (DavishWidget.swift). */
+"widget.server" = "서버";
+"widget.oneServer" = "서버 하나, 수치를 크게 표시합니다.";
