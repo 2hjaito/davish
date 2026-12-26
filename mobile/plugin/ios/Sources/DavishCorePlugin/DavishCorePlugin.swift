@@ -16,6 +16,7 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "openUrl", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "background", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "haptic", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "shareFile", returnType: CAPPluginReturnPromise),
     ]
 
     // A binding can wait seconds on a server (connect, a sudo command), so
@@ -81,6 +82,29 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
             UIApplication.shared.open(url) { ok in
                 ok ? call.resolve() : call.reject("no browser")
             }
+        }
+    }
+
+    /// Offers a file Files downloaded to the share sheet, to save it to the
+    /// Files app or open it elsewhere. Only files in Davish's download folder.
+    @objc func shareFile(_ call: CAPPluginCall) {
+        let dir = Self.dataDir().appendingPathComponent("Downloads", isDirectory: true).resolvingSymlinksInPath().path + "/"
+        let file = URL(fileURLWithPath: call.getString("path") ?? "").resolvingSymlinksInPath()
+        guard file.path.hasPrefix(dir), FileManager.default.fileExists(atPath: file.path) else {
+            call.reject("not a downloaded file")
+            return
+        }
+        DispatchQueue.main.async {
+            guard let vc = self.bridge?.viewController else {
+                call.reject("no window")
+                return
+            }
+            let sheet = UIActivityViewController(activityItems: [file], applicationActivities: nil)
+            // An iPad shows the sheet as a popover, which needs an anchor.
+            sheet.popoverPresentationController?.sourceView = vc.view
+            sheet.popoverPresentationController?.sourceRect = CGRect(x: vc.view.bounds.midX, y: vc.view.bounds.maxY, width: 0, height: 0)
+            vc.present(sheet, animated: true)
+            call.resolve()
         }
     }
 
