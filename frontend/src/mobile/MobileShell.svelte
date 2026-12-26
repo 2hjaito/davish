@@ -451,9 +451,41 @@
      screen, as a phone's notifications do. */
   .phone :global(.banners) {
     top: calc(var(--sat) + 10px);
-    left: 10px;
-    right: 10px;
-    width: auto;
+    left: 50%;
+    right: auto;
+    width: min(440px, 100% - 20px);
+    translate: -50% 0;
+  }
+
+  /* One at a time, the newest: a stack covered the whole screen. The bell
+     keeps the others. */
+  .phone :global(.banner:not(:first-child)) {
+    display: none;
+  }
+
+  /* No hover on a touch screen: the close button is always there. */
+  .phone :global(.banner .close) {
+    opacity: 1;
+    width: 26px;
+    height: 26px;
+  }
+
+  /* On its side with the keyboard up: one line, title only. */
+  @media (max-height: 300px) {
+    .phone :global(.banner) {
+      padding: 6px 12px;
+    }
+
+    .phone :global(.banner .body),
+    .phone :global(.banner .action) {
+      display: none;
+    }
+
+    .phone :global(.banner strong) {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
   }
 
   .phone {
