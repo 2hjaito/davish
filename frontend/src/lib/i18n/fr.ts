@@ -3525,7 +3525,7 @@ const fr = {
       'Retire le verre du Dock\u00a0: seules les icônes restent sur le fond d’écran.',
     dockServerTile: 'Tuile du serveur dans le Dock',
     dockServerTileHint:
-      'La dernière tuile affiche les initiales du serveur au premier plan et ouvre le sélecteur de serveurs. Désactivée, le menu des serveurs et son raccourci permettent toujours de changer.',
+      'La dernière tuile affiche le logo du système du serveur au premier plan avec les deux premières lettres de son nom dans un coin et ouvre le sélecteur de serveurs. Désactivée, le menu des serveurs et son raccourci permettent toujours de changer.',
     serverRail: 'Colonne de serveurs à gauche',
     serverRailHint:
       "Une colonne étroite de serveurs le long du bureau : un point chacun, qui s'élargit au survol pour montrer les noms. Éteinte, les serveurs restent dans le menu et la tuile du Dock.",
