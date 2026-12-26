@@ -270,16 +270,19 @@
         <!-- svelte-ignore a11y_no_static_element_interactions -->
         <span class="actions" onpointerdown={(e) => e.stopPropagation()}>{@render actions?.()}</span
         >
-        <button
-          class="tool"
-          aria-label={t.common.refresh}
-          title={t.common.refresh}
-          class:spin={refreshing}
-          onpointerdown={(e) => e.stopPropagation()}
-          onclick={onrefresh}
-        >
-          <Icon name="refresh" size={14} strokeWidth={2.2} />
-        </button>
+        <!-- A phone refreshes with a pull on the list instead. -->
+        {#if !isPhone}
+          <button
+            class="tool"
+            aria-label={t.common.refresh}
+            title={t.common.refresh}
+            class:spin={refreshing}
+            onpointerdown={(e) => e.stopPropagation()}
+            onclick={onrefresh}
+          >
+            <Icon name="refresh" size={14} strokeWidth={2.2} />
+          </button>
+        {/if}
       </span>
     </div>
 

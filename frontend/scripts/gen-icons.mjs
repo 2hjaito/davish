@@ -20,6 +20,7 @@ const ICONS = {
   cpu: 'FiCpu',
   disk: 'FiHardDrive',
   network: 'LuArrowDownUp',
+  ethernetPort: 'LuEthernetPort',
   chevronDown: 'FiChevronDown',
   folder: 'FiFolder',
   file: 'FiFile',

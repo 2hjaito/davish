@@ -170,15 +170,16 @@
       </g>
     {/if}
   {:else if id === 'ports'}
+    <!-- A network socket on violet: Transfers has the arrows on blue. -->
     <defs>
       <linearGradient id={ref('bg')} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#7ab8ff" />
-        <stop offset="1" stop-color="#2156c9" />
+        <stop offset="0" stop-color="#b9a4ff" />
+        <stop offset="1" stop-color="#5b3cc4" />
       </linearGradient>
     </defs>
     <rect width="64" height="64" fill={url('bg')} />
     <g transform="translate(14 14)" style:color="#ffffff">
-      <Icon name="network" size={36} strokeWidth={2.4} />
+      <Icon name="ethernetPort" size={36} strokeWidth={2.2} />
     </g>
   {:else if id === 'disk'}
     <defs>

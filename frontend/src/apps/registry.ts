@@ -144,7 +144,7 @@ export const apps: AppDef[] = [
   {
     id: 'ports',
     label: t.apps.ports,
-    icon: 'network',
+    icon: 'ethernetPort',
     theme: 'light',
     size: { w: 900, h: 580 },
     load: () => import('./ports/PortsApp.svelte'),
