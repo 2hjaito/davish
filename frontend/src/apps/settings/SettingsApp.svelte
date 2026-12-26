@@ -160,7 +160,8 @@
     if (isPhone) paneOpen = true
   }
   $effect(() => {
-    if (isPhone && paneOpen && mainEl) return claimBack(mainEl, () => (paneOpen = false))
+    if (isPhone && paneOpen && mainEl && !document.documentElement.hasAttribute('data-wide'))
+      return claimBack(mainEl, () => (paneOpen = false))
   })
 
   // Typing shows the first pane that matches unless the current one does.
@@ -2475,46 +2476,46 @@
   }
 
   /* A phone (ADR 0050): the panes as a full-width list, a pane over it. */
-  :global([data-phone]) .settings {
+  :global([data-phone]:not([data-wide])) .settings {
     position: relative;
     overflow: hidden;
   }
 
-  :global([data-phone]) .sidebar {
+  :global([data-phone]:not([data-wide])) .sidebar {
     flex: 1;
     width: auto;
   }
 
-  :global([data-phone]) .sidebar :global(.titlebar) {
+  :global([data-phone]:not([data-wide])) .sidebar :global(.titlebar) {
     display: none;
   }
 
-  :global([data-phone]) .search {
+  :global([data-phone]:not([data-wide])) .search {
     margin: 10px 14px;
     padding: 8px 10px;
   }
 
-  :global([data-phone]) .items {
+  :global([data-phone]:not([data-wide])) .items {
     padding: 0 10px 16px;
     gap: 2px;
   }
 
-  :global([data-phone]) .item,
-  :global([data-phone]) .about {
+  :global([data-phone]:not([data-wide])) .item,
+  :global([data-phone]:not([data-wide])) .about {
     padding: 9px 10px;
   }
 
   /* Nothing is "current" in a list that only opens panes. */
-  :global([data-phone]) .item.active {
+  :global([data-phone]:not([data-wide])) .item.active {
     background: none;
     color: inherit;
   }
 
-  :global([data-phone]) .about.active {
+  :global([data-phone]:not([data-wide])) .about.active {
     background: none;
   }
 
-  :global([data-phone]) .main {
+  :global([data-phone]:not([data-wide])) .main {
     position: absolute;
     inset: 0;
     z-index: 2;
@@ -2528,19 +2529,24 @@
       visibility 0s var(--dur);
   }
 
-  :global([data-phone]) .main.open {
+  :global([data-phone]:not([data-wide])) .main.open {
     visibility: visible;
     translate: 0 0;
     transition: translate var(--dur) var(--ease-out);
   }
 
-  :global([data-phone]) .toolbar {
+  :global([data-phone]:not([data-wide])) .toolbar {
     gap: 6px;
     padding: 0 12px 0 6px;
   }
 
-  :global([data-phone]) .content {
+  :global([data-phone]:not([data-wide])) .content {
     padding: 6px 14px 24px;
+  }
+
+  /* A tablet shows the panes beside their list: no way back to show. */
+  :global([data-wide]) .back {
+    display: none;
   }
 
   .back {

@@ -111,7 +111,9 @@
   // Android's Back closes the detail before it leaves the app.
   let detailEl = $state<HTMLElement>()
   $effect(() => {
-    if (isPhone && detailOpen && detailEl) return claimBack(detailEl, () => (detailOpen = false))
+    // A tablet shows the detail beside the list (data-wide): nothing to close.
+    if (isPhone && detailOpen && detailEl && !document.documentElement.hasAttribute('data-wide'))
+      return claimBack(detailEl, () => (detailOpen = false))
   })
   const title = $derived(page ? pageTitle : (filters.find((f) => f.id === filter)?.label ?? ''))
 
@@ -704,24 +706,24 @@
   }
 
   /* The phone app (data-phone, set by its shell): one column. */
-  :global([data-phone]) .shell {
+  :global([data-phone]:not([data-wide])) .shell {
     flex-direction: column;
   }
 
-  :global([data-phone]) .sidebar {
+  :global([data-phone]:not([data-wide])) .sidebar {
     width: auto !important;
     flex-direction: row;
   }
 
-  :global([data-phone]) .sidebar :global(.titlebar),
-  :global([data-phone]) .side-search,
-  :global([data-phone]) .group,
-  :global([data-phone]) .resizer,
-  :global([data-phone]) .title {
+  :global([data-phone]:not([data-wide])) .sidebar :global(.titlebar),
+  :global([data-phone]:not([data-wide])) .side-search,
+  :global([data-phone]:not([data-wide])) .group,
+  :global([data-phone]:not([data-wide])) .resizer,
+  :global([data-phone]:not([data-wide])) .title {
     display: none;
   }
 
-  :global([data-phone]) .items {
+  :global([data-phone]:not([data-wide])) .items {
     flex-direction: row;
     gap: 6px;
     padding: 6px 12px 8px;
@@ -730,39 +732,39 @@
     scrollbar-width: none;
   }
 
-  :global([data-phone]) .items::-webkit-scrollbar {
+  :global([data-phone]:not([data-wide])) .items::-webkit-scrollbar {
     display: none;
   }
 
-  :global([data-phone]) .item {
+  :global([data-phone]:not([data-wide])) .item {
     flex: none;
     padding: 7px 12px;
     border-radius: 999px;
     background: var(--fill-soft);
   }
 
-  :global([data-phone]) .item .label {
+  :global([data-phone]:not([data-wide])) .item .label {
     overflow: visible;
   }
 
-  :global([data-phone]) .main {
+  :global([data-phone]:not([data-wide])) .main {
     border-left: 0;
   }
 
-  :global([data-phone]) .toolbar {
+  :global([data-phone]:not([data-wide])) .toolbar {
     padding: 0 8px 0 12px;
     height: 46px;
   }
 
-  :global([data-phone]) .search {
+  :global([data-phone]:not([data-wide])) .search {
     flex: 1 1 auto;
   }
 
-  :global([data-phone]) .split {
+  :global([data-phone]:not([data-wide])) .split {
     position: relative;
   }
 
-  :global([data-phone]) .list {
+  :global([data-phone]:not([data-wide])) .list {
     flex: 1;
     width: auto;
     min-width: 0;
@@ -770,7 +772,7 @@
     border-inline-end: 0;
   }
 
-  :global([data-phone]) .detail {
+  :global([data-phone]:not([data-wide])) .detail {
     position: absolute;
     inset: 0;
     z-index: 2;
@@ -785,7 +787,7 @@
       visibility 0s var(--dur);
   }
 
-  :global([data-phone]) .detail.open {
+  :global([data-phone]:not([data-wide])) .detail.open {
     visibility: visible;
     translate: 0 0;
     transition: translate var(--dur) var(--ease-out);
@@ -803,5 +805,10 @@
     background: none;
     color: var(--accent);
     font: 500 var(--text-lg) var(--font-ui);
+  }
+
+  /* A tablet shows the detail beside its list: no way back to show. */
+  :global([data-wide]) .back {
+    display: none;
   }
 </style>

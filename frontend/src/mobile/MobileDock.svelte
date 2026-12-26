@@ -58,4 +58,20 @@
   button:active {
     transform: scale(0.94);
   }
+
+  /* A phone on its side is short: a lower Dock, smaller icons. */
+  @media (max-height: 500px) {
+    .dock {
+      height: 64px;
+      bottom: calc(var(--sab) + 8px);
+    }
+
+    button {
+      transform: scale(0.72);
+    }
+
+    button:active {
+      transform: scale(0.68);
+    }
+  }
 </style>

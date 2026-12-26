@@ -169,4 +169,19 @@
     border-radius: 50%;
     background: var(--warn);
   }
+
+  /* A tablet, or a phone on its side: more widgets and apps in a row. */
+  :global([data-wide]) .widgets {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  :global([data-wide]) .apps {
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  }
+
+  @media (max-height: 500px) {
+    .home {
+      inset: calc(var(--sat) + 60px) 16px 84px 34px;
+    }
+  }
 </style>

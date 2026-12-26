@@ -1863,22 +1863,22 @@
 
   /* A phone (ADR 0050): the places as a row of chips over a full-width
      list; recent folders and other servers' places stay on the desktop. */
-  :global([data-phone]) .files {
+  :global([data-phone]:not([data-wide])) .files {
     flex-direction: column;
   }
 
-  :global([data-phone]) .sidebar {
+  :global([data-phone]:not([data-wide])) .sidebar {
     width: auto;
   }
 
-  :global([data-phone]) .sidebar :global(.titlebar),
-  :global([data-phone]) .group,
-  :global([data-phone]) .recent-head,
-  :global([data-phone]) .place:not(.top) {
+  :global([data-phone]:not([data-wide])) .sidebar :global(.titlebar),
+  :global([data-phone]:not([data-wide])) .group,
+  :global([data-phone]:not([data-wide])) .recent-head,
+  :global([data-phone]:not([data-wide])) .place:not(.top) {
     display: none;
   }
 
-  :global([data-phone]) .places {
+  :global([data-phone]:not([data-wide])) .places {
     flex-direction: row;
     gap: 6px;
     padding: 6px 12px 8px;
@@ -1887,18 +1887,18 @@
     scrollbar-width: none;
   }
 
-  :global([data-phone]) .places::-webkit-scrollbar {
+  :global([data-phone]:not([data-wide])) .places::-webkit-scrollbar {
     display: none;
   }
 
-  :global([data-phone]) .place.top {
+  :global([data-phone]:not([data-wide])) .place.top {
     flex: none;
     padding: 7px 12px;
     border-radius: 999px;
     background: var(--fill-soft);
   }
 
-  :global([data-phone]) .main {
+  :global([data-phone]:not([data-wide])) .main {
     border-left: 0;
   }
 </style>

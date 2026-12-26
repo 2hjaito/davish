@@ -75,6 +75,11 @@
 
   let innerWidth = $state(window.innerWidth)
   let innerHeight = $state(window.innerHeight)
+  // A tablet, or a phone on its side: lists keep their detail beside them,
+  // as on the desktop, instead of one column (FilterShell, Settings, Files).
+  $effect(() => {
+    document.documentElement.toggleAttribute('data-wide', innerWidth >= 700)
+  })
   let drawer = $state(false)
 
   const serverID = $derived(servers.activeId)
