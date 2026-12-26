@@ -72,6 +72,8 @@
   p {
     margin: 0 0 10px;
     line-height: 1.45;
+    /* A fingerprint or a path has no space to wrap at on a narrow screen. */
+    overflow-wrap: anywhere;
   }
 
   .command {
