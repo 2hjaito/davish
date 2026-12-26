@@ -25,8 +25,10 @@ var serverFields = map[string]bool{
 	// UpdatedAt travels outside the data, as the item's stamp; Version is
 	// the server's to assign.
 	"UpdatedAt": false, "Version": false,
-	// Machine-only: a confirmation made here, a socket here, a logo found here.
-	"ProxyTrust": false, "ControlPath": false, "Distro": false,
+	// Machine-only: a confirmation made here, a socket here, a logo found
+	// here, a MAC address read here for Wake-on-LAN (each device reads it
+	// when it connects).
+	"ProxyTrust": false, "ControlPath": false, "Distro": false, "MAC": false,
 }
 
 func TestEveryServerFieldIsClassified(t *testing.T) {
