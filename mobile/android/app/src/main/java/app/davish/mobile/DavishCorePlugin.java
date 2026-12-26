@@ -285,6 +285,25 @@ public class DavishCorePlugin extends Plugin implements Events {
     }
 
     /** Asks for permission to notify, once, where Android asks (13 and later). */
+    /** The clipboard's text: the webview may not read it itself. */
+    @PluginMethod
+    public void clipboardRead(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            String text = "";
+            android.content.ClipboardManager cm = getContext().getSystemService(android.content.ClipboardManager.class);
+            if (cm != null && cm.hasPrimaryClip()) {
+                android.content.ClipData clip = cm.getPrimaryClip();
+                if (clip != null && clip.getItemCount() > 0) {
+                    CharSequence cs = clip.getItemAt(0).coerceToText(getContext());
+                    if (cs != null) text = cs.toString();
+                }
+            }
+            JSObject r = new JSObject();
+            r.put("text", text);
+            call.resolve(r);
+        });
+    }
+
     @PluginMethod
     public void askNotify(PluginCall call) {
         if (Build.VERSION.SDK_INT >= 33

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { ctrlKeyOf, EXTRA_KEYS, parseKeys, tapModifier } from './keys'
+import { ctrlKeyOf, EXTRA_KEYS, nextFontSize, parseKeys, tapModifier } from './keys'
 
 describe('the Terminal extra keys', () => {
   it('has the keys a phone keyboard lacks, Ctrl and Alt among them', () => {
@@ -17,7 +17,18 @@ describe('the Terminal extra keys', () => {
       '↑',
       '↓',
       '→',
+      'paste',
     ])
+  })
+
+  it('names paste and the font size keys', () => {
+    expect(parseKeys('paste a+ A-').map((k) => (k.kind === 'action' ? k.action : k.kind))).toEqual([
+      'paste',
+      'bigger',
+      'smaller',
+    ])
+    expect(nextFontSize(12.5, 'bigger')).toBe(13.5)
+    expect(nextFontSize(12.5, 'smaller')).toBe(11.5)
   })
 
   it('makes Ctrl with a letter the keyCode xterm.js reads', () => {

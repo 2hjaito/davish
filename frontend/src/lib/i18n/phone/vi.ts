@@ -18,7 +18,7 @@ export const mobile = {
     'Mỗi tab mở trong một phiên tmux trên server (davish-1, davish-2…) nếu server có tmux, nên rớt mạng thì việc đang chạy vẫn còn; mở lại tab là vào lại phiên đó.',
   keys: 'Phím phụ',
   keysHint:
-    'Hàng phím trên bàn phím, theo thứ tự viết: esc, tab, ctrl, alt, ← ↑ ↓ →, home, end, pgup, pgdn, hoặc chữ bất kỳ để gõ. Chạm ctrl hay alt để áp cho phím kế tiếp; chạm hai lần để giữ.',
+    'Hàng phím trên bàn phím, theo thứ tự viết: esc, tab, ctrl, alt, ← ↑ ↓ →, home, end, pgup, pgdn, paste (dán), a+ và a- (cỡ chữ), hoặc chữ bất kỳ để gõ. Chạm ctrl hay alt để áp cho phím kế tiếp; chạm hai lần để giữ.',
   shareStatus: 'Chia sẻ trạng thái',
   alertLocked: 'Có máy chủ cần xem. Mở Davish để biết chi tiết.',
   guard: 'Hỏi vân tay hoặc khuôn mặt trước hành động phá hủy',

@@ -9,6 +9,10 @@ export type ExtraKey =
   | { kind: 'key'; label: string; key: string; keyCode: number }
   | { kind: 'text'; label: string; text: string }
   | { kind: 'mod'; label: string; mod: Modifier }
+  | { kind: 'action'; label: string; action: KeyAction }
+
+/** Keys that do something besides typing: paste, the font a size up or down. */
+export type KeyAction = 'paste' | 'bigger' | 'smaller'
 
 /** The named keys a row can hold; any other word is typed as written. */
 const NAMED: Record<string, ExtraKey> = {
@@ -24,11 +28,14 @@ const NAMED: Record<string, ExtraKey> = {
   end: { kind: 'key', label: 'end', key: 'End', keyCode: 35 },
   pgup: { kind: 'key', label: 'pgup', key: 'PageUp', keyCode: 33 },
   pgdn: { kind: 'key', label: 'pgdn', key: 'PageDown', keyCode: 34 },
+  paste: { kind: 'action', label: 'paste', action: 'paste' },
+  'a+': { kind: 'action', label: 'A+', action: 'bigger' },
+  'a-': { kind: 'action', label: 'A−', action: 'smaller' },
 }
 const ALIASES: Record<string, string> = { left: '←', up: '↑', down: '↓', right: '→' }
 
 /** The row as it comes, until changed in Settings → Terminal. */
-export const DEFAULT_KEYS = 'esc ctrl alt tab | ~ / - ← ↑ ↓ →'
+export const DEFAULT_KEYS = 'esc ctrl alt tab | ~ / - ← ↑ ↓ → paste'
 
 const KEY = 'mobile:keys'
 
@@ -37,13 +44,18 @@ export function keysSpec(): string {
   return load<string>(KEY, DEFAULT_KEYS)
 }
 
+/** Tells a Terminal on screen that the row changed. */
+export const KEYS_CHANGED = 'davish:mobile-keys'
+
 export function setKeysSpec(spec: string): void {
   save(KEY, spec.trim() || DEFAULT_KEYS)
+  window.dispatchEvent(new Event(KEYS_CHANGED))
 }
 
 /**
  * The row a setting describes: words separated by spaces, each a named key
- * (esc, tab, ctrl, alt, arrows, home, end, pgup, pgdn) or text to type.
+ * (esc, tab, ctrl, alt, arrows, home, end, pgup, pgdn, paste, a+, a-) or
+ * text to type.
  * Repeats are dropped; an empty row is the default.
  */
 export function parseKeys(spec: string): ExtraKey[] {
@@ -60,6 +72,24 @@ export function parseKeys(spec: string): ExtraKey[] {
 }
 
 export const EXTRA_KEYS: readonly ExtraKey[] = parseKeys(DEFAULT_KEYS)
+
+/** The font size a step bigger or smaller, kept in range by the setting. */
+export function nextFontSize(size: number, action: 'bigger' | 'smaller'): number {
+  return size + (action === 'bigger' ? 1 : -1)
+}
+
+/**
+ * Pastes text into the terminal as a keyboard's paste would: xterm.js reads
+ * the paste event, and a shell with bracketed paste does not run it.
+ */
+export function pasteText(target: HTMLTextAreaElement, text: string): void {
+  if (!text) return
+  const data = new DataTransfer()
+  data.setData('text/plain', text)
+  target.dispatchEvent(
+    new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }),
+  )
+}
 
 /**
  * A modifier's state: off, on for the next key, or locked on. A tap turns

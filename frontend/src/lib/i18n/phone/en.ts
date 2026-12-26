@@ -36,7 +36,7 @@ export const mobile = {
     'Each tab opens in a tmux session on the server (davish-1, davish-2…) when it has tmux, so a dropped connection leaves the work running; opening the tab again joins it.',
   keys: 'Extra keys',
   keysHint:
-    'The row above the keyboard, in order: esc, tab, ctrl, alt, ← ↑ ↓ →, home, end, pgup, pgdn, or any text to type. Tap ctrl or alt for the next key; tap twice to keep it on.',
+    'The row above the keyboard, in order: esc, tab, ctrl, alt, ← ↑ ↓ →, home, end, pgup, pgdn, paste, a+ and a- (font size), or any text to type. Tap ctrl or alt for the next key; tap twice to keep it on.',
   shareStatus: 'Share status',
   alertLocked: 'A server needs a look. Open Davish to see it.',
   guard: 'Ask for the fingerprint or face before a destructive action',

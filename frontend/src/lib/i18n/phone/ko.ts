@@ -21,7 +21,7 @@ export const mobile = {
     '서버에 tmux가 있으면 각 탭이 그 서버의 tmux 세션(davish-1, davish-2…)에서 열립니다. 연결이 끊겨도 작업은 계속 실행되고, 탭을 다시 열면 그 세션으로 돌아갑니다.',
   keys: '보조 키',
   keysHint:
-    '키보드 위의 키 줄, 적은 순서대로: esc, tab, ctrl, alt, ← ↑ ↓ →, home, end, pgup, pgdn 또는 입력할 아무 텍스트. ctrl이나 alt를 한 번 누르면 다음 키에 적용되고, 두 번 누르면 계속 켜집니다.',
+    '키보드 위의 키 줄, 적은 순서대로: esc, tab, ctrl, alt, ← ↑ ↓ →, home, end, pgup, pgdn, paste(붙여넣기), a+와 a-(글자 크기) 또는 입력할 아무 텍스트. ctrl이나 alt를 한 번 누르면 다음 키에 적용되고, 두 번 누르면 계속 켜집니다.',
   shareStatus: '상태 공유',
   alertLocked: '확인이 필요한 서버가 있습니다. Davish를 열어 확인하세요.',
   guard: '파괴적인 작업 전에 지문이나 얼굴 확인',
