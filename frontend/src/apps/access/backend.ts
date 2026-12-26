@@ -1,0 +1,37 @@
+// The Davish Access calls, or sample data in the plain browser preview.
+import * as api from '../../lib/api/access'
+import { hasRuntime } from '../../lib/api/runtime'
+import * as mock from './mock'
+
+export const backend = hasRuntime
+  ? api
+  : {
+      ...api,
+      accessView: mock.view,
+      accessLogins: mock.logins,
+      accessScan: mock.scan,
+      accessPlanUser: mock.planUser,
+      accessListRemoval: mock.removal,
+      accessOpenRequest: mock.askView,
+      accessLog: mock.log,
+      accessMembers: mock.members,
+      accessPreviewInvite: mock.invitePreview,
+      accessGrant: mock.grant,
+      accessInvite: () => mock.text('invite'),
+      accessAsk: () => mock.text('request'),
+      accessApprove: () => mock.text('reply'),
+      accessQR: async () => '',
+      accessSetup: mock.nothing,
+      accessRemoveSetup: mock.nothing,
+      accessCreateUser: mock.nothing,
+      accessRemoveUser: async () => '',
+      accessPlanRevoke: async () => ({
+        command: "sudo -n sh -c 'ssh-keygen -k -u …'",
+        terminal: '',
+      }),
+      accessRevoke: mock.nothing,
+      accessPin: async () => (await mock.members())[0],
+      accessUnpin: mock.nothing,
+      accessAcceptInvite: mock.nothing,
+      accessAnswer: mock.grant,
+    }

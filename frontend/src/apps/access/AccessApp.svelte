@@ -6,6 +6,33 @@
   import { untrack } from 'svelte'
 
   import {
+    NO_TIME,
+    type AskView,
+    type Grant,
+    type InviteView,
+    type Issued,
+    type Login,
+    type Member,
+    type Removal,
+    type Scan,
+    type ServerView,
+    type UserSpec,
+  } from '../../lib/api/access'
+  import { backend } from './backend'
+  import { copyText } from '../../lib/api/clipboard'
+  import { toUserError } from '../../lib/api/errors'
+  import { locale, t } from '../../lib/i18n'
+  import { load, save } from '../../lib/stores/persist'
+  import { servers } from '../../lib/stores/servers.svelte'
+  import { withSudo } from '../../lib/stores/sudoPrompt.svelte'
+  import ConfirmCommand from '../../lib/ui/ConfirmCommand.svelte'
+  import Dialog from '../../lib/ui/Dialog.svelte'
+  import Empty from '../../lib/ui/Empty.svelte'
+  import FilterShell, { type FilterItem } from '../../lib/ui/FilterShell.svelte'
+  import Icon from '../../lib/ui/Icon.svelte'
+  import type { AppProps } from '../types'
+
+  const {
     accessAcceptInvite,
     accessAnswer,
     accessApprove,
@@ -30,30 +57,7 @@
     accessSetup,
     accessUnpin,
     accessView,
-    NO_TIME,
-    type AskView,
-    type Grant,
-    type InviteView,
-    type Issued,
-    type Login,
-    type Member,
-    type Removal,
-    type Scan,
-    type ServerView,
-    type UserSpec,
-  } from '../../lib/api/access'
-  import { copyText } from '../../lib/api/clipboard'
-  import { toUserError } from '../../lib/api/errors'
-  import { t } from '../../lib/i18n'
-  import { load, save } from '../../lib/stores/persist'
-  import { servers } from '../../lib/stores/servers.svelte'
-  import { withSudo } from '../../lib/stores/sudoPrompt.svelte'
-  import ConfirmCommand from '../../lib/ui/ConfirmCommand.svelte'
-  import Dialog from '../../lib/ui/Dialog.svelte'
-  import Empty from '../../lib/ui/Empty.svelte'
-  import FilterShell, { type FilterItem } from '../../lib/ui/FilterShell.svelte'
-  import Icon from '../../lib/ui/Icon.svelte'
-  import type { AppProps } from '../types'
+  } = backend
 
   type Filter = 'server' | 'approve' | 'log' | 'mine'
   const FILTERS: Filter[] = ['server', 'approve', 'log', 'mine']
@@ -396,7 +400,12 @@
       error = toUserError(e).message
     }
   }
-  const when = (iso: string) => new Date(iso).toLocaleString()
+  // sshd's journal writes +0700; Date wants +07:00.
+  const when = (iso: string) =>
+    new Date(iso.replace(/([+-]\d\d)(\d\d)$/, '$1:$2')).toLocaleString(locale, {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    })
   const grantLine = (g?: Grant) =>
     !g?.expires
       ? a.mine.noGrant
@@ -430,7 +439,7 @@
 </script>
 
 <FilterShell
-  group="access"
+  group={srv?.name ?? ''}
   {filters}
   bind:filter
   sidebarLabel={a.sections}
@@ -509,8 +518,8 @@
                 <ul class="rows">
                   {#each logins as l (l.time + l.serial)}
                     <li class="line">
-                      <span>{l.time}</span><span class="mono">{l.user}</span><span class="muted"
-                        >{l.from}</span
+                      <span>{when(l.time)}</span><span class="mono">{l.user}</span><span
+                        class="muted">{l.from}</span
                       >
                     </li>
                   {/each}
@@ -582,8 +591,10 @@
               {#each log.filter( (e) => (e.memberName + e.user + serverName(e.server)).includes(query) ) as e (e.serial)}
                 <li class="line">
                   <span class="grow">
-                    <strong>{e.memberName || '—'}</strong> · {serverName(e.server)} ·
-                    <span class="mono">{e.user}</span>
+                    <span
+                      ><strong>{e.memberName || '—'}</strong> · {serverName(e.server)} ·
+                      <span class="mono">{e.user}</span></span
+                    >
                     <small class="muted"
                       >{when(e.time)} → {when(e.expires)}{e.reason ? ' · ' + e.reason : ''}</small
                     >
@@ -823,26 +834,42 @@
   .pane {
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
     gap: 12px;
     padding: 14px;
     overflow: auto;
   }
+  .pane > .card,
+  .pane > .intro {
+    align-self: stretch;
+  }
   .intro,
   .muted {
-    color: var(--text-2);
+    color: var(--fg-muted);
     font-size: var(--text-sm);
   }
   .card {
-    border: 1px solid var(--line);
-    border-radius: var(--radius-m, 10px);
+    border: 1px solid var(--divider);
+    border-radius: var(--card-radius);
     padding: 12px;
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
     gap: 8px;
-    background: var(--surface-1, transparent);
+    background: var(--card-bg);
+  }
+  .card > :global(*) {
+    max-width: 100%;
+  }
+  .card > .rows,
+  .card > .field,
+  .card > .facts,
+  .card > header,
+  .card > pre {
+    align-self: stretch;
   }
   .card.warn {
-    border-color: var(--warning, #d48a1a);
+    border-color: var(--warn);
   }
   h3 {
     margin: 0;
@@ -872,7 +899,7 @@
     gap: 8px;
     align-items: center;
     padding: 6px 0;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--divider-soft);
   }
   .line:first-child {
     border-top: none;
@@ -912,7 +939,8 @@
     margin-top: 8px;
     padding: 8px;
     border-radius: 8px;
-    background: var(--surface-2, rgba(127, 127, 127, 0.08));
+    background: var(--content-bg);
+    border: 1px solid var(--divider-soft);
     max-height: 220px;
     overflow: auto;
     font-size: var(--text-sm);
@@ -949,7 +977,7 @@
     margin: 0;
   }
   .facts dt {
-    color: var(--text-2);
+    color: var(--fg-muted);
   }
   .facts dd {
     margin: 0;
@@ -963,11 +991,11 @@
     font-size: var(--text-xxs);
     padding: 1px 6px;
     border-radius: 999px;
-    border: 1px solid var(--line);
+    border: 1px solid var(--divider);
   }
   .danger-link {
     align-self: flex-start;
-    color: var(--danger, #c0392b);
+    color: var(--danger);
   }
   .qr {
     display: block;
