@@ -33,17 +33,21 @@ func (a *App) newSyncAuth() *davsync.Auth {
 		Beta:    beta,
 		BaseURL: base,
 		Keyring: a.keyring,
-		Device:  api.DeviceInfo{Name: deviceName(), OS: goruntime.GOOS, AppVersion: a.version},
+		Device:  api.DeviceInfo{Name: deviceName(a.device), OS: goruntime.GOOS, AppVersion: a.version},
 		Emit:    func(s davsync.Status) { emitter{a}.Emit("sync:status", s) },
 		Log:     a.log,
 		HTTP:    api.Options{UserAgent: "Davish/" + a.version + " (" + goruntime.GOOS + ")"},
 	})
 }
 
-// deviceName is how this computer appears in the account's device list: its
-// host name without the ".local" macOS adds, at most 64 characters.
-func deviceName() string {
-	name, err := os.Hostname()
+// deviceName is how this device appears in the account's device list:
+// given (a phone's maker and model), or the host name without the ".local"
+// macOS adds; at most 64 characters.
+func deviceName(given string) string {
+	name, err := given, error(nil)
+	if strings.TrimSpace(name) == "" {
+		name, err = os.Hostname()
+	}
 	name = strings.TrimSuffix(strings.TrimSpace(name), ".local")
 	if err != nil || name == "" || strings.ContainsFunc(name, func(r rune) bool { return r < 0x20 || r == 0x7f }) {
 		return "Davish"

@@ -71,7 +71,7 @@ func start(t *testing.T) string {
 		t.Setenv(k, os.Getenv(k))
 	}
 	dir := t.TempDir()
-	if err := Start(dir, "9.9.9", &fakeKeyring{m: map[string]string{}}, nil, &fakeEvents{}); err != nil {
+	if err := Start(dir, "9.9.9", "Pixel 9", &fakeKeyring{m: map[string]string{}}, nil, &fakeEvents{}); err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(Stop)
@@ -100,7 +100,7 @@ func TestStartCallStop(t *testing.T) {
 	if got, err := Call("ListServers", "[]"); err != nil || got != "[]" && got != "null" {
 		t.Fatalf("ListServers = %s, %v", got, err)
 	}
-	if err := Start(t.TempDir(), "1", &fakeKeyring{m: map[string]string{}}, nil, &fakeEvents{}); err == nil {
+	if err := Start(t.TempDir(), "1", "", &fakeKeyring{m: map[string]string{}}, nil, &fakeEvents{}); err == nil {
 		t.Fatal("second Start succeeded")
 	}
 	// Native dialogs answer DESKTOP_ONLY instead of aborting the process.
@@ -121,7 +121,7 @@ func TestStartCallStop(t *testing.T) {
 }
 
 func TestStartNeedsAbsoluteDir(t *testing.T) {
-	if err := Start("relative", "1", &fakeKeyring{m: map[string]string{}}, nil, &fakeEvents{}); err == nil {
+	if err := Start("relative", "1", "", &fakeKeyring{m: map[string]string{}}, nil, &fakeEvents{}); err == nil {
 		Stop()
 		t.Fatal("relative data folder accepted")
 	}

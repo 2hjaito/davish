@@ -65,6 +65,8 @@ type App struct {
 	keyring store.Keyring
 	// events replaces the Wails events when set (Options.Events).
 	events func(name string, payload any)
+	// device names this device for davish.app (Options.DeviceName).
+	device string
 
 	// location is where the data lives: the config folder or a portable one.
 	location store.Location
@@ -163,6 +165,9 @@ type Options struct {
 	// Events receives every event the services emit; nil sends them to the
 	// Wails webview once Startup ran.
 	Events func(name string, payload any)
+	// DeviceName is how this device appears in the davish.app device list;
+	// empty is the host name (deviceName).
+	DeviceName string
 }
 
 // New wires the services with their config under os.UserConfigDir()/davish,
@@ -197,7 +202,7 @@ func NewWithOptions(version string, opts Options) (*App, error) {
 			return nil, fmt.Errorf("create config dir: %w", err)
 		}
 	}
-	a := &App{ctx: context.Background(), version: version, location: loc, keyring: opts.Keyring, events: opts.Events}
+	a := &App{ctx: context.Background(), version: version, location: loc, keyring: opts.Keyring, events: opts.Events, device: opts.DeviceName}
 	log := slog.New(slog.NewTextHandler(os.Stderr, nil))
 	if logDir, err := applog.DefaultDir(); err == nil {
 		if w, err := applog.Open(logDir); err == nil {

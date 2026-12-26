@@ -62,8 +62,10 @@ type core struct {
 }
 
 // Start runs the core with its data under dataDir, the app's private
-// folder. It fails when the core already runs. bio may be nil.
-func Start(dataDir, version string, kr Keyring, bio Biometric, ev Events) error {
+// folder. device names the phone in the davish.app device list (its maker
+// and model); a phone's host name is "localhost". It fails when the core
+// already runs. bio may be nil.
+func Start(dataDir, version, device string, kr Keyring, bio Biometric, ev Events) error {
 	if kr == nil || ev == nil {
 		return errors.New("mobilecore: keyring and events are required")
 	}
@@ -75,7 +77,7 @@ func Start(dataDir, version string, kr Keyring, bio Biometric, ev Events) error 
 	if err := useDataDir(dataDir); err != nil {
 		return err
 	}
-	opts := app.Options{Keyring: keyring{kr}, Events: events(ev)}
+	opts := app.Options{Keyring: keyring{kr}, Events: events(ev), DeviceName: device}
 	if bio != nil {
 		opts.Biometric = biometric{bio}
 	}

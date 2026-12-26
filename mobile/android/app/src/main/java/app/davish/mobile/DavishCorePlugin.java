@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.Build;
 import android.util.Log;
 import androidx.activity.OnBackPressedCallback;
 import app.davish.mobilecore.Events;
@@ -36,7 +37,7 @@ public class DavishCorePlugin extends Plugin implements Events {
     public void load() {
         File data = new File(getContext().getFilesDir(), "davish");
         try {
-            Mobilecore.start(data.getAbsolutePath(), version(), new KeystoreKeyring(getContext()), new Fingerprint(this), this);
+            Mobilecore.start(data.getAbsolutePath(), version(), Build.MANUFACTURER + " " + Build.MODEL, new KeystoreKeyring(getContext()), new Fingerprint(this), this);
         } catch (Exception e) {
             // Calls then answer "core not started" with the reason logged.
             Log.e(TAG, "core did not start: " + e.getMessage());
