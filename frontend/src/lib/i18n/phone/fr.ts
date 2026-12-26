@@ -33,4 +33,7 @@ export const mobile = {
     'La rangée au-dessus du clavier, dans l’ordre : esc, tab, ctrl, alt, ← ↑ ↓ →, home, end, pgup, pgdn, ou tout texte à taper. Touchez ctrl ou alt pour la touche suivante ; deux fois pour le garder actif.',
   shareStatus: 'Partager l’état',
   alertLocked: 'Un serveur demande votre attention. Ouvrez Davish pour le voir.',
+  guard: 'Demander l’empreinte ou le visage avant une action destructrice',
+  guardHint:
+    'Arrêter, supprimer ou écraser quelque chose sur un serveur le demande d’abord, pour qu’un téléphone laissé déverrouillé ne puisse pas le faire d’un toucher. Un téléphone sans empreinte ni visage configurés ne le demande pas.',
 } satisfies MobileMessages

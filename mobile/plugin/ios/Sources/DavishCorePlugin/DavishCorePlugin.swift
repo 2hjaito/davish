@@ -26,6 +26,7 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "shareImage", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "askNotify", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "notify", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "confirmBiometric", returnType: CAPPluginReturnPromise),
     ]
 
     // A binding can wait seconds on a server (connect, a sudo command), so
@@ -162,6 +163,19 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
             return
         }
         present(call, items: [image])
+    }
+
+    /// Face ID or Touch ID before a destructive action, when Settings →
+    /// Security says so. An iPhone without one set up passes.
+    @objc func confirmBiometric(_ call: CAPPluginCall) {
+        let ctx = LAContext()
+        guard ctx.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil) else {
+            call.resolve(["ok": true])
+            return
+        }
+        ctx.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: call.getString("reason") ?? "Davish") { ok, _ in
+            call.resolve(["ok": ok])
+        }
     }
 
     /// Asks for permission to notify; iOS asks once and remembers.

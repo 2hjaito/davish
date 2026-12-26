@@ -39,4 +39,7 @@ export const mobile = {
     'The row above the keyboard, in order: esc, tab, ctrl, alt, ← ↑ ↓ →, home, end, pgup, pgdn, or any text to type. Tap ctrl or alt for the next key; tap twice to keep it on.',
   shareStatus: 'Share status',
   alertLocked: 'A server needs a look. Open Davish to see it.',
+  guard: 'Ask for the fingerprint or face before a destructive action',
+  guardHint:
+    'Stopping, removing or overwriting something on a server asks for it first, so a phone left unlocked cannot do it with one tap. A phone without one set up is not asked.',
 } satisfies MobileMessages

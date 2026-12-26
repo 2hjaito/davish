@@ -1586,6 +1586,14 @@
           </div>
         </div>
       {:else if pane === 'security'}
+        {#if isPhone}
+          <!-- Biometrics before destructive actions (mobile/guard.ts); phone only. -->
+          {#await import('../../mobile/guard') then g}
+            <div class="card">
+              {@render toggle(t.mobile.guard, t.mobile.guardHint, g.guardOn(), g.setGuardOn)}
+            </div>
+          {/await}
+        {/if}
         <div class="card">
           <div class="row">
             {@render head(t.settings.lock, t.settings.lockMoved)}

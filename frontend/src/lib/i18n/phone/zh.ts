@@ -23,4 +23,7 @@ export const mobile = {
     '键盘上方的一排键，按书写顺序：esc、tab、ctrl、alt、← ↑ ↓ →、home、end、pgup、pgdn，或任意要输入的文字。点一下 ctrl 或 alt 作用于下一个键；连点两下保持开启。',
   shareStatus: '分享状态',
   alertLocked: '有服务器需要查看。打开 Davish 了解详情。',
+  guard: '执行破坏性操作前验证指纹或面容',
+  guardHint:
+    '在服务器上停止、删除或覆盖内容前先验证，这样手机在解锁状态下被他人拿到也无法一点即执行。未设置指纹或面容的手机不会询问。',
 } satisfies MobileMessages

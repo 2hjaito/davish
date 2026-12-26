@@ -35,4 +35,7 @@ export const mobile = {
     'A fileira acima do teclado, nesta ordem: esc, tab, ctrl, alt, ← ↑ ↓ →, home, end, pgup, pgdn ou qualquer texto para digitar. Toque em ctrl ou alt para a próxima tecla; toque duas vezes para manter ligado.',
   shareStatus: 'Compartilhar status',
   alertLocked: 'Um servidor precisa de atenção. Abra o Davish para ver.',
+  guard: 'Pedir digital ou rosto antes de uma ação destrutiva',
+  guardHint:
+    'Parar, remover ou sobrescrever algo num servidor pede antes, para que um telefone deixado desbloqueado não faça isso com um toque. Um telefone sem digital ou rosto configurados não pede.',
 } satisfies MobileMessages

@@ -188,6 +188,32 @@ public class DavishCorePlugin extends Plugin implements Events {
 
     private static final String ALERTS = "alerts";
 
+    /**
+     * Asks for the fingerprint (or face) before a destructive action, when
+     * Settings → Security says so (frontend/src/mobile/guard.ts). Resolves
+     * ok false when the person cancels; a phone without one set up passes.
+     */
+    @PluginMethod
+    public void confirmBiometric(PluginCall call) {
+        String reason = call.getString("reason", "");
+        calls.execute(() -> {
+            Fingerprint f = new Fingerprint(this);
+            JSObject out = new JSObject();
+            if (!f.available()) {
+                out.put("ok", true);
+                call.resolve(out);
+                return;
+            }
+            try {
+                f.authenticate(reason);
+                out.put("ok", true);
+            } catch (Exception e) {
+                out.put("ok", false);
+            }
+            call.resolve(out);
+        });
+    }
+
     /** Asks for permission to notify, once, where Android asks (13 and later). */
     @PluginMethod
     public void askNotify(PluginCall call) {

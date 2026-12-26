@@ -4,7 +4,7 @@
 import { EventsOn } from '../../../../wailsjs/runtime/runtime'
 import { BACK_EVENT, type NativeBridge, OPEN_EVENT, PLUGIN, SHARE_EVENT } from './bridge'
 
-const native = (): NativeBridge | undefined =>
+export const native = (): NativeBridge | undefined =>
   (window as unknown as { Capacitor?: NativeBridge }).Capacitor
 
 /** Calls back on each press of Back; returns the function that stops it. */

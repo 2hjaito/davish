@@ -44,10 +44,14 @@
   }: Props = $props()
 
   // On a phone a confirmed action that interrupts or removes something
-  // gives a short buzz, as the phone's own deletes do. Written out so the
-  // desktop build drops it.
-  function confirm() {
+  // can ask for the fingerprint first, and gives a short buzz, as the
+  // phone's own deletes do. Written out so the desktop build drops it.
+  async function confirm() {
     if (import.meta.env.MODE === 'mobile' && tone === 'danger') {
+      // The fingerprint or Face ID first, when Settings → Security asks
+      // for it (mobile/guard.ts); a cancel leaves the dialog open.
+      const guard = await import('../../mobile/guard')
+      if (!(await guard.guardAction(action))) return
       void import('../api/mobile/system').then((m) => m.haptic())
     }
     onconfirm()
@@ -72,7 +76,9 @@
     <!-- Cancelling is the safe choice, so it has the focus. -->
     <!-- svelte-ignore a11y_autofocus -->
     <button type="button" class="btn" autofocus onclick={onclose}>{t.common.cancel}</button>
-    <button type="button" class="btn btn-{tone}" disabled={busy} onclick={confirm}>{action}</button>
+    <button type="button" class="btn btn-{tone}" disabled={busy} onclick={() => void confirm()}
+      >{action}</button
+    >
   {/snippet}
 </Dialog>
 

@@ -21,4 +21,7 @@ export const mobile = {
     'Hàng phím trên bàn phím, theo thứ tự viết: esc, tab, ctrl, alt, ← ↑ ↓ →, home, end, pgup, pgdn, hoặc chữ bất kỳ để gõ. Chạm ctrl hay alt để áp cho phím kế tiếp; chạm hai lần để giữ.',
   shareStatus: 'Chia sẻ trạng thái',
   alertLocked: 'Có máy chủ cần xem. Mở Davish để biết chi tiết.',
+  guard: 'Hỏi vân tay hoặc khuôn mặt trước hành động phá hủy',
+  guardHint:
+    'Dừng, xóa hay ghi đè thứ gì trên server sẽ hỏi trước, để điện thoại bị bỏ quên khi đang mở khóa không làm được chỉ với một chạm. Máy chưa cài vân tay hay khuôn mặt thì không hỏi.',
 } as const
