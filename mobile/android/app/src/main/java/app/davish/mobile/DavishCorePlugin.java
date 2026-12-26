@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
+import androidx.core.content.FileProvider;
 import android.util.Log;
 import androidx.activity.OnBackPressedCallback;
 import app.davish.mobilecore.Events;
@@ -85,6 +86,37 @@ public class DavishCorePlugin extends Plugin implements Events {
             call.resolve();
         } catch (ActivityNotFoundException e) {
             call.reject("no browser");
+        }
+    }
+
+    /**
+     * Opens Android's installer on the update the core downloaded and
+     * checked against the signed checksum list (internal/update). Only that
+     * one file is accepted; Android then asks the person, and refuses an
+     * APK not signed with this app's key.
+     */
+    @PluginMethod
+    public void installApk(PluginCall call) {
+        File apk = new File(getContext().getFilesDir(), "davish/cache/update/Davish.apk");
+        String asked = call.getString("path", "");
+        try {
+            if (!apk.getCanonicalPath().equals(new File(asked).getCanonicalPath()) || !apk.isFile()) {
+                call.reject("not the downloaded update");
+                return;
+            }
+        } catch (java.io.IOException e) {
+            call.reject("not the downloaded update");
+            return;
+        }
+        Uri uri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", apk);
+        Intent install = new Intent(Intent.ACTION_VIEW)
+            .setDataAndType(uri, "application/vnd.android.package-archive")
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            getActivity().startActivity(install);
+            call.resolve();
+        } catch (ActivityNotFoundException e) {
+            call.reject("no installer");
         }
     }
 

@@ -1,5 +1,5 @@
 // What the phone's shell asks of the phone itself (ADR 0050): Android's
-// Back button, and leaving to the launcher. Only the mobile build imports
+// Back button, leaving to the launcher, and installing an update. Only the mobile build imports
 // this; in a browser preview both do nothing.
 import { EventsOn } from '../../../../wailsjs/runtime/runtime'
 import { BACK_EVENT, type NativeBridge, PLUGIN } from './bridge'
@@ -15,4 +15,17 @@ export function onBack(callback: () => void): () => void {
 /** Sends the app behind the launcher, as Home does; it keeps running. */
 export function toBackground(): void {
   void native()?.nativePromise(PLUGIN, 'background', {})
+}
+
+/**
+ * Opens Android's installer on the update Go downloaded and verified
+ * (internal/update); the plugin accepts that one file only.
+ */
+export function installUpdate(path: string): Promise<unknown> {
+  return native()?.nativePromise(PLUGIN, 'installApk', { path }) ?? Promise.resolve()
+}
+
+/** Calls back with the APK's path when the update dialog's Restart is pressed. */
+export function onUpdateInstall(callback: (path: string) => void): () => void {
+  return native() ? EventsOn('update:install', callback) : () => {}
 }

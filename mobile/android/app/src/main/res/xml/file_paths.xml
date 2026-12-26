@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<paths xmlns:android="http://schemas.android.com/apk/res/android">
-    <external-path name="my_images" path="." />
-    <cache-path name="my_cache_images" path="." />
+<!-- Only the folder the update check downloads a verified APK into
+     (internal/update, GOOS android), for Android's installer to read. -->
+<paths>
+    <files-path name="update" path="davish/cache/update/" />
 </paths>

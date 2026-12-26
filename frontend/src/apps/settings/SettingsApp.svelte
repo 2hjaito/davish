@@ -914,8 +914,7 @@
           </div>
         </div>
 
-        <!-- A phone has no folder to open, no portable copy and no updater
-             of the desktop kind. -->
+        <!-- A phone has no folder to open and no portable copy. -->
         {#if folder && !isPhone}
           <div class="card">
             <div class="row">
@@ -938,23 +937,21 @@
           </div>
         {/if}
 
-        {#if !isPhone}
-          <h3>{t.settings.updates}</h3>
-          <div class="card">
-            {@render toggle(
-              t.settings.autoUpdate,
-              t.settings.autoUpdateHint,
-              settings.autoUpdate,
-              (on) => settings.set('autoUpdate', on),
-            )}
-            <div class="row">
-              {@render head(t.settings.version(__APP_VERSION__))}
-              <button class="btn" disabled={!hasRuntime} onclick={() => void updates.check(true)}
-                >{t.settings.checkNow}</button
-              >
-            </div>
+        <h3>{t.settings.updates}</h3>
+        <div class="card">
+          {@render toggle(
+            t.settings.autoUpdate,
+            t.settings.autoUpdateHint,
+            settings.autoUpdate,
+            (on) => settings.set('autoUpdate', on),
+          )}
+          <div class="row">
+            {@render head(t.settings.version(__APP_VERSION__))}
+            <button class="btn" disabled={!hasRuntime} onclick={() => void updates.check(true)}
+              >{t.settings.checkNow}</button
+            >
           </div>
-        {/if}
+        </div>
       {:else if pane === 'appearance'}
         <div class="card">
           <div class="row stack">

@@ -4,7 +4,7 @@
   import { getApp, isAvailable, loadApp } from '../apps/registry'
   import type { AppId } from '../apps/types'
   import { hasRuntime } from '../lib/api/runtime'
-  import { onBack, toBackground } from '../lib/api/mobile/system'
+  import { installUpdate, onBack, onUpdateInstall, toBackground } from '../lib/api/mobile/system'
   import { monitorSetIdle } from '../lib/api/monitor'
   import Banners from '../lib/shell/Banners.svelte'
   import ConnErrorDialog from '../lib/shell/ConnErrorDialog.svelte'
@@ -27,6 +27,8 @@
   import MobileHeader from './MobileHeader.svelte'
   import ServerDrawer from './ServerDrawer.svelte'
   import TerminalKeys from './TerminalKeys.svelte'
+  import UpdateDialog from '../lib/shell/UpdateDialog.svelte'
+  import { updates } from '../lib/stores/updates.svelte'
 
   // The phone app's screen (ADR 0050, M74 step 4): a home screen per server
   // and one app at a time over the whole screen. The apps are the desktop's,
@@ -74,6 +76,19 @@
     ),
   )
   $effect(() => audit.init())
+
+  // Davish's own updates, as on the desktop: checked at start and every few
+  // hours, installed from the same dialog. On Android, Restart hands the
+  // verified APK to the system installer; iOS gets the release page.
+  $effect(() => updates.init())
+  $effect(() =>
+    onUpdateInstall((path) => {
+      installUpdate(path).catch((e: unknown) => {
+        updates.error = String(e instanceof Error ? e.message : e)
+        updates.dialog = true
+      })
+    }),
+  )
 
   // In the background or locked, metrics are read every 30s, enough for alerts.
   let hidden = $state(document.hidden)
@@ -167,6 +182,7 @@
   {/each}
 
   <ServerDrawer open={drawer} onclose={() => (drawer = false)} />
+  <UpdateDialog />
   <Banners />
   {#if ui.serverDialog}
     {#await import('../lib/shell/ServerDialog.svelte') then m}<m.default />{/await}
