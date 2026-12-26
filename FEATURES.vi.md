@@ -372,9 +372,22 @@ Touch ID hoặc mật khẩu riêng che mọi thứ khi bạn rời máy. Đặt
 
 Davish tìm bản mới trên GitHub lúc mở và mỗi 6 giờ (tắt được trong Cài đặt, vẫn kiểm tra tay được từ menu). Có bản mới thì hiện những gì thay đổi, kèm **Cập nhật**, **Để sau** và **Bỏ qua bản này**. Cập nhật tải đúng bản cho máy bạn, đối chiếu với danh sách checksum được ký bằng khóa phát hành của Davish, thay bản đang chạy rồi khởi động lại. Không phải gỡ hay cài lại; bản cũ được giữ tới lần mở sau phòng khi bản mới không chạy. Chuột phải icon trên Dock để mở, giữ trên Dock hoặc đóng, như macOS.
 
-## Trên điện thoại (Android, bản xem trước)
+## Trên điện thoại (Android và iPhone, bản xem trước)
 
-Vẫn là Davish, chạy trên điện thoại Android từ file APK đính kèm mỗi bản phát hành: mã Go và các app là của bản desktop, được sắp xếp lại cho màn hình nhỏ chứ không thu nhỏ. Mỗi server có một màn hình chính kính mờ với widget trực tiếp (CPU, dịch vụ, ổ đĩa, Docker), lưới app và Dock bốn app: Terminal, Services, Docker và Logs. Chạm tay nắm ở mép để mở danh sách server. App mở toàn màn hình; nút Back của Android đóng thứ đang mở rồi về màn hình chính. Các danh sách như Services và SSH keys hiện bộ lọc thành hàng chip, chạm một dòng thì phần chi tiết trượt lên trên. Terminal có hàng phím phụ trên bàn phím (Esc, Ctrl, Tab, mũi tên, `|`, `~`), và hộp xác nhận vẫn hiện đúng lệnh sẽ chạy. Mật khẩu đã lưu được mã hóa bằng khóa trong Android Keystore; khóa app mở bằng vân tay và tự khóa khi nằm nền quá lâu. Có thể nhập khóa riêng từ file trên điện thoại, hoặc tạo ngay trên máy, rồi chép lên server trong **SSH keys**. Davish tự kết nối lại khi quay về từ nền.
+Vẫn là Davish, chạy trên điện thoại Android từ file APK đính kèm mỗi bản phát hành, hoặc trên iPhone khi build từ mã nguồn (xem phần cài đặt trong README): mã Go và các app là của bản desktop, được sắp xếp lại cho màn hình nhỏ chứ không thu nhỏ. Mỗi server có một màn hình chính kính mờ với widget trực tiếp (CPU, dịch vụ, ổ đĩa, Docker), lưới app và Dock bốn app: Terminal, Services, Docker và Logs. Chạm tay nắm ở mép để mở danh sách server. App mở toàn màn hình; nút Back của Android đóng thứ đang mở rồi về màn hình chính. Các danh sách như Services và SSH keys hiện bộ lọc thành hàng chip, chạm một dòng thì phần chi tiết trượt lên trên. Terminal có hàng phím phụ trên bàn phím (Esc, Ctrl, Tab, mũi tên, `|`, `~`), và hộp xác nhận vẫn hiện đúng lệnh sẽ chạy. Mật khẩu đã lưu được mã hóa bằng khóa trong Android Keystore; khóa app mở bằng vân tay và tự khóa khi nằm nền quá lâu. Có thể nhập khóa riêng từ file trên điện thoại, hoặc tạo ngay trên máy, rồi chép lên server trong **SSH keys**. Davish tự kết nối lại khi quay về từ nền.
+
+Những gì khác app làm được trên điện thoại:
+
+- **Tab Terminal trong tmux** khi server có tmux, nên rớt mạng thì việc đang chạy vẫn còn và tab vào lại được. Hàng phím phụ có Alt, chạm đúp để khóa Ctrl hoặc Alt, tự sắp xếp trong Settings, và mở được các lệnh đã lưu. Văn bản chia sẻ từ app khác vào sẵn dấu nhắc, chỉ gõ chứ không chạy.
+- **Files**: tải lên file chọn trên điện thoại, hoặc (trên Android) file chia sẻ sang Davish từ app khác, vào thư mục bạn chọn; file tải về đi qua bảng chia sẻ, file văn bản nhỏ mở kèm nút Lưu.
+- **Trang web của server** mở trong app Browser của Davish qua SSH: gõ `localhost:<cổng>` như khi đang ở trên server, hoặc bấm **Mở trong trình duyệt** ở một tunnel trong Ports. HTTP không mã hóa chỉ được phép tới địa chỉ nội bộ của chính điện thoại.
+- **Cảnh báo khi chạy nền** thành thông báo của điện thoại. Trên Android Davish tiếp tục theo dõi kèm một thông báo thường trực, tắt được trong Settings → Alerts; khi bật khóa app thì không ghi tên server.
+- **Widget**: trạng thái server lần cuối trên màn hình chính, dạng danh sách hoặc mỗi widget một server, và cả trên màn hình khóa iPhone. Icon app có phím tắt mở Terminal. Khi bật khóa app thì widget không hiện gì.
+- **Mất mạng**: màn hình chính hiện số liệu lần cuối của từng server kèm thời điểm, và Davish tự kết nối lại khi có mạng.
+- **Từ máy tính**: All servers → **Gửi sang điện thoại** hiện mã QR để điện thoại quét và thêm đúng các server đó. Trong mã không có mật khẩu, khóa hay passphrase.
+- **Wake-on-LAN**, **chia sẻ trạng thái server thành ảnh** (không có host hay địa chỉ), **đồng bộ** với tài khoản davish.app, và hỏi vân tay hoặc Face ID trước hành động phá hủy nếu bạn bật.
+- **Máy tính bảng và bàn phím rời**: danh sách và chi tiết nằm cạnh nhau trên máy tính bảng hoặc khi xoay ngang, phím tắt của các app từ bàn phím rời (⌘/Ctrl+1…9 chọn server, ⌘/Ctrl+M về màn hình chính), và chia đôi màn hình.
+- **Siri** trên iPhone trả lời "Trạng thái server trong Davish" bằng trạng thái app thấy lần cuối. Chỉ đọc, không chạy gì trên server.
 
 <table><tr>
   <td><img src="assets/screenshots/en/phone-home.jpg" alt="The home screen of a server on a phone, with widgets and the Dock"></td>
