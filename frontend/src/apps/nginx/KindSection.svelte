@@ -2,6 +2,7 @@
   import type { WebKind } from '../../lib/api/nginx'
   import { t } from '../../lib/i18n'
   import Icon from '../../lib/ui/Icon.svelte'
+  import { techIcons } from '../../lib/ui/techIcons'
 
   // The top of the sidebar when the server has more than one web server
   // (#278): which one the app shows, picked like a source.
@@ -25,7 +26,14 @@
     title={t.nginx.kinds[k]}
     onclick={() => onpick(k)}
   >
-    <Icon name="globe2" size={16} />
+    <!-- Each web server's own mark; LiteSpeed has none in the set. -->
+    {#if k !== 'litespeed'}
+      <span class="logo" style:color={techIcons[k].color ?? undefined}
+        ><Icon def={techIcons[k]} size={16} /></span
+      >
+    {:else}
+      <Icon name="globe2" size={16} />
+    {/if}
     <span class="name">{t.nginx.kinds[k]}</span>
   </button>
 {/each}
@@ -64,7 +72,12 @@
     background: var(--sidebar-active);
   }
 
-  .pick :global(svg) {
+  .logo {
+    display: flex;
+    line-height: 0;
+  }
+
+  .pick > :global(svg) {
     color: var(--accent);
     flex-shrink: 0;
   }

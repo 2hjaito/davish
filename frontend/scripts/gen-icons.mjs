@@ -160,6 +160,7 @@ const TECH = {
   nginx: ['SiNginx', '#009639'],
   traefik: ['SiTraefikproxy', '#24A1C1'],
   caddy: ['SiCaddy', '#1F88C0'],
+  apache: ['SiApache', '#D22128'],
   node: ['SiNodedotjs', '#5FA04E'],
   bun: ['SiBun', null],
   deno: ['SiDeno', null],
