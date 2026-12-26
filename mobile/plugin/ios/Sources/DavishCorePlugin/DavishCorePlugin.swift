@@ -28,6 +28,7 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "askNotify", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "alertConfig", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "pickFiles", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "clipboardRead", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "confirmBiometric", returnType: CAPPluginReturnPromise),
     ]
 
@@ -244,6 +245,13 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
         }
         ctx.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: call.getString("reason") ?? "Davish") { ok, _ in
             call.resolve(["ok": ok])
+        }
+    }
+
+    /// The clipboard's text, for Paste: iOS shows its own "Allow Paste".
+    @objc func clipboardRead(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            call.resolve(["text": UIPasteboard.general.string ?? ""])
         }
     }
 

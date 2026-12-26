@@ -168,7 +168,11 @@ export function runtime(native: NativeBridge, events: Events) {
     // The phone's browser, not the webview: Davish's page stays as it was.
     BrowserOpenURL: (url: string) =>
       void native.nativePromise(PLUGIN, 'openUrl', { url }).catch(() => {}),
-    ClipboardGetText: () => navigator.clipboard.readText(),
+    // A webview may not read the clipboard (Android denies it): the plugin does.
+    ClipboardGetText: () =>
+      native
+        .nativePromise(PLUGIN, 'clipboardRead', {})
+        .then((r) => String((r as { text?: unknown } | null)?.text ?? '')),
     ClipboardSetText: (text: string) =>
       navigator.clipboard.writeText(text).then(
         () => true,

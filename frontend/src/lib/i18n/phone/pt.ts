@@ -32,7 +32,7 @@ export const mobile = {
     'Se o servidor tiver tmux, cada aba abre numa sessão tmux nele (davish-1, davish-2…), então uma conexão perdida deixa o trabalho rodando; abrir a aba de novo volta a ela.',
   keys: 'Teclas extras',
   keysHint:
-    'A fileira acima do teclado, nesta ordem: esc, tab, ctrl, alt, ← ↑ ↓ →, home, end, pgup, pgdn ou qualquer texto para digitar. Toque em ctrl ou alt para a próxima tecla; toque duas vezes para manter ligado.',
+    'A fileira acima do teclado, nesta ordem: esc, tab, ctrl, alt, ← ↑ ↓ →, home, end, pgup, pgdn, paste (colar), a+ e a- (tamanho da fonte) ou qualquer texto para digitar. Toque em ctrl ou alt para a próxima tecla; toque duas vezes para manter ligado.',
   shareStatus: 'Compartilhar status',
   alertLocked: 'Um servidor precisa de atenção. Abra o Davish para ver.',
   guard: 'Pedir digital ou rosto antes de uma ação destrutiva',

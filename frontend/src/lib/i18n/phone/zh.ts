@@ -20,7 +20,7 @@ export const mobile = {
     '服务器装有 tmux 时，每个标签页都在其上的 tmux 会话中打开（davish-1、davish-2…），断线后工作仍在运行；再次打开标签页即可重新接入。',
   keys: '附加键',
   keysHint:
-    '键盘上方的一排键，按书写顺序：esc、tab、ctrl、alt、← ↑ ↓ →、home、end、pgup、pgdn，或任意要输入的文字。点一下 ctrl 或 alt 作用于下一个键；连点两下保持开启。',
+    '键盘上方的一排键，按书写顺序：esc、tab、ctrl、alt、← ↑ ↓ →、home、end、pgup、pgdn、paste（粘贴）、a+ 和 a-（字号），或任意要输入的文字。点一下 ctrl 或 alt 作用于下一个键；连点两下保持开启。',
   shareStatus: '分享状态',
   alertLocked: '有服务器需要查看。打开 Davish 了解详情。',
   guard: '执行破坏性操作前验证指纹或面容',

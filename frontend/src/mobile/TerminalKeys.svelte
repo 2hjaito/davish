@@ -1,22 +1,33 @@
 <script lang="ts">
+  import { readClipboard } from '../lib/api/clipboard'
   import { t } from '../lib/i18n'
+  import { settings } from '../lib/stores/settings.svelte'
   import Icon from '../lib/ui/Icon.svelte'
   import {
     activeInput,
     ctrlKeyOf,
     type ExtraKey,
     keydown,
+    KEYS_CHANGED,
     keysSpec,
     type Modifier,
     type ModState,
+    nextFontSize,
     parseKeys,
+    pasteText,
     tapModifier,
     typeText,
   } from './keys'
 
   let row = $state<HTMLElement>()
-  // The row as set in Settings → Terminal (mobile/keys.ts).
-  const keys = parseKeys(keysSpec())
+  // The row as set in Settings → Terminal (mobile/keys.ts), again when it
+  // changes there: a Terminal stays open behind Settings.
+  let keys = $state(parseKeys(keysSpec()))
+  $effect(() => {
+    const reload = () => (keys = parseKeys(keysSpec()))
+    window.addEventListener(KEYS_CHANGED, reload)
+    return () => window.removeEventListener(KEYS_CHANGED, reload)
+  })
   /** Ctrl and Alt: off, for the next key, or locked on by a double tap. */
   let mods = $state<Record<Modifier, ModState>>({ ctrl: 'off', alt: 'off' })
   const lastTap: Record<Modifier, number> = { ctrl: 0, alt: 0 }
@@ -52,6 +63,11 @@
     const input = root && activeInput(root)
     if (!input) return
     input.focus()
+    if (k.kind === 'action') {
+      if (k.action === 'paste') void readClipboard().then((text) => pasteText(input, text))
+      else settings.set('terminalFontSize', nextFontSize(settings.terminalFontSize, k.action))
+      return
+    }
     const ctrl = mods.ctrl !== 'off'
     const alt = mods.alt !== 'off'
     if (k.kind === 'key') input.dispatchEvent(keydown(k.key, k.keyCode, ctrl, alt))

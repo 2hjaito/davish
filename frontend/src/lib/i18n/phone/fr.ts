@@ -30,7 +30,7 @@ export const mobile = {
     'Si le serveur a tmux, chaque onglet s’ouvre dans une session tmux (davish-1, davish-2…) : une connexion coupée laisse le travail tourner, et rouvrir l’onglet la rejoint.',
   keys: 'Touches supplémentaires',
   keysHint:
-    'La rangée au-dessus du clavier, dans l’ordre : esc, tab, ctrl, alt, ← ↑ ↓ →, home, end, pgup, pgdn, ou tout texte à taper. Touchez ctrl ou alt pour la touche suivante ; deux fois pour le garder actif.',
+    'La rangée au-dessus du clavier, dans l’ordre : esc, tab, ctrl, alt, ← ↑ ↓ →, home, end, pgup, pgdn, paste (coller), a+ et a- (taille du texte), ou tout texte à taper. Touchez ctrl ou alt pour la touche suivante ; deux fois pour le garder actif.',
   shareStatus: 'Partager l’état',
   alertLocked: 'Un serveur demande votre attention. Ouvrez Davish pour le voir.',
   guard: 'Demander l’empreinte ou le visage avant une action destructrice',
