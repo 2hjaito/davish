@@ -177,15 +177,21 @@ export const mockNpmGlobals = (): Promise<NpmGlobal[]> =>
   ])
 
 /** The same commands Go plans, for the apt demo server. */
-export function mockPlan(_m: Manager, op: PackageOp, names: string[]): Promise<string> {
+export function mockPlan(
+  _m: Manager,
+  op: PackageOp,
+  names: string[],
+  root = false,
+): Promise<string> {
   const n = names.join(' ')
+  const sudo = root ? '' : 'sudo '
   const cmd: Record<PackageOp, string> = {
-    install: `sudo apt-get install ${n}`,
-    remove: `sudo apt-get remove ${n}`,
-    upgrade: `sudo apt-get install --only-upgrade ${n}`,
-    'upgrade-security': `sudo apt-get install --only-upgrade ${n}`,
-    'upgrade-all': 'sudo apt-get update && sudo apt-get upgrade',
-    refresh: 'sudo apt-get update',
+    install: `${sudo}apt-get install ${n}`,
+    remove: `${sudo}apt-get remove ${n}`,
+    upgrade: `${sudo}apt-get install --only-upgrade ${n}`,
+    'upgrade-security': `${sudo}apt-get install --only-upgrade ${n}`,
+    'upgrade-all': `${sudo}apt-get update && ${sudo}apt-get upgrade`,
+    refresh: `${sudo}apt-get update`,
   }
   return delay(cmd[op], 50)
 }

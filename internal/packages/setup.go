@@ -116,7 +116,7 @@ func PlanSetup(manager, name string) (Setup, error) {
 	if !ok {
 		return s, nil
 	}
-	install, err := PlanAction(manager, OpInstall, pkgs)
+	install, err := PlanAction(manager, OpInstall, pkgs, false)
 	if err != nil {
 		return Setup{}, err
 	}
@@ -126,14 +126,14 @@ func PlanSetup(manager, name string) (Setup, error) {
 	switch manager {
 	case Apt, Apk:
 		// A fresh server may never have fetched the package lists.
-		refresh, _ := PlanAction(manager, OpRefresh, nil)
+		refresh, _ := PlanAction(manager, OpRefresh, nil, false)
 		steps = append(steps, refresh)
 	}
 	steps = append(steps, install)
 	if alts := t.extra[family(manager)]; len(alts) > 0 {
 		var tries []string
 		for _, p := range alts {
-			line, err := PlanAction(manager, OpInstall, []string{p})
+			line, err := PlanAction(manager, OpInstall, []string{p}, false)
 			if err != nil {
 				return Setup{}, err
 			}

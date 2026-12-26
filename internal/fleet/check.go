@@ -131,7 +131,10 @@ func PlanUpdate(ctx context.Context, d Detector, serverIDs []string) Update {
 				out[i].skip = &Skip{ServerID: id, Reason: code(err)}
 				return
 			}
-			line, err := packages.PlanAction(m, packages.OpUpgradeAll, nil)
+			// A run can reach a root login too, but the fleet has only the
+			// server ids here; sudo -n stays, and the root case is the Packages
+			// app's for now.
+			line, err := packages.PlanAction(m, packages.OpUpgradeAll, nil, false)
 			if err != nil {
 				out[i].skip = &Skip{ServerID: id, Reason: "noManager"}
 				return
