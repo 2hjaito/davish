@@ -121,8 +121,47 @@ jobs:
           name: ${{ matrix.target }}
           path: dist/*
 
+  # The phone app (ADR 0050), built unsigned here; the release job signs it,
+  # since only that job can read the key.
+  android:
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            mobile/package-lock.json
+
+      # The runner image has the Android SDK, an NDK and JDK 17 and 21.
+      - name: Build the unsigned APK
+        run: |
+          export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME" JAVA_HOME="$JAVA_HOME_17_X64"
+          scripts/mobile-core.sh
+          (cd frontend && npm ci)
+          cd mobile
+          npm ci
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          npm run apk:release
+          mkdir -p ../apk
+          cp android/app/build/outputs/apk/release/app-release-unsigned.apk ../apk/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-unsigned
+          path: apk/*
+
   release:
-    needs: build
+    needs: [build, android]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     # The update signing key lives only in this environment, which is limited
@@ -138,6 +177,27 @@ jobs:
         with:
           path: dist
           merge-multiple: true
+
+      # Signed with the project's Android key (scripts/android-keystore.sh),
+      # before the checksums so SHA256SUMS covers the APK too. Without the
+      # key the release goes out without an APK rather than not at all: the
+      # desktop builds do not depend on it.
+      - name: Sign the APK
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          # The unsigned build came down with the others: it is never published.
+          mkdir -p apk
+          mv dist/app-release-unsigned.apk apk/
+          if [ -z "$ANDROID_KEYSTORE_B64" ] || [ -z "$ANDROID_KEYSTORE_PASSWORD" ]; then
+            echo "::warning::no Android signing key in the release environment; no APK in this release"
+            exit 0
+          fi
+          export ANDROID_KEYSTORE="$RUNNER_TEMP/android.jks"
+          trap 'rm -f "$ANDROID_KEYSTORE"' EXIT
+          printf '%s' "$ANDROID_KEYSTORE_B64" | base64 -d > "$ANDROID_KEYSTORE"
+          scripts/sign-apk.sh apk/app-release-unsigned.apk "dist/Davish-${GITHUB_REF_NAME#v}-android.apk"
 
       # No build cache here: the signing step runs Go with the key in its
       # environment, so it builds from source only.

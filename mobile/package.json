@@ -7,7 +7,8 @@
     "core": "../scripts/mobile-core.sh",
     "web": "cd ../frontend && npm run build:mobile",
     "sync": "cap sync android",
-    "apk": "npm run web && npm run sync && cd android && ./gradlew assembleDebug"
+    "apk": "npm run web && npm run sync && cd android && ./gradlew assembleDebug",
+    "apk:release": "npm run web && npm run sync && cd android && ./gradlew assembleRelease"
   },
   "dependencies": {
     "@capacitor/android": "9.2.1",
