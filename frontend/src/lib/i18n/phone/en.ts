@@ -49,4 +49,7 @@ export const mobile = {
   scanAdded: (n: number) =>
     `${n} ${n === 1 ? 'server' : 'servers'} added. Log in with a key made or imported in SSH keys, or with the password.`,
   scanNothing: 'Nothing new: these servers are already here.',
+  watch: 'Watch in the background',
+  watchHint:
+    'Davish keeps its connections and reads the servers every 30 seconds while it is behind other apps, so alerts reach you as notifications. Android shows that it runs; it uses more battery and data.',
 } satisfies MobileMessages

@@ -44,6 +44,15 @@
             </intent-filter>
         </activity>
 
+        <service
+            android:name=".WatchService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps the SSH connections the user opened, to read their servers and raise their alerts while the app is in the background" />
+        </service>
+
         <receiver
             android:name=".DavishWidget"
             android:exported="false">
@@ -73,6 +82,9 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Alerts that arrive while Davish is in the background (Android 13+ asks). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Watching the servers in the background (WatchService), shown while it runs. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <!-- Scanning the server list the desktop shows as a QR code; asked on first use. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />

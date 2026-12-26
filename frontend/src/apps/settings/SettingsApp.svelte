@@ -1542,6 +1542,16 @@
           )}
         </div>
       {:else if pane === 'alerts'}
+        {#if isPhone}
+          <!-- Android freezes a background app: keep watching (mobile/watch.svelte.ts). -->
+          {#await import('../../mobile/watch.svelte') then w}
+            <div class="card">
+              {@render toggle(t.mobile.watch, t.mobile.watchHint, w.watch.on, (on) =>
+                w.watch.set(on),
+              )}
+            </div>
+          {/await}
+        {/if}
         <div class="card">
           {#each pctRows as r (r.key)}
             <div class="row">

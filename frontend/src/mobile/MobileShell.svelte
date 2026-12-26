@@ -10,8 +10,8 @@
     onOpenApp,
     onShare,
     onUpdateInstall,
+    alertConfig,
     askNotify,
-    notify,
     setBarsDark,
     shareFile,
     toBackground,
@@ -22,7 +22,7 @@
   import { statView } from '../lib/shell/menuStats'
   import { metrics } from '../lib/stores/metrics.svelte'
   import { widgetRows } from './widgetFeed'
-  import { toPush } from './alertPush'
+  import { watch } from './watch.svelte'
   import { toUserError } from '../lib/api/errors'
   import { t } from '../lib/i18n'
   import Icon from '../lib/ui/Icon.svelte'
@@ -33,7 +33,8 @@
     transferNoticeId,
     transfers,
   } from '../lib/stores/transfers.svelte'
-  import { monitorSetIdle } from '../lib/api/monitor'
+  import { monitorSetIdle, monitorSetThresholds } from '../lib/api/monitor'
+  import { sudoForgetAfter } from '../lib/api/sudo'
   import Banners from '../lib/shell/Banners.svelte'
   import ConnErrorDialog from '../lib/shell/ConnErrorDialog.svelte'
   import HostKeyDialog from '../lib/shell/HostKeyDialog.svelte'
@@ -202,10 +203,10 @@
   $effect(() => setBarsDark(resolveTheme(settings.theme, systemDark.current) === 'dark'))
 
   // Warnings and errors that arrive while Davish is in the background show
-  // as the phone's own notifications (alertPush.ts); the phone asks for the
-  // permission once, after the first unlock.
-  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- bookkeeping, never rendered
-  const pushed = new Set<string>()
+  // as the phone's own notifications. The webview sleeps there, so the
+  // plugin does it from the core's alerts; it gets the words and the lock
+  // state from here. The phone asks for the permission once, after the
+  // first unlock.
   let askedNotify = false
   $effect(() => {
     if (!askedNotify && !appLock.state.locked && hasRuntime) {
@@ -213,16 +214,7 @@
       askNotify()
     }
   })
-  $effect(() => {
-    const list = notifications.list
-    untrack(() => {
-      for (const n of list) {
-        const p = toPush(n, hidden, appLock.state.enabled, pushed, t.mobile.alertLocked)
-        if (p) notify(p.tag, p.title, p.body)
-        pushed.add(n.id)
-      }
-    })
-  })
+  $effect(() => alertConfig(t.mobile.alertLocked, appLock.state.enabled, watch.on))
 
   // Sync with the davish.app account, as on the desktop: started after the
   // unlock, off unless turned on in Settings → Account (lib/shell/linkResume).
@@ -252,6 +244,17 @@
       })
     }),
   )
+
+  // Settings that reach into the core, as the desktop sends them: the
+  // thresholds alerts fire at (Settings → Alerts) and how long an unused
+  // sudo password is kept (Settings → Security).
+  $effect(() => {
+    if (!hasRuntime) return
+    void monitorSetThresholds(settings.alertMem, settings.alertDisk, settings.alertHold)
+  })
+  $effect(() => {
+    if (hasRuntime) void sudoForgetAfter(settings.sudoForgetAfter).catch(() => {})
+  })
 
   // In the background or locked, metrics are read every 30s, enough for alerts.
   let hidden = $state(document.hidden)

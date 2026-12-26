@@ -4,4 +4,6 @@
     <string name="widget_pick">이 위젯에 표시</string>
     <string name="widget_all_servers">모든 서버</string>
     <string name="alerts_channel">서버 경고</string>
+    <string name="watch_channel">서버 감시 중</string>
+    <string name="watch_text">경고를 알리기 위해 서버를 감시하고 있습니다.</string>
 </resources>

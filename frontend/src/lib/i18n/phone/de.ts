@@ -53,4 +53,7 @@ export const mobile = {
   scanAdded: (n: number) =>
     `${n} ${n === 1 ? 'Server' : 'Server'} hinzugefügt. Melde dich mit einem in SSH-Schlüssel erstellten oder importierten Schlüssel oder mit dem Passwort an.`,
   scanNothing: 'Nichts Neues: Diese Server sind schon da.',
+  watch: 'Im Hintergrund überwachen',
+  watchHint:
+    'Davish hält seine Verbindungen und liest die Server alle 30 Sekunden, während es hinter anderen Apps liegt, damit Warnungen als Benachrichtigungen ankommen. Android zeigt, dass es läuft; das kostet mehr Akku und Daten.',
 } satisfies MobileMessages

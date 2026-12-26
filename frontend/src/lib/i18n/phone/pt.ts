@@ -46,4 +46,7 @@ export const mobile = {
   scanAdded: (n: number) =>
     `${n} ${n === 1 ? 'servidor adicionado' : 'servidores adicionados'}. Entre com uma chave criada ou importada em Chaves SSH, ou com a senha.`,
   scanNothing: 'Nada novo: estes servidores já estão aqui.',
+  watch: 'Vigiar em segundo plano',
+  watchHint:
+    'O Davish mantém as conexões e lê os servidores a cada 30 segundos enquanto está atrás de outros apps, para que os alertas cheguem como notificações. O Android mostra que ele está rodando; usa mais bateria e dados.',
 } satisfies MobileMessages

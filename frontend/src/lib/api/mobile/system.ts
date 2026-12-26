@@ -100,9 +100,13 @@ export function askNotify(): void {
     .catch(() => {})
 }
 
-/** Shows a phone notification; tag replaces an earlier one with the same. */
-export function notify(tag: number, title: string, body: string): void {
+/**
+ * The words for alerts shown while Davish is in the background, and
+ * whether the app lock is on: the plugin turns the core's alerts into the
+ * phone's notifications itself, since the webview sleeps there.
+ */
+export function alertConfig(body: string, locked: boolean, watch: boolean): void {
   void native()
-    ?.nativePromise(PLUGIN, 'notify', { tag, title, body })
+    ?.nativePromise(PLUGIN, 'alertConfig', { body, locked, watch })
     .catch(() => {})
 }

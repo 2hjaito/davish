@@ -31,4 +31,7 @@ export const mobile = {
   scanAdded: (n: number) =>
     `Đã thêm ${n} máy chủ. Đăng nhập bằng khóa tạo hoặc nhập trong SSH keys, hoặc bằng mật khẩu.`,
   scanNothing: 'Không có gì mới: các máy chủ này đã có sẵn.',
+  watch: 'Theo dõi khi chạy nền',
+  watchHint:
+    'Davish giữ kết nối và đọc máy chủ mỗi 30 giây khi nằm sau app khác, để cảnh báo tới bạn thành thông báo. Android sẽ hiện là nó đang chạy; tốn pin và dữ liệu hơn.',
 } as const

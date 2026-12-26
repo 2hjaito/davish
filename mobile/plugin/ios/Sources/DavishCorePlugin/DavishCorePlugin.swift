@@ -25,7 +25,7 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "shareText", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "shareImage", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "askNotify", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "notify", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "alertConfig", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "confirmBiometric", returnType: CAPPluginReturnPromise),
     ]
 
@@ -199,16 +199,45 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
-    /// Shows an alert that arrived while Davish was in the background.
-    @objc func notify(_ call: CAPPluginCall) {
-        let content = UNMutableNotificationContent()
-        content.title = call.getString("title") ?? "Davish"
-        content.body = call.getString("body") ?? ""
-        content.sound = .default
-        let id = "davish-\(call.getInt("tag") ?? 1)"
-        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: nil)) { err in
-            err == nil ? call.resolve() : call.reject("not allowed")
+    /// The words for alert notifications and whether the app lock is on,
+    /// set by the webview while it runs: it sleeps in the background.
+    fileprivate var alertBody = ""
+    fileprivate var alertLocked = false
+    fileprivate var alerted = Set<String>()
+    fileprivate var servers: [String: String] = [:]
+
+    @objc func alertConfig(_ call: CAPPluginCall) {
+        alertBody = call.getString("body") ?? ""
+        alertLocked = call.getBool("locked") ?? false
+        call.resolve()
+    }
+
+    /// A warning or an error the core raised while Davish is not active,
+    /// once per alert: the server's name (none with the app lock on).
+    fileprivate func alert(_ payload: String) {
+        guard let data = payload.data(using: .utf8),
+              let a = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let id = a["id"] as? String, let level = a["level"] as? String else { return }
+        DispatchQueue.main.async {
+            if UIApplication.shared.applicationState == .active || self.alertBody.isEmpty {
+                self.alerted.insert(id)
+                return
+            }
+            guard level == "warn" || level == "error", !self.alerted.contains(id) else { return }
+            self.alerted.insert(id)
+            let content = UNMutableNotificationContent()
+            content.title = self.alertLocked ? "Davish" : (self.serverName(a["serverID"] as? String) ?? "Davish")
+            content.body = self.alertBody
+            content.sound = .default
+            UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "davish-\(id)", content: content, trigger: nil))
         }
+    }
+
+    /// A server's name from the rows the widgets get.
+    private func serverName(_ id: String?) -> String? {
+        guard let id, let json = UserDefaults(suiteName: "group.app.davish.mobile")?.string(forKey: "rows"),
+              let rows = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [[String: Any]] else { return nil }
+        return rows.first { ($0["id"] as? String) == id }?["name"] as? String
     }
 
     /// Shows the share sheet with items, anchored for an iPad's popover.
@@ -240,6 +269,7 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     fileprivate func emit(name: String, payload: String) {
+        if name == "notify:new" { alert(payload) }
         notifyListeners("event", data: ["name": name, "payload": payload])
     }
 }

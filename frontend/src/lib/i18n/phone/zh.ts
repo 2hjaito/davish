@@ -32,4 +32,7 @@ export const mobile = {
   scanAdded: (n: number) =>
     `已添加 ${n} 台服务器。请使用在 SSH 密钥中创建或导入的密钥登录，或使用密码。`,
   scanNothing: '没有新内容：这些服务器已存在。',
+  watch: '在后台监视',
+  watchHint:
+    'Davish 在其他应用之后时仍保持连接并每 30 秒读取一次服务器，以便警报以通知形式送达。Android 会显示它正在运行；这会消耗更多电量和流量。',
 } satisfies MobileMessages

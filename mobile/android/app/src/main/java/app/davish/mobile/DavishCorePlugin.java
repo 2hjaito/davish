@@ -230,13 +230,10 @@ public class DavishCorePlugin extends Plugin implements Events {
      * the lock screen: the frontend sends a plain line while the app lock
      * is on, and the phone hides the text of a private notification.
      */
-    @PluginMethod
-    public void notify(PluginCall call) {
+    /** Shows a notification: the alert channel, private, a tap opens Davish. */
+    private void showNotification(int tag, String title, String body) {
         android.app.NotificationManager nm = getContext().getSystemService(android.app.NotificationManager.class);
-        if (nm == null) {
-            call.reject("no notifications");
-            return;
-        }
+        if (nm == null) return;
         if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(ALERTS) == null) {
             nm.createNotificationChannel(
                 new android.app.NotificationChannel(ALERTS, getContext().getString(R.string.alerts_channel), android.app.NotificationManager.IMPORTANCE_HIGH)
@@ -249,19 +246,17 @@ public class DavishCorePlugin extends Plugin implements Events {
             ? new android.app.Notification.Builder(getContext(), ALERTS)
             : new android.app.Notification.Builder(getContext());
         b.setSmallIcon(R.drawable.ic_stat_davish)
-            .setContentTitle(call.getString("title", "Davish"))
-            .setContentText(call.getString("body", ""))
-            .setStyle(new android.app.Notification.BigTextStyle().bigText(call.getString("body", "")))
+            .setContentTitle(title)
+            .setContentText(body)
+            .setStyle(new android.app.Notification.BigTextStyle().bigText(body))
             .setContentIntent(tap)
             .setAutoCancel(true)
             .setVisibility(android.app.Notification.VISIBILITY_PRIVATE);
         try {
-            nm.notify(call.getInt("tag", 1), b.build());
-        } catch (SecurityException e) {
-            call.reject("not allowed");
-            return;
+            nm.notify(tag, b.build());
+        } catch (SecurityException ignored) {
+            // notifications not allowed: nothing to show
         }
-        call.resolve();
     }
 
     /** The home-screen widget's rows, as JSON (DavishWidget). */
@@ -366,9 +361,83 @@ public class DavishCorePlugin extends Plugin implements Events {
         });
     }
 
+    /** Whether Davish is on screen; alerts become notifications only when not. */
+    private volatile boolean onScreen = true;
+    /** The alert text in the UI's language, and whether the app lock is on. */
+    private volatile String alertBody = "";
+    private volatile boolean alertLocked = false;
+    private final java.util.Set<String> alerted = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
+
+    /** Settings → Alerts → Watch in the background (WatchService). */
+    private volatile boolean watch = false;
+
+    @Override
+    protected void handleOnPause() {
+        onScreen = false;
+        if (watch) {
+            Intent svc = new Intent(getContext(), WatchService.class);
+            try {
+                if (Build.VERSION.SDK_INT >= 26) getContext().startForegroundService(svc);
+                else getContext().startService(svc);
+            } catch (RuntimeException e) {
+                Log.w(TAG, "background watch did not start");
+            }
+        }
+    }
+
+    @Override
+    protected void handleOnResume() {
+        onScreen = true;
+        getContext().stopService(new Intent(getContext(), WatchService.class));
+    }
+
+    /**
+     * The words for alert notifications, set by the webview while it runs
+     * (frontend/src/mobile/MobileShell.svelte): the webview sleeps in the
+     * background, so the alert itself is turned into a notification here.
+     */
+    @PluginMethod
+    public void alertConfig(PluginCall call) {
+        alertBody = call.getString("body", "");
+        alertLocked = Boolean.TRUE.equals(call.getBoolean("locked", false));
+        watch = Boolean.TRUE.equals(call.getBoolean("watch", false));
+        call.resolve();
+    }
+
+    /**
+     * A warning or an error the core raised while Davish is in the
+     * background, once per alert: the server's name (none while the app
+     * lock is on) and the set text. A tap opens Davish, which shows it.
+     */
+    private void alertInBackground(String payloadJSON) {
+        try {
+            org.json.JSONObject a = new org.json.JSONObject(payloadJSON);
+            if (onScreen || alertBody.isEmpty()) {
+                // Seen on screen: not told again once Davish is behind.
+                alerted.add(a.optString("id"));
+                return;
+            }
+            String level = a.optString("level");
+            String id = a.optString("id");
+            if (!("warn".equals(level) || "error".equals(level)) || id.isEmpty() || !alerted.add(id)) return;
+            String title = "Davish";
+            if (!alertLocked) {
+                org.json.JSONArray rows = DavishWidget.rows(getContext());
+                for (int i = 0; i < rows.length(); i++) {
+                    org.json.JSONObject r = rows.optJSONObject(i);
+                    if (r != null && a.optString("serverID").equals(r.optString("id"))) title = r.optString("name", title);
+                }
+            }
+            showNotification(Math.abs(id.hashCode()), title, alertBody);
+        } catch (org.json.JSONException ignored) {
+            // not an alert this side can read: the app shows it when opened
+        }
+    }
+
     /** Called by the core from its own threads. */
     @Override
     public void emit(String name, String payloadJSON) {
+        if ("notify:new".equals(name)) alertInBackground(payloadJSON);
         JSObject ev = new JSObject();
         ev.put("name", name);
         ev.put("payload", payloadJSON);

@@ -9,4 +9,6 @@
     <string name="widget_pick">Show on this widget</string>
     <string name="widget_all_servers">All servers</string>
     <string name="alerts_channel">Server alerts</string>
+    <string name="watch_channel">Watching servers</string>
+    <string name="watch_text">Watching your servers for alerts.</string>
 </resources>

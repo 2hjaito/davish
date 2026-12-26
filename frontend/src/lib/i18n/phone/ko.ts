@@ -33,4 +33,7 @@ export const mobile = {
   scanAdded: (n: number) =>
     `서버 ${n}개를 추가했습니다. SSH 키에서 만들거나 가져온 키 또는 비밀번호로 로그인하세요.`,
   scanNothing: '새로운 항목이 없습니다. 이 서버들은 이미 있습니다.',
+  watch: '백그라운드에서 감시',
+  watchHint:
+    'Davish가 다른 앱 뒤에 있을 때도 연결을 유지하고 30초마다 서버를 읽어 경고를 알림으로 보내 줍니다. Android에 실행 중이라고 표시되며, 배터리와 데이터를 더 사용합니다.',
 } satisfies MobileMessages
