@@ -1,0 +1,303 @@
+package access
+
+import (
+	"encoding/json"
+	"errors"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"sort"
+	"sync"
+	"time"
+
+	"davish/internal/apperr"
+)
+
+// Book is what the owner's device remembers: the members it has met (their
+// pinned identity keys, threat B1), the request ids it has approved (threat
+// B3), and the issuance log (spec 6). It is a JSON file in Davish's config
+// folder, written through a temporary file and a rename.
+
+const (
+	// MaxPerHour is how many requests one member may have approved in an
+	// hour (threat B5).
+	MaxPerHour = 5
+	// maxLog keeps the issuance log bounded.
+	maxLog = 2000
+)
+
+// Member is a pinned identity.
+type Member struct {
+	Identity    string    `json:"identity"`
+	Fingerprint string    `json:"fingerprint"`
+	Name        string    `json:"name"`
+	Pinned      time.Time `json:"pinned"`
+	// Account and Box are the member's davish.app account and box key, from
+	// its latest request that carried them: where a shared list goes.
+	Account string `json:"account,omitempty"`
+	Box     string `json:"box,omitempty"`
+}
+
+// Issued is one line of the issuance log.
+type Issued struct {
+	Time       time.Time `json:"time"`
+	Member     string    `json:"member"`
+	MemberName string    `json:"memberName"`
+	Server     string    `json:"server"`
+	User       string    `json:"user"`
+	Expires    time.Time `json:"expires"`
+	Reason     string    `json:"reason"`
+	Serial     uint64    `json:"serial,string"`
+	Request    string    `json:"request"`
+	Revoked    bool      `json:"revoked,omitempty"`
+}
+
+type bookData struct {
+	Members map[string]Member `json:"members"`
+	Seen    map[string]int64  `json:"seen"`
+	Log     []Issued          `json:"log"`
+	// Invites are the invitations this device accepted as a member, by
+	// the local id of the server each created: a reply is checked against
+	// the invitation's owner and CAs.
+	Invites map[string]Invite `json:"invites"`
+	// Shared are the lists owners shared with this device, by the owner's
+	// identity fingerprint.
+	Shared map[string]SharedList `json:"shared"`
+}
+
+// Book is safe for concurrent use.
+type Book struct {
+	mu   sync.Mutex
+	path string
+	d    bookData
+}
+
+// OpenBook reads the book at path; a missing file is an empty book.
+func OpenBook(path string) (*Book, error) {
+	b := &Book{path: path, d: bookData{Members: map[string]Member{}, Seen: map[string]int64{}, Invites: map[string]Invite{}, Shared: map[string]SharedList{}}}
+	raw, err := os.ReadFile(path) //nolint:gosec // Davish's own config file
+	if errors.Is(err, fs.ErrNotExist) {
+		return b, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	if err := json.Unmarshal(raw, &b.d); err != nil {
+		return nil, apperr.New(apperr.InvalidInput, "the Davish Access book is damaged")
+	}
+	if b.d.Members == nil {
+		b.d.Members = map[string]Member{}
+	}
+	if b.d.Seen == nil {
+		b.d.Seen = map[string]int64{}
+	}
+	if b.d.Invites == nil {
+		b.d.Invites = map[string]Invite{}
+	}
+	if b.d.Shared == nil {
+		b.d.Shared = map[string]SharedList{}
+	}
+	return b, nil
+}
+
+func (b *Book) save() error {
+	raw, err := json.MarshalIndent(b.d, "", "  ")
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(b.path), 0o700); err != nil {
+		return err
+	}
+	tmp, err := os.CreateTemp(filepath.Dir(b.path), ".access-*.json")
+	if err != nil {
+		return err
+	}
+	defer func() { _ = os.Remove(tmp.Name()) }()
+	if _, err := tmp.Write(raw); err != nil {
+		_ = tmp.Close()
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		return err
+	}
+	return os.Rename(tmp.Name(), b.path)
+}
+
+// Member returns the pinned member with fingerprint fp.
+func (b *Book) Member(fp string) (Member, bool) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	m, ok := b.d.Members[fp]
+	return m, ok
+}
+
+// Members lists the pinned members, by name.
+func (b *Book) Members() []Member {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	out := make([]Member, 0, len(b.d.Members))
+	for _, m := range b.d.Members {
+		out = append(out, m)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
+	return out
+}
+
+// Pin remembers a member's identity, after the owner compared the safety
+// number. Pinning an identity again only renames it.
+func (b *Book) Pin(identity, name string, now time.Time) (Member, error) {
+	return b.PinWith(identity, name, "", "", now)
+}
+
+// PinWith is Pin that also keeps the member's account and box key when the
+// request carried them.
+func (b *Book) PinWith(identity, name, account, box string, now time.Time) (Member, error) {
+	if !mailboxFields(account, box) {
+		return Member{}, apperr.New(apperr.InvalidInput, "the account details are not valid")
+	}
+	if _, err := identityKey(identity); err != nil {
+		return Member{}, err
+	}
+	if !cleanText(name, maxName) {
+		return Member{}, apperr.New(apperr.InvalidInput, "the name is too long")
+	}
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	fp := identityFingerprint(identity)
+	m, ok := b.d.Members[fp]
+	if !ok {
+		m = Member{Identity: identity, Fingerprint: fp, Pinned: now}
+	}
+	m.Name = name
+	if account != "" {
+		m.Account, m.Box = account, box
+	}
+	b.d.Members[fp] = m
+	return m, b.save()
+}
+
+// Unpin forgets a member: its requests can no longer be approved.
+func (b *Book) Unpin(fp string) error {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	delete(b.d.Members, fp)
+	return b.save()
+}
+
+// Check tells whether ask may be approved now: its member is pinned with
+// the same identity, its id is new, and the member is under MaxPerHour.
+func (b *Book) Check(ask Ask, now time.Time) error {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	m, ok := b.d.Members[ask.Identity]
+	if !ok || m.Identity != ask.Member {
+		return apperr.New(apperr.InvalidInput, "this request is from a device you have not met: compare the safety number first")
+	}
+	if _, seen := b.d.Seen[ask.ID]; seen {
+		return apperr.New(apperr.InvalidInput, "this request was already approved")
+	}
+	n := 0
+	for _, e := range b.d.Log {
+		if e.Member == ask.Identity && now.Sub(e.Time) < time.Hour {
+			n++
+		}
+	}
+	if n >= MaxPerHour {
+		return apperr.New(apperr.InvalidInput, "this member already had five approvals in the last hour")
+	}
+	return nil
+}
+
+// Record notes an approved request and its certificate in the log, and the
+// request id as used.
+func (b *Book) Record(e Issued, requestExpires time.Time, now time.Time) error {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	for id, exp := range b.d.Seen {
+		// A request id cannot come back after its own expiry, so it need
+		// not be remembered past it.
+		if now.Unix() > exp {
+			delete(b.d.Seen, id)
+		}
+	}
+	b.d.Seen[e.Request] = requestExpires.Unix()
+	b.d.Log = append(b.d.Log, e)
+	if len(b.d.Log) > maxLog {
+		b.d.Log = b.d.Log[len(b.d.Log)-maxLog:]
+	}
+	return b.save()
+}
+
+// Log returns the issuance log, newest first.
+func (b *Book) Log() []Issued {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	out := make([]Issued, len(b.d.Log))
+	for i, e := range b.d.Log {
+		out[len(out)-1-i] = e
+	}
+	return out
+}
+
+// MarkRevoked flags a serial as revoked in the log.
+func (b *Book) MarkRevoked(serial uint64) error {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	for i := range b.d.Log {
+		if b.d.Log[i].Serial == serial {
+			b.d.Log[i].Revoked = true
+		}
+	}
+	return b.save()
+}
+
+// SaveInvite keeps the invitation that created the local server id.
+func (b *Book) SaveInvite(localID string, inv Invite) error {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	b.d.Invites[localID] = inv
+	return b.save()
+}
+
+// Invite returns the invitation of the local server id.
+func (b *Book) Invite(localID string) (Invite, bool) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	inv, ok := b.d.Invites[localID]
+	return inv, ok
+}
+
+// Invites returns a copy of the accepted invitations, by local server id.
+func (b *Book) Invites() map[string]Invite {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	out := make(map[string]Invite, len(b.d.Invites))
+	for k, v := range b.d.Invites {
+		out[k] = v
+	}
+	return out
+}
+
+// SaveShared keeps l from its owner when it is newer than the one kept; it
+// tells whether it was.
+func (b *Book) SaveShared(l SharedList) (bool, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	fp := identityFingerprint(l.Owner)
+	if old, ok := b.d.Shared[fp]; ok && old.Version >= l.Version {
+		return false, nil
+	}
+	b.d.Shared[fp] = l
+	return true, b.save()
+}
+
+// SharedLists returns the lists kept, by owner fingerprint.
+func (b *Book) SharedLists() map[string]SharedList {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	out := make(map[string]SharedList, len(b.d.Shared))
+	for k, v := range b.d.Shared {
+		out[k] = v
+	}
+	return out
+}

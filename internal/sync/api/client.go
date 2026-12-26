@@ -7,6 +7,7 @@ package api
 import (
 	"bytes"
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -439,4 +440,35 @@ func (c *Client) History(ctx context.Context, token, id string) ([]Record, error
 // IsAuth reports whether err means the device must sign in again.
 func IsAuth(err error) bool {
 	return errors.Is(err, ErrDeviceRevoked) || errors.Is(err, ErrInvalidToken) || errors.Is(err, ErrUnauthorized)
+}
+
+// AccessMessage is one sealed Davish Access message waiting for this account
+// (GET /v1/access/messages). Body is the sealed bytes.
+type AccessMessage struct {
+	ID        string    `json:"id"`
+	Sender    string    `json:"sender"`
+	Body      string    `json:"body"`
+	CreatedAt time.Time `json:"created_at"`
+}
+
+// SendAccess posts a sealed message to the account to.
+func (c *Client) SendAccess(ctx context.Context, token, to string, body []byte) error {
+	in := map[string]string{"to": to, "body": base64.RawURLEncoding.EncodeToString(body)}
+	return c.call(ctx, http.MethodPost, "/v1/access/messages", nil, token, in, nil, maxErrorBody)
+}
+
+// AccessMessages lists the sealed messages waiting for this account.
+func (c *Client) AccessMessages(ctx context.Context, token string) ([]AccessMessage, error) {
+	var out struct {
+		Messages []AccessMessage `json:"messages"`
+	}
+	if err := c.call(ctx, http.MethodGet, "/v1/access/messages", nil, token, nil, &out, 8<<20); err != nil {
+		return nil, err
+	}
+	return out.Messages, nil
+}
+
+// DeleteAccess removes a message once read.
+func (c *Client) DeleteAccess(ctx context.Context, token, id string) error {
+	return c.call(ctx, http.MethodDelete, "/v1/access/messages/"+url.PathEscape(id), nil, token, nil, nil, maxErrorBody)
 }

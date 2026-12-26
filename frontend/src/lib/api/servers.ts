@@ -2,7 +2,7 @@
 import * as App from '../../../wailsjs/go/app/App'
 import type { app } from '../../../wailsjs/go/models'
 
-export type AuthMethod = 'agent' | 'key' | 'password'
+export type AuthMethod = 'agent' | 'key' | 'password' | 'access'
 
 /** How Davish uses the connection. Missing and "ssh" are a full login. */
 export type ServerProtocol = 'ssh' | 'sftp' | 'rdp'

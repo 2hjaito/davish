@@ -108,8 +108,10 @@ type App struct {
 	browser   *ports.Browser
 	disk      *disk.Service
 	security  *security.Service
-	updates   *update.Service
-	diag      *diag.Service
+	// access is Davish Access: certificates for time-limited logins (ADR 0051).
+	access  *access.Service
+	updates *update.Service
+	diag    *diag.Service
 	// sync is the davish.app sign-in; idle unless sync is turned on.
 	sync *davsync.Auth
 	// syncKeys turns sync on and unlocks it on this computer.
@@ -290,6 +292,9 @@ func NewWithOptions(version string, opts Options) (*App, error) {
 	a.security = security.New(runner)
 	a.security.UseRoot(a.sudo)
 	a.security.UseKeys(a.conns)
+	if a.access, err = access.NewService(a.sudo, a.conns, a.keyring, a.secrets, a.store, hostKeys, opts.Biometric, filepath.Join(dir, "access.json")); err != nil {
+		return nil, err
+	}
 	a.diag = diag.New(runner, a.conns)
 	a.tunnels = ports.NewTunnels(a.conns, emitter{a}, log)
 	a.browser = ports.NewBrowser(a.conns, log)
@@ -300,6 +305,7 @@ func NewWithOptions(version string, opts Options) (*App, error) {
 		return nil, err
 	}
 	a.sync = a.newSyncAuth()
+	a.access.UseMailbox(accessMailbox{davsync.NewMailbox(a.sync)})
 	a.syncKeys = davsync.NewKeys(a.sync)
 	a.syncLink = davsync.NewLinking(davsync.LinkingConfig{
 		Auth: a.sync, Keys: a.syncKeys, Dir: dir,
@@ -320,6 +326,7 @@ func (a *App) Startup(ctx context.Context) {
 	a.ctx = ctx
 	a.wails.Store(&ctx)
 	a.lock.Watch(ctx)
+	a.watchAccess(ctx)
 }
 
 // StartHeadless is Startup for an App that runs without Wails, such as the
@@ -329,6 +336,7 @@ func (a *App) Startup(ctx context.Context) {
 func StartHeadless(ctx context.Context, a *App) {
 	a.ctx = ctx
 	a.lock.Watch(ctx)
+	a.watchAccess(ctx)
 }
 
 // desktop is the Wails context the native dialogs and Quit need. The Wails

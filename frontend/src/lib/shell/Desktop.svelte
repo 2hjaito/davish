@@ -27,7 +27,14 @@
     transferNoticeId,
     transfers,
   } from '../stores/transfers.svelte'
-  import { openDisk, openFilesAt, openLogs, openServers, openTransfers } from '../wm/intents.svelte'
+  import {
+    openAccess,
+    openDisk,
+    openFilesAt,
+    openLogs,
+    openServers,
+    openTransfers,
+  } from '../wm/intents.svelte'
   import Banners from './Banners.svelte'
   import { ui } from '../stores/ui.svelte'
   import Window from '../wm/Window.svelte'
@@ -146,6 +153,7 @@
       (id) => servers.list.find((s) => s.id === id)?.name ?? id,
       openLogs,
       openDisk,
+      () => openAccess(servers.activeId),
     ),
   )
 

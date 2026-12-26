@@ -549,6 +549,8 @@ public class DavishCorePlugin extends Plugin implements Events {
     private volatile boolean onScreen = true;
     /** The alert text in the UI's language, and whether the app lock is on. */
     private volatile String alertBody = "";
+    /** The words for a Davish Access notification (ADR 0051), set like alertBody. */
+    private volatile String accessBody = "";
     private volatile boolean alertLocked = false;
     private final java.util.Set<String> alerted = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
 
@@ -583,6 +585,7 @@ public class DavishCorePlugin extends Plugin implements Events {
     @PluginMethod
     public void alertConfig(PluginCall call) {
         alertBody = call.getString("body", "");
+        accessBody = call.getString("access", "");
         alertLocked = Boolean.TRUE.equals(call.getBoolean("locked", false));
         watch = Boolean.TRUE.equals(call.getBoolean("watch", false));
         call.resolve();
@@ -622,6 +625,11 @@ public class DavishCorePlugin extends Plugin implements Events {
     @Override
     public void emit(String name, String payloadJSON) {
         if ("notify:new".equals(name)) alertInBackground(payloadJSON);
+        // Davish Access: a request, a certificate or a shared list arrived
+        // through the account. One generic notification, nothing to read.
+        if ("access:inbox".equals(name) && !onScreen && !accessBody.isEmpty()) {
+            showNotification("access-inbox".hashCode() & 0x7fffffff, "Davish", accessBody, "access-inbox", "");
+        }
         JSObject ev = new JSObject();
         ev.put("name", name);
         ev.put("payload", payloadJSON);

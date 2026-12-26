@@ -1,4 +1,4 @@
-import { onNotifyClear, onNotifyNew, type NotifyNew } from '../api/events'
+import { onAccessInbox, onNotifyClear, onNotifyNew, type NotifyNew } from '../api/events'
 import type { LogSource } from '../api/logs'
 import { hasRuntime } from '../api/runtime'
 import { formatPct } from '../format'
@@ -132,15 +132,37 @@ class Notifications {
    * Listens to notify:new and notify:clear; nameOf turns a server id into
    * the name to show. Returns the function that stops listening.
    */
-  init(nameOf: (serverID: string) => string, showLogs?: ShowLogs, showDisk?: ShowDisk): () => void {
+  init(
+    nameOf: (serverID: string) => string,
+    showLogs?: ShowLogs,
+    showDisk?: ShowDisk,
+    showAccess?: () => void,
+  ): () => void {
     if (!hasRuntime) return () => {}
     const stopNew = onNotifyNew((p) =>
       this.add(describe(p, nameOf(p.serverID), Date.now(), showLogs, showDisk)),
     )
     const stopClear = onNotifyClear((p) => this.dismiss(p.id))
+    // Davish Access: a request waits, or a certificate came back.
+    const stopAccess = onAccessInbox((p) =>
+      this.add({
+        id: 'access-inbox',
+        level: 'info',
+        title: t.access.inboxTitle,
+        body: p.granted.length
+          ? t.access.inboxGranted
+          : p.requests
+            ? t.access.inboxRequests.replace('{n}', String(p.requests))
+            : t.access.inboxLists,
+        serverID: '',
+        at: Date.now(),
+        action: showAccess ? { label: t.apps.access, run: showAccess } : undefined,
+      }),
+    )
     return () => {
       stopNew()
       stopClear()
+      stopAccess()
     }
   }
 
