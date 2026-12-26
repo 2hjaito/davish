@@ -22,7 +22,12 @@ let package = Package(
                 "Mobilecore"
             ],
             path: "ios/Sources/DavishCorePlugin",
-            linkerSettings: [.linkedFramework("LocalAuthentication"), .linkedFramework("Security")]
+            linkerSettings: [
+                .linkedFramework("LocalAuthentication"),
+                .linkedFramework("Security"),
+                // Go's DNS resolver on iOS.
+                .linkedLibrary("resolv"),
+            ]
         )
     ]
 )
