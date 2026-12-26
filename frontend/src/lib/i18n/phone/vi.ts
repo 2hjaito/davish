@@ -39,4 +39,7 @@ export const mobile = {
   noNetwork: 'Không có mạng',
   notConnected: 'Chưa kết nối',
   lastReadings: (when: string) => `Số liệu lần cuối, ${when}`,
+  dock: 'Dock',
+  dockHint: 'Bốn app ở cuối màn hình chính. App bỏ khỏi Dock sẽ nằm ở lưới app phía trên.',
+  dockSlot: (n: number) => `Vị trí ${n}`,
 } as const

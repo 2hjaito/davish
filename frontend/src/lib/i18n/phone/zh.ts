@@ -40,4 +40,7 @@ export const mobile = {
   noNetwork: '没有网络',
   notConnected: '未连接',
   lastReadings: (when: string) => `最后读数，${when}`,
+  dock: '程序坞',
+  dockHint: '主屏幕底部的四个应用。移出程序坞的应用会放到上方的网格中。',
+  dockSlot: (n: number) => `位置 ${n}`,
 } satisfies MobileMessages

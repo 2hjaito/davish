@@ -41,4 +41,7 @@ export const mobile = {
   noNetwork: '네트워크 없음',
   notConnected: '연결되지 않음',
   lastReadings: (when: string) => `마지막 수치, ${when}`,
+  dock: 'Dock',
+  dockHint: '홈 화면 아래쪽의 앱 네 개. Dock에서 뺀 앱은 위쪽 격자로 갑니다.',
+  dockSlot: (n: number) => `${n}번 자리`,
 } satisfies MobileMessages

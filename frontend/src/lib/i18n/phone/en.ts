@@ -58,4 +58,8 @@ export const mobile = {
   noNetwork: 'No network',
   notConnected: 'Not connected',
   lastReadings: (when: string) => `Last readings, ${when}`,
+  dock: 'Dock',
+  dockHint:
+    'The four apps at the bottom of the home screen. An app taken out of the Dock goes to the grid above.',
+  dockSlot: (n: number) => `Place ${n}`,
 } satisfies MobileMessages

@@ -57,4 +57,8 @@ export const mobile = {
   noNetwork: 'Sin red',
   notConnected: 'Sin conexión',
   lastReadings: (when: string) => `Últimas lecturas, ${when}`,
+  dock: 'Dock',
+  dockHint:
+    'Las cuatro apps al pie de la pantalla de inicio. Una app que sale del Dock pasa a la cuadrícula de arriba.',
+  dockSlot: (n: number) => `Posición ${n}`,
 } satisfies MobileMessages

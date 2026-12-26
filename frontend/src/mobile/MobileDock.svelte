@@ -4,7 +4,8 @@
   import { t } from '../lib/i18n'
   import { servers } from '../lib/stores/servers.svelte'
   import AppTile from './AppTile.svelte'
-  import { appsFor, DOCK_APPS } from './home'
+  import { dockChoice } from './dockChoice.svelte'
+  import { appsFor } from './home'
 
   interface Props {
     serverID: string
@@ -14,12 +15,12 @@
   let { serverID, onopen }: Props = $props()
 
   const docked = $derived(
-    appsFor(apps, DOCK_APPS, servers.platformOf(serverID), servers.protocolOf(serverID)),
+    appsFor(apps, dockChoice.ids, servers.platformOf(serverID), servers.protocolOf(serverID)),
   )
 </script>
 
 <!-- An iPhone's Dock: four icons on one floating pane of glass, no labels,
-     no running dots, nothing to pin or remove. -->
+     no running dots. Which four is chosen in Settings → Appearance. -->
 {#if docked.length > 0}
   <nav class="dock glass" aria-label={t.dock.label}>
     {#each docked as app (app.id)}

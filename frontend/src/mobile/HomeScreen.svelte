@@ -10,6 +10,8 @@
   import { displayOrder } from '../lib/shell/groups'
   import { appsFor, gridIds, isSwipe, swipeTarget, widgetsFor } from './home'
   import type { Seen } from './lastSeen'
+  import { gridAround } from './dock'
+  import { dockChoice } from './dockChoice.svelte'
   import { formatClock } from '../lib/format'
 
   interface Props {
@@ -28,7 +30,9 @@
   const platform = $derived(servers.platformOf(serverID))
   const protocol = $derived(servers.protocolOf(serverID))
   const kinds = $derived(widgetsFor(platform, protocol))
-  const grid = $derived(appsFor(apps, gridIds(protocol), platform, protocol))
+  const grid = $derived(
+    appsFor(apps, gridIds(protocol, gridAround(dockChoice.ids)), platform, protocol),
+  )
   // The handle carries the same warm dot as the desktop rail: another
   // server has a warning or an error unread.
   // A sideways swipe goes to the next or previous server, in the drawer's
