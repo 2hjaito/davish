@@ -18,6 +18,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Ô máy chủ trên Dock** giờ hiện chữ viết tắt của server đang dùng trên nền màu riêng của nó, thay vì icon giống hệt app Tất cả server. Nhấp phải chọn **Bỏ khỏi Dock**, hoặc tắt trong Cài đặt → Dock; menu máy chủ và phím tắt vẫn chuyển được server.
 
 ### Sửa
+- **Database không còn liệt kê file nội bộ của Podman là cơ sở dữ liệu SQLite**: lúc tìm, bỏ qua kho của Podman (`/var/lib/containers`, `~/.local/share/containers`) như đã bỏ qua của Docker.
 - **Đăng nhập bằng root không còn bị gõ `sudo`** (#596): các nút trong app Packages, nút cài công cụ còn thiếu (Docker, nginx, certbot…) và lượt cập nhật gói trên nhiều server dùng lệnh không có `sudo` khi login là root, nên chạy được trên server không cài `sudo`. Cảm ơn @veneamin-hermes.
 - **Cài bằng Homebrew không còn cảnh báo `postflight` is deprecated** (#583): cask dùng `postflight_steps` mới của Homebrew để gỡ cờ quarantine của app chưa ký.
 - **Tất cả server giữ thứ tự bạn đã xếp** (#582): thêm kiểu xếp **Như đã xếp**, giờ là mặc định, cạnh Cảnh báo trước và Theo tên, nên server không còn nhảy lên đầu khi vừa kết nối kèm cảnh báo; thứ tự khớp menu, cột server và ⌘1…⌘9. Lựa chọn được nhớ. Cảm ơn @veneamin-hermes.

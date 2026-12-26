@@ -163,6 +163,12 @@ func TestTicksMatchFreeAndDf(t *testing.T) {
 	}
 }
 
+// ourCollectors counts the collector shells ("sh -s", whole command line) on
+// this test's SSH connection only: they share its sshd process, the parent of
+// the shell running this check. Another client of the test server (the phone
+// emulator, a second test run) has collectors of its own.
+const ourCollectors = `ps -eo ppid=,args= | awk -v p="$PPID" '$1 == p && $2 == "sh" && $3 == "-s" && NF == 3' | wc -l | tr -d ' '`
+
 func TestStopsWithTheLastUnwatch(t *testing.T) {
 	m, id := connect(t)
 	rec := &ticks{}
@@ -184,8 +190,7 @@ func TestStopsWithTheLastUnwatch(t *testing.T) {
 	if got := rec.count(); got != n {
 		t.Errorf("%d ticks after the last Unwatch", got-n)
 	}
-	// Match whole command lines: the shell running this check mentions "sh -s" too.
-	if out := run(t, m, id, "ps -eo args= | grep -cx 'sh -s' || true"); out != "0" {
+	if out := run(t, m, id, ourCollectors); out != "0" {
 		t.Errorf("collector still running on the server: %s processes", out)
 	}
 }
@@ -351,7 +356,7 @@ func TestIdleSlowsDownAndComesBack(t *testing.T) {
 	if got := rec.count(); got != n {
 		t.Errorf("%d ticks in 6s while idle", got-n)
 	}
-	if out := run(t, m, id, "ps -eo args= | grep -cx 'sh -s' || true"); out != "1" {
+	if out := run(t, m, id, ourCollectors); out != "1" {
 		t.Errorf("collectors on the server while idle: %s", out)
 	}
 

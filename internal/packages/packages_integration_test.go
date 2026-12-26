@@ -43,9 +43,12 @@ func TestInventoryMatchesDpkg(t *testing.T) {
 	if got == "" || got != want {
 		t.Errorf("nginx version = %q, dpkg -s says %q", got, want)
 	}
-	// The image drops apt's lists, so it never fetched them.
-	if inv.ListsAge != -1 {
-		t.Errorf("listsAge = %d", inv.ListsAge)
+	// The image drops apt's lists, so a fresh container never fetched them;
+	// a container that ran "apt-get update" since (another test, a manual
+	// check) has an age instead.
+	fetched := testsshd.Run(t, m, id, "ls /var/lib/apt/lists/ | grep -c _InRelease || true") != "0"
+	if (!fetched && inv.ListsAge != -1) || (fetched && inv.ListsAge < 0) {
+		t.Errorf("listsAge = %d, lists fetched: %v", inv.ListsAge, fetched)
 	}
 	if err := s.CheckSecurity(ctx, id); err != nil {
 		t.Error(err)
