@@ -247,3 +247,15 @@ input[type='checkbox'].switch:checked::after {
 :root[data-phone] .search {
   min-height: 40px;
 }
+
+/* Icon buttons in a toolbar line up with it too: a 40px round target, the
+   icon centred, whichever app draws them. */
+:root[data-phone] .tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 50%;
+}

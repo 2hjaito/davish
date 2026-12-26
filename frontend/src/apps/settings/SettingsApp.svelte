@@ -164,6 +164,15 @@
       return claimBack(mainEl, () => (paneOpen = false))
   })
 
+  // As a phone's own settings: one bar, whose title names the open pane and
+  // whose back button returns to the list (AppScreen serves Back first).
+  const appTitle = t.apps.settings
+  $effect(() => {
+    if (!isPhone) return
+    win.title =
+      paneOpen && !document.documentElement.hasAttribute('data-wide') ? paneLabel(pane) : appTitle
+  })
+
   // Typing shows the first pane that matches unless the current one does.
   function onSearch() {
     const hits = searchPanes(query)
@@ -2637,5 +2646,10 @@
     :is(input:not([type='checkbox']), label:has(input)) {
     width: 100%;
     max-width: none;
+  }
+
+  /* The phone's header above has the back button and the pane's name. */
+  :global([data-phone]:not([data-wide])) .main > .toolbar {
+    display: none;
   }
 </style>

@@ -812,4 +812,21 @@
   :global([data-wide]) .back {
     display: none;
   }
+
+  /* With three tools or more beside it the search was left a few letters
+     on a narrow phone: it takes the first line, the tools the next. */
+  :global([data-phone]:not([data-wide])) .toolbar:global(:has(.actions > :nth-child(3))) {
+    height: auto;
+    flex-wrap: wrap;
+    row-gap: 6px;
+    padding-block: 6px 8px;
+  }
+
+  :global([data-phone]:not([data-wide])) .toolbar:global(:has(.actions > :nth-child(3))) .search {
+    flex: 1 0 100%;
+  }
+
+  :global([data-phone]:not([data-wide])) .toolbar:global(:has(.actions > :nth-child(3))) .end {
+    margin-inline-start: auto;
+  }
 </style>

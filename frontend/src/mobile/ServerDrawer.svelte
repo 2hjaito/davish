@@ -45,12 +45,16 @@
         {@const dot = railDot(s, servers.activeId, alerts)}
         <li>
           <button class:active={dot.active} onclick={() => pick(s.id)}>
-            <span class="mark"><OsIcon distro={s.distro} size={40} tile /></span>
+            <!-- The state as one dot on the logo's corner, as a contact's
+                 presence: one color, an unread warning turns it amber. -->
+            <span class="mark">
+              <OsIcon distro={s.distro} size={40} tile />
+              <span class="dot {dot.alert && dot.tone === 'ok' ? 'busy' : dot.tone}"></span>
+            </span>
             <span class="text">
               <span class="name">{s.name}</span>
               <span class="host">{s.user}@{s.host}</span>
             </span>
-            <span class="dot {dot.tone}" class:alert={dot.alert}></span>
           </button>
         </li>
       {/each}
@@ -131,7 +135,6 @@
     flex: none;
     line-height: 0;
     border-radius: 10px;
-    overflow: hidden;
     box-shadow: var(--tile-shadow);
   }
 
@@ -155,11 +158,18 @@
     white-space: nowrap;
   }
 
+  .mark {
+    position: relative;
+  }
+
   .dot {
-    flex: none;
-    width: 9px;
-    height: 9px;
+    position: absolute;
+    right: -3px;
+    bottom: -3px;
+    width: 13px;
+    height: 13px;
     border-radius: 50%;
+    border: 2.5px solid var(--glass-bg-strong);
     background: var(--offline);
   }
 
@@ -173,10 +183,6 @@
 
   .dot.busy {
     background: var(--warn);
-  }
-
-  .dot.alert {
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 40%, transparent);
   }
 
   .add {
