@@ -372,6 +372,17 @@ Touch ID hoặc mật khẩu riêng che mọi thứ khi bạn rời máy. Đặt
 
 Davish tìm bản mới trên GitHub lúc mở và mỗi 6 giờ (tắt được trong Cài đặt, vẫn kiểm tra tay được từ menu). Có bản mới thì hiện những gì thay đổi, kèm **Cập nhật**, **Để sau** và **Bỏ qua bản này**. Cập nhật tải đúng bản cho máy bạn, đối chiếu với danh sách checksum được ký bằng khóa phát hành của Davish, thay bản đang chạy rồi khởi động lại. Không phải gỡ hay cài lại; bản cũ được giữ tới lần mở sau phòng khi bản mới không chạy. Chuột phải icon trên Dock để mở, giữ trên Dock hoặc đóng, như macOS.
 
+## Trên điện thoại (Android, bản xem trước)
+
+Vẫn là Davish, chạy trên điện thoại Android từ file APK đính kèm mỗi bản phát hành: mã Go và các app là của bản desktop, được sắp xếp lại cho màn hình nhỏ chứ không thu nhỏ. Mỗi server có một màn hình chính kính mờ với widget trực tiếp (CPU, dịch vụ, ổ đĩa, Docker), lưới app và Dock bốn app: Terminal, Services, Docker và Logs. Chạm tay nắm ở mép để mở danh sách server. App mở toàn màn hình; nút Back của Android đóng thứ đang mở rồi về màn hình chính. Các danh sách như Services và SSH keys hiện bộ lọc thành hàng chip, chạm một dòng thì phần chi tiết trượt lên trên. Terminal có hàng phím phụ trên bàn phím (Esc, Ctrl, Tab, mũi tên, `|`, `~`), và hộp xác nhận vẫn hiện đúng lệnh sẽ chạy. Mật khẩu đã lưu được mã hóa bằng khóa trong Android Keystore; khóa app mở bằng vân tay và tự khóa khi nằm nền quá lâu. Có thể nhập khóa riêng từ file trên điện thoại, hoặc tạo ngay trên máy, rồi chép lên server trong **SSH keys**. Davish tự kết nối lại khi quay về từ nền.
+
+<table><tr>
+  <td><img src="assets/screenshots/en/phone-home.jpg" alt="The home screen of a server on a phone, with widgets and the Dock"></td>
+  <td><img src="assets/screenshots/en/phone-terminal.jpg" alt="The Terminal on a phone with its row of extra keys"></td>
+  <td><img src="assets/screenshots/en/phone-services.jpg" alt="A failed service's detail on a phone"></td>
+  <td><img src="assets/screenshots/en/phone-keys.jpg" alt="A key imported on the phone, ready to copy to the server"></td>
+</tr></table>
+
 ## Sáng và tối
 
 Davish có giao diện sáng và tối. Mặc định theo máy và tự đổi khi hệ điều hành đổi; muốn giữ một kiểu thì chọn Sáng hoặc Tối trong Cài đặt → Giao diện → Chế độ. Terminal và Logs vẫn tối như cũ, màu hình nền đã chọn được giữ và dịu đi cho nền tối. Cài đặt → Giao diện còn cho dùng một **ảnh** từ máy bạn làm hình nền (PNG, JPEG hoặc WebP, thu nhỏ và giữ trên máy này, không tải lên đâu) kèm mức làm tối để icon vẫn dễ đọc; mức hiệu năng Light ẩn ảnh, và khi chưa chọn ảnh thì không đổi gì.

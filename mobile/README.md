@@ -26,6 +26,20 @@ adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 Run `npm run core` again after a change in Go, `npm run apk` after a change in
 the frontend.
 
+## Release APK
+
+A tag's release job builds `npm run apk:release` (unsigned) and signs it with
+the project's key in the `release` environment (`.github/workflows/release.yml`).
+The key is made once with `scripts/android-keystore.sh` and kept like the
+update signing key: every later APK must carry the same signature or Android
+refuses to install it over the last one. To sign by hand:
+
+```bash
+JAVA_HOME=<jdk 21> npm run apk:release
+ANDROID_KEYSTORE=~/.config/davish-release/android.jks ANDROID_KEYSTORE_PASSWORD=… \
+  ../scripts/sign-apk.sh android/app/build/outputs/apk/release/app-release-unsigned.apk Davish-android.apk
+```
+
 ## Try it against the test server
 
 Never point a development build at a real server. Start the throwaway sshd
