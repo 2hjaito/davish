@@ -218,4 +218,9 @@
     padding: 8px 12px;
     border-top: 1px solid var(--divider-soft);
   }
+
+  /* A phone names the app in the header above; the title here repeated it. */
+  :global([data-phone]) .title {
+    visibility: hidden;
+  }
 </style>

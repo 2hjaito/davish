@@ -70,3 +70,12 @@ describe('forPhone', () => {
     expect(t.keys.filters.local).toBe('On this phone')
   })
 })
+
+describe('the English phone catalog', () => {
+  it('speaks of tapping, not clicking', () => {
+    const phone = forPhone(en, 'en')
+    const left = strings(phone).filter(([, s]) => /click/i.test(s))
+    expect(left).toEqual([])
+    expect(phone.cron.noJobs).toBe('No jobs yet. Tap + to add one.')
+  })
+})

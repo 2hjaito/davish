@@ -218,7 +218,10 @@
 </script>
 
 <TitleBar>
-  <span class="title">{source ? label(source) : t.apps.logs}</span>
+  <!-- A phone names the app in the header above: only a source is shown here. -->
+  <span class="title"
+    >{source ? label(source) : import.meta.env.MODE === 'mobile' ? '' : t.apps.logs}</span
+  >
 </TitleBar>
 
 {#snippet sudoButton(run: () => void)}
