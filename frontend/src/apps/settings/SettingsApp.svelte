@@ -34,6 +34,7 @@
   import { avatarImage, IMAGE_ACCEPT } from '../../lib/shell/shortcutLook'
   import { wallpaperImage } from '../../lib/stores/wallpaperImage.svelte'
   import { WALLPAPER_ACCEPT, wallpaperFromFile } from '../../lib/wallpaperFile'
+  import { claimBack } from '../../lib/ui/backStack'
   import Icon from '../../lib/ui/Icon.svelte'
   import PopupMenu from '../../lib/ui/PopupMenu.svelte'
   import { getWindowContext } from '../../lib/wm/context'
@@ -125,7 +126,7 @@
     if (!asked) return
     untrack(() => {
       ui.settingsPane = ''
-      if (PANES.includes(asked)) go(asked)
+      if (PANES.includes(asked)) show(asked)
     })
   })
 
@@ -137,7 +138,30 @@
   }
 
   let query = $state('')
-  const found = $derived(searchPanes(query))
+  // The phone app's build (ADR 0050), written out so the desktop folds it.
+  // A phone has no keyboard shortcuts, menu bar, Dock, window dragging,
+  // Editor or Files to set up, and no Claude Code beside it for MCP.
+  const isPhone = import.meta.env.MODE === 'mobile'
+  const found = $derived(
+    isPhone
+      ? searchPanes(query).filter(
+          (p) =>
+            !['keyboard', 'performance', 'menubar', 'dock', 'editor', 'files', 'mcp'].includes(p),
+        )
+      : searchPanes(query),
+  )
+
+  // On a phone the list of panes takes the screen and a tapped pane covers
+  // it, as in a phone's own settings; Back returns to the list.
+  let paneOpen = $state(false)
+  let mainEl = $state<HTMLElement>()
+  function show(p: Pane) {
+    go(p)
+    if (isPhone) paneOpen = true
+  }
+  $effect(() => {
+    if (isPhone && paneOpen && mainEl) return claimBack(mainEl, () => (paneOpen = false))
+  })
 
   // Typing shows the first pane that matches unless the current one does.
   function onSearch() {
@@ -564,7 +588,7 @@
             class:active={pane === 'account'}
             aria-current={pane === 'account' ? 'page' : undefined}
             title={paneLabel('account')}
-            onclick={() => go('account')}
+            onclick={() => show('account')}
           >
             <ProfileAvatar size={36} />
             <span class="about-text">
@@ -580,7 +604,7 @@
             aria-current={pane === p ? 'page' : undefined}
             aria-label={paneLabel(p)}
             title={paneLabel(p)}
-            onclick={() => go(p)}
+            onclick={() => show(p)}
           >
             <PaneIcon pane={p} />
             <span class="name">{paneLabel(p)}</span>
@@ -593,29 +617,35 @@
     </div>
   </nav>
 
-  <div class="main">
+  <div class="main" class:open={paneOpen} bind:this={mainEl}>
     <!-- Pointer handlers here only add window dragging, as on the title bar. -->
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="toolbar" onpointerdown={ctx.startDrag} ondblclick={ctx.toggleMaximize}>
-      <div class="history">
-        <button
-          aria-label={t.settings.back}
-          title={t.settings.back}
-          disabled={at === 0}
-          onclick={() => step(-1)}
-        >
-          <Icon name="chevronLeft" size={14} strokeWidth={2.2} />
+      {#if isPhone}
+        <button class="back" aria-label={t.settings.back} onclick={() => (paneOpen = false)}>
+          <Icon name="chevronLeft" size={18} strokeWidth={2.2} />
         </button>
-        <span class="sep"></span>
-        <button
-          aria-label={t.settings.forward}
-          title={t.settings.forward}
-          disabled={at >= history.length - 1}
-          onclick={() => step(1)}
-        >
-          <Icon name="chevronRight" size={14} strokeWidth={2.2} />
-        </button>
-      </div>
+      {:else}
+        <div class="history">
+          <button
+            aria-label={t.settings.back}
+            title={t.settings.back}
+            disabled={at === 0}
+            onclick={() => step(-1)}
+          >
+            <Icon name="chevronLeft" size={14} strokeWidth={2.2} />
+          </button>
+          <span class="sep"></span>
+          <button
+            aria-label={t.settings.forward}
+            title={t.settings.forward}
+            disabled={at >= history.length - 1}
+            onclick={() => step(1)}
+          >
+            <Icon name="chevronRight" size={14} strokeWidth={2.2} />
+          </button>
+        </div>
+      {/if}
       <h2 class="title">{paneLabel(pane)}</h2>
     </div>
 
@@ -2405,5 +2435,83 @@
     .row:not(.stack) {
       flex-wrap: wrap;
     }
+  }
+
+  /* A phone (ADR 0050): the panes as a full-width list, a pane over it. */
+  :global([data-phone]) .settings {
+    position: relative;
+    overflow: hidden;
+  }
+
+  :global([data-phone]) .sidebar {
+    flex: 1;
+    width: auto;
+  }
+
+  :global([data-phone]) .sidebar :global(.titlebar) {
+    display: none;
+  }
+
+  :global([data-phone]) .search {
+    margin: 10px 14px;
+    padding: 8px 10px;
+  }
+
+  :global([data-phone]) .items {
+    padding: 0 10px 16px;
+    gap: 2px;
+  }
+
+  :global([data-phone]) .item,
+  :global([data-phone]) .about {
+    padding: 9px 10px;
+  }
+
+  /* Nothing is "current" in a list that only opens panes. */
+  :global([data-phone]) .item.active {
+    background: none;
+    color: inherit;
+  }
+
+  :global([data-phone]) .about.active {
+    background: none;
+  }
+
+  :global([data-phone]) .main {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-left: 0;
+    /* Opaque: the list must not show through the pane that covers it. */
+    background: linear-gradient(var(--content-bg), var(--content-bg)), var(--wallpaper-base);
+    visibility: hidden;
+    translate: 100% 0;
+    transition:
+      translate var(--dur) var(--ease-out),
+      visibility 0s var(--dur);
+  }
+
+  :global([data-phone]) .main.open {
+    visibility: visible;
+    translate: 0 0;
+    transition: translate var(--dur) var(--ease-out);
+  }
+
+  :global([data-phone]) .toolbar {
+    gap: 6px;
+    padding: 0 12px 0 6px;
+  }
+
+  :global([data-phone]) .content {
+    padding: 6px 14px 24px;
+  }
+
+  .back {
+    display: flex;
+    padding: 6px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--accent);
   }
 </style>
