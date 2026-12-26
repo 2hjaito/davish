@@ -25,7 +25,11 @@ func (a *App) AnsiblePickInventory(title string) (string, error) {
 	if p := ansibleinv.Default(); p != "" {
 		opts.DefaultDirectory = filepath.Dir(p)
 	}
-	return runtime.OpenFileDialog(a.ctx, opts)
+	ctx, err := a.desktop()
+	if err != nil {
+		return "", err
+	}
+	return runtime.OpenFileDialog(ctx, opts)
 }
 
 // AnsibleInventoryHosts reads the inventory at path, marking the hosts

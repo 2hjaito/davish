@@ -1,0 +1,20 @@
+{
+  "appId": "app.davish.mobile",
+  "appName": "Davish",
+  "webDir": "../frontend/dist-mobile",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "loggingBehavior": "none",
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover"
+    }
+  },
+  "ios": {
+    "scrollEnabled": false
+  }
+}

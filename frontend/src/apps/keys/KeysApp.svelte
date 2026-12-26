@@ -351,6 +351,16 @@
   onrefresh={() => void refresh()}
 >
   {#snippet actions()}
+    <!-- Written out, not a const, so the desktop build drops the import. -->
+    {#if import.meta.env.MODE === 'mobile' && filter === 'local'}
+      {#await import('./ImportKeyButton.svelte') then m}
+        <m.default
+          taken={localKeys.map((k) => k.name)}
+          serverID={win.serverID}
+          onimported={(k) => void refresh().then(() => (selected = k.path))}
+        />
+      {/await}
+    {/if}
     <button
       class="tool"
       aria-label={t.keys.add[filter]}

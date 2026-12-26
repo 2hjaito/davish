@@ -1,0 +1,20 @@
+import type { MobileMessages, Swaps } from '.'
+
+// Arabic mostly says هذا الجهاز (this device) already.
+export default [
+  ['هذا الحاسوب', 'هذا الجهاز'],
+  ['الحاسوب', 'الجهاز'],
+  ['حاسوب', 'جهاز'],
+] satisfies Swaps
+
+/** The phone app's own strings (ADR 0050), loaded only by the phone build. */
+export const mobile = {
+  home: 'الشاشة الرئيسية',
+  servers: 'الخوادم',
+  openServers: 'فتح قائمة الخوادم',
+  terminalKeys: 'مفاتيح الطرفية',
+  switchServer: (name: string) => `تبديل الخادم، الحالي ${name}`,
+  fingerprint: 'استخدام البصمة',
+  lockOnFingerprint: 'افتح القفل ببصمتك أو بكلمة مرور القفل.',
+  importKey: 'استيراد ملف مفتاح',
+} satisfies MobileMessages

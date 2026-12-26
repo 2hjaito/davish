@@ -1,0 +1,354 @@
+<script lang="ts">
+  import { untrack } from 'svelte'
+
+  import { getApp, isAvailable, loadApp } from '../apps/registry'
+  import type { AppId } from '../apps/types'
+  import { hasRuntime } from '../lib/api/runtime'
+  import {
+    installUpdate,
+    onBack,
+    onOpenApp,
+    onShare,
+    onUpdateInstall,
+    setBarsDark,
+    shareFile,
+    toBackground,
+    updateWidget,
+  } from '../lib/api/mobile/system'
+  import { railDot } from '../lib/servers/rail'
+  import { displayOrder } from '../lib/shell/groups'
+  import { statView } from '../lib/shell/menuStats'
+  import { metrics } from '../lib/stores/metrics.svelte'
+  import { widgetRows } from './widgetFeed'
+  import { toUserError } from '../lib/api/errors'
+  import { t } from '../lib/i18n'
+  import {
+    describeTransfer,
+    type Transfer,
+    type TransferActions,
+    transferNoticeId,
+    transfers,
+  } from '../lib/stores/transfers.svelte'
+  import { monitorSetIdle } from '../lib/api/monitor'
+  import Banners from '../lib/shell/Banners.svelte'
+  import ConnErrorDialog from '../lib/shell/ConnErrorDialog.svelte'
+  import HostKeyDialog from '../lib/shell/HostKeyDialog.svelte'
+  import ProxyConfirmDialog from '../lib/shell/ProxyConfirmDialog.svelte'
+  import SudoDialog from '../lib/shell/SudoDialog.svelte'
+  import Welcome from '../lib/shell/Welcome.svelte'
+  import { audit } from '../lib/stores/audit.svelte'
+  import { appLock } from '../lib/stores/lock.svelte'
+  import { notifications } from '../lib/stores/notifications.svelte'
+  import { servers } from '../lib/stores/servers.svelte'
+  import { resolveTheme, settings } from '../lib/stores/settings.svelte'
+  import { MediaQuery } from 'svelte/reactivity'
+  import { ui } from '../lib/stores/ui.svelte'
+  import {
+    openDisk,
+    openFilesAt,
+    openLogs,
+    openTerminalAt,
+    openTransfers,
+  } from '../lib/wm/intents.svelte'
+  import { takeBack } from '../lib/ui/backStack'
+  import { wm } from '../lib/wm/windowManager.svelte'
+  import AppScreen from './AppScreen.svelte'
+  import HomeScreen from './HomeScreen.svelte'
+  import MobileDock from './MobileDock.svelte'
+  import MobileHeader from './MobileHeader.svelte'
+  import ServerDrawer from './ServerDrawer.svelte'
+  import TerminalKeys from './TerminalKeys.svelte'
+  import UpdateDialog from '../lib/shell/UpdateDialog.svelte'
+  import { updates } from '../lib/stores/updates.svelte'
+
+  // The phone app's screen (ADR 0050, M74 step 4): a home screen per server
+  // and one app at a time over the whole screen. The apps are the desktop's,
+  // in windows the window manager keeps as on the desktop, so what opens an
+  // app there (a notification's "Show logs") opens it here too; only the
+  // frontmost one of the server is drawn, and Home minimizes them all.
+
+  // Shared parts that lay out differently on a phone (FilterShell) read this.
+  document.documentElement.dataset.phone = 'true'
+
+  let innerWidth = $state(window.innerWidth)
+  let innerHeight = $state(window.innerHeight)
+  let drawer = $state(false)
+
+  const serverID = $derived(servers.activeId)
+  const front = $derived(wm.focused(serverID))
+
+  // Every app is as large as the screen.
+  $effect(() => {
+    const all = { x: 0, y: 0, w: innerWidth, h: innerHeight }
+    wm.screen = all
+    wm.area = all
+  })
+
+  wm.allowApp((appId, id) =>
+    isAvailable(getApp(appId), servers.platformOf(id), servers.protocolOf(id)),
+  )
+
+  // Load saved servers and follow connection events for the app's lifetime.
+  $effect(() => {
+    let stop = () => {}
+    let disposed = false
+    void servers.init().then((off) => (disposed ? off() : (stop = off)))
+    return () => {
+      disposed = true
+      stop()
+    }
+  })
+
+  $effect(() =>
+    notifications.init(
+      (id) => servers.list.find((s) => s.id === id)?.name ?? id,
+      openLogs,
+      openDisk,
+    ),
+  )
+  $effect(() => audit.init())
+
+  // Text shared from another app (a command copied from a page) is typed
+  // at a new Terminal tab's prompt and never run. It is not the user's own
+  // typing, so it goes through the Terminal's check: a line with a control
+  // character or a new line is refused, not typed.
+  $effect(() =>
+    onShare((text) => {
+      if (serverID) openTerminalAt(serverID, undefined, text.trim())
+    }),
+  )
+
+  // Transfers say when they start and how they end, as on the desktop. A
+  // finished download is in Davish's own folder: its notification offers
+  // it to the phone's share sheet, to save it to Files or open it elsewhere.
+  $effect(() => {
+    const actions: TransferActions = {
+      showProgress: () => openTransfers(serverID),
+      showCopy: (j) => openFilesAt(j.serverID, j.dst.slice(0, j.dst.lastIndexOf('/')) || '/'),
+      nameOf: (id) => servers.list.find((s) => s.id === id)?.name ?? id,
+      reveal: (j) =>
+        void shareFile(j.dst).catch((e: unknown) =>
+          notifications.add({
+            id: `reveal-${j.id}`,
+            level: 'error',
+            title: t.transfers.reveal,
+            body: toUserError(e).message,
+            serverID: j.serverID,
+            at: Date.now(),
+          }),
+        ),
+    }
+    const notify = (j: Transfer) => {
+      const n = describeTransfer(j, actions)
+      if (n) notifications.add(n)
+      else notifications.dismiss(transferNoticeId(j))
+    }
+    return transfers.init(notify, notify)
+  })
+
+  // The launcher's long-press shortcut opens the Terminal of the server on
+  // screen; only the apps it names are opened.
+  $effect(() =>
+    onOpenApp((app) => {
+      if (app === 'terminal') open('terminal')
+    }),
+  )
+
+  // The Android home-screen widget gets the servers' last state: on each
+  // change, at most every 30 seconds (readings tick every few).
+  const widgetJSON = $derived(
+    JSON.stringify(
+      widgetRows(
+        displayOrder(servers.list),
+        (id) => {
+          const s = servers.list.find((x) => x.id === id)
+          return s ? railDot(s, '', new Set()).tone : 'idle'
+        },
+        (id) => {
+          const sample = metrics.latest(id)
+          return sample ? (['cpu', 'mem'] as const).flatMap((k) => statView(k, sample) ?? []) : []
+        },
+      ),
+    ),
+  )
+  let widgetSent = 0
+  let widgetTimer: ReturnType<typeof setTimeout> | undefined
+  $effect(() => {
+    // With the app lock on, the home screen shows no server at all.
+    const json = appLock.state.enabled ? '[]' : widgetJSON
+    if (!servers.ready) return
+    const wait = Math.max(0, widgetSent + 30_000 - Date.now())
+    clearTimeout(widgetTimer)
+    widgetTimer = setTimeout(() => {
+      widgetSent = Date.now()
+      updateWidget(json)
+    }, wait)
+  })
+
+  // The phone's own bars follow Davish's theme, not only the system's.
+  const systemDark = new MediaQuery('prefers-color-scheme: dark')
+  $effect(() => setBarsDark(resolveTheme(settings.theme, systemDark.current) === 'dark'))
+
+  // Davish's own updates, as on the desktop: checked at start and every few
+  // hours, installed from the same dialog. On Android, Restart hands the
+  // verified APK to the system installer; iOS gets the release page.
+  $effect(() => updates.init())
+  $effect(() =>
+    onUpdateInstall((path) => {
+      installUpdate(path).catch((e: unknown) => {
+        updates.error = String(e instanceof Error ? e.message : e)
+        updates.dialog = true
+      })
+    }),
+  )
+
+  // In the background or locked, metrics are read every 30s, enough for alerts.
+  let hidden = $state(document.hidden)
+  $effect(() => {
+    if (hasRuntime) void monitorSetIdle(hidden || appLock.state.locked)
+  })
+
+  // The server on screen connects as soon as it is shown, as on the
+  // desktop; a phone app starts on one, not on the welcome of a desktop.
+  // Back from the background too: the phone may have dropped the connection
+  // while Davish was behind (ADR 0050, "reconnects and says so").
+  $effect(() => {
+    const id = serverID
+    if (!hidden && servers.ready && id && servers.list.some((s) => s.id === id)) {
+      untrack(() => void servers.ensureConnected(id))
+    }
+  })
+
+  // Locks after settings.lockAfter minutes without a touch, as the desktop
+  // does; time spent behind the launcher counts, so coming back after that
+  // long finds Davish locked. Checked on return too: the timer may not
+  // run while the app is in the background.
+  let lastActive = Date.now()
+  const markActive = () => (lastActive = Date.now())
+  function lockIfIdle() {
+    const after = settings.lockAfter
+    if (!appLock.state.enabled || appLock.state.locked || after === 0) markActive()
+    else if (Date.now() - lastActive > after * 60_000) appLock.lock()
+  }
+  $effect(() => {
+    const timer = setInterval(lockIfIdle, 15_000)
+    return () => clearInterval(timer)
+  })
+  $effect(() => {
+    if (!hidden) untrack(lockIfIdle)
+  })
+
+  function open(id: AppId) {
+    const app = getApp(id)
+    if (app && serverID) wm.reveal(app.id, serverID, { title: app.label, size: app.size })
+  }
+
+  function home() {
+    for (const w of wm.visible(serverID)) if (!w.minimized) wm.minimize(w.id)
+  }
+
+  // Android's Back: the drawer closes, what the app on screen has open
+  // closes (backStack.ts), an app goes back to the home screen,
+  // and from the home screen the app goes behind the launcher, still
+  // running, as Home would.
+  $effect(() =>
+    onBack(() => {
+      if (drawer) drawer = false
+      else if (takeBack()) return
+      else if (front) home()
+      else toBackground()
+    }),
+  )
+</script>
+
+<svelte:window bind:innerWidth bind:innerHeight onpointerdown={markActive} onkeydown={markActive} />
+<svelte:document onvisibilitychange={() => (hidden = document.hidden)} />
+
+<div class="phone">
+  {#if servers.ready && servers.list.length === 0}
+    <Welcome onadd={() => ui.addServer()} onimport={() => (ui.importDialog = true)} />
+  {:else if servers.ready}
+    <MobileHeader {serverID} onservers={() => (drawer = true)} />
+    <HomeScreen {serverID} onopen={open} onservers={() => (drawer = true)} />
+    <MobileDock {serverID} onopen={open} />
+  {/if}
+
+  <!-- Every app stays mounted, as on the desktop, so a Terminal keeps its
+       session while the home screen or another server is in front. -->
+  {#each wm.windows as win (win.id)}
+    {@const app = getApp(win.appId)}
+    {#if app}
+      <AppScreen
+        {win}
+        title={win.title}
+        theme={app.theme}
+        shown={win.serverID === serverID && front?.id === win.id}
+        onhome={home}
+      >
+        {#await loadApp(app) then AppView}<AppView {win} />{/await}
+        {#snippet footer()}
+          {#if app.id === 'terminal'}<TerminalKeys />{/if}
+        {/snippet}
+      </AppScreen>
+    {/if}
+  {/each}
+
+  <ServerDrawer open={drawer} onclose={() => (drawer = false)} />
+  <UpdateDialog />
+  <Banners />
+  {#if ui.serverDialog}
+    {#await import('../lib/shell/ServerDialog.svelte') then m}<m.default />{/await}
+  {/if}
+  {#if servers.loginCheck}
+    {#await import('../lib/shell/LoginCheckDialog.svelte') then m}<m.default />{/await}
+  {/if}
+  <HostKeyDialog />
+  <ProxyConfirmDialog />
+  <ConnErrorDialog />
+  <SudoDialog />
+</div>
+
+<style>
+  /* The desktop's banners (top right, 340px) drop from the top across the
+     screen, as a phone's notifications do. */
+  .phone :global(.banners) {
+    top: calc(var(--sat) + 10px);
+    left: 10px;
+    right: 10px;
+    width: auto;
+  }
+
+  .phone {
+    /* The system bars' room: Capacitor's SystemBars (insetsHandling css)
+       sets --safe-area-inset-*, a browser knows env(). */
+    --sat: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+    --sab: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+
+    position: fixed;
+    inset: 0;
+    overflow: clip;
+    /* The desktop's wallpaper (Desktop.svelte), the blobs placed for a tall screen. */
+    background-color: var(--wallpaper-base);
+    background-image:
+      radial-gradient(
+        circle at 15% 12%,
+        color-mix(in srgb, var(--wallpaper-accent) var(--wallpaper-mix), var(--wallpaper-base)) 0,
+        transparent 45%
+      ),
+      radial-gradient(
+        circle at 90% 40%,
+        color-mix(in srgb, var(--wallpaper-pink) var(--wallpaper-mix), var(--wallpaper-base)) 0,
+        transparent 40%
+      ),
+      radial-gradient(
+        circle at 30% 85%,
+        color-mix(in srgb, var(--wallpaper-teal) var(--wallpaper-mix), var(--wallpaper-base)) 0,
+        transparent 45%
+      ),
+      radial-gradient(
+        circle at 80% 95%,
+        color-mix(in srgb, var(--wallpaper-gold) var(--wallpaper-mix), var(--wallpaper-base)) 0,
+        transparent 35%
+      );
+  }
+</style>

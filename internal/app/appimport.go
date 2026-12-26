@@ -28,7 +28,11 @@ func (a *App) TabbyPickConfig(title string) (string, error) {
 	if p := appimport.TabbyConfigPath(importHome()); p != "" {
 		opts.DefaultDirectory = filepath.Dir(p)
 	}
-	return runtime.OpenFileDialog(a.ctx, opts)
+	ctx, err := a.desktop()
+	if err != nil {
+		return "", err
+	}
+	return runtime.OpenFileDialog(ctx, opts)
 }
 
 // TabbyProfiles lists the SSH profiles in the Tabby config at path (the
@@ -61,7 +65,11 @@ func (a *App) VoltiusPickExport(title string) (string, error) {
 	if err := a.lock.Check(); err != nil {
 		return "", err
 	}
-	return runtime.OpenFileDialog(a.ctx, runtime.OpenDialogOptions{
+	ctx, err := a.desktop()
+	if err != nil {
+		return "", err
+	}
+	return runtime.OpenFileDialog(ctx, runtime.OpenDialogOptions{
 		Title:   title,
 		Filters: []runtime.FileFilter{{DisplayName: "Voltius export (*.json)", Pattern: "*.json"}},
 	})
@@ -117,7 +125,11 @@ func (a *App) FinalShellPickFolder(title string) (string, error) {
 	if err := a.lock.Check(); err != nil {
 		return "", err
 	}
-	return runtime.OpenDirectoryDialog(a.ctx, runtime.OpenDialogOptions{Title: title})
+	ctx, err := a.desktop()
+	if err != nil {
+		return "", err
+	}
+	return runtime.OpenDirectoryDialog(ctx, runtime.OpenDialogOptions{Title: title})
 }
 
 // FinalShellSessions lists the SSH connections in FinalShell's data folder

@@ -375,6 +375,8 @@ export function KeysGenerateLocal(arg1:string,arg2:string,arg3:string):Promise<s
 
 export function KeysGitTest(arg1:string,arg2:string,arg3:string,arg4:string):Promise<sshkeys.GitTestResult>;
 
+export function KeysImportLocal(arg1:string,arg2:string):Promise<sshkeys.LocalKey>;
+
 export function KeysLocal():Promise<Array<sshkeys.LocalKey>>;
 
 export function KeysPlanAdd(arg1:string,arg2:string):Promise<sshkeys.KeyPlan>;

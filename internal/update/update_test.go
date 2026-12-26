@@ -622,3 +622,59 @@ func TestRefusesAnOldSignedArchiveUnderANewerTag(t *testing.T) {
 		t.Errorf("app changed: %q", b)
 	}
 }
+
+func TestAndroidDownloadsTheAPKAndHandsItOver(t *testing.T) {
+	pub, priv, _ := ed25519.GenerateKey(rand.Reader)
+	name := "Davish-v1.2.0-android.apk"
+	srv := fakeGitHub(t, "1.2.0", name, []byte("signed apk"), priv, false)
+	stage := filepath.Join(t.TempDir(), "update")
+	// An earlier, unverified file in the folder must never be handed over.
+	os.MkdirAll(stage, 0o700)                                                //nolint:errcheck,gosec
+	os.WriteFile(filepath.Join(stage, "Davish.apk"), []byte("stale"), 0o600) //nolint:errcheck,gosec
+	var handed []string
+	s, _ := service(t, srv, pub, "android", "")
+	s.opts.Stage = stage
+	s.opts.Handoff = func(p string) error { handed = append(handed, p); return nil }
+
+	st, err := s.Check(context.Background())
+	if err != nil || !st.Available || !st.Latest.Signed {
+		t.Fatalf("check = %+v, %v", st, err)
+	}
+	if err := s.Install(context.Background(), "1.2.0"); err != nil {
+		t.Fatal(err)
+	}
+	apk := filepath.Join(stage, "Davish.apk")
+	if b, _ := os.ReadFile(apk); string(b) != "signed apk" { //nolint:gosec // test temp dir
+		t.Errorf("apk = %q", b)
+	}
+	if len(handed) != 0 {
+		t.Error("handed over before Restart")
+	}
+	if err := s.Restart(); err != nil || len(handed) != 1 || handed[0] != apk {
+		t.Errorf("restart: %v, handed %v", err, handed)
+	}
+}
+
+func TestAndroidRefusesATamperedAPK(t *testing.T) {
+	pub, priv, _ := ed25519.GenerateKey(rand.Reader)
+	srv := fakeGitHub(t, "1.2.0", "Davish-v1.2.0-android.apk", []byte("signed apk"), priv, true)
+	s, _ := service(t, srv, pub, "android", "")
+	s.opts.Stage = filepath.Join(t.TempDir(), "update")
+	s.opts.Handoff = func(string) error { t.Error("a tampered APK was handed over"); return nil }
+	if err := s.Install(context.Background(), "1.2.0"); code(err) != apperr.UpdateBadSignature {
+		t.Errorf("err = %v", err)
+	}
+	if s.Ready() {
+		t.Error("ready after a refused download")
+	}
+}
+
+func TestIOSHasNothingToInstall(t *testing.T) {
+	pub, priv, _ := ed25519.GenerateKey(rand.Reader)
+	srv := fakeGitHub(t, "1.2.0", "Davish-v1.2.0-android.apk", []byte("apk"), priv, false)
+	s, _ := service(t, srv, pub, "ios", "")
+	st, err := s.Check(context.Background())
+	if err != nil || !st.Available || st.Latest.Signed {
+		t.Errorf("an iOS check should offer the page only: %+v, %v", st, err)
+	}
+}

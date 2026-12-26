@@ -2251,6 +2251,7 @@ const zh = {
     remove: '从程序坞中移除',
     close: '关闭',
   },
+  // The phone app's home screen (ADR 0050).
   launchpad: {
     label: 'Launchpad',
     search: '搜索应用',
@@ -4701,6 +4702,7 @@ const zh = {
     LOCK_BIOMETRIC_FAILED: '触控 ID 未通过。',
     GIT_DIRTY: '仓库有未提交的更改，此操作已被阻止。',
     PLATFORM_UNSUPPORTED: '此应用暂不支持该服务器的操作系统。',
+    DESKTOP_ONLY: '此操作仅在桌面应用中可用。',
     GIT_AUTH_FAILED: '远程拒绝了认证（或它的主机密钥尚未被信任）。',
     GIT_NOT_FAST_FORWARD: '无法快进：服务器上的分支与远程已经分叉。请在终端中 merge 或 rebase。',
     GIT_NO_UPSTREAM: '这个分支没有跟踪远程分支。',

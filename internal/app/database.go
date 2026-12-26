@@ -166,7 +166,11 @@ func (a *App) DatabaseExport(serverID string, r database.ExportRequest, title st
 	if err := a.lock.Check(); err != nil {
 		return database.ExportResult{}, err
 	}
-	path, err := runtime.SaveFileDialog(a.ctx, runtime.SaveDialogOptions{
+	ctx, err := a.desktop()
+	if err != nil {
+		return database.ExportResult{}, err
+	}
+	path, err := runtime.SaveFileDialog(ctx, runtime.SaveDialogOptions{
 		Title:           title,
 		DefaultFilename: database.ExportFilename(r.Table, r.Format),
 	})

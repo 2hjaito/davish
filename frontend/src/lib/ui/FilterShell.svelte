@@ -20,6 +20,8 @@
   import { getWindowContext } from '../wm/context'
   import { load, save } from '../stores/persist'
   import TitleBar from '../wm/TitleBar.svelte'
+  import { claimBack } from './backStack'
+  import { pullToRefresh } from './pull'
   import Icon from './Icon.svelte'
   import { sidebarWidth, splitRatio, storedRatio, storedSidebar } from './split'
 
@@ -85,6 +87,32 @@
   }: Props = $props()
 
   const ctx = getWindowContext()
+
+  // The phone app's build (ADR 0050); written out here, not imported, so the
+  // desktop build folds it to false and drops what it guards.
+  const isPhone = import.meta.env.MODE === 'mobile'
+
+  // On a phone the list takes the screen and a tapped row's detail covers
+  // it, with a way back; the filters become a row of chips above.
+  let detailOpen = $state(false)
+  function openDetail(e: MouseEvent) {
+    if (
+      isPhone &&
+      e.target instanceof Element &&
+      e.target.closest('button, [role="option"], tr, li')
+    )
+      detailOpen = true
+  }
+  // On a phone, pulling the list down from its top refreshes it.
+  $effect(() => {
+    if (isPhone && listEl) return pullToRefresh(listEl, () => onrefresh())
+  })
+
+  // Android's Back closes the detail before it leaves the app.
+  let detailEl = $state<HTMLElement>()
+  $effect(() => {
+    if (isPhone && detailOpen && detailEl) return claimBack(detailEl, () => (detailOpen = false))
+  })
   const title = $derived(page ? pageTitle : (filters.find((f) => f.id === filter)?.label ?? ''))
 
   // The sidebar search ignores case and accents, like Settings.
@@ -250,9 +278,12 @@
       {@render placeholder()}
     {:else}
       <div class="split" class:resizing={dragging === 'split'} bind:this={split}>
+        <!-- On a phone a tap on a row opens its detail (openDetail); keys still select. -->
+        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
         <div
           class="list"
           class:full={!detail}
+          onclick={openDetail}
           style:--list-w={ratio === null ? listWidth : `${(ratio * 100).toFixed(2)}%`}
           bind:this={listEl}
         >
@@ -266,7 +297,15 @@
             t.common.resizeSplit,
             Math.round((ratio ?? 0) * 100) || undefined,
           )}
-          <div class="detail">{@render detail()}</div>
+          <div class="detail" class:open={detailOpen} bind:this={detailEl}>
+            {#if isPhone}
+              <button class="back" onclick={() => (detailOpen = false)}>
+                <Icon name="chevronLeft" size={15} />
+                <span>{title}</span>
+              </button>
+            {/if}
+            {@render detail()}
+          </div>
         {/if}
       </div>
     {/if}
@@ -662,5 +701,107 @@
     to {
       rotate: 360deg;
     }
+  }
+
+  /* The phone app (data-phone, set by its shell): one column. */
+  :global([data-phone]) .shell {
+    flex-direction: column;
+  }
+
+  :global([data-phone]) .sidebar {
+    width: auto !important;
+    flex-direction: row;
+  }
+
+  :global([data-phone]) .sidebar :global(.titlebar),
+  :global([data-phone]) .side-search,
+  :global([data-phone]) .group,
+  :global([data-phone]) .resizer,
+  :global([data-phone]) .title {
+    display: none;
+  }
+
+  :global([data-phone]) .items {
+    flex-direction: row;
+    gap: 6px;
+    padding: 6px 12px 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+
+  :global([data-phone]) .items::-webkit-scrollbar {
+    display: none;
+  }
+
+  :global([data-phone]) .item {
+    flex: none;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: var(--fill-soft);
+  }
+
+  :global([data-phone]) .item .label {
+    overflow: visible;
+  }
+
+  :global([data-phone]) .main {
+    border-left: 0;
+  }
+
+  :global([data-phone]) .toolbar {
+    padding: 0 8px 0 12px;
+    height: 46px;
+  }
+
+  :global([data-phone]) .search {
+    flex: 1 1 auto;
+  }
+
+  :global([data-phone]) .split {
+    position: relative;
+  }
+
+  :global([data-phone]) .list {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    border-inline-end: 0;
+  }
+
+  :global([data-phone]) .detail {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    /* Opaque: the list must not show through the detail that covers it. */
+    background: linear-gradient(var(--content-bg), var(--content-bg)), var(--wallpaper-base);
+    visibility: hidden;
+    translate: 100% 0;
+    transition:
+      translate var(--dur) var(--ease-out),
+      visibility 0s var(--dur);
+  }
+
+  :global([data-phone]) .detail.open {
+    visibility: visible;
+    translate: 0 0;
+    transition: translate var(--dur) var(--ease-out);
+  }
+
+  .back {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    align-self: flex-start;
+    height: 40px;
+    padding: 0 10px 0 6px;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font: 500 var(--text-lg) var(--font-ui);
   }
 </style>

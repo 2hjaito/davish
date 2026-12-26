@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Behind the page while it loads, and under the system bars where an
+         older WebView cannot draw: the desktop window's own background
+         (main.go), close to the wallpaper's base. -->
+    <color name="davish_window">#CDD7EA</color>
+</resources>

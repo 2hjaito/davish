@@ -1,0 +1,2 @@
+# The phone app's web build (npm run build:mobile).
+dist-mobile/

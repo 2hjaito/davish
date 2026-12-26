@@ -678,6 +678,10 @@ export function KeysGitTest(arg1, arg2, arg3, arg4) {
   return window['go']['app']['App']['KeysGitTest'](arg1, arg2, arg3, arg4);
 }
 
+export function KeysImportLocal(arg1, arg2) {
+  return window['go']['app']['App']['KeysImportLocal'](arg1, arg2);
+}
+
 export function KeysLocal() {
   return window['go']['app']['App']['KeysLocal']();
 }

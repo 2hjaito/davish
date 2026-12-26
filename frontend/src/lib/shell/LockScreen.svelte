@@ -18,6 +18,9 @@
   let shake = $state(false)
   let resetting = $state(false)
   let input = $state<HTMLInputElement>()
+  // A phone unlocks with a fingerprint, and its keyboard would cover the
+  // fingerprint sheet: it opens only when the password field is tapped.
+  const isPhone = import.meta.env.MODE === 'mobile'
   let root = $state<HTMLElement>()
   // Notifications that came in while locked show only as a count.
   const seen = untrack(() => notifications.unread)
@@ -37,7 +40,8 @@
   // reads busy before its first await, so it must stay untracked or a
   // cancel (busy -> false) re-runs the effect and reopens the sheet forever.
   $effect(() => {
-    requestAnimationFrame(() => input?.focus())
+    if (!isPhone || !untrack(() => appLock.state.biometric))
+      requestAnimationFrame(() => input?.focus())
     untrack(() => {
       if (appLock.state.biometric) void touchID()
     })
@@ -52,7 +56,7 @@
     } catch (e) {
       // Cancelling the sheet is not worth a message; a real failure is.
       if (toUserError(e).code !== 'LOCK_BIOMETRIC_FAILED') error = toUserError(e).message
-      input?.focus()
+      if (!isPhone) input?.focus()
     } finally {
       busy = false
     }
@@ -164,7 +168,11 @@
       {#if appLock.state.biometric}
         <button type="button" class="touch" disabled={busy} onclick={touchID}>
           <Icon name="fingerprint" size={22} />
-          <span>{t.lock.touchID}</span>
+          <span
+            >{#if isPhone}{#await import('../../mobile/BiometryText.svelte') then m}<m.default
+                  part="button"
+                />{/await}{:else}{t.lock.touchID}{/if}</span
+          >
         </button>
       {/if}
       <button type="button" class="link" onclick={() => (resetting = true)}>{t.lock.forgot}</button>

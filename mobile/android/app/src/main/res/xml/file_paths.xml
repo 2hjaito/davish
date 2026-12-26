@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only the folder the update check downloads a verified APK into
+     (internal/update, GOOS android), for Android's installer to read, and
+     the one Files downloads into, for the share sheet. -->
+<paths>
+    <files-path name="update" path="davish/cache/update/" />
+    <files-path name="downloads" path="davish/Downloads/" />
+</paths>

@@ -7,6 +7,7 @@ import {
   keysCreate,
   keysGenerateLocal,
   keysGitTest,
+  keysImportLocal,
   keysLocal,
   keysPlanAdd,
   keysPlanCreate,
@@ -32,6 +33,7 @@ export const backend = hasRuntime
       gitTest: keysGitTest,
       local: keysLocal,
       generateLocal: keysGenerateLocal,
+      importLocal: keysImportLocal,
     }
   : {
       authorized: (_serverID: string) => mock.mockAuthorized(),
@@ -50,4 +52,6 @@ export const backend = hasRuntime
         mock.mockGitTest(host, name),
       local: () => mock.mockLocal(),
       generateLocal: mock.mockGenerateLocal,
+      importLocal: (name: string, privateKey: string) =>
+        mock.mockGenerateLocal(name, '', privateKey.includes('ENCRYPTED') ? 'x' : ''),
     }

@@ -2399,6 +2399,7 @@ const fr = {
     remove: 'Retirer du Dock',
     close: 'Fermer',
   },
+  // The phone app's home screen (ADR 0050).
   launchpad: {
     label: 'Launchpad',
     search: 'Rechercher des apps',
@@ -5041,6 +5042,7 @@ const fr = {
     GIT_DIRTY: 'Le dépôt contient des modifications non commitées, cette action est donc bloquée.',
     PLATFORM_UNSUPPORTED:
       'Le système d’exploitation de ce serveur n’est pas encore pris en charge par cette application.',
+    DESKTOP_ONLY: 'Cela ne fonctionne que dans l’application de bureau.',
     GIT_AUTH_FAILED:
       'Le dépôt distant a refusé l’authentification (ou sa clé d’hôte n’est pas encore approuvée).',
     GIT_NOT_FAST_FORWARD:

@@ -113,3 +113,6 @@ export const keysGenerateLocal = (
   comment: string,
   passphrase: string,
 ): Promise<LocalKey> => App.KeysGenerateLocal(name, comment, passphrase)
+/** Saves a picked private key file as ~/.ssh/name; never overwrites. */
+export const keysImportLocal = (name: string, privateKey: string): Promise<LocalKey> =>
+  App.KeysImportLocal(name, privateKey)

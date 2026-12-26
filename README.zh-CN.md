@@ -114,6 +114,8 @@ sudo apt install ./Davish-…-linux-amd64.deb   # Debian、Ubuntu（先下载 .d
 - **Windows 10 或更高版本。** 运行 `Davish-…-windows-amd64-setup.exe`，ARM 电脑（骁龙）请运行 `Davish-…-windows-arm64-setup.exe`；安装程序只为当前用户把 Davish 安装到 `%LOCALAPPDATA%\Programs\Davish`，无需管理员权限，因此可以自动更新；如果缺少 WebView2 运行时会自动安装。Windows SmartScreen 可能提示未知发布者：选择 **更多信息** → **仍要运行**。
 - **Linux**，需要 GTK 3 和 WebKitGTK 4.1。窗口使用 GPU 绘制，这是 WebKitGTK 自己的默认设置；但在 NVIDIA 专有驱动上，经过测试之前 GPU 仍保持关闭。想试的话，用 `DAVISH_WEBVIEW_GPU=always` 启动 Davish（Davish 会设置 `WEBKIT_DISABLE_DMABUF_RENDERER=1`，这是解决该驱动下窗口空白的常用办法，除非你自己已设置），并在 [#185](https://github.com/2hjaito/davish/issues/185) 告诉我们结果。在没有 GPU 驱动的机器上（虚拟机、容器），Davish 会设置 `WEBKIT_DISABLE_DMABUF_RENDERER=1`（除非你自己已设置）：那里 WebKitGTK 用 CPU 绘制，这样滚动和拖动窗口会流畅得多。任何机器上如果窗口空白或闪烁，请用 `DAVISH_WEBVIEW_GPU=never` 启动；应用日志（`~/.cache/davish/logs`）中的 `linux webview gpu` 一行会说明所选模式及原因。
 - **免安装。** `.zip`（macOS、Windows）和 `.tar.gz`（Linux）解压到任意位置（包括 U 盘）即可运行。服务器列表和设置仍保存在用户目录中（`~/.config/davish`、`~/Library/Application Support/davish` 或 `%AppData%\davish`），不在应用旁边。
+- **Android 8 或更高版本（预览版）。** 在手机上打开 `Davish-…-android.apk`；Android 会询问一次是否允许从浏览器或文件管理器安装。应用不在 Google Play 上。同样的服务器、终端、Services、Docker、日志和小组件，按手机重新排布；已保存的密码存放在 Android Keystore 中，可用指纹解锁。要确认 APK 来自本项目，`apksigner verify --print-certs` 显示的证书 SHA-256 应与发布说明中的一致。新的 APK 只有签名相同才能覆盖安装旧版本。
+- **iPhone，iOS 16 或更高版本（预览版，需自行构建）。** 暂未上架 App Store。可以用 Sideloadly、AltStore 等侧载工具以你自己的 Apple ID 为 `Davish-…-ios-unsigned.ipa` 签名并安装，或用 Xcode 构建：见 [mobile/README.md](mobile/README.md#ios-build-it-yourself)。已保存的密码存放在 iOS 钥匙串中，可用面容 ID 或触控 ID 解锁；由于 iOS 不允许应用安装其他应用，检查更新时会打开发布页面。
 
 ### 服务器需要什么
 

@@ -35,7 +35,11 @@ func (a *App) AuditSaveScript(ids []uint64, failed bool, title string) (string, 
 	if err != nil {
 		return "", err
 	}
-	path, err := runtime.SaveFileDialog(a.ctx, runtime.SaveDialogOptions{
+	ctx, err := a.desktop()
+	if err != nil {
+		return "", err
+	}
+	path, err := runtime.SaveFileDialog(ctx, runtime.SaveDialogOptions{
 		Title:           title,
 		DefaultFilename: "davish-commands.sh",
 	})

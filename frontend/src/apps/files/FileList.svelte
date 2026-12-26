@@ -275,8 +275,11 @@
           tabindex="-1"
           style:translate="0 {index * ROW_H}px"
           onpointerdown={(ev) => onRowPointerDown(ev, e)}
-          onclick={(ev) =>
-            onRowClick(e.path, { range: ev.shiftKey, toggle: ev.metaKey || ev.ctrlKey })}
+          onclick={(ev) => {
+            onRowClick(e.path, { range: ev.shiftKey, toggle: ev.metaKey || ev.ctrlKey })
+            // A phone opens with one tap; a long press gives the menu.
+            if (import.meta.env.MODE === 'mobile') onopen(e)
+          }}
           ondblclick={() => onopen(e)}
           oncontextmenu={(ev) => {
             ev.preventDefault()
@@ -456,5 +459,15 @@
 
   .scroller:focus-within .selected .name.dir :global(svg *) {
     fill: var(--fg-on-accent);
+  }
+
+  /* A phone has room for the name and the size only. */
+  :global([data-phone]) .row {
+    grid-template-columns: minmax(0, 1fr) 76px;
+    gap: 10px;
+  }
+
+  :global([data-phone]) .row > :nth-child(3) {
+    display: none;
   }
 </style>

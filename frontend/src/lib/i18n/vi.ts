@@ -2321,6 +2321,7 @@ const vi = {
     remove: 'Bỏ khỏi Dock',
     close: 'Đóng',
   },
+  // The phone app's home screen (ADR 0050).
   launchpad: {
     label: 'Launchpad',
     search: 'Tìm app',
@@ -4857,6 +4858,7 @@ const vi = {
     LOCK_BIOMETRIC_FAILED: 'Touch ID không thành công.',
     GIT_DIRTY: 'Repo có thay đổi chưa commit nên thao tác này bị chặn.',
     PLATFORM_UNSUPPORTED: 'Hệ điều hành của server này chưa được ứng dụng này hỗ trợ.',
+    DESKTOP_ONLY: 'Việc này chỉ làm được trong ứng dụng trên máy tính.',
     GIT_AUTH_FAILED: 'Remote từ chối xác thực (hoặc host key của remote chưa được tin).',
     GIT_NOT_FAST_FORWARD:
       'Không pull thẳng được: nhánh trên server và remote đã rẽ nhánh. Cần merge hoặc rebase trong Terminal.',

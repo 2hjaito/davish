@@ -2331,6 +2331,7 @@ const en = {
     remove: 'Remove from Dock',
     close: 'Close',
   },
+  // The phone app's home screen (ADR 0050).
   launchpad: {
     label: 'Launchpad',
     search: 'Search apps',
@@ -4886,6 +4887,7 @@ const en = {
     LOCK_BIOMETRIC_FAILED: 'Touch ID did not succeed.',
     GIT_DIRTY: 'The repo has uncommitted changes, so this action is blocked.',
     PLATFORM_UNSUPPORTED: "This server's operating system is not supported by this app yet.",
+    DESKTOP_ONLY: 'This only works in the desktop app.',
     GIT_AUTH_FAILED: 'The remote refused authentication (or its host key is not trusted yet).',
     GIT_NOT_FAST_FORWARD:
       'Cannot fast-forward: the branch on the server and the remote have diverged. Merge or rebase in Terminal.',

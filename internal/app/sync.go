@@ -11,7 +11,6 @@ import (
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 
-	"davish/internal/store"
 	davsync "davish/internal/sync"
 	"davish/internal/sync/api"
 	"davish/internal/sync/engine"
@@ -33,18 +32,22 @@ func (a *App) newSyncAuth() *davsync.Auth {
 	return davsync.NewAuth(davsync.AuthConfig{
 		Beta:    beta,
 		BaseURL: base,
-		Keyring: store.OSKeyring{},
-		Device:  api.DeviceInfo{Name: deviceName(), OS: goruntime.GOOS, AppVersion: a.version},
+		Keyring: a.keyring,
+		Device:  api.DeviceInfo{Name: deviceName(a.device), OS: goruntime.GOOS, AppVersion: a.version},
 		Emit:    func(s davsync.Status) { emitter{a}.Emit("sync:status", s) },
 		Log:     a.log,
 		HTTP:    api.Options{UserAgent: "Davish/" + a.version + " (" + goruntime.GOOS + ")"},
 	})
 }
 
-// deviceName is how this computer appears in the account's device list: its
-// host name without the ".local" macOS adds, at most 64 characters.
-func deviceName() string {
-	name, err := os.Hostname()
+// deviceName is how this device appears in the account's device list:
+// given (a phone's maker and model), or the host name without the ".local"
+// macOS adds; at most 64 characters.
+func deviceName(given string) string {
+	name, err := given, error(nil)
+	if strings.TrimSpace(name) == "" {
+		name, err = os.Hostname()
+	}
 	name = strings.TrimSuffix(strings.TrimSpace(name), ".local")
 	if err != nil || name == "" || strings.ContainsFunc(name, func(r rune) bool { return r < 0x20 || r == 0x7f }) {
 		return "Davish"
@@ -261,7 +264,11 @@ func (a *App) SyncSaveKit(title, text string) (string, error) {
 	if len(text) > 64<<10 {
 		return "", fmt.Errorf("emergency kit too large")
 	}
-	path, err := runtime.SaveFileDialog(a.ctx, runtime.SaveDialogOptions{
+	ctx, err := a.desktop()
+	if err != nil {
+		return "", err
+	}
+	path, err := runtime.SaveFileDialog(ctx, runtime.SaveDialogOptions{
 		Title:           title,
 		DefaultFilename: "davish-emergency-kit.txt",
 		Filters:         []runtime.FileFilter{{DisplayName: "Text", Pattern: "*.txt"}},

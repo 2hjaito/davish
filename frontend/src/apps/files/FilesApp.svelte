@@ -940,7 +940,7 @@
       <span class="group">{server?.name ?? ''}</span>
       {#each places as p (p.path)}
         <button
-          class="place"
+          class="place top"
           class:active={activePlace?.path === p.path}
           disabled={!connected}
           aria-label={p.label}
@@ -1859,5 +1859,46 @@
     .search {
       margin-left: auto;
     }
+  }
+
+  /* A phone (ADR 0050): the places as a row of chips over a full-width
+     list; recent folders and other servers' places stay on the desktop. */
+  :global([data-phone]) .files {
+    flex-direction: column;
+  }
+
+  :global([data-phone]) .sidebar {
+    width: auto;
+  }
+
+  :global([data-phone]) .sidebar :global(.titlebar),
+  :global([data-phone]) .group,
+  :global([data-phone]) .recent-head,
+  :global([data-phone]) .place:not(.top) {
+    display: none;
+  }
+
+  :global([data-phone]) .places {
+    flex-direction: row;
+    gap: 6px;
+    padding: 6px 12px 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+
+  :global([data-phone]) .places::-webkit-scrollbar {
+    display: none;
+  }
+
+  :global([data-phone]) .place.top {
+    flex: none;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: var(--fill-soft);
+  }
+
+  :global([data-phone]) .main {
+    border-left: 0;
   }
 </style>

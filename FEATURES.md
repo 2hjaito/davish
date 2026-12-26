@@ -374,6 +374,17 @@ Touch ID or a password of its own covers everything when you step away. Set it i
 
 Davish looks for a new release on GitHub when it starts and every six hours (you can turn that off in Settings, and check by hand from the menu). A new version shows what changed, with **Update**, **Later** and **Skip this version**. Update downloads the build for your machine, checks it against a checksum list signed with Davish's release key, swaps it in for the running app and restarts. Nothing to uninstall or reinstall; the previous copy is kept until the next start in case the new one fails to open. Right-click a Dock icon to open it, keep it in the Dock or close it, as on macOS.
 
+## On your phone (Android, preview)
+
+The same Davish on an Android phone, from the APK attached to each release: the Go code and the apps are the desktop's, laid out for a small screen instead of shrunk. Each server has a frosted home screen with live widgets (CPU, services, disk, Docker), its apps in a grid and a Dock of four: Terminal, Services, Docker and Logs. Tap the handle at the edge for the server list. An app takes the whole screen; Android's Back closes what is open, then goes home. Lists such as Services and SSH keys show their filters as a row of chips, and a tapped row's detail slides over the list. The Terminal has a row of extra keys above the keyboard (Esc, Ctrl, Tab, arrows, `|`, `~`), and a confirmation still shows the exact command. Saved passwords are encrypted under a key in the Android Keystore; the app lock opens with a fingerprint and locks after time in the background. A private key can be imported from a file on the phone, or made there, then copied to the server from **SSH keys**. Davish reconnects when it comes back from the background.
+
+<table><tr>
+  <td><img src="assets/screenshots/en/phone-home.jpg" alt="The home screen of a server on a phone, with widgets and the Dock"></td>
+  <td><img src="assets/screenshots/en/phone-terminal.jpg" alt="The Terminal on a phone with its row of extra keys"></td>
+  <td><img src="assets/screenshots/en/phone-services.jpg" alt="A failed service's detail on a phone"></td>
+  <td><img src="assets/screenshots/en/phone-keys.jpg" alt="A key imported on the phone, ready to copy to the server"></td>
+</tr></table>
+
 ## Light and dark
 
 Davish comes in a light and a dark look. By default it follows your computer and switches when the system does; pick Light or Dark in Settings → Appearance → Theme to keep one. Terminal and Logs stay dark either way, and the wallpaper color you chose carries over, dimmed for the night. Settings → Appearance can also use a **picture** from your computer as the wallpaper (PNG, JPEG or WebP, scaled down and kept on this computer, never uploaded) with a dim level so icons stay readable; the Light performance preset hides it, and without a picture nothing changes.

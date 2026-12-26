@@ -1,0 +1,37 @@
+import type { MobileMessages, Swaps } from '.'
+
+// Gerät is neuter where Computer is masculine: the articles follow it.
+export default [
+  ['dieses Computers', 'dieses Geräts'],
+  ['diesem Computer', 'diesem Gerät'],
+  ['Diesem Computer', 'Diesem Gerät'],
+  ['diesen Computer', 'dieses Gerät'],
+  ['dieser Computer', 'dieses Gerät'],
+  ['Dieser Computer', 'Dieses Gerät'],
+  ['diesem Rechner', 'diesem Gerät'],
+  ['deinem Computer', 'deinem Gerät'],
+  ['anderen Computern', 'anderen Geräten'],
+  ['anderen Computer', 'anderen Gerät'],
+  ['anderen Rechners', 'anderen Geräts'],
+  ['neuen Computer', 'neues Gerät'],
+  ['ein Computer', 'ein Gerät'],
+  ['der Computer', 'das Gerät'],
+  // Last: any other Computer, whatever its case.
+  ['Computern', 'Geräten'],
+  ['Computers', 'Geräts'],
+  ['Computer', 'Gerät'],
+  ['Rechners', 'Geräts'],
+  ['Rechner', 'Gerät'],
+] satisfies Swaps
+
+/** The phone app's own strings (ADR 0050), loaded only by the phone build. */
+export const mobile = {
+  home: 'Startbildschirm',
+  servers: 'Server',
+  openServers: 'Serverliste öffnen',
+  terminalKeys: 'Terminal-Tasten',
+  switchServer: (name: string) => `Server wechseln, gerade ${name}`,
+  fingerprint: 'Fingerabdruck verwenden',
+  lockOnFingerprint: 'Mit Fingerabdruck oder Sperrpasswort entsperren.',
+  importKey: 'Schlüsseldatei importieren',
+} satisfies MobileMessages

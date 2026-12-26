@@ -2400,6 +2400,7 @@ const de = {
     remove: 'Aus dem Dock entfernen',
     close: 'Schließen',
   },
+  // The phone app's home screen (ADR 0050).
   launchpad: {
     label: 'Launchpad',
     search: 'Apps durchsuchen',
@@ -5047,6 +5048,7 @@ const de = {
     GIT_DIRTY: 'Das Repo hat nicht committete Änderungen, daher ist diese Aktion blockiert.',
     PLATFORM_UNSUPPORTED:
       'Das Betriebssystem dieses Servers wird von dieser App noch nicht unterstützt.',
+    DESKTOP_ONLY: 'Das geht nur in der Desktop-App.',
     GIT_AUTH_FAILED:
       'Das Remote hat die Authentifizierung abgelehnt (oder sein Hostschlüssel ist noch nicht vertrauenswürdig).',
     GIT_NOT_FAST_FORWARD:
