@@ -1,5 +1,6 @@
 import Capacitor
 import Foundation
+import LocalAuthentication
 import Mobilecore
 import UIKit
 import WidgetKit
@@ -19,6 +20,7 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "haptic", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "shareFile", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "widget", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "biometry", returnType: CAPPluginReturnPromise),
     ]
 
     // A binding can wait seconds on a server (connect, a sudo command), so
@@ -122,6 +124,18 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
         shared.set(Date().timeIntervalSince1970, forKey: "at")
         WidgetCenter.shared.reloadAllTimelines()
         call.resolve()
+    }
+
+    /// Which biometric this iPhone has, for the lock screen's words:
+    /// "face", "touch" or "none".
+    @objc func biometry(_ call: CAPPluginCall) {
+        let ctx = LAContext()
+        _ = ctx.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
+        switch ctx.biometryType {
+        case .faceID: call.resolve(["kind": "face"])
+        case .touchID: call.resolve(["kind": "touch"])
+        default: call.resolve(["kind": "none"])
+        }
     }
 
     /// A short buzz for a confirmed destructive action.

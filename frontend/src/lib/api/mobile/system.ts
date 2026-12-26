@@ -68,3 +68,17 @@ export function updateWidget(rowsJSON: string): void {
 export function shareFile(path: string): Promise<unknown> {
   return native()?.nativePromise(PLUGIN, 'shareFile', { path }) ?? Promise.resolve()
 }
+
+/**
+ * The phone's biometric: Face ID or Touch ID on an iPhone, a fingerprint
+ * (or face) sheet on Android, whose plugin has no such method.
+ */
+export async function biometryKind(): Promise<'fingerprint' | 'face' | 'touch'> {
+  try {
+    const r = (await native()?.nativePromise(PLUGIN, 'biometry', {})) as
+      { kind?: string } | undefined
+    return r?.kind === 'face' || r?.kind === 'touch' ? r.kind : 'fingerprint'
+  } catch {
+    return 'fingerprint'
+  }
+}

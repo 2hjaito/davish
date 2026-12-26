@@ -817,14 +817,19 @@
             </form>
           {:else}
             <div class="row">
-              {@render head(
-                t.settings.lockOn,
-                !appLock.state.biometric
-                  ? t.settings.lockOnPassword
-                  : import.meta.env.MODE === 'mobile'
-                    ? t.mobile.lockOnFingerprint
-                    : t.settings.lockOnTouchID,
-              )}
+              {#if isPhone && appLock.state.biometric}
+                <span class="head">
+                  <span class="label">{t.settings.lockOn}</span>
+                  {#await import('../../mobile/BiometryText.svelte') then m}
+                    <small><m.default part="hint" /></small>
+                  {/await}
+                </span>
+              {:else}
+                {@render head(
+                  t.settings.lockOn,
+                  appLock.state.biometric ? t.settings.lockOnTouchID : t.settings.lockOnPassword,
+                )}
+              {/if}
               <button class="btn" onclick={() => appLock.lock()}>{t.settings.lockNow}</button>
             </div>
             <div class="row" class:stack={isPhone}>

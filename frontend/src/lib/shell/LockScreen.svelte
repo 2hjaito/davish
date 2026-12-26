@@ -168,7 +168,11 @@
       {#if appLock.state.biometric}
         <button type="button" class="touch" disabled={busy} onclick={touchID}>
           <Icon name="fingerprint" size={22} />
-          <span>{isPhone ? t.mobile.fingerprint : t.lock.touchID}</span>
+          <span
+            >{#if isPhone}{#await import('../../mobile/BiometryText.svelte') then m}<m.default
+                  part="button"
+                />{/await}{:else}{t.lock.touchID}{/if}</span
+          >
         </button>
       {/if}
       <button type="button" class="link" onclick={() => (resetting = true)}>{t.lock.forgot}</button>
