@@ -17,4 +17,7 @@ export const mobile = {
   fingerprint: 'استخدام البصمة',
   lockOnFingerprint: 'افتح القفل ببصمتك أو بكلمة مرور القفل.',
   importKey: 'استيراد ملف مفتاح',
+  tmux: 'إبقاء الألسنة في tmux',
+  tmuxHint:
+    'إذا كان tmux مثبتًا على الخادم، يُفتح كل لسان في جلسة tmux عليه (davish-1، davish-2…)، فيبقى العمل قيد التشغيل إذا انقطع الاتصال، وتعيدك إعادة فتح اللسان إليها.',
 } satisfies MobileMessages

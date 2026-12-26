@@ -29,4 +29,7 @@ export const mobile = {
   fingerprint: 'Usar huella digital',
   lockOnFingerprint: 'Desbloquea con tu huella digital o la contraseña de bloqueo.',
   importKey: 'Importar un archivo de clave',
+  tmux: 'Mantener las pestañas en tmux',
+  tmuxHint:
+    'Si el servidor tiene tmux, cada pestaña se abre en una sesión de tmux (davish-1, davish-2…), así una conexión caída deja el trabajo en marcha; al abrir la pestaña de nuevo se vuelve a ella.',
 } satisfies MobileMessages

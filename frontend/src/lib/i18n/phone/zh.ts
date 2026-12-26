@@ -15,4 +15,7 @@ export const mobile = {
   fingerprint: '使用指纹',
   lockOnFingerprint: '用指纹或锁定密码解锁。',
   importKey: '导入密钥文件',
+  tmux: '在 tmux 中保留标签页',
+  tmuxHint:
+    '服务器装有 tmux 时，每个标签页都在其上的 tmux 会话中打开（davish-1、davish-2…），断线后工作仍在运行；再次打开标签页即可重新接入。',
 } satisfies MobileMessages

@@ -1335,6 +1335,14 @@
           )}
         </div>
       {:else if pane === 'terminal'}
+        {#if isPhone}
+          <!-- The phone's tabs in tmux (mobile/tmux.ts); only the phone loads it. -->
+          {#await import('../../mobile/tmux') then m}
+            <div class="card">
+              {@render toggle(t.mobile.tmux, t.mobile.tmuxHint, m.tmuxOn(), m.setTmuxOn)}
+            </div>
+          {/await}
+        {/if}
         <div class="card">
           <div class="row">
             {@render head(t.settings.fontSize, t.settings.fontSizeHint)}

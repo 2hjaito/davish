@@ -31,4 +31,7 @@ export const mobile = {
   fingerprint: 'Use fingerprint',
   lockOnFingerprint: 'Unlock with your fingerprint or the lock password.',
   importKey: 'Import a key file',
+  tmux: 'Keep tabs in tmux',
+  tmuxHint:
+    'Each tab opens in a tmux session on the server (davish-1, davish-2…) when it has tmux, so a dropped connection leaves the work running; opening the tab again joins it.',
 } satisfies MobileMessages

@@ -25,4 +25,7 @@ export const mobile = {
   fingerprint: 'Utiliser l’empreinte',
   lockOnFingerprint: 'Déverrouillez avec votre empreinte ou le mot de passe de verrouillage.',
   importKey: 'Importer un fichier de clé',
+  tmux: 'Garder les onglets dans tmux',
+  tmuxHint:
+    'Si le serveur a tmux, chaque onglet s’ouvre dans une session tmux (davish-1, davish-2…) : une connexion coupée laisse le travail tourner, et rouvrir l’onglet la rejoint.',
 } satisfies MobileMessages

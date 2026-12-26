@@ -34,4 +34,7 @@ export const mobile = {
   fingerprint: 'Fingerabdruck verwenden',
   lockOnFingerprint: 'Mit Fingerabdruck oder Sperrpasswort entsperren.',
   importKey: 'Schlüsseldatei importieren',
+  tmux: 'Tabs in tmux behalten',
+  tmuxHint:
+    'Hat der Server tmux, öffnet jeder Tab in einer tmux-Sitzung dort (davish-1, davish-2…). Bricht die Verbindung ab, läuft die Arbeit weiter; öffnest du den Tab erneut, bist du wieder drin.',
 } satisfies MobileMessages

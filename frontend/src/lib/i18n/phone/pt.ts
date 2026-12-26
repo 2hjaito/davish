@@ -27,4 +27,7 @@ export const mobile = {
   fingerprint: 'Usar impressão digital',
   lockOnFingerprint: 'Desbloqueie com sua impressão digital ou a senha de bloqueio.',
   importKey: 'Importar um arquivo de chave',
+  tmux: 'Manter as abas no tmux',
+  tmuxHint:
+    'Se o servidor tiver tmux, cada aba abre numa sessão tmux nele (davish-1, davish-2…), então uma conexão perdida deixa o trabalho rodando; abrir a aba de novo volta a ela.',
 } satisfies MobileMessages
