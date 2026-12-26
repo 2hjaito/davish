@@ -21,6 +21,7 @@ describe('the phone home screen', () => {
       'servers',
       'files',
       'snippets',
+      'browser',
       'monitor',
       'disk',
       'cron',
