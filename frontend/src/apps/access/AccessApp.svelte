@@ -1,0 +1,979 @@
+<script lang="ts">
+  // Davish Access (ADR 0051, docs/access-spec.md): time-limited, view-only
+  // logins by SSH certificate. The owner sets a server up, creates access
+  // users, invites, approves requests and revokes; a member adds a server
+  // from an invitation, asks, and saves the certificate it gets back.
+  import { untrack } from 'svelte'
+
+  import {
+    accessAcceptInvite,
+    accessAnswer,
+    accessApprove,
+    accessAsk,
+    accessCreateUser,
+    accessGrant,
+    accessInvite,
+    accessListRemoval,
+    accessLog,
+    accessLogins,
+    accessMembers,
+    accessOpenRequest,
+    accessPin,
+    accessPlanRevoke,
+    accessPlanUser,
+    accessPreviewInvite,
+    accessQR,
+    accessRemoveSetup,
+    accessRemoveUser,
+    accessRevoke,
+    accessScan,
+    accessSetup,
+    accessUnpin,
+    accessView,
+    NO_TIME,
+    type AskView,
+    type Grant,
+    type InviteView,
+    type Issued,
+    type Login,
+    type Member,
+    type Removal,
+    type Scan,
+    type ServerView,
+    type UserSpec,
+  } from '../../lib/api/access'
+  import { copyText } from '../../lib/api/clipboard'
+  import { toUserError } from '../../lib/api/errors'
+  import { t } from '../../lib/i18n'
+  import { load, save } from '../../lib/stores/persist'
+  import { servers } from '../../lib/stores/servers.svelte'
+  import { withSudo } from '../../lib/stores/sudoPrompt.svelte'
+  import ConfirmCommand from '../../lib/ui/ConfirmCommand.svelte'
+  import Dialog from '../../lib/ui/Dialog.svelte'
+  import Empty from '../../lib/ui/Empty.svelte'
+  import FilterShell, { type FilterItem } from '../../lib/ui/FilterShell.svelte'
+  import Icon from '../../lib/ui/Icon.svelte'
+  import type { AppProps } from '../types'
+
+  type Filter = 'server' | 'approve' | 'log' | 'mine'
+  const FILTERS: Filter[] = ['server', 'approve', 'log', 'mine']
+  const a = t.access
+  const fill = (s: string, k: string, v: string | number) => s.replace(`{${k}}`, String(v))
+  const isPhone = import.meta.env.MODE === 'mobile'
+
+  let { win }: AppProps = $props()
+  const saved = load('access', { filter: 'server' as Filter })
+  let filter = $state<Filter>(FILTERS.includes(saved.filter) ? saved.filter : 'server')
+  let query = $state('')
+  let error = $state('')
+  let loading = $state(false)
+  let busy = $state(false)
+  $effect(() => save('access', { filter }))
+
+  const srv = $derived(servers.list.find((s) => s.id === win.serverID))
+  const connected = $derived(srv?.state === 'connected')
+
+  const filters = $derived<FilterItem[]>(
+    FILTERS.map((f) => ({ id: f, label: a.filters[f], icon: ICONS[f] })),
+  )
+  const ICONS = { server: 'server', approve: 'userCheck', log: 'list', mine: 'key' } as const
+
+  // ---------- this server ----------
+  let view = $state.raw<ServerView | null>(null)
+  let users = $derived(view?.status.users ?? [])
+  let logins = $state.raw<Login[]>([])
+
+  async function loadServer() {
+    if (!connected) return
+    loading = true
+    error = ''
+    try {
+      await withSudo(win.serverID, 'sudo sshd -T', async () => {
+        view = await accessView(win.serverID)
+      })
+      if (view?.status.ours) logins = await accessLogins(win.serverID).catch(() => [])
+    } catch (e) {
+      error = toUserError(e).message
+    } finally {
+      loading = false
+    }
+  }
+
+  /** A command waiting for the user's yes. */
+  let pending = $state.raw<{
+    title: string
+    body: string
+    action: string
+    tone: 'danger' | 'primary'
+    command: string
+    terminal: string
+    extra?: 'dropIn' | 'scan' | 'removal'
+    run: () => Promise<unknown>
+  } | null>(null)
+
+  async function confirm() {
+    const p = pending
+    if (!p) return
+    busy = true
+    try {
+      const ok = await withSudo(win.serverID, p.command, p.run, p.terminal)
+      if (ok) pending = null
+      await refresh()
+    } catch (e) {
+      error = toUserError(e).message
+      pending = null
+    } finally {
+      busy = false
+    }
+  }
+
+  function askSetup() {
+    if (!view) return
+    const v = view
+    pending = {
+      title: a.setupTitle,
+      body: a.setupBody,
+      action: a.setupAction,
+      tone: 'primary',
+      command: v.plan.setup.command,
+      terminal: v.plan.setup.terminal,
+      extra: 'dropIn',
+      run: () => accessSetup(win.serverID, v.plan.setup.command),
+    }
+  }
+
+  function askRemoveSetup() {
+    if (!view) return
+    const v = view
+    pending = {
+      title: a.removeSetupTitle,
+      body: a.removeSetupBody,
+      action: a.removeAction,
+      tone: 'danger',
+      command: v.plan.remove.command,
+      terminal: v.plan.remove.terminal,
+      run: () => accessRemoveSetup(win.serverID, v.plan.remove.command),
+    }
+  }
+
+  // Adding an access user: the form, then the scan with the confirmation.
+  let adding = $state(false)
+  let form = $state({ name: '', folders: '', journal: false, expires: '' })
+  let scan = $state.raw<Scan | null>(null)
+
+  function spec(): UserSpec {
+    return {
+      name: 'davish-' + form.name.trim(),
+      folders: form.folders
+        .split('\n')
+        .map((f) => f.trim())
+        .filter(Boolean),
+      journal: form.journal,
+      expires: form.expires ? new Date(form.expires + 'T23:59:59').toISOString() : NO_TIME,
+    }
+  }
+
+  async function reviewUser() {
+    error = ''
+    try {
+      const u = spec()
+      const plan = await accessPlanUser(win.serverID, u)
+      scan = await accessScan(win.serverID)
+      adding = false
+      pending = {
+        title: a.createTitle,
+        body: a.createBody,
+        action: a.createAction,
+        tone: 'primary',
+        command: plan.create.command,
+        terminal: plan.create.terminal,
+        extra: 'scan',
+        run: () => accessCreateUser(win.serverID, u, plan.create.command),
+      }
+    } catch (e) {
+      error = toUserError(e).message
+    }
+  }
+
+  let removal = $state.raw<Removal | null>(null)
+  let kept = $state('')
+  async function askRemoveUser(name: string) {
+    error = ''
+    try {
+      removal = await accessListRemoval(win.serverID, name)
+      const plan = await accessPlanUser(win.serverID, {
+        name,
+        folders: [],
+        journal: false,
+        expires: NO_TIME,
+      })
+      pending = {
+        title: a.removeUserTitle,
+        body: a.removeUserBody,
+        action: a.removeAction,
+        tone: 'danger',
+        command: plan.remove.command,
+        terminal: plan.remove.terminal,
+        extra: 'removal',
+        run: async () => {
+          kept = await accessRemoveUser(win.serverID, name, plan.remove.command)
+        },
+      }
+    } catch (e) {
+      error = toUserError(e).message
+    }
+  }
+
+  // ---------- QR and text to hand over ----------
+  let share = $state.raw<{ title: string; hint: string; text: string; src: string } | null>(null)
+  let copied = $state(false)
+  async function show(title: string, hint: string, text: string) {
+    copied = false
+    share = { title, hint, text, src: '' }
+    try {
+      share = { title, hint, text, src: await accessQR(text) }
+    } catch {
+      // The text alone still works.
+    }
+  }
+  async function copyShare() {
+    if (share) copied = await copyText(share.text)
+  }
+
+  let inviting = $state<string | null>(null)
+  let ownerName = $state(load('accessOwner', { name: '' }).name)
+  async function makeInvite() {
+    const user = inviting
+    if (!user) return
+    save('accessOwner', { name: ownerName })
+    inviting = null
+    try {
+      await show(
+        a.inviteTitle,
+        a.inviteHint,
+        await accessInvite(win.serverID, user, ownerName.trim()),
+      )
+    } catch (e) {
+      error = toUserError(e).message
+    }
+  }
+
+  // ---------- approving ----------
+  let requestText = $state('')
+  let ask = $state.raw<AskView | null>(null)
+  async function readRequest() {
+    error = ''
+    ask = null
+    try {
+      ask = await accessOpenRequest(requestText)
+    } catch (e) {
+      error = toUserError(e).message
+    }
+  }
+  async function pin() {
+    if (!ask) return
+    try {
+      await accessPin(ask.ask.member, ask.ask.name)
+      ask = await accessOpenRequest(requestText)
+    } catch (e) {
+      error = toUserError(e).message
+    }
+  }
+  async function approve() {
+    if (!ask) return
+    busy = true
+    error = ''
+    try {
+      const reply = await withSudo(ask.ask.server, 'sudo sshd -T', async () => {
+        const r = await accessApprove(requestText)
+        await show(a.approve.replyTitle, a.approve.replyHint, r)
+      })
+      if (reply) {
+        ask = null
+        requestText = ''
+      }
+    } catch (e) {
+      error = toUserError(e).message
+    } finally {
+      busy = false
+    }
+  }
+
+  // ---------- the log ----------
+  let log = $state.raw<Issued[]>([])
+  let members = $state.raw<Member[]>([])
+  async function loadLog() {
+    loading = true
+    error = ''
+    try {
+      ;[log, members] = await Promise.all([accessLog(), accessMembers()])
+    } catch (e) {
+      error = toUserError(e).message
+    } finally {
+      loading = false
+    }
+  }
+  const stateOf = (e: Issued) =>
+    e.revoked ? a.log.revoked : new Date(e.expires) < new Date() ? a.log.expired : a.log.active
+  const serverName = (id: string) => servers.list.find((s) => s.id === id)?.name ?? id
+  async function askRevoke(e: Issued) {
+    error = ''
+    try {
+      const plan = await accessPlanRevoke(e.server, e.user, [e.serial])
+      pending = {
+        title: a.log.revokeTitle,
+        body: a.log.revokeBody,
+        action: a.log.revoke,
+        tone: 'danger',
+        command: plan.command,
+        terminal: plan.terminal,
+        run: () => accessRevoke(e.server, e.user, [e.serial], plan.command),
+      }
+    } catch (err) {
+      error = toUserError(err).message
+    }
+  }
+  async function forget(m: Member) {
+    await accessUnpin(m.fingerprint).catch((e) => (error = toUserError(e).message))
+    members = await accessMembers()
+  }
+
+  // ---------- the member's side ----------
+  const mine = $derived(servers.list.filter((s) => s.auth === 'access'))
+  let grants = $state.raw<Record<string, Grant>>({})
+  let inviteText = $state('')
+  let preview = $state.raw<InviteView | null>(null)
+  let asking = $state<string | null>(null)
+  let askForm = $state({ hours: 1, reason: '', name: load('accessName', { name: '' }).name })
+  let replyFor = $state<string | null>(null)
+  let replyText = $state('')
+
+  async function loadMine() {
+    const out: Record<string, Grant> = {}
+    for (const s of mine) out[s.id] = await accessGrant(s.id).catch(() => ({}) as Grant)
+    grants = out
+  }
+  async function previewInvite() {
+    error = ''
+    try {
+      preview = await accessPreviewInvite(inviteText)
+    } catch (e) {
+      error = toUserError(e).message
+    }
+  }
+  async function acceptInvite() {
+    try {
+      await accessAcceptInvite(inviteText)
+      preview = null
+      inviteText = ''
+      await servers.reload()
+      await loadMine()
+    } catch (e) {
+      error = toUserError(e).message
+    }
+  }
+  async function makeAsk() {
+    const id = asking
+    if (!id) return
+    save('accessName', { name: askForm.name })
+    asking = null
+    try {
+      const text = await accessAsk(id, askForm.hours * 60, askForm.reason, askForm.name.trim())
+      await show(a.mine.askTitle, a.mine.askHint, text)
+    } catch (e) {
+      error = toUserError(e).message
+    }
+  }
+  async function saveReply() {
+    const id = replyFor
+    if (!id) return
+    try {
+      await accessAnswer(id, replyText)
+      replyFor = null
+      replyText = ''
+      await loadMine()
+    } catch (e) {
+      error = toUserError(e).message
+    }
+  }
+  const when = (iso: string) => new Date(iso).toLocaleString()
+  const grantLine = (g?: Grant) =>
+    !g?.expires
+      ? a.mine.noGrant
+      : new Date(g.expires) > new Date()
+        ? fill(a.mine.until, 'd', when(g.expires))
+        : fill(a.mine.expiredAt, 'd', when(g.expires))
+
+  async function refresh() {
+    if (filter === 'server') await loadServer()
+    else if (filter === 'log') await loadLog()
+    else if (filter === 'mine') await loadMine()
+  }
+  $effect(() => {
+    void filter
+    void connected
+    untrack(() => void refresh())
+  })
+
+  // Phone: the camera reads a code into the open text box.
+  let scanning = $state<'request' | 'invite' | 'reply' | null>(null)
+  function scanned(data: string) {
+    if (scanning === 'request') {
+      requestText = data
+      void readRequest()
+    } else if (scanning === 'invite') {
+      inviteText = data
+      void previewInvite()
+    } else if (scanning === 'reply') replyText = data
+    scanning = null
+  }
+</script>
+
+<FilterShell
+  group="access"
+  {filters}
+  bind:filter
+  sidebarLabel={a.sections}
+  searchLabel={a.search}
+  bind:query
+  refreshing={loading}
+  ready={filter !== 'server' || connected}
+  footer=""
+  {error}
+  onrefresh={() => void refresh()}
+>
+  {#snippet placeholder()}
+    <Empty icon="server" title={a.offline} />
+  {/snippet}
+  {#snippet list()}
+    <div class="pane">
+      {#if filter === 'server'}
+        <p class="intro">{a.intro}</p>
+        {#if view}
+          {@const st = view.status}
+          {#if st.blocked.length}
+            <section class="card warn">
+              <h3><Icon name="warning" size={14} />{a.blocked.title}</h3>
+              <ul>
+                {#each st.blocked as b (b)}<li>
+                    {a.blocked[b as keyof typeof a.blocked] ?? b}
+                  </li>{/each}
+              </ul>
+            </section>
+          {:else if !st.ours}
+            <button class="btn btn-primary" onclick={askSetup}>{a.setup}</button>
+          {:else}
+            <section class="card">
+              <p class="ok"><Icon name="check" size={14} />{a.ready}</p>
+              {#if !view.mine}<p class="note">
+                  {a.notMine} <button class="btn btn-sm" onclick={askSetup}>{a.setupAction}</button>
+                </p>{/if}
+              {#if Math.abs(st.skew) > 120}<p class="note">{fill(a.skew, 'n', st.skew)}</p>{/if}
+              {#if st.badModes.length}
+                <p class="note">{a.badModes}</p>
+                <pre class="mono">{st.badModes.join('\n')}</pre>
+              {/if}
+            </section>
+
+            <section class="card">
+              <header class="row">
+                <h3>{a.users}</h3>
+                <button class="btn btn-sm" onclick={() => (adding = true)}>{a.addUser}</button>
+              </header>
+              {#if users.length === 0}
+                <p class="muted">{a.noUsers}</p>
+              {:else}
+                <ul class="rows">
+                  {#each users.filter((u) => u.includes(query)) as u (u)}
+                    <li class="line">
+                      <span class="mono">{u}</span>
+                      <span class="acts">
+                        <button class="btn btn-sm" onclick={() => (inviting = u)}>{a.invite}</button
+                        >
+                        <button class="btn btn-sm" onclick={() => void askRemoveUser(u)}
+                          >{a.removeAction}</button
+                        >
+                      </span>
+                    </li>
+                  {/each}
+                </ul>
+              {/if}
+              {#if kept}<p class="note">{fill(a.homeKept, 'h', kept)}</p>{/if}
+            </section>
+
+            <section class="card">
+              <h3>{a.logins}</h3>
+              {#if logins.length === 0}
+                <p class="muted">{a.noLogins}</p>
+              {:else}
+                <ul class="rows">
+                  {#each logins as l (l.time + l.serial)}
+                    <li class="line">
+                      <span>{l.time}</span><span class="mono">{l.user}</span><span class="muted"
+                        >{l.from}</span
+                      >
+                    </li>
+                  {/each}
+                </ul>
+              {/if}
+            </section>
+
+            <button class="btn danger-link" onclick={askRemoveSetup}>{a.removeSetup}</button>
+          {/if}
+        {/if}
+      {:else if filter === 'approve'}
+        <section class="card">
+          <label class="field">
+            <span>{a.approve.paste}</span>
+            <textarea rows="4" bind:value={requestText} placeholder="DAVISH-ACCESS1:request…"
+            ></textarea>
+            <small class="muted">{a.approve.pasteHint}</small>
+          </label>
+          <div class="row">
+            {#if isPhone}<button class="btn" onclick={() => (scanning = 'request')}
+                >{a.approve.scan}</button
+              >{/if}
+            <button
+              class="btn btn-primary"
+              disabled={!requestText.trim()}
+              onclick={() => void readRequest()}>{a.approve.read}</button
+            >
+          </div>
+        </section>
+        {#if ask}
+          <section class="card">
+            <dl class="facts">
+              <dt>{a.approve.member}</dt>
+              <dd>
+                {ask.ask.name || '—'}
+                {#if ask.known}<span class="chip">{a.approve.known}</span>{/if}
+              </dd>
+              <dt>{a.approve.server}</dt>
+              <dd>{ask.serverName || a.approve.unknownServer}</dd>
+              <dt>{a.approve.account}</dt>
+              <dd class="mono">{ask.ask.user}</dd>
+              <dt>{a.approve.until}</dt>
+              <dd>{when(ask.policy.ValidBefore)}</dd>
+              {#if ask.ask.reason}<dt>{a.approve.reason}</dt>
+                <dd>{ask.ask.reason}</dd>{/if}
+              <dt>{a.approve.safety}</dt>
+              <dd class="safety">{ask.safety}</dd>
+            </dl>
+            {#if !ask.known}
+              <p class="note">{a.approve.compare}</p>
+              <button class="btn" onclick={() => void pin()}
+                >{fill(a.approve.pin, 'n', ask.ask.name || '—')}</button
+              >
+            {:else}
+              <button
+                class="btn btn-primary"
+                disabled={busy || !ask.serverName}
+                onclick={() => void approve()}>{a.approve.approve}</button
+              >
+            {/if}
+          </section>
+        {/if}
+      {:else if filter === 'log'}
+        <section class="card">
+          {#if log.length === 0}
+            <p class="muted">{a.log.empty}</p>
+          {:else}
+            <ul class="rows">
+              {#each log.filter( (e) => (e.memberName + e.user + serverName(e.server)).includes(query) ) as e (e.serial)}
+                <li class="line">
+                  <span class="grow">
+                    <strong>{e.memberName || '—'}</strong> · {serverName(e.server)} ·
+                    <span class="mono">{e.user}</span>
+                    <small class="muted"
+                      >{when(e.time)} → {when(e.expires)}{e.reason ? ' · ' + e.reason : ''}</small
+                    >
+                  </span>
+                  <span class="chip">{stateOf(e)}</span>
+                  {#if stateOf(e) === a.log.active}
+                    <button class="btn btn-sm" onclick={() => void askRevoke(e)}
+                      >{a.log.revoke}</button
+                    >
+                  {/if}
+                </li>
+              {/each}
+            </ul>
+          {/if}
+        </section>
+        <section class="card">
+          <h3>{a.log.members}</h3>
+          {#if members.length === 0}
+            <p class="muted">{a.log.noMembers}</p>
+          {:else}
+            <ul class="rows">
+              {#each members as m (m.fingerprint)}
+                <li class="line">
+                  <span class="grow"
+                    >{m.name || '—'} <small class="mono muted">{m.fingerprint}</small></span
+                  >
+                  <button class="btn btn-sm" onclick={() => void forget(m)}>{a.log.forget}</button>
+                </li>
+              {/each}
+            </ul>
+          {/if}
+        </section>
+      {:else}
+        <section class="card">
+          <label class="field">
+            <span>{a.mine.add}</span>
+            <textarea rows="3" bind:value={inviteText} placeholder="DAVISH-ACCESS1:invite…"
+            ></textarea>
+            <small class="muted">{a.mine.addHint}</small>
+          </label>
+          <div class="row">
+            {#if isPhone}<button class="btn" onclick={() => (scanning = 'invite')}
+                >{a.approve.scan}</button
+              >{/if}
+            <button
+              class="btn btn-primary"
+              disabled={!inviteText.trim()}
+              onclick={() => void previewInvite()}>{a.approve.read}</button
+            >
+          </div>
+          {#if preview}
+            <dl class="facts">
+              <dt>{a.approve.server}</dt>
+              <dd>
+                {preview.invite.name}
+                <small class="muted">{preview.invite.host}:{preview.invite.port}</small>
+              </dd>
+              <dt>{a.approve.account}</dt>
+              <dd class="mono">{preview.invite.user}</dd>
+              <dt>{a.mine.owner}</dt>
+              <dd>{preview.invite.ownerName || '—'}</dd>
+              <dt>{a.approve.safety}</dt>
+              <dd class="safety">{preview.safety}</dd>
+            </dl>
+            <p class="note">{a.mine.compare}</p>
+            <button class="btn btn-primary" onclick={() => void acceptInvite()}
+              >{a.mine.accept}</button
+            >
+          {/if}
+        </section>
+        <section class="card">
+          {#if mine.length === 0}
+            <p class="muted">{a.mine.none}</p>
+          {:else}
+            <ul class="rows">
+              {#each mine as s (s.id)}
+                <li class="line">
+                  <span class="grow"
+                    ><strong>{s.name}</strong>
+                    <small class="muted">{grantLine(grants[s.id])}</small></span
+                  >
+                  <span class="acts">
+                    <button class="btn btn-sm" onclick={() => (asking = s.id)}>{a.mine.ask}</button>
+                    <button class="btn btn-sm" onclick={() => (replyFor = s.id)}
+                      >{a.mine.reply}</button
+                    >
+                  </span>
+                </li>
+              {/each}
+            </ul>
+          {/if}
+        </section>
+      {/if}
+    </div>
+  {/snippet}
+</FilterShell>
+
+<ConfirmCommand
+  command={pending?.command ?? null}
+  title={pending?.title ?? ''}
+  body={pending?.body ?? ''}
+  action={pending?.action ?? ''}
+  tone={pending?.tone ?? 'danger'}
+  {busy}
+  onclose={() => (pending = null)}
+  onconfirm={() => void confirm()}
+>
+  {#snippet extra()}
+    {#if pending?.extra === 'dropIn' && view}
+      <pre class="mono box">{view.plan.dropIn}</pre>
+    {:else if pending?.extra === 'scan' && scan}
+      <div class="box">
+        {#if !scan.acl && spec().folders.length}<p class="warnline">{a.scanNoACL}</p>{/if}
+        {#if scan.secrets.length || scan.homes.length || !scan.hidepid}
+          <p><strong>{a.scanTitle}</strong></p>
+          {#if scan.secrets.length}<p>{a.scanSecrets}</p>
+            <pre class="mono">{scan.secrets.join('\n')}</pre>{/if}
+          {#if scan.homes.length}<p>{a.scanHomes}</p>
+            <pre class="mono">{scan.homes.join('\n')}</pre>{/if}
+          {#if !scan.hidepid}<p>{a.scanHidepid}</p>{/if}
+        {:else}
+          <p>{a.scanClean}</p>
+        {/if}
+      </div>
+    {:else if pending?.extra === 'removal' && removal}
+      <div class="box">
+        <p><strong>{a.removeWill}</strong></p>
+        <ul>
+          {#if removal.account}<li>{a.account}</li>{/if}
+          {#each removal.folders as f (f)}<li class="mono">{f}</li>{/each}
+          {#if removal.processes.length}<li>{a.processes}: {removal.processes.join(', ')}</li>{/if}
+          {#if removal.home === 'plain'}<li>{a.homePlain}</li>{:else if removal.home === 'used'}<li>
+              {a.homeUsed}
+            </li>{/if}
+        </ul>
+      </div>
+    {/if}
+  {/snippet}
+</ConfirmCommand>
+
+<Dialog open={adding} title={a.addUser} width={460} onclose={() => (adding = false)}>
+  <label class="field">
+    <span>{a.name}</span>
+    <span class="prefixed"
+      ><span class="mono muted">davish-</span><input
+        class="input"
+        bind:value={form.name}
+        placeholder="intern"
+      /></span
+    >
+  </label>
+  <label class="field">
+    <span>{a.folders}</span>
+    <textarea rows="3" bind:value={form.folders} placeholder="/var/www/site"></textarea>
+    <small class="muted">{a.foldersHint}</small>
+  </label>
+  <label class="check"><input type="checkbox" bind:checked={form.journal} /> {a.journal}</label>
+  <label class="field">
+    <span>{a.expires}</span>
+    <input class="input" type="date" bind:value={form.expires} />
+  </label>
+  <div class="row end">
+    <button class="btn btn-primary" disabled={!form.name.trim()} onclick={() => void reviewUser()}
+      >{a.createAction}</button
+    >
+  </div>
+</Dialog>
+
+<Dialog
+  open={inviting !== null}
+  title={a.inviteTitle}
+  width={420}
+  onclose={() => (inviting = null)}
+>
+  <label class="field">
+    <span>{a.ownerName}</span>
+    <input class="input" bind:value={ownerName} />
+  </label>
+  <div class="row end">
+    <button class="btn btn-primary" onclick={() => void makeInvite()}>{a.invite}</button>
+  </div>
+</Dialog>
+
+<Dialog open={asking !== null} title={a.mine.ask} width={420} onclose={() => (asking = null)}>
+  <label class="field">
+    <span>{a.mine.duration}</span>
+    <select class="input" bind:value={askForm.hours}>
+      {#each [1, 2, 4, 8] as h (h)}<option value={h}>{fill(a.hours, 'n', h)}</option>{/each}
+    </select>
+  </label>
+  <label class="field"
+    ><span>{a.approve.reason}</span><input
+      class="input"
+      bind:value={askForm.reason}
+      maxlength="200"
+    /></label
+  >
+  <label class="field"
+    ><span>{a.mine.yourName}</span><input
+      class="input"
+      bind:value={askForm.name}
+      maxlength="64"
+    /></label
+  >
+  <div class="row end">
+    <button class="btn btn-primary" onclick={() => void makeAsk()}>{a.mine.ask}</button>
+  </div>
+</Dialog>
+
+<Dialog open={replyFor !== null} title={a.mine.reply} width={460} onclose={() => (replyFor = null)}>
+  <textarea rows="4" bind:value={replyText} placeholder="DAVISH-ACCESS1:reply…"></textarea>
+  <div class="row end">
+    {#if isPhone}<button class="btn" onclick={() => (scanning = 'reply')}>{a.approve.scan}</button
+      >{/if}
+    <button class="btn btn-primary" disabled={!replyText.trim()} onclick={() => void saveReply()}
+      >{a.mine.save}</button
+    >
+  </div>
+</Dialog>
+
+<Dialog open={share !== null} title={share?.title ?? ''} width={440} onclose={() => (share = null)}>
+  {#if share?.src}<img class="qr" src={share.src} alt={share.title} />{/if}
+  <p class="muted">{share?.hint}</p>
+  <textarea class="mono" rows="3" readonly value={share?.text ?? ''}></textarea>
+  <div class="row end">
+    <button class="btn" onclick={() => void copyShare()}>{copied ? a.copied : a.copy}</button>
+  </div>
+</Dialog>
+
+{#if import.meta.env.MODE === 'mobile' && scanning}
+  {#await import('../../mobile/Scanner.svelte') then m}
+    <m.default onresult={(d: string) => scanned(d)} onclose={() => (scanning = null)} />
+  {/await}
+{/if}
+
+<style>
+  .pane {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+    overflow: auto;
+  }
+  .intro,
+  .muted {
+    color: var(--text-2);
+    font-size: var(--text-sm);
+  }
+  .card {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m, 10px);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: var(--surface-1, transparent);
+  }
+  .card.warn {
+    border-color: var(--warning, #d48a1a);
+  }
+  h3 {
+    margin: 0;
+    font-size: var(--text-md);
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .row.end {
+    justify-content: flex-end;
+    margin-top: 8px;
+  }
+  .rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .line {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 6px 0;
+    border-top: 1px solid var(--line);
+  }
+  .line:first-child {
+    border-top: none;
+  }
+  .grow {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .acts {
+    margin-left: auto;
+    display: flex;
+    gap: 6px;
+  }
+  .ok {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin: 0;
+  }
+  .note,
+  .warnline {
+    font-size: var(--text-sm);
+    margin: 0;
+  }
+  .mono {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+  pre {
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  .box {
+    margin-top: 8px;
+    padding: 8px;
+    border-radius: 8px;
+    background: var(--surface-2, rgba(127, 127, 127, 0.08));
+    max-height: 220px;
+    overflow: auto;
+    font-size: var(--text-sm);
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+  textarea {
+    width: 100%;
+    box-sizing: border-box;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    resize: vertical;
+  }
+  .prefixed {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .check {
+    display: flex;
+    gap: 6px;
+    align-items: flex-start;
+    font-size: var(--text-sm);
+    margin-bottom: 8px;
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 4px 12px;
+    margin: 0;
+  }
+  .facts dt {
+    color: var(--text-2);
+  }
+  .facts dd {
+    margin: 0;
+  }
+  .safety {
+    font-family: var(--font-mono);
+    font-size: var(--text-lg);
+    letter-spacing: 0.08em;
+  }
+  .chip {
+    font-size: var(--text-xxs);
+    padding: 1px 6px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+  }
+  .danger-link {
+    align-self: flex-start;
+    color: var(--danger, #c0392b);
+  }
+  .qr {
+    display: block;
+    width: 260px;
+    max-width: 100%;
+    margin: 0 auto 8px;
+    image-rendering: pixelated;
+  }
+</style>

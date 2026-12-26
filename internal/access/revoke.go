@@ -61,7 +61,7 @@ type Login struct {
 	User   string `json:"user"`
 	From   string `json:"from"`
 	KeyID  string `json:"keyId"`
-	Serial uint64 `json:"serial"`
+	Serial uint64 `json:"serial,string"`
 }
 
 // loginsLine reads the last week of accepted certificate logins for access
@@ -99,4 +99,18 @@ func Logins(ctx context.Context, root Runner, serverID string) ([]Login, error) 
 		return nil, err
 	}
 	return ParseLogins(res.Stdout), nil
+}
+
+// ParseSerials reads certificate serials sent as decimal strings (a 64-bit
+// serial does not fit JavaScript's numbers).
+func ParseSerials(in []string) ([]uint64, error) {
+	out := make([]uint64, 0, len(in))
+	for _, s := range in {
+		n, err := strconv.ParseUint(s, 10, 64)
+		if err != nil {
+			return nil, apperr.New(apperr.InvalidInput, "not a certificate serial")
+		}
+		out = append(out, n)
+	}
+	return out, nil
 }

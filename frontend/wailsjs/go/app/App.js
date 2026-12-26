@@ -6,6 +6,102 @@ export function AcceptHostKey(arg1, arg2) {
   return window['go']['app']['App']['AcceptHostKey'](arg1, arg2);
 }
 
+export function AccessAcceptInvite(arg1) {
+  return window['go']['app']['App']['AccessAcceptInvite'](arg1);
+}
+
+export function AccessAnswer(arg1, arg2) {
+  return window['go']['app']['App']['AccessAnswer'](arg1, arg2);
+}
+
+export function AccessApprove(arg1) {
+  return window['go']['app']['App']['AccessApprove'](arg1);
+}
+
+export function AccessAsk(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['AccessAsk'](arg1, arg2, arg3, arg4);
+}
+
+export function AccessCreateUser(arg1, arg2, arg3) {
+  return window['go']['app']['App']['AccessCreateUser'](arg1, arg2, arg3);
+}
+
+export function AccessGrant(arg1) {
+  return window['go']['app']['App']['AccessGrant'](arg1);
+}
+
+export function AccessInvite(arg1, arg2, arg3) {
+  return window['go']['app']['App']['AccessInvite'](arg1, arg2, arg3);
+}
+
+export function AccessListRemoval(arg1, arg2) {
+  return window['go']['app']['App']['AccessListRemoval'](arg1, arg2);
+}
+
+export function AccessLog() {
+  return window['go']['app']['App']['AccessLog']();
+}
+
+export function AccessLogins(arg1) {
+  return window['go']['app']['App']['AccessLogins'](arg1);
+}
+
+export function AccessMembers() {
+  return window['go']['app']['App']['AccessMembers']();
+}
+
+export function AccessOpenRequest(arg1) {
+  return window['go']['app']['App']['AccessOpenRequest'](arg1);
+}
+
+export function AccessPin(arg1, arg2) {
+  return window['go']['app']['App']['AccessPin'](arg1, arg2);
+}
+
+export function AccessPlanRevoke(arg1, arg2, arg3) {
+  return window['go']['app']['App']['AccessPlanRevoke'](arg1, arg2, arg3);
+}
+
+export function AccessPlanUser(arg1, arg2) {
+  return window['go']['app']['App']['AccessPlanUser'](arg1, arg2);
+}
+
+export function AccessPreviewInvite(arg1) {
+  return window['go']['app']['App']['AccessPreviewInvite'](arg1);
+}
+
+export function AccessQR(arg1) {
+  return window['go']['app']['App']['AccessQR'](arg1);
+}
+
+export function AccessRemoveSetup(arg1, arg2) {
+  return window['go']['app']['App']['AccessRemoveSetup'](arg1, arg2);
+}
+
+export function AccessRemoveUser(arg1, arg2, arg3) {
+  return window['go']['app']['App']['AccessRemoveUser'](arg1, arg2, arg3);
+}
+
+export function AccessRevoke(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['AccessRevoke'](arg1, arg2, arg3, arg4);
+}
+
+export function AccessScan(arg1) {
+  return window['go']['app']['App']['AccessScan'](arg1);
+}
+
+export function AccessSetup(arg1, arg2) {
+  return window['go']['app']['App']['AccessSetup'](arg1, arg2);
+}
+
+export function AccessUnpin(arg1) {
+  return window['go']['app']['App']['AccessUnpin'](arg1);
+}
+
+export function AccessView(arg1) {
+  return window['go']['app']['App']['AccessView'](arg1);
+}
+
 export function AnsibleDefaultInventory() {
   return window['go']['app']['App']['AnsibleDefaultInventory']();
 }

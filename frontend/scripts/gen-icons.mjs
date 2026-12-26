@@ -48,6 +48,7 @@ const ICONS = {
   download: 'FiDownload',
   lock: 'FiLock',
   user: 'FiUser',
+  userCheck: 'FiUserCheck',
   camera: 'FiCamera',
   fingerprint: 'LuFingerprintPattern',
   key: 'FiKey',

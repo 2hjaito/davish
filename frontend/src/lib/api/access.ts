@@ -1,0 +1,178 @@
+// Typed wrappers for the Davish Access bindings (internal/app/access.go,
+// ADR 0051): time-limited, view-only logins by SSH certificate.
+import * as App from '../../../wailsjs/go/app/App'
+
+export interface Plan {
+  command: string
+  terminal: string
+}
+
+/** What the server does now (internal/access.Status). */
+export interface AccessStatus {
+  ours: boolean
+  allowUsers: boolean
+  version: string
+  users: string[]
+  badModes: string[]
+  skew: number
+  cas: string[]
+  /** noInclude, oldSSH, caExists, allowGroups, denied, users, symlink, noKeygen */
+  blocked: string[]
+}
+
+export interface ServerView {
+  status: AccessStatus
+  plan: { setup: Plan; remove: Plan; dropIn: string }
+  mine: boolean
+  root: boolean
+}
+
+export interface Scan {
+  secrets: string[]
+  homes: string[]
+  hidepid: boolean
+  acl: boolean
+}
+
+export interface UserSpec {
+  name: string
+  server?: string
+  folders: string[]
+  journal: boolean
+  /** RFC 3339, or the zero time for none. */
+  expires: string
+}
+
+export interface UserPlan {
+  create: Plan
+  remove: Plan
+  list: Plan
+}
+
+export interface Removal {
+  account: boolean
+  principal: boolean
+  folders: string[]
+  processes: string[]
+  deny: string[]
+  limits: boolean
+  home: '' | 'plain' | 'used'
+}
+
+export interface Ask {
+  id: string
+  server: string
+  user: string
+  key: string
+  seconds: number
+  reason: string
+  member: string
+  name: string
+  expires: number
+}
+
+export interface Member {
+  identity: string
+  fingerprint: string
+  name: string
+  pinned: string
+}
+
+export interface AskView {
+  ask: Ask
+  safety: string
+  known: boolean
+  member: Member
+  serverName: string
+  policy: { Principal: string; KeyID: string; ValidAfter: string; ValidBefore: string }
+}
+
+export interface Issued {
+  time: string
+  member: string
+  memberName: string
+  server: string
+  user: string
+  expires: string
+  reason: string
+  /** A 64-bit number, as a decimal string. */
+  serial: string
+  request: string
+  revoked?: boolean
+}
+
+export interface Login {
+  time: string
+  user: string
+  from: string
+  keyId: string
+  /** A 64-bit number, as a decimal string. */
+  serial: string
+}
+
+export interface Invite {
+  server: string
+  name: string
+  host: string
+  port: number
+  user: string
+  hostKey: string
+  cas: string[]
+  owner: string
+  ownerName: string
+  expires: number
+}
+
+export interface InviteView {
+  invite: Invite
+  safety: string
+}
+
+export interface Grant {
+  user: string
+  principal: string
+  expires: string
+  /** A 64-bit number, as a decimal string. */
+  serial: string
+}
+
+/** The zero time Go sends for "none". */
+export const NO_TIME = '0001-01-01T00:00:00Z'
+
+const call = <T>(p: Promise<unknown>) => p as Promise<T>
+
+export const accessView = (serverID: string) => call<ServerView>(App.AccessView(serverID))
+export const accessSetup = (serverID: string, command: string) => App.AccessSetup(serverID, command)
+export const accessRemoveSetup = (serverID: string, command: string) =>
+  App.AccessRemoveSetup(serverID, command)
+export const accessScan = (serverID: string) => call<Scan>(App.AccessScan(serverID))
+export const accessPlanUser = (serverID: string, spec: UserSpec) =>
+  call<UserPlan>(App.AccessPlanUser(serverID, spec as never))
+export const accessCreateUser = (serverID: string, spec: UserSpec, command: string) =>
+  App.AccessCreateUser(serverID, spec as never, command)
+export const accessListRemoval = (serverID: string, name: string) =>
+  call<Removal>(App.AccessListRemoval(serverID, name))
+export const accessRemoveUser = (serverID: string, name: string, command: string) =>
+  App.AccessRemoveUser(serverID, name, command)
+export const accessInvite = (serverID: string, user: string, ownerName: string) =>
+  App.AccessInvite(serverID, user, ownerName)
+export const accessOpenRequest = (text: string) => call<AskView>(App.AccessOpenRequest(text))
+export const accessPin = (identity: string, name: string) =>
+  call<Member>(App.AccessPin(identity, name))
+export const accessUnpin = (fingerprint: string) => App.AccessUnpin(fingerprint)
+export const accessMembers = () => call<Member[]>(App.AccessMembers())
+export const accessApprove = (text: string) => App.AccessApprove(text)
+export const accessLog = () => call<Issued[]>(App.AccessLog())
+export const accessPlanRevoke = (serverID: string, user: string, serials: string[]) =>
+  call<Plan>(App.AccessPlanRevoke(serverID, user, serials))
+export const accessRevoke = (serverID: string, user: string, serials: string[], command: string) =>
+  App.AccessRevoke(serverID, user, serials, command)
+export const accessLogins = (serverID: string) => call<Login[]>(App.AccessLogins(serverID))
+export const accessPreviewInvite = (text: string) => call<InviteView>(App.AccessPreviewInvite(text))
+export const accessAcceptInvite = (text: string) => App.AccessAcceptInvite(text)
+export const accessAsk = (serverID: string, minutes: number, reason: string, name: string) =>
+  App.AccessAsk(serverID, minutes, reason, name)
+export const accessAnswer = (serverID: string, text: string) =>
+  call<Grant>(App.AccessAnswer(serverID, text))
+export const accessGrant = (serverID: string) => call<Grant>(App.AccessGrant(serverID))
+export const accessQR = (text: string) => App.AccessQR(text)

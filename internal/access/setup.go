@@ -69,6 +69,9 @@ type Status struct {
 	BadModes []string `json:"badModes"`
 	// Skew is the server clock minus this device's, in seconds.
 	Skew int64 `json:"skew"`
+	// CAs are the CA lines the server trusts now (Davish's ca.pub): other
+	// devices of the owner keep theirs when this one is added.
+	CAs []string `json:"cas"`
 	// Blocked lists why the setup is not offered, as the Block* codes.
 	Blocked []string `json:"blocked"`
 }
@@ -88,6 +91,7 @@ const statusLine = `echo --eff--; sshd -T 2>/dev/null | grep -iE "^(trusteduserc
 	`; echo --modes--; [ -d ` + Dir + ` ] && find ` + Dir + ` -maxdepth 2 \( -type d -o -type f \) -printf '%p %u %m\n'` +
 	`; echo --keygen--; command -v ssh-keygen` +
 	`; echo --clock--; date +%s` +
+	`; echo --ca--; [ -f ` + CAFile + ` ] && [ ! -L ` + CAFile + ` ] && cat ` + CAFile +
 	`; true`
 
 var opensshVersion = regexp.MustCompile(`OpenSSH_(\d+)\.(\d+)`)
@@ -109,7 +113,7 @@ func ReadStatus(ctx context.Context, root Runner, serverID string, now time.Time
 // ran.
 func ParseStatus(out []byte, now time.Time) Status {
 	sec := sections(out)
-	st := Status{Users: []string{}, BadModes: []string{}, Blocked: []string{}}
+	st := Status{Users: []string{}, BadModes: []string{}, Blocked: []string{}, CAs: []string{}}
 	st.Ours = first(sec["ours"]) == "yes"
 	block := func(code string) {
 		for _, c := range st.Blocked {
@@ -188,6 +192,11 @@ func ParseStatus(out []byte, now time.Time) Status {
 	}
 	if first(sec["keygen"]) == "" {
 		block(BlockNoKRLTools)
+	}
+	for _, l := range sec["ca"] {
+		if k, _, _, _, err := ssh.ParseAuthorizedKey([]byte(l)); err == nil && k.Type() == ssh.KeyAlgoED25519 {
+			st.CAs = append(st.CAs, strings.TrimSpace(string(ssh.MarshalAuthorizedKey(k))))
+		}
 	}
 	if n, err := strconv.ParseInt(first(sec["clock"]), 10, 64); err == nil {
 		st.Skew = n - now.Unix()

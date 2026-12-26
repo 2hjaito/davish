@@ -3,6 +3,7 @@ package access
 import (
 	"crypto/rand"
 	"encoding/base64"
+	"encoding/json"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -269,5 +270,21 @@ func TestPlanRevoke(t *testing.T) {
 	}
 	if _, err := PlanRevoke("davish-intern", nil, false); err == nil {
 		t.Error("revoke of nothing")
+	}
+}
+
+// Serials go to the frontend as strings: a 64-bit number does not fit
+// JavaScript's.
+func TestSerialsAsStrings(t *testing.T) {
+	b, err := json.Marshal(Issued{Serial: 18446744073709551615})
+	if err != nil || !strings.Contains(string(b), `"serial":"18446744073709551615"`) {
+		t.Errorf("%s %v", b, err)
+	}
+	n, err := ParseSerials([]string{"18446744073709551615", "7"})
+	if err != nil || n[0] != 18446744073709551615 || n[1] != 7 {
+		t.Errorf("%v %v", n, err)
+	}
+	if _, err := ParseSerials([]string{"-1"}); err == nil {
+		t.Error("a negative serial")
 	}
 }

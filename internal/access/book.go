@@ -43,7 +43,7 @@ type Issued struct {
 	User       string    `json:"user"`
 	Expires    time.Time `json:"expires"`
 	Reason     string    `json:"reason"`
-	Serial     uint64    `json:"serial"`
+	Serial     uint64    `json:"serial,string"`
 	Request    string    `json:"request"`
 	Revoked    bool      `json:"revoked,omitempty"`
 }
@@ -52,6 +52,10 @@ type bookData struct {
 	Members map[string]Member `json:"members"`
 	Seen    map[string]int64  `json:"seen"`
 	Log     []Issued          `json:"log"`
+	// Invites are the invitations this device accepted as a member, by
+	// the local id of the server each created: a reply is checked against
+	// the invitation's owner and CAs.
+	Invites map[string]Invite `json:"invites"`
 }
 
 // Book is safe for concurrent use.
@@ -63,7 +67,7 @@ type Book struct {
 
 // OpenBook reads the book at path; a missing file is an empty book.
 func OpenBook(path string) (*Book, error) {
-	b := &Book{path: path, d: bookData{Members: map[string]Member{}, Seen: map[string]int64{}}}
+	b := &Book{path: path, d: bookData{Members: map[string]Member{}, Seen: map[string]int64{}, Invites: map[string]Invite{}}}
 	raw, err := os.ReadFile(path) //nolint:gosec // Davish's own config file
 	if errors.Is(err, fs.ErrNotExist) {
 		return b, nil
@@ -79,6 +83,9 @@ func OpenBook(path string) (*Book, error) {
 	}
 	if b.d.Seen == nil {
 		b.d.Seen = map[string]int64{}
+	}
+	if b.d.Invites == nil {
+		b.d.Invites = map[string]Invite{}
 	}
 	return b, nil
 }
@@ -220,4 +227,20 @@ func (b *Book) MarkRevoked(serial uint64) error {
 		}
 	}
 	return b.save()
+}
+
+// SaveInvite keeps the invitation that created the local server id.
+func (b *Book) SaveInvite(localID string, inv Invite) error {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	b.d.Invites[localID] = inv
+	return b.save()
+}
+
+// Invite returns the invitation of the local server id.
+func (b *Book) Invite(localID string) (Invite, bool) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	inv, ok := b.d.Invites[localID]
+	return inv, ok
 }

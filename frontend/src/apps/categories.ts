@@ -32,6 +32,7 @@ export const CATEGORY: Record<AppId, Category> = {
   ports: 'web',
   security: 'security',
   keys: 'security',
+  access: 'security',
   git: 'dev',
   deploy: 'dev',
   database: 'dev',

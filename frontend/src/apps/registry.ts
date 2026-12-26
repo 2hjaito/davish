@@ -295,6 +295,17 @@ export const apps: AppDef[] = [
     load: () => import('./assistant/AssistantApp.svelte'),
     dock: false,
   },
+  // Davish Access (ADR 0051): time-limited, view-only logins by SSH
+  // certificate; in Launchpad, not pinned to the Dock.
+  {
+    id: 'access',
+    label: t.apps.access,
+    icon: 'userCheck',
+    theme: 'light',
+    size: { w: 900, h: 620 },
+    load: () => import('./access/AccessApp.svelte'),
+    dock: false,
+  },
   {
     id: 'deploy',
     label: t.apps.deploy,

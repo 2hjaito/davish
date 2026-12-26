@@ -1,3 +1,549 @@
+export namespace access {
+	
+	export class Ask {
+	    id: string;
+	    server: string;
+	    user: string;
+	    key: string;
+	    seconds: number;
+	    reason: string;
+	    member: string;
+	    name: string;
+	    expires: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new Ask(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.server = source["server"];
+	        this.user = source["user"];
+	        this.key = source["key"];
+	        this.seconds = source["seconds"];
+	        this.reason = source["reason"];
+	        this.member = source["member"];
+	        this.name = source["name"];
+	        this.expires = source["expires"];
+	    }
+	}
+	export class Policy {
+	    Principal: string;
+	    KeyID: string;
+	    // Go type: time
+	    ValidAfter: any;
+	    // Go type: time
+	    ValidBefore: any;
+	
+	    static createFrom(source: any = {}) {
+	        return new Policy(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.Principal = source["Principal"];
+	        this.KeyID = source["KeyID"];
+	        this.ValidAfter = this.convertValues(source["ValidAfter"], null);
+	        this.ValidBefore = this.convertValues(source["ValidBefore"], null);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class Member {
+	    identity: string;
+	    fingerprint: string;
+	    name: string;
+	    // Go type: time
+	    pinned: any;
+	
+	    static createFrom(source: any = {}) {
+	        return new Member(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.identity = source["identity"];
+	        this.fingerprint = source["fingerprint"];
+	        this.name = source["name"];
+	        this.pinned = this.convertValues(source["pinned"], null);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class AskView {
+	    ask: Ask;
+	    safety: string;
+	    known: boolean;
+	    member: Member;
+	    serverName: string;
+	    policy: Policy;
+	
+	    static createFrom(source: any = {}) {
+	        return new AskView(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.ask = this.convertValues(source["ask"], Ask);
+	        this.safety = source["safety"];
+	        this.known = source["known"];
+	        this.member = this.convertValues(source["member"], Member);
+	        this.serverName = source["serverName"];
+	        this.policy = this.convertValues(source["policy"], Policy);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class Grant {
+	    user: string;
+	    principal: string;
+	    // Go type: time
+	    expires: any;
+	    serial: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new Grant(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.user = source["user"];
+	        this.principal = source["principal"];
+	        this.expires = this.convertValues(source["expires"], null);
+	        this.serial = source["serial"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class Invite {
+	    server: string;
+	    name: string;
+	    host: string;
+	    port: number;
+	    user: string;
+	    hostKey: string;
+	    cas: string[];
+	    owner: string;
+	    ownerName: string;
+	    expires: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new Invite(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.server = source["server"];
+	        this.name = source["name"];
+	        this.host = source["host"];
+	        this.port = source["port"];
+	        this.user = source["user"];
+	        this.hostKey = source["hostKey"];
+	        this.cas = source["cas"];
+	        this.owner = source["owner"];
+	        this.ownerName = source["ownerName"];
+	        this.expires = source["expires"];
+	    }
+	}
+	export class InviteView {
+	    invite: Invite;
+	    safety: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new InviteView(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.invite = this.convertValues(source["invite"], Invite);
+	        this.safety = source["safety"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class Issued {
+	    // Go type: time
+	    time: any;
+	    member: string;
+	    memberName: string;
+	    server: string;
+	    user: string;
+	    // Go type: time
+	    expires: any;
+	    reason: string;
+	    serial: number;
+	    request: string;
+	    revoked?: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new Issued(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.time = this.convertValues(source["time"], null);
+	        this.member = source["member"];
+	        this.memberName = source["memberName"];
+	        this.server = source["server"];
+	        this.user = source["user"];
+	        this.expires = this.convertValues(source["expires"], null);
+	        this.reason = source["reason"];
+	        this.serial = source["serial"];
+	        this.request = source["request"];
+	        this.revoked = source["revoked"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class Login {
+	    time: string;
+	    user: string;
+	    from: string;
+	    keyId: string;
+	    serial: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new Login(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.time = source["time"];
+	        this.user = source["user"];
+	        this.from = source["from"];
+	        this.keyId = source["keyId"];
+	        this.serial = source["serial"];
+	    }
+	}
+	
+	export class Plan {
+	    command: string;
+	    terminal: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Plan(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.command = source["command"];
+	        this.terminal = source["terminal"];
+	    }
+	}
+	
+	export class Removal {
+	    account: boolean;
+	    principal: boolean;
+	    folders: string[];
+	    processes: string[];
+	    deny: string[];
+	    limits: boolean;
+	    home: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Removal(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.account = source["account"];
+	        this.principal = source["principal"];
+	        this.folders = source["folders"];
+	        this.processes = source["processes"];
+	        this.deny = source["deny"];
+	        this.limits = source["limits"];
+	        this.home = source["home"];
+	    }
+	}
+	export class Scan {
+	    secrets: string[];
+	    homes: string[];
+	    hidepid: boolean;
+	    acl: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new Scan(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.secrets = source["secrets"];
+	        this.homes = source["homes"];
+	        this.hidepid = source["hidepid"];
+	        this.acl = source["acl"];
+	    }
+	}
+	export class SetupPlan {
+	    setup: Plan;
+	    remove: Plan;
+	    dropIn: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new SetupPlan(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.setup = this.convertValues(source["setup"], Plan);
+	        this.remove = this.convertValues(source["remove"], Plan);
+	        this.dropIn = source["dropIn"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class Status {
+	    ours: boolean;
+	    allowUsers: boolean;
+	    version: string;
+	    users: string[];
+	    badModes: string[];
+	    skew: number;
+	    cas: string[];
+	    blocked: string[];
+	
+	    static createFrom(source: any = {}) {
+	        return new Status(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.ours = source["ours"];
+	        this.allowUsers = source["allowUsers"];
+	        this.version = source["version"];
+	        this.users = source["users"];
+	        this.badModes = source["badModes"];
+	        this.skew = source["skew"];
+	        this.cas = source["cas"];
+	        this.blocked = source["blocked"];
+	    }
+	}
+	export class ServerView {
+	    status: Status;
+	    plan: SetupPlan;
+	    mine: boolean;
+	    root: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new ServerView(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.status = this.convertValues(source["status"], Status);
+	        this.plan = this.convertValues(source["plan"], SetupPlan);
+	        this.mine = source["mine"];
+	        this.root = source["root"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	
+	
+	export class UserPlan {
+	    create: Plan;
+	    remove: Plan;
+	    list: Plan;
+	
+	    static createFrom(source: any = {}) {
+	        return new UserPlan(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.create = this.convertValues(source["create"], Plan);
+	        this.remove = this.convertValues(source["remove"], Plan);
+	        this.list = this.convertValues(source["list"], Plan);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class UserSpec {
+	    name: string;
+	    server: string;
+	    folders: string[];
+	    journal: boolean;
+	    // Go type: time
+	    expires: any;
+	
+	    static createFrom(source: any = {}) {
+	        return new UserSpec(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.name = source["name"];
+	        this.server = source["server"];
+	        this.folders = source["folders"];
+	        this.journal = source["journal"];
+	        this.expires = this.convertValues(source["expires"], null);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+
+}
+
 export namespace ansibleinv {
 	
 	export class Issue {
@@ -5764,6 +6310,58 @@ export namespace store {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.dir = source["dir"];
 	        this.portable = source["portable"];
+	    }
+	}
+	export class Server {
+	    id: string;
+	    name: string;
+	    host: string;
+	    port: number;
+	    user: string;
+	    auth: string;
+	    keyPath?: string;
+	    color?: string;
+	    tag?: string;
+	    group?: string;
+	    notes?: string;
+	    jumpID?: string;
+	    proxyCommand?: string;
+	    proxyTrust?: string;
+	    controlPath?: string;
+	    distro?: string;
+	    mac?: string;
+	    updatedAt?: string;
+	    version?: number;
+	    protocol?: string;
+	    domain?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Server(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.name = source["name"];
+	        this.host = source["host"];
+	        this.port = source["port"];
+	        this.user = source["user"];
+	        this.auth = source["auth"];
+	        this.keyPath = source["keyPath"];
+	        this.color = source["color"];
+	        this.tag = source["tag"];
+	        this.group = source["group"];
+	        this.notes = source["notes"];
+	        this.jumpID = source["jumpID"];
+	        this.proxyCommand = source["proxyCommand"];
+	        this.proxyTrust = source["proxyTrust"];
+	        this.controlPath = source["controlPath"];
+	        this.distro = source["distro"];
+	        this.mac = source["mac"];
+	        this.updatedAt = source["updatedAt"];
+	        this.version = source["version"];
+	        this.protocol = source["protocol"];
+	        this.domain = source["domain"];
 	    }
 	}
 

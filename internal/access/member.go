@@ -72,7 +72,7 @@ type Grant struct {
 	User      string    `json:"user"`
 	Principal string    `json:"principal"`
 	Expires   time.Time `json:"expires"`
-	Serial    uint64    `json:"serial"`
+	Serial    uint64    `json:"serial,string"`
 }
 
 // ParseGrant reads a certificate in authorized_keys form and checks it is a
