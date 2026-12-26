@@ -36,4 +36,6 @@ export const mobile = {
   watch: '백그라운드에서 감시',
   watchHint:
     'Davish가 다른 앱 뒤에 있을 때도 연결을 유지하고 30초마다 서버를 읽어 경고를 알림으로 보내 줍니다. Android에 실행 중이라고 표시되며, 배터리와 데이터를 더 사용합니다.',
+  sharedFiles: (n: number) => `다른 앱에서 온 파일 ${n}개. 폴더로 이동한 뒤:`,
+  uploadHere: '여기에 업로드',
 } satisfies MobileMessages

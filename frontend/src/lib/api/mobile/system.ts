@@ -2,7 +2,14 @@
 // Back button, leaving to the launcher, and installing an update. Only the mobile build imports
 // this; in a browser preview both do nothing.
 import { EventsOn } from '../../../../wailsjs/runtime/runtime'
-import { BACK_EVENT, type NativeBridge, OPEN_EVENT, PLUGIN, SHARE_EVENT } from './bridge'
+import {
+  BACK_EVENT,
+  type NativeBridge,
+  OPEN_EVENT,
+  PLUGIN,
+  SHARE_EVENT,
+  SHARE_FILES_EVENT,
+} from './bridge'
 
 export const native = (): NativeBridge | undefined =>
   (window as unknown as { Capacitor?: NativeBridge }).Capacitor
@@ -116,4 +123,9 @@ export async function pickFiles(): Promise<string[]> {
   const r = (await native()?.nativePromise(PLUGIN, 'pickFiles', {})) as
     { paths?: string[] } | undefined
   return r?.paths ?? []
+}
+
+/** Calls back with the paths of files another app shared to Davish. */
+export function onShareFiles(callback: (paths: string[]) => void): () => void {
+  return native() ? EventsOn(SHARE_FILES_EVENT, callback) : () => {}
 }

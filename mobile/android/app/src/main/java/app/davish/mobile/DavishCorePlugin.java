@@ -90,9 +90,28 @@ public class DavishCorePlugin extends Plugin implements Events {
      * listens, for a share that started the app.
      */
     private void share(Intent intent) {
-        if (intent == null || !Intent.ACTION_SEND.equals(intent.getAction()) || !"text/plain".equals(intent.getType())) {
+        if (intent == null) return;
+        String action = intent.getAction();
+        if (!Intent.ACTION_SEND.equals(action) && !Intent.ACTION_SEND_MULTIPLE.equals(action)) return;
+        // Files shared to Davish go to a server through Files (shareFiles).
+        java.util.List<Uri> streams = new java.util.ArrayList<>();
+        if (Intent.ACTION_SEND_MULTIPLE.equals(action)) {
+            java.util.ArrayList<Uri> list = intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
+            if (list != null) streams.addAll(list);
+        } else {
+            Uri one = intent.getParcelableExtra(Intent.EXTRA_STREAM);
+            if (one != null) streams.add(one);
+        }
+        if (!streams.isEmpty()) {
+            intent.setAction(Intent.ACTION_MAIN);
+            calls.execute(() -> {
+                JSObject ev = new JSObject();
+                ev.put("paths", copyToUpload(streams));
+                notifyListeners("shareFiles", ev, true);
+            });
             return;
         }
+        if (!"text/plain".equals(intent.getType())) return;
         CharSequence text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT);
         if (text == null || text.length() == 0 || text.length() > MAX_SHARED) {
             return;
@@ -288,31 +307,43 @@ public class DavishCorePlugin extends Plugin implements Events {
             }
         }
         calls.execute(() -> {
-            File dir = new File(getContext().getFilesDir(), "davish/cache/upload");
-            deleteTree(dir);
-            com.getcapacitor.JSArray paths = new com.getcapacitor.JSArray();
-            int n = 0;
-            for (Uri uri : uris) {
-                // Each in its own folder: two files of the same name both go.
-                File into = new File(dir, String.valueOf(n++));
-                File out = new File(into, displayName(uri));
-                try {
-                    if (!into.mkdirs()) throw new java.io.IOException("no folder");
-                    try (java.io.InputStream in = getContext().getContentResolver().openInputStream(uri);
-                         java.io.OutputStream o = new java.io.FileOutputStream(out)) {
-                        if (in == null) throw new java.io.IOException("cannot read");
-                        byte[] buf = new byte[64 * 1024];
-                        for (int r; (r = in.read(buf)) > 0; ) o.write(buf, 0, r);
-                    }
-                    paths.put(out.getAbsolutePath());
-                } catch (java.io.IOException e) {
-                    Log.w(TAG, "a picked file could not be read");
-                }
-            }
             JSObject res = new JSObject();
-            res.put("paths", paths);
+            res.put("paths", copyToUpload(uris));
             call.resolve(res);
         });
+    }
+
+    /**
+     * Copies files the phone handed over (picked, or shared from another
+     * app) as streams into one folder of the app's cache, emptied first, one
+     * subfolder each so two of the same name both go; their paths.
+     */
+    private com.getcapacitor.JSArray copyToUpload(java.util.List<Uri> uris) {
+        File dir = new File(getContext().getFilesDir(), "davish/cache/upload");
+        deleteTree(dir);
+        com.getcapacitor.JSArray paths = new com.getcapacitor.JSArray();
+        int n = 0;
+        for (Uri uri : uris) {
+            File into = new File(dir, String.valueOf(n++));
+            File out = new File(into, displayName(uri));
+            try {
+                if (!into.mkdirs()) throw new java.io.IOException("no folder");
+                try (java.io.InputStream in = getContext().getContentResolver().openInputStream(uri);
+                     java.io.OutputStream o = new java.io.FileOutputStream(out)) {
+                    if (in == null) throw new java.io.IOException("cannot read");
+                    byte[] buf = new byte[64 * 1024];
+                    for (int r; (r = in.read(buf)) > 0; ) o.write(buf, 0, r);
+                }
+                // 0644, as a file the person made would be: the upload keeps
+                // the mode, and the app's own folder stays closed to others.
+                //noinspection ResultOfMethodCallIgnored
+                out.setReadable(true, false);
+                paths.put(out.getAbsolutePath());
+            } catch (java.io.IOException | SecurityException e) {
+                Log.w(TAG, "a file could not be read");
+            }
+        }
+        return paths;
     }
 
     /** The file's name as the chooser shows it, safe as one path element. */

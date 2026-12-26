@@ -51,4 +51,7 @@ export const mobile = {
   watch: 'Vigilar en segundo plano',
   watchHint:
     'Davish mantiene sus conexiones y lee los servidores cada 30 segundos mientras está detrás de otras apps, para que las alertas te lleguen como notificaciones. Android muestra que se está ejecutando; usa más batería y datos.',
+  sharedFiles: (n: number) =>
+    `${n} ${n === 1 ? 'archivo' : 'archivos'} de otra app. Ve a la carpeta y luego:`,
+  uploadHere: 'Subir aquí',
 } satisfies MobileMessages

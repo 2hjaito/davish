@@ -178,7 +178,10 @@ export function openLogs(serverID: string, source: LogSource) {
 
 export interface FilesRequest {
   serverID: string
+  /** The folder to show; empty keeps the one on screen. */
   path: string
+  /** Files on this device to upload where the person chooses (a phone's share). */
+  upload?: string[]
   /** The window to show it in, when the app has several. */
   windowId?: string
 }
@@ -190,6 +193,15 @@ export const filesRequests = new WindowRequests<FilesRequest>()
  * Shows path in serverID's Files window, switching to that server's
  * workspace: from another server's Files sidebar, or a finished copy.
  */
+/**
+ * Opens Files on serverID with files on this device waiting to be uploaded:
+ * the person goes to the folder, then uploads them there (a phone's share).
+ */
+export function uploadToFiles(serverID: string, paths: string[]) {
+  const win = wm.reveal('files', serverID, { title: t.apps.files, size: FILES_SIZE })
+  if (win) filesRequests.list.push({ serverID, path: '', upload: paths, windowId: win.id })
+}
+
 export function openFilesAt(serverID: string, path: string) {
   servers.select(serverID)
   const win = wm.reveal('files', serverID, { title: t.apps.files, size: FILES_SIZE })
