@@ -23,7 +23,9 @@
   let { items, selected, label, empty, onselect }: Props = $props()
 
   // Must match .row's height in CSS, for paging and scrolling into view.
-  const ROW_H = 30
+  // A finger needs a taller row than a pointer: 44px, Apple's and Material's
+  // touch target, on a phone (the .row rule below matches it).
+  const ROW_H = import.meta.env.MODE === 'mobile' ? 44 : 30
 
   let scroller = $state<HTMLDivElement>()
   let viewport = $state(0)
@@ -184,5 +186,9 @@
     margin: 24px 0;
     text-align: center;
     color: var(--fg-subtle);
+  }
+
+  :global([data-phone]) .row {
+    height: 44px;
   }
 </style>
