@@ -2410,6 +2410,8 @@ const pt = {
       'O usuário e a chave são preenchidos; a senha ou frase secreta é copiada para este servidor ao salvar.',
     keepLogin: 'Guardar este login para outros servidores',
     loginName: 'Nome do login',
+    loginNameIsSecret:
+      'O nome do login aparece em texto simples, então não pode ser a senha nem a frase secreta. Escolha outro nome.',
     keepLoginHint:
       'A senha ou frase secreta vai para o chaveiro do sistema, nunca para um arquivo. Escolha-o neste formulário no próximo servidor.',
     secretHint: 'Mantida no chaveiro do sistema, nunca gravada num arquivo.',
