@@ -41,6 +41,7 @@ export const mobile = {
   guardHint:
     'Detener, eliminar o sobrescribir algo en un servidor lo pide antes, para que un teléfono desbloqueado no pueda hacerlo con un toque. Un teléfono sin huella ni rostro configurados no lo pide.',
   scanTitle: 'Escanear desde el ordenador',
+  guide: 'Cómo conectarse desde el teléfono',
   scanHint:
     'En el ordenador, abre Todos los servidores y elige Enviar al teléfono; luego apunta la cámara al código.',
   scanNoCamera:

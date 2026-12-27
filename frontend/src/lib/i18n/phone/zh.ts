@@ -27,6 +27,7 @@ export const mobile = {
   guardHint:
     '在服务器上停止、删除或覆盖内容前先验证，这样手机在解锁状态下被他人拿到也无法一点即执行。未设置指纹或面容的手机不会询问。',
   scanTitle: '从电脑扫描',
+  guide: '如何从手机连接',
   scanHint: '在电脑上打开“所有服务器”，选择“发送到手机”，然后将相机对准二维码。',
   scanNoCamera: 'Davish 无法使用相机。请在手机设置中允许后重试。',
   scanAdded: (n: number) =>
