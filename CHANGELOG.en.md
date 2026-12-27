@@ -4,9 +4,15 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Added
+- **Send an SSH key to the phone with a QR code** (ADR 0053): SSH keys → pick a key → **Send to phone** shows a code that holds no key; the phone scans it in SSH keys → On this phone and shows six digits for you to type on the computer. Only when they match is the key sealed for that phone alone and passed through davish.app, which cannot read it. A second device scanning the same code stops it with nothing sent; so do three wrong tries or three minutes.
+- **Phone: the connection guide from the welcome screen**: under Scan from computer, a link opens the davish.app guide, a screenshot per step: take the servers from the computer, make a key on the phone, put it on the server and log in. The Scan button no longer covers the screen's last line.
+
 ### Fixed
 - **Connect all: "No password or passphrase saved" for servers whose secret is saved** (#666, thanks @veneamin-hermes): the Windows SSH agent serves one client at a time, so when several servers connect at once Davish now waits for it instead of reporting a missing passphrase; if the agent still does not answer, the error says so.
 - **Update all left the new kernel out**: the button runs `apt-get upgrade --with-new-pkgs`, so new packages an upgrade needs (such as a kernel) are installed instead of being kept back while the run reported success. Nothing is removed; Fleet's update-all follows.
+- **Phone: Settings**: the Keyboard pane no longer scrolls sideways, the − and + of the steppers sit in the middle of their buttons, and the profile photo has a camera badge that says a tap changes it.
+- **Phone: the screen stayed zoomed in**: iPhone zoomed in when a small text field took the focus and never zoomed back, cutting off the screen's edges. The phone app no longer zooms, pinch included; text size is in Settings.
 - **iPhone: the app opened to a black screen**: on the first load the webview read the whole web folder in place of `index.html`, so the 1.19.0 IPA showed nothing on a real iPhone.
 
 ## [1.19.0] - 2026-12-27

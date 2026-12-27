@@ -27,6 +27,16 @@ export const mobile = {
   guardHint:
     '在服务器上停止、删除或覆盖内容前先验证，这样手机在解锁状态下被他人拿到也无法一点即执行。未设置指纹或面容的手机不会询问。',
   scanTitle: '从电脑扫描',
+  keyxReceive: '从电脑接收',
+  keyxReceiveTitle: '从电脑接收密钥',
+  keyxShowDigits: (computer: string) => `在“${computer}”上输入这些数字：`,
+  keyxWaiting: '正在等待电脑…',
+  keyxRelay: '密钥只为这台手机加密；davish.app 只负责转交，无法读取。',
+  keyxReceived: (name: string) => `已收到“${name}”。打开它以用于服务器。`,
+  keyxNotKeyCode: '这不是密钥代码。请在电脑上打开 SSH 密钥，选择一个密钥，然后选“发送到手机”。',
+  keyxExpired: '密钥到达之前代码已过期。请在电脑上生成新代码。',
+  keyxEnded: '电脑结束了传输；没有收到密钥。',
+  guide: '如何从手机连接',
   scanHint: '在电脑上打开“所有服务器”，选择“发送到手机”，然后将相机对准二维码。',
   scanNoCamera: 'Davish 无法使用相机。请在手机设置中允许后重试。',
   scanAdded: (n: number) =>

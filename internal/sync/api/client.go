@@ -96,6 +96,11 @@ func New(base string, opts Options) (*Client, error) {
 // call sends one request and decodes a 2xx JSON answer into out (which may be
 // nil). token is the access token, or "" for the routes that need none.
 func (c *Client) call(ctx context.Context, method, path string, query url.Values, token string, in, out any, limit int64) error {
+	return c.callHeader(ctx, method, path, query, token, nil, in, out, limit)
+}
+
+// callHeader is call with extra request headers.
+func (c *Client) callHeader(ctx context.Context, method, path string, query url.Values, token string, hdr http.Header, in, out any, limit int64) error {
 	u := *c.base
 	u.Path = path
 	u.RawQuery = query.Encode()
@@ -118,6 +123,9 @@ func (c *Client) call(ctx context.Context, method, path string, query url.Values
 	}
 	if token != "" {
 		req.Header.Set("Authorization", "Bearer "+token)
+	}
+	for k, v := range hdr {
+		req.Header[k] = v
 	}
 	resp, err := c.hc.Do(req)
 	if err != nil {
@@ -471,4 +479,63 @@ func (c *Client) AccessMessages(ctx context.Context, token string) ([]AccessMess
 // DeleteAccess removes a message once read.
 func (c *Client) DeleteAccess(ctx context.Context, token, id string) error {
 	return c.call(ctx, http.MethodDelete, "/v1/access/messages/"+url.PathEscape(id), nil, token, nil, nil, maxErrorBody)
+}
+
+// The key handoff relay (ADR 0053): no account, every call after the first
+// proves the transfer's secret in a header.
+
+// KeyxSlot is a relay slot as read by the computer or the phone.
+type KeyxSlot struct {
+	Claim  []byte
+	Second bool
+	Sealed []byte
+}
+
+func keyxHeader(secret []byte) http.Header {
+	return http.Header{"X-Keyx-Secret": {base64.RawURLEncoding.EncodeToString(secret)}}
+}
+
+func keyxPath(slot []byte) string {
+	return "/v1/keyx/" + base64.RawURLEncoding.EncodeToString(slot)
+}
+
+// KeyxCreate makes a slot the relay knows by SHA-256 of the secret.
+func (c *Client) KeyxCreate(ctx context.Context, slot, verifier []byte) error {
+	in := map[string]string{"slot": base64.RawURLEncoding.EncodeToString(slot), "verifier": base64.RawURLEncoding.EncodeToString(verifier)}
+	return c.call(ctx, http.MethodPost, "/v1/keyx", nil, "", in, nil, maxErrorBody)
+}
+
+// KeyxClaim sends the phone's one claim.
+func (c *Client) KeyxClaim(ctx context.Context, slot, secret, claim []byte) error {
+	in := map[string]string{"claim": base64.RawURLEncoding.EncodeToString(claim)}
+	return c.callHeader(ctx, http.MethodPost, keyxPath(slot)+"/claim", nil, "", keyxHeader(secret), in, nil, maxErrorBody)
+}
+
+// KeyxRead reads the slot.
+func (c *Client) KeyxRead(ctx context.Context, slot, secret []byte) (KeyxSlot, error) {
+	var out struct {
+		Claim  string `json:"claim"`
+		Second bool   `json:"second"`
+		Sealed string `json:"sealed"`
+	}
+	if err := c.callHeader(ctx, http.MethodGet, keyxPath(slot), nil, "", keyxHeader(secret), nil, &out, 64<<10); err != nil {
+		return KeyxSlot{}, err
+	}
+	claim, err1 := base64.RawURLEncoding.DecodeString(out.Claim)
+	sealed, err2 := base64.RawURLEncoding.DecodeString(out.Sealed)
+	if err1 != nil || err2 != nil {
+		return KeyxSlot{}, ErrBadResponse
+	}
+	return KeyxSlot{Claim: claim, Second: out.Second, Sealed: sealed}, nil
+}
+
+// KeyxPut puts the sealed key, once.
+func (c *Client) KeyxPut(ctx context.Context, slot, secret, sealed []byte) error {
+	in := map[string]string{"sealed": base64.RawURLEncoding.EncodeToString(sealed)}
+	return c.callHeader(ctx, http.MethodPut, keyxPath(slot)+"/key", nil, "", keyxHeader(secret), in, nil, maxErrorBody)
+}
+
+// KeyxDelete ends the transfer on the relay.
+func (c *Client) KeyxDelete(ctx context.Context, slot, secret []byte) error {
+	return c.callHeader(ctx, http.MethodDelete, keyxPath(slot), nil, "", keyxHeader(secret), nil, nil, maxErrorBody)
 }

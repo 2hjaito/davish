@@ -1246,6 +1246,31 @@ const es = {
     pushToServer: 'Copiar al servidor',
     pushed: 'La clave ya está en el servidor.',
     useForServer: 'Usar para iniciar sesión en este servidor',
+    handoff: {
+      send: 'Enviar al teléfono',
+      title: (name: string) => `Enviar “${name}” a un teléfono`,
+      starting: 'Creando el código…',
+      qrAlt: 'Código de transferencia de clave',
+      scanHint:
+        'En el teléfono, abre Davish → Claves SSH → En este teléfono, toca la cámara (Recibir del ordenador) y escanea este código. El código no contiene ninguna clave.',
+      expires: (s: number) => `El código sirve ${s} segundos más.`,
+      claimed: (device: string) =>
+        `“${device}” quiere esta clave. Escribe los seis dígitos que muestra; no se envía nada hasta que coincidan.`,
+      digits: 'Dígitos del teléfono',
+      sendKey: 'Enviar la clave',
+      relay:
+        'La clave pasa por davish.app cifrada solo para ese teléfono; davish.app no puede leerla.',
+      second:
+        'Un segundo dispositivo escaneó este código, así que Davish terminó la transferencia y no envió nada. Puede que alguien viera el código: crea uno nuevo donde nadie más vea la pantalla.',
+      sent: (device: string) => `La clave va de camino a “${device}”.`,
+      done: 'Listo',
+      ended: {
+        expired: 'El código caducó. Crea uno nuevo para volver a intentarlo.',
+        cancelled: 'Se canceló la transferencia.',
+        tooMany: 'Demasiados dígitos incorrectos: la transferencia terminó. No se envió nada.',
+        other: 'La transferencia terminó. No se envió nada.',
+      },
+    },
     useHint: 'Copia primero la clave al servidor; después podrá usarse para iniciar sesión.',
     usePassphrase: 'Frase de paso de la clave',
     used: (n: string) => `${n} iniciará sesión con esta clave a partir de la próxima conexión.`,
@@ -5171,6 +5196,8 @@ const es = {
     SHORTCUT_CHANGED: 'El script acaba de cambiar. Revísalo antes de ejecutarlo.',
     GIT_REMOTE_FAILED: 'No se pudo llegar al remoto.',
     UPDATE_UNAVAILABLE: 'No se pudo buscar actualizaciones (GitHub no respondió).',
+    KEYX_RELAY_FAILED:
+      'davish.app no pudo pasar la clave. Revisa la conexión y vuelve a intentarlo.',
     UPDATE_UNSIGNED:
       'Esta versión no está firmada para la actualización automática. Descárgala desde la página de la versión.',
     UPDATE_VERSION_MISMATCH:

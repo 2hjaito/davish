@@ -1218,6 +1218,31 @@ const en = {
     pushToServer: 'Copy to server',
     pushed: 'The key is already on the server.',
     useForServer: 'Use to log in to this server',
+    handoff: {
+      send: 'Send to phone',
+      title: (name: string) => `Send “${name}” to a phone`,
+      starting: 'Making the code…',
+      qrAlt: 'Key transfer code',
+      scanHint:
+        'On the phone, open Davish → SSH keys → On this phone, tap the camera (Receive from computer) and scan this code. The code holds no key.',
+      expires: (s: number) => `The code works for ${s} more seconds.`,
+      claimed: (device: string) =>
+        `“${device}” wants this key. Type the six digits it shows; nothing is sent until they match.`,
+      digits: 'Digits on the phone',
+      sendKey: 'Send the key',
+      relay:
+        'The key goes through davish.app sealed for that phone only; davish.app cannot read it.',
+      second:
+        'A second device scanned this code, so Davish ended the transfer and sent nothing. Someone may have seen the code: make a new one where nobody else can see the screen.',
+      sent: (device: string) => `The key is on its way to “${device}”.`,
+      done: 'Done',
+      ended: {
+        expired: 'The code expired. Make a new one to try again.',
+        cancelled: 'The transfer was cancelled.',
+        tooMany: 'Too many wrong digits, so the transfer ended. Nothing was sent.',
+        other: 'The transfer ended. Nothing was sent.',
+      },
+    },
     useHint: 'Copy the key to the server first; then it can be used to log in.',
     usePassphrase: 'Key passphrase',
     used: (n: string) => `${n} will log in with this key from the next connection on.`,
@@ -5064,6 +5089,7 @@ const en = {
     SHORTCUT_CHANGED: 'The script just changed. Review it before running.',
     GIT_REMOTE_FAILED: 'Could not reach the remote.',
     UPDATE_UNAVAILABLE: 'Could not check for updates (GitHub did not answer).',
+    KEYX_RELAY_FAILED: 'davish.app could not pass the key. Check the connection and try again.',
     UPDATE_UNSIGNED:
       'This release is not signed for self-update. Download it from the release page.',
     UPDATE_VERSION_MISMATCH:
