@@ -100,6 +100,33 @@ func (m *Manager) authMethods(srv store.Server, w *signWatch) ([]ssh.AuthMethod,
 // agentDial connects to the user's SSH agent; tests replace it.
 var agentDial = dialAgent
 
+// The Windows OpenSSH agent serves one client at a time: its pipe answers
+// "All pipe instances are busy." to everyone else, and Connect all asks four
+// times at once. A busy pipe is worth waiting for — it is a queue, not a
+// failure — so the dial is retried until a short deadline (#666).
+var (
+	agentBusyWait  = 5 * time.Second
+	agentBusyPause = 40 * time.Millisecond
+)
+
+// pipeBusy tells a pipe with every instance taken from a pipe that is not
+// there, is not ours, or belongs to an agent that is not running.
+func pipeBusy(err error) bool {
+	return err != nil && strings.Contains(err.Error(), "All pipe instances are busy")
+}
+
+// agentDialWaited opens the agent, waiting out a busy pipe.
+func agentDialWaited() (io.ReadWriteCloser, error) {
+	deadline := time.Now().Add(agentBusyWait)
+	for {
+		c, err := agentDial()
+		if err == nil || !pipeBusy(err) || time.Now().After(deadline) {
+			return c, err
+		}
+		time.Sleep(agentBusyPause)
+	}
+}
+
 // agentTimeout bounds asking the agent for its keys. An agent that never
 // answers (a pipe nobody serves, an agent waiting on a locked vault) must
 // not leave the connection stuck before it even dials (#168).
@@ -154,11 +181,11 @@ func (m *Manager) agentSigners(w *signWatch) ([]ssh.Signer, func(), bool) {
 // moment, and saying the first when the second is true sends people looking
 // for a password they already have (#666).
 func (m *Manager) agentSignersOnce(w *signWatch) (signers []ssh.Signer, release func(), empty, down bool) {
-	c, err := agentDial()
+	c, err := agentDialWaited()
 	if err != nil {
-		// Without this line a pipe that cannot be opened (busy, no right to it,
-		// nobody listening) looks like no agent at all, and the log of a person
-		// whose agent does not work says nothing (#168).
+		// Without this line a pipe that cannot be opened (no right to it, nobody
+		// listening) looks like no agent at all, and the log of a person whose
+		// agent does not work says nothing (#168).
 		if m.log != nil {
 			m.log.Info("ssh agent not reachable", "err", err)
 		}
