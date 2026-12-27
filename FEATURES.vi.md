@@ -288,6 +288,19 @@ Davish từ chối thêm rule chặn hoặc từ chối có thể cắt chính k
 
 <img src="assets/screenshots/keys.jpg" alt="authorized_keys của server" width="100%">
 
+## Davish Access
+
+Cho một người vào server vài giờ, chỉ để xem, mà không cần đưa mật khẩu hay khóa của bạn: intern cần đọc log, người làm thuê cần kiểm tra bản deploy. App **Quyền truy cập** (trong Launchpad) thiết lập server một lần và tạo tài khoản cho người đó; mỗi lần họ muốn vào, Davish của họ xin và máy bạn ký một chứng chỉ SSH ngắn hạn, mặc định 1 giờ, tối đa 8 giờ. Hết giờ là hết đường vào. Tài khoản làm được gì do Linux và sshd quyết, không phải Davish: không sudo, không Docker, không chuyển tiếp cổng, chỉ đọc các thư mục bạn chọn, và khóa họ tự thêm vào tài khoản đều bị bỏ qua.
+
+- **Thiết lập server** thêm một file cho sshd và vài file của root trong `/etc/ssh/davish`, có hiện trước. Davish kiểm tra đăng nhập của chính bạn trước và sau, hỏng thì hoàn tác, và server tự hoàn tác sau hai phút nếu Davish không xác nhận. Server đã tin một CA riêng thì Davish để yên.
+- **Tạo tài khoản** liệt kê trước những gì mọi tài khoản trên server vốn đọc được: file trông như bí mật, thư mục home để ngỏ, `/proc` lộ dòng lệnh của người khác. Gỡ tài khoản thì liệt kê những gì bị gỡ, dừng tiến trình của nó, và giữ thư mục home nếu còn file.
+- **Xin và duyệt.** Bạn gửi lời mời (mã QR hoặc đoạn chữ; lời mời cũng ghim khóa host của server bên họ). Họ xin, bạn so mã an toàn 12 chữ số rồi mới duyệt, bằng Touch ID nếu máy Mac có. Khi cả hai đăng nhập davish.app, yêu cầu và chứng chỉ đi qua tài khoản, mã hóa đầu-cuối, có thông báo khi tới; không thì dùng mã QR hoặc đoạn chữ.
+- **Đã cấp** liệt kê mọi chứng chỉ bạn đã ký, có nút **Thu hồi**, cùng các lượt đăng nhập bằng chứng chỉ trong tuần. Bạn cũng gửi được cho người cùng làm một danh sách server và lệnh đã lưu dùng chung; bên họ không tự thêm hay tự chạy gì cho tới khi họ chọn.
+
+Thiết kế và hơn 40 kịch bản tấn công ở [docs/access-spec.md](docs/access-spec.md).
+
+![Duyệt một yêu cầu quyền truy cập, kèm mã an toàn để so](assets/screenshots/access.jpg)
+
 ## ~/.ssh/config, Ansible và ProxyJump
 
 Nhập server từ `~/.ssh/config` một lần, kèm key và `ProxyJump`; Davish chỉ đọc file. Server sau bastion kết nối qua nó, mỗi bậc kiểm tra host key riêng, cả chuỗi tự kết nối lại. `ProxyCommand` cũng chạy được: host đi qua một lệnh (ví dụ `websocat` bắt cầu WebSocket) được nhập kèm lệnh của nó, và Davish chạy lệnh đó đúng như ssh, với các token `%h`, `%p` và `%r` như nhau. Lệnh cũng được lấy từ khối `Match host`, như Coder và Devpod viết; chỉ tiêu chí `host` được xét, nên `exec` trên cùng dòng không bao giờ chạy. Lệnh đến từ nhập được hiện trước, đúng dòng sẽ chạy, và Davish hỏi một lần (hỏi lại nếu đổi); lệnh bạn gõ trong hộp thoại thì chạy ngay.
