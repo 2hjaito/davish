@@ -297,6 +297,12 @@ const en = {
     active: 'On',
     inactive: 'Off',
     jailBanned: (n: number) => `${n} banned`,
+    f2bSince: (failed: number, banned: number) =>
+      `${banned.toLocaleString()} banned since fail2ban started, ${failed.toLocaleString()} failed attempts counted`,
+    f2bExpire: (d: string) =>
+      `Each ban lasts ${d}, so an empty list means nothing is banned right now.`,
+    f2bBlind:
+      'The sshd jail has counted no failed attempt, while the log has some. Check that its journal match names this server’s sshd.',
     jailActive: (n: number) => `sshd jail running, ${n} ${n === 1 ? 'IP' : 'IPs'} banned`,
     firewallHint:
       'Blocking, unblocking, banning and unbanning run as soon as you confirm the command when sudo needs no password; otherwise the command is typed into Terminal for you to enter the password. Turning on ufw and turning off password login always go through Terminal.',

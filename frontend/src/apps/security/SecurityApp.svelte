@@ -14,6 +14,7 @@
     SecurityPlan,
     SecurityReport,
   } from '../../lib/api/security'
+  import { formatDuration } from '../../lib/format'
   import { t } from '../../lib/i18n'
   import { useAppMenu } from '../../lib/shell/menus.svelte'
   import { servers } from '../../lib/stores/servers.svelte'
@@ -239,6 +240,23 @@
   let flash = $state('')
   let actionError = $state.raw<{ message: string; terminal: string } | null>(null)
   const canRun = $derived(!!report && (report.root || report.sudo || report.canSudo))
+  // fail2ban's own counters: what it has matched and banned since it started,
+  // and how long a ban lasts. Without them an empty ban list reads as "nothing
+  // was ever banned" (#672).
+  const sshd = $derived(report?.fail2ban.jails?.find((j) => j.name === 'sshd'))
+  const bantime = $derived(report?.fail2ban.bantime ?? 0)
+  const jailTotals = $derived(
+    sshd && (sshd.bannedTotal || sshd.failedTotal)
+      ? { failed: sshd.failedTotal ?? 0, banned: sshd.bannedTotal ?? 0 }
+      : null,
+  )
+  const banLength = $derived(bantime > 0 ? formatDuration(bantime, t.units) : '')
+  // A jail that matched nothing while the log is full of attempts is worth
+  // pointing at, as something to check rather than a conclusion: right after a
+  // restart the counters start at zero while the list is older (#672).
+  const blindJail = $derived(
+    !!sshd && (sshd.failedTotal ?? 0) === 0 && (report?.failed.length ?? 0) > 0,
+  )
 
   /** Reads what needs root once the user gives the sudo password. */
   async function unlock() {
@@ -658,6 +676,13 @@
           <p class="hint">
             {q ? s.noMatch : view === 'blocked' ? s.noBlocked : r.source ? s.failed.none : s.noLogs}
           </p>
+          {#if view === 'failed' && blindJail}
+            <small class="totals warn-text">{s.f2bBlind}</small>
+          {/if}
+          {#if view === 'blocked' && !banned.size && banLength && jailTotals}
+            <small class="totals">{s.f2bExpire(banLength)}</small>
+          {/if}
+          {#if !r.source && r.askSudo}{@render unlockButton()}{/if}
           {#if !r.source && r.askSudo}{@render unlockButton()}{/if}
         {:else}
           <table class="iptable">
@@ -1023,6 +1048,12 @@
         <p class:ok={r.fail2ban.active}>
           {r.fail2ban.active ? s.jailActive(banned.size) : s.inactive}
         </p>
+        {#if jailTotals}
+          <small class="totals">{s.f2bSince(jailTotals.failed, jailTotals.banned)}</small>
+        {/if}
+        {#if banLength && !banned.size}
+          <small class="totals">{s.f2bExpire(banLength)}</small>
+        {/if}
         {#if banned.size}
           <button class="link" onclick={() => open('blocked')}
             >{s.views.blocked}: {banned.size}</button
@@ -1674,6 +1705,15 @@
     font-size: var(--text-sm);
     cursor: default;
     margin: 6px 0;
+  }
+
+  /* fail2ban's own counters, small and quiet under the tile. */
+  .totals {
+    display: block;
+    margin-top: 2px;
+    color: var(--fg-muted);
+    font-size: 11.5px;
+    line-height: 1.45;
   }
 
   .jail,

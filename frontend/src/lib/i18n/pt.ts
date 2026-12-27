@@ -308,6 +308,12 @@ const pt = {
     active: 'Ativado',
     inactive: 'Desativado',
     jailBanned: (n: number) => `${n} banidos`,
+    f2bSince: (failed: number, banned: number) =>
+      `${banned.toLocaleString()} banidos desde que o fail2ban iniciou, ${failed.toLocaleString()} tentativas falhas contadas`,
+    f2bExpire: (d: string) =>
+      `Cada ban dura ${d}, então uma lista vazia significa que nada está banido agora.`,
+    f2bBlind:
+      'A jaula sshd não contou nenhuma tentativa falha, embora o log tenha. Verifique se o journalmatch dela nomeia o sshd deste servidor.',
     jailActive: (n: number) =>
       `jail do sshd em execução, ${n} ${n === 1 ? 'IP banido' : 'IPs banidos'}`,
     firewallHint:

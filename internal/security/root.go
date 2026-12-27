@@ -30,7 +30,7 @@ const rootReportLine = `echo --journal--; journalctl -u ssh -u sshd --since '-7 
 	`; echo --authlog--; [ -r /var/log/auth.log ] && grep -hE 'sshd.*(Accepted |Failed password|Invalid user)' /var/log/auth.log | tail -n 5000` +
 	`; echo --lastb--; lastb -n 20 -i -w 2>&1 | grep -v '^$' | grep -v '^btmp begins'` +
 	`; echo --ufw--; command -v ufw >/dev/null && { echo INSTALLED; ufw status 2>&1 | head -n 1000; echo ADDED; ufw show added 2>&1 | head -n 1000; }` +
-	`; echo --f2b--; command -v fail2ban-client >/dev/null && { echo INSTALLED; fail2ban-client status sshd 2>&1 | head -n 30; }` +
+	`; echo --f2b--; command -v fail2ban-client >/dev/null && { echo INSTALLED; echo "bantime: $(fail2ban-client get bantime 2>/dev/null | head -n 1)"; fail2ban-client status sshd 2>&1 | head -n 30; }` +
 	`; true`
 
 // SudoReadCommand is exactly what reading as root runs, for the prompt.
