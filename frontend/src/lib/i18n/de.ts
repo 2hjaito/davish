@@ -2429,6 +2429,8 @@ const de = {
       'Benutzer und Schlüssel werden eingetragen; Passwort oder Passphrase werden beim Speichern zu diesem Server kopiert.',
     keepLogin: 'Diese Anmeldung für andere Server behalten',
     loginName: 'Name der Anmeldung',
+    loginNameIsSecret:
+      'Der Name der Anmeldung wird im Klartext angezeigt und darf daher nicht das Passwort oder die Passphrase sein. Wähle einen anderen Namen.',
     keepLoginHint:
       'Passwort oder Passphrase kommen in den Schlüsselbund des Systems, nie in eine Datei. Wähle sie beim nächsten Server in diesem Formular.',
     secretHint: 'Wird im Schlüsselbund des Systems aufbewahrt, nie in eine Datei geschrieben.',
