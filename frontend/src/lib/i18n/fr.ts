@@ -2430,6 +2430,8 @@ const fr = {
       'Son utilisateur et sa clé sont remplis ; son mot de passe ou sa phrase secrète est copié sur ce serveur à l’enregistrement.',
     keepLogin: 'Garder cette connexion pour d’autres serveurs',
     loginName: 'Nom de la connexion',
+    loginNameIsSecret:
+      'Le nom de la connexion s’affiche en clair : il ne peut pas être le mot de passe ni la phrase secrète. Choisissez un autre nom.',
     keepLoginHint:
       'Son mot de passe ou sa phrase secrète va dans le trousseau du système, jamais dans un fichier. Choisissez-la dans ce formulaire pour le prochain serveur.',
     secretHint: 'Conservé dans le trousseau du système, jamais écrit dans un fichier.',

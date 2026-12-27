@@ -2353,6 +2353,8 @@ const vi = {
       'User và khóa được điền sẵn; mật khẩu hoặc passphrase của nó được chép sang server này khi bạn lưu.',
     keepLogin: 'Lưu thông tin đăng nhập này cho server khác',
     loginName: 'Tên thông tin đăng nhập',
+    loginNameIsSecret:
+      'Tên thông tin đăng nhập hiện dạng chữ thường nên không được trùng mật khẩu hay passphrase. Hãy đặt tên khác.',
     keepLoginHint:
       'Mật khẩu hoặc passphrase được cất trong keychain hệ thống, không bao giờ vào file. Chọn nó trong form này cho server tiếp theo.',
     secretHint: 'Lưu trong keychain của hệ điều hành, không ghi ra file.',

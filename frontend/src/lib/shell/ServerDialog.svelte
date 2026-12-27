@@ -172,6 +172,14 @@
 
   async function submit(e: SubmitEvent) {
     e.preventDefault()
+    // The name is shown in plain text in Settings, so it must not be the
+    // secret itself (typed there by mistake, or put there by autofill).
+    const secret =
+      draft.auth === 'password' ? draft.password : draft.auth === 'key' ? draft.passphrase : ''
+    if (keepAsLogin && secret && loginName.trim() === secret.trim()) {
+      error = t.serverDialog.loginNameIsSecret
+      return
+    }
     busy = true
     error = ''
     try {
@@ -411,6 +419,8 @@
               class="input"
               required
               maxlength="64"
+              autocomplete="off"
+              spellcheck="false"
               placeholder={draft.user ? `${draft.user} (${draft.auth})` : ''}
               bind:value={loginName}
             />

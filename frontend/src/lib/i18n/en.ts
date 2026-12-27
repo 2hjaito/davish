@@ -2362,6 +2362,8 @@ const en = {
       'Its user and key are filled in; its password or passphrase is copied to this server when you save.',
     keepLogin: 'Keep this login for other servers',
     loginName: 'Login name',
+    loginNameIsSecret:
+      'The login name is shown in plain text, so it can’t be the password or passphrase. Pick another name.',
     keepLoginHint:
       'Its password or passphrase goes into the system keychain, never into a file. Pick it in this form for the next server.',
     secretHint: 'Kept in the system keychain, never written to a file.',

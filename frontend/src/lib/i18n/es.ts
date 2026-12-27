@@ -2407,6 +2407,8 @@ const es = {
       'Se rellenan su usuario y su clave; su contraseña o frase se copia a este servidor al guardar.',
     keepLogin: 'Guardar este acceso para otros servidores',
     loginName: 'Nombre del acceso',
+    loginNameIsSecret:
+      'El nombre del acceso se muestra en texto plano, así que no puede ser la contraseña ni la frase de paso. Elige otro nombre.',
     keepLoginHint:
       'Su contraseña o frase va al llavero del sistema, nunca a un archivo. Elígelo en este formulario para el próximo servidor.',
     secretHint: 'Se guarda en el llavero del sistema, nunca en un archivo.',
