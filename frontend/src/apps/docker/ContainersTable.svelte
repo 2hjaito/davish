@@ -42,6 +42,8 @@
     view?: 'cards' | 'rows'
     /** Shows every group open: a short list of problems must not fold away. */
     unfolded?: boolean
+    /** Why a container is unhealthy, by name: the check's last words. */
+    why?: Record<string, string>
   }
 
   let {
@@ -53,6 +55,7 @@
     onchanged,
     view = 'rows',
     unfolded: allOpen = false,
+    why = {},
   }: Props = $props()
 
   const d = t.docker
@@ -218,6 +221,9 @@
     <td class="dk-status" title={c.status}>
       <span class="dk-dot {health(c.state)}"></span>
       {d.states[c.state] ?? c.state}
+      {#if why[c.name]}
+        <span class="dk-why" title={why[c.name]}>{why[c.name]}</span>
+      {/if}
     </td>
     <td class="c-ports">
       {#each ports as p (`${p.host}:${p.container}`)}

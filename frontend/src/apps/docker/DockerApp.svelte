@@ -39,6 +39,7 @@
     FILTERS,
     IMAGE_FILTERS,
     type ImageFilter,
+    unhealthy,
     visible,
     visibleImages,
   } from './containers'
@@ -121,6 +122,32 @@
   const shown = $derived(
     containers && kind === 'containers' ? visible(containers, filter as Filter, query) : [],
   )
+
+  // Why an unhealthy container is unhealthy, read for those few only: the list
+  // says "unhealthy" from docker's status line, and the sentence that explains
+  // it lives in the container's health log.
+  let why = $state<Record<string, string>>({})
+  const sick = $derived((containers ?? []).filter((c) => unhealthy(c)).map((c) => c.name))
+  $effect(() => {
+    const names = sick
+    if (names.length === 0) return
+    let cancelled = false
+    void (async () => {
+      const found: Record<string, string> = {}
+      for (const name of names) {
+        try {
+          const d = await backend.inspect(win.serverID, name)
+          if (d.healthOutput) found[name] = d.healthOutput
+        } catch {
+          // A container that went away between the list and the inspect.
+        }
+      }
+      if (!cancelled) why = found
+    })()
+    return () => {
+      cancelled = true
+    }
+  })
   const shownImages = $derived(
     images && kind === 'images' ? visibleImages(images, filter as ImageFilter, query) : [],
   )
@@ -519,6 +546,7 @@
           containers={shown}
           {stats}
           {view}
+          {why}
           unfolded={filter === 'problems'}
           onopen={(name) => (page = { kind: 'container', name })}
           onimage={(ref) => (page = { kind: 'image', ref })}
