@@ -4,6 +4,8 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ## [Unreleased]
 
+## [1.19.0] - 2026-12-27
+
 ### Thêm
 - **Davish Access: quyền vào server có hạn giờ, chỉ xem, bằng chứng chỉ SSH** (ADR 0051): app mới cho một người (intern, người làm thuê) một tài khoản Linux trên server mà chỉ chứng chỉ ngắn hạn mở được, do máy bạn ký sau khi so mã an toàn, sống 1 đến 8 giờ, không cần đưa mật khẩu hay khóa nào. Server chỉ thêm một file cho sshd, một user không sudo, quyền đọc các thư mục bạn chọn; Davish liệt kê trước những gì tài khoản đó vốn đọc được, kiểm tra đăng nhập của chính bạn trước và sau khi đổi sshd (server tự hoàn tác nếu Davish không xác nhận), thu hồi khi cần, và cho xem ai đã vào. Yêu cầu và chứng chỉ trao bằng mã QR, hoặc qua davish.app khi cả hai đã đăng nhập, mã hóa đầu-cuối. Mô hình đe dọa ở docs/access-spec.md.
 - **Gửi danh sách máy chủ sang điện thoại bằng mã QR**: All servers → **Gửi sang điện thoại** hiện mã chứa các máy chủ đang liệt kê và các máy nhảy chúng cần; app điện thoại quét (từ All servers, hoặc ngay màn hình đầu) là có. Mã không chứa mật khẩu, passphrase, khóa, đường dẫn file khóa, ProxyCommand hay ghi chú: trên điện thoại bạn đăng nhập bằng khóa tạo hoặc nhập ở đó, hoặc bằng mật khẩu. Hộp thoại nói rõ mã để lộ gì: tên, địa chỉ và user.
