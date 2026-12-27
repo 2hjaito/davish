@@ -23,7 +23,7 @@ type Detail struct {
 	OOMKilled bool   `json:"oomKilled"`
 	// Health is healthy, unhealthy or starting; empty without a check.
 	Health string `json:"health"`
-	// HealthTest is the check's own command, and HealthOutput what it last
+	// HealthTest is the check's own command, and HealthOutput the last thing it
 	// said: without them "unhealthy" cannot be told from "the check was
 	// copied from another container and probes a port nothing listens on".
 	HealthTest   []string `json:"healthTest"`
@@ -55,6 +55,19 @@ func (s *Service) Inspect(ctx context.Context, serverID, name string) (Detail, e
 // healthOutputLimit bounds what the inspector shows of a check's output: a
 // failing check can print a whole traceback, and the panel is not a log.
 const healthOutputLimit = 600
+
+// lastLine is the last non-empty line of a check's output: a Python traceback
+// opens with "Traceback (most recent call last)", and the sentence that
+// explains the failure is at its end. The whole document stays in the JSON tab.
+func lastLine(s string, max int) string {
+	lines := strings.Split(strings.TrimSpace(s), "\n")
+	for i := len(lines) - 1; i >= 0; i-- {
+		if line := strings.TrimSpace(lines[i]); line != "" {
+			return clip(line, max)
+		}
+	}
+	return ""
+}
 
 func clip(s string, max int) string {
 	if len(s) <= max {
@@ -121,7 +134,7 @@ func parseInspect(out []byte) (Detail, error) {
 		d.Health = r.State.Health.Status
 		d.HealthFails = r.State.Health.FailingStreak
 		if n := len(r.State.Health.Log); n > 0 {
-			d.HealthOutput = clip(strings.TrimSpace(r.State.Health.Log[n-1].Output), healthOutputLimit)
+			d.HealthOutput = lastLine(r.State.Health.Log[n-1].Output, healthOutputLimit)
 		}
 	}
 	d.HealthTest = r.Config.Healthcheck.Test

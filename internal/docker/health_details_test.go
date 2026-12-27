@@ -17,7 +17,7 @@ func TestParseInspectKeepsHealthDetails(t *testing.T) {
 	      "FailingStreak": 103,
 	      "Log": [
 	        {"ExitCode": 1, "Output": "older"},
-	        {"ExitCode": 1, "Output": "ConnectionRefusedError: [Errno 111] Connection refused\n"}
+	        {"ExitCode": 1, "Output": "Traceback (most recent call last):\n  File \"x.py\", line 1, in <module>\n    open()\nConnectionRefusedError: [Errno 111] Connection refused\n"}
 	      ]
 	    }
 	  },
@@ -36,8 +36,8 @@ func TestParseInspectKeepsHealthDetails(t *testing.T) {
 	if strings.Join(d.HealthTest, " ") != "CMD-SHELL curl -f http://127.0.0.1:8765/healthz || exit 1" {
 		t.Errorf("test = %v", d.HealthTest)
 	}
-	if !strings.Contains(d.HealthOutput, "Connection refused") || strings.Contains(d.HealthOutput, "older") {
-		t.Errorf("output = %q; want the last entry only", d.HealthOutput)
+	if !strings.Contains(d.HealthOutput, "Connection refused") || strings.Contains(d.HealthOutput, "Traceback") {
+		t.Errorf("output = %q; want the last line of the last entry", d.HealthOutput)
 	}
 }
 

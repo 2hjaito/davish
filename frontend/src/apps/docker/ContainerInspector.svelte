@@ -155,6 +155,11 @@
   <p class="state {health(status)}">
     {t.docker.states[status] ?? status}
     {#if stateLine(detail)}<span class="muted">· {stateLine(detail)}</span>{/if}
+    <!-- Why a check fails sits here as well as in the facts: it is the one
+         thing a person opens an unhealthy container to find out. -->
+    {#if detail?.health === 'unhealthy' && detail.healthOutput}
+      <span class="why">{detail.healthOutput}</span>
+    {/if}
   </p>
 
   <div class="actions">
@@ -435,6 +440,15 @@
   }
 
   /* A check's command and its last words: readable, bounded, scrollable. */
+  .state .why {
+    display: block;
+    margin-top: 4px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--bad, #d9534f);
+    overflow-wrap: anywhere;
+  }
+
   .facts .check {
     font-size: 11px;
     line-height: 1.35;
