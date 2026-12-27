@@ -28,7 +28,7 @@ func (m *Manager) authMethods(srv store.Server, w *signWatch) ([]ssh.AuthMethod,
 	case store.AuthAgent:
 		// "Automatic", like the ssh command: agent keys first, then the
 		// default key files in ~/.ssh. Most users never load the agent.
-		signers, release := m.agentSigners(w)
+		signers, release, _ := m.agentSigners(w)
 		signers = appendUniqueSigners(signers, m.defaultKeySigners(srv))
 		if len(signers) == 0 {
 			// No key to offer, but the handshake still tries "none" first:
@@ -51,8 +51,15 @@ func (m *Manager) authMethods(srv store.Server, w *signWatch) ([]ssh.AuthMethod,
 		// agent), use the matching key from the SSH agent when loaded.
 		var ae *apperr.Error
 		if errors.As(err, &ae) && (ae.Code == apperr.ConnSecretMissing || ae.Code == apperr.ConnPassphraseWrong || ae.Code == apperr.ConnKeyUnreadable) {
-			if agentSigner, release, ok := m.agentSignerForKey(srv.KeyPath, w); ok {
+			agentSigner, release, ok, down := m.agentSignerForKey(srv.KeyPath, w)
+			if ok {
 				return []ssh.AuthMethod{ssh.PublicKeys(agentSigner)}, release, nil
+			}
+			if down {
+				// The key needs a passphrase and the agent that holds it did
+				// not answer: a retry can work, and telling the person no
+				// passphrase is saved sends them to look for one they have.
+				return nil, noop, apperr.New(apperr.ConnAgentUnavailable, "the SSH agent did not answer, and this key needs a passphrase")
 			}
 		}
 		return nil, noop, err
@@ -93,6 +100,27 @@ func (m *Manager) authMethods(srv store.Server, w *signWatch) ([]ssh.AuthMethod,
 // agentDial connects to the user's SSH agent; tests replace it.
 var agentDial = dialAgent
 
+// The Windows OpenSSH agent serves one client at a time: its pipe answers
+// "All pipe instances are busy." to everyone else, and Connect all asks four
+// times at once. A busy pipe is worth waiting for — it is a queue, not a
+// failure — so the dial is retried until a short deadline (#666).
+var (
+	agentBusyWait  = 5 * time.Second
+	agentBusyPause = 40 * time.Millisecond
+)
+
+// agentDialWaited opens the agent, waiting out a busy pipe.
+func agentDialWaited() (io.ReadWriteCloser, error) {
+	deadline := time.Now().Add(agentBusyWait)
+	for {
+		c, err := agentDial()
+		if err == nil || !pipeBusy(err) || time.Now().After(deadline) {
+			return c, err
+		}
+		time.Sleep(agentBusyPause)
+	}
+}
+
 // agentTimeout bounds asking the agent for its keys. An agent that never
 // answers (a pipe nobody serves, an agent waiting on a locked vault) must
 // not leave the connection stuck before it even dials (#168).
@@ -123,30 +151,39 @@ func agentWait() time.Duration {
 // while its vault is locked, and its keys a second later (#332).
 var agentEmptyRetry = time.Second
 
+// agentDownRetry is how long to wait before asking an agent that did not
+// answer at all once more, when a key needs a passphrase it holds.
+var agentDownRetry = 300 * time.Millisecond
+
 // agentSigners returns the keys loaded in the SSH agent, if one is running
 // and answers in time.
-func (m *Manager) agentSigners(w *signWatch) ([]ssh.Signer, func()) {
-	signers, release, empty := m.agentSignersOnce(w)
+func (m *Manager) agentSigners(w *signWatch) ([]ssh.Signer, func(), bool) {
+	signers, release, empty, down := m.agentSignersOnce(w)
 	if !empty {
-		return signers, release
+		return signers, release, down
 	}
 	time.Sleep(agentEmptyRetry)
-	signers, release, _ = m.agentSignersOnce(w)
-	return signers, release
+	signers, release, _, down = m.agentSignersOnce(w)
+	return signers, release, down
 }
 
 // agentSignersOnce asks the agent once; empty is true when it answered with
-// no keys.
-func (m *Manager) agentSignersOnce(w *signWatch) (signers []ssh.Signer, release func(), empty bool) {
-	c, err := agentDial()
+// no keys, and down is true when it did not answer at all — a pipe that could
+// not be opened, a listing that failed, a silence that outlasted the wait. The
+// difference matters: "this key needs a passphrase, and there is none" is a
+// fact about the key, while "the agent did not answer" is a fact about the
+// moment, and saying the first when the second is true sends people looking
+// for a password they already have (#666).
+func (m *Manager) agentSignersOnce(w *signWatch) (signers []ssh.Signer, release func(), empty, down bool) {
+	c, err := agentDialWaited()
 	if err != nil {
-		// Without this line a pipe that cannot be opened (busy, no right to it,
-		// nobody listening) looks like no agent at all, and the log of a person
-		// whose agent does not work says nothing (#168).
+		// Without this line a pipe that cannot be opened (no right to it, nobody
+		// listening) looks like no agent at all, and the log of a person whose
+		// agent does not work says nothing (#168).
 		if m.log != nil {
 			m.log.Info("ssh agent not reachable", "err", err)
 		}
-		return nil, func() {}, false
+		return nil, func() {}, false, true
 	}
 	// Closing may block while a read is pending on a Windows pipe, so it
 	// never runs on the caller's goroutine.
@@ -172,7 +209,7 @@ func (m *Manager) agentSignersOnce(w *signWatch) (signers []ssh.Signer, release 
 			if m.log != nil {
 				m.log.Warn("ssh agent did not list its keys", "err", l.err)
 			}
-			return nil, release, false
+			return nil, release, false, true
 		}
 		if len(l.signers) == 0 {
 			if m.log != nil {
@@ -181,15 +218,15 @@ func (m *Manager) agentSignersOnce(w *signWatch) (signers []ssh.Signer, release 
 				m.log.Info("ssh agent is running but lists no keys")
 			}
 			release()
-			return nil, func() {}, true
+			return nil, func() {}, true, false
 		}
-		return m.logSigning(l.signers, w), release, false
+		return m.logSigning(l.signers, w), release, false, false
 	case <-time.After(wait):
 		if m.log != nil {
 			m.log.Warn("ssh agent did not answer in time; trying key files", "waited", wait.String())
 		}
 		release()
-		return nil, func() {}, false
+		return nil, func() {}, false, true
 	}
 }
 
@@ -345,20 +382,34 @@ func appendUniqueSigners(base, extra []ssh.Signer) []ssh.Signer {
 // agentSignerForKey looks up keyPath's public key in the SSH agent. It checks
 // keyPath itself (when pointing at a .pub file) or keyPath+".pub", matching
 // OpenSSH's IdentityFile behavior.
-func (m *Manager) agentSignerForKey(keyPath string, w *signWatch) (ssh.Signer, func(), bool) {
+func (m *Manager) agentSignerForKey(keyPath string, w *signWatch) (signer ssh.Signer, release func(), ok, down bool) {
 	pub := readPublicKey(expandHome(keyPath))
 	if pub == nil {
-		return nil, nil, false
+		return nil, nil, false, false
 	}
 	want := pub.Marshal()
-	signers, release := m.agentSigners(w)
+	signers, release, down := m.agentSigners(w)
 	for _, s := range signers {
 		if bytes.Equal(s.PublicKey().Marshal(), want) {
-			return s, release, true
+			return s, release, true, false
 		}
 	}
 	release()
-	return nil, nil, false
+	if down {
+		// Four attempts at once can crowd an agent out of the pipe it answers
+		// on, and the same server connects on the next press. One more ask,
+		// here and not in agentSigners, so that a machine without an agent
+		// costs nothing.
+		time.Sleep(agentDownRetry)
+		signers, release, down = m.agentSigners(w)
+		for _, s := range signers {
+			if bytes.Equal(s.PublicKey().Marshal(), want) {
+				return s, release, true, false
+			}
+		}
+		release()
+	}
+	return nil, nil, false, down
 }
 
 // readPublicKey extracts the SSH public key for path: from path itself (as an
@@ -396,7 +447,7 @@ func (m *Manager) LoginKeys(ctx context.Context, id string) ([]string, error) {
 	var pubs []ssh.PublicKey
 	switch srv.Auth {
 	case store.AuthAgent:
-		agentSigners, release := m.agentSigners(nil)
+		agentSigners, release, _ := m.agentSigners(nil)
 		defer release()
 		for _, s := range appendUniqueSigners(agentSigners, m.defaultKeySigners(srv)) {
 			pubs = append(pubs, s.PublicKey())

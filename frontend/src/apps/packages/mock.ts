@@ -190,7 +190,7 @@ export function mockPlan(
     remove: `${sudo}apt-get remove ${n}`,
     upgrade: `${sudo}apt-get install --only-upgrade ${n}`,
     'upgrade-security': `${sudo}apt-get install --only-upgrade ${n}`,
-    'upgrade-all': `${sudo}apt-get update && ${sudo}apt-get upgrade`,
+    'upgrade-all': `${sudo}apt-get update && ${sudo}apt-get upgrade --with-new-pkgs`,
     refresh: `${sudo}apt-get update`,
   }
   return delay(cmd[op], 50)

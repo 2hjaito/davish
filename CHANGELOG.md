@@ -9,6 +9,8 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Điện thoại: hướng dẫn kết nối ngay trên màn hình chào**: dưới nút Quét từ máy tính có dòng mở trang hướng dẫn trên davish.app, từng bước có ảnh: nhận server từ máy tính, tạo khóa trên điện thoại, đưa khóa lên server và đăng nhập. Nút Quét không còn đè lên chữ cuối màn hình.
 
 ### Sửa
+- **Connect all: "Chưa lưu mật khẩu hay passphrase" với server đã lưu** (#666, cảm ơn @veneamin-hermes): trên Windows, agent SSH chỉ phục vụ một kết nối mỗi lúc nên khi kết nối nhiều server cùng lúc, Davish chờ agent thay vì báo thiếu passphrase; nếu agent vẫn không trả lời, lỗi nói đúng là agent không trả lời.
+- **Cập nhật tất cả không cài kernel mới**: nút dùng `apt-get upgrade --with-new-pkgs`, nên gói mới mà bản nâng cấp cần (như kernel) được cài thay vì bị giữ lại trong khi app báo thành công. Lệnh không gỡ gói nào; Fleet cũng vậy.
 - **Điện thoại: Cài đặt**: trang Bàn phím không còn trượt ngang, dấu − và + của các ô tăng giảm nằm giữa nút, và ảnh hồ sơ có nút máy ảnh để biết là chạm vào để đổi ảnh.
 - **Điện thoại: giao diện bị phóng to**: iPhone tự phóng to khi chạm vào một ô nhập chữ nhỏ và không thu lại, làm khuất mép màn hình. App điện thoại không còn phóng to, kể cả khi chụm hai ngón; cỡ chữ chỉnh trong Cài đặt.
 - **iPhone: app mở ra chỉ có màn hình đen**: WebView đọc nhầm cả thư mục giao diện thay vì `index.html` ở lần tải đầu, nên bản IPA 1.19.0 không hiện gì trên iPhone thật.
