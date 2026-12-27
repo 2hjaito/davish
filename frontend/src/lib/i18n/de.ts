@@ -763,6 +763,7 @@ const de = {
     installAction: 'Terminal öffnen',
     upgrade: 'Aktualisieren',
     remove: 'Paket entfernen',
+    terminalHintRoot: 'Der Befehl wird im Terminal eingetippt; Davish führt ihn nicht aus.',
     terminalHint:
       'Braucht root: Der Befehl wird ins Terminal eingetippt; Davish führt ihn nicht aus.',
     version: 'Version',
