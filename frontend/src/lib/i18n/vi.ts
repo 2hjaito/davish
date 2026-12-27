@@ -2234,6 +2234,8 @@ const vi = {
       rdp: 'RDP',
       openRDP: 'Mở',
       picked: (n: number) => `Đã chọn ${n} — kéo vào thư mục để chuyển`,
+      gitOnly: 'Git remote',
+      gitOnlyHint: 'ssh ở đó chạy Git và không có shell: không có gì để mở.',
       select: 'Chọn',
       nothingMoved: 'Không có gì để chuyển: các máy chủ đó đã ở đó.',
       movedTo: (n: number, g: string) => `Đã chuyển ${n} vào “${g}”.`,

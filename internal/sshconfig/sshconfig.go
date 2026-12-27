@@ -248,7 +248,7 @@ func hostFor(alias string, blocks []block, home, user string) Host {
 	if pc := proxyCommand(alias, h.HostName, blocks); !strings.EqualFold(pc, "none") {
 		h.ProxyCommand = pc
 	}
-	h.GitOnly = gitOnly(h.HostName)
+	h.GitOnly = GitOnly(h.HostName)
 	return h
 }
 
@@ -268,8 +268,9 @@ var gitHosts = []string{
 	"git.sr.ht",
 }
 
-// gitOnly reports whether a host name is one of the Git services above.
-func gitOnly(hostname string) bool {
+// GitOnly reports whether a host name is one of the Git services above: ssh
+// there carries Git and nothing else.
+func GitOnly(hostname string) bool {
 	h := strings.ToLower(strings.TrimSuffix(strings.TrimSpace(hostname), "."))
 	return slices.Contains(gitHosts, h)
 }

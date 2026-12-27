@@ -2303,6 +2303,8 @@ const fr = {
       rdp: 'RDP',
       openRDP: 'Ouvrir',
       picked: (n: number) => `${n} sélectionnés — glissez sur un dossier pour les déplacer`,
+      gitOnly: 'Dépôt Git',
+      gitOnlyHint: 'ssh y lance Git et n’ouvre pas de shell : rien à ouvrir.',
       select: 'Sélectionner',
       nothingMoved: 'Rien à déplacer : ces serveurs y sont déjà.',
       movedTo: (n: number, g: string) => `${n} déplacés vers « ${g} ».`,

@@ -2246,6 +2246,8 @@ const ko = {
       rdp: 'RDP',
       openRDP: '열기',
       picked: (n: number) => `${n}대 선택 — 폴더로 끌어다 옮기세요`,
+      gitOnly: 'Git 원격',
+      gitOnlyHint: '그곳의 ssh는 Git만 실행하고 셸이 없습니다. 열 것이 없습니다.',
       select: '선택',
       nothingMoved: '옮길 것이 없습니다. 해당 서버는 이미 그곳에 있습니다.',
       movedTo: (n: number, g: string) => `${n}대를 “${g}”(으)로 옮겼습니다.`,

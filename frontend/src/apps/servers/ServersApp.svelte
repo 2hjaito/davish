@@ -430,6 +430,12 @@
             {#if srv.protocol === 'sftp'}<span class="proto">{s.overview.sftpOnly}</span>{/if}
             {#if srv.protocol === 'rdp'}<span class="proto">{s.overview.rdp}</span>{/if}
             {#if srv.tag}<TagChip tag={srv.tag} color={srv.color} />{/if}
+            {#if srv.gitOnly}
+              <span class="proto" title={s.overview.gitOnlyHint}>{s.overview.gitOnly}</span>
+            {/if}
+            {#if srv.gitOnly}<span class="proto" title={s.overview.gitOnlyHint}
+                >{s.overview.gitOnly}</span
+              >{/if}
             {#if al.count}
               <span class="badge {al.level}" title={al.latest}>
                 <Icon name="warning" size={11} strokeWidth={2.4} />{al.count}
@@ -522,6 +528,9 @@
           {#if srv.protocol === 'sftp'}<span class="proto">{s.overview.sftpOnly}</span>{/if}
           {#if srv.protocol === 'rdp'}<span class="proto">{s.overview.rdp}</span>{/if}
           {#if srv.tag}<TagChip tag={srv.tag} color={srv.color} />{/if}
+          {#if srv.gitOnly}<span class="proto" title={s.overview.gitOnlyHint}
+              >{s.overview.gitOnly}</span
+            >{/if}
           {#if al.count}
             <span class="badge {al.level}" title={al.latest}>
               <Icon name="warning" size={11} strokeWidth={2.4} />{al.count}
@@ -593,7 +602,7 @@
             >{s.overview.wake}</button
           >
         {/if}
-        {#if srv.state === 'disconnected'}
+        {#if srv.state === 'disconnected' && !srv.gitOnly}
           <button class="btn" onclick={() => void servers.ensureConnected(srv.id)}
             >{s.overview.connect}</button
           >

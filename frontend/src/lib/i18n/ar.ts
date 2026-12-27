@@ -2242,6 +2242,8 @@ const ar = {
       rdp: 'RDP',
       openRDP: 'فتح',
       picked: (n: number) => `تم تحديد ${n} — اسحبها إلى مجلد لنقلها`,
+      gitOnly: 'مستودع Git',
+      gitOnlyHint: 'هناك يشغّل ssh خدمة Git ولا صدفة: لا شيء لفتحه.',
       select: 'تحديد',
       nothingMoved: 'لا شيء لنقله: هذه الخوادم موجودة هناك بالفعل.',
       movedTo: (n: number, g: string) => `نُقل ${n} إلى «${g}».`,

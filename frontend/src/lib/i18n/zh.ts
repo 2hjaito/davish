@@ -2173,6 +2173,8 @@ const zh = {
       rdp: 'RDP',
       openRDP: '打开',
       picked: (n: number) => `已选择 ${n} 台 — 拖到文件夹即可移动`,
+      gitOnly: 'Git 远端',
+      gitOnlyHint: '那里的 ssh 只跑 Git，没有 shell：没有可打开的东西。',
       select: '选择',
       nothingMoved: '无需移动：这些服务器已在该文件夹中。',
       movedTo: (n: number, g: string) => `已将 ${n} 台移到“${g}”。`,

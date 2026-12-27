@@ -2302,6 +2302,8 @@ const de = {
       rdp: 'RDP',
       openRDP: 'Öffnen',
       picked: (n: number) => `${n} ausgewählt — auf einen Ordner ziehen, um sie zu verschieben`,
+      gitOnly: 'Git-Remote',
+      gitOnlyHint: 'dort läuft Git und es gibt keine Shell: nichts zu öffnen.',
       select: 'Auswählen',
       nothingMoved: 'Nichts zu verschieben: diese Server liegen schon dort.',
       movedTo: (n: number, g: string) => `${n} nach „${g}“ verschoben.`,

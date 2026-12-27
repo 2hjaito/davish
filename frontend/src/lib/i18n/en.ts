@@ -2245,6 +2245,8 @@ const en = {
       rdp: 'RDP',
       openRDP: 'Open',
       picked: (n: number) => `${n} selected — drag onto a folder to move them`,
+      gitOnly: 'Git remote',
+      gitOnlyHint: 'ssh there runs Git and has no shell: nothing to open.',
       select: 'Select',
       nothingMoved: 'Nothing to move: those servers are already there.',
       movedTo: (n: number, g: string) => `Moved ${n} to “${g}”.`,

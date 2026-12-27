@@ -37,6 +37,8 @@ export interface ServerInfo {
   /** ssh ProxyCommand: its stdin/stdout carry the connection, '' when none. */
   proxyCommand?: string
   controlPath?: string
+  /** A saved Git remote (github.com…): no shell to open, so no connect. */
+  gitOnly?: boolean
   /** Logo key of the system it runs, found when it connects (internal/platform/distro.go). */
   distro?: string
   /** MAC address for Wake-on-LAN, read when it connects (internal/wol). */
