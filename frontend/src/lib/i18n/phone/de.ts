@@ -54,6 +54,8 @@ export const mobile = {
     'Der Schlüssel kommt nur für dieses Telefon verschlüsselt; davish.app reicht ihn weiter, kann ihn aber nicht lesen.',
   keyxReceived: (name: string) =>
     `„${name}“ empfangen. Öffne ihn, um ihn für einen Server zu verwenden.`,
+  keyxScanHint:
+    'Öffne auf dem Computer SSH-Schlüssel, wähle einen Schlüssel und dann An Telefon senden; richte danach die Kamera auf den Code.',
   keyxNotKeyCode:
     'Das ist kein Schlüsselcode. Öffne auf dem Computer SSH-Schlüssel, wähle einen Schlüssel und dann An Telefon senden.',
   keyxExpired:

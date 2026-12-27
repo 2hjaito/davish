@@ -35,6 +35,8 @@ export const mobile = {
   keyxRelay:
     '키는 이 휴대폰만 열 수 있게 암호화되어 옵니다. davish.app은 전달만 하고 읽을 수 없습니다.',
   keyxReceived: (name: string) => `“${name}” 키를 받았습니다. 열어서 서버에 사용하세요.`,
+  keyxScanHint:
+    '컴퓨터에서 SSH 키를 열고 키를 고른 뒤 휴대폰으로 보내기를 선택한 다음, 카메라를 코드에 맞추세요.',
   keyxNotKeyCode:
     '키 코드가 아닙니다. 컴퓨터에서 SSH 키를 열고 키를 고른 뒤 휴대폰으로 보내기를 선택하세요.',
   keyxExpired: '키가 오기 전에 코드가 만료되었습니다. 컴퓨터에서 새 코드를 만드세요.',

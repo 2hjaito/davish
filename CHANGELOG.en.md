@@ -9,6 +9,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 - **Phone: the connection guide from the welcome screen**: under Scan from computer, a link opens the davish.app guide, a screenshot per step: take the servers from the computer, make a key on the phone, put it on the server and log in. The Scan button no longer covers the screen's last line.
 
 ### Fixed
+- **Phone: the scanner when receiving a key** says what it is for (receive a key, open SSH keys on the computer) instead of the steps for sending servers from All servers.
 - **Connect all: "No password or passphrase saved" for servers whose secret is saved** (#666, thanks @veneamin-hermes): the Windows SSH agent serves one client at a time, so when several servers connect at once Davish now waits for it instead of reporting a missing passphrase; if the agent still does not answer, the error says so.
 - **Update all left the new kernel out**: the button runs `apt-get upgrade --with-new-pkgs`, so new packages an upgrade needs (such as a kernel) are installed instead of being kept back while the run reported success. Nothing is removed; Fleet's update-all follows.
 - **Phone: Settings**: the Keyboard pane no longer scrolls sideways, the − and + of the steppers sit in the middle of their buttons, and the profile photo has a camera badge that says a tap changes it.
