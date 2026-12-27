@@ -5,6 +5,8 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Fixed
+- **Connect all: "No password or passphrase saved" for servers whose secret is saved** (#666, thanks @veneamin-hermes): the Windows SSH agent serves one client at a time, so when several servers connect at once Davish now waits for it instead of reporting a missing passphrase; if the agent still does not answer, the error says so.
+- **Update all left the new kernel out**: the button runs `apt-get upgrade --with-new-pkgs`, so new packages an upgrade needs (such as a kernel) are installed instead of being kept back while the run reported success. Nothing is removed; Fleet's update-all follows.
 - **iPhone: the app opened to a black screen**: on the first load the webview read the whole web folder in place of `index.html`, so the 1.19.0 IPA showed nothing on a real iPhone.
 
 ## [1.19.0] - 2026-12-27
