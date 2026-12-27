@@ -4336,6 +4336,8 @@ const en = {
     notInstalled: 'Not installed on this server.',
     needsRoot:
       'Only root may connect, and sudo asks for a password, which Davish never types. Open the client in a terminal instead:',
+    container:
+      'This server has no postgres system user, but something answers on the database port: PostgreSQL runs in a container. Davish can open a server installed from packages; for this one, use the container itself (docker exec).',
     openClient: (c: string) => `Open ${c}`,
     none: 'No databases yet.',
     create: 'New database…',

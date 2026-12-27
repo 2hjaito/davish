@@ -97,6 +97,11 @@ type Engine struct {
 	AskSudo bool `json:"askSudo,omitempty"`
 	// NeedsAuth is set when MongoDB wants a login Davish does not have.
 	NeedsAuth bool `json:"needsAuth,omitempty"`
+	// Container is set when the engine only answers as root but the server
+	// has no such system user: PostgreSQL that runs in a container, whose
+	// peer login lives inside it and is reached with docker exec, not with
+	// sudo -u postgres (#676).
+	Container bool `json:"container,omitempty"`
 	// Login is the connection string in use, its password masked.
 	Login  string `json:"login,omitempty"`
 	Client string `json:"client"`
@@ -231,6 +236,11 @@ func (s *Service) List(ctx context.Context, serverID string) ([]Engine, error) {
 		case codeOf(err) == apperr.CmdMissing:
 		case codeOf(err) == apperr.CmdNeedsRoot:
 			e.Installed, e.NeedsRoot = true, true
+		case codeOf(err) == apperr.CmdNeedsRoot && s.inContainer(ctx, serverID, kind):
+			// No postgres system user to become, and something answers on the
+			// engine's port: the server runs in a container, and sudo -u
+			// postgres would send the person nowhere.
+			e.Installed, e.Container, e.Client = true, true, ""
 		case codeOf(err) == apperr.SudoPasswordRequired || codeOf(err) == apperr.SudoPasswordWrong:
 			// Only offered to who may well use sudo.
 			e.Installed, e.NeedsRoot = true, true
@@ -250,6 +260,48 @@ func (s *Service) List(ctx context.Context, serverID string) ([]Engine, error) {
 		return nil, ctx.Err()
 	}
 	return append(out, m), nil
+}
+
+// containerProbe asks whether adminUser exists on the server and whether the
+// engine's port is listening. A server installed from packages has the user;
+// one in a container answers on the port and has no user at all (#676).
+var containerProbe = map[string]string{
+	Postgres: `echo USER; getent passwd postgres >/dev/null 2>&1 && echo yes || echo no; ` +
+		`echo PORT; (ss -ltn 2>/dev/null || netstat -ltn 2>/dev/null) | grep -c ':5432 '`,
+	MySQL: `echo USER; getent passwd mysql >/dev/null 2>&1 && echo yes || echo no; ` +
+		`echo PORT; (ss -ltn 2>/dev/null || netstat -ltn 2>/dev/null) | grep -c ':3306 '`,
+}
+
+// inContainer tells whether the engine answers on its port while the system
+// user that owns a package install does not exist.
+func (s *Service) inContainer(ctx context.Context, serverID, kind string) bool {
+	line, ok := containerProbe[kind]
+	if !ok {
+		return false
+	}
+	res, err := s.run.RunInput(ctx, serverID, app, line, nil)
+	if err != nil {
+		return false
+	}
+	var user, port string
+	field := ""
+	for _, l := range strings.Split(string(res.Stdout), "\n") {
+		l = strings.TrimSpace(l)
+		switch l {
+		case "USER", "PORT":
+			field = strings.ToLower(l)
+		case "":
+		default:
+			if field == "user" {
+				user = l
+			} else if field == "port" {
+				port = l
+			}
+		}
+	}
+	// Port must have answered with a count that is not zero: an empty
+	// answer means nothing was listening, not a container.
+	return user == "no" && port != "" && port != "0"
 }
 
 func codeOf(err error) apperr.Code {
