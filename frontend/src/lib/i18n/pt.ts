@@ -4225,6 +4225,7 @@ const pt = {
     },
     filters: {
       all: 'Todos',
+      problems: 'Problemas',
       running: 'Em execução',
       restarting: 'Loop de reinício',
       stopped: 'Parados',

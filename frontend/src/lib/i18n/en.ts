@@ -4150,6 +4150,7 @@ const en = {
     },
     filters: {
       all: 'All',
+      problems: 'Problems',
       running: 'Running',
       restarting: 'Restart loop',
       stopped: 'Stopped',

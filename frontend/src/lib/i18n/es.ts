@@ -4230,6 +4230,7 @@ const es = {
     },
     filters: {
       all: 'Todos',
+      problems: 'Problemas',
       running: 'En marcha',
       restarting: 'Bucle de reinicios',
       stopped: 'Detenidos',

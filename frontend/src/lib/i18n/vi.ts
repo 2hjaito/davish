@@ -4115,6 +4115,7 @@ const vi = {
     },
     filters: {
       all: 'Tất cả',
+      problems: 'Sự cố',
       running: 'Đang chạy',
       restarting: 'Khởi động lặp',
       stopped: 'Đã dừng',

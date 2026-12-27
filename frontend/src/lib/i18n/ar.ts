@@ -4120,6 +4120,7 @@ const ar = {
     },
     filters: {
       all: 'الكل',
+      problems: 'مشكلات',
       running: 'قيد التشغيل',
       restarting: 'حلقة إعادة تشغيل',
       stopped: 'متوقف',

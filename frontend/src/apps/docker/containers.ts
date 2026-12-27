@@ -2,9 +2,21 @@
 import type { Container, ContainerAction, Image } from '../../lib/api/docker'
 import { t, type AgoUnit } from '../../lib/i18n'
 
-export type Filter = 'all' | 'running' | 'restarting' | 'stopped'
+export type Filter = 'all' | 'problems' | 'running' | 'restarting' | 'stopped'
 
-export const FILTERS: readonly Filter[] = ['all', 'running', 'restarting', 'stopped']
+export const FILTERS: readonly Filter[] = ['all', 'problems', 'running', 'restarting', 'stopped']
+
+/**
+ * A container whose health check says unhealthy. Docker puts it in the status
+ * line ("Up 3 hours (unhealthy)") and nowhere else in `docker ps`.
+ *
+ * A problem matters because it hides: a running-but-unhealthy container sits
+ * inside its compose group, and a group is folded by default, so the one the
+ * widget names is the one the list does not show.
+ */
+export function unhealthy(c: Container): boolean {
+  return /\(unhealthy\)/.test(c.status)
+}
 
 /** The image side of the sidebar. */
 export type ImageFilter = 'images' | 'unused'
@@ -40,6 +52,8 @@ export function health(state: string): Health {
 
 export function matches(c: Container, filter: Filter): boolean {
   switch (filter) {
+    case 'problems':
+      return unhealthy(c) || c.state === 'restarting'
     case 'running':
       return c.state === 'running' || c.state === 'paused'
     case 'restarting':
@@ -51,7 +65,13 @@ export function matches(c: Container, filter: Filter): boolean {
 }
 
 export function counts(list: readonly Container[]): Record<Filter, number> {
-  const c: Record<Filter, number> = { all: 0, running: 0, restarting: 0, stopped: 0 }
+  const c: Record<Filter, number> = {
+    all: 0,
+    problems: 0,
+    running: 0,
+    restarting: 0,
+    stopped: 0,
+  }
   for (const x of list) for (const f of FILTERS) if (matches(x, f)) c[f]++
   return c
 }

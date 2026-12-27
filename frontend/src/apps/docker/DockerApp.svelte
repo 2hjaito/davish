@@ -108,6 +108,16 @@
   const server = $derived(servers.list.find((s) => s.id === win.serverID))
   const connected = $derived(server?.state === 'connected')
 
+  // Opening Docker with something wrong should land on the thing that is
+  // wrong: an unhealthy container hides inside its folded compose group, and
+  // that is exactly the one the widget named before opening this window.
+  let landed = false
+  $effect(() => {
+    if (landed || !containers) return
+    landed = true
+    if (counts(containers).problems > 0) filter = 'problems'
+  })
+
   const shown = $derived(
     containers && kind === 'containers' ? visible(containers, filter as Filter, query) : [],
   )
@@ -145,6 +155,7 @@
 
   const icons: Record<Any, IconName> = {
     all: 'docker',
+    problems: 'warning',
     running: 'play',
     restarting: 'refresh',
     stopped: 'pause',
@@ -161,7 +172,7 @@
         label: d.filters[f],
         icon: icons[f],
         count: n?.[f],
-        alert: f === 'restarting',
+        alert: f === 'problems' || f === 'restarting',
         section: i === 0 ? d.containersSection : undefined,
       })),
       ...IMAGE_FILTERS.map<FilterItem>((f, i) => ({
@@ -508,6 +519,7 @@
           containers={shown}
           {stats}
           {view}
+          unfolded={filter === 'problems'}
           onopen={(name) => (page = { kind: 'container', name })}
           onimage={(ref) => (page = { kind: 'image', ref })}
           onchanged={() => void refresh()}

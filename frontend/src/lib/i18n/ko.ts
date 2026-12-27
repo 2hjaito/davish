@@ -4127,6 +4127,7 @@ const ko = {
     },
     filters: {
       all: '전체',
+      problems: '문제',
       running: '실행 중',
       restarting: '재시작 반복',
       stopped: '중지됨',

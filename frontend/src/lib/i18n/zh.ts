@@ -3986,6 +3986,7 @@ const zh = {
     },
     filters: {
       all: '全部',
+      problems: '问题',
       running: '运行中',
       restarting: '反复重启',
       stopped: '已停止',

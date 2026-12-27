@@ -4261,6 +4261,7 @@ const fr = {
     },
     filters: {
       all: 'Tous',
+      problems: 'Problèmes',
       running: 'En cours',
       restarting: 'Boucle de redémarrage',
       stopped: 'Arrêtés',

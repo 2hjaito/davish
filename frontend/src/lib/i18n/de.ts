@@ -4269,6 +4269,7 @@ const de = {
     },
     filters: {
       all: 'Alle',
+      problems: 'Probleme',
       running: 'Laufend',
       restarting: 'Neustart-Schleife',
       stopped: 'Gestoppt',
