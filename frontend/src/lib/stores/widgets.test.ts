@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { cellsOf, footprint, MAX_WIDGETS } from '../widgets/layout'
+import { cellsOf, footprint, MAX_WIDGETS, startHalf } from '../widgets/layout'
 import { widgets } from './widgets.svelte'
 
 const S = 'server-1'
@@ -57,10 +57,20 @@ describe('add', () => {
 })
 
 describe('move', () => {
-  it('moves to the free place nearest where it was dropped', () => {
+  it('lands on the half row it was dropped at, in that column', () => {
     const a = widgets.add(S, 'monitor', 'S', grid)!
     widgets.move(S, a.id, { col: 3, row: 2 }, grid)
-    expect(widgets.of(S)[0]).toMatchObject({ col: 3, row: 2 })
+    const moved = widgets.of(S)[0]!
+    expect(startHalf(moved)).toBe(2)
+    expect(moved.col).toBe(3)
+  })
+
+  it('does not drag the widgets above it out of place', () => {
+    const a = widgets.add(S, 'monitor', 'S', grid)!
+    const b = widgets.add(S, 'monitor', 'S', grid)!
+    widgets.move(S, b.id, { col: 0, row: 6 }, grid)
+    expect(startHalf(widgets.of(S).find((w) => w.id === a.id)!)).toBe(0)
+    expect(startHalf(widgets.of(S).find((w) => w.id === b.id)!)).toBe(6)
   })
 
   it('does not land on another widget', () => {

@@ -6,8 +6,9 @@ const area = { x: 0, y: 30, w: 1000, h: 620 }
 
 describe('gridOf', () => {
   it('fits whole cells and never less than one', () => {
-    expect(gridOf(area)).toEqual({ cols: 10, rows: 6 })
-    expect(gridOf({ x: 0, y: 0, w: 10, h: 10 })).toEqual({ cols: 1, rows: 1 })
+    // 620 tall: six whole rows, and the strip over them is a half row, 12 of them.
+    expect(gridOf(area)).toEqual({ cols: 10, rows: 6, rowsHalf: 12 })
+    expect(gridOf({ x: 0, y: 0, w: 10, h: 10 })).toEqual({ cols: 1, rows: 1, rowsHalf: 2 })
   })
 })
 
