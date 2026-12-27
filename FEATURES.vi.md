@@ -405,7 +405,7 @@ Những gì khác app làm được trên điện thoại:
 - **Siri** trên iPhone trả lời "Trạng thái server trong Davish" bằng trạng thái app thấy lần cuối. Chỉ đọc, không chạy gì trên server.
 
 <table><tr>
-  <td><img src="assets/screenshots/en/phone-home.jpg" alt="The home screen of a server on a phone, with widgets and the Dock"></td>
+  <td><img src="assets/screenshots/phone-home.jpg" alt="Màn hình chính của một server trên điện thoại, có widget và Dock"></td>
   <td><img src="assets/screenshots/en/phone-terminal.jpg" alt="The Terminal on a phone with its row of extra keys"></td>
   <td><img src="assets/screenshots/en/phone-services.jpg" alt="A failed service's detail on a phone"></td>
   <td><img src="assets/screenshots/en/phone-keys.jpg" alt="A key imported on the phone, ready to copy to the server"></td>
