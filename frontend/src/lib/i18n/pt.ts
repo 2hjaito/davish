@@ -4260,6 +4260,8 @@ const pt = {
       'on-failure': 'Em caso de falha',
     } as Record<string, string>,
     restarts: 'Reinícios',
+    healthCheck: 'Verificação',
+    healthFails: (n: number) => `${n} vezes seguidas`,
     health: 'Verificação de saúde',
     healths: {
       healthy: 'Saudável',

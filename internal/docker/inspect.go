@@ -22,13 +22,19 @@ type Detail struct {
 	Error     string `json:"error"`
 	OOMKilled bool   `json:"oomKilled"`
 	// Health is healthy, unhealthy or starting; empty without a check.
-	Health    string   `json:"health"`
-	StartedAt string   `json:"startedAt"` // RFC 3339, empty if never
-	Restarts  int      `json:"restarts"`
-	Policy    string   `json:"policy"` // restart policy: no, always, unless-stopped, on-failure
-	Ports     []string `json:"ports"`  // "0.0.0.0:8080→80/tcp"
-	Mounts    []string `json:"mounts"` // "/srv/data → /data"
-	JSON      string   `json:"json"`
+	Health string `json:"health"`
+	// HealthTest is the check's own command, and HealthOutput what it last
+	// said: without them "unhealthy" cannot be told from "the check was
+	// copied from another container and probes a port nothing listens on".
+	HealthTest   []string `json:"healthTest"`
+	HealthOutput string   `json:"healthOutput"`
+	HealthFails  int      `json:"healthFails"`
+	StartedAt    string   `json:"startedAt"` // RFC 3339, empty if never
+	Restarts     int      `json:"restarts"`
+	Policy       string   `json:"policy"` // restart policy: no, always, unless-stopped, on-failure
+	Ports        []string `json:"ports"`  // "0.0.0.0:8080→80/tcp"
+	Mounts       []string `json:"mounts"` // "/srv/data → /data"
+	JSON         string   `json:"json"`
 }
 
 // Inspect returns the detail of one container.
@@ -46,6 +52,17 @@ func (s *Service) Inspect(ctx context.Context, serverID, name string) (Detail, e
 	return parseInspect(res.Stdout)
 }
 
+// healthOutputLimit bounds what the inspector shows of a check's output: a
+// failing check can print a whole traceback, and the panel is not a log.
+const healthOutputLimit = 600
+
+func clip(s string, max int) string {
+	if len(s) <= max {
+		return s
+	}
+	return s[:max] + "…"
+}
+
 func parseInspect(out []byte) (Detail, error) {
 	var docs []json.RawMessage
 	if err := json.Unmarshal(out, &docs); err != nil || len(docs) != 1 {
@@ -60,9 +77,19 @@ func parseInspect(out []byte) (Detail, error) {
 			Error     string
 			OOMKilled bool
 			StartedAt string
-			Health    *struct{ Status string }
+			Health    *struct {
+				Status        string
+				FailingStreak int
+				Log           []struct {
+					ExitCode int
+					Output   string
+				}
+			}
 		}
-		Config     struct{ Image string }
+		Config struct {
+			Image       string
+			Healthcheck struct{ Test []string }
+		}
 		HostConfig struct {
 			RestartPolicy struct{ Name string }
 		}
@@ -92,7 +119,12 @@ func parseInspect(out []byte) (Detail, error) {
 	}
 	if r.State.Health != nil {
 		d.Health = r.State.Health.Status
+		d.HealthFails = r.State.Health.FailingStreak
+		if n := len(r.State.Health.Log); n > 0 {
+			d.HealthOutput = clip(strings.TrimSpace(r.State.Health.Log[n-1].Output), healthOutputLimit)
+		}
 	}
+	d.HealthTest = r.Config.Healthcheck.Test
 	for port, binds := range r.NetworkSettings.Ports {
 		if len(binds) == 0 {
 			d.Ports = append(d.Ports, port)

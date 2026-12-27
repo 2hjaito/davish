@@ -4155,6 +4155,8 @@ const ar = {
       'on-failure': 'On failure',
     } as Record<string, string>,
     restarts: 'مرات إعادة التشغيل',
+    healthCheck: 'الفحص',
+    healthFails: (n: number) => `${n} مرات متتالية`,
     health: 'فحص السلامة',
     healths: {
       healthy: 'سليم',

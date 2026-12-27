@@ -4021,6 +4021,8 @@ const zh = {
       'on-failure': '失败时',
     } as Record<string, string>,
     restarts: '重启次数',
+    healthCheck: '检查',
+    healthFails: (n: number) => `连续 ${n} 次`,
     health: '健康检查',
     healths: {
       healthy: '健康',

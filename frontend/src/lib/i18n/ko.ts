@@ -4162,6 +4162,8 @@ const ko = {
       'on-failure': '실패했을 때',
     } as Record<string, string>,
     restarts: '재시작 횟수',
+    healthCheck: '검사',
+    healthFails: (n: number) => `${n}회 연속`,
     health: '상태 검사',
     healths: {
       healthy: '정상',

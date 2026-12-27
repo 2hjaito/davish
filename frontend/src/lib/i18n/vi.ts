@@ -4150,6 +4150,8 @@ const vi = {
       'on-failure': 'Khi bị lỗi',
     } as Record<string, string>,
     restarts: 'Số lần khởi động lại',
+    healthCheck: 'Kiểm tra',
+    healthFails: (n: number) => `${n} lần liên tiếp`,
     health: 'Health check',
     healths: {
       healthy: 'Khỏe',

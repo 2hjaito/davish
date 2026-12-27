@@ -4265,6 +4265,8 @@ const es = {
       'on-failure': 'Si falla',
     } as Record<string, string>,
     restarts: 'Reinicios',
+    healthCheck: 'Comprobación',
+    healthFails: (n: number) => `${n} veces seguidas`,
     health: 'Comprobación de salud',
     healths: {
       healthy: 'Sano',

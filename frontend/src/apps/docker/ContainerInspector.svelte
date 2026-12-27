@@ -200,7 +200,21 @@
         <dt>{t.docker.health}</dt>
         <dd class:bad={detail.health === 'unhealthy'}>
           {t.docker.healths[detail.health] ?? detail.health}
+          {#if detail.health === 'unhealthy' && (detail.healthFails ?? 0) > 0}
+            <span class="muted">· {t.docker.healthFails(detail.healthFails ?? 0)}</span>
+          {/if}
         </dd>
+        <!-- A failing check says why: without its own command and last words,
+             "unhealthy" cannot be told from a check that was copied from
+             another container and probes a port nothing listens on. -->
+        {#if detail.healthTest?.length}
+          <dt>{t.docker.healthCheck}</dt>
+          <dd class="mono check">{detail.healthTest.join(' ')}</dd>
+        {/if}
+        {#if detail.health === 'unhealthy' && detail.healthOutput}
+          <dt></dt>
+          <dd class="mono check out">{detail.healthOutput}</dd>
+        {/if}
       {/if}
       {#if detail.ports.length > 0}
         <dt>{t.docker.ports}</dt>
@@ -418,6 +432,20 @@
 
   .num {
     font-variant-numeric: tabular-nums;
+  }
+
+  /* A check's command and its last words: readable, bounded, scrollable. */
+  .facts .check {
+    font-size: 11px;
+    line-height: 1.35;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-block-size: 9em;
+    overflow: auto;
+  }
+
+  .facts .out {
+    color: var(--fg-muted);
   }
 
   .mono {

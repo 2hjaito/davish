@@ -2923,6 +2923,9 @@ export namespace docker {
 	    error: string;
 	    oomKilled: boolean;
 	    health: string;
+	    healthTest: string[];
+	    healthOutput: string;
+	    healthFails: number;
 	    startedAt: string;
 	    restarts: number;
 	    policy: string;
@@ -2943,6 +2946,9 @@ export namespace docker {
 	        this.error = source["error"];
 	        this.oomKilled = source["oomKilled"];
 	        this.health = source["health"];
+	        this.healthTest = source["healthTest"];
+	        this.healthOutput = source["healthOutput"];
+	        this.healthFails = source["healthFails"];
 	        this.startedAt = source["startedAt"];
 	        this.restarts = source["restarts"];
 	        this.policy = source["policy"];
