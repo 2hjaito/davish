@@ -532,7 +532,22 @@ const fr = {
       noRoot:
         'Liste établie sans root\u00a0: les dossiers lisibles uniquement par root manquent, donc davantage de fichiers que ceux affichés peuvent être retirés.',
     },
-    tabs: { dirs: 'Dossiers', files: 'Gros fichiers' },
+    tabs: { dirs: 'Dossiers', files: 'Gros fichiers', map: 'Carte' },
+    mapEmpty:
+      'Rien à ouvrir ici : pas de dossier à l’intérieur, seulement des fichiers ou rien. ↑ pour revenir.',
+    mapMoreList: 'Liste',
+    mapMoreHint:
+      'Ils sont regroupés sur la carte. Cliquez pour les voir en liste, du plus gros au plus petit.',
+    mapMore: (n: number) => `${n} de plus`,
+    mapOther:
+      'inaccessible à du : autres systèmes de fichiers, fichiers supprimés encore ouverts ou espace retenu par le noyau',
+    mapUnmeasured: 'Non mesuré',
+    mapHint: 'Cliquez sur un dossier pour y regarder ; la carte mesure un niveau à la fois.',
+    mapBlind:
+      'Les dossiers hachurés sont ceux que du n’a pas pu lire : il faut root, et ils ne sont pas vides.',
+    mapPartial: 'du a manqué de temps ici : la carte montre ce qu’il a atteint.',
+    mapUp: 'Dossier parent',
+    mapOfPath: (p: string) => `Carte de ${p}`,
     scan: 'Analyser à nouveau',
     scanning: 'Analyse de tout le disque, cela peut prendre une minute ou deux…',
     noFiles: 'Aucun fichier de 50 MB ou plus.',
@@ -575,6 +590,11 @@ const fr = {
       more: (n: number) => `et ${n} de plus`,
       measureSudo: 'Mesurer avec sudo dans Terminal',
       measureAsRoot: 'Mesurer avec sudo…',
+      notReached: (n: string) => `du n’a pas atteint {n} sur ce point de montage`,
+      notReachedRoot:
+        'Une partie est dans des dossiers que seul root peut lire ; le reste sur d’autres systèmes de fichiers montés dessous, ou dans des fichiers supprimés mais encore ouverts.',
+      notReachedOther:
+        'Cet espace est sur d’autres systèmes de fichiers montés dessous, ou retenu par des fichiers supprimés mais encore ouverts. Même root ne le trouverait pas.',
       unmeasuredOther:
         'Cet espace n’est dans aucun dossier mesuré\u00a0: l’analyse a peut-être manqué de temps, des fichiers sont peut-être en cours d’écriture, ou le système de fichiers le réserve.',
       heldTitle: (size: string) => `${size} retenus par des fichiers supprimés`,

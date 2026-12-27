@@ -529,7 +529,23 @@ const de = {
       noRoot:
         'Ohne root aufgelistet: Ordner, die nur root lesen kann, fehlen, daher werden womöglich mehr Dateien entfernt als angezeigt.',
     },
-    tabs: { dirs: 'Ordner', files: 'Große Dateien' },
+    tabs: { dirs: 'Ordner', files: 'Große Dateien', map: 'Karte' },
+    mapEmpty:
+      'Hier gibt es nichts zu öffnen: keine Ordner darin, nur Dateien oder gar nichts. Mit ↑ zurück.',
+    mapMoreList: 'Liste',
+    mapMoreHint:
+      'Auf der Karte sind sie zusammengefasst. Klick zeigt sie als Liste, die größten zuerst.',
+    mapMore: (n: number) => `${n} weitere`,
+    mapOther:
+      'von du nicht erreichbar: andere Dateisysteme, noch offene gelöschte Dateien oder vom Kernel gehaltener Platz',
+    mapUnmeasured: 'Nicht gemessen',
+    mapHint:
+      'Klick auf einen Ordner, um hineinzusehen; die Karte misst eine Ebene nach der anderen.',
+    mapBlind:
+      'Schraffierte Ordner konnte du nicht lesen: sie brauchen root, und leer sind sie nicht.',
+    mapPartial: 'du lief hier in die Zeitgrenze: die Karte zeigt, wie weit es kam.',
+    mapUp: 'Eine Ebene höher',
+    mapOfPath: (p: string) => `Karte von ${p}`,
     scan: 'Erneut scannen',
     scanning: 'Der ganze Datenträger wird gescannt, das kann ein bis zwei Minuten dauern…',
     noFiles: 'Keine Datei mit 50 MB oder mehr.',
@@ -572,6 +588,11 @@ const de = {
       more: (n: number) => `und ${n} weitere`,
       measureSudo: 'Mit sudo im Terminal messen',
       measureAsRoot: 'Mit sudo messen…',
+      notReached: (n: string) => `du hat auf diesem Einhängepunkt {n} nicht erreicht`,
+      notReachedRoot:
+        'Ein Teil liegt in Ordnern, die nur root lesen kann; der Rest auf anderen Dateisystemen darunter oder in bereits gelöschten, noch offenen Dateien.',
+      notReachedOther:
+        'Dieser Platz liegt auf anderen darunter eingehängten Dateisystemen oder in bereits gelöschten, noch offenen Dateien. Auch als root wäre er nicht zu finden.',
       unmeasuredOther:
         'Das liegt in keinem gemessenen Ordner: Beim Scan ist womöglich die Zeit abgelaufen, Dateien sind vielleicht erst halb geschrieben, oder das Dateisystem reserviert den Platz.',
       heldTitle: (size: string) => `${size} von gelöschten Dateien belegt`,

@@ -526,7 +526,22 @@ const es = {
       noRoot:
         'Listado sin root: faltan las carpetas que solo root puede leer, así que podrían borrarse más archivos de los mostrados.',
     },
-    tabs: { dirs: 'Carpetas', files: 'Archivos grandes' },
+    tabs: { dirs: 'Carpetas', files: 'Archivos grandes', map: 'Mapa' },
+    mapEmpty:
+      'Aquí no hay nada que abrir: no hay carpetas dentro, solo archivos o nada. Pulsa ↑ para volver.',
+    mapMoreList: 'Lista',
+    mapMoreHint:
+      'En el mapa están agrupadas. Pulsa para repartirlas por toda la tarjeta, de mayor a menor.',
+    mapMore: (n: number) => `${n} más`,
+    mapOther:
+      'no alcanzable por du: otros sistemas de archivos, archivos borrados aún abiertos o espacio retenido por el núcleo',
+    mapUnmeasured: 'Sin medir',
+    mapHint: 'Pulsa una carpeta para mirar dentro; el mapa mide un nivel cada vez.',
+    mapBlind:
+      'Las carpetas rayadas son las que du no pudo leer: necesitan root, y no están vacías.',
+    mapPartial: 'du se quedó sin tiempo en esta carpeta: el mapa muestra hasta dónde llegó.',
+    mapUp: 'Subir una carpeta',
+    mapOfPath: (p: string) => `Mapa de ${p}`,
     scan: 'Volver a analizar',
     scanning: 'Analizando todo el disco, puede tardar uno o dos minutos…',
     noFiles: 'Ningún archivo de 50 MB o más.',
@@ -569,6 +584,11 @@ const es = {
       more: (n: number) => `y ${n} más`,
       measureSudo: 'Medir con sudo en Terminal',
       measureAsRoot: 'Medir con sudo…',
+      notReached: (n: string) => `du no alcanzó {n} en este montaje`,
+      notReachedRoot:
+        'Parte está en carpetas que solo root puede leer; el resto en otros sistemas de archivos montados debajo, o en archivos ya borrados pero abiertos.',
+      notReachedOther:
+        'Ese espacio está en otros sistemas de archivos montados debajo, o retenido por archivos ya borrados pero abiertos. Medir como root no lo encontraría.',
       unmeasuredOther:
         'Esto no está en ninguna carpeta medida: puede que el análisis se quedara sin tiempo, que haya archivos a medio escribir o que el sistema de archivos lo reserve.',
       heldTitle: (size: string) => `${size} ocupados por archivos borrados`,

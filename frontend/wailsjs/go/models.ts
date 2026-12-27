@@ -2820,6 +2820,7 @@ export namespace disk {
 	    entries: Entry[];
 	    partial: boolean;
 	    unreadable: string[];
+	    root?: boolean;
 	
 	    static createFrom(source: any = {}) {
 	        return new Usage(source);
@@ -2832,6 +2833,7 @@ export namespace disk {
 	        this.entries = this.convertValues(source["entries"], Entry);
 	        this.partial = source["partial"];
 	        this.unreadable = source["unreadable"];
+	        this.root = source["root"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {

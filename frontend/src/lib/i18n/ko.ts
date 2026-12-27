@@ -518,7 +518,20 @@ const ko = {
       noRoot:
         'root 권한 없이 만든 목록입니다. root만 읽을 수 있는 폴더가 빠져 있어, 표시한 것보다 많은 파일이 삭제될 수 있습니다.',
     },
-    tabs: { dirs: '폴더', files: '큰 파일' },
+    tabs: { dirs: '폴더', files: '큰 파일', map: '지도' },
+    mapEmpty:
+      '여기에는 열 폴더가 없습니다: 안에 폴더가 없고 파일만 있거나 비어 있습니다. ↑로 돌아가세요.',
+    mapMoreList: '목록',
+    mapMoreHint: '지도에서 합쳐져 있습니다. 클릭하면 큰 것부터 지도 전체에 펼칩니다.',
+    mapMore: (n: number) => `${n}개 더`,
+    mapOther:
+      'du가 이 영역에 닿지 못했습니다: root가 필요하거나, 다른 파일 시스템이거나, 삭제되었지만 열려 있는 파일이 차지하고 있습니다',
+    mapUnmeasured: '측정 안 됨',
+    mapHint: '폴더를 클릭하면 안을 볼 수 있습니다. 지도는 한 단계씩 측정합니다.',
+    mapBlind: '빗금 친 폴더는 du가 읽지 못한 폴더입니다: root가 필요하며 비어 있지 않습니다.',
+    mapPartial: '이 폴더에서 du가 시간을 초과했습니다: 지도는 측정된 만큼만 보여 줍니다.',
+    mapUp: '상위 폴더',
+    mapOfPath: (p: string) => `${p} 지도`,
     scan: '다시 검사',
     scanning: '디스크 전체를 검사하는 중입니다. 1~2분 정도 걸릴 수 있습니다…',
     noFiles: '50MB 이상인 파일이 없습니다.',
@@ -561,6 +574,11 @@ const ko = {
       more: (n: number) => `외 ${n}개`,
       measureSudo: '터미널에서 sudo로 측정',
       measureAsRoot: 'sudo로 측정…',
+      notReached: (n: string) => `du가 이 마운트에서 {n}에 닿지 못했습니다`,
+      notReachedRoot:
+        '일부는 root만 읽을 수 있는 폴더에 있고, 나머지는 아래에 마운트된 다른 파일 시스템이나 삭제되었지만 열려 있는 파일입니다.',
+      notReachedOther:
+        '그 공간은 아래에 마운트된 다른 파일 시스템이거나 삭제되었지만 열려 있는 파일입니다. root로 측정해도 찾을 수 없습니다.',
       unmeasuredOther:
         '측정한 어느 폴더에도 속하지 않는 공간입니다. 검사 시간이 초과되었거나, 파일을 쓰는 중이거나, 파일 시스템이 예약한 공간일 수 있습니다.',
       heldTitle: (size: string) => `삭제한 파일이 ${size} 점유 중`,

@@ -19,10 +19,13 @@
   import { openFilesAt, openTerminalAt, selectRequests } from '../../lib/wm/intents.svelte'
   import type { AppProps } from '../types'
   import { backend } from './backend'
+  import MapPanel from './MapPanel.svelte'
   import OverviewPanel from './OverviewPanel.svelte'
   import RemoveDialog, { type RemoveTarget } from './RemoveDialog.svelte'
   import {
     buildTree,
+    knownChildren,
+    parentDir,
     matchingRows,
     nameOf,
     parentOf,
@@ -50,7 +53,9 @@
   const expanded = new SvelteSet<string>()
   let scanning = $state('')
   let measuring = $state('')
-  let tab = $state<'dirs' | 'files'>('dirs')
+  let tab = $state<'dirs' | 'files' | 'map'>('dirs')
+  /** The folder the map is showing; null means the mount itself. */
+  let mapFocus = $state<string | null>(null)
   /** A folder or file path, or a cleanup id. */
   let selected = $state<string | null>(null)
 
@@ -91,6 +96,96 @@
     if (query.trim()) return matchingRows(filter, tree, query)
     return visibleRows(filter, overview.measured, tree, measured, expanded)
   })
+  /** Where the map looks: the folder it was moved to, or the mount. */
+  const mapRoot = $derived(mapFocus ?? filter)
+  const mapKnown = $derived((path: string) => knownChildren(filter, path, measured))
+  /**
+   * Opens a folder in the map. A leaf cannot be opened: measuring it answers
+   * with its own size and no children, and the map would sit on a blank page
+   * with nothing but an arrow to leave by — the "stuck on a file" of #679.
+   * So the click goes back where it came from and says what happened.
+   */
+  async function openInMap(path: string) {
+    const from = mapRoot
+    note = ''
+    // A folder du could not enter has nothing to show, and measuring it again
+    // only waits 30 s to say the same: say why instead (#679).
+    const blocked =
+      (measured[parentOf(path)]?.unreadable ?? []).includes(path) ||
+      (overview?.unreadable ?? []).includes(path)
+    if (blocked) {
+      note = d.mapBlind
+      return
+    }
+    // Already known to have children: just move.
+    if ((tree.get(path)?.length ?? 0) > 0) {
+      mapFocus = path
+      return
+    }
+    // Known, and empty: this is a file or a folder with nothing in it. Say so
+    // and stay where we are — leaving the map at a leaf left a blank page with
+    // no way to tell whether anything had happened (#679).
+    if (path in measured || (knownChildren(filter, path, measured) && path !== filter)) {
+      note = d.mapEmpty
+      return
+    }
+    // Never measured: ask the server, but do not move the map until there is
+    // something to show.
+    const u = await measureDir(path)
+    if (u && (u.entries?.length ?? 0) > 0) mapFocus = path
+    else {
+      mapFocus = from
+      note = d.mapEmpty
+    }
+  }
+
+  /**
+   * Shows a folder's children as the list the map had folded away: the Folders
+   * tab, opened down to that folder. A map of two hundred slivers is not
+   * readable, and "242 more" that does nothing when clicked is worse (#679).
+   */
+  function showAsList(path: string) {
+    tab = 'dirs'
+    selected = null
+    // Open every folder on the way down, so the children are on screen.
+    let at = path
+    while (at.startsWith(filter) && at !== filter) {
+      expanded.add(at)
+      at = parentOf(at)
+    }
+    expanded.add(path)
+    selected = path
+  }
+
+  /** Up in the map: one folder, never a measurement (#679). */
+  function onMapUp() {
+    const up = parentDir(mapRoot)
+    if (up !== mapRoot) mapFocus = up
+  }
+
+  // Folders that needed sudo are one reason a part is missing; du simply not
+  // reaching a mount point or deleted-but-open files is another, and only the
+  // first goes away when root is given.
+  const mapUnmeasuredWhy = $derived<'root' | 'other'>(
+    (overview?.unreadable?.length ?? 0) > 0 && !overview?.root ? 'root' : 'other',
+  )
+
+  /** What the mount holds that du could not read: shown as a hatched tile. */
+  const mapUnmeasured = $derived.by(() => {
+    if (mapRoot !== filter || !overview) return 0
+    const mount = (mounts ?? []).find((m) => m.path === filter)
+    if (!mount) return 0
+    return Math.max(0, mount.used - overview.measured)
+  })
+
+  const mapSize = $derived(
+    measured[mapRoot]?.size ??
+      (mapRoot === filter
+        ? (overview?.measured ?? 0)
+        : (tree.get(parentOf(mapRoot)) ?? []).find((e) => e.path === mapRoot)?.size) ??
+      0,
+  )
+
   const files = $derived.by(() => {
     const q = query.trim().toLowerCase()
     return (overview?.files ?? []).filter((f) => !q || f.path.toLowerCase().includes(q))
@@ -141,19 +236,28 @@
   }
 
   async function scan(mount: string) {
-    if (scanning) return
-    const token = `${win.id}-${Date.now()}`
+    // A rescan asked for while one is running replaces it: refusing made the
+    // sudo path look frozen, because the password had been given and the scan
+    // it was for was dropped (#679).
+    const prev = scanning
+    const token = `${win.id}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
     scanning = token
     error = ''
+    if (prev) void backend.cancel(prev)
     try {
       const o = await backend.overview(win.serverID, mount, token)
+      if (scanning !== token) return
       overviews = { ...overviews, [mount]: o }
+      // Fresh numbers mean the old map's folders may be gone: start at the top.
+      mapFocus = null
       measured = Object.fromEntries(
         Object.entries(measured).filter(([p]) => !p.startsWith(mount === '/' ? '/' : mount + '/')),
       )
     } catch (e) {
-      // A cancel is not an error to show.
-      if (scanning === '') return
+      // A cancel is not an error to show, and an older scan's failure is not
+      // this one's.
+      if (scanning !== token) return
+      scanning = ''
       error = toUserError(e).message
     } finally {
       if (scanning === token) scanning = ''
@@ -168,17 +272,25 @@
   }
 
   // Below the overview's depth a folder is measured when opened.
-  async function measureDir(path: string) {
-    if (measuring) return
-    const token = `${win.id}-m-${Date.now()}`
+  async function measureDir(path: string): Promise<Usage | null> {
+    // A second folder can be opened while the first is still being measured:
+    // the older run is cancelled rather than blocking, or opening a deep
+    // folder would look like a frozen window (#679).
+    const prev = measuring
+    const token = `${win.id}-m-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
     measuring = token
+    if (prev) void backend.cancel(prev)
     try {
       const u = await backend.usage(win.serverID, path, token)
+      if (measuring !== token) return null
       measured = { ...measured, [path]: u }
       expanded.add(path)
+      return u
     } catch (e) {
-      if (measuring === '') return
+      if (measuring !== token) return null
+      measuring = ''
       error = toUserError(e).message
+      return null
     } finally {
       if (measuring === token) measuring = ''
     }
@@ -232,7 +344,10 @@
     measured = Object.fromEntries(
       Object.entries(measured)
         .filter(([p]) => p !== tg.path && !p.startsWith(tg.path + '/'))
-        .map(([p, u]) => [p, { ...u, entries: u.entries.filter((e) => e.path !== tg.path) }]),
+        .map(([p, u]) => [
+          p,
+          { ...u, entries: (u.entries ?? []).filter((e) => e.path !== tg.path) },
+        ]),
     )
     void refresh()
   }
@@ -350,6 +465,9 @@
             <button class:on={tab === 'files'} onclick={() => ((tab = 'files'), (selected = null))}
               >{d.tabs.files}</button
             >
+            <button class:on={tab === 'map'} onclick={() => ((tab = 'map'), (selected = null))}
+              >{d.tabs.map}</button
+            >
           </div>
           <span class="spacer"></span>
           {#if scanning || measuring}
@@ -362,6 +480,36 @@
           <p class="muted pad">{d.scanning}</p>
         {:else if !overview}
           <p class="muted pad">{d.loading}</p>
+        {:else if tab === 'map'}
+          {#if mapRoot !== filter}
+            <p class="crumb">
+              <button class="btn small" onclick={() => onMapUp()}>↑ {d.mapUp}</button>
+            </p>
+          {/if}
+          <MapPanel
+            {tree}
+            known={mapKnown}
+            focus={mapRoot}
+            root={filter}
+            onup={onMapUp}
+            onlist={showAsList}
+            size={mapSize}
+            unreadable={measured[mapRoot]?.unreadable ?? []}
+            partial={measured[mapRoot]?.partial ?? false}
+            unmeasured={mapUnmeasured}
+            unmeasuredWhy={mapUnmeasuredWhy}
+            measuring={measuring !== ''}
+            scanning={scanning !== ''}
+            oncancel={cancel}
+            onfocus={(path) => {
+              // Up must never start a measurement: the way back would hang for
+              // as long as du takes, which is what made the arrow look dead.
+              const up = path === mapRoot || mapRoot.startsWith(path + '/') || path === '/'
+              // Going up never measures: the way back must not wait for du.
+              if (up) mapFocus = path
+              else void openInMap(path)
+            }}
+          />
         {:else if tab === 'files'}
           {#if files.length === 0}<p class="muted pad">{d.noFiles}</p>{/if}
           {#each files as f (f.path)}

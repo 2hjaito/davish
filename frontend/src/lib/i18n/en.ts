@@ -510,7 +510,20 @@ const en = {
       noRoot:
         'Listed without root: folders only root can read are missing, so more files than shown may be removed.',
     },
-    tabs: { dirs: 'Folders', files: 'Large files' },
+    tabs: { dirs: 'Folders', files: 'Large files', map: 'Map' },
+    mapEmpty:
+      'Nothing to open here: no folders inside, only files or nothing at all. Press ↑ to go back.',
+    mapMoreList: 'List',
+    mapMoreHint: 'These are folded on the map. Click to lay them across it, largest first.',
+    mapMore: (n: number) => `${n} more`,
+    mapOther:
+      'not reachable by du: other filesystems, deleted files still open, or space the kernel holds',
+    mapUnmeasured: 'not measured',
+    mapHint: 'Click a folder to look inside it; the map measures one level at a time.',
+    mapBlind: 'Hatched folders are ones du could not read: they need root, and they are not empty.',
+    mapPartial: 'du ran out of time on this folder: the map shows what it reached.',
+    mapUp: 'Up a folder',
+    mapOfPath: (p: string) => `Map of ${p}`,
     scan: 'Scan again',
     scanning: 'Scanning the whole disk, this can take a minute or two…',
     noFiles: 'No file of 50 MB or more.',
@@ -553,6 +566,11 @@ const en = {
       more: (n: number) => `and ${n} more`,
       measureSudo: 'Measure with sudo in Terminal',
       measureAsRoot: 'Measure with sudo…',
+      notReached: (n: string) => `du did not reach {n} on this mount`,
+      notReachedRoot:
+        'Part of it is in folders only root can read; the rest is on other filesystems mounted under this one, or held by files already deleted but still open.',
+      notReachedOther:
+        'That space is on other filesystems mounted under this one, or held by files already deleted but still open. Measuring as root would not find it.',
       unmeasuredOther:
         'This is in no measured folder: the scan may have run out of time, files may be half written, or the filesystem reserves it.',
       heldTitle: (size: string) => `${size} held by deleted files`,

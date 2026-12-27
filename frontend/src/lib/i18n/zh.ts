@@ -493,7 +493,18 @@ const zh = {
       noRoot:
         '未使用 root 列出：只有 root 能读取的文件夹不在列表中，实际删除的文件可能比显示的更多。',
     },
-    tabs: { dirs: '文件夹', files: '大文件' },
+    tabs: { dirs: '文件夹', files: '大文件', map: '地图' },
+    mapEmpty: '这里没有可打开的文件夹：里面只有文件或什么都没有。按 ↑ 返回。',
+    mapMoreList: '列表',
+    mapMoreHint: '地图上已合并。点击可铺满整张地图，从大到小。',
+    mapMore: (n: number) => `$还有 {n} 项`,
+    mapOther: 'du 没有到达这部分：需要 root、位于其他文件系统，或被已删除但仍打开的文件占用',
+    mapUnmeasured: '未测量',
+    mapHint: '点击文件夹查看内部；地图一次测量一层。',
+    mapBlind: '带斜线的文件夹是 du 无法读取的：需要 root，而且它们并不为空。',
+    mapPartial: 'du 在此文件夹超时：地图显示已测到的部分。',
+    mapUp: '上一级',
+    mapOfPath: (p: string) => `${p} 的地图`,
     scan: '重新扫描',
     scanning: '正在扫描整个磁盘，可能需要一两分钟…',
     noFiles: '没有 50 MB 及以上的文件。',
@@ -534,6 +545,11 @@ const zh = {
       more: (n: number) => `还有 ${n} 个`,
       measureSudo: '在终端中用 sudo 统计',
       measureAsRoot: '用 sudo 测量…',
+      notReached: (n: string) => `du 在此挂载点上没有到达 {n}`,
+      notReachedRoot:
+        '一部分在只有 root 能读取的文件夹里；其余在其他挂载于此的文件系统上，或被已删除但仍打开的文件占用。',
+      notReachedOther:
+        '这部分在其他挂载于此的文件系统上，或被已删除但仍打开的文件占用。用 root 测量也不会找到。',
       unmeasuredOther:
         '这部分不在任何已统计的文件夹中：可能是扫描超时、文件正在写入，或文件系统保留的空间。',
       heldTitle: (size: string) => `${size} 被已删除的文件占用`,
