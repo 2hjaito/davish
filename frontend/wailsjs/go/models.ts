@@ -4429,6 +4429,43 @@ export namespace keybindings {
 
 }
 
+export namespace keyx {
+	
+	export class Receiving {
+	    id: string;
+	    digits: string;
+	    computer: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Receiving(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.digits = source["digits"];
+	        this.computer = source["computer"];
+	    }
+	}
+	export class Started {
+	    id: string;
+	    code: string;
+	    expires: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new Started(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.code = source["code"];
+	        this.expires = source["expires"];
+	    }
+	}
+
+}
+
 export namespace link {
 	
 	export class Entry {

@@ -5,6 +5,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 ## [Unreleased]
 
 ### Thêm
+- **Gửi khóa SSH sang điện thoại bằng mã QR** (ADR 0053): Khóa SSH → chọn khóa → **Gửi sang điện thoại** hiện mã QR không chứa khóa; điện thoại quét trong Khóa SSH → Trên máy này, rồi hiện 6 số để bạn gõ trên máy tính. Chỉ khi số khớp, khóa mới được mã hóa riêng cho đúng điện thoại đó và đi qua davish.app (davish.app không đọc được). Có thiết bị thứ hai quét cùng mã thì dừng và không gửi gì; sai 3 lần hoặc quá 3 phút cũng dừng.
 - **Điện thoại: hướng dẫn kết nối ngay trên màn hình chào**: dưới nút Quét từ máy tính có dòng mở trang hướng dẫn trên davish.app, từng bước có ảnh: nhận server từ máy tính, tạo khóa trên điện thoại, đưa khóa lên server và đăng nhập. Nút Quét không còn đè lên chữ cuối màn hình.
 
 ### Sửa

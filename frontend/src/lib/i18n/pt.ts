@@ -1245,6 +1245,31 @@ const pt = {
     pushToServer: 'Copiar para o servidor',
     pushed: 'A chave já está no servidor.',
     useForServer: 'Usar para fazer login neste servidor',
+    handoff: {
+      send: 'Enviar para o telefone',
+      title: (name: string) => `Enviar “${name}” para um telefone`,
+      starting: 'Criando o código…',
+      qrAlt: 'Código de transferência de chave',
+      scanHint:
+        'No telefone, abra Davish → Chaves SSH → Neste telefone, toque na câmera (Receber do computador) e escaneie este código. O código não contém nenhuma chave.',
+      expires: (s: number) => `O código vale por mais ${s} segundos.`,
+      claimed: (device: string) =>
+        `“${device}” quer esta chave. Digite os seis dígitos que ele mostra; nada é enviado até que coincidam.`,
+      digits: 'Dígitos no telefone',
+      sendKey: 'Enviar a chave',
+      relay:
+        'A chave passa pelo davish.app cifrada só para esse telefone; o davish.app não consegue lê-la.',
+      second:
+        'Um segundo dispositivo escaneou este código, então o Davish encerrou a transferência e não enviou nada. Alguém pode ter visto o código: crie um novo onde ninguém mais veja a tela.',
+      sent: (device: string) => `A chave está a caminho de “${device}”.`,
+      done: 'Pronto',
+      ended: {
+        expired: 'O código expirou. Crie um novo para tentar de novo.',
+        cancelled: 'A transferência foi cancelada.',
+        tooMany: 'Dígitos errados demais, então a transferência terminou. Nada foi enviado.',
+        other: 'A transferência terminou. Nada foi enviado.',
+      },
+    },
     useHint:
       'Copie a chave para o servidor primeiro; depois ela poderá ser usada para fazer login.',
     usePassphrase: 'Frase secreta da chave',
@@ -5171,6 +5196,8 @@ const pt = {
     SHORTCUT_CHANGED: 'O script acabou de mudar. Revise-o antes de executar.',
     GIT_REMOTE_FAILED: 'Não foi possível alcançar o remoto.',
     UPDATE_UNAVAILABLE: 'Não foi possível verificar atualizações (o GitHub não respondeu).',
+    KEYX_RELAY_FAILED:
+      'O davish.app não conseguiu repassar a chave. Verifique a conexão e tente de novo.',
     UPDATE_UNSIGNED:
       'Esta versão não está assinada para autoatualização. Baixe-a na página da versão.',
     UPDATE_VERSION_MISMATCH:

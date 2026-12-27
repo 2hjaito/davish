@@ -1175,6 +1175,30 @@ const zh = {
     pushToServer: '复制到服务器',
     pushed: '密钥已在服务器上。',
     useForServer: '用于登录这台服务器',
+    handoff: {
+      send: '发送到手机',
+      title: (name: string) => `将“${name}”发送到手机`,
+      starting: '正在生成代码…',
+      qrAlt: '密钥传输代码',
+      scanHint:
+        '在手机上打开 Davish → SSH 密钥 → 本机，点相机按钮（从电脑接收）并扫描此代码。代码中不含密钥。',
+      expires: (s: number) => `代码还能使用 ${s} 秒。`,
+      claimed: (device: string) =>
+        `“${device}”想接收此密钥。请输入它显示的六位数字；数字匹配之前不会发送任何内容。`,
+      digits: '手机上的数字',
+      sendKey: '发送密钥',
+      relay: '密钥经 davish.app 传送，只为那台手机加密；davish.app 无法读取。',
+      second:
+        '有第二台设备扫描了此代码，Davish 已结束传输，未发送任何内容。可能有人看到了代码：请在别人看不到屏幕的地方生成新代码。',
+      sent: (device: string) => `密钥正在发送到“${device}”。`,
+      done: '完成',
+      ended: {
+        expired: '代码已过期。生成新代码再试。',
+        cancelled: '传输已取消。',
+        tooMany: '数字错误次数过多，传输已结束。未发送任何内容。',
+        other: '传输已结束。未发送任何内容。',
+      },
+    },
     useHint: '请先把密钥复制到服务器，然后才能用它登录。',
     usePassphrase: '密钥口令',
     used: (n: string) => `从下次连接起，${n} 将用这个密钥登录。`,
@@ -4872,6 +4896,7 @@ const zh = {
     SHORTCUT_CHANGED: '脚本刚刚被修改。运行前请检查。',
     GIT_REMOTE_FAILED: '无法连接到远程。',
     UPDATE_UNAVAILABLE: '无法检查更新（GitHub 没有响应）。',
+    KEYX_RELAY_FAILED: 'davish.app 无法传送密钥。请检查网络后重试。',
     UPDATE_UNSIGNED: '这个版本没有自动更新所需的签名。请从发布页面下载。',
     UPDATE_VERSION_MISMATCH: '这个版本的文件属于另一个版本，所以 Davish 没有安装。',
     UPDATE_BAD_SIGNATURE: '下载的文件与签名不符，所以没有安装。请从发布页面下载。',

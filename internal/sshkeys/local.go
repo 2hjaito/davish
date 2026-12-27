@@ -179,6 +179,9 @@ func ImportLocal(dir, name string, private []byte) (LocalKey, error) {
 	return readLocal(dir, name)
 }
 
+// ValidName reports whether name can be a key file in ~/.ssh.
+func ValidName(name string) bool { return validName(name) }
+
 // validName is a key file name that is not one of ssh's other files.
 func validName(name string) bool {
 	return keyName.MatchString(name) && !strings.HasSuffix(name, ".pub") &&

@@ -1257,6 +1257,31 @@ const de = {
     pushToServer: 'Auf den Server kopieren',
     pushed: 'Der Schlüssel ist bereits auf dem Server.',
     useForServer: 'Zum Anmelden an diesem Server verwenden',
+    handoff: {
+      send: 'An Telefon senden',
+      title: (name: string) => `„${name}“ an ein Telefon senden`,
+      starting: 'Code wird erstellt…',
+      qrAlt: 'Code für die Schlüsselübertragung',
+      scanHint:
+        'Öffne auf dem Telefon Davish → SSH-Schlüssel → Auf diesem Telefon, tippe auf die Kamera (Vom Computer empfangen) und scanne diesen Code. Der Code enthält keinen Schlüssel.',
+      expires: (s: number) => `Der Code gilt noch ${s} Sekunden.`,
+      claimed: (device: string) =>
+        `„${device}“ möchte diesen Schlüssel. Gib die sechs Ziffern ein, die es zeigt; gesendet wird erst, wenn sie stimmen.`,
+      digits: 'Ziffern auf dem Telefon',
+      sendKey: 'Schlüssel senden',
+      relay:
+        'Der Schlüssel läuft über davish.app, nur für dieses Telefon verschlüsselt; davish.app kann ihn nicht lesen.',
+      second:
+        'Ein zweites Gerät hat diesen Code gescannt. Davish hat die Übertragung beendet und nichts gesendet. Vielleicht hat jemand den Code gesehen: Erstelle einen neuen, wo niemand sonst den Bildschirm sieht.',
+      sent: (device: string) => `Der Schlüssel ist unterwegs zu „${device}“.`,
+      done: 'Fertig',
+      ended: {
+        expired: 'Der Code ist abgelaufen. Erstelle einen neuen und versuche es noch einmal.',
+        cancelled: 'Die Übertragung wurde abgebrochen.',
+        tooMany: 'Zu oft falsche Ziffern, die Übertragung wurde beendet. Es wurde nichts gesendet.',
+        other: 'Die Übertragung wurde beendet. Es wurde nichts gesendet.',
+      },
+    },
     useHint:
       'Kopiere den Schlüssel zuerst auf den Server; dann kann er zum Anmelden verwendet werden.',
     usePassphrase: 'Passphrase des Schlüssels',
@@ -5230,6 +5255,8 @@ const de = {
     SHORTCUT_CHANGED: 'Das Skript hat sich gerade geändert. Prüfe es, bevor du es ausführst.',
     GIT_REMOTE_FAILED: 'Das Remote ist nicht erreichbar.',
     UPDATE_UNAVAILABLE: 'Konnte nicht nach Updates suchen (GitHub hat nicht geantwortet).',
+    KEYX_RELAY_FAILED:
+      'davish.app konnte den Schlüssel nicht weitergeben. Prüfe die Verbindung und versuche es erneut.',
     UPDATE_UNSIGNED:
       'Dieses Release ist nicht für die Selbstaktualisierung signiert. Lade es von der Release-Seite herunter.',
     UPDATE_VERSION_MISMATCH:
