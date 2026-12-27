@@ -27,7 +27,13 @@ function mobileEntry(): Plugin {
         if (!html.includes(mainScript)) throw new Error('index.html: main.ts script tag not found')
         if (!html.includes(viewport)) throw new Error('index.html: viewport meta not found')
         // The page runs under the phone's system bars (Capacitor's SystemBars).
-        html = html.replace(viewport, `${viewport.slice(0, -1)}, viewport-fit=cover"`)
+        // It is an app, not a page: no pinch zoom, and no zoom iOS does on
+        // its own when a field with text under 16px takes the focus, which
+        // stayed on and cut the screen off. Text size is in Settings.
+        html = html.replace(
+          viewport,
+          `${viewport.slice(0, -1)}, maximum-scale=1, user-scalable=no, viewport-fit=cover"`,
+        )
         return html.replace(
           mainScript,
           `<script src="./src/lib/api/mobile/install.ts" type="module"></script>\n    ${mainScript}`,
