@@ -76,6 +76,7 @@
 - [磁盘](FEATURES.md#disk)：用目录树查看空间去向，说明哪些没能统计及原因，可删除和清理
 - [安全](FEATURES.md#security)：按小时和按 IP 统计的失败登录、被尝试的用户、当前会话、fail2ban，以及 ufw：添加和删除规则、开启或关闭
 - [SSH 密钥](FEATURES.md#ssh-keys)：authorized_keys、部署密钥、本机密钥
+- [Davish Access](FEATURES.md#davish-access)：用你的设备签发的 SSH 证书，让别人只读访问几个小时，无需交出任何密码或密钥
 - [~/.ssh/config、Ansible 与 ProxyJump](FEATURES.md#sshconfig-ansible-and-proxyjump)：从 ssh config、INI inventory、PuTTY、Tabby、Voltius 或 FinalShell 导入主机，经由堡垒机连接
 - [导出与导入配置](FEATURES.md#export-and-import-your-setup)：把服务器、分组和标签放进一个加密的 `.davish` 文件，改动前先预览
 - [AI 助手 (MCP)](FEATURES.md#ai-agents-mcp)：让 Claude Code、Codex 或 Cursor 以只读方式查看你允许的服务器，每条命令都记录在命令日志中
