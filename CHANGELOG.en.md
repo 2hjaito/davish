@@ -4,6 +4,8 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+## [1.19.0] - 2026-12-27
+
 ### Added
 - **Davish Access: time-limited, view-only access by SSH certificate** (ADR 0051): a new app gives someone (an intern, a contractor) a Linux account on a server that only a short-lived certificate opens, signed on your device after you compare a safety number, for 1 to 8 hours, without sharing any password or key. The server gets one sshd file, a user without sudo, read access to the folders you pick, and nothing else; Davish lists what that account could read anyway before creating it, checks your own login before and after changing sshd (and the server undoes the change by itself if Davish never confirms), revokes on demand, and shows who logged in. Requests and certificates go by QR code, or through davish.app when both of you are signed in, sealed end to end. The threat model is in docs/access-spec.md.
 - **Send your servers to the phone with a QR code**: All servers → **Send to phone** shows a code with the servers listed and the jump servers they need; the phone app scans it (from All servers, or its first screen) and adds them. No password, passphrase or key is in it, nor the key file's path, ProxyCommand or notes: on the phone you log in with a key made or imported there, or with the password. The dialog says what the code does reveal: names, addresses and users.
