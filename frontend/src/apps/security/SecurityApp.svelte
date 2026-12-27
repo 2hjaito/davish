@@ -658,6 +658,7 @@
           <p class="hint">
             {q ? s.noMatch : view === 'blocked' ? s.noBlocked : r.source ? s.failed.none : s.noLogs}
           </p>
+          {#if !r.source && r.askSudo}{@render unlockButton()}{/if}
         {:else}
           <table class="iptable">
             <thead>
@@ -732,6 +733,7 @@
         {:else if view === 'users'}
           {#if usersShown.length === 0}
             <p class="hint">{q ? s.noMatch : r.source ? s.failed.none : s.noLogs}</p>
+            {#if !r.source && r.askSudo}{@render unlockButton()}{/if}
           {:else}
             <table>
               <thead><tr><th>{s.user}</th><th class="num">{s.count}</th></tr></thead>
@@ -927,6 +929,7 @@
     {/if}
   {:else}
     <p class="hint">{s.noLogs}</p>
+    {#if r.askSudo}{@render unlockButton()}{/if}
   {/if}
   {#if r.passwordAuth !== 'no'}
     <button class="card warn" onclick={() => open('password')}>
@@ -939,6 +942,7 @@
 {#snippet accepted(r: SecurityReport)}
   {#if acceptedShown.length === 0}
     <p class="hint">{q ? s.noMatch : r.source ? s.noAccepted : s.noLogs}</p>
+    {#if !r.source && r.askSudo}{@render unlockButton()}{/if}
   {:else}
     <table>
       <thead><tr><th>{s.time}</th><th>{s.user}</th><th>{s.ip}</th><th>{s.method}</th></tr></thead>
