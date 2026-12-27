@@ -192,7 +192,7 @@ func TestPlanActionAsRoot(t *testing.T) {
 	}{
 		{Apt, OpRefresh, nil, "apt-get update"},
 		{Apt, OpUpgrade, []string{"linux-image-amd64"}, "apt-get install --only-upgrade linux-image-amd64"},
-		{Apt, OpUpgradeAll, nil, "apt-get update && apt-get upgrade"},
+		{Apt, OpUpgradeAll, nil, "apt-get update && apt-get upgrade --with-new-pkgs"},
 		{Apt, OpInstall, []string{"g++"}, "apt-get install g++"},
 		{Dnf, OpInstall, []string{"httpd"}, "dnf install httpd"},
 		{Apk, OpUpgrade, []string{"musl"}, "apk add -u musl"},
@@ -217,7 +217,7 @@ func TestPlanAction(t *testing.T) {
 	}{
 		{Apt, OpUpgrade, []string{"nginx"}, "sudo apt-get install --only-upgrade nginx"},
 		{Apt, OpUpgradeSecurity, []string{"openssl", "libssl3t64"}, "sudo apt-get install --only-upgrade openssl libssl3t64"},
-		{Apt, OpUpgradeAll, nil, "sudo apt-get update && sudo apt-get upgrade"},
+		{Apt, OpUpgradeAll, nil, "sudo apt-get update && sudo apt-get upgrade --with-new-pkgs"},
 		{Apt, OpInstall, []string{"g++"}, "sudo apt-get install g++"},
 		{Dnf, OpUpgradeSecurity, nil, "sudo dnf upgrade --security"},
 		{Yum, OpRemove, []string{"httpd"}, "sudo yum remove httpd"},

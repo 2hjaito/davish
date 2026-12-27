@@ -94,7 +94,7 @@ func TestAgentSignersTimeout(t *testing.T) {
 	t.Cleanup(func() { agentDial, agentTimeout = oldDial, oldTimeout })
 
 	start := time.Now()
-	signers, release := (&Manager{}).agentSigners(nil)
+	signers, release, _ := (&Manager{}).agentSigners(nil)
 	release()
 	if len(signers) != 0 || time.Since(start) > 2*time.Second {
 		t.Fatalf("signers = %d after %v", len(signers), time.Since(start))
@@ -132,7 +132,7 @@ func TestAgentSignersAsksAgainWhenEmpty(t *testing.T) {
 	agentEmptyRetry = time.Millisecond
 	t.Cleanup(func() { agentDial, agentEmptyRetry = oldDial, oldRetry })
 
-	signers, release := (&Manager{}).agentSigners(nil)
+	signers, release, _ := (&Manager{}).agentSigners(nil)
 	defer release()
 	if asked != 2 || len(signers) != 1 {
 		t.Fatalf("asked %d times, got %d keys; want 2 and 1", asked, len(signers))
@@ -150,7 +150,7 @@ func TestAgentSignersLogsWhenUnreachable(t *testing.T) {
 
 	var buf bytes.Buffer
 	m := &Manager{log: slog.New(slog.NewJSONHandler(&buf, nil))}
-	signers, release := m.agentSigners(nil)
+	signers, release, _ := m.agentSigners(nil)
 	release()
 
 	if len(signers) != 0 {
@@ -161,7 +161,7 @@ func TestAgentSignersLogsWhenUnreachable(t *testing.T) {
 		t.Errorf("log = %q; want the line and the cause", out)
 	}
 	// And with no logger, as in other tests, it must not panic.
-	if _, release := (&Manager{}).agentSigners(nil); release != nil {
+	if _, release, _ := (&Manager{}).agentSigners(nil); release != nil {
 		release()
 	}
 }
