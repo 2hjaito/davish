@@ -2283,6 +2283,11 @@ const es = {
       sftpOnly: 'SFTP',
       rdp: 'RDP',
       openRDP: 'Abrir',
+      picked: (n: number) => `${n} seleccionados: arrastra a una carpeta para moverlos`,
+      select: 'Seleccionar',
+      nothingMoved: 'Nada que mover: esos servidores ya están ahí.',
+      movedTo: (n: number, g: string) => `Movidos ${n} a «${g}».`,
+      movedOut: (n: number) => `Sacados ${n} de su carpeta.`,
       hint: 'Las lecturas solo se recogen mientras esta ventana está abierta. Las alertas llegan por las notificaciones.',
     },
     map: {
@@ -2374,6 +2379,8 @@ const es = {
     empty: 'No se han encontrado hosts concretos en ~/.ssh/config.',
     exists: 'ya añadido',
     via: (jump: string) => `vía ${jump}`,
+    gitOnly: 'Remoto Git',
+    gitOnlyHint: 'allí ssh ejecuta Git y no hay shell: no se importa.',
     knownHosts: 'known_hosts',
     knownHostsLead:
       'Los hosts a los que ssh se ha conectado (~/.ssh/known_hosts) van después, con tu usuario y sin más ajustes. Las entradas con hash no se pueden leer y se omiten.',
@@ -2547,6 +2554,7 @@ const es = {
     proxy: 'Avanzado: llegar a este servidor con un comando (ProxyCommand)',
     proxyHint:
       'Un comando de shell cuyo stdin y stdout transportan la conexión, como el ProxyCommand de ssh, para servidores detrás de un relé como websocat. Los tokens %h, %p y %r se sustituyen por host, puerto y usuario.',
+    saveOnly: 'Guardar',
     save: 'Guardar y conectar',
     cancel: 'Cancelar',
     delete: 'Eliminar servidor',

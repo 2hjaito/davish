@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/user"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -26,6 +27,11 @@ type Host struct {
 	// ProxyCommand is ssh's ProxyCommand, kept as written (tokens like %h
 	// and %p are expanded when the connection is dialed), "" for none.
 	ProxyCommand string `json:"proxyCommand,omitempty"`
+
+	// GitOnly is set when the host is a Git remote (github.com, gitlab.com…):
+	// ssh there runs git-receive-pack or nothing at all, so there is no shell
+	// to open. Importing one as a server makes an entry that cannot connect.
+	GitOnly bool `json:"gitOnly,omitempty"`
 
 	// Set by imports from other apps, never read from ~/.ssh/config.
 	// Name is the server's name when it differs from Alias, which must then
@@ -242,7 +248,30 @@ func hostFor(alias string, blocks []block, home, user string) Host {
 	if pc := proxyCommand(alias, h.HostName, blocks); !strings.EqualFold(pc, "none") {
 		h.ProxyCommand = pc
 	}
+	h.GitOnly = gitOnly(h.HostName)
 	return h
+}
+
+// gitHosts are the hosts whose ssh service carries Git and nothing else: a
+// login there answers with an error, which is what a person sees as "the
+// console never opened".
+var gitHosts = []string{
+	"github.com",
+	"gist.github.com",
+	"ssh.github.com",
+	"gitlab.com",
+	"altssh.gitlab.com",
+	"bitbucket.org",
+	"altssh.bitbucket.org",
+	"codeberg.org",
+	"ssh.dev.azure.com",
+	"git.sr.ht",
+}
+
+// gitOnly reports whether a host name is one of the Git services above.
+func gitOnly(hostname string) bool {
+	h := strings.ToLower(strings.TrimSuffix(strings.TrimSpace(hostname), "."))
+	return slices.Contains(gitHosts, h)
 }
 
 // proxyCommand is the first ProxyCommand in file order from a Host section

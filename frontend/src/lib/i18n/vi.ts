@@ -2233,6 +2233,11 @@ const vi = {
       sftpOnly: 'SFTP',
       rdp: 'RDP',
       openRDP: 'Mở',
+      picked: (n: number) => `Đã chọn ${n} — kéo vào thư mục để chuyển`,
+      select: 'Chọn',
+      nothingMoved: 'Không có gì để chuyển: các máy chủ đó đã ở đó.',
+      movedTo: (n: number, g: string) => `Đã chuyển ${n} vào “${g}”.`,
+      movedOut: (n: number) => `Đã đưa ${n} ra khỏi thư mục.`,
       hint: 'Số liệu chỉ được thu khi cửa sổ này mở. Cảnh báo lấy từ thông báo.',
     },
     map: {
@@ -2320,6 +2325,8 @@ const vi = {
     empty: 'Không thấy host cụ thể nào trong ~/.ssh/config.',
     exists: 'đã có',
     via: (jump: string) => `qua ${jump}`,
+    gitOnly: 'Git remote',
+    gitOnlyHint: 'ssh ở đó chạy Git và không có shell: không nhập.',
     knownHosts: 'known_hosts',
     knownHostsLead:
       'Các host mà ssh từng kết nối (~/.ssh/known_hosts) nằm sau chúng, với user của bạn và không có cài đặt nào khác. Dòng đã được băm không đọc được nên bị bỏ qua.',
@@ -2491,6 +2498,7 @@ const vi = {
     proxy: 'Nâng cao: kết nối qua một lệnh (ProxyCommand)',
     proxyHint:
       'Một lệnh shell mà stdin/stdout của nó mang kết nối, giống ProxyCommand của ssh, dành cho server sau một relay như websocat. Token %h, %p, %r được thay bằng host, port và user.',
+    saveOnly: 'Lưu',
     save: 'Lưu và kết nối',
     cancel: 'Hủy',
     delete: 'Xóa server',

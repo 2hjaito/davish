@@ -2172,6 +2172,11 @@ const zh = {
       sftpOnly: 'SFTP',
       rdp: 'RDP',
       openRDP: '打开',
+      picked: (n: number) => `已选择 ${n} 台 — 拖到文件夹即可移动`,
+      select: '选择',
+      nothingMoved: '无需移动：这些服务器已在该文件夹中。',
+      movedTo: (n: number, g: string) => `已将 ${n} 台移到“${g}”。`,
+      movedOut: (n: number) => `已将 ${n} 台移出文件夹。`,
       hint: '只有这个窗口打开时才会采集数据。告警来自通知。',
     },
     map: {
@@ -2259,6 +2264,8 @@ const zh = {
     empty: '~/.ssh/config 中没有找到具体的主机。',
     exists: '已添加',
     via: (jump: string) => `经由 ${jump}`,
+    gitOnly: 'Git 远端',
+    gitOnlyHint: '那里的 ssh 只跑 Git，没有 shell：不导入。',
     knownHosts: 'known_hosts',
     knownHostsLead:
       'ssh 连接过的主机（~/.ssh/known_hosts）列在其后，使用你的用户名，没有其他设置。经过哈希的条目无法读取，已略过。',
@@ -2417,6 +2424,7 @@ const zh = {
     proxy: '高级：经由命令连接（ProxyCommand）',
     proxyHint:
       '一条 shell 命令，用它的标准输入和输出承载连接，和 ssh 的 ProxyCommand 一样，适合经由 websocat 之类中转的服务器。占位符 %h、%p、%r 会替换为主机、端口和用户。',
+    saveOnly: '保存',
     save: '保存并连接',
     cancel: '取消',
     delete: '删除服务器',

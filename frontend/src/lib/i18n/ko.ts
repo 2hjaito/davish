@@ -2245,6 +2245,11 @@ const ko = {
       sftpOnly: 'SFTP',
       rdp: 'RDP',
       openRDP: '열기',
+      picked: (n: number) => `${n}대 선택 — 폴더로 끌어다 옮기세요`,
+      select: '선택',
+      nothingMoved: '옮길 것이 없습니다. 해당 서버는 이미 그곳에 있습니다.',
+      movedTo: (n: number, g: string) => `${n}대를 “${g}”(으)로 옮겼습니다.`,
+      movedOut: (n: number) => `${n}대를 폴더 밖으로 옮겼습니다.`,
       hint: '측정값은 이 창이 열려 있는 동안에만 수집합니다. 경고는 알림에서 가져옵니다.',
     },
     map: {
@@ -2333,6 +2338,8 @@ const ko = {
     empty: '~/.ssh/config에서 지정된 호스트를 찾지 못했습니다.',
     exists: '이미 추가됨',
     via: (jump: string) => `경유: ${jump}`,
+    gitOnly: 'Git 원격',
+    gitOnlyHint: '그곳의 ssh는 Git만 실행하고 셸이 없습니다. 가져오지 않습니다.',
     knownHosts: 'known_hosts',
     knownHostsLead:
       'ssh가 접속한 적 있는 호스트(~/.ssh/known_hosts)가 그 뒤에 나오며, 내 사용자 이름만 쓰고 다른 설정은 없습니다. 해시된 항목은 읽을 수 없어 빠집니다.',
@@ -2502,6 +2509,7 @@ const ko = {
     proxy: '고급: 명령을 거쳐 이 서버에 연결 (ProxyCommand)',
     proxyHint:
       'ssh의 ProxyCommand처럼 표준 입출력으로 연결을 주고받는 셸 명령입니다. websocat 같은 중계를 거쳐야 하는 서버에 사용합니다. %h, %p, %r은 호스트, 포트, 사용자로 바뀝니다.',
+    saveOnly: '저장',
     save: '저장 후 연결',
     cancel: '취소',
     delete: '서버 삭제',

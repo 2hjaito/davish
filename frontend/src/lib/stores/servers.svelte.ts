@@ -256,6 +256,24 @@ class Servers {
   }
 
   /** Saves a new or edited server and returns it; throws a UserError. */
+  /**
+   * Moves servers into a folder ('' takes them out), one save each, without
+   * connecting: a person rearranging ten servers should not log in to ten
+   * servers to do it (#711).
+   */
+  async setGroup(ids: readonly string[], group: string): Promise<number> {
+    let moved = 0
+    for (const id of ids) {
+      const s = this.list.find((x) => x.id === id)
+      if (!s || (s.group ?? '') === group) continue
+      const saved = await this.save({ ...api.draftFrom(s), group })
+      const at = this.list.findIndex((x) => x.id === saved.id)
+      if (at >= 0) this.list[at] = saved
+      moved++
+    }
+    return moved
+  }
+
   async save(draft: ServerDraft): Promise<Server> {
     const saved = await api.saveServer(draft)
     await this.reload()

@@ -2302,6 +2302,11 @@ const fr = {
       sftpOnly: 'SFTP',
       rdp: 'RDP',
       openRDP: 'Ouvrir',
+      picked: (n: number) => `${n} sélectionnés — glissez sur un dossier pour les déplacer`,
+      select: 'Sélectionner',
+      nothingMoved: 'Rien à déplacer : ces serveurs y sont déjà.',
+      movedTo: (n: number, g: string) => `${n} déplacés vers « ${g} ».`,
+      movedOut: (n: number) => `${n} sortis de leur dossier.`,
       hint: 'Les mesures ne sont collectées que tant que cette fenêtre est ouverte. Les alertes proviennent des notifications.',
     },
     map: {
@@ -2394,6 +2399,8 @@ const fr = {
     empty: 'Aucun hôte précis trouvé dans ~/.ssh/config.',
     exists: 'déjà ajouté',
     via: (jump: string) => `via ${jump}`,
+    gitOnly: 'Dépôt Git',
+    gitOnlyHint: 'ssh y lance Git et n’ouvre pas de shell : non importé.',
     knownHosts: 'known_hosts',
     knownHostsLead:
       'Les hôtes auxquels ssh s’est déjà connecté (~/.ssh/known_hosts) viennent ensuite, avec votre utilisateur et sans autre réglage. Les entrées hachées ne peuvent pas être lues et sont omises.',
@@ -2572,6 +2579,7 @@ const fr = {
     proxy: 'Avancé\u00a0: joindre ce serveur via une commande (ProxyCommand)',
     proxyHint:
       'Une commande shell dont stdin et stdout transportent la connexion, comme le ProxyCommand de ssh, pour les serveurs derrière un relais tel que websocat. Les jetons %h, %p et %r deviennent l’hôte, le port et l’utilisateur.',
+    saveOnly: 'Enregistrer',
     save: 'Enregistrer et se connecter',
     cancel: 'Annuler',
     delete: 'Supprimer le serveur',
