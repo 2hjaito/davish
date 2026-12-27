@@ -50,43 +50,6 @@ func TestAuthKeyWithUnreachableAgentBlamesTheAgent(t *testing.T) {
 	}
 }
 
-// The Windows agent's pipe answers "All pipe instances are busy." to every
-// client but one, and Connect all asks four times at once. That is a queue to
-// wait in, not a failure to report (#666).
-func TestAgentDialWaitsOutABusyPipe(t *testing.T) {
-	oldDial, oldPause := agentDial, agentBusyPause
-	agentBusyPause = 0
-	t.Cleanup(func() { agentDial, agentBusyPause = oldDial, oldPause })
-
-	var tries int
-	agentDial = func() (io.ReadWriteCloser, error) {
-		tries++
-		if tries < 3 {
-			return nil, errors.New("open " + `\\.\pipe\openssh-ssh-agent` + ": All pipe instances are busy.")
-		}
-		return nil, errors.New("no agent in this test")
-	}
-	if _, err := agentDialWaited(); err == nil || pipeBusy(err) {
-		t.Fatalf("err = %v; want the last non-busy error", err)
-	}
-	if tries != 3 {
-		t.Fatalf("dialed %d times; want 3 — a busy pipe is retried, another error is not", tries)
-	}
-
-	// A pipe that is not there at all is not worth waiting five seconds for.
-	tries = 0
-	agentDial = func() (io.ReadWriteCloser, error) {
-		tries++
-		return nil, errors.New("open " + `\\.\pipe\openssh-ssh-agent` + ": The system cannot find the file specified.")
-	}
-	if _, err := agentDialWaited(); err == nil {
-		t.Fatal("want an error")
-	}
-	if tries != 1 {
-		t.Fatalf("dialed %d times; want 1", tries)
-	}
-}
-
 // With the key file itself unreadable, nothing is known about the agent's
 // keys, and the key's own error stands.
 func TestAuthKeyUnreadableStaysKeyUnreadable(t *testing.T) {

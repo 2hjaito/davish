@@ -109,12 +109,6 @@ var (
 	agentBusyPause = 40 * time.Millisecond
 )
 
-// pipeBusy tells a pipe with every instance taken from a pipe that is not
-// there, is not ours, or belongs to an agent that is not running.
-func pipeBusy(err error) bool {
-	return err != nil && strings.Contains(err.Error(), "All pipe instances are busy")
-}
-
 // agentDialWaited opens the agent, waiting out a busy pipe.
 func agentDialWaited() (io.ReadWriteCloser, error) {
 	deadline := time.Now().Add(agentBusyWait)
