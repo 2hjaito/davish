@@ -17,6 +17,7 @@ import (
 	"davish/internal/apperr"
 	"davish/internal/audit"
 	"davish/internal/shellx"
+	"davish/internal/sudo"
 )
 
 // app is the name commands are recorded under in the audit log.
@@ -27,10 +28,22 @@ type Runner interface {
 	RunLine(ctx context.Context, serverID, app, line string) (audit.Result, error)
 }
 
+// Root reads a command as root, with the session's password if sudo asks for
+// one (ADR 0018). internal/sudo.Keeper is one.
+type Root interface {
+	Run(ctx context.Context, serverID, app, line string, stdin []byte) (audit.Result, error)
+	State(ctx context.Context, serverID string) (string, error)
+}
+
 // Lister reads listening ports and probes them from the server.
 type Lister struct {
-	run Runner
+	run  Runner
+	root Root
 }
+
+// UseRoot lets the Ports app read the names of processes it does not own,
+// and a firewall that hides behind root.
+func (l *Lister) UseRoot(r Root) { l.root = r }
 
 // NewLister creates the lister.
 func NewLister(run Runner) *Lister {
@@ -59,6 +72,15 @@ type List struct {
 	Ports    []Port   `json:"ports"`
 	Root     bool     `json:"root"`
 	Firewall Firewall `json:"firewall"`
+	// NeedsRoot is set when the read as the user left something out: a
+	// socket whose process belongs to another user, or a firewall that
+	// will not answer without root.
+	NeedsRoot bool `json:"needsRoot,omitempty"`
+	// CanSudo tells whether this user may read again as root, now or with
+	// a password.
+	CanSudo bool `json:"canSudo,omitempty"`
+	// SudoRead is the command a prompt shows, the whole read as root.
+	SudoRead string `json:"sudoRead,omitempty"`
 }
 
 const (
@@ -88,7 +110,66 @@ func (l *Lister) List(ctx context.Context, serverID string) (List, error) {
 	if err != nil {
 		return List{}, err
 	}
-	return parse(res.Stdout)
+	list, err := parse(res.Stdout)
+	l.flagRoot(ctx, serverID, &list)
+	return list, nil
+}
+
+// SudoListCommand is the whole read as root, for a prompt that shows it.
+var SudoListCommand = "sudo sh -c " + shellx.Quote(listLine)
+
+// ListAsRoot reads the same list as root: process names for every socket and
+// a firewall that answers.
+func (l *Lister) ListAsRoot(ctx context.Context, serverID string) (List, error) {
+	if l.root == nil {
+		return List{}, apperr.New(apperr.PlatformUnsupported, "reading ports as root is not available here")
+	}
+	ctx, cancel := context.WithTimeout(ctx, listTimeout)
+	defer cancel()
+	res, err := l.root.Run(ctx, serverID, app, listLine, nil)
+	if err != nil {
+		return List{}, err
+	}
+	list, err := parse(res.Stdout)
+	if err != nil {
+		return List{}, err
+	}
+	list.Root = true
+	return list, nil
+}
+
+// ufwNeedsRoot tells whether the firewall answer came back as a refusal
+// rather than a status.
+func ufwNeedsRoot(f Firewall) bool {
+	return f.State == "" || strings.Contains(strings.ToLower(f.State), "root")
+}
+
+// flagRoot says whether the read as the user missed something worth asking
+// sudo for, so the app can offer it instead of showing nameless sockets.
+func (l *Lister) flagRoot(ctx context.Context, serverID string, list *List) {
+	if list.Root {
+		return
+	}
+	missing := ufwNeedsRoot(list.Firewall)
+	for _, p := range list.Ports {
+		if p.Process == "" {
+			missing = true
+			break
+		}
+	}
+	if !missing || l.root == nil {
+		return
+	}
+	state, err := l.root.State(ctx, serverID)
+	if err != nil {
+		return
+	}
+	switch state {
+	case sudo.NoPassword, sudo.Ready, sudo.Password:
+		list.NeedsRoot, list.CanSudo, list.SudoRead = true, true, SudoListCommand
+	default:
+		list.NeedsRoot = true
+	}
 }
 
 func parse(out []byte) (List, error) {

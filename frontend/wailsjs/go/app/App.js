@@ -1114,6 +1114,10 @@ export function PortsList(arg1) {
   return window['go']['app']['App']['PortsList'](arg1);
 }
 
+export function PortsListAsRoot(arg1) {
+  return window['go']['app']['App']['PortsListAsRoot'](arg1);
+}
+
 export function PortsProbe(arg1, arg2, arg3, arg4) {
   return window['go']['app']['App']['PortsProbe'](arg1, arg2, arg3, arg4);
 }
