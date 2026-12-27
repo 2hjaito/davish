@@ -2286,6 +2286,7 @@ const es = {
       newFolder: 'Nueva carpeta',
       move: 'Mover',
       clear: 'Quitar',
+      pickedNew: (n: number) => `${n} seleccionados: escribe el nombre de la carpeta para moverlos`,
       picked: (n: number) => `${n} seleccionados: arrastra a una carpeta para moverlos`,
       gitOnly: 'Remoto Git',
       gitOnlyHint: 'allí ssh ejecuta Git y no hay shell: no hay nada que abrir.',

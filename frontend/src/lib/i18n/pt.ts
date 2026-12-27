@@ -2286,6 +2286,7 @@ const pt = {
       newFolder: 'Nova pasta',
       move: 'Mover',
       clear: 'Limpar',
+      pickedNew: (n: number) => `${n} selecionados — dê um nome à pasta para movê-los`,
       picked: (n: number) => `${n} selecionados — arraste para uma pasta para movê-los`,
       gitOnly: 'Remoto Git',
       gitOnlyHint: 'ali o ssh executa o Git e não há shell: nada para abrir.',

@@ -424,14 +424,14 @@
   >
     <td
       ><div class="who">
-        <button
+        <input
+          type="checkbox"
           class="tick"
-          class:on={picked.has(srv.id)}
-          aria-pressed={picked.has(srv.id)}
           title={s.overview.select}
           aria-label={s.overview.select}
-          onclick={() => tick(srv.id)}
-        ></button>
+          checked={picked.has(srv.id)}
+          onchange={() => tick(srv.id)}
+        />
         <OsIcon distro={srv.distro} size={34} tile />
         <div class="whotext">
           <div class="nameline">
@@ -529,14 +529,14 @@
       <OsIcon distro={srv.distro} size={38} tile />
       <div class="idtext">
         <header>
-          <button
+          <input
+            type="checkbox"
             class="tick"
-            class:on={picked.has(srv.id)}
-            aria-pressed={picked.has(srv.id)}
             title={s.overview.select}
             aria-label={s.overview.select}
-            onclick={() => tick(srv.id)}
-          ></button>
+            checked={picked.has(srv.id)}
+            onchange={() => tick(srv.id)}
+          />
           <span class="dot" style:background={dotColor[srv.state]}></span>
           <span class="name">{srv.name}</span>
           {#if srv.protocol === 'sftp'}<span class="proto">{s.overview.sftpOnly}</span>{/if}
@@ -686,12 +686,24 @@
 
 {#snippet listView()}
   <div class="content">
-    {#if picked.size > 0 || moved}
+    {#if picked.size > 0 || dragging.length > 0 || moved}
       <div class="selbar">
-        <span class="what">{moved || s.overview.picked(picked.size)}</span>
-        {#if picked.size > 0}
+        <span class="what"
+          >{moved ||
+            (foldersNow.length === 0
+              ? s.overview.pickedNew(picked.size || dragging.length)
+              : s.overview.picked(picked.size || dragging.length))}</span
+        >
+        {#if picked.size > 0 || dragging.length > 0}
           {#each foldersNow as g (g)}
-            <button class="btn" onclick={() => void moveTo(g)}>{g}</button>
+            <button
+              class="btn drop"
+              class:over={overGroup === g}
+              ondragover={(e) => overGroupHead(e, g)}
+              ondragleave={() => (overGroup = null)}
+              ondrop={(e) => void dropOnGroupHandler(e, g)}
+              onclick={() => void moveTo(g)}>{g}</button
+            >
           {/each}
           <input
             class="folder"
@@ -1321,25 +1333,17 @@
     font-size: 12px;
   }
 
+  /* A native checkbox: the one control every engine draws, and the one a
+     person recognises. Drawn by hand it was a 2 px sliver, then an invisible
+     box where the browser could not read its colours. */
   .tick {
-    /* A flex item: without an explicit basis it shrinks to the text height. */
-    flex: 0 0 14px;
+    flex: 0 0 auto;
     align-self: center;
-    inline-size: 14px;
-    block-size: 14px;
-    min-inline-size: 14px;
-    box-sizing: border-box;
-    margin-right: 2px;
-    border: 1px solid color-mix(in srgb, var(--foreground) 35%, transparent);
-    border-radius: 4px;
-    background: transparent;
-    padding: 0;
+    inline-size: 13px;
+    block-size: 13px;
+    margin: 0 2px 0 0;
+    accent-color: var(--accent);
     cursor: pointer;
-  }
-
-  .tick.on {
-    border-color: var(--accent);
-    background: var(--accent);
   }
 
   .selbar .what {
@@ -1365,6 +1369,11 @@
   .card.dragging,
   tr.dragging td {
     opacity: 0.55;
+  }
+
+  .btn.drop.over {
+    outline: 2px dashed var(--accent);
+    outline-offset: 1px;
   }
 
   .gh.over,

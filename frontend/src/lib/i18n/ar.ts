@@ -2244,6 +2244,7 @@ const ar = {
       newFolder: 'مجلد جديد',
       move: 'نقل',
       clear: 'إلغاء',
+      pickedNew: (n: number) => `تم تحديد ${n} — سمِّ مجلدًا لنقلها إليه`,
       picked: (n: number) => `تم تحديد ${n} — اسحبها إلى مجلد لنقلها`,
       gitOnly: 'مستودع Git',
       gitOnlyHint: 'هناك يشغّل ssh خدمة Git ولا صدفة: لا شيء لفتحه.',

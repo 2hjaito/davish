@@ -2304,6 +2304,7 @@ const de = {
       newFolder: 'Neuer Ordner',
       move: 'Verschieben',
       clear: 'Aufheben',
+      pickedNew: (n: number) => `${n} ausgewählt — Ordner benennen, um sie hinein zu verschieben`,
       picked: (n: number) => `${n} ausgewählt — auf einen Ordner ziehen, um sie zu verschieben`,
       gitOnly: 'Git-Remote',
       gitOnlyHint: 'dort läuft Git und es gibt keine Shell: nichts zu öffnen.',

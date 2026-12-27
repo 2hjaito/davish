@@ -2236,6 +2236,7 @@ const vi = {
       newFolder: 'Thư mục mới',
       move: 'Chuyển',
       clear: 'Bỏ chọn',
+      pickedNew: (n: number) => `Đã chọn ${n} — đặt tên thư mục để chuyển vào`,
       picked: (n: number) => `Đã chọn ${n} — kéo vào thư mục để chuyển`,
       gitOnly: 'Git remote',
       gitOnlyHint: 'ssh ở đó chạy Git và không có shell: không có gì để mở.',

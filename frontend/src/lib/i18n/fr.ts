@@ -2305,6 +2305,7 @@ const fr = {
       newFolder: 'Nouveau dossier',
       move: 'Déplacer',
       clear: 'Annuler',
+      pickedNew: (n: number) => `${n} sélectionnés — nommez un dossier pour les y déplacer`,
       picked: (n: number) => `${n} sélectionnés — glissez sur un dossier pour les déplacer`,
       gitOnly: 'Dépôt Git',
       gitOnlyHint: 'ssh y lance Git et n’ouvre pas de shell : rien à ouvrir.',

@@ -2247,6 +2247,7 @@ const en = {
       newFolder: 'New folder',
       move: 'Move',
       clear: 'Clear',
+      pickedNew: (n: number) => `${n} selected — name a folder to move them into`,
       picked: (n: number) => `${n} selected — drag onto a folder to move them`,
       gitOnly: 'Git remote',
       gitOnlyHint: 'ssh there runs Git and has no shell: nothing to open.',

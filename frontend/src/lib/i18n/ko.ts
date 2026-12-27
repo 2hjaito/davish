@@ -2248,6 +2248,7 @@ const ko = {
       newFolder: '새 폴더',
       move: '이동',
       clear: '선택 해제',
+      pickedNew: (n: number) => `${n}대 선택 — 폴더 이름을 입력해 옮기세요`,
       picked: (n: number) => `${n}대 선택 — 폴더로 끌어다 옮기세요`,
       gitOnly: 'Git 원격',
       gitOnlyHint: '그곳의 ssh는 Git만 실행하고 셸이 없습니다. 열 것이 없습니다.',
