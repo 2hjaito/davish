@@ -4,6 +4,9 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ## [Unreleased]
 
+### Sửa
+- **iPhone: app mở ra chỉ có màn hình đen**: WebView đọc nhầm cả thư mục giao diện thay vì `index.html` ở lần tải đầu, nên bản IPA 1.19.0 không hiện gì trên iPhone thật.
+
 ## [1.19.0] - 2026-12-27
 
 ### Thêm
