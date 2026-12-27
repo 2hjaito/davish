@@ -9,11 +9,12 @@
   import { hasProblem, problemCount } from './dockerHealth'
   import { LOOK } from './look'
   import type { WidgetProps } from './registry'
+  import { WIDGET_SIZES } from './layout'
   import WidgetBadge from './WidgetBadge.svelte'
   import WidgetCard, { type Tone } from './WidgetCard.svelte'
   import { waitingText } from './waiting'
 
-  let { serverID, size }: WidgetProps = $props()
+  let { serverID, size, rows: drawn }: WidgetProps = $props()
 
   const d = t.widgets.docker
 
@@ -66,7 +67,12 @@
 
   /** One row of dots in the small widget, a grid in the medium one. */
   const COLS = $derived(size === 'M' ? 12 : 14)
-  const dots = $derived(s ? s.dots.slice(0, size === 'M' ? 60 : COLS) : [])
+  // As many dots as the height drawn leaves room for: five rows of twelve in
+  // the medium widget, and one more row per half row added (#677).
+  const CAP = $derived(
+    (size === 'M' ? 60 : COLS) * ((drawn ?? WIDGET_SIZES[size].rows) / WIDGET_SIZES[size].rows),
+  )
+  const dots = $derived(s ? s.dots.slice(0, Math.round(CAP)) : [])
 
   /** The containers to name in the medium widget: the failing ones first. */
   const NAMED = 3

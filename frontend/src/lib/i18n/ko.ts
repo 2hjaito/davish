@@ -118,6 +118,8 @@ const ko = {
     small: '작게',
     medium: '중간',
     large: '높게',
+    shorter: '낮게',
+    taller: '높게',
     resize: '크기',
     finish: '완료',
     waiting: '데이터를 기다리는 중…',

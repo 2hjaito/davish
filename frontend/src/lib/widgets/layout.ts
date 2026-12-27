@@ -24,6 +24,25 @@ export const WIDGET_SIZES: Record<WidgetSize, { cols: number; rows: number }> = 
 }
 
 /**
+ * Heights in half rows: the unit a widget's height is nudged in (#677). Half a
+ * row keeps every widget in step with the icon grid, which a quarter would not.
+ */
+export const HALF_ROWS: Record<WidgetSize, number> = { S: 2, M: 4, L: 6 }
+
+/** The shortest and tallest a widget may be, in half rows. */
+export const MIN_HALF_ROWS = 2
+export const MAX_HALF_ROWS = 12
+
+/** A widget's height in half rows: what it was nudged to, or its size's own. */
+export function halfRowsOf(size: WidgetSize, halfRows?: number): number {
+  const n = halfRows ?? HALF_ROWS[size]
+  return Math.min(MAX_HALF_ROWS, Math.max(MIN_HALF_ROWS, Math.round(n)))
+}
+
+/** The whole rows a height covers: a half row still needs its row kept clear. */
+const rowsFor = (halfRows: number) => Math.ceil(halfRows / 2)
+
+/**
  * Rows kept clear at the top. None: notifications float over the desktop and
  * go again, as on macOS, so widgets start right under the menu bar.
  */
@@ -36,7 +55,14 @@ export const MAX_WIDGETS = 12
 export interface WidgetItem extends Cell {
   id: string
   kind: WidgetKind
+  /** The size a widget was dropped as; its height may have been nudged since. */
   size: WidgetSize
+  /**
+   * The height in half rows, when it is not the size's own. Kept apart from
+   * `size` so an older Davish, which knows only the sizes, still shows the
+   * widget instead of dropping it from the desktop (#677).
+   */
+  halfRows?: number
 }
 
 /** The cells a widget covers, in the grid's own columns (from the left). */
@@ -44,17 +70,27 @@ export interface Footprint {
   col: number
   row: number
   cols: number
+  /** Whole rows kept clear: a half row at the bottom still needs its row. */
   rows: number
+  /** The height actually drawn, in half rows. */
+  halfRows: number
 }
 
 /** The cells of a widget of this size at col from the right and row below the top rows. */
-export function footprintAt(col: number, row: number, size: WidgetSize, grid: Grid): Footprint {
-  const { cols, rows } = WIDGET_SIZES[size]
-  return { col: grid.cols - col - cols, row: row + TOP_ROWS, cols, rows }
+export function footprintAt(
+  col: number,
+  row: number,
+  size: WidgetSize,
+  grid: Grid,
+  halfRows?: number,
+): Footprint {
+  const { cols } = WIDGET_SIZES[size]
+  const h = halfRowsOf(size, halfRows)
+  return { col: grid.cols - col - cols, row: row + TOP_ROWS, cols, rows: rowsFor(h), halfRows: h }
 }
 
 export function footprint(item: WidgetItem, grid: Grid): Footprint {
-  return footprintAt(item.col, item.row, item.size, grid)
+  return footprintAt(item.col, item.row, item.size, grid, item.halfRows)
 }
 
 function fits(f: Footprint, grid: Grid): boolean {
@@ -79,15 +115,17 @@ export function placeWidget(
   size: WidgetSize,
   taken: ReadonlySet<string>,
   grid: Grid,
+  halfRows?: number,
 ): Cell | null {
-  const { cols, rows } = WIDGET_SIZES[size]
+  const { cols } = WIDGET_SIZES[size]
+  const rows = rowsFor(halfRowsOf(size, halfRows))
   const maxCol = grid.cols - cols
   const maxRow = grid.rows - TOP_ROWS - rows
   let best: Cell | null = null
   let bestDistance = Infinity
   for (let col = 0; col <= maxCol; col++) {
     for (let row = 0; row <= maxRow; row++) {
-      const f = footprintAt(col, row, size, grid)
+      const f = footprintAt(col, row, size, grid, halfRows)
       if (cellsOf(f).some((c) => taken.has(key(c)))) continue
       const d = Math.hypot(col - want.col, row - want.row)
       if (d < bestDistance) {
@@ -127,9 +165,9 @@ export function layoutWidgets(items: readonly WidgetItem[], grid: Grid): Placed[
   return items.map((item) => {
     let f = at.get(item.id) ?? null
     if (!f) {
-      const spot = placeWidget(item, item.size, taken, grid)
+      const spot = placeWidget(item, item.size, taken, grid, item.halfRows)
       if (spot) {
-        f = footprintAt(spot.col, spot.row, item.size, grid)
+        f = footprintAt(spot.col, spot.row, item.size, grid, item.halfRows)
         claim(f)
       }
     }
@@ -167,7 +205,8 @@ export function footprintBox(
     x: p.x + gap / 2 + slackX(area),
     y: p.y + gap / 2,
     w: f.cols * CELL_W - gap,
-    h: f.rows * CELL_H - gap,
+    // The height drawn is the height chosen: half a row is half a row.
+    h: (f.halfRows * CELL_H) / 2 - gap,
   }
 }
 
@@ -195,12 +234,19 @@ export function sanitizeWidgets(raw: unknown): Record<string, WidgetItem[]> {
     const kept: WidgetItem[] = []
     for (const v of list as unknown[]) {
       if (typeof v !== 'object' || v === null) continue
-      const { id, kind, size, col, row } = v as Record<string, unknown>
+      const { id, kind, size, col, row, halfRows } = v as Record<string, unknown>
       if (typeof id !== 'string' || id === '' || id.length > 40 || ids.has(id)) continue
       if (!isWidgetKind(kind) || (size !== 'S' && size !== 'M' && size !== 'L')) continue
       if (!INT.test(String(col)) || !INT.test(String(row))) continue
       ids.add(id)
-      kept.push({ id, kind, size, col: Number(col), row: Number(row) })
+      const item: WidgetItem = { id, kind, size, col: Number(col), row: Number(row) }
+      // An older file has no height; one that does keeps it, and the size stays
+      // beside it so a Davish that never heard of heights still shows the widget.
+      if (typeof halfRows === 'number' && Number.isFinite(halfRows)) {
+        const h = Math.round(halfRows)
+        if (h !== HALF_ROWS[size] && h >= MIN_HALF_ROWS && h <= MAX_HALF_ROWS) item.halfRows = h
+      }
+      kept.push(item)
       if (kept.length === MAX_WIDGETS) break
     }
     if (kept.length > 0) out[serverID] = kept

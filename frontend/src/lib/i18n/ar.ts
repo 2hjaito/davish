@@ -113,6 +113,8 @@ const ar = {
     small: 'صغير',
     medium: 'متوسط',
     large: 'طويل',
+    shorter: 'أقصر',
+    taller: 'أطول',
     resize: 'الحجم',
     finish: 'تم',
     waiting: 'بانتظار البيانات…',

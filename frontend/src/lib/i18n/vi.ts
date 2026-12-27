@@ -121,6 +121,8 @@ const vi = {
     small: 'Nhỏ',
     medium: 'Vừa',
     large: 'Cao',
+    shorter: 'Thấp hơn',
+    taller: 'Cao hơn',
     resize: 'Kích thước',
     finish: 'Xong',
     waiting: 'Đang chờ dữ liệu…',

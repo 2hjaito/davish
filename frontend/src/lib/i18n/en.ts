@@ -109,6 +109,8 @@ const en = {
     small: 'Small',
     medium: 'Medium',
     large: 'Tall',
+    shorter: 'Shorter',
+    taller: 'Taller',
     resize: 'Size',
     finish: 'Done',
     waiting: 'Waiting for data…',

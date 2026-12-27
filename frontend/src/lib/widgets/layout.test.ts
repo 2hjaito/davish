@@ -30,12 +30,19 @@ const w = (id: string, col: number, row: number, size: 'S' | 'M' = 'S'): WidgetI
 describe('footprint', () => {
   it('counts columns from the right edge and rows from below the top rows', () => {
     // S is 2 cells wide: col 0 is the two rightmost columns, 8 and 9.
-    expect(footprint(w('a', 0, 0), grid)).toEqual({ col: 8, row: TOP_ROWS, cols: 2, rows: 1 })
+    expect(footprint(w('a', 0, 0), grid)).toEqual({
+      col: 8,
+      row: TOP_ROWS,
+      cols: 2,
+      rows: 1,
+      halfRows: 2,
+    })
     expect(footprint(w('a', 1, 2, 'M'), grid)).toEqual({
       col: 7,
       row: 2 + TOP_ROWS,
       cols: 2,
       rows: 2,
+      halfRows: 4,
     })
   })
 

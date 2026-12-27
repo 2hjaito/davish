@@ -119,6 +119,8 @@ const es = {
     small: 'Pequeño',
     medium: 'Mediano',
     large: 'Alto',
+    shorter: 'Más bajo',
+    taller: 'Más alto',
     resize: 'Tamaño',
     finish: 'Listo',
     waiting: 'Esperando datos…',

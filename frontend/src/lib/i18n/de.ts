@@ -121,6 +121,8 @@ const de = {
     small: 'Klein',
     medium: 'Mittel',
     large: 'Hoch',
+    shorter: 'Niedriger',
+    taller: 'Höher',
     resize: 'Größe',
     finish: 'Fertig',
     waiting: 'Warte auf Daten…',

@@ -120,6 +120,8 @@ const pt = {
     small: 'Pequeno',
     medium: 'Médio',
     large: 'Alto',
+    shorter: 'Mais baixo',
+    taller: 'Mais alto',
     resize: 'Tamanho',
     finish: 'Concluir',
     waiting: 'Aguardando dados…',
