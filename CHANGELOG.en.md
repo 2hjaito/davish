@@ -5,6 +5,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Fixed
+- **Phone: the screen stayed zoomed in**: iPhone zoomed in when a small text field took the focus and never zoomed back, cutting off the screen's edges. The phone app no longer zooms, pinch included; text size is in Settings.
 - **iPhone: the app opened to a black screen**: on the first load the webview read the whole web folder in place of `index.html`, so the 1.19.0 IPA showed nothing on a real iPhone.
 
 ## [1.19.0] - 2026-12-27
