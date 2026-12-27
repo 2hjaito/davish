@@ -9,6 +9,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 - **Phone: the connection guide from the welcome screen**: under Scan from computer, a link opens the davish.app guide, a screenshot per step: take the servers from the computer, make a key on the phone, put it on the server and log in. The Scan button no longer covers the screen's last line.
 
 ### Fixed
+- **Phone: the scanner when receiving a key** says what it is for (receive a key, open SSH keys on the computer) instead of the steps for sending servers from All servers.
 - **Phone: Settings**: the Keyboard pane no longer scrolls sideways, the − and + of the steppers sit in the middle of their buttons, and the profile photo has a camera badge that says a tap changes it.
 - **Phone: the screen stayed zoomed in**: iPhone zoomed in when a small text field took the focus and never zoomed back, cutting off the screen's edges. The phone app no longer zooms, pinch included; text size is in Settings.
 - **iPhone: the app opened to a black screen**: on the first load the webview read the whole web folder in place of `index.html`, so the 1.19.0 IPA showed nothing on a real iPhone.

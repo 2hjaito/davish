@@ -62,6 +62,8 @@ export const mobile = {
   keyxRelay:
     'The key comes sealed for this phone only; davish.app passes it on but cannot read it.',
   keyxReceived: (name: string) => `Received “${name}”. Open it to use it for a server.`,
+  keyxScanHint:
+    'On the computer, open SSH keys, pick a key and choose Send to phone, then point the camera at the code.',
   keyxNotKeyCode:
     'This is not a key code. On the computer, open SSH keys, pick a key and choose Send to phone.',
   keyxExpired: 'The code expired before the key came. Make a new one on the computer.',

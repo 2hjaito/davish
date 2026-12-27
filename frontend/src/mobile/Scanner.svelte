@@ -5,7 +5,18 @@
   // Reads the QR code the desktop shows in All servers → Send to phone
   // (internal/handoff), through the webview's camera; the frames stay on
   // the phone. Only the phone build loads it.
-  let { onresult, onclose }: { onresult: (base64: string) => void; onclose: () => void } = $props()
+  let {
+    onresult,
+    onclose,
+    title = t.mobile.scanTitle,
+    hint = t.mobile.scanHint,
+  }: {
+    onresult: (base64: string) => void
+    onclose: () => void
+    /** What is being scanned; the servers' code from All servers by default. */
+    title?: string
+    hint?: string
+  } = $props()
 
   let video = $state<HTMLVideoElement>()
   let error = $state('')
@@ -62,12 +73,12 @@
   })
 </script>
 
-<div class="scanner" role="dialog" aria-modal="true" aria-label={t.mobile.scanTitle}>
+<div class="scanner" role="dialog" aria-modal="true" aria-label={title}>
   <video bind:this={video} playsinline muted></video>
   <div class="frame" aria-hidden="true"></div>
   <div class="bar">
-    <strong>{t.mobile.scanTitle}</strong>
-    <small>{error || t.mobile.scanHint}</small>
+    <strong>{title}</strong>
+    <small>{error || hint}</small>
   </div>
   <button class="close" aria-label={t.window.close} onclick={onclose}>
     <Icon name="close" size={18} strokeWidth={2.4} />

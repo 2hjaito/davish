@@ -81,7 +81,12 @@
 
 {#if step === 'scan'}
   {#await import('../../mobile/Scanner.svelte') then s}
-    <s.default onresult={(b) => void scanned(b)} onclose={close} />
+    <s.default
+      onresult={(b) => void scanned(b)}
+      onclose={close}
+      title={m.keyxReceiveTitle}
+      hint={m.keyxScanHint}
+    />
   {/await}
 {:else if step !== 'closed'}
   <Dialog open title={m.keyxReceiveTitle} width={380} onclose={close}>

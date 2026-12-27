@@ -46,6 +46,8 @@ export const mobile = {
   keyxRelay:
     'A chave chega cifrada só para este telefone; o davish.app a repassa mas não consegue lê-la.',
   keyxReceived: (name: string) => `“${name}” recebida. Abra-a para usá-la em um servidor.`,
+  keyxScanHint:
+    'No computador, abra Chaves SSH, escolha uma chave e toque em Enviar para o telefone; depois aponte a câmera para o código.',
   keyxNotKeyCode:
     'Este não é um código de chave. No computador, abra Chaves SSH, escolha uma chave e toque em Enviar para o telefone.',
   keyxExpired: 'O código expirou antes de a chave chegar. Crie um novo no computador.',

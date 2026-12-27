@@ -32,6 +32,8 @@ export const mobile = {
   keyxRelay:
     'Khóa được mã hóa riêng cho điện thoại này; davish.app chỉ chuyển giúp, không đọc được.',
   keyxReceived: (name: string) => `Đã nhận “${name}”. Mở khóa đó để dùng cho server.`,
+  keyxScanHint:
+    'Trên máy tính, mở Khóa SSH, chọn một khóa rồi chọn Gửi sang điện thoại, sau đó đưa camera vào mã.',
   keyxNotKeyCode:
     'Đây không phải mã gửi khóa. Trên máy tính, mở Khóa SSH, chọn một khóa rồi chọn Gửi sang điện thoại.',
   keyxExpired: 'Mã đã hết hạn trước khi khóa tới. Tạo mã mới trên máy tính.',

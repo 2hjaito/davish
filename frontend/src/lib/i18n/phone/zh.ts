@@ -33,6 +33,7 @@ export const mobile = {
   keyxWaiting: '正在等待电脑…',
   keyxRelay: '密钥只为这台手机加密；davish.app 只负责转交，无法读取。',
   keyxReceived: (name: string) => `已收到“${name}”。打开它以用于服务器。`,
+  keyxScanHint: '请在电脑上打开 SSH 密钥，选择一个密钥并选“发送到手机”，然后将相机对准代码。',
   keyxNotKeyCode: '这不是密钥代码。请在电脑上打开 SSH 密钥，选择一个密钥，然后选“发送到手机”。',
   keyxExpired: '密钥到达之前代码已过期。请在电脑上生成新代码。',
   keyxEnded: '电脑结束了传输；没有收到密钥。',
