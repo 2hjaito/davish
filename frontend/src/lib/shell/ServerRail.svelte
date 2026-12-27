@@ -6,6 +6,7 @@
   import { settings } from '../stores/settings.svelte'
   import { ui } from '../stores/ui.svelte'
   import Icon from '../ui/Icon.svelte'
+  import TagChip from '../ui/TagChip.svelte'
   import { displayOrder, sections } from './groups'
 
   // The rail is the server menu, sideways: same order, same dots, same folder
@@ -193,9 +194,17 @@
             ></span>
             {#if row.numbered}<span class="index">{row.index}</span>{/if}
             <span class="text">
-              <span class="name">{row.name}</span>
+              <!-- The tag and the server's colour sit here as they do in the
+                   menu: the rail is the same list, sideways. -->
+              <span class="line">
+                <span class="name">{row.name}</span>
+                {#if server.tag}<TagChip tag={server.tag} color={server.color} />{/if}
+              </span>
               <span class="host">{row.user}@{row.host}</span>
             </span>
+            {#if server.color && !server.tag}
+              <span class="bar" style:background={server.color}></span>
+            {/if}
           </button>
         {/if}
       {/each}
@@ -533,10 +542,31 @@
     min-width: 0;
   }
 
+  .line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .line :global(.tag) {
+    max-width: 72px;
+  }
+
   .name,
   .host {
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The same cue the menu uses when a server has a colour but no tag. */
+  .bar {
+    flex: none;
+    inline-size: 3px;
+    block-size: 22px;
+    margin-inline-start: 2px;
+    border-radius: 2px;
   }
 
   .name {
