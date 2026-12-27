@@ -5,6 +5,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Fixed
+- **Importing an encrypted setup file stayed on the passphrase screen**: Preview succeeded, but empty lists (in Merge, nothing is removed) arrived as JSON `null`, and the dialog crashed while reading their length, so no preview and no error appeared.
 - **iPhone: the app opened to a black screen**: on the first load the webview read the whole web folder in place of `index.html`, so the 1.19.0 IPA showed nothing on a real iPhone.
 
 ## [1.19.0] - 2026-12-27

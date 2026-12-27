@@ -5,6 +5,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 ## [Unreleased]
 
 ### Sửa
+- **Nhập file setup mã hóa đứng ở màn hình passphrase**: Preview thành công, nhưng các danh sách trống (khi Merge thì không xoá gì) tới dưới dạng JSON `null`, hộp thoại lỗi khi đọc độ dài, nên không hiện preview và cũng không báo lỗi.
 - **iPhone: app mở ra chỉ có màn hình đen**: WebView đọc nhầm cả thư mục giao diện thay vì `index.html` ở lần tải đầu, nên bản IPA 1.19.0 không hiện gì trên iPhone thật.
 
 ## [1.19.0] - 2026-12-27
