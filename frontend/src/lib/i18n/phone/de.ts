@@ -46,6 +46,7 @@ export const mobile = {
   guardHint:
     'Stoppen, Entfernen oder Überschreiben auf einem Server fragt zuerst danach, damit ein entsperrtes Telefon es nicht mit einem Tippen tut. Ein Telefon ohne eingerichteten Fingerabdruck oder Gesicht wird nicht gefragt.',
   scanTitle: 'Vom Computer scannen',
+  guide: 'So verbindest du dich vom Telefon',
   scanHint:
     'Öffne am Computer Alle Server und wähle An Telefon senden, dann richte die Kamera auf den Code.',
   scanNoCamera:

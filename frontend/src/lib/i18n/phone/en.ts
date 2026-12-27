@@ -55,6 +55,7 @@ export const mobile = {
   guardHint:
     'Stopping, removing or overwriting something on a server asks for it first, so a phone left unlocked cannot do it with one tap. A phone without one set up is not asked.',
   scanTitle: 'Scan from computer',
+  guide: 'How to connect from the phone',
   scanHint:
     'On the computer, open All servers and choose Send to phone, then point the camera at the code.',
   scanNoCamera: 'Davish cannot use the camera. Allow it in the phone’s settings and try again.',

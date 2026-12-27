@@ -25,6 +25,7 @@ export const mobile = {
   guardHint:
     'Dừng, xóa hay ghi đè thứ gì trên server sẽ hỏi trước, để điện thoại bị bỏ quên khi đang mở khóa không làm được chỉ với một chạm. Máy chưa cài vân tay hay khuôn mặt thì không hỏi.',
   scanTitle: 'Quét từ máy tính',
+  guide: 'Hướng dẫn kết nối từ điện thoại',
   scanHint: 'Trên máy tính, mở All servers, chọn Gửi sang điện thoại, rồi đưa camera vào mã.',
   scanNoCamera:
     'Davish không dùng được camera. Hãy cho phép trong cài đặt của điện thoại rồi thử lại.',

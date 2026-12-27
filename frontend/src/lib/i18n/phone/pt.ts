@@ -39,6 +39,7 @@ export const mobile = {
   guardHint:
     'Parar, remover ou sobrescrever algo num servidor pede antes, para que um telefone deixado desbloqueado não faça isso com um toque. Um telefone sem digital ou rosto configurados não pede.',
   scanTitle: 'Escanear do computador',
+  guide: 'Como se conectar pelo telefone',
   scanHint:
     'No computador, abra Todos os servidores e escolha Enviar para o telefone; depois aponte a câmera para o código.',
   scanNoCamera:

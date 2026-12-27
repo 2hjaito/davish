@@ -37,6 +37,7 @@ export const mobile = {
   guardHint:
     'Arrêter, supprimer ou écraser quelque chose sur un serveur le demande d’abord, pour qu’un téléphone laissé déverrouillé ne puisse pas le faire d’un toucher. Un téléphone sans empreinte ni visage configurés ne le demande pas.',
   scanTitle: 'Scanner depuis l’ordinateur',
+  guide: 'Se connecter depuis le téléphone',
   scanHint:
     'Sur l’ordinateur, ouvrez Tous les serveurs et choisissez Envoyer au téléphone, puis visez le code avec l’appareil photo.',
   scanNoCamera:
