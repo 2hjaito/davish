@@ -125,6 +125,13 @@
   const picked = new SvelteSet<string>()
   let overGroup = $state<string | null>(null)
   let moved = $state('')
+  /** A folder typed for the ticks, for when there is no heading to drop on. */
+  let newFolder = $state('')
+
+  /** Folders that already exist, as drop targets and buttons. */
+  const foldersNow = $derived(
+    [...new Set(servers.list.map((x) => (x.group ?? '').trim()).filter(Boolean))].sort(),
+  )
 
   function startDrag(e: DragEvent, srv: Server) {
     const ids = picked.has(srv.id) ? [...picked] : [srv.id]
@@ -148,12 +155,13 @@
     overGroup = group
   }
 
-  async function dropOnGroup(e: DragEvent, group: string) {
-    if (dragging.length === 0) return
-    e.preventDefault()
-    const ids = dragging
+  /** Moves the ticks, or the dragged cards when a drag is in flight. */
+  async function moveTo(group: string) {
+    const ids = dragging.length > 0 ? dragging : [...picked]
+    if (ids.length === 0) return
     dragging = []
     overGroup = null
+    newFolder = ''
     try {
       const n = await servers.setGroup(ids, group)
       picked.clear()
@@ -166,6 +174,12 @@
     } catch (err) {
       moved = toUserError(err).message
     }
+  }
+
+  /** A drop on a folder's heading: same move as the buttons below. */
+  function dropOnGroupHandler(e: DragEvent, group: string) {
+    e.preventDefault()
+    void moveTo(group)
   }
 
   /** Ticks a server for a move; the tick is a real button, not a click on the card. */
@@ -648,7 +662,7 @@
     onclick={() => toggleFolder(sec.name)}
     ondragover={(e) => overGroupHead(e, sec.name)}
     ondragleave={() => (overGroup = null)}
-    ondrop={(e) => void dropOnGroup(e, sec.name)}
+    ondrop={(e) => void dropOnGroupHandler(e, sec.name)}
   >
     <span class="chev" class:open><Icon name="chevronRight" size={12} strokeWidth={2.6} /></span>
     <Icon name="folder" size={14} />
@@ -673,12 +687,28 @@
 {#snippet listView()}
   <div class="content">
     {#if picked.size > 0 || moved}
-      <p class="selbar">
-        {moved || s.overview.picked(picked.size)}
+      <div class="selbar">
+        <span class="what">{moved || s.overview.picked(picked.size)}</span>
         {#if picked.size > 0}
-          <button class="btn" onclick={() => picked.clear()}>{s.overview.filters.all}</button>
+          {#each foldersNow as g (g)}
+            <button class="btn" onclick={() => void moveTo(g)}>{g}</button>
+          {/each}
+          <input
+            class="folder"
+            placeholder={s.overview.newFolder}
+            bind:value={newFolder}
+            onkeydown={(e) => {
+              if (e.key === 'Enter' && newFolder.trim()) void moveTo(newFolder.trim())
+            }}
+          />
+          <button
+            class="btn btn-primary"
+            disabled={!newFolder.trim()}
+            onclick={() => void moveTo(newFolder.trim())}>{s.overview.move}</button
+          >
+          <button class="btn" onclick={() => picked.clear()}>{s.overview.clear}</button>
         {/if}
-      </p>
+      </div>
     {/if}
     {#if view === 'list'}
       <table class="list">
@@ -695,7 +725,15 @@
         {#each folders as sec (sec.name)}
           <tbody>
             {#if grouped}
-              <tr class="grp"><td colspan="6">{@render folderHead(sec)}</td></tr>
+              <tr
+                class="grp"
+                class:over={overGroup === sec.name && dragging.length > 0}
+                ondragover={(e) => overGroupHead(e, sec.name)}
+                ondragleave={() => (overGroup = null)}
+                ondrop={(e) => void dropOnGroupHandler(e, sec.name)}
+              >
+                <td colspan="6">{@render folderHead(sec)}</td>
+              </tr>
             {/if}
             {#if !folded.has(foldedKey(sec.name))}
               {#each sec.servers as srv (srv.id)}
@@ -707,7 +745,19 @@
       </table>
     {:else}
       {#each folders as sec (sec.name)}
-        {#if grouped}<div class="gh">{@render folderHead(sec)}</div>{/if}
+        {#if grouped}
+          <div
+            class="gh"
+            role="group"
+            aria-label={sec.name || s.overview.filters.noGroup}
+            class:over={overGroup === sec.name && dragging.length > 0}
+            ondragover={(e) => overGroupHead(e, sec.name)}
+            ondragleave={() => (overGroup = null)}
+            ondrop={(e) => void dropOnGroupHandler(e, sec.name)}
+          >
+            {@render folderHead(sec)}
+          </div>
+        {/if}
         {#if !folded.has(foldedKey(sec.name))}
           <div class="grid">
             {#each sec.servers as srv (srv.id)}
@@ -1260,6 +1310,7 @@
 
   .selbar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
     margin: 0 0 8px;
@@ -1271,11 +1322,15 @@
   }
 
   .tick {
-    width: 14px;
-    height: 14px;
-    flex: none;
+    /* A flex item: without an explicit basis it shrinks to the text height. */
+    flex: 0 0 14px;
+    align-self: center;
+    inline-size: 14px;
+    block-size: 14px;
+    min-inline-size: 14px;
+    box-sizing: border-box;
     margin-right: 2px;
-    border: 1px solid var(--border);
+    border: 1px solid color-mix(in srgb, var(--foreground) 35%, transparent);
     border-radius: 4px;
     background: transparent;
     padding: 0;
@@ -1287,6 +1342,20 @@
     background: var(--accent);
   }
 
+  .selbar .what {
+    font-weight: 500;
+  }
+
+  .selbar .folder {
+    min-inline-size: 140px;
+    padding: 4px 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+  }
+
   .card.sel,
   tr.sel td {
     outline: 1px solid var(--accent);
@@ -1296,6 +1365,12 @@
   .card.dragging,
   tr.dragging td {
     opacity: 0.55;
+  }
+
+  .gh.over,
+  tr.grp.over td {
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    border-radius: 8px;
   }
 
   .fold.over {

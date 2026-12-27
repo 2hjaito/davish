@@ -266,9 +266,8 @@ class Servers {
     for (const id of ids) {
       const s = this.list.find((x) => x.id === id)
       if (!s || (s.group ?? '') === group) continue
-      const saved = await this.save({ ...api.draftFrom(s), group })
-      const at = this.list.findIndex((x) => x.id === saved.id)
-      if (at >= 0) this.list[at] = saved
+      // save() reloads the list, so the new folder shows without a refresh.
+      await this.save({ ...api.draftFrom(s), group })
       moved++
     }
     return moved
