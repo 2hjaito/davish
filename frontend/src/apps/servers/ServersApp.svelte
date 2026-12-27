@@ -176,6 +176,19 @@
     }
   }
 
+  /**
+   * A drop on a sidebar entry: the folder named there, or "No group" to take
+   * the servers out of one. Everything else in the sidebar ignores the drop.
+   */
+  function dropOnFilter(id: string, e: DragEvent) {
+    const dragged = dragging.length > 0 ? dragging : [...picked]
+    if (dragged.length === 0) return
+    e.preventDefault()
+    if (id === 'ungrouped') return void moveTo('')
+    if (!id.startsWith('group:')) return
+    void moveTo(id.slice('group:'.length))
+  }
+
   /** A drop on a folder's heading: same move as the buttons below. */
   function dropOnGroupHandler(e: DragEvent, group: string) {
     e.preventDefault()
@@ -784,6 +797,7 @@
 {/snippet}
 
 <FilterShell
+  ondropitem={dropOnFilter}
   group=""
   {filters}
   bind:filter={() => filter, chooseFilter}
