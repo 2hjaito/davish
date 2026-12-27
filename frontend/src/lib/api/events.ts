@@ -1,4 +1,5 @@
 import { EventsOn } from '../../../wailsjs/runtime/runtime'
+import { hasRuntime } from './runtime'
 import type { FleetJob } from './fleet'
 import type { LockState } from './lock'
 import type { PullProgress } from './ollama'
@@ -9,6 +10,11 @@ import type { ConnState, Platform } from './servers'
 export const Events = {
   ConnStatus: 'conn:status',
   AccessInbox: 'access:inbox',
+  KeyxClaimed: 'keyx:claimed',
+  KeyxSecond: 'keyx:second',
+  KeyxSent: 'keyx:sent',
+  KeyxReceived: 'keyx:received',
+  KeyxEnded: 'keyx:ended',
   ConnHostKeyPrompt: 'conn:hostkey-prompt',
   ConnLoginCheck: 'conn:login-check',
   TermData: 'term:data',
@@ -238,6 +244,30 @@ export const onConnStatus = (h: (p: ConnStatus) => void) => on(Events.ConnStatus
 export const onAccessInbox = (
   h: (p: { requests: number; granted: string[]; lists: number }) => void,
 ) => on(Events.AccessInbox, h)
+
+/** A key handoff (internal/keyx): what happened to the transfer id. */
+export interface KeyxEvent {
+  id: string
+  device?: string
+  key?: import('./keys').LocalKey
+  reason?: string
+}
+export function onKeyx(
+  name: 'keyx:claimed' | 'keyx:second' | 'keyx:sent' | 'keyx:received' | 'keyx:ended',
+  h: (p: KeyxEvent) => void,
+): Unsubscribe {
+  if (hasRuntime) return on(name, h)
+  // The browser preview: the sample transfer in apps/keys/keyxMock.
+  let off: Unsubscribe = () => {}
+  let gone = false
+  void import('../../apps/keys/keyxMock').then((m) => {
+    if (!gone) off = m.on(name, h)
+  })
+  return () => {
+    gone = true
+    off()
+  }
+}
 export const onHostKeyPrompt = (h: (p: HostKeyPrompt) => void) => on(Events.ConnHostKeyPrompt, h)
 export const onLoginCheck = (h: (p: LoginCheck) => void) => on(Events.ConnLoginCheck, h)
 export const onTermData = (h: (p: TermData) => void) => on(Events.TermData, h)

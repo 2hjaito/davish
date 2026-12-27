@@ -5,6 +5,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- **Send an SSH key to the phone with a QR code** (ADR 0053): SSH keys → pick a key → **Send to phone** shows a code that holds no key; the phone scans it in SSH keys → On this phone and shows six digits for you to type on the computer. Only when they match is the key sealed for that phone alone and passed through davish.app, which cannot read it. A second device scanning the same code stops it with nothing sent; so do three wrong tries or three minutes.
 - **Phone: the connection guide from the welcome screen**: under Scan from computer, a link opens the davish.app guide, a screenshot per step: take the servers from the computer, make a key on the phone, put it on the server and log in. The Scan button no longer covers the screen's last line.
 
 ### Fixed

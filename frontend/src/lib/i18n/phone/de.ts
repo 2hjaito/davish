@@ -46,6 +46,19 @@ export const mobile = {
   guardHint:
     'Stoppen, Entfernen oder Überschreiben auf einem Server fragt zuerst danach, damit ein entsperrtes Telefon es nicht mit einem Tippen tut. Ein Telefon ohne eingerichteten Fingerabdruck oder Gesicht wird nicht gefragt.',
   scanTitle: 'Vom Computer scannen',
+  keyxReceive: 'Vom Computer empfangen',
+  keyxReceiveTitle: 'Schlüssel von einem Computer empfangen',
+  keyxShowDigits: (computer: string) => `Gib diese Ziffern auf „${computer}“ ein:`,
+  keyxWaiting: 'Warte auf den Computer…',
+  keyxRelay:
+    'Der Schlüssel kommt nur für dieses Telefon verschlüsselt; davish.app reicht ihn weiter, kann ihn aber nicht lesen.',
+  keyxReceived: (name: string) =>
+    `„${name}“ empfangen. Öffne ihn, um ihn für einen Server zu verwenden.`,
+  keyxNotKeyCode:
+    'Das ist kein Schlüsselcode. Öffne auf dem Computer SSH-Schlüssel, wähle einen Schlüssel und dann An Telefon senden.',
+  keyxExpired:
+    'Der Code ist abgelaufen, bevor der Schlüssel kam. Erstelle auf dem Computer einen neuen.',
+  keyxEnded: 'Der Computer hat die Übertragung beendet; es kam kein Schlüssel.',
   guide: 'So verbindest du dich vom Telefon',
   scanHint:
     'Öffne am Computer Alle Server und wähle An Telefon senden, dann richte die Kamera auf den Code.',

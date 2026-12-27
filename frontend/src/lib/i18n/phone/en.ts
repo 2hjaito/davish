@@ -55,6 +55,17 @@ export const mobile = {
   guardHint:
     'Stopping, removing or overwriting something on a server asks for it first, so a phone left unlocked cannot do it with one tap. A phone without one set up is not asked.',
   scanTitle: 'Scan from computer',
+  keyxReceive: 'Receive from computer',
+  keyxReceiveTitle: 'Receive a key from a computer',
+  keyxShowDigits: (computer: string) => `Type these digits on “${computer}”:`,
+  keyxWaiting: 'Waiting for the computer…',
+  keyxRelay:
+    'The key comes sealed for this phone only; davish.app passes it on but cannot read it.',
+  keyxReceived: (name: string) => `Received “${name}”. Open it to use it for a server.`,
+  keyxNotKeyCode:
+    'This is not a key code. On the computer, open SSH keys, pick a key and choose Send to phone.',
+  keyxExpired: 'The code expired before the key came. Make a new one on the computer.',
+  keyxEnded: 'The computer ended the transfer; no key came.',
   guide: 'How to connect from the phone',
   scanHint:
     'On the computer, open All servers and choose Send to phone, then point the camera at the code.',

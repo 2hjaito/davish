@@ -1220,6 +1220,31 @@ const ko = {
     pushToServer: '서버로 복사',
     pushed: '키가 이미 서버에 있습니다.',
     useForServer: '이 서버 로그인에 사용',
+    handoff: {
+      send: '휴대폰으로 보내기',
+      title: (name: string) => `“${name}” 키를 휴대폰으로 보내기`,
+      starting: '코드를 만드는 중…',
+      qrAlt: '키 전송 코드',
+      scanHint:
+        '휴대폰에서 Davish → SSH 키 → 이 휴대폰을 열고 카메라 버튼(컴퓨터에서 받기)을 눌러 이 코드를 스캔하세요. 코드에는 키가 들어 있지 않습니다.',
+      expires: (s: number) => `코드는 ${s}초 더 쓸 수 있습니다.`,
+      claimed: (device: string) =>
+        `“${device}”에서 이 키를 받으려 합니다. 그 기기에 보이는 여섯 자리 숫자를 입력하세요. 일치하기 전에는 아무것도 보내지 않습니다.`,
+      digits: '휴대폰에 보이는 숫자',
+      sendKey: '키 보내기',
+      relay:
+        '키는 그 휴대폰만 열 수 있게 암호화되어 davish.app을 거칩니다. davish.app은 읽을 수 없습니다.',
+      second:
+        '두 번째 기기가 이 코드를 스캔해서 Davish가 전송을 끝냈고 아무것도 보내지 않았습니다. 누군가 코드를 봤을 수 있습니다. 다른 사람이 화면을 볼 수 없는 곳에서 새 코드를 만드세요.',
+      sent: (device: string) => `키를 “${device}”(으)로 보내는 중입니다.`,
+      done: '완료',
+      ended: {
+        expired: '코드가 만료되었습니다. 새 코드를 만들어 다시 시도하세요.',
+        cancelled: '전송을 취소했습니다.',
+        tooMany: '숫자를 너무 많이 틀려 전송이 끝났습니다. 아무것도 보내지 않았습니다.',
+        other: '전송이 끝났습니다. 아무것도 보내지 않았습니다.',
+      },
+    },
     useHint: '먼저 키를 서버로 복사해야 로그인에 사용할 수 있습니다.',
     usePassphrase: '키 암호문구',
     used: (n: string) => `다음 연결부터 ${n} 키로 로그인합니다.`,
@@ -5047,6 +5072,7 @@ const ko = {
     SHORTCUT_CHANGED: '스크립트가 방금 변경되었습니다. 실행하기 전에 검토하세요.',
     GIT_REMOTE_FAILED: '원격 저장소에 접속하지 못했습니다.',
     UPDATE_UNAVAILABLE: '업데이트를 확인하지 못했습니다(GitHub가 응답하지 않음).',
+    KEYX_RELAY_FAILED: 'davish.app이 키를 전달하지 못했습니다. 연결을 확인하고 다시 시도하세요.',
     UPDATE_UNSIGNED: '이 릴리스는 자동 업데이트용 서명이 없습니다. 릴리스 페이지에서 내려받으세요.',
     UPDATE_VERSION_MISMATCH: '이 릴리스의 파일은 다른 버전용이라 Davish가 설치하지 않았습니다.',
     UPDATE_BAD_SIGNATURE:

@@ -37,6 +37,17 @@ export const mobile = {
   guardHint:
     'Arrêter, supprimer ou écraser quelque chose sur un serveur le demande d’abord, pour qu’un téléphone laissé déverrouillé ne puisse pas le faire d’un toucher. Un téléphone sans empreinte ni visage configurés ne le demande pas.',
   scanTitle: 'Scanner depuis l’ordinateur',
+  keyxReceive: 'Recevoir de l’ordinateur',
+  keyxReceiveTitle: 'Recevoir une clé d’un ordinateur',
+  keyxShowDigits: (computer: string) => `Tapez ces chiffres sur « ${computer} » :`,
+  keyxWaiting: 'En attente de l’ordinateur…',
+  keyxRelay:
+    'La clé arrive chiffrée pour ce téléphone seulement ; davish.app la transmet sans pouvoir la lire.',
+  keyxReceived: (name: string) => `« ${name} » reçue. Ouvrez-la pour l’utiliser avec un serveur.`,
+  keyxNotKeyCode:
+    'Ce n’est pas un code de clé. Sur l’ordinateur, ouvrez Clés SSH, choisissez une clé puis Envoyer au téléphone.',
+  keyxExpired: 'Le code a expiré avant l’arrivée de la clé. Créez-en un nouveau sur l’ordinateur.',
+  keyxEnded: 'L’ordinateur a arrêté le transfert ; aucune clé n’est arrivée.',
   guide: 'Se connecter depuis le téléphone',
   scanHint:
     'Sur l’ordinateur, ouvrez Tous les serveurs et choisissez Envoyer au téléphone, puis visez le code avec l’appareil photo.',

@@ -98,8 +98,10 @@ const (
 	DesktopOnly Code = "DESKTOP_ONLY"
 	// HandoffTooLarge: the server list for the phone does not fit in one
 	// QR code; HandoffBad: a scanned code is not a Davish server list.
-	HandoffTooLarge       Code = "HANDOFF_TOO_LARGE"
-	HandoffBad            Code = "HANDOFF_BAD"
+	HandoffTooLarge Code = "HANDOFF_TOO_LARGE"
+	HandoffBad      Code = "HANDOFF_BAD"
+	// A key handoff (ADR 0053) the davish.app relay could not pass.
+	KeyxRelayFailed       Code = "KEYX_RELAY_FAILED"
 	GitAuthFailed         Code = "GIT_AUTH_FAILED"
 	GitNotFastForward     Code = "GIT_NOT_FAST_FORWARD"
 	GitNoUpstream         Code = "GIT_NO_UPSTREAM"

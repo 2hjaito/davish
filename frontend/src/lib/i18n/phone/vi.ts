@@ -25,6 +25,17 @@ export const mobile = {
   guardHint:
     'Dừng, xóa hay ghi đè thứ gì trên server sẽ hỏi trước, để điện thoại bị bỏ quên khi đang mở khóa không làm được chỉ với một chạm. Máy chưa cài vân tay hay khuôn mặt thì không hỏi.',
   scanTitle: 'Quét từ máy tính',
+  keyxReceive: 'Nhận từ máy tính',
+  keyxReceiveTitle: 'Nhận khóa từ máy tính',
+  keyxShowDigits: (computer: string) => `Gõ các số này trên “${computer}”:`,
+  keyxWaiting: 'Đang chờ máy tính…',
+  keyxRelay:
+    'Khóa được mã hóa riêng cho điện thoại này; davish.app chỉ chuyển giúp, không đọc được.',
+  keyxReceived: (name: string) => `Đã nhận “${name}”. Mở khóa đó để dùng cho server.`,
+  keyxNotKeyCode:
+    'Đây không phải mã gửi khóa. Trên máy tính, mở Khóa SSH, chọn một khóa rồi chọn Gửi sang điện thoại.',
+  keyxExpired: 'Mã đã hết hạn trước khi khóa tới. Tạo mã mới trên máy tính.',
+  keyxEnded: 'Máy tính đã dừng việc gửi; chưa nhận được khóa.',
   guide: 'Hướng dẫn kết nối từ điện thoại',
   scanHint: 'Trên máy tính, mở All servers, chọn Gửi sang điện thoại, rồi đưa camera vào mã.',
   scanNoCamera:
