@@ -25,7 +25,7 @@ Không cài gì lên server.
 
 <p align="center">
   <img src="assets/mobile.jpg" alt="App điện thoại: màn hình chính của một server với widget và Dock, Terminal trong tmux với hàng phím phụ, một dịch vụ lỗi kèm log, và Files" width="800">
-  <br><sub>Davish trên Android và iPhone: [cài đặt](#cài-đặt).</sub>
+  <br><sub>Davish trên Android và iOS: [cài đặt](#cài-đặt).</sub>
 </p>
 
 </div>

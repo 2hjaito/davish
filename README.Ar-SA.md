@@ -27,7 +27,7 @@
 
 <p align="center">
   <img src="assets/mobile.jpg" alt="تطبيق الهاتف: الشاشة الرئيسية لخادم مع الأدوات وشريط التطبيقات، والطرفية داخل tmux مع صف مفاتيح إضافية، وخدمة متعطلة مع سجلها، والملفات" width="800">
-  <br><sub>Davish على Android وiPhone: [التثبيت](#التثبيت).</sub>
+  <br><sub>Davish على Android وiOS: [التثبيت](#التثبيت).</sub>
 </p>
 
 </div>
