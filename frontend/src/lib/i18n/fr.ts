@@ -578,8 +578,12 @@ const fr = {
     done: 'Nettoyage terminé.',
     cleanups: {
       'docker-images': {
+        title: 'Docker\u00a0: images orphelines (dangling)',
+        body: 'Retire les images orphelines\u00a0: des images sans tag laissées quand une construction ou un pull plus récent a pris leur tag. Vérifiez la liste ci-dessous. Commande à exécuter\u00a0:',
+      },
+      'docker-images-all': {
         title: 'Docker\u00a0: images inutilisées par un conteneur',
-        body: 'Retire toutes les images qu’aucun conteneur n’utilise, y compris celles qui ont un tag. Les images d’un registre peuvent être récupérées de nouveau, mais pas celles que vous avez construites sur ce serveur\u00a0: elles sont perdues. Commande à exécuter\u00a0:',
+        body: 'Retire toutes les images qu’aucun conteneur n’utilise, en marche ou arrêté, y compris celles qui ont un tag. Cela comprend une ancienne image gardée pour un retour arrière si aucun conteneur n’en est issu. Les images d’un registre peuvent être récupérées de nouveau, mais pas celles que vous avez construites sur ce serveur\u00a0: elles sont perdues. Vérifiez la liste ci-dessous. Commande à exécuter\u00a0:',
       },
       'docker-containers': {
         title: 'Docker\u00a0: conteneurs arrêtés',
@@ -599,7 +603,7 @@ const fr = {
       },
       journal: {
         title: 'Journal systemd',
-        body: 'Retire les anciennes entrées du journal, en ne gardant que les 100 MB les plus récents. Commande à exécuter\u00a0:',
+        body: 'Retire les anciennes entrées du journal, en ne gardant que les 500 MB les plus récents. Commande à exécuter\u00a0:',
       },
       logs: {
         title: 'Anciens journaux archivés dans /var/log',
@@ -627,7 +631,7 @@ const fr = {
       },
       'home-cache': {
         title: 'Caches dans ~/.cache',
-        body: 'Retire tout ce qui se trouve dans ~/.cache. Les programmes en recréent la plupart, mais certains éléments sont longs ou volumineux à récupérer (modèles téléchargés, navigateurs pour les tests). Vérifiez la liste ci-dessous. Commande à exécuter\u00a0:',
+        body: 'Retire tout ce qui se trouve dans ~/.cache sauf les dossiers nommés ci-dessous (modèles téléchargés et navigateurs pour les tests). D’autres programmes peuvent aussi y garder quelque chose dont ils ont besoin\u00a0: vérifiez la liste ci-dessous. Commande à exécuter\u00a0:',
       },
       npm: {
         title: 'Cache npm',
