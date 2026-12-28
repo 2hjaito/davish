@@ -1055,6 +1055,17 @@ const ko = {
     users: '접근 계정',
     noUsers: '아직 접근 계정이 없습니다.',
     addUser: '접근 계정 추가',
+    loginTitle: '누군가 Davish Access로 로그인했습니다',
+    loginBody: '{m}님이 {t}에 {f}에서 {s}에 로그인했습니다.',
+    batch: {
+      approve: '{n}개 승인',
+      pick: '{n}님의 요청 선택',
+      unverified: '비교 안 함',
+      done: '승인됨',
+      sent: 'davish.app으로 보냈습니다.',
+      handOver: '응답 코드를 전해 주세요.',
+      showReply: '응답 코드',
+    },
     groups: {
       title: '접근 그룹',
       add: '새 그룹',
@@ -3186,6 +3197,14 @@ const ko = {
       title: '기기',
       thisComputer: '이 컴퓨터',
       lastSeen: (when: string) => `마지막 활동 ${when}`,
+      showNames: '서버 이름 보기',
+      hideNames: '서버 이름 숨기기',
+      serversOf: (n: string) => `${n}에서 연결한 서버`,
+      systems: 'davish.app에 시스템 종류 표시',
+      systemsHint:
+        '이 기기가 연결한 시스템의 종류(Ubuntu, Windows 등)를 davish.app이 읽을 수 있게 합니다. 서버 이름, 주소, 시간은 절대 보내지 않습니다. 기기마다 따로 켭니다.',
+      systemsLater:
+        '이 기기에는 저장했지만 davish.app을 업데이트하지 못했습니다. 다음 동기화 때 다시 시도합니다.',
       revoked: '로그아웃됨',
       revoke: '로그아웃…',
       none: '기기가 없습니다.',
@@ -3246,7 +3265,7 @@ const ko = {
       join: '병합',
       keepBoth: '둘 다 유지',
       nothing: '바꿀 것이 없습니다. 이 컴퓨터와 계정이 이미 같습니다.',
-      types: { server: '서버', setting: '설정', snippet: '저장된 명령' },
+      types: { server: '서버', setting: '설정', snippet: '저장된 명령', activity: '기기 활동' },
       merge: '연결',
       working: '연결하는 중…',
       result: (uploaded: number, added: number, updated: number, joined: number) =>

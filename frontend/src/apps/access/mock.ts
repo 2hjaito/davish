@@ -5,6 +5,7 @@ import type {
   GroupChange,
   GroupInvite,
   JoinView,
+  PendingView,
   GroupRemoval,
   InviteView,
   Issued,
@@ -220,3 +221,19 @@ export const groupInvitePreview = async (): Promise<{ invite: GroupInvite; safet
   },
   safety: '4821 0937 5512',
 })
+
+export const pendingViews = async (): Promise<PendingView[]> => {
+  const one = await askView()
+  return [
+    { text: 'DAVISH-ACCESS1:request.a.1', view: { ...one, known: true }, group: 'davish-g-intern' },
+    {
+      text: 'DAVISH-ACCESS1:request.a.2',
+      view: { ...one, ask: { ...one.ask, name: 'Binh', reason: 'Check the deploy' }, known: true },
+      group: 'davish-g-intern',
+    },
+    {
+      text: 'DAVISH-ACCESS1:request.a.3',
+      view: { ...one, ask: { ...one.ask, name: 'Chi' }, known: false },
+    },
+  ]
+}

@@ -31,6 +31,7 @@
   import {
     openAccess,
     openAccessLink,
+    openAccessRevoke,
     openDisk,
     openFilesAt,
     openLogs,
@@ -171,6 +172,7 @@
       openLogs,
       openDisk,
       () => openAccess(servers.activeId),
+      openAccessRevoke,
     ),
   )
 

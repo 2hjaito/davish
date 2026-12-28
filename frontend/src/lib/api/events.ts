@@ -10,6 +10,7 @@ import type { ConnState, Platform } from './servers'
 export const Events = {
   ConnStatus: 'conn:status',
   AccessInbox: 'access:inbox',
+  AccessLogin: 'access:login',
   KeyxClaimed: 'keyx:claimed',
   KeyxSecond: 'keyx:second',
   KeyxSent: 'keyx:sent',
@@ -241,6 +242,18 @@ function on<T>(name: EventName, handler: (payload: T) => void): Unsubscribe {
 
 export const onConnStatus = (h: (p: ConnStatus) => void) => on(Events.ConnStatus, h)
 /** Davish Access: requests or certificates arrived through the account. */
+/** Davish Access: a certificate login on a connected server (ADR 0054). */
+export interface AccessLogin {
+  server: string
+  serverName: string
+  time: string
+  user: string
+  from: string
+  keyId: string
+  serial: string
+  member: string
+}
+export const onAccessLogin = (h: (p: AccessLogin) => void) => on(Events.AccessLogin, h)
 export const onAccessInbox = (
   h: (p: { requests: number; granted: string[]; lists: number }) => void,
 ) => on(Events.AccessInbox, h)

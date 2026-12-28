@@ -124,10 +124,21 @@ export interface Device {
   lastSeenAt: string
   revoked: boolean
   current: boolean
+  /** The servers it connected to last, the latest first; those this computer has. */
+  servers?: DeviceServer[]
+}
+
+export interface DeviceServer {
+  id: string
+  name: string
+  distro?: string
+  at: string
 }
 
 export interface DevicesResult {
   devices: Device[]
+  /** This device shows on davish.app which types of system it connected to. */
+  showsSystems?: boolean
   error?: KeysError
 }
 
@@ -137,6 +148,11 @@ export const syncDevices = (): Promise<DevicesResult> => App.SyncDevices() as Pr
 /** Computers that signed in since this one last looked; none offline. */
 export const syncNewDevices = (): Promise<Device[]> =>
   hasRuntime ? (App.SyncNewDevices() as Promise<Device[]>) : Promise.resolve([])
+
+/** Shows or takes back the types of system on davish.app; answers an error code
+ * or ''. The choice is kept either way. */
+export const syncShowSystems = (show: boolean): Promise<KeysError> =>
+  App.SyncShowSystems(show) as Promise<KeysError>
 
 /** Signs another computer out of the account; answers an error code or ''. */
 export const syncRevokeDevice = (id: string): Promise<KeysError> =>

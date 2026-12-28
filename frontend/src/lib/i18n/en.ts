@@ -1052,6 +1052,17 @@ const en = {
     users: 'Access users',
     noUsers: 'No access user yet.',
     addUser: 'Add access user',
+    loginTitle: 'Someone logged in with Davish Access',
+    loginBody: '{m} logged in to {s} at {t}, from {f}.',
+    batch: {
+      approve: 'Approve {n}',
+      pick: 'Pick the request of {n}',
+      unverified: 'Not compared',
+      done: 'Approved',
+      sent: 'Sent through davish.app.',
+      handOver: 'Give them the reply code.',
+      showReply: 'Reply code',
+    },
     groups: {
       title: 'Access groups',
       add: 'New group',
@@ -3193,6 +3204,14 @@ const en = {
       title: 'Devices',
       thisComputer: 'This computer',
       lastSeen: (when: string) => `last seen ${when}`,
+      showNames: 'Show server names',
+      hideNames: 'Hide server names',
+      serversOf: (n: string) => `Servers ${n} connected to`,
+      systems: 'Show system types on davish.app',
+      systemsHint:
+        'Lets davish.app read which types of system this device connected to (Ubuntu, Windows…), never server names, addresses or times. Each device has its own switch.',
+      systemsLater:
+        'Saved here, but davish.app could not be updated. Davish tries again at the next sync.',
       revoked: 'Signed out',
       revoke: 'Sign out…',
       none: 'No devices.',
@@ -3255,7 +3274,12 @@ const en = {
       join: 'Join',
       keepBoth: 'Keep both',
       nothing: 'Nothing to change: this computer and the account already match.',
-      types: { server: 'Server', setting: 'Setting', snippet: 'Saved command' },
+      types: {
+        server: 'Server',
+        setting: 'Setting',
+        snippet: 'Saved command',
+        activity: 'Device activity',
+      },
       merge: 'Link',
       working: 'Linking…',
       result: (uploaded: number, added: number, updated: number, joined: number) =>

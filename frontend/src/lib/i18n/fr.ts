@@ -1089,6 +1089,17 @@ const fr = {
     users: 'Comptes d’accès',
     noUsers: 'Aucun compte d’accès pour l’instant.',
     addUser: 'Ajouter un compte d’accès',
+    loginTitle: 'Quelqu’un s’est connecté avec Davish Access',
+    loginBody: '{m} s’est connecté à {s} à {t}, depuis {f}.',
+    batch: {
+      approve: 'Approuver {n}',
+      pick: 'Choisir la demande de {n}',
+      unverified: 'Non comparé',
+      done: 'Approuvées',
+      sent: 'Envoyée par davish.app.',
+      handOver: 'Donnez-lui le code de réponse.',
+      showReply: 'Code de réponse',
+    },
     groups: {
       title: 'Groupes d’accès',
       add: 'Nouveau groupe',
@@ -3286,6 +3297,14 @@ const fr = {
       title: 'Appareils',
       thisComputer: 'Cet ordinateur',
       lastSeen: (when: string) => `vu pour la dernière fois ${when}`,
+      showNames: 'Afficher les noms des serveurs',
+      hideNames: 'Masquer les noms des serveurs',
+      serversOf: (n: string) => `Serveurs auxquels ${n} s’est connecté`,
+      systems: 'Afficher les types de système sur davish.app',
+      systemsHint:
+        'Permet à davish.app de lire à quels types de système cet appareil s’est connecté (Ubuntu, Windows…), jamais les noms des serveurs, les adresses ni les heures. Chaque appareil a son propre réglage.',
+      systemsLater:
+        'Enregistré ici, mais davish.app n’a pas pu être mis à jour. Davish réessaiera à la prochaine synchronisation.',
       revoked: 'Déconnecté',
       revoke: 'Déconnecter…',
       none: 'Aucun appareil.',
@@ -3349,7 +3368,12 @@ const fr = {
       join: 'Fusionner',
       keepBoth: 'Garder les deux',
       nothing: 'Rien à changer : cet ordinateur et le compte correspondent déjà.',
-      types: { server: 'Serveur', setting: 'Réglage', snippet: 'Commande enregistrée' },
+      types: {
+        server: 'Serveur',
+        setting: 'Réglage',
+        snippet: 'Commande enregistrée',
+        activity: 'Activité de l’appareil',
+      },
       merge: 'Lier',
       working: 'Liaison…',
       result: (uploaded: number, added: number, updated: number, joined: number) =>

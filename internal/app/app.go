@@ -247,6 +247,7 @@ func NewWithOptions(version string, opts Options) (*App, error) {
 		AccessSigner: func(s conn.SecretSource, id string, now time.Time) (ssh.Signer, error) {
 			return access.Signer(s, id, now)
 		},
+		Ready: func(id, distro string) { a.syncer.Used(id, distro) },
 	})
 	a.terms = term.New(a.conns, emitter{a}, log)
 	a.sysmon = sysmon.New(a.conns, emitter{a}, log, sysmon.Options{Local: localmon.New()})

@@ -13,7 +13,9 @@
     type GroupRemoval,
     type GroupTemplate,
     type InviteView,
+    type ApproveResult,
     type JoinView,
+    type PendingView,
     type Issued,
     type Login,
     type Member,
@@ -25,7 +27,7 @@
   } from '../../lib/api/access'
   import { backend } from './backend'
   import { copyText } from '../../lib/api/clipboard'
-  import { pendingLink } from '../../lib/deeplink.svelte'
+  import { pendingLink, pendingRevoke } from '../../lib/deeplink.svelte'
   import { openURL } from '../../lib/api/runtime'
   import { toUserError } from '../../lib/api/errors'
   import { locale, t } from '../../lib/i18n'
@@ -65,7 +67,6 @@
     accessSetup,
     accessUnpin,
     accessView,
-    accessPending,
     accessCheckInbox,
     accessShare,
     accessShared,
@@ -89,6 +90,8 @@
     accessJoinGroup,
     accessOffers,
     accessDropOffer,
+    accessPendingViews,
+    accessApproveMany,
   } = backend
 
   type Filter = 'server' | 'approve' | 'log' | 'mine'
@@ -460,12 +463,45 @@
 
   // ---------- approving ----------
   /** Requests that came through the account mailbox. */
-  let waiting = $state.raw<string[]>([])
   let joins = $state.raw<string[]>([])
   async function loadPending() {
     await accessCheckInbox().catch(() => {})
-    waiting = await accessPending().catch(() => [])
+    views = await accessPendingViews().catch(() => [])
+    picked = picked.filter((t) => views.some((v) => v.text === t))
     joins = await accessPendingJoins().catch(() => [])
+  }
+
+  // Approving several at once (ADR 0054, step 4): one fingerprint check per
+  // server; each request still gets its own certificate. Only members whose
+  // safety number was compared can be picked.
+  let views = $state.raw<PendingView[]>([])
+  let picked = $state<string[]>([])
+  let results = $state.raw<(ApproveResult & { who: string })[]>([])
+  const pickable = (v: PendingView) => v.view.known && !v.error
+  const nameOfText = (t: string) => views.find((v) => v.text === t)?.view.ask.name || '—'
+  async function approvePicked() {
+    busy = true
+    error = ''
+    const done: ApproveResult[] = []
+    try {
+      const byServer: Record<string, string[]> = {}
+      for (const t of picked) {
+        const s = views.find((v) => v.text === t)?.view.ask.server ?? ''
+        byServer[s] = [...(byServer[s] ?? []), t]
+      }
+      for (const [server, texts] of Object.entries(byServer)) {
+        await withSudo(server, 'sudo sshd -T', async () => {
+          done.push(...(await accessApproveMany(texts)))
+        })
+      }
+      results = done.map((r) => ({ ...r, who: nameOfText(r.text) }))
+      picked = []
+      await loadPending()
+    } catch (e) {
+      error = toUserError(e).message
+    } finally {
+      busy = false
+    }
   }
   let join = $state.raw<JoinView | null>(null)
   let joinedNote = $state('')
@@ -527,7 +563,7 @@
       const reply = await withSudo(ask.ask.server, 'sudo sshd -T', async () => {
         const r = await accessApprove(requestText)
         await show(a.approve.replyTitle, a.approve.replyHint, r.reply, r.sent ? a.sentReply : '')
-        waiting = await accessPending().catch(() => [])
+        views = await accessPendingViews().catch(() => [])
       })
       if (reply) {
         ask = null
@@ -762,6 +798,21 @@
     })
   })
 
+  // A login notice's Revoke button (lib/wm/intents openAccessRevoke): the
+  // issuance log, and the confirmation for that certificate.
+  $effect(() => {
+    const serial = pendingRevoke.serial
+    if (!serial || pendingRevoke.serverID !== win.serverID) return
+    untrack(() => {
+      pendingRevoke.serial = ''
+      filter = 'log'
+      void loadLog().then(() => {
+        const e = log.find((x) => x.serial === serial && x.server === win.serverID)
+        if (e) void askRevoke(e)
+      })
+    })
+  })
+
   // Phone: the camera reads a code into the open text box.
   let scanning = $state<'request' | 'invite' | 'reply' | null>(null)
   function scanned(data: string) {
@@ -960,14 +1011,69 @@
             </ul>
           </section>
         {/if}
-        {#if waiting.length}
+        {#if results.length}
           <section class="card">
-            <h3>{a.pending}</h3>
+            <h3>{a.batch.done}</h3>
             <ul class="rows">
-              {#each waiting as p, i (p)}
+              {#each results as r (r.text)}
                 <li class="line">
-                  <span class="grow mono">{i + 1}. {p.slice(0, 48)}…</span>
-                  <button class="btn btn-sm" onclick={() => pick(p)}>{a.approve.read}</button>
+                  <span class="grow"
+                    ><strong>{r.who}</strong>
+                    <small class="muted"
+                      >{r.error ? r.error : r.sent ? a.batch.sent : a.batch.handOver}</small
+                    ></span
+                  >
+                  {#if r.reply && !r.sent}
+                    <button
+                      class="btn btn-sm"
+                      onclick={() =>
+                        void show(a.approve.replyTitle, a.approve.replyHint, r.reply ?? '')}
+                      >{a.batch.showReply}</button
+                    >
+                  {/if}
+                </li>
+              {/each}
+            </ul>
+          </section>
+        {/if}
+        {#if views.length}
+          <section class="card">
+            <header class="row">
+              <h3>{a.pending}</h3>
+              {#if picked.length}
+                <button
+                  class="btn btn-sm btn-primary"
+                  disabled={busy}
+                  onclick={() => void approvePicked()}
+                  >{fill(a.batch.approve, 'n', picked.length)}</button
+                >
+              {/if}
+            </header>
+            <ul class="rows">
+              {#each views as v (v.text)}
+                <li class="line">
+                  <input
+                    type="checkbox"
+                    aria-label={fill(a.batch.pick, 'n', v.view.ask.name || '—')}
+                    disabled={!pickable(v)}
+                    checked={picked.includes(v.text)}
+                    onchange={() => (picked = toggle(picked, v.text))}
+                  />
+                  <span class="grow"
+                    ><span class="who"
+                      ><strong>{v.view.ask.name || '—'}</strong>
+                      {#if v.group}<span class="chip mono">{v.group}</span>{/if}
+                      {#if !v.view.known}<span class="chip">{a.batch.unverified}</span>{/if}</span
+                    >
+                    <small class="muted"
+                      >{v.view.serverName || a.approve.unknownServer} ·
+                      <span class="mono">{v.view.ask.user}</span>{v.view.ask.reason
+                        ? ' · ' + v.view.ask.reason
+                        : ''}</small
+                    >
+                    {#if v.error}<small class="warnline">{v.error}</small>{/if}</span
+                  >
+                  <button class="btn btn-sm" onclick={() => pick(v.text)}>{a.approve.read}</button>
                 </li>
               {/each}
             </ul>
@@ -1609,6 +1715,13 @@
     padding: 6px 0;
     border-top: 1px solid var(--divider-soft);
   }
+  .who {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
   .line.sub {
     padding-inline-start: 16px;
   }

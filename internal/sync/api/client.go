@@ -285,6 +285,16 @@ func (c *Client) RevokeDevice(ctx context.Context, token, id string) error {
 	return c.call(ctx, http.MethodDelete, "/v1/devices/"+id, nil, token, nil, nil, 0)
 }
 
+// SetSystems replaces the kinds of system this device shows on the website;
+// none takes them back. The server can read them (spec 7).
+func (c *Client) SetSystems(ctx context.Context, token string, systems []string) error {
+	if systems == nil {
+		systems = []string{}
+	}
+	in := map[string][]string{"systems": systems}
+	return c.call(ctx, http.MethodPut, "/v1/devices/current/systems", nil, token, in, nil, 0)
+}
+
 // Keys reads the envelopes. ErrNoKeys means sync was never set up.
 func (c *Client) Keys(ctx context.Context, token string) (Keys, error) {
 	var out Keys

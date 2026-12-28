@@ -207,6 +207,15 @@ func (r authRemote) Push(ctx context.Context, in api.Push) ([]api.PushResult, er
 	return c.Push(ctx, tok, in)
 }
 
+// SetSystems sends the kinds of system this device shows on davish.app.
+func (r authRemote) SetSystems(ctx context.Context, systems []string) error {
+	c, tok, _, err := r.a.session(ctx)
+	if err != nil {
+		return err
+	}
+	return c.SetSystems(ctx, tok, systems)
+}
+
 // codec opens records with the keys this device holds for user.
 func (k *Keys) codec(user string) (*records.Codec, error) {
 	h, ok := k.held(user)

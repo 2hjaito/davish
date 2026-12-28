@@ -1,5 +1,23 @@
 export namespace access {
 	
+	export class ApproveResult {
+	    text: string;
+	    reply?: string;
+	    sent?: boolean;
+	    error?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new ApproveResult(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.text = source["text"];
+	        this.reply = source["reply"];
+	        this.sent = source["sent"];
+	        this.error = source["error"];
+	    }
+	}
 	export class Approved {
 	    reply: string;
 	    sent: boolean;
@@ -661,6 +679,42 @@ export namespace access {
 	    }
 	}
 	
+	export class PendingView {
+	    text: string;
+	    view: AskView;
+	    group?: string;
+	    error?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new PendingView(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.text = source["text"];
+	        this.view = this.convertValues(source["view"], AskView);
+	        this.group = source["group"];
+	        this.error = source["error"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
 	
 	
 	export class Removal {
@@ -1364,6 +1418,7 @@ export namespace app {
 	}
 	export class SyncDevicesResult {
 	    devices: sync.Device[];
+	    showsSystems: boolean;
 	    error?: string;
 	
 	    static createFrom(source: any = {}) {
@@ -1373,6 +1428,7 @@ export namespace app {
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.devices = this.convertValues(source["devices"], sync.Device);
+	        this.showsSystems = source["showsSystems"];
 	        this.error = source["error"];
 	    }
 	
@@ -2763,6 +2819,7 @@ export namespace disk {
 	    size: number;
 	    entries: Entry[];
 	    partial: boolean;
+	    unreadable: string[];
 	
 	    static createFrom(source: any = {}) {
 	        return new Usage(source);
@@ -2774,6 +2831,7 @@ export namespace disk {
 	        this.size = source["size"];
 	        this.entries = this.convertValues(source["entries"], Entry);
 	        this.partial = source["partial"];
+	        this.unreadable = source["unreadable"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -7005,6 +7063,24 @@ export namespace svc {
 
 export namespace sync {
 	
+	export class DeviceServer {
+	    id: string;
+	    name: string;
+	    distro?: string;
+	    at: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new DeviceServer(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.name = source["name"];
+	        this.distro = source["distro"];
+	        this.at = source["at"];
+	    }
+	}
 	export class Device {
 	    id: string;
 	    name: string;
@@ -7014,6 +7090,7 @@ export namespace sync {
 	    lastSeenAt: string;
 	    revoked: boolean;
 	    current: boolean;
+	    servers?: DeviceServer[];
 	
 	    static createFrom(source: any = {}) {
 	        return new Device(source);
@@ -7029,8 +7106,28 @@ export namespace sync {
 	        this.lastSeenAt = source["lastSeenAt"];
 	        this.revoked = source["revoked"];
 	        this.current = source["current"];
+	        this.servers = this.convertValues(source["servers"], DeviceServer);
 	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
 	}
+	
 	export class EmergencyKit {
 	    secretKey: string;
 	    recoveryKey: string;
