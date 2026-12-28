@@ -7,6 +7,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 ### Thêm
 - **Gửi khóa SSH sang điện thoại bằng mã QR** (ADR 0053): Khóa SSH → chọn khóa → **Gửi sang điện thoại** hiện mã QR không chứa khóa; điện thoại quét trong Khóa SSH → Trên máy này, rồi hiện 6 số để bạn gõ trên máy tính. Chỉ khi số khớp, khóa mới được mã hóa riêng cho đúng điện thoại đó và đi qua davish.app (davish.app không đọc được). Có thiết bị thứ hai quét cùng mã thì dừng và không gửi gì; sai 3 lần hoặc quá 3 phút cũng dừng.
 - **Điện thoại: hướng dẫn kết nối ngay trên màn hình chào**: dưới nút Quét từ máy tính có dòng mở trang hướng dẫn trên davish.app, từng bước có ảnh: nhận server từ máy tính, tạo khóa trên điện thoại, đưa khóa lên server và đăng nhập. Nút Quét không còn đè lên chữ cuối màn hình.
+- **Android: bản build cho F-Droid** (#678): mỗi bản phát hành có thêm `Davish-…-fdroid.apk`, cùng app đó nhưng không tự kiểm tra cập nhật và không xin quyền cài ứng dụng, vì F-Droid lo việc cập nhật. F-Droid build từ mã nguồn ra đúng file này, nên có thể phát hành Davish với chữ ký của dự án. Davish chưa có trong kho chính của F-Droid.
 
 ### Sửa
 - **Ports: đọc lại bằng root** (#675, cảm ơn @veneamin-hermes): khi không có root, cổng của người dùng khác không có tên tiến trình và ufw không trả lời; giờ có nút đọc lại bằng sudo ngay chỗ báo thiếu, hỏi mật khẩu một lần cho cả phiên.

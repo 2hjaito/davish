@@ -325,11 +325,15 @@ export function buildMenus(): Menu[] {
           run: () => (ui.help = { kind: 'shortcuts' }),
         },
         null,
-        {
-          label: t.update.check,
-          command: 'global.checkUpdates',
-          run: () => void updates.check(true),
-        },
+        ...(__SELF_UPDATE__
+          ? [
+              {
+                label: t.update.check,
+                command: 'global.checkUpdates',
+                run: () => void updates.check(true),
+              },
+            ]
+          : []),
         {
           label: t.diag.help,
           command: 'global.copySupport',

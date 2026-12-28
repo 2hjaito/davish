@@ -63,7 +63,11 @@ export default defineConfig(({ mode }) => ({
           }
         : undefined,
   },
-  define: { __APP_VERSION__: JSON.stringify(wails.info.productVersion) },
+  define: {
+    __APP_VERSION__: JSON.stringify(wails.info.productVersion),
+    // Off in a build an app store updates (DAVISH_STORE=fdroid).
+    __SELF_UPDATE__: JSON.stringify(!process.env.DAVISH_STORE),
+  },
   // Lets *.svelte.test.ts load Svelte's client build (see below); the
   // other tests keep the server one.
   resolve: process.env.VITEST ? { conditions: ['browser'] } : undefined,

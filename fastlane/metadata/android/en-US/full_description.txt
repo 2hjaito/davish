@@ -1,0 +1,9 @@
+Davish shows a Linux server as a home screen: Terminal, Files, Monitor, Docker, services, logs, databases and more, all over SSH. Nothing is installed on the server.
+
+* Bring your servers over from the desktop app with a QR code; it holds no password or key.
+* Sign in with a key made on the phone, a key you import, or a password.
+* Saved passwords are encrypted under a key in the Android Keystore; the app can lock with a fingerprint.
+* Commands that change or delete things are shown before they run.
+* No account is needed. Sync between your devices is optional and end-to-end encrypted.
+
+This is a preview. It needs Android 8 or later on a 64-bit device.

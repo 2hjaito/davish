@@ -15,12 +15,12 @@ out=${2:?signed apk}
 tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
 test -x "$tools/apksigner" || { echo "no apksigner under $ANDROID_HOME/build-tools" >&2; exit 1; }
 
-aligned=$(mktemp "${TMPDIR:-/tmp}/davish-apk.XXXXXX")
-trap 'rm -f "$aligned"' EXIT
-"$tools/zipalign" -p -f 4 "$in" "$aligned"
-"$tools/apksigner" sign \
+# Gradle aligned it already. Signing must not move a byte: F-Droid puts this
+# signature on the APK it builds itself, which has Gradle's layout.
+"$tools/zipalign" -c -P 16 4 "$in" || { echo "$in is not aligned" >&2; exit 1; }
+"$tools/apksigner" sign --alignment-preserved true \
   --ks "$ANDROID_KEYSTORE" --ks-key-alias davish \
   --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEYSTORE_PASSWORD \
-  --out "$out" "$aligned"
+  --out "$out" "$in"
 # Prints the certificate's digest, the one README tells users to compare.
 "$tools/apksigner" verify --print-certs "$out" | grep -i 'SHA-256'

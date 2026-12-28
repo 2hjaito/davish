@@ -334,6 +334,26 @@ func TestDevBuildDoesNotInstall(t *testing.T) {
 	}
 }
 
+// A build for an app store never asks GitHub, so it can neither offer nor
+// download a new version.
+func TestOffNeitherChecksNorInstalls(t *testing.T) {
+	var asked atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { asked.Add(1) }))
+	defer srv.Close()
+	s := New("1.1.0", &progress{}, slog.New(slog.NewTextHandler(io.Discard, nil)), Options{
+		API: srv.URL, Repo: "o/r", GOOS: "android", Off: true,
+	})
+	if st, err := s.Check(context.Background()); code(err) != apperr.UpdateUnavailable || st.Available {
+		t.Errorf("Check = %+v, %v", st, err)
+	}
+	if err := s.Install(context.Background(), "1.2.0"); code(err) != apperr.UpdateUnavailable {
+		t.Errorf("Install: %v", err)
+	}
+	if n := asked.Load(); n != 0 {
+		t.Errorf("asked GitHub %d times", n)
+	}
+}
+
 func TestCleanupRemovesStaleStaging(t *testing.T) {
 	apps := t.TempDir()
 	exe := filepath.Join(apps, "Davish.app", "Contents", "MacOS", "Davish")
