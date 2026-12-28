@@ -39,4 +39,16 @@ export const backend = hasRuntime
       accessUnpin: mock.nothing,
       accessAcceptInvite: mock.nothing,
       accessAnswer: mock.grant,
+      accessGroups: async () => [],
+      accessSaveGroup: async (name: string, journal: boolean) => ({ name, journal, servers: {} }),
+      accessDeleteGroup: mock.nothing,
+      accessPlanGroup: async () => {
+        const p = (await mock.planUser()).create
+        return { setUp: p, remove: p, list: p }
+      },
+      accessSetUpGroup: mock.nothing,
+      accessPlanGroupChange: mock.groupChange,
+      accessChangeGroup: mock.nothing,
+      accessListGroupRemoval: mock.groupRemoval,
+      accessRemoveGroup: mock.nothing,
     }

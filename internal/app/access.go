@@ -302,3 +302,75 @@ func (a *App) AccessQR(text string) (string, error) {
 	}
 	return "data:image/png;base64," + base64.StdEncoding.EncodeToString(png), nil
 }
+
+// AccessGroups lists the access group templates on this device.
+func (a *App) AccessGroups() ([]access.GroupTemplate, error) {
+	if err := a.lock.Check(); err != nil {
+		return nil, err
+	}
+	return a.access.Groups(), nil
+}
+
+// AccessSaveGroup makes or updates an access group template.
+func (a *App) AccessSaveGroup(name string, journal bool) (access.GroupTemplate, error) {
+	if err := a.lock.Check(); err != nil {
+		return access.GroupTemplate{}, err
+	}
+	return a.access.SaveGroup(name, journal)
+}
+
+// AccessDeleteGroup forgets a template no server has.
+func (a *App) AccessDeleteGroup(name string) error {
+	if err := a.lock.Check(); err != nil {
+		return err
+	}
+	return a.access.DeleteGroup(name)
+}
+
+// AccessPlanGroup gives the commands for an access group on a server.
+func (a *App) AccessPlanGroup(serverID string, spec access.GroupSpec) (access.GroupPlan, error) {
+	if err := a.lock.Check(); err != nil {
+		return access.GroupPlan{}, err
+	}
+	return a.access.PlanGroup(a.ctx, serverID, spec)
+}
+
+// AccessSetUpGroup runs the confirmed command that makes an access group.
+func (a *App) AccessSetUpGroup(serverID string, spec access.GroupSpec, command string) error {
+	if err := a.lock.Check(); err != nil {
+		return err
+	}
+	return a.access.SetUpGroup(a.change(), serverID, spec, command)
+}
+
+// AccessPlanGroupChange gives the command that changes a group's folders.
+func (a *App) AccessPlanGroupChange(serverID string, spec access.GroupSpec) (access.GroupChange, error) {
+	if err := a.lock.Check(); err != nil {
+		return access.GroupChange{}, err
+	}
+	return a.access.PlanGroupChange(a.ctx, serverID, spec)
+}
+
+// AccessChangeGroup runs the confirmed change of a group's folders.
+func (a *App) AccessChangeGroup(serverID string, spec access.GroupSpec, old []string, command string) error {
+	if err := a.lock.Check(); err != nil {
+		return err
+	}
+	return a.access.ChangeGroup(a.change(), serverID, spec, old, command)
+}
+
+// AccessListGroupRemoval tells what removing an access group takes away.
+func (a *App) AccessListGroupRemoval(serverID, name string) (access.GroupRemoval, error) {
+	if err := a.lock.Check(); err != nil {
+		return access.GroupRemoval{}, err
+	}
+	return a.access.ListGroupRemoval(a.ctx, serverID, name)
+}
+
+// AccessRemoveGroup runs the confirmed removal of an access group.
+func (a *App) AccessRemoveGroup(serverID, name, command string) error {
+	if err := a.lock.Check(); err != nil {
+		return err
+	}
+	return a.access.RemoveGroup(a.change(), serverID, name, command)
+}

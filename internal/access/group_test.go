@@ -95,3 +95,83 @@ func TestUserInGroup(t *testing.T) {
 		t.Error("a user joining docker was accepted")
 	}
 }
+
+func TestParseGroups(t *testing.T) {
+	gs := parseGroups([]string{
+		"G\tdavish-g-intern\tdavish-ann,davish-bob",
+		"F\tdavish-g-intern\t/var/www/site",
+		"F\tdavish-g-intern\t/srv/a b",
+		"G\tdavish-g-ops\t",
+		"F\tdavish-g-other\t/nope",
+		"G\tdocker\tx",
+		"junk",
+	})
+	if len(gs) != 2 || gs[0].Name != "davish-g-intern" || len(gs[0].Members) != 2 || len(gs[0].Folders) != 2 ||
+		gs[0].Folders[1] != "/srv/a b" || gs[1].Name != "davish-g-ops" || len(gs[1].Members) != 0 || len(gs[1].Folders) != 0 {
+		t.Errorf("%+v", gs)
+	}
+}
+
+func TestPlanGroupChange(t *testing.T) {
+	g := GroupSpec{Name: "davish-g-intern", Folders: []string{"/srv/keep", "/srv/new"}}
+	c, err := PlanGroupChange(g, []string{"/srv/keep", "/srv/old"}, []string{"davish-ann"}, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Join(c.Added, ",") != "/srv/new" || strings.Join(c.Dropped, ",") != "/srv/old" || len(c.Members) != 1 {
+		t.Errorf("%+v", c)
+	}
+	line := changeGroupLine(g.Name, []string{"/srv/keep", "/srv/old"}, g.Folders)
+	// The change stops when the grants file is not what was listed.
+	if !strings.Contains(line, "DAVISH_STALE") || !strings.Contains(line, `'/srv/keep
+/srv/old'`) {
+		t.Error("no stale check against the listed folders")
+	}
+	// Only the dropped folder loses the group's entry; the kept one is not touched.
+	if strings.Count(line, `setfacl -R -P -x "g:$g"`) != 1 || strings.Contains(line, `-x "g:$g" '/srv/keep'`) {
+		t.Error("the change takes back more than the dropped folder")
+	}
+	if strings.Count(line, `setfacl -R -P -m "g:$g:rX"`) != 1 {
+		t.Error("the change gives more than the new folder")
+	}
+	// The union is recorded before any ACL change.
+	if strings.Index(line, "/srv/keep\n/srv/old\n/srv/new") > strings.Index(line, "setfacl -R") {
+		t.Error("the union is written after an ACL change")
+	}
+	if _, err := PlanGroupChange(g, g.Folders, nil, false); err == nil {
+		t.Error("a change with nothing to change was planned")
+	}
+	if _, err := PlanGroupChange(GroupSpec{Name: g.Name, Folders: []string{"/etc/ssh"}}, nil, nil, false); err == nil {
+		t.Error("G5: a refused folder was planned")
+	}
+}
+
+func TestBookGroups(t *testing.T) {
+	b, err := OpenBook(t.TempDir() + "/book.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := b.SaveGroup("docker", false); err == nil {
+		t.Error("a bad group name was saved")
+	}
+	if _, err := b.SaveGroup("davish-g-intern", true); err != nil {
+		t.Fatal(err)
+	}
+	if err := b.SetGroupServer("davish-g-intern", "s1", []string{"/srv/a"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := b.DeleteGroup("davish-g-intern"); err == nil {
+		t.Error("a template still set up on a server was deleted")
+	}
+	b2, _ := OpenBook(b.path)
+	gs := b2.Groups()
+	if len(gs) != 1 || !gs[0].Journal || strings.Join(gs[0].Servers["s1"], ",") != "/srv/a" {
+		t.Errorf("reopened %+v", gs)
+	}
+	if err := b2.SetGroupServer("davish-g-intern", "s1", nil); err != nil {
+		t.Fatal(err)
+	}
+	if err := b2.DeleteGroup("davish-g-intern"); err != nil || len(b2.Groups()) != 0 {
+		t.Errorf("delete: %v %+v", err, b2.Groups())
+	}
+}

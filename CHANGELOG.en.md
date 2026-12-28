@@ -5,6 +5,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- **Davish Access: access groups in the app** (ADR 0054, step 2): an Access groups card in This server to create a group, set it up on another server, change its folders (the confirmation lists the folders given, those taken back and the members it affects) and remove it; adding an access user can pick a group.
 - **Davish Access: access groups on the server** (ADR 0054, step 1): a Linux group `davish-g-<name>` holds the read access to folders for every member, each still its own account; removing the group takes back only its own entries on the folders it recorded. The interface comes in a later step.
 - **Send an SSH key to the phone with a QR code** (ADR 0053): SSH keys → pick a key → **Send to phone** shows a code that holds no key; the phone scans it in SSH keys → On this phone and shows six digits for you to type on the computer. Only when they match is the key sealed for that phone alone and passed through davish.app, which cannot read it. A second device scanning the same code stops it with nothing sent; so do three wrong tries or three minutes.
 - **Phone: the connection guide from the welcome screen**: under Scan from computer, a link opens the davish.app guide, a screenshot per step: take the servers from the computer, make a key on the phone, put it on the server and log in. The Scan button no longer covers the screen's last line.

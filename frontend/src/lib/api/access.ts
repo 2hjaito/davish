@@ -18,6 +18,47 @@ export interface AccessStatus {
   cas: string[]
   /** noInclude, oldSSH, caExists, allowGroups, denied, users, symlink, noKeygen */
   blocked: string[]
+  /** The access groups Davish set up on the server (ADR 0054). */
+  groups: GroupState[]
+}
+
+/** An access group as the server has it. */
+export interface GroupState {
+  name: string
+  members: string[]
+  folders: string[]
+}
+
+/** An access group as this device keeps it: folders by server id. */
+export interface GroupTemplate {
+  name: string
+  journal: boolean
+  servers: Record<string, string[]>
+}
+
+export interface GroupSpec {
+  name: string
+  folders: string[]
+}
+
+export interface GroupPlan {
+  setUp: Plan
+  remove: Plan
+  list: Plan
+}
+
+export interface GroupChange {
+  plan: Plan
+  old: string[]
+  added: string[]
+  dropped: string[]
+  members: string[]
+}
+
+export interface GroupRemoval {
+  group: boolean
+  members: string[]
+  folders: string[]
 }
 
 export interface ServerView {
@@ -41,6 +82,8 @@ export interface UserSpec {
   journal: boolean
   /** RFC 3339, or the zero time for none. */
   expires: string
+  /** The access group to join, '' for none. */
+  group?: string
 }
 
 export interface UserPlan {
@@ -215,3 +258,23 @@ export const accessShare = (
 ) => call<string[]>(App.AccessShare(members, serverIDs, commands as never, ownerName))
 export const accessShared = () => call<Shared[]>(App.AccessShared())
 export const accessAddShared = (owner: string, index: number) => App.AccessAddShared(owner, index)
+export const accessGroups = () => call<GroupTemplate[]>(App.AccessGroups())
+export const accessSaveGroup = (name: string, journal: boolean) =>
+  call<GroupTemplate>(App.AccessSaveGroup(name, journal))
+export const accessDeleteGroup = (name: string) => App.AccessDeleteGroup(name)
+export const accessPlanGroup = (serverID: string, spec: GroupSpec) =>
+  call<GroupPlan>(App.AccessPlanGroup(serverID, spec as never))
+export const accessSetUpGroup = (serverID: string, spec: GroupSpec, command: string) =>
+  App.AccessSetUpGroup(serverID, spec as never, command)
+export const accessPlanGroupChange = (serverID: string, spec: GroupSpec) =>
+  call<GroupChange>(App.AccessPlanGroupChange(serverID, spec as never))
+export const accessChangeGroup = (
+  serverID: string,
+  spec: GroupSpec,
+  old: string[],
+  command: string,
+) => App.AccessChangeGroup(serverID, spec as never, old, command)
+export const accessListGroupRemoval = (serverID: string, name: string) =>
+  call<GroupRemoval>(App.AccessListGroupRemoval(serverID, name))
+export const accessRemoveGroup = (serverID: string, name: string, command: string) =>
+  App.AccessRemoveGroup(serverID, name, command)

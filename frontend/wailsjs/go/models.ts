@@ -216,6 +216,154 @@ export namespace access {
 		    return a;
 		}
 	}
+	export class Plan {
+	    command: string;
+	    terminal: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Plan(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.command = source["command"];
+	        this.terminal = source["terminal"];
+	    }
+	}
+	export class GroupChange {
+	    plan: Plan;
+	    old: string[];
+	    added: string[];
+	    dropped: string[];
+	    members: string[];
+	
+	    static createFrom(source: any = {}) {
+	        return new GroupChange(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.plan = this.convertValues(source["plan"], Plan);
+	        this.old = source["old"];
+	        this.added = source["added"];
+	        this.dropped = source["dropped"];
+	        this.members = source["members"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class GroupPlan {
+	    setUp: Plan;
+	    remove: Plan;
+	    list: Plan;
+	
+	    static createFrom(source: any = {}) {
+	        return new GroupPlan(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.setUp = this.convertValues(source["setUp"], Plan);
+	        this.remove = this.convertValues(source["remove"], Plan);
+	        this.list = this.convertValues(source["list"], Plan);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class GroupRemoval {
+	    group: boolean;
+	    members: string[];
+	    folders: string[];
+	
+	    static createFrom(source: any = {}) {
+	        return new GroupRemoval(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.group = source["group"];
+	        this.members = source["members"];
+	        this.folders = source["folders"];
+	    }
+	}
+	export class GroupSpec {
+	    name: string;
+	    folders: string[];
+	
+	    static createFrom(source: any = {}) {
+	        return new GroupSpec(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.name = source["name"];
+	        this.folders = source["folders"];
+	    }
+	}
+	export class GroupState {
+	    name: string;
+	    members: string[];
+	    folders: string[];
+	
+	    static createFrom(source: any = {}) {
+	        return new GroupState(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.name = source["name"];
+	        this.members = source["members"];
+	        this.folders = source["folders"];
+	    }
+	}
+	export class GroupTemplate {
+	    name: string;
+	    journal: boolean;
+	    servers: Record<string, Array<string>>;
+	
+	    static createFrom(source: any = {}) {
+	        return new GroupTemplate(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.name = source["name"];
+	        this.journal = source["journal"];
+	        this.servers = source["servers"];
+	    }
+	}
 	export class Inbox {
 	    requests: number;
 	    granted: string[];
@@ -369,20 +517,7 @@ export namespace access {
 	    }
 	}
 	
-	export class Plan {
-	    command: string;
-	    terminal: string;
 	
-	    static createFrom(source: any = {}) {
-	        return new Plan(source);
-	    }
-	
-	    constructor(source: any = {}) {
-	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.command = source["command"];
-	        this.terminal = source["terminal"];
-	    }
-	}
 	
 	export class Removal {
 	    account: boolean;
@@ -469,6 +604,7 @@ export namespace access {
 	    skew: number;
 	    cas: string[];
 	    blocked: string[];
+	    groups: GroupState[];
 	
 	    static createFrom(source: any = {}) {
 	        return new Status(source);
@@ -484,7 +620,26 @@ export namespace access {
 	        this.skew = source["skew"];
 	        this.cas = source["cas"];
 	        this.blocked = source["blocked"];
+	        this.groups = this.convertValues(source["groups"], GroupState);
 	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
 	}
 	export class ServerView {
 	    status: Status;
@@ -678,6 +833,7 @@ export namespace access {
 	    journal: boolean;
 	    // Go type: time
 	    expires: any;
+	    group?: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new UserSpec(source);
@@ -690,6 +846,7 @@ export namespace access {
 	        this.folders = source["folders"];
 	        this.journal = source["journal"];
 	        this.expires = this.convertValues(source["expires"], null);
+	        this.group = source["group"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -2277,6 +2434,7 @@ export namespace disk {
 	    sudoCommand?: string;
 	    danger?: boolean;
 	    listable?: boolean;
+	    keeps?: string[];
 	
 	    static createFrom(source: any = {}) {
 	        return new Cleanup(source);
@@ -2292,6 +2450,7 @@ export namespace disk {
 	        this.sudoCommand = source["sudoCommand"];
 	        this.danger = source["danger"];
 	        this.listable = source["listable"];
+	        this.keeps = source["keeps"];
 	    }
 	}
 	export class DeletedFile {
@@ -5753,6 +5912,9 @@ export namespace ports {
 	    ports: Port[];
 	    root: boolean;
 	    firewall: Firewall;
+	    needsRoot?: boolean;
+	    canSudo?: boolean;
+	    sudoRead?: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new List(source);
@@ -5763,6 +5925,9 @@ export namespace ports {
 	        this.ports = this.convertValues(source["ports"], Port);
 	        this.root = source["root"];
 	        this.firewall = this.convertValues(source["firewall"], Firewall);
+	        this.needsRoot = source["needsRoot"];
+	        this.canSudo = source["canSudo"];
+	        this.sudoRead = source["sudoRead"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {

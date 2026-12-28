@@ -2,6 +2,8 @@
 import type {
   AskView,
   Grant,
+  GroupChange,
+  GroupRemoval,
   InviteView,
   Issued,
   Login,
@@ -28,6 +30,7 @@ export const view = async (): Promise<ServerView> => ({
     skew: 1,
     cas: [ca],
     blocked: [],
+    groups: [{ name: 'davish-g-intern', members: [...users], folders: ['/var/www/shop/logs'] }],
   },
   plan: {
     setup: { command: "sudo -n sh -c '…'", terminal: "sudo sh -c '…'" },
@@ -175,3 +178,17 @@ export const shared = async (): Promise<Shared[]> => [
     },
   },
 ]
+
+export const groupChange = async (): Promise<GroupChange> => ({
+  plan: plan.create,
+  old: ['/var/www/shop/logs'],
+  added: ['/var/www/shop/public'],
+  dropped: ['/var/www/shop/logs'],
+  members: [...users],
+})
+
+export const groupRemoval = async (): Promise<GroupRemoval> => ({
+  group: true,
+  members: [...users],
+  folders: ['/var/www/shop/logs'],
+})

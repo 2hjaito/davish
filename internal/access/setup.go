@@ -74,6 +74,16 @@ type Status struct {
 	CAs []string `json:"cas"`
 	// Blocked lists why the setup is not offered, as the Block* codes.
 	Blocked []string `json:"blocked"`
+	// Groups are the access groups Davish set up here (ADR 0054).
+	Groups []GroupState `json:"groups"`
+}
+
+// GroupState is an access group as the server has it: its members and the
+// folders in its grants file.
+type GroupState struct {
+	Name    string   `json:"name"`
+	Members []string `json:"members"`
+	Folders []string `json:"folders"`
 }
 
 // includeCheck succeeds when sshd_config reads sshd_config.d.
@@ -92,6 +102,9 @@ const statusLine = `echo --eff--; sshd -T 2>/dev/null | grep -iE "^(trusteduserc
 	`; echo --keygen--; command -v ssh-keygen` +
 	`; echo --clock--; date +%s` +
 	`; echo --ca--; [ -f ` + CAFile + ` ] && [ ! -L ` + CAFile + ` ] && cat ` + CAFile +
+	`; echo --groups--; for g in $(getent group | cut -d: -f1 | grep '^davish-g-'); do [ -f ` + grants + `/"$g" ] && [ ! -L ` + grants + `/"$g" ] || continue;` +
+	` printf 'G\t%s\t%s\n' "$g" "$(getent group "$g" | cut -d: -f4)";` +
+	` while IFS= read -r f; do [ -n "$f" ] && printf 'F\t%s\t%s\n' "$g" "$f"; done < ` + grants + `/"$g"; done` +
 	`; true`
 
 var opensshVersion = regexp.MustCompile(`OpenSSH_(\d+)\.(\d+)`)
@@ -113,7 +126,7 @@ func ReadStatus(ctx context.Context, root Runner, serverID string, now time.Time
 // ran.
 func ParseStatus(out []byte, now time.Time) Status {
 	sec := sections(out)
-	st := Status{Users: []string{}, BadModes: []string{}, Blocked: []string{}, CAs: []string{}}
+	st := Status{Users: []string{}, BadModes: []string{}, Blocked: []string{}, CAs: []string{}, Groups: parseGroups(sec["groups"])}
 	st.Ours = first(sec["ours"]) == "yes"
 	block := func(code string) {
 		for _, c := range st.Blocked {
@@ -503,4 +516,31 @@ func first(l []string) string {
 		return ""
 	}
 	return strings.TrimSpace(l[0])
+}
+
+// parseGroups reads the groups section: "G<tab>group<tab>members" lines,
+// each followed by "F<tab>group<tab>folder" lines.
+func parseGroups(lines []string) []GroupState {
+	gs := []GroupState{}
+	for _, l := range lines {
+		f := strings.SplitN(strings.TrimRight(l, "\r"), "\t", 3)
+		if len(f) != 3 || !ValidGroup(f[1]) {
+			continue
+		}
+		switch f[0] {
+		case "G":
+			g := GroupState{Name: f[1], Members: []string{}, Folders: []string{}}
+			for _, m := range strings.Split(f[2], ",") {
+				if m = strings.TrimSpace(m); m != "" {
+					g.Members = append(g.Members, m)
+				}
+			}
+			gs = append(gs, g)
+		case "F":
+			if n := len(gs); n > 0 && gs[n-1].Name == f[1] && f[2] != "" {
+				gs[n-1].Folders = append(gs[n-1].Folders, f[2])
+			}
+		}
+	}
+	return gs
 }

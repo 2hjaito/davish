@@ -218,19 +218,59 @@ func (s *Service) PlanGroup(ctx context.Context, serverID string, g GroupSpec) (
 	return PlanGroup(g, s.asRoot(ctx, serverID))
 }
 
-// SetUpGroup runs the confirmed command that makes an access group.
+// SetUpGroup runs the confirmed command that makes an access group, and
+// records its folders in the template.
 func (s *Service) SetUpGroup(ctx context.Context, serverID string, g GroupSpec, command string) error {
-	return SetUpGroup(ctx, s.root, serverID, g, s.asRoot(ctx, serverID), command)
+	if err := SetUpGroup(ctx, s.root, serverID, g, s.asRoot(ctx, serverID), command); err != nil {
+		return err
+	}
+	return s.book.SetGroupServer(g.Name, serverID, slices.Clone(g.Folders))
 }
+
+// PlanGroupChange lists the group's folders and members on the server and
+// gives the command that changes its folders to g's.
+func (s *Service) PlanGroupChange(ctx context.Context, serverID string, g GroupSpec) (GroupChange, error) {
+	r, err := ListGroupRemoval(ctx, s.root, serverID, g.Name)
+	if err != nil {
+		return GroupChange{}, err
+	}
+	if !r.Group {
+		return GroupChange{}, apperr.New(apperr.InvalidInput, "there is no such access group on this server")
+	}
+	return PlanGroupChange(g, r.Folders, r.Members, s.asRoot(ctx, serverID))
+}
+
+// ChangeGroup runs the confirmed change, from the folders old listed.
+func (s *Service) ChangeGroup(ctx context.Context, serverID string, g GroupSpec, old []string, command string) error {
+	if err := ChangeGroup(ctx, s.root, serverID, g, old, s.asRoot(ctx, serverID), command); err != nil {
+		return err
+	}
+	return s.book.SetGroupServer(g.Name, serverID, slices.Clone(g.Folders))
+}
+
+// Groups lists the group templates on this device.
+func (s *Service) Groups() []GroupTemplate { return s.book.Groups() }
+
+// SaveGroup makes or updates a group template.
+func (s *Service) SaveGroup(name string, journal bool) (GroupTemplate, error) {
+	return s.book.SaveGroup(name, journal)
+}
+
+// DeleteGroup forgets a group template that no server has.
+func (s *Service) DeleteGroup(name string) error { return s.book.DeleteGroup(name) }
 
 // ListGroupRemoval tells what removing an access group takes away.
 func (s *Service) ListGroupRemoval(ctx context.Context, serverID, name string) (GroupRemoval, error) {
 	return ListGroupRemoval(ctx, s.root, serverID, name)
 }
 
-// RemoveGroup runs the confirmed removal of an access group.
+// RemoveGroup runs the confirmed removal of an access group and forgets
+// the server in its template.
 func (s *Service) RemoveGroup(ctx context.Context, serverID, name, command string) error {
-	return RemoveGroup(ctx, s.root, serverID, name, s.asRoot(ctx, serverID), command)
+	if err := RemoveGroup(ctx, s.root, serverID, name, s.asRoot(ctx, serverID), command); err != nil {
+		return err
+	}
+	return s.book.SetGroupServer(name, serverID, nil)
 }
 
 // Invite makes the invitation for an access user of serverID.

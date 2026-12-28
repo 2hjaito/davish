@@ -51,13 +51,21 @@ export function AccessApprove(arg1:string):Promise<access.Approved>;
 
 export function AccessAsk(arg1:string,arg2:number,arg3:string,arg4:string):Promise<access.Asked>;
 
+export function AccessChangeGroup(arg1:string,arg2:access.GroupSpec,arg3:Array<string>,arg4:string):Promise<void>;
+
 export function AccessCheckInbox():Promise<access.Inbox>;
 
 export function AccessCreateUser(arg1:string,arg2:access.UserSpec,arg3:string):Promise<void>;
 
+export function AccessDeleteGroup(arg1:string):Promise<void>;
+
 export function AccessGrant(arg1:string):Promise<access.Grant>;
 
+export function AccessGroups():Promise<Array<access.GroupTemplate>>;
+
 export function AccessInvite(arg1:string,arg2:string,arg3:string):Promise<string>;
+
+export function AccessListGroupRemoval(arg1:string,arg2:string):Promise<access.GroupRemoval>;
 
 export function AccessListRemoval(arg1:string,arg2:string):Promise<access.Removal>;
 
@@ -73,6 +81,10 @@ export function AccessPending():Promise<Array<string>>;
 
 export function AccessPin(arg1:string,arg2:string,arg3:string,arg4:string):Promise<access.Member>;
 
+export function AccessPlanGroup(arg1:string,arg2:access.GroupSpec):Promise<access.GroupPlan>;
+
+export function AccessPlanGroupChange(arg1:string,arg2:access.GroupSpec):Promise<access.GroupChange>;
+
 export function AccessPlanRevoke(arg1:string,arg2:string,arg3:Array<string>):Promise<access.Plan>;
 
 export function AccessPlanUser(arg1:string,arg2:access.UserSpec):Promise<access.UserPlan>;
@@ -81,13 +93,19 @@ export function AccessPreviewInvite(arg1:string):Promise<access.InviteView>;
 
 export function AccessQR(arg1:string):Promise<string>;
 
+export function AccessRemoveGroup(arg1:string,arg2:string,arg3:string):Promise<void>;
+
 export function AccessRemoveSetup(arg1:string,arg2:string):Promise<void>;
 
 export function AccessRemoveUser(arg1:string,arg2:string,arg3:string):Promise<string>;
 
 export function AccessRevoke(arg1:string,arg2:string,arg3:Array<string>,arg4:string):Promise<void>;
 
+export function AccessSaveGroup(arg1:string,arg2:boolean):Promise<access.GroupTemplate>;
+
 export function AccessScan(arg1:string):Promise<access.Scan>;
+
+export function AccessSetUpGroup(arg1:string,arg2:access.GroupSpec,arg3:string):Promise<void>;
 
 export function AccessSetup(arg1:string,arg2:string):Promise<void>;
 
@@ -594,6 +612,7 @@ export function PackagesPlan(arg1:string,arg2:string,arg3:Array<string>,arg4:boo
 export function PackagesSetup(arg1:string,arg2:string):Promise<packages.Setup>;
 
 export function PortsList(arg1:string):Promise<ports.List>;
+
 export function PortsListAsRoot(arg1:string):Promise<ports.List>;
 
 export function PortsProbe(arg1:string,arg2:string,arg3:number,arg4:string):Promise<string>;
