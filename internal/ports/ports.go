@@ -111,6 +111,9 @@ func (l *Lister) List(ctx context.Context, serverID string) (List, error) {
 		return List{}, err
 	}
 	list, err := parse(res.Stdout)
+	if err != nil {
+		return List{}, err
+	}
 	l.flagRoot(ctx, serverID, &list)
 	return list, nil
 }
