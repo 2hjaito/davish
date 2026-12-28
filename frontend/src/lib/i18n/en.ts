@@ -556,8 +556,12 @@ const en = {
     done: 'Cleaned up.',
     cleanups: {
       'docker-images': {
+        title: 'Docker: dangling images',
+        body: 'Removes untagged images left by a newer build or pull. Check the list below. Command to run:',
+      },
+      'docker-images-all': {
         title: 'Docker: images no container uses',
-        body: 'Removes every image no container uses, tagged ones too. Images from a registry can be pulled again, but one you built on this server cannot: it is gone. Command to run:',
+        body: 'Removes every image no container uses, running or stopped, tagged and rollback images too. One built on this server cannot be pulled again. Check the list below. Command to run:',
       },
       'docker-containers': {
         title: 'Docker: stopped containers',
@@ -577,7 +581,7 @@ const en = {
       },
       journal: {
         title: 'systemd journal',
-        body: 'Removes old journal entries, keeping only the latest 100 MB. Command to run:',
+        body: 'Removes old journal entries, keeping only the latest 500 MB. Command to run:',
       },
       logs: {
         title: 'Old rotated logs in /var/log',
@@ -605,7 +609,7 @@ const en = {
       },
       'home-cache': {
         title: 'Caches in ~/.cache',
-        body: 'Removes everything in ~/.cache. Programs recreate most of it, but some of it is slow or large to get again (downloaded models, browsers for testing). Check the list below. Command to run:',
+        body: 'Removes everything in ~/.cache except the folders below (downloaded models, browsers for testing). Other programs may keep something they need here too: check the list. Command to run:',
       },
       npm: {
         title: 'npm cache',

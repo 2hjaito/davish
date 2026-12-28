@@ -311,3 +311,38 @@ func TestRootTruncateRefusesAPlantedLink(t *testing.T) {
 		t.Fatalf("victim emptied: %q %v", res.Stdout, err)
 	}
 }
+
+// TestUnusedImagesListIsWhatPruneAllRemoves: the listing shown before
+// "docker image prune -a" names an image no container uses and leaves out
+// one a stopped container was made from; prune then removes exactly the
+// listed one (#680). The prune is narrowed to this test's label so it does
+// not take images other tests need.
+func TestUnusedImagesListIsWhatPruneAllRemoves(t *testing.T) {
+	m, id := testsshd.Connect(t)
+	s := newDisk(m)
+	clean := `docker rm -f davish-t680 >/dev/null 2>&1; docker rmi -f davish/t680:stopped davish/t680:orphan >/dev/null 2>&1; true`
+	testsshd.Run(t, m, id, clean+`
+for tag in stopped orphan; do
+  docker run --name davish-t680-$tag davish/busybox sh -c "echo $tag > /$tag" >/dev/null
+  docker commit --change 'LABEL davish.test=680' davish-t680-$tag davish/t680:$tag >/dev/null
+  docker rm davish-t680-$tag >/dev/null
+done
+docker create --name davish-t680 davish/t680:stopped >/dev/null`)
+	t.Cleanup(func() { testsshd.Run(t, m, id, clean) })
+
+	p, err := s.Preview(context.Background(), id, "docker-images-all")
+	if err != nil {
+		t.Fatal(err)
+	}
+	listed := func(name string) bool {
+		return slices.ContainsFunc(p.Files, func(f disk.PreviewFile) bool { return strings.HasPrefix(f.Path, name+" ") })
+	}
+	if !listed("davish/t680:orphan") || listed("davish/t680:stopped") || listed("davish/busybox:latest") {
+		t.Fatalf("listed %+v", p.Files)
+	}
+	testsshd.Run(t, m, id, `docker image prune -a -f --filter label=davish.test=680 >/dev/null`)
+	out := testsshd.Run(t, m, id, `docker image ls davish/t680 --format '{{.Tag}}'`)
+	if strings.TrimSpace(out) != "stopped" {
+		t.Errorf("after prune -a: %q, want only the stopped container's image", out)
+	}
+}

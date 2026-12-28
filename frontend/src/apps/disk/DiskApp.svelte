@@ -495,6 +495,7 @@
 </FilterShell>
 
 {#snippet willRemove()}
+  {#if confirming?.keeps}<p class="hint mono">{confirming.keeps.join(', ')}</p>{/if}
   {#if confirming?.listable}
     <div class="willremove">
       {#if previewing}

@@ -573,8 +573,12 @@ const pt = {
     done: 'Limpeza concluída.',
     cleanups: {
       'docker-images': {
+        title: 'Docker: imagens órfãs (dangling)',
+        body: 'Remove imagens órfãs: imagens sem tag deixadas para trás quando um build ou pull mais novo ficou com a tag delas. Confira a lista abaixo. Comando a executar:',
+      },
+      'docker-images-all': {
         title: 'Docker: imagens que nenhum contêiner usa',
-        body: 'Remove todas as imagens que nenhum contêiner usa, inclusive as com tag. Imagens de um registry podem ser baixadas de novo, mas uma que você construiu neste servidor não pode: ela se perde. Comando a executar:',
+        body: 'Remove todas as imagens que nenhum contêiner usa, em execução ou parado, inclusive as com tag. Isso inclui uma imagem antiga guardada para um rollback se nenhum contêiner foi criado a partir dela. Imagens de um registry podem ser baixadas de novo, mas uma que você construiu neste servidor não pode: ela se perde. Confira a lista abaixo. Comando a executar:',
       },
       'docker-containers': {
         title: 'Docker: contêineres parados',
@@ -594,7 +598,7 @@ const pt = {
       },
       journal: {
         title: 'Journal do systemd',
-        body: 'Remove entradas antigas do journal, mantendo apenas os últimos 100 MB. Comando a executar:',
+        body: 'Remove entradas antigas do journal, mantendo apenas os últimos 500 MB. Comando a executar:',
       },
       logs: {
         title: 'Logs antigos rotacionados em /var/log',
@@ -622,7 +626,7 @@ const pt = {
       },
       'home-cache': {
         title: 'Caches em ~/.cache',
-        body: 'Remove tudo em ~/.cache. Os programas recriam a maior parte, mas parte dele é lenta ou grande para obter de novo (modelos baixados, navegadores para testes). Confira a lista abaixo. Comando a executar:',
+        body: 'Remove tudo em ~/.cache, exceto as pastas indicadas abaixo (modelos baixados e navegadores para testes). Outros programas também podem guardar aqui algo de que precisam: confira a lista abaixo. Comando a executar:',
       },
       npm: {
         title: 'Cache do npm',

@@ -36,9 +36,12 @@ var previews = map[string]string{
 		` --format '{{.Names}}  ({{.Image}}, {{.Status}})' 2>/dev/null | head -n ` + strconv.Itoa(previewLimit) + ` | awk '{print "-1\t" $0}' | tr '\n' '\0'`,
 	"docker-volumes": `docker volume ls --filter dangling=true --format '{{.Name}}' 2>/dev/null | head -n ` +
 		strconv.Itoa(previewLimit) + ` | awk '{print "-1\t" $0}' | tr '\n' '\0'`,
-	// The whole folder goes, so list what is in it, by size.
+	"docker-images": `docker image ls --filter dangling=true --format '{{.ID}}  ({{.CreatedSince}}, {{.Size}})' 2>/dev/null | head -n ` +
+		strconv.Itoa(previewLimit) + ` | awk '{print "-1\t" $0}' | tr '\n' '\0'`,
+	"docker-images-all": unusedImages + ` | head -n ` + strconv.Itoa(previewLimit) + ` | tr '\n' '\0'`,
+	// Each selected entry goes whole, so list them by size.
 	// du -B1 counts bytes, so no awk is needed to turn kilobytes into bytes.
-	"home-cache": `export LC_ALL=C; du -s -B1 -0 "$HOME/.cache"/* "$HOME/.cache"/.[!.]* 2>/dev/null | sort -z -rn | head -z -n ` +
+	"home-cache": `export LC_ALL=C; ` + selHomeCache + ` -print0 | xargs -0r du -s -B1 -0 2>/dev/null | sort -z -rn | head -z -n ` +
 		strconv.Itoa(previewLimit),
 }
 
