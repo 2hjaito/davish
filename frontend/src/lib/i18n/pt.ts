@@ -4439,6 +4439,8 @@ const pt = {
     notInstalled: 'Não instalado neste servidor.',
     needsRoot:
       'Só o root pode se conectar, e o sudo pede uma senha, que o Davish nunca digita. Abra o cliente num terminal:',
+    container:
+      'Este servidor não tem o usuário de sistema postgres, mas algo responde na porta do banco: o PostgreSQL está num contêiner. O Davish abre apenas um servidor instalado por pacotes; para este, use o próprio contêiner (docker exec).',
     openClient: (c: string) => `Abrir ${c}`,
     none: 'Nenhum banco de dados ainda.',
     create: 'Novo banco de dados…',
