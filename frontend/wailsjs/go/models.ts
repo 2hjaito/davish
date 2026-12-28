@@ -7005,6 +7005,24 @@ export namespace svc {
 
 export namespace sync {
 	
+	export class DeviceServer {
+	    id: string;
+	    name: string;
+	    distro?: string;
+	    at: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new DeviceServer(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.name = source["name"];
+	        this.distro = source["distro"];
+	        this.at = source["at"];
+	    }
+	}
 	export class Device {
 	    id: string;
 	    name: string;
@@ -7014,6 +7032,7 @@ export namespace sync {
 	    lastSeenAt: string;
 	    revoked: boolean;
 	    current: boolean;
+	    servers?: DeviceServer[];
 	
 	    static createFrom(source: any = {}) {
 	        return new Device(source);
@@ -7029,8 +7048,28 @@ export namespace sync {
 	        this.lastSeenAt = source["lastSeenAt"];
 	        this.revoked = source["revoked"];
 	        this.current = source["current"];
+	        this.servers = this.convertValues(source["servers"], DeviceServer);
 	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
 	}
+	
 	export class EmergencyKit {
 	    secretKey: string;
 	    recoveryKey: string;

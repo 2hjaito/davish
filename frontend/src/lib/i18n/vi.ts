@@ -3169,6 +3169,9 @@ const vi = {
       title: 'Thiết bị',
       thisComputer: 'Máy này',
       lastSeen: (when: string) => `hoạt động lần cuối ${when}`,
+      showNames: 'Hiện tên server',
+      hideNames: 'Ẩn tên server',
+      serversOf: (n: string) => `Server mà ${n} đã kết nối`,
       revoked: 'Đã đăng xuất',
       revoke: 'Đăng xuất…',
       none: 'Không có thiết bị nào.',
@@ -3231,7 +3234,12 @@ const vi = {
       join: 'Gộp',
       keepBoth: 'Giữ cả hai',
       nothing: 'Không có gì thay đổi: máy này và tài khoản đã khớp nhau.',
-      types: { server: 'Server', setting: 'Cài đặt', snippet: 'Lệnh đã lưu' },
+      types: {
+        server: 'Server',
+        setting: 'Cài đặt',
+        snippet: 'Lệnh đã lưu',
+        activity: 'Hoạt động của thiết bị',
+      },
       merge: 'Liên kết',
       working: 'Đang liên kết…',
       result: (uploaded: number, added: number, updated: number, joined: number) =>

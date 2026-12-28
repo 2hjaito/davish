@@ -1,10 +1,12 @@
 package sync
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"log/slog"
 	stdsync "sync"
+	"time"
 
 	"davish/internal/store"
 	"davish/internal/sync/engine"
@@ -179,4 +181,56 @@ func (s *Syncer) Outbox(ctx context.Context) (engine.Outbox, error) {
 // looked (Auth.NewDevices), remembered in the data folder.
 func (s *Syncer) NewDevices(ctx context.Context) ([]Device, error) {
 	return s.auth.NewDevices(ctx, s.dir)
+}
+
+// Used remembers that this computer connected to a server, for the device
+// list of the account. It does nothing when signed out or not linked.
+func (s *Syncer) Used(server, distro string) {
+	user, _, device, err := s.auth.identity()
+	if err != nil {
+		return
+	}
+	if err := engine.NoteUse(s.dir, user, device, server, distro, time.Now()); err != nil {
+		s.log.Warn("sync: could not note the connection", "server", server, "err", err)
+	}
+}
+
+// Devices is Auth.Devices with the servers each device connected to last. A
+// server this computer does not have is left out, and so are the lists of
+// devices signed out of the account.
+func (s *Syncer) Devices(ctx context.Context) ([]Device, error) {
+	list, err := s.auth.Devices(ctx)
+	if err != nil {
+		return nil, err
+	}
+	user, _, _, err := s.auth.identity()
+	if err != nil {
+		return list, nil //nolint:nilerr // signed out meanwhile: the list alone
+	}
+	uses, err := engine.Activity(s.dir, user)
+	if err != nil {
+		s.log.Warn("sync: could not read the device activity", "err", err)
+		return list, nil
+	}
+	servers, err := s.store.Servers(ctx)
+	if err != nil {
+		s.log.Warn("sync: could not read the servers for the device list", "err", err)
+		return list, nil
+	}
+	byID := map[string]store.Server{}
+	for _, srv := range servers {
+		byID[srv.ID] = srv
+	}
+	for i, d := range list {
+		if d.Revoked {
+			continue
+		}
+		for _, u := range uses[d.ID] {
+			if srv, ok := byID[u.ID]; ok {
+				list[i].Servers = append(list[i].Servers, DeviceServer{ID: u.ID, Name: srv.Name,
+					Distro: cmp.Or(u.Distro, srv.Distro), At: u.At})
+			}
+		}
+	}
+	return list, nil
 }

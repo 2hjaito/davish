@@ -29,6 +29,9 @@ type State struct {
 	// Versions holds the server's version of every record this device
 	// received or sent, by record id.
 	Versions map[string]int64 `json:"versions"`
+	// ActivityRead: the lists of activity.go were read from the start. A
+	// link and an older Davish write this file without it.
+	ActivityRead bool `json:"activityRead,omitempty"`
 	// Hashes holds, by record id, the fingerprint of the local item as it
 	// was when it last matched the account: a local item whose fingerprint
 	// differs was changed here and goes up.

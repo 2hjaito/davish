@@ -124,6 +124,15 @@ export interface Device {
   lastSeenAt: string
   revoked: boolean
   current: boolean
+  /** The servers it connected to last, the latest first; those this computer has. */
+  servers?: DeviceServer[]
+}
+
+export interface DeviceServer {
+  id: string
+  name: string
+  distro?: string
+  at: string
 }
 
 export interface DevicesResult {

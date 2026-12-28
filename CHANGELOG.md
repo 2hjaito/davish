@@ -5,6 +5,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 ## [Unreleased]
 
 ### Thêm
+- **Tài khoản: mỗi thiết bị đã kết nối server nào**: Cài đặt → Tài khoản liệt kê dưới từng thiết bị các server nó kết nối gần nhất, kèm logo hệ điều hành (Ubuntu, Debian, Windows…) và bao lâu trước. Tên được che cho tới khi bấm Hiện tên server. Danh sách mã hóa đầu cuối, davish.app không đọc được. Mỗi thiết bị cần bản này, và danh sách bắt đầu từ lần kết nối kế tiếp.
 - **Davish Access: mời vào nhóm bằng link hoặc QR** (ADR 0054, bước 3): mời một người vào nhóm truy cập bằng link `davish.app/join#…` (gửi email, chat) hoặc mã QR; link không chứa mật khẩu, khóa hay thông tin server, dùng một lần. Người được mời bấm Tham gia, chủ server so 12 số an toàn với họ qua kênh khác rồi mới cho vào nhóm; tạo tài khoản cho họ trên từng server thì lời mời server được gửi qua tài khoản davish.app.
 - **Davish Access: nhóm truy cập trong app** (ADR 0054, bước 2): thẻ Nhóm truy cập trong Server này để tạo nhóm, thiết lập nhóm lên server khác, đổi thư mục của nhóm (hộp xác nhận ghi rõ thư mục cho thêm, lấy lại và thành viên bị ảnh hưởng) và gỡ nhóm; khi thêm tài khoản truy cập có thể chọn nhóm.
 - **Davish Access: nhóm quyền trên server** (ADR 0054, bước 1): một nhóm Linux `davish-g-<tên>` giữ quyền đọc các thư mục cho cả nhóm, mỗi thành viên vẫn là một user riêng; gỡ nhóm chỉ lấy lại đúng quyền của nhóm trên các thư mục đã ghi. Giao diện ở bước sau.

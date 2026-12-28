@@ -5,6 +5,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- **Account: the servers each device connected to**: Settings → Account lists under every device the last servers it connected to, with their system logo (Ubuntu, Debian, Windows…) and how long ago. Names are masked until you press Show server names. The list is end-to-end encrypted: davish.app cannot read it. Every device needs this version, and its list starts from its next connection.
 - **Davish Access: invite into a group by link or QR code** (ADR 0054, step 3): invite a person into an access group with a `davish.app/join#…` link (email, chat) or a QR code; it holds no password, key or server detail and works once. The person presses Join; the owner compares the 12-digit safety number with them over another channel before letting them in, and creating their account on a server sends that server's invitation through davish.app.
 - **Davish Access: access groups in the app** (ADR 0054, step 2): an Access groups card in This server to create a group, set it up on another server, change its folders (the confirmation lists the folders given, those taken back and the members it affects) and remove it; adding an access user can pick a group.
 - **Davish Access: access groups on the server** (ADR 0054, step 1): a Linux group `davish-g-<name>` holds the read access to folders for every member, each still its own account; removing the group takes back only its own entries on the folders it recorded. The interface comes in a later step.

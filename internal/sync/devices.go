@@ -17,6 +17,18 @@ type Device struct {
 	LastSeenAt string `json:"lastSeenAt"`
 	Revoked    bool   `json:"revoked"`
 	Current    bool   `json:"current"`
+	// Servers are the servers the device connected to last, the latest
+	// first (Syncer.Devices).
+	Servers []DeviceServer `json:"servers,omitempty"`
+}
+
+// DeviceServer is a server a device connected to, with the name this
+// computer has for it.
+type DeviceServer struct {
+	ID     string `json:"id"`
+	Name   string `json:"name"`
+	Distro string `json:"distro,omitempty"`
+	At     string `json:"at"`
 }
 
 // ErrRevokeSelf is a revoke of this computer, which leaves by signing out.
