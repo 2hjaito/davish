@@ -6,6 +6,7 @@ import {
   BACK_EVENT,
   type NativeBridge,
   OPEN_EVENT,
+  LINK_EVENT,
   OPEN_ALERT_EVENT,
   NETWORK_EVENT,
   PLUGIN,
@@ -52,6 +53,11 @@ export function setBarsDark(dark: boolean): void {
 /** Calls back with text another app shared to Davish. */
 export function onShare(callback: (text: string) => void): () => void {
   return native() ? EventsOn(SHARE_EVENT, callback) : () => {}
+}
+
+/** Calls back with a davish:// link opened in another app or the browser. */
+export function onLink(callback: (url: string) => void): () => void {
+  return native() ? EventsOn(LINK_EVENT, callback) : () => {}
 }
 
 /** Calls back with the app a launcher shortcut opens ("terminal"). */

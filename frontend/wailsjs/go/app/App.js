@@ -1514,6 +1514,10 @@ export function TabbyProfiles(arg1) {
   return window['go']['app']['App']['TabbyProfiles'](arg1);
 }
 
+export function TakeLink() {
+  return window['go']['app']['App']['TakeLink']();
+}
+
 export function TermClose(arg1) {
   return window['go']['app']['App']['TermClose'](arg1);
 }

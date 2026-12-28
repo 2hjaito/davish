@@ -25,6 +25,7 @@
   } from '../../lib/api/access'
   import { backend } from './backend'
   import { copyText } from '../../lib/api/clipboard'
+  import { pendingLink } from '../../lib/deeplink.svelte'
   import { openURL } from '../../lib/api/runtime'
   import { toUserError } from '../../lib/api/errors'
   import { locale, t } from '../../lib/i18n'
@@ -741,6 +742,24 @@
     void filter
     void connected
     untrack(() => void refresh())
+  })
+
+  // A davish:// link (lib/deeplink.svelte.ts) fills in the box of its tab
+  // and reads it, as a pasted text; accepting it is still the person's call.
+  $effect(() => {
+    const link = pendingLink.link
+    if (!link || pendingLink.serverID !== win.serverID) return
+    untrack(() => {
+      pendingLink.link = null
+      filter = link.tab
+      if (link.tab === 'mine') {
+        inviteText = link.text
+        void previewInvite()
+      } else {
+        requestText = link.text
+        void readRequest()
+      }
+    })
   })
 
   // Phone: the camera reads a code into the open text box.

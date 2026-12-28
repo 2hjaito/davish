@@ -46,6 +46,11 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
             self?.takeQuickAction()
         }
         takeQuickAction()
+        // A davish:// link (mobile/ios/App/App/App.swift), the same way.
+        NotificationCenter.default.addObserver(forName: Notification.Name("davish.link"), object: nil, queue: .main) { [weak self] _ in
+            self?.takeLink()
+        }
+        takeLink()
         // A tapped alert notification (mobile/ios/App/App/AppDelegate.swift).
         NotificationCenter.default.addObserver(forName: Notification.Name("davish.openAlert"), object: nil, queue: .main) { [weak self] _ in
             self?.takeOpenAlert()
@@ -80,6 +85,14 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
         guard let a = UserDefaults.standard.dictionary(forKey: "davish.openAlert") else { return }
         UserDefaults.standard.removeObject(forKey: "davish.openAlert")
         notifyListeners("openAlert", data: ["id": a["id"] as? String ?? "", "serverID": a["serverID"] as? String ?? ""], retainUntilConsumed: true)
+    }
+
+    /// Passes a pending davish:// link to the webview, as Android's VIEW
+    /// intent does ("link" with the url; kept until the webview listens).
+    private func takeLink() {
+        guard let url = UserDefaults.standard.string(forKey: "davish.link") else { return }
+        UserDefaults.standard.removeObject(forKey: "davish.link")
+        notifyListeners("link", data: ["url": url], retainUntilConsumed: true)
     }
 
     /// Passes a pending quick action to the webview, as Android's shortcut
