@@ -3183,6 +3183,11 @@ const vi = {
       showNames: 'Hiện tên server',
       hideNames: 'Ẩn tên server',
       serversOf: (n: string) => `Server mà ${n} đã kết nối`,
+      systems: 'Hiện loại hệ điều hành trên davish.app',
+      systemsHint:
+        'Cho davish.app đọc được thiết bị này đã kết nối những loại hệ điều hành nào (Ubuntu, Windows…), không bao giờ có tên server, địa chỉ hay thời gian. Mỗi thiết bị có công tắc riêng.',
+      systemsLater:
+        'Đã lưu trên máy này, nhưng chưa cập nhật được davish.app. Davish sẽ thử lại ở lần sync kế tiếp.',
       revoked: 'Đã đăng xuất',
       revoke: 'Đăng xuất…',
       none: 'Không có thiết bị nào.',

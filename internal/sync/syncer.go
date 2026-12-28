@@ -195,6 +195,22 @@ func (s *Syncer) Used(server, distro string) {
 	}
 }
 
+// ShowsSystems tells whether this computer shows on davish.app which kinds
+// of system it connected to.
+func (s *Syncer) ShowsSystems() bool {
+	user, _, device, err := s.auth.identity()
+	return err == nil && engine.ShowsSystems(s.dir, user, device)
+}
+
+// ShowSystems turns that on or off, and tells davish.app at once.
+func (s *Syncer) ShowSystems(ctx context.Context, show bool) error {
+	user, _, device, err := s.auth.identity()
+	if err != nil {
+		return err
+	}
+	return engine.ShowSystems(ctx, s.dir, s.store, authRemote{s.auth}, user, device, show)
+}
+
 // Devices is Auth.Devices with the servers each device connected to last. A
 // server this computer does not have is left out, and so are the lists of
 // devices signed out of the account.

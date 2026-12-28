@@ -775,6 +775,8 @@ export function SyncSaveKit(arg1:string,arg2:string):Promise<string>;
 
 export function SyncSetUp(arg1:string):Promise<app.SyncKeysResult>;
 
+export function SyncShowSystems(arg1:boolean):Promise<string>;
+
 export function SyncSignIn():Promise<sync.Status>;
 
 export function SyncSignOut():Promise<void>;

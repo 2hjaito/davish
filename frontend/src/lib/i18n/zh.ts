@@ -3091,6 +3091,10 @@ const zh = {
       showNames: '显示服务器名称',
       hideNames: '隐藏服务器名称',
       serversOf: (n: string) => `${n} 连接过的服务器`,
+      systems: '在 davish.app 上显示系统类型',
+      systemsHint:
+        '允许 davish.app 读取此设备连接过哪些类型的系统（Ubuntu、Windows 等），绝不包括服务器名称、地址或时间。每台设备单独设置。',
+      systemsLater: '已保存在本机，但未能更新 davish.app。Davish 会在下次同步时重试。',
       revoked: '已退出',
       revoke: '退出登录…',
       none: '没有设备。',
