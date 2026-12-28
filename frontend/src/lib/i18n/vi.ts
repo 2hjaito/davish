@@ -1037,6 +1037,17 @@ const vi = {
     users: 'Tài khoản truy cập',
     noUsers: 'Chưa có tài khoản truy cập nào.',
     addUser: 'Thêm tài khoản truy cập',
+    loginTitle: 'Có người vào bằng Davish Access',
+    loginBody: '{m} đã vào {s} lúc {t}, từ {f}.',
+    batch: {
+      approve: 'Duyệt {n} mục',
+      pick: 'Chọn yêu cầu của {n}',
+      unverified: 'Chưa so số',
+      done: 'Đã duyệt',
+      sent: 'Đã gửi qua davish.app.',
+      handOver: 'Đưa họ mã trả lời.',
+      showReply: 'Mã trả lời',
+    },
     groups: {
       title: 'Nhóm truy cập',
       add: 'Tạo nhóm',
@@ -3172,6 +3183,11 @@ const vi = {
       showNames: 'Hiện tên server',
       hideNames: 'Ẩn tên server',
       serversOf: (n: string) => `Server mà ${n} đã kết nối`,
+      systems: 'Hiện loại hệ điều hành trên davish.app',
+      systemsHint:
+        'Cho davish.app đọc được thiết bị này đã kết nối những loại hệ điều hành nào (Ubuntu, Windows…), không bao giờ có tên server, địa chỉ hay thời gian. Mỗi thiết bị có công tắc riêng.',
+      systemsLater:
+        'Đã lưu trên máy này, nhưng chưa cập nhật được davish.app. Davish sẽ thử lại ở lần sync kế tiếp.',
       revoked: 'Đã đăng xuất',
       revoke: 'Đăng xuất…',
       none: 'Không có thiết bị nào.',

@@ -174,7 +174,10 @@ func (a *App) SyncUnlockRecovery(recoveryKey string) (SyncKeysResult, error) {
 // wrong.
 type SyncDevicesResult struct {
 	Devices []davsync.Device `json:"devices"`
-	Error   string           `json:"error,omitempty"`
+	// ShowsSystems is whether this computer shows on davish.app which kinds
+	// of system it connected to.
+	ShowsSystems bool   `json:"showsSystems"`
+	Error        string `json:"error,omitempty"`
 }
 
 // SyncDevices lists the computers signed in to the account (spec 6.2).
@@ -186,7 +189,7 @@ func (a *App) SyncDevices() SyncDevicesResult {
 	if err != nil {
 		return SyncDevicesResult{Devices: []davsync.Device{}, Error: davsync.KeyErrorCode(err)}
 	}
-	return SyncDevicesResult{Devices: list}
+	return SyncDevicesResult{Devices: list, ShowsSystems: a.syncer.ShowsSystems()}
 }
 
 // SyncNewDevices returns the computers that signed in to the account since
@@ -210,6 +213,16 @@ func (a *App) SyncRevokeDevice(id string) (string, error) {
 		return "", err
 	}
 	return davsync.KeyErrorCode(a.sync.Revoke(a.ctx, id)), nil
+}
+
+// SyncShowSystems sets whether this computer shows on davish.app which kinds
+// of system it connected to (Ubuntu, Windows…). It answers the code of what
+// went wrong, or ""; the choice is kept and sent later then.
+func (a *App) SyncShowSystems(show bool) (string, error) {
+	if err := a.lock.Check(); err != nil {
+		return "", err
+	}
+	return davsync.KeyErrorCode(a.syncer.ShowSystems(a.ctx, show)), nil
 }
 
 // SyncRekey moves the account to new keys (spec 6.4) and returns the new

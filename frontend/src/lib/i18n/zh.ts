@@ -1014,6 +1014,17 @@ const zh = {
     users: '访问账户',
     noUsers: '还没有访问账户。',
     addUser: '添加访问账户',
+    loginTitle: '有人通过 Davish Access 登录',
+    loginBody: '{m} 于 {t} 从 {f} 登录了 {s}。',
+    batch: {
+      approve: '批准 {n} 项',
+      pick: '选择 {n} 的请求',
+      unverified: '尚未核对',
+      done: '已批准',
+      sent: '已通过 davish.app 发送。',
+      handOver: '把回复码交给对方。',
+      showReply: '回复码',
+    },
     groups: {
       title: '访问组',
       add: '新建组',
@@ -3080,6 +3091,10 @@ const zh = {
       showNames: '显示服务器名称',
       hideNames: '隐藏服务器名称',
       serversOf: (n: string) => `${n} 连接过的服务器`,
+      systems: '在 davish.app 上显示系统类型',
+      systemsHint:
+        '允许 davish.app 读取此设备连接过哪些类型的系统（Ubuntu、Windows 等），绝不包括服务器名称、地址或时间。每台设备单独设置。',
+      systemsLater: '已保存在本机，但未能更新 davish.app。Davish 会在下次同步时重试。',
       revoked: '已退出',
       revoke: '退出登录…',
       none: '没有设备。',

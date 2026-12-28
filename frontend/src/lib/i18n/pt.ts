@@ -1077,6 +1077,17 @@ const pt = {
     users: 'Contas de acesso',
     noUsers: 'Nenhuma conta de acesso ainda.',
     addUser: 'Adicionar conta de acesso',
+    loginTitle: 'Alguém entrou com o Davish Access',
+    loginBody: '{m} entrou em {s} às {t}, de {f}.',
+    batch: {
+      approve: 'Aprovar {n}',
+      pick: 'Escolher o pedido de {n}',
+      unverified: 'Não comparado',
+      done: 'Aprovados',
+      sent: 'Enviado pelo davish.app.',
+      handOver: 'Entregue o código de resposta.',
+      showReply: 'Código de resposta',
+    },
     groups: {
       title: 'Grupos de acesso',
       add: 'Novo grupo',
@@ -3256,6 +3267,11 @@ const pt = {
       showNames: 'Mostrar nomes dos servidores',
       hideNames: 'Ocultar nomes dos servidores',
       serversOf: (n: string) => `Servidores a que ${n} se conectou`,
+      systems: 'Mostrar os tipos de sistema em davish.app',
+      systemsHint:
+        'Permite que davish.app leia a que tipos de sistema este dispositivo se conectou (Ubuntu, Windows…), nunca nomes de servidores, endereços ou horários. Cada dispositivo tem o seu próprio interruptor.',
+      systemsLater:
+        'Guardado aqui, mas não foi possível atualizar davish.app. O Davish tenta de novo na próxima sincronização.',
       revoked: 'Desconectado',
       revoke: 'Desconectar…',
       none: 'Nenhum dispositivo.',

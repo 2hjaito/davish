@@ -1088,6 +1088,17 @@ const de = {
     users: 'Zugangskonten',
     noUsers: 'Noch kein Zugangskonto.',
     addUser: 'Zugangskonto hinzufügen',
+    loginTitle: 'Jemand hat sich mit Davish Access angemeldet',
+    loginBody: '{m} hat sich um {t} von {f} an {s} angemeldet.',
+    batch: {
+      approve: '{n} genehmigen',
+      pick: 'Anfrage von {n} wählen',
+      unverified: 'Nicht verglichen',
+      done: 'Genehmigt',
+      sent: 'Über davish.app gesendet.',
+      handOver: 'Gib der Person den Antwortcode.',
+      showReply: 'Antwortcode',
+    },
     groups: {
       title: 'Zugangsgruppen',
       add: 'Neue Gruppe',
@@ -3292,6 +3303,11 @@ const de = {
       showNames: 'Servernamen anzeigen',
       hideNames: 'Servernamen ausblenden',
       serversOf: (n: string) => `Server, mit denen ${n} verbunden war`,
+      systems: 'Systemtypen auf davish.app anzeigen',
+      systemsHint:
+        'davish.app kann dann lesen, mit welchen Arten von Systemen dieses Gerät verbunden war (Ubuntu, Windows…), nie Servernamen, Adressen oder Zeiten. Jedes Gerät hat einen eigenen Schalter.',
+      systemsLater:
+        'Hier gespeichert, aber davish.app konnte nicht aktualisiert werden. Davish versucht es bei der nächsten Synchronisierung erneut.',
       revoked: 'Abgemeldet',
       revoke: 'Abmelden…',
       none: 'Keine Geräte.',

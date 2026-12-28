@@ -196,6 +196,15 @@ An owner can send known members (pinned, and whose last request came through the
 | G8 | A page or app opens a davish:// link to push a text into Davish | The link only fills in the box and shows the text with its safety number; the person accepts or not, as with a paste | A link for an unknown kind, or with spaces or control characters, opens nothing |
 | G7 | A stranger sends the member a server invitation | Kept only from an owner whose group invitation the device answered; nothing added by arriving | An invitation signed by another owner is dropped |
 
+### 5.4 Approving several, and login notices (ADR 0054, step 4)
+
+- **Several at once.** Approve lists the waiting requests with their member, group, server, account and reason. Only a request whose member is pinned (safety number compared) can be picked. The owner approves the picked ones of a server with one fingerprint check (`ApproveMany`, at most 20); each request is checked as a single one is, again just before it is signed (the hourly limit counts those signed a moment before), and gets its own certificate, serial and log line. One that fails does not stop the others; each result says why.
+- **Login notices.** While Davish is connected to a server with a certificate issued in the last 24 hours, it reads that server's sshd log once a minute (the read of 6) and notifies the owner of each certificate login it had not seen, with who, where, when and from which address, and a Revoke button that opens the revocation confirmation (3.5). The first read only notes what is there. Davish hears of a login only while connected to that server (agentless); it catches up on the next read after reconnecting. A server where the read needs a sudo password Davish does not hold is skipped, not asked. The reads change nothing and stay out of the Command log (`audit.Background`), as Monitor's readings do.
+
+| # | Attack | Defence | Test |
+|---|---|---|---|
+| G9 | A batch signs a request the owner would not have signed alone | Each request is checked as a single one, a member must be pinned, the limit is checked again before each signature | An unpinned member's request in a batch is not signed; the others are |
+
 ## 6. Audit
 
 - The owner device keeps an append-only issuance log: time, member, server, user, duration, reason, serial, request id.

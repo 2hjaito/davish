@@ -51,6 +51,8 @@ export function AccessApprove(arg1:string):Promise<access.Approved>;
 
 export function AccessApproveJoin(arg1:string):Promise<access.Member>;
 
+export function AccessApproveMany(arg1:Array<string>):Promise<Array<access.ApproveResult>>;
+
 export function AccessAsk(arg1:string,arg2:number,arg3:string,arg4:string):Promise<access.Asked>;
 
 export function AccessChangeGroup(arg1:string,arg2:access.GroupSpec,arg3:Array<string>,arg4:string):Promise<void>;
@@ -94,6 +96,8 @@ export function AccessOpenRequest(arg1:string):Promise<access.AskView>;
 export function AccessPending():Promise<Array<string>>;
 
 export function AccessPendingJoins():Promise<Array<string>>;
+
+export function AccessPendingViews():Promise<Array<access.PendingView>>;
 
 export function AccessPin(arg1:string,arg2:string,arg3:string,arg4:string):Promise<access.Member>;
 
@@ -770,6 +774,8 @@ export function SyncRevokeDevice(arg1:string):Promise<string>;
 export function SyncSaveKit(arg1:string,arg2:string):Promise<string>;
 
 export function SyncSetUp(arg1:string):Promise<app.SyncKeysResult>;
+
+export function SyncShowSystems(arg1:boolean):Promise<string>;
 
 export function SyncSignIn():Promise<sync.Status>;
 

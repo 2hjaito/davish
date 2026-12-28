@@ -340,3 +340,24 @@ export const accessJoinGroup = (text: string, name: string) =>
   call<{ request: string; sent: boolean }>(App.AccessJoinGroup(text, name))
 export const accessOffers = () => call<string[]>(App.AccessOffers())
 export const accessDropOffer = (text: string) => App.AccessDropOffer(text)
+
+/** A waiting request as the owner's list shows it (ADR 0054, step 4). */
+export interface PendingView {
+  text: string
+  view: AskView
+  group?: string
+  /** Why it cannot be approved as it is. */
+  error?: string
+}
+
+/** One request of a batch approval. */
+export interface ApproveResult {
+  text: string
+  reply?: string
+  sent?: boolean
+  error?: string
+}
+
+export const accessPendingViews = () => call<PendingView[]>(App.AccessPendingViews())
+export const accessApproveMany = (texts: string[]) =>
+  call<ApproveResult[]>(App.AccessApproveMany(texts))

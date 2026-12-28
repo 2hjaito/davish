@@ -8,6 +8,7 @@
     syncDevices,
     syncRekey,
     syncRevokeDevice,
+    syncShowSystems,
     type Device,
     type EmergencyKit,
     type KeysError,
@@ -29,6 +30,11 @@
   // Server names are masked until asked for: this screen gets shown and shared.
   let names = $state(false)
   const anyServers = $derived(devices.some((dev) => dev.servers?.length))
+
+  // Letting davish.app show the types of system: off until turned on here.
+  let systems = $state(false)
+  let systemsBusy = $state(false)
+  let systemsLater = $state(false)
 
   // Signing a computer out.
   let revoking = $state.raw<Device | null>(null)
@@ -59,6 +65,7 @@
     try {
       const r = await syncDevices()
       devices = r.devices ?? []
+      systems = r.showsSystems ?? false
       now = Date.now()
       error = r.error ? message(r.error) : ''
     } catch (e) {
@@ -92,6 +99,20 @@
     ]
       .filter(Boolean)
       .join(' · ')
+  }
+
+  async function showSystems(on: boolean) {
+    systems = on
+    systemsBusy = true
+    systemsLater = false
+    try {
+      systemsLater = !!(await syncShowSystems(on))
+    } catch (e) {
+      systems = !on
+      error = toUserError(e).message
+    } finally {
+      systemsBusy = false
+    }
   }
 
   async function revoke() {
@@ -188,6 +209,23 @@
   {:else}
     {#if loaded && !error}<div class="row"><small>{d.none}</small></div>{/if}
   {/each}
+  {#if devices.length}
+    <label class="row">
+      <span class="who">
+        {d.systems}
+        <small>{d.systemsHint}</small>
+        {#if systemsLater}<small class="warn" role="alert">{d.systemsLater}</small>{/if}
+      </span>
+      <input
+        type="checkbox"
+        class="switch"
+        role="switch"
+        checked={systems}
+        disabled={systemsBusy}
+        onchange={(e) => void showSystems(e.currentTarget.checked)}
+      />
+    </label>
+  {/if}
   {#if canRekey}
     <div class="row">
       <small>{d.rekeyHint}</small>
