@@ -12,6 +12,7 @@ import (
 	"net"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -87,15 +88,28 @@ type Firewall struct {
 	Added []string `json:"added,omitempty"`
 	// Banned is fail2ban's banned addresses in the sshd jail.
 	Banned []string `json:"banned,omitempty"`
+	// Bantime is how long a ban lasts, in seconds, as fail2ban reports it;
+	// 0 when it could not be read. Without it the app cannot say why an
+	// empty ban list is not a history of zero bans.
+	Bantime int `json:"bantime,omitempty"`
 	// Jails are fail2ban's jails, sshd among them, each with its banned
 	// addresses (#325).
 	Jails []Jail `json:"jails,omitempty"`
 }
 
-// Jail is one fail2ban jail and what it bans now.
+// Jail is one fail2ban jail and what it bans now, plus the counters fail2ban
+// prints beside it. The totals count since fail2ban last started, so a zero in
+// Banned with a large BannedTotal means "nothing is banned at this moment",
+// not "nothing was ever banned" (#672).
 type Jail struct {
 	Name   string   `json:"name"`
 	Banned []string `json:"banned"`
+	// FailedNow is "Currently failed", FailedTotal "Total failed": how many
+	// login attempts the jail has matched at all.
+	FailedNow   int `json:"failedNow,omitempty"`
+	FailedTotal int `json:"failedTotal,omitempty"`
+	// BannedTotal is "Total banned" since fail2ban started.
+	BannedTotal int `json:"bannedTotal,omitempty"`
 }
 
 // Report is everything the Security app shows.
@@ -169,6 +183,7 @@ const reportLine = `id -u` +
 	// under a --jail-- line. A jail name reaches the shell as one word that
 	// is never evaluated, and the parser checks it again.
 	`; echo --f2b--; command -v fail2ban-client >/dev/null && { echo INSTALLED; f() { sudo -n fail2ban-client "$@" 2>/dev/null || fail2ban-client "$@" 2>&1; };` +
+	` echo "bantime: $(f get sshd bantime 2>/dev/null | head -n 1)";` +
 	` jails=$(f status | sed -n 's/.*Jail list:[[:space:]]*//p' | tr -d ' \t' | tr ',' ' ');` +
 	` f status | grep -iE 'permission denied|need to be root' | head -n 1;` +
 	` for j in $jails; do echo "--jail-- $j"; f status "$j" | head -n 40; done; }` +
@@ -557,6 +572,22 @@ func parseF2B(lines []string) Firewall {
 			}
 		case strings.Contains(l, "ermission denied") || strings.Contains(l, "need to be root"):
 			f.NeedsRoot = true
+		case strings.HasPrefix(t, "bantime:"):
+			if n, err := strconv.Atoi(strings.TrimSpace(strings.TrimPrefix(t, "bantime:"))); err == nil && n >= 0 {
+				f.Bantime = n
+			}
+		case strings.HasPrefix(t, "Currently failed:"):
+			if cur != nil {
+				cur.FailedNow, _ = strconv.Atoi(strings.TrimSpace(strings.TrimPrefix(t, "Currently failed:")))
+			}
+		case strings.HasPrefix(t, "Total failed:"):
+			if cur != nil {
+				cur.FailedTotal, _ = strconv.Atoi(strings.TrimSpace(strings.TrimPrefix(t, "Total failed:")))
+			}
+		case strings.HasPrefix(t, "Total banned:"):
+			if cur != nil {
+				cur.BannedTotal, _ = strconv.Atoi(strings.TrimSpace(strings.TrimPrefix(t, "Total banned:")))
+			}
 		case strings.HasPrefix(t, "Banned IP list:"):
 			banned := []string{}
 			for _, a := range strings.Fields(strings.TrimPrefix(t, "Banned IP list:")) {

@@ -25,7 +25,7 @@ Nothing to install on the server.
 
 <p align="center">
   <img src="assets/mobile.jpg" alt="The phone app: a server's home screen with widgets and a Dock, the Terminal in tmux with a row of extra keys, a failed service with its log, and Files" width="800">
-  <br><sub>Davish on Android and iPhone: [install](#install).</sub>
+  <br><sub>Davish on Android and iOS: [install](#install).</sub>
 </p>
 
 </div>

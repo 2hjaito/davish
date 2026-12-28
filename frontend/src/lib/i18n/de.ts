@@ -315,6 +315,12 @@ const de = {
     active: 'An',
     inactive: 'Aus',
     jailBanned: (n: number) => `${n} gesperrt`,
+    f2bSince: (failed: number, banned: number) =>
+      `${banned.toLocaleString()} gesperrt seit dem Start von fail2ban, ${failed.toLocaleString()} fehlgeschlagene Versuche gezählt`,
+    f2bExpire: (d: string) =>
+      `Jede Sperre dauert ${d}; eine leere Liste heißt also: gerade ist niemand gesperrt.`,
+    f2bBlind:
+      'Der sshd-Jail hat keinen fehlgeschlagenen Versuch gezählt, obwohl das Protokoll welche hat. Prüfe, ob sein journalmatch den sshd dieses Servers nennt.',
     jailActive: (n: number) => `sshd-Jail läuft, ${n} ${n === 1 ? 'IP' : 'IPs'} gesperrt`,
     firewallHint:
       'Blockieren, Freigeben, Sperren und Entsperren laufen, sobald du den Befehl bestätigst, wenn sudo kein Passwort braucht; sonst wird der Befehl ins Terminal eingetippt, damit du das Passwort eingibst. Das Einschalten von ufw und das Ausschalten der Passwort-Anmeldung laufen immer über das Terminal.',

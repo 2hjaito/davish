@@ -25,7 +25,7 @@
 
 <p align="center">
   <img src="assets/mobile.jpg" alt="手机应用：服务器主屏幕（小组件与 Dock）、在 tmux 中运行且带附加键的终端、带日志的失败服务，以及文件" width="800">
-  <br><sub>Davish 手机版（Android 与 iPhone）：[安装](#安装)。</sub>
+  <br><sub>Davish 手机版（Android 与 iOS）：[安装](#安装)。</sub>
 </p>
 
 </div>

@@ -308,6 +308,12 @@ const ko = {
     active: '켜짐',
     inactive: '꺼짐',
     jailBanned: (n: number) => `${n}개 차단됨`,
+    f2bSince: (failed: number, banned: number) =>
+      `fail2ban 시작 이후 ${banned.toLocaleString()}개 차단, 실패 시도 ${failed.toLocaleString()}회 집계`,
+    f2bExpire: (d: string) =>
+      `차단은 ${d} 동안 지속되므로, 목록이 비었다는 것은 지금 차단된 대상이 없다는 뜻입니다.`,
+    f2bBlind:
+      'sshd jail이 실패 시도를 하나도 세지 않았는데 로그에는 있습니다. journalmatch가 이 서버의 sshd를 가리키는지 확인하세요.',
     jailActive: (n: number) => `sshd jail 실행 중, IP ${n}개 차단됨`,
     firewallHint:
       'sudo에 비밀번호가 필요 없으면 차단, 차단 해제, ban, unban은 명령을 확인하는 즉시 실행됩니다. 필요하면 비밀번호를 입력할 수 있도록 터미널에 명령을 입력합니다. ufw 켜기와 비밀번호 로그인 끄기는 항상 터미널에서 진행합니다.',
