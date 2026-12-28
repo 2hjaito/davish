@@ -13,6 +13,7 @@
     type GroupRemoval,
     type GroupTemplate,
     type InviteView,
+    type JoinView,
     type Issued,
     type Login,
     type Member,
@@ -24,6 +25,7 @@
   } from '../../lib/api/access'
   import { backend } from './backend'
   import { copyText } from '../../lib/api/clipboard'
+  import { openURL } from '../../lib/api/runtime'
   import { toUserError } from '../../lib/api/errors'
   import { locale, t } from '../../lib/i18n'
   import { load, save } from '../../lib/stores/persist'
@@ -76,6 +78,16 @@
     accessChangeGroup,
     accessListGroupRemoval,
     accessRemoveGroup,
+    accessInviteToGroup,
+    accessPendingJoins,
+    accessOpenJoin,
+    accessMatchJoin,
+    accessApproveJoin,
+    accessSendInvite,
+    accessPreviewGroupInvite,
+    accessJoinGroup,
+    accessOffers,
+    accessDropOffer,
   } = backend
 
   type Filter = 'server' | 'approve' | 'log' | 'mine'
@@ -120,6 +132,7 @@
       })
       if (view?.status.ours) logins = await accessLogins(win.serverID).catch(() => [])
       templates = await accessGroups().catch(() => [])
+      members = await accessMembers().catch(() => [])
     } catch (e) {
       error = toUserError(e).message
     } finally {
@@ -203,6 +216,45 @@
       group: form.group,
     }
   }
+  /** The group member an account is being made for, by fingerprint. */
+  let createFor = ''
+  const slug = (n: string) =>
+    n
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^[^a-z]+|-+$/g, '')
+      .slice(0, 20)
+  function accountFor(group: string, m: Member) {
+    addMember(group)
+    form.name = slug(m.name)
+    createFor = m.fingerprint
+  }
+  const waitingIn = (group: string) =>
+    members.filter((m) => m.group === group && !m.users?.[win.serverID])
+  let groupInvite = $state<{ group: string; person: string; days: number } | null>(null)
+  async function makeGroupInvite() {
+    const g = groupInvite
+    if (!g) return
+    save('accessOwner', { name: ownerName })
+    groupInvite = null
+    try {
+      const r = await accessInviteToGroup(g.group, g.person.trim(), ownerName.trim(), g.days)
+      await show(a.groups.inviteTitle, a.groups.inviteHint, r.link)
+      const v = { g: g.group, o: ownerName.trim() || '—', l: r.link }
+      const body = a.groups.mailBody.replace(/\{(g|o|l)\}/g, (_, k: 'g' | 'o' | 'l') => v[k])
+      const subject = fill(a.groups.mailSubject, 'g', g.group)
+      if (share)
+        share = {
+          ...share,
+          mail: `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
+        }
+    } catch (e) {
+      error = toUserError(e).message
+    }
+  }
   function addMember(group: string) {
     form = {
       name: '',
@@ -230,7 +282,14 @@
         terminal: plan.create.terminal,
         extra: 'scan',
         shares: u.folders.length,
-        run: () => accessCreateUser(win.serverID, u, plan.create.command),
+        run: async () => {
+          await accessCreateUser(win.serverID, u, plan.create.command)
+          const fp = createFor
+          createFor = ''
+          if (!fp) return
+          const r = await accessSendInvite(win.serverID, u.name, fp, ownerName.trim())
+          await show(a.inviteTitle, a.inviteHint, r.request, r.sent ? a.sentReply : '')
+        },
       }
     } catch (e) {
       error = toUserError(e).message
@@ -364,6 +423,7 @@
     text: string
     src: string
     note?: string
+    mail?: string
   } | null>(null)
   let copied = $state(false)
   async function show(title: string, hint: string, text: string, note = '') {
@@ -400,9 +460,33 @@
   // ---------- approving ----------
   /** Requests that came through the account mailbox. */
   let waiting = $state.raw<string[]>([])
+  let joins = $state.raw<string[]>([])
   async function loadPending() {
     await accessCheckInbox().catch(() => {})
     waiting = await accessPending().catch(() => [])
+    joins = await accessPendingJoins().catch(() => [])
+  }
+  let join = $state.raw<JoinView | null>(null)
+  let joinedNote = $state('')
+  async function matchJoin() {
+    try {
+      await accessMatchJoin(requestText)
+      join = await accessOpenJoin(requestText)
+    } catch (e) {
+      error = toUserError(e).message
+    }
+  }
+  async function approveJoin() {
+    if (!join) return
+    try {
+      const m = await accessApproveJoin(requestText)
+      joinedNote = fill(a.groups.joined, 'n', m?.name || '—')
+      join = null
+      requestText = ''
+      joins = await accessPendingJoins().catch(() => [])
+    } catch (e) {
+      error = toUserError(e).message
+    }
   }
   function pick(text: string) {
     requestText = text
@@ -413,7 +497,13 @@
   async function readRequest() {
     error = ''
     ask = null
+    join = null
+    joinedNote = ''
     try {
+      if (requestText.includes(':join.')) {
+        join = await accessOpenJoin(requestText)
+        return
+      }
       ask = await accessOpenRequest(requestText)
     } catch (e) {
       error = toUserError(e).message
@@ -516,6 +606,32 @@
   let grants = $state.raw<Record<string, Grant>>({})
   let inviteText = $state('')
   let preview = $state.raw<InviteView | null>(null)
+  let gpreview = $state.raw<{
+    invite: { group: string; person: string; ownerName: string }
+    safety: string
+  } | null>(null)
+  let offers = $state.raw<{ text: string; view: InviteView }[]>([])
+  async function joinGroup() {
+    save('accessName', { name: askForm.name })
+    try {
+      const r = await accessJoinGroup(inviteText, askForm.name.trim())
+      gpreview = null
+      inviteText = ''
+      await show(a.groups.invitedTo, a.groups.joinHint, r.request, r.sent ? a.groups.sentJoin : '')
+    } catch (e) {
+      error = toUserError(e).message
+    }
+  }
+  async function takeOffer(text: string, add: boolean) {
+    try {
+      if (add) await accessAcceptInvite(text)
+      else await accessDropOffer(text)
+      await servers.reload()
+      await loadMine()
+    } catch (e) {
+      error = toUserError(e).message
+    }
+  }
   let asking = $state<string | null>(null)
   let askForm = $state({ hours: 1, reason: '', name: load('accessName', { name: '' }).name })
   let replyFor = $state<string | null>(null)
@@ -539,13 +655,29 @@
 
   async function loadMine() {
     shared = await accessShared().catch(() => [])
+    const texts = await accessOffers().catch(() => [])
+    offers = (
+      await Promise.all(
+        texts.map((text) =>
+          accessPreviewInvite(text)
+            .then((view) => ({ text, view }))
+            .catch(() => null),
+        ),
+      )
+    ).filter((x) => x !== null)
     const out: Record<string, Grant> = {}
     for (const s of mine) out[s.id] = await accessGrant(s.id).catch(() => ({}) as Grant)
     grants = out
   }
   async function previewInvite() {
     error = ''
+    preview = null
+    gpreview = null
     try {
+      if (inviteText.includes('ginvite.')) {
+        gpreview = await accessPreviewGroupInvite(inviteText)
+        return
+      }
       preview = await accessPreviewInvite(inviteText)
     } catch (e) {
       error = toUserError(e).message
@@ -726,6 +858,11 @@
                         ></span
                       >
                       <span class="acts">
+                        <button
+                          class="btn btn-sm"
+                          onclick={() => (groupInvite = { group: g.name, person: '', days: 3 })}
+                          >{a.groups.invite}</button
+                        >
                         <button class="btn btn-sm" onclick={() => addMember(g.name)}
                           >{a.groups.addMember}</button
                         >
@@ -737,6 +874,16 @@
                         >
                       </span>
                     </li>
+                    {#each waitingIn(g.name) as m (m.fingerprint)}
+                      <li class="line sub">
+                        <span class="grow"
+                          >{m.name || '—'} <small class="muted">{a.groups.waiting}</small></span
+                        >
+                        <button class="btn btn-sm" onclick={() => accountFor(g.name, m)}
+                          >{a.groups.createFor}</button
+                        >
+                      </li>
+                    {/each}
                   {/each}
                   {#each templates.filter((x) => !groups.some((g) => g.name === x.name)) as x (x.name)}
                     <li class="line">
@@ -780,6 +927,20 @@
           {/if}
         {/if}
       {:else if filter === 'approve'}
+        {#if joinedNote}<p class="ok"><Icon name="check" size={14} />{joinedNote}</p>{/if}
+        {#if joins.length}
+          <section class="card">
+            <h3>{a.groups.joins}</h3>
+            <ul class="rows">
+              {#each joins as p, i (p)}
+                <li class="line">
+                  <span class="grow mono">{i + 1}. {p.slice(0, 48)}…</span>
+                  <button class="btn btn-sm" onclick={() => pick(p)}>{a.approve.read}</button>
+                </li>
+              {/each}
+            </ul>
+          </section>
+        {/if}
         {#if waiting.length}
           <section class="card">
             <h3>{a.pending}</h3>
@@ -811,6 +972,33 @@
             >
           </div>
         </section>
+        {#if join}
+          <section class="card">
+            <dl class="facts">
+              <dt>{a.groups.invitedAs}</dt>
+              <dd>
+                {join.person}
+                {#if !join.known}<span class="chip">{a.groups.unverified}</span>{/if}
+              </dd>
+              <dt>{a.approve.member}</dt>
+              <dd>{join.join.name || '—'}</dd>
+              <dt>{a.groups.group}</dt>
+              <dd class="mono">{join.join.group}</dd>
+              <dt>{a.approve.safety}</dt>
+              <dd class="safety">{join.safety}</dd>
+            </dl>
+            {#if !join.known}
+              <p class="note">{a.groups.compareJoin}</p>
+              <button class="btn" onclick={() => void matchJoin()}
+                >{fill(a.approve.pin, 'n', join.person)}</button
+              >
+            {:else}
+              <button class="btn btn-primary" onclick={() => void approveJoin()}
+                >{a.groups.approveJoin}</button
+              >
+            {/if}
+          </section>
+        {/if}
         {#if ask}
           <section class="card">
             <dl class="facts">
@@ -932,7 +1120,55 @@
               >{a.mine.accept}</button
             >
           {/if}
+          {#if gpreview}
+            <dl class="facts">
+              <dt>{a.groups.group}</dt>
+              <dd class="mono">{gpreview.invite.group}</dd>
+              <dt>{a.mine.owner}</dt>
+              <dd>{gpreview.invite.ownerName || '—'}</dd>
+              <dt>{a.groups.invitedAs}</dt>
+              <dd>{gpreview.invite.person}</dd>
+              <dt>{a.approve.safety}</dt>
+              <dd class="safety">{gpreview.safety}</dd>
+            </dl>
+            <p class="note">{a.groups.compareInvite}</p>
+            <label class="field"
+              ><span>{a.mine.yourName}</span><input
+                class="input"
+                bind:value={askForm.name}
+                maxlength="64"
+              /></label
+            >
+            <button class="btn btn-primary" onclick={() => void joinGroup()}
+              >{a.groups.joinAction}</button
+            >
+          {/if}
         </section>
+        {#if offers.length}
+          <section class="card">
+            <h3>{a.groups.offers}</h3>
+            <ul class="rows">
+              {#each offers as o (o.text)}
+                <li class="line">
+                  <span class="grow"
+                    ><strong>{o.view.invite.name}</strong>
+                    <small class="muted mono"
+                      >{o.view.invite.user}@{o.view.invite.host} · {o.view.invite.ownerName}</small
+                    ></span
+                  >
+                  <span class="acts">
+                    <button class="btn btn-sm" onclick={() => void takeOffer(o.text, true)}
+                      >{a.groups.addOffer}</button
+                    >
+                    <button class="btn btn-sm" onclick={() => void takeOffer(o.text, false)}
+                      >{a.groups.dropOffer}</button
+                    >
+                  </span>
+                </li>
+              {/each}
+            </ul>
+          </section>
+        {/if}
         <section class="card">
           {#if mine.length === 0}
             <p class="muted">{a.mine.none}</p>
@@ -1130,6 +1366,37 @@
 </Dialog>
 
 <Dialog
+  open={groupInvite !== null}
+  title={a.groups.inviteTitle}
+  width={420}
+  onclose={() => (groupInvite = null)}
+>
+  {#if groupInvite}
+    <label class="field">
+      <span>{a.groups.person}</span>
+      <input class="input" bind:value={groupInvite.person} maxlength="64" />
+    </label>
+    <label class="field">
+      <span>{a.ownerName}</span>
+      <input class="input" bind:value={ownerName} maxlength="64" />
+    </label>
+    <label class="field">
+      <span>{a.groups.days}</span>
+      <select class="input" bind:value={groupInvite.days}>
+        {#each [1, 3, 7] as d (d)}<option value={d}>{fill(a.groups.daysN, 'n', d)}</option>{/each}
+      </select>
+    </label>
+    <div class="row end">
+      <button
+        class="btn btn-primary"
+        disabled={!groupInvite.person.trim()}
+        onclick={() => void makeGroupInvite()}>{a.groups.invite}</button
+      >
+    </div>
+  {/if}
+</Dialog>
+
+<Dialog
   open={inviting !== null}
   title={a.inviteTitle}
   width={420}
@@ -1239,6 +1506,9 @@
   <p class="muted">{share?.hint}</p>
   <textarea class="mono" rows="3" readonly value={share?.text ?? ''}></textarea>
   <div class="row end">
+    {#if share?.mail}<button class="btn" onclick={() => openURL(share?.mail ?? '')}
+        >{a.groups.email}</button
+      >{/if}
     <button class="btn" onclick={() => void copyShare()}>{copied ? a.copied : a.copy}</button>
   </div>
 </Dialog>
@@ -1319,6 +1589,9 @@
     align-items: center;
     padding: 6px 0;
     border-top: 1px solid var(--divider-soft);
+  }
+  .line.sub {
+    padding-inline-start: 16px;
   }
   .line:first-child {
     border-top: none;

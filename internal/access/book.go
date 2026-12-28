@@ -6,7 +6,9 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
+	"strings"
 	"sync"
 	"time"
 
@@ -36,6 +38,19 @@ type Member struct {
 	// its latest request that carried them: where a shared list goes.
 	Account string `json:"account,omitempty"`
 	Box     string `json:"box,omitempty"`
+	// Group is the access group the member joined by invitation, and Users
+	// the access user made for it on each server, by server id.
+	Group string            `json:"group,omitempty"`
+	Users map[string]string `json:"users,omitempty"`
+}
+
+// SentGroupInvite is a group invitation this device made: once a join
+// answers it, it cannot be used again (threat G1).
+type SentGroupInvite struct {
+	Group   string `json:"group"`
+	Person  string `json:"person"`
+	Expires int64  `json:"expires"`
+	Used    bool   `json:"used,omitempty"`
 }
 
 // Issued is one line of the issuance log.
@@ -65,6 +80,15 @@ type bookData struct {
 	Shared map[string]SharedList `json:"shared"`
 	// Groups are the owner's access group templates (ADR 0054), by name.
 	Groups map[string]GroupTemplate `json:"groups,omitempty"`
+	// GroupInvites are the group invitations this device made, by id, and
+	// Joins the join requests waiting for the owner, by join id.
+	GroupInvites map[string]SentGroupInvite `json:"groupInvites,omitempty"`
+	Joins        map[string]string          `json:"joins,omitempty"`
+	// Joined are the group invitations this device answered as a member, by
+	// the owner's fingerprint; Offers the server invitations those owners
+	// sent through the mailbox, waiting for the person to add them.
+	Joined map[string]GroupInvite `json:"joined,omitempty"`
+	Offers []string               `json:"offers,omitempty"`
 }
 
 // GroupTemplate is an access group as the owner keeps it on this device:
@@ -87,7 +111,8 @@ type Book struct {
 
 // OpenBook reads the book at path; a missing file is an empty book.
 func OpenBook(path string) (*Book, error) {
-	b := &Book{path: path, d: bookData{Members: map[string]Member{}, Seen: map[string]int64{}, Invites: map[string]Invite{}, Shared: map[string]SharedList{}, Groups: map[string]GroupTemplate{}}}
+	b := &Book{path: path, d: bookData{Members: map[string]Member{}, Seen: map[string]int64{}, Invites: map[string]Invite{}, Shared: map[string]SharedList{}}}
+	b.d.init()
 	raw, err := os.ReadFile(path) //nolint:gosec // Davish's own config file
 	if errors.Is(err, fs.ErrNotExist) {
 		return b, nil
@@ -110,9 +135,7 @@ func OpenBook(path string) (*Book, error) {
 	if b.d.Shared == nil {
 		b.d.Shared = map[string]SharedList{}
 	}
-	if b.d.Groups == nil {
-		b.d.Groups = map[string]GroupTemplate{}
-	}
+	b.d.init()
 	return b, nil
 }
 
@@ -380,5 +403,168 @@ func (b *Book) DeleteGroup(name string) error {
 		return apperr.New(apperr.InvalidInput, "remove the group from its servers first")
 	}
 	delete(b.d.Groups, name)
+	return b.save()
+}
+
+func (d *bookData) init() {
+	if d.Groups == nil {
+		d.Groups = map[string]GroupTemplate{}
+	}
+	if d.GroupInvites == nil {
+		d.GroupInvites = map[string]SentGroupInvite{}
+	}
+	if d.Joins == nil {
+		d.Joins = map[string]string{}
+	}
+	if d.Joined == nil {
+		d.Joined = map[string]GroupInvite{}
+	}
+}
+
+// maxWaiting bounds the joins and offers a book keeps.
+const maxWaiting = 50
+
+// RecordGroupInvite remembers an invitation this device made.
+func (b *Book) RecordGroupInvite(g GroupInvite) error {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	b.d.GroupInvites[g.ID] = SentGroupInvite{Group: g.Group, Person: g.Person, Expires: g.Expires}
+	return b.save()
+}
+
+// GroupInviteFor tells which invitation of this device j answers, and
+// whether it may still be accepted: made here, same group, not expired,
+// not used.
+func (b *Book) GroupInviteFor(j Join, now time.Time) (SentGroupInvite, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	g, ok := b.d.GroupInvites[j.Invite]
+	switch {
+	case !ok || g.Group != j.Group:
+		return g, apperr.New(apperr.InvalidInput, "this request does not answer an invitation from this device")
+	case g.Used:
+		return g, apperr.New(apperr.InvalidInput, "this invitation was already used; make a new one")
+	case now.Unix() > g.Expires:
+		return g, apperr.New(apperr.InvalidInput, "this invitation has expired; make a new one")
+	}
+	return g, nil
+}
+
+// SaveJoin keeps a join request that came through the mailbox.
+func (b *Book) SaveJoin(j Join, text string) error {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if len(b.d.Joins) >= maxWaiting {
+		return nil
+	}
+	b.d.Joins[j.ID] = text
+	return b.save()
+}
+
+// Joins lists the waiting join requests, dropping expired ones.
+func (b *Book) Joins(now time.Time) []string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	out := []string{}
+	for id, text := range b.d.Joins {
+		if _, err := OpenJoin(text, now); err != nil {
+			delete(b.d.Joins, id)
+			continue
+		}
+		out = append(out, text)
+	}
+	sort.Strings(out)
+	return out
+}
+
+// AcceptJoin puts the member of j into its group and uses up the
+// invitation. The member must be pinned already: the owner compared the
+// safety number first (threat G1).
+func (b *Book) AcceptJoin(j Join, now time.Time) (Member, error) {
+	if _, err := b.GroupInviteFor(j, now); err != nil {
+		return Member{}, err
+	}
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	m, ok := b.d.Members[j.Identity]
+	if !ok {
+		return Member{}, apperr.New(apperr.InvalidInput, "compare the safety number with the person first")
+	}
+	m.Group = j.Group
+	if j.Account != "" {
+		m.Account, m.Box = j.Account, j.Box
+	}
+	b.d.Members[j.Identity] = m
+	g := b.d.GroupInvites[j.Invite]
+	g.Used = true
+	b.d.GroupInvites[j.Invite] = g
+	delete(b.d.Joins, j.ID)
+	return m, b.save()
+}
+
+// SetMemberUser records the access user made for member fp on server.
+func (b *Book) SetMemberUser(fp, server, user string) error {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	m, ok := b.d.Members[fp]
+	if !ok {
+		return apperr.New(apperr.InvalidInput, "no such member")
+	}
+	if m.Users == nil {
+		m.Users = map[string]string{}
+	}
+	m.Users[server] = user
+	b.d.Members[fp] = m
+	return b.save()
+}
+
+// SaveJoined remembers, on the person's device, the invitation it
+// answered: server invitations from that owner are kept as offers.
+func (b *Book) SaveJoined(g GroupInvite) error {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	b.d.Joined[identityFingerprint(g.Owner)] = g
+	return b.save()
+}
+
+// JoinedOwner tells whether this device answered an invitation from the
+// owner with fingerprint fp.
+func (b *Book) JoinedOwner(fp string) bool {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	_, ok := b.d.Joined[fp]
+	return ok
+}
+
+// SaveOffer keeps a server invitation that came through the mailbox.
+func (b *Book) SaveOffer(text string) error {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if len(b.d.Offers) >= maxWaiting || slices.Contains(b.d.Offers, text) {
+		return nil
+	}
+	b.d.Offers = append(b.d.Offers, text)
+	return b.save()
+}
+
+// Offers lists the server invitations waiting, dropping expired ones.
+func (b *Book) Offers(now time.Time) []string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	out := []string{}
+	for _, text := range b.d.Offers {
+		if _, err := OpenInvite(text, now); err == nil {
+			out = append(out, text)
+		}
+	}
+	b.d.Offers = out
+	return slices.Clone(out)
+}
+
+// DropOffer forgets a server invitation, added or declined.
+func (b *Book) DropOffer(text string) error {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	b.d.Offers = slices.DeleteFunc(b.d.Offers, func(t string) bool { return t == strings.TrimSpace(text) })
 	return b.save()
 }

@@ -51,4 +51,17 @@ export const backend = hasRuntime
       accessChangeGroup: mock.nothing,
       accessListGroupRemoval: mock.groupRemoval,
       accessRemoveGroup: mock.nothing,
+      accessInviteToGroup: async () => {
+        const text = await mock.text('ginvite')
+        return { text, link: 'https://davish.app/join#' + text, expires: 0 }
+      },
+      accessPendingJoins: async () => [await mock.text('join')],
+      accessOpenJoin: mock.joinView,
+      accessMatchJoin: async () => (await mock.members())[0],
+      accessApproveJoin: async () => (await mock.members())[0],
+      accessSendInvite: async () => ({ request: await mock.text('invite'), sent: true }),
+      accessPreviewGroupInvite: mock.groupInvitePreview,
+      accessJoinGroup: async () => ({ request: await mock.text('join'), sent: true }),
+      accessOffers: async () => [],
+      accessDropOffer: mock.nothing,
     }
