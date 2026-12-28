@@ -106,7 +106,7 @@ func TestPreviewRunsReadOnlyAsRootWhenItNeedsNoPrompt(t *testing.T) {
 	if err != nil || p.Root || len(p.Files) != 1 {
 		t.Errorf("fallback = %+v, %v", p, err)
 	}
-	if _, err := s.Preview(context.Background(), "srv", "docker-images"); err == nil {
+	if _, err := s.Preview(context.Background(), "srv", "docker-cache"); err == nil {
 		t.Error("a prune has no listing")
 	}
 }
@@ -171,5 +171,73 @@ func TestParsePreviewKeepsUnknownSizes(t *testing.T) {
 	got := parsePreview([]byte("-1\tdb_data\x00"))
 	if len(got) != 1 || got[0].Path != "db_data" || got[0].Size != -1 {
 		t.Errorf("got %+v", got)
+	}
+}
+
+// TestHomeCacheSparesModelsAndBrowsers runs the real cleanup with HOME on a
+// temp tree: ordinary caches go, hidden and oddly named ones too; the kept
+// folders, files outside ~/.cache and the target of a link stay (#680).
+func TestHomeCacheSparesModelsAndBrowsers(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("needs a POSIX find")
+	}
+	home := t.TempDir()
+	outside := t.TempDir()
+	write := func(p string) {
+		if err := os.MkdirAll(filepath.Dir(p), 0o750); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte("x"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	gone := []string{".cache/pip/wheel", ".cache/go-build/ab/c", ".cache/.hidden/x", ".cache/a b/c", ".cache/fontconfig"}
+	kept := []string{".cache/huggingface/hub/model.bin", ".cache/puppeteer/chrome/chrome", ".cache/ms-playwright/x",
+		".cache/torch/hub/w", ".cache/whisper/base.pt", ".cache/selenium/driver", ".config/app/settings"}
+	for _, p := range append(append([]string{}, gone...), kept...) {
+		write(filepath.Join(home, p))
+	}
+	write(filepath.Join(outside, "data"))
+	if err := os.Symlink(outside, filepath.Join(home, ".cache", "link")); err != nil {
+		t.Fatal(err)
+	}
+
+	// The preview lists what the command then removes. It uses GNU du,
+	// sort and head, as servers have; a Mac's BSD tools cannot run it.
+	if exec.Command("du", "-s", "-B1", "-0", home).Run() == nil { //nolint:gosec // a fixed probe on a temp dir
+		list := exec.Command("sh", "-c", previews["home-cache"]) //nolint:gosec // a fixed command run on a temp tree
+		list.Env = append(os.Environ(), "HOME="+home)
+		lout, err := list.Output()
+		if err != nil {
+			t.Fatalf("preview: %v", err)
+		}
+		var listed []string
+		for _, f := range parsePreview(lout) {
+			rel, _ := filepath.Rel(filepath.Join(home, ".cache"), f.Path)
+			listed = append(listed, rel)
+		}
+		sort.Strings(listed)
+		if strings.Join(listed, ",") != ".hidden,a b,fontconfig,go-build,link,pip" {
+			t.Errorf("listed %v", listed)
+		}
+	}
+
+	run := exec.Command("sh", "-c", commands["home-cache"]) //nolint:gosec // a fixed command run on a temp tree
+	run.Env = append(os.Environ(), "HOME="+home)
+	if out, err := run.CombinedOutput(); err != nil {
+		t.Fatalf("clean: %v %s", err, out)
+	}
+	for _, p := range gone {
+		if _, err := os.Stat(filepath.Join(home, p)); err == nil {
+			t.Errorf("%s is still there", p)
+		}
+	}
+	for _, p := range kept {
+		if _, err := os.Stat(filepath.Join(home, p)); err != nil {
+			t.Errorf("%s was removed", p)
+		}
+	}
+	if _, err := os.Stat(filepath.Join(outside, "data")); err != nil {
+		t.Errorf("the link's target was removed: %v", err)
 	}
 }

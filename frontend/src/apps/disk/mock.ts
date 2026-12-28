@@ -84,7 +84,7 @@ let cleaned = new Set<string>()
 export function mockCleanups(): Promise<Cleanup[]> {
   const all: Cleanup[] = [
     {
-      id: 'docker-images',
+      id: 'docker-images-all',
       danger: true,
       bytes: 6.4 * GB,
       command: 'docker image prune -a -f',
@@ -102,9 +102,9 @@ export function mockCleanups(): Promise<Cleanup[]> {
     {
       id: 'journal',
       bytes: 3.8 * GB,
-      command: 'journalctl --vacuum-size=100M',
+      command: 'journalctl --vacuum-size=500M',
       root: true,
-      sudoCommand: 'sudo journalctl --vacuum-size=100M',
+      sudoCommand: 'sudo journalctl --vacuum-size=500M',
     },
     { id: 'docker-cache', bytes: 1.7 * GB, command: 'docker builder prune -a -f', root: false },
     {
@@ -134,8 +134,9 @@ export function mockCleanups(): Promise<Cleanup[]> {
     {
       id: 'home-cache',
       bytes: 0.3 * GB,
-      command: 'find "$HOME/.cache" -mindepth 1 -delete',
+      command: 'find "$HOME/.cache" -mindepth 1 -maxdepth 1 -exec rm -rf {} +',
       root: false,
+      danger: true,
     },
   ]
   return delay(all.filter((c) => !cleaned.has(c.id)))
