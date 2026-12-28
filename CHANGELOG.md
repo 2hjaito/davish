@@ -9,6 +9,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Điện thoại: hướng dẫn kết nối ngay trên màn hình chào**: dưới nút Quét từ máy tính có dòng mở trang hướng dẫn trên davish.app, từng bước có ảnh: nhận server từ máy tính, tạo khóa trên điện thoại, đưa khóa lên server và đăng nhập. Nút Quét không còn đè lên chữ cuối màn hình.
 
 ### Sửa
+- **Nhập file setup mã hóa đứng ở màn hình passphrase**: Preview thành công, nhưng các danh sách trống (khi Merge thì không xoá gì) tới dưới dạng JSON `null`, hộp thoại lỗi khi đọc độ dài, nên không hiện preview và cũng không báo lỗi.
 - **Disk: dọn dẹp bớt rủi ro** (#680, cảm ơn @veneamin-hermes): ~/.cache giữ lại model đã tải và trình duyệt để test (huggingface, torch, whisper, puppeteer, ms-playwright, selenium) và được đánh dấu nguy hiểm; image Docker tách làm hai dòng, image treo (`docker image prune -f`) và image không container nào dùng (`prune -a`, đánh dấu nguy hiểm, liệt kê trước từng image); dòng xóa volume ẩn khi chỉ được dưới 500 MB; dọn journal giữ 500 MB thay vì 100 MB.
 - **Điện thoại: màn hình quét khi nhận khóa** ghi đúng việc đang làm (Nhận khóa từ máy tính, mở Khóa SSH trên máy tính) thay vì hướng dẫn gửi server từ All servers.
 - **Connect all: "Chưa lưu mật khẩu hay passphrase" với server đã lưu** (#666, cảm ơn @veneamin-hermes): trên Windows, agent SSH chỉ phục vụ một kết nối mỗi lúc nên khi kết nối nhiều server cùng lúc, Davish chờ agent thay vì báo thiếu passphrase; nếu agent vẫn không trả lời, lỗi nói đúng là agent không trả lời.

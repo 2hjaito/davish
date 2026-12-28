@@ -86,7 +86,19 @@ func item(id, name, host, reason string) Item {
 // store holds now, and to localSettings, which is settings.json as
 // Settings.All returns it.
 func NewPlan(b Bundle, local []store.Server, localSettings map[string]string, mode Mode) Plan {
-	p := Plan{Mode: mode}
+	// Empty lists, not nil: encoding/json writes a nil slice as null, and the
+	// import dialog reads .length on every list. Merge never fills Remove.
+	p := Plan{
+		Mode:     mode,
+		Add:      []Item{},
+		Update:   []Item{},
+		Remove:   []Item{},
+		Same:     []Item{},
+		Keep:     []Item{},
+		Skip:     []Item{},
+		Notes:    []Item{},
+		Settings: []string{},
+	}
 	byID := make(map[string]store.Server, len(local))
 	for _, s := range local {
 		byID[s.ID] = s
