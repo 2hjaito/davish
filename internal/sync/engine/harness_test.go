@@ -135,6 +135,10 @@ func (r tokenRemote) Push(ctx context.Context, in api.Push) ([]api.PushResult, e
 	return r.c.Push(ctx, r.token, in)
 }
 
+func (r tokenRemote) SetSystems(ctx context.Context, systems []string) error {
+	return r.c.SetSystems(ctx, r.token, systems)
+}
+
 // account is one account; join signs a new computer in. srv is set for the
 // fake API, nil against a real one.
 type account struct {

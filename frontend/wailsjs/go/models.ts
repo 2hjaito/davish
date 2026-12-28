@@ -1364,6 +1364,7 @@ export namespace app {
 	}
 	export class SyncDevicesResult {
 	    devices: sync.Device[];
+	    showsSystems: boolean;
 	    error?: string;
 	
 	    static createFrom(source: any = {}) {
@@ -1373,6 +1374,7 @@ export namespace app {
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.devices = this.convertValues(source["devices"], sync.Device);
+	        this.showsSystems = source["showsSystems"];
 	        this.error = source["error"];
 	    }
 	

@@ -342,12 +342,13 @@ The server rejects a push whose epoch is not the current one with `409 stale_epo
 
 ## 7. Devices
 
-`devices(id, user_id, name, os, public_key?, last_seen, revoked_at)`. Name, OS and last seen are plaintext: the user needs them to tell devices apart.
+`devices(id, user_id, name, os, public_key?, last_seen, revoked_at)`. Name, OS and last seen are plaintext: the user needs them to tell devices apart. `systems` is plaintext too, and empty unless the person turns it on (below).
 
 - `GET /v1/devices` lists them.
 - `DELETE /v1/devices/:id` revokes: tokens are deleted at once, and the client that asked is offered the re-key of 6.4.
 - A device can revoke itself (sign out).
-- **Which servers each device connected to** is shown in the app only, under each device, from the sealed `activity` records (5.6). A computer signed in and linked notes a connection locally, again for the same server only after 10 minutes, and the next cycle sends it: connecting makes no request of its own. davish.app cannot read it, so the website does not show it. The names come from the servers of the computer that shows the list, and are masked until the person asks.
+- **Which servers each device connected to** is shown in the app only, under each device, from the sealed `activity` records (5.6). A computer signed in and linked notes a connection locally, again for the same server only after 10 minutes, and the next cycle sends it: connecting makes no request of its own. davish.app cannot read it. The names come from the servers of the computer that shows the list, and are masked until the person asks.
+- **The types of system on the website** are a separate choice, off by default: a switch under the device list lets davish.app show which types of system this device connected to (`ubuntu`, `linux`, `windows`…). The device then sends `PUT /v1/devices/current/systems` `{systems: [...]}`, sorted and once each, from its own `activity` list: no server name, address, id, count or time. The server keeps only words of its fixed list. The choice belongs to one sign-in on one device and does not sync; a new sign-in starts turned off. Turning it off sends an empty list at once, or at the next cycle when offline, and signing the device out clears it.
 - Last-seen is updated at most once a minute, and no IP address is stored with it.
 
 ## 8. Sync protocol
@@ -447,6 +448,7 @@ These rules are the security contract of the client (roadmap section 8) and are 
 |---|---|
 | email, login password hash, verification state | yes |
 | devices: name, OS, last seen, revoked | yes |
+| types of system a device connected to | only when turned on for that device (section 7); otherwise nothing |
 | key envelopes | opaque blobs |
 | records | id, size, version, epoch, deleted, timestamps; **never** the type or any field |
 | record history | same as records |
@@ -467,6 +469,7 @@ GET    /v1/auth/oauth/github | google   and their /callback (4.6)
 GET    /v1/account       DELETE /v1/account       PUT /v1/account/profile (also with a device token, after the beta)
 POST   /v1/account/2fa/totp | /v1/account/2fa/totp/confirm | /v1/account/2fa/recovery-codes    DELETE /v1/account/2fa
 POST   /v1/auth/login/2fa                (second step of a login that answered second_factor_required)
+PUT    /v1/devices/current/systems       (off by default, section 7)
 GET    /v1/devices       DELETE /v1/devices/:id       POST /v1/devices/pair (v1.1)
 GET    /v1/keys          PUT /v1/keys
 GET    /v1/sync/pull     POST /v1/sync/push

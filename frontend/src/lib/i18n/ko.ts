@@ -3189,6 +3189,11 @@ const ko = {
       showNames: '서버 이름 보기',
       hideNames: '서버 이름 숨기기',
       serversOf: (n: string) => `${n}에서 연결한 서버`,
+      systems: 'davish.app에 시스템 종류 표시',
+      systemsHint:
+        '이 기기가 연결한 시스템의 종류(Ubuntu, Windows 등)를 davish.app이 읽을 수 있게 합니다. 서버 이름, 주소, 시간은 절대 보내지 않습니다. 기기마다 따로 켭니다.',
+      systemsLater:
+        '이 기기에는 저장했지만 davish.app을 업데이트하지 못했습니다. 다음 동기화 때 다시 시도합니다.',
       revoked: '로그아웃됨',
       revoke: '로그아웃…',
       none: '기기가 없습니다.',
