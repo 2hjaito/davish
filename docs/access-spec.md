@@ -187,10 +187,13 @@ An owner can send known members (pinned, and whose last request came through the
 3. **Compare and approve.** The owner's device keeps a join only when it answers an invitation it made, of the same group, unexpired and not used. It shows the invited name, the name given, the group and the safety number, marked "not compared". The owner compares the number with the person over a channel other than the one the link went by; only then does "the numbers match" pin the identity, and only a pinned identity can be let into the group. Approving uses up the invitation. It grants nothing on a server: each access user is still created with its own confirmation (3.3, 3.3a) and each certificate approved on its own, with the owner's authentication.
 4. **Server invitations.** When the owner creates the access user for a member, Davish makes that server's invitation (5) and, when both sides have an account, sends it through the mailbox. The member's device keeps a server invitation only from an owner whose group invitation it answered, and adds nothing by itself: the person adds or declines it.
 
+5. **Links.** Davish registers the `davish:` scheme (desktop, Android, iPhone). `davish://join#<text>` and `davish://access#<text>` open the Access app with the text filled in: an invitation or a certificate on My access, a join or a request on Approve. The text is read as a pasted one would be; nothing is accepted, saved or sent by arriving. Anything else, or a text over 8 KiB, is ignored.
+
 | # | Attack | Defence | Test |
 |---|---|---|---|
 | G1 | Someone who reads the email uses the link first | One use, a named person, an expiry; no approval before the safety number is compared and pinned | A join cannot be approved before the number is matched; a second answer to a used invitation is refused |
 | G6 | A forged join, or one answering another device's invitation | Signed by the identity it carries; kept only when it answers an invitation of this device | A join for an invitation this device never made is not kept |
+| G8 | A page or app opens a davish:// link to push a text into Davish | The link only fills in the box and shows the text with its safety number; the person accepts or not, as with a paste | A link for an unknown kind, or with spaces or control characters, opens nothing |
 | G7 | A stranger sends the member a server invitation | Kept only from an owner whose group invitation the device answered; nothing added by arriving | An invitation signed by another owner is dropped |
 
 ## 6. Audit

@@ -11,6 +11,7 @@
   import { dockPins } from '../stores/dock.svelte'
   import { appLock } from '../stores/lock.svelte'
   import { notifications } from '../stores/notifications.svelte'
+  import { onLink, takeLink } from '../api/deeplink'
   import { servers } from '../stores/servers.svelte'
   import { settings } from '../stores/settings.svelte'
   import { sudoForgetAfter } from '../api/sudo'
@@ -29,6 +30,7 @@
   } from '../stores/transfers.svelte'
   import {
     openAccess,
+    openAccessLink,
     openDisk,
     openFilesAt,
     openLogs,
@@ -137,6 +139,19 @@
       disposed = true
       stop()
     }
+  })
+
+  // davish:// links (internal/app/deeplink.go): the one Davish started with,
+  // then each one the OS hands over while it runs. They wait for the
+  // servers, since the Access app opens in a server's workspace.
+  $effect(() => {
+    if (!servers.ready) return
+    const take = () =>
+      void takeLink().then((url) => {
+        if (url) openAccessLink(servers.activeId || (servers.list[0]?.id ?? ''), url)
+      })
+    take()
+    return onLink(take)
   })
 
   // #281: when the setting says so, the overview is what opens first.

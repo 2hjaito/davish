@@ -1,6 +1,7 @@
 // How one app opens another (.claude/docs/ARCHITECTURE.md §5.2), without apps
 // importing the registry that imports them.
 import type { LogSource } from '../api/logs'
+import { parseLink, pendingLink } from '../deeplink.svelte'
 import { t } from '../i18n'
 import { servers } from '../stores/servers.svelte'
 import { sqliteFiles } from '../stores/sqliteFiles.svelte'
@@ -65,6 +66,19 @@ export function openServers(serverID: string) {
 /** Shows Davish Access in serverID's workspace (ADR 0051). */
 export function openAccess(serverID: string) {
   wm.openOrFocus('access', serverID, { title: t.apps.access, size: ACCESS_SIZE })
+}
+
+/**
+ * Opens a davish:// link: Davish Access in serverID's workspace, with the
+ * text the link carries filled in on its tab. False when it is not one.
+ */
+export function openAccessLink(serverID: string, url: string): boolean {
+  const link = parseLink(url)
+  if (!link) return false
+  pendingLink.link = link
+  pendingLink.serverID = serverID
+  openAccess(serverID)
+  return true
 }
 
 /** Shows the saved commands in serverID's workspace. */

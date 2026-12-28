@@ -795,6 +795,8 @@ export function TabbyPickConfig(arg1:string):Promise<string>;
 
 export function TabbyProfiles(arg1:string):Promise<appimport.Listing>;
 
+export function TakeLink():Promise<string>;
+
 export function TermClose(arg1:string):Promise<void>;
 
 export function TermResize(arg1:string,arg2:number,arg3:number):Promise<void>;

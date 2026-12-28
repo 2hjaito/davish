@@ -28,6 +28,9 @@ export const OPEN_EVENT = 'mobile:open'
 /** The event a change of the phone's default network becomes. */
 export const NETWORK_EVENT = 'mobile:network'
 
+/** The event a davish:// link becomes, with the link (lib/deeplink.svelte.ts). */
+export const LINK_EVENT = 'mobile:link'
+
 /** The event a tapped alert notification becomes, with its id and server. */
 export const OPEN_ALERT_EVENT = 'mobile:openAlert'
 
@@ -154,6 +157,10 @@ export function runtime(native: NativeBridge, events: Events) {
       events.emit(SHARE_FILES_EVENT, paths)
   })
   native.addListener(PLUGIN, 'network', () => events.emit(NETWORK_EVENT))
+  native.addListener(PLUGIN, 'link', (d) => {
+    const url = (d as { url?: unknown } | null)?.url
+    if (typeof url === 'string') events.emit(LINK_EVENT, url)
+  })
   native.addListener(PLUGIN, 'openAlert', (d) => {
     const a = d as { id?: unknown; serverID?: unknown } | null
     if (typeof a?.id === 'string' && a.id)

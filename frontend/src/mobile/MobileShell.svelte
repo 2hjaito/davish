@@ -10,6 +10,7 @@
     onBack,
     onOpenApp,
     onOpenAlert,
+    onLink,
     onNetworkChange,
     onShare,
     onShareFiles,
@@ -58,6 +59,7 @@
   import { ui } from '../lib/stores/ui.svelte'
   import {
     openAccess,
+    openAccessLink,
     openDisk,
     openFilesAt,
     openLogs,
@@ -132,6 +134,10 @@
     ),
   )
   $effect(() => audit.init())
+
+  // A davish:// link opened in another app or the browser: Davish Access,
+  // with what it carries filled in (lib/deeplink.svelte.ts).
+  $effect(() => onLink((url) => void openAccessLink(serverID || servers.activeId, url)))
 
   // Text shared from another app (a command copied from a page) is typed
   // at a new Terminal tab's prompt and never run. It is not the user's own

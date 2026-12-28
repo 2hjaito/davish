@@ -33,6 +33,14 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
             </intent-filter>
+            <!-- davish:// links (a group invitation from davish.app/join): they
+                 fill in the Access app's box; nothing is accepted by arriving. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="davish" />
+            </intent-filter>
             <!-- Files shared from another app, to upload to a server with Files. -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
