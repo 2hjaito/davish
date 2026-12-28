@@ -108,6 +108,15 @@ Created only after a read-only scan (3.4) has been shown to the owner.
 
 Names: `davish-` followed by `[a-z][a-z0-9-]{1,20}`. Every argument goes through `shellx.Quote`.
 
+### 3.3a Access group (ADR 0054)
+
+A group gives the same read access to several access users, each still its own account.
+
+- Setup, once per server, after the read-only scan (3.4): `groupadd davish-g-<name>` (`davish-g-` then `[a-z][a-z0-9-]{1,16}`), stopping when a group or account of that name exists. The folders, checked like a user's, are written to `grants/davish-g-<name>` before any ACL, then `setfacl -R -P -m "g:davish-g-<name>:rX" <folder>` and the default ACL, so folders made later are read too. A failure takes back what was done.
+- A member is an access user (3.3) created with `-G davish-g-<name>`; the create stops unless that group exists and has a grants file, so only a group Davish set up can be joined. The `id` check accepts exactly the user's own group, `systemd-journal` when chosen, and that access group.
+- An access user's name may not start with `davish-g-`, since `useradd --user-group` gives each user a group of its own name.
+- Removing a group: list first (the group, its members, the folders in its grants file) with the same paths the removal uses. Removal refuses while the group has members (each is removed as an access user first) and refuses a group without a grants file; it takes back `g:davish-g-<name>` and `d:g:davish-g-<name>` on the recorded folders only, then `groupdel`.
+
 ### 3.4 Read-only scan before creating an access user
 
 The scan runs as `nobody` (`runuser -u nobody -- find … -readable`), so it lists what an unprivileged account can actually read, not what root sees.
@@ -230,7 +239,7 @@ Every row has a defence enforced by code, `sshd` or Linux, and a test required b
 |---|---|---|---|
 | D1 | Member adds their own key to `authorized_keys` to keep access | `AuthorizedKeysFile none`, no password or keyboard-interactive for `davish-*` | The added key is refused |
 | D2 | Tunnelling into the internal network | Forwarding, tunnels and `~/.ssh/rc` disabled in the `Match` block | `ssh -L/-D/-R` refused |
-| D3 | Escalation through `sudo`, `wheel`, `docker`, `lxd`, `disk`, `adm` | Never added; `id` checked after creation | The new user has only its own group (and `systemd-journal` if chosen) |
+| D3 | Escalation through `sudo`, `wheel`, `docker`, `lxd`, `disk`, `adm` | Never added; `id` checked after creation | The new user has only its own group (and `systemd-journal` if chosen, and its access group) |
 | D4 | Reading world-readable secrets | Scan and list before creation. Limit: Linux lets every user read them | A tree with a 0644 `.env` shows it in the list |
 | D5 | Reading passwords from other processes' command lines | Warn when `/proc` has no `hidepid`. Limit: Davish does not change it | The warning shows without `hidepid` |
 | D6 | Reading other users' homes | Homes readable by others are listed | A 0755 home is listed |
@@ -240,6 +249,11 @@ Every row has a defence enforced by code, `sshd` or Linux, and a test required b
 | D10 | Kernel or setuid exploits | Out of scope; Packages shows pending updates. Limit: applies to every unprivileged user | — |
 | D11 | Erasing logs | Logs are root's; access users cannot write them | Writing `/var/log` fails |
 | D12 | Removal deletes data Davish did not create | List first with shared constants, no `userdel -r` | A tree with files that must stay still has them after removal |
+
+| G2 | A user `davish-g-x` takes the name of group `davish-g-x` | User names may not start with `davish-g-` | A user so named is refused |
+| G3 | A member joins another group, or a dangerous one | Only `davish-g-` names, only a group with a grants file; `id` checked | Joining a hand-made `davish-g-` group without grants fails and leaves no account |
+| G4 | Removing a group strips other ACL entries | Only `-x g:<group>` on the folders in its grants file | Another group's and user's entries, and the group's entry on a folder outside its grants, are still there |
+| G5 | A group is given a refused folder | The folder checks of 3.3 | `/etc/ssh` is refused |
 
 ### 7.5 The member's device and the app
 
