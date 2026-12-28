@@ -183,7 +183,7 @@ const reportLine = `id -u` +
 	// under a --jail-- line. A jail name reaches the shell as one word that
 	// is never evaluated, and the parser checks it again.
 	`; echo --f2b--; command -v fail2ban-client >/dev/null && { echo INSTALLED; f() { sudo -n fail2ban-client "$@" 2>/dev/null || fail2ban-client "$@" 2>&1; };` +
-	` echo "bantime: $(f get bantime 2>/dev/null | head -n 1)";` +
+	` echo "bantime: $(f get sshd bantime 2>/dev/null | head -n 1)";` +
 	` jails=$(f status | sed -n 's/.*Jail list:[[:space:]]*//p' | tr -d ' \t' | tr ',' ' ');` +
 	` f status | grep -iE 'permission denied|need to be root' | head -n 1;` +
 	` for j in $jails; do echo "--jail-- $j"; f status "$j" | head -n 40; done; }` +

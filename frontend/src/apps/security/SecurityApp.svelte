@@ -1712,7 +1712,7 @@
     display: block;
     margin-top: 2px;
     color: var(--fg-muted);
-    font-size: 11.5px;
+    font-size: var(--text-xs);
     line-height: 1.45;
   }
 
