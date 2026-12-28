@@ -299,7 +299,8 @@ jobs:
             --notes-file notes.md \
             --verify-tag
 
-  # Points the Homebrew tap and the Scoop bucket at this release. It runs after
+  # Points the Homebrew tap, the Scoop bucket and the F-Droid repo at this
+  # release. It runs after
   # the release is public, so a failure here never holds the release back; run
   # the job again, or scripts/write-manifests.sh by hand, to catch up.
   manifests:
@@ -311,7 +312,8 @@ jobs:
 
       - name: Update the tap and the bucket
         env:
-          # A fine-grained token with Contents: write on the two repos below.
+          # A fine-grained token with Contents: write on the two repos below
+          # and on daeviz/fdroid-davish (the next step).
           # GITHUB_TOKEN cannot write to another organization.
           TAP_TOKEN: ${{ secrets.TAP_TOKEN }}
           GH_TOKEN: ${{ github.token }}
@@ -336,6 +338,21 @@ jobs:
               git diff --cached --quiet || { git commit -m "davish $version" && git push; }
             )
           done
+
+      # daeviz/fdroid-davish downloads the signed APK from the release and
+      # publishes its own index. It also looks once a day, so a request that
+      # fails only delays it.
+      - name: Ask the F-Droid repo to publish
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ secrets.TAP_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::secret TAP_TOKEN is missing; the F-Droid repo picks this release up on its daily check"
+            exit 0
+          fi
+          gh api repos/daeviz/fdroid-davish/dispatches -f event_type=release ||
+            echo "::warning::TAP_TOKEN cannot reach daeviz/fdroid-davish; it picks this release up on its daily check"
 
   # Paused until the first submission (microsoft/winget-pkgs#499661, made by
   # winget-new.yml) is merged: until Daeviz.Davish exists there, komac update
