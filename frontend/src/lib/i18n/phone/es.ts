@@ -84,4 +84,6 @@ export const mobile = {
   widgetOff: 'Quitar de la pantalla de inicio',
   widgetsFull: 'La pantalla de inicio ya tiene cuatro widgets: quita uno para añadir otro.',
   page: (n: number, total: number) => `Página ${n} de ${total}`,
+  tabs: 'Pestañas',
+  showTabs: (n: number) => (n === 1 ? 'Pestañas: 1 pestaña' : `Pestañas: ${n} pestañas`),
 } satisfies MobileMessages

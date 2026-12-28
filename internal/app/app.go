@@ -64,6 +64,9 @@ type App struct {
 	// wails is the runtime context for events from background goroutines;
 	// nil until Startup, and EventsEmit aborts the process on any other ctx.
 	wails atomic.Pointer[context.Context]
+	// link is a davish:// link waiting for the frontend (deeplink.go).
+	linkMu sync.Mutex
+	link   string
 
 	// keyring holds the secrets: the OS keychain, or the phone's (Options).
 	keyring store.Keyring

@@ -27,15 +27,19 @@ install -m 644 build/appicon.png "$stage/usr/share/pixmaps/davish.png"
 
 # StartupWMClass is the window's app id, which Wayland matches to this entry
 # to find the icon (#305).
+# MimeType and %u make it open davish:// links (a group invitation from
+# davish.app/join); the desktop's handler database is refreshed by dpkg's
+# trigger for this folder.
 cat > "$stage/usr/share/applications/Davish.desktop" <<DESKTOP
 [Desktop Entry]
 Type=Application
 Name=Davish
 Comment=Manage Linux servers over SSH
-Exec=/usr/bin/davish
+Exec=/usr/bin/davish %u
 Icon=davish
 StartupWMClass=Davish
 Categories=Network;System;
+MimeType=x-scheme-handler/davish;
 Terminal=false
 DESKTOP
 

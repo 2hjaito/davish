@@ -6,6 +6,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ### Added
 - **Account: the servers each device connected to**: Settings → Account lists under every device the last servers it connected to, with their system logo (Ubuntu, Debian, Windows…) and how long ago. Names are masked until you press Show server names. The list is end-to-end encrypted: davish.app cannot read it. Every device needs this version, and its list starts from its next connection.
+- **davish:// links open Davish**: a `davish://join#…` (or `davish://access#…`) link opens Davish on macOS, Windows (installed), Linux (the .deb and `install-desktop.sh`), Android and iPhone, straight into Access with the invitation or request filled in on its tab; it is still read and accepted as a pasted one. On the desktop, starting Davish a second time goes to the window already open instead of running another copy.
 - **Davish Access: invite into a group by link or QR code** (ADR 0054, step 3): invite a person into an access group with a `davish.app/join#…` link (email, chat) or a QR code; it holds no password, key or server detail and works once. The person presses Join; the owner compares the 12-digit safety number with them over another channel before letting them in, and creating their account on a server sends that server's invitation through davish.app.
 - **Davish Access: access groups in the app** (ADR 0054, step 2): an Access groups card in This server to create a group, set it up on another server, change its folders (the confirmation lists the folders given, those taken back and the members it affects) and remove it; adding an access user can pick a group.
 - **Davish Access: access groups on the server** (ADR 0054, step 1): a Linux group `davish-g-<name>` holds the read access to folders for every member, each still its own account; removing the group takes back only its own entries on the folders it recorded. The interface comes in a later step.
@@ -22,6 +23,10 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 - **Connect all: "No password or passphrase saved" for servers whose secret is saved** (#666, thanks @veneamin-hermes): the Windows SSH agent serves one client at a time, so when several servers connect at once Davish now waits for it instead of reporting a missing passphrase; if the agent still does not answer, the error says so.
 - **Update all left the new kernel out**: the button runs `apt-get upgrade --with-new-pkgs`, so new packages an upgrade needs (such as a kernel) are installed instead of being kept back while the run reported success. Nothing is removed; Fleet's update-all follows.
 - **Phone: Settings**: the Keyboard pane no longer scrolls sideways, the − and + of the steppers sit in the middle of their buttons, and the profile photo has a camera badge that says a tap changes it.
+
+### Changed
+- **Phone: Terminal tabs in a drawer**: the strip of small tabs is now one button with the open tab's folder and the number of tabs; a tap opens a drawer on the left that lists them (folder, server, one status dot), with a close button always shown and New tab. Back or a tap beside it closes it.
+- **Dock: click again to hide an app**: clicking the icon of the app in front minimizes its windows on this server; another click brings them back. Any other app still opens or comes forward. The Launchpad and Spotlight only open.
 
 ## [1.19.1] - 2026-12-28
 

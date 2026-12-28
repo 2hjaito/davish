@@ -79,6 +79,7 @@ public class DavishCorePlugin extends Plugin implements Events {
             Log.e(TAG, "core did not start: " + e.getMessage());
         }
         share(getActivity().getIntent());
+        link(getActivity().getIntent());
         shortcut(getActivity().getIntent());
         openAlert(getActivity().getIntent());
         watchNetwork();
@@ -105,6 +106,7 @@ public class DavishCorePlugin extends Plugin implements Events {
     @Override
     protected void handleOnNewIntent(Intent intent) {
         share(intent);
+        link(intent);
         shortcut(intent);
         openAlert(intent);
     }
@@ -124,6 +126,27 @@ public class DavishCorePlugin extends Plugin implements Events {
     }
 
     private static final String OPEN_ALERT = "app.davish.mobile.OPEN_ALERT";
+
+    /** The longest davish:// link passed on (lib/deeplink.ts reads it). */
+    private static final int MAX_LINK = 12 * 1024;
+
+    /**
+     * A davish:// link opened in another app or the browser: the webview
+     * opens the Access app with it filled in. Kept until the webview
+     * listens, for a link that started the app.
+     */
+    private void link(Intent intent) {
+        if (intent == null || !Intent.ACTION_VIEW.equals(intent.getAction())) return;
+        Uri data = intent.getData();
+        if (data == null || !"davish".equalsIgnoreCase(data.getScheme())) return;
+        String url = data.toString();
+        if (url.length() > MAX_LINK) return;
+        JSObject ev = new JSObject();
+        ev.put("url", url);
+        notifyListeners("link", ev, true);
+        // Handled once: a later restart of the activity must not open it again.
+        intent.setAction(Intent.ACTION_MAIN);
+    }
 
     /** The launcher's "Terminal" shortcut (res/xml/shortcuts.xml). */
     private void shortcut(Intent intent) {

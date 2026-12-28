@@ -6,6 +6,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ### Thêm
 - **Tài khoản: mỗi thiết bị đã kết nối server nào**: Cài đặt → Tài khoản liệt kê dưới từng thiết bị các server nó kết nối gần nhất, kèm logo hệ điều hành (Ubuntu, Debian, Windows…) và bao lâu trước. Tên được che cho tới khi bấm Hiện tên server. Danh sách mã hóa đầu cuối, davish.app không đọc được. Mỗi thiết bị cần bản này, và danh sách bắt đầu từ lần kết nối kế tiếp.
+- **Link davish:// mở thẳng Davish**: link `davish://join#…` (và `davish://access#…`) mở Davish trên macOS, Windows (bản cài), Linux (bản .deb và `install-desktop.sh`), Android và iPhone, vào thẳng app Quyền truy cập với lời mời hoặc yêu cầu đã điền sẵn ở đúng mục; vẫn phải đọc và bấm chấp nhận như khi dán. Trên desktop, mở Davish lần thứ hai thì chuyển sang cửa sổ đang mở thay vì chạy thêm một bản.
 - **Davish Access: mời vào nhóm bằng link hoặc QR** (ADR 0054, bước 3): mời một người vào nhóm truy cập bằng link `davish.app/join#…` (gửi email, chat) hoặc mã QR; link không chứa mật khẩu, khóa hay thông tin server, dùng một lần. Người được mời bấm Tham gia, chủ server so 12 số an toàn với họ qua kênh khác rồi mới cho vào nhóm; tạo tài khoản cho họ trên từng server thì lời mời server được gửi qua tài khoản davish.app.
 - **Davish Access: nhóm truy cập trong app** (ADR 0054, bước 2): thẻ Nhóm truy cập trong Server này để tạo nhóm, thiết lập nhóm lên server khác, đổi thư mục của nhóm (hộp xác nhận ghi rõ thư mục cho thêm, lấy lại và thành viên bị ảnh hưởng) và gỡ nhóm; khi thêm tài khoản truy cập có thể chọn nhóm.
 - **Davish Access: nhóm quyền trên server** (ADR 0054, bước 1): một nhóm Linux `davish-g-<tên>` giữ quyền đọc các thư mục cho cả nhóm, mỗi thành viên vẫn là một user riêng; gỡ nhóm chỉ lấy lại đúng quyền của nhóm trên các thư mục đã ghi. Giao diện ở bước sau.
@@ -22,6 +23,10 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Connect all: "Chưa lưu mật khẩu hay passphrase" với server đã lưu** (#666, cảm ơn @veneamin-hermes): trên Windows, agent SSH chỉ phục vụ một kết nối mỗi lúc nên khi kết nối nhiều server cùng lúc, Davish chờ agent thay vì báo thiếu passphrase; nếu agent vẫn không trả lời, lỗi nói đúng là agent không trả lời.
 - **Cập nhật tất cả không cài kernel mới**: nút dùng `apt-get upgrade --with-new-pkgs`, nên gói mới mà bản nâng cấp cần (như kernel) được cài thay vì bị giữ lại trong khi app báo thành công. Lệnh không gỡ gói nào; Fleet cũng vậy.
 - **Điện thoại: Cài đặt**: trang Bàn phím không còn trượt ngang, dấu − và + của các ô tăng giảm nằm giữa nút, và ảnh hồ sơ có nút máy ảnh để biết là chạm vào để đổi ảnh.
+
+### Đổi
+- **Điện thoại: tab Terminal trong ngăn kéo**: dải tab nhỏ thay bằng một nút hiện thư mục của tab đang mở và số tab; chạm vào thì ngăn kéo bên trái liệt kê các tab (thư mục, server, một chấm trạng thái), có nút đóng từng tab luôn hiện và nút Tab mới. Back hoặc chạm ra ngoài thì đóng.
+- **Dock: bấm lần nữa để ẩn app**: bấm biểu tượng của app đang ở trước nhất thì thu nhỏ các cửa sổ của nó trên server này; bấm lại thì chúng hiện lại như cũ. App khác vẫn được mở hoặc đưa lên trước như trước. Launchpad và Spotlight chỉ mở.
 
 ## [1.19.1] - 2026-12-28
 
