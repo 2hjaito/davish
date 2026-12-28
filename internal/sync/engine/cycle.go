@@ -148,6 +148,7 @@ func (e *Engine) Cycle(ctx context.Context) error {
 			return err
 		}
 		if !conflict {
+			e.shareSystems(ctx)
 			return nil
 		}
 	}

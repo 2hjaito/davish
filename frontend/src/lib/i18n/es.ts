@@ -3257,6 +3257,11 @@ const es = {
       showNames: 'Mostrar nombres de servidores',
       hideNames: 'Ocultar nombres de servidores',
       serversOf: (n: string) => `Servidores a los que se conectó ${n}`,
+      systems: 'Mostrar los tipos de sistema en davish.app',
+      systemsHint:
+        'Permite que davish.app lea a qué tipos de sistema se conectó este dispositivo (Ubuntu, Windows…), nunca nombres de servidores, direcciones ni horas. Cada dispositivo tiene su propio interruptor.',
+      systemsLater:
+        'Guardado aquí, pero no se pudo actualizar davish.app. Davish lo intentará de nuevo en la próxima sincronización.',
       revoked: 'Sesión cerrada',
       revoke: 'Cerrar sesión…',
       none: 'No hay dispositivos.',

@@ -3196,6 +3196,11 @@ const en = {
       showNames: 'Show server names',
       hideNames: 'Hide server names',
       serversOf: (n: string) => `Servers ${n} connected to`,
+      systems: 'Show system types on davish.app',
+      systemsHint:
+        'Lets davish.app read which types of system this device connected to (Ubuntu, Windows…), never server names, addresses or times. Each device has its own switch.',
+      systemsLater:
+        'Saved here, but davish.app could not be updated. Davish tries again at the next sync.',
       revoked: 'Signed out',
       revoke: 'Sign out…',
       none: 'No devices.',
