@@ -24,6 +24,9 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 - **Phone: the screen stayed zoomed in**: iPhone zoomed in when a small text field took the focus and never zoomed back, cutting off the screen's edges. The phone app no longer zooms, pinch included; text size is in Settings.
 - **iPhone: the app opened to a black screen**: on the first load the webview read the whole web folder in place of `index.html`, so the 1.19.0 IPA showed nothing on a real iPhone.
 
+### Changed
+- **Dock: click again to hide an app**: clicking the icon of the app in front minimizes its windows on this server; another click brings them back. Any other app still opens or comes forward. The Launchpad and Spotlight only open.
+
 ## [1.19.0] - 2026-12-27
 
 ### Added

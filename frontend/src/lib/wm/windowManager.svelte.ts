@@ -228,6 +228,28 @@ export class WindowManager {
   }
 
   /**
+   * The Dock's click on an app's icon: the app in front goes out of the way
+   * (each of its windows on this server is minimized), an app whose windows
+   * are all minimized comes back with all of them, and any other app is
+   * focused or opened as openOrFocus does. Returns true if a window opened.
+   */
+  toggleApp(appId: string, serverID: string, opts: OpenOptions): boolean {
+    const mine = this.windows.filter((w) => w.appId === appId && w.serverID === serverID)
+    if (this.focused(serverID)?.appId === appId) {
+      for (const w of mine) w.minimized = true
+      this.#saveLayout(serverID)
+      return false
+    }
+    if (mine.length > 0 && mine.every((w) => w.minimized)) {
+      recentApps.touch(appId)
+      // Back in their order, the one that was in front on top.
+      for (const w of [...mine].sort((a, b) => a.z - b.z)) this.focus(w.id)
+      return false
+    }
+    return this.openOrFocus(appId, serverID, opts)
+  }
+
+  /**
    * Opens another window of an app that may have several (#557), even when
    * one is open. Returns undefined for any other app.
    */
