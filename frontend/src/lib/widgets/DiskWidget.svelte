@@ -100,10 +100,29 @@
 
 <style>
   .s {
+    container-type: inline-size;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 6px;
     height: 100%;
+  }
+
+  /* A small card on a phone is about 120px wide: "431 GB" beside a 60px
+     ring ran under it. There the number and the ring both get smaller. */
+  @container (max-width: 150px) {
+    .text .hero {
+      font-size: 22px;
+    }
+
+    .s > :global(.ring) {
+      width: 44px !important;
+      height: 44px !important;
+    }
+
+    .s .inner {
+      font-size: var(--text-xxs);
+    }
   }
 
   .text {
