@@ -291,6 +291,11 @@ const zh = {
     active: '开启',
     inactive: '关闭',
     jailBanned: (n: number) => `已封禁 ${n} 个`,
+    f2bSince: (failed: number, banned: number) =>
+      `自 fail2ban 启动以来封禁 ${banned.toLocaleString()} 个，共统计 ${failed.toLocaleString()} 次失败尝试`,
+    f2bExpire: (d: string) => `每次封禁持续 ${d}，因此列表为空只表示此刻没有封禁。`,
+    f2bBlind:
+      'sshd jail 没有统计到任何失败尝试，而日志中却有。请检查它的 journalmatch 是否指向本机的 sshd。',
     jailActive: (n: number) => `sshd jail 运行中，已封禁 ${n} 个 IP`,
     firewallHint:
       '如果 sudo 不需要密码，拦截、解除拦截、封禁和解封会在你确认命令后立即运行；否则命令会输入到终端，由你输入密码。开启 ufw 和关闭密码登录始终通过终端。',

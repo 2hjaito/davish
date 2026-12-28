@@ -311,6 +311,12 @@ const fr = {
     active: 'Activé',
     inactive: 'Désactivé',
     jailBanned: (n: number) => `${n} bannies`,
+    f2bSince: (failed: number, banned: number) =>
+      `${banned.toLocaleString()} bannis depuis le démarrage de fail2ban, ${failed.toLocaleString()} tentatives échouées comptées`,
+    f2bExpire: (d: string) =>
+      `Chaque bannissement dure ${d} ; une liste vide veut donc dire que rien n’est banni en ce moment.`,
+    f2bBlind:
+      'La prison sshd n’a compté aucune tentative échouée alors que le journal en a. Vérifiez que son journalmatch nomme bien le sshd de ce serveur.',
     jailActive: (n: number) => `jail sshd active, ${n} ${n < 2 ? 'IP bannie' : 'IP bannies'}`,
     firewallHint:
       'Bloquer, débloquer, bannir et débannir s’exécutent dès que vous confirmez la commande quand sudo n’exige pas de mot de passe\u00a0; sinon la commande est saisie dans Terminal pour que vous entriez le mot de passe. L’activation d’ufw et la désactivation de la connexion par mot de passe passent toujours par Terminal.',

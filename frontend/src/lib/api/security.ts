@@ -42,8 +42,18 @@ export interface Firewall {
   banned?: string[]
   /** ufw's rules as `ufw show added` prints them, one command each (#325). */
   added?: string[]
+  /** How long a ban lasts, in seconds; 0 when fail2ban would not say. */
+  bantime?: number
   /** fail2ban's jails, sshd among them, each with what it bans now (#325). */
-  jails?: { name: string; banned: string[] }[]
+  jails?: {
+    name: string
+    banned: string[]
+    /** "Currently failed" and "Total failed": attempts the jail matched. */
+    failedNow?: number
+    failedTotal?: number
+    /** "Total banned", counted since fail2ban started. */
+    bannedTotal?: number
+  }[]
 }
 
 export interface SecurityReport {

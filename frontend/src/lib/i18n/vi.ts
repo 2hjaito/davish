@@ -307,6 +307,12 @@ const vi = {
     active: 'Đang bật',
     inactive: 'Đang tắt',
     jailBanned: (n: number) => `${n} IP bị ban`,
+    f2bSince: (failed: number, banned: number) =>
+      `${banned.toLocaleString()} bị chặn kể từ khi fail2ban khởi động, ${failed.toLocaleString()} lần đăng nhập thất bại được đếm`,
+    f2bExpire: (d: string) =>
+      `Mỗi lần chặn kéo dài ${d}, nên danh sách trống nghĩa là hiện không có ai bị chặn.`,
+    f2bBlind:
+      'Jail sshd chưa đếm lần thất bại nào dù nhật ký có. Hãy kiểm tra journalmatch của nó có nêu đúng sshd của máy chủ này không.',
     jailActive: (n: number) => `Jail sshd đang chạy, ${n} IP bị chặn`,
     firewallHint:
       'Chặn, bỏ chặn, ban và bỏ ban chạy ngay khi bạn xác nhận lệnh, nếu sudo không cần mật khẩu; nếu cần, lệnh được gõ sẵn vào Terminal để bạn tự nhập mật khẩu. Bật ufw và tắt đăng nhập mật khẩu luôn qua Terminal.',

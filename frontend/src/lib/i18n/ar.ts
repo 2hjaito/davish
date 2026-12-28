@@ -299,6 +299,11 @@ const ar = {
     active: 'مفعّل',
     inactive: 'متوقف',
     jailBanned: (n: number) => `${n} محظورة`,
+    f2bSince: (failed: number, banned: number) =>
+      `${banned.toLocaleString()} محظور منذ تشغيل fail2ban، و${failed.toLocaleString()} محاولة فاشلة محسوبة`,
+    f2bExpire: (d: string) => `كل حظر يدوم ${d}، لذا قائمة فارغة تعني أنه لا شيء محظور الآن.`,
+    f2bBlind:
+      'لم يحسب jail sshd أي محاولة فاشلة مع أن السجل فيه محاولات. تحقق من أن journalmatch يشير إلى sshd هذا الخادم.',
     jailActive: (n: number) =>
       `مجموعة حظر sshd نشطة. المحظور: ${n} ${n === 1 ? 'عنوان IP' : 'عناوين IP'}`,
     firewallHint:
