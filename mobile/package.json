@@ -9,6 +9,7 @@
     "sync": "cap sync android",
     "apk": "npm run web && npm run sync && cd android && ./gradlew assembleDebug",
     "apk:release": "npm run web && npm run sync && cd android && ./gradlew assembleRelease",
+    "apk:fdroid": "export DAVISH_STORE=fdroid && npm run web && npm run sync && cd android && ./gradlew assembleFdroid",
     "core:ios": "../scripts/mobile-core.sh ios",
     "ios": "npm run web && cap sync ios",
     "ipa": "npm run ios && ../scripts/build-ios.sh"

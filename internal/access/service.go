@@ -213,6 +213,26 @@ func (s *Service) RemoveUser(ctx context.Context, serverID, name, command string
 	return RemoveUser(ctx, s.root, serverID, name, s.asRoot(ctx, serverID), command)
 }
 
+// PlanGroup gives the commands for an access group on serverID.
+func (s *Service) PlanGroup(ctx context.Context, serverID string, g GroupSpec) (GroupPlan, error) {
+	return PlanGroup(g, s.asRoot(ctx, serverID))
+}
+
+// SetUpGroup runs the confirmed command that makes an access group.
+func (s *Service) SetUpGroup(ctx context.Context, serverID string, g GroupSpec, command string) error {
+	return SetUpGroup(ctx, s.root, serverID, g, s.asRoot(ctx, serverID), command)
+}
+
+// ListGroupRemoval tells what removing an access group takes away.
+func (s *Service) ListGroupRemoval(ctx context.Context, serverID, name string) (GroupRemoval, error) {
+	return ListGroupRemoval(ctx, s.root, serverID, name)
+}
+
+// RemoveGroup runs the confirmed removal of an access group.
+func (s *Service) RemoveGroup(ctx context.Context, serverID, name, command string) error {
+	return RemoveGroup(ctx, s.root, serverID, name, s.asRoot(ctx, serverID), command)
+}
+
 // Invite makes the invitation for an access user of serverID.
 func (s *Service) Invite(ctx context.Context, serverID, user, ownerName string) (string, error) {
 	srv, err := s.servers.Server(ctx, serverID)

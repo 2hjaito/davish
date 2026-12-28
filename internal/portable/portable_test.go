@@ -162,6 +162,69 @@ func TestMergeLeavesLocalOnlyServersAndPasswords(t *testing.T) {
 	}
 }
 
+// A nil slice is JSON null. The import dialog reads .length on every list, so
+// a Merge preview (Remove is always empty) must send [] rather than null.
+func TestPreviewJSONEmptyListsAreArrays(t *testing.T) {
+	ctx := context.Background()
+	e := newEnv(t)
+	here := e.save(t, "web", "web.example.com")
+	b := bundle(rec(here.ID, "web", "web.example.com"), rec("0123456789abcdef", "from-file", "file.example.com"))
+
+	p, err := Preview(ctx, e.st, e.set, b, Merge)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(p.Add) != 1 {
+		t.Fatalf("add = %v; want the server from the file", names(p.Add))
+	}
+	if p.Remove == nil {
+		t.Fatal("merge remove is nil; JSON would be null and the preview would not render")
+	}
+	raw, err := json.Marshal(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &got); err != nil {
+		t.Fatal(err)
+	}
+	for _, key := range []string{"add", "update", "remove", "same", "keep", "skip", "notes", "settings"} {
+		v, ok := got[key]
+		if !ok {
+			t.Errorf("%s missing from preview JSON", key)
+			continue
+		}
+		if string(v) == "null" {
+			t.Errorf("%s is JSON null; want an array so the preview can read .length", key)
+		}
+		if len(v) == 0 || v[0] != '[' {
+			t.Errorf("%s = %s; want a JSON array", key, v)
+		}
+	}
+	if string(got["remove"]) != "[]" {
+		t.Errorf("merge remove = %s; want []", got["remove"])
+	}
+
+	// Same servers already here: every change list is empty, still arrays.
+	same := bundle(rec(here.ID, "web", "web.example.com"))
+	idle, err := Preview(ctx, e.st, e.set, same, Merge)
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err = json.Marshal(idle)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(raw, &got); err != nil {
+		t.Fatal(err)
+	}
+	for _, key := range []string{"add", "update", "remove", "settings"} {
+		if string(got[key]) != "[]" {
+			t.Errorf("idle merge %s = %s; want []", key, got[key])
+		}
+	}
+}
+
 func TestOverwriteRemovesExactlyWhatPreviewNamed(t *testing.T) {
 	ctx := context.Background()
 	e := newEnv(t)

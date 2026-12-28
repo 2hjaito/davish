@@ -575,8 +575,12 @@ const de = {
     done: 'Bereinigt.',
     cleanups: {
       'docker-images': {
+        title: 'Docker: verwaiste Images (dangling)',
+        body: 'Entfernt verwaiste Images: Images ohne Tag, die übrig bleiben, wenn ein neuerer Build oder Pull ihren Tag übernommen hat. Prüfe die Liste unten. Auszuführender Befehl:',
+      },
+      'docker-images-all': {
         title: 'Docker: Images, die kein Container nutzt',
-        body: 'Entfernt jedes Image, das kein Container nutzt, auch getaggte. Images aus einer Registry lassen sich erneut pullen, eines, das du auf diesem Server gebaut hast, aber nicht: Es ist weg. Auszuführender Befehl:',
+        body: 'Entfernt jedes Image, das kein Container nutzt, ob laufend oder gestoppt, auch getaggte. Dazu gehört ein älteres Image, das du für ein Rollback behalten hast, wenn kein Container daraus erstellt ist. Images aus einer Registry lassen sich erneut pullen, eines, das du auf diesem Server gebaut hast, aber nicht: Es ist weg. Prüfe die Liste unten. Auszuführender Befehl:',
       },
       'docker-containers': {
         title: 'Docker: gestoppte Container',
@@ -596,7 +600,7 @@ const de = {
       },
       journal: {
         title: 'systemd-Journal',
-        body: 'Entfernt alte Journal-Einträge und behält nur die neuesten 100 MB. Auszuführender Befehl:',
+        body: 'Entfernt alte Journal-Einträge und behält nur die neuesten 500 MB. Auszuführender Befehl:',
       },
       logs: {
         title: 'Alte rotierte Logs in /var/log',
@@ -624,7 +628,7 @@ const de = {
       },
       'home-cache': {
         title: 'Caches in ~/.cache',
-        body: 'Entfernt alles in ~/.cache. Programme legen das meiste davon neu an, aber manches ist groß oder nur langsam wiederzubekommen (heruntergeladene Modelle, Browser zum Testen). Prüfe die Liste unten. Auszuführender Befehl:',
+        body: 'Entfernt alles in ~/.cache außer den unten genannten Ordnern (heruntergeladene Modelle und Browser zum Testen). Andere Programme können hier ebenfalls etwas ablegen, das sie brauchen: Prüfe die Liste unten. Auszuführender Befehl:',
       },
       npm: {
         title: 'npm-Cache',
@@ -651,6 +655,7 @@ const de = {
     unknownProcess: 'unbekannt',
     needsRoot:
       'Davish ist nicht als root angemeldet, daher sind Prozesse anderer Benutzer ausgeblendet (ss zeigt sie nur root). Ports lassen sich trotzdem weiterleiten.',
+    readAsRoot: 'Mit sudo ansehen…',
     fw: {
       internet: 'Internet',
       state: {

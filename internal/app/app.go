@@ -176,6 +176,9 @@ type Options struct {
 	// DeviceName is how this device appears in the davish.app device list;
 	// empty is the host name (deviceName).
 	DeviceName string
+	// NoSelfUpdate is set in a build an app store updates (F-Droid): it
+	// never asks GitHub for a new version nor downloads one.
+	NoSelfUpdate bool
 }
 
 // New wires the services with their config under os.UserConfigDir()/davish,
@@ -279,7 +282,7 @@ func NewWithOptions(version string, opts Options) (*App, error) {
 	if goruntime.GOOS != "android" && goruntime.GOOS != "ios" {
 		update.Cleanup(goruntime.GOOS, os.Executable)
 	}
-	var upd update.Options
+	upd := update.Options{Off: opts.NoSelfUpdate}
 	if goruntime.GOOS == "android" {
 		// The phone's shell opens Android's installer on the verified APK
 		// (frontend/src/mobile, the DavishCore plugin's installApk).
@@ -290,6 +293,7 @@ func NewWithOptions(version string, opts Options) (*App, error) {
 	}
 	a.updates = update.New(version, emitter{a}, log, upd)
 	a.ports = ports.NewLister(runner)
+	a.ports.UseRoot(a.sudo)
 	a.disk = disk.New(runner, a.files)
 	a.disk.UseRoot(a.sudo)
 	a.security = security.New(runner)

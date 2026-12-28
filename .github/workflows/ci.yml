@@ -183,6 +183,8 @@ jobs:
           npm ci
           export JAVA_HOME="$JAVA_HOME_21_X64"
           npm run apk
+          # The variant a release also builds, for F-Droid.
+          npm run apk:fdroid
 
   # The iOS shell (ADR 0050): the core as an xcframework, then the app for
   # the simulator and, unsigned, for a device. Nothing is signed or published.

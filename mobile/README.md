@@ -42,6 +42,28 @@ ANDROID_KEYSTORE=~/.config/davish-release/android.jks \
   ../scripts/sign-apk.sh android/app/build/outputs/apk/release/app-release-unsigned.apk Davish-android.apk
 ```
 
+## The build for F-Droid
+
+`npm run apk:fdroid` builds the APK F-Droid publishes: the same app without
+Davish's own updates (no check, no download, no install permission), since
+F-Droid updates it. The core must be built for it too:
+
+```bash
+DAVISH_STORE=fdroid JAVA_HOME=<jdk 17> npm run core
+JAVA_HOME=<jdk 21> npm run apk:fdroid
+```
+
+A release attaches it, signed, as `Davish-…-fdroid.apk`. F-Droid builds the tag
+itself and publishes our APK, with our signature, only when both are the same
+byte for byte. So a build must not depend on where or when it runs: keep the
+Go toolchain (`go.mod`), the NDK (`release.yml`) and `x/mobile`
+(`scripts/mobile-core.sh`) pinned, and raise them in F-Droid's recipe
+(`metadata/app.davish.mobile.yml` in fdroiddata) at the same time. The
+store's texts and pictures are in `fastlane/metadata/android/`.
+
+`androidVersionCode` in `wails.json` goes up with `productVersion` (1.20.0 is
+12000): F-Droid finds a new version by it. The build fails when they disagree.
+
 ## iOS: build it yourself
 
 Davish is not on the App Store yet. Apple lets an app onto an iPhone only when

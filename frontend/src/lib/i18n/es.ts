@@ -572,8 +572,12 @@ const es = {
     done: 'Limpieza hecha.',
     cleanups: {
       'docker-images': {
+        title: 'Docker: imágenes colgantes',
+        body: 'Elimina las imágenes colgantes: imágenes sin etiqueta que quedan cuando una compilación o descarga más reciente se quedó con su etiqueta. Revisa la lista de abajo. Comando que se ejecutará:',
+      },
+      'docker-images-all': {
         title: 'Docker: imágenes que ningún contenedor usa',
-        body: 'Elimina todas las imágenes que ningún contenedor usa, también las etiquetadas. Las de un registro se pueden volver a descargar, pero una que construiste en este servidor se pierde para siempre. Comando que se ejecutará:',
+        body: 'Elimina todas las imágenes que ningún contenedor usa, en marcha o detenido, también las etiquetadas. Incluye una imagen antigua guardada para volver atrás si ningún contenedor se creó a partir de ella. Las de un registro se pueden volver a descargar, pero una que construiste en este servidor se pierde para siempre. Revisa la lista de abajo. Comando que se ejecutará:',
       },
       'docker-containers': {
         title: 'Docker: contenedores detenidos',
@@ -593,7 +597,7 @@ const es = {
       },
       journal: {
         title: 'Journal de systemd',
-        body: 'Elimina entradas antiguas del journal y deja solo los últimos 100 MB. Comando que se ejecutará:',
+        body: 'Elimina entradas antiguas del journal y deja solo los últimos 500 MB. Comando que se ejecutará:',
       },
       logs: {
         title: 'Registros rotados antiguos en /var/log',
@@ -621,7 +625,7 @@ const es = {
       },
       'home-cache': {
         title: 'Cachés en ~/.cache',
-        body: 'Elimina todo lo que hay en ~/.cache. Los programas recrean la mayor parte, pero algo es lento o pesado de volver a obtener (modelos descargados, navegadores de pruebas). Revisa la lista de abajo. Comando que se ejecutará:',
+        body: 'Elimina todo lo que hay en ~/.cache salvo las carpetas indicadas abajo (modelos descargados y navegadores de pruebas). Otros programas también pueden guardar aquí algo que necesitan: revisa la lista de abajo. Comando que se ejecutará:',
       },
       npm: {
         title: 'Caché de npm',
@@ -648,6 +652,7 @@ const es = {
     unknownProcess: 'desconocido',
     needsRoot:
       'Davish no ha iniciado sesión como root, así que los procesos de otros usuarios no se ven (ss solo se los muestra a root). Los puertos se pueden redirigir igualmente.',
+    readAsRoot: 'Ver con sudo…',
     fw: {
       internet: 'Internet',
       state: {

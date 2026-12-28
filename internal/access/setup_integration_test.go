@@ -43,6 +43,7 @@ func cleanSetup(t *testing.T) {
 	t.Helper()
 	rootSh(t, `rm -f `+DropIn+` `+pending+` /etc/ssh/sshd_config.d/40-other-ca.conf
 for u in $(getent passwd | cut -d: -f1 | grep '^davish-'); do pkill -KILL -u "$u" || true; sleep 0.3; userdel "$u"; rm -rf "/home/$u"; done
+for g in $(getent group | cut -d: -f1 | grep '^davish-g-'); do groupdel "$g"; done
 [ -L `+Dir+` ] && rm -f `+Dir+`
 rm -rf `+Dir+` /tmp/davish-link-target
 systemctl reload ssh`)

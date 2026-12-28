@@ -562,8 +562,12 @@ const vi = {
     done: 'Đã dọn xong.',
     cleanups: {
       'docker-images': {
+        title: 'Docker: image treo (dangling)',
+        body: 'Xóa image treo: image không còn tag, bị bỏ lại khi một lần build hoặc pull mới lấy mất tag của nó. Xem danh sách bên dưới. Lệnh sẽ chạy:',
+      },
+      'docker-images-all': {
         title: 'Docker: image không container nào dùng',
-        body: 'Xóa mọi image không có container nào dùng, kể cả image có tag. Image từ registry tải lại được, nhưng image bạn tự build trên server này thì mất hẳn. Lệnh sẽ chạy:',
+        body: 'Xóa mọi image không có container nào dùng, dù đang chạy hay đã dừng, kể cả image có tag. Gồm cả image cũ giữ để quay lại bản trước nếu không còn container nào tạo từ nó. Image từ registry tải lại được, nhưng image bạn tự build trên server này thì mất hẳn. Xem danh sách bên dưới. Lệnh sẽ chạy:',
       },
       'docker-containers': {
         title: 'Docker: container đã dừng',
@@ -583,7 +587,7 @@ const vi = {
       },
       journal: {
         title: 'Journal của systemd',
-        body: 'Xóa journal cũ, chỉ giữ 100 MB gần nhất. Lệnh sẽ chạy:',
+        body: 'Xóa journal cũ, chỉ giữ 500 MB gần nhất. Lệnh sẽ chạy:',
       },
       logs: {
         title: 'Log xoay vòng cũ trong /var/log',
@@ -605,7 +609,7 @@ const vi = {
       },
       'home-cache': {
         title: 'Cache trong ~/.cache',
-        body: 'Xóa mọi thứ trong ~/.cache. Chương trình tự tạo lại phần lớn, nhưng có phần tải lại rất chậm hoặc rất nặng (model đã tải, trình duyệt để test). Xem danh sách bên dưới. Lệnh sẽ chạy:',
+        body: 'Xóa mọi thứ trong ~/.cache trừ các thư mục ghi bên dưới (model đã tải, trình duyệt để test). Chương trình khác cũng có thể để thứ nó cần ở đây: xem danh sách bên dưới. Lệnh sẽ chạy:',
       },
       npm: {
         title: 'Cache npm',
@@ -632,6 +636,7 @@ const vi = {
     unknownProcess: 'không rõ',
     needsRoot:
       'Davish không đăng nhập bằng root nên không thấy process của user khác (ss chỉ cho root xem). Cổng vẫn chuyển tiếp được.',
+    readAsRoot: 'Xem bằng sudo…',
     fw: {
       internet: 'Internet',
       state: { yes: 'Lộ ra Internet', no: 'Internet không vào được', unknown: 'Chưa rõ' },

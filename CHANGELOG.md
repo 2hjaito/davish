@@ -5,10 +5,15 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 ## [Unreleased]
 
 ### Thêm
+- **Davish Access: nhóm quyền trên server** (ADR 0054, bước 1): một nhóm Linux `davish-g-<tên>` giữ quyền đọc các thư mục cho cả nhóm, mỗi thành viên vẫn là một user riêng; gỡ nhóm chỉ lấy lại đúng quyền của nhóm trên các thư mục đã ghi. Giao diện ở bước sau.
 - **Gửi khóa SSH sang điện thoại bằng mã QR** (ADR 0053): Khóa SSH → chọn khóa → **Gửi sang điện thoại** hiện mã QR không chứa khóa; điện thoại quét trong Khóa SSH → Trên máy này, rồi hiện 6 số để bạn gõ trên máy tính. Chỉ khi số khớp, khóa mới được mã hóa riêng cho đúng điện thoại đó và đi qua davish.app (davish.app không đọc được). Có thiết bị thứ hai quét cùng mã thì dừng và không gửi gì; sai 3 lần hoặc quá 3 phút cũng dừng.
 - **Điện thoại: hướng dẫn kết nối ngay trên màn hình chào**: dưới nút Quét từ máy tính có dòng mở trang hướng dẫn trên davish.app, từng bước có ảnh: nhận server từ máy tính, tạo khóa trên điện thoại, đưa khóa lên server và đăng nhập. Nút Quét không còn đè lên chữ cuối màn hình.
+- **Android: bản build cho F-Droid** (#678): mỗi bản phát hành có thêm `Davish-…-fdroid.apk`, cùng app đó nhưng không tự kiểm tra cập nhật và không xin quyền cài ứng dụng, vì F-Droid lo việc cập nhật. F-Droid build từ mã nguồn ra đúng file này, nên có thể phát hành Davish với chữ ký của dự án. Davish chưa có trong kho chính của F-Droid.
 
 ### Sửa
+- **Ports: đọc lại bằng root** (#675, cảm ơn @veneamin-hermes): khi không có root, cổng của người dùng khác không có tên tiến trình và ufw không trả lời; giờ có nút đọc lại bằng sudo ngay chỗ báo thiếu, hỏi mật khẩu một lần cho cả phiên.
+- **Nhập file setup mã hóa đứng ở màn hình passphrase**: Preview thành công, nhưng các danh sách trống (khi Merge thì không xoá gì) tới dưới dạng JSON `null`, hộp thoại lỗi khi đọc độ dài, nên không hiện preview và cũng không báo lỗi.
+- **Disk: dọn dẹp bớt rủi ro** (#680, cảm ơn @veneamin-hermes): ~/.cache giữ lại model đã tải và trình duyệt để test (huggingface, torch, whisper, puppeteer, ms-playwright, selenium) và được đánh dấu nguy hiểm; image Docker tách làm hai dòng, image treo (`docker image prune -f`) và image không container nào dùng (`prune -a`, đánh dấu nguy hiểm, liệt kê trước từng image); dòng xóa volume ẩn khi chỉ được dưới 500 MB; dọn journal giữ 500 MB thay vì 100 MB.
 - **Điện thoại: màn hình quét khi nhận khóa** ghi đúng việc đang làm (Nhận khóa từ máy tính, mở Khóa SSH trên máy tính) thay vì hướng dẫn gửi server từ All servers.
 - **Connect all: "Chưa lưu mật khẩu hay passphrase" với server đã lưu** (#666, cảm ơn @veneamin-hermes): trên Windows, agent SSH chỉ phục vụ một kết nối mỗi lúc nên khi kết nối nhiều server cùng lúc, Davish chờ agent thay vì báo thiếu passphrase; nếu agent vẫn không trả lời, lỗi nói đúng là agent không trả lời.
 - **Cập nhật tất cả không cài kernel mới**: nút dùng `apt-get upgrade --with-new-pkgs`, nên gói mới mà bản nâng cấp cần (như kernel) được cài thay vì bị giữ lại trong khi app báo thành công. Lệnh không gỡ gói nào; Fleet cũng vậy.

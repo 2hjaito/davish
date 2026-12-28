@@ -60,6 +60,11 @@ var (
 // shell has no build step that could read it).
 var buildVersion = "dev"
 
+// buildStore names the app store this build is for, set by
+// scripts/mobile-core.sh from DAVISH_STORE; empty is the project's own
+// release. A store updates its apps itself, so the core does not.
+var buildStore = ""
+
 type core struct {
 	app    *app.App
 	calls  *bridge.Dispatcher
@@ -86,7 +91,7 @@ func Start(dataDir, version, device string, kr Keyring, bio Biometric, ev Events
 	if version == "" {
 		version = buildVersion
 	}
-	opts := app.Options{Keyring: keyring{kr}, Events: events(ev), DeviceName: device}
+	opts := app.Options{Keyring: keyring{kr}, Events: events(ev), DeviceName: device, NoSelfUpdate: buildStore != ""}
 	if bio != nil {
 		opts.Biometric = biometric{bio}
 	}

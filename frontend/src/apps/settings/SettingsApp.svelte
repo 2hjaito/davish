@@ -949,21 +949,25 @@
           </div>
         {/if}
 
-        <h3>{t.settings.updates}</h3>
-        <div class="card">
-          {@render toggle(
-            t.settings.autoUpdate,
-            t.settings.autoUpdateHint,
-            settings.autoUpdate,
-            (on) => settings.set('autoUpdate', on),
-          )}
-          <div class="row">
-            {@render head(t.settings.version(__APP_VERSION__))}
-            <button class="btn" disabled={!hasRuntime} onclick={() => void updates.check(true)}
-              >{t.settings.checkNow}</button
-            >
+        {#if __SELF_UPDATE__}
+          <h3>{t.settings.updates}</h3>
+          <div class="card">
+            {@render toggle(
+              t.settings.autoUpdate,
+              t.settings.autoUpdateHint,
+              settings.autoUpdate,
+              (on) => settings.set('autoUpdate', on),
+            )}
+            <div class="row">
+              {@render head(t.settings.version(__APP_VERSION__))}
+              <button class="btn" disabled={!hasRuntime} onclick={() => void updates.check(true)}
+                >{t.settings.checkNow}</button
+              >
+            </div>
           </div>
-        </div>
+        {:else}
+          <p class="intro">{t.settings.version(__APP_VERSION__)}</p>
+        {/if}
       {:else if pane === 'appearance'}
         <div class="card">
           <div class="row stack">
