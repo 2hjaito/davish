@@ -22,15 +22,15 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Cập nhật tất cả không cài kernel mới**: nút dùng `apt-get upgrade --with-new-pkgs`, nên gói mới mà bản nâng cấp cần (như kernel) được cài thay vì bị giữ lại trong khi app báo thành công. Lệnh không gỡ gói nào; Fleet cũng vậy.
 - **Điện thoại: Cài đặt**: trang Bàn phím không còn trượt ngang, dấu − và + của các ô tăng giảm nằm giữa nút, và ảnh hồ sơ có nút máy ảnh để biết là chạm vào để đổi ảnh.
 
+### Đổi
+- **Điện thoại: tab Terminal trong ngăn kéo**: dải tab nhỏ thay bằng một nút hiện thư mục của tab đang mở và số tab; chạm vào thì ngăn kéo bên trái liệt kê các tab (thư mục, server, một chấm trạng thái), có nút đóng từng tab luôn hiện và nút Tab mới. Back hoặc chạm ra ngoài thì đóng.
+
 ## [1.19.1] - 2026-12-28
 
 ### Sửa
 - **Điện thoại: ô nhập chữ tối thiểu 16px**: mọi ô nhập, ô văn bản và ô chọn trên điện thoại có cỡ chữ ít nhất 16px, nên iPhone không phóng to khi chạm vào, kể cả nếu WebView bỏ qua giới hạn phóng to.
 - **Điện thoại: giao diện bị phóng to**: iPhone tự phóng to khi chạm vào một ô nhập chữ nhỏ và không thu lại, làm khuất mép màn hình. App điện thoại không còn phóng to, kể cả khi chụm hai ngón; cỡ chữ chỉnh trong Cài đặt.
 - **iPhone: app mở ra chỉ có màn hình đen**: WebView đọc nhầm cả thư mục giao diện thay vì `index.html` ở lần tải đầu, nên bản IPA 1.19.0 không hiện gì trên iPhone thật.
-
-### Đổi
-- **Điện thoại: tab Terminal trong ngăn kéo**: dải tab nhỏ thay bằng một nút hiện thư mục của tab đang mở và số tab; chạm vào thì ngăn kéo bên trái liệt kê các tab (thư mục, server, một chấm trạng thái), có nút đóng từng tab luôn hiện và nút Tab mới. Back hoặc chạm ra ngoài thì đóng.
 
 ## [1.19.0] - 2026-12-27
 
