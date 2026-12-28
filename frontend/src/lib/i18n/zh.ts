@@ -114,6 +114,8 @@ const zh = {
     small: '小',
     medium: '中',
     large: '高',
+    shorter: '更矮',
+    taller: '更高',
     resize: '大小',
     finish: '完成',
     waiting: '等待数据…',

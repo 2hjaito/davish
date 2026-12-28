@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { CELL_H } from '../shell/iconGrid'
   import { formatBytes, formatPct } from '../format'
   import { t } from '../i18n'
   import { metrics } from '../stores/metrics.svelte'
@@ -14,7 +15,7 @@
   import { waitingText } from './waiting'
   import { servers } from '../stores/servers.svelte'
 
-  let { serverID, size }: WidgetProps = $props()
+  let { serverID, size, rows: drawn }: WidgetProps = $props()
 
   const d = t.widgets.disk
 
@@ -39,9 +40,18 @@
   // How many mounts fit: four in the two-row card, six in the three-row one,
   // which is what the tall size is for. Five were attempted before, and a
   // server with four mounts had the last one cut in half.
-  const NAMED = $derived(size === 'L' ? 6 : 4)
-  const rows = $derived(s ? s.rows.slice(0, NAMED) : [])
-  const more = $derived(s ? s.rows.length - rows.length : 0)
+  // How many mounts fit comes from the height drawn, not from the size's
+  // name: a widget nudged half a row taller shows one more (#677). A mount
+  // row is 40px, the card's head and padding take the first 40.
+  const NAMED = $derived(
+    drawn === undefined
+      ? size === 'L'
+        ? 6
+        : 4
+      : Math.max(1, Math.floor((drawn * CELL_H - 40) / 40)),
+  )
+  const shown = $derived(s ? s.rows.slice(0, NAMED) : [])
+  const more = $derived(s ? s.rows.length - shown.length : 0)
   const top = $derived(s?.fullest ?? null)
   /** The used size, its number large and its unit small. */
   const used = $derived(top ? splitUnit(formatBytes(top.used)) : { value: '', unit: '' })
@@ -75,7 +85,7 @@
         {#if state}<span class="state {tone}">{state}</span>{/if}
       </div>
       <ul class={size.toLowerCase()}>
-        {#each rows as r (r.path)}
+        {#each shown as r (r.path)}
           <li title={d.of(formatBytes(r.used), formatBytes(r.size))}>
             <div class="line">
               <span class="name">{r.path}</span>

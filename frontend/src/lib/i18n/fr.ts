@@ -120,6 +120,8 @@ const fr = {
     small: 'Petit',
     medium: 'Moyen',
     large: 'Haut',
+    shorter: 'Plus bas',
+    taller: 'Plus haut',
     resize: 'Taille',
     finish: 'Terminé',
     waiting: 'En attente de données…',

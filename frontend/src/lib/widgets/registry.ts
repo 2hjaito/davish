@@ -13,9 +13,20 @@ import type { WidgetSize } from './layout'
 export interface WidgetProps {
   serverID: string
   size: WidgetSize
+  /**
+   * The height actually drawn, in rows (1.5 is one and a half): what the
+   * content fits itself to, instead of guessing from the size (#677).
+   */
+  rows?: number
 }
 
 export interface WidgetDef {
+  /**
+   * Whether the widget's content grows with the height it is drawn at. Only
+   * these offer the −/+ buttons: a widget that cannot fill a taller card would
+   * just grow empty space (#677).
+   */
+  fillsHeight?: boolean
   label: () => string
   sizes: readonly WidgetSize[]
   /** The app a click on the widget opens. */
@@ -32,7 +43,8 @@ export const widgetDefs: Record<WidgetKind, WidgetDef> = {
   },
   docker: {
     label: () => t.apps.docker,
-    sizes: ['S', 'M'],
+    sizes: ['S', 'M', 'L'],
+    fillsHeight: true,
     opens: 'docker',
     load: () => import('./DockerWidget.svelte'),
   },
@@ -45,6 +57,7 @@ export const widgetDefs: Record<WidgetKind, WidgetDef> = {
   disk: {
     label: () => t.apps.disk,
     sizes: ['S', 'M', 'L'],
+    fillsHeight: true,
     opens: 'disk',
     load: () => import('./DiskWidget.svelte'),
   },

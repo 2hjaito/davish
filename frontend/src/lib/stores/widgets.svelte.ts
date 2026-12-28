@@ -3,6 +3,8 @@ import type { Cell, Grid } from '../shell/iconGrid'
 import type { WidgetKind } from '../widgets/kinds'
 import {
   cellsOf,
+  HALF_ROWS,
+  halfRowsOf,
   layoutWidgets,
   MAX_WIDGETS,
   placeWidget,
@@ -65,6 +67,26 @@ class Widgets {
     this.#set(
       serverID,
       this.of(serverID).map((w) => (w.id === id ? { ...w, size, ...spot } : w)),
+    )
+  }
+
+  /**
+   * Sets a widget's height in half rows (#677). The size stays as it was, so
+   * an older Davish still knows the widget; the height sits beside it. A
+   * taller widget may need another place, and is moved to the nearest free one
+   * — the store never leaves a widget overlapping another.
+   */
+  setHeight(serverID: string, id: string, halfRows: number, grid: Grid) {
+    const item = this.of(serverID).find((w) => w.id === id)
+    if (!item) return
+    const h = halfRowsOf(item.size, halfRows)
+    const spot = placeWidget(item, item.size, new Set(this.#taken(serverID, grid, id)), grid, h)
+    if (!spot) return
+    this.#set(
+      serverID,
+      this.of(serverID).map((w) =>
+        w.id === id ? { ...w, ...spot, halfRows: h === HALF_ROWS[w.size] ? undefined : h } : w,
+      ),
     )
   }
 
