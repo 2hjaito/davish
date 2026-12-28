@@ -24,6 +24,9 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Điện thoại: giao diện bị phóng to**: iPhone tự phóng to khi chạm vào một ô nhập chữ nhỏ và không thu lại, làm khuất mép màn hình. App điện thoại không còn phóng to, kể cả khi chụm hai ngón; cỡ chữ chỉnh trong Cài đặt.
 - **iPhone: app mở ra chỉ có màn hình đen**: WebView đọc nhầm cả thư mục giao diện thay vì `index.html` ở lần tải đầu, nên bản IPA 1.19.0 không hiện gì trên iPhone thật.
 
+### Đổi
+- **Điện thoại: tab Terminal trong ngăn kéo**: dải tab nhỏ thay bằng một nút hiện thư mục của tab đang mở và số tab; chạm vào thì ngăn kéo bên trái liệt kê các tab (thư mục, server, một chấm trạng thái), có nút đóng từng tab luôn hiện và nút Tab mới. Back hoặc chạm ra ngoài thì đóng.
+
 ## [1.19.0] - 2026-12-27
 
 ### Thêm

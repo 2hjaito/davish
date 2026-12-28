@@ -80,4 +80,6 @@ export const mobile = {
   widgetOff: 'Retirer de l’écran d’accueil',
   widgetsFull: 'L’écran d’accueil a quatre widgets : retirez-en un pour en ajouter un autre.',
   page: (n: number, total: number) => `Page ${n} sur ${total}`,
+  tabs: 'Onglets',
+  showTabs: (n: number) => (n === 1 ? 'Onglets\u00a0: 1 onglet' : `Onglets\u00a0: ${n} onglets`),
 } satisfies MobileMessages
