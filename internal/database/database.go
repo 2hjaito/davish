@@ -292,9 +292,10 @@ func (s *Service) inContainer(ctx context.Context, serverID, kind string) bool {
 			field = strings.ToLower(l)
 		case "":
 		default:
-			if field == "user" {
+			switch field {
+			case "user":
 				user = l
-			} else if field == "port" {
+			case "port":
 				port = l
 			}
 		}
