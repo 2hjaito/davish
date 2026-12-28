@@ -24,9 +24,33 @@ func TestParseDU(t *testing.T) {
 
 func TestUsageLine(t *testing.T) {
 	got := usageLine("/srv/my site")
-	want := `timeout 30 du -x -d 1 -k -0 -- '/srv/my site' 2>/dev/null; printf 'exit:%s\0' "$?"`
-	if got != want {
-		t.Errorf("line = %s", got)
+	// The folder reaches the script as an argument, quoted, never as part of
+	// the script; du's own messages go to a file and come back as a section.
+	if !strings.HasPrefix(got, "sh -c ") || !strings.HasSuffix(got, " sh '/srv/my site'") {
+		t.Fatalf("line = %s", got)
+	}
+	for _, want := range []string{"timeout 30 du -x -d 1 -k -0", "--duerr--", "2>\"$e\""} {
+		if !strings.Contains(got, want) {
+			t.Errorf("line is missing %q: %s", want, got)
+		}
+	}
+}
+
+// A folder du could not enter is named, not drawn empty (#679).
+func TestParseDUNamesUnreadable(t *testing.T) {
+	out := "2048	/srv/logs\x00exit:1\x00--duerr--\x00" +
+		"du: cannot read directory '/srv/private': Permission denied\n" +
+		"du: cannot read directory '/srv/keys with space': Permission denied\x00"
+	u := parseDU([]byte(out), "/srv")
+	if u.Partial {
+		t.Error("a permission error is not a timeout")
+	}
+	if len(u.Unreadable) != 2 || u.Unreadable[1] != "/srv/keys with space" {
+		t.Fatalf("unreadable = %v", u.Unreadable)
+	}
+	// Nothing unreadable is an empty list, never nil: the map iterates it.
+	if u := parseDU([]byte("8	/\x00exit:0\x00--duerr--\x00\x00"), "/"); u.Unreadable == nil {
+		t.Error("unreadable is nil")
 	}
 }
 

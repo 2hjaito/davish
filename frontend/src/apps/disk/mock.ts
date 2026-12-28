@@ -71,6 +71,7 @@ export async function mockUsage(dir: string, token: string): Promise<Usage> {
     size: kids.reduce((s, [, n]) => s + n, 0),
     entries: kids.map(([name, size]) => ({ path: `${base}/${name}`, size })),
     partial: false,
+    unreadable: dir === '/' ? ['/root'] : [],
   }
 }
 
