@@ -149,7 +149,10 @@
     background: var(--glass-hover);
   }
 
+  /* A reading keeps its size and one line ("3,8 GB" wrapped and pushed its
+     label below the others); the server's name gives way with its ellipsis. */
   .stat {
+    flex: none;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -159,6 +162,7 @@
   }
 
   .stat b {
+    white-space: nowrap;
     font-size: var(--text-sm);
     color: var(--fg);
   }

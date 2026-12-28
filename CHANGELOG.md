@@ -5,6 +5,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 ## [Unreleased]
 
 ### Thêm
+- **Database: PostgreSQL trong Docker** (#676): khi máy chủ không có người dùng hệ thống `postgres` và đúng một container chạy image `postgres` (hoặc `postgis`) chính thức, Database vào bằng `docker exec` với `POSTGRES_USER` của container, không cần mật khẩu: chỉ đọc: xem database, bảng và xuất bảng. Sao lưu, khôi phục, tạo và xóa database chưa dùng được ở đây. Cũng sửa việc thông báo "chạy trong container" của bản trước không bao giờ hiện.
 - **Security: số liệu của fail2ban** (#672, #699, cảm ơn @veneamin-hermes): ô fail2ban cho biết số lần bị chặn và số lần thất bại jail sshd đã đếm kể từ khi fail2ban khởi động, cùng thời gian mỗi lần chặn, nên danh sách chặn trống không còn bị đọc nhầm là chưa từng chặn ai; jail chưa đếm lần thất bại nào trong khi nhật ký có thì app nhắc kiểm tra journalmatch.
 - **Davish Access: duyệt gộp và báo khi có người vào** (ADR 0054, bước 4): Duyệt yêu cầu liệt kê các yêu cầu đang chờ (người, nhóm, server, tài khoản, lý do); chọn những người đã so số rồi duyệt một lần, một lần quét vân tay cho mỗi server, mỗi người vẫn nhận chứng chỉ riêng. Khi đang kết nối tới server có chứng chỉ cấp trong ngày, Davish đọc log sshd mỗi phút và báo ai vừa vào, lúc nào, từ đâu, kèm nút Thu hồi; chỉ báo được khi đang kết nối tới server đó, và các lần đọc này không ghi vào Nhật ký lệnh.
 - **Tài khoản: hiện loại hệ điều hành trên davish.app** (mặc định tắt): công tắc mới dưới danh sách thiết bị cho trang tài khoản trên davish.app hiện thiết bị này đã kết nối những loại hệ điều hành nào (Ubuntu, Linux, Windows…). Khi bật, davish.app đọc được các loại đó, không có tên server, địa chỉ, số lượng hay thời gian. Bật riêng trên từng thiết bị; tắt đi thì danh sách được gỡ khỏi davish.app.
@@ -18,6 +19,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Android: bản build cho F-Droid** (#678): mỗi bản phát hành có thêm `Davish-…-fdroid.apk`, cùng app đó nhưng không tự kiểm tra cập nhật và không xin quyền cài ứng dụng, vì F-Droid lo việc cập nhật. F-Droid build từ mã nguồn ra đúng file này, nên có thể phát hành Davish với chữ ký của dự án. Davish chưa có trong kho chính của F-Droid.
 
 ### Sửa
+- **Điện thoại: số liệu trên thanh đầu thẳng hàng**: RAM kiểu "3,8 GB" không còn xuống dòng và đẩy chữ RAM thấp hơn CPU, Disk; tên server nhường chỗ bằng dấu "…". Widget Ổ đĩa nhỏ trên điện thoại cũng không còn để "431 GB" đè lên vòng phần trăm.
 - **Điện thoại: server nhận từ máy tính không có khóa dùng được** (#668, cảm ơn @veneamin-hermes): form server trên điện thoại không còn chế độ “tự động” (điện thoại không có agent SSH hay ~/.ssh); chọn một khóa trên điện thoại, nhập file khóa hoặc dán khóa ngay trong form. Server nhận từ máy tính đang để “tự động” sẽ được chuyển sang chọn khóa, kèm dòng giải thích.
 - **Widget báo đúng khi không kết nối được** (#668): thay vì “Đang chờ số liệu đầu tiên” mãi, widget ghi đang kết nối, chưa kết nối, hoặc không kết nối được kèm mã lỗi; trên điện thoại, khi mạng thay đổi, server lỗi vì mạng tự thử kết nối lại.
 - **Database: PostgreSQL hoặc MySQL chạy trong Docker** (#676, cảm ơn @veneamin-hermes): khi server không có user hệ thống `postgres`/`mysql` mà cổng database vẫn đang mở, app nói rõ database chạy trong container và gợi ý `docker exec`, thay vì bảo cần root và đưa ra lệnh client không chạy được.
@@ -33,6 +35,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 ### Đổi
 - **Điện thoại: tab Terminal trong ngăn kéo**: dải tab nhỏ thay bằng một nút hiện thư mục của tab đang mở và số tab; chạm vào thì ngăn kéo bên trái liệt kê các tab (thư mục, server, một chấm trạng thái), có nút đóng từng tab luôn hiện và nút Tab mới. Back hoặc chạm ra ngoài thì đóng.
 - **Dock: bấm lần nữa để ẩn app**: bấm biểu tượng của app đang ở trước nhất thì thu nhỏ các cửa sổ của nó trên server này; bấm lại thì chúng hiện lại như cũ. App khác vẫn được mở hoặc đưa lên trước như trước. Launchpad và Spotlight chỉ mở.
+
 
 ## [1.19.1] - 2026-12-28
 

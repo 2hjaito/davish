@@ -4372,7 +4372,9 @@ const en = {
     needsRoot:
       'Only root may connect, and sudo asks for a password, which Davish never types. Open the client in a terminal instead:',
     container:
-      'This server has no postgres system user, but something answers on the database port: PostgreSQL runs in a container. Davish can open a server installed from packages; for this one, use the container itself (docker exec).',
+      'This server has no postgres system user, but something answers on the database port: PostgreSQL runs in a container. Davish goes in by itself when exactly one container runs the official postgres (or postgis) image and docker answers without sudo; here it could not, so use the container itself (docker exec).',
+    viaContainer: (n: string) =>
+      `In the container ${n}, through docker exec. Davish only reads here for now: no dump, restore, new database or drop.`,
     openClient: (c: string) => `Open ${c}`,
     none: 'No databases yet.',
     create: 'New database…',

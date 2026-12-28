@@ -4336,7 +4336,9 @@ const vi = {
     needsRoot:
       'Chỉ root được kết nối, và sudo hỏi mật khẩu (Davish không bao giờ tự gõ). Mở client trong Terminal:',
     container:
-      'Máy chủ này không có người dùng hệ thống postgres, nhưng có thứ gì đó trả lời trên cổng cơ sở dữ liệu: PostgreSQL chạy trong container. Davish chỉ mở được máy chủ cài bằng gói; với máy này, hãy dùng chính container (docker exec).',
+      'Máy chủ này không có người dùng hệ thống postgres, nhưng có thứ gì đó trả lời trên cổng cơ sở dữ liệu: PostgreSQL chạy trong container. Davish tự vào được khi có đúng một container chạy image postgres (hoặc postgis) chính thức và docker chạy được không cần sudo; ở đây không được, nên hãy dùng chính container (docker exec).',
+    viaContainer: (n: string) =>
+      `Trong container ${n}, qua docker exec. Hiện Davish chỉ đọc ở đây: không sao lưu, khôi phục, tạo hay xóa database.`,
     openClient: (c: string) => `Mở ${c}`,
     none: 'Chưa có database nào.',
     create: 'Database mới…',

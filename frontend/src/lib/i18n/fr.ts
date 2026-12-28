@@ -4486,7 +4486,9 @@ const fr = {
     needsRoot:
       'Seul root peut se connecter, et sudo demande un mot de passe, que Davish ne saisit jamais. Ouvrez plutôt le client dans un terminal\u00a0:',
     container:
-      'Ce serveur n’a pas d’utilisateur système postgres, mais quelque chose répond sur le port de la base : PostgreSQL tourne dans un conteneur. Davish n’ouvre qu’un serveur installé par paquets ; pour celui-ci, passez par le conteneur (docker exec).',
+      'Ce serveur n’a pas d’utilisateur système postgres, mais quelque chose répond sur le port de la base : PostgreSQL tourne dans un conteneur. Davish y entre seul quand un seul conteneur utilise l’image officielle postgres (ou postgis) et que docker répond sans sudo ; ici ce n’est pas possible, passez donc par le conteneur (docker exec).',
+    viaContainer: (n: string) =>
+      `Dans le conteneur ${n}, via docker exec. Pour l’instant, Davish ne fait que lire ici : ni sauvegarde, ni restauration, ni création ou suppression de base.`,
     openClient: (c: string) => `Ouvrir ${c}`,
     none: 'Aucune base de données pour l’instant.',
     create: 'Nouvelle base de données…',
