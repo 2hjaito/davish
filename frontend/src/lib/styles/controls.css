@@ -215,6 +215,19 @@ input[type='checkbox'].switch:checked::after {
   padding: 8px 11px;
 }
 
+/* iOS zooms into a text field whose text is under 16px when it takes the
+   focus. The phone's viewport forbids zooming too, but a field never under
+   16px does not depend on that: the size Apple asks for. The doubled
+   attribute outweighs a component's own class rule. */
+:root[data-phone][data-phone]
+  :is(
+    input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']),
+    textarea,
+    select
+  ) {
+  font-size: max(16px, 1em);
+}
+
 /* And switches the size of a phone's own (iOS 51×31, Android 52×32). */
 :root[data-phone] input[type='checkbox'].switch {
   width: 46px;
