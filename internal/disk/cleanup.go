@@ -32,10 +32,40 @@ type Cleanup struct {
 	Danger bool `json:"danger,omitempty"`
 	// Listable is set when Preview can list what it would remove.
 	Listable bool `json:"listable,omitempty"`
+	// Keeps names what the command leaves out on purpose.
+	Keeps []string `json:"keeps,omitempty"`
 }
 
-// journalKeep is what vacuuming leaves of the journal.
-const journalKeep = 100 << 20
+// journalKeep is what vacuuming leaves of the journal: on a busy server
+// 100 MB was only the last days of logs (#680).
+const journalKeep = 500 << 20
+
+// volumesMin hides the volume prune below this much to gain: the row loses
+// data for good, and a few MB are not worth the risk of a misread (#680).
+const volumesMin = 500_000_000
+
+// homeCacheKeeps are the folders of ~/.cache the cleanup leaves: downloaded
+// models and the browsers test tools drive. Programs fail without them
+// until they are downloaded again, often gigabytes (#680).
+var homeCacheKeeps = []string{"huggingface", "torch", "whisper", "puppeteer", "ms-playwright", "selenium"}
+
+// selHomeCache selects the top-level entries of ~/.cache, except the kept
+// ones. The cleanup removes each one whole.
+var selHomeCache = func() string {
+	sel := `find "$HOME/.cache" -mindepth 1 -maxdepth 1`
+	for _, k := range homeCacheKeeps {
+		sel += " ! -name " + shellx.Quote(k)
+	}
+	return sel
+}()
+
+// unusedImages lists the images no container uses, running or stopped: what
+// docker image prune -a removes (checked on the test server: an image a
+// stopped container was made from stays). Docker decides, so this lists by
+// the same rule, as "-1<tab>name (age, size)".
+const unusedImages = `{ docker ps -aq | xargs -r docker inspect --format '{{.Image}}'; echo ==; ` +
+	`docker image ls --no-trunc --format '{{.ID}}\t{{.Repository}}:{{.Tag}}\t{{.CreatedSince}}\t{{.Size}}'; } 2>/dev/null` +
+	` | awk -F'\t' '$0 == "==" {s = 1; next} !s {u[$1] = 1; next} !u[$1] {print "-1\t" $2 "  (" $3 ", " $4 ")"}'`
 
 // What each find-based cleanup selects. The command that deletes, the probe
 // that measures and the preview that lists all start from the same text, so
@@ -55,19 +85,20 @@ const (
 
 // The cleanups, by ID. Each command is fixed text.
 var commands = map[string]string{
-	"docker-images":     "docker image prune -a -f",
+	"docker-images":     "docker image prune -f",
+	"docker-images-all": "docker image prune -a -f",
 	"docker-containers": "docker container prune -f",
 	"docker-cache":      "docker builder prune -a -f",
 	"docker-volumes":    "docker volume prune -a -f",
 	"docker-logs":       selDockerLogs + ` -exec truncate -s 0 {} +`,
-	"journal":           "journalctl --vacuum-size=100M",
+	"journal":           "journalctl --vacuum-size=" + strconv.Itoa(journalKeep>>20) + "M",
 	"logs":              selLogs + " -delete",
 	"apt":               "apt-get clean",
 	"dnf":               "dnf clean all",
 	"coredumps":         selCoredumps + " -delete",
 	"tmp":               selTmp + " -delete",
 	"snap":              `snap list --all | awk '$6 ~ /disabled/ {print $1, $3}' | while read -r n r; do snap remove "$n" --revision="$r"; done`,
-	"home-cache":        `find "$HOME/.cache" -mindepth 1 -delete`,
+	"home-cache":        selHomeCache + ` -exec rm -rf -- {} +`,
 	"npm":               "npm cache clean --force",
 }
 
@@ -77,10 +108,14 @@ var rootCleanups = []string{"docker-logs", "journal", "logs", "apt", "dnf", "cor
 // sumFiles prints the total size and count of the files find lists.
 const sumFiles = ` -printf '%s\n' 2>/dev/null | awk '{s+=$1;n++} END {print s+0, n+0}'`
 
+// dangers are the cleanups that may delete data, not only caches.
+var dangers = []string{"docker-images-all", "docker-volumes", "home-cache"}
+
 // userProbe measures what the login user may clean; it runs as the user
 // since its paths are under their home.
-const userProbe = `export LC_ALL=C; id -u; echo --docker--; docker system df --format '{{.Type}}\t{{.Reclaimable}}' 2>/dev/null;` +
-	` echo --home-cache--; [ -d "$HOME/.cache" ] && du -sk "$HOME/.cache" 2>/dev/null;` +
+var userProbe = `export LC_ALL=C; id -u; echo --docker--; docker system df --format '{{.Type}}\t{{.Reclaimable}}' 2>/dev/null;` +
+	` echo --docker-dangling--; docker image ls --filter dangling=true --format '{{.Size}}' 2>/dev/null;` +
+	` echo --home-cache--; [ -d "$HOME/.cache" ] && ` + selHomeCache + ` -print0 | xargs -0r du -skc 2>/dev/null | tail -n 1;` +
 	` echo --npm--; [ -d "$HOME/.npm/_cacache" ] && du -sk "$HOME/.npm/_cacache" 2>/dev/null;`
 
 // systemProbe measures the rest, as root when sudo needs no password so
@@ -150,7 +185,10 @@ func parseCleanups(out []byte) []Cleanup {
 		}
 		c := Cleanup{
 			ID: id, Bytes: bytes, Count: count, Command: commands[id],
-			Root: slices.Contains(rootCleanups, id) && !root, Danger: id == "docker-volumes" || id == "docker-images", Listable: HasPreview(id),
+			Root: slices.Contains(rootCleanups, id) && !root, Danger: slices.Contains(dangers, id), Listable: HasPreview(id),
+		}
+		if id == "home-cache" {
+			c.Keeps = homeCacheKeeps
 		}
 		if c.Root {
 			c.SudoCommand = withSudo(c.Command)
@@ -159,16 +197,28 @@ func parseCleanups(out []byte) []Cleanup {
 	}
 
 	// Docker answered, so this user may run it.
+	// Images counts every image no container uses (prune -a); the dangling
+	// ones (plain prune) are summed apart. Shared layers make that sum an
+	// estimate.
 	dockerIDs := map[string]string{
-		"Images": "docker-images", "Containers": "docker-containers",
+		"Images": "docker-images-all", "Containers": "docker-containers",
 		"Build Cache": "docker-cache", "Local Volumes": "docker-volumes",
 	}
 	for _, l := range sections["docker"] {
 		typ, rec, _ := strings.Cut(l, "\t")
 		if id, ok := dockerIDs[typ]; ok {
-			add(id, parseSize(rec), 0)
+			n := parseSize(rec)
+			if id == "docker-volumes" && n < volumesMin {
+				continue
+			}
+			add(id, n, 0)
 		}
 	}
+	var dangling int64
+	for _, l := range sections["docker-dangling"] {
+		dangling += parseSize(l)
+	}
+	add("docker-images", dangling, len(sections["docker-dangling"]))
 	if j := sections["journal"]; len(j) > 0 {
 		if m := journalRe.FindStringSubmatch(j[0]); m != nil {
 			add("journal", parseSize(m[1])-journalKeep, 0)

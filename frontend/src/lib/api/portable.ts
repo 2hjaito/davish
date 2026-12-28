@@ -12,6 +12,23 @@ export type PlanItem = portable.Item
 export type ImportPlan = portable.Plan
 
 /**
+ * Wails delivers a Go nil slice as JSON null. The dialog reads .length on
+ * every list, so null becomes [] here. Merge always leaves remove empty.
+ */
+export function normalizePlan(p: ImportPlan): ImportPlan {
+  return Object.assign(p, {
+    add: p.add ?? [],
+    update: p.update ?? [],
+    remove: p.remove ?? [],
+    same: p.same ?? [],
+    keep: p.keep ?? [],
+    skip: p.skip ?? [],
+    notes: p.notes ?? [],
+    settings: p.settings ?? [],
+  })
+}
+
+/**
  * Asks where to save, then writes the file sealed with `passphrase`.
  * Returns the path, or '' when the user canceled.
  */
@@ -26,7 +43,7 @@ export const previewImport = (
   path: string,
   passphrase: string,
   mode: ImportMode,
-): Promise<ImportPlan> => App.ImportPreview(path, passphrase, mode)
+): Promise<ImportPlan> => App.ImportPreview(path, passphrase, mode).then(normalizePlan)
 
 /** Imports the file; refuses when the outcome differs from the preview's fingerprint. */
 export const applyImport = (
@@ -34,4 +51,4 @@ export const applyImport = (
   passphrase: string,
   mode: ImportMode,
   fingerprint: string,
-): Promise<ImportPlan> => App.ImportApply(path, passphrase, mode, fingerprint)
+): Promise<ImportPlan> => App.ImportApply(path, passphrase, mode, fingerprint).then(normalizePlan)

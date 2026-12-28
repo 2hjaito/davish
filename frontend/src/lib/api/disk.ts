@@ -34,6 +34,8 @@ export interface Cleanup {
   danger?: boolean
   /** diskPreview can list what it would remove. */
   listable?: boolean
+  /** What the command leaves out on purpose, such as folders of ~/.cache. */
+  keeps?: string[]
 }
 
 /** What a cleanup would remove (internal/disk.Preview). */
