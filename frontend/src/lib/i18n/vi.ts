@@ -636,6 +636,7 @@ const vi = {
     unknownProcess: 'không rõ',
     needsRoot:
       'Davish không đăng nhập bằng root nên không thấy process của user khác (ss chỉ cho root xem). Cổng vẫn chuyển tiếp được.',
+    readAsRoot: 'Xem bằng sudo…',
     fw: {
       internet: 'Internet',
       state: { yes: 'Lộ ra Internet', no: 'Internet không vào được', unknown: 'Chưa rõ' },

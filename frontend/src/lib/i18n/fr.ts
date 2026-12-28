@@ -658,6 +658,7 @@ const fr = {
     unknownProcess: 'inconnu',
     needsRoot:
       'Davish n’est pas connecté en tant que root, donc les processus des autres utilisateurs sont masqués (ss ne les montre qu’à root). Les ports peuvent tout de même être redirigés.',
+    readAsRoot: 'Voir avec sudo…',
     fw: {
       internet: 'Internet',
       state: {

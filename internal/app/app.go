@@ -290,6 +290,7 @@ func NewWithOptions(version string, opts Options) (*App, error) {
 	}
 	a.updates = update.New(version, emitter{a}, log, upd)
 	a.ports = ports.NewLister(runner)
+	a.ports.UseRoot(a.sudo)
 	a.disk = disk.New(runner, a.files)
 	a.disk.UseRoot(a.sudo)
 	a.security = security.New(runner)

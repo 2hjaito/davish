@@ -644,6 +644,7 @@ const ko = {
     unknownProcess: '알 수 없음',
     needsRoot:
       'Davish가 root로 로그인하지 않아 다른 사용자의 프로세스는 보이지 않습니다(ss는 root에게만 보여줍니다). 포트 전달은 가능합니다.',
+    readAsRoot: 'sudo로 보기…',
     fw: {
       internet: '인터넷',
       state: {

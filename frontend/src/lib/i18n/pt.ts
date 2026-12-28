@@ -653,6 +653,7 @@ const pt = {
     unknownProcess: 'desconhecido',
     needsRoot:
       'O Davish não está logado como root, então processos de outros usuários ficam ocultos (o ss só os mostra ao root). As portas ainda podem ser encaminhadas.',
+    readAsRoot: 'Ver com sudo…',
     fw: {
       internet: 'Internet',
       state: {

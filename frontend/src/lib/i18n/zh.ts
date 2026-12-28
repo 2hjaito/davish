@@ -618,6 +618,7 @@ const zh = {
     unknownProcess: '未知',
     needsRoot:
       'Davish 不是以 root 登录，所以其他用户的进程被隐藏（ss 只对 root 显示）。端口仍然可以转发。',
+    readAsRoot: '用 sudo 查看…',
     fw: {
       internet: '公网',
       state: {

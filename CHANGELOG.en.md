@@ -9,6 +9,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 - **Phone: the connection guide from the welcome screen**: under Scan from computer, a link opens the davish.app guide, a screenshot per step: take the servers from the computer, make a key on the phone, put it on the server and log in. The Scan button no longer covers the screen's last line.
 
 ### Fixed
+- **Ports: read again as root** (#675, thanks @veneamin-hermes): without root, sockets of other users had no process name and ufw would not answer; a button beside that hint now reads again through sudo, asking the password once per session.
 - **Importing an encrypted setup file stayed on the passphrase screen**: Preview succeeded, but empty lists (in Merge, nothing is removed) arrived as JSON `null`, and the dialog crashed while reading their length, so no preview and no error appeared.
 - **Disk: safer clean-up** (#680, thanks @veneamin-hermes): ~/.cache keeps downloaded models and browsers for testing (huggingface, torch, whisper, puppeteer, ms-playwright, selenium) and is marked dangerous; Docker images are two rows, dangling images (`docker image prune -f`) and images no container uses (`prune -a`, marked dangerous, listing each image first); the volume prune is hidden when it would free less than 500 MB; vacuuming the journal keeps 500 MB instead of 100 MB.
 - **Phone: the scanner when receiving a key** says what it is for (receive a key, open SSH keys on the computer) instead of the steps for sending servers from All servers.
