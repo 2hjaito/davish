@@ -4480,6 +4480,8 @@ const fr = {
     notInstalled: 'Non installé sur ce serveur.',
     needsRoot:
       'Seul root peut se connecter, et sudo demande un mot de passe, que Davish ne saisit jamais. Ouvrez plutôt le client dans un terminal\u00a0:',
+    container:
+      'Ce serveur n’a pas d’utilisateur système postgres, mais quelque chose répond sur le port de la base : PostgreSQL tourne dans un conteneur. Davish n’ouvre qu’un serveur installé par paquets ; pour celui-ci, passez par le conteneur (docker exec).',
     openClient: (c: string) => `Ouvrir ${c}`,
     none: 'Aucune base de données pour l’instant.',
     create: 'Nouvelle base de données…',

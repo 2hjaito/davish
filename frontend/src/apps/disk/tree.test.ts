@@ -46,6 +46,7 @@ describe('tree', () => {
         dir: '/var/lib/docker',
         size: 60,
         partial: false,
+        unreadable: [],
         entries: [{ path: '/var/lib/docker/overlay2', size: 55 }],
       },
     }

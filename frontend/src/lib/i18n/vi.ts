@@ -4330,6 +4330,8 @@ const vi = {
     notInstalled: 'Chưa cài trên server này.',
     needsRoot:
       'Chỉ root được kết nối, và sudo hỏi mật khẩu (Davish không bao giờ tự gõ). Mở client trong Terminal:',
+    container:
+      'Máy chủ này không có người dùng hệ thống postgres, nhưng có thứ gì đó trả lời trên cổng cơ sở dữ liệu: PostgreSQL chạy trong container. Davish chỉ mở được máy chủ cài bằng gói; với máy này, hãy dùng chính container (docker exec).',
     openClient: (c: string) => `Mở ${c}`,
     none: 'Chưa có database nào.',
     create: 'Database mới…',
