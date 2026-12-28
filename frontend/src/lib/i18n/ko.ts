@@ -3186,6 +3186,9 @@ const ko = {
       title: '기기',
       thisComputer: '이 컴퓨터',
       lastSeen: (when: string) => `마지막 활동 ${when}`,
+      showNames: '서버 이름 보기',
+      hideNames: '서버 이름 숨기기',
+      serversOf: (n: string) => `${n}에서 연결한 서버`,
       revoked: '로그아웃됨',
       revoke: '로그아웃…',
       none: '기기가 없습니다.',
@@ -3246,7 +3249,7 @@ const ko = {
       join: '병합',
       keepBoth: '둘 다 유지',
       nothing: '바꿀 것이 없습니다. 이 컴퓨터와 계정이 이미 같습니다.',
-      types: { server: '서버', setting: '설정', snippet: '저장된 명령' },
+      types: { server: '서버', setting: '설정', snippet: '저장된 명령', activity: '기기 활동' },
       merge: '연결',
       working: '연결하는 중…',
       result: (uploaded: number, added: number, updated: number, joined: number) =>

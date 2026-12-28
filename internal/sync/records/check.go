@@ -44,9 +44,10 @@ type Opened struct {
 	// Server is checked as an import checks a server (store.CheckImport)
 	// and carries nothing of a machine: no ProxyTrust, so a proxy command
 	// that arrives is unconfirmed (ADR 0031), no control socket, no distro.
-	Server  store.Server
-	Setting Setting
-	Snippet Snippet
+	Server   store.Server
+	Setting  Setting
+	Snippet  Snippet
+	Activity Activity
 }
 
 // Limits of a saved command. The frontend sets none; these are far above
@@ -90,6 +91,11 @@ func Check(it Item) (Opened, error) {
 		if !snippetID.MatchString(it.LocalID) {
 			return Opened{}, ErrInvalid
 		}
+	case TypeActivity:
+		// A device speaks for itself only.
+		if it.LocalID != it.DeviceID {
+			return Opened{}, ErrInvalid
+		}
 	default:
 		return Opened{}, ErrUnknownType
 	}
@@ -115,6 +121,9 @@ func Check(it Item) (Opened, error) {
 	case TypeSnippet:
 		o.Snippet, err = checkSnippet(it)
 		clean = o.Snippet
+	case TypeActivity:
+		o.Activity, err = checkActivity(it)
+		clean = o.Activity
 	}
 	if err != nil {
 		return Opened{}, err

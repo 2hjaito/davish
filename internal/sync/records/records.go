@@ -3,8 +3,9 @@
 // id each record gets on the server, the sealed form the server stores, and
 // the checks a record from the server passes before anything may use it.
 //
-// Only three things travel in v1: servers (the fields of portable.Record),
-// the settings on the allowlist of internal/portable, and saved commands.
+// Four things travel: servers (the fields of portable.Record),
+// the settings on the allowlist of internal/portable, saved commands, and
+// which servers each device connected to (activity.go).
 // Passwords, key passphrases and private keys are never part of a server
 // record (they live in the keychain), and ProxyTrust, the control socket and
 // the detected distribution are left out on purpose.

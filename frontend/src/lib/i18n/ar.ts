@@ -3175,6 +3175,9 @@ const ar = {
       title: 'الأجهزة',
       thisComputer: 'هذا الحاسوب',
       lastSeen: (when: string) => `آخر ظهور ${when}`,
+      showNames: 'إظهار أسماء الخوادم',
+      hideNames: 'إخفاء أسماء الخوادم',
+      serversOf: (n: string) => `الخوادم التي اتصل بها ${n}`,
       revoked: 'تم تسجيل الخروج',
       revoke: 'تسجيل الخروج…',
       none: 'لا توجد أجهزة.',
@@ -3235,7 +3238,7 @@ const ar = {
       join: 'دمج',
       keepBoth: 'الإبقاء على الاثنين',
       nothing: 'لا شيء للتغيير: هذا الحاسوب والحساب متطابقان بالفعل.',
-      types: { server: 'خادم', setting: 'إعداد', snippet: 'أمر محفوظ' },
+      types: { server: 'خادم', setting: 'إعداد', snippet: 'أمر محفوظ', activity: 'نشاط الجهاز' },
       merge: 'ربط',
       working: 'جارٍ الربط…',
       result: (uploaded: number, added: number, updated: number, joined: number) =>

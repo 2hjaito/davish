@@ -51,6 +51,7 @@ Shipped (PR #425, ADR 0041): the `.davish` export. `internal/vault` seals a blob
 | `server` | yes | The fields of `portable.Record`: no secrets, no `ProxyTrust`, no control socket. |
 | `setting` | yes | One record per key, only keys on the allowlist (the same list as the `.davish` export). |
 | `snippet` | yes | Saved commands. Never run by themselves (section 9). |
+| `activity` | yes | One per device: the last 10 servers it connected to, for the device list. Store ids, no names or addresses. Written only by that device; takes no part in merging, deletions or history. |
 | `layout` | later | Per-server desktop: icons, widgets, windows. |
 | `note` | later | Free text per server. |
 
@@ -272,6 +273,7 @@ id  = mac[0:16] with the version nibble set to 8 and the variant bits to 10 (RFC
 | `server` | the 16-hex store id | the fields of `portable.Record`, without `version`/`updatedAt` (they are outside) and **never** `ProxyTrust`, the control socket path or the detected distribution |
 | `setting` | the key | `{ key, value }`, and only keys on the allowlist of `internal/portable`. The keys are fields of the frontend's `settings` object in `settings.json`, not entries of their own |
 | `snippet` | the frontend id | `{ id, name, command, serverID, tags?, alias? }`, as `Snippet` in `apps/snippets/snippets.ts`; `serverID` is `""` for a command of every server. Name at most 200 characters, command at most 16 KiB with no control characters but tab and line breaks, at most 20 tags of 40 characters, alias as the app's own rule |
+| `activity` | the device's id, equal to `deviceId` | `{ servers: [{ id, distro?, at }] }`: at most 10, the latest first; `id` is the store id, `distro` the logo key, `at` when it last connected |
 
 An unknown `type` is skipped. Unknown fields inside a known type are dropped, never stored, so a newer client cannot smuggle data through an older one. A client runs the same checks on what it sends, so it never pushes a record another device would refuse; a local item that fails them stays on that computer. Every record is validated as in section 9 before it reaches the store.
 
@@ -345,6 +347,7 @@ The server rejects a push whose epoch is not the current one with `409 stale_epo
 - `GET /v1/devices` lists them.
 - `DELETE /v1/devices/:id` revokes: tokens are deleted at once, and the client that asked is offered the re-key of 6.4.
 - A device can revoke itself (sign out).
+- **Which servers each device connected to** is shown in the app only, under each device, from the sealed `activity` records (5.6). A computer signed in and linked notes a connection locally, again for the same server only after 10 minutes, and the next cycle sends it: connecting makes no request of its own. davish.app cannot read it, so the website does not show it. The names come from the servers of the computer that shows the list, and are masked until the person asks.
 - Last-seen is updated at most once a minute, and no IP address is stored with it.
 
 ## 8. Sync protocol
@@ -448,6 +451,8 @@ These rules are the security contract of the client (roadmap section 8) and are 
 | records | id, size, version, epoch, deleted, timestamps; **never** the type or any field |
 | record history | same as records |
 | logs | request line, status and latency; **never** bodies, tokens, passwords or full IP addresses (truncated for rate limits, kept 24 hours) |
+
+The `activity` record of a device gets a new version in the cycle after it connects, so the server can see that a record changed at about that time; it cannot tell which record it is or which server.
 
 Record **count and sizes** reveal roughly how many servers a user has. Padding ciphertext to size buckets (1, 2, 4, 8, … KiB) is cheap and is adopted in v1.
 

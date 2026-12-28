@@ -3077,6 +3077,9 @@ const zh = {
       title: '设备',
       thisComputer: '这台电脑',
       lastSeen: (when: string) => `最后活动于 ${when}`,
+      showNames: '显示服务器名称',
+      hideNames: '隐藏服务器名称',
+      serversOf: (n: string) => `${n} 连接过的服务器`,
       revoked: '已退出',
       revoke: '退出登录…',
       none: '没有设备。',
@@ -3135,7 +3138,7 @@ const zh = {
       join: '合并',
       keepBoth: '两个都保留',
       nothing: '没有需要更改的：这台电脑与账户已经一致。',
-      types: { server: '服务器', setting: '设置', snippet: '已保存的命令' },
+      types: { server: '服务器', setting: '设置', snippet: '已保存的命令', activity: '设备活动' },
       merge: '关联',
       working: '正在关联…',
       result: (uploaded: number, added: number, updated: number, joined: number) =>

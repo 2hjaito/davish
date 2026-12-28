@@ -3254,6 +3254,9 @@ const es = {
       title: 'Dispositivos',
       thisComputer: 'Este ordenador',
       lastSeen: (when: string) => `visto por última vez ${when}`,
+      showNames: 'Mostrar nombres de servidores',
+      hideNames: 'Ocultar nombres de servidores',
+      serversOf: (n: string) => `Servidores a los que se conectó ${n}`,
       revoked: 'Sesión cerrada',
       revoke: 'Cerrar sesión…',
       none: 'No hay dispositivos.',
@@ -3317,7 +3320,12 @@ const es = {
       join: 'Unir',
       keepBoth: 'Conservar ambos',
       nothing: 'Nada que cambiar: este equipo y la cuenta ya coinciden.',
-      types: { server: 'Servidor', setting: 'Ajuste', snippet: 'Comando guardado' },
+      types: {
+        server: 'Servidor',
+        setting: 'Ajuste',
+        snippet: 'Comando guardado',
+        activity: 'Actividad del dispositivo',
+      },
       merge: 'Vincular',
       working: 'Vinculando…',
       result: (uploaded: number, added: number, updated: number, joined: number) =>
