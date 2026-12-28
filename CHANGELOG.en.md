@@ -4,6 +4,8 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+## [1.19.1] - 2026-12-28
+
 ### Fixed
 - **Phone: text fields at 16px or more**: every text field, text box and menu on the phone uses at least 16px, so the iPhone does not zoom in when one takes the focus, even if the webview ignored the zoom limit.
 - **Phone: the screen stayed zoomed in**: iPhone zoomed in when a small text field took the focus and never zoomed back, cutting off the screen's edges. The phone app no longer zooms, pinch included; text size is in Settings.
