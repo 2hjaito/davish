@@ -11,6 +11,8 @@
   import Ring from './Ring.svelte'
   import WidgetBadge from './WidgetBadge.svelte'
   import WidgetCard, { type Tone } from './WidgetCard.svelte'
+  import { waitingText } from './waiting'
+  import { servers } from '../stores/servers.svelte'
 
   let { serverID, size }: WidgetProps = $props()
 
@@ -47,7 +49,7 @@
 
 <WidgetCard {tone} accent={LOOK.disk.accent}>
   {#if !s || !top}
-    <p class="wait">{s ? d.none : t.widgets.waiting}</p>
+    <p class="wait">{s ? d.none : waitingText(servers.list.find((x) => x.id === serverID))}</p>
   {:else if size === 'S'}
     <div class="s">
       <div class="text">

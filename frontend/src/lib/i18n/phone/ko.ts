@@ -67,6 +67,13 @@ export const mobile = {
   widgetOff: '홈 화면에서 제거',
   widgetsFull: '홈 화면에 위젯이 네 개 있습니다. 하나를 제거한 뒤 추가하세요.',
   page: (n: number, total: number) => `${total}페이지 중 ${n}페이지`,
+  keyOnPhone: '이 휴대폰의 키',
+  noKeyOnPhone: '이 휴대폰에 아직 키가 없습니다. 키 파일을 가져오거나 붙여 넣으세요.',
+  pasteKey: '키 붙여 넣기',
+  pasteKeyHint: '개인 키의 텍스트(예: 비밀번호 관리자에서 복사). 이 휴대폰에만 저장됩니다.',
+  saveKey: '키 저장',
+  noAgent:
+    '휴대폰에는 SSH 에이전트나 ~/.ssh가 없어 “자동”을 쓸 수 없습니다. 이 휴대폰의 키나 비밀번호를 선택하세요.',
   tabs: '탭',
   showTabs: (n: number) => `탭: ${n}개`,
 } satisfies MobileMessages

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte'
   import type { Credential } from '../api/credentials'
   import { toUserError } from '../api/errors'
   import type { AuthMethod, ServerDraft } from '../api/servers'
@@ -19,6 +20,10 @@
     TAG_PRESETS,
     wantsDarkInk,
   } from './tags'
+
+  const phone = import.meta.env.MODE === 'mobile'
+  /** Set when a server came here with "automatic", which a phone cannot do. */
+  let noAgent = $state(false)
 
   // Folders already in use, offered while typing so a typo does not make a new one.
   const knownGroups = $derived(groupNames(servers.list))
@@ -58,8 +63,9 @@
       host: '',
       port: 22,
       user: '',
-      auth: 'agent',
-      keyPath: '~/.ssh/id_ed25519',
+      // A phone has no agent or ~/.ssh (#668): a new server uses a key of its own.
+      auth: phone ? 'key' : 'agent',
+      keyPath: phone ? '' : '~/.ssh/id_ed25519',
       color: '',
       tag: '',
       group: '',
@@ -109,6 +115,15 @@
             servers.list.map((x) => x.name),
           )
         : blank()
+    // A server paired from the computer may say "automatic"; on a phone that
+    // can never work, so the form starts on a key and says why.
+    untrack(() => {
+      noAgent = phone && draft.auth === 'agent' && draft.protocol !== 'rdp'
+      if (noAgent) {
+        draft.auth = 'key'
+        draft.keyPath = ''
+      }
+    })
     error = ''
     confirmingDelete = false
     keepAsLogin = false
@@ -142,10 +157,10 @@
   const openColorPicker = () => colorInput?.click()
 
   const auths: { value: AuthMethod; label: string }[] = [
-    { value: 'agent', label: t.serverDialog.authAgent },
-    { value: 'key', label: t.serverDialog.authKey },
-    { value: 'password', label: t.serverDialog.authPassword },
-  ]
+    { value: 'agent' as AuthMethod, label: t.serverDialog.authAgent },
+    { value: 'key' as AuthMethod, label: t.serverDialog.authKey },
+    { value: 'password' as AuthMethod, label: t.serverDialog.authPassword },
+  ].filter((a) => !(phone && a.value === 'agent'))
 
   function pickLogin(id: string) {
     const c = creds.find((x) => x.id === id)
@@ -374,14 +389,21 @@
         </div>
       </div>
 
+      {#if noAgent}<p class="hint">{t.mobile.noAgent}</p>{/if}
       {#if draft.auth === 'agent'}
         <p class="hint">{t.serverDialog.authAgentHint}</p>
       {:else if draft.auth === 'key'}
-        <label class="field">
-          <span>{t.serverDialog.keyPath}</span>
-          <input class="input mono" required spellcheck="false" bind:value={draft.keyPath} />
-          <small>{t.serverDialog.keyPathHint}</small>
-        </label>
+        {#if import.meta.env.MODE === 'mobile'}
+          {#await import('../../mobile/KeyPicker.svelte') then m}
+            <m.default value={draft.keyPath} onpick={(p: string) => (draft.keyPath = p)} />
+          {/await}
+        {:else}
+          <label class="field">
+            <span>{t.serverDialog.keyPath}</span>
+            <input class="input mono" required spellcheck="false" bind:value={draft.keyPath} />
+            <small>{t.serverDialog.keyPathHint}</small>
+          </label>
+        {/if}
         <label class="field">
           <span>{t.serverDialog.passphrase}</span>
           <input class="input" type="password" autocomplete="off" bind:value={draft.passphrase} />

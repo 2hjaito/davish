@@ -63,6 +63,12 @@ export const mobile = {
   widgetOff: '从主屏幕移除',
   widgetsFull: '主屏幕已有四个小组件：先移除一个再添加。',
   page: (n: number, total: number) => `第 ${n} 页，共 ${total} 页`,
+  keyOnPhone: '此手机上的密钥',
+  noKeyOnPhone: '此手机上还没有密钥：导入密钥文件或粘贴密钥。',
+  pasteKey: '粘贴密钥',
+  pasteKeyHint: '私钥的文本，例如从密码管理器复制。只保存在此手机上。',
+  saveKey: '保存密钥',
+  noAgent: '手机上没有 SSH 代理或 ~/.ssh，因此“自动”在这里无法使用。请选择此手机上的密钥或密码。',
   tabs: '标签页',
   showTabs: (n: number) => `标签页：${n} 个`,
 } satisfies MobileMessages

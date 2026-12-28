@@ -12,6 +12,8 @@
   import Spark from './Spark.svelte'
   import WidgetBadge from './WidgetBadge.svelte'
   import WidgetCard, { type Tone } from './WidgetCard.svelte'
+  import { waitingText } from './waiting'
+  import { servers } from '../stores/servers.svelte'
 
   let { serverID, size }: WidgetProps = $props()
 
@@ -63,7 +65,7 @@
 
 <WidgetCard tone={TONE[level]} accent={LOOK.memory.accent}>
   {#if !m}
-    <p class="wait">{t.widgets.waiting}</p>
+    <p class="wait">{waitingText(servers.list.find((x) => x.id === serverID))}</p>
   {:else if size === 'S'}
     <div class="chart">
       <Spark
