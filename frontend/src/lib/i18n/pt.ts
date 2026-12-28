@@ -4446,7 +4446,9 @@ const pt = {
     needsRoot:
       'Só o root pode se conectar, e o sudo pede uma senha, que o Davish nunca digita. Abra o cliente num terminal:',
     container:
-      'Este servidor não tem o usuário de sistema postgres, mas algo responde na porta do banco: o PostgreSQL está num contêiner. O Davish abre apenas um servidor instalado por pacotes; para este, use o próprio contêiner (docker exec).',
+      'Este servidor não tem o usuário de sistema postgres, mas algo responde na porta do banco: o PostgreSQL está num contêiner. O Davish entra sozinho quando exatamente um contêiner usa a imagem oficial postgres (ou postgis) e o docker responde sem sudo; aqui não deu, então use o próprio contêiner (docker exec).',
+    viaContainer: (n: string) =>
+      `No contêiner ${n}, via docker exec. Por enquanto o Davish só lê aqui: sem dump, restauração, banco novo nem exclusão.`,
     openClient: (c: string) => `Abrir ${c}`,
     none: 'Nenhum banco de dados ainda.',
     create: 'Novo banco de dados…',

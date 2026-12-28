@@ -4347,7 +4347,9 @@ const ko = {
     needsRoot:
       'root만 접속할 수 있는데 sudo가 비밀번호를 요구합니다. Davish는 이때 비밀번호를 입력하지 않으므로 터미널에서 클라이언트를 여세요:',
     container:
-      '이 서버에는 postgres 시스템 사용자가 없지만 데이터베이스 포트가 응답합니다: PostgreSQL이 컨테이너에서 실행 중입니다. Davish는 패키지로 설치한 서버만 열 수 있습니다. 이 서버는 컨테이너에서 직접 사용하세요(docker exec).',
+      '이 서버에는 postgres 시스템 사용자가 없지만 데이터베이스 포트가 응답합니다: PostgreSQL이 컨테이너에서 실행 중입니다. 공식 postgres(또는 postgis) 이미지를 쓰는 컨테이너가 정확히 하나이고 sudo 없이 docker를 쓸 수 있으면 Davish가 직접 들어갑니다. 여기서는 그럴 수 없으니 컨테이너에서 직접 사용하세요(docker exec).',
+    viaContainer: (n: string) =>
+      `컨테이너 ${n} 안, docker exec로 접속. 지금은 여기서 읽기만 합니다: 덤프, 복원, 새 데이터베이스, 삭제는 없습니다.`,
     openClient: (c: string) => `${c} 열기`,
     none: '아직 데이터베이스가 없습니다.',
     create: '새 데이터베이스…',

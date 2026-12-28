@@ -61,7 +61,7 @@
   let copied = $state(false)
 
   // Drop: the user types the name to confirm.
-  let dropping = $state.raw<{ kind: DBKind; name: string; sql: string } | null>(null)
+  let dropping = $state.raw<{ kind: DBKind; name: string; sql: string; via?: string } | null>(null)
   let typed = $state('')
 
   const ports: Record<DBKind, number> = { mysql: 3306, postgres: 5432, mongo: 27017 }
@@ -546,6 +546,8 @@
     if (sel?.t === 'db') {
       const kind = sel.kind
       const db = sel.db
+      // In a container (#676) Davish only reads: no new database, no drop.
+      if (selEngine?.via) return [{ label: d.tunnel, run: () => void tunnel(kind) }]
       return [
         { label: d.tunnel, run: () => void tunnel(kind) },
         { label: d.create, run: () => startCreate(kind) },
@@ -965,14 +967,16 @@
           {#if picked}
             <button class="btn-sm" onclick={askExport}>{d.export.button}</button>
           {/if}
-          <button class="btn-sm" disabled={busy === s.db} onclick={() => void dump(s.kind, s.db)}
-            >{busy === s.db ? d.working : d.dump}</button
-          >
-          <button
-            class="btn-sm"
-            disabled={busy === s.db}
-            onclick={() => void askRestore(s.kind, s.db)}>{d.restore}</button
-          >
+          {#if !selEngine?.via}
+            <button class="btn-sm" disabled={busy === s.db} onclick={() => void dump(s.kind, s.db)}
+              >{busy === s.db ? d.working : d.dump}</button
+            >
+            <button
+              class="btn-sm"
+              disabled={busy === s.db}
+              onclick={() => void askRestore(s.kind, s.db)}>{d.restore}</button
+            >
+          {/if}
           <ActionMenu small label={d.layout.more} actions={moreActions} />
         </div>
       {:else if connected && sel?.t === 'sqlite'}
@@ -994,7 +998,9 @@
         {@const kind = selEngine.kind}
         <div class="btn-group">
           <button class="btn-sm" onclick={() => void tunnel(kind)}>{d.tunnel}</button>
-          <button class="btn-sm" onclick={() => startCreate(kind)}>{d.create}</button>
+          {#if !selEngine.via}
+            <button class="btn-sm" onclick={() => startCreate(kind)}>{d.create}</button>
+          {/if}
         </div>
       {/if}
       <button
@@ -1062,7 +1068,9 @@
       <div class="content">
         {#if browsable(s.kind)}
           <p class="muted note">
-            {d.tables.adminNote(s.kind === 'postgres' ? 'sudo -u postgres psql' : 'sudo mysql')}
+            {selEngine?.via
+              ? d.viaContainer(selEngine.via)
+              : d.tables.adminNote(s.kind === 'postgres' ? 'sudo -u postgres psql' : 'sudo mysql')}
           </p>
           {#if typeof selTables === 'string'}
             <p class="error" role="alert">{selTables}</p>
@@ -1187,6 +1195,7 @@
         {:else if e.error}
           <p class="error">{e.error}</p>
         {:else}
+          {#if e.via}<p class="muted">{d.viaContainer(e.via)}</p>{/if}
           <p class="muted">{d.none}</p>
         {/if}
       </div>
