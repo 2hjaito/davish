@@ -180,6 +180,19 @@ An owner can send known members (pinned, and whose last request came through the
 | F3 | A list smuggles a proxy command or odd user | Only the fields above; user and host are checked as a saved server's, commands refuse control characters | Bad hosts, users and commands are refused |
 | F4 | A removed member keeps the list | Limit: what was sent stays on that device, as with any address book | — |
 
+### 5.3 Group invitations (ADR 0054)
+
+1. **Invitation.** The owner invites a named person into an access group (one of the owner's templates): a `ginvite` signed by the owner's identity, holding a random 128-bit id, the group, the person's name, the owner's identity and name, an expiry (3 days by default, at most 7) and, when signed in, the owner's account id and box key. It names no server, host, user or CA, so it can travel by email. It is shown as a QR code and as a link `https://davish.app/join#<ginvite>`; the part after `#` never reaches the web server. Davish does not send email: a button opens the owner's mail program with the link.
+2. **Join.** The person's device opens the text or the link, shows the owner's name and the 12-digit safety number, and answers with a `join` signed by its own identity: a random id, the invitation id, the group, its identity, the name it gives, an expiry 24 hours ahead and, when signed in, its account id and box key. The join goes through the mailbox when both sides have an account, otherwise as a QR code or text. The device remembers the invitation it answered.
+3. **Compare and approve.** The owner's device keeps a join only when it answers an invitation it made, of the same group, unexpired and not used. It shows the invited name, the name given, the group and the safety number, marked "not compared". The owner compares the number with the person over a channel other than the one the link went by; only then does "the numbers match" pin the identity, and only a pinned identity can be let into the group. Approving uses up the invitation. It grants nothing on a server: each access user is still created with its own confirmation (3.3, 3.3a) and each certificate approved on its own, with the owner's authentication.
+4. **Server invitations.** When the owner creates the access user for a member, Davish makes that server's invitation (5) and, when both sides have an account, sends it through the mailbox. The member's device keeps a server invitation only from an owner whose group invitation it answered, and adds nothing by itself: the person adds or declines it.
+
+| # | Attack | Defence | Test |
+|---|---|---|---|
+| G1 | Someone who reads the email uses the link first | One use, a named person, an expiry; no approval before the safety number is compared and pinned | A join cannot be approved before the number is matched; a second answer to a used invitation is refused |
+| G6 | A forged join, or one answering another device's invitation | Signed by the identity it carries; kept only when it answers an invitation of this device | A join for an invitation this device never made is not kept |
+| G7 | A stranger sends the member a server invitation | Kept only from an owner whose group invitation the device answered; nothing added by arriving | An invitation signed by another owner is dropped |
+
 ## 6. Audit
 
 - The owner device keeps an append-only issuance log: time, member, server, user, duration, reason, serial, request id.

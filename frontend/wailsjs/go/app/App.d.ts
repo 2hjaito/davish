@@ -49,6 +49,8 @@ export function AccessAnswer(arg1:string,arg2:string):Promise<access.Grant>;
 
 export function AccessApprove(arg1:string):Promise<access.Approved>;
 
+export function AccessApproveJoin(arg1:string):Promise<access.Member>;
+
 export function AccessAsk(arg1:string,arg2:number,arg3:string,arg4:string):Promise<access.Asked>;
 
 export function AccessChangeGroup(arg1:string,arg2:access.GroupSpec,arg3:Array<string>,arg4:string):Promise<void>;
@@ -59,11 +61,17 @@ export function AccessCreateUser(arg1:string,arg2:access.UserSpec,arg3:string):P
 
 export function AccessDeleteGroup(arg1:string):Promise<void>;
 
+export function AccessDropOffer(arg1:string):Promise<void>;
+
 export function AccessGrant(arg1:string):Promise<access.Grant>;
 
 export function AccessGroups():Promise<Array<access.GroupTemplate>>;
 
 export function AccessInvite(arg1:string,arg2:string,arg3:string):Promise<string>;
+
+export function AccessInviteToGroup(arg1:string,arg2:string,arg3:string,arg4:number):Promise<access.GroupInvited>;
+
+export function AccessJoinGroup(arg1:string,arg2:string):Promise<access.Asked>;
 
 export function AccessListGroupRemoval(arg1:string,arg2:string):Promise<access.GroupRemoval>;
 
@@ -73,11 +81,19 @@ export function AccessLog():Promise<Array<access.Issued>>;
 
 export function AccessLogins(arg1:string):Promise<Array<access.Login>>;
 
+export function AccessMatchJoin(arg1:string):Promise<access.Member>;
+
 export function AccessMembers():Promise<Array<access.Member>>;
+
+export function AccessOffers():Promise<Array<string>>;
+
+export function AccessOpenJoin(arg1:string):Promise<access.JoinView>;
 
 export function AccessOpenRequest(arg1:string):Promise<access.AskView>;
 
 export function AccessPending():Promise<Array<string>>;
+
+export function AccessPendingJoins():Promise<Array<string>>;
 
 export function AccessPin(arg1:string,arg2:string,arg3:string,arg4:string):Promise<access.Member>;
 
@@ -88,6 +104,8 @@ export function AccessPlanGroupChange(arg1:string,arg2:access.GroupSpec):Promise
 export function AccessPlanRevoke(arg1:string,arg2:string,arg3:Array<string>):Promise<access.Plan>;
 
 export function AccessPlanUser(arg1:string,arg2:access.UserSpec):Promise<access.UserPlan>;
+
+export function AccessPreviewGroupInvite(arg1:string):Promise<access.GroupInviteView>;
 
 export function AccessPreviewInvite(arg1:string):Promise<access.InviteView>;
 
@@ -104,6 +122,8 @@ export function AccessRevoke(arg1:string,arg2:string,arg3:Array<string>,arg4:str
 export function AccessSaveGroup(arg1:string,arg2:boolean):Promise<access.GroupTemplate>;
 
 export function AccessScan(arg1:string):Promise<access.Scan>;
+
+export function AccessSendInvite(arg1:string,arg2:string,arg3:string,arg4:string):Promise<access.Asked>;
 
 export function AccessSetUpGroup(arg1:string,arg2:access.GroupSpec,arg3:string):Promise<void>;
 

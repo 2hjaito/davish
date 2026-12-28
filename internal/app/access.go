@@ -374,3 +374,84 @@ func (a *App) AccessRemoveGroup(serverID, name, command string) error {
 	}
 	return a.access.RemoveGroup(a.change(), serverID, name, command)
 }
+
+// AccessInviteToGroup invites a person into an access group for days.
+func (a *App) AccessInviteToGroup(group, person, ownerName string, days int) (access.GroupInvited, error) {
+	if err := a.lock.Check(); err != nil {
+		return access.GroupInvited{}, err
+	}
+	return a.access.InviteToGroup(a.ctx, group, person, ownerName, days)
+}
+
+// AccessPendingJoins lists the join requests waiting for this owner.
+func (a *App) AccessPendingJoins() ([]string, error) {
+	if err := a.lock.Check(); err != nil {
+		return nil, err
+	}
+	return a.access.PendingJoins(), nil
+}
+
+// AccessOpenJoin reads a join request for the owner.
+func (a *App) AccessOpenJoin(text string) (access.JoinView, error) {
+	if err := a.lock.Check(); err != nil {
+		return access.JoinView{}, err
+	}
+	return a.access.OpenJoin(text)
+}
+
+// AccessMatchJoin records that the owner compared the safety number.
+func (a *App) AccessMatchJoin(text string) (access.Member, error) {
+	if err := a.lock.Check(); err != nil {
+		return access.Member{}, err
+	}
+	return a.access.MatchJoin(text)
+}
+
+// AccessApproveJoin puts the person into the group.
+func (a *App) AccessApproveJoin(text string) (access.Member, error) {
+	if err := a.lock.Check(); err != nil {
+		return access.Member{}, err
+	}
+	return a.access.ApproveJoin(text)
+}
+
+// AccessSendInvite makes a server invitation for a group member and sends it
+// through the mailbox when it can.
+func (a *App) AccessSendInvite(serverID, user, fingerprint, ownerName string) (access.Asked, error) {
+	if err := a.lock.Check(); err != nil {
+		return access.Asked{}, err
+	}
+	return a.access.SendInvite(a.ctx, serverID, user, fingerprint, ownerName)
+}
+
+// AccessPreviewGroupInvite reads a group invitation or its link.
+func (a *App) AccessPreviewGroupInvite(text string) (access.GroupInviteView, error) {
+	if err := a.lock.Check(); err != nil {
+		return access.GroupInviteView{}, err
+	}
+	return a.access.PreviewGroupInvite(text)
+}
+
+// AccessJoinGroup answers a group invitation.
+func (a *App) AccessJoinGroup(text, name string) (access.Asked, error) {
+	if err := a.lock.Check(); err != nil {
+		return access.Asked{}, err
+	}
+	return a.access.JoinGroup(a.ctx, text, name)
+}
+
+// AccessOffers lists the server invitations waiting for this member.
+func (a *App) AccessOffers() ([]string, error) {
+	if err := a.lock.Check(); err != nil {
+		return nil, err
+	}
+	return a.access.Offers(), nil
+}
+
+// AccessDropOffer forgets a waiting server invitation.
+func (a *App) AccessDropOffer(text string) error {
+	if err := a.lock.Check(); err != nil {
+		return err
+	}
+	return a.access.DropOffer(text)
+}

@@ -92,6 +92,8 @@ export namespace access {
 	    pinned: any;
 	    account?: string;
 	    box?: string;
+	    group?: string;
+	    users?: Record<string, string>;
 	
 	    static createFrom(source: any = {}) {
 	        return new Member(source);
@@ -105,6 +107,8 @@ export namespace access {
 	        this.pinned = this.convertValues(source["pinned"], null);
 	        this.account = source["account"];
 	        this.box = source["box"];
+	        this.group = source["group"];
+	        this.users = source["users"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -268,6 +272,80 @@ export namespace access {
 		    return a;
 		}
 	}
+	export class GroupInvite {
+	    id: string;
+	    group: string;
+	    person: string;
+	    owner: string;
+	    ownerName: string;
+	    expires: number;
+	    account?: string;
+	    box?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new GroupInvite(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.group = source["group"];
+	        this.person = source["person"];
+	        this.owner = source["owner"];
+	        this.ownerName = source["ownerName"];
+	        this.expires = source["expires"];
+	        this.account = source["account"];
+	        this.box = source["box"];
+	    }
+	}
+	export class GroupInviteView {
+	    invite: GroupInvite;
+	    safety: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new GroupInviteView(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.invite = this.convertValues(source["invite"], GroupInvite);
+	        this.safety = source["safety"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class GroupInvited {
+	    text: string;
+	    link: string;
+	    expires: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new GroupInvited(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.text = source["text"];
+	        this.link = source["link"];
+	        this.expires = source["expires"];
+	    }
+	}
 	export class GroupPlan {
 	    setUp: Plan;
 	    remove: Plan;
@@ -368,6 +446,8 @@ export namespace access {
 	    requests: number;
 	    granted: string[];
 	    lists: number;
+	    joins: number;
+	    offers: number;
 	
 	    static createFrom(source: any = {}) {
 	        return new Inbox(source);
@@ -378,6 +458,8 @@ export namespace access {
 	        this.requests = source["requests"];
 	        this.granted = source["granted"];
 	        this.lists = source["lists"];
+	        this.joins = source["joins"];
+	        this.offers = source["offers"];
 	    }
 	}
 	export class Invite {
@@ -476,6 +558,68 @@ export namespace access {
 	        this.serial = source["serial"];
 	        this.request = source["request"];
 	        this.revoked = source["revoked"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class Join {
+	    id: string;
+	    invite: string;
+	    group: string;
+	    member: string;
+	    name: string;
+	    expires: number;
+	    account?: string;
+	    box?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Join(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.invite = source["invite"];
+	        this.group = source["group"];
+	        this.member = source["member"];
+	        this.name = source["name"];
+	        this.expires = source["expires"];
+	        this.account = source["account"];
+	        this.box = source["box"];
+	    }
+	}
+	export class JoinView {
+	    join: Join;
+	    person: string;
+	    safety: string;
+	    known: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new JoinView(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.join = this.convertValues(source["join"], Join);
+	        this.person = source["person"];
+	        this.safety = source["safety"];
+	        this.known = source["known"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {

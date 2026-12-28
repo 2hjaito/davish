@@ -3,6 +3,8 @@ import type {
   AskView,
   Grant,
   GroupChange,
+  GroupInvite,
+  JoinView,
   GroupRemoval,
   InviteView,
   Issued,
@@ -137,6 +139,13 @@ export const log = async (): Promise<Issued[]> => [
 
 export const members = async (): Promise<Member[]> => [
   { identity: '', fingerprint: 'SHA256:q3Lb0Demo7xYz', name: 'An (intern)', pinned: hours(-48) },
+  {
+    identity: '',
+    fingerprint: 'SHA256:b7Kp2Demo',
+    name: 'Binh',
+    pinned: hours(-2),
+    group: 'davish-g-intern',
+  },
 ]
 
 export const invitePreview = async (): Promise<InviteView> => ({
@@ -191,4 +200,23 @@ export const groupRemoval = async (): Promise<GroupRemoval> => ({
   group: true,
   members: [...users],
   folders: ['/var/www/shop/logs'],
+})
+
+export const joinView = async (): Promise<JoinView> => ({
+  join: { id: 'j1', invite: 'i1', group: 'davish-g-intern', member: ca, name: 'An Nguyen' },
+  person: 'An',
+  safety: '4821 0937 5512',
+  known: false,
+})
+
+export const groupInvitePreview = async (): Promise<{ invite: GroupInvite; safety: string }> => ({
+  invite: {
+    id: 'i1',
+    group: 'davish-g-intern',
+    person: 'An',
+    owner: ca,
+    ownerName: 'Dang',
+    expires: 0,
+  },
+  safety: '4821 0937 5512',
 })

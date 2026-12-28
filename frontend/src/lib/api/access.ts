@@ -123,6 +123,9 @@ export interface Member {
   pinned: string
   account?: string
   box?: string
+  /** The access group it joined by invitation, and its access user per server id. */
+  group?: string
+  users?: Record<string, string>
 }
 
 export interface AskView {
@@ -230,6 +233,8 @@ export interface Inbox {
   requests: number
   granted: string[]
   lists: number
+  joins: number
+  offers: number
 }
 export const accessCheckInbox = () => call<Inbox>(App.AccessCheckInbox())
 
@@ -278,3 +283,60 @@ export const accessListGroupRemoval = (serverID: string, name: string) =>
   call<GroupRemoval>(App.AccessListGroupRemoval(serverID, name))
 export const accessRemoveGroup = (serverID: string, name: string, command: string) =>
   App.AccessRemoveGroup(serverID, name, command)
+
+/** A group invitation (ADR 0054): as text for a QR code and as a link. */
+export interface GroupInvited {
+  text: string
+  link: string
+  expires: number
+}
+
+export interface GroupInvite {
+  id: string
+  group: string
+  person: string
+  owner: string
+  ownerName: string
+  expires: number
+}
+
+export interface Join {
+  id: string
+  invite: string
+  group: string
+  member: string
+  name: string
+}
+
+export interface JoinView {
+  join: Join
+  person: string
+  safety: string
+  known: boolean
+}
+
+export const accessInviteToGroup = (
+  group: string,
+  person: string,
+  ownerName: string,
+  days: number,
+) => call<GroupInvited>(App.AccessInviteToGroup(group, person, ownerName, days))
+export const accessPendingJoins = () => call<string[]>(App.AccessPendingJoins())
+export const accessOpenJoin = (text: string) => call<JoinView>(App.AccessOpenJoin(text))
+export const accessMatchJoin = (text: string) => call<Member>(App.AccessMatchJoin(text))
+export const accessApproveJoin = (text: string) => call<Member>(App.AccessApproveJoin(text))
+export const accessSendInvite = (
+  serverID: string,
+  user: string,
+  fingerprint: string,
+  ownerName: string,
+) =>
+  call<{ request: string; sent: boolean }>(
+    App.AccessSendInvite(serverID, user, fingerprint, ownerName),
+  )
+export const accessPreviewGroupInvite = (text: string) =>
+  call<{ invite: GroupInvite; safety: string }>(App.AccessPreviewGroupInvite(text))
+export const accessJoinGroup = (text: string, name: string) =>
+  call<{ request: string; sent: boolean }>(App.AccessJoinGroup(text, name))
+export const accessOffers = () => call<string[]>(App.AccessOffers())
+export const accessDropOffer = (text: string) => App.AccessDropOffer(text)

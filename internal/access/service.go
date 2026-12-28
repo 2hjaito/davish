@@ -528,7 +528,10 @@ func (s *Service) AcceptInvite(ctx context.Context, text string) (store.Server, 
 	if _, err := MemberKey(s.sec, srv.ID, s.rnd); err != nil {
 		return store.Server{}, err
 	}
-	return srv, s.book.SaveInvite(srv.ID, inv)
+	if err := s.book.SaveInvite(srv.ID, inv); err != nil {
+		return store.Server{}, err
+	}
+	return srv, s.book.DropOffer(text)
 }
 
 // Asked is a request, and whether it went through the mailbox.
@@ -599,6 +602,10 @@ type Inbox struct {
 	Granted []string `json:"granted"`
 	// Lists is how many shared lists arrived newer than the ones kept.
 	Lists int `json:"lists"`
+	// Joins is how many join requests now wait for this owner, and Offers
+	// how many server invitations wait for this member (ADR 0054).
+	Joins  int `json:"joins"`
+	Offers int `json:"offers"`
 }
 
 // CheckInbox reads the mailbox once: a request waits in Pending for the
@@ -627,6 +634,8 @@ func (s *Service) CheckInbox(ctx context.Context) (Inbox, error) {
 		_ = s.mail.Delete(ctx, m.ID)
 	}
 	out.Requests = len(s.Pending())
+	out.Joins = len(s.book.Joins(now))
+	out.Offers = len(s.book.Offers(now))
 	return out, nil
 }
 
@@ -656,6 +665,22 @@ func (s *Service) take(text string, now time.Time, out *Inbox) {
 				}
 				return
 			}
+		}
+	case strings.HasPrefix(text, prefix+"join."):
+		// Kept only when it answers an invitation of this device.
+		j, err := OpenJoin(text, now)
+		if err != nil {
+			return
+		}
+		if _, err := s.book.GroupInviteFor(j, now); err == nil {
+			_ = s.book.SaveJoin(j, text)
+		}
+	case strings.HasPrefix(text, prefix+"invite."):
+		// A server invitation, kept only from an owner whose group
+		// invitation this device answered; adding it is the person's call.
+		inv, err := OpenInvite(text, now)
+		if err == nil && s.book.JoinedOwner(identityFingerprint(inv.Owner)) {
+			_ = s.book.SaveOffer(text)
 		}
 	case strings.HasPrefix(text, prefix+"reply."):
 		for localID, inv := range s.book.Invites() {
@@ -807,3 +832,171 @@ func (s *Service) AddShared(ctx context.Context, owner string, index int) (store
 	}
 	return srv, nil
 }
+
+// GroupInvited is a group invitation, as text for a QR code and as a link.
+type GroupInvited struct {
+	Text    string `json:"text"`
+	Link    string `json:"link"`
+	Expires int64  `json:"expires"`
+}
+
+// InviteToGroup invites person into group for days (1–7, 3 when zero).
+// The group must be one of this device's templates.
+func (s *Service) InviteToGroup(ctx context.Context, group, person, ownerName string, days int) (GroupInvited, error) {
+	if !slices.ContainsFunc(s.book.Groups(), func(g GroupTemplate) bool { return g.Name == group }) {
+		return GroupInvited{}, apperr.New(apperr.InvalidInput, "make the group first")
+	}
+	id, err := LoadIdentity(s.kr, s.rnd)
+	if err != nil {
+		return GroupInvited{}, err
+	}
+	g := GroupInvite{Group: group, Person: person, OwnerName: strings.TrimSpace(ownerName)}
+	if me := s.me(ctx); me != "" {
+		g.Account, g.Box = me, id.BoxPublic()
+	}
+	text, g, err := MakeGroupInvite(id, g, time.Duration(days)*24*time.Hour, s.now(), s.rnd)
+	if err != nil {
+		return GroupInvited{}, err
+	}
+	if err := s.book.RecordGroupInvite(g); err != nil {
+		return GroupInvited{}, err
+	}
+	return GroupInvited{Text: text, Link: JoinLink + text, Expires: g.Expires}, nil
+}
+
+// JoinView is a join request as the owner's screen shows it.
+type JoinView struct {
+	Join Join `json:"join"`
+	// Person is the name the owner gave the invitation.
+	Person string `json:"person"`
+	// Safety is the number to compare with the person, over a channel other
+	// than the one the link went by.
+	Safety string `json:"safety"`
+	// Known is set once the owner confirmed the numbers match.
+	Known bool `json:"known"`
+}
+
+// OpenJoin reads a join request for the owner: it must answer an unused,
+// unexpired invitation of this device.
+func (s *Service) OpenJoin(text string) (JoinView, error) {
+	now := s.now()
+	j, err := OpenJoin(text, now)
+	if err != nil {
+		return JoinView{}, err
+	}
+	g, err := s.book.GroupInviteFor(j, now)
+	if err != nil {
+		return JoinView{}, err
+	}
+	id, err := LoadIdentity(s.kr, s.rnd)
+	if err != nil {
+		return JoinView{}, err
+	}
+	_, known := s.book.Member(j.Identity)
+	return JoinView{Join: j, Person: g.Person, Safety: SafetyNumber(id.Public(), j.Member), Known: known}, nil
+}
+
+// MatchJoin records that the owner compared the safety number with the
+// person: the member's identity is pinned under the invitation's name.
+func (s *Service) MatchJoin(text string) (Member, error) {
+	v, err := s.OpenJoin(text)
+	if err != nil {
+		return Member{}, err
+	}
+	return s.book.PinWith(v.Join.Member, v.Person, v.Join.Account, v.Join.Box, s.now())
+}
+
+// ApproveJoin puts the person into the group and uses up the invitation.
+// It grants nothing on a server yet: each access user is made with its own
+// confirmation, and each certificate is still approved on its own.
+func (s *Service) ApproveJoin(text string) (Member, error) {
+	j, err := OpenJoin(text, s.now())
+	if err != nil {
+		return Member{}, err
+	}
+	return s.book.AcceptJoin(j, s.now())
+}
+
+// PendingJoins lists the join requests waiting for this owner.
+func (s *Service) PendingJoins() []string { return s.book.Joins(s.now()) }
+
+// SendInvite makes the invitation for user on serverID for the member
+// with fingerprint fp, records the user as that member's, and sends it
+// through the mailbox when both sides have an account.
+func (s *Service) SendInvite(ctx context.Context, serverID, user, fp, ownerName string) (Asked, error) {
+	m, ok := s.book.Member(fp)
+	if !ok {
+		return Asked{}, apperr.New(apperr.InvalidInput, "no such member")
+	}
+	text, err := s.Invite(ctx, serverID, user, ownerName)
+	if err != nil {
+		return Asked{}, err
+	}
+	if err := s.book.SetMemberUser(fp, serverID, user); err != nil {
+		return Asked{}, err
+	}
+	out := Asked{Request: text}
+	if m.Account != "" && m.Box != "" && s.mail != nil && s.me(ctx) != "" {
+		if box, err := SealBox(m.Box, []byte(text), s.rnd); err == nil && s.mail.Send(ctx, m.Account, box) == nil {
+			out.Sent = true
+		}
+	}
+	return out, nil
+}
+
+// GroupInviteView is a group invitation as the person's screen shows it.
+type GroupInviteView struct {
+	Invite GroupInvite `json:"invite"`
+	Safety string      `json:"safety"`
+}
+
+// PreviewGroupInvite reads a group invitation, or its link, without
+// answering it.
+func (s *Service) PreviewGroupInvite(text string) (GroupInviteView, error) {
+	g, err := OpenGroupInvite(text, s.now())
+	if err != nil {
+		return GroupInviteView{}, err
+	}
+	id, err := LoadIdentity(s.kr, s.rnd)
+	if err != nil {
+		return GroupInviteView{}, err
+	}
+	return GroupInviteView{Invite: g, Safety: SafetyNumber(id.Public(), g.Owner)}, nil
+}
+
+// JoinGroup answers a group invitation under name, and sends the answer
+// through the mailbox when both sides have an account.
+func (s *Service) JoinGroup(ctx context.Context, text, name string) (Asked, error) {
+	g, err := OpenGroupInvite(text, s.now())
+	if err != nil {
+		return Asked{}, err
+	}
+	id, err := LoadIdentity(s.kr, s.rnd)
+	if err != nil {
+		return Asked{}, err
+	}
+	me := ""
+	if g.Account != "" {
+		me = s.me(ctx)
+	}
+	join, _, err := MakeJoin(id, g, name, me, s.now(), s.rnd)
+	if err != nil {
+		return Asked{}, err
+	}
+	if err := s.book.SaveJoined(g); err != nil {
+		return Asked{}, err
+	}
+	out := Asked{Request: join}
+	if me != "" && g.Box != "" {
+		if box, err := SealBox(g.Box, []byte(join), s.rnd); err == nil && s.mail.Send(ctx, g.Account, box) == nil {
+			out.Sent = true
+		}
+	}
+	return out, nil
+}
+
+// Offers lists the server invitations waiting for this member.
+func (s *Service) Offers() []string { return s.book.Offers(s.now()) }
+
+// DropOffer forgets a server invitation without adding it.
+func (s *Service) DropOffer(text string) error { return s.book.DropOffer(text) }
