@@ -1260,6 +1260,31 @@ const fr = {
     pushToServer: 'Copier sur le serveur',
     pushed: 'La clé est déjà sur le serveur.',
     useForServer: 'Utiliser pour se connecter à ce serveur',
+    handoff: {
+      send: 'Envoyer au téléphone',
+      title: (name: string) => `Envoyer « ${name} » à un téléphone`,
+      starting: 'Création du code…',
+      qrAlt: 'Code de transfert de clé',
+      scanHint:
+        'Sur le téléphone, ouvrez Davish → Clés SSH → Sur ce téléphone, touchez l’appareil photo (Recevoir de l’ordinateur) et scannez ce code. Le code ne contient aucune clé.',
+      expires: (s: number) => `Le code reste valable ${s} secondes.`,
+      claimed: (device: string) =>
+        `« ${device} » veut cette clé. Tapez les six chiffres qu’il affiche ; rien n’est envoyé tant qu’ils ne correspondent pas.`,
+      digits: 'Chiffres du téléphone',
+      sendKey: 'Envoyer la clé',
+      relay:
+        'La clé passe par davish.app, chiffrée pour ce téléphone seulement ; davish.app ne peut pas la lire.',
+      second:
+        'Un deuxième appareil a scanné ce code : Davish a arrêté le transfert et n’a rien envoyé. Quelqu’un a peut-être vu le code ; créez-en un nouveau là où personne ne voit l’écran.',
+      sent: (device: string) => `La clé part vers « ${device} ».`,
+      done: 'Terminé',
+      ended: {
+        expired: 'Le code a expiré. Créez-en un nouveau pour réessayer.',
+        cancelled: 'Le transfert a été annulé.',
+        tooMany: 'Trop de chiffres erronés : le transfert est terminé. Rien n’a été envoyé.',
+        other: 'Le transfert est terminé. Rien n’a été envoyé.',
+      },
+    },
     useHint:
       'Copiez d’abord la clé sur le serveur\u00a0; elle pourra ensuite servir à se connecter.',
     usePassphrase: 'Phrase secrète de la clé',
@@ -5225,6 +5250,8 @@ const fr = {
     SHORTCUT_CHANGED: 'Le script vient de changer. Relisez-le avant de l’exécuter.',
     GIT_REMOTE_FAILED: 'Impossible de joindre le dépôt distant.',
     UPDATE_UNAVAILABLE: 'Impossible de rechercher des mises à jour (GitHub n’a pas répondu).',
+    KEYX_RELAY_FAILED:
+      'davish.app n’a pas pu transmettre la clé. Vérifiez la connexion et réessayez.',
     UPDATE_UNSIGNED:
       'Cette version n’est pas signée pour la mise à jour automatique. Téléchargez-la depuis la page des versions.',
     UPDATE_VERSION_MISMATCH:

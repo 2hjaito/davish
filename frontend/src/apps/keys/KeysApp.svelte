@@ -62,6 +62,7 @@
   } | null>(null)
   /** A local key about to be used for this server, asking its passphrase. */
   let using = $state.raw<LocalKey | null>(null)
+  let sending = $state.raw<LocalKey | null>(null)
   let passphrase = $state('')
 
   $effect(() => save('keys', { filter }))
@@ -360,6 +361,9 @@
           onimported={(k) => void refresh().then(() => (selected = k.path))}
         />
       {/await}
+      {#await import('./KeyHandoffReceive.svelte') then m}
+        <m.default onreceived={(k) => void refresh().then(() => (selected = k.path))} />
+      {/await}
     {/if}
     <button
       class="tool"
@@ -413,12 +417,20 @@
         ongittest={(k, h) => void gitTest(k, h)}
         onpush={(k) => void push(k)}
         onuse={(k) => (k.encrypted ? (using = k) : void use(k, ''))}
+        onsend={import.meta.env.MODE === 'mobile' ? undefined : (k) => (sending = k)}
       />
     {:else}
       <Empty icon="key" title={t.keys.noSelection} />
     {/if}
   {/snippet}
 </FilterShell>
+
+<!-- Written out, not a const, so the phone build drops the import. -->
+{#if import.meta.env.MODE !== 'mobile' && sending}
+  {#await import('./KeyHandoffSend.svelte') then m}
+    <m.default key={sending} onclose={() => (sending = null)} />
+  {/await}
+{/if}
 
 <KeyForm
   kind={form}

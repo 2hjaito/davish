@@ -3,7 +3,7 @@
 
   import { getApp, isAvailable, loadApp } from '../apps/registry'
   import type { AppId } from '../apps/types'
-  import { hasRuntime } from '../lib/api/runtime'
+  import { hasRuntime, openURL } from '../lib/api/runtime'
   import { probeConnections } from '../lib/api/servers'
   import {
     installUpdate,
@@ -30,7 +30,8 @@
   import { load, save } from '../lib/stores/persist'
   import { watch } from './watch.svelte'
   import { toUserError } from '../lib/api/errors'
-  import { t } from '../lib/i18n'
+  import { lang, t } from '../lib/i18n'
+  import { guideURL } from './guide'
   import Icon from '../lib/ui/Icon.svelte'
   import {
     describeTransfer,
@@ -479,12 +480,16 @@
     {/if}
   {/if}
   {#if servers.ready && servers.list.length === 0}
-    <Welcome onadd={() => ui.addServer()} onimport={() => (ui.importDialog = true)} />
-    <!-- A new phone: take the servers from the computer (internal/handoff). -->
-    <button class="scan btn btn-primary" onclick={() => (scanning = true)}>
-      <Icon name="camera" size={15} />
-      {t.mobile.scanTitle}
-    </button>
+    <Welcome onadd={() => ui.addServer()} onimport={() => (ui.importDialog = true)}>
+      {#snippet more()}
+        <!-- A new phone: take the servers from the computer (internal/handoff). -->
+        <button class="scan btn btn-primary" onclick={() => (scanning = true)}>
+          <Icon name="camera" size={15} />
+          {t.mobile.scanTitle}
+        </button>
+        <button class="guide" onclick={() => openURL(guideURL(lang))}>{t.mobile.guide}</button>
+      {/snippet}
+    </Welcome>
   {:else if servers.ready}
     <MobileHeader {serverID} onservers={() => (drawer = true)} />
     <HomeScreen
@@ -630,14 +635,20 @@
   }
 
   .scan {
-    position: absolute;
-    left: 50%;
-    bottom: calc(var(--sab) + 28px);
-    translate: -50% 0;
     display: flex;
     align-items: center;
     gap: 8px;
-    z-index: 6;
+    margin-top: 10px;
+    padding: 8px 18px;
+    font-size: var(--text-md);
+  }
+
+  .guide {
+    border: 0;
+    background: none;
+    padding: 4px 8px;
+    font-size: var(--text-sm);
+    color: var(--accent);
   }
 
   /* A chosen picture replaces the blobs, under everything (Desktop.svelte). */

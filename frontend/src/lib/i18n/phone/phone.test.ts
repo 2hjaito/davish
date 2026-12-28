@@ -55,9 +55,13 @@ describe('forPhone', () => {
     const left = strings(forPhone(catalogs[lang], lang))
       .filter(
         // The phone's own strings name the computer on purpose (Scan from
-        // computer): it is the other device there.
+        // computer): it is the other device there. So does the computer's
+        // side of the key handoff, which the phone never shows.
         ([path, s]) =>
-          path !== 'errors.DESKTOP_ONLY' && !path.startsWith('mobile.') && COMPUTER[lang].test(s),
+          path !== 'errors.DESKTOP_ONLY' &&
+          !path.startsWith('mobile.') &&
+          !path.startsWith('keys.handoff.') &&
+          COMPUTER[lang].test(s),
       )
       .map(([path, s]) => `${path}: ${s}`)
     expect(left).toEqual([])

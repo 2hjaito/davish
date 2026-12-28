@@ -1981,6 +1981,22 @@
     opacity: 1;
   }
 
+  /* A phone has no hover to show the camera: a badge says the photo can be
+     changed, as iOS and Android contact cards do. */
+  :global([data-phone]) .avatar-cover {
+    inset: auto -2px -2px auto;
+    width: 32px;
+    height: 32px;
+    border: 2px solid var(--content-bg);
+    background: var(--accent);
+    opacity: 1;
+  }
+
+  :global([data-phone]) .avatar-cover :global(svg) {
+    width: 16px;
+    height: 16px;
+  }
+
   .avatar-edit:focus-visible {
     outline: none;
     box-shadow: 0 0 0 3px var(--accent-soft);
@@ -2283,6 +2299,8 @@
 
   .stepper button {
     display: flex;
+    align-items: center;
+    justify-content: center;
     border: 0;
     padding: 6px 8px;
     border-radius: var(--control-radius);

@@ -33,6 +33,7 @@ import (
 	"davish/internal/fs"
 	"davish/internal/git"
 	"davish/internal/keybindings"
+	"davish/internal/keyx"
 	"davish/internal/localmon"
 	"davish/internal/lock"
 	"davish/internal/logs"
@@ -113,7 +114,9 @@ type App struct {
 	updates *update.Service
 	diag    *diag.Service
 	// sync is the davish.app sign-in; idle unless sync is turned on.
-	sync *davsync.Auth
+	sync     *davsync.Auth
+	keyx     *keyx.Service
+	keyxOnce sync.Once
 	// syncKeys turns sync on and unlocks it on this computer.
 	syncKeys *davsync.Keys
 	// syncLink links this computer with the account the first time.

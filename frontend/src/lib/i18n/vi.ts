@@ -1201,6 +1201,31 @@ const vi = {
     pushToServer: 'Đưa lên server',
     pushed: 'Key đã có trên server.',
     useForServer: 'Dùng để đăng nhập server này',
+    handoff: {
+      send: 'Gửi sang điện thoại',
+      title: (name: string) => `Gửi “${name}” sang điện thoại`,
+      starting: 'Đang tạo mã…',
+      qrAlt: 'Mã gửi khóa',
+      scanHint:
+        'Trên điện thoại, mở Davish → Khóa SSH → Trên máy này, chạm nút máy ảnh (Nhận từ máy tính) rồi quét mã này. Mã không chứa khóa.',
+      expires: (s: number) => `Mã còn dùng được ${s} giây.`,
+      claimed: (device: string) =>
+        `“${device}” muốn nhận khóa này. Gõ 6 số đang hiện trên thiết bị đó; chưa khớp thì chưa gửi gì.`,
+      digits: 'Số trên điện thoại',
+      sendKey: 'Gửi khóa',
+      relay:
+        'Khóa đi qua davish.app, đã mã hóa riêng cho đúng điện thoại đó; davish.app không đọc được.',
+      second:
+        'Có thiết bị thứ hai đã quét mã này, nên Davish dừng lại và không gửi gì. Có thể ai đó đã thấy mã: hãy tạo mã mới ở chỗ không ai nhìn được màn hình.',
+      sent: (device: string) => `Đã gửi khóa tới “${device}”.`,
+      done: 'Xong',
+      ended: {
+        expired: 'Mã đã hết hạn. Tạo mã mới để thử lại.',
+        cancelled: 'Đã hủy việc gửi.',
+        tooMany: 'Gõ sai quá nhiều lần nên đã dừng. Chưa gửi gì.',
+        other: 'Việc gửi đã dừng. Chưa gửi gì.',
+      },
+    },
     useHint: 'Đưa key lên server trước, rồi mới dùng được để đăng nhập.',
     usePassphrase: 'Passphrase của key',
     used: (n: string) => `${n} sẽ đăng nhập bằng key này từ lần kết nối tới.`,
@@ -5033,6 +5058,7 @@ const vi = {
     SHORTCUT_CHANGED: 'Nội dung script vừa thay đổi. Hãy xem lại trước khi chạy.',
     GIT_REMOTE_FAILED: 'Không kết nối được tới remote.',
     UPDATE_UNAVAILABLE: 'Không kiểm tra được bản cập nhật (GitHub không trả lời).',
+    KEYX_RELAY_FAILED: 'davish.app không chuyển được khóa. Kiểm tra kết nối rồi thử lại.',
     UPDATE_UNSIGNED: 'Bản này chưa được ký để tự cập nhật. Hãy tải từ trang phát hành.',
     UPDATE_VERSION_MISMATCH:
       'File của bản phát hành này thuộc phiên bản khác nên Davish không cài đặt.',

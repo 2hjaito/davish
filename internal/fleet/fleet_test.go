@@ -350,12 +350,12 @@ func TestPlanUpdate(t *testing.T) {
 	d := detector{"a": "apt", "r": "dnf", "k": "apk", "z": "zypper", "tw": "zypper-dup", "none": "", "root-a": "apt", "root-r": "dnf"}
 	u := PlanUpdate(context.Background(), d, []string{"a", "r", "k", "z", "tw", "none", "down", "root-a", "root-r"})
 	want := []Item{
-		{ServerID: "a", Command: "sudo -n apt-get update && sudo -n apt-get upgrade"},
+		{ServerID: "a", Command: "sudo -n apt-get update && sudo -n apt-get upgrade --with-new-pkgs"},
 		{ServerID: "r", Command: "sudo -n dnf upgrade"},
 		{ServerID: "k", Command: "sudo -n apk update && sudo -n apk upgrade"},
 		{ServerID: "z", Command: "sudo -n zypper refresh && sudo -n zypper update"},
 		{ServerID: "tw", Command: "sudo -n zypper refresh && sudo -n zypper dist-upgrade"},
-		{ServerID: "root-a", Command: "apt-get update && apt-get upgrade"},
+		{ServerID: "root-a", Command: "apt-get update && apt-get upgrade --with-new-pkgs"},
 		{ServerID: "root-r", Command: "dnf upgrade"},
 	}
 	if !reflect.DeepEqual(u.Items, want) {

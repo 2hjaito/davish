@@ -39,6 +39,20 @@ export const mobile = {
   guardHint:
     'Parar, remover ou sobrescrever algo num servidor pede antes, para que um telefone deixado desbloqueado não faça isso com um toque. Um telefone sem digital ou rosto configurados não pede.',
   scanTitle: 'Escanear do computador',
+  keyxReceive: 'Receber do computador',
+  keyxReceiveTitle: 'Receber uma chave de um computador',
+  keyxShowDigits: (computer: string) => `Digite estes dígitos em “${computer}”:`,
+  keyxWaiting: 'Aguardando o computador…',
+  keyxRelay:
+    'A chave chega cifrada só para este telefone; o davish.app a repassa mas não consegue lê-la.',
+  keyxReceived: (name: string) => `“${name}” recebida. Abra-a para usá-la em um servidor.`,
+  keyxScanHint:
+    'No computador, abra Chaves SSH, escolha uma chave e toque em Enviar para o telefone; depois aponte a câmera para o código.',
+  keyxNotKeyCode:
+    'Este não é um código de chave. No computador, abra Chaves SSH, escolha uma chave e toque em Enviar para o telefone.',
+  keyxExpired: 'O código expirou antes de a chave chegar. Crie um novo no computador.',
+  keyxEnded: 'O computador encerrou a transferência; nenhuma chave chegou.',
+  guide: 'Como se conectar pelo telefone',
   scanHint:
     'No computador, abra Todos os servidores e escolha Enviar para o telefone; depois aponte a câmera para o código.',
   scanNoCamera:

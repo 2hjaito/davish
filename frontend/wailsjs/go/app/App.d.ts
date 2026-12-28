@@ -22,6 +22,7 @@ import {conn} from '../models';
 import {portable} from '../models';
 import {keybindings} from '../models';
 import {sshkeys} from '../models';
+import {keyx} from '../models';
 import {lock} from '../models';
 import {logs} from '../models';
 import {mcp} from '../models';
@@ -453,6 +454,16 @@ export function KeysPlanRemove(arg1:string,arg2:string):Promise<sshkeys.KeyPlan>
 export function KeysRemove(arg1:string,arg2:sshkeys.KeyPlan):Promise<void>;
 
 export function KeysServer(arg1:string):Promise<Array<sshkeys.ServerKey>>;
+
+export function KeyxCancel(arg1:string):Promise<void>;
+
+export function KeyxConfirm(arg1:string,arg2:string):Promise<number>;
+
+export function KeyxOffer(arg1:string):Promise<keyx.Started>;
+
+export function KeyxQR(arg1:string):Promise<string>;
+
+export function KeyxReceive(arg1:string):Promise<keyx.Receiving>;
 
 export function LaunchRDP(arg1:string):Promise<void>;
 

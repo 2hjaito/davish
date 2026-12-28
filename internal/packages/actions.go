@@ -64,7 +64,12 @@ func PlanAction(manager, op string, names []string, root bool) (string, error) {
 		case OpUpgrade, OpUpgradeSecurity:
 			return sudo(with("apt-get", "install", "--only-upgrade")...), nil
 		case OpUpgradeAll:
-			return sudo("apt-get", "update") + " && " + sudo("apt-get", "upgrade"), nil
+			// Without --with-new-pkgs, apt says "kept back" for anything that
+			// arrives as a new package — a kernel, most visibly — and "Update
+			// all" reports success while leaving it behind. It still will not
+			// remove anything: that is dist-upgrade's business, and not a
+			// button that promises to be safe.
+			return sudo("apt-get", "update") + " && " + sudo("apt-get", "upgrade", "--with-new-pkgs"), nil
 		case OpRefresh:
 			return sudo("apt-get", "update"), nil
 		}
