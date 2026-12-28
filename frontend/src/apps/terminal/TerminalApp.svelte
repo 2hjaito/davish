@@ -125,6 +125,14 @@
     return fitPath(tabCwd(tab), (s) => textWidth(s) <= width)
   }
 
+  // The phone's drawer (./phone) shows a tab's whole folder and one dot for
+  // its session.
+  let tabDrawer = $state(false)
+  const phonePath = (tab: Tab) =>
+    tab.local && !tab.osc7 && !cwdFromTitle(tab.title ?? '') ? title(tab) : tabCwd(tab)
+  const tone = (tab: Tab): 'ok' | 'busy' | 'bad' | 'off' =>
+    tab.lost ? 'bad' : tab.starting ? 'busy' : tab.session ? 'ok' : 'off'
+
   // Measured in the tabs' own font, so a share fits what is drawn.
   let measureCtx: CanvasRenderingContext2D | null = null
   function textWidth(s: string): number {
@@ -621,47 +629,58 @@
 </script>
 
 <TitleBar>
-  <div class="tabs" bind:this={tabsBox}>
-    <!-- Only the tabs scroll: the "+" and the run status beside them stay put. -->
-    <div class="strip" role="tablist" bind:this={strip} onwheel={wheelToSide}>
-      {#each tabs as tab (tab.id)}
-        <div class="tab" class:active={tab.id === activeId} class:closable={tabs.length > 1}>
-          <button
-            role="tab"
-            class="label"
-            title={title(tab)}
-            aria-selected={tab.id === activeId}
-            onclick={() => (activeId = tab.id)}
-          >
-            {label(tab, share)}
-          </button>
-          {#if tabs.length > 1}
+  {#if import.meta.env.MODE === 'mobile'}
+    <!-- A phone lists the tabs in a drawer: a strip of small tabs was too hard to hit. -->
+    {#await import('./phone') then m}
+      <m.TabTrigger
+        path={activeTab ? phonePath(activeTab) : ''}
+        count={tabs.length}
+        onopen={() => (tabDrawer = true)}
+      />
+    {/await}
+  {:else}
+    <div class="tabs" bind:this={tabsBox}>
+      <!-- Only the tabs scroll: the "+" and the run status beside them stay put. -->
+      <div class="strip" role="tablist" bind:this={strip} onwheel={wheelToSide}>
+        {#each tabs as tab (tab.id)}
+          <div class="tab" class:active={tab.id === activeId} class:closable={tabs.length > 1}>
             <button
-              class="close"
-              aria-label={t.terminal.closeTab}
-              title={titled(t.terminal.closeTab, 'terminal.closeTab')}
-              onclick={() => closeTab(tab.id)}
+              role="tab"
+              class="label"
+              title={title(tab)}
+              aria-selected={tab.id === activeId}
+              onclick={() => (activeId = tab.id)}
             >
-              <Icon name="close" size={10} strokeWidth={2.5} />
+              {label(tab, share)}
             </button>
-          {/if}
-        </div>
-      {/each}
+            {#if tabs.length > 1}
+              <button
+                class="close"
+                aria-label={t.terminal.closeTab}
+                title={titled(t.terminal.closeTab, 'terminal.closeTab')}
+                onclick={() => closeTab(tab.id)}
+              >
+                <Icon name="close" size={10} strokeWidth={2.5} />
+              </button>
+            {/if}
+          </div>
+        {/each}
+      </div>
+      <button
+        class="add"
+        aria-label={t.terminal.newTab}
+        title={titled(t.terminal.newTab, 'terminal.newTab')}
+        aria-haspopup="menu"
+        bind:this={addButton}
+        onclick={(e) => {
+          const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
+          addMenu = addMenu ? null : { x: r.left, y: r.bottom + 4 }
+        }}
+      >
+        <Icon name="plus" size={12} strokeWidth={2.2} />
+      </button>
     </div>
-    <button
-      class="add"
-      aria-label={t.terminal.newTab}
-      title={titled(t.terminal.newTab, 'terminal.newTab')}
-      aria-haspopup="menu"
-      bind:this={addButton}
-      onclick={(e) => {
-        const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
-        addMenu = addMenu ? null : { x: r.left, y: r.bottom + 4 }
-      }}
-    >
-      <Icon name="plus" size={12} strokeWidth={2.2} />
-    </button>
-  </div>
+  {/if}
   {#if activeTab?.deploy && deploys.runs[activeTab.deploy]}
     <DeployProgress
       run={deploys.runs[activeTab.deploy]!}
@@ -684,6 +703,20 @@
     </button>
   </span>
 </TitleBar>
+
+{#if import.meta.env.MODE === 'mobile'}
+  {#await import('./phone') then m}
+    <m.TabDrawer
+      open={tabDrawer}
+      items={tabs.map((x) => ({ id: x.id, path: phonePath(x), detail: title(x), tone: tone(x) }))}
+      {activeId}
+      onpick={(id) => (activeId = id)}
+      onclosetab={(id) => void closeTab(id)}
+      onnew={() => newTab()}
+      onclose={() => (tabDrawer = false)}
+    />
+  {/await}
+{/if}
 
 {#if addMenu}
   <PopupMenu

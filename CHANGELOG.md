@@ -23,6 +23,10 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Cập nhật tất cả không cài kernel mới**: nút dùng `apt-get upgrade --with-new-pkgs`, nên gói mới mà bản nâng cấp cần (như kernel) được cài thay vì bị giữ lại trong khi app báo thành công. Lệnh không gỡ gói nào; Fleet cũng vậy.
 - **Điện thoại: Cài đặt**: trang Bàn phím không còn trượt ngang, dấu − và + của các ô tăng giảm nằm giữa nút, và ảnh hồ sơ có nút máy ảnh để biết là chạm vào để đổi ảnh.
 
+### Đổi
+- **Điện thoại: tab Terminal trong ngăn kéo**: dải tab nhỏ thay bằng một nút hiện thư mục của tab đang mở và số tab; chạm vào thì ngăn kéo bên trái liệt kê các tab (thư mục, server, một chấm trạng thái), có nút đóng từng tab luôn hiện và nút Tab mới. Back hoặc chạm ra ngoài thì đóng.
+- **Dock: bấm lần nữa để ẩn app**: bấm biểu tượng của app đang ở trước nhất thì thu nhỏ các cửa sổ của nó trên server này; bấm lại thì chúng hiện lại như cũ. App khác vẫn được mở hoặc đưa lên trước như trước. Launchpad và Spotlight chỉ mở.
+
 ## [1.19.1] - 2026-12-28
 
 ### Sửa

@@ -23,6 +23,10 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 - **Update all left the new kernel out**: the button runs `apt-get upgrade --with-new-pkgs`, so new packages an upgrade needs (such as a kernel) are installed instead of being kept back while the run reported success. Nothing is removed; Fleet's update-all follows.
 - **Phone: Settings**: the Keyboard pane no longer scrolls sideways, the − and + of the steppers sit in the middle of their buttons, and the profile photo has a camera badge that says a tap changes it.
 
+### Changed
+- **Phone: Terminal tabs in a drawer**: the strip of small tabs is now one button with the open tab's folder and the number of tabs; a tap opens a drawer on the left that lists them (folder, server, one status dot), with a close button always shown and New tab. Back or a tap beside it closes it.
+- **Dock: click again to hide an app**: clicking the icon of the app in front minimizes its windows on this server; another click brings them back. Any other app still opens or comes forward. The Launchpad and Spotlight only open.
+
 ## [1.19.1] - 2026-12-28
 
 ### Fixed

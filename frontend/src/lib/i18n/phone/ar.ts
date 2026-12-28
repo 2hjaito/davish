@@ -68,4 +68,6 @@ export const mobile = {
   widgetOff: 'إزالة من الشاشة الرئيسية',
   widgetsFull: 'على الشاشة الرئيسية أربع أدوات: أزل واحدة لإضافة أخرى.',
   page: (n: number, total: number) => `الصفحة ${n} من ${total}`,
+  tabs: 'علامات التبويب',
+  showTabs: (n: number) => `علامات التبويب: ${n}`,
 } satisfies MobileMessages

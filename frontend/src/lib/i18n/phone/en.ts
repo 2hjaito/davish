@@ -97,4 +97,6 @@ export const mobile = {
   widgetOff: 'Remove from home screen',
   widgetsFull: 'The home screen has four widgets: remove one to add another.',
   page: (n: number, total: number) => `Page ${n} of ${total}`,
+  tabs: 'Tabs',
+  showTabs: (n: number) => (n === 1 ? 'Tabs: 1 tab' : `Tabs: ${n} tabs`),
 } satisfies MobileMessages

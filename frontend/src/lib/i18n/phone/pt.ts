@@ -82,4 +82,6 @@ export const mobile = {
   widgetOff: 'Remover da tela inicial',
   widgetsFull: 'A tela inicial já tem quatro widgets: remova um para adicionar outro.',
   page: (n: number, total: number) => `Página ${n} de ${total}`,
+  tabs: 'Abas',
+  showTabs: (n: number) => (n === 1 ? 'Abas: 1 aba' : `Abas: ${n} abas`),
 } satisfies MobileMessages
