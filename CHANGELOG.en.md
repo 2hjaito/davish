@@ -24,6 +24,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ### Changed
 - **Phone: Terminal tabs in a drawer**: the strip of small tabs is now one button with the open tab's folder and the number of tabs; a tap opens a drawer on the left that lists them (folder, server, one status dot), with a close button always shown and New tab. Back or a tap beside it closes it.
+- **Dock: click again to hide an app**: clicking the icon of the app in front minimizes its windows on this server; another click brings them back. Any other app still opens or comes forward. The Launchpad and Spotlight only open.
 
 ## [1.19.1] - 2026-12-28
 

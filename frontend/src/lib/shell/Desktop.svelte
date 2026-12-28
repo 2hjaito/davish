@@ -123,7 +123,9 @@
       return false
     }
     const app = getApp(id)
-    return app ? launch(app) : false
+    // A click on the icon of the app in front hides it, as a second click
+    // shows it again (toggleApp); the Launchpad and Spotlight only open.
+    return app ? wm.toggleApp(app.id, serverID, { title: app.label, size: app.size }) : false
   }
 
   // Load saved servers and follow connection events for the app's lifetime.
