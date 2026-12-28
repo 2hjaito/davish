@@ -52,6 +52,9 @@ type UserSpec struct {
 	Journal bool `json:"journal"`
 	// Expires is the day the account locks, zero for none.
 	Expires time.Time `json:"expires"`
+	// Group is the access group (ADR 0054) the user joins, "" for none. It
+	// must be one Davish set up on the server.
+	Group string `json:"group,omitempty"`
 }
 
 var safeFolder = regexp.MustCompile(`^/[A-Za-z0-9._@+=,:/ -]*$`)
@@ -78,18 +81,15 @@ func (u UserSpec) check() (principal string, err error) {
 	if err != nil {
 		return "", err
 	}
-	if len(u.Folders) > maxFolders {
-		return "", apperr.New(apperr.InvalidInput, "too many folders")
+	// A user's own group carries its name, so no user takes a group's.
+	if strings.HasPrefix(u.Name, GroupPrefix) {
+		return "", apperr.New(apperr.InvalidInput, "an access user's name may not start with "+GroupPrefix)
 	}
-	seen := map[string]bool{}
-	for _, f := range u.Folders {
-		if err := CheckFolder(f); err != nil {
-			return "", err
-		}
-		if seen[f] {
-			return "", apperr.New(apperr.InvalidInput, "a folder is listed twice")
-		}
-		seen[f] = true
+	if u.Group != "" && !ValidGroup(u.Group) {
+		return "", ErrGroup
+	}
+	if err := checkFolders(u.Folders); err != nil {
+		return "", err
 	}
 	return principal, nil
 }
@@ -167,11 +167,20 @@ func ParseScan(out []byte) Scan {
 // before it removes the account again.
 func createLine(u UserSpec, principal string) string {
 	n := shellx.Quote(u.Name)
+	// groups is every group the new account may have, and no other
+	// (threats D3, G3).
 	groups := u.Name
-	extra := ""
+	var supp []string
 	if u.Journal {
-		groups += " systemd-journal"
-		extra = " -G systemd-journal"
+		supp = append(supp, "systemd-journal")
+	}
+	if u.Group != "" {
+		supp = append(supp, u.Group)
+	}
+	extra := ""
+	if len(supp) > 0 {
+		groups += " " + strings.Join(supp, " ")
+		extra = " -G " + shellx.Quote(strings.Join(supp, ","))
 	}
 	// undo takes back what a failed create did, ACL entries included.
 	acls := ""
@@ -187,6 +196,12 @@ undo() { ` + acls + `pkill -KILL -u "$n" 2>/dev/null; sleep 0.2; userdel "$n" 2>
 getent passwd "$n" >/dev/null && { echo DAVISH_EXISTS; exit 3; }
 [ -L ` + Principals + `/"$n" ] || [ -L ` + grants + ` ] && { echo DAVISH_SYMLINK; exit 3; }
 `)
+	if u.Group != "" {
+		// Only a group Davish set up: it exists and has a grants file.
+		gq := shellx.Quote(u.Group)
+		b.WriteString(`getent group ` + gq + ` >/dev/null && [ -f ` + grants + `/` + gq + ` ] && [ ! -L ` + grants + `/` + gq + ` ] || { echo DAVISH_NO_GROUP; exit 3; }
+`)
+	}
 	if len(u.Folders) > 0 {
 		b.WriteString(`command -v setfacl >/dev/null || { echo DAVISH_NO_ACL; exit 3; }
 `)
@@ -401,6 +416,12 @@ func userFailure(res audit.Result) error {
 		return apperr.New(apperr.InvalidInput, "this server no longer trusts the key that signed the certificate")
 	case strings.Contains(out, "DAVISH_NO_USER"):
 		return apperr.New(apperr.InvalidInput, "there is no such account")
+	case strings.Contains(out, "DAVISH_NO_GROUP"):
+		return apperr.New(apperr.InvalidInput, "there is no such access group on this server; set it up first")
+	case strings.Contains(out, "DAVISH_NOT_OURS"):
+		return apperr.New(apperr.InvalidInput, "this group was not set up by Davish, so it is left alone")
+	case strings.Contains(out, "DAVISH_MEMBERS"):
+		return apperr.New(apperr.InvalidInput, "the group still has members; remove them first")
 	}
 	return failure(res)
 }
