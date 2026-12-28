@@ -3,6 +3,7 @@ package access
 import (
 	"context"
 	"regexp"
+	"slices"
 	"strings"
 
 	"davish/internal/apperr"
@@ -231,6 +232,114 @@ func RemoveGroup(ctx context.Context, root Runner, serverID, name string, asRoot
 		return err
 	}
 	if res.Exit != 0 || !strings.Contains(string(res.Stdout), "DAVISH_GROUP_REMOVED") {
+		return userFailure(res)
+	}
+	return nil
+}
+
+// changeGroupLine gives the group the folders in want, from old, the
+// folders its grants file holds now. It stops when the file holds anything
+// else (someone changed it since the listing), records the union before it
+// touches an ACL, gives the new folders, takes back the group's entries on
+// the dropped ones and nothing else, then records want.
+func changeGroupLine(name string, old, want []string) string {
+	var added, dropped []string
+	for _, f := range want {
+		if !slices.Contains(old, f) {
+			added = append(added, f)
+		}
+	}
+	for _, f := range old {
+		if !slices.Contains(want, f) {
+			dropped = append(dropped, f)
+		}
+	}
+	union := append(slices.Clone(old), added...)
+	var b strings.Builder
+	b.WriteString(`set -u
+g=` + shellx.Quote(name) + `
+getent group "$g" >/dev/null || { echo DAVISH_NO_GROUP; exit 3; }
+[ -f ` + grants + `/"$g" ] && [ ! -L ` + grants + `/"$g" ] || { echo DAVISH_NOT_OURS; exit 3; }
+[ "$(cat ` + grants + `/"$g")" = ` + shellx.Quote(strings.Join(old, "\n")) + ` ] || { echo DAVISH_STALE; exit 3; }
+`)
+	if len(added)+len(dropped) > 0 {
+		b.WriteString(`command -v setfacl >/dev/null || { echo DAVISH_NO_ACL; exit 3; }
+`)
+	}
+	for _, f := range added {
+		q := shellx.Quote(f)
+		b.WriteString(`[ -d ` + q + ` ] && [ ! -L ` + q + ` ] || { echo DAVISH_FOLDER; exit 3; }
+`)
+	}
+	b.WriteString(writeFile(grants+"/"+name, strings.Join(union, "\n")+"\n") + ` || { echo DAVISH_WRITE; exit 3; }
+`)
+	for _, f := range added {
+		b.WriteString(groupACLLines(shellx.Quote(f), true) + ` || { echo DAVISH_ACL; exit 3; }
+`)
+	}
+	for _, f := range dropped {
+		q := shellx.Quote(f)
+		b.WriteString(`if [ -d ` + q + ` ] && [ ! -L ` + q + ` ]; then ` + groupACLLines(q, false) + `; fi
+`)
+	}
+	b.WriteString(writeFile(grants+"/"+name, strings.Join(want, "\n")+"\n") + ` || { echo DAVISH_WRITE; exit 3; }
+echo DAVISH_GROUP_CHANGED`)
+	return b.String()
+}
+
+// GroupChange is what changing a group's folders does, for the
+// confirmation: the folders it gives, those it takes back, and who loses
+// or gains them.
+type GroupChange struct {
+	Plan    Plan     `json:"plan"`
+	Old     []string `json:"old"`
+	Added   []string `json:"added"`
+	Dropped []string `json:"dropped"`
+	Members []string `json:"members"`
+}
+
+// PlanGroupChange gives the command that changes g's folders from old, the
+// folders the server's grants file holds, and members, the group's members.
+func PlanGroupChange(g GroupSpec, old, members []string, root bool) (GroupChange, error) {
+	if err := g.check(); err != nil {
+		return GroupChange{}, err
+	}
+	c := GroupChange{Old: old, Added: []string{}, Dropped: []string{}, Members: members}
+	for _, f := range g.Folders {
+		if !slices.Contains(old, f) {
+			c.Added = append(c.Added, f)
+		}
+	}
+	for _, f := range old {
+		if !slices.Contains(g.Folders, f) {
+			c.Dropped = append(c.Dropped, f)
+		}
+	}
+	if len(c.Added)+len(c.Dropped) == 0 {
+		return GroupChange{}, apperr.New(apperr.InvalidInput, "the folders are the same as now")
+	}
+	c.Plan = form(changeGroupLine(g.Name, old, g.Folders), root)
+	return c, nil
+}
+
+// ChangeGroup changes g's folders from old. command must be
+// PlanGroupChange's for the same g and old.
+func ChangeGroup(ctx context.Context, root Runner, serverID string, g GroupSpec, old []string, asRoot bool, command string) error {
+	c, err := PlanGroupChange(g, old, nil, asRoot)
+	if err != nil {
+		return err
+	}
+	if command != c.Plan.Command {
+		return apperr.New(apperr.FSStale, "the command changed since it was confirmed")
+	}
+	res, err := root.Run(ctx, serverID, app, changeGroupLine(g.Name, old, g.Folders), nil)
+	if err != nil {
+		return err
+	}
+	if res.Exit != 0 || !strings.Contains(string(res.Stdout), "DAVISH_GROUP_CHANGED") {
+		if strings.Contains(string(res.Stdout), "DAVISH_STALE") {
+			return apperr.New(apperr.FSStale, "the group's folders changed on the server since they were listed; look again")
+		}
 		return userFailure(res)
 	}
 	return nil

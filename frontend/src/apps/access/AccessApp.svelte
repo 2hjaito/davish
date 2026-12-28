@@ -9,6 +9,9 @@
     NO_TIME,
     type AskView,
     type Grant,
+    type GroupChange,
+    type GroupRemoval,
+    type GroupTemplate,
     type InviteView,
     type Issued,
     type Login,
@@ -64,6 +67,15 @@
     accessShare,
     accessShared,
     accessAddShared,
+    accessGroups,
+    accessSaveGroup,
+    accessDeleteGroup,
+    accessPlanGroup,
+    accessSetUpGroup,
+    accessPlanGroupChange,
+    accessChangeGroup,
+    accessListGroupRemoval,
+    accessRemoveGroup,
   } = backend
 
   type Filter = 'server' | 'approve' | 'log' | 'mine'
@@ -92,7 +104,11 @@
   // ---------- this server ----------
   let view = $state.raw<ServerView | null>(null)
   let users = $derived(view?.status.users ?? [])
+  let groups = $derived(view?.status.groups ?? [])
   let logins = $state.raw<Login[]>([])
+  /** The group templates on this device (ADR 0054). */
+  let templates = $state.raw<GroupTemplate[]>([])
+  const groupOf = (u: string) => groups.find((g) => g.members.includes(u))?.name
 
   async function loadServer() {
     if (!connected) return
@@ -103,6 +119,7 @@
         view = await accessView(win.serverID)
       })
       if (view?.status.ours) logins = await accessLogins(win.serverID).catch(() => [])
+      templates = await accessGroups().catch(() => [])
     } catch (e) {
       error = toUserError(e).message
     } finally {
@@ -118,7 +135,9 @@
     tone: 'danger' | 'primary'
     command: string
     terminal: string
-    extra?: 'dropIn' | 'scan' | 'removal'
+    extra?: 'dropIn' | 'scan' | 'removal' | 'change' | 'groupRemoval'
+    /** Folders the command shares, for the scan's setfacl warning. */
+    shares?: number
     run: () => Promise<unknown>
   } | null>(null)
 
@@ -169,7 +188,7 @@
 
   // Adding an access user: the form, then the scan with the confirmation.
   let adding = $state(false)
-  let form = $state({ name: '', folders: '', journal: false, expires: '' })
+  let form = $state({ name: '', folders: '', journal: false, expires: '', group: '' })
   let scan = $state.raw<Scan | null>(null)
 
   function spec(): UserSpec {
@@ -181,7 +200,18 @@
         .filter(Boolean),
       journal: form.journal,
       expires: form.expires ? new Date(form.expires + 'T23:59:59').toISOString() : NO_TIME,
+      group: form.group,
     }
+  }
+  function addMember(group: string) {
+    form = {
+      name: '',
+      folders: '',
+      journal: !!templates.find((x) => x.name === group)?.journal,
+      expires: '',
+      group,
+    }
+    adding = true
   }
 
   async function reviewUser() {
@@ -199,6 +229,7 @@
         command: plan.create.command,
         terminal: plan.create.terminal,
         extra: 'scan',
+        shares: u.folders.length,
         run: () => accessCreateUser(win.serverID, u, plan.create.command),
       }
     } catch (e) {
@@ -233,6 +264,97 @@
     } catch (e) {
       error = toUserError(e).message
     }
+  }
+
+  // ---------- access groups (ADR 0054) ----------
+  let groupForm = $state<{
+    mode: 'new' | 'apply' | 'edit'
+    name: string
+    folders: string
+    journal: boolean
+  } | null>(null)
+  const lines = (t: string) =>
+    t
+      .split('\n')
+      .map((f) => f.trim())
+      .filter(Boolean)
+  function openGroup(mode: 'new' | 'apply' | 'edit', name = '') {
+    const tpl = templates.find((x) => x.name === name)
+    const here = groups.find((g) => g.name === name)?.folders
+    const other = tpl ? Object.values(tpl.servers)[0] : undefined
+    groupForm = {
+      mode,
+      name: name.replace(/^davish-g-/, ''),
+      folders: (here ?? tpl?.servers[win.serverID] ?? other ?? []).join('\n'),
+      journal: tpl?.journal ?? false,
+    }
+  }
+  let change = $state.raw<GroupChange | null>(null)
+  async function reviewGroup() {
+    const f = groupForm
+    if (!f) return
+    error = ''
+    try {
+      const g = { name: 'davish-g-' + f.name.trim(), folders: lines(f.folders) }
+      await accessSaveGroup(g.name, f.journal)
+      templates = await accessGroups()
+      if (f.mode === 'edit') {
+        const c = await accessPlanGroupChange(win.serverID, g)
+        change = c
+        groupForm = null
+        pending = {
+          title: a.groups.changeTitle,
+          body: a.groups.changeBody,
+          action: a.groups.changeAction,
+          tone: 'danger',
+          command: c.plan.command,
+          terminal: c.plan.terminal,
+          extra: 'change',
+          run: () => accessChangeGroup(win.serverID, g, c.old, c.plan.command),
+        }
+        return
+      }
+      const plan = await accessPlanGroup(win.serverID, g)
+      scan = await accessScan(win.serverID)
+      groupForm = null
+      pending = {
+        title: a.groups.setUpTitle,
+        body: a.groups.setUpBody,
+        action: a.groups.setUpAction,
+        tone: 'primary',
+        command: plan.setUp.command,
+        terminal: plan.setUp.terminal,
+        extra: 'scan',
+        shares: g.folders.length,
+        run: () => accessSetUpGroup(win.serverID, g, plan.setUp.command),
+      }
+    } catch (e) {
+      error = toUserError(e).message
+    }
+  }
+  let groupRemoval = $state.raw<GroupRemoval | null>(null)
+  async function askRemoveGroup(name: string) {
+    error = ''
+    try {
+      groupRemoval = await accessListGroupRemoval(win.serverID, name)
+      const plan = await accessPlanGroup(win.serverID, { name, folders: [] })
+      pending = {
+        title: a.groups.removeTitle,
+        body: a.groups.removeBody,
+        action: a.groups.remove,
+        tone: 'danger',
+        command: plan.remove.command,
+        terminal: plan.remove.terminal,
+        extra: 'groupRemoval',
+        run: () => accessRemoveGroup(win.serverID, name, plan.remove.command),
+      }
+    } catch (e) {
+      error = toUserError(e).message
+    }
+  }
+  async function forgetGroup(name: string) {
+    await accessDeleteGroup(name).catch((e) => (error = toUserError(e).message))
+    templates = await accessGroups().catch(() => [])
   }
 
   // ---------- QR and text to hand over ----------
@@ -552,7 +674,13 @@
             <section class="card">
               <header class="row">
                 <h3>{a.users}</h3>
-                <button class="btn btn-sm" onclick={() => (adding = true)}>{a.addUser}</button>
+                <button
+                  class="btn btn-sm"
+                  onclick={() => {
+                    form.group = ''
+                    adding = true
+                  }}>{a.addUser}</button
+                >
               </header>
               {#if users.length === 0}
                 <p class="muted">{a.noUsers}</p>
@@ -561,6 +689,7 @@
                   {#each users.filter((u) => u.includes(query)) as u (u)}
                     <li class="line">
                       <span class="mono">{u}</span>
+                      {#if groupOf(u)}<span class="chip mono">{groupOf(u)}</span>{/if}
                       <span class="acts">
                         <button class="btn btn-sm" onclick={() => (inviting = u)}>{a.invite}</button
                         >
@@ -573,6 +702,61 @@
                 </ul>
               {/if}
               {#if kept}<p class="note">{fill(a.homeKept, 'h', kept)}</p>{/if}
+            </section>
+
+            <section class="card">
+              <header class="row">
+                <h3>{a.groups.title}</h3>
+                <button class="btn btn-sm" onclick={() => openGroup('new')}>{a.groups.add}</button>
+              </header>
+              {#if groups.length === 0 && templates.length === 0}
+                <p class="muted">{a.groups.none}</p>
+              {:else}
+                <ul class="rows">
+                  {#each groups as g (g.name)}
+                    <li class="line">
+                      <span class="grow"
+                        ><span class="mono">{g.name}</span>
+                        <small class="muted"
+                          >{fill(
+                            fill(a.groups.count, 'm', g.members.length),
+                            'f',
+                            g.folders.length,
+                          )}</small
+                        ></span
+                      >
+                      <span class="acts">
+                        <button class="btn btn-sm" onclick={() => addMember(g.name)}
+                          >{a.groups.addMember}</button
+                        >
+                        <button class="btn btn-sm" onclick={() => openGroup('edit', g.name)}
+                          >{a.groups.edit}</button
+                        >
+                        <button class="btn btn-sm" onclick={() => void askRemoveGroup(g.name)}
+                          >{a.groups.remove}</button
+                        >
+                      </span>
+                    </li>
+                  {/each}
+                  {#each templates.filter((x) => !groups.some((g) => g.name === x.name)) as x (x.name)}
+                    <li class="line">
+                      <span class="grow"
+                        ><span class="mono">{x.name}</span>
+                        <small class="muted">{a.groups.notHere}</small></span
+                      >
+                      <span class="acts">
+                        <button class="btn btn-sm" onclick={() => openGroup('apply', x.name)}
+                          >{a.groups.apply}</button
+                        >
+                        {#if !Object.keys(x.servers).length}<button
+                            class="btn btn-sm"
+                            onclick={() => void forgetGroup(x.name)}>{a.groups.forget}</button
+                          >{/if}
+                      </span>
+                    </li>
+                  {/each}
+                </ul>
+              {/if}
             </section>
 
             <section class="card">
@@ -827,7 +1011,7 @@
       <pre class="mono box">{view.plan.dropIn}</pre>
     {:else if pending?.extra === 'scan' && scan}
       <div class="box">
-        {#if !scan.acl && spec().folders.length}<p class="warnline">{a.scanNoACL}</p>{/if}
+        {#if !scan.acl && pending.shares}<p class="warnline">{a.scanNoACL}</p>{/if}
         {#if scan.secrets.length || scan.homes.length || !scan.hidepid}
           <p><strong>{a.scanTitle}</strong></p>
           {#if scan.secrets.length}<p>{a.scanSecrets}</p>
@@ -838,6 +1022,22 @@
         {:else}
           <p>{a.scanClean}</p>
         {/if}
+      </div>
+    {:else if pending?.extra === 'change' && change}
+      <div class="box">
+        {#if change.added.length}<p><strong>{a.groups.added}</strong></p>
+          <pre class="mono">{change.added.join('\n')}</pre>{/if}
+        {#if change.dropped.length}<p><strong>{a.groups.dropped}</strong></p>
+          <pre class="mono">{change.dropped.join('\n')}</pre>{/if}
+        {#if change.members.length}<p><strong>{a.groups.affects}</strong></p>
+          <pre class="mono">{change.members.join('\n')}</pre>{/if}
+      </div>
+    {:else if pending?.extra === 'groupRemoval' && groupRemoval}
+      <div class="box">
+        {#if groupRemoval.members.length}<p class="warnline">{a.groups.hasMembers}</p>
+          <pre class="mono">{groupRemoval.members.join('\n')}</pre>{/if}
+        {#if groupRemoval.folders.length}<p><strong>{a.removeWill}</strong></p>
+          <pre class="mono">{groupRemoval.folders.join('\n')}</pre>{/if}
       </div>
     {:else if pending?.extra === 'removal' && removal}
       <div class="box">
@@ -866,6 +1066,15 @@
       /></span
     >
   </label>
+  {#if groups.length}
+    <label class="field">
+      <span>{a.groups.group}</span>
+      <select class="input" bind:value={form.group}>
+        <option value="">{a.groups.noGroup}</option>
+        {#each groups as g (g.name)}<option value={g.name}>{g.name}</option>{/each}
+      </select>
+    </label>
+  {/if}
   <label class="field">
     <span>{a.folders}</span>
     <textarea rows="3" bind:value={form.folders} placeholder="/var/www/site"></textarea>
@@ -881,6 +1090,43 @@
       >{a.createAction}</button
     >
   </div>
+</Dialog>
+
+<Dialog
+  open={groupForm !== null}
+  title={groupForm?.mode === 'new' ? a.groups.add : (groupForm?.name ?? '')}
+  width={460}
+  onclose={() => (groupForm = null)}
+>
+  {#if groupForm}
+    <label class="field">
+      <span>{a.groups.name}</span>
+      <span class="prefixed"
+        ><span class="mono muted">davish-g-</span><input
+          class="input"
+          bind:value={groupForm.name}
+          disabled={groupForm.mode !== 'new'}
+          placeholder="intern"
+        /></span
+      >
+    </label>
+    <label class="field">
+      <span>{a.folders}</span>
+      <textarea rows="3" bind:value={groupForm.folders} placeholder="/var/www/site"></textarea>
+      <small class="muted">{a.foldersHint}</small>
+    </label>
+    <label class="check"
+      ><input type="checkbox" bind:checked={groupForm.journal} /> {a.journal}</label
+    >
+    <div class="row end">
+      <button
+        class="btn btn-primary"
+        disabled={!groupForm.name.trim()}
+        onclick={() => void reviewGroup()}
+        >{groupForm.mode === 'edit' ? a.groups.changeAction : a.groups.setUpAction}</button
+      >
+    </div>
+  {/if}
 </Dialog>
 
 <Dialog

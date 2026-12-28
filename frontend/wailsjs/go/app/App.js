@@ -26,6 +26,10 @@ export function AccessAsk(arg1, arg2, arg3, arg4) {
   return window['go']['app']['App']['AccessAsk'](arg1, arg2, arg3, arg4);
 }
 
+export function AccessChangeGroup(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['AccessChangeGroup'](arg1, arg2, arg3, arg4);
+}
+
 export function AccessCheckInbox() {
   return window['go']['app']['App']['AccessCheckInbox']();
 }
@@ -34,12 +38,24 @@ export function AccessCreateUser(arg1, arg2, arg3) {
   return window['go']['app']['App']['AccessCreateUser'](arg1, arg2, arg3);
 }
 
+export function AccessDeleteGroup(arg1) {
+  return window['go']['app']['App']['AccessDeleteGroup'](arg1);
+}
+
 export function AccessGrant(arg1) {
   return window['go']['app']['App']['AccessGrant'](arg1);
 }
 
+export function AccessGroups() {
+  return window['go']['app']['App']['AccessGroups']();
+}
+
 export function AccessInvite(arg1, arg2, arg3) {
   return window['go']['app']['App']['AccessInvite'](arg1, arg2, arg3);
+}
+
+export function AccessListGroupRemoval(arg1, arg2) {
+  return window['go']['app']['App']['AccessListGroupRemoval'](arg1, arg2);
 }
 
 export function AccessListRemoval(arg1, arg2) {
@@ -70,6 +86,14 @@ export function AccessPin(arg1, arg2, arg3, arg4) {
   return window['go']['app']['App']['AccessPin'](arg1, arg2, arg3, arg4);
 }
 
+export function AccessPlanGroup(arg1, arg2) {
+  return window['go']['app']['App']['AccessPlanGroup'](arg1, arg2);
+}
+
+export function AccessPlanGroupChange(arg1, arg2) {
+  return window['go']['app']['App']['AccessPlanGroupChange'](arg1, arg2);
+}
+
 export function AccessPlanRevoke(arg1, arg2, arg3) {
   return window['go']['app']['App']['AccessPlanRevoke'](arg1, arg2, arg3);
 }
@@ -86,6 +110,10 @@ export function AccessQR(arg1) {
   return window['go']['app']['App']['AccessQR'](arg1);
 }
 
+export function AccessRemoveGroup(arg1, arg2, arg3) {
+  return window['go']['app']['App']['AccessRemoveGroup'](arg1, arg2, arg3);
+}
+
 export function AccessRemoveSetup(arg1, arg2) {
   return window['go']['app']['App']['AccessRemoveSetup'](arg1, arg2);
 }
@@ -98,8 +126,16 @@ export function AccessRevoke(arg1, arg2, arg3, arg4) {
   return window['go']['app']['App']['AccessRevoke'](arg1, arg2, arg3, arg4);
 }
 
+export function AccessSaveGroup(arg1, arg2) {
+  return window['go']['app']['App']['AccessSaveGroup'](arg1, arg2);
+}
+
 export function AccessScan(arg1) {
   return window['go']['app']['App']['AccessScan'](arg1);
+}
+
+export function AccessSetUpGroup(arg1, arg2, arg3) {
+  return window['go']['app']['App']['AccessSetUpGroup'](arg1, arg2, arg3);
 }
 
 export function AccessSetup(arg1, arg2) {

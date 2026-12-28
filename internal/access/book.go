@@ -63,6 +63,19 @@ type bookData struct {
 	// Shared are the lists owners shared with this device, by the owner's
 	// identity fingerprint.
 	Shared map[string]SharedList `json:"shared"`
+	// Groups are the owner's access group templates (ADR 0054), by name.
+	Groups map[string]GroupTemplate `json:"groups,omitempty"`
+}
+
+// GroupTemplate is an access group as the owner keeps it on this device:
+// whether members read the journal, and the folders the group was given on
+// each server it was set up on. The server's grants file stays the truth for
+// what Linux enforces; this is what the app offers next time.
+type GroupTemplate struct {
+	Name    string `json:"name"`
+	Journal bool   `json:"journal"`
+	// Servers maps a server id to the folders the group has there.
+	Servers map[string][]string `json:"servers"`
 }
 
 // Book is safe for concurrent use.
@@ -74,7 +87,7 @@ type Book struct {
 
 // OpenBook reads the book at path; a missing file is an empty book.
 func OpenBook(path string) (*Book, error) {
-	b := &Book{path: path, d: bookData{Members: map[string]Member{}, Seen: map[string]int64{}, Invites: map[string]Invite{}, Shared: map[string]SharedList{}}}
+	b := &Book{path: path, d: bookData{Members: map[string]Member{}, Seen: map[string]int64{}, Invites: map[string]Invite{}, Shared: map[string]SharedList{}, Groups: map[string]GroupTemplate{}}}
 	raw, err := os.ReadFile(path) //nolint:gosec // Davish's own config file
 	if errors.Is(err, fs.ErrNotExist) {
 		return b, nil
@@ -96,6 +109,9 @@ func OpenBook(path string) (*Book, error) {
 	}
 	if b.d.Shared == nil {
 		b.d.Shared = map[string]SharedList{}
+	}
+	if b.d.Groups == nil {
+		b.d.Groups = map[string]GroupTemplate{}
 	}
 	return b, nil
 }
@@ -300,4 +316,69 @@ func (b *Book) SharedLists() map[string]SharedList {
 		out[k] = v
 	}
 	return out
+}
+
+// Groups lists the group templates by name.
+func (b *Book) Groups() []GroupTemplate {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	out := make([]GroupTemplate, 0, len(b.d.Groups))
+	for _, g := range b.d.Groups {
+		if g.Servers == nil {
+			g.Servers = map[string][]string{}
+		}
+		out = append(out, g)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
+	return out
+}
+
+// SaveGroup makes or updates the template name, keeping its servers.
+func (b *Book) SaveGroup(name string, journal bool) (GroupTemplate, error) {
+	if !ValidGroup(name) {
+		return GroupTemplate{}, ErrGroup
+	}
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	g := b.d.Groups[name]
+	g.Name, g.Journal = name, journal
+	if g.Servers == nil {
+		g.Servers = map[string][]string{}
+	}
+	b.d.Groups[name] = g
+	return g, b.save()
+}
+
+// SetGroupServer records the folders group has on server; nil forgets the
+// server. A missing template is made.
+func (b *Book) SetGroupServer(name, server string, folders []string) error {
+	if !ValidGroup(name) {
+		return ErrGroup
+	}
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	g := b.d.Groups[name]
+	g.Name = name
+	if g.Servers == nil {
+		g.Servers = map[string][]string{}
+	}
+	if folders == nil {
+		delete(g.Servers, server)
+	} else {
+		g.Servers[server] = folders
+	}
+	b.d.Groups[name] = g
+	return b.save()
+}
+
+// DeleteGroup forgets the template name on this device. It refuses while a
+// server still has the group, so nothing on a server is left unlisted.
+func (b *Book) DeleteGroup(name string) error {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if len(b.d.Groups[name].Servers) > 0 {
+		return apperr.New(apperr.InvalidInput, "remove the group from its servers first")
+	}
+	delete(b.d.Groups, name)
+	return b.save()
 }

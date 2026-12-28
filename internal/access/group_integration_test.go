@@ -152,3 +152,69 @@ func rootOut(t *testing.T, k Runner, id, cmd string) string {
 	}
 	return string(res.Stdout)
 }
+
+// Changing a group's folders: the status shows the group; a grants file
+// changed since the listing stops the change; the change gives the new
+// folder and takes back the group's entry on the dropped one only.
+func TestAccessGroupChangeOnRealServer(t *testing.T) {
+	cleanSetup(t)
+	t.Cleanup(func() {
+		cleanSetup(t)
+		rootSh(t, `rm -rf /srv/gchg; groupdel gchg-other 2>/dev/null; true`)
+	})
+	rootSh(t, `rm -rf /srv/gchg; groupdel gchg-other 2>/dev/null || true
+mkdir -p /srv/gchg/one/sub /srv/gchg/two
+echo a > /srv/gchg/one/sub/f
+groupadd gchg-other
+setfacl -m g:gchg-other:rX /srv/gchg/one
+setfacl -m u:tester:rX /srv/gchg/one`)
+	m, k, id := sudoer(t)
+	ctx := context.Background()
+	_, cas := caKeys(t)
+	if err := setUp(t, m, k, id, cas, m); err != nil {
+		t.Fatal(err)
+	}
+	g := GroupSpec{Name: itGroup, Folders: []string{"/srv/gchg/one"}}
+	gp, err := PlanGroup(g, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := SetUpGroup(ctx, k, id, g, false, gp.SetUp.Command); err != nil {
+		t.Fatal(err)
+	}
+	st, err := ReadStatus(ctx, k, id, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(st.Groups) != 1 || st.Groups[0].Name != itGroup || !slices.Equal(st.Groups[0].Folders, g.Folders) {
+		t.Fatalf("status groups %+v", st.Groups)
+	}
+	gid := strings.TrimSpace(rootOut(t, k, id, "getent group "+itGroup+" | cut -d: -f3"))
+
+	want := GroupSpec{Name: itGroup, Folders: []string{"/srv/gchg/two"}}
+	c, err := PlanGroupChange(want, st.Groups[0].Folders, st.Groups[0].Members, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Someone edits the grants file after the listing: the change stops.
+	rootSh(t, `printf '/srv/gchg/one\n/srv/gchg/two\n' > `+grants+`/`+itGroup)
+	if err := ChangeGroup(ctx, k, id, want, c.Old, false, c.Plan.Command); err == nil {
+		t.Fatal("a change went ahead on a grants file changed since the listing")
+	}
+	rootSh(t, `printf '/srv/gchg/one\n' > `+grants+`/`+itGroup)
+	if err := ChangeGroup(ctx, k, id, want, c.Old, false, c.Plan.Command); err != nil {
+		t.Fatalf("change: %v", err)
+	}
+	check := func(what, cmd, wantOut string) {
+		t.Helper()
+		if got := strings.TrimSpace(rootOut(t, k, id, cmd)); got != wantOut {
+			t.Errorf("%s: %q, want %q", what, got, wantOut)
+		}
+	}
+	check("dropped", "getfacl -R -p -n /srv/gchg/one 2>/dev/null | grep -cE '^(default:)?group:"+gid+":' || true", "0")
+	check("other group", "getfacl -p /srv/gchg/one | grep -c '^group:gchg-other:'", "1")
+	check("other user", "getfacl -p /srv/gchg/one | grep -c '^user:tester:'", "1")
+	check("added", "getfacl -p /srv/gchg/two | grep -cE '^(default:)?group:"+itGroup+":r-x'", "2")
+	check("grants", "cat "+grants+"/"+itGroup, "/srv/gchg/two")
+	check("files", "cat /srv/gchg/one/sub/f", "a")
+}
