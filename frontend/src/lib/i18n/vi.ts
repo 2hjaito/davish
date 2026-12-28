@@ -1037,6 +1037,17 @@ const vi = {
     users: 'Tài khoản truy cập',
     noUsers: 'Chưa có tài khoản truy cập nào.',
     addUser: 'Thêm tài khoản truy cập',
+    loginTitle: 'Có người vào bằng Davish Access',
+    loginBody: '{m} đã vào {s} lúc {t}, từ {f}.',
+    batch: {
+      approve: 'Duyệt {n} mục',
+      pick: 'Chọn yêu cầu của {n}',
+      unverified: 'Chưa so số',
+      done: 'Đã duyệt',
+      sent: 'Đã gửi qua davish.app.',
+      handOver: 'Đưa họ mã trả lời.',
+      showReply: 'Mã trả lời',
+    },
     groups: {
       title: 'Nhóm truy cập',
       add: 'Tạo nhóm',

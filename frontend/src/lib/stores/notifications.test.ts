@@ -20,6 +20,7 @@ vi.mock('../api/events', () => ({
     return api.offClear
   },
   onAccessInbox: () => () => {},
+  onAccessLogin: () => () => {},
 }))
 
 const { BANNER_MS, describe, MAX_BANNERS, notifications } = await import('./notifications.svelte')

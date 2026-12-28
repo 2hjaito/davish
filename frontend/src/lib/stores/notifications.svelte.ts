@@ -1,4 +1,10 @@
-import { onAccessInbox, onNotifyClear, onNotifyNew, type NotifyNew } from '../api/events'
+import {
+  onAccessInbox,
+  onAccessLogin,
+  onNotifyClear,
+  onNotifyNew,
+  type NotifyNew,
+} from '../api/events'
 import type { LogSource } from '../api/logs'
 import { hasRuntime } from '../api/runtime'
 import { formatPct } from '../format'
@@ -137,6 +143,7 @@ class Notifications {
     showLogs?: ShowLogs,
     showDisk?: ShowDisk,
     showAccess?: () => void,
+    showRevoke?: (serverID: string, serial: string) => void,
   ): () => void {
     if (!hasRuntime) return () => {}
     const stopNew = onNotifyNew((p) =>
@@ -159,10 +166,30 @@ class Notifications {
         action: showAccess ? { label: t.apps.access, run: showAccess } : undefined,
       }),
     )
+    // Someone logged in with a certificate (ADR 0054): who, where, when,
+    // with a way to take the certificate back at once.
+    const stopLogin = onAccessLogin((p) =>
+      this.add({
+        id: `access-login-${p.serial}-${p.time}`,
+        level: 'info',
+        title: t.access.loginTitle,
+        body: t.access.loginBody
+          .replace('{m}', p.member || p.user)
+          .replace('{s}', p.serverName || nameOf(p.server))
+          .replace('{t}', loginTime(p.time))
+          .replace('{f}', p.from),
+        serverID: p.server,
+        at: Date.now(),
+        action: showRevoke
+          ? { label: t.access.log.revoke, run: () => showRevoke(p.server, p.serial) }
+          : undefined,
+      }),
+    )
     return () => {
       stopNew()
       stopClear()
       stopAccess()
+      stopLogin()
     }
   }
 
@@ -215,3 +242,11 @@ class Notifications {
 }
 
 export const notifications = new Notifications()
+
+/** sshd's journal writes +0700; Date wants +07:00. The time of day is enough. */
+function loginTime(iso: string): string {
+  const d = new Date(iso.replace(/([+-]\d\d)(\d\d)$/, '$1:$2'))
+  return Number.isNaN(d.getTime())
+    ? iso
+    : d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+}

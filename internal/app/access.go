@@ -10,6 +10,7 @@ import (
 
 	"davish/internal/access"
 	"davish/internal/apperr"
+	"davish/internal/conn"
 	"davish/internal/store"
 	davsync "davish/internal/sync"
 )
@@ -252,6 +253,27 @@ func (a *App) watchAccess(ctx context.Context) {
 	// The emitter takes no context: it reaches the frontend through Wails.
 	found := func(in access.Inbox) { emitter{a}.Emit("access:inbox", in) } //nolint:contextcheck // see above
 	go a.access.WatchInbox(ctx, accessInboxEvery, ready, found)
+	// Certificate logins on the servers Davish is connected to (ADR 0054).
+	seen := func(l access.LoginSeen) { emitter{a}.Emit("access:login", l) } //nolint:contextcheck // see above
+	go a.access.WatchLogins(ctx, accessLoginsEvery, a.connectedServers, ready, seen)
+}
+
+// accessLoginsEvery is how often the sshd logs are read for new logins.
+const accessLoginsEvery = time.Minute
+
+// connectedServers lists the saved servers Davish is connected to now.
+func (a *App) connectedServers() []string {
+	list, err := a.store.Servers(a.ctx)
+	if err != nil {
+		return nil
+	}
+	var ids []string
+	for _, srv := range list {
+		if a.conns.State(srv.ID) == conn.StateConnected {
+			ids = append(ids, srv.ID)
+		}
+	}
+	return ids
 }
 
 // accessMailbox gives access.Service the account mailbox.
@@ -454,4 +476,20 @@ func (a *App) AccessDropOffer(text string) error {
 		return err
 	}
 	return a.access.DropOffer(text)
+}
+
+// AccessPendingViews reads the waiting requests for the owner's list.
+func (a *App) AccessPendingViews() ([]access.PendingView, error) {
+	if err := a.lock.Check(); err != nil {
+		return nil, err
+	}
+	return a.access.PendingViews(a.ctx), nil
+}
+
+// AccessApproveMany signs several requests with one fingerprint check.
+func (a *App) AccessApproveMany(texts []string) ([]access.ApproveResult, error) {
+	if err := a.lock.Check(); err != nil {
+		return nil, err
+	}
+	return a.access.ApproveMany(a.ctx, texts)
 }

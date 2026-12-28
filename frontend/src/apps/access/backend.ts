@@ -63,5 +63,8 @@ export const backend = hasRuntime
       accessPreviewGroupInvite: mock.groupInvitePreview,
       accessJoinGroup: async () => ({ request: await mock.text('join'), sent: true }),
       accessOffers: async () => [],
+      accessPendingViews: mock.pendingViews,
+      accessApproveMany: async (texts: string[]) =>
+        texts.map((text, i) => ({ text, reply: 'DAVISH-ACCESS1:reply.demo', sent: i === 0 })),
       accessDropOffer: mock.nothing,
     }

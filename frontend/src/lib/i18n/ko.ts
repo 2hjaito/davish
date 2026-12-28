@@ -1055,6 +1055,17 @@ const ko = {
     users: '접근 계정',
     noUsers: '아직 접근 계정이 없습니다.',
     addUser: '접근 계정 추가',
+    loginTitle: '누군가 Davish Access로 로그인했습니다',
+    loginBody: '{m}님이 {t}에 {f}에서 {s}에 로그인했습니다.',
+    batch: {
+      approve: '{n}개 승인',
+      pick: '{n}님의 요청 선택',
+      unverified: '비교 안 함',
+      done: '승인됨',
+      sent: 'davish.app으로 보냈습니다.',
+      handOver: '응답 코드를 전해 주세요.',
+      showReply: '응답 코드',
+    },
     groups: {
       title: '접근 그룹',
       add: '새 그룹',

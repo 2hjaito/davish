@@ -41,6 +41,12 @@ export function parseLink(url: string): AccessLink | null {
   return tab ? { text, tab } : null
 }
 
+/** A certificate to revoke, from a login notice, for the Access window of serverID. */
+export const pendingRevoke = $state<{ serverID: string; serial: string }>({
+  serverID: '',
+  serial: '',
+})
+
 /** The link waiting for the Access window of serverID to take it. */
 export const pendingLink = $state<{ link: AccessLink | null; serverID: string }>({
   link: null,

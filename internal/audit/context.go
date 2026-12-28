@@ -7,6 +7,7 @@ type ctxKey int
 const (
 	changingKey ctxKey = iota
 	passwordKey
+	backgroundKey
 )
 
 // Changing marks the commands run with ctx as part of an action that
@@ -30,5 +31,18 @@ func PasswordStdin(ctx context.Context) context.Context {
 
 func passwordStdin(ctx context.Context) bool {
 	v, _ := ctx.Value(passwordKey).(bool)
+	return v
+}
+
+// Background marks a read that repeats on its own, without the user asking
+// (Access checking a server's sshd log every minute for new logins). It is
+// left out of the Command log, as Monitor's readings are, so the log keeps
+// what the user did. Only read-only commands may run with it.
+func Background(ctx context.Context) context.Context {
+	return context.WithValue(ctx, backgroundKey, true)
+}
+
+func isBackground(ctx context.Context) bool {
+	v, _ := ctx.Value(backgroundKey).(bool)
 	return v
 }

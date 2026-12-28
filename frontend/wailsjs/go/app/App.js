@@ -26,6 +26,10 @@ export function AccessApproveJoin(arg1) {
   return window['go']['app']['App']['AccessApproveJoin'](arg1);
 }
 
+export function AccessApproveMany(arg1) {
+  return window['go']['app']['App']['AccessApproveMany'](arg1);
+}
+
 export function AccessAsk(arg1, arg2, arg3, arg4) {
   return window['go']['app']['App']['AccessAsk'](arg1, arg2, arg3, arg4);
 }
@@ -112,6 +116,10 @@ export function AccessPending() {
 
 export function AccessPendingJoins() {
   return window['go']['app']['App']['AccessPendingJoins']();
+}
+
+export function AccessPendingViews() {
+  return window['go']['app']['App']['AccessPendingViews']();
 }
 
 export function AccessPin(arg1, arg2, arg3, arg4) {

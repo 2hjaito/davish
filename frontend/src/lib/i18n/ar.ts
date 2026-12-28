@@ -1054,6 +1054,17 @@ const ar = {
     users: 'حسابات الوصول',
     noUsers: 'لا توجد حسابات وصول بعد.',
     addUser: 'إضافة حساب وصول',
+    loginTitle: 'سجّل أحدهم الدخول عبر Davish Access',
+    loginBody: 'دخل {m} إلى {s} الساعة {t} من {f}.',
+    batch: {
+      approve: 'الموافقة على {n}',
+      pick: 'اختيار طلب {n}',
+      unverified: 'لم تُطابق',
+      done: 'تمت الموافقة',
+      sent: 'أُرسل عبر davish.app.',
+      handOver: 'أعطه رمز الرد.',
+      showReply: 'رمز الرد',
+    },
     groups: {
       title: 'مجموعات الوصول',
       add: 'مجموعة جديدة',
