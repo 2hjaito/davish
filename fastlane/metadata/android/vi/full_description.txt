@@ -1,0 +1,9 @@
+Davish hiện một server Linux thành màn hình chính: Terminal, Files, Monitor, Docker, dịch vụ, log, cơ sở dữ liệu và nhiều app khác, tất cả qua SSH. Không cài gì lên server.
+
+* Chuyển server từ bản máy tính sang bằng mã QR, mã không chứa mật khẩu hay khóa.
+* Đăng nhập bằng khóa tạo trên điện thoại, khóa bạn nhập vào, hoặc mật khẩu.
+* Mật khẩu đã lưu được mã hóa bằng khóa trong Android Keystore; app khóa được bằng vân tay.
+* Lệnh thay đổi hay xóa đều hiện ra trước khi chạy.
+* Không cần tài khoản. Đồng bộ giữa các máy là tùy chọn và mã hóa đầu cuối.
+
+Đây là bản xem trước, cần Android 8 trở lên và máy 64-bit.

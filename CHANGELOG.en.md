@@ -7,6 +7,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 ### Added
 - **Send an SSH key to the phone with a QR code** (ADR 0053): SSH keys → pick a key → **Send to phone** shows a code that holds no key; the phone scans it in SSH keys → On this phone and shows six digits for you to type on the computer. Only when they match is the key sealed for that phone alone and passed through davish.app, which cannot read it. A second device scanning the same code stops it with nothing sent; so do three wrong tries or three minutes.
 - **Phone: the connection guide from the welcome screen**: under Scan from computer, a link opens the davish.app guide, a screenshot per step: take the servers from the computer, make a key on the phone, put it on the server and log in. The Scan button no longer covers the screen's last line.
+- **Android: a build for F-Droid** (#678): each release also has `Davish-…-fdroid.apk`, the same app without Davish's own update check and without the permission to install apps, since F-Droid updates it. F-Droid can build the same file from source, so it can publish Davish with the project's own signature. Davish is not in F-Droid's main catalogue yet.
 
 ### Fixed
 - **Importing an encrypted setup file stayed on the passphrase screen**: Preview succeeded, but empty lists (in Merge, nothing is removed) arrived as JSON `null`, and the dialog crashed while reading their length, so no preview and no error appeared.
