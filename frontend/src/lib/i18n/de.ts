@@ -3300,6 +3300,9 @@ const de = {
       title: 'Geräte',
       thisComputer: 'Dieser Computer',
       lastSeen: (when: string) => `zuletzt gesehen ${when}`,
+      showNames: 'Servernamen anzeigen',
+      hideNames: 'Servernamen ausblenden',
+      serversOf: (n: string) => `Server, mit denen ${n} verbunden war`,
       revoked: 'Abgemeldet',
       revoke: 'Abmelden…',
       none: 'Keine Geräte.',
@@ -3363,7 +3366,12 @@ const de = {
       join: 'Zusammenführen',
       keepBoth: 'Beide behalten',
       nothing: 'Nichts zu ändern: Dieser Computer und das Konto stimmen bereits überein.',
-      types: { server: 'Server', setting: 'Einstellung', snippet: 'Gespeicherter Befehl' },
+      types: {
+        server: 'Server',
+        setting: 'Einstellung',
+        snippet: 'Gespeicherter Befehl',
+        activity: 'Geräteaktivität',
+      },
       merge: 'Verknüpfen',
       working: 'Wird verknüpft…',
       result: (uploaded: number, added: number, updated: number, joined: number) =>

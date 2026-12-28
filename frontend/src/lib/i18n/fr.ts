@@ -3297,6 +3297,9 @@ const fr = {
       title: 'Appareils',
       thisComputer: 'Cet ordinateur',
       lastSeen: (when: string) => `vu pour la dernière fois ${when}`,
+      showNames: 'Afficher les noms des serveurs',
+      hideNames: 'Masquer les noms des serveurs',
+      serversOf: (n: string) => `Serveurs auxquels ${n} s’est connecté`,
       revoked: 'Déconnecté',
       revoke: 'Déconnecter…',
       none: 'Aucun appareil.',
@@ -3360,7 +3363,12 @@ const fr = {
       join: 'Fusionner',
       keepBoth: 'Garder les deux',
       nothing: 'Rien à changer : cet ordinateur et le compte correspondent déjà.',
-      types: { server: 'Serveur', setting: 'Réglage', snippet: 'Commande enregistrée' },
+      types: {
+        server: 'Serveur',
+        setting: 'Réglage',
+        snippet: 'Commande enregistrée',
+        activity: 'Activité de l’appareil',
+      },
       merge: 'Lier',
       working: 'Liaison…',
       result: (uploaded: number, added: number, updated: number, joined: number) =>

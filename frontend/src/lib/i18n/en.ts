@@ -3204,6 +3204,9 @@ const en = {
       title: 'Devices',
       thisComputer: 'This computer',
       lastSeen: (when: string) => `last seen ${when}`,
+      showNames: 'Show server names',
+      hideNames: 'Hide server names',
+      serversOf: (n: string) => `Servers ${n} connected to`,
       revoked: 'Signed out',
       revoke: 'Sign out…',
       none: 'No devices.',
@@ -3266,7 +3269,12 @@ const en = {
       join: 'Join',
       keepBoth: 'Keep both',
       nothing: 'Nothing to change: this computer and the account already match.',
-      types: { server: 'Server', setting: 'Setting', snippet: 'Saved command' },
+      types: {
+        server: 'Server',
+        setting: 'Setting',
+        snippet: 'Saved command',
+        activity: 'Device activity',
+      },
       merge: 'Link',
       working: 'Linking…',
       result: (uploaded: number, added: number, updated: number, joined: number) =>

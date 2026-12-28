@@ -94,6 +94,9 @@ type Options struct {
 	// AccessSigner gives the key and certificate a Davish Access login
 	// uses (access.Signer, ADR 0051); nil refuses such logins.
 	AccessSigner func(secrets SecretSource, serverID string, now time.Time) (ssh.Signer, error)
+	// Ready, when set, is told of each new connection once its system was
+	// asked for; distro is "" when unknown. It runs in the background.
+	Ready func(id, distro string)
 }
 
 func (o Options) withDefaults() Options {
@@ -251,6 +254,12 @@ func (m *Manager) Connect(ctx context.Context, id string) error { //nolint:conte
 	if !sftpOnly {
 		m.wg.Add(1)
 		go m.detect(lctx, id, l, client, cell) //nolint:contextcheck // the link's context, not the caller's, which ends when Connect returns
+	} else if m.opts.Ready != nil {
+		m.wg.Add(1)
+		go func() {
+			defer m.wg.Done()
+			m.opts.Ready(id, "")
+		}()
 	}
 	go func() {
 		defer m.wg.Done()
@@ -527,6 +536,9 @@ func (m *Manager) detect(ctx context.Context, id string, l *link, client *ssh.Cl
 	os := m.opts.DetectPlatform(ctx, client)
 	cell.Set(os)
 	if os == platform.Unknown {
+		if m.opts.Ready != nil && ctx.Err() == nil {
+			m.opts.Ready(id, "")
+		}
 		return
 	}
 	distro := m.opts.DetectDistro(ctx, client, os)
@@ -545,6 +557,9 @@ func (m *Manager) detect(ctx context.Context, id string, l *link, client *ssh.Cl
 		if err := saver.SetDistro(ctx, id, distro); err != nil {
 			m.log.Warn("could not save the distribution", "server", id, "err", err)
 		}
+	}
+	if m.opts.Ready != nil {
+		m.opts.Ready(id, distro)
 	}
 	if saver, ok := m.servers.(macSaver); ok && os == platform.Linux {
 		m.learnMAC(ctx, id, client, saver)

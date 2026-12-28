@@ -3264,6 +3264,9 @@ const pt = {
       title: 'Dispositivos',
       thisComputer: 'Este computador',
       lastSeen: (when: string) => `visto pela última vez ${when}`,
+      showNames: 'Mostrar nomes dos servidores',
+      hideNames: 'Ocultar nomes dos servidores',
+      serversOf: (n: string) => `Servidores a que ${n} se conectou`,
       revoked: 'Desconectado',
       revoke: 'Desconectar…',
       none: 'Nenhum dispositivo.',
@@ -3327,7 +3330,12 @@ const pt = {
       join: 'Juntar',
       keepBoth: 'Manter os dois',
       nothing: 'Nada a mudar: este computador e a conta já coincidem.',
-      types: { server: 'Servidor', setting: 'Configuração', snippet: 'Comando salvo' },
+      types: {
+        server: 'Servidor',
+        setting: 'Configuração',
+        snippet: 'Comando salvo',
+        activity: 'Atividade do dispositivo',
+      },
       merge: 'Vincular',
       working: 'Vinculando…',
       result: (uploaded: number, added: number, updated: number, joined: number) =>

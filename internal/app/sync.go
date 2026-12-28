@@ -182,7 +182,7 @@ func (a *App) SyncDevices() SyncDevicesResult {
 	if err := a.lock.Check(); err != nil {
 		return SyncDevicesResult{Devices: []davsync.Device{}, Error: "locked"}
 	}
-	list, err := a.sync.Devices(a.ctx)
+	list, err := a.syncer.Devices(a.ctx)
 	if err != nil {
 		return SyncDevicesResult{Devices: []davsync.Device{}, Error: davsync.KeyErrorCode(err)}
 	}

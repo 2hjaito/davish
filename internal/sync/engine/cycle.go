@@ -196,7 +196,8 @@ func (e *Engine) pull(ctx context.Context, codec *records.Codec, st *State) erro
 		return err
 	}
 	e.markDirty(st, here)
-	var got []records.Opened
+	e.startActivity(st)
+	var got, uses []records.Opened
 	cursor := st.Cursor
 	var pages api.Pages
 	for {
@@ -210,7 +211,7 @@ func (e *Engine) pull(ctx context.Context, codec *records.Codec, st *State) erro
 			if err := pages.Restart(); err != nil {
 				return err
 			}
-			cursor, got = "", nil
+			cursor, got, uses = "", nil, nil
 			continue
 		}
 		if err != nil {
@@ -231,12 +232,19 @@ func (e *Engine) pull(ctx context.Context, codec *records.Codec, st *State) erro
 				e.log().Warn("sync record skipped", "op", "pull", "id", r.ID, "err", err)
 				continue
 			}
+			if o.Type == records.TypeActivity {
+				uses = append(uses, o)
+				continue
+			}
 			got = append(got, o)
 		}
 		cursor = page.Cursor
 		if !page.More {
 			break
 		}
+	}
+	if err := e.takeActivity(uses, st); err != nil {
+		return err
 	}
 	apply := map[string]records.Opened{}
 	var dels []Deletion
@@ -322,7 +330,7 @@ func (e *Engine) pull(ctx context.Context, codec *records.Codec, st *State) erro
 			}
 		}
 	}
-	st.Cursor = cursor
+	st.Cursor, st.ActivityRead = cursor, true
 	return writeState(e.cfg.Dir, *st)
 }
 
@@ -509,6 +517,7 @@ func (e *Engine) push(ctx context.Context, codec *records.Codec, st *State) (con
 		return false, err
 	}
 	ids, allowed := e.pushPlan(st, here)
+	ids = e.addActivity(codec, st, here, ids)
 
 	var batch []api.PushItem
 	hashes := map[string]string{}

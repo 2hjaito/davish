@@ -341,6 +341,9 @@ func (l *Linker) pull(ctx context.Context) (view, error) {
 				v.unreadable++
 				continue
 			}
+			if o.Type == records.TypeActivity {
+				continue // the engine's; there is nothing to merge
+			}
 			v.remote = append(v.remote, remoteOf(o))
 		}
 		cursor = page.Cursor
