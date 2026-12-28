@@ -1155,6 +1155,8 @@
             name={d.engines[e.kind]}
             onretry={() => void refresh()}
           />
+        {:else if e.container}
+          <p class="muted">{d.container}</p>
         {:else if e.needsRoot}
           <p class="muted">{d.needsRoot}</p>
           <div class="actions">

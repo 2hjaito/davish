@@ -17,6 +17,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Android: bản build cho F-Droid** (#678): mỗi bản phát hành có thêm `Davish-…-fdroid.apk`, cùng app đó nhưng không tự kiểm tra cập nhật và không xin quyền cài ứng dụng, vì F-Droid lo việc cập nhật. F-Droid build từ mã nguồn ra đúng file này, nên có thể phát hành Davish với chữ ký của dự án. Davish chưa có trong kho chính của F-Droid.
 
 ### Sửa
+- **Database: PostgreSQL hoặc MySQL chạy trong Docker** (#676, cảm ơn @veneamin-hermes): khi server không có user hệ thống `postgres`/`mysql` mà cổng database vẫn đang mở, app nói rõ database chạy trong container và gợi ý `docker exec`, thay vì bảo cần root và đưa ra lệnh client không chạy được.
 - **Security: không đọc được log sshd mà không có nút sudo** (#674, cảm ơn @veneamin-hermes): nút đọc bằng sudo giờ nằm ngay cạnh thông báo thiếu log ở Đăng nhập lỗi, Người dùng, Đăng nhập thành công và Tổng quan, chỉ hiện khi tài khoản dùng được sudo.
 - **Ports: đọc lại bằng root** (#675, cảm ơn @veneamin-hermes): khi không có root, cổng của người dùng khác không có tên tiến trình và ufw không trả lời; giờ có nút đọc lại bằng sudo ngay chỗ báo thiếu, hỏi mật khẩu một lần cho cả phiên.
 - **Nhập file setup mã hóa đứng ở màn hình passphrase**: Preview thành công, nhưng các danh sách trống (khi Merge thì không xoá gì) tới dưới dạng JSON `null`, hộp thoại lỗi khi đọc độ dài, nên không hiện preview và cũng không báo lỗi.
