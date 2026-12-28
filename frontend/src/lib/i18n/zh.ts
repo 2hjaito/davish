@@ -4196,7 +4196,9 @@ const zh = {
     needsRoot:
       '只有 root 能连接，而 sudo 需要密码，Davish 从不代你输入。请改为在终端中打开客户端：',
     container:
-      '这台服务器没有 postgres 系统用户，但数据库端口有响应：PostgreSQL 运行在容器里。Davish 只能打开用软件包安装的服务器；这一台请直接用容器（docker exec）。',
+      '这台服务器没有 postgres 系统用户，但数据库端口有响应：PostgreSQL 运行在容器里。只有一个容器运行官方 postgres（或 postgis）镜像且无需 sudo 就能使用 docker 时，Davish 会自己进入；这里不行，请直接用容器（docker exec）。',
+    viaContainer: (n: string) =>
+      `在容器 ${n} 中，通过 docker exec。Davish 目前在这里只读取：不导出、不恢复、不新建也不删除数据库。`,
     openClient: (c: string) => `打开 ${c}`,
     none: '还没有数据库。',
     create: '新建数据库…',

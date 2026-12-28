@@ -22,6 +22,8 @@ export interface DBEngine {
   needsAuth?: boolean
   /** Only root answers, and the server has no such system user: a container. */
   container?: boolean
+  /** The container the engine is reached in with docker exec; no dump or restore there. */
+  via?: string
   /** The connection string in use, its password masked. */
   login?: string
   client: string

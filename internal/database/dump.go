@@ -36,6 +36,14 @@ func (s *Service) way(ctx context.Context, serverID, kind string) ([]string, err
 	return s.access[key], nil
 }
 
+// errInContainer refuses a dump or a restore of PostgreSQL in a container,
+// and errReadOnlyContainer a new database or a drop there: Davish only reads
+// a database it reaches through docker exec for now (#676).
+var (
+	errInContainer       = apperr.New(apperr.InvalidInput, "dump and restore do not work for a database in a container yet")
+	errReadOnlyContainer = apperr.New(apperr.InvalidInput, "Davish only reads a database in a container for now")
+)
+
 func withPrefix(prefix []string, args ...string) string {
 	all := append(append([]string{}, prefix...), args...)
 	return shellx.Cmd(all[0], all[1:]...).String()
@@ -75,6 +83,9 @@ func (s *Service) Dump(ctx context.Context, serverID, kind, db string) (string, 
 	prefix, err := s.way(ctx, serverID, kind)
 	if err != nil {
 		return "", err
+	}
+	if containerOf(prefix) != "" {
+		return "", errInContainer
 	}
 	stamp := time.Now().UTC().Format("20060102T150405Z")
 	line, in := dumpLine(prefix, kind, db, stamp), []byte(nil)
@@ -159,6 +170,9 @@ func (s *Service) restore(ctx context.Context, serverID, kind string, tool []str
 	prefix, err := s.way(ctx, serverID, kind)
 	if err != nil {
 		return "", nil, err
+	}
+	if containerOf(prefix) != "" {
+		return "", nil, errInContainer
 	}
 	if !isRoot(prefix) {
 		return restoreLine(prefix, tool, db, file), nil, nil

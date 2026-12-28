@@ -4490,7 +4490,9 @@ const de = {
     needsRoot:
       'Nur root darf sich verbinden, und sudo fragt nach einem Passwort, das Davish nie eintippt. Öffne den Client stattdessen in einem Terminal:',
     container:
-      'Auf diesem Server gibt es keinen Systembenutzer postgres, aber auf dem Datenbank-Port antwortet etwas: PostgreSQL läuft in einem Container. Davish kann nur einen aus Paketen installierten Server öffnen; nimm für diesen den Container selbst (docker exec).',
+      'Auf diesem Server gibt es keinen Systembenutzer postgres, aber auf dem Datenbank-Port antwortet etwas: PostgreSQL läuft in einem Container. Davish geht selbst hinein, wenn genau ein Container das offizielle Image postgres (oder postgis) nutzt und docker ohne sudo antwortet; hier ging das nicht, nimm also den Container selbst (docker exec).',
+    viaContainer: (n: string) =>
+      `Im Container ${n}, über docker exec. Davish liest hier vorerst nur: kein Sichern, Wiederherstellen, Anlegen oder Löschen einer Datenbank.`,
     openClient: (c: string) => `${c} öffnen`,
     none: 'Noch keine Datenbanken.',
     create: 'Neue Datenbank…',
