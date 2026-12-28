@@ -82,6 +82,14 @@ export const mobile = {
   widgetOff: 'Remover da tela inicial',
   widgetsFull: 'A tela inicial já tem quatro widgets: remova um para adicionar outro.',
   page: (n: number, total: number) => `Página ${n} de ${total}`,
+  keyOnPhone: 'Chave neste telefone',
+  noKeyOnPhone: 'Ainda não há chave neste telefone: importe um arquivo de chave ou cole uma.',
+  pasteKey: 'Colar uma chave',
+  pasteKeyHint:
+    'O texto da chave privada, por exemplo de um gerenciador de senhas. Ela fica salva só neste telefone.',
+  saveKey: 'Salvar a chave',
+  noAgent:
+    'Um telefone não tem agente SSH nem ~/.ssh, então “automático” não funciona aqui. Escolha uma chave deste telefone ou uma senha.',
   tabs: 'Abas',
   showTabs: (n: number) => (n === 1 ? 'Abas: 1 aba' : `Abas: ${n} abas`),
 } satisfies MobileMessages

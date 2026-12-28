@@ -23,6 +23,7 @@
     updateWidget,
   } from '../lib/api/mobile/system'
   import { railDot } from '../lib/servers/rail'
+  import { retryOnNetwork } from '../lib/servers/retry'
   import { displayOrder } from '../lib/shell/groups'
   import { statView } from '../lib/shell/menuStats'
   import { metrics } from '../lib/stores/metrics.svelte'
@@ -363,8 +364,13 @@
   // once when the network changes or Davish comes back to the front, and
   // the ones that do not answer reconnect now instead of after their
   // missed keepalives (internal/conn Probe).
+  // A new network (or coming back to the front): open connections are
+  // checked, and servers that failed for the network try again (#668)
+  // instead of waiting for a restart.
   const probe = () => {
-    if (hasRuntime && servers.ready) void probeConnections().catch(() => {})
+    if (!hasRuntime || !servers.ready) return
+    void probeConnections().catch(() => {})
+    for (const id of retryOnNetwork(servers.list)) void servers.reconnect(id).catch(() => {})
   }
   $effect(() => onNetworkChange(probe))
   $effect(() => {

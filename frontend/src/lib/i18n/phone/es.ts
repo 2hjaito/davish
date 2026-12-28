@@ -84,6 +84,14 @@ export const mobile = {
   widgetOff: 'Quitar de la pantalla de inicio',
   widgetsFull: 'La pantalla de inicio ya tiene cuatro widgets: quita uno para añadir otro.',
   page: (n: number, total: number) => `Página ${n} de ${total}`,
+  keyOnPhone: 'Clave en este teléfono',
+  noKeyOnPhone: 'Aún no hay claves en este teléfono: importa un archivo de clave o pega una.',
+  pasteKey: 'Pegar una clave',
+  pasteKeyHint:
+    'El texto de la clave privada, por ejemplo de un gestor de contraseñas. Se guarda solo en este teléfono.',
+  saveKey: 'Guardar la clave',
+  noAgent:
+    'Un teléfono no tiene agente SSH ni ~/.ssh, así que “automático” no puede funcionar aquí. Elige una clave de este teléfono o una contraseña.',
   tabs: 'Pestañas',
   showTabs: (n: number) => (n === 1 ? 'Pestañas: 1 pestaña' : `Pestañas: ${n} pestañas`),
 } satisfies MobileMessages

@@ -97,6 +97,14 @@ export const mobile = {
   widgetOff: 'Remove from home screen',
   widgetsFull: 'The home screen has four widgets: remove one to add another.',
   page: (n: number, total: number) => `Page ${n} of ${total}`,
+  keyOnPhone: 'Key on this phone',
+  noKeyOnPhone: 'No key on this phone yet: import a key file or paste one.',
+  pasteKey: 'Paste a key',
+  pasteKeyHint:
+    'The private key’s text, such as from a password manager. It is saved on this phone only.',
+  saveKey: 'Save the key',
+  noAgent:
+    'A phone has no SSH agent or ~/.ssh, so “automatic” cannot work here. Choose a key on this phone or a password.',
   tabs: 'Tabs',
   showTabs: (n: number) => (n === 1 ? 'Tabs: 1 tab' : `Tabs: ${n} tabs`),
 } satisfies MobileMessages

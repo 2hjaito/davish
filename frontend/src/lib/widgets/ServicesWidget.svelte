@@ -11,6 +11,7 @@
   import { hasProblem, type Group, problemCount } from './servicesHealth'
   import WidgetBadge from './WidgetBadge.svelte'
   import WidgetCard, { type Tone } from './WidgetCard.svelte'
+  import { waitingText } from './waiting'
 
   let { serverID, size }: WidgetProps = $props()
 
@@ -35,7 +36,10 @@
     if (!connected) return d.notConnected
     if (r.problem === 'missing') return d.missing
     if (r.problem === 'needsRoot') return d.needsRoot
-    if (!s) return r.problem === 'failed' ? d.failed : t.widgets.waiting
+    if (!s)
+      return r.problem === 'failed'
+        ? d.failed
+        : waitingText(servers.list.find((x) => x.id === serverID))
     return ''
   })
 

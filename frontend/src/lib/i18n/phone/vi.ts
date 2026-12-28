@@ -65,6 +65,14 @@ export const mobile = {
   widgetOff: 'Bỏ khỏi màn hình chính',
   widgetsFull: 'Màn hình chính đã đủ bốn widget: bỏ một cái để thêm cái khác.',
   page: (n: number, total: number) => `Trang ${n}/${total}`,
+  keyOnPhone: 'Khóa trên điện thoại này',
+  noKeyOnPhone: 'Chưa có khóa nào trên điện thoại: nhập file khóa hoặc dán khóa.',
+  pasteKey: 'Dán khóa',
+  pasteKeyHint:
+    'Nội dung khóa riêng, ví dụ chép từ trình quản lý mật khẩu. Khóa chỉ lưu trên điện thoại này.',
+  saveKey: 'Lưu khóa',
+  noAgent:
+    'Điện thoại không có agent SSH hay ~/.ssh nên chế độ “tự động” không chạy được ở đây. Chọn một khóa trên điện thoại hoặc mật khẩu.',
   tabs: 'Các tab',
   showTabs: (n: number) => `Các tab: ${n} tab`,
 } as const

@@ -17,6 +17,8 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Android: bản build cho F-Droid** (#678): mỗi bản phát hành có thêm `Davish-…-fdroid.apk`, cùng app đó nhưng không tự kiểm tra cập nhật và không xin quyền cài ứng dụng, vì F-Droid lo việc cập nhật. F-Droid build từ mã nguồn ra đúng file này, nên có thể phát hành Davish với chữ ký của dự án. Davish chưa có trong kho chính của F-Droid.
 
 ### Sửa
+- **Điện thoại: server nhận từ máy tính không có khóa dùng được** (#668, cảm ơn @veneamin-hermes): form server trên điện thoại không còn chế độ “tự động” (điện thoại không có agent SSH hay ~/.ssh); chọn một khóa trên điện thoại, nhập file khóa hoặc dán khóa ngay trong form. Server nhận từ máy tính đang để “tự động” sẽ được chuyển sang chọn khóa, kèm dòng giải thích.
+- **Widget báo đúng khi không kết nối được** (#668): thay vì “Đang chờ số liệu đầu tiên” mãi, widget ghi đang kết nối, chưa kết nối, hoặc không kết nối được kèm mã lỗi; trên điện thoại, khi mạng thay đổi, server lỗi vì mạng tự thử kết nối lại.
 - **Security: không đọc được log sshd mà không có nút sudo** (#674, cảm ơn @veneamin-hermes): nút đọc bằng sudo giờ nằm ngay cạnh thông báo thiếu log ở Đăng nhập lỗi, Người dùng, Đăng nhập thành công và Tổng quan, chỉ hiện khi tài khoản dùng được sudo.
 - **Ports: đọc lại bằng root** (#675, cảm ơn @veneamin-hermes): khi không có root, cổng của người dùng khác không có tên tiến trình và ufw không trả lời; giờ có nút đọc lại bằng sudo ngay chỗ báo thiếu, hỏi mật khẩu một lần cho cả phiên.
 - **Nhập file setup mã hóa đứng ở màn hình passphrase**: Preview thành công, nhưng các danh sách trống (khi Merge thì không xoá gì) tới dưới dạng JSON `null`, hộp thoại lỗi khi đọc độ dài, nên không hiện preview và cũng không báo lỗi.

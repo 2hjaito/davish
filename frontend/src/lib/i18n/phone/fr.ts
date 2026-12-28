@@ -80,6 +80,15 @@ export const mobile = {
   widgetOff: 'Retirer de l’écran d’accueil',
   widgetsFull: 'L’écran d’accueil a quatre widgets : retirez-en un pour en ajouter un autre.',
   page: (n: number, total: number) => `Page ${n} sur ${total}`,
+  keyOnPhone: 'Clé sur ce téléphone',
+  noKeyOnPhone:
+    'Aucune clé sur ce téléphone pour l’instant\u00a0: importez un fichier de clé ou collez-en une.',
+  pasteKey: 'Coller une clé',
+  pasteKeyHint:
+    'Le texte de la clé privée, par exemple depuis un gestionnaire de mots de passe. Elle n’est enregistrée que sur ce téléphone.',
+  saveKey: 'Enregistrer la clé',
+  noAgent:
+    'Un téléphone n’a ni agent SSH ni ~/.ssh, donc «\u00a0automatique\u00a0» ne peut pas fonctionner ici. Choisissez une clé de ce téléphone ou un mot de passe.',
   tabs: 'Onglets',
   showTabs: (n: number) => (n === 1 ? 'Onglets\u00a0: 1 onglet' : `Onglets\u00a0: ${n} onglets`),
 } satisfies MobileMessages
