@@ -1014,6 +1014,17 @@ const zh = {
     users: '访问账户',
     noUsers: '还没有访问账户。',
     addUser: '添加访问账户',
+    loginTitle: '有人通过 Davish Access 登录',
+    loginBody: '{m} 于 {t} 从 {f} 登录了 {s}。',
+    batch: {
+      approve: '批准 {n} 项',
+      pick: '选择 {n} 的请求',
+      unverified: '尚未核对',
+      done: '已批准',
+      sent: '已通过 davish.app 发送。',
+      handOver: '把回复码交给对方。',
+      showReply: '回复码',
+    },
     groups: {
       title: '访问组',
       add: '新建组',

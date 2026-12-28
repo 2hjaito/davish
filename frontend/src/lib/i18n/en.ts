@@ -1052,6 +1052,17 @@ const en = {
     users: 'Access users',
     noUsers: 'No access user yet.',
     addUser: 'Add access user',
+    loginTitle: 'Someone logged in with Davish Access',
+    loginBody: '{m} logged in to {s} at {t}, from {f}.',
+    batch: {
+      approve: 'Approve {n}',
+      pick: 'Pick the request of {n}',
+      unverified: 'Not compared',
+      done: 'Approved',
+      sent: 'Sent through davish.app.',
+      handOver: 'Give them the reply code.',
+      showReply: 'Reply code',
+    },
     groups: {
       title: 'Access groups',
       add: 'New group',

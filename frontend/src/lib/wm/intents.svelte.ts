@@ -1,7 +1,7 @@
 // How one app opens another (.claude/docs/ARCHITECTURE.md §5.2), without apps
 // importing the registry that imports them.
 import type { LogSource } from '../api/logs'
-import { parseLink, pendingLink } from '../deeplink.svelte'
+import { parseLink, pendingLink, pendingRevoke } from '../deeplink.svelte'
 import { t } from '../i18n'
 import { servers } from '../stores/servers.svelte'
 import { sqliteFiles } from '../stores/sqliteFiles.svelte'
@@ -79,6 +79,16 @@ export function openAccessLink(serverID: string, url: string): boolean {
   pendingLink.serverID = serverID
   openAccess(serverID)
   return true
+}
+
+/**
+ * Opens Davish Access in serverID's workspace on the confirmation that
+ * revokes certificate serial (a login notice's button).
+ */
+export function openAccessRevoke(serverID: string, serial: string) {
+  pendingRevoke.serverID = serverID
+  pendingRevoke.serial = serial
+  openAccess(serverID)
 }
 
 /** Shows the saved commands in serverID's workspace. */

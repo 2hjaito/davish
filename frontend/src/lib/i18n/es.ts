@@ -1077,6 +1077,17 @@ const es = {
     users: 'Cuentas de acceso',
     noUsers: 'Aún no hay cuentas de acceso.',
     addUser: 'Añadir cuenta de acceso',
+    loginTitle: 'Alguien entró con Davish Access',
+    loginBody: '{m} entró en {s} a las {t}, desde {f}.',
+    batch: {
+      approve: 'Aprobar {n}',
+      pick: 'Elegir la solicitud de {n}',
+      unverified: 'Sin comparar',
+      done: 'Aprobadas',
+      sent: 'Enviada por davish.app.',
+      handOver: 'Entrégale el código de respuesta.',
+      showReply: 'Código de respuesta',
+    },
     groups: {
       title: 'Grupos de acceso',
       add: 'Nuevo grupo',

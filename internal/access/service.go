@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/rand"
 	"errors"
+	"fmt"
 	"io"
 	"net"
 	"slices"
@@ -377,6 +378,85 @@ func (s *Service) Approve(ctx context.Context, text string) (Approved, error) {
 	if err != nil {
 		return Approved{}, err
 	}
+	return s.deliver(ctx, ask, reply), nil
+}
+
+func (s *Service) approve(ctx context.Context, text string) (string, Ask, error) {
+	ask, srvName, err := s.checkAsk(ctx, text, s.now())
+	if err != nil {
+		return "", Ask{}, err
+	}
+	if err := s.authenticate(ctx, "approve access to "+srvName); err != nil {
+		return "", Ask{}, err
+	}
+	reply, err := s.signAsk(ask, s.now())
+	return reply, ask, err
+}
+
+// checkAsk runs every check of spec 5 on a request before it may be
+// signed, and returns it with the owner's name for its server.
+func (s *Service) checkAsk(ctx context.Context, text string, now time.Time) (Ask, string, error) {
+	ask, err := OpenRequest(text, now)
+	if err != nil {
+		return Ask{}, "", err
+	}
+	if err := s.book.Check(ask, now); err != nil {
+		return Ask{}, "", err
+	}
+	srv, err := s.servers.Server(ctx, ask.Server)
+	if err != nil {
+		return Ask{}, "", apperr.New(apperr.InvalidInput, "this request is for a server that is not on this device")
+	}
+	st, err := ReadStatus(ctx, s.root, ask.Server, now)
+	if err != nil {
+		return Ask{}, "", err
+	}
+	if !st.Ours || !slices.Contains(st.Users, ask.User) {
+		return Ask{}, "", apperr.New(apperr.InvalidInput, "the account asked for is not an access user on this server")
+	}
+	return ask, srv.Name, nil
+}
+
+// authenticate asks for the owner's fingerprint or face where the OS has
+// it, once for what is about to be signed.
+func (s *Service) authenticate(ctx context.Context, reason string) error {
+	if s.bio != nil && s.bio.Available() {
+		if err := s.bio.Authenticate(ctx, reason); err != nil {
+			return apperr.Wrap(apperr.LockBiometricFailed, "the fingerprint check did not pass", err)
+		}
+	}
+	return nil
+}
+
+// signAsk signs a checked request, logs the certificate and seals the reply.
+func (s *Service) signAsk(ask Ask, now time.Time) (string, error) {
+	ca, err := LoadCA(s.kr)
+	if err != nil {
+		return "", err
+	}
+	cert, err := SignRequest(ca, ask, now, s.rnd)
+	if err != nil {
+		return "", err
+	}
+	id, err := LoadIdentity(s.kr, s.rnd)
+	if err != nil {
+		return "", err
+	}
+	reply, err := MakeReply(id, ask, cert)
+	if err != nil {
+		return "", err
+	}
+	m, _ := s.book.Member(ask.Identity)
+	err = s.book.Record(Issued{
+		Time: now, Member: ask.Identity, MemberName: m.Name, Server: ask.Server, User: ask.User,
+		Expires: time.Unix(int64(cert.ValidBefore), 0), Reason: ask.Reason, Serial: cert.Serial, Request: ask.ID, //nolint:gosec // a certificate's time
+	}, time.Unix(ask.Expires, 0), now)
+	return reply, err
+}
+
+// deliver forgets a signed request from the waiting list, notes the
+// member's account, and sends the reply through the mailbox when it can.
+func (s *Service) deliver(ctx context.Context, ask Ask, reply string) Approved {
 	s.mu.Lock()
 	delete(s.pending, ask.ID)
 	s.mu.Unlock()
@@ -392,56 +472,91 @@ func (s *Service) Approve(ctx context.Context, text string) (Approved, error) {
 			out.Sent = true
 		}
 	}
+	return out
+}
+
+// ApproveResult is one request of a batch: its reply, or why it was not
+// signed.
+type ApproveResult struct {
+	Text  string `json:"text"`
+	Reply string `json:"reply,omitempty"`
+	Sent  bool   `json:"sent,omitempty"`
+	Error string `json:"error,omitempty"`
+}
+
+// maxBatch bounds how many requests one approval signs.
+const maxBatch = 20
+
+// ApproveMany signs several requests with one fingerprint check (ADR 0054,
+// step 4). Each is checked as Approve checks one, before the check and
+// again just before it is signed (the hourly limit counts the ones signed
+// a moment before); each gets its own certificate, serial and log line.
+func (s *Service) ApproveMany(ctx context.Context, texts []string) ([]ApproveResult, error) {
+	if len(texts) == 0 || len(texts) > maxBatch {
+		return nil, apperr.New(apperr.InvalidInput, "choose between 1 and 20 requests")
+	}
+	now := s.now()
+	out := make([]ApproveResult, len(texts))
+	asks := make([]*Ask, len(texts))
+	ok := 0
+	for i, text := range texts {
+		out[i].Text = text
+		ask, _, err := s.checkAsk(ctx, text, now)
+		if err != nil {
+			out[i].Error = errText(err)
+			continue
+		}
+		asks[i] = &ask
+		ok++
+	}
+	if ok == 0 {
+		return out, nil
+	}
+	if err := s.authenticate(ctx, fmt.Sprintf("approve %d access requests", ok)); err != nil {
+		return nil, err
+	}
+	for i, ask := range asks {
+		if ask == nil {
+			continue
+		}
+		now := s.now()
+		if err := s.book.Check(*ask, now); err != nil {
+			out[i].Error = errText(err)
+			continue
+		}
+		reply, err := s.signAsk(*ask, now)
+		if err != nil {
+			out[i].Error = errText(err)
+			continue
+		}
+		d := s.deliver(ctx, *ask, reply)
+		out[i].Reply, out[i].Sent = d.Reply, d.Sent
+	}
 	return out, nil
 }
 
-func (s *Service) approve(ctx context.Context, text string) (string, Ask, error) {
-	now := s.now()
-	ask, err := OpenRequest(text, now)
-	if err != nil {
-		return "", Ask{}, err
-	}
-	if err := s.book.Check(ask, now); err != nil {
-		return "", Ask{}, err
-	}
-	srv, err := s.servers.Server(ctx, ask.Server)
-	if err != nil {
-		return "", Ask{}, apperr.New(apperr.InvalidInput, "this request is for a server that is not on this device")
-	}
-	st, err := ReadStatus(ctx, s.root, ask.Server, now)
-	if err != nil {
-		return "", Ask{}, err
-	}
-	if !st.Ours || !slices.Contains(st.Users, ask.User) {
-		return "", Ask{}, apperr.New(apperr.InvalidInput, "the account asked for is not an access user on this server")
-	}
-	if s.bio != nil && s.bio.Available() {
-		if err := s.bio.Authenticate(ctx, "approve access to "+srv.Name); err != nil {
-			return "", Ask{}, apperr.Wrap(apperr.LockBiometricFailed, "the fingerprint check did not pass", err)
+// PendingView is a waiting request as the owner's list shows it.
+type PendingView struct {
+	Text string  `json:"text"`
+	View AskView `json:"view"`
+	// Group is the access group its member joined, "" for none.
+	Group string `json:"group,omitempty"`
+	// Error says why it cannot be approved as it is, "" when it can.
+	Error string `json:"error,omitempty"`
+}
+
+// PendingViews reads the waiting requests for the owner's list.
+func (s *Service) PendingViews(ctx context.Context) []PendingView {
+	out := []PendingView{}
+	for _, text := range s.Pending() {
+		v, err := s.OpenRequest(ctx, text)
+		p := PendingView{Text: text, View: v, Group: v.Member.Group}
+		if err != nil {
+			p.Error = errText(err)
 		}
+		out = append(out, p)
 	}
-	ca, err := LoadCA(s.kr)
-	if err != nil {
-		return "", Ask{}, err
-	}
-	cert, err := SignRequest(ca, ask, now, s.rnd)
-	if err != nil {
-		return "", Ask{}, err
-	}
-	id, err := LoadIdentity(s.kr, s.rnd)
-	if err != nil {
-		return "", Ask{}, err
-	}
-	reply, err := MakeReply(id, ask, cert)
-	if err != nil {
-		return "", Ask{}, err
-	}
-	m, _ := s.book.Member(ask.Identity)
-	err = s.book.Record(Issued{
-		Time: now, Member: ask.Identity, MemberName: m.Name, Server: ask.Server, User: ask.User,
-		Expires: time.Unix(int64(cert.ValidBefore), 0), Reason: ask.Reason, Serial: cert.Serial, Request: ask.ID, //nolint:gosec // a certificate's time
-	}, time.Unix(ask.Expires, 0), now)
-	return reply, ask, err
+	return out
 }
 
 // Log returns the issuance log, newest first.
@@ -1000,3 +1115,12 @@ func (s *Service) Offers() []string { return s.book.Offers(s.now()) }
 
 // DropOffer forgets a server invitation without adding it.
 func (s *Service) DropOffer(text string) error { return s.book.DropOffer(text) }
+
+// errText is what a batch result says of err: an app error's message.
+func errText(err error) string {
+	var e *apperr.Error
+	if errors.As(err, &e) {
+		return e.Message
+	}
+	return err.Error()
+}

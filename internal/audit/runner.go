@@ -74,6 +74,9 @@ func (r *Runner) RunInput(ctx context.Context, serverID, app, line string, stdin
 	if err != nil {
 		exit = -1
 	}
+	if isBackground(ctx) {
+		return res, err
+	}
 	if r.slog != nil {
 		attrs := []any{"server", serverID, "app", app, "exit", exit, "ms", time.Since(start).Milliseconds(), "cmd", clip(redactURL(line))}
 		if err != nil {
