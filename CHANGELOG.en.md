@@ -17,6 +17,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 - **Android: a build for F-Droid** (#678): each release also has `Davish-…-fdroid.apk`, the same app without Davish's own update check and without the permission to install apps, since F-Droid updates it. F-Droid can build the same file from source, so it can publish Davish with the project's own signature. Davish is not in F-Droid's main catalogue yet.
 
 ### Fixed
+- **Database: PostgreSQL or MySQL in Docker** (#676, thanks @veneamin-hermes): when the server has no `postgres`/`mysql` system user but something answers on the database port, the app says the database runs in a container and points to `docker exec`, instead of asking for root and offering a client that cannot open.
 - **Security: no sudo button where the sshd log could not be read** (#674, thanks @veneamin-hermes): the read-with-sudo button now sits beside that message in Failed logins, Users, Accepted logins and Overview, and shows only when the account may use sudo.
 - **Ports: read again as root** (#675, thanks @veneamin-hermes): without root, sockets of other users had no process name and ufw would not answer; a button beside that hint now reads again through sudo, asking the password once per session.
 - **Importing an encrypted setup file stayed on the passphrase screen**: Preview succeeded, but empty lists (in Merge, nothing is removed) arrived as JSON `null`, and the dialog crashed while reading their length, so no preview and no error appeared.
