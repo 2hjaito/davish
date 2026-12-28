@@ -69,7 +69,7 @@ func (f fakeRun) RunLine(context.Context, string, string, string) (audit.Result,
 	return audit.Result{Stdout: []byte(f.out)}, nil
 }
 
-func (f fakeRun) Run(ctx context.Context, id, app, line string, stdin []byte) (audit.Result, error) {
+func (f fakeRun) Run(ctx context.Context, id, app, line string, _ []byte) (audit.Result, error) {
 	return f.RunLine(ctx, id, app, line)
 }
 
