@@ -2593,6 +2593,7 @@ const de = {
     close: 'Schließen',
     reconnect: 'Neu verbinden',
     details: 'Details',
+    opensshWindows: 'Unter Windows in PowerShell oder der Eingabeaufforderung ausführen.',
   },
   loginCheck: {
     title: 'Anmeldung abschließen',
@@ -5273,7 +5274,7 @@ const de = {
     CONN_HOSTKEY_CHANGED:
       'Der Hostschlüssel des Servers hat sich geändert. Die Verbindung wurde zu deinem Schutz abgelehnt.',
     CONN_HOSTKEY_OPENSSH:
-      'Dein OpenSSH-known_hosts lehnt den Schlüssel dieses Servers ab: Es enthält einen anderen Schlüssel für den Host oder markiert diesen als @revoked. Das Protokoll nennt die Zeile. Wurde der Server neu installiert, entferne den alten Eintrag mit ssh-keygen -R und verbinde dich erneut.',
+      'Dein OpenSSH-known_hosts lehnt den Schlüssel dieses Servers ab: Es enthält einen anderen Schlüssel für den Host oder markiert diesen als @revoked.',
     CONN_AUTH_FAILED: 'Authentifizierung fehlgeschlagen. Prüfe Benutzer, Schlüssel oder Passwort.',
     CONN_HOSTKEY_UNKNOWN:
       'Mit diesem Server bestand noch nie eine Verbindung. Prüfe und akzeptiere seinen Hostschlüssel.',
