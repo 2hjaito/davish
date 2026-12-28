@@ -41,7 +41,11 @@ jobs:
         with:
           script: |
             const SENTENCE = 'I have read the CLA Document and I hereby sign the CLA'
-            const ALLOW = new Set(['2hjaito', 'dependabot[bot]'])
+            // cursoragent is Cursor's coding agent, added as a co-author of
+            // commits a person made with it. GitHub reports it as a User, but
+            // it holds no rights to sign for: the person who opened the pull
+            // request signs for the change.
+            const ALLOW = new Set(['2hjaito', 'dependabot[bot]', 'cursoragent'])
             const MARK = '<!-- davish-cla -->'
             const BRANCH = 'cla-signatures'
             const FILE = 'signatures/cla.json'
