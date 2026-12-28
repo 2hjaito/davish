@@ -20,6 +20,8 @@ export interface Usage {
   entries: DiskEntry[]
   /** du ran out of time; sizes are what it got to. */
   partial: boolean
+  /** Folders du could not enter: they need root, not an empty drawing. */
+  unreadable: string[]
 }
 
 export interface Cleanup {
