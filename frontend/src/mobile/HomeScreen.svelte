@@ -76,6 +76,10 @@
   let fit = $state({ first: Infinity, rest: Infinity })
   let gaps = $state({ first: ROW_GAP, rest: ROW_GAP })
   const shown = $derived(shownPages(pages, fit.first, fit.rest))
+  // The empty page that waits at the end while arranging is not counted:
+  // one page keeps its layout when arranging starts, or its last row would
+  // move to the next page under the user's finger.
+  const single = $derived(shown.length - (arrange.editing ? 1 : 0) <= 1)
 
   function measure() {
     const page = pager?.querySelector<HTMLElement>('.page')
@@ -227,13 +231,18 @@
     }
   }
 
-  // While an icon is dragged the finger moves it, not the pages.
+  // While an icon is dragged the finger moves it, not the pages. The
+  // listener sits on the home screen, not the window: a touchmove listener
+  // that may cancel makes iOS wait for it before each scroll it covers, and
+  // the apps open above the home screen, outside it.
   function noScroll(e: TouchEvent) {
     if (arrange.drag) e.preventDefault()
   }
   $effect(() => {
-    window.addEventListener('touchmove', noScroll, { passive: false })
-    return () => window.removeEventListener('touchmove', noScroll)
+    const el = mainEl
+    if (!el) return
+    el.addEventListener('touchmove', noScroll, { passive: false })
+    return () => el.removeEventListener('touchmove', noScroll)
   })
 
   function openApp(id: AppId) {
@@ -272,14 +281,14 @@
 <main
   class="home"
   class:editing={arrange.editing}
-  class:single={shown.length === 1}
+  class:single
   bind:this={mainEl}
   onpointerdown={down}
   onpointerup={up}
   onpointercancel={() => (start = null)}
 >
   {#if arrange.editing}
-    <div class="bar">
+    <div class="bar glass">
       <button class="btn add-widget" onclick={() => onopen('widgets')}>
         <Icon name="plus" size={15} />{t.apps.widgets}
       </button>
@@ -437,10 +446,21 @@
     scroll-snap-stop: always;
   }
 
+  /* Over the header while arranging, as on an iPhone: taking room in the
+     page would push a row of apps off it. */
   .bar {
+    position: absolute;
+    top: -58px;
+    left: -6px;
+    right: -6px;
+    z-index: 11;
+    box-sizing: border-box;
+    height: 44px;
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    margin-bottom: 10px;
+    padding: 0 2px;
+    border-radius: 16px;
   }
 
   .add-widget {

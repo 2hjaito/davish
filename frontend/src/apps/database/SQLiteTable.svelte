@@ -1,6 +1,7 @@
 <script lang="ts">
   // One table, read-only, a page of 100 rows at a time (ADR 0024): an SQLite
   // file's, or a MySQL or PostgreSQL table's through read (M71).
+  import { axisLock } from '../../lib/ui/axisLock'
   import { untrack } from 'svelte'
 
   import type { SQLiteCell, SQLiteQuery, SQLiteRows } from '../../lib/api/database'
@@ -197,7 +198,7 @@
     {#if page.allColumns > page.columns.length}
       <p class="muted pad small">{d.someColumns(page.columns.length, page.allColumns)}</p>
     {/if}
-    <div class="grid" class:dim={loading}>
+    <div class="grid" class:dim={loading} use:axisLock>
       <table class:fixed={widths !== null} style:width={widths ? `${total_w}px` : undefined}>
         {#if widths}
           <colgroup>

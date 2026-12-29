@@ -290,3 +290,30 @@ input[type='checkbox'].switch:checked::after {
 :root[data-phone]:not([data-wide]) :is(.row, .note, .line):has(> .btn) > .btn {
   margin-inline-start: auto;
 }
+
+/* The buttons at the foot of a dialog, in any app: three or four of them
+   side by side left each label two lines on a narrow phone ("Save and
+   connect"). They stack instead, each as wide as the dialog, the way
+   forward on top (the last button in the row) and the rest under it. */
+:root[data-phone]:not([data-wide])
+  :is(dialog, [role='dialog'])
+  :is(.footer, .actions, .acts, .foot):has(> .btn ~ .btn ~ .btn) {
+  flex-direction: column-reverse;
+  align-items: stretch;
+  flex-wrap: nowrap;
+}
+
+:root[data-phone]:not([data-wide])
+  :is(dialog, [role='dialog'])
+  :is(.footer, .actions, .acts, .foot):has(> .btn ~ .btn ~ .btn)
+  > .btn {
+  width: 100%;
+  margin: 0;
+}
+
+:root[data-phone]:not([data-wide])
+  :is(dialog, [role='dialog'])
+  :is(.footer, .actions, .acts, .foot):has(> .btn ~ .btn ~ .btn)
+  > .spacer {
+  display: none;
+}

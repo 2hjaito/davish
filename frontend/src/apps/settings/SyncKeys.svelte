@@ -398,4 +398,26 @@
   .spacer {
     flex: 1;
   }
+
+  /* A narrow phone: the main button on its own line, as wide as the card,
+     and the two links side by side under it, each label on one line. */
+  :global([data-phone]:not([data-wide])) .actions {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    row-gap: 4px;
+  }
+
+  :global([data-phone]:not([data-wide])) .actions .btn-primary {
+    order: -1;
+    flex-basis: 100%;
+  }
+
+  :global([data-phone]:not([data-wide])) .actions .spacer {
+    display: none;
+  }
+
+  :global([data-phone]:not([data-wide])) .actions .link {
+    white-space: nowrap;
+    padding-inline: 0;
+  }
 </style>
