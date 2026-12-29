@@ -1,11 +1,11 @@
 // The apps on the phone's home screen, page by page, in the person's order
 // (mobile/homeChoice.svelte.ts keeps it). Swiping sideways goes from page to
-// page; the first page also holds the widgets. Pure, so it is tested
+// page; a page may hold widgets above its apps (mobile/homeWidgets). Pure, so it is tested
 // without the UI.
 import type { AppId } from '../apps/types'
 import { GRID_APPS, PHONE_APP_IDS } from './home'
 
-/** Apps a page holds: the first shares the screen with the widgets. */
+/** Apps a page holds: the first shares the screen with the widgets as they come. */
 export const FIRST_PAGE_MAX = 16
 export const PAGE_MAX = 24
 
@@ -20,7 +20,7 @@ const known = (id: unknown): id is AppId => PHONE_APP_IDS.includes(id as AppId)
  * within its size, empty pages after the first dropped. A flat list (the
  * single page of earlier versions) becomes the first page.
  */
-export function pagesFrom(stored: unknown): Pages {
+export function pagesFrom(stored: unknown, keep: ReadonlySet<number> = none): Pages {
   if (!Array.isArray(stored)) return [[...GRID_APPS]]
   const lists = stored.every((p) => Array.isArray(p)) ? (stored as unknown[][]) : [stored]
   const seen = new Set<AppId>()
@@ -33,12 +33,17 @@ export function pagesFrom(stored: unknown): Pages {
     }
     return page
   })
-  return tidy(pages)
+  return tidy(pages, keep)
 }
 
-/** Drops empty pages after the first, which always exists. */
-function tidy(pages: Pages): Pages {
-  const out = pages.filter((p, i) => i === 0 || p.length > 0)
+const none: ReadonlySet<number> = new Set()
+
+/**
+ * Drops empty pages after the first, which always exists, but not those in
+ * keep: a page with widgets and no apps is still a page.
+ */
+function tidy(pages: Pages, keep: ReadonlySet<number>): Pages {
+  const out = pages.filter((p, i) => i === 0 || p.length > 0 || keep.has(i))
   return out.length > 0 ? out : [[]]
 }
 
@@ -69,8 +74,8 @@ export function addApp(pages: Pages, id: AppId, page: number): Pages {
 }
 
 /** The pages without id; the app stays in the library. */
-export function removeApp(pages: Pages, id: AppId): Pages {
-  return tidy(without(pages, id))
+export function removeApp(pages: Pages, id: AppId, keep: ReadonlySet<number> = none): Pages {
+  return tidy(without(pages, id), keep)
 }
 
 /**
@@ -78,7 +83,12 @@ export function removeApp(pages: Pages, id: AppId): Pages {
  * its page it lands after target (the apps between step back), otherwise
  * before it. A full page takes no app from another page.
  */
-export function moveApp(pages: Pages, id: AppId, target: AppId): Pages {
+export function moveApp(
+  pages: Pages,
+  id: AppId,
+  target: AppId,
+  keep: ReadonlySet<number> = none,
+): Pages {
   const from = find(pages, id)
   const to = find(pages, target)
   const same = () => pages.map((p) => [...p])
@@ -90,11 +100,16 @@ export function moveApp(pages: Pages, id: AppId, target: AppId): Pages {
   if (!page) return same()
   const at = page.indexOf(target)
   page.splice(samePage && from.index < to.index ? at + 1 : at, 0, id)
-  return tidy(next)
+  return tidy(next, keep)
 }
 
 /** The pages with id moved to the end of page (a new page past the last). */
-export function moveToPage(pages: Pages, id: AppId, page: number): Pages {
+export function moveToPage(
+  pages: Pages,
+  id: AppId,
+  page: number,
+  keep: ReadonlySet<number> = none,
+): Pages {
   if (!find(pages, id)) return pages.map((p) => [...p])
   const next = without(pages, id)
   if (page >= next.length) next.push([])
@@ -102,7 +117,7 @@ export function moveToPage(pages: Pages, id: AppId, page: number): Pages {
   const target = next[at]
   if (!target || target.length >= capacity(at)) return pages.map((p) => [...p])
   target.push(id)
-  return tidy(next)
+  return tidy(next, keep)
 }
 
 /** The pages with `out` (on the page) and `into` (in the Dock) changing places. */
