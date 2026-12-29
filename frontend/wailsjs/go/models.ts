@@ -2035,6 +2035,8 @@ export namespace database {
 	    needsRoot: boolean;
 	    askSudo?: boolean;
 	    needsAuth?: boolean;
+	    container?: boolean;
+	    via?: string;
 	    login?: string;
 	    client: string;
 	    dbs: DB[];
@@ -2051,6 +2053,8 @@ export namespace database {
 	        this.needsRoot = source["needsRoot"];
 	        this.askSudo = source["askSudo"];
 	        this.needsAuth = source["needsAuth"];
+	        this.container = source["container"];
+	        this.via = source["via"];
 	        this.login = source["login"];
 	        this.client = source["client"];
 	        this.dbs = this.convertValues(source["dbs"], DB);
@@ -2799,6 +2803,137 @@ export namespace disk {
 		    return a;
 		}
 	}
+	
+	export class SmartField {
+	    name: string;
+	    value: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new SmartField(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.name = source["name"];
+	        this.value = source["value"];
+	    }
+	}
+	export class SmartAttr {
+	    id: number;
+	    name: string;
+	    value: number;
+	    worst: number;
+	    thresh: number;
+	    type: string;
+	    updated: string;
+	    whenFailed: string;
+	    raw: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new SmartAttr(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.name = source["name"];
+	        this.value = source["value"];
+	        this.worst = source["worst"];
+	        this.thresh = source["thresh"];
+	        this.type = source["type"];
+	        this.updated = source["updated"];
+	        this.whenFailed = source["whenFailed"];
+	        this.raw = source["raw"];
+	    }
+	}
+	export class SmartDisk {
+	    device: string;
+	    model?: string;
+	    capacity?: number;
+	    kind?: string;
+	    passed?: boolean;
+	    temp?: number;
+	    asleep?: boolean;
+	    attrs?: SmartAttr[];
+	    nvme?: SmartField[];
+	    error?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new SmartDisk(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.device = source["device"];
+	        this.model = source["model"];
+	        this.capacity = source["capacity"];
+	        this.kind = source["kind"];
+	        this.passed = source["passed"];
+	        this.temp = source["temp"];
+	        this.asleep = source["asleep"];
+	        this.attrs = this.convertValues(source["attrs"], SmartAttr);
+	        this.nvme = this.convertValues(source["nvme"], SmartField);
+	        this.error = source["error"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class Smart {
+	    installed: boolean;
+	    needsRoot?: boolean;
+	    askSudo?: boolean;
+	    sudoCommand?: string;
+	    disks: SmartDisk[];
+	
+	    static createFrom(source: any = {}) {
+	        return new Smart(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.installed = source["installed"];
+	        this.needsRoot = source["needsRoot"];
+	        this.askSudo = source["askSudo"];
+	        this.sudoCommand = source["sudoCommand"];
+	        this.disks = this.convertValues(source["disks"], SmartDisk);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	
+	
 	
 	export class TruncatePlan {
 	    command: string;
@@ -6318,6 +6453,9 @@ export namespace security {
 	export class Jail {
 	    name: string;
 	    banned: string[];
+	    failedNow?: number;
+	    failedTotal?: number;
+	    bannedTotal?: number;
 	
 	    static createFrom(source: any = {}) {
 	        return new Jail(source);
@@ -6327,6 +6465,9 @@ export namespace security {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.name = source["name"];
 	        this.banned = source["banned"];
+	        this.failedNow = source["failedNow"];
+	        this.failedTotal = source["failedTotal"];
+	        this.bannedTotal = source["bannedTotal"];
 	    }
 	}
 	export class Firewall {
@@ -6336,6 +6477,7 @@ export namespace security {
 	    lines: string[];
 	    added?: string[];
 	    banned?: string[];
+	    bantime?: number;
 	    jails?: Jail[];
 	
 	    static createFrom(source: any = {}) {
@@ -6350,6 +6492,7 @@ export namespace security {
 	        this.lines = source["lines"];
 	        this.added = source["added"];
 	        this.banned = source["banned"];
+	        this.bantime = source["bantime"];
 	        this.jails = this.convertValues(source["jails"], Jail);
 	    }
 	

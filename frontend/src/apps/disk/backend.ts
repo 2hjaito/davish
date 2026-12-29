@@ -9,6 +9,7 @@ import {
   diskPlanRemove,
   diskPlanTruncate,
   diskRemove,
+  diskSmart,
   diskTruncate,
   diskUsage,
 } from '../../lib/api/disk'
@@ -23,6 +24,7 @@ import {
   mockPlanTruncate,
   mockPreview,
   mockRemove,
+  mockSmart,
   mockUsage,
 } from './mock'
 
@@ -39,6 +41,7 @@ export const backend = hasRuntime
       remove: diskRemove,
       planTruncate: diskPlanTruncate,
       truncate: diskTruncate,
+      smart: diskSmart,
     }
   : {
       mounts: (_serverID: string) => mockMounts(),
@@ -53,4 +56,5 @@ export const backend = hasRuntime
       planTruncate: mockPlanTruncate,
       truncate: (_serverID: string, _path: string, _command: string) =>
         new Promise<void>((r) => setTimeout(r, 400)),
+      smart: (_serverID: string) => mockSmart(),
     }

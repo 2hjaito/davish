@@ -2,9 +2,9 @@
   import { untrack } from 'svelte'
   import { SvelteSet } from 'svelte/reactivity'
 
-  import type { Cleanup, Mount, Overview, Preview, Usage } from '../../lib/api/disk'
+  import type { Cleanup, Mount, Overview, Preview, Smart, Usage } from '../../lib/api/disk'
   import { toUserError } from '../../lib/api/errors'
-  import { withSudo } from '../../lib/stores/sudoPrompt.svelte'
+  import { sudoPrompt, withSudo } from '../../lib/stores/sudoPrompt.svelte'
   import { formatBytes } from '../../lib/format'
   import { t } from '../../lib/i18n'
   import { useAppMenu } from '../../lib/shell/menus.svelte'
@@ -20,6 +20,8 @@
   import type { AppProps } from '../types'
   import { backend } from './backend'
   import OverviewPanel from './OverviewPanel.svelte'
+  import SmartDetail from './SmartDetail.svelte'
+  import SmartList from './SmartList.svelte'
   import RemoveDialog, { type RemoveTarget } from './RemoveDialog.svelte'
   import {
     buildTree,
@@ -36,6 +38,7 @@
   const ctx = getWindowContext()
   const d = t.disk
   const CLEAN = ':clean'
+  const SMART = ':smart'
 
   let filter = $state('/')
   let query = $state('')
@@ -70,7 +73,30 @@
   const server = $derived(servers.list.find((s) => s.id === win.serverID))
   const connected = $derived(server?.state === 'connected')
   const isClean = $derived(filter === CLEAN)
-  const overview = $derived(isClean ? undefined : overviews[filter])
+  const isSmart = $derived(filter === SMART)
+  const overview = $derived(isClean || isSmart ? undefined : overviews[filter])
+
+  // Drive health (#704): read when its section is first opened, and again on
+  // refresh while it is open.
+  let smart = $state.raw<Smart | null>(null)
+  async function loadSmart() {
+    try {
+      smart = await backend.smart(win.serverID)
+    } catch (e) {
+      smart = { installed: true, disks: [] }
+      note = toUserError(e).message
+    }
+  }
+  async function smartAsRoot() {
+    if (smart?.sudoCommand && (await sudoPrompt.ask(win.serverID, smart.sudoCommand))) {
+      smart = null
+      void loadSmart()
+    }
+  }
+  $effect(() => {
+    if (isSmart && smart === null && connected) void loadSmart()
+  })
+  const selDisk = $derived(isSmart ? smart?.disks.find((x) => x.device === selected) : undefined)
 
   const pct = (m: Mount) => Math.round((m.used / m.total) * 100)
 
@@ -83,6 +109,13 @@
       alert: pct(m) >= 85,
     })),
     { id: CLEAN, label: d.clean, icon: 'trash', count: cleanups?.length },
+    {
+      id: SMART,
+      label: d.smart.title,
+      icon: 'thermometer',
+      count: smart?.disks.length,
+      alert: smart?.disks.some((x) => x.passed === false),
+    },
   ])
 
   const tree = $derived(buildTree(overview?.dirs ?? [], measured))
@@ -110,7 +143,11 @@
     !isClean && tab === 'dirs' ? rows.find((r) => r.path === selected) : undefined,
   )
   const footer = $derived(
-    isClean ? d.count(shownCleanups.length) : d.count(tab === 'files' ? files.length : rows.length),
+    isSmart
+      ? d.count(smart?.disks.length ?? 0)
+      : isClean
+        ? d.count(shownCleanups.length)
+        : d.count(tab === 'files' ? files.length : rows.length),
   )
 
   const attempt = supersedes()
@@ -122,8 +159,10 @@
     try {
       mounts = await backend.mounts(win.serverID)
       error = ''
-      if (!isClean && !mounts.some((m) => m.path === filter)) filter = mounts[0]?.path ?? '/'
+      if (!isClean && !isSmart && !mounts.some((m) => m.path === filter))
+        filter = mounts[0]?.path ?? '/'
       void loadCleanups()
+      if (isSmart) void loadSmart()
     } catch (e) {
       if (current()) error = toUserError(e).message
     } finally {
@@ -249,7 +288,7 @@
     untrack(() => {
       selected = null
       note = ''
-      if (f !== CLEAN && connected && mounts && !overviews[f]) void scan(f)
+      if (f !== CLEAN && f !== SMART && connected && mounts && !overviews[f]) void scan(f)
     })
   })
 
@@ -266,7 +305,7 @@
     if (connected)
       untrack(async () => {
         await refresh()
-        if (!isClean && !overviews[filter]) void scan(filter)
+        if (!isClean && !isSmart && !overviews[filter]) void scan(filter)
       })
   })
   let wasFocused = untrack(() => ctx.focused)
@@ -291,7 +330,7 @@
       {
         label: d.scan,
         command: 'disk.scan',
-        disabled: !!scanning || isClean,
+        disabled: !!scanning || isClean || isSmart,
         run: () => void scan(filter),
       },
     ],
@@ -310,7 +349,7 @@
   ready={connected && mounts !== null}
   {footer}
   {error}
-  listWidth="55%"
+  listWidth={isSmart ? '35%' : '55%'}
   onrefresh={() => void refresh()}
 >
   {#snippet placeholder()}
@@ -329,7 +368,15 @@
   {#snippet list()}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="rows" onkeydown={onListKey}>
-      {#if isClean}
+      {#if isSmart}
+        <SmartList
+          {smart}
+          {query}
+          {selected}
+          onselect={(dev) => (selected = dev)}
+          onroot={() => void smartAsRoot()}
+        />
+      {:else if isClean}
         {#if cleanups === null}
           <p class="muted pad">{d.cleanLoading}</p>
         {:else if shownCleanups.length === 0}
@@ -414,7 +461,13 @@
   {/snippet}
   {#snippet detail()}
     <div class="detail">
-      {#if selCleanup}
+      {#if isSmart}
+        {#if selDisk}
+          <SmartDetail disk={selDisk} />
+        {:else}
+          <p class="muted">{d.smart.pick}</p>
+        {/if}
+      {:else if selCleanup}
         {@const c = selCleanup}
         <h3>{d.cleanups[c.id]?.title ?? c.id}</h3>
         <p>

@@ -5,6 +5,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 ## [Unreleased]
 
 ### Thêm
+- **Ổ đĩa: sức khỏe ổ cứng (S.M.A.R.T.)** (#704): mục mới trong app Ổ đĩa liệt kê các ổ vật lý với model, dung lượng, loại (HDD, SSD SATA, SSD NVMe), kết luận sức khỏe và nhiệt độ; chọn một ổ để xem bảng thuộc tính như `smartctl -A`, hoặc nhật ký sức khỏe của ổ NVMe. Chỉ đọc bằng `smartctl -a` (cần smartmontools và quyền root), không đánh thức ổ đang ngủ.
 - **Widget: chỉnh chiều cao theo nửa hàng** (#677, #703, cảm ơn @veneamin-hermes): khi sắp xếp, widget Ổ đĩa và Docker có nút − và + trên đầu để cao thêm hoặc thấp đi nửa hàng (từ 1 tới 6 hàng), hiện thêm ổ đĩa hoặc hàng chấm container; thư viện vẫn chọn S/M/L khi thêm, và Davish bản cũ vẫn mở được bố cục đã chỉnh.
 - **Database: PostgreSQL trong Docker** (#676): khi máy chủ không có người dùng hệ thống `postgres` và đúng một container chạy image `postgres` (hoặc `postgis`) chính thức, Database vào bằng `docker exec` với `POSTGRES_USER` của container, không cần mật khẩu: chỉ đọc: xem database, bảng và xuất bảng. Sao lưu, khôi phục, tạo và xóa database chưa dùng được ở đây. Cũng sửa việc thông báo "chạy trong container" của bản trước không bao giờ hiện.
 - **Security: số liệu của fail2ban** (#672, #699, cảm ơn @veneamin-hermes): ô fail2ban cho biết số lần bị chặn và số lần thất bại jail sshd đã đếm kể từ khi fail2ban khởi động, cùng thời gian mỗi lần chặn, nên danh sách chặn trống không còn bị đọc nhầm là chưa từng chặn ai; jail chưa đếm lần thất bại nào trong khi nhật ký có thì app nhắc kiểm tra journalmatch.

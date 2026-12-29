@@ -275,6 +275,8 @@ export function DiskPreview(arg1:string,arg2:string):Promise<disk.Preview>;
 
 export function DiskRemove(arg1:string,arg2:string,arg3:string):Promise<void>;
 
+export function DiskSmart(arg1:string):Promise<disk.Smart>;
+
 export function DiskTruncate(arg1:string,arg2:string,arg3:string):Promise<void>;
 
 export function DiskUsage(arg1:string,arg2:string,arg3:string):Promise<disk.Usage>;
