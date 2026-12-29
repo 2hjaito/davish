@@ -3554,6 +3554,13 @@ const de = {
     avatarBad: 'Nur PNG-, JPEG- oder WebP-Bilder unter 20 MB.',
     profileHint:
       'Dein Name und dein Bild bleiben auf diesem Computer und erscheinen in den Einstellungen und auf dem Sperrbildschirm. Nichts wird irgendwohin gesendet.',
+    profileHintAccount:
+      'Angemeldet sind dein Name und dein Bild die deines davish.app-Kontos: dieselben auf der Website und auf deinen anderen Computern und Telefonen, die letzte Änderung gilt. Das Bild erscheint neben deinen Kommentaren und auf deinem öffentlichen Profil bei davish.app.',
+    profileUpVerify:
+      'Hier geändert. Bestätige die E-Mail-Adresse deines davish.app-Kontos und ändere es dann noch einmal, um es im Konto zu speichern.',
+    profileUpOff: 'Hier geändert. davish.app nimmt derzeit keine hochgeladenen Bilder an.',
+    profileUpFailed:
+      'Hier geändert, aber es konnte nicht in deinem davish.app-Konto gespeichert werden.',
     about: 'Über Davish',
     mcp: 'KI-Agenten (MCP)',
     mcpIntro:

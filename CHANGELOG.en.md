@@ -4,6 +4,9 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Added
+- **Account: your name and picture follow your davish.app account**: signed in, the name and picture in Settings → Account (and on the lock screen) are the account's, the same on the website, the desktop and the phone, and the latest change wins wherever it was made. A change in the app goes up to the account (the picture shows next to your comments and on your public profile at davish.app); signed out, they stay on the device.
+
 ### Fixed
 - **Phone: take servers and keys by QR code when servers are already there** (#706): the scanner was only on the welcome screen; "Scan from computer" is now in the server drawer and Settings → General, and the key picker of the server form has "Receive from computer" to take a key sent from the computer and use it for that server.
 - **Dialog buttons on the computer**: a button's label no longer breaks in two ("Save and / connect", "Delete / server"); when a language's buttons do not fit one row, whole buttons wrap. In Edit server, Cancel, Save and Save and connect stay together at the end, and Delete server takes the row above when room runs out.

@@ -729,6 +729,8 @@ export function SudoState(arg1:string):Promise<string>;
 
 export function SyncAvailable():Promise<boolean>;
 
+export function SyncAvatarImage():Promise<string>;
+
 export function SyncCancelSignIn():Promise<void>;
 
 export function SyncChangePassphrase(arg1:string,arg2:string,arg3:string):Promise<app.SyncKeysResult>;
@@ -765,6 +767,8 @@ export function SyncRefresh():Promise<sync.Status>;
 
 export function SyncRekey(arg1:string,arg2:string):Promise<app.SyncKeysResult>;
 
+export function SyncRemoveAvatar():Promise<app.SyncProfileResult>;
+
 export function SyncResetPassphrase(arg1:string,arg2:string):Promise<app.SyncKeysResult>;
 
 export function SyncRestore(arg1:string,arg2:string):Promise<app.SyncLinkAnswer>;
@@ -774,6 +778,10 @@ export function SyncRestorePlan(arg1:string):Promise<app.SyncLinkAnswer>;
 export function SyncRevokeDevice(arg1:string):Promise<string>;
 
 export function SyncSaveKit(arg1:string,arg2:string):Promise<string>;
+
+export function SyncSetAvatar(arg1:string):Promise<app.SyncProfileResult>;
+
+export function SyncSetName(arg1:string):Promise<app.SyncProfileResult>;
 
 export function SyncSetUp(arg1:string):Promise<app.SyncKeysResult>;
 

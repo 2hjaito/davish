@@ -3437,6 +3437,12 @@ const ko = {
     avatarBad: '20MB 미만의 PNG, JPEG, WebP 사진만 사용할 수 있습니다.',
     profileHint:
       '이름과 사진은 이 컴퓨터에만 보관하며 설정과 잠금 화면에 표시합니다. 어디에도 보내지 않습니다.',
+    profileHintAccount:
+      '로그인하면 이름과 사진은 davish.app 계정의 것이 됩니다. 웹사이트와 다른 컴퓨터, 휴대폰에서 모두 같고, 마지막 변경이 적용됩니다. 사진은 댓글 옆과 davish.app 공개 프로필에 표시됩니다.',
+    profileUpVerify:
+      '이 기기에서 바꿨습니다. davish.app 계정의 이메일 주소를 확인한 뒤 다시 바꾸면 계정에 저장됩니다.',
+    profileUpOff: '이 기기에서 바꿨습니다. davish.app은 지금 업로드한 사진을 받지 않습니다.',
+    profileUpFailed: '이 기기에서 바꿨지만 davish.app 계정에 저장하지 못했습니다.',
     about: 'Davish 정보',
     mcp: 'AI 에이전트 (MCP)',
     mcpIntro:

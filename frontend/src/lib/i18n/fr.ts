@@ -3548,6 +3548,12 @@ const fr = {
     avatarBad: 'Uniquement des images PNG, JPEG ou WebP de moins de 20 MB.',
     profileHint:
       'Votre nom et votre photo restent sur cet ordinateur et s’affichent dans les Réglages et sur l’écran de verrouillage. Rien n’est envoyé nulle part.',
+    profileHintAccount:
+      'Une fois connecté, votre nom et votre photo sont ceux de votre compte davish.app : les mêmes sur le site et sur vos autres ordinateurs et téléphones, et la dernière modification l’emporte. La photo s’affiche à côté de vos commentaires et sur votre profil public sur davish.app.',
+    profileUpVerify:
+      'Modifié ici. Confirmez l’adresse e-mail de votre compte davish.app, puis modifiez-le à nouveau pour l’enregistrer sur le compte.',
+    profileUpOff: 'Modifié ici. davish.app n’accepte pas de photos envoyées pour le moment.',
+    profileUpFailed: 'Modifié ici, mais impossible de l’enregistrer sur votre compte davish.app.',
     about: 'À propos de Davish',
     mcp: 'Agents IA (MCP)',
     mcpIntro:

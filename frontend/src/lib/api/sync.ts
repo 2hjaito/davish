@@ -26,6 +26,10 @@ export interface SyncStatus {
   verifyUrl?: string
   email?: string
   name?: string
+  /** The account's picture address, for syncAvatarImage; none without one. */
+  avatar?: string
+  /** Whether the account takes an uploaded picture. */
+  avatarUpload?: boolean
   devices?: number
   error?: SyncError
   /** Signed in only until the app quits: no keychain to keep it. */
@@ -48,6 +52,31 @@ export const syncCancelSignIn = (): Promise<void> => App.SyncCancelSignIn()
 
 /** Signs this computer out; local servers and settings stay. */
 export const syncSignOut = (): Promise<void> => App.SyncSignOut()
+
+/** A change of the account's name or picture; see ProfileErrorCode in internal/sync/profile.go. */
+export type ProfileError =
+  'bad_picture' | 'bad_name' | 'email_not_verified' | 'uploads_off' | SyncError
+
+export interface SyncProfileResult {
+  /** The account as read again. */
+  status: SyncStatus
+  error?: ProfileError
+}
+
+/** Changes the account's display name; "" removes it. */
+export const syncSetName = (name: string): Promise<SyncProfileResult> =>
+  App.SyncSetName(name) as Promise<SyncProfileResult>
+
+/** Makes a picture (a data URL) the account's. */
+export const syncSetAvatar = (dataURL: string): Promise<SyncProfileResult> =>
+  App.SyncSetAvatar(dataURL) as Promise<SyncProfileResult>
+
+/** Takes the account's picture away. */
+export const syncRemoveAvatar = (): Promise<SyncProfileResult> =>
+  App.SyncRemoveAvatar() as Promise<SyncProfileResult>
+
+/** The account's picture as a data URL, "" when it has none. */
+export const syncAvatarImage = (): Promise<string> => App.SyncAvatarImage()
 
 /** Every change of the sign-in state, from the backend. */
 export function onSyncStatus(handler: (s: SyncStatus) => void): () => void {
