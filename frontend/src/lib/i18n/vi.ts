@@ -516,7 +516,20 @@ const vi = {
       noRoot:
         'Liệt kê khi chưa có quyền root: các thư mục chỉ root đọc được không có trong danh sách, nên có thể xóa nhiều file hơn số hiển thị.',
     },
-    tabs: { dirs: 'Thư mục', files: 'File lớn' },
+    tabs: { dirs: 'Thư mục', files: 'File lớn', map: 'Bản đồ' },
+    mapEmpty:
+      'Không có gì để mở ở đây: bên trong không có thư mục, chỉ có tệp hoặc trống. Nhấn ↑ để quay lại.',
+    mapMoreList: 'Danh sách',
+    mapMoreHint: 'Đang được gộp trên bản đồ. Nhấn để trải chúng ra toàn bản đồ, lớn trước.',
+    mapMore: (n: number) => `thêm ${n} mục nhỏ`,
+    mapOther:
+      'du không tới được phần này: cần root, nằm trên hệ thống tệp khác, hoặc do tệp đã xóa nhưng còn mở giữ lại',
+    mapUnmeasured: 'Chưa đo',
+    mapHint: 'Nhấn vào một thư mục để xem bên trong; bản đồ đo từng cấp một.',
+    mapBlind: 'Thư mục có gạch chéo là thư mục du không đọc được: cần root, và chúng không rỗng.',
+    mapPartial: 'du hết thời gian ở thư mục này: bản đồ chỉ hiện những gì đã đo được.',
+    mapUp: 'Lên một cấp',
+    mapOfPath: (p: string) => `Bản đồ ${p}`,
     scan: 'Quét lại',
     scanning: 'Đang quét cả ổ đĩa, có thể mất một hai phút…',
     noFiles: 'Không có file nào từ 50 MB trở lên.',
@@ -559,6 +572,11 @@ const vi = {
       more: (n: number) => `và ${n} thư mục khác`,
       measureSudo: 'Đo bằng sudo trong Terminal',
       measureAsRoot: 'Đo bằng sudo…',
+      notReached: (n: string) => `du không tới được ${n} trên điểm gắn này.`,
+      notReachedRoot:
+        'Một phần nằm trong thư mục chỉ root đọc được; phần còn lại ở hệ thống tệp khác gắn bên dưới, hoặc do tệp đã xóa nhưng còn mở giữ.',
+      notReachedOther:
+        'Phần đó nằm trên hệ thống tệp khác gắn bên dưới, hoặc do tệp đã xóa nhưng còn mở giữ. Đo bằng root cũng không thấy.',
       unmeasuredOther:
         'Phần này không nằm trong thư mục nào đo được: có thể do quét hết giờ, file đang ghi dở hoặc dung lượng dành riêng của hệ thống file.',
       heldTitle: (size: string) => `${size} bị giữ bởi file đã xóa`,
@@ -2162,7 +2180,10 @@ const vi = {
       title: 'Chạy trên nhiều server',
       back: 'Tất cả server',
       lead: 'Lệnh chạy trên từng server như “ssh server lệnh”, mỗi server một tab terminal, tối đa 4 server cùng lúc. Server nào hỏi lại (mật khẩu, [Y/n]) thì tab đó được đưa lên để bạn trả lời ngay trong tab. Davish không bao giờ tự nhập mật khẩu sudo khi chạy nhiều server.',
-      allOnline: (n: number) => `Mọi server đang kết nối (${n})`,
+      willConnect: 'sẽ kết nối trước',
+      connecting: (n: string) => `Đang kết nối tới ${n}…`,
+      leftOut: (list: string) => `Không kết nối được tới ${list}, đã bỏ qua.`,
+      allOnline: (n: number) => `Tất cả server (${n})`,
       offline: 'chưa kết nối',
       command: 'Lệnh',
       update: 'Cập nhật package',
@@ -2257,6 +2278,17 @@ const vi = {
       sftpOnly: 'SFTP',
       rdp: 'RDP',
       openRDP: 'Mở',
+      newFolder: 'Thư mục mới',
+      move: 'Chuyển',
+      clear: 'Bỏ chọn',
+      pickedNew: (n: number) => `Đã chọn ${n} — đặt tên thư mục để chuyển vào`,
+      picked: (n: number) => `Đã chọn ${n} — kéo vào thư mục để chuyển`,
+      gitOnly: 'Git remote',
+      gitOnlyHint: 'ssh ở đó chạy Git và không có shell: không có gì để mở.',
+      select: 'Chọn',
+      nothingMoved: 'Không có gì để chuyển: các máy chủ đó đã ở đó.',
+      movedTo: (n: number, g: string) => `Đã chuyển ${n} vào “${g}”.`,
+      movedOut: (n: number) => `Đã đưa ${n} ra khỏi thư mục.`,
       hint: 'Số liệu chỉ được thu khi cửa sổ này mở. Cảnh báo lấy từ thông báo.',
     },
     map: {
@@ -2344,6 +2376,8 @@ const vi = {
     empty: 'Không thấy host cụ thể nào trong ~/.ssh/config.',
     exists: 'đã có',
     via: (jump: string) => `qua ${jump}`,
+    gitOnly: 'Git remote',
+    gitOnlyHint: 'ssh ở đó chạy Git và không có shell: không nhập.',
     knownHosts: 'known_hosts',
     knownHostsLead:
       'Các host mà ssh từng kết nối (~/.ssh/known_hosts) nằm sau chúng, với user của bạn và không có cài đặt nào khác. Dòng đã được băm không đọc được nên bị bỏ qua.',
@@ -2515,6 +2549,7 @@ const vi = {
     proxy: 'Nâng cao: kết nối qua một lệnh (ProxyCommand)',
     proxyHint:
       'Một lệnh shell mà stdin/stdout của nó mang kết nối, giống ProxyCommand của ssh, dành cho server sau một relay như websocat. Token %h, %p, %r được thay bằng host, port và user.',
+    saveOnly: 'Lưu',
     save: 'Lưu và kết nối',
     cancel: 'Hủy',
     delete: 'Xóa server',
@@ -4140,6 +4175,7 @@ const vi = {
     },
     filters: {
       all: 'Tất cả',
+      problems: 'Sự cố',
       running: 'Đang chạy',
       restarting: 'Khởi động lặp',
       stopped: 'Đã dừng',
@@ -4175,6 +4211,8 @@ const vi = {
       'on-failure': 'Khi bị lỗi',
     } as Record<string, string>,
     restarts: 'Số lần khởi động lại',
+    healthCheck: 'Kiểm tra',
+    healthFails: (n: number) => `${n} lần liên tiếp`,
     health: 'Health check',
     healths: {
       healthy: 'Khỏe',

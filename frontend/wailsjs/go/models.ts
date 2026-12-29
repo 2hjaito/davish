@@ -2955,6 +2955,7 @@ export namespace disk {
 	    entries: Entry[];
 	    partial: boolean;
 	    unreadable: string[];
+	    root?: boolean;
 	
 	    static createFrom(source: any = {}) {
 	        return new Usage(source);
@@ -2967,6 +2968,7 @@ export namespace disk {
 	        this.entries = this.convertValues(source["entries"], Entry);
 	        this.partial = source["partial"];
 	        this.unreadable = source["unreadable"];
+	        this.root = source["root"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -3058,6 +3060,9 @@ export namespace docker {
 	    error: string;
 	    oomKilled: boolean;
 	    health: string;
+	    healthTest: string[];
+	    healthOutput: string;
+	    healthFails: number;
 	    startedAt: string;
 	    restarts: number;
 	    policy: string;
@@ -3078,6 +3083,9 @@ export namespace docker {
 	        this.error = source["error"];
 	        this.oomKilled = source["oomKilled"];
 	        this.health = source["health"];
+	        this.healthTest = source["healthTest"];
+	        this.healthOutput = source["healthOutput"];
+	        this.healthFails = source["healthFails"];
 	        this.startedAt = source["startedAt"];
 	        this.restarts = source["restarts"];
 	        this.policy = source["policy"];

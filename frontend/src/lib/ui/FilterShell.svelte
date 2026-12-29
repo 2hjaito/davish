@@ -28,6 +28,12 @@
   // The Finder layout of Services and Docker: filters in a translucent
   // sidebar, then a toolbar with search over a list and its detail.
   interface Props {
+    /**
+     * A filter that accepts a drop, and what to do with it: the servers list
+     * uses it to move a server into the folder named by the sidebar entry, the
+     * place a person tries first (#711). Return false for the rest.
+     */
+    ondropitem?: (id: string, e: DragEvent) => void
     group: string
     filters: readonly FilterItem[]
     filter: string
@@ -87,6 +93,7 @@
     onpageclose,
     pageTitle = '',
     onrefresh,
+    ondropitem,
   }: Props = $props()
 
   const ctx = getWindowContext()
@@ -128,6 +135,8 @@
 
   // The sidebar search ignores case and accents, like Settings.
   let filterQuery = $state('')
+  /** The sidebar entry a drag is over, when the app takes drops there. */
+  let dropOver = $state<string | null>(null)
   const fold = (s: string) =>
     s.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd').toLowerCase()
   const shownFilters = $derived.by(() => {
@@ -233,6 +242,17 @@
         <button
           class="item"
           class:active={filter === f.id}
+          class:dropover={dropOver === f.id}
+          ondragover={(e) => {
+            if (!ondropitem) return
+            e.preventDefault()
+            dropOver = f.id
+          }}
+          ondragleave={() => (dropOver = dropOver === f.id ? null : dropOver)}
+          ondrop={(e) => {
+            dropOver = null
+            ondropitem?.(f.id, e)
+          }}
           aria-current={filter === f.id ? 'page' : undefined}
           aria-label={f.label}
           title={f.label}
@@ -410,6 +430,12 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .item.dropover {
+    outline: 2px dashed var(--accent);
+    outline-offset: -2px;
+    border-radius: var(--control-radius);
   }
 
   .item {

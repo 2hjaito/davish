@@ -39,6 +39,7 @@
     FILTERS,
     IMAGE_FILTERS,
     type ImageFilter,
+    unhealthy,
     visible,
     visibleImages,
   } from './containers'
@@ -108,9 +109,45 @@
   const server = $derived(servers.list.find((s) => s.id === win.serverID))
   const connected = $derived(server?.state === 'connected')
 
+  // Opening Docker with something wrong should land on the thing that is
+  // wrong: an unhealthy container hides inside its folded compose group, and
+  // that is exactly the one the widget named before opening this window.
+  let landed = false
+  $effect(() => {
+    if (landed || !containers) return
+    landed = true
+    if (counts(containers).problems > 0) filter = 'problems'
+  })
+
   const shown = $derived(
     containers && kind === 'containers' ? visible(containers, filter as Filter, query) : [],
   )
+
+  // Why an unhealthy container is unhealthy, read for those few only: the list
+  // says "unhealthy" from docker's status line, and the sentence that explains
+  // it lives in the container's health log.
+  let why = $state<Record<string, string>>({})
+  const sick = $derived((containers ?? []).filter((c) => unhealthy(c)).map((c) => c.name))
+  $effect(() => {
+    const names = sick
+    if (names.length === 0) return
+    let cancelled = false
+    void (async () => {
+      const found: Record<string, string> = {}
+      for (const name of names) {
+        try {
+          const d = await backend.inspect(win.serverID, name)
+          if (d.healthOutput) found[name] = d.healthOutput
+        } catch {
+          // A container that went away between the list and the inspect.
+        }
+      }
+      if (!cancelled) why = found
+    })()
+    return () => {
+      cancelled = true
+    }
+  })
   const shownImages = $derived(
     images && kind === 'images' ? visibleImages(images, filter as ImageFilter, query) : [],
   )
@@ -145,6 +182,7 @@
 
   const icons: Record<Any, IconName> = {
     all: 'docker',
+    problems: 'warning',
     running: 'play',
     restarting: 'refresh',
     stopped: 'pause',
@@ -161,7 +199,7 @@
         label: d.filters[f],
         icon: icons[f],
         count: n?.[f],
-        alert: f === 'restarting',
+        alert: f === 'problems' || f === 'restarting',
         section: i === 0 ? d.containersSection : undefined,
       })),
       ...IMAGE_FILTERS.map<FilterItem>((f, i) => ({
@@ -508,6 +546,8 @@
           containers={shown}
           {stats}
           {view}
+          {why}
+          unfolded={filter === 'problems'}
           onopen={(name) => (page = { kind: 'container', name })}
           onimage={(ref) => (page = { kind: 'image', ref })}
           onchanged={() => void refresh()}

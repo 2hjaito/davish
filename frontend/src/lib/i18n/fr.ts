@@ -532,7 +532,22 @@ const fr = {
       noRoot:
         'Liste établie sans root\u00a0: les dossiers lisibles uniquement par root manquent, donc davantage de fichiers que ceux affichés peuvent être retirés.',
     },
-    tabs: { dirs: 'Dossiers', files: 'Gros fichiers' },
+    tabs: { dirs: 'Dossiers', files: 'Gros fichiers', map: 'Carte' },
+    mapEmpty:
+      'Rien à ouvrir ici : pas de dossier à l’intérieur, seulement des fichiers ou rien. ↑ pour revenir.',
+    mapMoreList: 'Liste',
+    mapMoreHint:
+      'Ils sont regroupés sur la carte. Cliquez pour les voir en liste, du plus gros au plus petit.',
+    mapMore: (n: number) => `${n} de plus`,
+    mapOther:
+      'inaccessible à du : autres systèmes de fichiers, fichiers supprimés encore ouverts ou espace retenu par le noyau',
+    mapUnmeasured: 'Non mesuré',
+    mapHint: 'Cliquez sur un dossier pour y regarder ; la carte mesure un niveau à la fois.',
+    mapBlind:
+      'Les dossiers hachurés sont ceux que du n’a pas pu lire : il faut root, et ils ne sont pas vides.',
+    mapPartial: 'du a manqué de temps ici : la carte montre ce qu’il a atteint.',
+    mapUp: 'Dossier parent',
+    mapOfPath: (p: string) => `Carte de ${p}`,
     scan: 'Analyser à nouveau',
     scanning: 'Analyse de tout le disque, cela peut prendre une minute ou deux…',
     noFiles: 'Aucun fichier de 50 MB ou plus.',
@@ -575,6 +590,11 @@ const fr = {
       more: (n: number) => `et ${n} de plus`,
       measureSudo: 'Mesurer avec sudo dans Terminal',
       measureAsRoot: 'Mesurer avec sudo…',
+      notReached: (n: string) => `du n’a pas atteint ${n} sur ce point de montage.`,
+      notReachedRoot:
+        'Une partie est dans des dossiers que seul root peut lire ; le reste sur d’autres systèmes de fichiers montés dessous, ou dans des fichiers supprimés mais encore ouverts.',
+      notReachedOther:
+        'Cet espace est sur d’autres systèmes de fichiers montés dessous, ou retenu par des fichiers supprimés mais encore ouverts. Même root ne le trouverait pas.',
       unmeasuredOther:
         'Cet espace n’est dans aucun dossier mesuré\u00a0: l’analyse a peut-être manqué de temps, des fichiers sont peut-être en cours d’écriture, ou le système de fichiers le réserve.',
       heldTitle: (size: string) => `${size} retenus par des fichiers supprimés`,
@@ -2231,7 +2251,10 @@ const fr = {
       title: 'Exécuter sur plusieurs serveurs',
       back: 'Tous les serveurs',
       lead: 'La commande s’exécute sur chaque serveur comme le ferait « ssh serveur commande », dans son propre onglet de terminal, 4 à la fois au maximum. Quand un serveur pose une question (mot de passe, [Y/n]), son onglet passe au premier plan\u00a0: répondez-y. Davish ne saisit jamais de mot de passe sudo pour une exécution.',
-      allOnline: (n: number) => `Tous les serveurs connectés (${n})`,
+      willConnect: 'connexion d’abord',
+      connecting: (n: string) => `Connexion à ${n}…`,
+      leftOut: (list: string) => `${list} injoignable, laissé de côté.`,
+      allOnline: (n: number) => `Tous les serveurs (${n})`,
       offline: 'non connecté',
       command: 'Commande',
       update: 'Mettre à jour les paquets',
@@ -2327,6 +2350,17 @@ const fr = {
       sftpOnly: 'SFTP',
       rdp: 'RDP',
       openRDP: 'Ouvrir',
+      newFolder: 'Nouveau dossier',
+      move: 'Déplacer',
+      clear: 'Annuler',
+      pickedNew: (n: number) => `${n} sélectionnés — nommez un dossier pour les y déplacer`,
+      picked: (n: number) => `${n} sélectionnés — glissez sur un dossier pour les déplacer`,
+      gitOnly: 'Dépôt Git',
+      gitOnlyHint: 'ssh y lance Git et n’ouvre pas de shell : rien à ouvrir.',
+      select: 'Sélectionner',
+      nothingMoved: 'Rien à déplacer : ces serveurs y sont déjà.',
+      movedTo: (n: number, g: string) => `${n} déplacés vers « ${g} ».`,
+      movedOut: (n: number) => `${n} sortis de leur dossier.`,
       hint: 'Les mesures ne sont collectées que tant que cette fenêtre est ouverte. Les alertes proviennent des notifications.',
     },
     map: {
@@ -2419,6 +2453,8 @@ const fr = {
     empty: 'Aucun hôte précis trouvé dans ~/.ssh/config.',
     exists: 'déjà ajouté',
     via: (jump: string) => `via ${jump}`,
+    gitOnly: 'Dépôt Git',
+    gitOnlyHint: 'ssh y lance Git et n’ouvre pas de shell : non importé.',
     knownHosts: 'known_hosts',
     knownHostsLead:
       'Les hôtes auxquels ssh s’est déjà connecté (~/.ssh/known_hosts) viennent ensuite, avec votre utilisateur et sans autre réglage. Les entrées hachées ne peuvent pas être lues et sont omises.',
@@ -2597,6 +2633,7 @@ const fr = {
     proxy: 'Avancé\u00a0: joindre ce serveur via une commande (ProxyCommand)',
     proxyHint:
       'Une commande shell dont stdin et stdout transportent la connexion, comme le ProxyCommand de ssh, pour les serveurs derrière un relais tel que websocat. Les jetons %h, %p et %r deviennent l’hôte, le port et l’utilisateur.',
+    saveOnly: 'Enregistrer',
     save: 'Enregistrer et se connecter',
     cancel: 'Annuler',
     delete: 'Supprimer le serveur',
@@ -4287,6 +4324,7 @@ const fr = {
     },
     filters: {
       all: 'Tous',
+      problems: 'Problèmes',
       running: 'En cours',
       restarting: 'Boucle de redémarrage',
       stopped: 'Arrêtés',
@@ -4322,6 +4360,8 @@ const fr = {
       'on-failure': 'En cas d’échec',
     } as Record<string, string>,
     restarts: 'Redémarrages',
+    healthCheck: 'Vérification',
+    healthFails: (n: number) => `${n} fois de suite`,
     health: 'Contrôle de santé',
     healths: {
       healthy: 'Sain',

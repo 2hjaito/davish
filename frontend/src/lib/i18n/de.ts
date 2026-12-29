@@ -529,7 +529,23 @@ const de = {
       noRoot:
         'Ohne root aufgelistet: Ordner, die nur root lesen kann, fehlen, daher werden womöglich mehr Dateien entfernt als angezeigt.',
     },
-    tabs: { dirs: 'Ordner', files: 'Große Dateien' },
+    tabs: { dirs: 'Ordner', files: 'Große Dateien', map: 'Karte' },
+    mapEmpty:
+      'Hier gibt es nichts zu öffnen: keine Ordner darin, nur Dateien oder gar nichts. Mit ↑ zurück.',
+    mapMoreList: 'Liste',
+    mapMoreHint:
+      'Auf der Karte sind sie zusammengefasst. Klick zeigt sie als Liste, die größten zuerst.',
+    mapMore: (n: number) => `${n} weitere`,
+    mapOther:
+      'von du nicht erreichbar: andere Dateisysteme, noch offene gelöschte Dateien oder vom Kernel gehaltener Platz',
+    mapUnmeasured: 'Nicht gemessen',
+    mapHint:
+      'Klick auf einen Ordner, um hineinzusehen; die Karte misst eine Ebene nach der anderen.',
+    mapBlind:
+      'Schraffierte Ordner konnte du nicht lesen: sie brauchen root, und leer sind sie nicht.',
+    mapPartial: 'du lief hier in die Zeitgrenze: die Karte zeigt, wie weit es kam.',
+    mapUp: 'Eine Ebene höher',
+    mapOfPath: (p: string) => `Karte von ${p}`,
     scan: 'Erneut scannen',
     scanning: 'Der ganze Datenträger wird gescannt, das kann ein bis zwei Minuten dauern…',
     noFiles: 'Keine Datei mit 50 MB oder mehr.',
@@ -572,6 +588,11 @@ const de = {
       more: (n: number) => `und ${n} weitere`,
       measureSudo: 'Mit sudo im Terminal messen',
       measureAsRoot: 'Mit sudo messen…',
+      notReached: (n: string) => `du hat auf diesem Einhängepunkt ${n} nicht erreicht.`,
+      notReachedRoot:
+        'Ein Teil liegt in Ordnern, die nur root lesen kann; der Rest auf anderen Dateisystemen darunter oder in bereits gelöschten, noch offenen Dateien.',
+      notReachedOther:
+        'Dieser Platz liegt auf anderen darunter eingehängten Dateisystemen oder in bereits gelöschten, noch offenen Dateien. Auch als root wäre er nicht zu finden.',
       unmeasuredOther:
         'Das liegt in keinem gemessenen Ordner: Beim Scan ist womöglich die Zeit abgelaufen, Dateien sind vielleicht erst halb geschrieben, oder das Dateisystem reserviert den Platz.',
       heldTitle: (size: string) => `${size} von gelöschten Dateien belegt`,
@@ -2229,7 +2250,10 @@ const de = {
       title: 'Auf mehreren Servern ausführen',
       back: 'Alle Server',
       lead: 'Der Befehl läuft auf jedem Server so, wie „ssh server command“ ihn ausführen würde, jeweils in einem eigenen Terminal-Tab, höchstens 4 gleichzeitig. Fragt ein Server etwas (ein Passwort, [Y/n]), kommt sein Tab nach vorn: Antworte dort. Davish tippt bei einem solchen Lauf nie ein sudo-Passwort ein.',
-      allOnline: (n: number) => `Alle verbundenen Server (${n})`,
+      willConnect: 'wird zuerst verbunden',
+      connecting: (n: string) => `Verbinde mit ${n}…`,
+      leftOut: (list: string) => `${list} war nicht erreichbar und wurde ausgelassen.`,
+      allOnline: (n: number) => `Alle Server (${n})`,
       offline: 'nicht verbunden',
       command: 'Befehl',
       update: 'Pakete aktualisieren',
@@ -2326,6 +2350,17 @@ const de = {
       sftpOnly: 'SFTP',
       rdp: 'RDP',
       openRDP: 'Öffnen',
+      newFolder: 'Neuer Ordner',
+      move: 'Verschieben',
+      clear: 'Aufheben',
+      pickedNew: (n: number) => `${n} ausgewählt — Ordner benennen, um sie hinein zu verschieben`,
+      picked: (n: number) => `${n} ausgewählt — auf einen Ordner ziehen, um sie zu verschieben`,
+      gitOnly: 'Git-Remote',
+      gitOnlyHint: 'dort läuft Git und es gibt keine Shell: nichts zu öffnen.',
+      select: 'Auswählen',
+      nothingMoved: 'Nichts zu verschieben: diese Server liegen schon dort.',
+      movedTo: (n: number, g: string) => `${n} nach „${g}“ verschoben.`,
+      movedOut: (n: number) => `${n} aus dem Ordner geholt.`,
       hint: 'Messwerte werden nur gesammelt, solange dieses Fenster offen ist. Warnungen kommen über die Benachrichtigungen.',
     },
     map: {
@@ -2420,6 +2455,8 @@ const de = {
     empty: 'Keine konkreten Hosts in ~/.ssh/config gefunden.',
     exists: 'bereits hinzugefügt',
     via: (jump: string) => `über ${jump}`,
+    gitOnly: 'Git-Remote',
+    gitOnlyHint: 'dort läuft Git und es gibt keine Shell: wird nicht importiert.',
     knownHosts: 'known_hosts',
     knownHostsLead:
       'Hosts, mit denen ssh schon verbunden war (~/.ssh/known_hosts), folgen danach, mit deinem Benutzer und ohne weitere Einstellungen. Gehashte Einträge sind nicht lesbar und fehlen.',
@@ -2596,6 +2633,7 @@ const de = {
     proxy: 'Erweitert: über einen Befehl verbinden (ProxyCommand)',
     proxyHint:
       'Ein Shell-Befehl, dessen stdin und stdout die Verbindung tragen, wie ProxyCommand bei ssh – für Server hinter einem Relay wie websocat. Die Token %h, %p und %r stehen für Host, Port und Benutzer.',
+    saveOnly: 'Speichern',
     save: 'Speichern und verbinden',
     cancel: 'Abbrechen',
     delete: 'Server löschen',
@@ -4295,6 +4333,7 @@ const de = {
     },
     filters: {
       all: 'Alle',
+      problems: 'Probleme',
       running: 'Laufend',
       restarting: 'Neustart-Schleife',
       stopped: 'Gestoppt',
@@ -4330,6 +4369,8 @@ const de = {
       'on-failure': 'Bei Fehler',
     } as Record<string, string>,
     restarts: 'Neustarts',
+    healthCheck: 'Prüfung',
+    healthFails: (n: number) => `${n}-mal hintereinander`,
     health: 'Health-Check',
     healths: {
       healthy: 'Gesund',

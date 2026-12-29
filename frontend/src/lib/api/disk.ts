@@ -17,6 +17,7 @@ export interface DiskEntry {
 export interface Usage {
   dir: string
   size: number
+  /** Empty, never null: a scan that timed out has measured nothing yet. */
   entries: DiskEntry[]
   /** du ran out of time; sizes are what it got to. */
   partial: boolean

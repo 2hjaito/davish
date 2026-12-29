@@ -37,6 +37,8 @@ export interface ServerInfo {
   /** ssh ProxyCommand: its stdin/stdout carry the connection, '' when none. */
   proxyCommand?: string
   controlPath?: string
+  /** A saved Git remote (github.com…): no shell to open, so no connect. */
+  gitOnly?: boolean
   /** Logo key of the system it runs, found when it connects (internal/platform/distro.go). */
   distro?: string
   /** MAC address for Wake-on-LAN, read when it connects (internal/wol). */
@@ -101,6 +103,35 @@ export async function listServers(): Promise<ServerInfo[]> {
   return (await App.ListServers()).map(info)
 }
 
+/**
+ * A draft that changes nothing: the server's own fields, with the empty secrets
+ * the form sends when the stored ones are to be kept. Editing one thing — the
+ * group, the colour — should not mean retyping a password or reconnecting.
+ */
+export function draftFrom(s: ServerInfo): ServerDraft {
+  return {
+    id: s.id,
+    name: s.name,
+    host: s.host,
+    port: s.port,
+    user: s.user,
+    auth: s.auth,
+    keyPath: s.keyPath ?? '~/.ssh/id_ed25519',
+    color: s.color ?? '',
+    tag: s.tag ?? '',
+    group: s.group ?? '',
+    notes: s.notes ?? '',
+    jumpID: s.jumpID ?? '',
+    proxyCommand: s.proxyCommand ?? '',
+    controlPath: s.controlPath ?? '',
+    protocol: s.protocol === 'sftp' || s.protocol === 'rdp' ? s.protocol : 'ssh',
+    domain: s.domain ?? '',
+    password: '',
+    passphrase: '',
+    credentialID: '',
+  }
+}
+
 export async function saveServer(draft: ServerDraft): Promise<ServerInfo> {
   return info(await App.SaveServer(draft as app.ServerInput))
 }
@@ -116,6 +147,8 @@ export interface ConfigHost {
   proxyCommand?: string
   /** Found only in ~/.ssh/known_hosts: a name ssh has connected to (#283). */
   knownHosts?: boolean
+  /** A Git remote (github.com, gitlab.com…): no shell to open, not a server. */
+  gitOnly?: boolean
   exists: boolean
 }
 

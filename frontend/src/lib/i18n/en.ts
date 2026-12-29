@@ -510,7 +510,20 @@ const en = {
       noRoot:
         'Listed without root: folders only root can read are missing, so more files than shown may be removed.',
     },
-    tabs: { dirs: 'Folders', files: 'Large files' },
+    tabs: { dirs: 'Folders', files: 'Large files', map: 'Map' },
+    mapEmpty:
+      'Nothing to open here: no folders inside, only files or nothing at all. Press ↑ to go back.',
+    mapMoreList: 'List',
+    mapMoreHint: 'These are folded on the map. Click to lay them across it, largest first.',
+    mapMore: (n: number) => `${n} more`,
+    mapOther:
+      'not reachable by du: other filesystems, deleted files still open, or space the kernel holds',
+    mapUnmeasured: 'not measured',
+    mapHint: 'Click a folder to look inside it; the map measures one level at a time.',
+    mapBlind: 'Hatched folders are ones du could not read: they need root, and they are not empty.',
+    mapPartial: 'du ran out of time on this folder: the map shows what it reached.',
+    mapUp: 'Up a folder',
+    mapOfPath: (p: string) => `Map of ${p}`,
     scan: 'Scan again',
     scanning: 'Scanning the whole disk, this can take a minute or two…',
     noFiles: 'No file of 50 MB or more.',
@@ -553,6 +566,11 @@ const en = {
       more: (n: number) => `and ${n} more`,
       measureSudo: 'Measure with sudo in Terminal',
       measureAsRoot: 'Measure with sudo…',
+      notReached: (n: string) => `du did not reach ${n} on this mount.`,
+      notReachedRoot:
+        'Part of it is in folders only root can read; the rest is on other filesystems mounted under this one, or held by files already deleted but still open.',
+      notReachedOther:
+        'That space is on other filesystems mounted under this one, or held by files already deleted but still open. Measuring as root would not find it.',
       unmeasuredOther:
         'This is in no measured folder: the scan may have run out of time, files may be half written, or the filesystem reserves it.',
       heldTitle: (size: string) => `${size} held by deleted files`,
@@ -2174,7 +2192,10 @@ const en = {
       title: 'Run on several servers',
       back: 'All servers',
       lead: 'The command runs on each server as “ssh server command” would, each in its own terminal tab, at most 4 at a time. When a server asks something (a password, [Y/n]), its tab comes forward: answer there. Davish never types a sudo password for a run.',
-      allOnline: (n: number) => `All connected servers (${n})`,
+      willConnect: 'will connect first',
+      connecting: (n: string) => `Connecting to ${n}…`,
+      leftOut: (list: string) => `${list} could not be reached and was left out.`,
+      allOnline: (n: number) => `All servers (${n})`,
       offline: 'not connected',
       command: 'Command',
       update: 'Update packages',
@@ -2269,6 +2290,17 @@ const en = {
       sftpOnly: 'SFTP',
       rdp: 'RDP',
       openRDP: 'Open',
+      newFolder: 'New folder',
+      move: 'Move',
+      clear: 'Clear',
+      pickedNew: (n: number) => `${n} selected — name a folder to move them into`,
+      picked: (n: number) => `${n} selected — drag onto a folder to move them`,
+      gitOnly: 'Git remote',
+      gitOnlyHint: 'ssh there runs Git and has no shell: nothing to open.',
+      select: 'Select',
+      nothingMoved: 'Nothing to move: those servers are already there.',
+      movedTo: (n: number, g: string) => `Moved ${n} to “${g}”.`,
+      movedOut: (n: number) => `Moved ${n} out of its folder.`,
       hint: 'Readings are collected only while this window is open. Alerts come from the notifications.',
     },
     map: {
@@ -2359,6 +2391,8 @@ const en = {
     empty: 'No specific hosts found in ~/.ssh/config.',
     exists: 'already added',
     via: (jump: string) => `via ${jump}`,
+    gitOnly: 'Git remote',
+    gitOnlyHint: 'ssh there runs Git and has no shell: not imported.',
     knownHosts: 'known_hosts',
     knownHostsLead:
       'Hosts ssh has connected to (~/.ssh/known_hosts) come after them, with your user and no other settings. Hashed entries cannot be read and are left out.',
@@ -2527,6 +2561,7 @@ const en = {
     proxy: 'Advanced: reach this server through a command (ProxyCommand)',
     proxyHint:
       'A shell command whose stdin and stdout carry the connection, like ssh’s ProxyCommand, for servers behind a relay such as websocat. Tokens %h, %p and %r become the host, port and user.',
+    saveOnly: 'Save',
     save: 'Save and connect',
     cancel: 'Cancel',
     delete: 'Delete server',
@@ -4176,6 +4211,7 @@ const en = {
     },
     filters: {
       all: 'All',
+      problems: 'Problems',
       running: 'Running',
       restarting: 'Restart loop',
       stopped: 'Stopped',
@@ -4211,6 +4247,8 @@ const en = {
       'on-failure': 'On failure',
     } as Record<string, string>,
     restarts: 'Restarts',
+    healthCheck: 'Check',
+    healthFails: (n: number) => `${n} times in a row`,
     health: 'Health check',
     healths: {
       healthy: 'Healthy',

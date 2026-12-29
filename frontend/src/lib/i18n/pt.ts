@@ -527,7 +527,21 @@ const pt = {
       noRoot:
         'Listado sem root: faltam as pastas que só o root consegue ler, então mais arquivos do que os mostrados podem ser removidos.',
     },
-    tabs: { dirs: 'Pastas', files: 'Arquivos grandes' },
+    tabs: { dirs: 'Pastas', files: 'Arquivos grandes', map: 'Mapa' },
+    mapEmpty: 'Nada para abrir aqui: não há pastas dentro, só arquivos ou nada. Use ↑ para voltar.',
+    mapMoreList: 'Lista',
+    mapMoreHint:
+      'No mapa estão agrupadas. Clique para vê-las como lista, das maiores para as menores.',
+    mapMore: (n: number) => `mais ${n}`,
+    mapOther:
+      'fora do alcance do du: outros sistemas de arquivos, arquivos apagados ainda abertos ou espaço retido pelo kernel',
+    mapUnmeasured: 'Não medido',
+    mapHint: 'Clique numa pasta para olhar dentro dela; o mapa mede um nível de cada vez.',
+    mapBlind:
+      'As pastas tracejadas são as que o du não conseguiu ler: precisam de root, e não estão vazias.',
+    mapPartial: 'O du acabou o tempo nesta pasta: o mapa mostra até onde chegou.',
+    mapUp: 'Subir uma pasta',
+    mapOfPath: (p: string) => `Mapa de ${p}`,
     scan: 'Verificar novamente',
     scanning: 'Verificando o disco inteiro, isso pode levar um ou dois minutos…',
     noFiles: 'Nenhum arquivo de 50 MB ou mais.',
@@ -570,6 +584,11 @@ const pt = {
       more: (n: number) => `e mais ${n}`,
       measureSudo: 'Medir com sudo no Terminal',
       measureAsRoot: 'Medir com sudo…',
+      notReached: (n: string) => `o du não alcançou ${n} nesta montagem.`,
+      notReachedRoot:
+        'Parte está em pastas que só o root pode ler; o resto em outros sistemas de arquivos montados abaixo, ou em arquivos já apagados mas abertos.',
+      notReachedOther:
+        'Esse espaço está em outros sistemas de arquivos montados abaixo, ou retido por arquivos já apagados mas abertos. Medir como root não o encontraria.',
       unmeasuredOther:
         'Isto não está em nenhuma pasta medida: a verificação pode ter ficado sem tempo, arquivos podem estar sendo gravados ou o sistema de arquivos pode reservar esse espaço.',
       heldTitle: (size: string) => `${size} retidos por arquivos excluídos`,
@@ -2210,7 +2229,10 @@ const pt = {
       title: 'Executar em vários servidores',
       back: 'Todos os servidores',
       lead: 'O comando é executado em cada servidor como faria “ssh servidor comando”, cada um na sua aba de terminal, no máximo 4 por vez. Quando um servidor pergunta algo (uma senha, [Y/n]), a aba dele vem para a frente: responda lá. O Davish nunca digita uma senha do sudo numa execução.',
-      allOnline: (n: number) => `Todos os servidores conectados (${n})`,
+      willConnect: 'conecta primeiro',
+      connecting: (n: string) => `Conectando a ${n}…`,
+      leftOut: (list: string) => `Não foi possível chegar a ${list}; foi omitido.`,
+      allOnline: (n: number) => `Todos os servidores (${n})`,
       offline: 'não conectado',
       command: 'Comando',
       update: 'Atualizar pacotes',
@@ -2308,6 +2330,17 @@ const pt = {
       sftpOnly: 'SFTP',
       rdp: 'RDP',
       openRDP: 'Abrir',
+      newFolder: 'Nova pasta',
+      move: 'Mover',
+      clear: 'Limpar',
+      pickedNew: (n: number) => `${n} selecionados — dê um nome à pasta para movê-los`,
+      picked: (n: number) => `${n} selecionados — arraste para uma pasta para movê-los`,
+      gitOnly: 'Remoto Git',
+      gitOnlyHint: 'ali o ssh executa o Git e não há shell: nada para abrir.',
+      select: 'Selecionar',
+      nothingMoved: 'Nada a mover: esses servidores já estão lá.',
+      movedTo: (n: number, g: string) => `Movidos ${n} para “${g}”.`,
+      movedOut: (n: number) => `Retirados ${n} da pasta.`,
       hint: 'As leituras são coletadas apenas enquanto esta janela está aberta. Os alertas vêm das notificações.',
     },
     map: {
@@ -2401,6 +2434,8 @@ const pt = {
     empty: 'Nenhum host específico encontrado em ~/.ssh/config.',
     exists: 'já adicionado',
     via: (jump: string) => `via ${jump}`,
+    gitOnly: 'Remoto Git',
+    gitOnlyHint: 'ali o ssh executa o Git e não há shell: não é importado.',
     knownHosts: 'known_hosts',
     knownHostsLead:
       'Os hosts aos quais o ssh já se conectou (~/.ssh/known_hosts) vêm depois, com o seu usuário e sem outras configurações. Entradas com hash não podem ser lidas e ficam de fora.',
@@ -2575,6 +2610,7 @@ const pt = {
     proxy: 'Avançado: chegar a este servidor por um comando (ProxyCommand)',
     proxyHint:
       'Um comando de shell cujo stdin e stdout levam a conexão, como o ProxyCommand do ssh, para servidores atrás de um relay como o websocat. Os tokens %h, %p e %r viram o host, a porta e o usuário.',
+    saveOnly: 'Guardar',
     save: 'Salvar e conectar',
     cancel: 'Cancelar',
     delete: 'Excluir servidor',
@@ -4251,6 +4287,7 @@ const pt = {
     },
     filters: {
       all: 'Todos',
+      problems: 'Problemas',
       running: 'Em execução',
       restarting: 'Loop de reinício',
       stopped: 'Parados',
@@ -4286,6 +4323,8 @@ const pt = {
       'on-failure': 'Em caso de falha',
     } as Record<string, string>,
     restarts: 'Reinícios',
+    healthCheck: 'Verificação',
+    healthFails: (n: number) => `${n} vezes seguidas`,
     health: 'Verificação de saúde',
     healths: {
       healthy: 'Saudável',

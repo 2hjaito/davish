@@ -518,7 +518,20 @@ const ko = {
       noRoot:
         'root 권한 없이 만든 목록입니다. root만 읽을 수 있는 폴더가 빠져 있어, 표시한 것보다 많은 파일이 삭제될 수 있습니다.',
     },
-    tabs: { dirs: '폴더', files: '큰 파일' },
+    tabs: { dirs: '폴더', files: '큰 파일', map: '지도' },
+    mapEmpty:
+      '여기에는 열 폴더가 없습니다: 안에 폴더가 없고 파일만 있거나 비어 있습니다. ↑로 돌아가세요.',
+    mapMoreList: '목록',
+    mapMoreHint: '지도에서 합쳐져 있습니다. 클릭하면 큰 것부터 지도 전체에 펼칩니다.',
+    mapMore: (n: number) => `${n}개 더`,
+    mapOther:
+      'du가 이 영역에 닿지 못했습니다: root가 필요하거나, 다른 파일 시스템이거나, 삭제되었지만 열려 있는 파일이 차지하고 있습니다',
+    mapUnmeasured: '측정 안 됨',
+    mapHint: '폴더를 클릭하면 안을 볼 수 있습니다. 지도는 한 단계씩 측정합니다.',
+    mapBlind: '빗금 친 폴더는 du가 읽지 못한 폴더입니다: root가 필요하며 비어 있지 않습니다.',
+    mapPartial: '이 폴더에서 du가 시간을 초과했습니다: 지도는 측정된 만큼만 보여 줍니다.',
+    mapUp: '상위 폴더',
+    mapOfPath: (p: string) => `${p} 지도`,
     scan: '다시 검사',
     scanning: '디스크 전체를 검사하는 중입니다. 1~2분 정도 걸릴 수 있습니다…',
     noFiles: '50MB 이상인 파일이 없습니다.',
@@ -561,6 +574,11 @@ const ko = {
       more: (n: number) => `외 ${n}개`,
       measureSudo: '터미널에서 sudo로 측정',
       measureAsRoot: 'sudo로 측정…',
+      notReached: (n: string) => `du가 이 마운트에서 ${n}에 닿지 못했습니다.`,
+      notReachedRoot:
+        '일부는 root만 읽을 수 있는 폴더에 있고, 나머지는 아래에 마운트된 다른 파일 시스템이나 삭제되었지만 열려 있는 파일입니다.',
+      notReachedOther:
+        '그 공간은 아래에 마운트된 다른 파일 시스템이거나 삭제되었지만 열려 있는 파일입니다. root로 측정해도 찾을 수 없습니다.',
       unmeasuredOther:
         '측정한 어느 폴더에도 속하지 않는 공간입니다. 검사 시간이 초과되었거나, 파일을 쓰는 중이거나, 파일 시스템이 예약한 공간일 수 있습니다.',
       heldTitle: (size: string) => `삭제한 파일이 ${size} 점유 중`,
@@ -2175,7 +2193,10 @@ const ko = {
       title: '여러 서버에서 실행',
       back: '모든 서버',
       lead: '명령은 “ssh 서버 명령”처럼 각 서버에서 실행되며, 서버마다 별도의 터미널 탭을 사용하고 동시에 최대 4개까지 실행합니다. 서버가 입력(비밀번호, [Y/n])을 요구하면 해당 탭이 앞으로 나오므로 거기서 답하세요. Davish는 이때 sudo 비밀번호를 입력하지 않습니다.',
-      allOnline: (n: number) => `연결된 모든 서버(${n})`,
+      willConnect: '먼저 연결합니다',
+      connecting: (n: string) => `${n}에 연결하는 중…`,
+      leftOut: (list: string) => `${list}에 연결할 수 없어 제외했습니다.`,
+      allOnline: (n: number) => `모든 서버 (${n})`,
       offline: '연결 안 됨',
       command: '명령',
       update: '패키지 업데이트',
@@ -2270,6 +2291,17 @@ const ko = {
       sftpOnly: 'SFTP',
       rdp: 'RDP',
       openRDP: '열기',
+      newFolder: '새 폴더',
+      move: '이동',
+      clear: '선택 해제',
+      pickedNew: (n: number) => `${n}대 선택 — 폴더 이름을 입력해 옮기세요`,
+      picked: (n: number) => `${n}대 선택 — 폴더로 끌어다 옮기세요`,
+      gitOnly: 'Git 원격',
+      gitOnlyHint: '그곳의 ssh는 Git만 실행하고 셸이 없습니다. 열 것이 없습니다.',
+      select: '선택',
+      nothingMoved: '옮길 것이 없습니다. 해당 서버는 이미 그곳에 있습니다.',
+      movedTo: (n: number, g: string) => `${n}대를 “${g}”(으)로 옮겼습니다.`,
+      movedOut: (n: number) => `${n}대를 폴더 밖으로 옮겼습니다.`,
       hint: '측정값은 이 창이 열려 있는 동안에만 수집합니다. 경고는 알림에서 가져옵니다.',
     },
     map: {
@@ -2358,6 +2390,8 @@ const ko = {
     empty: '~/.ssh/config에서 지정된 호스트를 찾지 못했습니다.',
     exists: '이미 추가됨',
     via: (jump: string) => `경유: ${jump}`,
+    gitOnly: 'Git 원격',
+    gitOnlyHint: '그곳의 ssh는 Git만 실행하고 셸이 없습니다. 가져오지 않습니다.',
     knownHosts: 'known_hosts',
     knownHostsLead:
       'ssh가 접속한 적 있는 호스트(~/.ssh/known_hosts)가 그 뒤에 나오며, 내 사용자 이름만 쓰고 다른 설정은 없습니다. 해시된 항목은 읽을 수 없어 빠집니다.',
@@ -2527,6 +2561,7 @@ const ko = {
     proxy: '고급: 명령을 거쳐 이 서버에 연결 (ProxyCommand)',
     proxyHint:
       'ssh의 ProxyCommand처럼 표준 입출력으로 연결을 주고받는 셸 명령입니다. websocat 같은 중계를 거쳐야 하는 서버에 사용합니다. %h, %p, %r은 호스트, 포트, 사용자로 바뀝니다.',
+    saveOnly: '저장',
     save: '저장 후 연결',
     cancel: '취소',
     delete: '서버 삭제',
@@ -4153,6 +4188,7 @@ const ko = {
     },
     filters: {
       all: '전체',
+      problems: '문제',
       running: '실행 중',
       restarting: '재시작 반복',
       stopped: '중지됨',
@@ -4188,6 +4224,8 @@ const ko = {
       'on-failure': '실패했을 때',
     } as Record<string, string>,
     restarts: '재시작 횟수',
+    healthCheck: '검사',
+    healthFails: (n: number) => `${n}회 연속`,
     health: '상태 검사',
     healths: {
       healthy: '정상',

@@ -195,9 +195,35 @@ func (s *Service) open(serverID string, client *ssh.Client, cols, rows int, comm
 	if err != nil {
 		return "", nil, apperr.Session(err)
 	}
+	// Some servers answer a shell request with a sentence instead of a shell:
+	// github.com says "Hi …! You've successfully authenticated, but GitHub
+	// does not provide shell access." That sentence is the whole answer, and
+	// dropping it leaves a dialog that explains nothing.
+	early := &earlyText{}
+	var earlyDone chan struct{}
+	if r, serr := sess.StderrPipe(); serr == nil {
+		earlyDone = make(chan struct{})
+		go func() {
+			defer close(earlyDone)
+			_, _ = io.Copy(early, r) //nolint:errcheck // the text is a courtesy
+		}()
+	}
+	finishEarly := func() string {
+		if earlyDone == nil {
+			return ""
+		}
+		select {
+		case <-earlyDone:
+		case <-time.After(500 * time.Millisecond):
+		}
+		return strings.TrimSpace(early.String())
+	}
 	stdin, stdout, err := startShell(sess, cols, rows, command)
 	if err != nil {
 		sess.Close() //nolint:errcheck,gosec // failed to start
+		if said := finishEarly(); said != "" {
+			return "", nil, apperr.Wrap(apperr.ConnNotConnected, strings.SplitN(said, "\n", 2)[0], err)
+		}
 		return "", nil, err
 	}
 
@@ -294,6 +320,33 @@ func startShell(sess *ssh.Session, cols, rows int, command string) (io.WriteClos
 		return nil, nil, apperr.Wrap(apperr.ConnNotConnected, "cannot start the shell", err)
 	}
 	return stdin, stdout, nil
+}
+
+// earlyText keeps the first few kilobytes a server says before the shell
+// starts, and is written by one goroutine and read by another.
+type earlyText struct {
+	mu  sync.Mutex
+	buf []byte
+}
+
+const earlyLimit = 4 << 10
+
+func (e *earlyText) Write(p []byte) (int, error) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if room := earlyLimit - len(e.buf); room > 0 {
+		if len(p) > room {
+			p = p[:room]
+		}
+		e.buf = append(e.buf, p...)
+	}
+	return len(p), nil
+}
+
+func (e *earlyText) String() string {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	return string(e.buf)
 }
 
 // pump forwards output in batches of at most flushEvery until EOF.
