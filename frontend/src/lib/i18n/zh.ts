@@ -712,6 +712,7 @@ const zh = {
     installAction: '打开终端',
     upgrade: '升级',
     remove: '卸载软件包',
+    terminalHintRoot: '命令会输入到终端；Davish 不会执行它。',
     terminalHint: '需要 root 权限：命令会输入到终端，Davish 不会自己运行。',
     version: '版本',
     available: '新版本',

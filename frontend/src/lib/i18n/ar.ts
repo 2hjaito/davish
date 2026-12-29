@@ -737,6 +737,7 @@ const ar = {
     installAction: 'فتح الطرفية',
     upgrade: 'ترقية',
     remove: 'إزالة الحزمة',
+    terminalHintRoot: 'يُكتب الأمر في الطرفية؛ ولا ينفذه Davish.',
     terminalHint: 'يتطلب صلاحيات الجذر. يكتب Davish الأمر في الطرفية لتشغيله بنفسك.',
     version: 'الإصدار',
     available: 'إصدار جديد',
