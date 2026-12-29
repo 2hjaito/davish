@@ -59,21 +59,21 @@ const healthOutputLimit = 600
 // lastLine is the last non-empty line of a check's output: a Python traceback
 // opens with "Traceback (most recent call last)", and the sentence that
 // explains the failure is at its end. The whole document stays in the JSON tab.
-func lastLine(s string, max int) string {
+func lastLine(s string, limit int) string {
 	lines := strings.Split(strings.TrimSpace(s), "\n")
 	for i := len(lines) - 1; i >= 0; i-- {
 		if line := strings.TrimSpace(lines[i]); line != "" {
-			return clip(line, max)
+			return clip(line, limit)
 		}
 	}
 	return ""
 }
 
-func clip(s string, max int) string {
-	if len(s) <= max {
+func clip(s string, limit int) string {
+	if len(s) <= limit {
 		return s
 	}
-	return s[:max] + "…"
+	return s[:limit] + "…"
 }
 
 func parseInspect(out []byte) (Detail, error) {
