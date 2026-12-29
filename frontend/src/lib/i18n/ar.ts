@@ -4156,6 +4156,7 @@ const ar = {
     },
     filters: {
       all: 'الكل',
+      problems: 'مشكلات',
       running: 'قيد التشغيل',
       restarting: 'حلقة إعادة تشغيل',
       stopped: 'متوقف',
@@ -4191,6 +4192,8 @@ const ar = {
       'on-failure': 'On failure',
     } as Record<string, string>,
     restarts: 'مرات إعادة التشغيل',
+    healthCheck: 'الفحص',
+    healthFails: (n: number) => `${n} مرات متتالية`,
     health: 'فحص السلامة',
     healths: {
       healthy: 'سليم',

@@ -4300,6 +4300,7 @@ const fr = {
     },
     filters: {
       all: 'Tous',
+      problems: 'Problèmes',
       running: 'En cours',
       restarting: 'Boucle de redémarrage',
       stopped: 'Arrêtés',
@@ -4335,6 +4336,8 @@ const fr = {
       'on-failure': 'En cas d’échec',
     } as Record<string, string>,
     restarts: 'Redémarrages',
+    healthCheck: 'Vérification',
+    healthFails: (n: number) => `${n} fois de suite`,
     health: 'Contrôle de santé',
     healths: {
       healthy: 'Sain',

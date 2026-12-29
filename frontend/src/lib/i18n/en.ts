@@ -4187,6 +4187,7 @@ const en = {
     },
     filters: {
       all: 'All',
+      problems: 'Problems',
       running: 'Running',
       restarting: 'Restart loop',
       stopped: 'Stopped',
@@ -4222,6 +4223,8 @@ const en = {
       'on-failure': 'On failure',
     } as Record<string, string>,
     restarts: 'Restarts',
+    healthCheck: 'Check',
+    healthFails: (n: number) => `${n} times in a row`,
     health: 'Health check',
     healths: {
       healthy: 'Healthy',

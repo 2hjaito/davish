@@ -50,7 +50,17 @@ it('colors states', () => {
 
 describe('filters', () => {
   it('counts each filter', () => {
-    expect(counts(list)).toEqual({ all: 5, running: 2, restarting: 1, stopped: 2 })
+    expect(counts(list)).toEqual({ all: 5, problems: 1, running: 2, restarting: 1, stopped: 2 })
+  })
+
+  // A running container whose health check says unhealthy is a problem that
+  // hides: it is listed as running, inside a folded group (#177).
+  it('collects unhealthy and restarting ones as problems', () => {
+    const sick: Container = { ...c('reenc-run', 'running'), status: 'Up 53 minutes (unhealthy)' }
+    const healthy: Container = { ...c('web2', 'running'), status: 'Up 2 hours (healthy)' }
+    const all = [...list, sick, healthy]
+    expect(visible(all, 'problems', '').map((x) => x.name)).toEqual(['worker', 'reenc-run'])
+    expect(counts(all).problems).toBe(2)
   })
 
   it('searches name and image', () => {

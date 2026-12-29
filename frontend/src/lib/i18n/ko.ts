@@ -4164,6 +4164,7 @@ const ko = {
     },
     filters: {
       all: '전체',
+      problems: '문제',
       running: '실행 중',
       restarting: '재시작 반복',
       stopped: '중지됨',
@@ -4199,6 +4200,8 @@ const ko = {
       'on-failure': '실패했을 때',
     } as Record<string, string>,
     restarts: '재시작 횟수',
+    healthCheck: '검사',
+    healthFails: (n: number) => `${n}회 연속`,
     health: '상태 검사',
     healths: {
       healthy: '정상',

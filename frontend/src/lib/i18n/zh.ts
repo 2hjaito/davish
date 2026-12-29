@@ -4021,6 +4021,7 @@ const zh = {
     },
     filters: {
       all: '全部',
+      problems: '问题',
       running: '运行中',
       restarting: '反复重启',
       stopped: '已停止',
@@ -4056,6 +4057,8 @@ const zh = {
       'on-failure': '失败时',
     } as Record<string, string>,
     restarts: '重启次数',
+    healthCheck: '检查',
+    healthFails: (n: number) => `连续 ${n} 次`,
     health: '健康检查',
     healths: {
       healthy: '健康',

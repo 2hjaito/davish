@@ -4309,6 +4309,7 @@ const de = {
     },
     filters: {
       all: 'Alle',
+      problems: 'Probleme',
       running: 'Laufend',
       restarting: 'Neustart-Schleife',
       stopped: 'Gestoppt',
@@ -4344,6 +4345,8 @@ const de = {
       'on-failure': 'Bei Fehler',
     } as Record<string, string>,
     restarts: 'Neustarts',
+    healthCheck: 'Prüfung',
+    healthFails: (n: number) => `${n}-mal hintereinander`,
     health: 'Health-Check',
     healths: {
       healthy: 'Gesund',

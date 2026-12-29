@@ -229,6 +229,18 @@
   margin-right: 6px;
 }
 
+/* Why a check fails, in the check's own words: one line, the rest on hover. */
+.dk-why {
+  display: block;
+  max-inline-size: 34ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--danger, #d9534f);
+}
+
 .dk-port {
   border: 0;
   background: none;
