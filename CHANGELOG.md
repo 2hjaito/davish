@@ -9,6 +9,10 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ### Sửa
 - **Điện thoại: hộp thoại cập nhật**: trên iPhone, hộp thoại nói rõ Apple không cho app tự cài bản mới và nút chính tải thẳng file .ipa để cài đè; trên điện thoại các nút xếp dọc, rộng hết khung, thay vì ba nút chen một hàng với chữ xuống dòng.
+- **Điện thoại: màn hình chính khi sắp xếp**: nhấn giữ để sắp xếp không còn đẩy hàng app cuối sang trang sau (4×4 thành 3×4); nút + Widget và Xong nằm đè lên thanh trên cùng như trên iPhone.
+- **Điện thoại: Database**: danh sách bảng không còn bị kéo ngang cả khung, tên dài xuống dòng và số dòng, dung lượng nằm ở dòng dưới; bảng dữ liệu mỗi lần vuốt chỉ cuộn theo một hướng; kính lúp và nút làm mới lên cùng hàng với tên, các nút thao tác chia đều hàng dưới.
+- **Điện thoại: cuộn mượt hơn trong mọi app**: màn hình chính (luôn nằm dưới các app) giữ một bộ nghe chạm trên cả cửa sổ khiến iOS phải chờ JavaScript trước mỗi lần cuộn; giờ nó chỉ nghe trong màn hình chính.
+- **Điện thoại: nút cuối hộp thoại**: hộp thoại có từ ba nút trở lên (như Sửa server) xếp nút dọc, rộng hết khung, nút chính trên cùng, thay vì chen một hàng với chữ xuống dòng; thẻ mở khóa đồng bộ cũng vậy: Mở khóa một hàng, hai liên kết dưới nó.
 
 ## [1.20.0] - 2026-12-29
 
