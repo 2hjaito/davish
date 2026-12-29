@@ -54,3 +54,40 @@ describe('connReport', () => {
     expect(text).not.toContain('id_ed25519')
   })
 })
+
+describe('connReport for CONN_HOSTKEY_OPENSSH', () => {
+  const command = 'ssh-keygen -R "192.168.50.173" -f "C:\\Users\\alice\\.ssh\\known_hosts"'
+  const opensshTail = [
+    '{"time":"t1","level":"WARN","msg":"host key differs from OpenSSH\'s known_hosts, refusing; if the server was reinstalled, remove the entry","server":"a1","entry":"C:\\\\Users\\\\alice\\\\.ssh\\\\known_hosts:2","remove":"ssh-keygen -R \\"192.168.50.173\\" -f \\"C:\\\\Users\\\\alice\\\\.ssh\\\\known_hosts\\""}',
+    '{"time":"t2","level":"WARN","msg":"connection state","server":"a1","state":"failed","err":"CONN_HOSTKEY_OPENSSH","detail":""}',
+    '',
+  ].join('\n')
+  const failed: Server = {
+    ...srv,
+    host: '192.168.50.173',
+    user: 'alice',
+    error: 'CONN_HOSTKEY_OPENSSH',
+    errorMessage: "OpenSSH's known_hosts refuses the host key",
+    errorDetail: '',
+    removeCommand: command,
+  }
+  const text = connReport(
+    { version: '1.19.1', os: 'windows/amd64', logPath: '', logTail: opensshTail },
+    failed,
+  )
+
+  it('names the code and the backend message', () => {
+    expect(text).toContain('Code: CONN_HOSTKEY_OPENSSH')
+    expect(text).toContain("Message: OpenSSH's known_hosts refuses the host key")
+  })
+
+  it('leaves out the host, user, known_hosts path and removal command', () => {
+    expect(text).not.toContain('192.168.50.173')
+    expect(text).not.toContain('alice')
+    expect(text).not.toContain('.ssh')
+    expect(text).not.toContain('ssh-keygen')
+    expect(text).not.toContain(command)
+    expect(text).not.toContain('Users')
+    expect(text).not.toContain('C:\\')
+  })
+})
