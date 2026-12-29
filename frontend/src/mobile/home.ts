@@ -122,11 +122,17 @@ export interface ShownPage<T> {
  * first page (under the widgets) and the others hold; Infinity before the
  * screen is measured.
  */
-export function shownPages<T>(pages: readonly T[][], first: number, rest: number): ShownPage<T>[] {
+export function shownPages<T>(
+  pages: readonly T[][],
+  first: number | ((page: number) => number),
+  rest: number,
+): ShownPage<T>[] {
   const out: ShownPage<T>[] = []
   const per = Math.max(1, rest)
+  // What the start of each page holds: under its widgets, when it has some.
+  const head = typeof first === 'function' ? first : (page: number) => (page === 0 ? first : rest)
   pages.forEach((apps, page) => {
-    const cap = Math.max(1, page === 0 ? first : rest)
+    const cap = Math.max(1, head(page))
     out.push({ page, apps: apps.slice(0, cap) })
     for (let i = cap; i < apps.length; i += per) out.push({ page, apps: apps.slice(i, i + per) })
   })
