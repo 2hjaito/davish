@@ -8,6 +8,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Tài khoản: tên và ảnh theo tài khoản davish.app**: khi đã đăng nhập, tên và ảnh trong Cài đặt → Tài khoản (và màn hình khóa) là của tài khoản davish.app, giống nhau trên web, desktop và điện thoại; đổi ở đâu thì lần đổi sau cùng thắng. Đổi trong app thì ảnh và tên lên tài khoản (ảnh hiện cạnh bình luận và trên hồ sơ công khai ở davish.app); chưa đăng nhập thì vẫn chỉ nằm trên máy.
 
 ### Sửa
+- **Nút cuối hộp thoại trên máy tính**: nhãn nút không còn bị bẻ đôi ("Save and / connect", "Delete / server"); khi một ngôn ngữ không đủ chỗ trên một hàng, cả nút xuống hàng. Trong Sửa server, Hủy, Lưu và Lưu và kết nối luôn đứng cùng nhau bên phải, Xóa server nhường lên hàng trên khi chật.
 - **Điện thoại: sắp xếp màn hình chính**: chạm vào chỗ trống để xong, không còn nút Xong; nút + Widget nhỏ lại; widget kéo sang trang khác được như app (giữ ở mép màn hình để lật trang), trang chỉ có widget vẫn được giữ.
 - **Điện thoại: hộp thoại cập nhật**: trên iPhone, hộp thoại nói rõ Apple không cho app tự cài bản mới và nút chính tải thẳng file .ipa để cài đè; trên điện thoại các nút xếp dọc, rộng hết khung, thay vì ba nút chen một hàng với chữ xuống dòng.
 - **Điện thoại: màn hình chính khi sắp xếp**: nhấn giữ để sắp xếp không còn đẩy hàng app cuối sang trang sau (4×4 thành 3×4); nút + Widget và Xong nằm đè lên thanh trên cùng như trên iPhone.
