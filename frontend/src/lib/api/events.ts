@@ -48,6 +48,9 @@ export interface ConnStatus {
   error?: { code: string; message: string }
   /** The technical cause of error, home folder hidden, for a bug report. */
   detail?: string
+  /** ssh-keygen -R for the dialog only; never copied into the bug report. */
+  removeCommand?: string
+  hostKeyRevoked?: boolean
   /** Set once the server is connected. */
   platform?: Platform
   /** Logo key of the server's system, once known. */

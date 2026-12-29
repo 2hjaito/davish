@@ -46,6 +46,14 @@ type Status struct {
 	// the error dialog's "copy" box. Never a secret: causes here are SSH,
 	// key parsing and file errors.
 	Detail string `json:"detail,omitempty"`
+	// RemoveCommand is the ssh-keygen -R line that drops a stale OpenSSH
+	// known_hosts entry after a reinstall. Shown in the error dialog only:
+	// it names the host and the file, so it stays out of Detail and of the
+	// bug-report box, which must hold no host, user or path.
+	RemoveCommand string `json:"removeCommand,omitempty"`
+	// HostKeyRevoked is set when OpenSSH marked the key @revoked. No
+	// removal command is offered: dropping that line would undo a revocation.
+	HostKeyRevoked bool `json:"hostKeyRevoked,omitempty"`
 	// Platform is the server's OS once it is known; the UI greys out the
 	// apps that do not run there.
 	Platform platform.OS `json:"platform,omitempty"`
@@ -1175,19 +1183,37 @@ func (m *Manager) loginBanner(target, addr string, watch *signWatch) ssh.BannerC
 	}
 }
 
+// opensshRefusal carries a ConnHostKeyOpenSSH error plus what the dialog
+// may show. The command names the host and the known_hosts path, so it
+// stays off the bug-report fields (Error.Message and Status.Detail).
+type opensshRefusal struct {
+	err     error
+	remove  string
+	revoked bool
+}
+
+func (e *opensshRefusal) Error() string { return e.err.Error() }
+func (e *opensshRefusal) Unwrap() error { return e.err }
+
+// opensshRemoveCommand is the line a person copies to drop a stale OpenSSH
+// known_hosts entry after a reinstall. Double quotes match OpenSSH's own
+// examples and work in PowerShell, Command Prompt and a POSIX shell.
+func opensshRemoveCommand(addr, file string) string {
+	return fmt.Sprintf(`ssh-keygen -R "%s" -f "%s"`, knownhosts.Normalize(lowerHost(addr)), file)
+}
+
 func (m *Manager) handshakeError(id, addr string, res *hostKeyResult, err error) error {
 	switch {
 	case res.changed:
-		// The dialog has no place for a file name; the log says which
-		// OpenSSH entry refused the key and how to drop a stale one.
 		entry := fmt.Sprintf("%s:%d", res.fromFile, res.fromLine)
+		var remove string
 		switch {
 		case res.revoked:
 			m.log.Warn("host key is revoked in OpenSSH's known_hosts, refusing", "server", id, "entry", entry)
 		case res.fromFile != "":
+			remove = opensshRemoveCommand(addr, res.fromFile)
 			m.log.Warn("host key differs from OpenSSH's known_hosts, refusing; if the server was reinstalled, remove the entry",
-				"server", id, "entry", entry,
-				"remove", fmt.Sprintf(`ssh-keygen -R "%s" -f "%s"`, knownhosts.Normalize(lowerHost(addr)), res.fromFile))
+				"server", id, "entry", entry, "remove", remove)
 		default:
 			m.log.Warn("host key changed, refusing", "server", id)
 		}
@@ -1195,7 +1221,11 @@ func (m *Manager) handshakeError(id, addr string, res *hostKeyResult, err error)
 		// dialog: Replace writes that file, never OpenSSH's, so a refusal by
 		// OpenSSH's file gets its own code and the dialog offers no replace.
 		if res.presented == nil {
-			return apperr.New(apperr.ConnHostKeyOpenSSH, "OpenSSH's known_hosts refuses the host key")
+			return &opensshRefusal{
+				err:     apperr.New(apperr.ConnHostKeyOpenSSH, "OpenSSH's known_hosts refuses the host key"),
+				remove:  remove,
+				revoked: res.revoked,
+			}
 		}
 		m.mu.Lock()
 		m.changed[id] = pendingKey{addr: addr, key: res.presented}
@@ -1256,6 +1286,11 @@ func (m *Manager) publish(id string, state State, err error) {
 			st.Error = f
 		}
 		st.Detail = apperr.Detail(err)
+		var refused *opensshRefusal
+		if errors.As(err, &refused) {
+			st.RemoveCommand = refused.remove
+			st.HostKeyRevoked = refused.revoked
+		}
 		// A failed login logs only its result (.claude/docs/SECURITY.md); other
 		// causes are kept, or a support log could not explain them.
 		if st.Error.Code == apperr.ConnAuthFailed {
