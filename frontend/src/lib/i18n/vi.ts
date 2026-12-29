@@ -730,6 +730,7 @@ const vi = {
     installAction: 'Mở Terminal',
     upgrade: 'Nâng cấp',
     remove: 'Gỡ gói',
+    terminalHintRoot: 'Lệnh được nhập vào Terminal; Davish không chạy nó.',
     terminalHint: 'Cần root: lệnh được gõ sẵn vào Terminal, Davish không tự chạy.',
     version: 'Phiên bản',
     available: 'Bản mới',
@@ -2513,6 +2514,7 @@ const vi = {
     close: 'Đóng',
     reconnect: 'Kết nối lại',
     details: 'Chi tiết',
+    opensshWindows: 'Trên Windows, chạy lệnh trong PowerShell hoặc Command Prompt.',
   },
   loginCheck: {
     title: 'Hoàn tất đăng nhập',
@@ -5080,7 +5082,7 @@ const vi = {
     INTERNAL: 'Đã có lỗi xảy ra.',
     CONN_HOSTKEY_CHANGED: 'Host key của server đã thay đổi. Kết nối bị từ chối để bảo vệ bạn.',
     CONN_HOSTKEY_OPENSSH:
-      'known_hosts của OpenSSH từ chối khoá của server này: nó giữ một khoá khác cho host, hoặc đánh dấu khoá này @revoked. Log ghi rõ dòng nào. Nếu server đã cài lại, xoá dòng cũ bằng ssh-keygen -R rồi kết nối lại.',
+      'known_hosts của OpenSSH từ chối khoá của server này: nó giữ một khoá khác cho host, hoặc đánh dấu khoá này @revoked.',
     CONN_AUTH_FAILED: 'Xác thực thất bại. Kiểm tra user, key hoặc mật khẩu.',
     CONN_HOSTKEY_UNKNOWN: 'Server này chưa từng kết nối. Hãy kiểm tra và chấp nhận host key.',
     CONN_UNREACHABLE: 'Không kết nối được tới server. Kiểm tra host, port và mạng.',
