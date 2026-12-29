@@ -1956,6 +1956,9 @@ const zh = {
       `Davish 将移到 ${to}，仅为你安装，以后即可自动更新。随后会卸载 ${from} 中的旧副本：Windows 会请求一次权限。你的服务器、密钥和设置都会保留。`,
     readyMove: (v: string) =>
       `Davish ${v} 已下载。重启将运行安装程序：移动 Davish，并请求 Windows 权限卸载旧副本。`,
+    iosManual:
+      '在 iPhone 上，Apple 不允许应用自行安装新版本。请下载此版本的 .ipa，并用你之前使用的工具（AltStore、Sideloadly…）覆盖安装。',
+    downloadIpa: '下载 .ipa',
     unsigned: '这个版本没有自动更新所需的签名；请打开发布页面下载。',
     downloading: (pct: number) => `正在下载并校验签名… ${pct}%`,
     ready: (v: string) => `Davish ${v} 已安装。重启后生效；当前的 SSH 会话会关闭。`,

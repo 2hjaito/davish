@@ -2058,6 +2058,9 @@ const pt = {
       `O Davish passa para ${to}, instalado só para você, para poder se atualizar sozinho a partir de agora. A cópia em ${from} é então desinstalada: o Windows pede permissão uma vez. Seus servidores, chaves e configurações continuam.`,
     readyMove: (v: string) =>
       `O Davish ${v} foi baixado. Reiniciar executa o instalador dele, que move o Davish e pede permissão ao Windows para remover a cópia antiga.`,
+    iosManual:
+      'No iPhone, a Apple não deixa nenhum app instalar a própria versão nova. Baixe o .ipa desta versão e instale por cima da atual com a ferramenta que você usou antes (AltStore, Sideloadly…).',
+    downloadIpa: 'Baixar o .ipa',
     unsigned:
       'Esta versão não está assinada para autoatualização; abra a página da versão para baixá-la.',
     downloading: (pct: number) => `Baixando e verificando a assinatura… ${pct}%`,

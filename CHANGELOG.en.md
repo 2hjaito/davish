@@ -4,6 +4,9 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Fixed
+- **Phone: the update dialog**: on an iPhone it says that Apple lets no app install its own new version, and its main button downloads the .ipa to install over the current one; on a phone the buttons are stacked, each as wide as the dialog, instead of three in a row with every label on two lines.
+
 ## [1.20.0] - 2026-12-29
 
 ### Added

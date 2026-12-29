@@ -4,6 +4,9 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ## [Unreleased]
 
+### Sửa
+- **Điện thoại: hộp thoại cập nhật**: trên iPhone, hộp thoại nói rõ Apple không cho app tự cài bản mới và nút chính tải thẳng file .ipa để cài đè; trên điện thoại các nút xếp dọc, rộng hết khung, thay vì ba nút chen một hàng với chữ xuống dòng.
+
 ## [1.20.0] - 2026-12-29
 
 ### Thêm

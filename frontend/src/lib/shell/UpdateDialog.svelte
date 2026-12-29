@@ -13,6 +13,12 @@
   const RELEASES_URL = 'https://github.com/2hjaito/davish/releases/latest'
 
   const u = t.update
+  // An iPhone installs nothing from inside an app (Apple's rule): it gets
+  // the .ipa to sideload over the current one. Phones stack the buttons.
+  const phone = import.meta.env.MODE === 'mobile'
+  const iphone = phone && /iPhone|iPad|iPod/.test(navigator.userAgent)
+  const ipaURL = (v: string) =>
+    `https://github.com/2hjaito/davish/releases/download/v${v}/Davish-v${v}-ios-unsigned.ipa`
   const st = $derived(updates.status)
   const latest = $derived(st?.latest)
   const busy = $derived(updates.phase === 'downloading')
@@ -106,7 +112,8 @@
   {:else if st?.available && latest}
     <p class="lead">{u.newer(latest.version, st.current)}</p>
     {#if notes}<pre class="notes">{notes}</pre>{/if}
-    {#if !latest.signed}<p class="hint">{u.unsigned}</p>{/if}
+    {#if iphone}<p class="hint">{u.iosManual}</p>
+    {:else if !latest.signed}<p class="hint">{u.unsigned}</p>{/if}
     {#if st.move && latest.signed}<p class="hint">{u.move(st.move.from, st.move.to)}</p>{/if}
     {#if busy}
       <div class="bar" role="progressbar" aria-valuenow={Math.round(updates.progress * 100)}>
@@ -124,16 +131,22 @@
       <button class="btn" onclick={close}>{u.later}</button>
       <button class="btn btn-primary" onclick={() => void updates.restart()}>{u.restart}</button>
     {:else if st?.available && latest}
-      <button class="btn skip" disabled={busy} onclick={() => updates.skip()}>{u.skip}</button>
-      <span class="spacer"></span>
-      <button class="btn" disabled={busy} onclick={close}>{u.later}</button>
-      {#if latest.signed}
-        <button class="btn btn-primary" disabled={busy} onclick={() => void updates.install()}
-          >{busy ? u.installing : u.install}</button
-        >
-      {:else}
-        <button class="btn btn-primary" onclick={() => openURL(latest.url)}>{u.openPage}</button>
-      {/if}
+      <div class="acts" class:phone>
+        <button class="btn skip" disabled={busy} onclick={() => updates.skip()}>{u.skip}</button>
+        <span class="spacer"></span>
+        <button class="btn" disabled={busy} onclick={close}>{u.later}</button>
+        {#if iphone}
+          <button class="btn btn-primary" onclick={() => openURL(ipaURL(latest.version))}
+            >{u.downloadIpa}</button
+          >
+        {:else if latest.signed}
+          <button class="btn btn-primary" disabled={busy} onclick={() => void updates.install()}
+            >{busy ? u.installing : u.install}</button
+          >
+        {:else}
+          <button class="btn btn-primary" onclick={() => openURL(latest.url)}>{u.openPage}</button>
+        {/if}
+      </div>
     {:else}
       <span class="spacer"></span>
       <button class="btn btn-primary" onclick={close}>{u.ok}</button>
@@ -142,6 +155,32 @@
 </Dialog>
 
 <style>
+  .acts {
+    display: flex;
+    flex: 1;
+    gap: 8px;
+  }
+
+  /* A phone stacks them, the way forward on top, each as wide as the
+     dialog: three in a row left every label on two lines. */
+  .acts.phone {
+    flex-direction: column-reverse;
+  }
+
+  .acts.phone .btn {
+    width: 100%;
+  }
+
+  .acts.phone .spacer {
+    display: none;
+  }
+
+  .acts.phone .skip {
+    background: none;
+    border: 0;
+    color: var(--fg-muted);
+  }
+
   p {
     margin: 0 0 8px;
     font-size: var(--text-sm);

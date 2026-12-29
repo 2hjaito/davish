@@ -2023,6 +2023,9 @@ const en = {
       `Davish moves to ${to}, installed for you only, so it can update itself from now on. The copy in ${from} is then uninstalled: Windows asks for permission once. Your servers, keys and settings stay.`,
     readyMove: (v: string) =>
       `Davish ${v} is downloaded. Restart runs its installer, which moves Davish and asks Windows for permission to remove the old copy.`,
+    iosManual:
+      'On an iPhone, Apple lets no app install a new version of itself. Download this version’s .ipa and install it over the current one with the tool you used before (AltStore, Sideloadly…).',
+    downloadIpa: 'Download the .ipa',
     unsigned: 'This release is not signed for self-update; open the release page to download it.',
     downloading: (pct: number) => `Downloading and checking the signature… ${pct}%`,
     ready: (v: string) =>
