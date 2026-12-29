@@ -3452,6 +3452,12 @@ const en = {
     avatarBad: 'Only PNG, JPEG or WebP pictures under 20 MB.',
     profileHint:
       'Your name and picture stay on this computer and show in Settings and on the lock screen. Nothing is sent anywhere.',
+    profileHintAccount:
+      'Signed in, your name and picture are your davish.app account’s: the same on the website and on your other computers and phones, and the latest change wins. The picture shows next to your comments and on your public profile at davish.app.',
+    profileUpVerify:
+      'Changed here. Confirm your davish.app account’s email address, then change it again to put it on the account.',
+    profileUpOff: 'Changed here. davish.app does not take uploaded pictures right now.',
+    profileUpFailed: 'Changed here, but it could not be saved to your davish.app account.',
     about: 'About Davish',
     mcp: 'AI agents (MCP)',
     mcpIntro:

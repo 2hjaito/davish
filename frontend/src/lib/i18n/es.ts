@@ -3516,6 +3516,12 @@ const es = {
     avatarBad: 'Solo imágenes PNG, JPEG o WebP de menos de 20 MB.',
     profileHint:
       'Tu nombre e imagen se quedan en este equipo y se ven en Ajustes y en la pantalla de bloqueo. No se envía nada.',
+    profileHintAccount:
+      'Con la sesión iniciada, tu nombre e imagen son los de tu cuenta de davish.app: los mismos en la web y en tus otros equipos y teléfonos, y gana el último cambio. La imagen aparece junto a tus comentarios y en tu perfil público de davish.app.',
+    profileUpVerify:
+      'Cambiado aquí. Confirma la dirección de correo de tu cuenta de davish.app y vuelve a cambiarlo para guardarlo en la cuenta.',
+    profileUpOff: 'Cambiado aquí. davish.app no acepta imágenes subidas por ahora.',
+    profileUpFailed: 'Cambiado aquí, pero no se pudo guardar en tu cuenta de davish.app.',
     about: 'Acerca de Davish',
     mcp: 'Agentes de IA (MCP)',
     mcpIntro:

@@ -3428,6 +3428,12 @@ const vi = {
     avatarBad: 'Chỉ nhận ảnh PNG, JPEG hoặc WebP dưới 20 MB.',
     profileHint:
       'Tên và ảnh chỉ lưu trên máy này, hiện ở Cài đặt và màn hình khóa. Không gửi đi đâu.',
+    profileHintAccount:
+      'Đã đăng nhập: tên và ảnh là của tài khoản davish.app, dùng chung với trang web và các máy khác, lần đổi sau cùng thắng. Ảnh hiện cạnh bình luận và trên hồ sơ công khai của bạn ở davish.app.',
+    profileUpVerify:
+      'Đã đổi trên máy này. Hãy xác nhận địa chỉ email của tài khoản davish.app, rồi đổi lại để lưu lên tài khoản.',
+    profileUpOff: 'Đã đổi trên máy này. davish.app hiện chưa nhận ảnh tải lên.',
+    profileUpFailed: 'Đã đổi trên máy này, nhưng chưa lưu được lên tài khoản davish.app.',
     about: 'Về Davish',
     mcp: 'AI agent (MCP)',
     mcpIntro:

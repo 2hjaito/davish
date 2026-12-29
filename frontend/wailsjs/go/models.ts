@@ -1365,6 +1365,7 @@ export namespace app {
 	    hasPassword: boolean;
 	    hasPassphrase: boolean;
 	    state: string;
+	    gitOnly: boolean;
 	
 	    static createFrom(source: any = {}) {
 	        return new ServerView(source);
@@ -1396,6 +1397,7 @@ export namespace app {
 	        this.hasPassword = source["hasPassword"];
 	        this.hasPassphrase = source["hasPassphrase"];
 	        this.state = source["state"];
+	        this.gitOnly = source["gitOnly"];
 	    }
 	}
 	export class SupportInfo {
@@ -1501,6 +1503,38 @@ export namespace app {
 	        this.preview = this.convertValues(source["preview"], link.Preview);
 	        this.result = this.convertValues(source["result"], link.Result);
 	        this.restore = this.convertValues(source["restore"], link.RestorePlan);
+	        this.error = source["error"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class SyncProfileResult {
+	    status: sync.Status;
+	    error?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new SyncProfileResult(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.status = this.convertValues(source["status"], sync.Status);
 	        this.error = source["error"];
 	    }
 	
@@ -2954,8 +2988,8 @@ export namespace disk {
 	    size: number;
 	    entries: Entry[];
 	    partial: boolean;
-	    unreadable: string[];
 	    root?: boolean;
+	    unreadable: string[];
 	
 	    static createFrom(source: any = {}) {
 	        return new Usage(source);
@@ -2967,8 +3001,8 @@ export namespace disk {
 	        this.size = source["size"];
 	        this.entries = this.convertValues(source["entries"], Entry);
 	        this.partial = source["partial"];
-	        this.unreadable = source["unreadable"];
 	        this.root = source["root"];
+	        this.unreadable = source["unreadable"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -6799,6 +6833,7 @@ export namespace sshconfig {
 	    identityFile?: string;
 	    proxyJump?: string;
 	    proxyCommand?: string;
+	    gitOnly?: boolean;
 	    knownHosts?: boolean;
 	    exists: boolean;
 	
@@ -6815,6 +6850,7 @@ export namespace sshconfig {
 	        this.identityFile = source["identityFile"];
 	        this.proxyJump = source["proxyJump"];
 	        this.proxyCommand = source["proxyCommand"];
+	        this.gitOnly = source["gitOnly"];
 	        this.knownHosts = source["knownHosts"];
 	        this.exists = source["exists"];
 	    }
@@ -7319,6 +7355,8 @@ export namespace sync {
 	    verifyUrl?: string;
 	    email?: string;
 	    name?: string;
+	    avatar?: string;
+	    avatarUpload?: boolean;
 	    devices?: number;
 	    error?: string;
 	    noKeychain?: boolean;
@@ -7334,6 +7372,8 @@ export namespace sync {
 	        this.verifyUrl = source["verifyUrl"];
 	        this.email = source["email"];
 	        this.name = source["name"];
+	        this.avatar = source["avatar"];
+	        this.avatarUpload = source["avatarUpload"];
 	        this.devices = source["devices"];
 	        this.error = source["error"];
 	        this.noKeychain = source["noKeychain"];

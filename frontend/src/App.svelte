@@ -24,6 +24,22 @@
 
   const systemDark = new MediaQuery('prefers-color-scheme: dark')
 
+  // Signed in to davish.app (and the account turned on), the profile follows
+  // the account's name and picture. Loaded on first use: off, nothing of it
+  // is fetched and nothing is asked.
+  $effect(() => {
+    if (!settings.syncBeta) return
+    let stop: (() => void) | undefined
+    let gone = false
+    void import('./lib/stores/accountProfile.svelte').then((m) => {
+      if (!gone) stop = m.followAccount()
+    })
+    return () => {
+      gone = true
+      stop?.()
+    }
+  })
+
   $effect(() => {
     const root = document.documentElement
     const knobs = perfCheck.probing ?? settings.knobs

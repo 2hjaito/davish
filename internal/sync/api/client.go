@@ -12,8 +12,11 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"mime/multipart"
 	"net/http"
+	"net/textproto"
 	"net/url"
+	"sort"
 	"strconv"
 	"sync"
 	"time"
@@ -255,7 +258,147 @@ func (c *Client) Account(ctx context.Context, token string) (Account, error) {
 	if !out.valid() {
 		return Account{}, ErrBadResponse
 	}
+	if !AvatarURLAllowed(out.AvatarURL) {
+		out.AvatarURL = ""
+	}
 	return out, nil
+}
+
+// SetName changes the account's display name; "" removes it.
+func (c *Client) SetName(ctx context.Context, token, name string) error {
+	in := map[string]string{"name": name}
+	return c.call(ctx, http.MethodPut, "/v1/account/profile", nil, token, in, nil, 0)
+}
+
+// AvatarTicket signs one upload of the account's picture.
+func (c *Client) AvatarTicket(ctx context.Context, token string) (AvatarTicket, error) {
+	var out AvatarTicket
+	if err := c.call(ctx, http.MethodPost, "/v1/account/avatar/upload", nil, token, nil, &out, maxSmallBody); err != nil {
+		return AvatarTicket{}, err
+	}
+	if !out.valid() {
+		return AvatarTicket{}, ErrBadResponse
+	}
+	return out, nil
+}
+
+// ConfirmAvatar makes an uploaded picture the account's, from the version
+// and signature the picture host answered the upload with.
+func (c *Client) ConfirmAvatar(ctx context.Context, token string, version int64, signature string) error {
+	in := map[string]any{"version": version, "signature": signature}
+	return c.call(ctx, http.MethodPut, "/v1/account/avatar", nil, token, in, nil, 0)
+}
+
+// RemoveAvatar takes the account's picture away.
+func (c *Client) RemoveAvatar(ctx context.Context, token string) error {
+	return c.call(ctx, http.MethodDelete, "/v1/account/avatar", nil, token, nil, nil, 0)
+}
+
+// MaxAvatarBytes is the largest picture the app uploads or downloads.
+const MaxAvatarBytes = 5 << 20
+
+// UploadAvatar sends a picture to the host of a ticket, with no credentials
+// of ours, and returns what ConfirmAvatar needs.
+func (c *Client) UploadAvatar(ctx context.Context, t AvatarTicket, file []byte, contentType string) (int64, string, error) {
+	if !t.valid() || len(file) == 0 || len(file) > MaxAvatarBytes {
+		return 0, "", fmt.Errorf("sync api: invalid picture upload")
+	}
+	var body bytes.Buffer
+	w := multipart.NewWriter(&body)
+	keys := make([]string, 0, len(t.Fields))
+	for k := range t.Fields {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	for _, k := range keys {
+		if err := w.WriteField(k, t.Fields[k]); err != nil {
+			return 0, "", err
+		}
+	}
+	h := make(textproto.MIMEHeader)
+	h.Set("Content-Disposition", `form-data; name="file"; filename="avatar"`)
+	h.Set("Content-Type", contentType)
+	part, err := w.CreatePart(h)
+	if err != nil {
+		return 0, "", err
+	}
+	if _, err := part.Write(file); err != nil {
+		return 0, "", err
+	}
+	if err := w.Close(); err != nil {
+		return 0, "", err
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, t.URL, &body)
+	if err != nil {
+		return 0, "", fmt.Errorf("sync api: picture upload: %w", err)
+	}
+	req.Header.Set("Content-Type", w.FormDataContentType())
+	req.Header.Set("Accept", "application/json")
+	req.Header.Set("User-Agent", c.userAgent)
+	resp, err := c.hc.Do(req)
+	if err != nil {
+		return 0, "", fmt.Errorf("sync api: picture upload: %w", err)
+	}
+	defer resp.Body.Close() //nolint:errcheck // read-only
+	if resp.StatusCode != http.StatusOK {
+		_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, maxErrorBody))
+		return 0, "", &Error{Status: resp.StatusCode, Code: "upload_refused"}
+	}
+	var out struct {
+		Version   int64  `json:"version"`
+		Signature string `json:"signature"`
+	}
+	data, err := io.ReadAll(io.LimitReader(resp.Body, maxSmallBody))
+	if err != nil {
+		return 0, "", fmt.Errorf("sync api: picture upload: %w", err)
+	}
+	if json.Unmarshal(data, &out) != nil || out.Version <= 0 || out.Signature == "" || len(out.Signature) > maxTicketField {
+		return 0, "", ErrBadResponse
+	}
+	return out.Version, out.Signature, nil
+}
+
+// FetchAvatar downloads the picture at u, which must pass AvatarURLAllowed,
+// with no credentials of ours. It returns the bytes and their image type.
+func (c *Client) FetchAvatar(ctx context.Context, u string) ([]byte, string, error) {
+	if !AvatarURLAllowed(u) {
+		return nil, "", fmt.Errorf("sync api: picture address not allowed")
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
+	if err != nil {
+		return nil, "", fmt.Errorf("sync api: picture: %w", err)
+	}
+	req.Header.Set("User-Agent", c.userAgent)
+	resp, err := c.hc.Do(req)
+	if err != nil {
+		return nil, "", fmt.Errorf("sync api: picture: %w", err)
+	}
+	defer resp.Body.Close() //nolint:errcheck // read-only
+	if resp.StatusCode != http.StatusOK {
+		return nil, "", &Error{Status: resp.StatusCode}
+	}
+	data, err := io.ReadAll(io.LimitReader(resp.Body, MaxAvatarBytes+1))
+	if err != nil {
+		return nil, "", fmt.Errorf("sync api: picture: %w", err)
+	}
+	if len(data) > MaxAvatarBytes {
+		return nil, "", ErrResponseTooLarge
+	}
+	kind := ImageType(data)
+	if kind == "" {
+		return nil, "", ErrBadResponse
+	}
+	return data, kind, nil
+}
+
+// ImageType is "image/png", "image/jpeg" or "image/webp" from the first
+// bytes of data, or "" for anything else.
+func ImageType(data []byte) string {
+	switch t := http.DetectContentType(data); t {
+	case "image/png", "image/jpeg", "image/webp":
+		return t
+	}
+	return ""
 }
 
 // Devices lists the account's devices, revoked ones included.

@@ -3317,6 +3317,12 @@ const zh = {
     avatarRemove: '移除图片',
     avatarBad: '只支持 20 MB 以下的 PNG、JPEG 或 WebP 图片。',
     profileHint: '名字和图片只保存在这台电脑上，显示在设置和锁屏中，不会发送到任何地方。',
+    profileHintAccount:
+      '已登录：名字和图片属于你的 davish.app 账户，在网站和你的其他电脑、手机上都一样，以最后一次修改为准。图片会显示在你的评论旁和 davish.app 的公开资料页上。',
+    profileUpVerify:
+      '已在本机修改。请先确认 davish.app 账户的邮箱地址，然后再改一次，才会保存到账户。',
+    profileUpOff: '已在本机修改。davish.app 目前不接受上传图片。',
+    profileUpFailed: '已在本机修改，但未能保存到你的 davish.app 账户。',
     about: '关于 Davish',
     mcp: 'AI 助手 (MCP)',
     mcpIntro:

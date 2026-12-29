@@ -160,3 +160,44 @@ func checkItem(it PushItem, epoch int) error {
 	}
 	return nil
 }
+
+// The hosts the API gives pictures from: Cloudinary for uploaded ones,
+// GitHub and Google for an account made with them.
+const (
+	avatarCDNHost    = "res.cloudinary.com"
+	avatarGitHubHost = "avatars.githubusercontent.com"
+	avatarGoogleTail = ".googleusercontent.com"
+	avatarUploadHost = "api.cloudinary.com"
+	maxAvatarURL     = 2048
+	maxTicketFields  = 32
+	maxTicketField   = 1024
+)
+
+// AvatarURLAllowed reports whether u is a picture address the app may
+// download: https, no credentials, on one of the API's picture hosts.
+func AvatarURLAllowed(u string) bool {
+	if u == "" || len(u) > maxAvatarURL {
+		return false
+	}
+	p, err := url.Parse(u)
+	if err != nil || p.Scheme != "https" || p.User != nil || p.Port() != "" {
+		return false
+	}
+	h := p.Hostname()
+	return h == avatarCDNHost || h == avatarGitHubHost ||
+		(strings.HasSuffix(h, avatarGoogleTail) && len(h) > len(avatarGoogleTail))
+}
+
+func (t AvatarTicket) valid() bool {
+	p, err := url.Parse(t.URL)
+	if err != nil || p.Scheme != "https" || p.User != nil || p.Port() != "" || p.Hostname() != avatarUploadHost ||
+		len(t.URL) > maxAvatarURL || len(t.Fields) == 0 || len(t.Fields) > maxTicketFields {
+		return false
+	}
+	for k, v := range t.Fields {
+		if k == "" || k == "file" || len(k) > maxTicketField || len(v) > maxTicketField {
+			return false
+		}
+	}
+	return true
+}
