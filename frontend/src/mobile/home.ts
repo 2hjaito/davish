@@ -138,3 +138,15 @@ export function rowsThatFit(height: number, row: number, gap: number): number {
   if (!(row > 0)) return Infinity
   return Math.max(1, Math.floor((height + gap) / (row + gap)))
 }
+
+/**
+ * The gap between rows that spreads them over the page: the rows that fit
+ * left a strip of empty page under the last one (#719 on a short screen),
+ * so the gap grows to share it out, from gap up to max, never less.
+ */
+export function spreadGap(height: number, row: number, gap: number, max: number): number {
+  const rows = rowsThatFit(height, row, gap)
+  if (!Number.isFinite(rows) || rows < 2) return gap
+  const spread = (height - rows * row) / (rows - 1)
+  return Math.min(max, Math.max(gap, Math.floor(spread)))
+}

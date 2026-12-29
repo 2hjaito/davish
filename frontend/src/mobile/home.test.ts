@@ -5,6 +5,7 @@ import {
   appsFor,
   rowsThatFit,
   shownPages,
+  spreadGap,
   DOCK_APPS,
   gridIds,
   isSwipe,
@@ -140,5 +141,21 @@ describe('rowsThatFit', () => {
   it('is at least one row, and unlimited before a row is measured', () => {
     expect(rowsThatFit(10, 72, 18)).toBe(1)
     expect(rowsThatFit(500, 0, 18)).toBe(Infinity)
+  })
+})
+
+describe('spreadGap', () => {
+  it('shares the empty strip under the last row between the rows', () => {
+    // 3 rows of 72 fit in 300 with 18 between (252); the 48 left over is
+    // shared by the two gaps: 18 + 24 = 42, capped at 34.
+    expect(spreadGap(300, 72, 18, 34)).toBe(34)
+    // In 270 the rows take 216 and leave 54 for two gaps: 27 each.
+    expect(spreadGap(270, 72, 18, 34)).toBe(27)
+  })
+
+  it('keeps the plain gap when nothing is left, or for one row', () => {
+    expect(spreadGap(252, 72, 18, 34)).toBe(18)
+    expect(spreadGap(100, 72, 18, 34)).toBe(18)
+    expect(spreadGap(500, 0, 18, 34)).toBe(18)
   })
 })
