@@ -5,6 +5,10 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- **Disk: a map of what takes the space** (#707, thanks @veneamin-hermes): a Map tab beside Folders and Large files draws the folders as tiles by size, click one to go inside; what was not measured and what was folded together are shown, not hidden.
+- **Run on several servers: pick servers that are not connected** (#710, thanks @veneamin-hermes): Davish connects them first, then runs; one it cannot reach is left out and named.
+- **All servers: edit without connecting** (#711, thanks @veneamin-hermes): the form has a Save button beside Save and connect; drag one or several servers onto a folder heading to move them; importing from ~/.ssh/config marks Git remotes such as github.com and does not import them as servers.
+- **Docker: an unhealthy container says why** (#716, thanks @veneamin-hermes): its check's last line sits under the state in the list and in the details, with the check's command and the failures in a row; a Problems filter.
 - **Widgets: heights in half rows** (#677, #703, thanks @veneamin-hermes): while arranging, the Disk and Docker widgets get − and + in their header to grow or shrink by half a row (one to six rows), showing more disks or more rows of container dots; the gallery still offers S/M/L, and an older Davish still opens a nudged layout.
 - **Database: PostgreSQL in Docker** (#676): when the server has no `postgres` system user and exactly one container runs the official `postgres` (or `postgis`) image, Database goes in with `docker exec` as the container's `POSTGRES_USER`, with no password: read only: databases, tables and table export. Dump, restore, creating and dropping a database are not offered there yet. Also fixes the "runs in a container" notice from the previous release, which never showed.
 - **Security: fail2ban's own totals** (#672, #699, thanks @veneamin-hermes): the fail2ban tile shows how many bans and failed attempts the sshd jail has counted since fail2ban started, and how long a ban lasts, so an empty ban list no longer reads as "nothing was ever banned"; a jail that counted no failure while the log has some gets a hint to check its journalmatch.
@@ -20,6 +24,8 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 - **Android: a build for F-Droid** (#678): each release also has `Davish-…-fdroid.apk`, the same app without Davish's own update check and without the permission to install apps, since F-Droid updates it. F-Droid can build the same file from source, so it can publish Davish with the project's own signature. Davish is not in F-Droid's main catalogue yet.
 
 ### Fixed
+- **A FreeBSD server wears the FreeBSD logo** (#709, thanks @veneamin-hermes) in the server lists.
+- **The server rail shows a server's tag and colour** (#714, thanks @veneamin-hermes), as the list and the menu do.
 - **Phone: the last row of icons is no longer cut off**: the home screen measures how many rows fit the screen; apps that do not fit go on the next page instead of being cut in half above the Dock (short phones such as the iPhone SE, or large system text). The saved arrangement stays as it is.
 - **Packages: no more "needs root" for a root login** (#708, thanks @veneamin-hermes).
 - **Dock: the server tile shows three letters of the name** (#717, thanks @veneamin-hermes), not two.

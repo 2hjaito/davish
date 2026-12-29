@@ -5,6 +5,10 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 ## [Unreleased]
 
 ### Thêm
+- **Ổ đĩa: bản đồ dung lượng** (#707, cảm ơn @veneamin-hermes): tab Bản đồ cạnh Thư mục và File lớn vẽ thư mục thành các ô theo kích thước, bấm để vào trong; phần chưa đo được và phần bị gộp hiện rõ, không bị giấu.
+- **Chạy lệnh trên nhiều server: chọn được cả server chưa kết nối** (#710, cảm ơn @veneamin-hermes): Davish kết nối trước rồi mới chạy; server không vào được thì được bỏ qua và báo tên.
+- **Tất cả server: sửa mà không phải kết nối** (#711, cảm ơn @veneamin-hermes): form có nút Lưu riêng bên cạnh Lưu và kết nối; kéo một hay nhiều server thả vào tiêu đề nhóm để đổi nhóm; khi nhập từ ~/.ssh/config, Git remote như github.com được đánh dấu và không nhập thành server.
+- **Docker: container không khỏe nói lý do** (#716, cảm ơn @veneamin-hermes): dòng cuối của healthcheck hiện ngay dưới trạng thái trong danh sách và trong khung chi tiết, kèm lệnh kiểm tra và số lần lỗi liên tiếp; thêm bộ lọc Vấn đề.
 - **Widget: chỉnh chiều cao theo nửa hàng** (#677, #703, cảm ơn @veneamin-hermes): khi sắp xếp, widget Ổ đĩa và Docker có nút − và + trên đầu để cao thêm hoặc thấp đi nửa hàng (từ 1 tới 6 hàng), hiện thêm ổ đĩa hoặc hàng chấm container; thư viện vẫn chọn S/M/L khi thêm, và Davish bản cũ vẫn mở được bố cục đã chỉnh.
 - **Database: PostgreSQL trong Docker** (#676): khi máy chủ không có người dùng hệ thống `postgres` và đúng một container chạy image `postgres` (hoặc `postgis`) chính thức, Database vào bằng `docker exec` với `POSTGRES_USER` của container, không cần mật khẩu: chỉ đọc: xem database, bảng và xuất bảng. Sao lưu, khôi phục, tạo và xóa database chưa dùng được ở đây. Cũng sửa việc thông báo "chạy trong container" của bản trước không bao giờ hiện.
 - **Security: số liệu của fail2ban** (#672, #699, cảm ơn @veneamin-hermes): ô fail2ban cho biết số lần bị chặn và số lần thất bại jail sshd đã đếm kể từ khi fail2ban khởi động, cùng thời gian mỗi lần chặn, nên danh sách chặn trống không còn bị đọc nhầm là chưa từng chặn ai; jail chưa đếm lần thất bại nào trong khi nhật ký có thì app nhắc kiểm tra journalmatch.
@@ -20,6 +24,8 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Android: bản build cho F-Droid** (#678): mỗi bản phát hành có thêm `Davish-…-fdroid.apk`, cùng app đó nhưng không tự kiểm tra cập nhật và không xin quyền cài ứng dụng, vì F-Droid lo việc cập nhật. F-Droid build từ mã nguồn ra đúng file này, nên có thể phát hành Davish với chữ ký của dự án. Davish chưa có trong kho chính của F-Droid.
 
 ### Sửa
+- **Server FreeBSD có logo FreeBSD** (#709, cảm ơn @veneamin-hermes) trong các danh sách server.
+- **Cột server hiện nhãn và màu của server** (#714, cảm ơn @veneamin-hermes), như danh sách và menu.
 - **Điện thoại: hàng icon cuối không còn bị cắt**: màn hình chính đo số hàng vừa với chiều cao máy; app không vừa chuyển sang trang kế tiếp thay vì bị cắt nửa phía trên Dock (máy thấp như iPhone SE, hoặc chữ hệ thống to). Thứ tự đã sắp xếp giữ nguyên.
 - **Gói: không còn ghi "cần root" khi đăng nhập bằng root** (#708, cảm ơn @veneamin-hermes).
 - **Dock: ô server hiện ba chữ cái đầu tên** (#717, cảm ơn @veneamin-hermes), thay vì hai.
