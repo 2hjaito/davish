@@ -86,10 +86,12 @@
     const box = page.getBoundingClientRect()
     const pad = parseFloat(getComputedStyle(grid).paddingTop) || 0
     const row = app.getBoundingClientRect().height
-    const under = box.bottom - grid.getBoundingClientRect().top - pad
+    // A pixel of slack: layout lands on fractions, and a row that fits
+    // exactly must not be pushed to the next page by 0.4px.
+    const under = box.bottom - grid.getBoundingClientRect().top - pad + 1
     const next = {
       first: cols * rowsThatFit(under, row, ROW_GAP),
-      rest: cols * rowsThatFit(box.height - pad, row, ROW_GAP),
+      rest: cols * rowsThatFit(box.height - pad + 1, row, ROW_GAP),
     }
     if (next.first !== fit.first || next.rest !== fit.rest) fit = next
     const spread = {
@@ -480,7 +482,7 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
-    margin-bottom: 26px;
+    margin-bottom: 20px;
   }
 
   .widget {
@@ -558,7 +560,7 @@
      fourth row that misses by a few pixels still fits (the pager measures
      again when it grows). */
   .home.single {
-    bottom: 112px;
+    bottom: 104px;
   }
 
   .dots {
