@@ -767,6 +767,7 @@ const fr = {
     installAction: 'Ouvrir Terminal',
     upgrade: 'Mettre à jour',
     remove: 'Retirer le paquet',
+    terminalHintRoot: 'La commande est saisie dans le Terminal ; Davish ne l’exécute pas.',
     terminalHint:
       'Nécessite root\u00a0: la commande est saisie dans Terminal\u00a0; Davish ne l’exécute pas.',
     version: 'Version',

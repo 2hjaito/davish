@@ -730,6 +730,7 @@ const vi = {
     installAction: 'Mở Terminal',
     upgrade: 'Nâng cấp',
     remove: 'Gỡ gói',
+    terminalHintRoot: 'Lệnh được nhập vào Terminal; Davish không chạy nó.',
     terminalHint: 'Cần root: lệnh được gõ sẵn vào Terminal, Davish không tự chạy.',
     version: 'Phiên bản',
     available: 'Bản mới',

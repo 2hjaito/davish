@@ -760,6 +760,7 @@ const pt = {
     installAction: 'Abrir o Terminal',
     upgrade: 'Atualizar',
     remove: 'Remover pacote',
+    terminalHintRoot: 'O comando é escrito no Terminal; o Davish não o executa.',
     terminalHint: 'Precisa de root: o comando é digitado no Terminal; o Davish não o executa.',
     version: 'Versão',
     available: 'Nova versão',

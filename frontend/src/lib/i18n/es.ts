@@ -759,6 +759,7 @@ const es = {
     installAction: 'Abrir Terminal',
     upgrade: 'Actualizar',
     remove: 'Desinstalar paquete',
+    terminalHintRoot: 'El comando se escribe en la Terminal; Davish no lo ejecuta.',
     terminalHint: 'Necesita root: el comando se escribe en Terminal; Davish no lo ejecuta.',
     version: 'Versión',
     available: 'Versión nueva',

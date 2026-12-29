@@ -745,6 +745,7 @@ const ko = {
     installAction: '터미널 열기',
     upgrade: '업그레이드',
     remove: '패키지 제거',
+    terminalHintRoot: '명령은 터미널에 입력됩니다. Davish가 실행하지 않습니다.',
     terminalHint: 'root 권한 필요: 명령을 터미널에 입력하며, Davish가 직접 실행하지 않습니다.',
     version: '버전',
     available: '새 버전',

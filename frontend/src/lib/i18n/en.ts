@@ -738,6 +738,7 @@ const en = {
     installAction: 'Open Terminal',
     upgrade: 'Upgrade',
     remove: 'Remove package',
+    terminalHintRoot: 'The command is typed into Terminal; Davish does not run it.',
     terminalHint: 'Needs root: the command is typed into Terminal; Davish does not run it.',
     version: 'Version',
     available: 'New version',
