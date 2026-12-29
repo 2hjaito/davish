@@ -72,7 +72,7 @@
   const ROW_GAP = 18
   // The rows share what is left of the page instead of leaving a strip under
   // the last one, up to this gap.
-  const ROW_GAP_MAX = 34
+  const ROW_GAP_MAX = 26
   let fit = $state({ first: Infinity, rest: Infinity })
   let gaps = $state({ first: ROW_GAP, rest: ROW_GAP })
   const shown = $derived(shownPages(pages, fit.first, fit.rest))
