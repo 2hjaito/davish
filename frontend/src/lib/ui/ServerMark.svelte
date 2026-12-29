@@ -7,7 +7,7 @@
     /** The server shown; none draws the plain server artwork. */
     server?: { id: string; name: string; distro?: string } | null
     size?: number
-    /** Adds a small corner label with the name's first two letters, as the Dock's tile does. */
+    /** Adds a small corner label with the beginning of the name, as the Dock's tile does. */
     named?: boolean
   }
 
@@ -28,12 +28,20 @@
       : null,
   )
 
-  /** The corner label: the name's first two letters. */
+  // The corner label used to stop at two letters, from when the letters were
+  // drawn across the whole tile. They are small now, and servers are often
+  // named with three letters (or begin alike), so three fit: "web", "sim" of
+  // simserv1.
+  const LABEL_MAX = 3
   const label = $derived(
     Array.from(server?.name.trim() ?? '')
-      .slice(0, 2)
+      .slice(0, LABEL_MAX)
       .join('')
       .toUpperCase(),
+  )
+  /** The pill wider than two letters, and the type a little smaller for them. */
+  const badge = $derived(
+    label.length > 2 ? { w: Math.min(46, 8 + 6.2 * label.length), fs: 8 } : { w: 24, fs: 10 },
   )
   const glyph = 44
 </script>
@@ -65,9 +73,14 @@
       {/if}
     </g>
     {#if named && label}
-      <rect x="37" y="45" width="24" height="16" rx="8" fill="#2b303b" />
-      <text x="49" y="56.5" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff"
-        >{label}</text
+      <rect x={61 - badge.w} y="45" width={badge.w} height="16" rx="8" fill="#2b303b" />
+      <text
+        x={61 - badge.w / 2}
+        y="56.5"
+        text-anchor="middle"
+        font-size={badge.fs}
+        font-weight="700"
+        fill="#ffffff">{label}</text
       >
     {/if}
   {:else}
