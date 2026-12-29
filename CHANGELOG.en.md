@@ -26,7 +26,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 ### Fixed
 - **A FreeBSD server wears the FreeBSD logo** (#709, thanks @veneamin-hermes) in the server lists.
 - **The server rail shows a server's tag and colour** (#714, thanks @veneamin-hermes), as the list and the menu do.
-- **Phone: the last row of icons is no longer cut off**: the home screen measures how many rows fit the screen; apps that do not fit go on the next page instead of being cut in half above the Dock (short phones such as the iPhone SE, or large system text). The saved arrangement stays as it is.
+- **Phone: the last row of icons is no longer cut off**: the home screen measures how many rows fit the screen; apps that do not fit go on the next page instead of being cut in half above the Dock (short phones such as the iPhone SE, or large system text). The saved arrangement stays as it is, and the rows spread over the page instead of leaving a strip under the last one, with even margins left and right.
 - **Packages: no more "needs root" for a root login** (#708, thanks @veneamin-hermes).
 - **Dock: the server tile shows three letters of the name** (#717, thanks @veneamin-hermes), not two.
 - **Connection: OpenSSH known_hosts refusal shows the removal command**: when OpenSSH's `known_hosts` holds a different key for the host, the error dialog shows the exact `ssh-keygen -R` command, ready to select, with the host, the port when it is not 22, and the file. It also says that on Windows the command is run in PowerShell or Command Prompt. A key OpenSSH marks `@revoked` gets no removal command. The bug-report box still holds no host, user name or path.
