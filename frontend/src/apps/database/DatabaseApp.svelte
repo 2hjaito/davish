@@ -1005,6 +1005,7 @@
       {/if}
       <button
         class="tool find"
+        aria-label={d.find}
         disabled={!connected || finding}
         title={d.found.title}
         onclick={() => void find()}
@@ -2498,7 +2499,85 @@
     padding: 8px 10px 8px 16px;
   }
 
+  /* The name with the search and refresh at its end, the buttons on a row
+     of their own under it, sharing its width; the search is its icon
+     alone, as in the other apps' toolbars. */
   :global([data-phone]:not([data-wide])) .heading {
+    flex: 1 1 0;
+  }
+
+  :global([data-phone]:not([data-wide])) .toolbar .spacer {
+    display: none;
+  }
+
+  :global([data-phone]:not([data-wide])) .toolbar .btn-group {
+    order: 1;
+    flex: 1 1 100%;
+    display: flex;
+  }
+
+  :global([data-phone]:not([data-wide])) .toolbar .btn-group > :global(.btn-sm) {
+    flex: 1 1 auto;
+  }
+
+  :global([data-phone]:not([data-wide])) .find-label {
+    display: none;
+  }
+
+  /* The list of tables never scrolls sideways: a long name wraps under
+     itself, its rows and size on a line below it, as a phone list. */
+  :global([data-phone]:not([data-wide])) .content {
+    overflow-x: hidden;
+  }
+
+  :global([data-phone]:not([data-wide])) .list,
+  :global([data-phone]:not([data-wide])) .list tbody {
+    display: block;
+  }
+
+  :global([data-phone]:not([data-wide])) .list tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 4px;
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 6px 10px;
+    border-radius: 7px;
+  }
+
+  :global([data-phone]:not([data-wide])) .list tr:nth-child(even) {
+    background: var(--row-stripe);
+  }
+
+  :global([data-phone]:not([data-wide])) .list td {
+    display: block;
+    height: auto;
+    padding: 0;
+    background: none;
+  }
+
+  :global([data-phone]:not([data-wide])) .list td:first-child {
     flex-basis: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  :global([data-phone]:not([data-wide])) .list .link {
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+
+  :global([data-phone]:not([data-wide])) .list td.num {
+    font-size: var(--text-xs);
+    text-align: start;
+  }
+
+  :global([data-phone]:not([data-wide])) .list td.num:empty {
+    display: none;
+  }
+
+  :global([data-phone]:not([data-wide])) .list td.num:not(:empty) + td.num:not(:empty)::before {
+    content: '· ';
   }
 </style>
