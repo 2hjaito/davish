@@ -101,6 +101,13 @@
   })
   let drawer = $state(false)
   let scanning = $state(false)
+  // Asked for from Settings or the server drawer, not only the welcome
+  // screen: a phone with servers can take more, and their keys (#706).
+  $effect(() => {
+    if (!ui.scanServers) return
+    ui.scanServers = false
+    scanning = true
+  })
 
   const serverID = $derived(servers.activeId)
   const front = $derived(wm.focused(serverID))

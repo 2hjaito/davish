@@ -676,6 +676,15 @@
               >
             </div>
           {/if}
+          {#if isPhone}
+            <!-- Servers, with their keys, from the computer by a code (#706). -->
+            <div class="row">
+              {@render head(t.mobile.scanTitle, t.mobile.scanHint)}
+              <button type="button" class="btn" onclick={() => (ui.scanServers = true)}>
+                {t.mobile.scanTitle}
+              </button>
+            </div>
+          {/if}
           <!-- A phone opens on the last server; it has no server list to start on. -->
           {#if !isPhone}
             <div class="row stack">

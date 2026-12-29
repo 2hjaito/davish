@@ -2,7 +2,7 @@
   // The server form's key on a phone (#668): there is no SSH agent and no
   // ~/.ssh to point at, so the key is one of this phone's (SSH keys → On
   // this phone), a file picked through the system chooser, or a key pasted
-  // in (from a password manager). Picked or pasted keys are saved in the
+  // in (from a password manager), or one sent from the computer by a code. Picked or pasted keys are saved in the
   // app's own storage, as SSH keys does. Only the phone build loads this.
   import { onMount } from 'svelte'
 
@@ -73,6 +73,11 @@
     <button type="button" class="btn" disabled={busy} onclick={() => (pasting = !pasting)}
       >{t.mobile.pasteKey}</button
     >
+    <!-- A key sent from the computer's SSH keys (ADR 0053), picked for this
+         server once it arrives (#706). -->
+    {#await import('../apps/keys/KeyHandoffReceive.svelte') then m}
+      <m.default text onreceived={(k) => void load(k.path)} />
+    {/await}
   </div>
   {#if pasting}
     <textarea

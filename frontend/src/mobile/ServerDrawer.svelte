@@ -36,6 +36,11 @@
     onclose()
     ui.addServer()
   }
+
+  function scan() {
+    onclose()
+    ui.scanServers = true
+  }
 </script>
 
 {#if open}
@@ -65,6 +70,10 @@
     <button class="add" onclick={add}>
       <Icon name="plus" size={14} />
       {t.menu.addServer}
+    </button>
+    <button class="add second" onclick={scan}>
+      <Icon name="camera" size={14} />
+      {t.mobile.scanTitle}
     </button>
   </aside>
 {/if}
@@ -200,5 +209,13 @@
     background: var(--accent);
     color: var(--fg-on-accent);
     font: 600 var(--text-lg) var(--font-ui);
+  }
+
+  /* The other way in, under the main one: a plain button. */
+  .add.second {
+    margin-top: 8px;
+    background: var(--fill-soft);
+    color: var(--fg);
+    font-weight: 500;
   }
 </style>
