@@ -54,8 +54,8 @@
 <rect x="34" y="64.3" width="24" height="2.2" rx="1.1" fill="#ffffff" fill-opacity="0.45"/>
 
 <g filter="url(#glow)">
-  <circle cx="29" cy="30.5" r="2.5" fill="#ffffff"/>
-  <circle cx="29" cy="69.5" r="2.5" fill="#ffffff"/>
+  <circle cx="29" cy="30.5" r="2.5" fill="#ef4444"/>
+  <circle cx="29" cy="69.5" r="2.5" fill="#f59e0b"/>
   <circle cx="29" cy="50" r="2.6" fill="#22c55e"/>
 </g>
 </svg>

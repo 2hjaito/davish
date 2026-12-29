@@ -4,6 +4,8 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ## [Unreleased]
 
+## [1.20.0] - 2026-12-29
+
 ### Thêm
 - **Ổ đĩa: sức khỏe ổ cứng (S.M.A.R.T.)** (#704): mục mới trong app Ổ đĩa liệt kê các ổ vật lý với model, dung lượng, loại (HDD, SSD SATA, SSD NVMe), kết luận sức khỏe và nhiệt độ; chọn một ổ để xem bảng thuộc tính như `smartctl -A`, hoặc nhật ký sức khỏe của ổ NVMe. Chỉ đọc bằng `smartctl -a` (cần smartmontools và quyền root), không đánh thức ổ đang ngủ.
 - **Ổ đĩa: bản đồ dung lượng** (#707, cảm ơn @veneamin-hermes): tab Bản đồ cạnh Thư mục và File lớn vẽ thư mục thành các ô theo kích thước, bấm để vào trong; phần chưa đo được và phần bị gộp hiện rõ, không bị giấu.
@@ -45,6 +47,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Điện thoại: Cài đặt**: trang Bàn phím không còn trượt ngang, dấu − và + của các ô tăng giảm nằm giữa nút, và ảnh hồ sơ có nút máy ảnh để biết là chạm vào để đổi ảnh.
 
 ### Đổi
+- **Icon app: đèn đỏ, xanh lá, vàng**: ba đèn trên icon Davish (desktop, Android, iOS) giờ là đỏ, xanh lá và vàng thay vì trắng, xanh lá, trắng.
 - **Điện thoại: tab Terminal trong ngăn kéo**: dải tab nhỏ thay bằng một nút hiện thư mục của tab đang mở và số tab; chạm vào thì ngăn kéo bên trái liệt kê các tab (thư mục, server, một chấm trạng thái), có nút đóng từng tab luôn hiện và nút Tab mới. Back hoặc chạm ra ngoài thì đóng.
 - **Dock: bấm lần nữa để ẩn app**: bấm biểu tượng của app đang ở trước nhất thì thu nhỏ các cửa sổ của nó trên server này; bấm lại thì chúng hiện lại như cũ. App khác vẫn được mở hoặc đưa lên trước như trước. Launchpad và Spotlight chỉ mở.
 

@@ -4,6 +4,8 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+## [1.20.0] - 2026-12-29
+
 ### Added
 - **Disk: drive health (S.M.A.R.T.)** (#704): a new section in the Disk app lists the physical disks with their model, capacity, type (HDD, SATA SSD, NVMe SSD), health verdict and temperature; pick one to see its attribute table as `smartctl -A` prints it, or an NVMe drive's health log. Read only with `smartctl -a` (needs smartmontools and root), and a spun-down disk is not woken.
 - **Disk: a map of what takes the space** (#707, thanks @veneamin-hermes): a Map tab beside Folders and Large files draws the folders as tiles by size, click one to go inside; what was not measured and what was folded together are shown, not hidden.
@@ -45,6 +47,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 - **Phone: Settings**: the Keyboard pane no longer scrolls sideways, the − and + of the steppers sit in the middle of their buttons, and the profile photo has a camera badge that says a tap changes it.
 
 ### Changed
+- **App icon: red, green and yellow lights**: the three lights on the Davish icon (desktop, Android, iOS) are now red, green and yellow instead of white, green, white.
 - **Phone: Terminal tabs in a drawer**: the strip of small tabs is now one button with the open tab's folder and the number of tabs; a tap opens a drawer on the left that lists them (folder, server, one status dot), with a close button always shown and New tab. Back or a tap beside it closes it.
 - **Dock: click again to hide an app**: clicking the icon of the app in front minimizes its windows on this server; another click brings them back. Any other app still opens or comes forward. The Launchpad and Spotlight only open.
 
