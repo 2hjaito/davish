@@ -2595,6 +2595,7 @@ const fr = {
     close: 'Fermer',
     reconnect: 'Se reconnecter',
     details: 'Détails',
+    opensshWindows: 'Sous Windows, exécutez-la dans PowerShell ou l’Invite de commandes.',
   },
   loginCheck: {
     title: 'Terminer la connexion',
@@ -5269,7 +5270,7 @@ const fr = {
     CONN_HOSTKEY_CHANGED:
       'La clé d’hôte du serveur a changé. La connexion a été refusée pour vous protéger.',
     CONN_HOSTKEY_OPENSSH:
-      'Votre known_hosts d’OpenSSH refuse la clé de ce serveur : il garde une autre clé pour l’hôte, ou marque celle-ci @revoked. Le journal indique la ligne. Si le serveur a été réinstallé, supprimez l’ancienne entrée avec ssh-keygen -R, puis reconnectez-vous.',
+      'Votre known_hosts d’OpenSSH refuse la clé de ce serveur : il garde une autre clé pour l’hôte, ou marque celle-ci @revoked.',
     CONN_AUTH_FAILED:
       'Échec de l’authentification. Vérifiez l’utilisateur, la clé ou le mot de passe.',
     CONN_HOSTKEY_UNKNOWN: 'Ce serveur n’a jamais été connecté. Vérifiez et acceptez sa clé d’hôte.',
