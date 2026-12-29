@@ -265,6 +265,7 @@
 <main
   class="home"
   class:editing={arrange.editing}
+  class:single={shown.length === 1}
   bind:this={mainEl}
   onpointerdown={down}
   onpointerup={up}
@@ -546,12 +547,20 @@
   }
 
   @media (max-height: 500px) {
-    .home {
+    .home,
+    .home.single {
       inset: calc(var(--sat) + 60px) 16px 96px 16px;
     }
   }
 
   /* The page dots, just above the Dock. */
+  /* One page has no dots: the apps may use their strip above the Dock, so a
+     fourth row that misses by a few pixels still fits (the pager measures
+     again when it grows). */
+  .home.single {
+    bottom: 112px;
+  }
+
   .dots {
     position: absolute;
     left: 0;
