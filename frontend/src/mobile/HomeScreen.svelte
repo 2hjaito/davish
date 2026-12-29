@@ -86,16 +86,23 @@
     const box = page.getBoundingClientRect()
     const pad = parseFloat(getComputedStyle(grid).paddingTop) || 0
     const row = app.getBoundingClientRect().height
-    const under = box.bottom - grid.getBoundingClientRect().top - pad
+    // A pixel of slack: layout lands on fractions, and a row that fits
+    // exactly must not be pushed to the next page by 0.4px.
+    const under = box.bottom - grid.getBoundingClientRect().top - pad + 1
     const next = {
       first: cols * rowsThatFit(under, row, ROW_GAP),
-      rest: cols * rowsThatFit(box.height - pad, row, ROW_GAP),
+      rest: cols * rowsThatFit(box.height - pad + 1, row, ROW_GAP),
     }
     if (next.first !== fit.first || next.rest !== fit.rest) fit = next
-    const spread = {
-      first: spreadGap(under, row, ROW_GAP, ROW_GAP_MAX),
-      rest: spreadGap(box.height - pad, row, ROW_GAP, ROW_GAP_MAX),
-    }
+    // One page keeps the plain gap: what is left stays under the rows, as
+    // room above the Dock. Split pages spread their rows over the page.
+    const single = mainEl?.classList.contains('single')
+    const spread = single
+      ? { first: ROW_GAP, rest: ROW_GAP }
+      : {
+          first: spreadGap(under, row, ROW_GAP, ROW_GAP_MAX, next.first / cols),
+          rest: spreadGap(box.height - pad, row, ROW_GAP, ROW_GAP_MAX, next.rest / cols),
+        }
     if (spread.first !== gaps.first || spread.rest !== gaps.rest) gaps = spread
   }
 
@@ -265,6 +272,7 @@
 <main
   class="home"
   class:editing={arrange.editing}
+  class:single={shown.length === 1}
   bind:this={mainEl}
   onpointerdown={down}
   onpointerup={up}
@@ -479,7 +487,7 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
-    margin-bottom: 26px;
+    margin-bottom: 20px;
   }
 
   .widget {
@@ -546,12 +554,20 @@
   }
 
   @media (max-height: 500px) {
-    .home {
+    .home,
+    .home.single {
       inset: calc(var(--sat) + 60px) 16px 96px 16px;
     }
   }
 
   /* The page dots, just above the Dock. */
+  /* One page has no dots: the apps may use their strip above the Dock, so a
+     fourth row that misses by a few pixels still fits (the pager measures
+     again when it grows). */
+  .home.single {
+    bottom: 104px;
+  }
+
   .dots {
     position: absolute;
     left: 0;

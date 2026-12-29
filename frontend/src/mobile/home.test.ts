@@ -146,16 +146,20 @@ describe('rowsThatFit', () => {
 
 describe('spreadGap', () => {
   it('shares the empty strip under the last row between the rows', () => {
-    // 3 rows of 72 fit in 300 with 18 between (252); the 48 left over is
-    // shared by the two gaps: 18 + 24 = 42, capped at 34.
-    expect(spreadGap(300, 72, 18, 34)).toBe(34)
+    // 3 rows of 72 in 300: 84 left for two gaps, 42 each, capped at 34.
+    expect(spreadGap(300, 72, 18, 34, 3)).toBe(34)
     // In 270 the rows take 216 and leave 54 for two gaps: 27 each.
-    expect(spreadGap(270, 72, 18, 34)).toBe(27)
+    expect(spreadGap(270, 72, 18, 34, 3)).toBe(27)
   })
 
   it('keeps the plain gap when nothing is left, or for one row', () => {
-    expect(spreadGap(252, 72, 18, 34)).toBe(18)
-    expect(spreadGap(100, 72, 18, 34)).toBe(18)
-    expect(spreadGap(500, 0, 18, 34)).toBe(18)
+    expect(spreadGap(252, 72, 18, 34, 3)).toBe(18)
+    expect(spreadGap(100, 72, 18, 34, 1)).toBe(18)
+    expect(spreadGap(500, 72, 18, 34, Infinity)).toBe(18)
+  })
+
+  it('never shrinks below the gap when the spread height is less than the rows need', () => {
+    // Four rows decided over a taller page, spread over one without the dots.
+    expect(spreadGap(360, 82, 18, 26, 4)).toBe(18)
   })
 })
