@@ -2594,6 +2594,7 @@ const es = {
     close: 'Cerrar',
     reconnect: 'Reconectar',
     details: 'Detalles',
+    opensshWindows: 'En Windows, ejecútalo en PowerShell o en el Símbolo del sistema.',
   },
   loginCheck: {
     title: 'Termina de iniciar sesión',
@@ -5242,7 +5243,7 @@ const es = {
     CONN_HOSTKEY_CHANGED:
       'La clave de host del servidor ha cambiado. Se ha rechazado la conexión para protegerte.',
     CONN_HOSTKEY_OPENSSH:
-      'Tu known_hosts de OpenSSH rechaza la clave de este servidor: guarda otra clave para el host o marca esta como @revoked. El registro indica la línea. Si el servidor se reinstaló, elimina la entrada antigua con ssh-keygen -R y vuelve a conectar.',
+      'Tu known_hosts de OpenSSH rechaza la clave de este servidor: guarda otra clave para el host o marca esta como @revoked.',
     CONN_AUTH_FAILED: 'Error de autenticación. Comprueba el usuario, la clave o la contraseña.',
     CONN_HOSTKEY_UNKNOWN:
       'Nunca te has conectado a este servidor. Comprueba y acepta su clave de host.',

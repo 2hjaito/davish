@@ -17,7 +17,9 @@ const (
 	ConnHostKeyChanged Code = "CONN_HOSTKEY_CHANGED"
 	// ConnHostKeyOpenSSH: an entry in OpenSSH's known_hosts refuses the key, a
 	// different key for the host or one marked @revoked. Davish never writes
-	// that file, so there is nothing to replace from the app.
+	// that file, so there is nothing to replace from the app. A mismatch
+	// carries the ssh-keygen -R command on Status.RemoveCommand; a revocation
+	// does not.
 	ConnHostKeyOpenSSH Code = "CONN_HOSTKEY_OPENSSH"
 	ConnAuthFailed     Code = "CONN_AUTH_FAILED"
 	ConnHostKeyUnknown Code = "CONN_HOSTKEY_UNKNOWN"

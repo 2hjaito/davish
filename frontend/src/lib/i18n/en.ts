@@ -2549,6 +2549,7 @@ const en = {
     close: 'Close',
     reconnect: 'Reconnect',
     details: 'Details',
+    opensshWindows: 'On Windows, run it in PowerShell or Command Prompt.',
   },
   loginCheck: {
     title: 'Finish signing in',
@@ -5137,7 +5138,7 @@ const en = {
     CONN_HOSTKEY_CHANGED:
       'The server’s host key changed. The connection was refused to protect you.',
     CONN_HOSTKEY_OPENSSH:
-      'Your OpenSSH known_hosts refuses this server’s key: it holds a different key for the host, or marks this one @revoked. The log names the line. If the server was reinstalled, remove the old entry with ssh-keygen -R, then connect again.',
+      'Your OpenSSH known_hosts refuses this server’s key: it holds a different key for the host, or marks this one @revoked.',
     CONN_AUTH_FAILED: 'Authentication failed. Check the user, key or password.',
     CONN_HOSTKEY_UNKNOWN: 'This server has never been connected. Check and accept its host key.',
     CONN_UNREACHABLE: 'Could not reach the server. Check the host, port and network.',
