@@ -8,6 +8,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 - **Account: your name and picture follow your davish.app account**: signed in, the name and picture in Settings → Account (and on the lock screen) are the account's, the same on the website, the desktop and the phone, and the latest change wins wherever it was made. A change in the app goes up to the account (the picture shows next to your comments and on your public profile at davish.app); signed out, they stay on the device.
 
 ### Fixed
+- **Phone: arranging the home screen**: tap an empty spot to finish, with no Done button; a smaller + Widgets button; widgets move to another page as apps do (hold at the screen's edge to turn the page), and a page with only widgets stays.
 - **Phone: the update dialog**: on an iPhone it says that Apple lets no app install its own new version, and its main button downloads the .ipa to install over the current one; on a phone the buttons are stacked, each as wide as the dialog, instead of three in a row with every label on two lines.
 - **Phone: the home screen while arranging**: touch and hold to arrange no longer pushes the last row of apps to the next page (4×4 turning into 3×4); + Widgets and Done sit over the top bar, as on an iPhone.
 - **Phone: Database**: the list of tables no longer scrolls the whole pane sideways, a long name wraps and its rows and size sit on the line under it; the table of rows scrolls one way per swipe; search and refresh sit on the name's line, the action buttons share the row under it.

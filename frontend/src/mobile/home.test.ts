@@ -163,3 +163,23 @@ describe('spreadGap', () => {
     expect(spreadGap(360, 82, 18, 26, 4)).toBe(18)
   })
 })
+
+describe('shownPages with widgets on a later page', () => {
+  const page = (n: number, from = 0) => Array.from({ length: n }, (_, i) => from + i)
+
+  it('fits fewer apps at the start of the page that has the widgets', () => {
+    const head = (p: number) => (p === 1 ? 8 : 24)
+    expect(shownPages([page(4), page(12, 4)], head, 24)).toEqual([
+      { page: 0, apps: page(4) },
+      { page: 1, apps: page(8, 4) },
+      { page: 1, apps: page(4, 12) },
+    ])
+  })
+
+  it('shows a page with widgets and no apps', () => {
+    expect(shownPages([page(4), []], () => 8, 24)).toEqual([
+      { page: 0, apps: page(4) },
+      { page: 1, apps: [] },
+    ])
+  })
+})
