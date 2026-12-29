@@ -590,7 +590,7 @@ const fr = {
       more: (n: number) => `et ${n} de plus`,
       measureSudo: 'Mesurer avec sudo dans Terminal',
       measureAsRoot: 'Mesurer avec sudo…',
-      notReached: (n: string) => `du n’a pas atteint {n} sur ce point de montage`,
+      notReached: (n: string) => `du n’a pas atteint ${n} sur ce point de montage.`,
       notReachedRoot:
         'Une partie est dans des dossiers que seul root peut lire ; le reste sur d’autres systèmes de fichiers montés dessous, ou dans des fichiers supprimés mais encore ouverts.',
       notReachedOther:

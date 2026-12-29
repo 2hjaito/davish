@@ -521,7 +521,7 @@ const vi = {
       'Không có gì để mở ở đây: bên trong không có thư mục, chỉ có tệp hoặc trống. Nhấn ↑ để quay lại.',
     mapMoreList: 'Danh sách',
     mapMoreHint: 'Đang được gộp trên bản đồ. Nhấn để trải chúng ra toàn bản đồ, lớn trước.',
-    mapMore: (n: number) => `$thêm {n} mục nhỏ`,
+    mapMore: (n: number) => `thêm ${n} mục nhỏ`,
     mapOther:
       'du không tới được phần này: cần root, nằm trên hệ thống tệp khác, hoặc do tệp đã xóa nhưng còn mở giữ lại',
     mapUnmeasured: 'Chưa đo',
@@ -572,7 +572,7 @@ const vi = {
       more: (n: number) => `và ${n} thư mục khác`,
       measureSudo: 'Đo bằng sudo trong Terminal',
       measureAsRoot: 'Đo bằng sudo…',
-      notReached: (n: string) => `du không tới được {n} trên điểm gắn này`,
+      notReached: (n: string) => `du không tới được ${n} trên điểm gắn này.`,
       notReachedRoot:
         'Một phần nằm trong thư mục chỉ root đọc được; phần còn lại ở hệ thống tệp khác gắn bên dưới, hoặc do tệp đã xóa nhưng còn mở giữ.',
       notReachedOther:

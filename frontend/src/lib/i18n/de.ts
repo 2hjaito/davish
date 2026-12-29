@@ -588,7 +588,7 @@ const de = {
       more: (n: number) => `und ${n} weitere`,
       measureSudo: 'Mit sudo im Terminal messen',
       measureAsRoot: 'Mit sudo messen…',
-      notReached: (n: string) => `du hat auf diesem Einhängepunkt {n} nicht erreicht`,
+      notReached: (n: string) => `du hat auf diesem Einhängepunkt ${n} nicht erreicht.`,
       notReachedRoot:
         'Ein Teil liegt in Ordnern, die nur root lesen kann; der Rest auf anderen Dateisystemen darunter oder in bereits gelöschten, noch offenen Dateien.',
       notReachedOther:

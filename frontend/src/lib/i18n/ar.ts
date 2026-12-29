@@ -565,7 +565,7 @@ const ar = {
       more: (n: number) => `و${n} أخرى`,
       measureSudo: 'القياس عبر sudo في الطرفية',
       measureAsRoot: 'القياس عبر sudo…',
-      notReached: (n: string) => `لم يصل du إلى {n} على هذا التحميل`,
+      notReached: (n: string) => `لم يصل du إلى ${n} على هذا التحميل.`,
       notReachedRoot:
         'جزء منه في مجلدات لا يقرأها إلا root؛ والبقية على أنظمة ملفات أخرى مثبتة تحته، أو في ملفات محذوفة ما زالت مفتوحة.',
       notReachedOther:

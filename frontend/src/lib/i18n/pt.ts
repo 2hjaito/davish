@@ -532,7 +532,7 @@ const pt = {
     mapMoreList: 'Lista',
     mapMoreHint:
       'No mapa estão agrupadas. Clique para vê-las como lista, das maiores para as menores.',
-    mapMore: (n: number) => `$mais {n}`,
+    mapMore: (n: number) => `mais ${n}`,
     mapOther:
       'fora do alcance do du: outros sistemas de arquivos, arquivos apagados ainda abertos ou espaço retido pelo kernel',
     mapUnmeasured: 'Não medido',
@@ -584,7 +584,7 @@ const pt = {
       more: (n: number) => `e mais ${n}`,
       measureSudo: 'Medir com sudo no Terminal',
       measureAsRoot: 'Medir com sudo…',
-      notReached: (n: string) => `o du não alcançou {n} nesta montagem`,
+      notReached: (n: string) => `o du não alcançou ${n} nesta montagem.`,
       notReachedRoot:
         'Parte está em pastas que só o root pode ler; o resto em outros sistemas de arquivos montados abaixo, ou em arquivos já apagados mas abertos.',
       notReachedOther:

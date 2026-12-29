@@ -428,9 +428,11 @@
     stroke-opacity: 0.5;
   }
 
+  /* The tiles are dark in both themes, so their names are light in both
+     (var(--fg) is dark in the light theme: dark on dark). */
   text {
-    font-size: 11.5px;
-    fill: var(--fg);
+    font-size: var(--text-xs);
+    fill: var(--fg-on-dark);
     pointer-events: none;
   }
 

@@ -566,7 +566,7 @@ const en = {
       more: (n: number) => `and ${n} more`,
       measureSudo: 'Measure with sudo in Terminal',
       measureAsRoot: 'Measure with sudo…',
-      notReached: (n: string) => `du did not reach {n} on this mount`,
+      notReached: (n: string) => `du did not reach ${n} on this mount.`,
       notReachedRoot:
         'Part of it is in folders only root can read; the rest is on other filesystems mounted under this one, or held by files already deleted but still open.',
       notReachedOther:

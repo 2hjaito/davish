@@ -574,7 +574,7 @@ const ko = {
       more: (n: number) => `외 ${n}개`,
       measureSudo: '터미널에서 sudo로 측정',
       measureAsRoot: 'sudo로 측정…',
-      notReached: (n: string) => `du가 이 마운트에서 {n}에 닿지 못했습니다`,
+      notReached: (n: string) => `du가 이 마운트에서 ${n}에 닿지 못했습니다.`,
       notReachedRoot:
         '일부는 root만 읽을 수 있는 폴더에 있고, 나머지는 아래에 마운트된 다른 파일 시스템이나 삭제되었지만 열려 있는 파일입니다.',
       notReachedOther:

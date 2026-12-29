@@ -497,7 +497,7 @@ const zh = {
     mapEmpty: '这里没有可打开的文件夹：里面只有文件或什么都没有。按 ↑ 返回。',
     mapMoreList: '列表',
     mapMoreHint: '地图上已合并。点击可铺满整张地图，从大到小。',
-    mapMore: (n: number) => `$还有 {n} 项`,
+    mapMore: (n: number) => `还有 ${n} 项`,
     mapOther: 'du 没有到达这部分：需要 root、位于其他文件系统，或被已删除但仍打开的文件占用',
     mapUnmeasured: '未测量',
     mapHint: '点击文件夹查看内部；地图一次测量一层。',
@@ -545,7 +545,7 @@ const zh = {
       more: (n: number) => `还有 ${n} 个`,
       measureSudo: '在终端中用 sudo 统计',
       measureAsRoot: '用 sudo 测量…',
-      notReached: (n: string) => `du 在此挂载点上没有到达 {n}`,
+      notReached: (n: string) => `du 在此挂载点上没有到达 ${n}。`,
       notReachedRoot:
         '一部分在只有 root 能读取的文件夹里；其余在其他挂载于此的文件系统上，或被已删除但仍打开的文件占用。',
       notReachedOther:
