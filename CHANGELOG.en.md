@@ -20,6 +20,9 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 - **Android: a build for F-Droid** (#678): each release also has `Davish-…-fdroid.apk`, the same app without Davish's own update check and without the permission to install apps, since F-Droid updates it. F-Droid can build the same file from source, so it can publish Davish with the project's own signature. Davish is not in F-Droid's main catalogue yet.
 
 ### Fixed
+- **Phone: the last row of icons is no longer cut off**: the home screen measures how many rows fit the screen; apps that do not fit go on the next page instead of being cut in half above the Dock (short phones such as the iPhone SE, or large system text). The saved arrangement stays as it is.
+- **Packages: no more "needs root" for a root login** (#708, thanks @veneamin-hermes).
+- **Dock: the server tile shows more than two letters of the name** (#717, thanks @veneamin-hermes), so servers that start alike can be told apart.
 - **Phone: the header's readings line up**: a RAM reading like "3.8 GB" no longer wraps and pushes its label below CPU and Disk; the server's name gives way with its ellipsis. The small Disk widget on a phone no longer runs "431 GB" under its ring.
 - **Phone: a server from the computer had no key it could use** (#668, thanks @veneamin-hermes): the phone's server form no longer offers “automatic” (a phone has no SSH agent or ~/.ssh); pick a key on the phone, import a key file or paste a key right in the form. A server that came with “automatic” starts on the key, with a line saying why.
 - **Widgets say when there is no connection** (#668): instead of “Waiting for the first reading…” for ever, a widget says connecting, not connected, or could not connect with its error code; on the phone, servers that failed for the network try again when the network changes.

@@ -12,7 +12,7 @@
   import AppTile from './AppTile.svelte'
   import { arrange, dropTarget } from './arrange.svelte'
   import { dockChoice } from './dockChoice.svelte'
-  import { appsFor, gridIds, isSwipeUp, widgetsFor } from './home'
+  import { appsFor, gridIds, isSwipeUp, rowsThatFit, shownPages, widgetsFor } from './home'
   import { homeChoice } from './homeChoice.svelte'
   import { homeWidgets } from './homeWidgets.svelte'
   import type { Seen } from './lastSeen'
@@ -55,6 +55,46 @@
       ),
     )
     return arrange.editing ? [...shown, []] : shown
+  })
+
+  // A page holds a set number of apps, but a short screen fits fewer rows:
+  // the last one was cut off above the Dock. The pager measures how many
+  // rows fit (under the widgets on the first page) and what does not fit
+  // goes on a page after, still part of its stored page (home.shownPages).
+  const ROW_GAP = 18
+  let fit = $state({ first: Infinity, rest: Infinity })
+  const shown = $derived(shownPages(pages, fit.first, fit.rest))
+
+  function measure() {
+    const page = pager?.querySelector<HTMLElement>('.page')
+    const grid = page?.querySelector<HTMLElement>('.apps')
+    const app = grid?.querySelector<HTMLElement>('.app')
+    if (!page || !grid || !app) return
+    const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length || 4
+    const box = page.getBoundingClientRect()
+    const pad = parseFloat(getComputedStyle(grid).paddingTop) || 0
+    const row = app.getBoundingClientRect().height
+    const under = box.bottom - grid.getBoundingClientRect().top - pad
+    const next = {
+      first: cols * rowsThatFit(under, row, ROW_GAP),
+      rest: cols * rowsThatFit(box.height - pad, row, ROW_GAP),
+    }
+    if (next.first !== fit.first || next.rest !== fit.rest) fit = next
+  }
+
+  $effect(() => {
+    if (!pager) return
+    const ro = new ResizeObserver(() => measure())
+    ro.observe(pager)
+    return () => ro.disconnect()
+  })
+  // The widgets and the last readings change what is left under them.
+  $effect(() => {
+    void kinds.length
+    void connected
+    void seen
+    void pages
+    requestAnimationFrame(() => measure())
   })
 
   // Which page is in view, from the sideways scroll.
@@ -124,7 +164,7 @@
     } else if (!edgeTimer) {
       edgeTimer = setTimeout(() => {
         edgeTimer = undefined
-        const next = Math.min(Math.max(current + edge, 0), pages.length - 1)
+        const next = Math.min(Math.max(current + edge, 0), shown.length - 1)
         if (next !== current) goTo(next)
       }, EDGE_MS)
     }
@@ -222,8 +262,9 @@
     </div>
   {/if}
   <div class="pager" bind:this={pager} onscroll={onScroll}>
-    {#each pages as page, i (i)}
-      <section class="page" data-page={i} aria-label={t.mobile.page(i + 1, pages.length)}>
+    {#each shown as view, i (i)}
+      {@const page = view.apps}
+      <section class="page" data-page={view.page} aria-label={t.mobile.page(i + 1, shown.length)}>
         {#if i === 0}
           {#if seen && !connected}
             <!-- With no network, or the connection gone, the readings the
@@ -308,9 +349,9 @@
   </div>
 </main>
 
-{#if pages.length > 1}
+{#if shown.length > 1}
   <div class="dots" aria-hidden="true">
-    {#each pages as _page, i (i)}
+    {#each shown as _page, i (i)}
       <span class:on={i === current}></span>
     {/each}
   </div>

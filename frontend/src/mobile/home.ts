@@ -105,3 +105,36 @@ export function swipeTarget(order: readonly string[], current: string, dir: 1 | 
 export function isSwipe(dx: number, dy: number): boolean {
   return Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)
 }
+
+/** A page as drawn: the apps it shows and the stored page they belong to. */
+export interface ShownPage<T> {
+  /** The stored page (homeChoice) these apps are on; a drop lands there. */
+  page: number
+  apps: T[]
+}
+
+/**
+ * Splits the stored pages into the pages a screen can show: a page holds a
+ * fixed number of apps (homeOrder), but a short screen fits fewer rows, and
+ * the last row was cut off under the Dock. What does not fit goes on a page
+ * of its own right after, still belonging to its stored page, so the order
+ * and the arrangement stay as saved. first and rest are how many apps the
+ * first page (under the widgets) and the others hold; Infinity before the
+ * screen is measured.
+ */
+export function shownPages<T>(pages: readonly T[][], first: number, rest: number): ShownPage<T>[] {
+  const out: ShownPage<T>[] = []
+  const per = Math.max(1, rest)
+  pages.forEach((apps, page) => {
+    const cap = Math.max(1, page === 0 ? first : rest)
+    out.push({ page, apps: apps.slice(0, cap) })
+    for (let i = cap; i < apps.length; i += per) out.push({ page, apps: apps.slice(i, i + per) })
+  })
+  return out
+}
+
+/** How many rows of height row (gap included) fit in height, at least one. */
+export function rowsThatFit(height: number, row: number, gap: number): number {
+  if (!(row > 0)) return Infinity
+  return Math.max(1, Math.floor((height + gap) / (row + gap)))
+}
