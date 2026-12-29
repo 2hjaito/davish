@@ -67,6 +67,12 @@ func Import(ctx context.Context, saver Saver, hosts []Host, aliases []string, lo
 		if !ok {
 			return im.added, apperr.New(apperr.NotFound, fmt.Sprintf("host %q is not in ~/.ssh/config", a))
 		}
+		if h.GitOnly {
+			// A Git remote has no shell: imported, it would sit in the list
+			// unable to connect, which is what a person would then delete.
+			return im.added, apperr.New(apperr.InvalidInput,
+				fmt.Sprintf("%s is a Git remote, not a server: ssh there runs Git and has no shell to open", h.HostName))
+		}
 		if _, err := im.ensure(h, 0); err != nil {
 			return im.added, err
 		}

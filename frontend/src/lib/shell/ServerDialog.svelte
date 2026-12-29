@@ -185,6 +185,10 @@
     draft.credentialID = ''
   }
 
+  // Which button was pressed: "Save" keeps the session as it is, "Save and
+  // connect" reconnects. Rearranging ten servers is not ten logins (#711).
+  let thenConnect = $state(true)
+
   async function submit(e: SubmitEvent) {
     e.preventDefault()
     // The name is shown in plain text in Settings, so it must not be the
@@ -223,14 +227,18 @@
       // connection type drops the old session first: a shell that was
       // already open must not keep running on a server that is now SFTP-only
       // or Remote Desktop.
-      if (wasEditing) {
+      if (wasEditing && thenConnect) {
         const typeChanged =
           wasSFTP !== (saved.protocol === 'sftp') || wasRDP !== (saved.protocol === 'rdp')
         if (typeChanged) await servers.disconnect(saved.id)
         if (saved.protocol !== 'rdp') await servers.reconnect(saved.id)
+      } else if (wasEditing && wasRDP !== (saved.protocol === 'rdp')) {
+        // A change of connection type still drops the old session: a shell
+        // must not keep running on a server that is now Remote Desktop only.
+        await servers.disconnect(saved.id)
       }
       // select opens Remote Desktop and leaves the current workspace alone.
-      servers.select(saved.id)
+      if (thenConnect || !wasEditing) servers.select(saved.id)
     } catch (err) {
       error = toUserError(err).message
     } finally {
@@ -623,8 +631,19 @@
     <button type="button" class="btn" onclick={() => ui.closeServerDialog()}
       >{t.serverDialog.cancel}</button
     >
-    <button type="submit" form="server-form" class="btn btn-primary" disabled={busy}
-      >{t.serverDialog.save}</button
+    <button
+      type="submit"
+      form="server-form"
+      class="btn"
+      disabled={busy}
+      onclick={() => (thenConnect = false)}>{t.serverDialog.saveOnly}</button
+    >
+    <button
+      type="submit"
+      form="server-form"
+      class="btn btn-primary"
+      disabled={busy}
+      onclick={() => (thenConnect = true)}>{t.serverDialog.save}</button
     >
   {/snippet}
 </Dialog>

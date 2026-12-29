@@ -46,7 +46,7 @@
   let error = $state('')
   let busy = $state(false)
 
-  const available = $derived((hosts ?? []).filter((h) => !h.exists))
+  const available = $derived((hosts ?? []).filter((h) => !h.exists && !h.gitOnly))
 
   // The inventory tab.
   let inv = $state.raw<InventoryListing | null>(null)
@@ -479,11 +479,11 @@
       <ul class="list">
         {#each hosts as h (h.alias)}
           <li>
-            <label class="row" class:exists={h.exists}>
+            <label class="row" class:exists={h.exists || h.gitOnly}>
               <input
                 type="checkbox"
-                disabled={h.exists}
-                checked={h.exists || chosen.has(h.alias)}
+                disabled={h.exists || h.gitOnly}
+                checked={!h.gitOnly && (h.exists || chosen.has(h.alias))}
                 onchange={(e) => toggle(chosen, h.alias, e.currentTarget.checked)}
               />
               <span class="name">{h.alias}</span>
@@ -499,6 +499,9 @@
               {/if}
               {#if h.knownHosts && !h.exists}
                 <span class="tag">{d.knownHosts}</span>
+              {/if}
+              {#if h.gitOnly}
+                <span class="tag" title={d.gitOnlyHint}>{d.gitOnly}</span>
               {/if}
             </label>
           </li>
