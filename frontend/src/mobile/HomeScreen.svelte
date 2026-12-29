@@ -397,7 +397,7 @@
 <style>
   .home {
     position: absolute;
-    inset: calc(var(--sat) + 68px) 16px 136px 34px;
+    inset: calc(var(--sat) + 68px) 16px 136px 16px;
     display: flex;
     flex-direction: column;
   }
@@ -547,7 +547,7 @@
 
   @media (max-height: 500px) {
     .home {
-      inset: calc(var(--sat) + 60px) 16px 96px 34px;
+      inset: calc(var(--sat) + 60px) 16px 96px 16px;
     }
   }
 
