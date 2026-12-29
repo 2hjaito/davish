@@ -73,6 +73,8 @@
   // The rows share what is left of the page instead of leaving a strip under
   // the last one, up to this gap.
   const ROW_GAP_MAX = 26
+  // How much lower a page with no dots reaches (.home and .home.single).
+  const DOTS_STRIP = 32
   let fit = $state({ first: Infinity, rest: Infinity })
   let gaps = $state({ first: ROW_GAP, rest: ROW_GAP })
   const shown = $derived(shownPages(pages, fit.first, fit.rest))
@@ -94,9 +96,12 @@
       rest: cols * rowsThatFit(box.height - pad + 1, row, ROW_GAP),
     }
     if (next.first !== fit.first || next.rest !== fit.rest) fit = next
+    // The rows count on the dots' strip when there is one page, but they do
+    // not spread into it: it stays as room under them, as where dots sit.
+    const strip = mainEl?.classList.contains('single') ? DOTS_STRIP : 0
     const spread = {
-      first: spreadGap(under, row, ROW_GAP, ROW_GAP_MAX),
-      rest: spreadGap(box.height - pad, row, ROW_GAP, ROW_GAP_MAX),
+      first: spreadGap(under - strip, row, ROW_GAP, ROW_GAP_MAX, next.first / cols),
+      rest: spreadGap(box.height - pad - strip, row, ROW_GAP, ROW_GAP_MAX, next.rest / cols),
     }
     if (spread.first !== gaps.first || spread.rest !== gaps.rest) gaps = spread
   }

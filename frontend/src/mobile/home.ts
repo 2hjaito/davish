@@ -142,10 +142,17 @@ export function rowsThatFit(height: number, row: number, gap: number): number {
 /**
  * The gap between rows that spreads them over the page: the rows that fit
  * left a strip of empty page under the last one (#719 on a short screen),
- * so the gap grows to share it out, from gap up to max, never less.
+ * so the gap grows to share it out, from gap up to max, never less. rows is
+ * how many rows the page holds; height is what they may spread over, which
+ * can be less than what decided rows (the page dots' strip stays empty).
  */
-export function spreadGap(height: number, row: number, gap: number, max: number): number {
-  const rows = rowsThatFit(height, row, gap)
+export function spreadGap(
+  height: number,
+  row: number,
+  gap: number,
+  max: number,
+  rows: number,
+): number {
   if (!Number.isFinite(rows) || rows < 2) return gap
   const spread = (height - rows * row) / (rows - 1)
   return Math.min(max, Math.max(gap, Math.floor(spread)))
