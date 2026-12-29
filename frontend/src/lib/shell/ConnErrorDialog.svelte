@@ -76,6 +76,10 @@
 >
   {#if srv}
     <p class="lead" role="alert">{t.errors[srv.error ?? 'INTERNAL']}</p>
+    {#if srv.removeCommand}
+      <p class="hint">{c.opensshWindows}</p>
+      <pre class="detail selectable">{srv.removeCommand}</pre>
+    {/if}
     <p class="hint">{c.hint}</p>
     <pre class="detail selectable">{report}</pre>
     {#if srv.error === 'CONN_HOSTKEY_CHANGED' && hasRuntime}
