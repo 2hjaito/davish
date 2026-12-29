@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { apps } from '../apps/registry'
 import {
   appsFor,
+  rowsThatFit,
+  shownPages,
   DOCK_APPS,
   gridIds,
   isSwipe,
@@ -85,5 +87,58 @@ describe('swipeTarget', () => {
     expect(isSwipe(-80, 30)).toBe(true)
     expect(isSwipe(40, 0)).toBe(false)
     expect(isSwipe(80, 50)).toBe(false)
+  })
+})
+
+describe('shownPages', () => {
+  const page = (n: number, from = 0) => Array.from({ length: n }, (_, i) => from + i)
+
+  it('keeps pages that fit as they are', () => {
+    expect(shownPages([page(12), page(20)], 16, 24)).toEqual([
+      { page: 0, apps: page(12) },
+      { page: 1, apps: page(20) },
+    ])
+  })
+
+  it('moves what a short screen cannot show onto a page after, of the same stored page', () => {
+    // Three rows of four fit under the widgets, five rows on the others.
+    expect(shownPages([page(15), page(22, 100)], 12, 20)).toEqual([
+      { page: 0, apps: page(12) },
+      { page: 0, apps: page(3, 12) },
+      { page: 1, apps: page(20, 100) },
+      { page: 1, apps: page(2, 120) },
+    ])
+  })
+
+  it('shows everything on one page per stored page before measuring', () => {
+    expect(shownPages([page(16)], Infinity, Infinity)).toEqual([{ page: 0, apps: page(16) }])
+  })
+
+  it('keeps an empty page (the one arranging adds)', () => {
+    expect(shownPages([page(4), []], 12, 20)).toEqual([
+      { page: 0, apps: page(4) },
+      { page: 1, apps: [] },
+    ])
+  })
+
+  it('never makes a page of nothing out of a page with no room', () => {
+    expect(shownPages([page(3)], 0, 0)).toEqual([
+      { page: 0, apps: [0] },
+      { page: 0, apps: [1] },
+      { page: 0, apps: [2] },
+    ])
+  })
+})
+
+describe('rowsThatFit', () => {
+  it('counts whole rows with the gap between them', () => {
+    // 4 rows of 72 with 18 between take 342.
+    expect(rowsThatFit(342, 72, 18)).toBe(4)
+    expect(rowsThatFit(341, 72, 18)).toBe(3)
+  })
+
+  it('is at least one row, and unlimited before a row is measured', () => {
+    expect(rowsThatFit(10, 72, 18)).toBe(1)
+    expect(rowsThatFit(500, 0, 18)).toBe(Infinity)
   })
 })
