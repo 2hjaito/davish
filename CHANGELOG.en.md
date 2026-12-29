@@ -8,6 +8,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 - **Phone: the update dialog**: on an iPhone it says that Apple lets no app install its own new version, and its main button downloads the .ipa to install over the current one; on a phone the buttons are stacked, each as wide as the dialog, instead of three in a row with every label on two lines.
 - **Phone: the home screen while arranging**: touch and hold to arrange no longer pushes the last row of apps to the next page (4×4 turning into 3×4); + Widgets and Done sit over the top bar, as on an iPhone.
 - **Phone: Database**: the list of tables no longer scrolls the whole pane sideways, a long name wraps and its rows and size sit on the line under it; the table of rows scrolls one way per swipe; search and refresh sit on the name's line, the action buttons share the row under it.
+- **Phone: smoother scrolling in every app**: the home screen, which stays under the apps, listened to touches on the whole window, which made iOS wait for JavaScript before each scroll; it now listens on itself only.
 - **Phone: the buttons at the foot of a dialog**: a dialog with three buttons or more (such as Edit server) stacks them, each as wide as the dialog, the main one on top, instead of a row with every label on two lines; so does the sync unlock card: Unlock on its own line, the two links under it.
 
 ## [1.20.0] - 2026-12-29

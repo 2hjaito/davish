@@ -231,13 +231,18 @@
     }
   }
 
-  // While an icon is dragged the finger moves it, not the pages.
+  // While an icon is dragged the finger moves it, not the pages. The
+  // listener sits on the home screen, not the window: a touchmove listener
+  // that may cancel makes iOS wait for it before each scroll it covers, and
+  // the apps open above the home screen, outside it.
   function noScroll(e: TouchEvent) {
     if (arrange.drag) e.preventDefault()
   }
   $effect(() => {
-    window.addEventListener('touchmove', noScroll, { passive: false })
-    return () => window.removeEventListener('touchmove', noScroll)
+    const el = mainEl
+    if (!el) return
+    el.addEventListener('touchmove', noScroll, { passive: false })
+    return () => el.removeEventListener('touchmove', noScroll)
   })
 
   function openApp(id: AppId) {
