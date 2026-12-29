@@ -22,12 +22,14 @@
 
   interface Props {
     serverID: string
+    /** Logged in as root: the command needs no sudo, so it must not say so. */
+    root?: boolean
     sel: Selected
     /** Types the sudo command for op into a terminal. */
     onterminal: (op: PackageOp, names: string[]) => void
   }
 
-  let { serverID, sel, onterminal }: Props = $props()
+  let { serverID, root = false, sel, onterminal }: Props = $props()
 
   let npm = $state.raw<NpmGlobal[] | null>(null)
   let npmError = $state('')
@@ -160,7 +162,9 @@
         >
       {/if}
     </div>
-    <p class="muted">{t.packages.terminalHint}</p>
+    <p class="muted">
+      {root ? t.packages.terminalHintRoot : t.packages.terminalHint}
+    </p>
   {/if}
 </section>
 

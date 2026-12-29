@@ -745,6 +745,7 @@ const ko = {
     installAction: '터미널 열기',
     upgrade: '업그레이드',
     remove: '패키지 제거',
+    terminalHintRoot: '명령은 터미널에 입력됩니다. Davish가 실행하지 않습니다.',
     terminalHint: 'root 권한 필요: 명령을 터미널에 입력하며, Davish가 직접 실행하지 않습니다.',
     version: '버전',
     available: '새 버전',
@@ -2538,6 +2539,7 @@ const ko = {
     close: '닫기',
     reconnect: '다시 연결',
     details: '자세히',
+    opensshWindows: 'Windows에서는 PowerShell 또는 명령 프롬프트에서 실행하세요.',
   },
   loginCheck: {
     title: '로그인 완료',
@@ -5105,7 +5107,7 @@ const ko = {
     INTERNAL: '문제가 발생했습니다.',
     CONN_HOSTKEY_CHANGED: '서버의 호스트 키가 변경되었습니다. 보호를 위해 연결을 거부했습니다.',
     CONN_HOSTKEY_OPENSSH:
-      'OpenSSH known_hosts가 이 서버의 키를 거부했습니다. 호스트에 다른 키가 저장되어 있거나 이 키가 @revoked로 표시되어 있습니다. 로그에 해당 줄이 나옵니다. 서버를 다시 설치했다면 ssh-keygen -R로 이전 항목을 지운 뒤 다시 연결하세요.',
+      'OpenSSH known_hosts가 이 서버의 키를 거부했습니다. 호스트에 다른 키가 저장되어 있거나 이 키가 @revoked로 표시되어 있습니다.',
     CONN_AUTH_FAILED: '인증에 실패했습니다. 사용자, 키 또는 비밀번호를 확인하세요.',
     CONN_HOSTKEY_UNKNOWN: '연결한 적이 없는 서버입니다. 호스트 키를 확인하고 수락하세요.',
     CONN_UNREACHABLE: '서버에 접속하지 못했습니다. 호스트, 포트, 네트워크를 확인하세요.',

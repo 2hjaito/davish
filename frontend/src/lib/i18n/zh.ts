@@ -712,6 +712,7 @@ const zh = {
     installAction: '打开终端',
     upgrade: '升级',
     remove: '卸载软件包',
+    terminalHintRoot: '命令会输入到终端；Davish 不会执行它。',
     terminalHint: '需要 root 权限：命令会输入到终端，Davish 不会自己运行。',
     version: '版本',
     available: '新版本',
@@ -2453,6 +2454,7 @@ const zh = {
     close: '关闭',
     reconnect: '重新连接',
     details: '详情',
+    opensshWindows: '在 Windows 上，请在 PowerShell 或命令提示符中运行。',
   },
   loginCheck: {
     title: '完成登录',
@@ -4930,7 +4932,7 @@ const zh = {
     INTERNAL: '出了点问题。',
     CONN_HOSTKEY_CHANGED: '服务器的主机密钥变了。为保护你，连接已被拒绝。',
     CONN_HOSTKEY_OPENSSH:
-      '你的 OpenSSH known_hosts 拒绝了此服务器的密钥：它为该主机保存了另一个密钥，或将此密钥标记为 @revoked。日志会写明是哪一行。如果服务器已重装，请用 ssh-keygen -R 删除旧条目，然后重新连接。',
+      '你的 OpenSSH known_hosts 拒绝了此服务器的密钥：它为该主机保存了另一个密钥，或将此密钥标记为 @revoked。',
     CONN_AUTH_FAILED: '认证失败。请检查用户、密钥或密码。',
     CONN_HOSTKEY_UNKNOWN: '从未连接过这台服务器。请核对并接受它的主机密钥。',
     CONN_UNREACHABLE: '无法连接到服务器。请检查主机、端口和网络。',

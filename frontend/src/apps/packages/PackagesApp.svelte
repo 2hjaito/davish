@@ -239,6 +239,7 @@
     {#if current}
       <PackageInspector
         serverID={win.serverID}
+        {root}
         sel={current}
         onterminal={(op, n) => void terminal(op, n)}
       />
@@ -278,7 +279,9 @@
             >
           {/if}
         </div>
-        <p class="muted">{t.packages.terminalHint}</p>
+        <p class="muted">
+          {root ? t.packages.terminalHintRoot : t.packages.terminalHint}
+        </p>
         {#if planError}<p class="bad">{planError}</p>{/if}
       </section>
     {:else}

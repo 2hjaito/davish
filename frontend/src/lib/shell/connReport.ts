@@ -24,6 +24,8 @@ export function serverLogLines(logTail: string, serverID: string, max = 12): str
 /**
  * Plain text a user pastes into a bug report about a failed connection. It
  * names the auth method but never the host, user, key path or a secret.
+ * The ssh-keygen -R command of a CONN_HOSTKEY_OPENSSH mismatch stays out:
+ * it names the host and the known_hosts file.
  */
 export function connReport(info: SupportInfo | null, srv: Server): string {
   const auth =
