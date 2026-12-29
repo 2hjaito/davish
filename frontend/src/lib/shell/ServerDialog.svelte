@@ -627,24 +627,27 @@
         >{t.serverDialog.delete}</button
       >
     {/if}
-    <span class="spacer"></span>
-    <button type="button" class="btn" onclick={() => ui.closeServerDialog()}
-      >{t.serverDialog.cancel}</button
-    >
-    <button
-      type="submit"
-      form="server-form"
-      class="btn"
-      disabled={busy}
-      onclick={() => (thenConnect = false)}>{t.serverDialog.saveOnly}</button
-    >
-    <button
-      type="submit"
-      form="server-form"
-      class="btn btn-primary"
-      disabled={busy}
-      onclick={() => (thenConnect = true)}>{t.serverDialog.save}</button
-    >
+    <!-- The way out and forward stay together at the end; when a language's
+         labels do not fit beside Delete, Delete takes the row above. -->
+    <div class="ends">
+      <button type="button" class="btn" onclick={() => ui.closeServerDialog()}
+        >{t.serverDialog.cancel}</button
+      >
+      <button
+        type="submit"
+        form="server-form"
+        class="btn"
+        disabled={busy}
+        onclick={() => (thenConnect = false)}>{t.serverDialog.saveOnly}</button
+      >
+      <button
+        type="submit"
+        form="server-form"
+        class="btn btn-primary"
+        disabled={busy}
+        onclick={() => (thenConnect = true)}>{t.serverDialog.save}</button
+      >
+    </div>
   {/snippet}
 </Dialog>
 
@@ -877,10 +880,33 @@
     color: var(--danger);
     background: none;
     padding-inline: 4px;
+    margin-inline-end: auto;
   }
 
-  .spacer {
-    flex: 1;
+  .ends {
+    display: flex;
+    gap: 8px;
+    margin-inline-start: auto;
+  }
+
+  .ends .btn {
+    white-space: nowrap;
+  }
+
+  /* A narrow phone: the three stacked, each as wide as the dialog, the way
+     forward on top, and Delete under them. */
+  :global([data-phone]:not([data-wide])) .ends {
+    flex-direction: column-reverse;
+    width: 100%;
+  }
+
+  :global([data-phone]:not([data-wide])) .ends .btn,
+  :global([data-phone]:not([data-wide])) .delete {
+    width: 100%;
+  }
+
+  :global([data-phone]:not([data-wide])) .delete {
+    order: 1;
   }
 
   .check {

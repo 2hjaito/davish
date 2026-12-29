@@ -78,10 +78,17 @@
     font-weight: 600;
   }
 
+  /* A label never breaks inside its button ("Save and / connect"); when a
+     language's buttons do not fit one row, the row wraps instead. */
   .footer {
     display: flex;
+    flex-wrap: wrap;
     justify-content: flex-end;
     gap: 8px;
     margin-top: 18px;
+  }
+
+  .footer > :global(.btn) {
+    white-space: nowrap;
   }
 </style>
