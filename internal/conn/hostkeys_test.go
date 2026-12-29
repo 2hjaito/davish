@@ -415,14 +415,84 @@ func TestChangedKeyLogNamesTheOpenSSHEntry(t *testing.T) {
 	if !strings.Contains(out, "/u/.ssh/known_hosts:7") || !strings.Contains(out, `ssh-keygen -R \"[srv.example]:2222\" -f \"/u/.ssh/known_hosts\"`) {
 		t.Fatalf("log does not name the entry and its removal: %q", out)
 	}
+	var refused *opensshRefusal
+	if !errors.As(err, &refused) || refused.remove != `ssh-keygen -R "[srv.example]:2222" -f "/u/.ssh/known_hosts"` || refused.revoked {
+		t.Fatalf("mismatch refusal = %+v, want the removal command and not revoked", refused)
+	}
+	if strings.Contains(err.Error(), "srv.example") || strings.Contains(err.Error(), "/u/.ssh/") {
+		t.Fatalf("error text names the host or the file: %q", err.Error())
+	}
+	if d := apperr.Detail(err); d != "" {
+		t.Fatalf("detail %q, want empty so the bug report stays free of host and path", d)
+	}
 
 	buf.Reset()
 	res = &hostKeyResult{changed: true, revoked: true, fromFile: "/etc/ssh/ssh_known_hosts", fromLine: 2}
-	if err := m.handshakeError("s", "srv:22", res, errHostKeyChanged); code(err) != apperr.ConnHostKeyOpenSSH {
+	err = m.handshakeError("s", "srv:22", res, errHostKeyChanged)
+	if code(err) != apperr.ConnHostKeyOpenSSH {
 		t.Fatalf("got %v", err)
 	}
 	if !strings.Contains(buf.String(), "/etc/ssh/ssh_known_hosts:2") || !strings.Contains(buf.String(), "revoked") {
 		t.Fatalf("log does not name the revocation: %q", buf.String())
+	}
+	if strings.Contains(buf.String(), "ssh-keygen -R") {
+		t.Fatalf("revoked key offered a removal command: %q", buf.String())
+	}
+	refused = nil
+	if !errors.As(err, &refused) || refused.remove != "" || !refused.revoked {
+		t.Fatalf("revoked refusal = %+v, want no removal command", refused)
+	}
+}
+
+func TestOpenSSHRefusalStatusKeepsTheCommandOutOfTheBugReport(t *testing.T) {
+	log := &statusLog{}
+	m := NewManager(oneServer{ID: "s"}, passphraseOnly(""), NewHostKeys(filepath.Join(t.TempDir(), "known_hosts")),
+		log, slog.New(slog.DiscardHandler), Options{})
+	t.Cleanup(m.Close)
+
+	err := m.handshakeError("s", "192.168.50.173:22", &hostKeyResult{
+		changed: true, fromFile: `C:\Users\alice\.ssh\known_hosts`, fromLine: 2,
+	}, errHostKeyChanged)
+	m.publish("s", StateFailed, err)
+
+	log.mu.Lock()
+	if len(log.got) != 1 {
+		log.mu.Unlock()
+		t.Fatalf("status events = %d, want 1", len(log.got))
+	}
+	st := log.got[0]
+	log.mu.Unlock()
+	want := `ssh-keygen -R "192.168.50.173" -f "C:\Users\alice\.ssh\known_hosts"`
+	if st.RemoveCommand != want {
+		t.Fatalf("removeCommand = %q, want %q", st.RemoveCommand, want)
+	}
+	if st.HostKeyRevoked {
+		t.Fatal("mismatch marked revoked")
+	}
+	if st.Error == nil || st.Error.Code != apperr.ConnHostKeyOpenSSH {
+		t.Fatalf("error = %+v", st.Error)
+	}
+	if st.Error.Message != "OpenSSH's known_hosts refuses the host key" {
+		t.Fatalf("message = %q", st.Error.Message)
+	}
+	for _, leak := range []string{"192.168.50.173", `C:\Users\alice`, "alice", "ssh-keygen"} {
+		if strings.Contains(st.Detail, leak) || strings.Contains(st.Error.Message, leak) {
+			t.Fatalf("bug-report fields hold %q: detail=%q message=%q", leak, st.Detail, st.Error.Message)
+		}
+	}
+
+	err = m.handshakeError("s", "srv:22", &hostKeyResult{
+		changed: true, revoked: true, fromFile: "/etc/ssh/ssh_known_hosts", fromLine: 2,
+	}, errHostKeyChanged)
+	m.publish("s", StateFailed, err)
+	log.mu.Lock()
+	st = log.got[len(log.got)-1]
+	log.mu.Unlock()
+	if st.RemoveCommand != "" || !st.HostKeyRevoked {
+		t.Fatalf("revoked status remove=%q revoked=%v", st.RemoveCommand, st.HostKeyRevoked)
+	}
+	if st.Detail != "" || (st.Error != nil && strings.Contains(st.Error.Message, "ssh-keygen")) {
+		t.Fatalf("revoked bug-report fields leaked: detail=%q error=%+v", st.Detail, st.Error)
 	}
 }
 

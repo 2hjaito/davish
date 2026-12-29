@@ -779,6 +779,7 @@ const pt = {
     installAction: 'Abrir o Terminal',
     upgrade: 'Atualizar',
     remove: 'Remover pacote',
+    terminalHintRoot: 'O comando é escrito no Terminal; o Davish não o executa.',
     terminalHint: 'Precisa de root: o comando é digitado no Terminal; o Davish não o executa.',
     version: 'Versão',
     available: 'Nova versão',
@@ -2591,6 +2592,7 @@ const pt = {
     close: 'Fechar',
     reconnect: 'Reconectar',
     details: 'Detalhes',
+    opensshWindows: 'No Windows, execute-o no PowerShell ou no Prompt de Comando.',
   },
   loginCheck: {
     title: 'Conclua o login',
@@ -5234,7 +5236,7 @@ const pt = {
     CONN_HOSTKEY_CHANGED:
       'A chave de host do servidor mudou. A conexão foi recusada para proteger você.',
     CONN_HOSTKEY_OPENSSH:
-      'O known_hosts do OpenSSH recusa a chave deste servidor: ele guarda outra chave para o host ou marca esta como @revoked. O log indica a linha. Se o servidor foi reinstalado, remova a entrada antiga com ssh-keygen -R e conecte de novo.',
+      'O known_hosts do OpenSSH recusa a chave deste servidor: ele guarda outra chave para o host ou marca esta como @revoked.',
     CONN_AUTH_FAILED: 'Falha na autenticação. Verifique o usuário, a chave ou a senha.',
     CONN_HOSTKEY_UNKNOWN:
       'Este servidor nunca foi conectado. Confira e aceite a chave de host dele.',
