@@ -22,6 +22,7 @@ const keys = [
   'linux',
   'windows',
   'macos',
+  'freebsd',
 ]
 
 describe('osIcons', () => {

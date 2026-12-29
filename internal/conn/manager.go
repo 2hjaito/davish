@@ -595,12 +595,10 @@ func (m *Manager) learnMAC(ctx context.Context, id string, client *ssh.Client, s
 // and a Linux says its distribution in os-release. A server that does not
 // answer in time is plain Linux, and still usable.
 func (m *Manager) detectDistro(ctx context.Context, client *ssh.Client, os platform.OS) string {
-	switch os {
-	case platform.Windows:
-		return platform.DistroWindows
-	case platform.Darwin:
-		return platform.DistroMacOS
-	case platform.Linux:
+	if key := platform.DistroForOS(os); key != "" {
+		return key
+	}
+	if os == platform.Linux {
 		ctx, cancel := context.WithTimeout(ctx, platform.DetectTimeout)
 		defer cancel()
 		out, err := execOutput(ctx, client, platform.DistroCommand)
