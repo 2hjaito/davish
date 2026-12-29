@@ -22,7 +22,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 ### Sửa
 - **Điện thoại: hàng icon cuối không còn bị cắt**: màn hình chính đo số hàng vừa với chiều cao máy; app không vừa chuyển sang trang kế tiếp thay vì bị cắt nửa phía trên Dock (máy thấp như iPhone SE, hoặc chữ hệ thống to). Thứ tự đã sắp xếp giữ nguyên.
 - **Gói: không còn ghi "cần root" khi đăng nhập bằng root** (#708, cảm ơn @veneamin-hermes).
-- **Dock: ô server hiện nhiều hơn hai chữ cái đầu tên** (#717, cảm ơn @veneamin-hermes), để phân biệt các server cùng tiền tố.
+- **Dock: ô server hiện ba chữ cái đầu tên** (#717, cảm ơn @veneamin-hermes), thay vì hai.
 - **Điện thoại: số liệu trên thanh đầu thẳng hàng**: RAM kiểu "3,8 GB" không còn xuống dòng và đẩy chữ RAM thấp hơn CPU, Disk; tên server nhường chỗ bằng dấu "…". Widget Ổ đĩa nhỏ trên điện thoại cũng không còn để "431 GB" đè lên vòng phần trăm.
 - **Điện thoại: server nhận từ máy tính không có khóa dùng được** (#668, cảm ơn @veneamin-hermes): form server trên điện thoại không còn chế độ “tự động” (điện thoại không có agent SSH hay ~/.ssh); chọn một khóa trên điện thoại, nhập file khóa hoặc dán khóa ngay trong form. Server nhận từ máy tính đang để “tự động” sẽ được chuyển sang chọn khóa, kèm dòng giải thích.
 - **Widget báo đúng khi không kết nối được** (#668): thay vì “Đang chờ số liệu đầu tiên” mãi, widget ghi đang kết nối, chưa kết nối, hoặc không kết nối được kèm mã lỗi; trên điện thoại, khi mạng thay đổi, server lỗi vì mạng tự thử kết nối lại.
