@@ -111,6 +111,7 @@
     spread = null
   })
   const shownKids = $derived(spread ?? kids)
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- a fresh map per derivation, never mutated after
   const mapTree = $derived(new Map(tree).set(view, shownKids))
 
   const extra = $derived(
