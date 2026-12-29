@@ -4,6 +4,9 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ## [Unreleased]
 
+### Thêm
+- **Tài khoản: tên và ảnh theo tài khoản davish.app**: khi đã đăng nhập, tên và ảnh trong Cài đặt → Tài khoản (và màn hình khóa) là của tài khoản davish.app, giống nhau trên web, desktop và điện thoại; đổi ở đâu thì lần đổi sau cùng thắng. Đổi trong app thì ảnh và tên lên tài khoản (ảnh hiện cạnh bình luận và trên hồ sơ công khai ở davish.app); chưa đăng nhập thì vẫn chỉ nằm trên máy.
+
 ### Sửa
 - **Điện thoại: hộp thoại cập nhật**: trên iPhone, hộp thoại nói rõ Apple không cho app tự cài bản mới và nút chính tải thẳng file .ipa để cài đè; trên điện thoại các nút xếp dọc, rộng hết khung, thay vì ba nút chen một hàng với chữ xuống dòng.
 

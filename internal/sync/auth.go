@@ -65,7 +65,12 @@ type Status struct {
 	VerifyURL string `json:"verifyUrl,omitempty"`
 	Email     string `json:"email,omitempty"`
 	Name      string `json:"name,omitempty"`
-	Devices   int    `json:"devices,omitempty"`
+	// Avatar is the account's picture address ("" for none); AvatarImage
+	// downloads it.
+	Avatar string `json:"avatar,omitempty"`
+	// AvatarUpload says whether the account takes an uploaded picture.
+	AvatarUpload bool `json:"avatarUpload,omitempty"`
+	Devices      int  `json:"devices,omitempty"`
 	// Error is the stable code of the last failure, or "".
 	Error string `json:"error,omitempty"`
 	// NoKeychain means the sign-in lives only until the app quits.
@@ -317,6 +322,7 @@ func (a *Auth) signedIn(ctx context.Context, c *api.Client, tok api.Tokens) {
 	s := Status{State: StateSignedIn, Email: tok.User.Email, Devices: len(devices)}
 	if accErr == nil {
 		s.Email, s.Name = acc.Email, acc.Name
+		s.Avatar, s.AvatarUpload = acc.AvatarURL, acc.AvatarUpload
 	}
 	if err := a.saveLocked(); err != nil {
 		s.NoKeychain = true
@@ -464,6 +470,7 @@ func (a *Auth) Refresh(ctx context.Context) Status {
 	}
 	s := a.status
 	s.Email, s.Name = acc.Email, acc.Name
+	s.Avatar, s.AvatarUpload = acc.AvatarURL, acc.AvatarUpload
 	if s.Error != ErrCodeNoKeychain {
 		s.Error = ""
 	}

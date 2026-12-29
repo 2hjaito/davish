@@ -1382,6 +1382,10 @@ export function SyncAvailable() {
   return window['go']['app']['App']['SyncAvailable']();
 }
 
+export function SyncAvatarImage() {
+  return window['go']['app']['App']['SyncAvatarImage']();
+}
+
 export function SyncCancelSignIn() {
   return window['go']['app']['App']['SyncCancelSignIn']();
 }
@@ -1454,6 +1458,10 @@ export function SyncRekey(arg1, arg2) {
   return window['go']['app']['App']['SyncRekey'](arg1, arg2);
 }
 
+export function SyncRemoveAvatar() {
+  return window['go']['app']['App']['SyncRemoveAvatar']();
+}
+
 export function SyncResetPassphrase(arg1, arg2) {
   return window['go']['app']['App']['SyncResetPassphrase'](arg1, arg2);
 }
@@ -1472,6 +1480,14 @@ export function SyncRevokeDevice(arg1) {
 
 export function SyncSaveKit(arg1, arg2) {
   return window['go']['app']['App']['SyncSaveKit'](arg1, arg2);
+}
+
+export function SyncSetAvatar(arg1) {
+  return window['go']['app']['App']['SyncSetAvatar'](arg1);
+}
+
+export function SyncSetName(arg1) {
+  return window['go']['app']['App']['SyncSetName'](arg1);
 }
 
 export function SyncSetUp(arg1) {

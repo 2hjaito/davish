@@ -3516,6 +3516,12 @@ const pt = {
     avatarBad: 'Apenas fotos PNG, JPEG ou WebP com menos de 20 MB.',
     profileHint:
       'Seu nome e sua foto ficam neste computador e aparecem em Configurações e na tela de bloqueio. Nada é enviado para lugar nenhum.',
+    profileHintAccount:
+      'Com a sessão iniciada, seu nome e sua foto são os da sua conta davish.app: os mesmos no site e nos seus outros computadores e celulares, e a última alteração vale. A foto aparece ao lado dos seus comentários e no seu perfil público no davish.app.',
+    profileUpVerify:
+      'Alterado aqui. Confirme o endereço de e-mail da sua conta davish.app e altere de novo para salvar na conta.',
+    profileUpOff: 'Alterado aqui. O davish.app não aceita fotos enviadas no momento.',
+    profileUpFailed: 'Alterado aqui, mas não foi possível salvar na sua conta davish.app.',
     about: 'Sobre o Davish',
     mcp: 'Agentes de IA (MCP)',
     mcpIntro:

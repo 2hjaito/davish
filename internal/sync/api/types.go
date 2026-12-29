@@ -77,6 +77,19 @@ type Account struct {
 	Email         string `json:"email"`
 	EmailVerified bool   `json:"email_verified"`
 	Name          string `json:"name"`
+	// AvatarURL is the account's picture: an uploaded one, or the GitHub or
+	// Google one, or "". Client.Account keeps it only on a host the API
+	// serves pictures from (AvatarURLAllowed).
+	AvatarURL string `json:"avatar_url"`
+	// AvatarUpload says whether the server takes uploaded pictures at all.
+	AvatarUpload bool `json:"avatar_upload"`
+}
+
+// AvatarTicket is one signed upload of the account's picture: the file goes
+// to URL as multipart form data with every field of Fields.
+type AvatarTicket struct {
+	URL    string            `json:"url"`
+	Fields map[string]string `json:"fields"`
 }
 
 // Device is one entry of GET /v1/devices.

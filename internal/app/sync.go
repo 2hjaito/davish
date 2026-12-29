@@ -504,3 +504,50 @@ func (a *App) SyncOutbox() (engine.Outbox, error) {
 	}
 	return a.syncer.Outbox(a.ctx)
 }
+
+// SyncProfileResult is the account as read again after a change of its name
+// or picture, and the stable code of what went wrong (internal/sync.ProfileErrorCode).
+type SyncProfileResult struct {
+	Status davsync.Status `json:"status"`
+	Error  string         `json:"error,omitempty"`
+}
+
+// SyncSetName changes the davish.app account's display name.
+func (a *App) SyncSetName(name string) (SyncProfileResult, error) {
+	if err := a.lock.Check(); err != nil {
+		return SyncProfileResult{}, err
+	}
+	s, err := a.sync.SetName(a.ctx, name)
+	return SyncProfileResult{Status: s, Error: davsync.ProfileErrorCode(err)}, nil
+}
+
+// SyncSetAvatar makes a picture (a data URL) the davish.app account's.
+func (a *App) SyncSetAvatar(dataURL string) (SyncProfileResult, error) {
+	if err := a.lock.Check(); err != nil {
+		return SyncProfileResult{}, err
+	}
+	pic, err := davsync.PictureFromDataURL(dataURL)
+	if err != nil {
+		return SyncProfileResult{Status: a.sync.Status(), Error: davsync.ProfileErrorCode(err)}, nil
+	}
+	s, err := a.sync.SetAvatar(a.ctx, pic)
+	return SyncProfileResult{Status: s, Error: davsync.ProfileErrorCode(err)}, nil
+}
+
+// SyncRemoveAvatar takes the davish.app account's picture away.
+func (a *App) SyncRemoveAvatar() (SyncProfileResult, error) {
+	if err := a.lock.Check(); err != nil {
+		return SyncProfileResult{}, err
+	}
+	s, err := a.sync.RemoveAvatar(a.ctx)
+	return SyncProfileResult{Status: s, Error: davsync.ProfileErrorCode(err)}, nil
+}
+
+// SyncAvatarImage downloads the davish.app account's picture as a data URL,
+// "" when it has none.
+func (a *App) SyncAvatarImage() (string, error) {
+	if err := a.lock.Check(); err != nil {
+		return "", err
+	}
+	return a.sync.AvatarImage(a.ctx)
+}

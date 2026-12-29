@@ -4,6 +4,9 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Added
+- **Account: your name and picture follow your davish.app account**: signed in, the name and picture in Settings → Account (and on the lock screen) are the account's, the same on the website, the desktop and the phone, and the latest change wins wherever it was made. A change in the app goes up to the account (the picture shows next to your comments and on your public profile at davish.app); signed out, they stay on the device.
+
 ### Fixed
 - **Phone: the update dialog**: on an iPhone it says that Apple lets no app install its own new version, and its main button downloads the .ipa to install over the current one; on a phone the buttons are stacked, each as wide as the dialog, instead of three in a row with every label on two lines.
 

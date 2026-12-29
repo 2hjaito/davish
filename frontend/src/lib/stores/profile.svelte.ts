@@ -1,6 +1,7 @@
 // The person using Davish on this computer: a name and a picture, shown on
-// Settings' account card and the lock screen. Kept in settings.json on this
-// machine only; nothing here is sent anywhere.
+// Settings' account card and the lock screen. Kept in settings.json; signed
+// in to davish.app, it follows the account's name and picture and changes
+// them (accountProfile.svelte.ts).
 import { load, save } from './persist'
 
 export interface ProfileData {
@@ -16,9 +17,12 @@ export const MAX_NAME = 64
 export function cleanProfile(raw: unknown): ProfileData {
   const r = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {}
   const name = typeof r.name === 'string' ? r.name.trim().slice(0, MAX_NAME) : ''
-  // JPEG since the sharper 256px pictures; PNG from before stays readable.
+  // JPEG since the sharper 256px pictures; PNG from before stays readable;
+  // WebP when it came from the davish.app account.
   const avatar =
-    typeof r.avatar === 'string' && /^data:image\/(png|jpeg);base64,/.test(r.avatar) ? r.avatar : ''
+    typeof r.avatar === 'string' && /^data:image\/(png|jpeg|webp);base64,/.test(r.avatar)
+      ? r.avatar
+      : ''
   return { name, avatar }
 }
 

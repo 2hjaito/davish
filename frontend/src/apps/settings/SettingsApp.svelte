@@ -30,6 +30,8 @@
   } from '../../lib/stores/settings.svelte'
   import DavishMark from '../../lib/ui/DavishMark.svelte'
   import ProfileAvatar from '../../lib/ui/ProfileAvatar.svelte'
+  import type { ProfileError } from '../../lib/api/sync'
+  import { account, editProfile } from '../../lib/stores/accountProfile.svelte'
   import { MAX_NAME, profile } from '../../lib/stores/profile.svelte'
   import { avatarImage, IMAGE_ACCEPT } from '../../lib/shell/shortcutLook'
   import { wallpaperImage } from '../../lib/stores/wallpaperImage.svelte'
@@ -391,14 +393,30 @@
     const r = avatarButton?.getBoundingClientRect()
     if (r) avatarMenu = { x: r.left + r.width / 2 - 100, y: r.bottom + 6 }
   }
+  // Signed in, a change here goes up to the davish.app account; what went
+  // wrong up there shows under the name (the change here stays).
+  function upMessage(code: ProfileError | '') {
+    if (!code) return
+    avatarMsg =
+      code === 'email_not_verified'
+        ? t.settings.profileUpVerify
+        : code === 'uploads_off'
+          ? t.settings.profileUpOff
+          : t.settings.profileUpFailed
+  }
+  async function editName(name: string) {
+    if (name === profile.name) return
+    avatarMsg = ''
+    upMessage(await editProfile({ name }))
+  }
   async function pickAvatar(e: Event) {
     const input = e.currentTarget as HTMLInputElement
     const file = input.files?.[0]
     input.value = '' // so the same file can be picked again
     if (!file) return
     try {
-      profile.set({ avatar: await avatarImage(file) })
       avatarMsg = ''
+      upMessage(await editProfile({ avatar: await avatarImage(file) }))
     } catch {
       avatarMsg = t.settings.avatarBad
     }
@@ -736,7 +754,7 @@
                 }
               }}
               onblur={(e) => {
-                if (editingName) profile.set({ name: e.currentTarget.value.trim() })
+                if (editingName) void editName(e.currentTarget.value.trim())
                 editingName = false
               }}
             />
@@ -763,13 +781,15 @@
               {
                 label: t.settings.avatarRemove,
                 danger: true,
-                run: () => profile.set({ avatar: '' }),
+                run: () => void editProfile({ avatar: '' }).then(upMessage),
               },
             ]}
             onclose={() => (avatarMenu = null)}
           />
         {/if}
-        <p class="intro">{t.settings.profileHint}</p>
+        <p class="intro">
+          {account.follows ? t.settings.profileHintAccount : t.settings.profileHint}
+        </p>
         {#if accountsOffered}
           <h3 class="titled">{t.sync.title} <span class="badge">{t.sync.beta}</span></h3>
           <div class="card">
