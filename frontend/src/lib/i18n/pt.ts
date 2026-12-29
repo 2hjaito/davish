@@ -527,7 +527,21 @@ const pt = {
       noRoot:
         'Listado sem root: faltam as pastas que só o root consegue ler, então mais arquivos do que os mostrados podem ser removidos.',
     },
-    tabs: { dirs: 'Pastas', files: 'Arquivos grandes' },
+    tabs: { dirs: 'Pastas', files: 'Arquivos grandes', map: 'Mapa' },
+    mapEmpty: 'Nada para abrir aqui: não há pastas dentro, só arquivos ou nada. Use ↑ para voltar.',
+    mapMoreList: 'Lista',
+    mapMoreHint:
+      'No mapa estão agrupadas. Clique para vê-las como lista, das maiores para as menores.',
+    mapMore: (n: number) => `mais ${n}`,
+    mapOther:
+      'fora do alcance do du: outros sistemas de arquivos, arquivos apagados ainda abertos ou espaço retido pelo kernel',
+    mapUnmeasured: 'Não medido',
+    mapHint: 'Clique numa pasta para olhar dentro dela; o mapa mede um nível de cada vez.',
+    mapBlind:
+      'As pastas tracejadas são as que o du não conseguiu ler: precisam de root, e não estão vazias.',
+    mapPartial: 'O du acabou o tempo nesta pasta: o mapa mostra até onde chegou.',
+    mapUp: 'Subir uma pasta',
+    mapOfPath: (p: string) => `Mapa de ${p}`,
     scan: 'Verificar novamente',
     scanning: 'Verificando o disco inteiro, isso pode levar um ou dois minutos…',
     noFiles: 'Nenhum arquivo de 50 MB ou mais.',
@@ -570,6 +584,11 @@ const pt = {
       more: (n: number) => `e mais ${n}`,
       measureSudo: 'Medir com sudo no Terminal',
       measureAsRoot: 'Medir com sudo…',
+      notReached: (n: string) => `o du não alcançou ${n} nesta montagem.`,
+      notReachedRoot:
+        'Parte está em pastas que só o root pode ler; o resto em outros sistemas de arquivos montados abaixo, ou em arquivos já apagados mas abertos.',
+      notReachedOther:
+        'Esse espaço está em outros sistemas de arquivos montados abaixo, ou retido por arquivos já apagados mas abertos. Medir como root não o encontraria.',
       unmeasuredOther:
         'Isto não está em nenhuma pasta medida: a verificação pode ter ficado sem tempo, arquivos podem estar sendo gravados ou o sistema de arquivos pode reservar esse espaço.',
       heldTitle: (size: string) => `${size} retidos por arquivos excluídos`,

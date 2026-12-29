@@ -25,9 +25,26 @@ func (s *Service) UseRoot(r Root) { s.root = r }
 // measureAsRoot runs a read-only line as root when that needs no prompt.
 // ok is false when sudo needs a password Davish does not have (locked) or
 // the user cannot use sudo, so the caller measures as the user instead.
+//
+// Whether root is available is asked with "id -u" first, never by running the
+// real line: the line is a whole-disk scan, so a locked sudo used to cost two
+// full scans (one as the user, one refused) before the app could say "a
+// password is needed" — minutes of nothing that looked like a hang (#679).
 func (s *Service) measureAsRoot(ctx context.Context, serverID, line string) (res audit.Result, ok, locked bool, err error) {
 	if s.root == nil {
 		return audit.Result{}, false, false, nil
+	}
+	if probe, perr := s.root.Run(ctx, serverID, app, sudoProbe, nil); perr != nil || probe.Exit != 0 {
+		switch codeOf(perr) {
+		case apperr.SudoPasswordRequired, apperr.SudoPasswordWrong:
+			return audit.Result{}, false, true, nil
+		case apperr.CmdNeedsRoot:
+			return audit.Result{}, false, false, nil
+		case "":
+			// Nothing wrong with sudo itself, but root did not answer as root.
+			return audit.Result{}, false, false, nil
+		}
+		return audit.Result{}, false, false, perr
 	}
 	res, err = s.root.Run(ctx, serverID, app, line, nil)
 	switch codeOf(err) {
@@ -41,7 +58,17 @@ func (s *Service) measureAsRoot(ctx context.Context, serverID, line string) (res
 	return audit.Result{}, false, false, err
 }
 
-// untrusted is what Disk answers when emptying a file as root could be
+// rootUsageLine is usageLine run as root by sudo.Keeper; the script is the
+// same, only the identity differs.
+func rootUsageLine(dir string) string {
+	return "sh -c " + shellx.Quote(usageScript) + " sh " + shellx.Quote(dir)
+}
+
+// sudoProbe is the cheapest question that answers "am I root through sudo":"
+// one process, no disk read.
+const sudoProbe = "id -u"
+
+// untrusted is what Disk answers when emptying a file as root could go
 // sent elsewhere.
 func untrusted() error {
 	return apperr.New(apperr.InvalidInput, "Disk does not empty this file as root")
