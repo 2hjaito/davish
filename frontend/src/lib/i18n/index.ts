@@ -9,7 +9,7 @@ import type { MobileMessages } from './phone'
 
 export type { AgoUnit } from './vi'
 
-export const LANGS = ['vi', 'en', 'zh', 'es', 'de', 'ko', 'fr', 'ar', 'pt'] as const
+export const LANGS = ['vi', 'en', 'ru', 'zh', 'es', 'de', 'ko', 'fr', 'ar', 'pt'] as const
 
 export type Lang = (typeof LANGS)[number]
 
@@ -37,6 +37,7 @@ export type PhoneMessages = Messages & { readonly mobile: MobileMessages }
 const LOCALES: Record<Lang, string> = {
   vi: 'vi-VN',
   en: 'en-US',
+  ru: 'ru-RU',
   zh: 'zh-CN',
   es: 'es-ES',
   de: 'de-DE',
@@ -49,6 +50,7 @@ const LOCALES: Record<Lang, string> = {
 const LOADERS = {
   vi: () => import('./vi'),
   en: () => import('./en'),
+  ru: () => import('./ru'),
   zh: () => import('./zh'),
   es: () => import('./es'),
   de: () => import('./de'),

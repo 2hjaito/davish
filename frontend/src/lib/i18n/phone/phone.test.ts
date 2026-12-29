@@ -8,11 +8,12 @@ import es from '../es'
 import fr from '../fr'
 import ko from '../ko'
 import pt from '../pt'
+import ru from '../ru'
 import vi from '../vi'
 import zh from '../zh'
 import { forPhone } from '.'
 
-const catalogs: Record<Lang, Messages> = { ar, de, en, es, fr, ko, pt, vi, zh }
+const catalogs: Record<Lang, Messages> = { ar, de, en, es, fr, ko, pt, ru, vi, zh }
 
 /** Every string of a catalog, functions called with a sample argument. */
 function strings(v: unknown, path = ''): [string, string][] {
@@ -48,6 +49,7 @@ const COMPUTER: Record<Lang, RegExp> = {
   fr: /ordinateur/i,
   ar: /حاسوب/,
   pt: /computador/i,
+  ru: /компьютер/i,
 }
 
 describe('forPhone', () => {
