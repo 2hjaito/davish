@@ -20,7 +20,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Android: bản build cho F-Droid** (#678): mỗi bản phát hành có thêm `Davish-…-fdroid.apk`, cùng app đó nhưng không tự kiểm tra cập nhật và không xin quyền cài ứng dụng, vì F-Droid lo việc cập nhật. F-Droid build từ mã nguồn ra đúng file này, nên có thể phát hành Davish với chữ ký của dự án. Davish chưa có trong kho chính của F-Droid.
 
 ### Sửa
-- **Điện thoại: hàng icon cuối không còn bị cắt**: màn hình chính đo số hàng vừa với chiều cao máy; app không vừa chuyển sang trang kế tiếp thay vì bị cắt nửa phía trên Dock (máy thấp như iPhone SE, hoặc chữ hệ thống to). Thứ tự đã sắp xếp giữ nguyên.
+- **Điện thoại: hàng icon cuối không còn bị cắt**: màn hình chính đo số hàng vừa với chiều cao máy; app không vừa chuyển sang trang kế tiếp thay vì bị cắt nửa phía trên Dock (máy thấp như iPhone SE, hoặc chữ hệ thống to). Thứ tự đã sắp xếp giữ nguyên, và các hàng giãn đều cho vừa trang thay vì để trống một khoảng dưới hàng cuối.
 - **Gói: không còn ghi "cần root" khi đăng nhập bằng root** (#708, cảm ơn @veneamin-hermes).
 - **Dock: ô server hiện ba chữ cái đầu tên** (#717, cảm ơn @veneamin-hermes), thay vì hai.
 - **Kết nối: known_hosts của OpenSSH hiện lệnh gỡ**: khi `known_hosts` của OpenSSH giữ khóa khác cho host, hộp lỗi hiện đúng lệnh `ssh-keygen -R` để chọn và sao chép, kèm host, cổng nếu khác 22, và đường dẫn file. Hộp thoại cũng ghi rằng trên Windows lệnh chạy trong PowerShell hoặc Command Prompt. Khóa bị OpenSSH đánh `@revoked` thì không đưa lệnh gỡ. Ô báo lỗi vẫn không chứa host, tên user hay đường dẫn.

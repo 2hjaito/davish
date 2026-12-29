@@ -12,7 +12,15 @@
   import AppTile from './AppTile.svelte'
   import { arrange, dropTarget } from './arrange.svelte'
   import { dockChoice } from './dockChoice.svelte'
-  import { appsFor, gridIds, isSwipeUp, rowsThatFit, shownPages, widgetsFor } from './home'
+  import {
+    appsFor,
+    gridIds,
+    isSwipeUp,
+    rowsThatFit,
+    shownPages,
+    spreadGap,
+    widgetsFor,
+  } from './home'
   import { homeChoice } from './homeChoice.svelte'
   import { homeWidgets } from './homeWidgets.svelte'
   import type { Seen } from './lastSeen'
@@ -62,7 +70,11 @@
   // rows fit (under the widgets on the first page) and what does not fit
   // goes on a page after, still part of its stored page (home.shownPages).
   const ROW_GAP = 18
+  // The rows share what is left of the page instead of leaving a strip under
+  // the last one, up to this gap.
+  const ROW_GAP_MAX = 34
   let fit = $state({ first: Infinity, rest: Infinity })
+  let gaps = $state({ first: ROW_GAP, rest: ROW_GAP })
   const shown = $derived(shownPages(pages, fit.first, fit.rest))
 
   function measure() {
@@ -80,6 +92,11 @@
       rest: cols * rowsThatFit(box.height - pad, row, ROW_GAP),
     }
     if (next.first !== fit.first || next.rest !== fit.rest) fit = next
+    const spread = {
+      first: spreadGap(under, row, ROW_GAP, ROW_GAP_MAX),
+      rest: spreadGap(box.height - pad, row, ROW_GAP, ROW_GAP_MAX),
+    }
+    if (spread.first !== gaps.first || spread.rest !== gaps.rest) gaps = spread
   }
 
   $effect(() => {
@@ -315,7 +332,7 @@
             </div>
           {/if}
         {/if}
-        <div class="apps">
+        <div class="apps" style:row-gap="{i === 0 ? gaps.first : gaps.rest}px">
           {#each page as app (app.id)}
             <button
               class="app"
