@@ -737,6 +737,7 @@ const ar = {
     installAction: 'فتح الطرفية',
     upgrade: 'ترقية',
     remove: 'إزالة الحزمة',
+    terminalHintRoot: 'يُكتب الأمر في الطرفية؛ ولا ينفذه Davish.',
     terminalHint: 'يتطلب صلاحيات الجذر. يكتب Davish الأمر في الطرفية لتشغيله بنفسك.',
     version: 'الإصدار',
     available: 'إصدار جديد',
@@ -2519,6 +2520,7 @@ const ar = {
     close: 'إغلاق',
     reconnect: 'إعادة الاتصال',
     details: 'التفاصيل',
+    opensshWindows: 'على Windows: PowerShell أو موجّه الأوامر.',
   },
   loginCheck: {
     title: 'أكمل تسجيل الدخول',
@@ -5076,7 +5078,7 @@ const ar = {
     INTERNAL: 'حدث خطأ.',
     CONN_HOSTKEY_CHANGED: 'تغيّر مفتاح المضيف للخادم. رُفض الاتصال لحمايتك.',
     CONN_HOSTKEY_OPENSSH:
-      'يرفض ملف known_hosts الخاص بـ OpenSSH مفتاح هذا الخادم: فهو يحفظ مفتاحًا آخر للمضيف، أو يضع على هذا المفتاح علامة @revoked. يذكر السجل السطر المعني. إذا أُعيد تثبيت الخادم، فاحذف الإدخال القديم باستخدام ssh-keygen -R ثم اتصل من جديد.',
+      'يرفض known_hosts لـ OpenSSH مفتاح هذا الخادم: مفتاح آخر للمضيف، أو علامة @revoked.',
     CONN_AUTH_FAILED: 'فشلت المصادقة. تحقّق من اسم المستخدم أو المفتاح أو كلمة المرور.',
     CONN_HOSTKEY_UNKNOWN: 'لم يسبق الاتصال بهذا الخادم. تحقّق من مفتاح مضيفه واقبله.',
     CONN_UNREACHABLE: 'تعذّر الوصول إلى الخادم. تحقّق من المضيف والمنفذ والشبكة.',
