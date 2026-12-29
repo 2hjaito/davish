@@ -11,7 +11,14 @@
   import Dialog from '../../lib/ui/Dialog.svelte'
   import Icon from '../../lib/ui/Icon.svelte'
 
-  let { onreceived }: { onreceived: (k: LocalKey) => void } = $props()
+  let {
+    onreceived,
+    text = false,
+  }: {
+    onreceived: (k: LocalKey) => void
+    /** A button with its words (the server form), not the toolbar's icon. */
+    text?: boolean
+  } = $props()
 
   const m = t.mobile
   type Step = 'closed' | 'scan' | 'digits' | 'done' | 'ended'
@@ -70,14 +77,22 @@
   }
 </script>
 
-<button
-  class="tool"
-  aria-label={m.keyxReceive}
-  title={m.keyxReceive}
-  onclick={() => ((message = ''), (received = null), (step = 'scan'))}
->
-  <Icon name="camera" size={15} strokeWidth={2.2} />
-</button>
+{#if text}
+  <button
+    type="button"
+    class="btn"
+    onclick={() => ((message = ''), (received = null), (step = 'scan'))}>{m.keyxReceive}</button
+  >
+{:else}
+  <button
+    class="tool"
+    aria-label={m.keyxReceive}
+    title={m.keyxReceive}
+    onclick={() => ((message = ''), (received = null), (step = 'scan'))}
+  >
+    <Icon name="camera" size={15} strokeWidth={2.2} />
+  </button>
+{/if}
 
 {#if step === 'scan'}
   {#await import('../../mobile/Scanner.svelte') then s}

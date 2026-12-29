@@ -80,7 +80,8 @@
     <strong>{title}</strong>
     <small>{error || hint}</small>
   </div>
-  <button class="close" aria-label={t.window.close} onclick={onclose}>
+  <!-- A button, not a submit: the scanner can open inside the server form. -->
+  <button type="button" class="close" aria-label={t.window.close} onclick={onclose}>
     <Icon name="close" size={18} strokeWidth={2.4} />
   </button>
 </div>

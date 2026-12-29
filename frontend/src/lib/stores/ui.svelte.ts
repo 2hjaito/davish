@@ -12,6 +12,8 @@ class Ui {
   serverSwitch = $state(false)
   launchpad = $state(false)
   importDialog = $state(false)
+  /** The phone's scanner for servers sent from a computer (MobileShell draws it). */
+  scanServers = $state(false)
   /** Export or import of the encrypted .davish file (ADR 0041). */
   portableDialog = $state<'export' | 'import' | null>(null)
   help = $state<HelpTopic | null>(null)
