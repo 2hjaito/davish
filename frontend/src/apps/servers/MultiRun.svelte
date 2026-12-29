@@ -39,10 +39,10 @@
   let command = $state('')
   let notice = $state('')
   let busy = $state(false)
-  const online = $derived(
-    servers.list.filter(
-      (s) => s.state === 'connected' && s.protocol !== 'sftp' && s.protocol !== 'rdp',
-    ),
+  // Every server a command can run on, connected or not: the run connects
+  // the ones that are not up yet (#282).
+  const runnable = $derived(
+    servers.list.filter((s) => s.protocol !== 'sftp' && s.protocol !== 'rdp'),
   )
   const nameOf = (id: string) => servers.list.find((s) => s.id === id)?.name ?? id
 
@@ -135,6 +135,34 @@
     }
   }
 
+  /**
+   * Connects the servers a run was asked for that are not up yet, and waits
+   * for them: a person can pick any server, not only the ones already
+   * connected, and the run must start when it says it will (#282).
+   */
+  async function connectAll(ids: readonly string[]): Promise<{ ok: string[]; left: string[] }> {
+    const stateOf = (id: string) => servers.list.find((s) => s.id === id)?.state
+    const missing = ids.filter((id) => stateOf(id) !== 'connected')
+    if (missing.length === 0) return { ok: [...ids], left: [] }
+    busy = true
+    try {
+      await Promise.all(missing.map((id) => servers.ensureConnected(id)))
+      const until = Date.now() + 20000
+      while (Date.now() < until) {
+        const pendingNow = missing.filter((id) => {
+          const st = stateOf(id)
+          return st !== 'connected' && st !== 'failed'
+        })
+        if (pendingNow.length === 0) break
+        await new Promise((r) => setTimeout(r, 250))
+      }
+    } finally {
+      busy = false
+    }
+    const ok = ids.filter((id) => stateOf(id) === 'connected')
+    return { ok, left: ids.filter((id) => !ok.includes(id)) }
+  }
+
   async function start() {
     const p = pending
     pending = null
@@ -143,7 +171,11 @@
     terms.clear()
     early.clear()
     decoders.clear()
-    tabs = p.items.map((it) => ({
+    const reach = await connectAll(p.items.map((i) => i.serverID))
+    const items = p.items.filter((i) => reach.ok.includes(i.serverID))
+    if (reach.left.length > 0) notice = r.leftOut(reach.left.map(nameOf).join(', '))
+    if (items.length === 0) return
+    tabs = items.map((it) => ({
       serverID: it.serverID,
       command: it.command,
       state: 'queued',
@@ -152,14 +184,14 @@
       lastAt: Date.now(),
       refused: false,
     }))
-    active = p.items[0]?.serverID ?? ''
+    active = items[0]?.serverID ?? ''
     await tick()
     const first = terms.get(active)
     const cols = first?.cols ?? 120
     const rows = first?.rows ?? 30
-    if (!hasRuntime) return mock(p.items)
+    if (!hasRuntime) return mock(items)
     try {
-      const run = await fleetStart(p.items, cols, rows)
+      const run = await fleetStart(items, cols, rows)
       runID = run.id
     } catch (e) {
       notice = toUserError(e).message
@@ -308,17 +340,17 @@
       <label class="row all">
         <input
           type="checkbox"
-          checked={online.length > 0 && online.every((s) => picked.has(s.id))}
-          disabled={online.length === 0}
+          checked={runnable.length > 0 && runnable.every((s) => picked.has(s.id))}
+          disabled={runnable.length === 0}
           onchange={(e) => {
             const on = e.currentTarget.checked
-            for (const s of online) {
+            for (const s of runnable) {
               if (on) picked.add(s.id)
               else picked.delete(s.id)
             }
           }}
         />
-        <span>{r.allOnline(online.length)}</span>
+        <span>{r.allOnline(runnable.length)}</span>
       </label>
       <ul class="list">
         {#each servers.list as s (s.id)}
@@ -327,8 +359,8 @@
             <label class="row" class:off={!up}>
               <input
                 type="checkbox"
-                disabled={!up}
-                checked={up && picked.has(s.id)}
+                disabled={s.protocol === 'sftp' || s.protocol === 'rdp'}
+                checked={picked.has(s.id)}
                 onchange={(e) => {
                   if (e.currentTarget.checked) picked.add(s.id)
                   else picked.delete(s.id)
@@ -336,7 +368,7 @@
               />
               <span class="name">{s.name}</span>
               <span class="addr mono">{s.user}@{s.host}</span>
-              {#if !up}<span class="tag">{r.offline}</span>{/if}
+              {#if !up}<span class="tag">{r.willConnect}</span>{/if}
             </label>
           </li>
         {/each}
