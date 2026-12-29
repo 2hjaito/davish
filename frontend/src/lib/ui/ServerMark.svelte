@@ -29,10 +29,10 @@
   )
 
   // The corner label used to stop at two letters, from when the letters were
-  // drawn across the whole tile. They are small now, and servers often begin
-  // with the same letters, so the beginning of the name fits instead: "mozg"
-  // whole, "simserv" of simserv1.
-  const LABEL_MAX = 6
+  // drawn across the whole tile. They are small now, and servers are often
+  // named with three letters (or begin alike), so three fit: "web", "sim" of
+  // simserv1.
+  const LABEL_MAX = 3
   const label = $derived(
     Array.from(server?.name.trim() ?? '')
       .slice(0, LABEL_MAX)
