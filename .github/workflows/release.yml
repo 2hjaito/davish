@@ -58,7 +58,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: lts/*
+          node-version: 26.15.1
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
@@ -134,9 +134,12 @@ jobs:
         with:
           go-version-file: go.mod
 
+      # Pinned: F-Droid builds the same tag with this Node (fdroiddata,
+      # metadata/app.davish.mobile.yml) and publishes our APK only when the two
+      # are the same byte for byte. Raise both together.
       - uses: actions/setup-node@v4
         with:
-          node-version: lts/*
+          node-version: 26.15.1
           cache: npm
           cache-dependency-path: |
             frontend/package-lock.json
@@ -185,7 +188,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: lts/*
+          node-version: 26.15.1
           cache: npm
           cache-dependency-path: |
             frontend/package-lock.json

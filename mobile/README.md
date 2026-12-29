@@ -56,7 +56,7 @@ JAVA_HOME=<jdk 21> npm run apk:fdroid
 A release attaches it, signed, as `Davish-…-fdroid.apk`. F-Droid builds the tag
 itself and publishes our APK, with our signature, only when both are the same
 byte for byte. So a build must not depend on where or when it runs: keep the
-Go toolchain (`go.mod`), the NDK (`release.yml`) and `x/mobile`
+Go toolchain (`go.mod`), the NDK and Node (`release.yml`) and `x/mobile`
 (`scripts/mobile-core.sh`) pinned, and raise them in F-Droid's recipe
 (`metadata/app.davish.mobile.yml` in fdroiddata) at the same time. The
 store's texts and pictures are in `fastlane/metadata/android/`.
