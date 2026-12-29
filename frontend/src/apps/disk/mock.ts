@@ -1,5 +1,13 @@
 // Demo disk for the browser preview: a VPS whose /var is filling up.
-import type { Cleanup, Mount, Overview, Preview, TruncatePlan, Usage } from '../../lib/api/disk'
+import type {
+  Cleanup,
+  Mount,
+  Overview,
+  Preview,
+  Smart,
+  TruncatePlan,
+  Usage,
+} from '../../lib/api/disk'
 import type { RemovePlan } from '../../lib/api/files'
 
 const GB = 1 << 30
@@ -252,4 +260,76 @@ export function mockRemove(path: string): Promise<void> {
 
 export function mockPlanTruncate(path: string): Promise<TruncatePlan> {
   return delay({ command: `truncate -s 0 -- ${path}`, sudo: `sudo truncate -s 0 -- ${path}` })
+}
+
+// A server with a worn HDD, a healthy NVMe drive and a virtual disk.
+export function mockSmart(): Promise<Smart> {
+  const attr = (
+    id: number,
+    name: string,
+    value: number,
+    worst: number,
+    thresh: number,
+    pre: boolean,
+    raw: string,
+    whenFailed = '-',
+  ) => ({
+    id,
+    name,
+    value,
+    worst,
+    thresh,
+    type: pre ? 'Pre-fail' : 'Old_age',
+    updated: 'Always',
+    whenFailed,
+    raw,
+  })
+  return delay({
+    installed: true,
+    disks: [
+      {
+        device: '/dev/sda',
+        model: 'WDC WD40EFRX-68N32N0',
+        capacity: 4_000_787_030_016,
+        kind: 'hdd',
+        passed: true,
+        temp: 41,
+        attrs: [
+          attr(1, 'Raw_Read_Error_Rate', 200, 200, 51, true, '0'),
+          attr(3, 'Spin_Up_Time', 176, 172, 21, true, '6183'),
+          attr(5, 'Reallocated_Sector_Ct', 143, 143, 140, true, '412'),
+          attr(9, 'Power_On_Hours', 38, 38, 0, false, '45312'),
+          attr(10, 'Spin_Retry_Count', 100, 100, 0, false, '0'),
+          attr(12, 'Power_Cycle_Count', 100, 100, 0, false, '61'),
+          attr(194, 'Temperature_Celsius', 109, 98, 0, false, '41'),
+          attr(196, 'Reallocated_Event_Count', 1, 1, 0, false, '388'),
+          attr(197, 'Current_Pending_Sector', 200, 200, 0, false, '16'),
+          attr(198, 'Offline_Uncorrectable', 200, 200, 0, false, '0'),
+          attr(199, 'UDMA_CRC_Error_Count', 200, 200, 0, false, '0'),
+        ],
+      },
+      {
+        device: '/dev/nvme0n1',
+        model: 'Samsung SSD 980 PRO 1TB',
+        capacity: 1_000_204_886_016,
+        kind: 'nvme',
+        passed: true,
+        temp: 38,
+        nvme: [
+          { name: 'Critical Warning', value: '0x00' },
+          { name: 'Temperature', value: '38 °C' },
+          { name: 'Available Spare', value: '100%' },
+          { name: 'Available Spare Threshold', value: '10%' },
+          { name: 'Percentage Used', value: '3%' },
+          { name: 'Data Units Read', value: '12345678 [6.32 TB]' },
+          { name: 'Data Units Written', value: '9876543 [5.05 TB]' },
+          { name: 'Power On Hours', value: '5021' },
+          { name: 'Unsafe Shutdowns', value: '12' },
+          { name: 'Media and Data Integrity Errors', value: '0' },
+        ],
+      },
+      { device: '/dev/sdb', kind: 'hdd', asleep: true, model: 'ST8000VN004-2M2101' },
+      { device: '/dev/vda', error: '/dev/vda: Unable to detect device type' },
+    ],
+  })
 }

@@ -88,3 +88,11 @@ func (a *App) DiskPreview(serverID, id string) (disk.Preview, error) {
 	}
 	return a.disk.Preview(a.ctx, serverID, id)
 }
+
+// DiskSmart reads every physical disk's S.M.A.R.T. report (#704).
+func (a *App) DiskSmart(serverID string) (disk.Smart, error) {
+	if err := a.lock.Check(); err != nil {
+		return disk.Smart{}, err
+	}
+	return a.disk.Smart(a.ctx, serverID)
+}

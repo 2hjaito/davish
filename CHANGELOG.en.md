@@ -5,6 +5,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- **Disk: drive health (S.M.A.R.T.)** (#704): a new section in the Disk app lists the physical disks with their model, capacity, type (HDD, SATA SSD, NVMe SSD), health verdict and temperature; pick one to see its attribute table as `smartctl -A` prints it, or an NVMe drive's health log. Read only with `smartctl -a` (needs smartmontools and root), and a spun-down disk is not woken.
 - **Disk: a map of what takes the space** (#707, thanks @veneamin-hermes): a Map tab beside Folders and Large files draws the folders as tiles by size, click one to go inside; what was not measured and what was folded together are shown, not hidden.
 - **Run on several servers: pick servers that are not connected** (#710, thanks @veneamin-hermes): Davish connects them first, then runs; one it cannot reach is left out and named.
 - **All servers: edit without connecting** (#711, thanks @veneamin-hermes): the form has a Save button beside Save and connect; drag one or several servers onto a folder heading to move them; importing from ~/.ssh/config marks Git remotes such as github.com and does not import them as servers.

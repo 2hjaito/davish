@@ -5,6 +5,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 ## [Unreleased]
 
 ### Thêm
+- **Ổ đĩa: sức khỏe ổ cứng (S.M.A.R.T.)** (#704): mục mới trong app Ổ đĩa liệt kê các ổ vật lý với model, dung lượng, loại (HDD, SSD SATA, SSD NVMe), kết luận sức khỏe và nhiệt độ; chọn một ổ để xem bảng thuộc tính như `smartctl -A`, hoặc nhật ký sức khỏe của ổ NVMe. Chỉ đọc bằng `smartctl -a` (cần smartmontools và quyền root), không đánh thức ổ đang ngủ.
 - **Ổ đĩa: bản đồ dung lượng** (#707, cảm ơn @veneamin-hermes): tab Bản đồ cạnh Thư mục và File lớn vẽ thư mục thành các ô theo kích thước, bấm để vào trong; phần chưa đo được và phần bị gộp hiện rõ, không bị giấu.
 - **Chạy lệnh trên nhiều server: chọn được cả server chưa kết nối** (#710, cảm ơn @veneamin-hermes): Davish kết nối trước rồi mới chạy; server không vào được thì được bỏ qua và báo tên.
 - **Tất cả server: sửa mà không phải kết nối** (#711, cảm ơn @veneamin-hermes): form có nút Lưu riêng bên cạnh Lưu và kết nối; kéo một hay nhiều server thả vào tiêu đề nhóm để đổi nhóm; khi nhập từ ~/.ssh/config, Git remote như github.com được đánh dấu và không nhập thành server.

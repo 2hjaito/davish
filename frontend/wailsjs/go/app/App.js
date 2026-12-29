@@ -474,6 +474,10 @@ export function DiskRemove(arg1, arg2, arg3) {
   return window['go']['app']['App']['DiskRemove'](arg1, arg2, arg3);
 }
 
+export function DiskSmart(arg1) {
+  return window['go']['app']['App']['DiskSmart'](arg1);
+}
+
 export function DiskTruncate(arg1, arg2, arg3) {
   return window['go']['app']['App']['DiskTruncate'](arg1, arg2, arg3);
 }
