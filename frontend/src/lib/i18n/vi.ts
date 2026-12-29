@@ -2010,6 +2010,9 @@ const vi = {
       `Davish sẽ chuyển sang ${to}, cài cho riêng bạn, để từ nay tự cập nhật được. Bản ở ${from} sau đó được gỡ: Windows hỏi quyền một lần. Danh sách server, khóa và cài đặt giữ nguyên.`,
     readyMove: (v: string) =>
       `Đã tải Davish ${v}. Khởi động lại sẽ chạy bộ cài: chuyển Davish và hỏi Windows quyền gỡ bản cũ.`,
+    iosManual:
+      'Trên iPhone, Apple không cho app tự cài bản mới. Tải file .ipa của bản này rồi cài đè lên bản đang dùng bằng công cụ bạn đã dùng trước đó (AltStore, Sideloadly…).',
+    downloadIpa: 'Tải file .ipa',
     unsigned: 'Bản này chưa được ký để tự cập nhật; mở trang phát hành để tải.',
     downloading: (pct: number) => `Đang tải và kiểm tra chữ ký… ${pct}%`,
     ready: (v: string) =>

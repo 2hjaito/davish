@@ -2079,6 +2079,9 @@ const de = {
       `Davish zieht nach ${to} um, nur für dich installiert, damit es sich ab jetzt selbst aktualisieren kann. Danach wird die Kopie in ${from} deinstalliert: Windows fragt einmal nach der Berechtigung. Server, Schlüssel und Einstellungen bleiben erhalten.`,
     readyMove: (v: string) =>
       `Davish ${v} ist heruntergeladen. Neu starten führt das Installationsprogramm aus: Es verschiebt Davish und fragt Windows nach der Berechtigung, die alte Kopie zu entfernen.`,
+    iosManual:
+      'Auf dem iPhone lässt Apple keine App ihre neue Version selbst installieren. Lade die .ipa dieser Version und installiere sie mit dem Werkzeug von vorher (AltStore, Sideloadly…) über die aktuelle.',
+    downloadIpa: 'Die .ipa laden',
     unsigned:
       'Dieses Release ist nicht für die Selbstaktualisierung signiert; öffne die Release-Seite, um es herunterzuladen.',
     downloading: (pct: number) => `Lade herunter und prüfe die Signatur… ${pct}%`,

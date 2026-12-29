@@ -2024,6 +2024,9 @@ const ko = {
       `Davish가 ${to}(으)로 옮겨져 사용자 전용으로 설치되며, 이후로는 스스로 업데이트할 수 있습니다. 그다음 ${from}의 이전 사본이 제거되며 Windows가 한 번 권한을 묻습니다. 서버, 키, 설정은 그대로 유지됩니다.`,
     readyMove: (v: string) =>
       `Davish ${v}을(를) 내려받았습니다. 다시 시작하면 설치 프로그램이 실행되어 Davish를 옮기고 이전 사본 제거 권한을 Windows에 요청합니다.`,
+    iosManual:
+      'iPhone에서는 Apple이 앱이 새 버전을 스스로 설치하도록 허용하지 않습니다. 이 버전의 .ipa를 받아 이전에 쓴 도구(AltStore, Sideloadly…)로 지금 버전 위에 설치하세요.',
+    downloadIpa: '.ipa 받기',
     unsigned: '이 릴리스는 자동 업데이트용 서명이 없습니다. 릴리스 페이지를 열어 내려받으세요.',
     downloading: (pct: number) => `내려받고 서명을 확인하는 중… ${pct}%`,
     ready: (v: string) =>
