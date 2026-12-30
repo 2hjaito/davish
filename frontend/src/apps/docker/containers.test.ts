@@ -38,7 +38,7 @@ const list = [
 ]
 
 it('colors states', () => {
-  expect(['running', 'paused', 'restarting', 'dead', 'exited', 'created'].map(health)).toEqual([
+  expect(['running', 'paused', 'restarting', 'dead', 'exited', 'created'].map((s) => health(s))).toEqual([
     'ok',
     'busy',
     'failed',
@@ -201,5 +201,19 @@ describe('stack cards', () => {
   it('names a lone container after itself', () => {
     const [g] = groups([c('redis', 'exited', 'redis:7')])
     expect(stack(g!)).toMatchObject({ name: 'redis', up: 0, total: 1, health: 'off', age: '' })
+  })
+})
+
+describe('an unhealthy container', () => {
+  it('is amber, not green, and so is its group', () => {
+    const sick = { ...c('api', 'running'), status: 'Up 2 hours (unhealthy)', project: 'shop' }
+    const well = { ...c('db', 'running'), status: 'Up 2 hours (healthy)', project: 'shop' }
+    expect(health('running', true)).toBe('busy')
+    expect(health('running', false)).toBe('ok')
+    // A failing check does not make a stopped or looping container any better.
+    expect(health('exited', true)).toBe('off')
+    expect(health('restarting', true)).toBe('failed')
+    const [g] = groups([sick, well])
+    expect(groupHealth(g!)).toBe('busy')
   })
 })

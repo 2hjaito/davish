@@ -36,10 +36,14 @@ export function visibleImages(list: readonly Image[], filter: ImageFilter, query
 /** The dot color of a state. A restart loop is as bad as a failure. */
 export type Health = 'ok' | 'busy' | 'failed' | 'off'
 
-export function health(state: string): Health {
+/**
+ * The one colour of a container's dot. A running container whose health
+ * check fails (unwell) is amber, not green: it runs, but is not well.
+ */
+export function health(state: string, unwell = false): Health {
   switch (state) {
     case 'running':
-      return 'ok'
+      return unwell ? 'busy' : 'ok'
     case 'paused':
     case 'removing':
       return 'busy'
@@ -183,7 +187,7 @@ export function groups(list: readonly Container[]): Group[] {
 
 /** One dot for a group: failed if any is, ok if all are, busy if some run. */
 export function groupHealth(g: Group): Health {
-  const hs = g.containers.map((c) => health(c.state))
+  const hs = g.containers.map((c) => health(c.state, unhealthy(c)))
   if (hs.includes('failed')) return 'failed'
   if (hs.every((h) => h === 'ok')) return 'ok'
   if (hs.includes('ok') || hs.includes('busy')) return 'busy'
