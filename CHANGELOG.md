@@ -5,6 +5,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 ## [Unreleased]
 
 ### Thêm
+- **Điện thoại: mascot trên thanh đầu**: CPU, RAM và Disk trên thanh đầu điện thoại hiện mascot như menu bar desktop, đổi biểu cảm theo mức tải; chọn mascot (hoặc tắt để hiện số) trong Cài đặt → Thanh menu, giờ đã có trên điện thoại.
 - **Deploy: báo khi xong qua Notify**: wizard Triển khai app có ô "Báo khi xong qua": dòng deploy gửi tin khi xong, hoặc khi dừng vì một bước lỗi, tới kênh Notify đã chọn; gửi tin hỏng không làm deploy bị tính là lỗi.
 - **Cron: báo khi lỗi qua Notify**: khi thêm hay sửa một tác vụ cron, chọn một kênh Notify ở ô "Báo khi lỗi qua" là có tin nhắn khi lệnh thoát với lỗi; dòng crontab hiện đầy đủ trong hộp xác nhận, và mở sửa lại vẫn thấy lệnh gốc với kênh đã chọn.
 - **Database: mở nhiều bảng bằng tab**, như MongoDB Compass: bấm một bảng (hay collection) là mở tab mới hoặc chuyển tới tab đã có của nó; tab đang xem nổi bật, mỗi tab có nút đóng, nút + quay về danh sách bảng để mở bảng khác. Tab nhớ cả database của nó, kể cả file SQLite.
