@@ -4404,6 +4404,11 @@ const vi = {
       'Qua kết nối SSH của bạn: Davish mở một kênh tới cổng của instance như server thấy, giống tunnel, nhưng không mở cổng nào trên máy này. Không cài gì lên server và không có gì lắng nghe ở đây. Tìm chỉ đọc: các tiến trình, unit systemd ollama và docker inspect. Tải và xoá được ghi vào Nhật ký lệnh dưới dạng lệnh curl làm điều tương tự từ server.',
   },
   database: {
+    tabs: {
+      label: 'Bảng đang mở',
+      close: (name: string) => `Đóng ${name}`,
+      add: 'Mở bảng khác',
+    },
     title: 'Database',
     offline: 'Kết nối server để quản lý database.',
     loading: 'Đang đọc database…',
