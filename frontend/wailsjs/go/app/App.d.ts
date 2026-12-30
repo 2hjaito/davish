@@ -27,6 +27,7 @@ import {lock} from '../models';
 import {logs} from '../models';
 import {mcp} from '../models';
 import {sysmon} from '../models';
+import {notify} from '../models';
 import {ollama} from '../models';
 import {packages} from '../models';
 import {puttyimport} from '../models';
@@ -36,6 +37,7 @@ import {svc} from '../models';
 import {shortcut} from '../models';
 import {engine} from '../models';
 import {sync} from '../models';
+import {term} from '../models';
 import {transfer} from '../models';
 import {update} from '../models';
 
@@ -603,6 +605,20 @@ export function NginxTest(arg1:string):Promise<nginx.TestResult>;
 
 export function NginxToggle(arg1:string,arg2:string,arg3:boolean,arg4:string):Promise<void>;
 
+export function NotifyCopy(arg1:string,arg2:Array<string>,arg3:Array<string>,arg4:boolean):Promise<Array<notify.CopyResult>>;
+
+export function NotifyRemoveChannel(arg1:string,arg2:string):Promise<void>;
+
+export function NotifySaveChannel(arg1:string,arg2:notify.Channel,arg3:boolean):Promise<void>;
+
+export function NotifyStatus(arg1:string):Promise<notify.Status>;
+
+export function NotifyTest(arg1:string,arg2:string,arg3:string):Promise<string>;
+
+export function NotifyUninstall(arg1:string):Promise<notify.Plan>;
+
+export function NotifyUninstallPlan(arg1:string):Promise<notify.Plan>;
+
 export function OllamaCancelPull(arg1:string):Promise<void>;
 
 export function OllamaChat(arg1:string,arg2:string,arg3:number,arg4:string,arg5:Array<ollama.ChatMessage>):Promise<string>;
@@ -815,11 +831,15 @@ export function TakeLink():Promise<string>;
 
 export function TermClose(arg1:string):Promise<void>;
 
+export function TermLocalShells():Promise<Array<term.LocalShell>>;
+
 export function TermResize(arg1:string,arg2:number,arg3:number):Promise<void>;
 
 export function TermStart(arg1:string,arg2:number,arg3:number,arg4:boolean,arg5:string,arg6:string):Promise<string>;
 
 export function TermStartLocal(arg1:number,arg2:number,arg3:boolean):Promise<string>;
+
+export function TermStartLocalShell(arg1:number,arg2:number,arg3:boolean,arg4:string):Promise<string>;
 
 export function TermWrite(arg1:string,arg2:string):Promise<void>;
 

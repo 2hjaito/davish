@@ -179,6 +179,7 @@ const de = {
     check: 'Erneut prüfen',
   },
   apps: {
+    notify: 'Benachrichtigungs-Bot',
     access: 'Zugang',
     ollama: 'Ollama',
     database: 'Datenbank',
@@ -2919,6 +2920,7 @@ const de = {
     closeTab: 'Tab schließen',
     localTab: 'Dieser Computer',
     newLocalTab: 'Tab auf diesem Computer',
+    newShellTab: (name: string) => `Tab auf diesem Computer: ${name}`,
     newServerTab: (name: string) => `Neuer Tab auf ${name}`,
     menu: 'Terminal-Aktionen',
     copy: 'Kopieren',
@@ -5490,6 +5492,89 @@ const de = {
       'Das Update konnte nicht heruntergeladen werden: GitHub hat nicht geantwortet oder die Netzwerkverbindung ist abgebrochen. Versuche es in ein paar Minuten erneut oder lade es von der Release-Seite herunter.',
     GIT_UNSAFE_OWNER:
       'Dieses Repo gehört einem anderen Benutzer, daher verweigert git das Lesen (dubious ownership). Melde dich als der Benutzer an, dem das Repo gehört.',
+  },
+  notify: {
+    lead: 'Sende Nachrichten an Telegram, Zalo, Discord und mehr aus Cronjobs und Deployments auf diesem Server. Davish installiert ein kleines Skript; im Hintergrund läuft nichts.',
+    notInstalled:
+      'Auf diesem Server noch nicht eingerichtet. Beim Hinzufügen eines Kanals wird das Skript installiert.',
+    noChannels:
+      'Noch kein Kanal. Füge einen hinzu und füge seinen Befehl in einen Cronjob oder ein Deploy-Skript ein.',
+    add: 'Kanal hinzufügen',
+    edit: 'Bearbeiten',
+    remove: 'Entfernen',
+    test: 'Test senden',
+    testMessage: (server: string) => `Davish: Testnachricht von ${server}`,
+    testSent: 'Gesendet. Sieh im Chat nach.',
+    name: 'Name',
+    nameHint: 'Wird im Befehl verwendet: 1 bis 32 Zeichen a-z, 0-9, _ und -.',
+    kind: 'Kanal',
+    optional: 'optional',
+    secretAgain: 'Davish behält keine Kopie von Geheimnissen: Füge es erneut ein.',
+    save: 'Speichern',
+    savedAt: (file: string) =>
+      `Auf dem Server in ${file} gespeichert, nur für deinen Benutzer lesbar.`,
+    replaceTitle: (name: string) => `Kanal ${name} ersetzen?`,
+    replaceBody: (file: string) =>
+      `Davish schreibt ${file} mit deinen Eingaben neu; die alten Einstellungen bleiben nicht erhalten.`,
+    replace: 'Ersetzen',
+    removeTitle: (name: string) => `Kanal ${name} entfernen?`,
+    removeBody: (file: string) =>
+      `Löscht ${file}. Befehle, die diesen Kanal nutzen, schlagen fehl, bis er wieder hinzugefügt wird.`,
+    usage: 'Verwendung',
+    usageShell: 'In einem Skript',
+    usageCron: 'In einem Cronjob, wenn er fehlschlägt',
+    usageStdin: 'Die Ausgabe eines Befehls senden',
+    copy: 'Kopieren',
+    copied: 'Kopiert',
+    scriptAt: (path: string, version: string) => `Skript: ${path} · Version ${version}`,
+    scriptOld: 'Das Skript auf dem Server ist älter; das Speichern eines Kanals aktualisiert es.',
+    uninstall: 'Von diesem Server entfernen…',
+    uninstallTitle: 'davish-notify von diesem Server entfernen?',
+    uninstallBody:
+      'Diese Dateien werden einzeln gelöscht; die Ordner nur, wenn danach nichts anderes mehr darin liegt.',
+    uninstallKept: 'Diese hat Davish nicht geschrieben, sie bleiben:',
+    uninstallCron:
+      'Cronjobs und Skripte, die davish-notify aufrufen, werden nicht geändert: Entferne diese Zeilen selbst.',
+    uninstallAction: 'Entfernen',
+    share: 'Andere Server…',
+    shareAll: 'Auf anderen Servern nutzen…',
+    shareTitle: 'Auf anderen Servern nutzen',
+    shareBody:
+      'Davish richtet davish-notify auf jedem gewählten Server ein und kopiert diese Kanäle dorthin, nur für den Anmeldebenutzer lesbar.',
+    shareChannels: 'Kanäle',
+    shareServers: 'Server',
+    shareOffline: 'nicht verbunden',
+    shareReplace: 'Kanal mit gleichem Namen ersetzen',
+    shareDone: (n: number) => `${n} Kanal/Kanäle eingerichtet.`,
+    shareTaken: 'ein Kanal mit diesem Namen existiert',
+    shareAction: 'Einrichten',
+    shareClose: 'Fertig',
+    kinds: {
+      telegram: 'Telegram',
+      zalo: 'Zalo Bot',
+      discord: 'Discord',
+      wecom: 'WeCom',
+      ntfy: 'ntfy',
+      webhook: 'Webhook',
+    },
+    fields: {
+      TOKEN: 'Bot-Token',
+      CHAT_ID: 'Chat-ID',
+      URL: 'URL',
+      HEADER: 'Header',
+    } as Record<string, string>,
+    help: {
+      telegram:
+        'Erstelle mit @BotFather einen Bot und kopiere sein Token. Schreibe dem Bot eine Nachricht und öffne api.telegram.org/bot<token>/getUpdates, um die Chat-ID zu lesen.',
+      zalo: 'Öffne in Zalo das Konto "Zalo Bot Manager" und wähle Bot erstellen: Das Token kommt als Nachricht. Schreibe deinem Bot einmal und lies die Chat-ID aus getUpdates.',
+      discord:
+        'Kanaleinstellungen → Integrationen → Webhooks → Neuer Webhook → Webhook-URL kopieren.',
+      wecom:
+        'In einem WeCom-Gruppenchat: ⋯ → Message Pusher (Gruppen-Bot) → Hinzufügen, dann die Webhook-URL kopieren. Privates WeChat hat keine Bot-API.',
+      ntfy: 'Die Topic-URL, etwa https://ntfy.sh/dein-topic. Ein Token nur für ein geschütztes Topic.',
+      webhook:
+        'Davish sendet JSON mit text, host und time. Für Slack füge dessen Incoming-Webhook-URL ein.',
+    },
   },
 } satisfies Messages
 

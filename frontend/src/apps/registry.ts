@@ -307,6 +307,16 @@ export const apps: AppDef[] = [
     dock: false,
   },
   {
+    id: 'notify',
+    platforms: POSIX_FREEBSD,
+    label: t.apps.notify,
+    icon: 'bell',
+    theme: 'light',
+    size: { w: 820, h: 600 },
+    load: () => import('./notify/NotifyApp.svelte'),
+    dock: false,
+  },
+  {
     id: 'deploy',
     label: t.apps.deploy,
     icon: 'play',

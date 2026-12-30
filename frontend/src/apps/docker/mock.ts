@@ -81,7 +81,7 @@ const list: Container[] = (
       'zalo-oa-gateway',
       'davitek/zalo-gateway:latest',
       'running',
-      'Up 26 hours',
+      'Up 26 hours (unhealthy)',
       '127.0.0.1:3000->3000/tcp',
       '4 weeks ago',
       '',
