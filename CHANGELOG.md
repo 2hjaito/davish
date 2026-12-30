@@ -11,6 +11,8 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Tài khoản: tên và ảnh theo tài khoản davish.app**: khi đã đăng nhập, tên và ảnh trong Cài đặt → Tài khoản (và màn hình khóa) là của tài khoản davish.app, giống nhau trên web, desktop và điện thoại; đổi ở đâu thì lần đổi sau cùng thắng. Đổi trong app thì ảnh và tên lên tài khoản (ảnh hiện cạnh bình luận và trên hồ sơ công khai ở davish.app); chưa đăng nhập thì vẫn chỉ nằm trên máy.
 
 ### Sửa
+- **Terminal: tab không còn nhảy chỗ, kéo để đổi thứ tự**: thanh tiến trình deploy (có nút Dừng) nằm nổi bên phải thay vì chen vào hàng tab, nên hàng tab đứng yên khi đổi tab; tab kéo sang trái/phải được để đổi thứ tự, các tab khác trượt nhường chỗ.
+- **Widget Docker và Services**: hàng chấm container thẳng hàng với thanh của Services thay vì lệch xuống khi có "+N"; trạng thái Services tiếng Việt ngắn lại ("Đều chạy") để không bị cắt.
 - **Hộp thoại có nút đóng đỏ**: mọi hộp thoại (như Tạo nhóm trong Davish Access) có thanh tiêu đề như cửa sổ, nút đóng đỏ bên trái, không còn form chỉ có nút xác nhận mà không thấy cách thoát (Esc vẫn đóng như trước). Tiền tố davish-g- không còn bị bẻ xuống dòng.
 - **Ô nhập nhiều dòng giống macOS**: mọi ô nhiều dòng trong app có viền, bo góc, nền và vòng sáng khi đang gõ như ô nhập một dòng, thay vì khung vuông mặc định của trình duyệt.
 - **Docker: mở thư mục gắn và thư mục dự án**: trong chi tiết container, đường dẫn thư mục gắn và thư mục dự án compose là link mở thẳng trong Files, kèm nút Mở file compose.
