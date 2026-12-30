@@ -89,8 +89,8 @@
      the middle, a rule under it, so the light reads as the close button. */
   .close {
     position: absolute;
-    top: calc((var(--window-titlebar-h) - 12px) / 2);
-    inset-inline-start: 14px;
+    top: 8px;
+    inset-inline-start: 10px;
     --ring: #e24b41;
     --fill: #ed6a5f;
     --glyph: #460804;
@@ -149,12 +149,12 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    height: var(--window-titlebar-h);
+    height: 28px;
     margin: -18px -20px 14px;
-    padding: 0 44px;
+    padding: 0 36px;
     border-bottom: 1px solid var(--divider-soft);
     background: var(--content-bg);
-    font-size: var(--text-md);
+    font-size: var(--text-sm);
     font-weight: 600;
     white-space: nowrap;
     overflow: hidden;
@@ -164,6 +164,7 @@
   :global([data-phone]) h2 {
     height: 44px;
     padding: 0 48px;
+    font-size: var(--text-md);
   }
 
   /* A label never breaks inside its button ("Save and / connect"); when a
