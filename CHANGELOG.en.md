@@ -5,6 +5,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- **Database: tables open in tabs**, as in MongoDB Compass: picking a table (or collection) opens a tab, or goes to its tab if it has one; the shown tab stands out, each closes from its ×, and + goes back to the table list to open another. A tab remembers its database, SQLite files included.
 - **Notify: use channels on other servers**: "Use on other servers…" (for the whole app or one channel) installs davish-notify and copies the picked channels to the picked servers in one step, readable by the login user only; a channel of the same name there is asked about before it is replaced.
 - **New app: Notify**: send messages to Telegram, Zalo Bot, Discord, WeCom (WeChat Work), ntfy or a webhook from cron jobs and deploys on a server. Davish installs a small script (`davish-notify`, needing only sh and curl, nothing in the background) and one private file per channel; the app shows each channel's logo, how to get its token, a Send test button, ready commands for cron, and removes exactly what it wrote.
 - **Terminal: pick a shell on this computer** (#712): the + menu lists the shells this computer has instead of one guessed: your shell and the others in /etc/shells on macOS and Linux; PowerShell, Windows PowerShell, Command Prompt, Git Bash and each WSL distribution on Windows (WSL is asked only when the menu opens). The last one picked is what "Tab on This Computer" opens.

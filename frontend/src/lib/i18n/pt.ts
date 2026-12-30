@@ -4518,6 +4518,11 @@ const pt = {
       'Pela sua conexão SSH: o Davish abre um canal para a porta da instância como o servidor a vê, como um túnel faz, mas sem uma porta neste computador. Nada é instalado no servidor e nada escuta aqui. Localizar só lê: os processos, a unidade systemd do ollama e o docker inspect. Baixar e excluir vão no Log de comandos como o comando curl que faz o mesmo a partir do servidor.',
   },
   database: {
+    tabs: {
+      label: 'Tabelas abertas',
+      close: (name: string) => `Fechar ${name}`,
+      add: 'Abrir outra tabela',
+    },
     title: 'Bancos de dados',
     offline: 'Conecte o servidor para gerenciar os bancos de dados dele.',
     loading: 'Lendo os bancos de dados…',
