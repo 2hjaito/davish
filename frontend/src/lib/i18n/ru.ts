@@ -4454,6 +4454,8 @@ const ru = {
     publish: (port: number) => `Поставить :${port} на домен с HTTPS…`,
     ports: 'Порты',
     mounts: 'Монтирования',
+    project: 'Папка проекта',
+    openPath: (p: string) => `Открыть ${p} в Файлах`,
     error: 'Ошибка Docker',
     oom: 'Убит из-за нехватки памяти (OOM)',
     statsLoading: 'измеряем…',

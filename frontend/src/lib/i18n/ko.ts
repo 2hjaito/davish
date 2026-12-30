@@ -4247,6 +4247,8 @@ const ko = {
     publish: (port: number) => `:${port}을(를) HTTPS로 도메인에 연결…`,
     ports: '포트',
     mounts: '마운트',
+    project: '프로젝트 폴더',
+    openPath: (p: string) => `파일에서 ${p} 열기`,
     error: 'Docker 오류',
     oom: '메모리 부족(OOM)으로 종료됨',
     statsLoading: '측정 중…',

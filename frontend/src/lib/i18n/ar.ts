@@ -4238,6 +4238,8 @@ const ar = {
     publish: (port: number) => `نشر :${port} على نطاق مع HTTPS…`,
     ports: 'المنافذ',
     mounts: 'نقاط التركيب',
+    project: 'مجلد المشروع',
+    openPath: (p: string) => `فتح ${p} في الملفات`,
     error: 'خطأ Docker',
     oom: 'أُنهيت العملية بسبب نفاد الذاكرة (OOM)',
     statsLoading: 'جارٍ القياس…',

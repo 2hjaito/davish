@@ -4346,6 +4346,8 @@ const pt = {
     publish: (port: number) => `Publicar :${port} num domínio com HTTPS…`,
     ports: 'Portas',
     mounts: 'Montagens',
+    project: 'Pasta do projeto',
+    openPath: (p: string) => `Abrir ${p} em Arquivos`,
     error: 'Erro do Docker',
     oom: 'Encerrado por falta de memória (OOM)',
     statsLoading: 'medindo…',
