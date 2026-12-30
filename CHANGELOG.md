@@ -20,6 +20,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Tài khoản: tên và ảnh theo tài khoản davish.app**: khi đã đăng nhập, tên và ảnh trong Cài đặt → Tài khoản (và màn hình khóa) là của tài khoản davish.app, giống nhau trên web, desktop và điện thoại; đổi ở đâu thì lần đổi sau cùng thắng. Đổi trong app thì ảnh và tên lên tài khoản (ảnh hiện cạnh bình luận và trên hồ sơ công khai ở davish.app); chưa đăng nhập thì vẫn chỉ nằm trên máy.
 
 ### Sửa
+- **Notify: chạy dòng lệnh mẫu trong Terminal**: trong Cách dùng, dòng lệnh gửi tin có nút Terminal gõ sẵn lệnh vào một tab (bạn đọc rồi bấm Enter); ô lệnh luôn rộng bằng nhau, dòng dài xuống dòng ở khoảng trắng và tối đa ba dòng; ở cửa sổ hẹp, các nút của kênh xuống dưới tên thay vì đè lên.
 - **Widget đặt theo nửa hàng, thả đâu nằm đó** (#732): widget có chiều cao lẻ không còn để lại dải trống nửa hàng bên dưới, khoảng trống vừa chỗ là đặt được thêm widget; thả widget thì nó nằm đúng chỗ tay chỉ, widget bên dưới nhường xuống vừa đủ; nút + làm widget cao lên tại chỗ thay vì đẩy nó sang cột khác.
 - **Terminal: giữ câu giải thích khi server từ chối mở shell**: với server như github.com (trả lời bằng một câu thay vì mở shell), câu đó đôi khi bị mất và chỉ còn "cannot start the shell"; giờ Davish đọc xong câu đó rồi mới đóng phiên.
 - **Docker: chấm vàng khi container không khỏe**: container vẫn chạy nhưng health check báo unhealthy giờ có chấm vàng thay vì xanh, trong danh sách, thẻ stack, chi tiết và màu của cả nhóm compose.
