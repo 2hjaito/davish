@@ -226,11 +226,10 @@
   const places = $derived<Place[]>([
     ...(home ? [{ label: t.files.home, path: home, icon: 'home' as const }] : []),
     { label: t.files.root, path: '/', icon: 'disk' },
-    ...['/etc', '/var/log', '/opt', '/tmp'].map((path) => ({
-      label: path,
-      path,
-      icon: 'folder' as const,
-    })),
+    { label: '/etc', path: '/etc', icon: 'folderConfig' },
+    { label: '/var/log', path: '/var/log', icon: 'folderLogs' },
+    { label: '/opt', path: '/opt', icon: 'package' },
+    { label: '/tmp', path: '/tmp', icon: 'folderTemp' },
   ])
   interface RemotePlace {
     label: string

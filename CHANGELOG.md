@@ -6,6 +6,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ### Thêm
 - **Files: kéo file sang cửa sổ Files khác** (#557): thả vào cửa sổ Files thứ hai (hoặc lên một thư mục trong đó) thì chuyển file tới thư mục đó, hỏi trước như khi kéo vào thư mục; cửa sổ của server khác thì chép sang. Cửa sổ đích sáng viền trong lúc kéo.
+- **Files: icon riêng cho thư mục hệ thống**: trong sidebar, /etc, /var/log, /opt và /tmp có icon riêng (cấu hình, nhật ký, gói phần mềm, tạm) thay vì cùng một hình thư mục, dễ nhìn hơn như sidebar của macOS.
 - **Tài khoản: tên và ảnh theo tài khoản davish.app**: khi đã đăng nhập, tên và ảnh trong Cài đặt → Tài khoản (và màn hình khóa) là của tài khoản davish.app, giống nhau trên web, desktop và điện thoại; đổi ở đâu thì lần đổi sau cùng thắng. Đổi trong app thì ảnh và tên lên tài khoản (ảnh hiện cạnh bình luận và trên hồ sơ công khai ở davish.app); chưa đăng nhập thì vẫn chỉ nằm trên máy.
 
 ### Sửa

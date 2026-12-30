@@ -6,6 +6,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ### Added
 - **Files: drag files to another Files window** (#557): dropping on a second Files window (or a folder in it) moves the files to that folder, asked first as a drop on a folder is; a window of another server copies them. The target window lights up while you drag.
+- **Files: a mark for each system folder**: in the sidebar, /etc, /var/log, /opt and /tmp have their own icons (settings, logs, packages, temporary) instead of the same folder, easier to scan as a Mac's sidebar is.
 - **Account: your name and picture follow your davish.app account**: signed in, the name and picture in Settings → Account (and on the lock screen) are the account's, the same on the website, the desktop and the phone, and the latest change wins wherever it was made. A change in the app goes up to the account (the picture shows next to your comments and on your public profile at davish.app); signed out, they stay on the device.
 
 ### Fixed
