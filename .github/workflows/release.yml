@@ -130,9 +130,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Pinned: F-Droid builds the same tag with this Go (fdroiddata,
+      # metadata/app.davish.mobile.yml: go1.27.4 and GOTOOLCHAIN=local) and
+      # publishes our APK only when the two are the same byte for byte. With
+      # go-version-file, setup-go took whatever 1.27.x it had, and a newer
+      # one would make the core library differ. Raise both together.
       - uses: actions/setup-go@v5
         with:
-          go-version-file: go.mod
+          go-version: 1.27.4
 
       # Pinned: F-Droid builds the same tag with this Node (fdroiddata,
       # metadata/app.davish.mobile.yml) and publishes our APK only when the two
@@ -151,6 +156,9 @@ jobs:
       - name: Build the unsigned APKs
         env:
           NDK: 30.0.16248370
+          # go.mod's toolchain line must not fetch another Go: F-Droid
+          # builds with the pinned one alone.
+          GOTOOLCHAIN: local
         run: |
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/$NDK"
           [ -d "$ANDROID_NDK_HOME" ] || yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK" > /dev/null
