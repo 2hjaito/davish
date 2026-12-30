@@ -326,8 +326,12 @@
                       ><Icon name="terminal" size={13} /></span
                     >
                   {/if}
-                  <button class="btn btn-sm" onclick={() => void copy(u.line)}
-                    >{copied === u.line ? n.copied : n.copy}</button
+                  <button
+                    class="btn btn-sm"
+                    aria-label={copied === u.line ? n.copied : n.copy}
+                    title={copied === u.line ? n.copied : n.copy}
+                    onclick={() => void copy(u.line)}
+                    ><Icon name={copied === u.line ? 'check' : 'copy'} size={13} /></button
                   >
                 </span>
               </div>
