@@ -5531,6 +5531,19 @@ const de = {
     uninstallCron:
       'Cronjobs und Skripte, die davish-notify aufrufen, werden nicht geändert: Entferne diese Zeilen selbst.',
     uninstallAction: 'Entfernen',
+    share: 'Andere Server…',
+    shareAll: 'Auf anderen Servern nutzen…',
+    shareTitle: 'Auf anderen Servern nutzen',
+    shareBody:
+      'Davish richtet davish-notify auf jedem gewählten Server ein und kopiert diese Kanäle dorthin, nur für den Anmeldebenutzer lesbar.',
+    shareChannels: 'Kanäle',
+    shareServers: 'Server',
+    shareOffline: 'nicht verbunden',
+    shareReplace: 'Kanal mit gleichem Namen ersetzen',
+    shareDone: (n: number) => `${n} Kanal/Kanäle eingerichtet.`,
+    shareTaken: 'ein Kanal mit diesem Namen existiert',
+    shareAction: 'Einrichten',
+    shareClose: 'Fertig',
     kinds: {
       telegram: 'Telegram',
       zalo: 'Zalo Bot',

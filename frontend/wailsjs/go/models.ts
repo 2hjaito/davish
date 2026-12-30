@@ -5902,6 +5902,24 @@ export namespace notify {
 	        this.fields = source["fields"];
 	    }
 	}
+	export class CopyResult {
+	    server: string;
+	    name: string;
+	    error?: string;
+	    code?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new CopyResult(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.server = source["server"];
+	        this.name = source["name"];
+	        this.error = source["error"];
+	        this.code = source["code"];
+	    }
+	}
 	export class Plan {
 	    files: string[];
 	    folders: string[];

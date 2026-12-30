@@ -5306,6 +5306,19 @@ const ar = {
     uninstallCron:
       'لا تتغير مهام cron والسكربتات التي تستدعي davish-notify: احذف تلك الأسطر بنفسك.',
     uninstallAction: 'إزالة',
+    share: 'خوادم أخرى…',
+    shareAll: 'استخدام على خوادم أخرى…',
+    shareTitle: 'استخدام على خوادم أخرى',
+    shareBody:
+      'يثبّت Davish الأداة davish-notify على كل خادم مختار وينسخ هذه القنوات إليه، ولا يقرؤها إلا مستخدم تسجيل الدخول.',
+    shareChannels: 'القنوات',
+    shareServers: 'الخوادم',
+    shareOffline: 'غير متصل',
+    shareReplace: 'استبدال قناة بالاسم نفسه',
+    shareDone: (n: number) => `أُعدّت ${n} قناة.`,
+    shareTaken: 'توجد قناة بهذا الاسم',
+    shareAction: 'إعداد',
+    shareClose: 'تم',
     kinds: {
       telegram: 'Telegram',
       zalo: 'Zalo Bot',

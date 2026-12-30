@@ -5332,6 +5332,19 @@ const ko = {
     uninstallCron:
       'davish-notify를 호출하는 cron 작업과 스크립트는 바뀌지 않습니다. 그 줄은 직접 지우세요.',
     uninstallAction: '제거',
+    share: '다른 서버…',
+    shareAll: '다른 서버에서 사용…',
+    shareTitle: '다른 서버에서 사용',
+    shareBody:
+      'Davish가 선택한 각 서버에 davish-notify를 설치하고 이 채널들을 복사합니다. 로그인 사용자만 읽을 수 있습니다.',
+    shareChannels: '채널',
+    shareServers: '서버',
+    shareOffline: '연결 안 됨',
+    shareReplace: '같은 이름의 채널 바꾸기',
+    shareDone: (n: number) => `채널 ${n}개를 설정했습니다.`,
+    shareTaken: '같은 이름의 채널이 있습니다',
+    shareAction: '설정',
+    shareClose: '완료',
     kinds: {
       telegram: 'Telegram',
       zalo: 'Zalo Bot',

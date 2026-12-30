@@ -426,6 +426,70 @@ func writeAtomic(sc *sftp.Client, p string, data []byte, mode os.FileMode) error
 	return nil
 }
 
+// CopyResult is how copying one channel to one server went.
+type CopyResult struct {
+	Server string `json:"server"`
+	Name   string `json:"name"`
+	// Error is empty when it was written; FS_EXISTS means a channel of that
+	// name is there and replace was not given.
+	Error string `json:"error,omitempty"`
+	Code  string `json:"code,omitempty"`
+}
+
+// CopyChannels sets up the named channels of server from on every server
+// in to: the script, and each channel's file read from the source. The
+// values pass through memory only, and are checked as a new channel is.
+// A channel of the same name on a target is replaced only with replace.
+func (s *Service) CopyChannels(ctx context.Context, from string, names, to []string, replace bool) ([]CopyResult, error) {
+	sc, err := s.conns.SFTP(from)
+	if err != nil {
+		return nil, err
+	}
+	p, err := s.paths(sc)
+	if err != nil {
+		return nil, err
+	}
+	chans := make([]Channel, 0, len(names))
+	for _, n := range names {
+		if !nameRe.MatchString(n) {
+			return nil, apperr.New(apperr.InvalidInput, "not a channel name")
+		}
+		b, ok, err := readRegular(sc, path.Join(p.channels, n+".conf"), 1<<14)
+		if err != nil {
+			return nil, err
+		}
+		if !ok {
+			return nil, apperr.New(apperr.InvalidInput, "no channel named "+n)
+		}
+		c := parseConf(n, b)
+		if err := c.Validate(); err != nil {
+			return nil, err
+		}
+		chans = append(chans, c)
+	}
+	var out []CopyResult
+	for _, srv := range to {
+		if srv == from {
+			continue
+		}
+		for _, c := range chans {
+			if err := ctx.Err(); err != nil {
+				return out, err
+			}
+			r := CopyResult{Server: srv, Name: c.Name}
+			if err := s.SaveChannel(ctx, srv, c, replace); err != nil {
+				r.Error = err.Error()
+				var ae *apperr.Error
+				if errors.As(err, &ae) {
+					r.Code = string(ae.Code)
+				}
+			}
+			out = append(out, r)
+		}
+	}
+	return out, nil
+}
+
 // RemoveChannel deletes one channel's file, only if it is a regular file.
 func (s *Service) RemoveChannel(_ context.Context, serverID, name string) error {
 	if !nameRe.MatchString(name) {

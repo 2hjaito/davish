@@ -605,6 +605,8 @@ export function NginxTest(arg1:string):Promise<nginx.TestResult>;
 
 export function NginxToggle(arg1:string,arg2:string,arg3:boolean,arg4:string):Promise<void>;
 
+export function NotifyCopy(arg1:string,arg2:Array<string>,arg3:Array<string>,arg4:boolean):Promise<Array<notify.CopyResult>>;
+
 export function NotifyRemoveChannel(arg1:string,arg2:string):Promise<void>;
 
 export function NotifySaveChannel(arg1:string,arg2:notify.Channel,arg3:boolean):Promise<void>;

@@ -184,3 +184,68 @@ func TestUninstallKeepsWhatItDidNotWrite(t *testing.T) {
 		t.Fatalf("config folder: %s", got)
 	}
 }
+
+func runOn(t *testing.T, m *conn.Manager, id, cmd string) string {
+	t.Helper()
+	client, err := m.Client(id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sess, err := client.NewSession()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = sess.Close() }()
+	out, err := sess.CombinedOutput(cmd)
+	if err != nil {
+		t.Fatalf("%s: %v\n%s", cmd, err, out)
+	}
+	return strings.TrimSpace(string(out))
+}
+
+// Channels set up on one server are copied to another: the script, the
+// files with their modes, and a channel of the same name kept unless the
+// user agreed to replace it.
+func TestCopyChannelsToAnotherServer(t *testing.T) {
+	m, a, b := testsshd.ConnectBoth(t)
+	svc := notify.New(m, audit.NewRunner(m, audit.New(discard{})))
+	ctx := context.Background()
+	clean := "rm -rf ~/.config/davish-notify ~/.local/bin/davish-notify"
+	for _, id := range []string{a, b} {
+		runOn(t, m, id, clean)
+		t.Cleanup(func() { runOn(t, m, id, clean) })
+	}
+	tg := notify.Channel{Name: "tg", Kind: notify.Telegram, Fields: map[string]string{"TOKEN": "123456789:secretA", "CHAT_ID": "42"}}
+	dc := notify.Channel{Name: "dc", Kind: notify.Discord, Fields: map[string]string{"URL": "https://discord.com/api/webhooks/1/a"}}
+	for _, c := range []notify.Channel{tg, dc} {
+		if err := svc.SaveChannel(ctx, a, c, false); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// B already has a "dc" of its own.
+	own := notify.Channel{Name: "dc", Kind: notify.Discord, Fields: map[string]string{"URL": "https://discord.com/api/webhooks/9/b"}}
+	if err := svc.SaveChannel(ctx, b, own, false); err != nil {
+		t.Fatal(err)
+	}
+
+	res, err := svc.CopyChannels(ctx, a, []string{"tg", "dc"}, []string{a, b}, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res) != 2 || res[0].Error != "" || res[1].Code != string(apperr.FSExists) {
+		t.Fatalf("results = %+v", res)
+	}
+	if got := runOn(t, m, b, "grep TOKEN ~/.config/davish-notify/channels/tg.conf; grep URL ~/.config/davish-notify/channels/dc.conf; stat -c %a ~/.config/davish-notify/channels/tg.conf ~/.local/bin/davish-notify"); got != "TOKEN=123456789:secretA\nURL=https://discord.com/api/webhooks/9/b\n600\n700" {
+		t.Fatalf("B after copy: %q", got)
+	}
+
+	if _, err := svc.CopyChannels(ctx, a, []string{"dc"}, []string{b}, true); err != nil {
+		t.Fatal(err)
+	}
+	if got := runOn(t, m, b, "grep URL ~/.config/davish-notify/channels/dc.conf"); got != "URL=https://discord.com/api/webhooks/1/a" {
+		t.Fatalf("replace did not replace: %q", got)
+	}
+	if _, err := svc.CopyChannels(ctx, a, []string{"../etc"}, []string{b}, false); err == nil {
+		t.Fatal("a path as a channel name was copied")
+	}
+}
