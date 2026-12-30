@@ -6,6 +6,7 @@ package deploy
 
 import (
 	"path"
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -48,6 +49,18 @@ type Spec struct {
 	ConfD    bool     `json:"confD"`
 	SSL      bool     `json:"ssl"`
 	Redirect bool     `json:"redirect"`
+	// Notify is a Notify channel (ADR 0056) told when the deploy ends,
+	// done or stopped; "" for none.
+	Notify string `json:"notify"`
+}
+
+var channelName = regexp.MustCompile(`^[a-z0-9_-]{1,32}$`)
+
+// notifyLine sends text through channel with the login's davish-notify; the
+// host name is the only thing the shell expands. A failed send is ignored,
+// so it never turns a deploy into a failure or the other way round.
+func notifyLine(channel, text string) string {
+	return "{ \"$HOME/.local/bin/davish-notify\" -c " + channel + " " + shellx.Quote(text) + `"$(hostname)" || true; }`
 }
 
 // Step is one part of the plan.
@@ -196,7 +209,22 @@ func Make(spec Spec) (Plan, error) {
 		parts = append(parts, shellx.Cmd("echo", "▶ "+strconv.Itoa(i+1)+"/"+strconv.Itoa(len(p.Steps))+"  "+s.Title).String(), "{ "+s.Command+"; }")
 	}
 	parts = append(parts, shellx.Cmd("echo", "✓ Deployed").String())
-	p.Line = strings.Join(parts, " && ") + " || " + shellx.Cmd("echo", "✗ Stopped: the step above failed").String()
+	stopped := shellx.Cmd("echo", "✗ Stopped: the step above failed").String()
+	if spec.Notify != "" {
+		if !channelName.MatchString(spec.Notify) {
+			return bad("not a Notify channel name")
+		}
+		label := strings.TrimSpace(spec.Name)
+		if label == "" {
+			label = path.Base(dir)
+		}
+		if label == "" || label == "." || label == "/" {
+			label = spec.Image
+		}
+		parts = append(parts, notifyLine(spec.Notify, "Deployed "+label+" on "))
+		stopped = "{ " + stopped + "; " + notifyLine(spec.Notify, "Deploy of "+label+" stopped on ") + " }"
+	}
+	p.Line = strings.Join(parts, " && ") + " || " + stopped
 	p.Uninstall = strings.Join(undo, " ; ")
 	return p, nil
 }

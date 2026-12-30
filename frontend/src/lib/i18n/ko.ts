@@ -4625,6 +4625,8 @@ const ko = {
     },
   },
   deploy: {
+    notifyOn: '끝나면 알릴 채널',
+    notifyNone: '알리지 않음',
     offline: '앱을 배포하려면 서버를 연결하세요.',
     pages: { source: '소스', run: '실행', domain: '도메인', review: '검토', done: '완료' },
     sources: { git: 'Git 저장소', image: 'Docker 이미지', folder: '기존 폴더' },

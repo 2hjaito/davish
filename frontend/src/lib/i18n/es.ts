@@ -4735,6 +4735,8 @@ const es = {
     },
   },
   deploy: {
+    notifyOn: 'Avisar al terminar por',
+    notifyNone: 'No avisar',
     offline: 'Conecta el servidor para desplegar una app.',
     pages: {
       source: 'Origen',

@@ -4608,6 +4608,8 @@ const ar = {
     },
   },
   deploy: {
+    notifyOn: 'الإبلاغ عند الانتهاء عبر',
+    notifyNone: 'لا إبلاغ',
     offline: 'اتصل بالخادم لنشر تطبيق.',
     pages: { source: 'المصدر', run: 'تشغيل', domain: 'النطاق', review: 'مراجعة', done: 'تم' },
     sources: { git: 'مستودع Git', image: 'صورة Docker', folder: 'مجلد موجود' },

@@ -4782,6 +4782,8 @@ const de = {
     },
   },
   deploy: {
+    notifyOn: 'Am Ende melden über',
+    notifyNone: 'Nicht melden',
     offline: 'Verbinde den Server, um eine App bereitzustellen.',
     pages: {
       source: 'Quelle',

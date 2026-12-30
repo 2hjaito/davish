@@ -4465,6 +4465,8 @@ const zh = {
     },
   },
   deploy: {
+    notifyOn: '完成时通知',
+    notifyNone: '不通知',
     offline: '连接服务器后即可部署应用。',
     pages: { source: '来源', run: '运行', domain: '域名', review: '检查', done: '完成' },
     sources: { git: 'Git 仓库', image: 'Docker 镜像', folder: '已有文件夹' },
