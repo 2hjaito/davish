@@ -146,3 +146,31 @@ export async function notifyUninstall(serverID: string): Promise<UninstallPlan> 
   demo = { ...demo, installed: false, version: 0, current: false, channels: [] }
   return plan
 }
+
+/** How copying one channel to one server went (internal/notify CopyResult). */
+export interface CopyResult {
+  server: string
+  name: string
+  error?: string
+  /** FS_EXISTS: a channel of that name is there and replace was not given. */
+  code?: string
+}
+
+/** Sets up channels of server from on the servers in to. */
+export const notifyCopy = (
+  from: string,
+  names: string[],
+  to: string[],
+  replace: boolean,
+): Promise<CopyResult[]> =>
+  hasRuntime
+    ? (App.NotifyCopy(from, names, to, replace) as Promise<CopyResult[]>)
+    : Promise.resolve(
+        to.flatMap((server) =>
+          names.map((name) =>
+            name === 'ops' && !replace
+              ? { server, name, error: 'a channel named ops exists', code: 'FS_EXISTS' }
+              : { server, name },
+          ),
+        ),
+      )

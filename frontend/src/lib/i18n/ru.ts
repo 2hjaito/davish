@@ -5598,6 +5598,19 @@ const ru = {
     uninstallCron:
       'Задания cron и скрипты, вызывающие davish-notify, не изменяются: удалите эти строки сами.',
     uninstallAction: 'Удалить',
+    share: 'Другие серверы…',
+    shareAll: 'Использовать на других серверах…',
+    shareTitle: 'Использовать на других серверах',
+    shareBody:
+      'Davish установит davish-notify на каждом выбранном сервере и скопирует туда эти каналы; читать их сможет только пользователь входа.',
+    shareChannels: 'Каналы',
+    shareServers: 'Серверы',
+    shareOffline: 'не подключён',
+    shareReplace: 'Заменить канал с тем же именем',
+    shareDone: (n: number) => `Настроено каналов: ${n}.`,
+    shareTaken: 'канал с таким именем уже есть',
+    shareAction: 'Настроить',
+    shareClose: 'Готово',
     kinds: {
       telegram: 'Telegram',
       zalo: 'Zalo Bot',

@@ -5356,6 +5356,19 @@ const en = {
     uninstallCron:
       'Cron jobs and scripts that call davish-notify are not changed: remove those lines yourself.',
     uninstallAction: 'Remove',
+    share: 'Other servers…',
+    shareAll: 'Use on other servers…',
+    shareTitle: 'Use on other servers',
+    shareBody:
+      'Davish sets up davish-notify on each server picked and copies these channels there, readable by the login user only.',
+    shareChannels: 'Channels',
+    shareServers: 'Servers',
+    shareOffline: 'not connected',
+    shareReplace: 'Replace a channel of the same name',
+    shareDone: (n: number) => `Set up ${n} channel(s).`,
+    shareTaken: 'a channel of that name is there',
+    shareAction: 'Set up',
+    shareClose: 'Done',
     kinds: {
       telegram: 'Telegram',
       zalo: 'Zalo Bot',

@@ -51,3 +51,12 @@ func (a *App) NotifyUninstall(serverID string) (notify.Plan, error) {
 	}
 	return a.notify.Uninstall(a.ctx, serverID)
 }
+
+// NotifyCopy sets up the named channels of server from on the servers in
+// to; a channel of the same name there is replaced only with replace.
+func (a *App) NotifyCopy(from string, names, to []string, replace bool) ([]notify.CopyResult, error) {
+	if err := a.lock.Check(); err != nil {
+		return nil, err
+	}
+	return a.notify.CopyChannels(a.ctx, from, names, to, replace)
+}

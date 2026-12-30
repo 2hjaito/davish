@@ -1130,6 +1130,10 @@ export function NginxToggle(arg1, arg2, arg3, arg4) {
   return window['go']['app']['App']['NginxToggle'](arg1, arg2, arg3, arg4);
 }
 
+export function NotifyCopy(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['NotifyCopy'](arg1, arg2, arg3, arg4);
+}
+
 export function NotifyRemoveChannel(arg1, arg2) {
   return window['go']['app']['App']['NotifyRemoveChannel'](arg1, arg2);
 }

@@ -7,6 +7,8 @@
     CHANNEL_KINDS,
     type Channel,
     type ChannelKind,
+    type CopyResult,
+    notifyCopy,
     FIELDS,
     notifyRemoveChannel,
     notifySaveChannel,
@@ -51,6 +53,41 @@
   let uninstall = $state.raw<UninstallPlan | null>(null)
   let testing = $state<string | null>(null)
   let copied = $state('')
+
+  // "Use on other servers": the channels picked here, set up on the servers
+  // picked there (the script and each channel's file, read from this server).
+  let sharing = $state<{ names: string[]; to: string[]; replace: boolean } | null>(null)
+  let shareResults = $state.raw<CopyResult[] | null>(null)
+  const others = $derived(servers.list.filter((x) => x.id !== win.serverID))
+  const serverName = (id: string) => servers.list.find((x) => x.id === id)?.name ?? id
+
+  function openShare(name?: string) {
+    shareResults = null
+    sharing = {
+      names: name ? [name] : (status?.channels.map((c) => c.name) ?? []),
+      to: [],
+      replace: false,
+    }
+  }
+
+  const toggle = (list: string[], v: string) =>
+    list.includes(v) ? list.filter((x) => x !== v) : [...list, v]
+
+  async function share() {
+    if (!sharing) return
+    busy = true
+    try {
+      shareResults = await notifyCopy(win.serverID, sharing.names, sharing.to, sharing.replace)
+    } catch (e) {
+      error = toUserError(e).message
+      sharing = null
+    } finally {
+      busy = false
+    }
+  }
+
+  const shareOk = $derived((shareResults ?? []).filter((r) => !r.error).length)
+  const shareTaken = $derived((shareResults ?? []).filter((r) => r.code === 'FS_EXISTS'))
 
   const channelsDir = $derived(
     status
@@ -241,6 +278,11 @@
                 onclick={() => void test(ch.name)}>{testing === ch.name ? '…' : n.test}</button
               >
               <button class="btn btn-sm" onclick={() => open(ch)}>{n.edit}</button>
+              <button
+                class="btn btn-sm"
+                disabled={others.length === 0}
+                onclick={() => openShare(ch.name)}>{n.share}</button
+              >
               <button class="btn btn-sm danger" onclick={() => (removing = ch.name)}
                 >{n.remove}</button
               >
@@ -275,6 +317,9 @@
     <footer class="foot muted">
       <span>{n.scriptAt(status.script, String(status.version))}</span>
       {#if !status.current}<span class="warn">{n.scriptOld}</span>{/if}
+      {#if status.channels.length > 1 && others.length > 0}
+        <button class="btn btn-sm" onclick={() => openShare()}>{n.shareAll}</button>
+      {/if}
       <button class="btn btn-sm" onclick={() => void askUninstall()}>{n.uninstall}</button>
     </footer>
   {/if}
@@ -391,7 +436,116 @@
   {/snippet}
 </Dialog>
 
+<Dialog open={sharing !== null} title={n.shareTitle} width={480} onclose={() => (sharing = null)}>
+  {#if sharing && !shareResults}
+    <p class="muted small">{n.shareBody}</p>
+    <fieldset class="picks">
+      <legend>{n.shareChannels}</legend>
+      {#each status?.channels ?? [] as ch (ch.name)}
+        <label class="check">
+          <input
+            type="checkbox"
+            checked={sharing.names.includes(ch.name)}
+            onchange={() => sharing && (sharing.names = toggle(sharing.names, ch.name))}
+          />
+          {@render mark(ch.kind, 16)}
+          <span class="mono">{ch.name}</span>
+        </label>
+      {/each}
+    </fieldset>
+    <fieldset class="picks">
+      <legend>{n.shareServers}</legend>
+      {#each others as srv (srv.id)}
+        <label class="check" class:off={srv.state !== 'connected'}>
+          <input
+            type="checkbox"
+            disabled={srv.state !== 'connected'}
+            checked={sharing.to.includes(srv.id)}
+            onchange={() => sharing && (sharing.to = toggle(sharing.to, srv.id))}
+          />
+          <span>{srv.name}</span>
+          {#if srv.state !== 'connected'}<small class="muted">{n.shareOffline}</small>{/if}
+        </label>
+      {/each}
+    </fieldset>
+    <label class="check">
+      <input type="checkbox" bind:checked={sharing.replace} />
+      <span>{n.shareReplace}</span>
+    </label>
+  {:else if shareResults}
+    <p>{n.shareDone(shareOk)}</p>
+    {#if shareResults.some((r) => r.error)}
+      <ul class="results">
+        {#each shareResults.filter((r) => r.error) as r (r.server + r.name)}
+          <li>
+            <span class="mono">{r.name}</span> → {serverName(r.server)}:
+            <span class="error">{r.code === 'FS_EXISTS' ? n.shareTaken : r.error}</span>
+          </li>
+        {/each}
+      </ul>
+    {/if}
+  {/if}
+  {#snippet footer()}
+    {#if shareResults}
+      {#if shareTaken.length > 0 && sharing}
+        <button
+          class="btn btn-danger"
+          disabled={busy}
+          onclick={() => {
+            if (!sharing) return
+            sharing = {
+              names: [...new Set(shareTaken.map((r) => r.name))],
+              to: [...new Set(shareTaken.map((r) => r.server))],
+              replace: true,
+            }
+            void share()
+          }}>{n.replace}</button
+        >
+      {/if}
+      <button class="btn btn-primary" onclick={() => (sharing = null)}>{n.shareClose}</button>
+    {:else}
+      <button
+        class="btn btn-primary"
+        disabled={busy || !sharing || sharing.names.length === 0 || sharing.to.length === 0}
+        onclick={() => void share()}>{n.shareAction}</button
+      >
+    {/if}
+  {/snippet}
+</Dialog>
+
 <style>
+  .picks {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0 0 12px;
+    padding: 0;
+    border: 0;
+  }
+
+  .picks legend {
+    margin-bottom: 6px;
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--text-sm);
+  }
+
+  .check.off {
+    color: var(--fg-muted);
+  }
+
+  .results {
+    margin: 6px 0 0;
+    padding-inline-start: 18px;
+    font-size: var(--text-sm);
+  }
+
   .title {
     flex: 1;
     text-align: center;
