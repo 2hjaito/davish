@@ -2887,6 +2887,7 @@ const es = {
     closeTab: 'Cerrar pestaña',
     localTab: 'Este equipo',
     newLocalTab: 'Pestaña en este equipo',
+    newShellTab: (name: string) => `Pestaña en este equipo: ${name}`,
     newServerTab: (name: string) => `Nueva pestaña en ${name}`,
     menu: 'Acciones de Terminal',
     copy: 'Copiar',

@@ -2919,6 +2919,7 @@ const de = {
     closeTab: 'Tab schließen',
     localTab: 'Dieser Computer',
     newLocalTab: 'Tab auf diesem Computer',
+    newShellTab: (name: string) => `Tab auf diesem Computer: ${name}`,
     newServerTab: (name: string) => `Neuer Tab auf ${name}`,
     menu: 'Terminal-Aktionen',
     copy: 'Kopieren',

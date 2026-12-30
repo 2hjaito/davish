@@ -2913,6 +2913,7 @@ const fr = {
     closeTab: 'Fermer l’onglet',
     localTab: 'Cet ordinateur',
     newLocalTab: 'Onglet sur cet ordinateur',
+    newShellTab: (name: string) => `Onglet sur cet ordinateur: ${name}`,
     newServerTab: (name: string) => `Nouvel onglet sur ${name}`,
     menu: 'Actions du terminal',
     copy: 'Copier',

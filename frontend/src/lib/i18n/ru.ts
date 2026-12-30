@@ -2951,6 +2951,7 @@ const ru = {
     closeTab: 'Закрыть вкладку',
     localTab: 'Этот компьютер',
     newLocalTab: 'Вкладка «Этот компьютер»',
+    newShellTab: (name: string) => `Вкладка «Этот компьютер»: ${name}`,
     newServerTab: (name: string) => `Новая вкладка на ${name}`,
     menu: 'Действия терминала',
     copy: 'Копировать',

@@ -2819,6 +2819,7 @@ const vi = {
     closeTab: 'Đóng tab',
     localTab: 'Máy này',
     newLocalTab: 'Tab trên máy này',
+    newShellTab: (name: string) => `Tab trên máy này: ${name}`,
     newServerTab: (name: string) => `Tab mới trên ${name}`,
     menu: 'Thao tác terminal',
     copy: 'Sao chép',

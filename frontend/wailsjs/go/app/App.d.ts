@@ -36,6 +36,7 @@ import {svc} from '../models';
 import {shortcut} from '../models';
 import {engine} from '../models';
 import {sync} from '../models';
+import {term} from '../models';
 import {transfer} from '../models';
 import {update} from '../models';
 
@@ -815,11 +816,15 @@ export function TakeLink():Promise<string>;
 
 export function TermClose(arg1:string):Promise<void>;
 
+export function TermLocalShells():Promise<Array<term.LocalShell>>;
+
 export function TermResize(arg1:string,arg2:number,arg3:number):Promise<void>;
 
 export function TermStart(arg1:string,arg2:number,arg3:number,arg4:boolean,arg5:string,arg6:string):Promise<string>;
 
 export function TermStartLocal(arg1:number,arg2:number,arg3:boolean):Promise<string>;
+
+export function TermStartLocalShell(arg1:number,arg2:number,arg3:boolean,arg4:string):Promise<string>;
 
 export function TermWrite(arg1:string,arg2:string):Promise<void>;
 

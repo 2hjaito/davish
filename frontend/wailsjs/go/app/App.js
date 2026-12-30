@@ -1554,6 +1554,10 @@ export function TermClose(arg1) {
   return window['go']['app']['App']['TermClose'](arg1);
 }
 
+export function TermLocalShells() {
+  return window['go']['app']['App']['TermLocalShells']();
+}
+
 export function TermResize(arg1, arg2, arg3) {
   return window['go']['app']['App']['TermResize'](arg1, arg2, arg3);
 }
@@ -1564,6 +1568,10 @@ export function TermStart(arg1, arg2, arg3, arg4, arg5, arg6) {
 
 export function TermStartLocal(arg1, arg2, arg3) {
   return window['go']['app']['App']['TermStartLocal'](arg1, arg2, arg3);
+}
+
+export function TermStartLocalShell(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['TermStartLocalShell'](arg1, arg2, arg3, arg4);
 }
 
 export function TermWrite(arg1, arg2) {
