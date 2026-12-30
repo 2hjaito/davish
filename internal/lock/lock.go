@@ -7,6 +7,8 @@ package lock
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -35,6 +37,9 @@ const (
 	// sealed. A password unlock seals again while it is there.
 	pendingAccount  = "app-lock:pending"
 	failuresAccount = "app-lock:failures"
+	// vaultIDAccount names the data key the KeyVault holds (a hash of it),
+	// so a key left there by an earlier lock is never used for this one.
+	vaultIDAccount = "app-lock:vault-id"
 )
 
 // MinPasswordLen is the shortest lock password accepted.
@@ -64,6 +69,25 @@ type Biometric interface {
 	Available() bool
 	Authenticate(ctx context.Context, reason string) error
 }
+
+// KeyVault keeps the data key where only a biometric check reads it back
+// (ADR 0055): the phone's Keychain or Keystore. A Biometric that is also a
+// KeyVault opens the app after a relaunch, when the key is not in memory.
+type KeyVault interface {
+	// HasKey tells that a key is stored, without asking the person.
+	HasKey() bool
+	// SaveKey stores key, replacing one stored before; it asks no one.
+	SaveKey(key []byte) error
+	// LoadKey shows the OS's biometric sheet and returns the key once the
+	// person passes. ErrVaultGone means the key is no longer there (the
+	// enrolled faces or fingers changed); any other error is a cancel.
+	LoadKey(ctx context.Context, reason string) ([]byte, error)
+	// DeleteKey removes the stored key; none stored is no error.
+	DeleteKey() error
+}
+
+// ErrVaultGone is the KeyVault's key gone or no longer readable.
+var ErrVaultGone = errors.New("lock: the biometric key is gone")
 
 // Sealer seals the saved server passwords under the data key
 // (store.Secrets).
@@ -123,10 +147,12 @@ type Options struct {
 
 // Service owns the lock state.
 type Service struct {
-	kr   Keyring
-	bio  Biometric
-	emit Emitter
-	log  *slog.Logger
+	kr  Keyring
+	bio Biometric
+	// vault is bio as a KeyVault, nil when it is not one (the desktop).
+	vault KeyVault
+	emit  Emitter
+	log   *slog.Logger
 	// wipe removes every server secret Davish stored; Reset runs it first.
 	wipe        func() error
 	endSessions func()
@@ -158,6 +184,8 @@ type Service struct {
 	// of the run (or from setting the password) until the lock is turned
 	// off or reset; locking keeps it.
 	key []byte
+	// vaulted is true while the vault holds this lock's data key.
+	vaulted bool
 
 	cancel context.CancelFunc
 	wg     sync.WaitGroup
@@ -197,7 +225,59 @@ func New(kr Keyring, bio Biometric, emit Emitter, log *slog.Logger, wipe func() 
 	if v, err := kr.Get(keychainService, failuresAccount); err == nil {
 		s.failures, s.retryAt = parseFailures(v)
 	}
+	if v, ok := bio.(KeyVault); ok {
+		s.vault = v
+		// A phone's Keychain outlives the app: a key from an earlier
+		// install, or from a lock since turned off, is dropped.
+		if s.vault.HasKey() {
+			if _, ok, err := s.item(vaultIDAccount); s.enabled && ok && err == nil {
+				s.vaulted = true
+			} else {
+				s.dropVault()
+			}
+		}
+	}
 	return s
+}
+
+// saveVault stores key in the vault, once per lock, when the phone has a
+// biometric check. A failure only leaves Face ID to this run; mu must be
+// held.
+func (s *Service) saveVault(key []byte) {
+	if s.vault == nil || s.vaulted || key == nil || !s.bio.Available() {
+		return
+	}
+	err := s.vault.SaveKey(key)
+	if err == nil {
+		err = s.kr.Set(keychainService, vaultIDAccount, vaultID(key))
+	}
+	if err != nil {
+		s.log.Warn("cannot keep the lock key for Face ID after a relaunch", "op", "lock", "err", err)
+		s.dropVault()
+		return
+	}
+	s.vaulted = true
+}
+
+// dropVault removes the vault's key and its name; mu must be held (or s not
+// shared yet).
+func (s *Service) dropVault() {
+	s.vaulted = false
+	if s.vault == nil {
+		return
+	}
+	if err := s.vault.DeleteKey(); err != nil {
+		s.log.Warn("cannot remove the lock key kept for Face ID", "op", "lock", "err", err)
+	}
+	if err := s.remove(vaultIDAccount); err != nil {
+		s.log.Warn("cannot remove the name of the lock key kept for Face ID", "op", "lock", "err", err)
+	}
+}
+
+// vaultID names key without revealing it.
+func vaultID(key []byte) string {
+	sum := sha256.Sum256(key)
+	return hex.EncodeToString(sum[:16])
 }
 
 // readLock reads the wrapped key, a verifier left from before keys and
@@ -299,7 +379,7 @@ func (s *Service) State() State {
 }
 
 func (s *Service) stateLocked() State {
-	st := State{Enabled: s.enabled, Locked: s.locked, Biometric: s.enabled && s.key != nil && s.bio.Available()}
+	st := State{Enabled: s.enabled, Locked: s.locked, Biometric: s.enabled && (s.key != nil || s.vaulted) && s.bio.Available()}
 	if s.retryAt.After(s.now()) {
 		st.RetryAt = s.retryAt.UnixMilli()
 	}
@@ -352,6 +432,7 @@ func (s *Service) Unlock(password string) error {
 		}
 	}
 	s.useKey(key)
+	s.saveVault(key)
 	s.locked = false
 	s.publish()
 	return nil
@@ -433,15 +514,58 @@ func (s *Service) useKey(key []byte) {
 
 // UnlockBiometric opens the app with Touch ID. The prompt is shown by the
 // OS and may take as long as the user does, so mu is not held meanwhile.
+// Without the data key in memory (a phone app opened again), the key comes
+// from the vault, which shows the prompt itself.
 func (s *Service) UnlockBiometric(ctx context.Context, reason string) error {
 	if !s.State().Biometric {
 		return apperr.New(apperr.InvalidInput, "no biometric unlock on this machine")
+	}
+	s.mu.Lock()
+	cold := s.key == nil
+	s.mu.Unlock()
+	if cold {
+		return s.unlockFromVault(ctx, reason)
 	}
 	if err := s.bio.Authenticate(ctx, reason); err != nil {
 		return apperr.Wrap(apperr.LockBiometricFailed, "biometric check did not pass", err)
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.clearFailures()
+	if s.locked {
+		s.locked = false
+		s.publish()
+	}
+	return nil
+}
+
+// unlockFromVault reads the data key back from the vault and opens the app
+// with it, as a password unlock would.
+func (s *Service) unlockFromVault(ctx context.Context, reason string) error {
+	key, err := s.vault.LoadKey(ctx, reason)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if err == nil && len(key) != dataKeyLen {
+		err = ErrVaultGone
+	}
+	if err == nil {
+		if id, ok, rerr := s.item(vaultIDAccount); rerr != nil || !ok || id != vaultID(key) {
+			err = ErrVaultGone
+		}
+	}
+	if err != nil {
+		clear(key)
+		if errors.Is(err, ErrVaultGone) {
+			s.dropVault()
+			s.publish()
+		}
+		return apperr.Wrap(apperr.LockBiometricFailed, "biometric check did not pass", err)
+	}
+	if s.key == nil {
+		s.useKey(key)
+	} else {
+		clear(key)
+	}
 	s.clearFailures()
 	if s.locked {
 		s.locked = false
@@ -502,8 +626,10 @@ func (s *Service) SetPassword(current, next string) error {
 	var sealErr error
 	if first {
 		sealErr = s.sealAll(key)
+		s.dropVault()
 	}
 	s.useKey(key)
+	s.saveVault(key)
 	s.publish()
 	if sealErr != nil {
 		s.log.Warn("cannot seal every saved password", "op", "lock", "err", sealErr)
@@ -613,6 +739,7 @@ func (s *Service) forget() error {
 		}
 	}
 	s.wrapped, s.legacy, s.pending, s.enabled = "", "", false, false
+	s.dropVault()
 	s.useKey(nil)
 	s.mark(false)
 	s.clearFailures()

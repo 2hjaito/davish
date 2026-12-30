@@ -1305,3 +1305,163 @@ func TestLegacyVerifierWithNoRoundsDoesNotOpen(t *testing.T) {
 		t.Error("Get succeeded while locked")
 	}
 }
+
+// fakeVault is a phone's biometric Keychain: Load hands the key back when
+// the face passes.
+type fakeVault struct {
+	fakeBio
+	key   []byte
+	gone  bool
+	saves int
+}
+
+func (v *fakeVault) HasKey() bool { return v.key != nil }
+
+func (v *fakeVault) SaveKey(key []byte) error {
+	v.key = bytes.Clone(key)
+	v.saves++
+	return nil
+}
+
+func (v *fakeVault) LoadKey(context.Context, string) ([]byte, error) {
+	if v.gone || v.key == nil {
+		return nil, ErrVaultGone
+	}
+	if !v.pass {
+		return nil, errors.New("cancelled")
+	}
+	return bytes.Clone(v.key), nil
+}
+
+func (v *fakeVault) DeleteKey() error {
+	v.key = nil
+	return nil
+}
+
+func newVaultService(kr *fakeKeyring, v *fakeVault) *Service {
+	return New(kr, v, &recorder{}, slog.New(slog.NewTextHandler(io.Discard, nil)), func() error { return nil },
+		Options{Sealer: store.NewSecrets(kr), ServerIDs: func() ([]string, error) { return nil, nil }})
+}
+
+func TestVaultOpensAfterARelaunch(t *testing.T) {
+	kr := newFakeKeyring()
+	v := &fakeVault{fakeBio: fakeBio{available: true, pass: true}}
+	s := newVaultService(kr, v)
+	if err := s.SetPassword("", ownerPassword); err != nil {
+		t.Fatal(err)
+	}
+	if v.key == nil || len(v.key) != dataKeyLen {
+		t.Fatalf("key not kept for Face ID: %d bytes", len(v.key))
+	}
+	// A relaunch: the key is no longer in memory, the vault still has it.
+	s = newVaultService(kr, v)
+	if st := s.State(); !st.Locked || !st.Biometric {
+		t.Fatalf("Face ID not offered after a relaunch: %+v", st)
+	}
+	v.pass = false
+	if err := s.UnlockBiometric(context.Background(), "unlock"); code(err) != apperr.LockBiometricFailed {
+		t.Fatalf("cancelled Face ID: %v", err)
+	}
+	if !s.State().Locked || v.key == nil {
+		t.Fatal("a cancel opened the app or dropped the key")
+	}
+	v.pass = true
+	if err := s.UnlockBiometric(context.Background(), "unlock"); err != nil {
+		t.Fatal(err)
+	}
+	if s.State().Locked {
+		t.Fatal("still locked")
+	}
+	// The key from the vault is the data key: it opens what the password does.
+	want, err := s.checkPassword(ownerPassword)
+	if err != nil || !bytes.Equal(want, s.key) {
+		t.Fatalf("vault key differs from the password's: %v", err)
+	}
+}
+
+func TestVaultGoneFallsBackToThePassword(t *testing.T) {
+	kr := newFakeKeyring()
+	v := &fakeVault{fakeBio: fakeBio{available: true, pass: true}}
+	s := newVaultService(kr, v)
+	if err := s.SetPassword("", ownerPassword); err != nil {
+		t.Fatal(err)
+	}
+	s = newVaultService(kr, v)
+	v.gone = true // a new face was enrolled
+	if err := s.UnlockBiometric(context.Background(), "unlock"); code(err) != apperr.LockBiometricFailed {
+		t.Fatalf("gone key: %v", err)
+	}
+	if st := s.State(); !st.Locked || st.Biometric {
+		t.Fatalf("after the key went: %+v", st)
+	}
+	v.gone = false
+	if err := s.Unlock(ownerPassword); err != nil {
+		t.Fatal(err)
+	}
+	if v.key == nil {
+		t.Fatal("a password unlock did not keep the key again")
+	}
+}
+
+func TestVaultKeyOfAnotherLockIsRefused(t *testing.T) {
+	kr := newFakeKeyring()
+	v := &fakeVault{fakeBio: fakeBio{available: true, pass: true}}
+	s := newVaultService(kr, v)
+	if err := s.SetPassword("", ownerPassword); err != nil {
+		t.Fatal(err)
+	}
+	v.key = bytes.Repeat([]byte{9}, dataKeyLen) // swapped in the Keychain
+	s = newVaultService(kr, v)
+	if err := s.UnlockBiometric(context.Background(), "unlock"); code(err) != apperr.LockBiometricFailed {
+		t.Fatalf("foreign key: %v", err)
+	}
+	if !s.State().Locked || v.key != nil {
+		t.Fatal("a foreign key opened the app or stayed")
+	}
+}
+
+func TestVaultClearedWhenTheLockGoes(t *testing.T) {
+	kr := newFakeKeyring()
+	v := &fakeVault{fakeBio: fakeBio{available: true, pass: true}}
+	s := newVaultService(kr, v)
+	if err := s.SetPassword("", ownerPassword); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Disable(ownerPassword); err != nil {
+		t.Fatal(err)
+	}
+	if v.key != nil {
+		t.Fatal("Disable left the key in the vault")
+	}
+	if err := s.SetPassword("", ownerPassword); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Reset(); err != nil {
+		t.Fatal(err)
+	}
+	if v.key != nil {
+		t.Fatal("Reset left the key in the vault")
+	}
+	// A key left by an earlier install, with no lock set, is dropped at launch.
+	v.key = bytes.Repeat([]byte{3}, dataKeyLen)
+	s = newVaultService(newFakeKeyring(), v)
+	if v.key != nil || s.State().Biometric {
+		t.Fatal("a stale key survived a launch with no lock")
+	}
+}
+
+func TestVaultChangeKeepsTheKey(t *testing.T) {
+	kr := newFakeKeyring()
+	v := &fakeVault{fakeBio: fakeBio{available: true, pass: true}}
+	s := newVaultService(kr, v)
+	if err := s.SetPassword("", ownerPassword); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.SetPassword(ownerPassword, "another password"); err != nil {
+		t.Fatal(err)
+	}
+	s = newVaultService(kr, v)
+	if err := s.UnlockBiometric(context.Background(), "unlock"); err != nil {
+		t.Fatalf("Face ID after a password change: %v", err)
+	}
+}
