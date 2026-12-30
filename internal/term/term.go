@@ -220,8 +220,12 @@ func (s *Service) open(serverID string, client *ssh.Client, cols, rows int, comm
 	}
 	stdin, stdout, err := startShell(sess, cols, rows, command)
 	if err != nil {
+		// Read what the server said before closing: closing first could
+		// cut the channel before its stderr arrived, and the sentence was
+		// lost now and then (TestRefusedShellKeepsTheServerWords, on CI).
+		said := finishEarly()
 		sess.Close() //nolint:errcheck,gosec // failed to start
-		if said := finishEarly(); said != "" {
+		if said != "" {
 			return "", nil, apperr.Wrap(apperr.ConnNotConnected, strings.SplitN(said, "\n", 2)[0], err)
 		}
 		return "", nil, err
