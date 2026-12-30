@@ -25,6 +25,9 @@ func TestParseDRMGPUs(t *testing.T) {
 		t.Fatalf("got %d GPUs: %+v", len(got), got)
 	}
 	amd := got[0]
+	if amd.Driver != "amdgpu" {
+		t.Errorf("the driver rides along, to say why a reading is missing: %q", amd.Driver)
+	}
 	if amd.Index != 2 || amd.Name != "AMD Radeon RX 470/480/570/580" || amd.Util != 37 ||
 		amd.MemUsed != 1<<30 || amd.MemTotal != 8<<30 || amd.Temp != 52 || amd.Power != 75 {
 		t.Errorf("amd = %+v", amd)
@@ -106,5 +109,57 @@ func TestCollectScriptReadsSysfsGPUs(t *testing.T) {
 	}
 	if got[1].Util != -1 || got[1].MemTotal != -1 {
 		t.Errorf("intel has no readings in sysfs: %+v", got[1])
+	}
+}
+
+// An old card can leave DRIVER= out of its uevent (an ION under a legacy
+// bridge does on some kernels); the module that owns it is still named by the
+// driver symlink, and that name is what the Monitor needs to explain a dash.
+func TestCollectScriptNamesADriverByItsSymlink(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("collect.sh needs sh")
+	}
+	root := t.TempDir()
+	write := func(rel, body string) {
+		p := filepath.Join(root, rel)
+		if err := os.MkdirAll(filepath.Dir(p), 0o750); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(body), 0o644); err != nil { //nolint:gosec // fake sysfs
+			t.Fatal(err)
+		}
+	}
+	write("card0/device/vendor", "0x10de\n")
+	write("card0/device/uevent", "PCI_CLASS=30000\nPCI_ID=10DE:087D\nPCI_SLOT_NAME=0000:03:00.0\n")
+	write("card0/device/hwmon/hwmon1/temp1_input", "72000\n")
+	module := filepath.Join(root, "modules", "nouveau")
+	if err := os.MkdirAll(module, 0o750); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(module, filepath.Join(root, "card0", "device", "driver")); err != nil {
+		t.Fatal(err)
+	}
+
+	script := strings.Replace(collectScript, `sleep "$every"`, "exit 0", 1)
+	cmd := exec.Command("sh", "-s")
+	cmd.Stdin = strings.NewReader(posixVars(1, 30) + script)
+	cmd.Env = append(os.Environ(), "DAVISH_DRM="+root)
+	out, err := cmd.Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	sections, err := NewReader(strings.NewReader(string(out))).sections()
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := parseDRMGPUs(sections["gpudrm"], sections["gpuname"], 0)
+	if len(got) != 1 {
+		t.Fatalf("want the one card, got %+v from %q", got, sections["gpudrm"])
+	}
+	if got[0].Driver != "nouveau" {
+		t.Errorf("driver = %q, want nouveau from the symlink", got[0].Driver)
+	}
+	if got[0].Util != -1 || got[0].MemTotal != -1 || got[0].Temp != 72 {
+		t.Errorf("card = %+v", got[0])
 	}
 }

@@ -3826,6 +3826,8 @@ const vi = {
     gpuNoneHint:
       'Monitor đọc GPU NVIDIA qua nvidia-smi, GPU AMD và Intel từ hệ điều hành. Server không có GPU hoặc chưa cài driver.',
     gpuUtil: 'Sử dụng',
+    gpuQuiet: (driver: string) => `Trình điều khiển ${driver} không báo mức sử dụng hay bộ nhớ`,
+    gpuQuietUnknown: 'Trình điều khiển của card này không báo mức sử dụng hay bộ nhớ',
     vram: 'Bộ nhớ GPU',
     gpuProcsLoading: 'Đang đọc tiến trình GPU…',
     gpuProcsNone: 'Không có tiến trình nào đang dùng GPU.',
