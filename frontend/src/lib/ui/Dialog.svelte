@@ -85,10 +85,12 @@
     }
   }
 
+  /* A title bar like a window's: the red light on the left, the title in
+     the middle, a rule under it, so the light reads as the close button. */
   .close {
     position: absolute;
-    top: 22px;
-    inset-inline-start: 20px;
+    top: calc((var(--window-titlebar-h) - 12px) / 2);
+    inset-inline-start: 14px;
     --ring: #e24b41;
     --fill: #ed6a5f;
     --glyph: #460804;
@@ -134,13 +136,9 @@
 
   /* A phone has no hover: the mark is always there, the target finger-sized. */
   :global([data-phone]) .close {
-    top: 18px;
+    top: 11px;
     width: 22px;
     height: 22px;
-  }
-
-  :global([data-phone]) h2 {
-    padding-inline-start: 32px;
   }
 
   :global([data-phone]) .glyph {
@@ -148,10 +146,24 @@
   }
 
   h2 {
-    margin: 0 0 12px;
-    padding-inline-start: 22px;
-    font-size: var(--text-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--window-titlebar-h);
+    margin: -18px -20px 14px;
+    padding: 0 44px;
+    border-bottom: 1px solid var(--divider-soft);
+    background: var(--content-bg);
+    font-size: var(--text-md);
     font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  :global([data-phone]) h2 {
+    height: 44px;
+    padding: 0 48px;
   }
 
   /* A label never breaks inside its button ("Save and / connect"); when a
