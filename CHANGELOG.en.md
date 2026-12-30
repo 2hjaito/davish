@@ -5,6 +5,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- **Russian** (#733): the interface is now in Russian too, picked in Settings → General; thanks to @veneamin-hermes.
 - **Phone: mascots in the top bar**: CPU, RAM and Disk in the phone's top bar show their mascots as the desktop's menu bar does, their mood following the load; pick them (or turn one off to see its number) in Settings → Menu bar, now on the phone too.
 - **Deploy: tell when it ends, through Notify**: the deploy wizard has "Tell when it ends, through": the deploy line sends a message when it is done, or stopped by a failing step, to the picked Notify channel; a failed send never counts as a failed deploy.
 - **Cron: report a failure through Notify**: when adding or editing a cron job, pick a Notify channel under "Report a failure through" to get a message when the command exits with an error; the full crontab line shows in the confirmation, and editing the job again shows the command and the channel apart.
@@ -17,6 +18,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 - **Account: your name and picture follow your davish.app account**: signed in, the name and picture in Settings → Account (and on the lock screen) are the account's, the same on the website, the desktop and the phone, and the latest change wins wherever it was made. A change in the app goes up to the account (the picture shows next to your comments and on your public profile at davish.app); signed out, they stay on the device.
 
 ### Fixed
+- **Widgets sit on half rows and stay where you drop them** (#732): a widget of odd height no longer leaves a dead half row under it, so a gap with room takes another widget; a dropped widget stays where the hand put it and what is below moves down just enough; + grows a widget where it stands instead of sending it to another column.
 - **Terminal: keep the server's words when it refuses a shell**: with a server such as github.com, which answers a shell request with a sentence, that sentence was now and then lost, leaving "cannot start the shell"; Davish now reads it before closing the session.
 - **Docker: an amber dot for an unhealthy container**: a container that runs but fails its health check gets an amber dot instead of a green one, in the list, the stack cards, its details and its compose group.
 - **Terminal: tabs stay put, and drag to reorder**: a deploy's progress bar (with Stop) floats at the right instead of pushing the centered tabs aside, so they no longer jump when you switch tabs; drag a tab left or right to move it, the others slide over.

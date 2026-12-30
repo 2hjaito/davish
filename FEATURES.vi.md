@@ -22,6 +22,10 @@ xterm.js nhiều tab, copy/paste, vẽ bằng GPU, và prompt powerline tùy ch�
 
 **Tab trên máy này**: nút **+** (hoặc menu Terminal) mở thêm shell của chính bạn trên máy đang chạy Davish, cạnh các tab của server: shell đăng nhập trên macOS và Linux, PowerShell hoặc cmd trên Windows, bắt đầu ở thư mục home. Tab này chạy cả khi server chưa kết nối, dùng chung bảng màu và font, gõ `;` cũng hiện các lệnh hay dùng cho mọi server. Khi bật Prompt Davish, zsh và bash (từ bản 4) có cùng prompt powerline như trên server, sau khi đọc file khởi động của bạn. Không gì trong tab này đi tới server hay vào Nhật ký lệnh.
 
+**Chọn shell**: menu **+** liệt kê các shell máy này có, thay vì chỉ một shell được đoán: shell đăng nhập của bạn và các shell khác trong `/etc/shells` trên macOS và Linux; PowerShell, Windows PowerShell, Command Prompt, Git Bash và từng bản WSL trên Windows (chỉ hỏi WSL khi mở menu). Shell chọn lần trước là shell **Tab trên máy này** mở lần sau.
+
+**Kéo tab** sang trái hay phải để đổi thứ tự, các tab khác trượt nhường chỗ. Thanh tiến trình deploy (có nút Dừng) nằm nổi bên phải nên hàng tab không còn nhảy chỗ.
+
 Cài đặt → Terminal đổi giao diện và những gì terminal giữ lại: **bảng màu** (Davish, Phosphor xanh lá trên nền đen như màn hình CRT cũ, Solarized hoặc Dracula; mọi bảng màu trừ Davish đều vẽ trên nền đặc), **font** đã cài trên máy (để trống thì dùng font mono chung của app), **con trỏ** (thanh, khối hoặc gạch chân, nhấp nháy hoặc không), **nền đặc** thay cho kính mờ (luôn bật khi dùng GPU, Hiệu năng → Nền đặc hoặc một bảng màu) và số dòng **cuộn lại** mỗi tab giữ (1.000, 5.000 hoặc 20.000). Trên macOS, Option gõ các ký tự của bố cục bàn phím (`|`, `~`, `{`); bật **Dùng Option làm phím Meta** để phím này gửi phím tắt của shell như ⌥B và ⌥F. Mọi thay đổi áp dụng ngay cho các tab đang mở.
 
 <img src="assets/screenshots/desktop.png" alt="Terminal, Git, Monitor và Files" width="100%">
@@ -52,6 +56,10 @@ Mọi lệnh Davish đã chạy trên server, kèm exit code và thời gian ch�
 
 Trình duyệt kiểu Finder qua SFTP: tải lên, tải xuống, kéo thả từ hệ điều hành, đổi tên, xóa, nén, và copy giữa các server qua máy bạn. Chuột phải trên file để thấy mọi thao tác. Giữ chuột trên file rồi kéo nhẹ: một vòng thao tác mở quanh con trỏ (mở trong Editor hoặc Terminal, đổi tên, xóa, nén, copy đường dẫn, thêm vào màn hình chính); thả vào ô nào là chọn ô đó, thả ở giữa hoặc nhấn Esc để hủy. Chuột phải vào khoảng trống để tạo tệp hoặc thư mục ngay trong thư mục đang xem; Davish không bao giờ ghi đè file đã có.
 
+Trong thanh bên, `/etc`, `/var/log`, `/opt` và `/tmp` có icon riêng (cấu hình, nhật ký, gói phần mềm, tạm) thay vì cùng một hình thư mục, dễ nhìn như sidebar của macOS.
+
+**Kéo sang cửa sổ Files khác**: thả file vào cửa sổ Files thứ hai, hoặc lên một thư mục trong đó, là chuyển file tới đó, hỏi trước như khi kéo vào thư mục; cửa sổ của server khác thì chép sang. Cửa sổ đích sáng viền trong lúc kéo.
+
 Chuột phải một thư mục ở thanh bên hoặc thanh đường dẫn để mở nó, mở Terminal tại đó, thêm vào màn hình nền hoặc chép đường dẫn. Thư mục của server khác ở thanh bên cũng có menu này, trừ mục thêm vào màn hình nền, và Terminal mở trên chính server đó.
 
 **Chạy trong Terminal** có trong menu chuột phải của file chạy được, hoặc có tên đuôi `.sh`: một tab terminal mở ở thư mục của file với `./tên` gõ sẵn (`sh ./tên` khi file không có quyền chạy), và không có gì chạy cho tới khi bạn bấm Enter, nên bạn đọc hoặc sửa dòng lệnh trước được.
@@ -78,7 +86,7 @@ Lần đầu chạy một script, Davish hiện tên server và đúng lệnh. C
 
 ## Widget
 
-Các ô nhỏ hiện số liệu trực tiếp trên màn hình nền của từng server, nằm sau cửa sổ: **Monitor** (CPU, RAM và mạng), **Ổ đĩa**, **RAM** (đang dùng, cache và còn trống, kèm swap), tình trạng **Docker**, **Services** và **Máy chủ** (mọi server dạng chữ viết tắt kèm chấm kết nối; bấm để chuyển sang server đó). Mỗi widget có cỡ nhỏ hoặc vừa, bấm vào là mở app tương ứng. Thêm widget từ app Widgets hoặc **Xem → Thêm widget**; ở chế độ sửa, kéo widget tới chỗ trống, đổi cỡ hoặc gỡ đi. Monitor, Ổ đĩa và RAM dùng chính số liệu thanh menu đã đọc, không chạy thêm lệnh nào; Docker và Services chạy một lệnh liệt kê chỉ đọc mỗi phút khi Davish đang ở phía trước. **Cài đặt → Hiệu năng**, hoặc chế độ Nhẹ, tắt hết widget.
+Các ô nhỏ hiện số liệu trực tiếp trên màn hình nền của từng server, nằm sau cửa sổ: **Monitor** (CPU, RAM và mạng), **Ổ đĩa**, **RAM** (đang dùng, cache và còn trống, kèm swap), tình trạng **Docker**, **Services** và **Máy chủ** (mọi server dạng chữ viết tắt kèm chấm kết nối; bấm để chuyển sang server đó). Mỗi widget có cỡ nhỏ hoặc vừa, bấm vào là mở app tương ứng. Thêm widget từ app Widgets hoặc **Xem → Thêm widget**; ở chế độ sửa, kéo widget tới chỗ muốn đặt (nó nằm đúng nửa hàng nơi bạn thả, widget bên dưới nhường xuống vừa đủ), đổi cỡ hoặc gỡ đi. Monitor, Ổ đĩa và RAM dùng chính số liệu thanh menu đã đọc, không chạy thêm lệnh nào; Docker và Services chạy một lệnh liệt kê chỉ đọc mỗi phút khi Davish đang ở phía trước. **Cài đặt → Hiệu năng**, hoặc chế độ Nhẹ, tắt hết widget.
 
 ## Editor
 
@@ -146,7 +154,7 @@ Dịch vụ systemd theo trạng thái, chi tiết và journal; khởi động, 
 
 ## Docker
 
-Bố cục như Docker Desktop. Container dạng thẻ hoặc bảng, chuyển bằng nút trên thanh công cụ. Mặc định là dạng bảng. Dạng thẻ cho mỗi project compose, hoặc container chạy riêng, một thẻ: favicon của chính dự án, không có thì framework mà code dùng (Next, Nest, Express, Django, Laravel…, đọc `package.json` và các file tương tự trong thư mục project qua SFTP), không có nữa thì logo của image Davish nhận ra (n8n, WordPress, Postgres…); không tìm được gì thì không có avatar, bao nhiêu container đang chạy, image, các cổng publish (bấm để mở trong Trình duyệt của Davish), CPU và RAM, viền đỏ khi có container khởi động lặp; bấm thẻ để xem các container của nó. Dạng bảng hiện logo, tên kèm image ở dòng dưới, trạng thái, cổng dạng `8080→80`, CPU, RAM và thời gian tạo của từng container, gom theo project compose bằng đường dạng cây, dòng của project hiện CPU và RAM chúng dùng chung; khởi động lại, chạy hoặc dừng, xóa và menu ⋮ (log, shell trong container, chi tiết) nằm ngay trên dòng, mọi thao tác phá hủy đều hiện đúng lệnh trước. Cổng publish bấm là mở trong Trình duyệt của Davish. Image kèm dung lượng image đang được dùng, các layer và cấu hình; chạy image trong Terminal hoặc xóa image không dùng. Volume kèm dung lượng và còn container nào dùng không. Vẫn cảnh báo container khởi động lại liên tục.
+Bố cục như Docker Desktop. Container dạng thẻ hoặc bảng, chuyển bằng nút trên thanh công cụ. Mặc định là dạng bảng. Dạng thẻ cho mỗi project compose, hoặc container chạy riêng, một thẻ: favicon của chính dự án, không có thì framework mà code dùng (Next, Nest, Express, Django, Laravel…, đọc `package.json` và các file tương tự trong thư mục project qua SFTP), không có nữa thì logo của image Davish nhận ra (n8n, WordPress, Postgres…); không tìm được gì thì không có avatar, bao nhiêu container đang chạy, image, các cổng publish (bấm để mở trong Trình duyệt của Davish), CPU và RAM, viền đỏ khi có container khởi động lặp; bấm thẻ để xem các container của nó. Dạng bảng hiện logo, tên kèm image ở dòng dưới, trạng thái, cổng dạng `8080→80`, CPU, RAM và thời gian tạo của từng container, gom theo project compose bằng đường dạng cây, dòng của project hiện CPU và RAM chúng dùng chung; khởi động lại, chạy hoặc dừng, xóa và menu ⋮ (log, shell trong container, chi tiết) nằm ngay trên dòng, mọi thao tác phá hủy đều hiện đúng lệnh trước. Cổng publish bấm là mở trong Trình duyệt của Davish. Image kèm dung lượng image đang được dùng, các layer và cấu hình; chạy image trong Terminal hoặc xóa image không dùng. Volume kèm dung lượng và còn container nào dùng không. Vẫn cảnh báo container khởi động lại liên tục. Container vẫn chạy nhưng health check báo unhealthy có chấm vàng thay vì xanh. Trong chi tiết container, thư mục gắn và thư mục dự án compose là link mở thẳng trong Files, kèm nút **Mở file compose**.
 
 **Pull image…** và **Chạy container mới…**: form nhập tên, image, cổng, biến môi trường (gõ tay hoặc file `.env`), volume, chính sách khởi động lại, network rồi sinh đủ lệnh `docker run`. Cổng mặc định bind `127.0.0.1`, cảnh báo khi bind `0.0.0.0`. Lệnh được gõ sẵn vào Terminal để bạn nhấn Enter và xem tiến độ.
 
@@ -164,6 +172,8 @@ Bố cục như Docker Desktop. Container dạng thẻ hoặc bảng, chuyển b
 Crontab của bạn và của hệ thống, lịch nói bằng lời, lần chạy kế tiếp theo giờ server, sửa an toàn có sao lưu. Có quyền sudo thì crontab của root cũng hiện và sửa được, các file cron hệ thống không đọc được thì đọc bằng root.
 
 Mỗi tác vụ liệt kê các file và thư mục trong lệnh của nó (script, log, thư mục `cd`), bấm là mở trong Editor hoặc Files. Tác vụ hệ thống mở được file cron và thư mục chứa nó.
+
+**Báo khi lỗi qua** một kênh [Notify](#notify): chọn kênh khi thêm hay sửa tác vụ, dòng crontab thành `( lệnh ) || "$HOME/.local/bin/davish-notify" -c kênh "cron failed on $(hostname): …"`, nên có tin nhắn khi lệnh thoát với lỗi. Hộp xác nhận hiện đầy đủ dòng crontab, mở sửa lại vẫn thấy lệnh gốc và kênh tách riêng. Không có với crontab của root.
 
 <img src="assets/screenshots/cron.jpg" alt="Tác vụ cron với lịch nói bằng lời" width="100%">
 
@@ -209,6 +219,8 @@ Database MariaDB/MySQL, PostgreSQL và MongoDB kèm dung lượng, cùng các fi
 
 **Dò** tìm (chỉ đọc) database server đang chạy (kèm cổng MongoDB và có bật xác thực không) và file SQLite trong `/var/lib`, `/opt`, `/srv` và thư mục home, bấm một lần để thêm. File **SQLite**, thêm bằng đường dẫn hoặc **Mở bằng Database** trong Files, hiện bảng và số dòng; bấm tên bảng để xem dữ liệu, chỉ đọc, 100 dòng mỗi trang, sắp xếp theo cột hoặc lọc theo chữ một cột có chứa, chữ dài bị cắt và BLOB chỉ hiện kích thước nên xem nhanh mà không nặng app. Database MariaDB/MySQL và PostgreSQL mở theo cùng cách: danh sách bảng và view, rồi dữ liệu một bảng, chỉ đọc, 100 dòng mỗi trang, sắp xếp theo cột hoặc lọc theo chữ một cột có chứa, và xuất ra CSV, JSON, XML hoặc SQL `INSERT` theo đúng thứ tự và bộ lọc đó. File SQLite backup bằng cơ chế backup trực tuyến của SQLite (an toàn khi app đang ghi); khôi phục thì gõ sẵn vào Terminal vì app đang dùng file phải dừng trước. Khối **Davish kết nối thế nào?** trong app giải thích tất cả bằng lời dễ hiểu.
 
+**Mở bảng bằng tab**, như MongoDB Compass: bấm một bảng hay collection là mở tab mới, hoặc chuyển tới tab đã có của nó. Tab đang xem nổi bật, mỗi tab có nút ×, nút **+** quay về danh sách để mở bảng khác. Tab nhớ cả database của nó, kể cả file SQLite.
+
 <img src="assets/screenshots/database.jpg" alt="MariaDB, PostgreSQL, MongoDB và SQLite trong app Database" width="100%">
 
 <img src="assets/screenshots/sqlite-rows.jpg" alt="Xem dữ liệu một bảng SQLite, 100 dòng mỗi trang" width="100%">
@@ -224,6 +236,27 @@ Davish gọi API của Ollama qua kết nối SSH của bạn, bằng một kên
 ## Triển khai app
 
 Mở từ Launchpad hoặc Spotlight: trình hướng dẫn từ repo git, image Docker hoặc thư mục có sẵn trên server, chạy bằng dịch vụ systemd (unit file sinh từ form), docker compose, container hoặc file tĩnh, sau một site nginx trên tên miền của bạn kèm chứng chỉ Let's Encrypt. Mọi file và lệnh hiện ra trước khi chạy; sau đó chạy từng bước trong Terminal, dừng ở bước đầu tiên bị lỗi. Trang cuối liệt kê những gì đã tạo và một lệnh gỡ toàn bộ để làm lại.
+
+**Báo khi xong qua** một kênh [Notify](#notify): deploy gửi tin khi xong, hoặc khi dừng vì một bước lỗi. Gửi tin hỏng không làm deploy bị tính là lỗi.
+
+## Notify
+
+Gửi tin từ server tới **Telegram**, **Zalo Bot**, **Discord**, **WeCom** (WeChat công việc), **ntfy** hay một **webhook** bất kỳ, cho cron job, deploy và script của bạn. Davish cài một script nhỏ, `~/.local/bin/davish-notify`, chỉ cần `sh` và `curl`; không có gì chạy nền, và không có dịch vụ nào của Davish đứng giữa: server nói chuyện thẳng với app chat.
+
+Thêm kênh kèm logo và hướng dẫn ngắn lấy token (@BotFather của Telegram, Zalo Bot Manager, webhook nhóm Discord hay WeCom, một topic ntfy). Mỗi kênh là một file trong `~/.config/davish-notify/channels/` chỉ user của bạn đọc được; script đọc từng dòng chứ không chạy file, và đưa secret cho curl qua đầu vào chuẩn nên không bao giờ hiện trong `ps`. Davish không giữ bản sao secret nào: sửa kênh thì phải dán lại. **Gửi thử** gửi một tin ngay và báo dịch vụ có nhận không.
+
+**Cách dùng** có sẵn các dòng để chép cho từng kênh:
+
+```sh
+davish-notify -c telegram "Backup xong"
+make deploy || davish-notify -c zalo "Deploy lỗi trên $(hostname)"
+tail -20 job.log | davish-notify -c discord -
+davish-notify -c all "…"
+```
+
+Tin nhắn được cắt theo giới hạn của từng dịch vụ. **Dùng trên server khác…** (cho cả app hoặc từng kênh) cài script và chép các kênh đã chọn sang những server được chọn trong một bước; kênh trùng tên ở server đích được hỏi trước khi thay. **Gỡ khỏi server này…** liệt kê các file sẽ xóa, chỉ xóa những file Davish đã ghi, và nói rõ các dòng cron gọi script vẫn còn để bạn tự gỡ.
+
+<img src="assets/screenshots/notify.jpg" alt="App Notify với kênh Telegram và Zalo Bot" width="100%">
 
 ## Git
 
@@ -401,6 +434,7 @@ Những gì khác app làm được trên điện thoại:
 - **Wake-on-LAN**, **chia sẻ trạng thái server thành ảnh** (không có host hay địa chỉ), **đồng bộ** với tài khoản davish.app, và hỏi vân tay hoặc Face ID trước hành động phá hủy nếu bạn bật.
 - **Máy tính bảng và bàn phím rời**: danh sách và chi tiết nằm cạnh nhau trên máy tính bảng hoặc khi xoay ngang, phím tắt của các app từ bàn phím rời (⌘/Ctrl+1…9 chọn server, ⌘/Ctrl+M về màn hình chính), và chia đôi màn hình.
 - **Dock của bạn**: chọn bốn app trong Settings → Appearance; app bỏ khỏi Dock nằm ở lưới app.
+- **Mascot trên thanh đầu**: CPU, RAM và Disk hiện mascot như menu bar desktop, biểu cảm đổi theo mức tải; chọn mascot, hoặc tắt để hiện số, trong Cài đặt → Thanh menu.
 - **Thêm app cho lúc trực ca**: Security (đăng nhập lỗi, phiên đang mở, luật ufw, gỡ chặn fail2ban), Web server (kiểm tra và reload, bật tắt site), Database (danh sách rồi từng bảng) và Nhật ký lệnh.
 - **Siri** trên iPhone trả lời "Trạng thái server trong Davish" bằng trạng thái app thấy lần cuối. Chỉ đọc, không chạy gì trên server.
 
@@ -431,4 +465,4 @@ Dock mặc định nằm dưới; Cài đặt → Dock cho chuyển sang cạnh 
 
 ## Ngôn ngữ
 
-Toàn bộ giao diện có tiếng Việt, tiếng Anh, tiếng Trung giản thể, tiếng Tây Ban Nha (Tây Ban Nha), tiếng Đức, tiếng Hàn và tiếng Pháp: menu, hộp thoại, trợ giúp, thông báo lỗi, ngày tháng và số. Lần đầu Davish theo ngôn ngữ của máy; sau đó chọn trong Cài đặt → Chung → Ngôn ngữ. Davish khởi động lại để đổi, server tự kết nối lại.
+Toàn bộ giao diện có tiếng Việt, tiếng Anh, tiếng Trung giản thể, tiếng Tây Ban Nha (Tây Ban Nha), tiếng Đức, tiếng Hàn, tiếng Pháp và tiếng Nga: menu, hộp thoại, trợ giúp, thông báo lỗi, ngày tháng và số. Lần đầu Davish theo ngôn ngữ của máy; sau đó chọn trong Cài đặt → Chung → Ngôn ngữ. Davish khởi động lại để đổi, server tự kết nối lại.

@@ -5,6 +5,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 ## [Unreleased]
 
 ### Thêm
+- **Tiếng Nga** (#733): giao diện có thêm tiếng Nga, chọn trong Cài đặt → Chung; cảm ơn @veneamin-hermes.
 - **Điện thoại: mascot trên thanh đầu**: CPU, RAM và Disk trên thanh đầu điện thoại hiện mascot như menu bar desktop, đổi biểu cảm theo mức tải; chọn mascot (hoặc tắt để hiện số) trong Cài đặt → Thanh menu, giờ đã có trên điện thoại.
 - **Deploy: báo khi xong qua Notify**: wizard Triển khai app có ô "Báo khi xong qua": dòng deploy gửi tin khi xong, hoặc khi dừng vì một bước lỗi, tới kênh Notify đã chọn; gửi tin hỏng không làm deploy bị tính là lỗi.
 - **Cron: báo khi lỗi qua Notify**: khi thêm hay sửa một tác vụ cron, chọn một kênh Notify ở ô "Báo khi lỗi qua" là có tin nhắn khi lệnh thoát với lỗi; dòng crontab hiện đầy đủ trong hộp xác nhận, và mở sửa lại vẫn thấy lệnh gốc với kênh đã chọn.
@@ -17,6 +18,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Tài khoản: tên và ảnh theo tài khoản davish.app**: khi đã đăng nhập, tên và ảnh trong Cài đặt → Tài khoản (và màn hình khóa) là của tài khoản davish.app, giống nhau trên web, desktop và điện thoại; đổi ở đâu thì lần đổi sau cùng thắng. Đổi trong app thì ảnh và tên lên tài khoản (ảnh hiện cạnh bình luận và trên hồ sơ công khai ở davish.app); chưa đăng nhập thì vẫn chỉ nằm trên máy.
 
 ### Sửa
+- **Widget đặt theo nửa hàng, thả đâu nằm đó** (#732): widget có chiều cao lẻ không còn để lại dải trống nửa hàng bên dưới, khoảng trống vừa chỗ là đặt được thêm widget; thả widget thì nó nằm đúng chỗ tay chỉ, widget bên dưới nhường xuống vừa đủ; nút + làm widget cao lên tại chỗ thay vì đẩy nó sang cột khác.
 - **Terminal: giữ câu giải thích khi server từ chối mở shell**: với server như github.com (trả lời bằng một câu thay vì mở shell), câu đó đôi khi bị mất và chỉ còn "cannot start the shell"; giờ Davish đọc xong câu đó rồi mới đóng phiên.
 - **Docker: chấm vàng khi container không khỏe**: container vẫn chạy nhưng health check báo unhealthy giờ có chấm vàng thay vì xanh, trong danh sách, thẻ stack, chi tiết và màu của cả nhóm compose.
 - **Terminal: tab không còn nhảy chỗ, kéo để đổi thứ tự**: thanh tiến trình deploy (có nút Dừng) nằm nổi bên phải thay vì chen vào hàng tab, nên hàng tab đứng yên khi đổi tab; tab kéo sang trái/phải được để đổi thứ tự, các tab khác trượt nhường chỗ.

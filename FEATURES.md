@@ -22,6 +22,10 @@ xterm.js with tabs, copy/paste, GPU rendering, and an optional powerline prompt 
 
 **Tab on This Computer**: the **+** button (or the Terminal menu) also opens your own shell on the computer running Davish, beside the server's tabs: your login shell on macOS and Linux, PowerShell or cmd on Windows, starting in your home folder. It works with the server disconnected, uses the same color scheme and font, and typing `;` lists your saved commands for every server. With Davish prompt on, zsh and bash (4 and later) get the same powerline prompt as on servers, after your own startup files. Nothing in it reaches a server or the command log.
 
+**Pick a shell**: the **+** menu lists the shells this computer has, not one guessed: your login shell and the others in `/etc/shells` on macOS and Linux; PowerShell, Windows PowerShell, Command Prompt, Git Bash and each WSL distribution on Windows (WSL is asked only when the menu opens). The last one picked is what **Tab on This Computer** opens next time.
+
+**Drag tabs** left or right to change their order; the others slide over. A deploy's progress bar, with its Stop button, floats at the right so the tabs never jump.
+
 Settings → Terminal changes how it looks and what it keeps: a **color scheme** (Davish, Phosphor for green on black like an old CRT, Solarized or Dracula; any scheme but Davish draws on a solid background), a **font** installed on your computer (left empty, it uses the app's monospace font), the **cursor** (bar, block or underline, blinking or not), a **solid background** in place of the frosted glass (always on with GPU rendering, Performance → Solid fills or a color scheme) and how many lines of **scrollback** each tab keeps (1,000, 5,000 or 20,000). On macOS, Option types the characters of your keyboard layout (`|`, `~`, `{`); **Use Option as Meta key** makes it send shell shortcuts such as ⌥B and ⌥F instead. Every change reaches open tabs at once.
 
 <img src="assets/screenshots/en/desktop.png" alt="Terminal, Git, Monitor and Files" width="100%">
@@ -52,6 +56,10 @@ Every command Davish ran on a server, with its exit code and how long it took; a
 
 Finder-style browser over SFTP: upload, download, drag and drop from your OS, rename, delete, compress, and copy between servers through your machine. Hold a file and drag a little: a ring of actions opens around the pointer (open in Editor or Terminal, rename, delete, compress, copy the path, add to desktop); drop on a slice to pick it, in the middle or with Esc to cancel. Right-click empty space to create a file or folder in the folder on screen; Davish never overwrites an existing file.
 
+In the sidebar, `/etc`, `/var/log`, `/opt` and `/tmp` have their own icons (settings, logs, packages, temporary), easier to scan as a Mac's sidebar is.
+
+**Drag to another Files window**: drop files on a second Files window, or on a folder in it, to move them there, asked first as a drop on a folder is; a window of another server copies them instead. The target window lights up while you drag.
+
 Right-click a folder in the sidebar or in the path bar to open it, open a terminal there, add it to the desktop or copy its path. A folder of another server in the sidebar gets the same menu, without the desktop, and its terminal opens on that server.
 
 **Run in Terminal** is in the right-click menu of a file that can be executed, or whose name ends in `.sh`: a terminal tab opens in the file's folder with `./name` typed (`sh ./name` when it has no execute bit), and nothing runs until you press Enter, so you can read or change the line first.
@@ -78,7 +86,7 @@ The first time a script runs, Davish shows the server name and the exact command
 
 ## Widgets
 
-Small live views on each server's desktop, behind your windows: **Monitor** (CPU, memory and network), **Disk**, **RAM** (used, cache and free, with swap), **Docker** health, **Services** and **Servers** (every server as a monogram with its connection dot; a click switches to it). Each comes small or medium, and a click opens its app. Add one from the Widgets app or **View → Add widget**; in edit mode, drag one to a free place, change its size or remove it. Monitor, Disk and RAM show what the menu bar already reads, with no command added; Docker and Services run one read-only list a minute while Davish is in front. **Settings → Performance**, or the Light preset, turns them all off.
+Small live views on each server's desktop, behind your windows: **Monitor** (CPU, memory and network), **Disk**, **RAM** (used, cache and free, with swap), **Docker** health, **Services** and **Servers** (every server as a monogram with its connection dot; a click switches to it). Each comes small or medium, and a click opens its app. Add one from the Widgets app or **View → Add widget**; in edit mode, drag one where you want it (it stays on the half row you drop it on, and what is below moves down just enough), change its size or remove it. Monitor, Disk and RAM show what the menu bar already reads, with no command added; Docker and Services run one read-only list a minute while Davish is in front. **Settings → Performance**, or the Light preset, turns them all off.
 
 ## Editor
 
@@ -148,7 +156,7 @@ Logged in as a user who may use `sudo`, the apps run what the server refuses as 
 
 ## Docker
 
-Laid out like Docker Desktop. Containers as cards or in a table, switched from the toolbar. The table is the default. Cards give each compose project, or lone container, one card: the project's own favicon, else the framework its code uses (Next, Nest, Express, Django, Laravel…, read from `package.json` and the like in the project folder over SFTP), else the logo of an image Davish knows (n8n, WordPress, Postgres…); nothing when none is found, how many of its containers run, its image, the ports it publishes (click one to open it in Davish's browser), CPU and memory, and a red edge when one keeps restarting; click the card for its containers. The table shows each container's logo, its name over its image, its state, ports as `8080→80`, CPU, memory and age, grouped by compose project with a tree line and the CPU and memory they use together on the project's row; restart, start or stop, delete and a ⋮ menu (logs, a shell in the container, details) sit right on the row, every destructive one showing its exact command first. A published port opens in Davish's own browser. Images with how much space the used ones take, their layers and config; run one in a terminal or remove the unused. Volumes with their size and whether a container still uses them. Restart-loop alerts stay.
+Laid out like Docker Desktop. Containers as cards or in a table, switched from the toolbar. The table is the default. Cards give each compose project, or lone container, one card: the project's own favicon, else the framework its code uses (Next, Nest, Express, Django, Laravel…, read from `package.json` and the like in the project folder over SFTP), else the logo of an image Davish knows (n8n, WordPress, Postgres…); nothing when none is found, how many of its containers run, its image, the ports it publishes (click one to open it in Davish's browser), CPU and memory, and a red edge when one keeps restarting; click the card for its containers. The table shows each container's logo, its name over its image, its state, ports as `8080→80`, CPU, memory and age, grouped by compose project with a tree line and the CPU and memory they use together on the project's row; restart, start or stop, delete and a ⋮ menu (logs, a shell in the container, details) sit right on the row, every destructive one showing its exact command first. A published port opens in Davish's own browser. Images with how much space the used ones take, their layers and config; run one in a terminal or remove the unused. Volumes with their size and whether a container still uses them. Restart-loop alerts stay. A container that runs but fails its health check gets an amber dot instead of a green one. In a container's details, its mounted folders and the compose project folder are links that open in Files, next to **Open compose file**.
 
 **Pull an image…** and **Run a new container…**: a form for name, image, ports, environment (typed or a `.env` file), volumes, restart policy and network builds the full `docker run` line. Ports bind `127.0.0.1` unless you say otherwise, with a warning for `0.0.0.0`. The command is typed into a terminal so you press Enter and watch the progress.
 
@@ -166,6 +174,8 @@ Laid out like Docker Desktop. Containers as cards or in a table, switched from t
 Your crontab and the system ones, schedules in plain words, next runs in the server's time zone, safe edits with a backup. If you may use sudo, root's crontab is listed and edited too, and system cron files you cannot read are read as root.
 
 Each job lists the files and folders in its command (script, log, `cd` folder), one click from the Editor or Files. System jobs open their cron file and its folder.
+
+**Report a failure through** a [Notify](#notify) channel: pick one when adding or editing a job and the line becomes `( command ) || "$HOME/.local/bin/davish-notify" -c channel "cron failed on $(hostname): …"`, so a message comes when the command exits with an error. The confirmation shows the whole crontab line, and editing the job again shows the command and the channel apart. Not offered for root's crontab.
 
 <img src="assets/screenshots/cron.jpg" alt="Cron jobs with schedules in plain words" width="100%">
 
@@ -211,6 +221,8 @@ MariaDB/MySQL, PostgreSQL and MongoDB databases with their size, and SQLite file
 
 **Find** looks, read-only, for the database servers running (with MongoDB's port and whether authentication is on) and for SQLite files in `/var/lib`, `/opt`, `/srv` and the home folders, to add with one click. **SQLite** files, also added by path or with **Open in Database** in Files, show their tables and rows; click a table to read its rows, read-only and 100 to a page, sorted by any column or filtered by the text a column contains, with long text cut and blobs shown only by size, so a peek stays light. MariaDB/MySQL and PostgreSQL databases open the same way: their tables and views, then the rows of one, read-only and 100 to a page, sorted by any column or filtered by the text a column contains, and exported as CSV, JSON, XML or SQL `INSERT` with that same order and filter. They back up with SQLite's online backup, safe while the app writes; putting one back is typed into a terminal, since the app using it has to stop first. **How does Davish connect?** in the app says all of this in plain words.
 
+**Tables open in tabs**, as in MongoDB Compass: picking a table or a collection opens a tab, or goes to its tab if it has one. The shown tab stands out, each closes from its ×, and **+** goes back to the list to open another. A tab remembers its database, SQLite files included.
+
 <img src="assets/screenshots/en/database.jpg" alt="MariaDB, PostgreSQL, MongoDB and SQLite in the Database app" width="100%">
 
 <img src="assets/screenshots/en/sqlite-rows.jpg" alt="Reading the rows of a SQLite table, 100 to a page" width="100%">
@@ -226,6 +238,27 @@ Davish talks to Ollama's API through your SSH connection, over a channel to the 
 ## Deploy an app
 
 From Launchpad or Spotlight: a wizard from a git repository, a Docker image or a folder already on the server, run as a systemd service (the unit file is generated from a form), with docker compose, as a container or as static files, behind an nginx site on your domains with a Let's Encrypt certificate. Every file and command shows before anything runs; then it all runs step by step in a terminal and stops at the first step that fails. The last page lists what was made and gives one command that removes it all, to start over.
+
+**Tell when it ends, through** a [Notify](#notify) channel: the deploy sends a message when it is done, or when a step fails and it stops. A failed send never counts as a failed deploy.
+
+## Notify
+
+Messages from the server to **Telegram**, **Zalo Bot**, **Discord**, **WeCom** (WeChat Work), **ntfy** or any **webhook**, for cron jobs, deploys and your own scripts. Davish installs one small script, `~/.local/bin/davish-notify`, that needs only `sh` and `curl`; nothing runs in the background, and no service of Davish's sits in between: the server talks to the chat app directly.
+
+Add a channel with its logo and a short how-to for its token (Telegram's @BotFather, Zalo Bot Manager, a Discord or WeCom group webhook, an ntfy topic). Each channel is one file in `~/.config/davish-notify/channels/` that only your user can read; the script reads it line by line and never runs it, and passes the secret to curl on standard input, so it never shows in `ps`. Davish keeps no copy of a secret: editing a channel asks for it again. **Send test** sends a message at once and says whether the service took it.
+
+**Use it** gives the lines to copy for each channel:
+
+```sh
+davish-notify -c telegram "Backup done"
+make deploy || davish-notify -c zalo "Deploy failed on $(hostname)"
+tail -20 job.log | davish-notify -c discord -
+davish-notify -c all "…"
+```
+
+Messages are cut to each service's limit. **Use on other servers…** (for the app or one channel) sets up the script and copies the picked channels to the picked servers in one step; a channel of the same name there is asked about before it is replaced. **Remove from this server…** lists the files it will delete, deletes only the ones Davish wrote, and says that cron lines calling the script stay for you to remove.
+
+<img src="assets/screenshots/en/notify.jpg" alt="The Notify app with a Telegram and a Zalo Bot channel" width="100%">
 
 ## Git
 
@@ -403,6 +436,7 @@ What else it does on a phone:
 - **Wake-on-LAN**, **share a server's status as a picture** (no host or address in it), **sync** with the davish.app account, and the fingerprint or Face ID before a destructive action if you turn it on.
 - **Tablets and keyboards**: lists and details side by side on a tablet or a phone on its side, the apps' keyboard shortcuts from a hardware keyboard (⌘/Ctrl+1…9 picks a server, ⌘/Ctrl+M goes home), and split view.
 - **Your Dock**: pick its four apps in Settings → Appearance; an app taken out goes to the grid.
+- **Mascots in the top bar**: CPU, RAM and Disk show their mascots as the desktop's menu bar does, their mood following the load; pick them, or turn one off to see its number, in Settings → Menu bar.
 - **More apps for being on call**: Security (failed logins, sessions, ufw rules, fail2ban unbans), Web server (test and reload, turn a site on or off), Database (a list, then one table at a time) and the Command log.
 - **Siri** on iPhone answers "Server status in Davish" with the last state the app saw. It only reads: nothing runs on the servers.
 
@@ -433,4 +467,4 @@ The Dock sits at the bottom by default; Settings → Dock moves it to the left, 
 
 ## Language
 
-The whole interface comes in English, Vietnamese, Simplified Chinese, Spanish (Spain), German, Korean and French: menus, dialogs, help, error messages, the dates and numbers. The first time, Davish follows your system's language; after that, pick one in Settings → General → Language. Davish restarts to switch, and your servers reconnect on their own. Arabic and Brazilian Portuguese are there as previews: Arabic falls back to English for text not yet translated, and Brazilian Portuguese was translated by an AI and not yet reviewed by a professional translator.
+The whole interface comes in English, Vietnamese, Simplified Chinese, Spanish (Spain), German, Korean, French and Russian: menus, dialogs, help, error messages, the dates and numbers. The first time, Davish follows your system's language; after that, pick one in Settings → General → Language. Davish restarts to switch, and your servers reconnect on their own. Arabic and Brazilian Portuguese are there as previews: Arabic falls back to English for text not yet translated, and Brazilian Portuguese was translated by an AI and not yet reviewed by a professional translator.
