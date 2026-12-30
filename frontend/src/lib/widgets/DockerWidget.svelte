@@ -207,18 +207,20 @@
     font-weight: 500;
   }
 
+  /* Centered: the "+4" beside them is taller than a dot, and at the end of
+     the row it pushed the dots below the Services bar's line. */
   .dots {
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     gap: 6px;
     min-width: 0;
-    margin-top: 2px;
   }
 
   .more {
     flex: none;
     color: var(--fg-on-dark-muted);
     font-size: var(--text-xs);
+    line-height: 1;
   }
 
   ul {
