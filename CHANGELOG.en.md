@@ -6,11 +6,13 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ### Added
 - **New app: Notify**: send messages to Telegram, Zalo Bot, Discord, WeCom (WeChat Work), ntfy or a webhook from cron jobs and deploys on a server. Davish installs a small script (`davish-notify`, needing only sh and curl, nothing in the background) and one private file per channel; the app shows each channel's logo, how to get its token, a Send test button, ready commands for cron, and removes exactly what it wrote.
+- **Terminal: pick a shell on this computer** (#712): the + menu lists the shells this computer has instead of one guessed: your shell and the others in /etc/shells on macOS and Linux; PowerShell, Windows PowerShell, Command Prompt, Git Bash and each WSL distribution on Windows (WSL is asked only when the menu opens). The last one picked is what "Tab on This Computer" opens.
 - **Files: drag files to another Files window** (#557): dropping on a second Files window (or a folder in it) moves the files to that folder, asked first as a drop on a folder is; a window of another server copies them. The target window lights up while you drag.
 - **Files: a mark for each system folder**: in the sidebar, /etc, /var/log, /opt and /tmp have their own icons (settings, logs, packages, temporary) instead of the same folder, easier to scan as a Mac's sidebar is.
 - **Account: your name and picture follow your davish.app account**: signed in, the name and picture in Settings → Account (and on the lock screen) are the account's, the same on the website, the desktop and the phone, and the latest change wins wherever it was made. A change in the app goes up to the account (the picture shows next to your comments and on your public profile at davish.app); signed out, they stay on the device.
 
 ### Fixed
+- **Docker: an amber dot for an unhealthy container**: a container that runs but fails its health check gets an amber dot instead of a green one, in the list, the stack cards, its details and its compose group.
 - **Terminal: tabs stay put, and drag to reorder**: a deploy's progress bar (with Stop) floats at the right instead of pushing the centered tabs aside, so they no longer jump when you switch tabs; drag a tab left or right to move it, the others slide over.
 - **Docker and Services widgets**: the row of container dots lines up with the Services bar instead of sitting lower when "+N" shows.
 - **Dialogs have a red close button**: every dialog (such as Create group in Davish Access) has a title bar like a window's, with the red close light on the left, so no form is left with only a confirm button and no visible way out (Esc still closes it). The davish-g- prefix no longer wraps.

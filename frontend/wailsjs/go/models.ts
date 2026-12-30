@@ -7733,6 +7733,27 @@ export namespace sysmon {
 
 }
 
+export namespace term {
+	
+	export class LocalShell {
+	    id: string;
+	    name: string;
+	    default: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new LocalShell(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.name = source["name"];
+	        this.default = source["default"];
+	    }
+	}
+
+}
+
 export namespace transfer {
 	
 	export class Job {

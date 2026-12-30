@@ -5,7 +5,7 @@
   import ActionMenu, { type Action } from '../../lib/ui/ActionMenu.svelte'
   import Icon from '../../lib/ui/Icon.svelte'
   import { openInBrowser } from '../../lib/wm/intents.svelte'
-  import { ago, canDo, type Group, health, stack } from './containers'
+  import { ago, canDo, type Group, health, stack, unhealthy } from './containers'
   import StackLogo from './StackLogo.svelte'
 
   interface Props {
@@ -127,7 +127,8 @@
     <ul onclick={(e) => e.stopPropagation()}>
       {#each group.containers as c (c.id)}
         <li>
-          <span class="dk-dot {health(c.state)}" title={d.states[c.state] ?? c.state}></span>
+          <span class="dk-dot {health(c.state, unhealthy(c))}" title={d.states[c.state] ?? c.state}
+          ></span>
           <button class="row" title={tb.details} onclick={() => onopen(c.name)}>
             {c.service || c.name}
             <small>{d.states[c.state] ?? c.state}</small>
