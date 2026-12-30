@@ -7,13 +7,13 @@
   import { widgets } from '../stores/widgets.svelte'
   import Icon from '../ui/Icon.svelte'
   import {
-    cellsOf,
     footprintAt,
     footprintBox,
+    layoutWidgets,
     MAX_HALF_ROWS,
     MIN_HALF_ROWS,
-    layoutWidgets,
-    placeWidget,
+    planDrop,
+    startHalf,
     wantFor,
     type WidgetItem,
   } from '../widgets/layout'
@@ -146,15 +146,13 @@
     const item = widgets.of(serverID).find((w) => w.id === drag!.id)
     if (!item) return null
     const cell = dropCell(press.boxX, press.boxY, drag.dx, drag.dy)
-    const others = layoutWidgets(
-      widgets.of(serverID).filter((w) => w.id !== item.id),
-      grid,
-    )
-    const taken = new Set(
-      others.flatMap((p) => (p.at ? cellsOf(p.at).map((c) => `${c.col}:${c.row}`) : [])),
-    )
-    const spot = placeWidget(wantFor(cell, item.size, grid), item.size, taken, grid)
-    return spot ? footprintBox(footprintAt(spot.col, spot.row, item.size, grid), wm.area) : null
+    // The outline is where the widget will land: the column the hand is over,
+    // at the row the hand marks, everything below moving down (#731).
+    const plan = planDrop(widgets.of(serverID), item.id, wantFor(cell, item.size, grid), grid)
+    const me = plan?.find((w) => w.id === item.id)
+    return me
+      ? footprintBox(footprintAt(me.col, startHalf(me), me.size, grid, me.halfRows), wm.area)
+      : null
   })
 
   function onKeyDown(ev: KeyboardEvent) {
@@ -196,7 +194,7 @@
     {#each placed as p (p.item.id)}
       {#if p.at}
         {@const box = footprintBox(p.at, wm.area)}
-        {@const halfRows = p.at.halfRows}
+        {@const halfRows = p.at.rows}
         {@const def = widgetDefs[p.item.kind]}
         {@const moving = drag?.id === p.item.id}
         <section

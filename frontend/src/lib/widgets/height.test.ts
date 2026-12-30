@@ -6,6 +6,7 @@ import { CELL_H } from '../shell/iconGrid'
 import {
   footprint,
   footprintAt,
+  reservedCells,
   footprintBox,
   halfRowsOf,
   HALF_ROWS,
@@ -32,7 +33,7 @@ describe('half rows', () => {
     expect(HALF_ROWS).toEqual({ S: 2, M: 4, L: 6 })
     for (const [size, half] of Object.entries(HALF_ROWS) as ['S' | 'M' | 'L', number][]) {
       expect(halfRowsOf(size)).toBe(half)
-      expect(footprintAt(0, 0, size, grid).rows).toBe(half / 2)
+      expect(footprintAt(0, 0, size, grid).rows).toBe(half)
     }
   })
 
@@ -44,17 +45,19 @@ describe('half rows', () => {
 
   it('draws the height chosen and keeps whole rows clear for it', () => {
     const f = footprint(item({ halfRows: 5 }), grid)
-    expect(f.halfRows).toBe(5)
-    expect(f.rows).toBe(3) // two and a half rows still occupy their third row
+    expect(f.rows).toBe(5) // five half rows, drawn as exactly that
     const box = footprintBox(f, area)
     expect(box.h).toBeCloseTo((5 * CELL_H) / 2 - 8)
+    // For the icons, two and a half rows still keep their third row clear.
+    expect(reservedCells([item({ halfRows: 5 })], grid)).toContainEqual({ col: 8, row: 2 })
   })
 
-  it('lays out a nudged widget against the rows it really covers', () => {
-    // A two-row widget under a nudged one has no room in rows 0..2.
+  it('lays out a nudged widget against the half rows it really covers', () => {
+    // Five half rows from the top: the next widget starts at the fifth, not a
+    // whole row down, which used to leave a dead band between them.
     const placed = layoutWidgets([item({ halfRows: 5 }), item({ id: 'w2', row: 2 })], grid)
-    expect(placed[0]?.at?.halfRows).toBe(5)
-    expect(placed[1]?.at?.row).toBe(3)
+    expect(placed[0]?.at?.rows).toBe(5)
+    expect(placed[1]?.at?.row).toBe(5)
   })
 })
 
@@ -84,6 +87,6 @@ describe('saving heights', () => {
 
   it('accepts a file with no heights at all', () => {
     const kept = sanitizeWidgets({ srv: [{ id: 'a', kind: 'disk', size: 'L', col: 0, row: 0 }] })
-    expect(footprint(kept.srv![0]!, grid).halfRows).toBe(6)
+    expect(footprint(kept.srv![0]!, grid).rows).toBe(6)
   })
 })

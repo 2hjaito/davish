@@ -11,6 +11,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ### Fixed
 - **Phone: Monitor scrolls**: the Overview page did not scroll up and down and could be dragged sideways; it scrolls normally now. The Disks card shows a tile per partition (free space, a used bar, file system and size, Docker chips), the Network card puts addresses under names, and the 1m/5m/15m bar no longer touches the line under it.
+- **Account: the types of system did not show on davish.app without sync**: the switch could be turned on, but Davish only noted connections once sync was set up, so the devices page on davish.app stayed empty with no word about it. Now being signed in with the switch on is enough: servers connected at that moment count at once, and sync is not needed.
 - **Disk: install smartmontools from the app**: when the server has no smartctl, Drive health shows the install command for that Linux and a Run in Terminal button (Davish never runs a sudo command itself), then Check again.
 - **Phone: search fields**: in apps with a row of chips (Disk, Services, Docker…), the search takes the whole row instead of half of it when no button sits beside it.
 - **Phone: take servers and keys by QR code when servers are already there** (#706): the scanner was only on the welcome screen; "Scan from computer" is now in the server drawer and Settings → General, and the key picker of the server form has "Receive from computer" to take a key sent from the computer and use it for that server.

@@ -2,6 +2,7 @@ package sync
 
 import (
 	"context"
+	"slices"
 	"testing"
 	"time"
 
@@ -99,4 +100,52 @@ func TestDevicesListTheServersEachConnectedTo(t *testing.T) {
 	if got := mine(); len(got) != 1 || got[0].Name != "web" || got[0].Distro != "ubuntu" {
 		t.Fatalf("after: %+v", got)
 	}
+}
+
+// The kinds of system on davish.app need the switch, not sync.
+func TestSystemsAreSentWithoutSync(t *testing.T) {
+	h := newHarness(t, true)
+	ctx := context.Background()
+	k, _ := h.device(t)
+	l, st := linkingFor(t, k)
+	s := NewSyncer(SyncerConfig{Auth: k.auth, Keys: k, Dir: l.dir, Store: st, Settings: l.settings})
+	s.Start(t.Context())
+	defer s.Stop()
+	_, _, device, err := k.auth.identity()
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv, err := st.Save(ctx, store.Server{Name: "web", Host: "web.example", Port: 22, User: "deploy", Auth: store.AuthPassword})
+	if err != nil {
+		t.Fatal(err)
+	}
+	wait := func(what string, want ...string) {
+		t.Helper()
+		deadline := time.Now().Add(5 * time.Second)
+		for !slices.Equal(h.srv.Systems(device), want) {
+			if time.Now().After(deadline) {
+				t.Fatalf("%s: davish.app has %v, want %v", what, h.srv.Systems(device), want)
+			}
+			time.Sleep(10 * time.Millisecond)
+		}
+	}
+
+	s.Used(srv.ID, "ubuntu") // the switch is off: not kept, so not sent later
+	if err := s.ShowSystems(ctx, true); err != nil {
+		t.Fatal(err)
+	}
+	if got := h.srv.Systems(device); len(got) != 0 {
+		t.Fatalf("a connection from before the switch was sent: %v", got)
+	}
+	s.Used(srv.ID, "ubuntu")
+	wait("connected", "ubuntu")
+
+	// Turned off with no network: taken back when the window gets focus.
+	offline, cancel := context.WithCancel(ctx)
+	cancel()
+	if err := s.ShowSystems(offline, false); err == nil {
+		t.Fatal("offline, turning it off reported success")
+	}
+	s.Wake()
+	wait("turned off")
 }

@@ -67,6 +67,7 @@ func (s *Syncer) Start(ctx context.Context) {
 	s.ctx = ctx
 	s.mu.Unlock()
 	s.Restart()
+	s.shareSystems() //nolint:contextcheck // it uses s.ctx, set above
 }
 
 // Restart stops a running engine and starts a new one if this computer can
@@ -116,7 +117,33 @@ func (s *Syncer) Wake() {
 	s.mu.Unlock()
 	if eng != nil {
 		eng.Wake()
+		return
 	}
+	s.shareSystems()
+}
+
+// shareSystems tells davish.app the kinds of system, when the person shows
+// them and no engine runs to do it in its cycle. It returns at once: a
+// connection or the window must not wait for the network. What fails is sent
+// at the next connection, focus or start.
+func (s *Syncer) shareSystems() {
+	s.mu.Lock()
+	ctx, eng := s.ctx, s.eng
+	s.mu.Unlock()
+	if ctx == nil || eng != nil {
+		return
+	}
+	go func() {
+		user, _, device, err := s.auth.identity()
+		if err != nil {
+			return
+		}
+		ctx, cancel := context.WithTimeout(ctx, shareTimeout)
+		defer cancel()
+		if err := engine.ShareSystems(ctx, s.dir, s.store, authRemote{s.auth}, user, device); err != nil {
+			s.log.Warn("sync: could not send the kinds of system", "err", err)
+		}
+	}()
 }
 
 // Status is the running engine's status, or stopped.
@@ -140,6 +167,9 @@ func (s *Syncer) History() ([]engine.HistoryItem, error) {
 func (s *Syncer) Restore(ctx context.Context, id, lostAt string) error {
 	return engine.Restore(ctx, s.dir, s.store, s.settings, id, lostAt)
 }
+
+// shareTimeout bounds one request of shareSystems.
+const shareTimeout = 20 * time.Second
 
 // ErrNotRunning means sync is not running on this computer now.
 var ErrNotRunning = errors.New("sync: not running")
@@ -184,7 +214,8 @@ func (s *Syncer) NewDevices(ctx context.Context) ([]Device, error) {
 }
 
 // Used remembers that this computer connected to a server, for the device
-// list of the account. It does nothing when signed out or not linked.
+// list of the account. It does nothing when signed out, or when not linked
+// and the kinds of system are not shown on davish.app.
 func (s *Syncer) Used(server, distro string) {
 	user, _, device, err := s.auth.identity()
 	if err != nil {
@@ -192,7 +223,9 @@ func (s *Syncer) Used(server, distro string) {
 	}
 	if err := engine.NoteUse(s.dir, user, device, server, distro, time.Now()); err != nil {
 		s.log.Warn("sync: could not note the connection", "server", server, "err", err)
+		return
 	}
+	s.shareSystems()
 }
 
 // ShowsSystems tells whether this computer shows on davish.app which kinds
