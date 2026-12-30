@@ -5,6 +5,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- **Phone: mascots in the top bar**: CPU, RAM and Disk in the phone's top bar show their mascots as the desktop's menu bar does, their mood following the load; pick them (or turn one off to see its number) in Settings → Menu bar, now on the phone too.
 - **Deploy: tell when it ends, through Notify**: the deploy wizard has "Tell when it ends, through": the deploy line sends a message when it is done, or stopped by a failing step, to the picked Notify channel; a failed send never counts as a failed deploy.
 - **Cron: report a failure through Notify**: when adding or editing a cron job, pick a Notify channel under "Report a failure through" to get a message when the command exits with an error; the full crontab line shows in the confirmation, and editing the job again shows the command and the channel apart.
 - **Database: tables open in tabs**, as in MongoDB Compass: picking a table (or collection) opens a tab, or goes to its tab if it has one; the shown tab stands out, each closes from its ×, and + goes back to the table list to open another. A tab remembers its database, SQLite files included.
