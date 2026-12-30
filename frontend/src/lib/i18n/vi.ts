@@ -5323,6 +5323,7 @@ const vi = {
       telegram: 'Telegram',
       zalo: 'Zalo Bot',
       discord: 'Discord',
+      wecom: 'WeCom',
       ntfy: 'ntfy',
       webhook: 'Webhook',
     },
@@ -5337,9 +5338,11 @@ const vi = {
         'Tạo bot với @BotFather rồi copy token. Nhắn bot một tin, rồi mở api.telegram.org/bot<token>/getUpdates để xem chat ID.',
       zalo: 'Trong Zalo, mở tài khoản "Zalo Bot Manager", chọn Tạo bot: token được gửi qua tin nhắn. Nhắn bot một tin, rồi xem chat ID trong getUpdates.',
       discord: 'Cài đặt kênh → Tích hợp → Webhook → Webhook mới → Sao chép URL webhook.',
+      wecom:
+        'Trong nhóm chat WeCom: ⋯ → Message Pusher (bot nhóm) → Thêm, rồi copy URL webhook. WeChat cá nhân không có API bot.',
       ntfy: 'URL của topic, như https://ntfy.sh/topic-cua-ban. Chỉ cần token khi topic được bảo vệ.',
       webhook:
-        'Davish gửi JSON gồm text, host và time. Với Slack hay WeCom, dán URL incoming webhook của họ.',
+        'Davish gửi JSON gồm text, host và time. Với Slack, dán URL incoming webhook của nó.',
     },
   },
 } as const

@@ -22,6 +22,7 @@ func TestValidate(t *testing.T) {
 		{Name: "ops", Kind: Discord, Fields: map[string]string{"URL": "https://discord.com/api/webhooks/1/x"}},
 		{Name: "phone", Kind: Ntfy, Fields: map[string]string{"URL": "https://ntfy.sh/topic", "TOKEN": "tk_abc"}},
 		{Name: "hook", Kind: Webhook, Fields: map[string]string{"URL": "https://example.com/h", "HEADER": "X-Key: s3cret"}},
+		{Name: "wx", Kind: WeCom, Fields: map[string]string{"URL": "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=abc-123"}},
 	}
 	for _, c := range good {
 		if err := c.Validate(); err != nil {
@@ -79,6 +80,13 @@ type sink struct {
 	bodies []string
 	reply  string
 	code   int
+}
+
+// set changes the answer, under the lock the handler reads it with.
+func (s *sink) set(code int, reply string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.code, s.reply = code, reply
 }
 
 func (s *sink) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -158,12 +166,13 @@ func TestScriptSendsEachKind(t *testing.T) {
 	e.channel("dc", "KIND=discord\nURL="+e.srv.URL+"/discord/hook\n")
 	e.channel("nt", "KIND=ntfy\nURL="+e.srv.URL+"/ntfy/topic\nTOKEN=tk_1\n")
 	e.channel("wh", "KIND=webhook\nURL="+e.srv.URL+"/wh\nHEADER=X-Key: k1\n")
+	e.channel("wx", "KIND=wecom\nURL="+e.srv.URL+"/wecom/send?key=k\n")
 	msg := "Backup \"done\" \\ ok\n\tline two ✓ tiếng Việt\x01"
 	if out, code := e.run("", "-c", "all", msg); code != 0 {
 		t.Fatalf("exit %d: %s", code, out)
 	}
 	s := e.sink
-	want := []string{"/discord/hook", "/ntfy/topic", "/tg/bot111:secretTG/sendMessage", "/wh", "/zalo/bot222:secretZL/sendMessage"}
+	want := []string{"/discord/hook", "/ntfy/topic", "/tg/bot111:secretTG/sendMessage", "/wh", "/wecom/send", "/zalo/bot222:secretZL/sendMessage"}
 	if strings.Join(s.paths, " ") != strings.Join(want, " ") {
 		t.Fatalf("paths = %v, want %v", s.paths, want)
 	}
@@ -185,6 +194,9 @@ func TestScriptSendsEachKind(t *testing.T) {
 		text, _ := v["text"].(string)
 		if text == "" {
 			text, _ = v["content"].(string)
+		}
+		if w, ok := v["text"].(map[string]any); ok && v["msgtype"] == "text" {
+			text, _ = w["content"].(string)
 		}
 		if text != clean {
 			t.Errorf("%s: text = %q, want %q", s.paths[i], text, clean)
@@ -223,8 +235,7 @@ func TestScriptRefusesUnsafeValuesAndNames(t *testing.T) {
 
 func TestScriptFailureKeepsTheTokenOut(t *testing.T) {
 	e := newEnv(t)
-	e.sink.code = 401
-	e.sink.reply = `{"ok":false,"description":"Unauthorized"}`
+	e.sink.set(401, `{"ok":false,"description":"Unauthorized"}`)
 	e.channel("tg", "KIND=telegram\nTOKEN=111:topSECRET\nCHAT_ID=42\n")
 	out, code := e.run("", "-c", "tg", "hi")
 	if code == 0 {
@@ -236,8 +247,18 @@ func TestScriptFailureKeepsTheTokenOut(t *testing.T) {
 	if !strings.Contains(out, "401") {
 		t.Fatalf("no status in %q", out)
 	}
+	// WeCom says no with 200 and a non-zero errcode, yes with 0.
+	e.sink.set(200, `{"errcode":93000,"errmsg":"invalid webhook url"}`)
+	e.channel("wx", "KIND=wecom\nURL="+e.srv.URL+"/wecom\n")
+	if _, code := e.run("", "-c", "wx", "hi"); code == 0 {
+		t.Fatal("a WeCom errcode counted as sent")
+	}
+	e.sink.set(200, `{"errcode":0,"errmsg":"ok"}`)
+	if out, code := e.run("", "-c", "wx", "hi"); code != 0 {
+		t.Fatalf("errcode 0 failed: %s", out)
+	}
+	e.sink.set(200, `{"ok":false,"description":"Unauthorized"}`)
 	// Zalo says no with 200 and "ok":false.
-	e.sink.code = 200
 	e.channel("zl", "KIND=zalo\nTOKEN=222:x\nCHAT_ID=1\n")
 	if _, code := e.run("", "-c", "zl", "hi"); code == 0 {
 		t.Fatal("ok:false counted as sent")

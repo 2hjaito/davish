@@ -3,9 +3,16 @@ import * as App from '../../../wailsjs/go/app/App'
 
 import { hasRuntime } from './runtime'
 
-export type ChannelKind = 'telegram' | 'zalo' | 'discord' | 'ntfy' | 'webhook'
+export type ChannelKind = 'telegram' | 'zalo' | 'discord' | 'wecom' | 'ntfy' | 'webhook'
 
-export const CHANNEL_KINDS: ChannelKind[] = ['telegram', 'zalo', 'discord', 'ntfy', 'webhook']
+export const CHANNEL_KINDS: ChannelKind[] = [
+  'telegram',
+  'zalo',
+  'discord',
+  'wecom',
+  'ntfy',
+  'webhook',
+]
 
 export interface Channel {
   name: string
@@ -51,6 +58,14 @@ export const FIELDS: Record<ChannelKind, FieldSpec[]> = {
       required: true,
       secret: true,
       placeholder: 'https://discord.com/api/webhooks/…',
+    },
+  ],
+  wecom: [
+    {
+      key: 'URL',
+      required: true,
+      secret: true,
+      placeholder: 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=…',
     },
   ],
   ntfy: [

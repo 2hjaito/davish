@@ -5335,6 +5335,7 @@ const ko = {
       telegram: 'Telegram',
       zalo: 'Zalo Bot',
       discord: 'Discord',
+      wecom: 'WeCom',
       ntfy: 'ntfy',
       webhook: 'Webhook',
     },
@@ -5349,9 +5350,11 @@ const ko = {
         '@BotFather로 봇을 만들고 토큰을 복사하세요. 봇에게 메시지를 보낸 뒤 api.telegram.org/bot<token>/getUpdates 를 열어 채팅 ID를 확인하세요.',
       zalo: 'Zalo에서 "Zalo Bot Manager" 계정을 열고 봇 만들기를 선택하세요. 토큰이 메시지로 옵니다. 봇에게 한 번 메시지를 보낸 뒤 getUpdates에서 채팅 ID를 확인하세요.',
       discord: '채널 설정 → 연동 → 웹후크 → 새 웹후크 → 웹후크 URL 복사.',
+      wecom:
+        'WeCom 그룹 채팅에서 ⋯ → Message Pusher(그룹 봇) → 추가 후 웹후크 URL을 복사하세요. 개인 WeChat에는 봇 API가 없습니다.',
       ntfy: 'https://ntfy.sh/your-topic 같은 토픽 URL입니다. 보호된 토픽에만 토큰이 필요합니다.',
       webhook:
-        'Davish는 text, host, time이 담긴 JSON을 보냅니다. Slack이나 WeCom은 수신 웹후크 URL을 붙여 넣으세요.',
+        'Davish는 text, host, time이 담긴 JSON을 보냅니다. Slack은 수신 웹후크 URL을 붙여 넣으세요.',
     },
   },
 } satisfies Messages

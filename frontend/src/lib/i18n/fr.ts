@@ -5527,6 +5527,7 @@ const fr = {
       telegram: 'Telegram',
       zalo: 'Zalo Bot',
       discord: 'Discord',
+      wecom: 'WeCom',
       ntfy: 'ntfy',
       webhook: 'Webhook',
     },
@@ -5542,9 +5543,11 @@ const fr = {
       zalo: 'Dans Zalo, ouvrez le compte « Zalo Bot Manager » et choisissez Créer un bot : le jeton arrive par message. Écrivez une fois à votre bot, puis lisez l’ID de discussion dans getUpdates.',
       discord:
         'Paramètres du salon → Intégrations → Webhooks → Nouveau webhook → Copier l’URL du webhook.',
+      wecom:
+        'Dans une discussion de groupe WeCom : ⋯ → Message Pusher (bot de groupe) → Ajouter, puis copiez l’URL du webhook. WeChat personnel n’a pas d’API de bot.',
       ntfy: 'L’URL du sujet, comme https://ntfy.sh/votre-sujet. Un jeton seulement pour un sujet protégé.',
       webhook:
-        'Davish envoie du JSON avec text, host et time. Pour Slack ou WeCom, collez leur URL de webhook entrant.',
+        'Davish envoie du JSON avec text, host et time. Pour Slack, collez son URL de webhook entrant.',
     },
   },
 } satisfies Messages

@@ -5601,6 +5601,7 @@ const ru = {
       telegram: 'Telegram',
       zalo: 'Zalo Bot',
       discord: 'Discord',
+      wecom: 'WeCom',
       ntfy: 'ntfy',
       webhook: 'Webhook',
     },
@@ -5615,9 +5616,11 @@ const ru = {
         'Создайте бота через @BotFather и скопируйте его токен. Напишите боту, затем откройте api.telegram.org/bot<token>/getUpdates, чтобы узнать ID чата.',
       zalo: 'В Zalo откройте аккаунт «Zalo Bot Manager» и выберите «Создать бота»: токен придёт сообщением. Напишите боту один раз и найдите ID чата в getUpdates.',
       discord: 'Настройки канала → Интеграция → Вебхуки → Новый вебхук → Копировать URL вебхука.',
+      wecom:
+        'В групповом чате WeCom: ⋯ → Message Pusher (бот группы) → Добавить, затем скопируйте URL вебхука. У личного WeChat нет API для ботов.',
       ntfy: 'URL темы, например https://ntfy.sh/your-topic. Токен нужен только для защищённой темы.',
       webhook:
-        'Davish отправляет JSON с полями text, host и time. Для Slack или WeCom вставьте их URL входящего вебхука.',
+        'Davish отправляет JSON с полями text, host и time. Для Slack вставьте его URL входящего вебхука.',
     },
   },
 } satisfies Messages

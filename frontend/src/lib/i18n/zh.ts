@@ -5141,6 +5141,7 @@ const zh = {
       telegram: 'Telegram',
       zalo: 'Zalo Bot',
       discord: 'Discord',
+      wecom: '企业微信',
       ntfy: 'ntfy',
       webhook: 'Webhook',
     },
@@ -5155,9 +5156,11 @@ const zh = {
         '用 @BotFather 创建机器人并复制令牌。给机器人发一条消息，然后打开 api.telegram.org/bot<token>/getUpdates 查看聊天 ID。',
       zalo: '在 Zalo 中打开 "Zalo Bot Manager" 账号，选择创建机器人：令牌会以消息发送给你。给机器人发一条消息，然后在 getUpdates 中查看聊天 ID。',
       discord: '频道设置 → 整合 → Webhook → 新建 Webhook → 复制 Webhook URL。',
+      wecom:
+        '在企业微信群聊中：⋯ → 消息推送（群机器人）→ 添加，然后复制 Webhook 地址。个人微信没有机器人接口。',
       ntfy: '主题 URL，例如 https://ntfy.sh/your-topic。只有受保护的主题才需要令牌。',
       webhook:
-        'Davish 会发送包含 text、host 和 time 的 JSON。对于 Slack 或企业微信，粘贴它们的传入 Webhook URL。',
+        'Davish 会发送包含 text、host 和 time 的 JSON。对于 Slack，粘贴它的传入 Webhook URL。',
     },
   },
 } satisfies Messages

@@ -59,7 +59,8 @@
   )
   const fileOf = (name: string) => `${channelsDir}/${name}.conf`
 
-  const logo = (k: ChannelKind) => (k === 'webhook' ? null : techIcons[k])
+  const logo = (k: ChannelKind) =>
+    k === 'webhook' ? null : k === 'wecom' ? techIcons.wechat : techIcons[k]
 
   async function load() {
     error = ''
@@ -577,7 +578,7 @@
 
   .kinds {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, 1fr);
     gap: 6px;
   }
 

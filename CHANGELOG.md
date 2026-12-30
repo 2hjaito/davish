@@ -5,7 +5,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 ## [Unreleased]
 
 ### Thêm
-- **App mới: Bot thông báo (Notify)**: gửi tin tới Telegram, Zalo Bot, Discord, ntfy hay một webhook từ cron job và deploy trên server. Davish cài một script nhỏ (`davish-notify`, chỉ cần sh và curl, không chạy nền) và một file cấu hình mỗi kênh chỉ user đọc được; app có logo từng kênh, hướng dẫn lấy token, nút Gửi thử, lệnh sẵn để dán vào cron, và gỡ sạch những gì nó đã ghi.
+- **App mới: Bot thông báo (Notify)**: gửi tin tới Telegram, Zalo Bot, Discord, WeCom (WeChat công việc), ntfy hay một webhook từ cron job và deploy trên server. Davish cài một script nhỏ (`davish-notify`, chỉ cần sh và curl, không chạy nền) và một file cấu hình mỗi kênh chỉ user đọc được; app có logo từng kênh, hướng dẫn lấy token, nút Gửi thử, lệnh sẵn để dán vào cron, và gỡ sạch những gì nó đã ghi.
 - **Files: kéo file sang cửa sổ Files khác** (#557): thả vào cửa sổ Files thứ hai (hoặc lên một thư mục trong đó) thì chuyển file tới thư mục đó, hỏi trước như khi kéo vào thư mục; cửa sổ của server khác thì chép sang. Cửa sổ đích sáng viền trong lúc kéo.
 - **Files: icon riêng cho thư mục hệ thống**: trong sidebar, /etc, /var/log, /opt và /tmp có icon riêng (cấu hình, nhật ký, gói phần mềm, tạm) thay vì cùng một hình thư mục, dễ nhìn hơn như sidebar của macOS.
 - **Tài khoản: tên và ảnh theo tài khoản davish.app**: khi đã đăng nhập, tên và ảnh trong Cài đặt → Tài khoản (và màn hình khóa) là của tài khoản davish.app, giống nhau trên web, desktop và điện thoại; đổi ở đâu thì lần đổi sau cùng thắng. Đổi trong app thì ảnh và tên lên tài khoản (ảnh hiện cạnh bình luận và trên hồ sơ công khai ở davish.app); chưa đăng nhập thì vẫn chỉ nằm trên máy.

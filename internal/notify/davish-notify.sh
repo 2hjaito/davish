@@ -1,6 +1,6 @@
 #!/bin/sh
 # davish-notify: sends a message to the channels set up in Davish's Notify
-# app (Telegram, Zalo Bot, Discord, ntfy, a webhook). Davish installed it;
+# app (Telegram, Zalo Bot, Discord, WeCom, ntfy, a webhook). Davish installed it;
 # nothing runs in the background, and it needs only sh and curl.
 #
 #   davish-notify -c telegram "Backup done"
@@ -12,7 +12,7 @@
 # lines, readable by its owner only. The files are read line by line, never
 # sourced, so a value cannot run a command. Secrets reach curl on its
 # standard input (-K -), never on its command line.
-# davish-notify-version: 1
+# davish-notify-version: 2
 set -u
 
 DIR=${DAVISH_NOTIFY_DIR:-$HOME/.config/davish-notify}/channels
@@ -127,6 +127,13 @@ header = \"Content-Type: application/json\""
 header = \"Content-Type: application/json\""
 		body="{\"chat_id\":$(json "$C_CHAT_ID"),\"text\":$(json "$(cut_to "$msg" 2000)")}"
 		;;
+	wecom)
+		# A WeCom (WeChat Work) group bot: 2048 bytes at most, and it says
+		# no with HTTP 200 and a non-zero errcode.
+		cfg="url = \"$C_URL\"
+header = \"Content-Type: application/json\""
+		body="{\"msgtype\":\"text\",\"text\":{\"content\":$(json "$(cut_to "$msg" 2000)")}}"
+		;;
 	discord)
 		cfg="url = \"$C_URL\"
 header = \"Content-Type: application/json\""
@@ -155,8 +162,13 @@ header = \"$C_HEADER\""
 	reply=$(printf '%s\n' "$out" | sed '$d')
 	case $code in
 	2??)
-		# Zalo answers 200 with "ok":false when it refuses.
-		case $reply in *'"ok":false'* | *'"ok": false'*) ;; *) return 0 ;; esac
+		# Zalo answers 200 with "ok":false when it refuses, WeCom with an
+		# errcode other than 0.
+		case $reply in
+		*'"ok":false'* | *'"ok": false'*) ;;
+		*'"errcode":'*) case $reply in *'"errcode":0,'* | *'"errcode":0}'* | *'"errcode": 0'*) return 0 ;; esac ;;
+		*) return 0 ;;
+		esac
 		;;
 	esac
 	echo "davish-notify: $name: failed (HTTP $code) $(printf '%s' "$reply" | head -c 300)" >&2

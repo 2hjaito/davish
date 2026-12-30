@@ -5309,6 +5309,7 @@ const ar = {
       telegram: 'Telegram',
       zalo: 'Zalo Bot',
       discord: 'Discord',
+      wecom: 'WeCom',
       ntfy: 'ntfy',
       webhook: 'Webhook',
     },
@@ -5323,9 +5324,11 @@ const ar = {
         'أنشئ بوتًا عبر ‎@BotFather وانسخ رمزه. أرسل رسالة إلى البوت، ثم افتح api.telegram.org/bot<token>/getUpdates لقراءة معرّف المحادثة.',
       zalo: 'في Zalo افتح حساب "Zalo Bot Manager" واختر إنشاء بوت: يصلك الرمز في رسالة. راسل البوت مرة واحدة، ثم اقرأ معرّف المحادثة من getUpdates.',
       discord: 'إعدادات القناة ← التكاملات ← Webhooks ← Webhook جديد ← نسخ رابط الـ Webhook.',
+      wecom:
+        'في محادثة مجموعة على WeCom: ⋯ ← Message Pusher (بوت المجموعة) ← إضافة، ثم انسخ رابط الـ webhook. لا يملك WeChat الشخصي واجهة بوتات.',
       ntfy: 'رابط الموضوع، مثل https://ntfy.sh/your-topic. الرمز مطلوب للموضوع المحمي فقط.',
       webhook:
-        'يرسل Davish ملف JSON فيه text وhost وtime. لـ Slack أو WeCom الصق رابط الـ webhook الوارد الخاص بهما.',
+        'يرسل Davish ملف JSON فيه text وhost وtime. لـ Slack الصق رابط الـ webhook الوارد الخاص به.',
     },
   },
 } satisfies Messages

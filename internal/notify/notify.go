@@ -31,7 +31,7 @@ var script []byte
 
 // ScriptVersion is the version line of the embedded script; a server with
 // an older one is offered the update.
-const ScriptVersion = 1
+const ScriptVersion = 2
 
 const versionMark = "# davish-notify-version: "
 
@@ -47,6 +47,7 @@ const (
 	Telegram = "telegram"
 	Zalo     = "zalo"
 	Discord  = "discord"
+	WeCom    = "wecom"
 	Ntfy     = "ntfy"
 	Webhook  = "webhook"
 )
@@ -72,6 +73,7 @@ var kinds = map[string][]field{
 	Telegram: {{key: "TOKEN", required: true, secret: true, valid: botToken}, {key: "CHAT_ID", required: true, valid: chatID}},
 	Zalo:     {{key: "TOKEN", required: true, secret: true, valid: botToken}, {key: "CHAT_ID", required: true, valid: chatID}},
 	Discord:  {{key: "URL", required: true, secret: true, valid: httpsURL}},
+	WeCom:    {{key: "URL", required: true, secret: true, valid: httpsURL}},
 	Ntfy:     {{key: "URL", required: true, secret: true, valid: httpsURL}, {key: "TOKEN", secret: true, valid: bearer}},
 	Webhook:  {{key: "URL", required: true, secret: true, valid: httpsURL}, {key: "HEADER", secret: true, valid: header}},
 }
