@@ -227,14 +227,17 @@ func New(kr Keyring, bio Biometric, emit Emitter, log *slog.Logger, wipe func() 
 	}
 	if v, ok := bio.(KeyVault); ok {
 		s.vault = v
-		// A phone's Keychain outlives the app: a key from an earlier
-		// install, or from a lock since turned off, is dropped.
-		if s.vault.HasKey() {
-			if _, ok, err := s.item(vaultIDAccount); s.enabled && ok && err == nil {
-				s.vaulted = true
-			} else {
-				s.dropVault()
-			}
+		// The name of the vault's key, kept with the lock's other items,
+		// says Face ID can open this lock: asking the vault itself is not
+		// reliable on iOS, whose Keychain may answer an item that needs
+		// Face ID with an error rather than "there". Should the key turn
+		// out to be gone, LoadKey says so and the password takes over.
+		// A key with no name (an earlier install, a lock since turned
+		// off) is dropped.
+		if _, ok, err := s.item(vaultIDAccount); s.enabled && ok && err == nil {
+			s.vaulted = true
+		} else if s.vault.HasKey() {
+			s.dropVault()
 		}
 	}
 	return s

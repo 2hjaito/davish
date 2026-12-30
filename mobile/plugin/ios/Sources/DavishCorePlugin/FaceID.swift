@@ -35,15 +35,17 @@ final class FaceID: NSObject, MobilecoreBiometricProtocol {
     }
 
     func hasKey() -> Bool {
-        // Asks no one: an item that would need Face ID answers "interaction
-        // not allowed", which still says it is there.
+        // Asks no one: an item that would need Face ID answers with an
+        // error (interaction not allowed, or an authentication failure on
+        // some iOS versions) rather than "there". Only "not found" means
+        // no key; the core trusts its own record of the key first anyway.
         let ctx = LAContext()
         ctx.interactionNotAllowed = true
         var q = Self.item
         q[kSecUseAuthenticationContext as String] = ctx
         q[kSecMatchLimit as String] = kSecMatchLimitOne
         let status = SecItemCopyMatching(q as CFDictionary, nil)
-        return status == errSecSuccess || status == errSecInteractionNotAllowed
+        return status != errSecItemNotFound
     }
 
     func saveKey(_ keyBase64: String?) throws {

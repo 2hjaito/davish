@@ -1465,3 +1465,34 @@ func TestVaultChangeKeepsTheKey(t *testing.T) {
 		t.Fatalf("Face ID after a password change: %v", err)
 	}
 }
+
+// fakeShyVault is iOS's Keychain answering HasKey with "no" for an item that
+// needs Face ID: the key is still there and LoadKey reads it.
+type fakeShyVault struct{ fakeVault }
+
+func (v *fakeShyVault) HasKey() bool { return false }
+
+func TestVaultOpensAfterARelaunchWhenHasKeyIsUnsure(t *testing.T) {
+	kr := newFakeKeyring()
+	v := &fakeShyVault{fakeVault{fakeBio: fakeBio{available: true, pass: true}}}
+	s := New(kr, v, &recorder{}, slog.New(slog.NewTextHandler(io.Discard, nil)), func() error { return nil },
+		Options{Sealer: store.NewSecrets(kr), ServerIDs: func() ([]string, error) { return nil, nil }})
+	if err := s.SetPassword("", "correct horse"); err != nil {
+		t.Fatal(err)
+	}
+	if v.saves != 1 {
+		t.Fatalf("saves = %d, want 1", v.saves)
+	}
+	// The phone closed the app: a new service, nothing in memory.
+	s2 := New(kr, v, &recorder{}, slog.New(slog.NewTextHandler(io.Discard, nil)), func() error { return nil },
+		Options{Sealer: store.NewSecrets(kr), ServerIDs: func() ([]string, error) { return nil, nil }})
+	if st := s2.State(); !st.Locked || !st.Biometric {
+		t.Fatalf("state after relaunch = %+v, want locked with Face ID", st)
+	}
+	if err := s2.UnlockBiometric(context.Background(), "unlock"); err != nil {
+		t.Fatalf("UnlockBiometric: %v", err)
+	}
+	if st := s2.State(); st.Locked {
+		t.Fatalf("still locked after Face ID: %+v", st)
+	}
+}
