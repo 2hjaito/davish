@@ -4439,6 +4439,11 @@ const en = {
       'Through your SSH connection: Davish opens a channel to the instance’s port as the server sees it, the way a tunnel does, but without a port on this computer. Nothing is installed on the server and nothing listens here. Find only reads: the processes, the ollama systemd unit and docker inspect. Pulls and deletes go in the Command log as the curl command that does the same from the server.',
   },
   database: {
+    tabs: {
+      label: 'Open tables',
+      close: (name: string) => `Close ${name}`,
+      add: 'Open another table',
+    },
     title: 'Databases',
     offline: 'Connect the server to manage its databases.',
     loading: 'Reading databases…',

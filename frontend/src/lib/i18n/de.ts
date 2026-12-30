@@ -4563,6 +4563,11 @@ const de = {
       'Über deine SSH-Verbindung: Davish öffnet einen Kanal zum Port der Instanz, wie der Server ihn sieht, so wie ein Tunnel, aber ohne Port auf diesem Rechner. Auf dem Server wird nichts installiert und hier lauscht nichts. Suchen liest nur: die Prozesse, die systemd-Unit ollama und docker inspect. Downloads und Löschungen landen im Befehlsprotokoll als der curl-Befehl, der dasselbe vom Server aus tut.',
   },
   database: {
+    tabs: {
+      label: 'Geöffnete Tabellen',
+      close: (name: string) => `${name} schließen`,
+      add: 'Andere Tabelle öffnen',
+    },
     title: 'Datenbanken',
     offline: 'Verbinde den Server, um seine Datenbanken zu verwalten.',
     loading: 'Datenbanken werden gelesen…',

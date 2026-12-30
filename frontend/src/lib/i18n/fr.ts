@@ -4555,6 +4555,11 @@ const fr = {
       'Par votre connexion SSH : Davish ouvre un canal vers le port de l’instance tel que le serveur le voit, comme un tunnel, mais sans port sur cet ordinateur. Rien n’est installé sur le serveur et rien n’écoute ici. Chercher ne fait que lire : les processus, l’unité systemd ollama et docker inspect. Les téléchargements et suppressions vont dans le Journal des commandes sous la forme de la commande curl qui fait la même chose depuis le serveur.',
   },
   database: {
+    tabs: {
+      label: 'Tables ouvertes',
+      close: (name: string) => `Fermer ${name}`,
+      add: 'Ouvrir une autre table',
+    },
     title: 'Bases de données',
     offline: 'Connectez le serveur pour gérer ses bases de données.',
     loading: 'Lecture des bases de données…',

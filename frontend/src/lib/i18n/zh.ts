@@ -4262,6 +4262,11 @@ const zh = {
       '通过你的 SSH 连接：Davish 按服务器看到的地址打开到实例端口的通道，就像隧道一样，但不在本机打开端口。服务器上不安装任何东西，本机也不监听任何端口。查找只读取：进程、ollama systemd 单元和 docker inspect。拉取和删除会以在服务器上执行相同操作的 curl 命令记入命令日志。',
   },
   database: {
+    tabs: {
+      label: '已打开的表',
+      close: (name: string) => `关闭 ${name}`,
+      add: '打开另一个表',
+    },
     title: '数据库',
     offline: '连接服务器后即可管理其数据库。',
     loading: '正在读取数据库…',
