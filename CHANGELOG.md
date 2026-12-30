@@ -8,6 +8,9 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Tài khoản: tên và ảnh theo tài khoản davish.app**: khi đã đăng nhập, tên và ảnh trong Cài đặt → Tài khoản (và màn hình khóa) là của tài khoản davish.app, giống nhau trên web, desktop và điện thoại; đổi ở đâu thì lần đổi sau cùng thắng. Đổi trong app thì ảnh và tên lên tài khoản (ảnh hiện cạnh bình luận và trên hồ sơ công khai ở davish.app); chưa đăng nhập thì vẫn chỉ nằm trên máy.
 
 ### Sửa
+- **Điện thoại: Monitor cuộn được**: trang Tổng quan không cuộn dọc được mà lại bị kéo ngang; giờ cuộn dọc bình thường. Thẻ Ổ đĩa thành các ô theo phân vùng (dung lượng còn trống, thanh đã dùng, hệ thống file và tổng dung lượng, chip Docker), thẻ Mạng xếp địa chỉ dưới tên; thanh 1p/5p/15p không còn dính sát đường kẻ.
+- **Ổ đĩa: cài smartmontools ngay trong app**: khi server chưa có smartctl, mục Sức khỏe ổ cứng hiện lệnh cài đúng cho bản Linux đó và nút Chạy trong Terminal (Davish không tự chạy lệnh cần sudo), rồi Kiểm tra lại.
+- **Điện thoại: ô tìm kiếm**: trong các app có thanh chip (Ổ đĩa, Dịch vụ, Docker…) ô tìm chiếm cả hàng thay vì chỉ một nửa khi không có nút nào bên cạnh.
 - **Điện thoại: nhận server và khóa bằng mã QR khi đã có server** (#706): máy quét trước chỉ có ở màn chào mừng; giờ có "Quét từ máy tính" trong ngăn chọn server và Cài đặt → Chung, còn ô chọn khóa khi sửa server có "Nhận từ máy tính" để nhận khóa gửi từ máy tính và dùng luôn cho server đó.
 - **Nút cuối hộp thoại trên máy tính**: nhãn nút không còn bị bẻ đôi ("Save and / connect", "Delete / server"); khi một ngôn ngữ không đủ chỗ trên một hàng, cả nút xuống hàng. Trong Sửa server, Hủy, Lưu và Lưu và kết nối luôn đứng cùng nhau bên phải, Xóa server nhường lên hàng trên khi chật.
 - **Điện thoại: sắp xếp màn hình chính**: chạm vào chỗ trống để xong, không còn nút Xong; nút + Widget nhỏ lại; widget kéo sang trang khác được như app (giữ ở mép màn hình để lật trang), trang chỉ có widget vẫn được giữ.

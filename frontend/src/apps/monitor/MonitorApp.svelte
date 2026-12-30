@@ -259,6 +259,7 @@
   .main {
     flex: 1;
     min-width: 0;
+    min-height: 0;
     display: flex;
     flex-direction: column;
     background: var(--content-bg);
@@ -427,6 +428,8 @@
   }
 
   :global([data-phone]:not([data-wide])) .toolbar {
-    padding: 0 8px 0 12px;
+    /* The phone's 40px controls need room above and below them. */
+    height: auto;
+    padding: 6px 8px 6px 12px;
   }
 </style>
