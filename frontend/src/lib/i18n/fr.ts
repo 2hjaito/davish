@@ -4947,6 +4947,10 @@ const fr = {
     } as Record<string, string>,
   },
   cron: {
+    notifyOn: 'Signaler un échec via',
+    notifyNone: 'Ne pas signaler',
+    notifyHint:
+      'La ligne se termine par || davish-notify : un message part quand la dernière étape de la commande se termine en erreur.',
     and: 'et',
     at: (times: string) => `à ${times}`,
     atBoot: 'Au démarrage du serveur',

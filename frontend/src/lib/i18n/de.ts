@@ -4948,6 +4948,10 @@ const de = {
     } as Record<string, string>,
   },
   cron: {
+    notifyOn: 'Fehler melden über',
+    notifyNone: 'Nicht melden',
+    notifyHint:
+      'Die Zeile endet mit || davish-notify: Eine Nachricht geht raus, wenn der letzte Schritt des Befehls mit einem Fehler endet.',
     and: 'und',
     at: (times: string) => `um ${times}`,
     atBoot: 'Beim Hochfahren des Servers',

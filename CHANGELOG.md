@@ -5,6 +5,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 ## [Unreleased]
 
 ### Thêm
+- **Cron: báo khi lỗi qua Notify**: khi thêm hay sửa một tác vụ cron, chọn một kênh Notify ở ô "Báo khi lỗi qua" là có tin nhắn khi lệnh thoát với lỗi; dòng crontab hiện đầy đủ trong hộp xác nhận, và mở sửa lại vẫn thấy lệnh gốc với kênh đã chọn.
 - **Notify: dùng kênh trên server khác**: nút "Dùng trên server khác…" (cho cả app hoặc từng kênh) cài davish-notify và chép các kênh đã chọn sang những server được chọn trong một bước, file chỉ user đăng nhập đọc được; kênh trùng tên ở server đích được hỏi trước khi thay.
 - **App mới: Bot thông báo (Notify)**: gửi tin tới Telegram, Zalo Bot, Discord, WeCom (WeChat công việc), ntfy hay một webhook từ cron job và deploy trên server. Davish cài một script nhỏ (`davish-notify`, chỉ cần sh và curl, không chạy nền) và một file cấu hình mỗi kênh chỉ user đọc được; app có logo từng kênh, hướng dẫn lấy token, nút Gửi thử, lệnh sẵn để dán vào cron, và gỡ sạch những gì nó đã ghi.
 - **Terminal: chọn shell trên máy này** (#712): nút + liệt kê các shell trên máy thay vì chỉ một shell được đoán: trên macOS/Linux là shell của bạn và các shell trong /etc/shells; trên Windows là PowerShell, Windows PowerShell, Command Prompt, Git Bash và từng bản WSL (chỉ hỏi WSL khi mở menu). Shell chọn lần trước được nhớ cho "Tab trên máy này".

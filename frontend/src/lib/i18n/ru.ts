@@ -5010,6 +5010,10 @@ const ru = {
     } as Record<string, string>,
   },
   cron: {
+    notifyOn: 'Сообщать об ошибке через',
+    notifyNone: 'Не сообщать',
+    notifyHint:
+      'В конец строки добавляется || davish-notify: сообщение уходит, когда последний шаг команды завершается с ошибкой.',
     and: 'и',
     at: (times: string) => `в ${times}`,
     atBoot: 'Когда сервер загружается',

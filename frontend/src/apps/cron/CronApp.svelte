@@ -258,6 +258,7 @@
 </FilterShell>
 
 <JobDialog
+  serverID={win.serverID}
   job={editing}
   canRoot={table?.root ?? false}
   {zone}
