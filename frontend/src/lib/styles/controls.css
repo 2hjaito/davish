@@ -135,6 +135,34 @@
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
+/* Every multi-line field is drawn as a text field is (a macOS sheet's text
+   view): the same border, corners, fill and focus ring, resized only in
+   height. Zero specificity, so a component's own rule (a mono font, a
+   composer that does not resize) still wins; xterm's hidden textarea is
+   left alone. */
+:where(textarea:not(.xterm-helper-textarea)) {
+  border: 1px solid var(--divider);
+  border-radius: var(--control-radius);
+  padding: 6px 9px;
+  background: var(--content-bg);
+  color: var(--fg);
+  line-height: 1.45;
+  outline: none;
+  resize: vertical;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+
+:where(textarea:not(.xterm-helper-textarea)):focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+:where(textarea:not(.xterm-helper-textarea))::placeholder {
+  color: var(--fg-subtle);
+}
+
 /* WebKit draws a native select at a fixed compact height that ignores padding,
    so it sits shorter than a text input beside it. Drawing it ourselves gives
    it the input's height; the caret is two gradient triangles in the theme's
