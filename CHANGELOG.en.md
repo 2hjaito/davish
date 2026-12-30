@@ -4,6 +4,8 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+## [1.21.0] - 2026-12-31
+
 ### Added
 - **Russian** (#733): the interface is now in Russian too, picked in Settings → General; thanks to @veneamin-hermes.
 - **Phone: mascots in the top bar**: CPU, RAM and Disk in the phone's top bar show their mascots as the desktop's menu bar does, their mood following the load; pick them (or turn one off to see its number) in Settings → Menu bar, now on the phone too.

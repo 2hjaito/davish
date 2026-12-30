@@ -4,6 +4,8 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ## [Unreleased]
 
+## [1.21.0] - 2026-12-31
+
 ### Thêm
 - **Tiếng Nga** (#733): giao diện có thêm tiếng Nga, chọn trong Cài đặt → Chung; cảm ơn @veneamin-hermes.
 - **Điện thoại: mascot trên thanh đầu**: CPU, RAM và Disk trên thanh đầu điện thoại hiện mascot như menu bar desktop, đổi biểu cảm theo mức tải; chọn mascot (hoặc tắt để hiện số) trong Cài đặt → Thanh menu, giờ đã có trên điện thoại.
