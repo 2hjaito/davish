@@ -38,14 +38,9 @@ const list = [
 ]
 
 it('colors states', () => {
-  expect(['running', 'paused', 'restarting', 'dead', 'exited', 'created'].map((s) => health(s))).toEqual([
-    'ok',
-    'busy',
-    'failed',
-    'failed',
-    'off',
-    'off',
-  ])
+  expect(
+    ['running', 'paused', 'restarting', 'dead', 'exited', 'created'].map((s) => health(s)),
+  ).toEqual(['ok', 'busy', 'failed', 'failed', 'off', 'off'])
 })
 
 describe('filters', () => {
