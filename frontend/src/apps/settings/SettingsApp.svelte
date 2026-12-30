@@ -144,6 +144,17 @@
   // keyboard's shortcuts), Performance (the glass costs battery), Editor and
   // Files do apply.
   const isPhone = import.meta.env.MODE === 'mobile'
+  // An iPhone with Face ID names it where the desktop's text says Touch ID.
+  let faceIDPhone = $state(false)
+  if (import.meta.env.MODE === 'mobile')
+    void import('../../lib/api/mobile/system')
+      .then((m) => m.biometryKind())
+      .then((k) => (faceIDPhone = k === 'face'))
+  const lockMovedText = $derived(
+    faceIDPhone
+      ? t.settings.lockMoved.replace('Touch ID', 'Face ID').replace('触控 ID', '面容 ID')
+      : t.settings.lockMoved,
+  )
   const found = $derived(
     isPhone ? searchPanes(query).filter((p) => !['dock', 'mcp'].includes(p)) : searchPanes(query),
   )
@@ -1650,7 +1661,7 @@
         {/if}
         <div class="card">
           <div class="row">
-            {@render head(t.settings.lock, t.settings.lockMoved)}
+            {@render head(t.settings.lock, lockMovedText)}
             <button class="btn" onclick={() => go('account')}>{t.settings.openAccount}</button>
           </div>
         </div>
