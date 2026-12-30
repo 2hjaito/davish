@@ -333,6 +333,7 @@
           class:selected={selection.paths.has(e.path)}
           class:drop={e.path === dropPath}
           data-path={e.path}
+          data-dir={e.dir && e.kind === 'dir' ? '' : undefined}
           role="option"
           aria-selected={selection.paths.has(e.path)}
           tabindex="-1"
