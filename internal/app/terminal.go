@@ -1,5 +1,7 @@
 package app
 
+import "davish/internal/term"
+
 // TermStart opens a shell on the server and returns the session ID; output
 // arrives as term:data and the end as term:exit. prompt asks for Davish's
 // prompt on bash. A non-empty dir is where the shell starts. A non-empty
@@ -19,6 +21,24 @@ func (a *App) TermStartLocal(cols, rows int, prompt bool) (string, error) {
 		return "", err
 	}
 	return a.terms.StartLocal(cols, rows, prompt)
+}
+
+// TermLocalShells lists the shells on this computer a local tab can open,
+// the default first.
+func (a *App) TermLocalShells() ([]term.LocalShell, error) {
+	if err := a.lock.Check(); err != nil {
+		return nil, err
+	}
+	return a.terms.LocalShells(), nil
+}
+
+// TermStartLocalShell opens a local tab with the shell picked from
+// TermLocalShells ("" for the default).
+func (a *App) TermStartLocalShell(cols, rows int, prompt bool, shell string) (string, error) {
+	if err := a.lock.Check(); err != nil {
+		return "", err
+	}
+	return a.terms.StartLocalShell(cols, rows, prompt, shell)
 }
 
 // TermWrite sends input to the shell.

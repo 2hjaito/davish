@@ -12,10 +12,13 @@
     decodeOutput,
     termClose,
     termResize,
+    type LocalShell,
+    termLocalShells,
     termStart,
-    termStartLocal,
+    termStartLocalShell,
     termWrite,
   } from '../../lib/api/terminal'
+  import { loadRaw, save } from '../../lib/stores/persist'
   import { t } from '../../lib/i18n'
   import { bindings, titled } from '../../lib/keys/bindings.svelte'
   import { useCommands } from '../../lib/keys/handlers.svelte'
@@ -57,6 +60,10 @@
     id: number
     /** A shell on this computer, not on the server (ADR 0034). */
     local?: boolean
+    /** Which local shell (an id from termLocalShells), '' for the default (#712). */
+    shell?: string
+    /** Its name, for the tab until the shell names itself. */
+    shellName?: string
     cwd: string
     /** Where the shell starts, when another app asked for a folder. */
     startDir?: string
@@ -84,9 +91,14 @@
   }
 
   let nextId = 1
-  const tabAt = (req?: TerminalRequest, local = false): Tab => ({
+  const SHELL_KEY = 'terminal:localShell'
+  const stored = loadRaw(SHELL_KEY)
+  let lastShell = typeof stored === 'string' ? stored : ''
+  const tabAt = (req?: TerminalRequest, local = false, shell?: LocalShell): Tab => ({
     id: nextId++,
     local,
+    shell: local ? (shell?.id ?? lastShell) : undefined,
+    shellName: shell && !shell.default ? shell.name : undefined,
     cwd: req?.dir ?? '~',
     startDir: req?.dir,
     startInput: req?.input,
@@ -112,7 +124,7 @@
   const RESTORE = '\x1b[?1049l\x1b[?1000l\x1b[?1002l\x1b[?1003l\x1b[?1006l\x1b[!p'
 
   function title(tab: Tab) {
-    if (tab.local) return tab.title || t.terminal.localTab
+    if (tab.local) return tab.title || tab.shellName || t.terminal.localTab
     return tab.title || `${server?.user ?? ''}@${server?.name ?? ''}: ${tab.cwd}`
   }
 
@@ -243,7 +255,7 @@
         tab.tmux ??= tmuxSession(tabs.filter((x) => x !== tab).map((x) => x.tmux))
       }
       const start = tab.local
-        ? termStartLocal(term.cols, term.rows, settings.terminalPrompt)
+        ? termStartLocalShell(term.cols, term.rows, settings.terminalPrompt, tab.shell ?? '')
         : termStart(
             win.serverID,
             term.cols,
@@ -373,8 +385,12 @@
     )
   }
 
-  function newTab(req?: TerminalRequest, local = false) {
-    const tab = tabAt(req, local)
+  function newTab(req?: TerminalRequest, local = false, shell?: LocalShell) {
+    if (shell) {
+      lastShell = shell.default ? '' : shell.id
+      save(SHELL_KEY, lastShell)
+    }
+    const tab = tabAt(req, local, shell)
     tabs.push(tab)
     activeId = tab.id
   }
@@ -596,6 +612,16 @@
 
   // "+" asks where the new tab goes: the server or this computer.
   let addMenu = $state<{ x: number; y: number } | null>(null)
+  // The shells on this computer, asked when "+" opens (so WSL is not run
+  // at every start); the last one picked opens with "Tab on This Computer".
+  let localShells = $state.raw<LocalShell[]>([])
+  async function askShells() {
+    try {
+      localShells = await termLocalShells()
+    } catch {
+      localShells = []
+    }
+  }
   let addButton = $state<HTMLButtonElement>()
 
   // New tab opens one on the window's server, the first choice under "+",
@@ -675,6 +701,7 @@
         onclick={(e) => {
           const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
           addMenu = addMenu ? null : { x: r.left, y: r.bottom + 4 }
+          if (addMenu && import.meta.env.MODE !== 'mobile') void askShells()
         }}
       >
         <Icon name="plus" size={12} strokeWidth={2.2} />
@@ -730,11 +757,24 @@
         keys: bindings.label('terminal.newTab'),
         run: () => newTab(),
       },
-      {
-        label: t.terminal.newLocalTab,
-        keys: bindings.label('terminal.newLocalTab'),
-        run: () => newTab(undefined, true),
-      },
+      // One entry per shell on this computer once they are known; the
+      // plain entry until then, and when there is only the one.
+      ...(localShells.length > 1
+        ? localShells.map((sh) => ({
+            label: t.terminal.newShellTab(sh.name),
+            keys:
+              (sh.default ? '' : sh.id) === lastShell
+                ? bindings.label('terminal.newLocalTab')
+                : undefined,
+            run: () => newTab(undefined, true, sh),
+          }))
+        : [
+            {
+              label: t.terminal.newLocalTab,
+              keys: bindings.label('terminal.newLocalTab'),
+              run: () => newTab(undefined, true),
+            },
+          ]),
     ]}
     onclose={() => (addMenu = null)}
   />

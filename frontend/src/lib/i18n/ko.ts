@@ -2836,6 +2836,7 @@ const ko = {
     closeTab: '탭 닫기',
     localTab: '이 컴퓨터',
     newLocalTab: '이 컴퓨터에서 탭 열기',
+    newShellTab: (name: string) => `이 컴퓨터에서 탭 열기: ${name}`,
     newServerTab: (name: string) => `${name}에서 새 탭`,
     menu: '터미널 작업',
     copy: '복사',

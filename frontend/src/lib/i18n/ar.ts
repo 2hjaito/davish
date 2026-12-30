@@ -2827,6 +2827,7 @@ const ar = {
     closeTab: 'إغلاق علامة التبويب',
     localTab: 'هذا الحاسوب',
     newLocalTab: 'علامة تبويب على هذا الحاسوب',
+    newShellTab: (name: string) => `علامة تبويب على هذا الحاسوب: ${name}`,
     newServerTab: (name: string) => `علامة تبويب جديدة على ${name}`,
     menu: 'إجراءات الطرفية',
     copy: 'نسخ',

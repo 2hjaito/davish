@@ -2887,6 +2887,7 @@ const pt = {
     closeTab: 'Fechar aba',
     localTab: 'Este computador',
     newLocalTab: 'Aba neste computador',
+    newShellTab: (name: string) => `Aba neste computador: ${name}`,
     newServerTab: (name: string) => `Nova aba em ${name}`,
     menu: 'Ações do terminal',
     copy: 'Copiar',

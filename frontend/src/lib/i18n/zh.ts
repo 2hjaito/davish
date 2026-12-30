@@ -2740,6 +2740,7 @@ const zh = {
     closeTab: '关闭标签',
     localTab: '本机',
     newLocalTab: '本机标签页',
+    newShellTab: (name: string) => `本机标签页: ${name}`,
     newServerTab: (name: string) => `在 ${name} 上新建标签页`,
     menu: '终端操作',
     copy: '复制',
