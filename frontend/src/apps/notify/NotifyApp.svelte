@@ -26,6 +26,7 @@
   import Icon from '../../lib/ui/Icon.svelte'
   import { techIcons } from '../../lib/ui/techIcons'
   import TitleBar from '../../lib/wm/TitleBar.svelte'
+  import { openTerminalAt } from '../../lib/wm/intents.svelte'
   import type { AppProps } from '../types'
 
   let { win }: AppProps = $props()
@@ -214,12 +215,21 @@
   }
 
   const usage = (name: string) => [
-    { label: n.usageShell, line: `davish-notify -c ${name} "Deploy done on $(hostname)"` },
+    {
+      label: n.usageShell,
+      line: `davish-notify -c ${name} "Deploy done on $(hostname)"`,
+      run: true,
+    },
     {
       label: n.usageCron,
       line: `0 3 * * * /path/backup.sh || ~/.local/bin/davish-notify -c ${name} "Backup failed"`,
+      run: false,
     },
-    { label: n.usageStdin, line: `tail -20 /var/log/syslog | davish-notify -c ${name} -` },
+    {
+      label: n.usageStdin,
+      line: `tail -20 /var/log/syslog | davish-notify -c ${name} -`,
+      run: true,
+    },
   ]
 
   async function copy(line: string) {
@@ -300,7 +310,22 @@
               <div class="use">
                 <small class="muted">{u.label}</small>
                 <span class="line">
-                  <code class="mono">{u.line}</code>
+                  <code class="mono" title={u.line}>{u.line}</code>
+                  {#if u.run}
+                    <!-- Typed at the prompt, not run: the user reads it and presses Enter. -->
+                    <button
+                      class="btn btn-sm"
+                      aria-label={t.common.runInTerminal}
+                      title={t.common.runInTerminal}
+                      onclick={() => openTerminalAt(win.serverID, undefined, u.line)}
+                      ><Icon name="terminal" size={13} /></button
+                    >
+                  {:else}
+                    <!-- Holds the Run button's place so every line is as wide. -->
+                    <span class="btn btn-sm spacer" aria-hidden="true"
+                      ><Icon name="terminal" size={13} /></span
+                    >
+                  {/if}
                   <button class="btn btn-sm" onclick={() => void copy(u.line)}
                     >{copied === u.line ? n.copied : n.copy}</button
                   >
@@ -633,6 +658,7 @@
 
   header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 10px;
   }
@@ -644,12 +670,14 @@
 
   .who {
     flex: 1;
-    min-width: 0;
+    /* Keeps the name readable: on a narrow window the buttons go under it. */
+    min-width: 8em;
     display: flex;
     flex-direction: column;
   }
 
   .actions {
+    margin-left: auto;
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
@@ -705,6 +733,10 @@
     gap: 8px;
   }
 
+  .spacer {
+    visibility: hidden;
+  }
+
   code {
     flex: 1;
     min-width: 0;
@@ -712,7 +744,14 @@
     border-radius: var(--control-radius);
     background: var(--content-bg);
     font-size: var(--text-xs);
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+    /* A long line wraps on a narrow window, three lines at most; Copy and
+       the tooltip still give all of it. */
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
   }
 
   .foot {
