@@ -46,6 +46,11 @@ func TestPlanSetup(t *testing.T) {
 		{Dnf, ToolSQLite, "sudo dnf install sqlite"},
 		{Yum, ToolSQLite, "sudo yum install sqlite"},
 		{Apk, ToolSQLite, "sudo apk update && sudo apk add sqlite"},
+
+		{Apt, ToolSmart, "sudo apt-get update && sudo apt-get install smartmontools"},
+		{Dnf, ToolSmart, "sudo dnf install smartmontools"},
+		{Yum, ToolSmart, "sudo yum install smartmontools"},
+		{Apk, ToolSmart, "sudo apk update && sudo apk add smartmontools"},
 	}
 	for _, tt := range tests {
 		got, err := PlanSetup(tt.m, tt.tool, false)

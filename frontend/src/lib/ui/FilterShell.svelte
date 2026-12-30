@@ -871,6 +871,8 @@
      stay one row that scrolls sideways, as the chips above do, rather than
      run off the screen. */
   :global([data-phone]:not([data-wide])) .end {
+    /* Only as wide as its tools: none leaves the search the whole line. */
+    flex: 0 1 auto;
     min-width: 0;
     max-width: 100%;
     overflow-x: auto;
