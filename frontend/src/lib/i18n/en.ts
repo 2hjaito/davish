@@ -4270,6 +4270,8 @@ const en = {
     publish: (port: number) => `Put :${port} on a domain with HTTPS…`,
     ports: 'Ports',
     mounts: 'Mounts',
+    project: 'Project folder',
+    openPath: (p: string) => `Open ${p} in Files`,
     error: 'Docker error',
     oom: 'Killed for running out of memory (OOM)',
     statsLoading: 'measuring…',

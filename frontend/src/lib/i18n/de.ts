@@ -4393,6 +4393,8 @@ const de = {
     publish: (port: number) => `:${port} unter einer Domain mit HTTPS veröffentlichen…`,
     ports: 'Ports',
     mounts: 'Mounts',
+    project: 'Projektordner',
+    openPath: (p: string) => `${p} in Dateien öffnen`,
     error: 'Docker-Fehler',
     oom: 'Beendet, weil der Speicher ausging (OOM)',
     statsLoading: 'wird gemessen…',

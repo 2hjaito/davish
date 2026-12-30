@@ -4352,6 +4352,8 @@ const es = {
     publish: (port: number) => `Publicar :${port} en un dominio con HTTPS…`,
     ports: 'Puertos',
     mounts: 'Montajes',
+    project: 'Carpeta del proyecto',
+    openPath: (p: string) => `Abrir ${p} en Archivos`,
     error: 'Error de Docker',
     oom: 'Terminado por quedarse sin memoria (OOM)',
     statsLoading: 'midiendo…',

@@ -4103,6 +4103,8 @@ const zh = {
     publish: (port: number) => `用 HTTPS 把 :${port} 发布到域名…`,
     ports: '端口',
     mounts: '挂载',
+    project: '项目文件夹',
+    openPath: (p: string) => `在文件中打开 ${p}`,
     error: 'Docker 错误',
     oom: '因内存不足被终止（OOM）',
     statsLoading: '正在测量…',
