@@ -1787,6 +1787,17 @@
     align-items: center;
     gap: 4px;
   }
+
+  /* "davish-g-" stays on one line; the field takes the rest. */
+  .prefixed > .mono {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .prefixed > .input {
+    flex: 1;
+    min-width: 0;
+  }
   .check {
     display: flex;
     gap: 6px;

@@ -10,6 +10,8 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Tài khoản: tên và ảnh theo tài khoản davish.app**: khi đã đăng nhập, tên và ảnh trong Cài đặt → Tài khoản (và màn hình khóa) là của tài khoản davish.app, giống nhau trên web, desktop và điện thoại; đổi ở đâu thì lần đổi sau cùng thắng. Đổi trong app thì ảnh và tên lên tài khoản (ảnh hiện cạnh bình luận và trên hồ sơ công khai ở davish.app); chưa đăng nhập thì vẫn chỉ nằm trên máy.
 
 ### Sửa
+- **Hộp thoại có nút đóng đỏ**: mọi hộp thoại (như Tạo nhóm trong Davish Access) có thanh tiêu đề như cửa sổ, nút đóng đỏ bên trái, không còn form chỉ có nút xác nhận mà không thấy cách thoát (Esc vẫn đóng như trước). Tiền tố davish-g- không còn bị bẻ xuống dòng.
+- **Ô nhập nhiều dòng giống macOS**: mọi ô nhiều dòng trong app có viền, bo góc, nền và vòng sáng khi đang gõ như ô nhập một dòng, thay vì khung vuông mặc định của trình duyệt.
 - **Docker: mở thư mục gắn và thư mục dự án**: trong chi tiết container, đường dẫn thư mục gắn và thư mục dự án compose là link mở thẳng trong Files, kèm nút Mở file compose.
 - **Điện thoại: Monitor cuộn được**: trang Tổng quan không cuộn dọc được mà lại bị kéo ngang; giờ cuộn dọc bình thường. Thẻ Ổ đĩa thành các ô theo phân vùng (dung lượng còn trống, thanh đã dùng, hệ thống file và tổng dung lượng, chip Docker), thẻ Mạng xếp địa chỉ dưới tên; thanh 1p/5p/15p không còn dính sát đường kẻ.
 - **Tài khoản: loại hệ điều hành không hiện trên davish.app khi chưa bật đồng bộ**: công tắc bật được nhưng Davish chỉ ghi các lần kết nối khi đã bật đồng bộ, nên trang thiết bị trên davish.app trống mà không báo gì. Giờ chỉ cần đăng nhập và bật công tắc: server đang kết nối được tính ngay, không cần bật đồng bộ.
