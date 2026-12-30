@@ -2,6 +2,7 @@
   import { untrack } from 'svelte'
 
   import { type DeployPlan, type DeploySpec, deployPlan } from '../../lib/api/deploy'
+  import { type Channel, notifyStatus } from '../../lib/api/notify'
   import { toUserError } from '../../lib/api/errors'
   import { hasRuntime } from '../../lib/api/runtime'
   import { t } from '../../lib/i18n'
@@ -39,6 +40,16 @@
   let envFile = $state('')
   let domains = $state('')
   let ssl = $state(true)
+  // A Notify channel told when the deploy ends, done or stopped (ADR 0056).
+  let notifyOn = $state('')
+  let channels = $state.raw<Channel[]>([])
+  $effect(() => {
+    const id = win.serverID
+    notifyStatus(id).then(
+      (st) => id === win.serverID && (channels = st.channels),
+      () => (channels = []),
+    )
+  })
   let redirect = $state(true)
   let confD = $state(false)
   let dnsWarn = $state('')
@@ -89,6 +100,7 @@
     confD,
     ssl,
     redirect,
+    notify: notifyOn,
   })
 
   async function next() {
@@ -282,6 +294,17 @@
         <label class="check"><input type="checkbox" bind:checked={ssl} /> {w.ssl}</label>
         {#if ssl}
           <label class="check"><input type="checkbox" bind:checked={redirect} /> {w.redirect}</label
+          >
+        {/if}
+        {#if channels.length > 0}
+          <label class="field"
+            ><span>{w.notifyOn}</span>
+            <select class="input" bind:value={notifyOn}>
+              <option value="">{w.notifyNone}</option>
+              {#each channels as ch (ch.name)}
+                <option value={ch.name}>{ch.name} · {t.notify.kinds[ch.kind]}</option>
+              {/each}
+            </select></label
           >
         {/if}
       {:else if page === 'review' && plan}

@@ -2,6 +2,7 @@
   import Dialog from '../../lib/ui/Dialog.svelte'
   import type { Terminal } from '@xterm/xterm'
   import { untrack } from 'svelte'
+  import { flip } from 'svelte/animate'
 
   import { benchConfig } from '../../lib/api/bench'
   import { toUserError } from '../../lib/api/errors'
@@ -12,10 +13,13 @@
     decodeOutput,
     termClose,
     termResize,
+    type LocalShell,
+    termLocalShells,
     termStart,
-    termStartLocal,
+    termStartLocalShell,
     termWrite,
   } from '../../lib/api/terminal'
+  import { loadRaw, save } from '../../lib/stores/persist'
   import { t } from '../../lib/i18n'
   import { bindings, titled } from '../../lib/keys/bindings.svelte'
   import { useCommands } from '../../lib/keys/handlers.svelte'
@@ -57,6 +61,10 @@
     id: number
     /** A shell on this computer, not on the server (ADR 0034). */
     local?: boolean
+    /** Which local shell (an id from termLocalShells), '' for the default (#712). */
+    shell?: string
+    /** Its name, for the tab until the shell names itself. */
+    shellName?: string
     cwd: string
     /** Where the shell starts, when another app asked for a folder. */
     startDir?: string
@@ -84,9 +92,14 @@
   }
 
   let nextId = 1
-  const tabAt = (req?: TerminalRequest, local = false): Tab => ({
+  const SHELL_KEY = 'terminal:localShell'
+  const stored = loadRaw(SHELL_KEY)
+  let lastShell = typeof stored === 'string' ? stored : ''
+  const tabAt = (req?: TerminalRequest, local = false, shell?: LocalShell): Tab => ({
     id: nextId++,
     local,
+    shell: local ? (shell?.id ?? lastShell) : undefined,
+    shellName: shell && !shell.default ? shell.name : undefined,
     cwd: req?.dir ?? '~',
     startDir: req?.dir,
     startInput: req?.input,
@@ -112,7 +125,7 @@
   const RESTORE = '\x1b[?1049l\x1b[?1000l\x1b[?1002l\x1b[?1003l\x1b[?1006l\x1b[!p'
 
   function title(tab: Tab) {
-    if (tab.local) return tab.title || t.terminal.localTab
+    if (tab.local) return tab.title || tab.shellName || t.terminal.localTab
     return tab.title || `${server?.user ?? ''}@${server?.name ?? ''}: ${tab.cwd}`
   }
 
@@ -243,7 +256,7 @@
         tab.tmux ??= tmuxSession(tabs.filter((x) => x !== tab).map((x) => x.tmux))
       }
       const start = tab.local
-        ? termStartLocal(term.cols, term.rows, settings.terminalPrompt)
+        ? termStartLocalShell(term.cols, term.rows, settings.terminalPrompt, tab.shell ?? '')
         : termStart(
             win.serverID,
             term.cols,
@@ -373,8 +386,12 @@
     )
   }
 
-  function newTab(req?: TerminalRequest, local = false) {
-    const tab = tabAt(req, local)
+  function newTab(req?: TerminalRequest, local = false, shell?: LocalShell) {
+    if (shell) {
+      lastShell = shell.default ? '' : shell.id
+      save(SHELL_KEY, lastShell)
+    }
+    const tab = tabAt(req, local, shell)
     tabs.push(tab)
     activeId = tab.id
   }
@@ -438,6 +455,48 @@
     const padding = n > 1 ? 40 : 24 // .closable .label, and .label
     return Math.min(MAX_LABEL, (room - TAB_GAP * (n - 1)) / n - padding)
   })
+
+  // A tab is dragged sideways to a new place, as on macOS and Windows: it
+  // swaps with a neighbour once the pointer crosses that neighbour's middle,
+  // and the others slide over (animate:flip). Positions come from offsetLeft,
+  // which the slide's transform does not move, so a swap never flickers back.
+  let draggedTab = $state<number | null>(null)
+  let tabDragMoved = false
+  function dragTab(e: PointerEvent, id: number) {
+    if (e.button !== 0 || !strip) return
+    const x0 = e.clientX
+    tabDragMoved = false
+    const move = (ev: PointerEvent) => {
+      if (!strip) return
+      if (!tabDragMoved) {
+        if (Math.abs(ev.clientX - x0) < 5) return
+        tabDragMoved = true
+        draggedTab = id
+      }
+      const from = tabs.findIndex((x) => x.id === id)
+      const x = ev.clientX - strip.getBoundingClientRect().left + strip.scrollLeft
+      const items = [...strip.querySelectorAll<HTMLElement>('[data-tab]')]
+      let to = from
+      items.forEach((it, i) => {
+        const mid = it.offsetLeft + it.offsetWidth / 2
+        if (i < from && x < mid) to = Math.min(to, i)
+        if (i > from && x > mid) to = Math.max(to, i)
+      })
+      if (to !== from && from >= 0) {
+        const [tab] = tabs.splice(from, 1)
+        if (tab) tabs.splice(to, 0, tab)
+      }
+    }
+    const up = () => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', up)
+      draggedTab = null
+    }
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', up)
+  }
 
   function wheelToSide(e: WheelEvent) {
     if (!strip || strip.scrollWidth <= strip.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY))
@@ -596,6 +655,16 @@
 
   // "+" asks where the new tab goes: the server or this computer.
   let addMenu = $state<{ x: number; y: number } | null>(null)
+  // The shells on this computer, asked when "+" opens (so WSL is not run
+  // at every start); the last one picked opens with "Tab on This Computer".
+  let localShells = $state.raw<LocalShell[]>([])
+  async function askShells() {
+    try {
+      localShells = await termLocalShells()
+    } catch {
+      localShells = []
+    }
+  }
   let addButton = $state<HTMLButtonElement>()
 
   // New tab opens one on the window's server, the first choice under "+",
@@ -643,13 +712,25 @@
       <!-- Only the tabs scroll: the "+" and the run status beside them stay put. -->
       <div class="strip" role="tablist" bind:this={strip} onwheel={wheelToSide}>
         {#each tabs as tab (tab.id)}
-          <div class="tab" class:active={tab.id === activeId} class:closable={tabs.length > 1}>
+          <div
+            class="tab"
+            class:active={tab.id === activeId}
+            class:closable={tabs.length > 1}
+            class:dragged={draggedTab === tab.id}
+            data-tab
+            animate:flip={{ duration: 160 }}
+          >
             <button
               role="tab"
               class="label"
               title={title(tab)}
               aria-selected={tab.id === activeId}
-              onclick={() => (activeId = tab.id)}
+              onpointerdown={(e) => dragTab(e, tab.id)}
+              onclick={() => {
+                // The click that ends a drag only drops the tab.
+                if (tabDragMoved) tabDragMoved = false
+                else activeId = tab.id
+              }}
             >
               {label(tab, share)}
             </button>
@@ -675,6 +756,7 @@
         onclick={(e) => {
           const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
           addMenu = addMenu ? null : { x: r.left, y: r.bottom + 4 }
+          if (addMenu && import.meta.env.MODE !== 'mobile') void askShells()
         }}
       >
         <Icon name="plus" size={12} strokeWidth={2.2} />
@@ -682,14 +764,18 @@
     </div>
   {/if}
   {#if activeTab?.deploy && deploys.runs[activeTab.deploy]}
-    <DeployProgress
-      run={deploys.runs[activeTab.deploy]!}
-      onstop={() => interrupt(activeTab!)}
-      onhide={() => {
-        if (activeTab?.deploy) deploys.forget(activeTab.deploy)
-        if (activeTab) activeTab.deploy = undefined
-      }}
-    />
+    <!-- Floats at the right of the title bar: in the row it pushed the
+         centered tabs aside, and they jumped from under the pointer. -->
+    <div class="runbox">
+      <DeployProgress
+        run={deploys.runs[activeTab.deploy]!}
+        onstop={() => interrupt(activeTab!)}
+        onhide={() => {
+          if (activeTab?.deploy) deploys.forget(activeTab.deploy)
+          if (activeTab) activeTab.deploy = undefined
+        }}
+      />
+    </div>
   {/if}
   <span class="spacer">
     <button
@@ -730,11 +816,24 @@
         keys: bindings.label('terminal.newTab'),
         run: () => newTab(),
       },
-      {
-        label: t.terminal.newLocalTab,
-        keys: bindings.label('terminal.newLocalTab'),
-        run: () => newTab(undefined, true),
-      },
+      // One entry per shell on this computer once they are known; the
+      // plain entry until then, and when there is only the one.
+      ...(localShells.length > 1
+        ? localShells.map((sh) => ({
+            label: t.terminal.newShellTab(sh.name),
+            keys:
+              (sh.default ? '' : sh.id) === lastShell
+                ? bindings.label('terminal.newLocalTab')
+                : undefined,
+            run: () => newTab(undefined, true, sh),
+          }))
+        : [
+            {
+              label: t.terminal.newLocalTab,
+              keys: bindings.label('terminal.newLocalTab'),
+              run: () => newTab(undefined, true),
+            },
+          ]),
     ]}
     onclose={() => (addMenu = null)}
   />
@@ -852,7 +951,9 @@
     font-size: 12px;
   }
 
+  /* Positioned, so a tab's offsetLeft (the drag's measure) counts from here. */
   .strip {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 4px;
@@ -882,6 +983,24 @@
   .tab.active {
     background: var(--tab-active-dark);
     color: var(--fg-on-dark);
+  }
+
+  /* Lifted while dragged, above the tabs sliding past it. */
+  .tab.dragged {
+    z-index: 1;
+    background: var(--tab-active-dark);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.35);
+  }
+
+  .runbox {
+    position: absolute;
+    top: 0;
+    right: 84px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    height: var(--window-titlebar-h);
+    max-width: 45%;
   }
 
   .label {

@@ -47,7 +47,7 @@ Everything must pass before you open a pull request. CI runs on Linux, macOS and
 
 ## Text on screen
 
-Every string shown in the UI goes in **all** language files in `frontend/src/lib/i18n/` (`en`, `vi`, `zh`, `es`, `de`, `ko`, `fr`, `ar`, `pt`). Components import `t` from `lib/i18n`. Add a new key to every file, Arabic included (it falls back to English while its catalog is being translated, but new keys still belong in `ar.ts`). Code, comments, identifiers and commit messages are in English.
+Every string shown in the UI goes in **all ten** language files in `frontend/src/lib/i18n/` (`en`, `vi`, `zh`, `es`, `de`, `ko`, `fr`, `ar`, `pt`, `ru`); strings only the phone app shows go in `frontend/src/lib/i18n/phone/`, in the same ten. Components import `t` from `lib/i18n`. Add a new key to every file, Arabic included (it falls back to English while its catalog is being translated, but new keys still belong in `ar.ts`). `placeholders.test.ts` fails when a translation leaves a `{word}` unfilled. Code, comments, identifiers and commit messages are in English.
 
 ## Bundle size budget
 

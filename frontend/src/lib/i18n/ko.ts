@@ -176,6 +176,7 @@ const ko = {
     check: '다시 확인',
   },
   apps: {
+    notify: '알림 봇',
     access: '접근 권한',
     ollama: 'Ollama',
     database: '데이터베이스',
@@ -2836,6 +2837,7 @@ const ko = {
     closeTab: '탭 닫기',
     localTab: '이 컴퓨터',
     newLocalTab: '이 컴퓨터에서 탭 열기',
+    newShellTab: (name: string) => `이 컴퓨터에서 탭 열기: ${name}`,
     newServerTab: (name: string) => `${name}에서 새 탭`,
     menu: '터미널 작업',
     copy: '복사',
@@ -3496,6 +3498,7 @@ const ko = {
     langs: {
       vi: 'Tiếng Việt',
       en: 'English',
+      ru: 'Русский',
       zh: '简体中文',
       es: 'Español',
       de: 'Deutsch',
@@ -4246,6 +4249,8 @@ const ko = {
     publish: (port: number) => `:${port}을(를) HTTPS로 도메인에 연결…`,
     ports: '포트',
     mounts: '마운트',
+    project: '프로젝트 폴더',
+    openPath: (p: string) => `파일에서 ${p} 열기`,
     error: 'Docker 오류',
     oom: '메모리 부족(OOM)으로 종료됨',
     statsLoading: '측정 중…',
@@ -4413,6 +4418,11 @@ const ko = {
       'SSH 연결을 통해서입니다. Davish는 서버가 보는 인스턴스의 포트로 채널을 엽니다. 터널과 같지만 이 컴퓨터에 포트를 열지 않습니다. 서버에 아무것도 설치하지 않고 여기서 아무것도 수신하지 않습니다. 찾기는 읽기만 합니다: 프로세스, ollama systemd 유닛, docker inspect. 받기와 삭제는 같은 일을 서버에서 하는 curl 명령으로 명령 기록에 남습니다.',
   },
   database: {
+    tabs: {
+      label: '열린 테이블',
+      close: (name: string) => `${name} 닫기`,
+      add: '다른 테이블 열기',
+    },
     title: '데이터베이스',
     offline: '데이터베이스를 관리하려면 서버를 연결하세요.',
     loading: '데이터베이스를 읽는 중…',
@@ -4615,6 +4625,8 @@ const ko = {
     },
   },
   deploy: {
+    notifyOn: '끝나면 알릴 채널',
+    notifyNone: '알리지 않음',
     offline: '앱을 배포하려면 서버를 연결하세요.',
     pages: { source: '소스', run: '실행', domain: '도메인', review: '검토', done: '완료' },
     sources: { git: 'Git 저장소', image: 'Docker 이미지', folder: '기존 폴더' },
@@ -4775,6 +4787,10 @@ const ko = {
     } as Record<string, string>,
   },
   cron: {
+    notifyOn: '실패 시 알림 채널',
+    notifyNone: '알리지 않음',
+    notifyHint:
+      '줄 끝에 || davish-notify가 붙습니다. 명령의 마지막 단계가 오류로 끝나면 메시지를 보냅니다.',
     and: '및',
     at: (times: string) => `${times}에`,
     atBoot: '서버가 부팅할 때',
@@ -5286,6 +5302,85 @@ const ko = {
       '업데이트를 내려받지 못했습니다. GitHub가 응답하지 않았거나 네트워크가 끊겼습니다. 몇 분 뒤에 다시 시도하거나 릴리스 페이지에서 내려받으세요.',
     GIT_UNSAFE_OWNER:
       '이 저장소는 다른 사용자의 소유라 git이 읽기를 거부합니다(dubious ownership). 저장소를 소유한 사용자로 로그인하세요.',
+  },
+  notify: {
+    lead: '이 서버의 cron 작업과 배포에서 Telegram, Zalo, Discord 등으로 메시지를 보냅니다. Davish는 작은 스크립트를 설치하며, 백그라운드에서 실행되는 것은 없습니다.',
+    notInstalled: '이 서버에는 아직 설정되지 않았습니다. 채널을 추가하면 스크립트가 설치됩니다.',
+    noChannels:
+      '아직 채널이 없습니다. 하나를 추가한 뒤 그 명령을 cron 작업이나 배포 스크립트에 붙여 넣으세요.',
+    add: '채널 추가',
+    edit: '편집',
+    remove: '삭제',
+    test: '테스트 보내기',
+    testMessage: (server: string) => `Davish: ${server}에서 보낸 테스트 메시지`,
+    testSent: '보냈습니다. 채팅을 확인하세요.',
+    name: '이름',
+    nameHint: '명령에 사용됩니다: a-z, 0-9, _, - 로 1~32자.',
+    kind: '채널',
+    optional: '선택',
+    secretAgain: 'Davish는 비밀 값을 보관하지 않습니다. 다시 붙여 넣으세요.',
+    save: '저장',
+    savedAt: (file: string) => `서버의 ${file}에 저장되며, 내 사용자만 읽을 수 있습니다.`,
+    replaceTitle: (name: string) => `${name} 채널을 바꿀까요?`,
+    replaceBody: (file: string) =>
+      `Davish가 입력한 내용으로 ${file}을 다시 씁니다. 이전 설정은 남지 않습니다.`,
+    replace: '바꾸기',
+    removeTitle: (name: string) => `${name} 채널을 삭제할까요?`,
+    removeBody: (file: string) =>
+      `${file}을 삭제합니다. 이 채널을 쓰는 명령은 다시 추가할 때까지 실패합니다.`,
+    usage: '사용법',
+    usageShell: '스크립트에서',
+    usageCron: 'cron 작업이 실패할 때',
+    usageStdin: '명령의 출력 보내기',
+    copy: '복사',
+    copied: '복사됨',
+    scriptAt: (path: string, version: string) => `스크립트: ${path} · 버전 ${version}`,
+    scriptOld: '서버의 스크립트가 오래되었습니다. 채널을 저장하면 업데이트됩니다.',
+    uninstall: '이 서버에서 제거…',
+    uninstallTitle: '이 서버에서 davish-notify를 제거할까요?',
+    uninstallBody: '이 파일들은 하나씩 삭제되며, 폴더는 안에 다른 것이 남지 않을 때만 삭제됩니다.',
+    uninstallKept: 'Davish가 쓴 파일이 아니므로 남겨 둡니다:',
+    uninstallCron:
+      'davish-notify를 호출하는 cron 작업과 스크립트는 바뀌지 않습니다. 그 줄은 직접 지우세요.',
+    uninstallAction: '제거',
+    share: '다른 서버…',
+    shareAll: '다른 서버에서 사용…',
+    shareTitle: '다른 서버에서 사용',
+    shareBody:
+      'Davish가 선택한 각 서버에 davish-notify를 설치하고 이 채널들을 복사합니다. 로그인 사용자만 읽을 수 있습니다.',
+    shareChannels: '채널',
+    shareServers: '서버',
+    shareOffline: '연결 안 됨',
+    shareReplace: '같은 이름의 채널 바꾸기',
+    shareDone: (n: number) => `채널 ${n}개를 설정했습니다.`,
+    shareTaken: '같은 이름의 채널이 있습니다',
+    shareAction: '설정',
+    shareClose: '완료',
+    kinds: {
+      telegram: 'Telegram',
+      zalo: 'Zalo Bot',
+      discord: 'Discord',
+      wecom: 'WeCom',
+      ntfy: 'ntfy',
+      webhook: 'Webhook',
+    },
+    fields: {
+      TOKEN: '봇 토큰',
+      CHAT_ID: '채팅 ID',
+      URL: 'URL',
+      HEADER: '헤더',
+    } as Record<string, string>,
+    help: {
+      telegram:
+        '@BotFather로 봇을 만들고 토큰을 복사하세요. 봇에게 메시지를 보낸 뒤 api.telegram.org/bot<token>/getUpdates 를 열어 채팅 ID를 확인하세요.',
+      zalo: 'Zalo에서 "Zalo Bot Manager" 계정을 열고 봇 만들기를 선택하세요. 토큰이 메시지로 옵니다. 봇에게 한 번 메시지를 보낸 뒤 getUpdates에서 채팅 ID를 확인하세요.',
+      discord: '채널 설정 → 연동 → 웹후크 → 새 웹후크 → 웹후크 URL 복사.',
+      wecom:
+        'WeCom 그룹 채팅에서 ⋯ → Message Pusher(그룹 봇) → 추가 후 웹후크 URL을 복사하세요. 개인 WeChat에는 봇 API가 없습니다.',
+      ntfy: 'https://ntfy.sh/your-topic 같은 토픽 URL입니다. 보호된 토픽에만 토큰이 필요합니다.',
+      webhook:
+        'Davish는 text, host, time이 담긴 JSON을 보냅니다. Slack은 수신 웹후크 URL을 붙여 넣으세요.',
+    },
   },
 } satisfies Messages
 

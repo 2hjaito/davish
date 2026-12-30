@@ -40,14 +40,16 @@ func readActivity(dir, account string) (activity, error) {
 }
 
 // NoteUse remembers that this device connected to server now. It keeps
-// nothing on a computer that is not linked with account. The next cycle
-// sends it: a connection does not make a request of its own.
+// nothing on a computer that is not linked with account, unless the person
+// shows the kinds of system on davish.app, which works without sync. When
+// linked, the next cycle sends it: a connection makes no request of its own.
 func NoteUse(dir, account, device, server, distro string, now time.Time) error {
 	ls, err := link.ReadState(dir)
 	if err != nil {
 		return err
 	}
-	if ls.Step != link.StepLinked || ls.LastAccount != account {
+	linked := ls.Step == link.StepLinked && ls.LastAccount == account
+	if !linked && !ShowsSystems(dir, account, device) {
 		return nil
 	}
 	activityMu.Lock()

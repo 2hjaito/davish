@@ -40,6 +40,7 @@ export const CATEGORY: Record<AppId, Category> = {
   assistant: 'monitor',
   packages: 'system',
   cron: 'system',
+  notify: 'system',
   settings: 'system',
   widgets: 'system',
 }

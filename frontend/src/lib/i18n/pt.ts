@@ -178,6 +178,7 @@ const pt = {
     check: 'Verificar novamente',
   },
   apps: {
+    notify: 'Bot de avisos',
     access: 'Acesso',
     ollama: 'Ollama',
     database: 'Banco de dados',
@@ -2887,6 +2888,7 @@ const pt = {
     closeTab: 'Fechar aba',
     localTab: 'Este computador',
     newLocalTab: 'Aba neste computador',
+    newShellTab: (name: string) => `Aba neste computador: ${name}`,
     newServerTab: (name: string) => `Nova aba em ${name}`,
     menu: 'Ações do terminal',
     copy: 'Copiar',
@@ -3575,6 +3577,7 @@ const pt = {
     langs: {
       vi: 'Tiếng Việt',
       en: 'English',
+      ru: 'Русский',
       zh: '简体中文',
       es: 'Español',
       de: 'Deutsch',
@@ -4345,6 +4348,8 @@ const pt = {
     publish: (port: number) => `Publicar :${port} num domínio com HTTPS…`,
     ports: 'Portas',
     mounts: 'Montagens',
+    project: 'Pasta do projeto',
+    openPath: (p: string) => `Abrir ${p} em Arquivos`,
     error: 'Erro do Docker',
     oom: 'Encerrado por falta de memória (OOM)',
     statsLoading: 'medindo…',
@@ -4513,6 +4518,11 @@ const pt = {
       'Pela sua conexão SSH: o Davish abre um canal para a porta da instância como o servidor a vê, como um túnel faz, mas sem uma porta neste computador. Nada é instalado no servidor e nada escuta aqui. Localizar só lê: os processos, a unidade systemd do ollama e o docker inspect. Baixar e excluir vão no Log de comandos como o comando curl que faz o mesmo a partir do servidor.',
   },
   database: {
+    tabs: {
+      label: 'Tabelas abertas',
+      close: (name: string) => `Fechar ${name}`,
+      add: 'Abrir outra tabela',
+    },
     title: 'Bancos de dados',
     offline: 'Conecte o servidor para gerenciar os bancos de dados dele.',
     loading: 'Lendo os bancos de dados…',
@@ -4721,6 +4731,8 @@ const pt = {
     },
   },
   deploy: {
+    notifyOn: 'Avisar ao terminar por',
+    notifyNone: 'Não avisar',
     offline: 'Conecte o servidor para fazer deploy de um app.',
     pages: {
       source: 'Origem',
@@ -4891,6 +4903,10 @@ const pt = {
     } as Record<string, string>,
   },
   cron: {
+    notifyOn: 'Avisar de falha por',
+    notifyNone: 'Não avisar',
+    notifyHint:
+      'A linha termina com || davish-notify: uma mensagem é enviada quando o último passo do comando sai com erro.',
     and: 'e',
     at: (times: string) => `às ${times}`,
     atBoot: 'Quando o servidor inicia',
@@ -5418,6 +5434,87 @@ const pt = {
       'Não foi possível baixar a atualização: o GitHub não respondeu ou a rede caiu. Tente de novo em alguns minutos, ou baixe-a na página da versão.',
     GIT_UNSAFE_OWNER:
       'Este repositório pertence a outro usuário, então o git se recusa a lê-lo (dubious ownership). Faça login como o usuário dono do repositório.',
+  },
+  notify: {
+    lead: 'Envie mensagens para Telegram, Zalo, Discord e outros a partir de tarefas cron e implantações neste servidor. O Davish instala um pequeno script; nada roda em segundo plano.',
+    notInstalled: 'Ainda não configurado neste servidor. Adicionar um canal instala o script.',
+    noChannels:
+      'Nenhum canal ainda. Adicione um e cole o comando dele numa tarefa cron ou num script de implantação.',
+    add: 'Adicionar canal',
+    edit: 'Editar',
+    remove: 'Remover',
+    test: 'Enviar teste',
+    testMessage: (server: string) => `Davish: mensagem de teste de ${server}`,
+    testSent: 'Enviado. Confira a conversa.',
+    name: 'Nome',
+    nameHint: 'Usado no comando: 1 a 32 caracteres a-z, 0-9, _ e -.',
+    kind: 'Canal',
+    optional: 'opcional',
+    secretAgain: 'O Davish não guarda cópia de segredos: cole de novo.',
+    save: 'Salvar',
+    savedAt: (file: string) => `Salvo no servidor em ${file}, legível apenas pelo seu usuário.`,
+    replaceTitle: (name: string) => `Substituir o canal ${name}?`,
+    replaceBody: (file: string) =>
+      `O Davish reescreve ${file} com o que você informou; as configurações antigas não são mantidas.`,
+    replace: 'Substituir',
+    removeTitle: (name: string) => `Remover o canal ${name}?`,
+    removeBody: (file: string) =>
+      `Apaga ${file}. Os comandos que usam este canal falharão até ele ser adicionado de novo.`,
+    usage: 'Como usar',
+    usageShell: 'Num script',
+    usageCron: 'Numa tarefa cron, quando falhar',
+    usageStdin: 'Enviar a saída de um comando',
+    copy: 'Copiar',
+    copied: 'Copiado',
+    scriptAt: (path: string, version: string) => `Script: ${path} · versão ${version}`,
+    scriptOld: 'O script no servidor é mais antigo; salvar um canal o atualiza.',
+    uninstall: 'Remover deste servidor…',
+    uninstallTitle: 'Remover o davish-notify deste servidor?',
+    uninstallBody:
+      'Estes arquivos são apagados um a um; as pastas só saem se nada mais restar nelas.',
+    uninstallKept: 'O Davish não escreveu estes, então eles ficam:',
+    uninstallCron:
+      'Tarefas cron e scripts que chamam o davish-notify não são alterados: remova essas linhas você mesmo.',
+    uninstallAction: 'Remover',
+    share: 'Outros servidores…',
+    shareAll: 'Usar em outros servidores…',
+    shareTitle: 'Usar em outros servidores',
+    shareBody:
+      'O Davish instala o davish-notify em cada servidor escolhido e copia estes canais para lá, legíveis apenas pelo usuário de login.',
+    shareChannels: 'Canais',
+    shareServers: 'Servidores',
+    shareOffline: 'não conectado',
+    shareReplace: 'Substituir um canal com o mesmo nome',
+    shareDone: (n: number) => `${n} canal(is) configurado(s).`,
+    shareTaken: 'já existe um canal com esse nome',
+    shareAction: 'Configurar',
+    shareClose: 'Concluído',
+    kinds: {
+      telegram: 'Telegram',
+      zalo: 'Zalo Bot',
+      discord: 'Discord',
+      wecom: 'WeCom',
+      ntfy: 'ntfy',
+      webhook: 'Webhook',
+    },
+    fields: {
+      TOKEN: 'Token do bot',
+      CHAT_ID: 'ID do chat',
+      URL: 'URL',
+      HEADER: 'Cabeçalho',
+    } as Record<string, string>,
+    help: {
+      telegram:
+        'Crie um bot com o @BotFather e copie o token. Mande uma mensagem ao bot e abra api.telegram.org/bot<token>/getUpdates para ler o ID do chat.',
+      zalo: 'No Zalo, abra a conta "Zalo Bot Manager" e escolha Criar bot: o token chega por mensagem. Escreva uma vez ao seu bot e leia o ID do chat em getUpdates.',
+      discord:
+        'Configurações do canal → Integrações → Webhooks → Novo webhook → Copiar URL do webhook.',
+      wecom:
+        'Num chat de grupo do WeCom: ⋯ → Message Pusher (bot do grupo) → Adicionar, e copie a URL do webhook. O WeChat pessoal não tem API de bots.',
+      ntfy: 'A URL do tópico, como https://ntfy.sh/seu-topico. Token só para um tópico protegido.',
+      webhook:
+        'O Davish envia JSON com text, host e time. Para o Slack, cole a URL de webhook de entrada dele.',
+    },
   },
 } satisfies Messages
 

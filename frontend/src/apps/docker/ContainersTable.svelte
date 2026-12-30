@@ -23,7 +23,16 @@
     openTerminalAt,
   } from '../../lib/wm/intents.svelte'
   import { backend } from './backend'
-  import { ago, canDo, type Group, groupHealth, groups, health, parsePorts } from './containers'
+  import {
+    ago,
+    canDo,
+    type Group,
+    groupHealth,
+    groups,
+    health,
+    parsePorts,
+    unhealthy,
+  } from './containers'
   import StackCard from './StackCard.svelte'
   import StackLogo from './StackLogo.svelte'
   import { imageTech } from './tech'
@@ -219,7 +228,7 @@
       </div>
     </td>
     <td class="dk-status" title={c.status}>
-      <span class="dk-dot {health(c.state)}"></span>
+      <span class="dk-dot {health(c.state, unhealthy(c))}"></span>
       {d.states[c.state] ?? c.state}
       {#if why[c.name]}
         <span class="dk-why" title={why[c.name]}>{why[c.name]}</span>

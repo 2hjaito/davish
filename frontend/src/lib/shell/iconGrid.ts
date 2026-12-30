@@ -3,7 +3,7 @@
 
 export const CELL_W = 96
 export const CELL_H = 100
-const PAD = 10
+export const PAD = 10
 
 export interface Cell {
   col: number
@@ -20,12 +20,22 @@ export interface Area {
 export interface Grid {
   cols: number
   rows: number
+  /**
+   * The same height in half rows. A desktop is rarely a whole number of rows
+   * tall, and the strip left over is a place a widget of half a row can use —
+   * widgets are placed on half rows, icons are not.
+   */
+  rowsHalf?: number
 }
 
 export function gridOf(area: Area): Grid {
   return {
     cols: Math.max(1, Math.floor((area.w - PAD * 2) / CELL_W)),
     rows: Math.max(1, Math.floor((area.h - PAD * 2) / CELL_H)),
+    // Half rows are counted to the edge less one margin, not two: the last
+    // half row of a desktop was two pixels short of fitting, and a widget the
+    // size of the gap below the others had nowhere to go (#731).
+    rowsHalf: Math.max(2, Math.floor((area.h - PAD) / (CELL_H / 2))),
   }
 }
 

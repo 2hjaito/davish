@@ -145,9 +145,7 @@
   // Files do apply.
   const isPhone = import.meta.env.MODE === 'mobile'
   const found = $derived(
-    isPhone
-      ? searchPanes(query).filter((p) => !['menubar', 'dock', 'mcp'].includes(p))
-      : searchPanes(query),
+    isPhone ? searchPanes(query).filter((p) => !['dock', 'mcp'].includes(p)) : searchPanes(query),
   )
 
   // On a phone the list of panes takes the screen and a tapped pane covers
@@ -1252,11 +1250,13 @@
           {/if}
         </div>
       {:else if pane === 'menubar'}
-        <p class="intro">{t.settings.menubarStatsHint}</p>
+        <!-- A phone's top bar shows CPU, RAM and Disk, always: only their
+             mascots are picked here, with no order or switches. -->
+        {#if !isPhone}<p class="intro">{t.settings.menubarStatsHint}</p>{/if}
         <p class="intro">{t.settings.mascotHint}</p>
         <h3>{t.settings.menubarStats}</h3>
         <div class="card readings">
-          {#each order as id, i (id)}
+          {#each isPhone ? order.filter((x) => x === 'cpu' || x === 'mem' || x === 'disk') : order as id, i (id)}
             <div
               class="reading"
               class:dragging={drag?.id === id}
@@ -1264,23 +1264,25 @@
               data-stat={id}
               style:transform={drag ? `translateY(${shift(id, i)}px)` : undefined}
             >
-              <button
-                class="grip"
-                aria-label={t.settings.reorder}
-                title={t.settings.reorder}
-                onpointerdown={(e) => dragStart(e, id)}
-                onpointermove={(e) => dragMove(e.clientY)}
-                onpointerup={() => dragEnd(true)}
-                onpointercancel={() => dragEnd(false)}
-                onkeydown={(e) => nudge(e, id)}
-              >
-                <svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true">
-                  {#each [2, 7, 12] as y (y)}
-                    <circle cx="2.5" cy={y} r="1.3" />
-                    <circle cx="7.5" cy={y} r="1.3" />
-                  {/each}
-                </svg>
-              </button>
+              {#if !isPhone}
+                <button
+                  class="grip"
+                  aria-label={t.settings.reorder}
+                  title={t.settings.reorder}
+                  onpointerdown={(e) => dragStart(e, id)}
+                  onpointermove={(e) => dragMove(e.clientY)}
+                  onpointerup={() => dragEnd(true)}
+                  onpointercancel={() => dragEnd(false)}
+                  onkeydown={(e) => nudge(e, id)}
+                >
+                  <svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true">
+                    {#each [2, 7, 12] as y (y)}
+                      <circle cx="2.5" cy={y} r="1.3" />
+                      <circle cx="7.5" cy={y} r="1.3" />
+                    {/each}
+                  </svg>
+                </button>
+              {/if}
               <span class="name">{t.menubar.stats.names[id]}</span>
               {#if isMascotStat(id)}
                 {@const choice = settings.menubarMascots[id]}
@@ -1314,14 +1316,16 @@
                   {/each}
                 </div>
               {/if}
-              <input
-                type="checkbox"
-                class="switch"
-                role="switch"
-                aria-label={t.menubar.stats.names[id]}
-                checked={settings.menubarStats.includes(id)}
-                onchange={(e) => toggleStat(id, e.currentTarget.checked)}
-              />
+              {#if !isPhone}
+                <input
+                  type="checkbox"
+                  class="switch"
+                  role="switch"
+                  aria-label={t.menubar.stats.names[id]}
+                  checked={settings.menubarStats.includes(id)}
+                  onchange={(e) => toggleStat(id, e.currentTarget.checked)}
+                />
+              {/if}
             </div>
           {/each}
         </div>
@@ -2366,6 +2370,21 @@
 
   .reading + .reading {
     border-top: 1px solid var(--divider-soft);
+  }
+
+  /* A narrow phone: the reading's name above, its mascots in a full row
+     under it, so eleven choices make two even rows instead of three. */
+  :global([data-phone]:not([data-wide])) .reading {
+    flex-wrap: wrap;
+  }
+
+  :global([data-phone]:not([data-wide])) .reading .name {
+    flex-basis: 100%;
+  }
+
+  :global([data-phone]:not([data-wide])) .mascot-pick {
+    max-width: none;
+    justify-content: flex-start;
   }
 
   /* Rows slide aside while one is dragged; the dragged one has no delay,
