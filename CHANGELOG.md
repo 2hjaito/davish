@@ -11,6 +11,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ### Sửa
 - **Điện thoại: Monitor cuộn được**: trang Tổng quan không cuộn dọc được mà lại bị kéo ngang; giờ cuộn dọc bình thường. Thẻ Ổ đĩa thành các ô theo phân vùng (dung lượng còn trống, thanh đã dùng, hệ thống file và tổng dung lượng, chip Docker), thẻ Mạng xếp địa chỉ dưới tên; thanh 1p/5p/15p không còn dính sát đường kẻ.
+- **Tài khoản: loại hệ điều hành không hiện trên davish.app khi chưa bật đồng bộ**: công tắc bật được nhưng Davish chỉ ghi các lần kết nối khi đã bật đồng bộ, nên trang thiết bị trên davish.app trống mà không báo gì. Giờ chỉ cần đăng nhập và bật công tắc: server đang kết nối được tính ngay, không cần bật đồng bộ.
 - **Ổ đĩa: cài smartmontools ngay trong app**: khi server chưa có smartctl, mục Sức khỏe ổ cứng hiện lệnh cài đúng cho bản Linux đó và nút Chạy trong Terminal (Davish không tự chạy lệnh cần sudo), rồi Kiểm tra lại.
 - **Điện thoại: ô tìm kiếm**: trong các app có thanh chip (Ổ đĩa, Dịch vụ, Docker…) ô tìm chiếm cả hàng thay vì chỉ một nửa khi không có nút nào bên cạnh.
 - **Điện thoại: nhận server và khóa bằng mã QR khi đã có server** (#706): máy quét trước chỉ có ở màn chào mừng; giờ có "Quét từ máy tính" trong ngăn chọn server và Cài đặt → Chung, còn ô chọn khóa khi sửa server có "Nhận từ máy tính" để nhận khóa gửi từ máy tính và dùng luôn cho server đó.

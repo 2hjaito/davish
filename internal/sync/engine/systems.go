@@ -119,6 +119,15 @@ func systemsOf(ctx context.Context, dir string, st *store.Store, account, device
 	return slices.Compact(out), nil
 }
 
+// ShareSystems sends the list when davish.app does not have it, on a
+// computer where no cycle does: signed in, with sync not set up. It makes no
+// request when nothing changed, or when it was never turned on.
+func ShareSystems(ctx context.Context, dir string, st *store.Store, to SystemsSender, account, device string) error {
+	systemsMu.Lock()
+	defer systemsMu.Unlock()
+	return sendSystems(ctx, dir, st, to, readSystems(dir, account, device))
+}
+
 // shareSystems is the cycle's part: it never fails the cycle.
 func (e *Engine) shareSystems(ctx context.Context) {
 	to, ok := e.cfg.Remote.(SystemsSender)
