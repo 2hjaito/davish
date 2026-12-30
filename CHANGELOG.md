@@ -12,6 +12,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Tài khoản: tên và ảnh theo tài khoản davish.app**: khi đã đăng nhập, tên và ảnh trong Cài đặt → Tài khoản (và màn hình khóa) là của tài khoản davish.app, giống nhau trên web, desktop và điện thoại; đổi ở đâu thì lần đổi sau cùng thắng. Đổi trong app thì ảnh và tên lên tài khoản (ảnh hiện cạnh bình luận và trên hồ sơ công khai ở davish.app); chưa đăng nhập thì vẫn chỉ nằm trên máy.
 
 ### Sửa
+- **Terminal: giữ câu giải thích khi server từ chối mở shell**: với server như github.com (trả lời bằng một câu thay vì mở shell), câu đó đôi khi bị mất và chỉ còn "cannot start the shell"; giờ Davish đọc xong câu đó rồi mới đóng phiên.
 - **Docker: chấm vàng khi container không khỏe**: container vẫn chạy nhưng health check báo unhealthy giờ có chấm vàng thay vì xanh, trong danh sách, thẻ stack, chi tiết và màu của cả nhóm compose.
 - **Terminal: tab không còn nhảy chỗ, kéo để đổi thứ tự**: thanh tiến trình deploy (có nút Dừng) nằm nổi bên phải thay vì chen vào hàng tab, nên hàng tab đứng yên khi đổi tab; tab kéo sang trái/phải được để đổi thứ tự, các tab khác trượt nhường chỗ.
 - **Widget Docker và Services**: hàng chấm container thẳng hàng với thanh của Services thay vì lệch xuống khi có "+N"; trạng thái Services tiếng Việt ngắn lại ("Đều chạy") để không bị cắt.
