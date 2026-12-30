@@ -4234,6 +4234,8 @@ const vi = {
     publish: (port: number) => `Đưa :${port} lên domain với HTTPS…`,
     ports: 'Cổng',
     mounts: 'Thư mục gắn',
+    project: 'Thư mục dự án',
+    openPath: (p: string) => `Mở ${p} trong Files`,
     error: 'Lỗi của Docker',
     oom: 'Bị dừng vì hết bộ nhớ (OOM)',
     statsLoading: 'đang đo…',
