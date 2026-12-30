@@ -144,6 +144,23 @@
   // keyboard's shortcuts), Performance (the glass costs battery), Editor and
   // Files do apply.
   const isPhone = import.meta.env.MODE === 'mobile'
+
+  /** On a phone, marks a segmented choice "menu" when a segment's label is
+   *  cut, so its pop-up menu shows instead; measured again on resize. */
+  function fitSegments(node: HTMLElement, on: boolean) {
+    if (!on) return
+    const seg = node.querySelector<HTMLElement>('.segmented')
+    if (!seg) return
+    const check = () => {
+      node.classList.remove('menu')
+      const cut = [...seg.querySelectorAll('button')].some((b) => b.scrollWidth > b.clientWidth + 1)
+      node.classList.toggle('menu', cut)
+    }
+    const ro = new ResizeObserver(check)
+    ro.observe(node)
+    check()
+    return { destroy: () => ro.disconnect() }
+  }
   const found = $derived(
     isPhone ? searchPanes(query).filter((p) => !['dock', 'mcp'].includes(p)) : searchPanes(query),
   )
@@ -576,10 +593,29 @@
   name: (v: T) => string,
   pick: (v: T) => void,
 )}
-  <div class="segmented" role="radiogroup" aria-label={label}>
-    {#each options as o (o)}
-      <button role="radio" aria-checked={value === o} onclick={() => pick(o)}>{name(o)}</button>
-    {/each}
+  <!-- A segmented choice never wraps. On a phone, when a label would not fit
+       its segment, the choice becomes a pop-up menu instead, as iOS does. -->
+  <div class="seg-wrap" use:fitSegments={isPhone}>
+    <div class="segmented" role="radiogroup" aria-label={label}>
+      {#each options as o (o)}
+        <button role="radio" aria-checked={value === o} onclick={() => pick(o)}>{name(o)}</button>
+      {/each}
+    </div>
+    {#if isPhone}
+      <select
+        class="input seg-menu"
+        aria-label={label}
+        value={String(value)}
+        onchange={(e) => {
+          const v = options.find((o) => String(o) === e.currentTarget.value)
+          if (v !== undefined) pick(v)
+        }}
+      >
+        {#each options as o (o)}
+          <option value={String(o)}>{name(o)}</option>
+        {/each}
+      </select>
+    {/if}
   </div>
 {/snippet}
 
@@ -2279,6 +2315,36 @@
     color: var(--fg-muted);
     white-space: nowrap;
     transition: background var(--dur-fast) var(--ease-out);
+  }
+
+  /* On a phone the segments share one row evenly; never two rows. */
+  :global(:root[data-phone]) .segmented {
+    flex-wrap: nowrap;
+    width: 100%;
+  }
+
+  :global(:root[data-phone]) .segmented button {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .seg-wrap {
+    display: contents;
+  }
+
+  :global(:root[data-phone]) .seg-wrap {
+    display: block;
+    width: 100%;
+  }
+
+  .seg-menu,
+  .seg-wrap:global(.menu) .segmented {
+    display: none;
+  }
+
+  .seg-wrap:global(.menu) .seg-menu {
+    display: block;
+    width: 100%;
   }
 
   .segmented button[aria-checked='true'] {
