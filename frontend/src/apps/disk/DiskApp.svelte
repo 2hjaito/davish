@@ -485,6 +485,8 @@
     <div class="rows" onkeydown={onListKey}>
       {#if isSmart}
         <SmartList
+          serverID={win.serverID}
+          onretry={() => void loadSmart()}
           {smart}
           {query}
           {selected}
