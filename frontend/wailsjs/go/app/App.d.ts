@@ -27,6 +27,7 @@ import {lock} from '../models';
 import {logs} from '../models';
 import {mcp} from '../models';
 import {sysmon} from '../models';
+import {notify} from '../models';
 import {ollama} from '../models';
 import {packages} from '../models';
 import {puttyimport} from '../models';
@@ -603,6 +604,18 @@ export function NginxSiteOptions(arg1:string):Promise<nginx.SiteOptions>;
 export function NginxTest(arg1:string):Promise<nginx.TestResult>;
 
 export function NginxToggle(arg1:string,arg2:string,arg3:boolean,arg4:string):Promise<void>;
+
+export function NotifyRemoveChannel(arg1:string,arg2:string):Promise<void>;
+
+export function NotifySaveChannel(arg1:string,arg2:notify.Channel,arg3:boolean):Promise<void>;
+
+export function NotifyStatus(arg1:string):Promise<notify.Status>;
+
+export function NotifyTest(arg1:string,arg2:string,arg3:string):Promise<string>;
+
+export function NotifyUninstall(arg1:string):Promise<notify.Plan>;
+
+export function NotifyUninstallPlan(arg1:string):Promise<notify.Plan>;
 
 export function OllamaCancelPull(arg1:string):Promise<void>;
 

@@ -46,6 +46,7 @@ export const LIBRARY_ONLY: readonly AppId[] = [
   'ollama',
   'widgets',
   'access',
+  'notify',
 ]
 
 /** Every app the phone shows, for the app library. */

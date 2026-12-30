@@ -5,6 +5,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 ## [Unreleased]
 
 ### Thêm
+- **App mới: Bot thông báo (Notify)**: gửi tin tới Telegram, Zalo Bot, Discord, WeCom (WeChat công việc), ntfy hay một webhook từ cron job và deploy trên server. Davish cài một script nhỏ (`davish-notify`, chỉ cần sh và curl, không chạy nền) và một file cấu hình mỗi kênh chỉ user đọc được; app có logo từng kênh, hướng dẫn lấy token, nút Gửi thử, lệnh sẵn để dán vào cron, và gỡ sạch những gì nó đã ghi.
 - **Terminal: chọn shell trên máy này** (#712): nút + liệt kê các shell trên máy thay vì chỉ một shell được đoán: trên macOS/Linux là shell của bạn và các shell trong /etc/shells; trên Windows là PowerShell, Windows PowerShell, Command Prompt, Git Bash và từng bản WSL (chỉ hỏi WSL khi mở menu). Shell chọn lần trước được nhớ cho "Tab trên máy này".
 - **Files: kéo file sang cửa sổ Files khác** (#557): thả vào cửa sổ Files thứ hai (hoặc lên một thư mục trong đó) thì chuyển file tới thư mục đó, hỏi trước như khi kéo vào thư mục; cửa sổ của server khác thì chép sang. Cửa sổ đích sáng viền trong lúc kéo.
 - **Files: icon riêng cho thư mục hệ thống**: trong sidebar, /etc, /var/log, /opt và /tmp có icon riêng (cấu hình, nhật ký, gói phần mềm, tạm) thay vì cùng một hình thư mục, dễ nhìn hơn như sidebar của macOS.

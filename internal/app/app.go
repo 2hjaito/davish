@@ -40,6 +40,7 @@ import (
 	"davish/internal/mcp"
 	"davish/internal/media"
 	"davish/internal/nginx"
+	"davish/internal/notify"
 	"davish/internal/ollama"
 	"davish/internal/packages"
 	"davish/internal/ports"
@@ -103,6 +104,7 @@ type App struct {
 	lock      *lock.Service
 	keys      *sshkeys.Service
 	packages  *packages.Service
+	notify    *notify.Service
 	fleet     *fleet.Service
 	git       *git.Service
 	databases *database.Service
@@ -272,6 +274,7 @@ func NewWithOptions(version string, opts Options) (*App, error) {
 	a.nginx.UseEngine(a.docker)
 	a.keys = sshkeys.New(a.conns, runner)
 	a.packages = packages.New(runner, emitter{a})
+	a.notify = notify.New(a.conns, runner)
 	a.fleet = fleet.New(a.terms, a.audit, emitter{a}, log)
 	a.git = git.New(runner)
 	a.shortcuts = shortcut.New(a.files, a.audit)

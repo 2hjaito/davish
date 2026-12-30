@@ -1130,6 +1130,30 @@ export function NginxToggle(arg1, arg2, arg3, arg4) {
   return window['go']['app']['App']['NginxToggle'](arg1, arg2, arg3, arg4);
 }
 
+export function NotifyRemoveChannel(arg1, arg2) {
+  return window['go']['app']['App']['NotifyRemoveChannel'](arg1, arg2);
+}
+
+export function NotifySaveChannel(arg1, arg2, arg3) {
+  return window['go']['app']['App']['NotifySaveChannel'](arg1, arg2, arg3);
+}
+
+export function NotifyStatus(arg1) {
+  return window['go']['app']['App']['NotifyStatus'](arg1);
+}
+
+export function NotifyTest(arg1, arg2, arg3) {
+  return window['go']['app']['App']['NotifyTest'](arg1, arg2, arg3);
+}
+
+export function NotifyUninstall(arg1) {
+  return window['go']['app']['App']['NotifyUninstall'](arg1);
+}
+
+export function NotifyUninstallPlan(arg1) {
+  return window['go']['app']['App']['NotifyUninstallPlan'](arg1);
+}
+
 export function OllamaCancelPull(arg1) {
   return window['go']['app']['App']['OllamaCancelPull'](arg1);
 }
