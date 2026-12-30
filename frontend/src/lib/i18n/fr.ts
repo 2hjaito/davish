@@ -179,6 +179,7 @@ const fr = {
     check: 'Revérifier',
   },
   apps: {
+    notify: 'Bot de notifications',
     access: 'Accès',
     ollama: 'Ollama',
     database: 'Base de données',
@@ -5479,6 +5480,72 @@ const fr = {
       'Impossible de télécharger la mise à jour\u00a0: GitHub n’a pas répondu ou le réseau a été coupé. Réessayez dans quelques minutes, ou téléchargez-la depuis la page des versions.',
     GIT_UNSAFE_OWNER:
       'Ce dépôt appartient à un autre utilisateur, git refuse donc de le lire (propriété douteuse). Connectez-vous avec l’utilisateur propriétaire du dépôt.',
+  },
+  notify: {
+    lead: 'Envoyez des messages vers Telegram, Zalo, Discord et d’autres depuis les tâches cron et les déploiements de ce serveur. Davish installe un petit script ; rien ne tourne en arrière-plan.',
+    notInstalled: 'Pas encore configuré sur ce serveur. Ajouter un canal installe le script.',
+    noChannels:
+      'Aucun canal pour l’instant. Ajoutez-en un, puis collez sa commande dans une tâche cron ou un script de déploiement.',
+    add: 'Ajouter un canal',
+    edit: 'Modifier',
+    remove: 'Supprimer',
+    test: 'Envoyer un test',
+    testMessage: (server: string) => `Davish : message de test depuis ${server}`,
+    testSent: 'Envoyé. Regardez la conversation.',
+    name: 'Nom',
+    nameHint: 'Utilisé dans la commande : 1 à 32 caractères a-z, 0-9, _ et -.',
+    kind: 'Canal',
+    optional: 'facultatif',
+    secretAgain: 'Davish ne garde aucune copie des secrets : collez-le à nouveau.',
+    save: 'Enregistrer',
+    savedAt: (file: string) =>
+      `Enregistré sur le serveur dans ${file}, lisible par votre utilisateur seulement.`,
+    replaceTitle: (name: string) => `Remplacer le canal ${name} ?`,
+    replaceBody: (file: string) =>
+      `Davish réécrit ${file} avec ce que vous avez saisi ; les anciens réglages ne sont pas conservés.`,
+    replace: 'Remplacer',
+    removeTitle: (name: string) => `Supprimer le canal ${name} ?`,
+    removeBody: (file: string) =>
+      `Supprime ${file}. Les commandes qui utilisent ce canal échoueront jusqu’à ce qu’il soit ajouté à nouveau.`,
+    usage: 'Utilisation',
+    usageShell: 'Dans un script',
+    usageCron: 'Dans une tâche cron, en cas d’échec',
+    usageStdin: 'Envoyer la sortie d’une commande',
+    copy: 'Copier',
+    copied: 'Copié',
+    scriptAt: (path: string, version: string) => `Script : ${path} · version ${version}`,
+    scriptOld: 'Le script du serveur est plus ancien ; enregistrer un canal le met à jour.',
+    uninstall: 'Retirer de ce serveur…',
+    uninstallTitle: 'Retirer davish-notify de ce serveur ?',
+    uninstallBody:
+      'Ces fichiers sont supprimés un par un ; les dossiers ne partent que s’il n’y reste rien d’autre.',
+    uninstallKept: 'Davish n’a pas écrit ceux-ci, ils restent :',
+    uninstallCron:
+      'Les tâches cron et scripts qui appellent davish-notify ne sont pas modifiés : retirez ces lignes vous-même.',
+    uninstallAction: 'Retirer',
+    kinds: {
+      telegram: 'Telegram',
+      zalo: 'Zalo Bot',
+      discord: 'Discord',
+      ntfy: 'ntfy',
+      webhook: 'Webhook',
+    },
+    fields: {
+      TOKEN: 'Jeton du bot',
+      CHAT_ID: 'ID de discussion',
+      URL: 'URL',
+      HEADER: 'En-tête',
+    } as Record<string, string>,
+    help: {
+      telegram:
+        'Créez un bot avec @BotFather et copiez son jeton. Envoyez un message au bot, puis ouvrez api.telegram.org/bot<token>/getUpdates pour lire l’ID de discussion.',
+      zalo: 'Dans Zalo, ouvrez le compte « Zalo Bot Manager » et choisissez Créer un bot : le jeton arrive par message. Écrivez une fois à votre bot, puis lisez l’ID de discussion dans getUpdates.',
+      discord:
+        'Paramètres du salon → Intégrations → Webhooks → Nouveau webhook → Copier l’URL du webhook.',
+      ntfy: 'L’URL du sujet, comme https://ntfy.sh/votre-sujet. Un jeton seulement pour un sujet protégé.',
+      webhook:
+        'Davish envoie du JSON avec text, host et time. Pour Slack ou WeCom, collez leur URL de webhook entrant.',
+    },
   },
 } satisfies Messages
 

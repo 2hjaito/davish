@@ -167,6 +167,7 @@ const en = {
     check: 'Check again',
   },
   apps: {
+    notify: 'Notify',
     access: 'Access',
     ollama: 'Ollama',
     database: 'Database',
@@ -5312,6 +5313,70 @@ const en = {
       'Could not download the update: GitHub did not answer or the network dropped. Try again in a few minutes, or download it from the release page.',
     GIT_UNSAFE_OWNER:
       'This repo belongs to another user, so git refuses to read it (dubious ownership). Log in as the user who owns the repo.',
+  },
+  notify: {
+    lead: 'Send messages to Telegram, Zalo, Discord and more from cron jobs and deploys on this server. Davish installs a small script; nothing runs in the background.',
+    notInstalled: 'Not set up on this server yet. Adding a channel installs the script.',
+    noChannels:
+      'No channel yet. Add one, then paste its command into a cron job or a deploy script.',
+    add: 'Add channel',
+    edit: 'Edit',
+    remove: 'Remove',
+    test: 'Send test',
+    testMessage: (server: string) => `Davish: test message from ${server}`,
+    testSent: 'Sent. Check the chat.',
+    name: 'Name',
+    nameHint: 'Used in the command: 1 to 32 of a-z, 0-9, _ and -.',
+    kind: 'Channel',
+    optional: 'optional',
+    secretAgain: 'Davish keeps no copy of secrets: paste it again.',
+    save: 'Save',
+    savedAt: (file: string) => `Saved on the server in ${file}, readable by your user only.`,
+    replaceTitle: (name: string) => `Replace the channel ${name}?`,
+    replaceBody: (file: string) =>
+      `Davish rewrites ${file} with what you entered; the old settings are not kept.`,
+    replace: 'Replace',
+    removeTitle: (name: string) => `Remove the channel ${name}?`,
+    removeBody: (file: string) =>
+      `Deletes ${file}. Commands that use this channel fail until it is added again.`,
+    usage: 'Use it',
+    usageShell: 'In a script',
+    usageCron: 'In a cron job, when it fails',
+    usageStdin: 'Send a command’s output',
+    copy: 'Copy',
+    copied: 'Copied',
+    scriptAt: (path: string, version: string) => `Script: ${path} · version ${version}`,
+    scriptOld: 'The script on the server is older; saving a channel updates it.',
+    uninstall: 'Remove from this server…',
+    uninstallTitle: 'Remove davish-notify from this server?',
+    uninstallBody:
+      'These files are deleted one by one; the folders go only if nothing else is left in them.',
+    uninstallKept: 'Davish did not write these, so they stay:',
+    uninstallCron:
+      'Cron jobs and scripts that call davish-notify are not changed: remove those lines yourself.',
+    uninstallAction: 'Remove',
+    kinds: {
+      telegram: 'Telegram',
+      zalo: 'Zalo Bot',
+      discord: 'Discord',
+      ntfy: 'ntfy',
+      webhook: 'Webhook',
+    },
+    fields: {
+      TOKEN: 'Bot token',
+      CHAT_ID: 'Chat ID',
+      URL: 'URL',
+      HEADER: 'Header',
+    } as Record<string, string>,
+    help: {
+      telegram:
+        'Create a bot with @BotFather and copy its token. Send the bot a message, then open api.telegram.org/bot<token>/getUpdates to read the chat ID.',
+      zalo: 'In Zalo, open the "Zalo Bot Manager" account and choose Create bot: the token arrives as a message. Message your bot once, then read the chat ID from getUpdates.',
+      discord: 'Channel settings → Integrations → Webhooks → New webhook → Copy webhook URL.',
+      ntfy: 'The topic URL, such as https://ntfy.sh/your-topic. A token only for a protected topic.',
+      webhook:
+        'Davish posts JSON with text, host and time. For Slack or WeCom, paste their incoming webhook URL.',
+    },
   },
 } satisfies Messages
 

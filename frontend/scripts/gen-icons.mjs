@@ -211,6 +211,11 @@ const TECH = {
   laravel: ['SiLaravel', '#FF2D20'],
   rails: ['SiRubyonrails', '#D30001'],
   spring: ['SiSpring', '#6DB33F'],
+  // The Notify app's channels.
+  telegram: ['SiTelegram', '#26A5E4'],
+  zalo: ['SiZalo', '#0068FF'],
+  discord: ['SiDiscord', '#5865F2'],
+  ntfy: ['SiNtfy', '#317F6F'],
 }
 
 const techEntries = Object.entries(TECH)

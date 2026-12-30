@@ -171,6 +171,7 @@ const ar = {
     check: 'إعادة التحقق',
   },
   apps: {
+    notify: 'بوت الإشعارات',
     access: 'الوصول',
     ollama: 'Ollama',
     database: 'قواعد البيانات',
@@ -5263,6 +5264,69 @@ const ar = {
       'تعذّر تنزيل التحديث لأن GitHub لم يستجب أو انقطع اتصال الشبكة. حاول بعد بضع دقائق أو نزّله من صفحة الإصدارات.',
     GIT_UNSAFE_OWNER:
       'يملك مستخدم آخر هذا المستودع، لذا يرفض Git قراءته بسبب عدم تطابق الملكية. سجّل الدخول باسم المستخدم المالك.',
+  },
+  notify: {
+    lead: 'أرسل رسائل إلى Telegram وZalo وDiscord وغيرها من مهام cron وعمليات النشر على هذا الخادم. يثبّت Davish سكربتًا صغيرًا، ولا يعمل شيء في الخلفية.',
+    notInstalled: 'لم يُعدّ على هذا الخادم بعد. إضافة قناة تثبّت السكربت.',
+    noChannels: 'لا توجد قنوات بعد. أضف قناة، ثم الصق أمرها في مهمة cron أو سكربت نشر.',
+    add: 'إضافة قناة',
+    edit: 'تعديل',
+    remove: 'حذف',
+    test: 'إرسال تجربة',
+    testMessage: (server: string) => `Davish: رسالة تجريبية من ${server}`,
+    testSent: 'أُرسلت. تحقق من المحادثة.',
+    name: 'الاسم',
+    nameHint: 'يُستخدم في الأمر: من 1 إلى 32 من a-z و0-9 و_ و-.',
+    kind: 'القناة',
+    optional: 'اختياري',
+    secretAgain: 'لا يحتفظ Davish بنسخة من الأسرار: الصقه مرة أخرى.',
+    save: 'حفظ',
+    savedAt: (file: string) => `حُفظ على الخادم في ${file}، ولا يقرؤه إلا مستخدمك.`,
+    replaceTitle: (name: string) => `استبدال القناة ${name}؟`,
+    replaceBody: (file: string) =>
+      `يعيد Davish كتابة ${file} بما أدخلته؛ ولا تُحفظ الإعدادات القديمة.`,
+    replace: 'استبدال',
+    removeTitle: (name: string) => `حذف القناة ${name}؟`,
+    removeBody: (file: string) =>
+      `يحذف ${file}. ستفشل الأوامر التي تستخدم هذه القناة حتى تُضاف من جديد.`,
+    usage: 'طريقة الاستخدام',
+    usageShell: 'في سكربت',
+    usageCron: 'في مهمة cron عند فشلها',
+    usageStdin: 'إرسال مخرجات أمر',
+    copy: 'نسخ',
+    copied: 'نُسخ',
+    scriptAt: (path: string, version: string) => `السكربت: ${path} · الإصدار ${version}`,
+    scriptOld: 'السكربت على الخادم أقدم؛ حفظ قناة يحدّثه.',
+    uninstall: 'إزالة من هذا الخادم…',
+    uninstallTitle: 'إزالة davish-notify من هذا الخادم؟',
+    uninstallBody:
+      'تُحذف هذه الملفات واحدًا واحدًا، ولا تُحذف المجلدات إلا إذا لم يبق فيها شيء آخر.',
+    uninstallKept: 'لم يكتب Davish هذه الملفات، لذا تبقى:',
+    uninstallCron:
+      'لا تتغير مهام cron والسكربتات التي تستدعي davish-notify: احذف تلك الأسطر بنفسك.',
+    uninstallAction: 'إزالة',
+    kinds: {
+      telegram: 'Telegram',
+      zalo: 'Zalo Bot',
+      discord: 'Discord',
+      ntfy: 'ntfy',
+      webhook: 'Webhook',
+    },
+    fields: {
+      TOKEN: 'رمز البوت',
+      CHAT_ID: 'معرّف المحادثة',
+      URL: 'URL',
+      HEADER: 'ترويسة',
+    } as Record<string, string>,
+    help: {
+      telegram:
+        'أنشئ بوتًا عبر ‎@BotFather وانسخ رمزه. أرسل رسالة إلى البوت، ثم افتح api.telegram.org/bot<token>/getUpdates لقراءة معرّف المحادثة.',
+      zalo: 'في Zalo افتح حساب "Zalo Bot Manager" واختر إنشاء بوت: يصلك الرمز في رسالة. راسل البوت مرة واحدة، ثم اقرأ معرّف المحادثة من getUpdates.',
+      discord: 'إعدادات القناة ← التكاملات ← Webhooks ← Webhook جديد ← نسخ رابط الـ Webhook.',
+      ntfy: 'رابط الموضوع، مثل https://ntfy.sh/your-topic. الرمز مطلوب للموضوع المحمي فقط.',
+      webhook:
+        'يرسل Davish ملف JSON فيه text وhost وtime. لـ Slack أو WeCom الصق رابط الـ webhook الوارد الخاص بهما.',
+    },
   },
 } satisfies Messages
 

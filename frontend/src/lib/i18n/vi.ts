@@ -179,6 +179,7 @@ const vi = {
     check: 'Kiểm tra lại',
   },
   apps: {
+    notify: 'Bot thông báo',
     access: 'Quyền truy cập',
     ollama: 'Ollama',
     database: 'Database',
@@ -5277,6 +5278,69 @@ const vi = {
       'Không tải được bản cập nhật: GitHub không trả lời hoặc mạng chập chờn. Thử lại sau ít phút, hoặc tải thủ công từ trang phát hành.',
     GIT_UNSAFE_OWNER:
       'Repo này thuộc user khác nên git từ chối đọc (dubious ownership). Hãy đăng nhập bằng user sở hữu repo.',
+  },
+  notify: {
+    lead: 'Gửi tin tới Telegram, Zalo, Discord… từ cron job và deploy trên server này. Davish cài một script nhỏ; không có gì chạy nền.',
+    notInstalled: 'Server này chưa thiết lập. Thêm một kênh là script được cài.',
+    noChannels:
+      'Chưa có kênh nào. Thêm một kênh rồi dán lệnh của nó vào cron job hay script deploy.',
+    add: 'Thêm kênh',
+    edit: 'Sửa',
+    remove: 'Xóa',
+    test: 'Gửi thử',
+    testMessage: (server: string) => `Davish: tin thử từ ${server}`,
+    testSent: 'Đã gửi. Xem trong cuộc trò chuyện.',
+    name: 'Tên',
+    nameHint: 'Dùng trong lệnh: 1 đến 32 ký tự a-z, 0-9, _ và -.',
+    kind: 'Kênh',
+    optional: 'không bắt buộc',
+    secretAgain: 'Davish không giữ bản sao bí mật: hãy dán lại.',
+    save: 'Lưu',
+    savedAt: (file: string) => `Lưu trên server tại ${file}, chỉ user của bạn đọc được.`,
+    replaceTitle: (name: string) => `Thay kênh ${name}?`,
+    replaceBody: (file: string) =>
+      `Davish ghi lại ${file} bằng thông tin bạn vừa nhập; cài đặt cũ không được giữ.`,
+    replace: 'Thay',
+    removeTitle: (name: string) => `Xóa kênh ${name}?`,
+    removeBody: (file: string) =>
+      `Xóa ${file}. Các lệnh dùng kênh này sẽ lỗi cho tới khi thêm lại.`,
+    usage: 'Cách dùng',
+    usageShell: 'Trong script',
+    usageCron: 'Trong cron job, khi lỗi',
+    usageStdin: 'Gửi kết quả của một lệnh',
+    copy: 'Sao chép',
+    copied: 'Đã sao chép',
+    scriptAt: (path: string, version: string) => `Script: ${path} · phiên bản ${version}`,
+    scriptOld: 'Script trên server đã cũ; lưu một kênh sẽ cập nhật nó.',
+    uninstall: 'Gỡ khỏi server này…',
+    uninstallTitle: 'Gỡ davish-notify khỏi server này?',
+    uninstallBody:
+      'Các file này bị xóa từng file một; thư mục chỉ bị xóa khi bên trong không còn gì khác.',
+    uninstallKept: 'Những file này không do Davish viết nên được giữ lại:',
+    uninstallCron: 'Cron job và script đang gọi davish-notify không bị sửa: bạn tự bỏ các dòng đó.',
+    uninstallAction: 'Gỡ',
+    kinds: {
+      telegram: 'Telegram',
+      zalo: 'Zalo Bot',
+      discord: 'Discord',
+      ntfy: 'ntfy',
+      webhook: 'Webhook',
+    },
+    fields: {
+      TOKEN: 'Token bot',
+      CHAT_ID: 'Chat ID',
+      URL: 'URL',
+      HEADER: 'Header',
+    } as Record<string, string>,
+    help: {
+      telegram:
+        'Tạo bot với @BotFather rồi copy token. Nhắn bot một tin, rồi mở api.telegram.org/bot<token>/getUpdates để xem chat ID.',
+      zalo: 'Trong Zalo, mở tài khoản "Zalo Bot Manager", chọn Tạo bot: token được gửi qua tin nhắn. Nhắn bot một tin, rồi xem chat ID trong getUpdates.',
+      discord: 'Cài đặt kênh → Tích hợp → Webhook → Webhook mới → Sao chép URL webhook.',
+      ntfy: 'URL của topic, như https://ntfy.sh/topic-cua-ban. Chỉ cần token khi topic được bảo vệ.',
+      webhook:
+        'Davish gửi JSON gồm text, host và time. Với Slack hay WeCom, dán URL incoming webhook của họ.',
+    },
   },
 } as const
 
