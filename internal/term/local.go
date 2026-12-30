@@ -85,13 +85,17 @@ func (s *Service) openLocal(cols, rows int, name string, args, env []string) (st
 		return "", err
 	}
 	s.mu.Lock()
-	s.sessions[id] = &session{ctl: localControl{p: p, once: new(sync.Once)}, stdin: nopCloser{p}}
+	s.sessions[id] = &session{
+		ctl:   localControl{p: p, once: new(sync.Once)},
+		stdin: nopCloser{p},
+		pid:   localPid(p),
+	}
 	s.mu.Unlock()
 
 	s.wg.Add(1)
 	go func() {
 		defer s.wg.Done()
-		s.pump(id, p)
+		s.pump(id, p, &pidScan{done: true})
 		code := p.wait()
 		s.mu.Lock()
 		sess := s.sessions[id]
