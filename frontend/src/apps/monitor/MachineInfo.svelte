@@ -114,6 +114,13 @@
     (info?.disks ?? []).flatMap((d) => (d.parts ?? []).flatMap((p) => (p.mount ? [p.mount] : []))),
   )
   const byMount = $derived(docker ? useByMount(docker, mountPoints) : new Map())
+  /** Live use of each mounted folder, for the phone's tiles. */
+  const live = $derived(new Map(latest.mounts.map((x) => [x.path, x])))
+  /** "39,6 GB" as its number and its unit, the unit set smaller. */
+  function split(text: string): [string, string] {
+    const i = text.lastIndexOf(' ')
+    return i < 0 ? [text, ''] : [text.slice(0, i), text.slice(i + 1)]
+  }
 
   // Docker bridges add a row per network; they fold into one.
   const hosts = $derived((info?.interfaces ?? []).filter((n) => n.kind !== 'docker'))
@@ -156,8 +163,55 @@
     </div>
 
     <Card title={si.disks} icon="disk">
+      {#if info.disks?.length && import.meta.env.MODE === 'mobile'}
+        <!-- A narrow phone: a tile per partition, its free space first. -->
+        <div class="drives">
+          {#each info.disks as d (d.name)}
+            <div class="drive">
+              {#if d.kind}<span class="kind {d.kind}">{si.kinds[d.kind]}</span>{/if}
+              <strong>{d.model || d.name}</strong>
+              {#if d.model}<span class="muted">{d.name}</span>{/if}
+              <span class="size">{formatBytes(d.size)}</span>
+            </div>
+            <div class="tiles">
+              {#each d.parts ?? [] as p (p.name)}
+                {@const now = p.mount ? live.get(p.mount) : undefined}
+                {@const use = p.mount ? byMount.get(p.mount) : undefined}
+                <div class="tile">
+                  {#if p.mount}
+                    {@const mount = p.mount}
+                    <button
+                      class="link mono where"
+                      title={si.openDisk}
+                      onclick={() => openDisk(serverID, mount)}>{mount}</button
+                    >
+                  {:else}
+                    <span class="mono muted where">{p.name}</span>
+                  {/if}
+                  {#if now}
+                    {@const [n, unit] = split(formatBytes(now.avail))}
+                    <div class="big">{n}<small>{unit} {m.free.toLowerCase()}</small></div>
+                    <div class="bar" class:full={now.pct >= 90}>
+                      <span style:width="{Math.min(100, now.pct)}%"></span>
+                    </div>
+                  {/if}
+                  <div class="muted under">
+                    {[p.fstype, formatBytes(p.size)].filter(Boolean).join(' · ')}
+                  </div>
+                  {#if use?.root || use?.owners.length}
+                    <div class="chips">
+                      {#if use.root}<span class="kind docker">Docker</span>{/if}
+                      {#each use.owners as o (o)}<span class="chip">{o}</span>{/each}
+                    </div>
+                  {/if}
+                </div>
+              {/each}
+            </div>
+          {/each}
+        </div>
+      {/if}
       {#if info.disks?.length}
-        <table class="mon-table">
+        <table class="mon-table drives-table">
           <thead>
             <tr>
               <th>{si.colMount}</th>
@@ -215,7 +269,7 @@
 
     <Card title={si.network} icon="network">
       {#if hosts.length || bridges.length}
-        <table class="mon-table">
+        <table class="mon-table stack ifaces">
           <thead>
             <tr>
               <th>{si.colIface}</th>
@@ -463,5 +517,185 @@
   .kind.vpn {
     background: color-mix(in srgb, var(--ok) 18%, transparent);
     color: var(--ok);
+  }
+  /* A narrow phone: each interface stacks, its name and kind on top, its
+     addresses under them, so no column pushes the page sideways. */
+  :global([data-phone]:not([data-wide])) table.stack,
+  :global([data-phone]:not([data-wide])) table.stack tbody {
+    display: block;
+  }
+
+  :global([data-phone]:not([data-wide])) table.stack thead {
+    display: none;
+  }
+
+  :global([data-phone]:not([data-wide])) table.stack tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 10px;
+    row-gap: 2px;
+    padding: 7px 8px;
+    border-radius: var(--control-radius);
+  }
+
+  :global([data-phone]:not([data-wide])) table.stack tbody tr:nth-child(even) {
+    background: var(--row-stripe);
+  }
+
+  :global([data-phone]:not([data-wide])) table.stack td {
+    display: block;
+    height: auto;
+    padding: 0;
+    max-width: none;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    order: 4;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  :global([data-phone]:not([data-wide])) table.stack td:first-child {
+    order: 1;
+    flex: 1 1 0;
+  }
+
+  :global([data-phone]:not([data-wide])) table.ifaces td:nth-child(2) {
+    order: 2;
+    white-space: nowrap;
+  }
+
+  :global([data-phone]:not([data-wide])) table.stack tr::after {
+    content: '';
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  :global([data-phone]:not([data-wide])) table.ifaces td.addrs {
+    font-size: var(--text-sm);
+    color: var(--fg-muted);
+  }
+
+  :global([data-phone]:not([data-wide])) table.ifaces td.addrs {
+    padding-left: 15px;
+  }
+  .drives {
+    display: none;
+  }
+
+  :global([data-phone]:not([data-wide])) .drives {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  :global([data-phone]:not([data-wide])) .drives-table {
+    display: none;
+  }
+
+  .drive {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+    margin-top: 4px;
+  }
+
+  .drive strong {
+    font-weight: 600;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .drive .muted {
+    font-size: var(--text-sm);
+  }
+
+  .drive .size {
+    margin-inline-start: auto;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 8px;
+  }
+
+  .tile {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    padding: 10px 12px;
+    border-radius: var(--item-radius);
+    background: var(--fill-soft);
+  }
+
+  .big {
+    font-size: var(--text-lg);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+
+  .big small {
+    margin-inline-start: 4px;
+    font-size: var(--text-xs);
+    font-weight: 500;
+    color: var(--fg-muted);
+  }
+
+  .where {
+    align-self: flex-start;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .bar {
+    height: 4px;
+    margin: 2px 0;
+    border-radius: 2px;
+    background: var(--fill-track);
+    overflow: hidden;
+  }
+
+  .bar span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--accent);
+  }
+
+  .bar.full span {
+    background: var(--warn);
+  }
+
+  .under {
+    font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 2px;
+  }
+
+  .chip {
+    padding: 0 6px;
+    border-radius: 6px;
+    background: var(--fill-soft);
+    font-size: var(--text-xs);
+    overflow-wrap: anywhere;
   }
 </style>
