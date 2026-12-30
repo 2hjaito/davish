@@ -86,7 +86,7 @@
   import { contentAllowed, mockSearch, modeOf, type Scope, SCOPES, searchToken } from './search'
   import SearchResults from './SearchResults.svelte'
   import { keep, NONE, ordered, type Selection, single } from './selection'
-  import { type DropTarget, dropTargetAt, homes } from './remotes.svelte'
+  import { type DropTarget, dropping, dropTargetAt, homes } from './remotes.svelte'
   import UploadConflictDialog, { type Answer } from './UploadConflictDialog.svelte'
 
   let { win }: AppProps = $props()
@@ -274,6 +274,29 @@
   let dropHover = $state<DropTarget | null>(null)
   /** The entry being sent to another server from the keyboard. */
   let copying = $state<Entry[] | null>(null)
+
+  /** Highlights the drop target, here or in the other Files window. */
+  function hoverDrop(target: DropTarget | null) {
+    dropHover = target
+    dropping.win = target?.win ?? ''
+    dropping.path = target?.win ? target.path : ''
+  }
+
+  /**
+   * Dropped on a target: another server copies; another window of this
+   * server moves, asked first like a drag onto a folder here.
+   */
+  function dropOn(entries: Entry[], target: DropTarget) {
+    hoverDrop(null)
+    if (target.serverID !== win.serverID) void copyTo(entries, target)
+    else {
+      const parent = (p: string) => p.slice(0, p.lastIndexOf('/')) || '/'
+      const moving = entries.filter(
+        (e) => parent(e.path) !== target.path && !within(target.path, e.path),
+      )
+      if (moving.length) actions?.moveTo(moving, target.path)
+    }
+  }
 
   async function copyTo(entries: Entry[], target: DropTarget) {
     const name = servers.list.find((s) => s.id === target.serverID)?.name ?? target.serverID
@@ -1006,7 +1029,9 @@
         {#each o.places as p (p.path)}
           <button
             class="place"
-            class:drop={dropHover?.serverID === o.server.id && dropHover.path === p.path}
+            class:drop={!dropHover?.win &&
+              dropHover?.serverID === o.server.id &&
+              dropHover.path === p.path}
             disabled={!o.online}
             aria-label={t.files.otherPlace(p.title, o.server.name)}
             title={t.files.otherPlace(p.title, o.server.name)}
@@ -1024,7 +1049,15 @@
   </nav>
 
   <!-- svelte-ignore a11y_no_static_element_interactions -->
-  <div class="main" bind:this={main} oncontextmenu={onBlankMenu}>
+  <div
+    class="main"
+    class:dropin={dropping.win === win.id && dropping.path === cwd}
+    bind:this={main}
+    oncontextmenu={onBlankMenu}
+    data-drop-server={win.serverID}
+    data-drop-path={cwd ?? undefined}
+    data-drop-win={win.id}
+  >
     {#if pendingUpload}
       <!-- Files shared from another app on the phone (uploadToFiles). -->
       <div class="upbar" role="status">
@@ -1233,7 +1266,7 @@
             {entries}
             {order}
             selection={sel}
-            dropPath={moveHover}
+            dropPath={moveHover ?? (dropping.win === win.id ? dropping.path : null)}
             now={fetchedAt}
             {cell}
             failure={measure.current.state === 'failed' ? measure.current.message : ''}
@@ -1339,9 +1372,9 @@
   bounds={() => root?.getBoundingClientRect()}
   onchanged={(path) => void changed(path)}
   onflash={showFlash}
-  dropAt={dropTargetAt}
-  onhover={(target) => (dropHover = target)}
-  ondropcopy={(entries, target) => void copyTo(entries, target)}
+  dropAt={(x, y) => dropTargetAt(x, y, win.id)}
+  onhover={hoverDrop}
+  ondropcopy={dropOn}
   oncopyto={(entries) => (copying = entries)}
   onopentab={(entry) => newTab(entry.path)}
   {folderAt}
@@ -1514,6 +1547,7 @@
   }
 
   /* Wails adds this class while files are dragged over the window. */
+  .main.dropin,
   .main:global(.wails-drop-target-active) {
     outline: 2px solid var(--accent);
     outline-offset: -2px;
