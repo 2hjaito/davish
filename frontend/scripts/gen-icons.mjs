@@ -53,6 +53,10 @@ const ICONS = {
   fingerprint: 'LuFingerprintPattern',
   key: 'FiKey',
   package: 'FiPackage',
+  // Files' sidebar: a mark per system folder, as a Mac's sidebar has.
+  folderConfig: 'LuSettings2',
+  folderLogs: 'LuScrollText',
+  folderTemp: 'LuHourglass',
   arrowRight: 'FiArrowRight',
   warning: 'FiAlertTriangle',
   check: 'FiCheck',

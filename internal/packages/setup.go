@@ -18,6 +18,7 @@ const (
 	ToolPostgres = "postgres"
 	ToolCertbot  = "certbot"
 	ToolSQLite   = "sqlite3"
+	ToolSmart    = "smartmontools"
 )
 
 // Setup is how to install a tool on a server. Like the other package
@@ -99,6 +100,12 @@ var tools = map[string]tool{
 		// The command-line client only; the library is there already.
 		bin:  "sqlite3",
 		pkgs: map[string][]string{Apt: {"sqlite3"}, Dnf: {"sqlite"}, Yum: {"sqlite"}, Apk: {"sqlite"}},
+	},
+	ToolSmart: {
+		// smartctl, for the Disk app's drive health. Its daemon, smartd,
+		// is left as the package sets it up.
+		bin:  "smartctl",
+		pkgs: map[string][]string{Apt: {"smartmontools"}, Dnf: {"smartmontools"}, Yum: {"smartmontools"}, Apk: {"smartmontools"}},
 	},
 }
 

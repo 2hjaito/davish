@@ -3,17 +3,21 @@
   // per disk, its verdict as one dot, its temperature on the right.
   import type { Smart, SmartDisk } from '../../lib/api/disk'
   import { t } from '../../lib/i18n'
+  import NotInstalled from '../../lib/ui/NotInstalled.svelte'
 
   interface Props {
+    serverID: string
     smart: Smart | null
     query: string
     selected: string | null
     onselect: (device: string) => void
     /** Read again as root, through the sudo prompt. */
     onroot: () => void
+    /** Reads again, after smartmontools was installed. */
+    onretry: () => void
   }
 
-  let { smart, query, selected, onselect, onroot }: Props = $props()
+  let { serverID, smart, query, selected, onselect, onroot, onretry }: Props = $props()
   const s = $derived(t.disk.smart)
 
   const shown = $derived.by(() => {
@@ -32,6 +36,9 @@
     <p class="muted pad">{s.loading}</p>
   {:else if !smart.installed}
     <p class="muted pad">{s.missing}</p>
+    <div class="pad">
+      <NotInstalled compact {serverID} tool="smartmontools" name="smartmontools" {onretry} />
+    </div>
   {:else if smart.needsRoot}
     <p class="muted pad">{s.needsRoot}</p>
     {#if smart.askSudo}
