@@ -10,6 +10,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 - **Account: your name and picture follow your davish.app account**: signed in, the name and picture in Settings → Account (and on the lock screen) are the account's, the same on the website, the desktop and the phone, and the latest change wins wherever it was made. A change in the app goes up to the account (the picture shows next to your comments and on your public profile at davish.app); signed out, they stay on the device.
 
 ### Fixed
+- **Docker: an amber dot for an unhealthy container**: a container that runs but fails its health check gets an amber dot instead of a green one, in the list, the stack cards, its details and its compose group.
 - **Terminal: tabs stay put, and drag to reorder**: a deploy's progress bar (with Stop) floats at the right instead of pushing the centered tabs aside, so they no longer jump when you switch tabs; drag a tab left or right to move it, the others slide over.
 - **Docker and Services widgets**: the row of container dots lines up with the Services bar instead of sitting lower when "+N" shows.
 - **Dialogs have a red close button**: every dialog (such as Create group in Davish Access) has a title bar like a window's, with the red close light on the left, so no form is left with only a confirm button and no visible way out (Esc still closes it). The davish-g- prefix no longer wraps.
