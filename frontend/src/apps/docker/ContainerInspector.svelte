@@ -21,7 +21,7 @@
   import { hostPorts } from '../../lib/publish'
   import { openFileInEditor, openFilesAt, openLogs, publishSite } from '../../lib/wm/intents.svelte'
   import { backend } from './backend'
-  import { canDo, clock, health, since } from './containers'
+  import { canDo, clock, health, since, unhealthy } from './containers'
 
   interface Props {
     serverID: string
@@ -55,6 +55,9 @@
 
   const actions: ContainerAction[] = ['start', 'stop', 'restart']
   const status = $derived(detail?.state ?? container.state)
+  const tone = $derived(
+    health(status, detail ? detail.health === 'unhealthy' : unhealthy(container)),
+  )
   // A reloaded list brings a new object for the same container; only a
   // change of container starts over.
   const name = $derived(container.name)
@@ -151,14 +154,14 @@
 
 <section class="inspector" aria-label={name}>
   <header>
-    <span class="dot {health(status)}" aria-hidden="true"></span>
+    <span class="dot {tone}" aria-hidden="true"></span>
     <div class="heading">
       <h3 title={container.id}>{name}</h3>
       <p class="desc">{container.image}</p>
     </div>
   </header>
 
-  <p class="state {health(status)}">
+  <p class="state {tone}">
     {t.docker.states[status] ?? status}
     {#if stateLine(detail)}<span class="muted">· {stateLine(detail)}</span>{/if}
     <!-- Why a check fails sits here as well as in the facts: it is the one

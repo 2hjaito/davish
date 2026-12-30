@@ -64,7 +64,7 @@ const vi = {
     },
     services: {
       running: 'đang chạy',
-      allRunning: 'Tất cả đang chạy',
+      allRunning: 'Đều chạy',
       problems: (n: number) => `${n} lỗi`,
       starting: (n: number) => `${n} đang khởi động`,
       others: (exited: number, inactive: number) => `${exited} đã xong · ${inactive} không chạy`,
