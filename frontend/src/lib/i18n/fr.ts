@@ -4780,6 +4780,8 @@ const fr = {
     },
   },
   deploy: {
+    notifyOn: 'Prévenir à la fin via',
+    notifyNone: 'Ne pas prévenir',
     offline: 'Connectez le serveur pour déployer une application.',
     pages: {
       source: 'Source',

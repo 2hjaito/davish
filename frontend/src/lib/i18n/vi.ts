@@ -4610,6 +4610,8 @@ const vi = {
     },
   },
   deploy: {
+    notifyOn: 'Báo khi xong qua',
+    notifyNone: 'Không báo',
     offline: 'Kết nối server để triển khai app.',
     pages: {
       source: 'Nguồn',

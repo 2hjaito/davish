@@ -4647,6 +4647,8 @@ const en = {
     },
   },
   deploy: {
+    notifyOn: 'Tell when it ends, through',
+    notifyNone: "Don't tell",
     offline: 'Connect the server to deploy an app.',
     pages: { source: 'Source', run: 'Run', domain: 'Domain', review: 'Review', done: 'Done' },
     sources: { git: 'Git repository', image: 'Docker image', folder: 'Existing folder' },

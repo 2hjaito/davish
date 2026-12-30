@@ -2541,6 +2541,7 @@ export namespace deploy {
 	    confD: boolean;
 	    ssl: boolean;
 	    redirect: boolean;
+	    notify: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new Spec(source);
@@ -2562,6 +2563,7 @@ export namespace deploy {
 	        this.confD = source["confD"];
 	        this.ssl = source["ssl"];
 	        this.redirect = source["redirect"];
+	        this.notify = source["notify"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
