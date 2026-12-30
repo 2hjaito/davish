@@ -11,6 +11,7 @@ import (
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 
+	"davish/internal/conn"
 	davsync "davish/internal/sync"
 	"davish/internal/sync/api"
 	"davish/internal/sync/engine"
@@ -222,7 +223,26 @@ func (a *App) SyncShowSystems(show bool) (string, error) {
 	if err := a.lock.Check(); err != nil {
 		return "", err
 	}
-	return davsync.KeyErrorCode(a.syncer.ShowSystems(a.ctx, show)), nil
+	err := a.syncer.ShowSystems(a.ctx, show)
+	if show {
+		a.noteConnected()
+	}
+	return davsync.KeyErrorCode(err), nil
+}
+
+// noteConnected counts the servers connected right now: without sync none
+// was noted before the switch was on, and the list would stay empty until
+// the next connection.
+func (a *App) noteConnected() {
+	servers, err := a.store.Servers(a.ctx)
+	if err != nil {
+		return
+	}
+	for _, srv := range servers {
+		if a.conns.State(srv.ID) == conn.StateConnected {
+			a.syncer.Used(srv.ID, srv.Distro)
+		}
+	}
 }
 
 // SyncRekey moves the account to new keys (spec 6.4) and returns the new
