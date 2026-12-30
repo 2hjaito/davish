@@ -144,17 +144,6 @@
   // keyboard's shortcuts), Performance (the glass costs battery), Editor and
   // Files do apply.
   const isPhone = import.meta.env.MODE === 'mobile'
-  // An iPhone with Face ID names it where the desktop's text says Touch ID.
-  let faceIDPhone = $state(false)
-  if (import.meta.env.MODE === 'mobile')
-    void import('../../lib/api/mobile/system')
-      .then((m) => m.biometryKind())
-      .then((k) => (faceIDPhone = k === 'face'))
-  const lockMovedText = $derived(
-    faceIDPhone
-      ? t.settings.lockMoved.replace('Touch ID', 'Face ID').replace('触控 ID', '面容 ID')
-      : t.settings.lockMoved,
-  )
   const found = $derived(
     isPhone ? searchPanes(query).filter((p) => !['dock', 'mcp'].includes(p)) : searchPanes(query),
   )
@@ -594,6 +583,104 @@
   </div>
 {/snippet}
 
+<!-- The app lock: in Account on the desktop, in Security on a phone. -->
+{#snippet lockSection()}
+  <h3>{t.settings.lock}</h3>
+  <div class="card">
+    {#if !appLock.state.enabled}
+      <form class="row lockform" onsubmit={saveLock}>
+        <small>{t.settings.lockIntro}</small>
+        <label class="field">
+          <span>{t.settings.lockNew}</span>
+          <input class="input" type="password" autocomplete="new-password" bind:value={next} />
+        </label>
+        <label class="field">
+          <span>{t.settings.lockConfirm}</span>
+          <input class="input" type="password" autocomplete="new-password" bind:value={again} />
+        </label>
+        <div class="formfoot">
+          <small class="msg">{next ? (lockProblem ?? '') : lockMsg}</small>
+          <button class="btn btn-primary" disabled={lockBusy || lockProblem !== null}
+            >{t.settings.lockEnable}</button
+          >
+        </div>
+      </form>
+    {:else}
+      <div class="row">
+        {#if isPhone && appLock.state.biometric}
+          <span class="head">
+            <span class="label">{t.settings.lockOn}</span>
+            {#await import('../../mobile/BiometryText.svelte') then m}
+              <small><m.default part="hint" /></small>
+            {/await}
+          </span>
+        {:else}
+          {@render head(
+            t.settings.lockOn,
+            appLock.state.biometric ? t.settings.lockOnTouchID : t.settings.lockOnPassword,
+          )}
+        {/if}
+        <button class="btn" onclick={() => appLock.lock()}>{t.settings.lockNow}</button>
+      </div>
+      <div class="row" class:stack={isPhone}>
+        {@render head(t.settings.lockAfter, t.settings.lockAfterHint)}
+        {@render segmented(
+          t.settings.lockAfter,
+          LOCK_AFTER,
+          settings.lockAfter,
+          (m) => t.settings.lockAfters[m as keyof typeof t.settings.lockAfters],
+          (m) => settings.set('lockAfter', m),
+        )}
+      </div>
+      {#if lockForm}
+        <form class="row lockform" onsubmit={saveLock}>
+          <label class="field">
+            <span>{t.settings.lockCurrent}</span>
+            <input
+              class="input"
+              type="password"
+              autocomplete="current-password"
+              bind:value={current}
+            />
+            {#if lockForm === 'disable'}<small>{t.settings.lockDisableHint}</small>{/if}
+          </label>
+          {#if lockForm === 'change'}
+            <label class="field">
+              <span>{t.settings.lockNew}</span>
+              <input class="input" type="password" autocomplete="new-password" bind:value={next} />
+            </label>
+            <label class="field">
+              <span>{t.settings.lockConfirm}</span>
+              <input class="input" type="password" autocomplete="new-password" bind:value={again} />
+            </label>
+          {/if}
+          <div class="formfoot">
+            <small class="msg"
+              >{lockForm === 'change' && next ? (lockProblem ?? '') : lockMsg}</small
+            >
+            <button type="button" class="btn" onclick={closeLockForm}>{t.lock.cancel}</button>
+            <button
+              class="btn {lockForm === 'disable' ? 'btn-danger' : 'btn-primary'}"
+              disabled={lockBusy || !current || (lockForm === 'change' && lockProblem !== null)}
+              >{lockForm === 'disable' ? t.settings.lockDisable : t.settings.lockSave}</button
+            >
+          </div>
+        </form>
+      {:else}
+        <div class="row lockactions">
+          {#if lockMsg}<small class="msg">{lockMsg}</small>{/if}
+          <button class="btn" onclick={() => ((lockForm = 'change'), (lockMsg = ''))}
+            >{t.settings.lockChange}</button
+          >
+          <button class="btn" onclick={() => ((lockForm = 'disable'), (lockMsg = ''))}
+            >{t.settings.lockDisable}</button
+          >
+        </div>
+      {/if}
+    {/if}
+  </div>
+{/snippet}
+
 <div class="settings">
   <nav class="sidebar" aria-label={t.settings.panes}>
     <TitleBar bare />
@@ -830,122 +917,7 @@
           {/if}
         {/await}
 
-        <h3>{t.settings.lock}</h3>
-        <div class="card">
-          {#if !appLock.state.enabled}
-            <form class="row lockform" onsubmit={saveLock}>
-              <small>{t.settings.lockIntro}</small>
-              <label class="field">
-                <span>{t.settings.lockNew}</span>
-                <input
-                  class="input"
-                  type="password"
-                  autocomplete="new-password"
-                  bind:value={next}
-                />
-              </label>
-              <label class="field">
-                <span>{t.settings.lockConfirm}</span>
-                <input
-                  class="input"
-                  type="password"
-                  autocomplete="new-password"
-                  bind:value={again}
-                />
-              </label>
-              <div class="formfoot">
-                <small class="msg">{next ? (lockProblem ?? '') : lockMsg}</small>
-                <button class="btn btn-primary" disabled={lockBusy || lockProblem !== null}
-                  >{t.settings.lockEnable}</button
-                >
-              </div>
-            </form>
-          {:else}
-            <div class="row">
-              {#if isPhone && appLock.state.biometric}
-                <span class="head">
-                  <span class="label">{t.settings.lockOn}</span>
-                  {#await import('../../mobile/BiometryText.svelte') then m}
-                    <small><m.default part="hint" /></small>
-                  {/await}
-                </span>
-              {:else}
-                {@render head(
-                  t.settings.lockOn,
-                  appLock.state.biometric ? t.settings.lockOnTouchID : t.settings.lockOnPassword,
-                )}
-              {/if}
-              <button class="btn" onclick={() => appLock.lock()}>{t.settings.lockNow}</button>
-            </div>
-            <div class="row" class:stack={isPhone}>
-              {@render head(t.settings.lockAfter, t.settings.lockAfterHint)}
-              {@render segmented(
-                t.settings.lockAfter,
-                LOCK_AFTER,
-                settings.lockAfter,
-                (m) => t.settings.lockAfters[m as keyof typeof t.settings.lockAfters],
-                (m) => settings.set('lockAfter', m),
-              )}
-            </div>
-            {#if lockForm}
-              <form class="row lockform" onsubmit={saveLock}>
-                <label class="field">
-                  <span>{t.settings.lockCurrent}</span>
-                  <input
-                    class="input"
-                    type="password"
-                    autocomplete="current-password"
-                    bind:value={current}
-                  />
-                  {#if lockForm === 'disable'}<small>{t.settings.lockDisableHint}</small>{/if}
-                </label>
-                {#if lockForm === 'change'}
-                  <label class="field">
-                    <span>{t.settings.lockNew}</span>
-                    <input
-                      class="input"
-                      type="password"
-                      autocomplete="new-password"
-                      bind:value={next}
-                    />
-                  </label>
-                  <label class="field">
-                    <span>{t.settings.lockConfirm}</span>
-                    <input
-                      class="input"
-                      type="password"
-                      autocomplete="new-password"
-                      bind:value={again}
-                    />
-                  </label>
-                {/if}
-                <div class="formfoot">
-                  <small class="msg"
-                    >{lockForm === 'change' && next ? (lockProblem ?? '') : lockMsg}</small
-                  >
-                  <button type="button" class="btn" onclick={closeLockForm}>{t.lock.cancel}</button>
-                  <button
-                    class="btn {lockForm === 'disable' ? 'btn-danger' : 'btn-primary'}"
-                    disabled={lockBusy ||
-                      !current ||
-                      (lockForm === 'change' && lockProblem !== null)}
-                    >{lockForm === 'disable' ? t.settings.lockDisable : t.settings.lockSave}</button
-                  >
-                </div>
-              </form>
-            {:else}
-              <div class="row lockactions">
-                {#if lockMsg}<small class="msg">{lockMsg}</small>{/if}
-                <button class="btn" onclick={() => ((lockForm = 'change'), (lockMsg = ''))}
-                  >{t.settings.lockChange}</button
-                >
-                <button class="btn" onclick={() => ((lockForm = 'disable'), (lockMsg = ''))}
-                  >{t.settings.lockDisable}</button
-                >
-              </div>
-            {/if}
-          {/if}
-        </div>
+        {#if !isPhone}{@render lockSection()}{/if}
       {:else if pane === 'about'}
         <div class="aboutpane">
           <DavishMark size={72} />
@@ -1659,12 +1631,16 @@
             </div>
           {/await}
         {/if}
-        <div class="card">
-          <div class="row">
-            {@render head(t.settings.lock, lockMovedText)}
-            <button class="btn" onclick={() => go('account')}>{t.settings.openAccount}</button>
+        {#if isPhone}
+          {@render lockSection()}
+        {:else}
+          <div class="card">
+            <div class="row">
+              {@render head(t.settings.lock, t.settings.lockMoved)}
+              <button class="btn" onclick={() => go('account')}>{t.settings.openAccount}</button>
+            </div>
           </div>
-        </div>
+        {/if}
 
         <div class="card">
           {@render toggle(
