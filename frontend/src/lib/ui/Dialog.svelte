@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
 
+  import { t } from '../i18n'
   import { claimBack } from './backStack'
 
   interface Props {
@@ -43,6 +44,18 @@
     <h2>{title}</h2>
     <div class="body">{@render children()}</div>
     {#if footer}<div class="footer">{@render footer()}</div>{/if}
+    <!-- The window's own close light: every dialog closes from here, as
+         with Esc. Last in the markup, so the first field keeps the focus. -->
+    <button type="button" class="close" aria-label={t.window.close} onclick={() => onclose()}>
+      <svg viewBox="0 0 85.4 85.4" aria-hidden="true">
+        <circle class="ring" cx="42.7" cy="42.7" r="42.7" />
+        <circle class="fill" cx="42.7" cy="42.7" r="39.1" />
+        <path
+          class="glyph"
+          d="m22.5 57.8 35.3-35.3c1.4-1.4 3.6-1.4 5 0l.1.1c1.4 1.4 1.4 3.6 0 5l-35.3 35.3c-1.4 1.4-3.6 1.4-5 0l-.1-.1c-1.3-1.4-1.3-3.6 0-5zm5.1-35.3 35.3 35.3c1.4 1.4 1.4 3.6 0 5l-.1.1c-1.4 1.4-3.6 1.4-5 0l-35.3-35.3c-1.4-1.4-1.4-3.6 0-5l.1-.1c1.4-1.3 3.6-1.3 5 0z"
+        />
+      </svg>
+    </button>
   {/if}
 </dialog>
 
@@ -72,8 +85,71 @@
     }
   }
 
+  .close {
+    position: absolute;
+    top: 22px;
+    inset-inline-start: 20px;
+    --ring: #e24b41;
+    --fill: #ed6a5f;
+    --glyph: #460804;
+    flex: none;
+    width: 12px;
+    height: 12px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+  }
+
+  .close:active {
+    --ring: #a14239;
+    --fill: #b15048;
+    --glyph: #170101;
+  }
+
+  .close svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .ring {
+    fill: var(--ring);
+  }
+
+  .fill {
+    fill: var(--fill);
+  }
+
+  .glyph {
+    fill: var(--glyph);
+    opacity: 0;
+    transition: opacity var(--dur-fast) var(--ease-out);
+  }
+
+  .close:hover .glyph,
+  .close:focus-visible .glyph {
+    opacity: 1;
+  }
+
+  /* A phone has no hover: the mark is always there, the target finger-sized. */
+  :global([data-phone]) .close {
+    top: 18px;
+    width: 22px;
+    height: 22px;
+  }
+
+  :global([data-phone]) h2 {
+    padding-inline-start: 32px;
+  }
+
+  :global([data-phone]) .glyph {
+    opacity: 1;
+  }
+
   h2 {
     margin: 0 0 12px;
+    padding-inline-start: 22px;
     font-size: var(--text-lg);
     font-weight: 600;
   }
