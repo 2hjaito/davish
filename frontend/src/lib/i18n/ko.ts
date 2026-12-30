@@ -4787,6 +4787,10 @@ const ko = {
     } as Record<string, string>,
   },
   cron: {
+    notifyOn: '실패 시 알림 채널',
+    notifyNone: '알리지 않음',
+    notifyHint:
+      '줄 끝에 || davish-notify가 붙습니다. 명령의 마지막 단계가 오류로 끝나면 메시지를 보냅니다.',
     and: '및',
     at: (times: string) => `${times}에`,
     atBoot: '서버가 부팅할 때',

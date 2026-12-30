@@ -4779,6 +4779,10 @@ const vi = {
     } as Record<string, string>,
   },
   cron: {
+    notifyOn: 'Báo khi lỗi qua',
+    notifyNone: 'Không báo',
+    notifyHint:
+      'Dòng lệnh được thêm || davish-notify ở cuối: có tin nhắn khi bước cuối của lệnh thoát với lỗi.',
     and: 'và',
     at: (times: string) => `lúc ${times}`,
     atBoot: 'Khi server khởi động',

@@ -4622,6 +4622,9 @@ const zh = {
     } as Record<string, string>,
   },
   cron: {
+    notifyOn: '失败时通知',
+    notifyNone: '不通知',
+    notifyHint: '该行末尾会加上 || davish-notify：命令最后一步出错退出时发送消息。',
     and: '和',
     at: (times: string) => times,
     atBoot: '服务器启动时',

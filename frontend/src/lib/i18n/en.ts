@@ -4811,6 +4811,10 @@ const en = {
     } as Record<string, string>,
   },
   cron: {
+    notifyOn: 'Report a failure through',
+    notifyNone: "Don't report",
+    notifyHint:
+      "The line ends with || davish-notify: a message is sent when the command's last step exits with an error.",
     and: 'and',
     at: (times: string) => `at ${times}`,
     atBoot: 'When the server boots',

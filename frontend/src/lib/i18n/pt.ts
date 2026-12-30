@@ -4903,6 +4903,10 @@ const pt = {
     } as Record<string, string>,
   },
   cron: {
+    notifyOn: 'Avisar de falha por',
+    notifyNone: 'Não avisar',
+    notifyHint:
+      'A linha termina com || davish-notify: uma mensagem é enviada quando o último passo do comando sai com erro.',
     and: 'e',
     at: (times: string) => `às ${times}`,
     atBoot: 'Quando o servidor inicia',

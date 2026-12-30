@@ -7,8 +7,11 @@
   import { backend } from './backend'
   import { describe } from './describe'
   import { formatRun } from './when'
+  import { splitNotify, withNotify } from './notifyLine'
+  import { type Channel, notifyStatus } from '../../lib/api/notify'
 
   interface Props {
+    serverID: string
     /** Open for a new job ('new'), an existing one, or closed (null). */
     job: CronJob | 'new' | null
     /** A new job may go in root's crontab, through sudo. */
@@ -21,7 +24,7 @@
     onsubmit: (c: CronChange) => void
   }
 
-  let { job, canRoot, zone, busy, error, onclose, onsubmit }: Props = $props()
+  let { serverID, job, canRoot, zone, busy, error, onclose, onsubmit }: Props = $props()
 
   /** Whose crontab a new job goes in; an edit keeps the job's own. */
   let target = $state<'user' | 'root'>('user')
@@ -32,11 +35,29 @@
   let bad = $state(false)
   const listId = $props.id()
 
+  // "Report a failure through": the Notify channels this login has (ADR
+  // 0056). Not for root's crontab, whose $HOME has no davish-notify.
+  let channels = $state.raw<Channel[]>([])
+  let notifyOn = $state('')
+  const forRoot = $derived(
+    (job === 'new' && target === 'root') || (!!job && job !== 'new' && job.source === 'root'),
+  )
+  $effect(() => {
+    if (!job) return
+    const id = serverID
+    notifyStatus(id).then(
+      (st) => id === serverID && (channels = st.channels),
+      () => (channels = []),
+    )
+  })
+
   $effect(() => {
     const j = job
     untrack(() => {
       schedule = j && j !== 'new' ? j.schedule.raw : '0 3 * * *'
-      command = j && j !== 'new' ? j.command : ''
+      const split = j && j !== 'new' ? splitNotify(j.command) : null
+      command = split ? split.command : j && j !== 'new' ? j.command : ''
+      notifyOn = split?.channel ?? ''
       target = 'user'
     })
   })
@@ -74,7 +95,7 @@
       op: job === 'new' ? 'add' : 'edit',
       id: job === 'new' ? '' : job.id,
       schedule: schedule.trim(),
-      command: command.trim(),
+      command: notifyOn && !forRoot ? withNotify(command, notifyOn) : command.trim(),
     })
   }
 </script>
@@ -138,6 +159,18 @@
       />
     </label>
     {#if percent}<p class="warn">{t.cron.percentWarning}</p>{/if}
+    {#if channels.length > 0 && !forRoot}
+      <label class="field">
+        <span>{t.cron.notifyOn}</span>
+        <select class="input" bind:value={notifyOn}>
+          <option value="">{t.cron.notifyNone}</option>
+          {#each channels as ch (ch.name)}
+            <option value={ch.name}>{ch.name} · {t.notify.kinds[ch.kind]}</option>
+          {/each}
+        </select>
+      </label>
+      {#if notifyOn}<p class="hint">{t.cron.notifyHint}</p>{/if}
+    {/if}
     {#if error}<p class="warn" role="alert">{error}</p>{/if}
   </form>
 
@@ -203,5 +236,12 @@
 
   .spacer {
     flex: 1;
+  }
+
+  .hint {
+    margin: 0;
+    font-size: var(--text-xs);
+    line-height: 1.4;
+    color: var(--fg-muted);
   }
 </style>

@@ -4769,6 +4769,9 @@ const ar = {
     } as Record<string, string>,
   },
   cron: {
+    notifyOn: 'الإبلاغ عن الفشل عبر',
+    notifyNone: 'لا إبلاغ',
+    notifyHint: 'ينتهي السطر بـ || davish-notify: تُرسل رسالة عندما تنتهي آخر خطوة في الأمر بخطأ.',
     and: 'و',
     at: (times: string) => `الساعة ${times}`,
     atBoot: 'عند إقلاع الخادم',
