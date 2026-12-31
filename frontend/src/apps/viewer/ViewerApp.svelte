@@ -11,7 +11,7 @@
   import { onLockState } from '../../lib/api/events'
   import { hasRuntime } from '../../lib/api/runtime'
   import { filesList } from '../../lib/api/files'
-  import { mediaRelease, mediaURL } from '../../lib/api/media'
+  import { NO_DEMO_MEDIA, mediaRelease, mediaURL } from '../../lib/api/media'
   import { t } from '../../lib/i18n'
   import { isLinux } from '../../lib/shell/platform'
   import { servers } from '../../lib/stores/servers.svelte'
@@ -174,6 +174,8 @@
     <Empty icon="warning" title={name} hint={t.viewer.disconnected} />
   {:else if media.noVideo}
     <Empty icon="warning" title={name} hint={t.viewer.noVideoHere(name)} />
+  {:else if media.url === NO_DEMO_MEDIA}
+    <Empty icon="warning" title={name} hint={t.viewer.noDemoVideo} />
   {:else if media.error}
     <Empty icon="warning" title={name} hint={media.error} />
   {:else if media.unsupported}

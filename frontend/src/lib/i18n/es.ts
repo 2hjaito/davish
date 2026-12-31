@@ -3205,6 +3205,8 @@ const es = {
       `No se puede mostrar ${name}: el archivo ya no está, no se puede leer o no es una imagen que este sistema sepa dibujar.`,
     cannotPlay: (name: string) =>
       `No se puede reproducir ${name} aquí: este sistema no tiene decodificador para su formato. Descárgalo para reproducirlo en otro sitio.`,
+    noDemoVideo:
+      'La vista previa solo tiene nombres de archivo de ejemplo, no vídeos reales. Sal de la vista previa y conecta un servidor para reproducir uno.',
     noVideoHere: (name: string) =>
       `No se puede reproducir ${name}: el Visor aún no reproduce vídeo en Linux. Descárgalo para reproducirlo en otro sitio.`,
     disconnected: 'El servidor no está conectado. El archivo vuelve cuando se reconecte.',
