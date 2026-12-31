@@ -1053,6 +1053,7 @@ const ko = {
       body: '이것을 상대에게 보내세요. 상대가 휴대폰이나 노트북의 Davish로 열면, Davish가 그 기기에서 키를 만들고 공개 키를 보내옵니다. 링크에는 비밀이 없습니다. 7일 동안 한 번만 쓸 수 있습니다.',
       loading: '초대를 만드는 중…',
       copy: '링크 복사',
+      copyText: '복사',
       copied: '복사됨',
       email: '이메일',
       emailSubject: (s: string) => `Davish로 ${s}에 로그인`,
@@ -1144,7 +1145,7 @@ const ko = {
     notDavish: '이 계정은 Davish가 만들지 않았습니다. 그래도 권한은 바꿀 수 있습니다.',
     rights: '권한',
     rightsHint:
-      '여기서 체크하지 않은 것은 허용되지 않습니다. 이 권한은 Davish가 아니라 Linux가 강제합니다.',
+      '여기서 켜지 않은 것은 허용되지 않습니다. 이 권한은 Davish가 아니라 Linux가 강제합니다.',
     folders: '폴더',
     folderAdd: '폴더 추가',
     folderPlaceholder: '/srv/team',

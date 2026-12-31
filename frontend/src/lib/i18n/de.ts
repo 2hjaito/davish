@@ -1087,6 +1087,7 @@ const de = {
       body: 'Schick das der Person. Sie öffnet es in Davish auf dem Handy oder Laptop; Davish erzeugt dort einen Schlüssel und schickt dir den öffentlichen Teil. Im Link steht nichts Geheimes. Er gilt einmal, 7 Tage lang.',
       loading: 'Einladung wird erstellt…',
       copy: 'Link kopieren',
+      copyText: 'Kopieren',
       copied: 'Kopiert',
       email: 'E-Mail',
       emailSubject: (s: string) => `Mit Davish bei ${s} anmelden`,
@@ -1180,7 +1181,7 @@ const de = {
       'Dieses Konto wurde nicht von Davish angelegt. Du kannst seine Rechte trotzdem ändern.',
     rights: 'Rechte',
     rightsHint:
-      'Nur was hier angehakt ist, ist erlaubt. Linux setzt diese Rechte durch, nicht Davish.',
+      'Nur was hier eingeschaltet ist, ist erlaubt. Linux setzt diese Rechte durch, nicht Davish.',
     folders: 'Ordner',
     folderAdd: 'Ordner hinzufügen',
     folderPlaceholder: '/srv/team',

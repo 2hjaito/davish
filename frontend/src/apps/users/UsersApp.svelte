@@ -514,7 +514,7 @@
       onclick={async () => {
         await copyText(replyText)
         replyCopied = true
-      }}>{replyCopied ? v.copied : v.copy}</button
+      }}>{replyCopied ? v.copied : v.copyText}</button
     >
   {/snippet}
 </Dialog>

@@ -1088,6 +1088,7 @@ const fr = {
       body: 'Envoyez ceci à la personne. Elle l’ouvre dans Davish sur son téléphone ou son PC portable ; Davish crée une clé sur son appareil et vous en envoie la partie publique. Le lien ne contient rien de secret. Il sert une fois, pendant 7 jours.',
       loading: 'Création de l’invitation…',
       copy: 'Copier le lien',
+      copyText: 'Copier',
       copied: 'Copié',
       email: 'E-mail',
       emailSubject: (s: string) => `Se connecter à ${s} avec Davish`,
@@ -1178,7 +1179,7 @@ const fr = {
     notDavish: 'Ce compte n’a pas été créé par Davish. Vous pouvez quand même changer ses droits.',
     rights: 'Droits',
     rightsHint:
-      'Rien n’est permis sans être coché ici. C’est Linux qui applique ces droits, pas Davish.',
+      'Rien n’est permis sans être activé ici. C’est Linux qui applique ces droits, pas Davish.',
     folders: 'Dossiers',
     folderAdd: 'Ajouter un dossier',
     folderPlaceholder: '/srv/team',

@@ -1050,6 +1050,7 @@ const en = {
       body: 'Send this to the person. They open it in Davish on their phone or laptop; Davish makes a key on their device and sends you its public half. Nothing secret is in the link. It works once, for 7 days.',
       loading: 'Making the invitation…',
       copy: 'Copy link',
+      copyText: 'Copy',
       copied: 'Copied',
       email: 'Email',
       emailSubject: (s: string) => `Log in to ${s} with Davish`,
@@ -1140,7 +1141,7 @@ const en = {
     notDavish: 'Davish did not create this account. You can still change its rights.',
     rights: 'Rights',
     rightsHint:
-      'Nothing is allowed unless it is ticked here. Linux enforces these rights, not Davish.',
+      'Nothing is allowed unless you turn it on here. Linux enforces these rights, not Davish.',
     folders: 'Folders',
     folderAdd: 'Add folder',
     folderPlaceholder: '/srv/team',

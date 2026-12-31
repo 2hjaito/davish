@@ -1075,6 +1075,7 @@ const pt = {
       body: 'Envie isto para a pessoa. Ela abre no Davish do celular ou do notebook; o Davish cria uma chave no aparelho dela e envia a você a parte pública. O link não tem nada secreto. Vale uma vez, por 7 dias.',
       loading: 'Criando o convite…',
       copy: 'Copiar link',
+      copyText: 'Copiar',
       copied: 'Copiado',
       email: 'E-mail',
       emailSubject: (s: string) => `Entre em ${s} com o Davish`,
@@ -1166,7 +1167,7 @@ const pt = {
       'Esta conta não foi criada pelo Davish. Mesmo assim você pode mudar as permissões dela.',
     rights: 'Permissões',
     rightsHint:
-      'Nada é permitido se não estiver marcado aqui. Quem aplica estas permissões é o Linux, não o Davish.',
+      'Nada é permitido se não estiver ativado aqui. Quem aplica estas permissões é o Linux, não o Davish.',
     folders: 'Pastas',
     folderAdd: 'Adicionar pasta',
     folderPlaceholder: '/srv/team',
