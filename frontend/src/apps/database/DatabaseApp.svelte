@@ -2192,7 +2192,7 @@
   .export-path {
     margin: 0 0 12px;
     padding: 8px 10px;
-    border-radius: var(--radius-sm);
+    border-radius: var(--control-radius);
     background: var(--field-bg);
     font-size: 12px;
     overflow-wrap: anywhere;
@@ -2201,7 +2201,7 @@
 
   .export-view {
     height: min(60vh, 520px);
-    border-radius: var(--radius-sm);
+    border-radius: var(--control-radius);
     overflow: hidden;
     border: 1px solid var(--border);
     background: var(--field-bg);
