@@ -54,6 +54,7 @@
             <!-- svelte-ignore a11y_autofocus -->
             <input
               class="input"
+              class:code={codeLike.test(q.text)}
               type={q.echo ? 'text' : 'password'}
               bind:value={answers[i]}
               autofocus={i === 0}
@@ -120,6 +121,16 @@
     font-family: var(--font-mono);
     font-size: var(--text-xs);
     word-break: break-word;
+  }
+
+  /* A code field reads like one: large, spaced characters. Any length
+     still fits, since the server never says how long the code is. */
+  .input.code {
+    padding: 8px 12px;
+    font-family: var(--font-mono);
+    font-size: var(--text-lg);
+    letter-spacing: 0.3em;
+    text-align: center;
   }
 
   .note {
