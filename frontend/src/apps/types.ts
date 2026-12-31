@@ -33,6 +33,7 @@ export type AppId =
   | 'widgets'
   | 'assistant'
   | 'access'
+  | 'users'
   | 'notify'
 
 export interface AppProps {

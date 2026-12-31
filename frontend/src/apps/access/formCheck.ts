@@ -49,6 +49,15 @@ function clean(f: string): boolean {
 /** The account name as the form sends it: Linux names are lower case. */
 export const accountName = (typed: string) => typed.trim().toLowerCase()
 
+/** Why one folder cannot be shared, or '' when it can (internal/access CheckFolder). */
+export function folderProblem(f: string): string {
+  const c = t.access.check
+  if (f.length > maxFolderLen || !safeFolder.test(f) || !clean(f)) return c.bad(f)
+  if (refusedTrees.some((r) => f === r || f.startsWith(r + '/'))) return c.refused(f)
+  if (refusedFolders.includes(f)) return c.wide(f)
+  return ''
+}
+
 /** Why the form cannot be sent, or '' when it can. */
 export function checkUserForm(typedName: string, folders: readonly string[]): string {
   const c = t.access.check
@@ -57,9 +66,8 @@ export function checkUserForm(typedName: string, folders: readonly string[]): st
   if (folders.length > maxFolders) return c.tooMany
   const seen = new Set<string>()
   for (const f of folders) {
-    if (f.length > maxFolderLen || !safeFolder.test(f) || !clean(f)) return c.bad(f)
-    if (refusedTrees.some((r) => f === r || f.startsWith(r + '/'))) return c.refused(f)
-    if (refusedFolders.includes(f)) return c.wide(f)
+    const p = folderProblem(f)
+    if (p) return p
     if (seen.has(f)) return c.twice(f)
     seen.add(f)
   }
