@@ -78,7 +78,11 @@ export function appsFor<T extends AppDef>(
   platform: Platform | undefined,
   protocol: ServerProtocol | undefined,
 ): T[] {
-  const ok = availableOn(all, platform, protocol)
+  const ok = availableOn(
+    all.filter((a) => !a.hidden),
+    platform,
+    protocol,
+  )
   return ids.flatMap((id) => ok.find((a) => a.id === id) ?? [])
 }
 

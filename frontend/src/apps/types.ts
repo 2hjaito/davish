@@ -75,4 +75,10 @@ export interface AppDef {
    * New Window (#557). Left out, the app has one window per server.
    */
   multiWindow?: boolean
+  /**
+   * True for an app that has moved into another: no tile in Launchpad or
+   * on the phone's home screen, while links and old windows still find it
+   * (Davish Access, inside Users since ADR 0057 step 6).
+   */
+  hidden?: boolean
 }

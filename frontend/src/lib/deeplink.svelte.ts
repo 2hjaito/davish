@@ -51,6 +51,15 @@ export const pendingRevoke = $state<{ serverID: string; serial: string }>({
   serial: '',
 })
 
+/** A Davish Access section to show in the Users window of serverID (ADR 0057 step 6). */
+export const pendingAccessSection = $state<{
+  serverID: string
+  section: '' | 'server' | 'approve' | 'log' | 'mine'
+}>({
+  serverID: '',
+  section: '',
+})
+
 /** An account text waiting for the Users window (ADR 0057). */
 export const pendingAccountLink = $state<{ link: AccessLink | null }>({ link: null })
 

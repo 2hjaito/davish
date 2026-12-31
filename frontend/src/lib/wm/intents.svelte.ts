@@ -1,7 +1,13 @@
 // How one app opens another (.claude/docs/ARCHITECTURE.md §5.2), without apps
 // importing the registry that imports them.
 import type { LogSource } from '../api/logs'
-import { parseLink, pendingAccountLink, pendingLink, pendingRevoke } from '../deeplink.svelte'
+import {
+  parseLink,
+  pendingAccessSection,
+  pendingAccountLink,
+  pendingLink,
+  pendingRevoke,
+} from '../deeplink.svelte'
 import { t } from '../i18n'
 import { servers } from '../stores/servers.svelte'
 import { sqliteFiles } from '../stores/sqliteFiles.svelte'
@@ -51,7 +57,6 @@ export const SNIPPETS_SIZE = { w: 640, h: 520 }
 export const WIDGETS_SIZE = { w: 600, h: 500 }
 export const DATABASE_SIZE = { w: 640, h: 560 }
 export const VIEWER_SIZE = { w: 860, h: 600 }
-export const ACCESS_SIZE = { w: 900, h: 620 }
 export const USERS_SIZE = { w: 960, h: 660 }
 
 /** Shows the Transfers window in serverID's workspace. */
@@ -69,9 +74,17 @@ export function openUsers(serverID: string) {
   wm.openOrFocus('users', serverID, { title: t.apps.users, size: USERS_SIZE })
 }
 
-/** Shows Davish Access in serverID's workspace (ADR 0051). */
-export function openAccess(serverID: string) {
-  wm.openOrFocus('access', serverID, { title: t.apps.access, size: ACCESS_SIZE })
+/**
+ * Shows Davish Access (ADR 0051) in serverID's workspace: its sections in
+ * the Users app since ADR 0057 step 6.
+ */
+export function openAccess(
+  serverID: string,
+  section: 'server' | 'approve' | 'log' | 'mine' = 'server',
+) {
+  pendingAccessSection.serverID = serverID
+  pendingAccessSection.section = section
+  openUsers(serverID)
 }
 
 /**
@@ -88,7 +101,7 @@ export function openAccessLink(serverID: string, url: string): boolean {
   }
   pendingLink.link = link
   pendingLink.serverID = serverID
-  openAccess(serverID)
+  openAccess(serverID, link.tab === 'approve' ? 'approve' : 'mine')
   return true
 }
 
@@ -99,7 +112,7 @@ export function openAccessLink(serverID: string, url: string): boolean {
 export function openAccessRevoke(serverID: string, serial: string) {
   pendingRevoke.serverID = serverID
   pendingRevoke.serial = serial
-  openAccess(serverID)
+  openAccess(serverID, 'log')
 }
 
 /** Shows the saved commands in serverID's workspace. */

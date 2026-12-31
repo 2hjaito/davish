@@ -296,7 +296,8 @@ export const apps: AppDef[] = [
     dock: false,
   },
   // Davish Access (ADR 0051): time-limited, view-only logins by SSH
-  // certificate; in Launchpad, not pinned to the Dock.
+  // certificate. Its sections live in Users since ADR 0057 step 6; the entry
+  // stays for links, but has no tile and old layouts do not reopen it.
   {
     id: 'access',
     label: t.apps.access,
@@ -304,6 +305,19 @@ export const apps: AppDef[] = [
     theme: 'light',
     size: { w: 900, h: 620 },
     load: () => import('./access/AccessApp.svelte'),
+    dock: false,
+    layout: false,
+    hidden: true,
+  },
+  // Users (ADR 0057): the server's Linux accounts with a fixed SSH key and
+  // what each may do; in Launchpad, not pinned to the Dock.
+  {
+    id: 'users',
+    label: t.apps.users,
+    icon: 'users',
+    theme: 'light',
+    size: { w: 960, h: 660 },
+    load: () => import('./users/UsersApp.svelte'),
     dock: false,
   },
   // Users (ADR 0057): the server's Linux accounts with a fixed SSH key and
@@ -384,6 +398,9 @@ export function isAvailable(
   if (!os || os === 'unknown') return true
   return (app.platforms ?? POSIX).includes(os)
 }
+
+/** The apps that get a tile: every app but the ones moved into another. */
+export const launcherApps = apps.filter((a) => !a.hidden)
 
 /** The apps that work on a server running os, of the given connection type. */
 export const availableOn = <T extends AppDef>(
