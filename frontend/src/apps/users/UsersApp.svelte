@@ -7,7 +7,8 @@
   import { toUserError } from '../../lib/api/errors'
   import { onAccessInbox } from '../../lib/api/events'
   import type { AccountAskView, Grants, Listing, Removal, Spec } from '../../lib/api/users'
-  import { pendingAccountLink } from '../../lib/deeplink.svelte'
+  import { pendingAccessSection, pendingAccountLink } from '../../lib/deeplink.svelte'
+  import AccessApp from '../access/AccessApp.svelte'
   import { formatBytes } from '../../lib/format'
   import { t } from '../../lib/i18n'
   import { load, save } from '../../lib/stores/persist'
@@ -31,8 +32,19 @@
   let { win }: AppProps = $props()
   const u = t.users
 
-  type Filter = 'all' | 'davish' | 'other'
-  const FILTERS: Filter[] = ['all', 'davish', 'other']
+  type Filter = 'all' | 'davish' | 'other' | AccessFilter
+  /** Davish Access lives here as sections of its own (ADR 0057 step 6). */
+  type AccessFilter = 'access-server' | 'access-approve' | 'access-log' | 'access-mine'
+  type AccessSection = 'server' | 'approve' | 'log' | 'mine'
+  const ACCOUNT_FILTERS = ['all', 'davish', 'other'] as const
+  const ACCESS_FILTERS: AccessFilter[] = [
+    'access-server',
+    'access-approve',
+    'access-log',
+    'access-mine',
+  ]
+  const FILTERS: Filter[] = [...ACCOUNT_FILTERS, ...ACCESS_FILTERS]
+  const isAccess = (f: Filter): f is AccessFilter => f.startsWith('access-')
   const saved = load('users', { filter: 'all' as Filter })
   let filter = $state<Filter>(FILTERS.includes(saved.filter) ? saved.filter : 'all')
   $effect(() => save('users', { filter }))
@@ -190,15 +202,47 @@
     gs.length > 3 ? `${gs.slice(0, 3).join(', ')} +${gs.length - 3}` : gs.join(', ')
   const user = $derived(listing?.users.find((x) => x.name === selected) ?? null)
 
-  const filters = $derived<FilterItem[]>(
-    FILTERS.map((f) => ({
+  const ACCESS_ICONS = { server: 'server', approve: 'userCheck', log: 'list', mine: 'key' } as const
+  const filters = $derived<FilterItem[]>([
+    ...ACCOUNT_FILTERS.map((f) => ({
       id: f,
       label: u.filters[f],
-      icon: f === 'davish' ? 'userCheck' : 'users',
+      icon: f === 'davish' ? ('userCheck' as const) : ('users' as const),
       count: (listing?.users ?? []).filter((x) => f === 'all' || (f === 'davish') === x.davish)
         .length,
     })),
-  )
+    ...ACCESS_FILTERS.map((f, i) => {
+      const sec = f.slice('access-'.length) as AccessSection
+      return {
+        id: f,
+        label: t.access.filters[sec],
+        icon: ACCESS_ICONS[sec],
+        section: i === 0 ? t.apps.access : undefined,
+      }
+    }),
+  ])
+
+  // The Access section shown, kept with the Users filter.
+  let accessSection = $state<AccessSection>('server')
+  $effect(() => {
+    if (isAccess(filter)) accessSection = filter.slice('access-'.length) as AccessSection
+  })
+  $effect(() => {
+    const f = `access-${accessSection}` as AccessFilter
+    if (isAccess(untrack(() => filter)) && untrack(() => filter) !== f) filter = f
+  })
+
+  // "Open Access" (a link, a revoke, the menu) for this server shows its
+  // section here; the embedded Access then takes the link or the revoke as
+  // it always did. Each opener names its section, used once.
+  $effect(() => {
+    const want = pendingAccessSection.section
+    if (!want || pendingAccessSection.serverID !== win.serverID) return
+    untrack(() => {
+      pendingAccessSection.section = ''
+      filter = `access-${want}`
+    })
+  })
 
   // ---------- confirmations ----------
   let pending = $state.raw<{
@@ -340,6 +384,24 @@
     g.cron
 </script>
 
+{#snippet accountDetail()}
+  {#if user}
+    {#key user.name}
+      <UserDetail
+        {user}
+        {current}
+        {units}
+        {busy}
+        onsave={(g) => void reviewGrants(g)}
+        oninvite={() => (inviting = user.name)}
+        onremove={startRemove}
+      />
+    {/key}
+  {:else}
+    <Empty icon="users" title={u.noSelection} />
+  {/if}
+{/snippet}
+
 <FilterShell
   group={server?.name ?? ''}
   {filters}
@@ -348,8 +410,9 @@
   searchLabel={u.search}
   bind:query
   refreshing={loading}
-  ready={connected && listing !== null}
-  footer={notice || u.count(rows.length)}
+  ready={isAccess(filter) || (connected && listing !== null)}
+  footer={isAccess(filter) ? '' : notice || u.count(rows.length)}
+  detail={isAccess(filter) ? undefined : accountDetail}
   {error}
   onrefresh={() => void refresh()}
 >
@@ -399,33 +462,20 @@
     {/if}
   {/snippet}
   {#snippet list()}
-    <StatusList
-      items={rows}
-      {selected}
-      label={u.search}
-      empty={query ? u.noMatch : u.empty}
-      onselect={(k) => {
-        selected = k
-        notice = ''
-        void readSelected()
-      }}
-    />
-  {/snippet}
-  {#snippet detail()}
-    {#if user}
-      {#key user.name}
-        <UserDetail
-          {user}
-          {current}
-          {units}
-          {busy}
-          onsave={(g) => void reviewGrants(g)}
-          oninvite={() => (inviting = user.name)}
-          onremove={startRemove}
-        />
-      {/key}
+    {#if isAccess(filter)}
+      <AccessApp {win} embedded bind:section={accessSection} />
     {:else}
-      <Empty icon="users" title={u.noSelection} />
+      <StatusList
+        items={rows}
+        {selected}
+        label={u.search}
+        empty={query ? u.noMatch : u.empty}
+        onselect={(k) => {
+          selected = k
+          notice = ''
+          void readSelected()
+        }}
+      />
     {/if}
   {/snippet}
 </FilterShell>

@@ -2,7 +2,7 @@
   import { tick, untrack } from 'svelte'
 
   import { CATEGORY, CATEGORIES, gridMove, grouped, type Category } from '../../apps/categories'
-  import { apps, isAvailable, platformName } from '../../apps/registry'
+  import { launcherApps as apps, isAvailable, platformName } from '../../apps/registry'
   import type { Platform, ServerProtocol } from '../api/servers'
   import type { AppDef } from '../../apps/types'
   import { lang, t } from '../i18n'
