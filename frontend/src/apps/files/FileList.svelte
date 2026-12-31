@@ -434,7 +434,9 @@
   .scroller {
     flex: 1;
     min-height: 0;
-    padding: 4px 8px 6px;
+    /* Two empty rows under the last one: a full folder still has blank
+       room to right-click for New folder, New file and Paste. */
+    padding: 4px 8px 60px;
     overflow-y: auto;
     scrollbar-gutter: stable;
     outline: none;
