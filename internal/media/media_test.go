@@ -7,6 +7,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -154,12 +155,12 @@ func TestURLEscapesName(t *testing.T) {
 
 func TestURLRefusesUnknownTypes(t *testing.T) {
 	s, _ := newServer(t, nil)
-	for _, p := range []string{"/x.txt", "/x.heic", "/noext", "rel.png", "/a/../b.png", "/.png", "/.mp4", "/s.mp3", "/v.mkv"} {
+	for _, p := range []string{"/x.txt", "/x.heic", "/noext", "rel.png", "/a/../b.png", "/.png", "/.mp4"} {
 		if _, err := s.URL("a", p); err == nil {
 			t.Errorf("%q: no error", p)
 		}
 	}
-	for _, p := range []string{"/A/B.JPG", "/v.mp4", "/V.MP4"} {
+	for _, p := range []string{"/A/B.JPG", "/v.mp4", "/s.mp3", "/V.MKV"} {
 		if _, err := s.URL("a", p); err != nil {
 			t.Errorf("%q: %v", p, err)
 		}
@@ -168,11 +169,12 @@ func TestURLRefusesUnknownTypes(t *testing.T) {
 
 func TestContentTypeMedia(t *testing.T) {
 	for p, want := range map[string]string{
-		"/v.mp4": "video/mp4", "/X.MP4": "video/mp4", "/.mp4": "",
-		// MP4 first (#356); the other video formats and audio come after
-		// they have been tried on every system.
-		"/v.m4v": "", "/v.mov": "", "/v.webm": "", "/v.mkv": "", "/a.mp3": "", "/a.flac": "",
-		"/x.heic": "", "/x.avi": "",
+		"/v.mp4": "video/mp4", "/v.m4v": "video/mp4", "/v.mov": "video/quicktime",
+		"/v.webm": "video/webm", "/v.ogv": "video/ogg", "/v.mkv": "video/x-matroska",
+		"/a.mp3": "audio/mpeg", "/a.m4a": "audio/mp4", "/a.aac": "audio/aac",
+		"/a.wav": "audio/wav", "/a.ogg": "audio/ogg", "/a.oga": "audio/ogg",
+		"/a.opus": "audio/ogg", "/a.flac": "audio/flac",
+		"/X.MP4": "video/mp4", "/.mp4": "", "/x.heic": "", "/x.avi": "",
 	} {
 		if got := ContentType(p); got != want {
 			t.Errorf("%s: got %q, want %q", p, got, want)
@@ -255,6 +257,32 @@ func TestServeWholeWithoutRange(t *testing.T) {
 	w := rangeGet(s, u, "")
 	if w.Code != http.StatusOK || w.Body.Len() != bigLen {
 		t.Fatalf("got %d, %d bytes", w.Code, w.Body.Len())
+	}
+}
+
+func TestServeExactlyOneChunk(t *testing.T) {
+	s, _ := newServer(t, map[string]string{"/v.mp4": strings.Repeat("v", Chunk)})
+	u := mustURL(t, s, "a", "/v.mp4")
+	w := rangeGet(s, u, "bytes=0-")
+	if w.Code != http.StatusPartialContent || w.Body.Len() != Chunk {
+		t.Fatalf("got %d, %d bytes", w.Code, w.Body.Len())
+	}
+	if got := w.Header().Get("Content-Range"); got != "bytes 0-8388607/8388608" {
+		t.Errorf("Content-Range %q", got)
+	}
+}
+
+func TestHeadTellsTheWholeLength(t *testing.T) {
+	s, u := bigServer(t)
+	w := get(s, http.MethodHead, u)
+	if w.Code != http.StatusOK || w.Body.Len() != 0 {
+		t.Fatalf("got %d, %d bytes", w.Code, w.Body.Len())
+	}
+	if got := w.Header().Get("Content-Length"); got != strconv.Itoa(bigLen) {
+		t.Errorf("Content-Length %q", got)
+	}
+	if got := w.Header().Get("Accept-Ranges"); got != "bytes" {
+		t.Errorf("Accept-Ranges %q", got)
 	}
 }
 

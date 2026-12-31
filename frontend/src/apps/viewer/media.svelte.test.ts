@@ -245,7 +245,7 @@ describe('Media: review fixes', () => {
   })
 })
 
-describe('Media: video', () => {
+describe('Media: video and audio', () => {
   it('plays from the start the first time a file is shown', async () => {
     const b = backend()
     const m = new Media(b)
@@ -258,7 +258,7 @@ describe('Media: video', () => {
   it('retries once on an error before metadata, then calls the file unsupported', async () => {
     const b = backend()
     const m = new Media(b)
-    void m.show('/v.mp4')
+    void m.show('/v.mkv')
     b.answer()
     await settle()
     expect(m.failed({ afterMetadata: false })).toBe(false)
@@ -306,7 +306,7 @@ describe('Media: video', () => {
   it('drops the URL on lock and comes back paused at the same second on unlock', async () => {
     const b = backend()
     const m = new Media(b)
-    void m.show('/s.mp4')
+    void m.show('/s.mp3')
     const u = b.answer()
     await settle()
     m.loaded()
@@ -317,7 +317,7 @@ describe('Media: video', () => {
     expect(m.autoplay).toBe(false)
     expect(b.pending).toHaveLength(0)
     m.unlocked()
-    expect(b.pending.map((p) => p.path)).toEqual(['/s.mp4'])
+    expect(b.pending.map((p) => p.path)).toEqual(['/s.mp3'])
     const again = b.answer()
     await settle()
     expect(m.url).toBe(again)
@@ -370,39 +370,43 @@ describe('Media: video', () => {
   })
 })
 
-describe('Media: a webview that cannot play video', () => {
-  it('asks for no URL for a video and says so, but still shows pictures', async () => {
-    const b = { ...backend(), playsVideo: false }
-    const m = new Media(b)
-    void m.show('/clip.mp4')
-    await settle()
-    expect(b.pending).toHaveLength(0)
-    expect(m.url).toBeNull()
-    expect(m.noVideo).toBe(true)
+describe('Media: a webview that cannot play video or audio', () => {
+  for (const file of ['/clip.mp4', '/song.mp3']) {
+    it(`asks for no URL for ${file} and says so, but still shows pictures`, async () => {
+      const b = { ...backend(), plays: false }
+      const m = new Media(b)
+      void m.show(file)
+      await settle()
+      expect(b.pending).toHaveLength(0)
+      expect(m.url).toBeNull()
+      expect(m.noPlayback).toBe(true)
 
-    void m.show('/a.png')
-    expect(m.noVideo).toBe(false)
-    const u = b.answer()
-    await settle()
-    expect(m.url).toBe(u)
-  })
+      void m.show('/a.png')
+      expect(m.noPlayback).toBe(false)
+      const u = b.answer()
+      await settle()
+      expect(m.url).toBe(u)
+    })
+  }
 
-  it('asks for no URL for a video on unlock or reconnect either', async () => {
-    const b = { ...backend(), playsVideo: false }
+  it('asks for no URL on unlock or reconnect either', async () => {
+    const b = { ...backend(), plays: false }
     const m = new Media(b)
-    void m.show('/clip.mp4')
+    void m.show('/song.flac')
     m.locked(0)
     m.unlocked()
     m.disconnected()
     m.reconnected()
     await settle()
     expect(b.pending).toHaveLength(0)
-    expect(m.noVideo).toBe(true)
+    expect(m.noPlayback).toBe(true)
   })
 
-  it('plays video when the backend does not say otherwise', () => {
+  it('plays video and audio when the backend does not say otherwise', () => {
     const m = new Media(backend())
     void m.show('/clip.mp4')
-    expect(m.noVideo).toBe(false)
+    expect(m.noPlayback).toBe(false)
+    void m.show('/song.mp3')
+    expect(m.noPlayback).toBe(false)
   })
 })

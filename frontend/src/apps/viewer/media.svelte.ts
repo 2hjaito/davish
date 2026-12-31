@@ -1,4 +1,4 @@
-// The file a Viewer window shows (a picture or a video):
+// The file a Viewer window shows (a picture, a video or an audio file):
 // which path, the URL Go serves it at (internal/media), keeping that URL
 // alive no longer than needed, and where playback picks up after the URL
 // had to be replaced.
@@ -8,8 +8,8 @@ import { mediaKind } from '../../lib/api/media'
 export interface MediaBackend {
   url(path: string): Promise<string>
   release(url: string): void
-  /** False where the webview cannot play video at all (WebKitGTK cannot stream it from wails://). */
-  playsVideo?: boolean
+  /** False where the webview cannot play video or audio at all (WebKitGTK cannot stream them from wails://). */
+  plays?: boolean
 }
 
 /** What the element told about a failure: MediaError code, time, whether metadata had loaded, whether it was playing. */
@@ -34,9 +34,9 @@ export class Media {
   broken = $state(false)
   /** This system cannot play the file's format. */
   unsupported = $state(false)
-  /** The file is a video and this webview plays no video; no URL is asked for. */
-  get noVideo(): boolean {
-    return this.kind === 'video' && this.#backend.playsVideo === false
+  /** The file is video or audio and this webview plays neither; no URL is asked for. */
+  get noPlayback(): boolean {
+    return (this.kind === 'video' || this.kind === 'audio') && this.#backend.plays === false
   }
   /** The second to seek to once the element has metadata; 0 for the start. */
   resumeAt = $state(0)
@@ -74,7 +74,7 @@ export class Media {
    */
   failed(f: Failure = {}): boolean {
     if (!this.path) return true
-    const playable = this.kind === 'video'
+    const playable = this.kind === 'video' || this.kind === 'audio'
     if (
       playable &&
       f.afterMetadata &&
@@ -102,7 +102,7 @@ export class Media {
 
   /**
    * The file loaded. A picture may retry again after a later failure (after
-   * another lock); a video only once playback has moved past where
+   * another lock); video and audio only once playback has moved past where
    * the retry picked up (progressed), so a spot that keeps failing gives up.
    */
   loaded() {
@@ -177,7 +177,7 @@ export class Media {
     this.error = null
     this.broken = false
     const path = this.path
-    if (!path || !this.#online || this.#locked || this.noVideo) return
+    if (!path || !this.#online || this.#locked || this.noPlayback) return
     try {
       const url = await this.#backend.url(path)
       if (mine === this.#asked) this.url = url

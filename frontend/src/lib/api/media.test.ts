@@ -16,25 +16,23 @@ describe('mediaKind', () => {
     ])
       expect(mediaKind(p), p).toBe('picture')
   })
-  it('knows MP4 video, as internal/media does', () => {
-    for (const p of ['/v.mp4', '/V.MP4']) expect(mediaKind(p), p).toBe('video')
-  })
-  it('leaves out HEIC, other video, audio, other files and files without an extension', () => {
+  it('knows video and audio, as internal/media does', () => {
+    for (const p of ['/v.mp4', '/v.m4v', '/v.mov', '/v.webm', '/v.ogv', '/v.mkv', '/V.MP4'])
+      expect(mediaKind(p), p).toBe('video')
     for (const p of [
-      '/x.heic',
-      '/x.avi',
-      '/v.m4v',
-      '/v.mov',
-      '/v.webm',
-      '/v.mkv',
       '/a.mp3',
+      '/a.m4a',
+      '/a.aac',
+      '/a.wav',
+      '/a.ogg',
+      '/a.oga',
+      '/a.opus',
       '/a.flac',
-      '/x.txt',
-      '/noext',
-      '/dir.png/file',
-      '/.png',
-      '/.mp4',
     ])
+      expect(mediaKind(p), p).toBe('audio')
+  })
+  it('leaves out HEIC, other files and files without an extension', () => {
+    for (const p of ['/x.heic', '/x.avi', '/x.txt', '/noext', '/dir.png/file', '/.png', '/.mp4'])
       expect(mediaKind(p), p).toBeNull()
   })
 })
@@ -43,7 +41,7 @@ describe('isMedia', () => {
   it('is true for anything the Viewer opens', () => {
     expect(isMedia('/x.png')).toBe(true)
     expect(isMedia('/x.mp4')).toBe(true)
-    expect(isMedia('/x.flac')).toBe(false)
+    expect(isMedia('/x.flac')).toBe(true)
     expect(isMedia('/x.txt')).toBe(false)
   })
 })
