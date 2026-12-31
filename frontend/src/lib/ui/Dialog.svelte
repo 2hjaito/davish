@@ -33,7 +33,7 @@
 <dialog
   bind:this={el}
   class="dialog glass glass-strong"
-  style:width="{width}px"
+  style:width={import.meta.env.MODE === 'mobile' ? undefined : `${width}px`}
   aria-label={title}
   oncancel={(e) => {
     e.preventDefault()
@@ -41,21 +41,37 @@
   }}
 >
   {#if open}
-    <h2>{title}</h2>
+    {#if import.meta.env.MODE === 'mobile'}
+      <!-- A phone: a sheet from the bottom, as iOS and Android show them,
+           with a grabber, the title on the left and a round grey close
+           mark on the right (Maps, App Store). -->
+      <div class="grabber" aria-hidden="true"></div>
+      <h2>
+        <span class="title">{title}</span>
+        <button type="button" class="close-x" aria-label={t.window.close} onclick={() => onclose()}>
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7m0-7l-7 7" /></svg>
+        </button>
+      </h2>
+    {:else}
+      <h2><span>{title}</span></h2>
+    {/if}
     <div class="body">{@render children()}</div>
     {#if footer}<div class="footer">{@render footer()}</div>{/if}
     <!-- The window's own close light: every dialog closes from here, as
-         with Esc. Last in the markup, so the first field keeps the focus. -->
-    <button type="button" class="close" aria-label={t.window.close} onclick={() => onclose()}>
-      <svg viewBox="0 0 85.4 85.4" aria-hidden="true">
-        <circle class="ring" cx="42.7" cy="42.7" r="42.7" />
-        <circle class="fill" cx="42.7" cy="42.7" r="39.1" />
-        <path
-          class="glyph"
-          d="m22.5 57.8 35.3-35.3c1.4-1.4 3.6-1.4 5 0l.1.1c1.4 1.4 1.4 3.6 0 5l-35.3 35.3c-1.4 1.4-3.6 1.4-5 0l-.1-.1c-1.3-1.4-1.3-3.6 0-5zm5.1-35.3 35.3 35.3c1.4 1.4 1.4 3.6 0 5l-.1.1c-1.4 1.4-3.6 1.4-5 0l-35.3-35.3c-1.4-1.4-1.4-3.6 0-5l.1-.1c1.4-1.3 3.6-1.3 5 0z"
-        />
-      </svg>
-    </button>
+         with Esc. Last in the markup, so the first field keeps the focus.
+         Written out, so the phone build keeps only its Close word. -->
+    {#if import.meta.env.MODE !== 'mobile'}
+      <button type="button" class="close" aria-label={t.window.close} onclick={() => onclose()}>
+        <svg viewBox="0 0 85.4 85.4" aria-hidden="true">
+          <circle class="ring" cx="42.7" cy="42.7" r="42.7" />
+          <circle class="fill" cx="42.7" cy="42.7" r="39.1" />
+          <path
+            class="glyph"
+            d="m22.5 57.8 35.3-35.3c1.4-1.4 3.6-1.4 5 0l.1.1c1.4 1.4 1.4 3.6 0 5l-35.3 35.3c-1.4 1.4-3.6 1.4-5 0l-.1-.1c-1.3-1.4-1.3-3.6 0-5zm5.1-35.3 35.3 35.3c1.4 1.4 1.4 3.6 0 5l-.1.1c-1.4 1.4-3.6 1.4-5 0l-35.3-35.3c-1.4-1.4-1.4-3.6 0-5l.1-.1c1.4-1.3 3.6-1.3 5 0z"
+          />
+        </svg>
+      </button>
+    {/if}
   {/if}
 </dialog>
 
@@ -134,37 +150,104 @@
     opacity: 1;
   }
 
-  /* A phone has no hover: the mark is always there, the target finger-sized. */
-  :global([data-phone]) .close {
-    top: 11px;
-    width: 22px;
-    height: 22px;
-  }
-
-  :global([data-phone]) .glyph {
-    opacity: 1;
-  }
-
   h2 {
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 28px;
+    min-height: 28px;
     margin: -18px -20px 14px;
     padding: 0 36px;
     border-bottom: 1px solid var(--divider-soft);
     background: var(--content-bg);
     font-size: var(--text-sm);
     font-weight: 600;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  }
+
+  /* A long title wraps between the close light's room on both sides,
+     never under it and never cut. */
+  h2 span {
+    min-width: 0;
+    text-align: center;
+    overflow-wrap: anywhere;
+    padding: 4px 0;
+  }
+
+  /* A phone: a bottom sheet across the screen, title left, close right. */
+  :global([data-phone]) .dialog {
+    width: 100%;
+    max-width: 100%;
+    max-height: 92vh;
+    margin: auto 0 0;
+    padding: 6px 16px calc(16px + var(--sab, 0px));
+    border-radius: 14px 14px 0 0;
+  }
+
+  :global([data-phone]) .dialog[open] {
+    animation: sheet var(--dur) var(--ease-out);
+  }
+
+  @keyframes sheet {
+    from {
+      opacity: 0;
+      transform: translateY(40px);
+    }
+  }
+
+  .grabber {
+    width: 36px;
+    height: 5px;
+    margin: 0 auto 10px;
+    border-radius: 3px;
+    background: var(--divider);
   }
 
   :global([data-phone]) h2 {
-    height: 44px;
-    padding: 0 48px;
-    font-size: var(--text-md);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 0;
+    margin: 0 0 14px;
+    padding: 0;
+    border-bottom: 0;
+    background: none;
+    font-size: var(--text-lg);
+    font-weight: 700;
+  }
+
+  :global([data-phone]) h2 .title {
+    padding: 3px 0 0;
+    text-align: start;
+  }
+
+  .close-x {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--fill-soft);
+    color: var(--fg-muted);
+  }
+
+  /* A 44pt target around the 30pt mark. */
+  .close-x::after {
+    content: '';
+    position: absolute;
+    inset: -7px;
+  }
+
+  .close-x svg {
+    width: 12px;
+    height: 12px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
   }
 
   /* A label never breaks inside its button ("Save and / connect"); when a

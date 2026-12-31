@@ -89,6 +89,27 @@ type bookData struct {
 	// sent through the mailbox, waiting for the person to add them.
 	Joined map[string]GroupInvite `json:"joined,omitempty"`
 	Offers []string               `json:"offers,omitempty"`
+	// AccountInvites are the account invitations this device made, by id
+	// (ADR 0057); AccountJoins the ones it answered, by the local id of the
+	// server each saved.
+	AccountInvites map[string]SentAccountInvite `json:"accountInvites,omitempty"`
+	AccountJoins   map[string]AccountJoin       `json:"accountJoins,omitempty"`
+}
+
+// SentAccountInvite is an account invitation as its owner remembers it: one
+// request may use it, before it expires.
+type SentAccountInvite struct {
+	ID      string `json:"id"`
+	Server  string `json:"server"`
+	User    string `json:"user"`
+	Expires int64  `json:"expires"`
+	Used    bool   `json:"used"`
+}
+
+// AccountJoin is an account invitation this device answered.
+type AccountJoin struct {
+	Invite   AccountInvite `json:"invite"`
+	Approved bool          `json:"approved"`
 }
 
 // GroupTemplate is an access group as the owner keeps it on this device:
@@ -567,4 +588,87 @@ func (b *Book) DropOffer(text string) error {
 	defer b.mu.Unlock()
 	b.d.Offers = slices.DeleteFunc(b.d.Offers, func(t string) bool { return t == strings.TrimSpace(text) })
 	return b.save()
+}
+
+// SaveAccountInvite remembers an account invitation this device made, and
+// forgets the ones long expired.
+func (b *Book) SaveAccountInvite(inv SentAccountInvite) error {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.d.AccountInvites == nil {
+		b.d.AccountInvites = map[string]SentAccountInvite{}
+	}
+	cut := time.Now().Add(-30 * 24 * time.Hour).Unix()
+	for id, x := range b.d.AccountInvites {
+		if x.Expires < cut {
+			delete(b.d.AccountInvites, id)
+		}
+	}
+	b.d.AccountInvites[inv.ID] = inv
+	return b.save()
+}
+
+// AccountInvite reads an account invitation this device made.
+func (b *Book) AccountInvite(id string) (SentAccountInvite, bool) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	x, ok := b.d.AccountInvites[id]
+	return x, ok
+}
+
+// UseAccountInvite marks an account invitation used: no second request.
+func (b *Book) UseAccountInvite(id string) error {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	x, ok := b.d.AccountInvites[id]
+	if !ok {
+		return apperr.New(apperr.InvalidInput, "no such invitation")
+	}
+	x.Used = true
+	b.d.AccountInvites[id] = x
+	return b.save()
+}
+
+// SaveAccountJoin remembers the invitation localID came from.
+func (b *Book) SaveAccountJoin(localID string, inv AccountInvite) error {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.d.AccountJoins == nil {
+		b.d.AccountJoins = map[string]AccountJoin{}
+	}
+	b.d.AccountJoins[localID] = AccountJoin{Invite: inv}
+	return b.save()
+}
+
+// AccountJoin reads the invitation localID came from.
+func (b *Book) AccountJoin(localID string) (AccountInvite, bool) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	j, ok := b.d.AccountJoins[localID]
+	return j.Invite, ok
+}
+
+// ApproveAccountJoin marks localID approved by its owner.
+func (b *Book) ApproveAccountJoin(localID string) error {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	j, ok := b.d.AccountJoins[localID]
+	if !ok {
+		return apperr.New(apperr.InvalidInput, "this server did not come from an account invitation")
+	}
+	j.Approved = true
+	b.d.AccountJoins[localID] = j
+	return b.save()
+}
+
+// AccountJoins tells, for each server joined by invitation, whether its
+// owner approved.
+func (b *Book) AccountJoins() map[string]bool {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	out := map[string]bool{}
+	for id, j := range b.d.AccountJoins {
+		out[id] = j.Approved
+	}
+	return out
 }

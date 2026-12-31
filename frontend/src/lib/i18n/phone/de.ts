@@ -61,6 +61,24 @@ export const mobile = {
   keyxExpired:
     'Der Code ist abgelaufen, bevor der Schlüssel kam. Erstelle auf dem Computer einen neuen.',
   keyxEnded: 'Der Computer hat die Übertragung beendet; es kam kein Schlüssel.',
+  keyxSend: 'An Computer senden',
+  keyxSendTitle: (name: string) => `„${name}“ an einen Computer senden`,
+  keyxSendScanHint:
+    'Öffne auf dem Computer SSH-Schlüssel, wähle Auf diesem Computer und dann Vom Telefon empfangen; richte danach die Kamera auf den Code.',
+  keyxNotSendCode:
+    'Das ist kein Code zum Senden eines Schlüssels. Öffne auf dem Computer SSH-Schlüssel und wähle Vom Telefon empfangen.',
+  keyxTypeDigits: (computer: string) => `Gib die sechs Ziffern ein, die „${computer}“ zeigt:`,
+  keyxDigitsLabel: 'Ziffern auf dem Computer',
+  keyxWrongDigits: 'Die Ziffern stimmen nicht überein. Prüfe sie und gib sie erneut ein.',
+  keyxSendKey: 'Schlüssel senden',
+  keyxSendRelay:
+    'Nichts verlässt dieses Telefon, bevor die Ziffern passen. Der Schlüssel geht versiegelt nur für diesen Computer; davish.app leitet ihn weiter, kann ihn aber nicht lesen.',
+  keyxSent: (computer: string) => `Der Schlüssel ist unterwegs zu „${computer}“.`,
+  keyxSendExpired:
+    'Der Code ist abgelaufen, bevor der Schlüssel gesendet wurde. Erstelle auf dem Computer einen neuen.',
+  keyxSendTooMany:
+    'Zu oft falsche Ziffern, daher wurde die Übertragung beendet. Nichts wurde gesendet.',
+  keyxSendEnded: 'Der Computer hat die Übertragung beendet. Der Schlüssel wurde nicht gesendet.',
   guide: 'So verbindest du dich vom Telefon',
   scanHint:
     'Öffne am Computer Alle Server und wähle An Telefon senden, dann richte die Kamera auf den Code.',

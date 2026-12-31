@@ -68,6 +68,22 @@ export const mobile = {
     'This is not a key code. On the computer, open SSH keys, pick a key and choose Send to phone.',
   keyxExpired: 'The code expired before the key came. Make a new one on the computer.',
   keyxEnded: 'The computer ended the transfer; no key came.',
+  keyxSend: 'Send to computer',
+  keyxSendTitle: (name: string) => `Send “${name}” to a computer`,
+  keyxSendScanHint:
+    'On the computer, open SSH keys, choose On this computer and then Receive from phone, then point the camera at the code.',
+  keyxNotSendCode:
+    'This is not a code to send a key to. On the computer, open SSH keys and choose Receive from phone.',
+  keyxTypeDigits: (computer: string) => `Type the six digits “${computer}” shows:`,
+  keyxDigitsLabel: 'Digits on the computer',
+  keyxWrongDigits: 'The digits do not match. Check them and type them again.',
+  keyxSendKey: 'Send the key',
+  keyxSendRelay:
+    'Nothing leaves this phone until the digits match. The key goes sealed for that computer only; davish.app passes it on but cannot read it.',
+  keyxSent: (computer: string) => `The key is on its way to “${computer}”.`,
+  keyxSendExpired: 'The code expired before the key was sent. Make a new one on the computer.',
+  keyxSendTooMany: 'Too many wrong digits, so the transfer ended. Nothing was sent.',
+  keyxSendEnded: 'The computer ended the transfer. The key was not sent.',
   guide: 'How to connect from the phone',
   scanHint:
     'On the computer, open All servers and choose Send to phone, then point the camera at the code.',

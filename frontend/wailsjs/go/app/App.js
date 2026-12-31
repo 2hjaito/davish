@@ -870,6 +870,26 @@ export function KeybindingsSave(arg1) {
   return window['go']['app']['App']['KeybindingsSave'](arg1);
 }
 
+export function KeyfileCheck(arg1) {
+  return window['go']['app']['App']['KeyfileCheck'](arg1);
+}
+
+export function KeyfileForget(arg1) {
+  return window['go']['app']['App']['KeyfileForget'](arg1);
+}
+
+export function KeyfileOpen(arg1, arg2) {
+  return window['go']['app']['App']['KeyfileOpen'](arg1, arg2);
+}
+
+export function KeyfilePick(arg1) {
+  return window['go']['app']['App']['KeyfilePick'](arg1);
+}
+
+export function KeyfileSave(arg1, arg2) {
+  return window['go']['app']['App']['KeyfileSave'](arg1, arg2);
+}
+
 export function KeysAdd(arg1, arg2, arg3) {
   return window['go']['app']['App']['KeysAdd'](arg1, arg2, arg3);
 }
@@ -922,6 +942,10 @@ export function KeysServer(arg1) {
   return window['go']['app']['App']['KeysServer'](arg1);
 }
 
+export function KeyxAwait() {
+  return window['go']['app']['App']['KeyxAwait']();
+}
+
 export function KeyxCancel(arg1) {
   return window['go']['app']['App']['KeyxCancel'](arg1);
 }
@@ -940,6 +964,14 @@ export function KeyxQR(arg1) {
 
 export function KeyxReceive(arg1) {
   return window['go']['app']['App']['KeyxReceive'](arg1);
+}
+
+export function KeyxSendConfirm(arg1, arg2) {
+  return window['go']['app']['App']['KeyxSendConfirm'](arg1, arg2);
+}
+
+export function KeyxSendTo(arg1, arg2) {
+  return window['go']['app']['App']['KeyxSendTo'](arg1, arg2);
 }
 
 export function LaunchRDP(arg1) {
@@ -1676,6 +1708,86 @@ export function UpdateRestart() {
 
 export function UpdateVersion() {
   return window['go']['app']['App']['UpdateVersion']();
+}
+
+export function UsersAcceptInvite(arg1, arg2) {
+  return window['go']['app']['App']['UsersAcceptInvite'](arg1, arg2);
+}
+
+export function UsersAnswer(arg1, arg2) {
+  return window['go']['app']['App']['UsersAnswer'](arg1, arg2);
+}
+
+export function UsersApplyGrants(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['UsersApplyGrants'](arg1, arg2, arg3, arg4);
+}
+
+export function UsersApprove(arg1, arg2) {
+  return window['go']['app']['App']['UsersApprove'](arg1, arg2);
+}
+
+export function UsersCaps(arg1) {
+  return window['go']['app']['App']['UsersCaps'](arg1);
+}
+
+export function UsersCreate(arg1, arg2, arg3) {
+  return window['go']['app']['App']['UsersCreate'](arg1, arg2, arg3);
+}
+
+export function UsersInvite(arg1, arg2, arg3) {
+  return window['go']['app']['App']['UsersInvite'](arg1, arg2, arg3);
+}
+
+export function UsersJoins() {
+  return window['go']['app']['App']['UsersJoins']();
+}
+
+export function UsersList(arg1) {
+  return window['go']['app']['App']['UsersList'](arg1);
+}
+
+export function UsersOpenRequest(arg1) {
+  return window['go']['app']['App']['UsersOpenRequest'](arg1);
+}
+
+export function UsersPendingRequests() {
+  return window['go']['app']['App']['UsersPendingRequests']();
+}
+
+export function UsersPlanApprove(arg1) {
+  return window['go']['app']['App']['UsersPlanApprove'](arg1);
+}
+
+export function UsersPlanCreate(arg1, arg2) {
+  return window['go']['app']['App']['UsersPlanCreate'](arg1, arg2);
+}
+
+export function UsersPlanGrants(arg1, arg2, arg3) {
+  return window['go']['app']['App']['UsersPlanGrants'](arg1, arg2, arg3);
+}
+
+export function UsersPlanRemove(arg1, arg2, arg3) {
+  return window['go']['app']['App']['UsersPlanRemove'](arg1, arg2, arg3);
+}
+
+export function UsersPreviewInvite(arg1) {
+  return window['go']['app']['App']['UsersPreviewInvite'](arg1);
+}
+
+export function UsersQR(arg1) {
+  return window['go']['app']['App']['UsersQR'](arg1);
+}
+
+export function UsersReadGrants(arg1, arg2) {
+  return window['go']['app']['App']['UsersReadGrants'](arg1, arg2);
+}
+
+export function UsersReadRemoval(arg1, arg2) {
+  return window['go']['app']['App']['UsersReadRemoval'](arg1, arg2);
+}
+
+export function UsersRemove(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['UsersRemove'](arg1, arg2, arg3, arg4);
 }
 
 export function VoltiusConnections(arg1, arg2, arg3) {

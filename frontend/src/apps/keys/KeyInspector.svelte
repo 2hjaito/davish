@@ -34,6 +34,8 @@
     onuse: (k: LocalKey) => void
     /** Send a local key to a phone (ADR 0053); not on the phone itself. */
     onsend?: (k: LocalKey) => void
+    /** Seal the key into a .davishkey file to carry by cable. */
+    onsavefile?: (k: LocalKey) => void
   }
 
   let {
@@ -49,6 +51,7 @@
     onpush,
     onuse,
     onsend,
+    onsavefile,
   }: Props = $props()
 
   let copied = $state(false)
@@ -131,7 +134,16 @@
           type="button"
           class="btn"
           disabled={busy}
-          onclick={() => sel.kind === 'local' && onsend(sel.key)}>{t.keys.handoff.send}</button
+          onclick={() => sel.kind === 'local' && onsend(sel.key)}
+          >{import.meta.env.MODE === 'mobile' ? t.mobile.keyxSend : t.keys.handoff.send}</button
+        >
+      {/if}
+      {#if onsavefile}
+        <button
+          type="button"
+          class="btn"
+          disabled={busy}
+          onclick={() => sel.kind === 'local' && onsavefile(sel.key)}>{t.keys.sealed.save}</button
         >
       {/if}
     {/if}

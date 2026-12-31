@@ -40,6 +40,7 @@ import {sync} from '../models';
 import {term} from '../models';
 import {transfer} from '../models';
 import {update} from '../models';
+import {users} from '../models';
 
 export function AcceptHostKey(arg1:string,arg2:string):Promise<void>;
 
@@ -475,6 +476,16 @@ export function KeybindingsReveal():Promise<void>;
 
 export function KeybindingsSave(arg1:string):Promise<void>;
 
+export function KeyfileCheck(arg1:string):Promise<app.KeyfileInfo>;
+
+export function KeyfileForget(arg1:string):Promise<void>;
+
+export function KeyfileOpen(arg1:string,arg2:string):Promise<app.KeyfileOpened>;
+
+export function KeyfilePick(arg1:string):Promise<app.KeyfileInfo>;
+
+export function KeyfileSave(arg1:string,arg2:string):Promise<app.KeyfileSaved>;
+
 export function KeysAdd(arg1:string,arg2:string,arg3:string):Promise<void>;
 
 export function KeysAuthorized(arg1:string):Promise<sshkeys.Authorized>;
@@ -501,6 +512,8 @@ export function KeysRemove(arg1:string,arg2:sshkeys.KeyPlan):Promise<void>;
 
 export function KeysServer(arg1:string):Promise<Array<sshkeys.ServerKey>>;
 
+export function KeyxAwait():Promise<keyx.Started>;
+
 export function KeyxCancel(arg1:string):Promise<void>;
 
 export function KeyxConfirm(arg1:string,arg2:string):Promise<number>;
@@ -510,6 +523,10 @@ export function KeyxOffer(arg1:string):Promise<keyx.Started>;
 export function KeyxQR(arg1:string):Promise<string>;
 
 export function KeyxReceive(arg1:string):Promise<keyx.Receiving>;
+
+export function KeyxSendConfirm(arg1:string,arg2:string):Promise<number>;
+
+export function KeyxSendTo(arg1:string,arg2:string):Promise<keyx.Uploading>;
 
 export function LaunchRDP(arg1:string):Promise<void>;
 
@@ -878,6 +895,46 @@ export function UpdateInstall(arg1:string):Promise<void>;
 export function UpdateRestart():Promise<void>;
 
 export function UpdateVersion():Promise<string>;
+
+export function UsersAcceptInvite(arg1:string,arg2:string):Promise<app.UsersJoined>;
+
+export function UsersAnswer(arg1:string,arg2:string):Promise<void>;
+
+export function UsersApplyGrants(arg1:string,arg2:string,arg3:users.Grants,arg4:string):Promise<void>;
+
+export function UsersApprove(arg1:string,arg2:string):Promise<access.Approved>;
+
+export function UsersCaps(arg1:string):Promise<users.Caps>;
+
+export function UsersCreate(arg1:string,arg2:users.Spec,arg3:string):Promise<void>;
+
+export function UsersInvite(arg1:string,arg2:string,arg3:string):Promise<access.AccountInvited>;
+
+export function UsersJoins():Promise<Record<string, boolean>>;
+
+export function UsersList(arg1:string):Promise<users.Listing>;
+
+export function UsersOpenRequest(arg1:string):Promise<access.AccountAskView>;
+
+export function UsersPendingRequests():Promise<Array<string>>;
+
+export function UsersPlanApprove(arg1:string):Promise<users.Plan>;
+
+export function UsersPlanCreate(arg1:string,arg2:users.Spec):Promise<users.Plan>;
+
+export function UsersPlanGrants(arg1:string,arg2:string,arg3:users.Grants):Promise<users.GrantPlan>;
+
+export function UsersPlanRemove(arg1:string,arg2:string,arg3:boolean):Promise<users.Plan>;
+
+export function UsersPreviewInvite(arg1:string):Promise<access.AccountInviteView>;
+
+export function UsersQR(arg1:string):Promise<string>;
+
+export function UsersReadGrants(arg1:string,arg2:string):Promise<users.Current>;
+
+export function UsersReadRemoval(arg1:string,arg2:string):Promise<users.Removal>;
+
+export function UsersRemove(arg1:string,arg2:string,arg3:boolean,arg4:string):Promise<string>;
 
 export function VoltiusConnections(arg1:string,arg2:string,arg3:boolean):Promise<appimport.Listing>;
 

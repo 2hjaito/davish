@@ -41,6 +41,22 @@ export const mobile = {
     '키 코드가 아닙니다. 컴퓨터에서 SSH 키를 열고 키를 고른 뒤 휴대폰으로 보내기를 선택하세요.',
   keyxExpired: '키가 오기 전에 코드가 만료되었습니다. 컴퓨터에서 새 코드를 만드세요.',
   keyxEnded: '컴퓨터가 전송을 끝냈습니다. 키를 받지 못했습니다.',
+  keyxSend: '컴퓨터로 보내기',
+  keyxSendTitle: (name: string) => `“${name}”을(를) 컴퓨터로 보내기`,
+  keyxSendScanHint:
+    '컴퓨터에서 SSH 키를 열고 이 컴퓨터를 고른 뒤 휴대폰에서 받기를 선택한 다음, 카메라를 코드에 맞추세요.',
+  keyxNotSendCode:
+    '키를 보낼 코드가 아닙니다. 컴퓨터에서 SSH 키를 열고 휴대폰에서 받기를 선택하세요.',
+  keyxTypeDigits: (computer: string) => `“${computer}”에 표시된 여섯 자리 숫자를 입력하세요:`,
+  keyxDigitsLabel: '컴퓨터에 표시된 숫자',
+  keyxWrongDigits: '숫자가 맞지 않습니다. 확인하고 다시 입력하세요.',
+  keyxSendKey: '키 보내기',
+  keyxSendRelay:
+    '숫자가 맞기 전에는 아무것도 이 휴대폰을 떠나지 않습니다. 키는 그 컴퓨터만 열 수 있게 봉인되어 가며, davish.app은 전달만 할 뿐 읽을 수 없습니다.',
+  keyxSent: (computer: string) => `키를 “${computer}”(으)로 보내는 중입니다.`,
+  keyxSendExpired: '키를 보내기 전에 코드가 만료되었습니다. 컴퓨터에서 새 코드를 만드세요.',
+  keyxSendTooMany: '숫자를 너무 많이 틀려서 전송이 끝났습니다. 아무것도 보내지 않았습니다.',
+  keyxSendEnded: '컴퓨터가 전송을 끝냈습니다. 키를 보내지 않았습니다.',
   guide: '휴대폰에서 연결하는 방법',
   scanHint: '컴퓨터에서 모든 서버를 열고 휴대폰으로 보내기를 선택한 다음 카메라를 코드에 맞추세요.',
   scanNoCamera: 'Davish가 카메라를 사용할 수 없습니다. 휴대폰 설정에서 허용한 뒤 다시 시도하세요.',

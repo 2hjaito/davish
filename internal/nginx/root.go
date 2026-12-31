@@ -6,6 +6,7 @@ import (
 
 	"davish/internal/apperr"
 	"davish/internal/audit"
+	"davish/internal/shellx"
 )
 
 // Root runs a command as root for a user who is not (sudo.Keeper).
@@ -26,6 +27,27 @@ func (s *Service) asRoot(ctx context.Context, serverID, line string) (res audit.
 		return audit.Result{}, false, nil
 	}
 	res, err = s.root.Run(ctx, serverID, app, line, nil)
+	if codeOf(err) == apperr.CmdNeedsRoot {
+		return res, false, nil
+	}
+	return res, err == nil, err
+}
+
+// ArgsRoot runs one command as root without a shell around it
+// (sudo.Keeper.RunArgs), so a sudoers rule naming that command matches.
+type ArgsRoot interface {
+	RunArgs(ctx context.Context, serverID, app string, args []string, stdin []byte) (audit.Result, error)
+}
+
+// asRootArgs is asRoot for one command, handed to sudo as it is when the
+// root runner can: an account the Users app allowed "nginx -t" and
+// "systemctl reload nginx.service" (ADR 0057) can then use these buttons.
+func (s *Service) asRootArgs(ctx context.Context, serverID string, args []string) (res audit.Result, ok bool, err error) {
+	r, can := s.root.(ArgsRoot)
+	if !can {
+		return s.asRoot(ctx, serverID, shellx.Cmd(args[0], args[1:]...).String())
+	}
+	res, err = r.RunArgs(ctx, serverID, app, args, nil)
 	if codeOf(err) == apperr.CmdNeedsRoot {
 		return res, false, nil
 	}

@@ -179,6 +179,7 @@ const fr = {
     check: 'Revérifier',
   },
   apps: {
+    users: 'Utilisateurs',
     notify: 'Bot de notifications',
     access: 'Accès',
     ollama: 'Ollama',
@@ -1080,6 +1081,164 @@ const fr = {
     deployKeyHint:
       'Le serveur n’a aucune clé acceptée par le dépôt distant. Créez une clé de déploiement sur le serveur dans Clés SSH, puis ajoutez sa clé publique au dépôt sur GitHub/GitLab.',
   },
+  users: {
+    invite: {
+      action: 'Inviter à se connecter…',
+      title: (user: string) => `Inviter quelqu’un à se connecter en tant que ${user}`,
+      body: 'Envoyez ceci à la personne. Elle l’ouvre dans Davish sur son téléphone ou son PC portable ; Davish crée une clé sur son appareil et vous en envoie la partie publique. Le lien ne contient rien de secret. Il sert une fois, pendant 7 jours.',
+      loading: 'Création de l’invitation…',
+      copy: 'Copier le lien',
+      copyText: 'Copier',
+      copied: 'Copié',
+      email: 'E-mail',
+      emailSubject: (s: string) => `Se connecter à ${s} avec Davish`,
+      emailBody: (u: string, s: string, l: string) =>
+        `Ouvrez ce lien dans Davish pour vous connecter à ${s} en tant que ${u} :\n\n${l}\n\nAvant que j’approuve, nous comparons le nombre à 12 chiffres affiché par nos deux Davish.`,
+      qrHint: 'L’appareil photo d’un téléphone ouvre ce code dans Davish.',
+      requests: 'Demandes',
+      requestsCount: (n: number) => `Demandes (${n})`,
+      approveTitle: 'Approuver une demande',
+      pasteRequest: 'Collez une demande que quelqu’un vous a envoyée',
+      read: 'Lire',
+      who: 'Qui',
+      account: 'Compte',
+      server: 'Serveur',
+      key: 'Clé',
+      safety: 'Numéro de sécurité',
+      safetyHint:
+        'Demandez à la personne de lire les 12 chiffres que montre son Davish, au téléphone ou en personne. N’approuvez que s’ils correspondent : sinon, quiconque a obtenu le lien pourrait envoyer sa propre clé.',
+      safetyOk: 'Les 12 chiffres correspondent',
+      approve: 'Ajouter la clé…',
+      approveCmdTitle: (name: string, user: string) => `Ajouter la clé de ${name} à ${user}`,
+      approveCmdBody:
+        'Davish ajoute cette clé publique à authorized_keys du compte et ne change rien d’autre. Commande :',
+      approvedSent: (name: string) =>
+        `${name} a été prévenu ; son Davish peut se connecter maintenant.`,
+      approvedReply: 'Renvoyez cette réponse à la personne :',
+      join: 'Ouvrir une invitation…',
+      joinTitle: 'Invitation à se connecter',
+      pasteInvite: 'Collez le lien ou le texte de l’invitation',
+      sender: (name: string) => `De ${name}`,
+      yourName: 'Votre nom (le propriétaire le verra)',
+      joinAction: 'Rejoindre',
+      joinBody:
+        'Davish crée une nouvelle clé SSH sur cet appareil ; seule sa partie publique part chez le propriétaire. Le serveur est ajouté à votre liste et fonctionne dès qu’il approuve.',
+      joinSent: 'Demande envoyée. Davish vous prévient quand elle est approuvée.',
+      joinCopy: 'Envoyez cette demande au propriétaire :',
+      pasteReply: 'Collez la réponse du propriétaire',
+      finish: 'Terminer',
+      joinedDone: (s: string) => `Approuvé : vous pouvez vous connecter à ${s}.`,
+      inboxTitle: 'Utilisateurs',
+      inboxRequests: (n: number) => `${n} demandes de compte attendent votre approbation.`,
+      inboxApproved: 'Une invitation de compte a été approuvée : le serveur est prêt.',
+    },
+    sections: 'Comptes',
+    search: 'Rechercher des comptes',
+    filters: {
+      all: 'Tous les comptes',
+      davish: 'Créés par Davish',
+      other: 'Autres',
+    },
+    count: (n: number) => `${n} comptes`,
+    offline: 'Non connecté',
+    offlineHint: 'Connectez-vous au serveur pour voir ses comptes.',
+    loading: 'Lecture des comptes…',
+    empty: 'Aucun compte',
+    noMatch: 'Aucun compte ne correspond',
+    noSelection: 'Choisissez un compte',
+    add: 'Nouveau compte',
+    name: 'Nom',
+    nameRule:
+      'Lettres minuscules a–z, chiffres, _ et -, en commençant par une lettre ou _, 32 caractères au plus, sans commencer par davish-.',
+    key: 'Clé SSH publique',
+    keyHint:
+      'Une ligne, comme ssh-ed25519 AAAA… nom@portable. Vous pouvez la laisser vide et ajouter une clé plus tard.',
+    expires: 'Prend fin le',
+    expiresHint: 'Laissez vide pour ne jamais prendre fin.',
+    create: 'Créer',
+    cancel: 'Annuler',
+    createTitle: (name: string) => `Créer le compte ${name}`,
+    createBody:
+      'Davish crée le compte Linux avec son dossier personnel, verrouille son mot de passe pour qu’il ne se connecte que par clé, et l’ajoute au groupe davish-users pour indiquer qu’il a été créé par Davish. Commande :',
+    created: (name: string) => `${name} a été créé.`,
+    info: 'Compte',
+    groups: 'Groupes',
+    keys: 'Clés SSH',
+    keysCount: (n: number) => `${n}`,
+    keysUnknown: 'illisible',
+    password: 'Mot de passe',
+    locked: 'Verrouillé : connexion par clé seulement',
+    unlocked: 'Défini',
+    ends: 'Fin',
+    never: 'Jamais',
+    shell: 'Shell',
+    home: 'Dossier personnel',
+    loginNo: 'sshd ne laisse pas entrer ce compte : AllowUsers ou AllowGroups du serveur l’exclut.',
+    loginUnknown:
+      'AllowUsers ou AllowGroups de sshd utilise un motif, Davish ne peut donc pas dire si ce compte peut se connecter.',
+    notDavish: 'Ce compte n’a pas été créé par Davish. Vous pouvez quand même changer ses droits.',
+    rights: 'Droits',
+    rightsHint:
+      'Rien n’est permis sans être activé ici. C’est Linux qui applique ces droits, pas Davish.',
+    folders: 'Dossiers',
+    folderAdd: 'Ajouter un dossier',
+    folderPlaceholder: '/srv/team',
+    read: 'Lire',
+    write: 'Lire et écrire',
+    removeRow: 'Retirer',
+    foldersHint:
+      'S’applique à tout ce qu’il contient et à ce qui y sera créé. Si le propriétaire d’un fichier retire ensuite l’écriture du groupe, ce fichier ne peut plus être écrit.',
+    services: 'Services',
+    serviceAdd: 'Ajouter',
+    servicePlaceholder: 'myapp.service',
+    actions: {
+      start: 'Démarrer',
+      stop: 'Arrêter',
+      restart: 'Redémarrer',
+      reload: 'Recharger',
+    },
+    unitRule: (u: string) => `${u} n’est pas un nom de service comme myapp.service.`,
+    nginxUnit: 'nginx a son propre interrupteur plus bas.',
+    nginx: 'Tester et recharger nginx',
+    docker: 'Utiliser Docker',
+    dockerWarn: 'Le groupe docker vaut root.',
+    journal: 'Lire le journal système',
+    journalWarn: 'Le journal de tous les services, qui peut contenir des secrets.',
+    sudo: 'Administrateur (sudo)',
+    sudoWarn: 'Accès root complet.',
+    cron: 'Crontab personnelle',
+    save: 'Enregistrer les droits…',
+    revert: 'Annuler les changements',
+    grantsTitle: (name: string) => `Changer les droits de ${name}`,
+    grantsBody:
+      'Davish ne change que ces droits de ce compte ; le reste du serveur reste tel quel. Commande :',
+    adds: 'Donne',
+    takes: 'Retire',
+    saved: 'Droits enregistrés.',
+    change: {
+      read: (p: string) => `Lire ${p}`,
+      write: (p: string) => `Lire et écrire ${p}`,
+      service: (a: string, u: string) => `${a} ${u}`,
+    },
+    removeAccount: 'Supprimer le compte…',
+    removeTitle: (name: string) => `Supprimer le compte ${name}`,
+    removeBody:
+      'Davish retire les droits qu’il a donnés, arrête les processus du compte, supprime sa crontab puis le compte. Commande :',
+    dropHome: 'Supprimer aussi son dossier personnel',
+    removeWill: 'Ce qui se passe :',
+    homeHas: (h: string, n: number, size: string) => `${h} : ${n} fichiers, ${size}`,
+    homeNone: 'Aucun dossier personnel que Davish supprimerait (absent, lien, ou pas au compte).',
+    homeKeptNote: (h: string) => `${h} est conservé.`,
+    processes: (list: string) => `Les processus en cours s’arrêtent : ${list}`,
+    crontab: 'Sa crontab est supprimée.',
+    rightsBack: 'Les droits donnés par Davish sont retirés.',
+    elsewhere:
+      'Ses fichiers hors du dossier personnel restent, attribués à un numéro sans compte :',
+    more: '…et d’autres',
+    removed: (name: string) => `${name} a été supprimé.`,
+    kept: (name: string, h: string) =>
+      `${name} a été supprimé. Son dossier personnel ${h} a été conservé.`,
+  },
   access: {
     inboxNew: 'Accès : une demande, un certificat ou une liste partagée est arrivé.',
     share: 'Partager des serveurs…',
@@ -1219,6 +1378,17 @@ const fr = {
     },
     name: 'Nom',
     folders: 'Dossiers qu’il peut lire',
+    check: {
+      name: 'Lettres minuscules a–z, chiffres et -, en commençant par une lettre, de 2 à 21 caractères.',
+      tooMany: '20 dossiers au plus.',
+      bad: (f: string) =>
+        `${f} n’est pas un chemin de dossier valide : il doit commencer par /, sans .., // ni caractères inhabituels.`,
+      refused: (f: string) =>
+        `${f} contient des secrets ou le système lui-même et ne peut pas être partagé. Mettez les fichiers partagés dans un dossier comme /srv/team.`,
+      wide: (f: string) =>
+        `${f} est trop large pour être partagé. Choisissez un dossier à l’intérieur.`,
+      twice: (f: string) => `${f} figure deux fois.`,
+    },
     foldersHint: 'Un par ligne, comme /var/www/site. Vide ne partage aucun dossier.',
     journal:
       'Peut lire le journal système (tout le journal, qui peut contenir des secrets notés par d’autres services)',
@@ -1404,6 +1574,7 @@ const fr = {
       claimed: (device: string) =>
         `« ${device} » veut cette clé. Tapez les six chiffres qu’il affiche ; rien n’est envoyé tant qu’ils ne correspondent pas.`,
       digits: 'Chiffres du téléphone',
+      wrongDigits: 'Les chiffres ne correspondent pas. Vérifiez-les et tapez-les à nouveau.',
       sendKey: 'Envoyer la clé',
       relay:
         'La clé passe par davish.app, chiffrée pour ce téléphone seulement ; davish.app ne peut pas la lire.',
@@ -1417,6 +1588,59 @@ const fr = {
         tooMany: 'Trop de chiffres erronés : le transfert est terminé. Rien n’a été envoyé.',
         other: 'Le transfert est terminé. Rien n’a été envoyé.',
       },
+    },
+    receive: {
+      button: 'Recevoir du téléphone',
+      title: 'Recevoir une clé d’un téléphone',
+      scanHint:
+        'Sur le téléphone, ouvrez Davish → Clés SSH, choisissez une clé, touchez Envoyer à l’ordinateur et scannez ce code. Le code ne contient aucune clé.',
+      claimed: (device: string) =>
+        `« ${device} » veut envoyer une clé. Tapez ces chiffres sur cet appareil ; rien n’est envoyé tant qu’ils ne correspondent pas.`,
+      waiting: 'En attente de la clé…',
+      relay:
+        'La clé passe par davish.app, scellée pour cet ordinateur seulement ; davish.app ne peut pas la lire.',
+      second:
+        'Un second appareil a scanné ce code : Davish a donc arrêté le transfert sans accepter de clé. Quelqu’un a peut-être vu le code : créez-en un nouveau là où personne d’autre ne voit l’écran.',
+      received: (name: string) => `« ${name} » reçue. Elle est maintenant dans la liste.`,
+      phoneEnded: 'Le téléphone a arrêté le transfert. Aucune clé n’est arrivée.',
+      failed: 'Le transfert s’est arrêté. Aucune clé n’est arrivée.',
+    },
+    sealed: {
+      save: 'Enregistrer dans un fichier',
+      saveTitle: (name: string) => `Enregistrer « ${name} » dans un fichier`,
+      saveIntro:
+        'Davish scelle la clé dans un fichier .davishkey qui ne s’ouvre qu’avec un code de six mots affiché ici une seule fois. Copiez le fichier sur l’autre appareil par câble, clé USB ou tout autre moyen de transporter des fichiers ; le fichier seul ne s’ouvre pas.',
+      saveButton: 'Enregistrer le fichier…',
+      dialogTitle: 'Enregistrer la clé scellée',
+      codeLabel: 'Code pour ouvrir le fichier',
+      codeHint:
+        'Tapez ces six mots sur l’autre appareil. Ils ne sont pas dans le fichier et Davish ne les affichera plus : gardez ceci ouvert jusqu’à ce que la clé soit arrivée. N’envoyez pas les mots par le même chemin que le fichier.',
+      savedTo: (path: string) => `Enregistré dans ${path}.`,
+      shareAgain: 'Partager le fichier à nouveau',
+      deleteHint:
+        'Une fois la clé sur l’autre appareil, supprimez le fichier .davishkey ici, sur la clé USB et partout où il est passé.',
+      deleteHintPhone:
+        'Davish supprime sa propre copie quand vous fermez ceci. Une fois la clé sur l’autre appareil, supprimez le fichier là où vous l’avez enregistré ou envoyé.',
+      open: 'Ouvrir un fichier de clé…',
+      openTitle: 'Ouvrir un fichier de clé',
+      pickTitle: 'Choisir un fichier .davishkey',
+      openIntro:
+        'Ce fichier contient la clé ci-dessous. Tapez les six mots que l’autre appareil a affichés.',
+      codePlaceholder: 'six mots, séparés par des espaces',
+      openButton: 'Ouvrir',
+      opening: 'Ouverture…',
+      wrongCode: (left: number) => `Le code n’ouvre pas ce fichier. Encore ${left} essais.`,
+      unknownWord: (word: string) =>
+        `« ${word} » n’est pas un des mots du code. Vérifiez l’orthographe.`,
+      length: 'Le code compte six mots.',
+      tooMany:
+        'Trop de codes erronés pour ce fichier. Enregistrez-en un nouveau sur l’autre appareil.',
+      weak: 'Ce fichier demande une protection plus faible que ce que Davish accepte : il n’a pas été ouvert. Enregistrez-en un nouveau avec Davish.',
+      notSealed: 'Ce n’est pas un fichier .davishkey que Davish peut ouvrir.',
+      opened: (name: string) => `« ${name} » a été ajoutée aux clés.`,
+      openedHint:
+        'Supprimez maintenant le fichier .davishkey de cet appareil, de la clé USB et de partout où il est passé.',
+      orFile: 'Utiliser un fichier…',
     },
     useHint:
       'Copiez d’abord la clé sur le serveur\u00a0; elle pourra ensuite servir à se connecter.',
@@ -2757,6 +2981,10 @@ const fr = {
     unpinHere: (app: string, server: string) => `Retirer ${app} du Dock sur ${server}`,
     unavailable: (os: string) => `Pas encore disponible sur les serveurs ${os}`,
     unavailableSFTP: 'SFTP seul : cette app a besoin d’un shell',
+    noDocker:
+      'Ce compte n’est pas dans le groupe docker et n’a pas sudo : Docker n’est pas utilisable ici',
+    noAdmin: 'Ce compte n’a pas sudo : gérer les comptes demande root',
+    noSudoFor: 'sudo n’autorise pas ce compte à faire cela',
     unavailableRDP: 'Le Bureau à distance s’ouvre hors de Davish',
     hint: '←→↑↓ sélectionner · Entrée ouvrir · Échap fermer',
     all: 'Toutes',
@@ -3238,6 +3466,8 @@ const fr = {
       `Impossible d’afficher ${name} : le fichier n’existe plus, ne peut pas être lu ou n’est pas une image que ce système sait dessiner.`,
     cannotPlay: (name: string) =>
       `Impossible de lire ${name} ici : ce système n’a pas de décodeur pour son format. Téléchargez-le pour le lire ailleurs.`,
+    noDemoVideo:
+      'L’aperçu ne contient que des noms de fichiers d’exemple, pas de vraie vidéo. Quittez l’aperçu et connectez un serveur pour en lire une.',
     noVideoHere: (name: string) =>
       `Impossible de lire ${name} : la Visionneuse ne lit pas encore de vidéo sous Linux. Téléchargez-le pour le lire ailleurs.`,
     disconnected: 'Le serveur n’est pas connecté. Le fichier revient quand il se reconnecte.',

@@ -21,6 +21,9 @@
   import ConfirmCommand from '../../lib/ui/ConfirmCommand.svelte'
   import NeedsRoot from '../../lib/ui/NeedsRoot.svelte'
   import { canDo, health, shortName } from './units'
+  import { caps } from '../../lib/stores/caps.svelte'
+  import { servers } from '../../lib/stores/servers.svelte'
+  import { serviceRefused } from '../../lib/shell/rights'
 
   interface Props {
     serverID: string
@@ -30,6 +33,11 @@
   }
 
   let { serverID, unit, onchanged }: Props = $props()
+
+  // A limited sudo (the Users app's rules, ADR 0057) allows only some actions.
+  const accountCaps = $derived(
+    caps.of(serverID, servers.list.find((x) => x.id === serverID)?.state === 'connected'),
+  )
 
   let status = $state.raw<UnitStatus | null>(null)
   let journal = $state.raw<Journal | null>(null)
@@ -190,7 +198,8 @@
       <button
         type="button"
         class="btn"
-        disabled={busy !== null || !canDo(active, a)}
+        disabled={busy !== null || !canDo(active, a) || serviceRefused(accountCaps, a, unit.name)}
+        title={serviceRefused(accountCaps, a, unit.name) ? t.launchpad.noSudoFor : undefined}
         onclick={() => void ask(a)}
       >
         {busy === a ? t.services.working[a] : t.services.actions[a]}
