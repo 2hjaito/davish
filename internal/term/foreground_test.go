@@ -4,10 +4,10 @@ import "testing"
 
 func TestPidScanTakesTheMarkOut(t *testing.T) {
 	cases := []struct {
-		name    string
-		chunks  []string
-		pid     int
-		want    string
+		name   string
+		chunks []string
+		pid    int
+		want   string
 	}{
 		{
 			name:   "one chunk",
@@ -86,7 +86,7 @@ func TestForegroundIsShell(t *testing.T) {
 	}{
 		{"4242 4242\n", true},
 		{"  4242   4242  ", true},
-		{"4242 4300\n", false}, // vim, a REPL or an ssh of its own
+		{"4242 4300\n", false},       // vim, a REPL or an ssh of its own
 		{"4242 4294967295\n", false}, // some systems say "no foreground" this way
 		{"", false},
 		{"ps: process 4242 not found\n", false},

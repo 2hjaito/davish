@@ -7,7 +7,6 @@ import (
 	"strconv"
 	"strings"
 	"time"
-
 )
 
 // A tab's shell prints its process ID once, before its first prompt, in an
