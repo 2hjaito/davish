@@ -19,6 +19,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ### Fixed
 - **Davish Access: the add-account form says why it was not sent**: a name or folder the server refuses (such as a folder in `/root`) used to show "invalid input" behind the dialog, so Create looked like it did nothing. The form now says what is wrong and what to do instead, and a name typed with capitals is sent in lower case.
+- **Monitor: the server README dialog has a Close button**: before, only the small red light in its corner or Esc closed it.
 - **Demo: a video says the demo has no real video**: opening a video in the demo (sample data) used to blame a missing decoder; the Viewer now says the sample files are names only and a server is needed to play one.
 - **Monitor: a GPU that reports nothing names its driver** (#759): a card on a driver such as nouveau has only its temperature; instead of a bare "—" for use and memory, the Monitor says that driver does not report them. Thanks to @veneamin-hermes.
 - **Terminal: Reopen works after a lost connection** (#758): the terminal's rows sat over the lost-connection bar, so its button did nothing; reopening shows the new prompt at once, and "Waiting for the server connection" is a status that goes when the server answers instead of a line left in the history. Thanks to @veneamin-hermes.
