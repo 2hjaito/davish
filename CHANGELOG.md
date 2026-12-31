@@ -5,6 +5,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 ## [Unreleased]
 
 ### Thêm
+- **Terminal: lệnh đi vào tab đang chờ ở dấu nhắc** (#670, #757): các thao tác cần shell (nâng cấp gói, đọc bằng sudo, lệnh hay dùng…) gõ vào tab server đang đứng ở dấu nhắc thay vì mở một tab mới mỗi lần, nên sudo chỉ hỏi mật khẩu một lần. Davish hỏi server xem shell có đang ở phía trước không; tab đang chạy vim, đang gõ dở, chạy trong tmux hay có chút nghi ngờ nào thì vẫn mở tab mới; giữ Ctrl, Shift hoặc ⌘ khi bấm để luôn có tab mới. Lệnh cho server không bao giờ đi vào tab trên máy này. Cảm ơn @veneamin-hermes.
 - **Điện thoại: mascot trên thanh đầu**: CPU, RAM và Disk trên thanh đầu điện thoại hiện mascot như menu bar desktop, đổi biểu cảm theo mức tải; chọn mascot (hoặc tắt để hiện số) trong Cài đặt → Thanh menu, giờ đã có trên điện thoại.
 - **Deploy: báo khi xong qua Notify**: wizard Triển khai app có ô "Báo khi xong qua": dòng deploy gửi tin khi xong, hoặc khi dừng vì một bước lỗi, tới kênh Notify đã chọn; gửi tin hỏng không làm deploy bị tính là lỗi.
 - **Cron: báo khi lỗi qua Notify**: khi thêm hay sửa một tác vụ cron, chọn một kênh Notify ở ô "Báo khi lỗi qua" là có tin nhắn khi lệnh thoát với lỗi; dòng crontab hiện đầy đủ trong hộp xác nhận, và mở sửa lại vẫn thấy lệnh gốc với kênh đã chọn.

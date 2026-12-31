@@ -447,7 +447,9 @@
    */
   async function promptTab(req: TerminalRequest) {
     if (!hasRuntime) return undefined
-    const tab = reusableTab(tabs, req)
+    // Requests are for the window's server: a tab on this computer is never
+    // one they may be typed into.
+    const tab = reusableTab(tabs, { ...req, local: false })
     if (!tab?.session) return undefined
     try {
       return (await termAtPrompt(tab.session)) ? tab : undefined

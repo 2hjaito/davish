@@ -51,3 +51,16 @@ describe('reusableTab', () => {
     expect(reusableTab([], { input: 'ls' })).toBeUndefined()
   })
 })
+
+describe('a tab on this computer', () => {
+  const local = { session: 'l1', local: true }
+  it('never takes a command for the server', () => {
+    expect(mayReuse(local, { input: 'sudo apt-get upgrade' })).toBe(false)
+    expect(reusableTab([{ session: 's1' }, local], { input: 'uptime' })?.session).toBe('s1')
+    expect(reusableTab([local], { input: 'uptime', local: false })).toBeUndefined()
+  })
+  it('takes a command for this computer', () => {
+    expect(mayReuse(local, { input: 'ls', local: true })).toBe(true)
+    expect(mayReuse({ session: 's1' }, { input: 'ls', local: true })).toBe(false)
+  })
+})

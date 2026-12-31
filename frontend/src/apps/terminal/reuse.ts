@@ -28,6 +28,8 @@ export interface Reusable {
   typedSinceEnter?: boolean
   /** A deploy run is being watched in this tab. */
   deploy?: string
+  /** The shell runs on this computer, not on the server. */
+  local?: boolean
 }
 
 /** What a request asks for. */
@@ -36,6 +38,8 @@ export interface Requested {
   input?: string
   /** The folder the shell must start in. */
   dir?: string
+  /** The command is for this computer's shell, not the server's. */
+  local?: boolean
 }
 
 /**
@@ -46,6 +50,9 @@ export interface Requested {
 export function mayReuse(tab: Reusable, req: Requested): boolean {
   if (!req.input) return false
   if (req.dir !== undefined) return false
+  // A command for the server never goes into a tab on this computer, nor
+  // the other way round: the window holds both kinds of tab.
+  if (!!tab.local !== !!req.local) return false
   if (!tab.session || tab.starting || tab.lost || tab.startInput || tab.deploy) return false
   return !tab.typedSinceEnter
 }
