@@ -151,6 +151,11 @@ export interface NetIface {
 export interface Gpu {
   index: number
   name: string
+  /**
+   * The kernel driver of a DRM card (nouveau, amdgpu, i915), which says why a
+   * reading is missing; nvidia-smi's cards have none.
+   */
+  driver?: string
   util: number
   memUsed: number
   memTotal: number

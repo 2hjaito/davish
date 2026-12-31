@@ -48,6 +48,12 @@ while :; do
 		while IFS='=' read -r k v; do
 			case $k in PCI_SLOT_NAME) slot=$v ;; DRIVER) driver=$v ;; esac
 		done < "$d/uevent" 2>/dev/null
+		# Not every card lists DRIVER= in its uevent (an old GPU under a
+		# legacy bridge does not, on some kernels); the symlink always names
+		# the module that owns the card.
+		if [ -z "$driver" ]; then
+			driver=$(basename "$(readlink -f "$d/driver" 2>/dev/null)" 2>/dev/null)
+		fi
 		{ read -r busy < "$d/gpu_busy_percent"; } 2>/dev/null
 		{ read -r used < "$d/mem_info_vram_used"; } 2>/dev/null
 		{ read -r total < "$d/mem_info_vram_total"; } 2>/dev/null

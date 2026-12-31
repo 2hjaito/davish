@@ -215,7 +215,8 @@
       if (cwd) tab.cwd = cwd
     })
     tab.ready = true
-    if (!online && !tab.local) term.write(`\x1b[2m${t.terminal.waiting}\x1b[0m\r\n`)
+    // The waiting note is drawn by the window, not written into the buffer:
+    // a status that scrolls away with the output is a status nobody trusts.
   }
 
   /** Shows the active tab's folder in Files. */
@@ -322,10 +323,12 @@
     tab.lost = undefined
     const term = terms.get(tab.id)
     term?.write('\r\n')
-    if (!online) {
-      term?.write(`\x1b[2m${t.terminal.waiting}\x1b[0m\r\n`)
-      void servers.ensureConnected(win.serverID)
-    }
+    if (!online) void servers.ensureConnected(win.serverID)
+    // A canvas that lost the connection may not repaint until something is
+    // typed (the person's own Enter was what showed the new shell); the new
+    // prompt goes to the bottom, so show that row.
+    term?.scrollToBottom()
+    if (term) term.refresh(0, term.rows - 1)
     term?.focus()
   }
 
@@ -918,6 +921,12 @@
         <span>{tab.lost === 'failed' ? t.terminal.startFailed : t.terminal.lostBar}</span>
         <button onclick={() => reopen(tab)}>{t.terminal.reopen}</button>
       </div>
+    {:else if !online && !tab.local && tab.id === activeId}
+      <!-- A status of its own: it goes the moment the server answers, and it is
+           never part of the scrollback. -->
+      <div class="lost glass-dark" role="status">
+        <span class="dim">{t.terminal.waiting}</span>
+      </div>
     {/if}
   {/each}
   {#if suggest}
@@ -1188,8 +1197,15 @@
     color: var(--fg-subtle);
   }
 
+  /*
+   * Above the terminal's rows: those are positioned with z-index 2, so the
+   * rows paint over this bar while its own z-index is auto. Its background
+   * is transparent, so the bar showed through the rows and the click went to
+   * the terminal: the button looked dead.
+   */
   .lost {
     position: absolute;
+    z-index: 3;
     left: 50%;
     bottom: 14px;
     translate: -50% 0;
@@ -1217,6 +1233,11 @@
 
   .lost button:hover {
     filter: brightness(1.08);
+  }
+
+  .lost .dim {
+    color: var(--fg-subtle);
+    padding: 4px 6px;
   }
 
   .ml-body {
