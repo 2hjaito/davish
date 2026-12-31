@@ -2,7 +2,7 @@
   import { tick, untrack } from 'svelte'
 
   import { CATEGORY, CATEGORIES, gridMove, grouped, type Category } from '../../apps/categories'
-  import { apps, isAvailable, platformName } from '../../apps/registry'
+  import { launcherApps as apps, isAvailable, platformName } from '../../apps/registry'
   import type { Platform, ServerProtocol } from '../api/servers'
   import type { AppDef } from '../../apps/types'
   import { lang, t } from '../i18n'
@@ -13,6 +13,9 @@
   import PopupMenu, { type Action as MenuAction } from '../ui/PopupMenu.svelte'
   import { portal } from '../ui/portal'
   import { recentApps } from '../stores/recentApps.svelte'
+  import { caps } from '../stores/caps.svelte'
+  import { servers } from '../stores/servers.svelte'
+  import { rightsReason } from './rights'
   import { isUnpin } from './dockPins'
   import { choiceLabel } from './pinLabels'
 
@@ -172,8 +175,13 @@
     menu = { x: r.right, y: r.top - 4, label: t.launchpad.resetDock, anchor, below: false, actions }
   }
 
+  // What the login account may do here (ADR 0057, step 5b).
+  const accountCaps = $derived(
+    caps.of(serverID, servers.list.find((s) => s.id === serverID)?.state === 'connected'),
+  )
+
   function choose(app: AppDef | undefined) {
-    if (!app || !isAvailable(app, platform, protocol)) return
+    if (!app || !isAvailable(app, platform, protocol) || rightsReason(app.id, accountCaps)) return
     onclose()
     onlaunch(app)
   }
@@ -275,7 +283,8 @@
                     : pinned
                       ? t.launchpad.unpin(app.label)
                       : t.launchpad.pin(app.label)}
-                {@const usable = isAvailable(app, platform, protocol)}
+                {@const rights = rightsReason(app.id, accountCaps)}
+                {@const usable = isAvailable(app, platform, protocol) && !rights}
                 <li class="cell" class:active={i === index}>
                   <button
                     class="app"
@@ -283,11 +292,13 @@
                     aria-disabled={!usable}
                     title={usable
                       ? undefined
-                      : protocol === 'sftp'
-                        ? t.launchpad.unavailableSFTP
-                        : protocol === 'rdp'
-                          ? t.launchpad.unavailableRDP
-                          : t.launchpad.unavailable(platformName[platform ?? 'unknown'])}
+                      : rights
+                        ? rights
+                        : protocol === 'sftp'
+                          ? t.launchpad.unavailableSFTP
+                          : protocol === 'rdp'
+                            ? t.launchpad.unavailableRDP
+                            : t.launchpad.unavailable(platformName[platform ?? 'unknown'])}
                     data-launchpad-app={app.id}
                     onclick={() => choose(app)}
                     onpointerenter={() => (index = i)}

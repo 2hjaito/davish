@@ -1,6 +1,7 @@
 package users
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 )
@@ -117,5 +118,23 @@ func TestApplyLineChecksBeforeChanging(t *testing.T) {
 	}
 	if strings.Index(l, `mv -f "$t" "$sud"`) < strings.Index(l, "gpasswd") {
 		t.Error("the sudoers file is put in place before the other changes")
+	}
+}
+
+// The window adds to these lists: they must be [] in JSON, never null.
+func TestListsAreNeverNull(t *testing.T) {
+	b, err := json.Marshal(ParseCurrent([]byte("G\thood\nC\tyes\n")))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(b), "null") {
+		t.Errorf("null in %s", b)
+	}
+	g, _ := Grants{}.check()
+	if b, _ := json.Marshal(g); strings.Contains(string(b), "null") {
+		t.Errorf("null in %s", b)
+	}
+	if b, _ := json.Marshal(diff(Current{}, Grants{})); strings.Contains(string(b), "null") {
+		t.Errorf("null in %s", b)
 	}
 }

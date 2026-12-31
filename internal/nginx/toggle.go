@@ -120,7 +120,7 @@ func (s *Service) Test(ctx context.Context, serverID string) (TestResult, error)
 	if !t.NeedsRoot {
 		return t, nil
 	}
-	if res, ok, err := s.asRoot(ctx, serverID, testCmd.String()); err != nil {
+	if res, ok, err := s.asRootArgs(ctx, serverID, []string{"nginx", "-t"}); err != nil {
 		return t, err
 	} else if ok {
 		return parseTest(string(res.Stderr), res.Exit), nil
@@ -155,12 +155,28 @@ func (s *Service) Reload(ctx context.Context, serverID string) (ReloadResult, er
 	if err != nil || !r.NeedsRoot {
 		return r, err
 	}
-	if res, ok, err := s.asRoot(ctx, serverID, ReloadCommand); err != nil {
+	if res, ok, err := s.reloadAsRoot(ctx, serverID); err != nil {
 		return r, err
 	} else if ok {
 		return readReload(res)
 	}
 	return r, nil
+}
+
+// reloadAsRoot is ReloadCommand as root, as two commands sudo sees as they
+// are: the test, then, only if it passed, the reload of nginx.service. The
+// two outputs are put together as the one line would have printed them.
+func (s *Service) reloadAsRoot(ctx context.Context, serverID string) (audit.Result, bool, error) {
+	test, ok, err := s.asRootArgs(ctx, serverID, []string{"nginx", "-t"})
+	if err != nil || !ok || test.Exit != 0 {
+		return test, ok, err
+	}
+	rel, ok, err := s.asRootArgs(ctx, serverID, []string{"systemctl", "reload", "nginx.service"})
+	if err != nil || !ok {
+		return rel, ok, err
+	}
+	rel.Stderr = append(append([]byte{}, test.Stderr...), rel.Stderr...)
+	return rel, true, nil
 }
 
 func readReload(res audit.Result) (ReloadResult, error) {

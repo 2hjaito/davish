@@ -290,9 +290,21 @@ The server's `authorized_keys` with the key Davish logs in with marked; add or r
 
 <img src="assets/screenshots/keys.jpg" alt="The server's authorized_keys" width="100%">
 
+## Users
+
+A server's real Linux accounts, the ones people log in to every day with a key of their own. **Users** (in Launchpad) lists every person's account: its groups, how many keys it has, whether its password is locked, when it ends, and whether sshd lets it in at all (an `AllowUsers` or `AllowGroups` line that leaves it out is said in red). Accounts Davish made carry the group `davish-users`.
+
+- **New account**: a name, the person's public key, an end day if you want one. The password is locked, so the account logs in by key only.
+- **Rights, none by default**: folders to read or to read and write (by ACL, with what is made in them later), start, stop, restart or reload of the services you name, test and reload nginx, a crontab of its own, the system log, Docker and sudo, the last two marked as what they are: root. Saving shows what it gives and takes away and the exact command; Davish checks every folder, group and the sudoers file (`visudo`) before the first change, only ever writes its own `/etc/sudoers.d/davish-u-<name>`, and never takes the admin right from the account it logs in with.
+- **Invite to log in**: a link, its QR code (a phone's camera opens it in Davish) or an email. The person opens it in Davish on their phone or laptop; their Davish makes a key there and sends you only the public half. You compare a 12-digit safety number with them before the key goes into the account, so a link that leaks cannot let someone else in. The invitation works once, for 7 days, and holds nothing secret.
+- **Removing an account** first lists what goes: its processes, its crontab, the rights Davish gave, its home (kept unless you choose to delete it), and its files elsewhere, which stay.
+- **What your own login may do** decides what Davish offers: an app the account cannot use at all is dimmed, with the reason, and Services offers only the actions sudo allows it.
+
+<img src="assets/screenshots/en/users.jpg" alt="An account and its rights in Users" width="100%">
+
 ## Davish Access
 
-Let someone into a server for a few hours, view only, without giving them your password or key: an intern who should read the logs, a contractor checking a deploy. **Access** (in Launchpad) sets the server up once and creates an account for them; each time they want in, their Davish asks and yours signs a short-lived SSH certificate, 1 hour by default and 8 at most. When it ends, so does their way in. Linux and sshd decide what the account can do, not Davish: no sudo, no Docker, no port forwarding, read access only to the folders you pick, and a key they add to the account is ignored.
+Let someone into a server for a few hours, view only, without giving them your password or key: an intern who should read the logs, a contractor checking a deploy. the **Access** sections of **Users** (in Launchpad) set the server up once and creates an account for them; each time they want in, their Davish asks and yours signs a short-lived SSH certificate, 1 hour by default and 8 at most. When it ends, so does their way in. Linux and sshd decide what the account can do, not Davish: no sudo, no Docker, no port forwarding, read access only to the folders you pick, and a key they add to the account is ignored.
 
 - **Setting a server up** adds one file for sshd and a few root-owned files under `/etc/ssh/davish`, after showing them. Davish checks your own login before and after, undoes the change if it fails, and the server undoes it by itself after two minutes if Davish never confirms. A server that already trusts a CA of its own is left alone.
 - **Creating an account** first lists what any account on the server can already read: secret-looking files, open home folders, `/proc` showing other users' command lines. Removing one lists what goes, stops its processes, and keeps a home folder that holds files.

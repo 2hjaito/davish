@@ -32,6 +32,12 @@ Only the latest release is supported.
 - Saved commands, Spotlight's `> command` and the command log's "Type into Terminal again" type a command at the prompt; you press Enter.
 - Host keys are checked on every connection. A changed host key refuses the connection; there is no "ignore" button.
 
+## Users: accounts and invitations
+
+The Users app (ADR 0057) changes real accounts as root, through the same sudo path as the other apps; every command is shown before it runs and checked again by the server side. It writes only its own `/etc/sudoers.d/davish-u-<name>` (checked with `visudo -cf` before it is moved in), its record in `/etc/davish-users/`, ACL entries for the account it is changing, and group memberships; it never takes the admin right from the account Davish logs in with.
+
+An invitation to an account carries no secret: the server, its pinned host key, the account name and the owner's identity, signed. The invited device makes its own key and sends the public half, signed with its identity. **The safety number is what stops a stolen link**: anyone holding the link could send a key of their own, so the owner must compare the 12 digits with the person, out of band, before approving. An invitation is used once and expires after 7 days; a key with options (`command=`, `from=`) or a certificate is refused.
+
 ## Exporting a table
 
 Database → a table → Export writes the whole table to a file on your computer, as CSV, JSON, XML or SQL INSERT statements, in the place you choose. Davish reads it read-only, 1,000 rows per statement, the same way the table view reads a page, and each of those reads appears in the command log. The file holds the table's data as it is on the server, not encrypted: anything secret in the table (password hashes, tokens, personal data) is then on your disk in plain text. The file is created readable by your user only, and is written to its place only once the export finished.

@@ -28,6 +28,7 @@ chmod 750 /srv/itu/share /srv/itu/share/sub /srv/itu/rw && chmod 640 /srv/itu/sh
 echo secret > /srv/itu/private/s && chmod 700 /srv/itu/private
 echo inner > /srv/itu-closed/inner/i.txt && chmod 750 /srv/itu-closed
 ln -s /srv/itu/private /srv/itu/share/link-to-private
+echo owned > /srv/itu/owned && chmod 644 /srv/itu/owned
 setfacl -m u:tester:rX /srv/itu/share
 cat > /etc/systemd/system/itu-dummy.service <<'U'
 [Service]

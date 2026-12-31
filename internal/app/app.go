@@ -312,6 +312,7 @@ func NewWithOptions(version string, opts Options) (*App, error) {
 		return nil, err
 	}
 	a.users = users.New(a.sudo)
+	a.users.UsePlain(runner)
 	a.diag = diag.New(runner, a.conns)
 	a.tunnels = ports.NewTunnels(a.conns, emitter{a}, log)
 	a.browser = ports.NewBrowser(a.conns, log)

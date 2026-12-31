@@ -886,17 +886,45 @@ export function UpdateRestart():Promise<void>;
 
 export function UpdateVersion():Promise<string>;
 
+export function UsersAcceptInvite(arg1:string,arg2:string):Promise<app.UsersJoined>;
+
+export function UsersAnswer(arg1:string,arg2:string):Promise<void>;
+
 export function UsersApplyGrants(arg1:string,arg2:string,arg3:users.Grants,arg4:string):Promise<void>;
+
+export function UsersApprove(arg1:string,arg2:string):Promise<access.Approved>;
+
+export function UsersCaps(arg1:string):Promise<users.Caps>;
 
 export function UsersCreate(arg1:string,arg2:users.Spec,arg3:string):Promise<void>;
 
+export function UsersInvite(arg1:string,arg2:string,arg3:string):Promise<access.AccountInvited>;
+
+export function UsersJoins():Promise<Record<string, boolean>>;
+
 export function UsersList(arg1:string):Promise<users.Listing>;
+
+export function UsersOpenRequest(arg1:string):Promise<access.AccountAskView>;
+
+export function UsersPendingRequests():Promise<Array<string>>;
+
+export function UsersPlanApprove(arg1:string):Promise<users.Plan>;
 
 export function UsersPlanCreate(arg1:string,arg2:users.Spec):Promise<users.Plan>;
 
 export function UsersPlanGrants(arg1:string,arg2:string,arg3:users.Grants):Promise<users.GrantPlan>;
 
+export function UsersPlanRemove(arg1:string,arg2:string,arg3:boolean):Promise<users.Plan>;
+
+export function UsersPreviewInvite(arg1:string):Promise<access.AccountInviteView>;
+
+export function UsersQR(arg1:string):Promise<string>;
+
 export function UsersReadGrants(arg1:string,arg2:string):Promise<users.Current>;
+
+export function UsersReadRemoval(arg1:string,arg2:string):Promise<users.Removal>;
+
+export function UsersRemove(arg1:string,arg2:string,arg3:boolean,arg4:string):Promise<string>;
 
 export function VoltiusConnections(arg1:string,arg2:string,arg3:boolean):Promise<appimport.Listing>;
 

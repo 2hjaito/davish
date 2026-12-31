@@ -101,9 +101,33 @@
   const fill = (s: string, k: string, v: string | number) => s.replace(`{${k}}`, String(v))
   const isPhone = import.meta.env.MODE === 'mobile'
 
-  let { win }: AppProps = $props()
+  let {
+    win,
+    embedded = false,
+    section = $bindable(),
+  }: AppProps & {
+    /** Shown inside the Users app, which holds the sections (ADR 0057 step 6). */
+    embedded?: boolean
+    section?: Filter
+  } = $props()
   const saved = load('access', { filter: 'server' as Filter })
-  let filter = $state<Filter>(FILTERS.includes(saved.filter) ? saved.filter : 'server')
+  // The first section: the one Users asked for, else the one last shown.
+  let filter = $state<Filter>(
+    untrack(() =>
+      embedded && section && FILTERS.includes(section)
+        ? section
+        : FILTERS.includes(saved.filter)
+          ? saved.filter
+          : 'server',
+    ),
+  )
+  // Inside Users, the section is the Users app's; a link here moves it too.
+  $effect(() => {
+    if (embedded && section && section !== untrack(() => filter)) filter = section
+  })
+  $effect(() => {
+    if (embedded && filter !== untrack(() => section)) section = filter
+  })
   let query = $state('')
   let error = $state('')
   let loading = $state(false)
@@ -792,10 +816,13 @@
   $effect(() => {
     const link = pendingLink.link
     if (!link || pendingLink.serverID !== win.serverID) return
+    // Account texts go to the Users app (openAccessLink routes them).
+    const tab = link.tab
+    if (tab === 'account' || tab === 'accountApprove') return
     untrack(() => {
       pendingLink.link = null
-      filter = link.tab
-      if (link.tab === 'mine') {
+      filter = tab
+      if (tab === 'mine') {
         inviteText = link.text
         void previewInvite()
       } else {
@@ -834,536 +861,551 @@
   }
 </script>
 
-<FilterShell
-  group={srv?.name ?? ''}
-  {filters}
-  bind:filter
-  sidebarLabel={a.sections}
-  searchLabel={a.search}
-  bind:query
-  refreshing={loading}
-  ready={filter !== 'server' || connected}
-  footer=""
-  {error}
-  onrefresh={() => void refresh()}
->
-  {#snippet placeholder()}
-    <Empty icon="server" title={a.offline} />
-  {/snippet}
-  {#snippet list()}
-    <div class="pane">
-      {#if filter === 'server'}
-        <p class="intro">{a.intro}</p>
-        {#if view}
-          {@const st = view.status}
-          {#if st.blocked.length}
-            <section class="card warn">
-              <h3><Icon name="warning" size={14} />{a.blocked.title}</h3>
-              <ul>
-                {#each st.blocked as b (b)}<li>
-                    {a.blocked[b as keyof typeof a.blocked] ?? b}
-                  </li>{/each}
-              </ul>
-            </section>
-          {:else if !st.ours}
-            <button class="btn btn-primary" onclick={askSetup}>{a.setup}</button>
-          {:else}
-            <section class="card">
-              <p class="ok"><Icon name="check" size={14} />{a.ready}</p>
-              {#if !view.mine}<p class="note">
-                  {a.notMine} <button class="btn btn-sm" onclick={askSetup}>{a.setupAction}</button>
-                </p>{/if}
-              {#if Math.abs(st.skew) > 120}<p class="note">{fill(a.skew, 'n', st.skew)}</p>{/if}
-              {#if st.badModes.length}
-                <p class="note">{a.badModes}</p>
-                <pre class="mono">{st.badModes.join('\n')}</pre>
-              {/if}
-            </section>
-
-            <section class="card">
-              <header class="row">
-                <h3>{a.users}</h3>
-                <button
-                  class="btn btn-sm"
-                  onclick={() => {
-                    form.group = ''
-                    formError = ''
-                    adding = true
-                  }}>{a.addUser}</button
-                >
-              </header>
-              {#if users.length === 0}
-                <p class="muted">{a.noUsers}</p>
-              {:else}
-                <ul class="rows">
-                  {#each users.filter((u) => u.includes(query)) as u (u)}
-                    <li class="line">
-                      <span class="mono">{u}</span>
-                      {#if groupOf(u)}<span class="chip mono">{groupOf(u)}</span>{/if}
-                      <span class="acts">
-                        <button class="btn btn-sm" onclick={() => (inviting = u)}>{a.invite}</button
-                        >
-                        <button class="btn btn-sm" onclick={() => void askRemoveUser(u)}
-                          >{a.removeAction}</button
-                        >
-                      </span>
-                    </li>
-                  {/each}
-                </ul>
-              {/if}
-              {#if kept}<p class="note">{fill(a.homeKept, 'h', kept)}</p>{/if}
-            </section>
-
-            <section class="card">
-              <header class="row">
-                <h3>{a.groups.title}</h3>
-                <button class="btn btn-sm" onclick={() => openGroup('new')}>{a.groups.add}</button>
-              </header>
-              {#if groups.length === 0 && templates.length === 0}
-                <p class="muted">{a.groups.none}</p>
-              {:else}
-                <ul class="rows">
-                  {#each groups as g (g.name)}
-                    <li class="line">
-                      <span class="grow"
-                        ><span class="mono">{g.name}</span>
-                        <small class="muted"
-                          >{fill(
-                            fill(a.groups.count, 'm', g.members.length),
-                            'f',
-                            g.folders.length,
-                          )}</small
-                        ></span
-                      >
-                      <span class="acts">
-                        <button
-                          class="btn btn-sm"
-                          onclick={() => (groupInvite = { group: g.name, person: '', days: 3 })}
-                          >{a.groups.invite}</button
-                        >
-                        <button class="btn btn-sm" onclick={() => addMember(g.name)}
-                          >{a.groups.addMember}</button
-                        >
-                        <button class="btn btn-sm" onclick={() => openGroup('edit', g.name)}
-                          >{a.groups.edit}</button
-                        >
-                        <button class="btn btn-sm" onclick={() => void askRemoveGroup(g.name)}
-                          >{a.groups.remove}</button
-                        >
-                      </span>
-                    </li>
-                    {#each waitingIn(g.name) as m (m.fingerprint)}
-                      <li class="line sub">
-                        <span class="grow"
-                          >{m.name || '—'} <small class="muted">{a.groups.waiting}</small></span
-                        >
-                        <button class="btn btn-sm" onclick={() => accountFor(g.name, m)}
-                          >{a.groups.createFor}</button
-                        >
-                      </li>
-                    {/each}
-                  {/each}
-                  {#each templates.filter((x) => !groups.some((g) => g.name === x.name)) as x (x.name)}
-                    <li class="line">
-                      <span class="grow"
-                        ><span class="mono">{x.name}</span>
-                        <small class="muted">{a.groups.notHere}</small></span
-                      >
-                      <span class="acts">
-                        <button class="btn btn-sm" onclick={() => openGroup('apply', x.name)}
-                          >{a.groups.apply}</button
-                        >
-                        {#if !Object.keys(x.servers).length}<button
-                            class="btn btn-sm"
-                            onclick={() => void forgetGroup(x.name)}>{a.groups.forget}</button
-                          >{/if}
-                      </span>
-                    </li>
-                  {/each}
-                </ul>
-              {/if}
-            </section>
-
-            <section class="card">
-              <h3>{a.logins}</h3>
-              {#if logins.length === 0}
-                <p class="muted">{a.noLogins}</p>
-              {:else}
-                <ul class="rows">
-                  {#each logins as l (l.time + l.serial)}
-                    <li class="line">
-                      <span>{when(l.time)}</span><span class="mono">{l.user}</span><span
-                        class="muted">{l.from}</span
-                      >
-                    </li>
-                  {/each}
-                </ul>
-              {/if}
-            </section>
-
-            <button class="btn danger-link" onclick={askRemoveSetup}>{a.removeSetup}</button>
-          {/if}
-        {/if}
-      {:else if filter === 'approve'}
-        {#if joinedNote}<p class="ok"><Icon name="check" size={14} />{joinedNote}</p>{/if}
-        {#if joins.length}
-          <section class="card">
-            <h3>{a.groups.joins}</h3>
-            <ul class="rows">
-              {#each joins as p, i (p)}
-                <li class="line">
-                  <span class="grow mono">{i + 1}. {p.slice(0, 48)}…</span>
-                  <button class="btn btn-sm" onclick={() => pick(p)}>{a.approve.read}</button>
-                </li>
-              {/each}
+{#snippet body()}
+  <div class="pane">
+    {#if filter === 'server'}
+      <p class="intro">{a.intro}</p>
+      {#if view}
+        {@const st = view.status}
+        {#if st.blocked.length}
+          <section class="card warn">
+            <h3><Icon name="warning" size={14} />{a.blocked.title}</h3>
+            <ul>
+              {#each st.blocked as b (b)}<li>
+                  {a.blocked[b as keyof typeof a.blocked] ?? b}
+                </li>{/each}
             </ul>
           </section>
-        {/if}
-        {#if results.length}
+        {:else if !st.ours}
+          <button class="btn btn-primary" onclick={askSetup}>{a.setup}</button>
+        {:else}
           <section class="card">
-            <h3>{a.batch.done}</h3>
-            <ul class="rows">
-              {#each results as r (r.text)}
-                <li class="line">
-                  <span class="grow"
-                    ><strong>{r.who}</strong>
-                    <small class="muted"
-                      >{r.error ? r.error : r.sent ? a.batch.sent : a.batch.handOver}</small
-                    ></span
-                  >
-                  {#if r.reply && !r.sent}
-                    <button
-                      class="btn btn-sm"
-                      onclick={() =>
-                        void show(a.approve.replyTitle, a.approve.replyHint, r.reply ?? '')}
-                      >{a.batch.showReply}</button
-                    >
-                  {/if}
-                </li>
-              {/each}
-            </ul>
+            <p class="ok"><Icon name="check" size={14} />{a.ready}</p>
+            {#if !view.mine}<p class="note">
+                {a.notMine} <button class="btn btn-sm" onclick={askSetup}>{a.setupAction}</button>
+              </p>{/if}
+            {#if Math.abs(st.skew) > 120}<p class="note">{fill(a.skew, 'n', st.skew)}</p>{/if}
+            {#if st.badModes.length}
+              <p class="note">{a.badModes}</p>
+              <pre class="mono">{st.badModes.join('\n')}</pre>
+            {/if}
           </section>
-        {/if}
-        {#if views.length}
+
           <section class="card">
             <header class="row">
-              <h3>{a.pending}</h3>
-              {#if picked.length}
-                <button
-                  class="btn btn-sm btn-primary"
-                  disabled={busy}
-                  onclick={() => void approvePicked()}
-                  >{fill(a.batch.approve, 'n', picked.length)}</button
-                >
-              {/if}
-            </header>
-            <ul class="rows">
-              {#each views as v (v.text)}
-                <li class="line">
-                  <input
-                    type="checkbox"
-                    aria-label={fill(a.batch.pick, 'n', v.view.ask.name || '—')}
-                    disabled={!pickable(v)}
-                    checked={picked.includes(v.text)}
-                    onchange={() => (picked = toggle(picked, v.text))}
-                  />
-                  <span class="grow"
-                    ><span class="who"
-                      ><strong>{v.view.ask.name || '—'}</strong>
-                      {#if v.group}<span class="chip mono">{v.group}</span>{/if}
-                      {#if !v.view.known}<span class="chip">{a.batch.unverified}</span>{/if}</span
-                    >
-                    <small class="muted"
-                      >{v.view.serverName || a.approve.unknownServer} ·
-                      <span class="mono">{v.view.ask.user}</span>{v.view.ask.reason
-                        ? ' · ' + v.view.ask.reason
-                        : ''}</small
-                    >
-                    {#if v.error}<small class="warnline">{v.error}</small>{/if}</span
-                  >
-                  <button class="btn btn-sm" onclick={() => pick(v.text)}>{a.approve.read}</button>
-                </li>
-              {/each}
-            </ul>
-          </section>
-        {/if}
-        <section class="card">
-          <label class="field">
-            <span>{a.approve.paste}</span>
-            <textarea rows="4" bind:value={requestText} placeholder="DAVISH-ACCESS1:request…"
-            ></textarea>
-            <small class="muted">{a.approve.pasteHint}</small>
-          </label>
-          <div class="row">
-            {#if isPhone}<button class="btn" onclick={() => (scanning = 'request')}
-                >{a.approve.scan}</button
-              >{/if}
-            <button
-              class="btn btn-primary"
-              disabled={!requestText.trim()}
-              onclick={() => void readRequest()}>{a.approve.read}</button
-            >
-          </div>
-        </section>
-        {#if join}
-          <section class="card">
-            <dl class="facts">
-              <dt>{a.groups.invitedAs}</dt>
-              <dd>
-                {join.person}
-                {#if !join.known}<span class="chip">{a.groups.unverified}</span>{/if}
-              </dd>
-              <dt>{a.approve.member}</dt>
-              <dd>{join.join.name || '—'}</dd>
-              <dt>{a.groups.group}</dt>
-              <dd class="mono">{join.join.group}</dd>
-              <dt>{a.approve.safety}</dt>
-              <dd class="safety">{join.safety}</dd>
-            </dl>
-            {#if !join.known}
-              <p class="note">{a.groups.compareJoin}</p>
-              <button class="btn" onclick={() => void matchJoin()}
-                >{fill(a.approve.pin, 'n', join.person)}</button
-              >
-            {:else}
-              <button class="btn btn-primary" onclick={() => void approveJoin()}
-                >{a.groups.approveJoin}</button
-              >
-            {/if}
-          </section>
-        {/if}
-        {#if ask}
-          <section class="card">
-            <dl class="facts">
-              <dt>{a.approve.member}</dt>
-              <dd>
-                {ask.ask.name || '—'}
-                {#if ask.known}<span class="chip">{a.approve.known}</span>{/if}
-              </dd>
-              <dt>{a.approve.server}</dt>
-              <dd>{ask.serverName || a.approve.unknownServer}</dd>
-              <dt>{a.approve.account}</dt>
-              <dd class="mono">{ask.ask.user}</dd>
-              <dt>{a.approve.until}</dt>
-              <dd>{when(ask.policy.ValidBefore)}</dd>
-              {#if ask.ask.reason}<dt>{a.approve.reason}</dt>
-                <dd>{ask.ask.reason}</dd>{/if}
-              <dt>{a.approve.safety}</dt>
-              <dd class="safety">{ask.safety}</dd>
-            </dl>
-            {#if !ask.known}
-              <p class="note">{a.approve.compare}</p>
-              <button class="btn" onclick={() => void pin()}
-                >{fill(a.approve.pin, 'n', ask.ask.name || '—')}</button
-              >
-            {:else}
+              <h3>{a.users}</h3>
               <button
-                class="btn btn-primary"
-                disabled={busy || !ask.serverName}
-                onclick={() => void approve()}>{a.approve.approve}</button
+                class="btn btn-sm"
+                onclick={() => {
+                  form.group = ''
+                  formError = ''
+                  adding = true
+                }}>{a.addUser}</button
               >
+            </header>
+            {#if users.length === 0}
+              <p class="muted">{a.noUsers}</p>
+            {:else}
+              <ul class="rows">
+                {#each users.filter((u) => u.includes(query)) as u (u)}
+                  <li class="line">
+                    <span class="mono">{u}</span>
+                    {#if groupOf(u)}<span class="chip mono">{groupOf(u)}</span>{/if}
+                    <span class="acts">
+                      <button class="btn btn-sm" onclick={() => (inviting = u)}>{a.invite}</button>
+                      <button class="btn btn-sm" onclick={() => void askRemoveUser(u)}
+                        >{a.removeAction}</button
+                      >
+                    </span>
+                  </li>
+                {/each}
+              </ul>
+            {/if}
+            {#if kept}<p class="note">{fill(a.homeKept, 'h', kept)}</p>{/if}
+          </section>
+
+          <section class="card">
+            <header class="row">
+              <h3>{a.groups.title}</h3>
+              <button class="btn btn-sm" onclick={() => openGroup('new')}>{a.groups.add}</button>
+            </header>
+            {#if groups.length === 0 && templates.length === 0}
+              <p class="muted">{a.groups.none}</p>
+            {:else}
+              <ul class="rows">
+                {#each groups as g (g.name)}
+                  <li class="line">
+                    <span class="grow"
+                      ><span class="mono">{g.name}</span>
+                      <small class="muted"
+                        >{fill(
+                          fill(a.groups.count, 'm', g.members.length),
+                          'f',
+                          g.folders.length,
+                        )}</small
+                      ></span
+                    >
+                    <span class="acts">
+                      <button
+                        class="btn btn-sm"
+                        onclick={() => (groupInvite = { group: g.name, person: '', days: 3 })}
+                        >{a.groups.invite}</button
+                      >
+                      <button class="btn btn-sm" onclick={() => addMember(g.name)}
+                        >{a.groups.addMember}</button
+                      >
+                      <button class="btn btn-sm" onclick={() => openGroup('edit', g.name)}
+                        >{a.groups.edit}</button
+                      >
+                      <button class="btn btn-sm" onclick={() => void askRemoveGroup(g.name)}
+                        >{a.groups.remove}</button
+                      >
+                    </span>
+                  </li>
+                  {#each waitingIn(g.name) as m (m.fingerprint)}
+                    <li class="line sub">
+                      <span class="grow"
+                        >{m.name || '—'} <small class="muted">{a.groups.waiting}</small></span
+                      >
+                      <button class="btn btn-sm" onclick={() => accountFor(g.name, m)}
+                        >{a.groups.createFor}</button
+                      >
+                    </li>
+                  {/each}
+                {/each}
+                {#each templates.filter((x) => !groups.some((g) => g.name === x.name)) as x (x.name)}
+                  <li class="line">
+                    <span class="grow"
+                      ><span class="mono">{x.name}</span>
+                      <small class="muted">{a.groups.notHere}</small></span
+                    >
+                    <span class="acts">
+                      <button class="btn btn-sm" onclick={() => openGroup('apply', x.name)}
+                        >{a.groups.apply}</button
+                      >
+                      {#if !Object.keys(x.servers).length}<button
+                          class="btn btn-sm"
+                          onclick={() => void forgetGroup(x.name)}>{a.groups.forget}</button
+                        >{/if}
+                    </span>
+                  </li>
+                {/each}
+              </ul>
             {/if}
           </section>
+
+          <section class="card">
+            <h3>{a.logins}</h3>
+            {#if logins.length === 0}
+              <p class="muted">{a.noLogins}</p>
+            {:else}
+              <ul class="rows">
+                {#each logins as l (l.time + l.serial)}
+                  <li class="line">
+                    <span>{when(l.time)}</span><span class="mono">{l.user}</span><span class="muted"
+                      >{l.from}</span
+                    >
+                  </li>
+                {/each}
+              </ul>
+            {/if}
+          </section>
+
+          <button class="btn danger-link" onclick={askRemoveSetup}>{a.removeSetup}</button>
         {/if}
-      {:else if filter === 'log'}
+      {/if}
+    {:else if filter === 'approve'}
+      {#if joinedNote}<p class="ok"><Icon name="check" size={14} />{joinedNote}</p>{/if}
+      {#if joins.length}
         <section class="card">
-          {#if log.length === 0}
-            <p class="muted">{a.log.empty}</p>
-          {:else}
-            <ul class="rows">
-              {#each log.filter( (e) => (e.memberName + e.user + serverName(e.server)).includes(query) ) as e (e.serial)}
-                <li class="line">
-                  <span class="grow">
-                    <span
-                      ><strong>{e.memberName || '—'}</strong> · {serverName(e.server)} ·
-                      <span class="mono">{e.user}</span></span
-                    >
-                    <small class="muted"
-                      >{when(e.time)} → {when(e.expires)}{e.reason ? ' · ' + e.reason : ''}</small
-                    >
-                  </span>
-                  <span class="chip">{stateOf(e)}</span>
-                  {#if stateOf(e) === a.log.active}
-                    <button class="btn btn-sm" onclick={() => void askRevoke(e)}
-                      >{a.log.revoke}</button
-                    >
-                  {/if}
-                </li>
-              {/each}
-            </ul>
-          {/if}
+          <h3>{a.groups.joins}</h3>
+          <ul class="rows">
+            {#each joins as p, i (p)}
+              <li class="line">
+                <span class="grow mono">{i + 1}. {p.slice(0, 48)}…</span>
+                <button class="btn btn-sm" onclick={() => pick(p)}>{a.approve.read}</button>
+              </li>
+            {/each}
+          </ul>
         </section>
+      {/if}
+      {#if results.length}
+        <section class="card">
+          <h3>{a.batch.done}</h3>
+          <ul class="rows">
+            {#each results as r (r.text)}
+              <li class="line">
+                <span class="grow"
+                  ><strong>{r.who}</strong>
+                  <small class="muted"
+                    >{r.error ? r.error : r.sent ? a.batch.sent : a.batch.handOver}</small
+                  ></span
+                >
+                {#if r.reply && !r.sent}
+                  <button
+                    class="btn btn-sm"
+                    onclick={() =>
+                      void show(a.approve.replyTitle, a.approve.replyHint, r.reply ?? '')}
+                    >{a.batch.showReply}</button
+                  >
+                {/if}
+              </li>
+            {/each}
+          </ul>
+        </section>
+      {/if}
+      {#if views.length}
         <section class="card">
           <header class="row">
-            <h3>{a.log.members}</h3>
-            {#if members.length}
-              <button class="btn btn-sm" onclick={() => (sharing = true)}>{a.share}</button>
+            <h3>{a.pending}</h3>
+            {#if picked.length}
+              <button
+                class="btn btn-sm btn-primary"
+                disabled={busy}
+                onclick={() => void approvePicked()}
+                >{fill(a.batch.approve, 'n', picked.length)}</button
+              >
             {/if}
           </header>
-          {#if shareNote}<p class="ok"><Icon name="check" size={14} />{shareNote}</p>{/if}
-          {#if members.length === 0}
-            <p class="muted">{a.log.noMembers}</p>
-          {:else}
-            <ul class="rows">
-              {#each members as m (m.fingerprint)}
-                <li class="line">
-                  <span class="grow"
-                    >{m.name || '—'} <small class="mono muted">{m.fingerprint}</small></span
+          <ul class="rows">
+            {#each views as v (v.text)}
+              <li class="line">
+                <input
+                  type="checkbox"
+                  aria-label={fill(a.batch.pick, 'n', v.view.ask.name || '—')}
+                  disabled={!pickable(v)}
+                  checked={picked.includes(v.text)}
+                  onchange={() => (picked = toggle(picked, v.text))}
+                />
+                <span class="grow"
+                  ><span class="who"
+                    ><strong>{v.view.ask.name || '—'}</strong>
+                    {#if v.group}<span class="chip mono">{v.group}</span>{/if}
+                    {#if !v.view.known}<span class="chip">{a.batch.unverified}</span>{/if}</span
                   >
-                  <button class="btn btn-sm" onclick={() => void forget(m)}>{a.log.forget}</button>
-                </li>
-              {/each}
-            </ul>
+                  <small class="muted"
+                    >{v.view.serverName || a.approve.unknownServer} ·
+                    <span class="mono">{v.view.ask.user}</span>{v.view.ask.reason
+                      ? ' · ' + v.view.ask.reason
+                      : ''}</small
+                  >
+                  {#if v.error}<small class="warnline">{v.error}</small>{/if}</span
+                >
+                <button class="btn btn-sm" onclick={() => pick(v.text)}>{a.approve.read}</button>
+              </li>
+            {/each}
+          </ul>
+        </section>
+      {/if}
+      <section class="card">
+        <label class="field">
+          <span>{a.approve.paste}</span>
+          <textarea rows="4" bind:value={requestText} placeholder="DAVISH-ACCESS1:request…"
+          ></textarea>
+          <small class="muted">{a.approve.pasteHint}</small>
+        </label>
+        <div class="row">
+          {#if isPhone}<button class="btn" onclick={() => (scanning = 'request')}
+              >{a.approve.scan}</button
+            >{/if}
+          <button
+            class="btn btn-primary"
+            disabled={!requestText.trim()}
+            onclick={() => void readRequest()}>{a.approve.read}</button
+          >
+        </div>
+      </section>
+      {#if join}
+        <section class="card">
+          <dl class="facts">
+            <dt>{a.groups.invitedAs}</dt>
+            <dd>
+              {join.person}
+              {#if !join.known}<span class="chip">{a.groups.unverified}</span>{/if}
+            </dd>
+            <dt>{a.approve.member}</dt>
+            <dd>{join.join.name || '—'}</dd>
+            <dt>{a.groups.group}</dt>
+            <dd class="mono">{join.join.group}</dd>
+            <dt>{a.approve.safety}</dt>
+            <dd class="safety">{join.safety}</dd>
+          </dl>
+          {#if !join.known}
+            <p class="note">{a.groups.compareJoin}</p>
+            <button class="btn" onclick={() => void matchJoin()}
+              >{fill(a.approve.pin, 'n', join.person)}</button
+            >
+          {:else}
+            <button class="btn btn-primary" onclick={() => void approveJoin()}
+              >{a.groups.approveJoin}</button
+            >
           {/if}
         </section>
-      {:else}
+      {/if}
+      {#if ask}
         <section class="card">
-          <label class="field">
-            <span>{a.mine.add}</span>
-            <textarea rows="3" bind:value={inviteText} placeholder="DAVISH-ACCESS1:invite…"
-            ></textarea>
-            <small class="muted">{a.mine.addHint}</small>
-          </label>
-          <div class="row">
-            {#if isPhone}<button class="btn" onclick={() => (scanning = 'invite')}
-                >{a.approve.scan}</button
-              >{/if}
+          <dl class="facts">
+            <dt>{a.approve.member}</dt>
+            <dd>
+              {ask.ask.name || '—'}
+              {#if ask.known}<span class="chip">{a.approve.known}</span>{/if}
+            </dd>
+            <dt>{a.approve.server}</dt>
+            <dd>{ask.serverName || a.approve.unknownServer}</dd>
+            <dt>{a.approve.account}</dt>
+            <dd class="mono">{ask.ask.user}</dd>
+            <dt>{a.approve.until}</dt>
+            <dd>{when(ask.policy.ValidBefore)}</dd>
+            {#if ask.ask.reason}<dt>{a.approve.reason}</dt>
+              <dd>{ask.ask.reason}</dd>{/if}
+            <dt>{a.approve.safety}</dt>
+            <dd class="safety">{ask.safety}</dd>
+          </dl>
+          {#if !ask.known}
+            <p class="note">{a.approve.compare}</p>
+            <button class="btn" onclick={() => void pin()}
+              >{fill(a.approve.pin, 'n', ask.ask.name || '—')}</button
+            >
+          {:else}
             <button
               class="btn btn-primary"
-              disabled={!inviteText.trim()}
-              onclick={() => void previewInvite()}>{a.approve.read}</button
-            >
-          </div>
-          {#if preview}
-            <dl class="facts">
-              <dt>{a.approve.server}</dt>
-              <dd>
-                {preview.invite.name}
-                <small class="muted">{preview.invite.host}:{preview.invite.port}</small>
-              </dd>
-              <dt>{a.approve.account}</dt>
-              <dd class="mono">{preview.invite.user}</dd>
-              <dt>{a.mine.owner}</dt>
-              <dd>{preview.invite.ownerName || '—'}</dd>
-              <dt>{a.approve.safety}</dt>
-              <dd class="safety">{preview.safety}</dd>
-            </dl>
-            <p class="note">{a.mine.compare}</p>
-            <button class="btn btn-primary" onclick={() => void acceptInvite()}
-              >{a.mine.accept}</button
-            >
-          {/if}
-          {#if gpreview}
-            <dl class="facts">
-              <dt>{a.groups.group}</dt>
-              <dd class="mono">{gpreview.invite.group}</dd>
-              <dt>{a.mine.owner}</dt>
-              <dd>{gpreview.invite.ownerName || '—'}</dd>
-              <dt>{a.groups.invitedAs}</dt>
-              <dd>{gpreview.invite.person}</dd>
-              <dt>{a.approve.safety}</dt>
-              <dd class="safety">{gpreview.safety}</dd>
-            </dl>
-            <p class="note">{a.groups.compareInvite}</p>
-            <label class="field"
-              ><span>{a.mine.yourName}</span><input
-                class="input"
-                bind:value={askForm.name}
-                maxlength="64"
-              /></label
-            >
-            <button class="btn btn-primary" onclick={() => void joinGroup()}
-              >{a.groups.joinAction}</button
+              disabled={busy || !ask.serverName}
+              onclick={() => void approve()}>{a.approve.approve}</button
             >
           {/if}
         </section>
-        {#if offers.length}
-          <section class="card">
-            <h3>{a.groups.offers}</h3>
-            <ul class="rows">
-              {#each offers as o (o.text)}
-                <li class="line">
-                  <span class="grow"
-                    ><strong>{o.view.invite.name}</strong>
-                    <small class="muted mono"
-                      >{o.view.invite.user}@{o.view.invite.host} · {o.view.invite.ownerName}</small
-                    ></span
-                  >
-                  <span class="acts">
-                    <button class="btn btn-sm" onclick={() => void takeOffer(o.text, true)}
-                      >{a.groups.addOffer}</button
-                    >
-                    <button class="btn btn-sm" onclick={() => void takeOffer(o.text, false)}
-                      >{a.groups.dropOffer}</button
-                    >
-                  </span>
-                </li>
-              {/each}
-            </ul>
-          </section>
-        {/if}
-        <section class="card">
-          {#if mine.length === 0}
-            <p class="muted">{a.mine.none}</p>
-          {:else}
-            <ul class="rows">
-              {#each mine as s (s.id)}
-                <li class="line">
-                  <span class="grow"
-                    ><strong>{s.name}</strong>
-                    <small class="muted">{grantLine(grants[s.id])}</small></span
-                  >
-                  <span class="acts">
-                    <button class="btn btn-sm" onclick={() => (asking = s.id)}>{a.mine.ask}</button>
-                    <button class="btn btn-sm" onclick={() => (replyFor = s.id)}
-                      >{a.mine.reply}</button
-                    >
-                  </span>
-                </li>
-              {/each}
-            </ul>
-          {/if}
-        </section>
-        {#each shared as sh (sh.owner)}
-          <section class="card">
-            <h3>{a.sharedTitle} · {fill(a.sharedFrom, 'n', sh.list.ownerName || '—')}</h3>
-            <ul class="rows">
-              {#each sh.list.servers as e, i (e.host + e.port + i)}
-                <li class="line">
-                  <span class="grow"
-                    ><strong>{e.name}</strong>
-                    <small class="muted mono">{e.user}@{e.host}:{e.port}</small></span
-                  >
-                  {#if addedShared.includes(sh.owner + i)}
-                    <span class="chip">{a.added}</span>
-                  {:else}
-                    <button class="btn btn-sm" onclick={() => void addShared(sh.owner, i)}
-                      >{a.add}</button
-                    >
-                  {/if}
-                </li>
-              {/each}
-              {#each sh.list.commands as c, i (c.name + i)}
-                <li class="line">
-                  <span class="grow"
-                    ><strong>{c.name}</strong> <small class="muted mono">{c.command}</small></span
-                  >
-                  {#if addedShared.includes(sh.owner + 'c' + i)}
-                    <span class="chip">{a.added}</span>
-                  {:else}
-                    <button class="btn btn-sm" onclick={() => addCommand(c, sh.owner + 'c' + i)}
-                      >{a.addCommand}</button
-                    >
-                  {/if}
-                </li>
-              {/each}
-            </ul>
-          </section>
-        {/each}
       {/if}
-    </div>
-  {/snippet}
-</FilterShell>
+    {:else if filter === 'log'}
+      <section class="card">
+        {#if log.length === 0}
+          <p class="muted">{a.log.empty}</p>
+        {:else}
+          <ul class="rows">
+            {#each log.filter( (e) => (e.memberName + e.user + serverName(e.server)).includes(query) ) as e (e.serial)}
+              <li class="line">
+                <span class="grow">
+                  <span
+                    ><strong>{e.memberName || '—'}</strong> · {serverName(e.server)} ·
+                    <span class="mono">{e.user}</span></span
+                  >
+                  <small class="muted"
+                    >{when(e.time)} → {when(e.expires)}{e.reason ? ' · ' + e.reason : ''}</small
+                  >
+                </span>
+                <span class="chip">{stateOf(e)}</span>
+                {#if stateOf(e) === a.log.active}
+                  <button class="btn btn-sm" onclick={() => void askRevoke(e)}
+                    >{a.log.revoke}</button
+                  >
+                {/if}
+              </li>
+            {/each}
+          </ul>
+        {/if}
+      </section>
+      <section class="card">
+        <header class="row">
+          <h3>{a.log.members}</h3>
+          {#if members.length}
+            <button class="btn btn-sm" onclick={() => (sharing = true)}>{a.share}</button>
+          {/if}
+        </header>
+        {#if shareNote}<p class="ok"><Icon name="check" size={14} />{shareNote}</p>{/if}
+        {#if members.length === 0}
+          <p class="muted">{a.log.noMembers}</p>
+        {:else}
+          <ul class="rows">
+            {#each members as m (m.fingerprint)}
+              <li class="line">
+                <span class="grow"
+                  >{m.name || '—'} <small class="mono muted">{m.fingerprint}</small></span
+                >
+                <button class="btn btn-sm" onclick={() => void forget(m)}>{a.log.forget}</button>
+              </li>
+            {/each}
+          </ul>
+        {/if}
+      </section>
+    {:else}
+      <section class="card">
+        <label class="field">
+          <span>{a.mine.add}</span>
+          <textarea rows="3" bind:value={inviteText} placeholder="DAVISH-ACCESS1:invite…"
+          ></textarea>
+          <small class="muted">{a.mine.addHint}</small>
+        </label>
+        <div class="row">
+          {#if isPhone}<button class="btn" onclick={() => (scanning = 'invite')}
+              >{a.approve.scan}</button
+            >{/if}
+          <button
+            class="btn btn-primary"
+            disabled={!inviteText.trim()}
+            onclick={() => void previewInvite()}>{a.approve.read}</button
+          >
+        </div>
+        {#if preview}
+          <dl class="facts">
+            <dt>{a.approve.server}</dt>
+            <dd>
+              {preview.invite.name}
+              <small class="muted">{preview.invite.host}:{preview.invite.port}</small>
+            </dd>
+            <dt>{a.approve.account}</dt>
+            <dd class="mono">{preview.invite.user}</dd>
+            <dt>{a.mine.owner}</dt>
+            <dd>{preview.invite.ownerName || '—'}</dd>
+            <dt>{a.approve.safety}</dt>
+            <dd class="safety">{preview.safety}</dd>
+          </dl>
+          <p class="note">{a.mine.compare}</p>
+          <button class="btn btn-primary" onclick={() => void acceptInvite()}
+            >{a.mine.accept}</button
+          >
+        {/if}
+        {#if gpreview}
+          <dl class="facts">
+            <dt>{a.groups.group}</dt>
+            <dd class="mono">{gpreview.invite.group}</dd>
+            <dt>{a.mine.owner}</dt>
+            <dd>{gpreview.invite.ownerName || '—'}</dd>
+            <dt>{a.groups.invitedAs}</dt>
+            <dd>{gpreview.invite.person}</dd>
+            <dt>{a.approve.safety}</dt>
+            <dd class="safety">{gpreview.safety}</dd>
+          </dl>
+          <p class="note">{a.groups.compareInvite}</p>
+          <label class="field"
+            ><span>{a.mine.yourName}</span><input
+              class="input"
+              bind:value={askForm.name}
+              maxlength="64"
+            /></label
+          >
+          <button class="btn btn-primary" onclick={() => void joinGroup()}
+            >{a.groups.joinAction}</button
+          >
+        {/if}
+      </section>
+      {#if offers.length}
+        <section class="card">
+          <h3>{a.groups.offers}</h3>
+          <ul class="rows">
+            {#each offers as o (o.text)}
+              <li class="line">
+                <span class="grow"
+                  ><strong>{o.view.invite.name}</strong>
+                  <small class="muted mono"
+                    >{o.view.invite.user}@{o.view.invite.host} · {o.view.invite.ownerName}</small
+                  ></span
+                >
+                <span class="acts">
+                  <button class="btn btn-sm" onclick={() => void takeOffer(o.text, true)}
+                    >{a.groups.addOffer}</button
+                  >
+                  <button class="btn btn-sm" onclick={() => void takeOffer(o.text, false)}
+                    >{a.groups.dropOffer}</button
+                  >
+                </span>
+              </li>
+            {/each}
+          </ul>
+        </section>
+      {/if}
+      <section class="card">
+        {#if mine.length === 0}
+          <p class="muted">{a.mine.none}</p>
+        {:else}
+          <ul class="rows">
+            {#each mine as s (s.id)}
+              <li class="line">
+                <span class="grow"
+                  ><strong>{s.name}</strong>
+                  <small class="muted">{grantLine(grants[s.id])}</small></span
+                >
+                <span class="acts">
+                  <button class="btn btn-sm" onclick={() => (asking = s.id)}>{a.mine.ask}</button>
+                  <button class="btn btn-sm" onclick={() => (replyFor = s.id)}
+                    >{a.mine.reply}</button
+                  >
+                </span>
+              </li>
+            {/each}
+          </ul>
+        {/if}
+      </section>
+      {#each shared as sh (sh.owner)}
+        <section class="card">
+          <h3>{a.sharedTitle} · {fill(a.sharedFrom, 'n', sh.list.ownerName || '—')}</h3>
+          <ul class="rows">
+            {#each sh.list.servers as e, i (e.host + e.port + i)}
+              <li class="line">
+                <span class="grow"
+                  ><strong>{e.name}</strong>
+                  <small class="muted mono">{e.user}@{e.host}:{e.port}</small></span
+                >
+                {#if addedShared.includes(sh.owner + i)}
+                  <span class="chip">{a.added}</span>
+                {:else}
+                  <button class="btn btn-sm" onclick={() => void addShared(sh.owner, i)}
+                    >{a.add}</button
+                  >
+                {/if}
+              </li>
+            {/each}
+            {#each sh.list.commands as c, i (c.name + i)}
+              <li class="line">
+                <span class="grow"
+                  ><strong>{c.name}</strong> <small class="muted mono">{c.command}</small></span
+                >
+                {#if addedShared.includes(sh.owner + 'c' + i)}
+                  <span class="chip">{a.added}</span>
+                {:else}
+                  <button class="btn btn-sm" onclick={() => addCommand(c, sh.owner + 'c' + i)}
+                    >{a.addCommand}</button
+                  >
+                {/if}
+              </li>
+            {/each}
+          </ul>
+        </section>
+      {/each}
+    {/if}
+  </div>
+{/snippet}
+
+{#if embedded}
+  <!-- Inside the Users app (ADR 0057 step 6): its shell holds the sections. -->
+  <div class="embedded">
+    {#if error}<p class="embedded-error" role="alert">{error}</p>{/if}
+    {#if filter === 'server' && !connected}
+      <Empty icon="server" title={a.offline} />
+    {:else}
+      {@render body()}
+    {/if}
+  </div>
+{:else}
+  <FilterShell
+    group={srv?.name ?? ''}
+    {filters}
+    bind:filter
+    sidebarLabel={a.sections}
+    searchLabel={a.search}
+    bind:query
+    refreshing={loading}
+    ready={filter !== 'server' || connected}
+    footer=""
+    {error}
+    onrefresh={() => void refresh()}
+  >
+    {#snippet placeholder()}
+      <Empty icon="server" title={a.offline} />
+    {/snippet}
+    {#snippet list()}
+      {@render body()}
+    {/snippet}
+  </FilterShell>
+{/if}
 
 <ConfirmCommand
   command={pending?.command ?? null}
@@ -1742,6 +1784,9 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
+    /* A request text has no space to break at; it must not run under the
+       row's button. */
+    overflow-wrap: anywhere;
   }
   .acts {
     margin-left: auto;
@@ -1845,6 +1890,16 @@
   .danger-link {
     align-self: flex-start;
     color: var(--danger);
+  }
+  .embedded {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .embedded-error {
+    margin: 12px 16px 0;
+    color: var(--danger);
+    font-size: var(--text-sm);
   }
   .qr {
     display: block;

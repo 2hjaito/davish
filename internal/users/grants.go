@@ -58,7 +58,7 @@ const Record = "/etc/davish-users"
 func Sudoers(name string) string { return "/etc/sudoers.d/davish-u-" + name }
 
 func (g Grants) check() (Grants, error) {
-	out := Grants{Nginx: g.Nginx, Docker: g.Docker, Journal: g.Journal, Sudo: g.Sudo, Cron: g.Cron}
+	out := Grants{Folders: []FolderGrant{}, Services: []ServiceGrant{}, Nginx: g.Nginx, Docker: g.Docker, Journal: g.Journal, Sudo: g.Sudo, Cron: g.Cron}
 	if len(g.Folders) > 20 {
 		return Grants{}, apperr.New(apperr.InvalidInput, "at most 20 folders")
 	}
@@ -163,7 +163,8 @@ var (
 
 // ParseCurrent reads grantsReadLine's output.
 func ParseCurrent(out []byte) Current {
-	var c Current
+	// Lists are never null in JSON: the window adds to them.
+	c := Current{Grants: Grants{Folders: []FolderGrant{}, Services: []ServiceGrant{}}, Opened: []string{}, Has: []string{}}
 	acts := map[string][]string{}
 	nginx := 0
 	for _, l := range strings.Split(string(out), "\n") {
@@ -261,7 +262,7 @@ type GrantPlan struct {
 // diff tells what moves cur to want, in the words the dialog shows (stable
 // keys the UI translates: "folder-r /srv/x", "group docker", …).
 func diff(cur Current, want Grants) Change {
-	var c Change
+	c := Change{Add: []string{}, Remove: []string{}}
 	has := map[string]bool{}
 	for _, f := range cur.Grants.Folders {
 		has[folderKey(f)] = true
