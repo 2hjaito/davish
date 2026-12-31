@@ -186,7 +186,7 @@ func createLine(u UserSpec, principal string) string {
 	acls := ""
 	for _, f := range u.Folders {
 		q := shellx.Quote(f)
-		acls += `setfacl -R -P -x "u:$n" ` + q + ` 2>/dev/null; find ` + q + ` -xdev -type d -exec setfacl -x "d:u:$n" {} + 2>/dev/null; `
+		acls += `setfacl -R -P -x "u:$n" ` + q + ` 2>/dev/null; find ` + q + ` -xdev -type d -exec setfacl -x "d:u:$n" {} + 2>/dev/null; ` + TidyACL(q) + `; `
 	}
 	var b strings.Builder
 	b.WriteString(`set -u
@@ -308,6 +308,7 @@ if [ -f ` + grants + `/"$n" ] && command -v setfacl >/dev/null; then
     [ -n "$f" ] && [ -d "$f" ] && [ ! -L "$f" ] || continue
     setfacl -R -P -x "u:$n" "$f" 2>/dev/null
     find "$f" -xdev -type d -exec setfacl -x "d:u:$n" {} + 2>/dev/null
+    ` + TidyACL(`"$f"`) + `
   done < ` + grants + `/"$n"
 fi
 for f in /etc/cron.deny /etc/at.deny; do [ -f "$f" ] && sed -i "/^$n\$/d" "$f"; done
