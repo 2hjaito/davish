@@ -41,21 +41,35 @@
   }}
 >
   {#if open}
-    <h2><span>{title}</span></h2>
+    {#if import.meta.env.MODE === 'mobile'}
+      <!-- A phone has no window lights: Close is a word on the left, as an
+           iOS sheet's, and the same word, hidden, on the right keeps the
+           title in the middle. -->
+      <h2>
+        <button type="button" class="close-text" onclick={() => onclose()}>{t.window.close}</button>
+        <span>{title}</span>
+        <span class="mirror" aria-hidden="true">{t.window.close}</span>
+      </h2>
+    {:else}
+      <h2><span>{title}</span></h2>
+    {/if}
     <div class="body">{@render children()}</div>
     {#if footer}<div class="footer">{@render footer()}</div>{/if}
     <!-- The window's own close light: every dialog closes from here, as
-         with Esc. Last in the markup, so the first field keeps the focus. -->
-    <button type="button" class="close" aria-label={t.window.close} onclick={() => onclose()}>
-      <svg viewBox="0 0 85.4 85.4" aria-hidden="true">
-        <circle class="ring" cx="42.7" cy="42.7" r="42.7" />
-        <circle class="fill" cx="42.7" cy="42.7" r="39.1" />
-        <path
-          class="glyph"
-          d="m22.5 57.8 35.3-35.3c1.4-1.4 3.6-1.4 5 0l.1.1c1.4 1.4 1.4 3.6 0 5l-35.3 35.3c-1.4 1.4-3.6 1.4-5 0l-.1-.1c-1.3-1.4-1.3-3.6 0-5zm5.1-35.3 35.3 35.3c1.4 1.4 1.4 3.6 0 5l-.1.1c-1.4 1.4-3.6 1.4-5 0l-35.3-35.3c-1.4-1.4-1.4-3.6 0-5l.1-.1c1.4-1.3 3.6-1.3 5 0z"
-        />
-      </svg>
-    </button>
+         with Esc. Last in the markup, so the first field keeps the focus.
+         Written out, so the phone build keeps only its Close word. -->
+    {#if import.meta.env.MODE !== 'mobile'}
+      <button type="button" class="close" aria-label={t.window.close} onclick={() => onclose()}>
+        <svg viewBox="0 0 85.4 85.4" aria-hidden="true">
+          <circle class="ring" cx="42.7" cy="42.7" r="42.7" />
+          <circle class="fill" cx="42.7" cy="42.7" r="39.1" />
+          <path
+            class="glyph"
+            d="m22.5 57.8 35.3-35.3c1.4-1.4 3.6-1.4 5 0l.1.1c1.4 1.4 1.4 3.6 0 5l-35.3 35.3c-1.4 1.4-3.6 1.4-5 0l-.1-.1c-1.3-1.4-1.3-3.6 0-5zm5.1-35.3 35.3 35.3c1.4 1.4 1.4 3.6 0 5l-.1.1c-1.4 1.4-3.6 1.4-5 0l-35.3-35.3c-1.4-1.4-1.4-3.6 0-5l.1-.1c1.4-1.3 3.6-1.3 5 0z"
+          />
+        </svg>
+      </button>
+    {/if}
   {/if}
 </dialog>
 
@@ -135,14 +149,20 @@
   }
 
   /* A phone has no hover: the mark is always there, the target finger-sized. */
-  :global([data-phone]) .close {
-    top: 11px;
-    width: 22px;
-    height: 22px;
+  .close-text,
+  .mirror {
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font-size: var(--text-md);
+    font-weight: 400;
+    white-space: nowrap;
   }
 
-  :global([data-phone]) .glyph {
-    opacity: 1;
+  .mirror {
+    visibility: hidden;
   }
 
   h2 {
@@ -167,9 +187,12 @@
     padding: 4px 0;
   }
 
+  /* Close, the title, and Close's mirror: the title in the middle. */
   :global([data-phone]) h2 {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
     min-height: 44px;
-    padding: 0 48px;
+    padding: 0 4px;
     font-size: var(--text-md);
   }
 
