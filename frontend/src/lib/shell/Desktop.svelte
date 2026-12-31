@@ -64,6 +64,8 @@
   import { openApp, openNewWindow, windowSwitch } from './menuModel.svelte'
   import { switchWindow } from '../wm/switchWindow'
   import { takeUnchecked } from './serverChecks'
+  import { caps } from '../stores/caps.svelte'
+  import { rightsReason } from './rights'
 
   // The bar's height lives in tokens.css; windows start under it.
   const MENUBAR_H = parseFloat(
@@ -249,9 +251,24 @@
   // Each server reopens the windows it had (.claude/docs/ARCHITECTURE.md §5.1).
   wm.keepInLayout((appId) => getApp(appId)?.layout !== false)
   wm.allowMany((appId) => getApp(appId)?.multiWindow === true)
-  wm.allowApp((appId, id) =>
-    isAvailable(getApp(appId), servers.platformOf(id), servers.protocolOf(id)),
-  )
+  wm.allowApp((appId, id) => {
+    if (!isAvailable(getApp(appId), servers.platformOf(id), servers.protocolOf(id))) return false
+    // What the login account may not do at all (ADR 0057, step 5b): say why.
+    const why = rightsReason(
+      appId,
+      caps.of(id, servers.list.find((s) => s.id === id)?.state === 'connected'),
+    )
+    if (!why) return true
+    notifications.add({
+      id: `rights-${appId}-${id}`,
+      level: 'info',
+      title: getApp(appId)?.label ?? appId,
+      body: why,
+      serverID: id,
+      at: Date.now(),
+    })
+    return false
+  })
   function openOptions(appId: string) {
     const app = getApp(appId)
     return app && { title: app.label, size: app.size }

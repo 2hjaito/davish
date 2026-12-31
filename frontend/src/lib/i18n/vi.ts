@@ -2833,6 +2833,10 @@ const vi = {
     unpinHere: (app: string, server: string) => `Bỏ ${app} khỏi Dock ở ${server}`,
     unavailable: (os: string) => `Chưa hỗ trợ cho server ${os}`,
     unavailableSFTP: 'Chỉ SFTP: app này cần shell',
+    noDocker:
+      'Tài khoản này không thuộc nhóm docker và không có sudo: không dùng được Docker ở đây',
+    noAdmin: 'Tài khoản này không có sudo: quản lý tài khoản cần quyền root',
+    noSudoFor: 'sudo không cho tài khoản này làm việc này',
     unavailableRDP: 'Remote Desktop mở bên ngoài Davish',
     hint: '←→↑↓ chọn · Enter mở · Esc đóng',
     all: 'Tất cả',

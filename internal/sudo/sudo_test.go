@@ -340,3 +340,34 @@ func TestForgedPasswordMessageDoesNotRerun(t *testing.T) {
 		t.Fatalf("result = %+v; want the command's own", res)
 	}
 }
+
+// RunArgs hands sudo the command itself, so a rule for exactly that command
+// (ADR 0057) matches; Run wraps its line in sh -c.
+func TestRunArgsPassesTheCommandItself(t *testing.T) {
+	ctx := context.Background()
+	f := &fakeSudo{uid: "1001", policy: "nopassword", groups: "hood"}
+	k := New(f)
+	if _, err := k.RunArgs(ctx, "s", "services", []string{"systemctl", "restart", "web app.service"}, nil); err != nil {
+		t.Fatal(err)
+	}
+	last := f.lines[len(f.lines)-1]
+	if last != "LC_ALL=C sudo -n -- systemctl restart 'web app.service'" {
+		t.Errorf("line %q", last)
+	}
+	f = &fakeSudo{uid: "1002", policy: "password", groups: "sudo"}
+	k = New(f)
+	if err := k.SetPassword(ctx, "s", []byte(secret)); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := k.RunArgs(ctx, "s", "services", []string{"systemctl", "stop", "web.service"}, nil); err != nil {
+		t.Fatal(err)
+	}
+	if last := f.lines[len(f.lines)-1]; !strings.Contains(last, "sudo -S -k -p '' -- systemctl stop web.service") || strings.Contains(last, "sh -c") {
+		t.Errorf("password line %q", last)
+	}
+	f = &fakeSudo{uid: "0", groups: "root"}
+	k = New(f)
+	if res, _ := k.RunArgs(ctx, "s", "services", []string{"systemctl", "start", "x.service"}, nil); string(res.Stdout) != "ran as root: systemctl start x.service" {
+		t.Errorf("root: %q", res.Stdout)
+	}
+}

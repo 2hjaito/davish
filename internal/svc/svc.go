@@ -53,6 +53,27 @@ type Root interface {
 // root through r (ADR 0018).
 func (s *Service) UseRoot(r Root) { s.root = r }
 
+// ArgsRoot runs one command as root without a shell around it
+// (sudo.Keeper.RunArgs), so a sudoers rule for that command matches.
+type ArgsRoot interface {
+	RunArgs(ctx context.Context, serverID, app string, args []string, stdin []byte) (audit.Result, error)
+}
+
+// asRootArgs is asRoot for one command, handed to sudo as it is when the
+// root runner can: an account allowed only "systemctl restart web.service"
+// by sudoers (the Users app, ADR 0057) can then use that button.
+func (s *Service) asRootArgs(ctx context.Context, serverID string, args []string, refused error) error {
+	r, ok := s.root.(ArgsRoot)
+	if !ok {
+		return s.asRoot(ctx, serverID, shellx.Cmd(args[0], args[1:]...).String(), refused)
+	}
+	res, err := r.RunArgs(ctx, serverID, app, args, nil)
+	if err != nil {
+		return err
+	}
+	return checkExit(res)
+}
+
 // asRoot runs line again as root after the server refused it. Without a
 // way to root it keeps CMD_NEEDS_ROOT, and the UI offers a terminal.
 func (s *Service) asRoot(ctx context.Context, serverID, line string, refused error) error {

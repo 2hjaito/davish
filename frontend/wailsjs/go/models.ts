@@ -8104,6 +8104,26 @@ export namespace update {
 
 export namespace users {
 	
+	export class Caps {
+	    root: boolean;
+	    groups: string[];
+	    sudo: string;
+	    commands: string[];
+	    podman: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new Caps(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.root = source["root"];
+	        this.groups = source["groups"];
+	        this.sudo = source["sudo"];
+	        this.commands = source["commands"];
+	        this.podman = source["podman"];
+	    }
+	}
 	export class Change {
 	    add: string[];
 	    remove: string[];

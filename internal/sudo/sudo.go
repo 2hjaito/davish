@@ -275,6 +275,22 @@ func wrongPassword(stderr []byte) bool {
 // password no longer works (it is forgotten); CMD_NEEDS_ROOT when the user
 // cannot use sudo at all (the UI offers a terminal).
 func (k *Keeper) Run(ctx context.Context, serverID, app, line string, stdin []byte) (audit.Result, error) {
+	return k.runAs(ctx, serverID, app, line, noPasswordLine(line), passwordLine(line), stdin)
+}
+
+// RunArgs runs one command, args, as root: sudo runs it as it is, not
+// through sh -c, so a sudoers rule naming that very command (the Users
+// app's, ADR 0057) matches it. Passwords are handled as in Run.
+func (k *Keeper) RunArgs(ctx context.Context, serverID, app string, args []string, stdin []byte) (audit.Result, error) {
+	plain := shellx.Cmd(args[0], args[1:]...).String()
+	noPw := sudoLine(append([]string{"-n", "--"}, args...)...)
+	withPw := sudoLine(append([]string{"-S", "-k", "-p", "", "--"}, args...)...)
+	return k.runAs(ctx, serverID, app, plain, noPw, withPw, stdin)
+}
+
+// runAs is Run with the three forms of the command: as it is for a root
+// login, through sudo without a password, and with one on stdin.
+func (k *Keeper) runAs(ctx context.Context, serverID, app, line, noPw, pwLine string, stdin []byte) (audit.Result, error) {
 	u, err := k.whoami(ctx, serverID, app)
 	if err != nil {
 		return audit.Result{}, err
@@ -282,7 +298,7 @@ func (k *Keeper) Run(ctx context.Context, serverID, app, line string, stdin []by
 	if u.root {
 		return k.run.RunInput(ctx, serverID, app, line, stdin)
 	}
-	res, err := k.run.RunInput(ctx, serverID, app, noPasswordLine(line), stdin)
+	res, err := k.run.RunInput(ctx, serverID, app, noPw, stdin)
 	if err != nil {
 		return res, err
 	}
@@ -309,7 +325,7 @@ func (k *Keeper) Run(ctx context.Context, serverID, app, line string, stdin []by
 	if len(stdin) == 0 {
 		ctx = audit.PasswordStdin(ctx)
 	}
-	res, err = k.run.RunInput(ctx, serverID, app, passwordLine(line), in)
+	res, err = k.run.RunInput(ctx, serverID, app, pwLine, in)
 	if err != nil {
 		return res, err
 	}

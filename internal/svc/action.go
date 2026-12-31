@@ -64,7 +64,7 @@ func (s *Service) Act(ctx context.Context, serverID, unit, action string) error 
 		return err
 	}
 	if err := checkExit(res); codeOf(err) == apperr.CmdNeedsRoot {
-		return s.asRoot(ctx, serverID, cmd.String(), err)
+		return s.asRootArgs(ctx, serverID, []string{"systemctl", action, unit}, err)
 	} else if err != nil {
 		return err
 	}
