@@ -2809,6 +2809,15 @@ const en = {
     details: 'Details',
     opensshWindows: 'On Windows, run it in PowerShell or Command Prompt.',
   },
+  loginPrompt: {
+    title: 'The server asks',
+    body: (name: string, host: string) =>
+      `${name} (${host}) asks the question below before it lets Davish in, such as a one-time code. What you type goes to this server only; Davish does not keep it.`,
+    fromServer: 'From the server',
+    note: 'Davish waits up to 3 minutes.',
+    send: 'Send',
+    cancel: 'Cancel',
+  },
   loginCheck: {
     title: 'Finish signing in',
     body: (name: string, host: string) =>

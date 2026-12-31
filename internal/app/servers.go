@@ -169,6 +169,17 @@ func (a *App) Disconnect(id string) {
 	a.conns.Disconnect(id)
 }
 
+// AnswerLoginPrompt sends the answers to a question a server asked during
+// login (a one-time code, ADR 0059). They are never logged or kept.
+func (a *App) AnswerLoginPrompt(id string, answers []string) error {
+	return a.conns.AnswerLoginPrompt(id, answers)
+}
+
+// CancelLoginPrompt gives up on a question a server asked during login.
+func (a *App) CancelLoginPrompt(id string) {
+	a.conns.CancelLoginPrompt(id)
+}
+
 // ProbeConnections checks every connection at once and reconnects the ones
 // that no longer answer; a phone calls it when its network changes.
 func (a *App) ProbeConnections() {

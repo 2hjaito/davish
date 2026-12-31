@@ -2796,6 +2796,15 @@ const ar = {
     details: 'التفاصيل',
     opensshWindows: 'على Windows: PowerShell أو موجّه الأوامر.',
   },
+  loginPrompt: {
+    title: 'الخادم يسأل',
+    body: (name: string, host: string) =>
+      `يطرح ${name} (${host}) السؤال أدناه قبل أن يسمح لـ Davish بالدخول، مثل رمز يُستخدم مرة واحدة. ما تكتبه يُرسل إلى هذا الخادم فقط، ولا يحتفظ به Davish.`,
+    fromServer: 'من الخادم',
+    note: 'ينتظر Davish حتى 3 دقائق.',
+    send: 'إرسال',
+    cancel: 'إلغاء',
+  },
   loginCheck: {
     title: 'أكمل تسجيل الدخول',
     body: (name: string, host: string) =>

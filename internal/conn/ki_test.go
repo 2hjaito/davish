@@ -7,13 +7,11 @@ import (
 	"errors"
 	"io"
 	"strings"
-	"sync/atomic"
 	"testing"
 	"time"
 
 	"golang.org/x/crypto/ssh"
 
-	"davish/internal/apperr"
 	"davish/internal/store"
 )
 
@@ -83,32 +81,6 @@ func TestSeveralRoundsWithNoQuestion(t *testing.T) {
 	}
 	if got := emit.got(); len(got) != 2 || got[0].URL != "https://idp.example.org/one" || got[1].URL != "https://idp.example.org/two" {
 		t.Fatalf("login checks = %+v", got)
-	}
-}
-
-// A question Davish has no answer for (a one-time code) ends the login, and
-// no answer at all reaches the server: an empty one would count as a failed
-// try. (With no key at all it reads as "no keys", as before.)
-func TestAQuestionWithNoAnswerSendsNothing(t *testing.T) {
-	var answered atomic.Bool
-	m, emit := kiServer(t, store.AuthAgent, func(ch ssh.KeyboardInteractiveChallenge) error {
-		answers, err := ch("", "", []string{"Verification code: "}, []bool{true})
-		if err == nil {
-			answered.Store(true)
-			_ = answers
-		}
-		return errors.New("no")
-	})
-
-	err := m.Connect(context.Background(), "s")
-	if c := code(err); c != apperr.ConnAuthFailed && c != apperr.ConnAgentUnavailable {
-		t.Fatalf("Connect = %v; want a login failure", err)
-	}
-	if answered.Load() {
-		t.Error("an answer was sent to a question Davish cannot answer")
-	}
-	if got := emit.got(); len(got) != 0 {
-		t.Errorf("login checks = %+v", got)
 	}
 }
 

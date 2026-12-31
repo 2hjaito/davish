@@ -2886,6 +2886,15 @@ const fr = {
     details: 'Détails',
     opensshWindows: 'Sous Windows, exécutez-la dans PowerShell ou l’Invite de commandes.',
   },
+  loginPrompt: {
+    title: 'Le serveur demande',
+    body: (name: string, host: string) =>
+      `${name} (${host}) pose la question ci-dessous avant de laisser entrer Davish, par exemple un code à usage unique. Ce que vous tapez part uniquement vers ce serveur ; Davish ne le garde pas.`,
+    fromServer: 'Du serveur',
+    note: 'Davish attend jusqu’à 3 minutes.',
+    send: 'Envoyer',
+    cancel: 'Annuler',
+  },
   loginCheck: {
     title: 'Terminer la connexion',
     body: (name: string, host: string) =>

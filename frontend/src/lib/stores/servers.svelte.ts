@@ -2,8 +2,10 @@ import {
   onConnStatus,
   onHostKeyPrompt,
   onLoginCheck,
+  onLoginPrompt,
   type HostKeyPrompt,
   type LoginCheck,
+  type LoginPrompt,
 } from '../api/events'
 import { type ErrorCode, toUserError } from '../api/errors'
 import { hasRuntime } from '../api/runtime'
@@ -97,6 +99,11 @@ class Servers {
   hostKeyPrompt = $state<HostKeyPrompt | null>(null)
   /** A sign-in the server waits for during login, with its link (#432). */
   loginCheck = $state<LoginCheck | null>(null)
+  /**
+   * Questions servers asked during login, oldest first (ADR 0059). Connect
+   * all may bring several; the dialog shows one at a time.
+   */
+  loginPrompts = $state<LoginPrompt[]>([])
   /** A proxy command waiting for the user to see it before it runs (ADR 0031). */
   proxyPrompt = $state<{ serverID: string; name: string; command: string; hash: string } | null>(
     null,
@@ -159,6 +166,8 @@ class Servers {
       s.removeCommand = st.removeCommand
       // The login the sign-in was for has ended, one way or the other.
       if (this.loginCheck?.serverID === s.id && st.state !== 'connecting') this.loginCheck = null
+      if (st.state !== 'connecting')
+        this.loginPrompts = this.loginPrompts.filter((p) => p.serverID !== s.id)
       // A new host key and a proxy command nobody confirmed have their own
       // dialogs; every other failure opens the error dialog, so the cause can
       // be read and copied.
@@ -174,6 +183,10 @@ class Servers {
     // nothing else would tell them.
     const offCheck = onLoginCheck((c) => {
       this.loginCheck = c
+    })
+    // A question waits for the person whatever else is going on.
+    const offQuestion = onLoginPrompt((p) => {
+      this.loginPrompts = [...this.loginPrompts.filter((q) => q.serverID !== p.serverID), p]
     })
     await this.reload()
     this.ready = true
@@ -192,6 +205,7 @@ class Servers {
       offStatus()
       offPrompt()
       offCheck()
+      offQuestion()
     }
   }
 
@@ -396,6 +410,23 @@ class Servers {
     const c = this.loginCheck
     this.loginCheck = null
     if (c) await this.disconnect(c.serverID)
+  }
+
+  /** Sends the answers to the first open login question. */
+  async answerLoginPrompt(answers: string[]) {
+    const p = this.loginPrompts[0]
+    if (!p) return
+    this.loginPrompts = this.loginPrompts.slice(1)
+    await api.answerLoginPrompt(p.id, answers)
+  }
+
+  /** Gives up on the first open login question, and on that login. */
+  async cancelLoginPrompt() {
+    const p = this.loginPrompts[0]
+    if (!p) return
+    this.loginPrompts = this.loginPrompts.slice(1)
+    await api.cancelLoginPrompt(p.id)
+    await this.disconnect(p.serverID)
   }
 
   /** Shows the command a server would run on this computer and asks first. */

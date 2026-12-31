@@ -2861,6 +2861,15 @@ const pt = {
     details: 'Detalhes',
     opensshWindows: 'No Windows, execute-o no PowerShell ou no Prompt de Comando.',
   },
+  loginPrompt: {
+    title: 'O servidor pergunta',
+    body: (name: string, host: string) =>
+      `${name} (${host}) faz a pergunta abaixo antes de deixar o Davish entrar, como um código de uso único. O que você digitar vai só para este servidor; o Davish não guarda.`,
+    fromServer: 'Do servidor',
+    note: 'O Davish espera até 3 minutos.',
+    send: 'Enviar',
+    cancel: 'Cancelar',
+  },
   loginCheck: {
     title: 'Conclua o login',
     body: (name: string, host: string) =>

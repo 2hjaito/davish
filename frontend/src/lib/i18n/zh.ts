@@ -2710,6 +2710,15 @@ const zh = {
     details: '详情',
     opensshWindows: '在 Windows 上，请在 PowerShell 或命令提示符中运行。',
   },
+  loginPrompt: {
+    title: '服务器提问',
+    body: (name: string, host: string) =>
+      `${name}（${host}）在允许 Davish 登录前提出了下面的问题，例如一次性验证码。你输入的内容只发送给该服务器，Davish 不会保存。`,
+    fromServer: '来自服务器',
+    note: 'Davish 最多等待 3 分钟。',
+    send: '发送',
+    cancel: '取消',
+  },
   loginCheck: {
     title: '完成登录',
     body: (name: string, host: string) =>

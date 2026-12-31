@@ -56,8 +56,11 @@ func TestCleanBanner(t *testing.T) {
 
 type checkLog struct {
 	statusLog
-	mu     sync.Mutex
-	checks []LoginCheck
+	mu      sync.Mutex
+	checks  []LoginCheck
+	prompts []LoginPrompt
+	// onPrompt plays the person answering a login question.
+	onPrompt func(LoginPrompt)
 }
 
 func (l *checkLog) Emit(name string, payload any) {
@@ -67,6 +70,27 @@ func (l *checkLog) Emit(name string, payload any) {
 		l.checks = append(l.checks, c)
 		l.mu.Unlock()
 	}
+	if p, ok := payload.(LoginPrompt); ok && name == events.ConnLoginPrompt {
+		l.mu.Lock()
+		l.prompts = append(l.prompts, p)
+		h := l.onPrompt
+		l.mu.Unlock()
+		if h != nil {
+			h(p)
+		}
+	}
+}
+
+func (l *checkLog) gotPrompts() []LoginPrompt {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return append([]LoginPrompt(nil), l.prompts...)
+}
+
+func (l *checkLog) answer(h func(LoginPrompt)) {
+	l.mu.Lock()
+	l.onPrompt = h
+	l.mu.Unlock()
 }
 
 func (l *checkLog) got() []LoginCheck {

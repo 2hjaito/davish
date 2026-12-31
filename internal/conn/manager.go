@@ -143,6 +143,10 @@ type Manager struct {
 	// changed holds the key a server showed when it no longer matched the
 	// pinned one, until the person replaces it or gives up.
 	changed map[string]pendingKey
+
+	// promptMu guards prompts: login questions waiting for the person.
+	promptMu sync.Mutex
+	prompts  map[string]openPrompt
 }
 
 // link is one server's connection and the goroutine supervising it.
@@ -184,6 +188,7 @@ func NewManager(servers ServerSource, secrets SecretSource, hostKeys *HostKeys, 
 		conns:    map[string]*link{},
 		pending:  map[string]pendingKey{},
 		changed:  map[string]pendingKey{},
+		prompts:  map[string]openPrompt{},
 	}
 	if m.opts.DetectPlatform == nil {
 		m.opts.DetectPlatform = m.detectPlatform
@@ -289,6 +294,8 @@ func (m *Manager) sftpOnly(id string) bool {
 
 // Disconnect closes the connection and stops reconnecting.
 func (m *Manager) Disconnect(id string) {
+	// A login waiting on a question ends here, with nothing sent.
+	m.cancelPromptsOf(id)
 	m.mu.Lock()
 	l, ok := m.conns[id]
 	delete(m.conns, id)
@@ -1005,6 +1012,9 @@ func (m *Manager) dialVia(ctx context.Context, target, id string, depth int, cip
 	addr := net.JoinHostPort(srv.Host, strconv.Itoa(srv.Port))
 	watch := &signWatch{}
 	watch.instruction = m.loginInstruction(target, addr, watch)
+	watch.ask = func(name, instruction string, questions []string, echos []bool) ([]string, error) {
+		return m.askPerson(target, addr, watch, name, instruction, questions, echos)
+	}
 	auth, release, err := m.authMethods(srv, watch)
 	if err != nil {
 		return nil, err
@@ -1128,6 +1138,9 @@ func (m *Manager) dialVia(ctx context.Context, target, id string, depth int, cip
 			// Disconnected or shut down: not the agent's or the server's fault.
 			return nil, apperr.Wrap(apperr.ConnNotConnected, "connecting was canceled", ctx.Err())
 		}
+		if watch.promptExpired.Load() {
+			return nil, apperr.New(apperr.ConnLoginCheckTimeout, "the question the server asked was not answered in time")
+		}
 		if watch.loginCheckExpired() {
 			m.log.Warn("the sign-in the server asked for did not finish in time", "server", target, "host", addr, "waited", loginCheckWait.String())
 			return nil, apperr.New(apperr.ConnLoginCheckTimeout, "the sign-in the server asked for did not finish in time")
@@ -1143,7 +1156,7 @@ func (m *Manager) dialVia(ctx context.Context, target, id string, depth int, cip
 			m.log.Warn("ssh agent did not sign the login", "server", target)
 			return nil, apperr.Wrap(apperr.ConnAgentSignFailed, "the SSH agent did not sign the login", err)
 		}
-		if watch.noKeys && !res.changed && res.unknown == nil && strings.Contains(err.Error(), "unable to authenticate") {
+		if watch.noKeys && !watch.interacted.Load() && !res.changed && res.unknown == nil && strings.Contains(err.Error(), "unable to authenticate") {
 			// Only "none" was tried and the server wants a key: say there
 			// is none here, not that the login failed.
 			return nil, apperr.New(apperr.ConnAgentUnavailable, "no SSH agent keys and no default key in ~/.ssh")

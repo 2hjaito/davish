@@ -2888,6 +2888,15 @@ const de = {
     details: 'Details',
     opensshWindows: 'Unter Windows in PowerShell oder der Eingabeaufforderung ausführen.',
   },
+  loginPrompt: {
+    title: 'Der Server fragt',
+    body: (name: string, host: string) =>
+      `${name} (${host}) stellt die Frage unten, bevor er Davish hereinlässt, etwa nach einem Einmalcode. Was du eingibst, geht nur an diesen Server; Davish speichert es nicht.`,
+    fromServer: 'Vom Server',
+    note: 'Davish wartet bis zu 3 Minuten.',
+    send: 'Senden',
+    cancel: 'Abbrechen',
+  },
   loginCheck: {
     title: 'Anmeldung abschließen',
     body: (name: string, host: string) =>

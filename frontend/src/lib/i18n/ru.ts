@@ -2919,6 +2919,15 @@ const ru = {
     details: 'Подробности',
     opensshWindows: 'В Windows выполните её в PowerShell или командной строке.',
   },
+  loginPrompt: {
+    title: 'Вопрос сервера',
+    body: (name: string, host: string) =>
+      `${name} (${host}) задаёт вопрос ниже, прежде чем впустить Davish, например одноразовый код. Введённое уходит только на этот сервер; Davish его не сохраняет.`,
+    fromServer: 'От сервера',
+    note: 'Davish ждёт до 3 минут.',
+    send: 'Отправить',
+    cancel: 'Отмена',
+  },
   loginCheck: {
     title: 'Завершить вход',
     body: (name: string, host: string) =>

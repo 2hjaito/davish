@@ -18,6 +18,7 @@ export const Events = {
   KeyxEnded: 'keyx:ended',
   ConnHostKeyPrompt: 'conn:hostkey-prompt',
   ConnLoginCheck: 'conn:login-check',
+  ConnLoginPrompt: 'conn:login-prompt',
   TermData: 'term:data',
   TermExit: 'term:exit',
   FleetJob: 'fleet:job',
@@ -62,6 +63,21 @@ export interface HostKeyPrompt {
   host: string
   keyType: string
   fingerprint: string
+}
+
+/**
+ * Questions a server asked during login that only the person can answer:
+ * a one-time code, a Duo choice (keyboard-interactive, ADR 0059). Name,
+ * instruction and the questions are the server's words, plain text.
+ */
+export interface LoginPrompt {
+  id: string
+  serverID: string
+  /** The address that asks: a jump host's when a hop asks. */
+  host: string
+  name: string
+  instruction: string
+  questions: { text: string; echo: boolean }[]
 }
 
 /**
@@ -293,6 +309,7 @@ export function onKeyx(
 }
 export const onHostKeyPrompt = (h: (p: HostKeyPrompt) => void) => on(Events.ConnHostKeyPrompt, h)
 export const onLoginCheck = (h: (p: LoginCheck) => void) => on(Events.ConnLoginCheck, h)
+export const onLoginPrompt = (h: (p: LoginPrompt) => void) => on(Events.ConnLoginPrompt, h)
 export const onTermData = (h: (p: TermData) => void) => on(Events.TermData, h)
 export const onTermExit = (h: (p: TermExit) => void) => on(Events.TermExit, h)
 export const onFleetJob = (h: (p: FleetJob) => void) => on(Events.FleetJob, h)

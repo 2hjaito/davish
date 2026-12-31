@@ -2807,6 +2807,15 @@ const ko = {
     details: '자세히',
     opensshWindows: 'Windows에서는 PowerShell 또는 명령 프롬프트에서 실행하세요.',
   },
+  loginPrompt: {
+    title: '서버의 질문',
+    body: (name: string, host: string) =>
+      `${name}(${host})에서 Davish를 들여보내기 전에 아래 질문을 합니다(예: 일회용 코드). 입력한 내용은 이 서버로만 보내지며 Davish는 저장하지 않습니다.`,
+    fromServer: '서버가 보낸 내용',
+    note: '최대 3분 동안 기다립니다.',
+    send: '보내기',
+    cancel: '취소',
+  },
   loginCheck: {
     title: '로그인 완료',
     body: (name: string, host: string) =>

@@ -35,10 +35,21 @@ type signWatch struct {
 	// instruction shows what a keyboard-interactive round with no question
 	// says (a sign-in link, #781); set by the dial, nil in tests.
 	instruction func(name, text string)
+	// ask puts a round with questions to the person and waits (ADR 0059);
+	// set by the dial, nil in tests that have no one to ask.
+	ask func(name, instruction string, questions []string, echos []bool) ([]string, error)
+	// promptExpired: a question the server asked was left unanswered.
+	promptExpired atomic.Bool
+	// interacted: the server spoke by keyboard-interactive (a link or a
+	// question), so a refusal is a failed login, not "no keys".
+	interacted atomic.Bool
 }
 
 // showInstruction passes a question-less keyboard-interactive round on.
 func (w *signWatch) showInstruction(name, text string) {
+	if w != nil {
+		w.interacted.Store(true)
+	}
 	if w != nil && w.instruction != nil {
 		w.instruction(name, text)
 	}

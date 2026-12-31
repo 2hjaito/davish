@@ -2795,6 +2795,15 @@ const vi = {
     details: 'Chi tiết',
     opensshWindows: 'Trên Windows, chạy lệnh trong PowerShell hoặc Command Prompt.',
   },
+  loginPrompt: {
+    title: 'Server hỏi',
+    body: (name: string, host: string) =>
+      `${name} (${host}) hỏi câu dưới đây rồi mới cho Davish vào, ví dụ một mã dùng một lần. Điều bạn gõ chỉ gửi tới server này; Davish không giữ lại.`,
+    fromServer: 'Lời của server',
+    note: 'Davish chờ tối đa 3 phút.',
+    send: 'Gửi',
+    cancel: 'Hủy',
+  },
   loginCheck: {
     title: 'Hoàn tất đăng nhập',
     body: (name: string, host: string) =>
