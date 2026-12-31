@@ -39,7 +39,7 @@
 - **离开时自动锁定。** 独立的锁屏密码，macOS 上支持 Touch ID；电脑唤醒、空闲一段时间或按 `⌘L` 时锁定。锁定期间会话照常运行，但解锁前不会向服务器发送任何操作。
 - **多台服务器，一个桌面。** 每台服务器是一个工作区（`⌘1`…`⌘9`），各自记住自己的窗口。拖动文件即可在服务器之间复制。为服务器加上标签（`prod`、`staging`…）和分组，红色的 `prod` 始终显示在屏幕上，服务器按文件夹排列。
 - **自动更新。** 有新版本时会显示更新内容，可选择更新、稍后或跳过此版本；Davish 自动下载、校验签名并重启到新版本，无需重新安装。
-- **简体中文、英文、越南文、西班牙文、德文、韩文或法文界面。** 在设置中选择语言；首次启动时跟随系统语言。中文翻译刚刚加入，欢迎在 [Issues](https://github.com/2hjaito/davish/issues) 中指出不通顺的地方。
+- **简体中文、英文、越南文、西班牙文、德文、韩文、法文或俄文界面。** 在设置中选择语言；首次启动时跟随系统语言。中文翻译刚刚加入，欢迎在 [Issues](https://github.com/2hjaito/davish/issues) 中指出不通顺的地方。
 - **直接使用你的 `~/.ssh/config` 和 Ansible inventory。** 一次导入其中的主机，包括密钥、`ProxyJump` 和 `ProxyCommand`，也可以一次导入整个 Ansible 分组；Davish 只读取这些文件。堡垒机后面的服务器会经由堡垒机连接，每一跳都单独校验主机密钥，整条链路断开后会自动重连。
 - **带着你的配置走。** 把服务器、分组和标签导出到一个用口令加密的文件，再导入另一台电脑，无需账号，也无需中间服务器。导入会先精确列出将添加、更新或删除的内容，确认后才会改动；密码和私钥绝不会写入文件。
 
@@ -47,7 +47,7 @@
 
 **服务器上**
 
-- [终端](FEATURES.md#terminal)：多标签、GPU 渲染、配色方案、可选的 powerline 提示符
+- [终端](FEATURES.md#terminal)：多标签（可拖动排序）、可打开本机的各个 shell、GPU 渲染、配色方案、可选的 powerline 提示符
 - [常用命令](FEATURES.md#saved-commands)：保存常用命令，一键输入到终端，或在提示符输入 `;` 直接挑选
 - [命令日志](FEATURES.md#command-log)：Davish 运行过的每条命令，可导出为通过 ssh 重放这些更改的脚本
 - [文件](FEATURES.md#files)：Finder 风格的 SFTP，拖放上传下载，跨服务器复制，在服务器上按文件名和内容搜索，按住文件拖动即弹出环形操作菜单，带预览的详细信息面板、文件夹大小、在终端中运行脚本
@@ -61,10 +61,11 @@
 
 - [服务](FEATURES.md#services)：systemd 单元、状态、journal
 - [Docker](FEATURES.md#docker)：每个 compose 项目一张卡片（也可切换为表格）、镜像与镜像层、数据卷
-- [Cron](FEATURES.md#cron)：用自然语言描述的定时任务
+- [Cron](FEATURES.md#cron)：用自然语言描述的定时任务，任务失败时发消息提醒
+- [通知](FEATURES.md#notify)：从 cron 任务、部署和你自己的脚本向 Telegram、Zalo Bot、Discord、企业微信、ntfy 或 webhook 发送消息；一个小小的 sh 脚本，不在后台运行
 - [Web 服务器](FEATURES.md#nginx)：nginx 站点管理，重载前先执行 `nginx -t`，TLS 证书到期提醒；Apache 和 Caddy 可测试与重载，Apache 站点可启用/停用；OpenLiteSpeed 只读
 - [软件包](FEATURES.md#packages)：优先显示安全更新，运行时管理；缺少 Docker、nginx、git 或数据库时一键给出安装命令
-- [数据库](FEATURES.md#database)：MariaDB/MySQL、PostgreSQL、MongoDB 和 SQLite；查找、创建、导出与恢复、查看 SQLite 表数据，MongoDB 登录信息保存在钥匙串
+- [数据库](FEATURES.md#database)：MariaDB/MySQL、PostgreSQL、MongoDB 和 SQLite；查找、创建、导出与恢复、在标签页中打开数据表，MongoDB 登录信息保存在钥匙串
 - [Ollama](FEATURES.md#ollama)：在容器和服务器上查找 Ollama，查看、拉取、更新和删除模型，并可在试用中与模型对话
 - [Git](FEATURES.md#git)：状态、差异、提交图、fetch 和 pull
 - [桌面快捷方式](FEATURES.md#desktop-shortcuts)：把 `deploy.sh` 拖到桌面，双击运行，可随时停止
@@ -90,7 +91,7 @@
 - [应用锁](FEATURES.md#app-lock)：Touch ID 或密码，唤醒时锁定
 - [更新](FEATURES.md#updates)：一键更新到新版本，校验签名
 - [浅色与深色](FEATURES.md#light-and-dark)：跟随系统，或手动选择
-- [语言](FEATURES.md#language)：简体中文、英文、越南文、西班牙文、德文、韩文或法文
+- [语言](FEATURES.md#language)：简体中文、英文、越南文、西班牙文、德文、韩文、法文或俄文
 
 <table>
   <tr>
