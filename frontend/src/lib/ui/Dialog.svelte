@@ -42,13 +42,12 @@
 >
   {#if open}
     {#if import.meta.env.MODE === 'mobile'}
-      <!-- A phone has no window lights: Close is a word on the left, as an
-           iOS sheet's, and the same word, hidden, on the right keeps the
-           title in the middle. -->
+      <!-- A phone has no window lights: Close is a word on the top left, as
+           on an iOS sheet, and the title sits under it, large and left,
+           with the whole width to wrap in. -->
       <h2>
         <button type="button" class="close-text" onclick={() => onclose()}>{t.window.close}</button>
-        <span>{title}</span>
-        <span class="mirror" aria-hidden="true">{t.window.close}</span>
+        <span class="title">{title}</span>
       </h2>
     {:else}
       <h2><span>{title}</span></h2>
@@ -149,8 +148,7 @@
   }
 
   /* A phone has no hover: the mark is always there, the target finger-sized. */
-  .close-text,
-  .mirror {
+  .close-text {
     min-height: 44px;
     padding: 0 12px;
     border: 0;
@@ -159,10 +157,6 @@
     font-size: var(--text-md);
     font-weight: 400;
     white-space: nowrap;
-  }
-
-  .mirror {
-    visibility: hidden;
   }
 
   h2 {
@@ -187,13 +181,20 @@
     padding: 4px 0;
   }
 
-  /* Close, the title, and Close's mirror: the title in the middle. */
+  /* Close on its own row, then the title: never squeezed beside it. */
   :global([data-phone]) h2 {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    min-height: 44px;
-    padding: 0 4px;
-    font-size: var(--text-md);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    min-height: 0;
+    padding: 0 4px 10px;
+    font-size: var(--text-lg);
+  }
+
+  :global([data-phone]) h2 .title {
+    padding: 2px 16px 0;
+    text-align: left;
   }
 
   /* A label never breaks inside its button ("Save and / connect"); when a
