@@ -7920,6 +7920,174 @@ export namespace update {
 
 export namespace users {
 	
+	export class Change {
+	    add: string[];
+	    remove: string[];
+	
+	    static createFrom(source: any = {}) {
+	        return new Change(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.add = source["add"];
+	        this.remove = source["remove"];
+	    }
+	}
+	export class ServiceGrant {
+	    unit: string;
+	    actions: string[];
+	
+	    static createFrom(source: any = {}) {
+	        return new ServiceGrant(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.unit = source["unit"];
+	        this.actions = source["actions"];
+	    }
+	}
+	export class FolderGrant {
+	    path: string;
+	    write: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new FolderGrant(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.path = source["path"];
+	        this.write = source["write"];
+	    }
+	}
+	export class Grants {
+	    folders: FolderGrant[];
+	    services: ServiceGrant[];
+	    nginx: boolean;
+	    docker: boolean;
+	    journal: boolean;
+	    sudo: boolean;
+	    cron: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new Grants(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.folders = this.convertValues(source["folders"], FolderGrant);
+	        this.services = this.convertValues(source["services"], ServiceGrant);
+	        this.nginx = source["nginx"];
+	        this.docker = source["docker"];
+	        this.journal = source["journal"];
+	        this.sudo = source["sudo"];
+	        this.cron = source["cron"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class Current {
+	    grants: Grants;
+	    opened: string[];
+	    has: string[];
+	    foreign: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new Current(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.grants = this.convertValues(source["grants"], Grants);
+	        this.opened = source["opened"];
+	        this.has = source["has"];
+	        this.foreign = source["foreign"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	
+	export class Plan {
+	    command: string;
+	    terminal: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Plan(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.command = source["command"];
+	        this.terminal = source["terminal"];
+	    }
+	}
+	export class GrantPlan {
+	    change: Change;
+	    plan: Plan;
+	
+	    static createFrom(source: any = {}) {
+	        return new GrantPlan(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.change = this.convertValues(source["change"], Change);
+	        this.plan = this.convertValues(source["plan"], Plan);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	
 	export class User {
 	    name: string;
 	    uid: number;
@@ -7984,20 +8152,8 @@ export namespace users {
 		    return a;
 		}
 	}
-	export class Plan {
-	    command: string;
-	    terminal: string;
 	
-	    static createFrom(source: any = {}) {
-	        return new Plan(source);
-	    }
 	
-	    constructor(source: any = {}) {
-	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.command = source["command"];
-	        this.terminal = source["terminal"];
-	    }
-	}
 	export class Spec {
 	    name: string;
 	    key: string;
