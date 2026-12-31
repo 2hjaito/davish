@@ -91,24 +91,24 @@ describe('patternOf', () => {
 })
 
 describe('dots', () => {
-  it('fills an 8x20 cell with eight 3x4 dots, a pixel apart', () => {
+  it('fills an 8x20 cell with eight 2x3 dots, two pixels apart', () => {
     const all = dots(FULL, 8, 20)
     expect(all).toHaveLength(8)
     for (const dot of all) {
-      expect([dot.w, dot.h]).toEqual([3, 4])
+      expect([dot.w, dot.h]).toEqual([2, 3])
     }
-    expect([...new Set(all.map((d) => d.x))]).toEqual([0, 4])
-    expect([...new Set(all.map((d) => d.y))]).toEqual([0, 5, 10, 15])
+    expect([...new Set(all.map((d) => d.x))]).toEqual([1, 5])
+    expect([...new Set(all.map((d) => d.y))]).toEqual([1, 6, 11, 16])
   })
 
   it('puts each bit in its own dot of the braille grid', () => {
-    expect(dots(1, 8, 20)).toEqual([{ x: 0, y: 0, w: 3, h: 4 }])
-    expect(dots(0x80, 8, 20)).toEqual([{ x: 4, y: 15, w: 3, h: 4 }])
+    expect(dots(1, 8, 20)).toEqual([{ x: 1, y: 1, w: 2, h: 3 }])
+    expect(dots(0x80, 8, 20)).toEqual([{ x: 5, y: 16, w: 2, h: 3 }])
     expect(dots(0x47, 8, 20).map((d) => [d.x, d.y])).toEqual([
-      [0, 0],
-      [0, 5],
-      [0, 10],
-      [0, 15],
+      [1, 1],
+      [1, 6],
+      [1, 11],
+      [1, 16],
     ])
   })
 
@@ -116,9 +116,36 @@ describe('dots', () => {
     expect(dots(0, 8, 20)).toEqual([])
   })
 
+  it('falls back to a one pixel gap where a two pixel gap leaves a dot under two pixels', () => {
+    // 6x16: columns of 3 (dot 2, gap 1), rows of 4 (dot 2, gap 2).
+    const all = dots(FULL, 6, 16)
+    for (const dot of all) {
+      expect([dot.w, dot.h]).toEqual([2, 2])
+    }
+    expect([...new Set(all.map((d) => d.x))]).toEqual([0, 3])
+    expect([...new Set(all.map((d) => d.y))]).toEqual([1, 5, 9, 13])
+  })
+
   it('keeps every dot the same size where the cell does not divide evenly', () => {
     const sizes = new Set(dots(FULL, 7, 21).map((d) => `${d.w}x${d.h}`))
-    expect([...sizes]).toEqual(['2x4'])
+    expect([...sizes]).toEqual(['2x3'])
+  })
+
+  it('never draws a dot smaller than two pixels on either side', () => {
+    for (let width = 4; width <= 24; width++) {
+      for (let height = 8; height <= 64; height++) {
+        const all = dots(FULL, width, height)
+        expect(new Set(all.map((d) => `${d.w}x${d.h}`)).size).toBe(1)
+        for (const dot of all) {
+          expect(dot.w).toBeGreaterThanOrEqual(2)
+          expect(dot.h).toBeGreaterThanOrEqual(2)
+          expect(dot.x).toBeGreaterThanOrEqual(0)
+          expect(dot.y).toBeGreaterThanOrEqual(0)
+          expect(dot.x + dot.w).toBeLessThanOrEqual(width)
+          expect(dot.y + dot.h).toBeLessThanOrEqual(height)
+        }
+      }
+    }
   })
 })
 

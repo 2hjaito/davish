@@ -224,11 +224,22 @@ export interface Dot {
 }
 
 /**
+ * A dot in a share of the cell: the share less a two pixel gap, or less one
+ * pixel where that would leave a dot smaller than two pixels. A share of 4
+ * gives a 2 pixel dot with 2 of gap, a share of 3 a 2 pixel dot with 1.
+ */
+function dotIn(share: number): number {
+  if (share - 2 >= 2) return share - 2
+  if (share - 1 >= 2) return share - 1
+  return share
+}
+
+/**
  * The dots of a braille pattern inside a cell, in device pixels: the cell
  * splits into two columns and four rows, every dot is the smallest share less
- * a pixel of gap (so all dots are the same size even when the cell does not
- * divide evenly) and sits centred in its share, so the gaps line up across
- * cell boundaries.
+ * the gap (so all dots are the same size even when the cell does not divide
+ * evenly) and sits centred in its share, so the gaps line up across cell
+ * boundaries.
  */
 export function dots(pattern: number, cellWidth: number, cellHeight: number): Dot[] {
   const half = Math.round(cellWidth / 2)
@@ -236,8 +247,8 @@ export function dots(pattern: number, cellWidth: number, cellHeight: number): Do
   const edge = (i: number) => Math.round((cellHeight * i) / 4)
   let rowH = cellHeight
   for (let i = 0; i < 4; i++) rowH = Math.min(rowH, edge(i + 1) - edge(i))
-  const dw = colW > 2 ? colW - 1 : colW
-  const dh = rowH > 2 ? rowH - 1 : rowH
+  const dw = dotIn(colW)
+  const dh = dotIn(rowH)
   const out: Dot[] = []
   for (let bit = 0; bit < 8; bit++) {
     if (!(pattern & (1 << bit))) continue
