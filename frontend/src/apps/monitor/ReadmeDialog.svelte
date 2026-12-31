@@ -76,6 +76,7 @@
     <button type="button" class="btn" disabled={busy} onclick={() => void build()}>{r.again}</button
     >
     <span class="spacer"></span>
+    <button type="button" class="btn" onclick={onclose}>{t.help.close}</button>
     <button type="button" class="btn" disabled={busy || !text} onclick={() => void copy()}
       >{r.copy}</button
     >

@@ -1205,6 +1205,16 @@ const pt = {
     },
     name: 'Nome',
     folders: 'Pastas que pode ler',
+    check: {
+      name: 'Use letras minúsculas a–z, números e -, começando por uma letra, de 2 a 21 caracteres.',
+      tooMany: 'No máximo 20 pastas.',
+      bad: (f: string) =>
+        `${f} não é um caminho de pasta válido: deve começar com /, sem .., // ou caracteres incomuns.`,
+      refused: (f: string) =>
+        `${f} contém segredos ou o próprio sistema e não pode ser compartilhada. Coloque os arquivos compartilhados numa pasta como /srv/team.`,
+      wide: (f: string) => `${f} é ampla demais para compartilhar. Escolha uma pasta dentro dela.`,
+      twice: (f: string) => `${f} aparece duas vezes.`,
+    },
     foldersHint: 'Uma por linha, como /var/www/site. Vazio não compartilha nenhuma pasta.',
     journal:
       'Pode ler o log do sistema (o journal inteiro, que pode ter segredos registrados por outros serviços)',
