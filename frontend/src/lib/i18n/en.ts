@@ -1179,6 +1179,16 @@ const en = {
     },
     name: 'Name',
     folders: 'Folders it may read',
+    check: {
+      name: 'Use lower-case letters a–z, digits and -, starting with a letter, 2 to 21 characters.',
+      tooMany: 'At most 20 folders.',
+      bad: (f: string) =>
+        `${f} is not a folder path Davish accepts: it must start with /, without .., // or unusual characters.`,
+      refused: (f: string) =>
+        `${f} holds secrets or the system itself and cannot be shared. Put the shared files in a folder such as /srv/team.`,
+      wide: (f: string) => `${f} is too wide to share. Choose a folder inside it.`,
+      twice: (f: string) => `${f} is listed twice.`,
+    },
     foldersHint: 'One per line, such as /var/www/site. Empty shares no folder.',
     journal:
       'May read the system log (the whole journal, which can hold secrets other services logged)',

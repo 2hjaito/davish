@@ -1162,6 +1162,16 @@ const vi = {
     },
     name: 'Tên',
     folders: 'Thư mục được đọc',
+    check: {
+      name: 'Tên chỉ gồm chữ thường a–z, số và dấu -, bắt đầu bằng chữ, dài 2 đến 21 ký tự.',
+      tooMany: 'Tối đa 20 thư mục.',
+      bad: (f: string) =>
+        `${f} không phải đường dẫn thư mục hợp lệ: phải bắt đầu bằng /, không có .., // hay ký tự lạ.`,
+      refused: (f: string) =>
+        `${f} chứa bí mật hoặc chính hệ thống nên không chia sẻ được. Đặt file cần chia sẻ vào một thư mục như /srv/team.`,
+      wide: (f: string) => `${f} quá rộng để chia sẻ. Chọn một thư mục bên trong.`,
+      twice: (f: string) => `${f} bị ghi hai lần.`,
+    },
     foldersHint: 'Mỗi dòng một thư mục, như /var/www/site. Để trống là không chia sẻ thư mục nào.',
     journal: 'Được đọc log hệ thống (toàn bộ journal, có thể chứa bí mật dịch vụ khác lỡ ghi)',
     expires: 'Tài khoản hết hạn ngày',

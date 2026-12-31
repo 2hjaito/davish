@@ -30,6 +30,7 @@
   import { pendingLink, pendingRevoke } from '../../lib/deeplink.svelte'
   import { openURL } from '../../lib/api/runtime'
   import { toUserError } from '../../lib/api/errors'
+  import { accountName, checkUserForm } from './formCheck'
   import { locale, t } from '../../lib/i18n'
   import { load, save } from '../../lib/stores/persist'
   import { servers } from '../../lib/stores/servers.svelte'
@@ -207,10 +208,12 @@
   let adding = $state(false)
   let form = $state({ name: '', folders: '', journal: false, expires: '', group: '' })
   let scan = $state.raw<Scan | null>(null)
+  /** Why the add-account form was not sent, shown in the form itself. */
+  let formError = $state('')
 
   function spec(): UserSpec {
     return {
-      name: 'davish-' + form.name.trim(),
+      name: 'davish-' + accountName(form.name),
       folders: form.folders
         .split('\n')
         .map((f) => f.trim())
@@ -267,11 +270,14 @@
       expires: '',
       group,
     }
+    formError = ''
     adding = true
   }
 
   async function reviewUser() {
     error = ''
+    formError = checkUserForm(form.name, spec().folders)
+    if (formError) return
     try {
       const u = spec()
       const plan = await accessPlanUser(win.serverID, u)
@@ -296,7 +302,8 @@
         },
       }
     } catch (e) {
-      error = toUserError(e).message
+      if (adding) formError = toUserError(e).message
+      else error = toUserError(e).message
     }
   }
 
@@ -880,6 +887,7 @@
                   class="btn btn-sm"
                   onclick={() => {
                     form.group = ''
+                    formError = ''
                     adding = true
                   }}>{a.addUser}</button
                 >
@@ -1446,6 +1454,7 @@
     <span>{a.expires}</span>
     <input class="input" type="date" bind:value={form.expires} />
   </label>
+  {#if formError}<p class="form-error" role="alert">{formError}</p>{/if}
   <div class="row end">
     <button class="btn btn-primary" disabled={!form.name.trim()} onclick={() => void reviewUser()}
       >{a.createAction}</button
@@ -1746,6 +1755,11 @@
     margin: 0;
   }
   .note,
+  .form-error {
+    margin: 0;
+    color: var(--danger);
+    font-size: var(--text-sm);
+  }
   .warnline {
     font-size: var(--text-sm);
     margin: 0;
