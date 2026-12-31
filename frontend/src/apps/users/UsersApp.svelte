@@ -2,8 +2,12 @@
   // Users (ADR 0057): a server's Linux accounts with a fixed SSH key, and
   // what each may do. Every change shows its command first; the server
   // checks again what the form checked.
+  import { untrack } from 'svelte'
+  import { copyText } from '../../lib/api/clipboard'
   import { toUserError } from '../../lib/api/errors'
-  import type { Grants, Listing, Removal, Spec } from '../../lib/api/users'
+  import { onAccessInbox } from '../../lib/api/events'
+  import type { AccountAskView, Grants, Listing, Removal, Spec } from '../../lib/api/users'
+  import { pendingAccountLink } from '../../lib/deeplink.svelte'
   import { formatBytes } from '../../lib/format'
   import { t } from '../../lib/i18n'
   import { load, save } from '../../lib/stores/persist'
@@ -19,6 +23,9 @@
   import type { AppProps } from '../types'
   import { backend } from './backend'
   import { changeWords, filled, nameProblem } from './model'
+  import ApproveDialog from './ApproveDialog.svelte'
+  import InviteDialog from './InviteDialog.svelte'
+  import JoinDialog from './JoinDialog.svelte'
   import UserDetail from './UserDetail.svelte'
 
   let { win }: AppProps = $props()
@@ -66,6 +73,93 @@
   $effect(() => {
     if (connected) void refresh()
   })
+
+  // ---------- invitations (ADR 0057 §3) ----------
+  const v = u.invite
+  let inviting = $state<string | null>(null)
+  let requests = $state.raw<string[]>([])
+  let approving = $state(false)
+  let approveInitial = $state('')
+  let joining = $state(false)
+  let joinInitial = $state('')
+  /** A reply the owner has to hand on, when there was no mailbox. */
+  let replyText = $state('')
+  let replyCopied = $state(false)
+
+  const readRequests = () =>
+    backend
+      .usersPendingRequests()
+      .then((r) => (requests = r ?? []))
+      .catch(() => {})
+  $effect(() => {
+    void readRequests()
+    return onAccessInbox((p) => {
+      const q = p as { accounts?: number; approved?: string[] }
+      if (q.accounts) void readRequests()
+      if (q.approved?.length) notice = v.inboxApproved
+    })
+  })
+
+  // A davish://account link: an invitation to answer, a reply to take, or
+  // a request to approve.
+  $effect(() => {
+    const link = pendingAccountLink.link
+    if (!link) return
+    untrack(() => {
+      pendingAccountLink.link = null
+      if (link.tab === 'accountApprove') {
+        approveInitial = link.text
+        approving = true
+      } else if (link.text.includes(':account-reply.')) {
+        void takeReply(link.text)
+      } else {
+        joinInitial = link.text
+        joining = true
+      }
+    })
+  })
+
+  async function takeReply(text: string) {
+    const joins = await backend.usersJoins().catch(() => ({}) as Record<string, boolean>)
+    for (const [id, approved] of Object.entries(joins)) {
+      if (approved) continue
+      try {
+        await backend.usersAnswer(id, text)
+        notice = v.inboxApproved
+        return
+      } catch {
+        // Not this one.
+      }
+    }
+    error = t.errors.INVALID_INPUT
+  }
+
+  async function reviewApprove(text: string, view: AccountAskView) {
+    error = ''
+    try {
+      const plan = await backend.usersPlanApprove(text)
+      approving = false
+      pending = {
+        title: v.approveCmdTitle(view.ask.name || '—', view.ask.user),
+        body: v.approveCmdBody,
+        action: v.approve.replace('…', ''),
+        tone: 'primary',
+        command: plan.command,
+        terminal: plan.terminal,
+        run: async () => {
+          const r = await backend.usersApprove(text, plan.command)
+          if (r.sent) notice = v.approvedSent(view.ask.name || view.ask.user)
+          else {
+            replyText = r.reply
+            replyCopied = false
+          }
+          await readRequests()
+        },
+      }
+    } catch (e) {
+      error = toUserError(e).message
+    }
+  }
 
   async function readSelected() {
     current = null
@@ -262,6 +356,29 @@
   {#snippet actions()}
     <button
       class="tool"
+      class:badge={requests.length > 0}
+      aria-label={requests.length ? v.requestsCount(requests.length) : v.requests}
+      title={requests.length ? v.requestsCount(requests.length) : v.requests}
+      onclick={() => {
+        approveInitial = ''
+        approving = true
+      }}
+    >
+      <Icon name="userCheck" size={15} strokeWidth={2.2} />
+    </button>
+    <button
+      class="tool"
+      aria-label={v.join}
+      title={v.join}
+      onclick={() => {
+        joinInitial = ''
+        joining = true
+      }}
+    >
+      <Icon name="link" size={15} strokeWidth={2.2} />
+    </button>
+    <button
+      class="tool"
       aria-label={u.add}
       title={u.add}
       disabled={!connected}
@@ -303,6 +420,7 @@
           {units}
           {busy}
           onsave={(g) => void reviewGrants(g)}
+          oninvite={() => (inviting = user.name)}
           onremove={startRemove}
         />
       {/key}
@@ -311,6 +429,45 @@
     {/if}
   {/snippet}
 </FilterShell>
+
+<InviteDialog
+  serverID={win.serverID}
+  serverName={server?.name ?? ''}
+  user={inviting}
+  onclose={() => (inviting = null)}
+/>
+
+<ApproveDialog
+  open={approving}
+  pending={requests}
+  initial={approveInitial}
+  {busy}
+  onclose={() => (approving = false)}
+  onapprove={(text, view) => void reviewApprove(text, view)}
+/>
+
+<JoinDialog
+  open={joining}
+  initial={joinInitial}
+  onclose={() => (joining = false)}
+  onjoined={() => {}}
+/>
+
+<Dialog open={replyText !== ''} title={v.approveTitle} width={460} onclose={() => (replyText = '')}>
+  <p>{v.approvedReply}</p>
+  <textarea class="input mono reply" rows="3" readonly value={replyText}></textarea>
+  {#snippet footer()}
+    <span class="spacer"></span>
+    <button
+      type="button"
+      class="btn btn-primary"
+      onclick={async () => {
+        await copyText(replyText)
+        replyCopied = true
+      }}>{replyCopied ? v.copied : v.copy}</button
+    >
+  {/snippet}
+</Dialog>
 
 <Dialog open={adding} title={u.add} width={480} onclose={() => (adding = false)}>
   <form id="users-new" onsubmit={(e) => (e.preventDefault(), void reviewCreate())}>
@@ -416,6 +573,13 @@
 </ConfirmCommand>
 
 <style>
+  .badge {
+    color: var(--accent);
+  }
+  .reply {
+    width: 100%;
+    box-sizing: border-box;
+  }
   #users-new {
     display: flex;
     flex-direction: column;

@@ -1,7 +1,7 @@
 // How one app opens another (.claude/docs/ARCHITECTURE.md §5.2), without apps
 // importing the registry that imports them.
 import type { LogSource } from '../api/logs'
-import { parseLink, pendingLink, pendingRevoke } from '../deeplink.svelte'
+import { parseLink, pendingAccountLink, pendingLink, pendingRevoke } from '../deeplink.svelte'
 import { t } from '../i18n'
 import { servers } from '../stores/servers.svelte'
 import { sqliteFiles } from '../stores/sqliteFiles.svelte'
@@ -52,6 +52,7 @@ export const WIDGETS_SIZE = { w: 600, h: 500 }
 export const DATABASE_SIZE = { w: 640, h: 560 }
 export const VIEWER_SIZE = { w: 860, h: 600 }
 export const ACCESS_SIZE = { w: 900, h: 620 }
+export const USERS_SIZE = { w: 960, h: 660 }
 
 /** Shows the Transfers window in serverID's workspace. */
 export function openTransfers(serverID: string) {
@@ -61,6 +62,11 @@ export function openTransfers(serverID: string) {
 /** Shows every server at a glance, in serverID's workspace. */
 export function openServers(serverID: string) {
   wm.openOrFocus('servers', serverID, { title: t.apps.servers, size: SERVERS_SIZE })
+}
+
+/** Shows Users in serverID's workspace (ADR 0057). */
+export function openUsers(serverID: string) {
+  wm.openOrFocus('users', serverID, { title: t.apps.users, size: USERS_SIZE })
 }
 
 /** Shows Davish Access in serverID's workspace (ADR 0051). */
@@ -75,6 +81,11 @@ export function openAccess(serverID: string) {
 export function openAccessLink(serverID: string, url: string): boolean {
   const link = parseLink(url)
   if (!link) return false
+  if (link.tab === 'account' || link.tab === 'accountApprove') {
+    pendingAccountLink.link = link
+    openUsers(serverID)
+    return true
+  }
   pendingLink.link = link
   pendingLink.serverID = serverID
   openAccess(serverID)

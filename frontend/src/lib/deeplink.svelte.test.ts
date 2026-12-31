@@ -15,6 +15,17 @@ describe('parseLink', () => {
     expect(parseLink('davish://access#DAVISH-ACCESS1:reply.a.b')?.tab).toBe('mine')
   })
 
+  it('sends account invitations to the Users app (ADR 0057)', () => {
+    expect(parseLink('davish://account/#DAVISH-ACCESS1:account-invite.a.b')).toEqual({
+      text: 'DAVISH-ACCESS1:account-invite.a.b',
+      tab: 'account',
+    })
+    expect(parseLink('davish://account/#DAVISH-ACCESS1:account-reply.a.b')?.tab).toBe('account')
+    expect(parseLink('davish://access#DAVISH-ACCESS1:account-request.a.b')?.tab).toBe(
+      'accountApprove',
+    )
+  })
+
   it('refuses anything else', () => {
     for (const u of [
       '',

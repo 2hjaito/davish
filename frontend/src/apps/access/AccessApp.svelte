@@ -792,10 +792,13 @@
   $effect(() => {
     const link = pendingLink.link
     if (!link || pendingLink.serverID !== win.serverID) return
+    // Account texts go to the Users app (openAccessLink routes them).
+    const tab = link.tab
+    if (tab === 'account' || tab === 'accountApprove') return
     untrack(() => {
       pendingLink.link = null
-      filter = link.tab
-      if (link.tab === 'mine') {
+      filter = tab
+      if (tab === 'mine') {
         inviteText = link.text
         void previewInvite()
       } else {

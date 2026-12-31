@@ -1,5 +1,151 @@
 export namespace access {
 	
+	export class AccountAsk {
+	    id: string;
+	    invite: string;
+	    server: string;
+	    user: string;
+	    key: string;
+	    member: string;
+	    name: string;
+	    expires: number;
+	    account?: string;
+	    box?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new AccountAsk(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.invite = source["invite"];
+	        this.server = source["server"];
+	        this.user = source["user"];
+	        this.key = source["key"];
+	        this.member = source["member"];
+	        this.name = source["name"];
+	        this.expires = source["expires"];
+	        this.account = source["account"];
+	        this.box = source["box"];
+	    }
+	}
+	export class AccountAskView {
+	    ask: AccountAsk;
+	    safety: string;
+	    serverName: string;
+	    fingerprint: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new AccountAskView(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.ask = this.convertValues(source["ask"], AccountAsk);
+	        this.safety = source["safety"];
+	        this.serverName = source["serverName"];
+	        this.fingerprint = source["fingerprint"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class AccountInvite {
+	    id: string;
+	    server: string;
+	    name: string;
+	    host: string;
+	    port: number;
+	    user: string;
+	    hostKey: string;
+	    owner: string;
+	    ownerName: string;
+	    expires: number;
+	    account?: string;
+	    box?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new AccountInvite(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.server = source["server"];
+	        this.name = source["name"];
+	        this.host = source["host"];
+	        this.port = source["port"];
+	        this.user = source["user"];
+	        this.hostKey = source["hostKey"];
+	        this.owner = source["owner"];
+	        this.ownerName = source["ownerName"];
+	        this.expires = source["expires"];
+	        this.account = source["account"];
+	        this.box = source["box"];
+	    }
+	}
+	export class AccountInviteView {
+	    invite: AccountInvite;
+	    safety: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new AccountInviteView(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.invite = this.convertValues(source["invite"], AccountInvite);
+	        this.safety = source["safety"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class AccountInvited {
+	    text: string;
+	    link: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new AccountInvited(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.text = source["text"];
+	        this.link = source["link"];
+	    }
+	}
 	export class ApproveResult {
 	    text: string;
 	    reply?: string;
@@ -466,6 +612,8 @@ export namespace access {
 	    lists: number;
 	    joins: number;
 	    offers: number;
+	    accounts: number;
+	    approved: string[];
 	
 	    static createFrom(source: any = {}) {
 	        return new Inbox(source);
@@ -478,6 +626,8 @@ export namespace access {
 	        this.lists = source["lists"];
 	        this.joins = source["joins"];
 	        this.offers = source["offers"];
+	        this.accounts = source["accounts"];
+	        this.approved = source["approved"];
 	    }
 	}
 	export class Invite {
@@ -1536,6 +1686,40 @@ export namespace app {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.status = this.convertValues(source["status"], sync.Status);
 	        this.error = source["error"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class UsersJoined {
+	    server: store.Server;
+	    asked: access.Asked;
+	    key: sshkeys.LocalKey;
+	
+	    static createFrom(source: any = {}) {
+	        return new UsersJoined(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.server = this.convertValues(source["server"], store.Server);
+	        this.asked = this.convertValues(source["asked"], access.Asked);
+	        this.key = this.convertValues(source["key"], sshkeys.LocalKey);
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {

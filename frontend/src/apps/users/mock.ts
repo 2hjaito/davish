@@ -1,5 +1,17 @@
 // Sample accounts for the plain browser preview and the demo.
-import type { Current, GrantPlan, Grants, Listing, Plan, Removal } from '../../lib/api/users'
+import type {
+  AccountAskView,
+  AccountInviteView,
+  AccountInvited,
+  Approved,
+  Current,
+  GrantPlan,
+  Grants,
+  Joined,
+  Listing,
+  Plan,
+  Removal,
+} from '../../lib/api/users'
 import { noGrants } from './model'
 
 const wait = () => new Promise((r) => setTimeout(r, 200))
@@ -139,3 +151,64 @@ export async function planRemove(_: string, name: string): Promise<Plan> {
 export const nothing = async () => {
   await wait()
 }
+
+// ---------- invitations ----------
+const sampleRequest = 'DAVISH-ACCESS1:account-request.sample.sig'
+
+export async function invite(_: string, user: string): Promise<AccountInvited> {
+  await wait()
+  const text = `DAVISH-ACCESS1:account-invite.${user}-sample.sig`
+  return { text, link: `davish://account/#${text}` }
+}
+
+export async function openRequest(): Promise<AccountAskView> {
+  await wait()
+  return {
+    ask: {
+      id: 'r1',
+      invite: 'i1',
+      server: 'dangth-vps',
+      user: 'hood',
+      key: 'ssh-ed25519 AAAA…',
+      member: '',
+      name: 'Hood Nguyen',
+      expires: 0,
+    },
+    safety: '4821 0937 5512',
+    serverName: 'dangth-vps',
+    fingerprint: 'SHA256:9Zk2s1QpRj0yVxkq3J9w7Hn2d1F4aLmP0cXrT8eUoYs',
+  }
+}
+
+export async function previewInvite(): Promise<AccountInviteView> {
+  await wait()
+  return {
+    invite: {
+      id: 'i1',
+      server: 'dangth-vps',
+      name: 'dangth-vps',
+      host: 'vps.dangth.dev',
+      port: 22,
+      user: 'hood',
+      owner: '',
+      ownerName: 'Dang',
+      expires: 0,
+    },
+    safety: '4821 0937 5512',
+  }
+}
+
+export async function acceptInvite(): Promise<Joined> {
+  await wait()
+  return {
+    server: { id: 'joined', name: 'dangth-vps' },
+    asked: { request: sampleRequest, sent: false },
+    key: { name: 'davish-hood-1a2b3c', path: '~/.ssh/davish-hood-1a2b3c', fingerprint: 'SHA256:…' },
+  }
+}
+
+export const pending = async () => [sampleRequest]
+export const approve = async (): Promise<Approved> => ({
+  reply: 'DAVISH-ACCESS1:account-reply.sample.sig',
+  sent: true,
+})
