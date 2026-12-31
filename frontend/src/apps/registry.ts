@@ -306,6 +306,17 @@ export const apps: AppDef[] = [
     load: () => import('./access/AccessApp.svelte'),
     dock: false,
   },
+  // Users (ADR 0057): the server's Linux accounts with a fixed SSH key and
+  // what each may do; in Launchpad, not pinned to the Dock.
+  {
+    id: 'users',
+    label: t.apps.users,
+    icon: 'users',
+    theme: 'light',
+    size: { w: 960, h: 660 },
+    load: () => import('./users/UsersApp.svelte'),
+    dock: false,
+  },
   {
     id: 'notify',
     platforms: POSIX_FREEBSD,

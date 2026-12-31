@@ -471,6 +471,26 @@
     <circle cx="40.5" cy="35.5" r="1.9" fill="#7ff0d6" />
     <circle cx="45" cy="35.5" r="1.9" fill="#7ff0d6" />
     <circle cx="49.5" cy="35.5" r="1.9" fill="#7ff0d6" />
+  {:else if id === 'users'}
+    <!-- Two people and a key: accounts that log in with their own key. -->
+    <defs>
+      <linearGradient id={ref('bg')} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ec8b6a" />
+        <stop offset="1" stop-color="#9c3d27" />
+      </linearGradient>
+      <linearGradient id={ref('gold')} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffe08a" />
+        <stop offset="1" stop-color="#e8a317" />
+      </linearGradient>
+    </defs>
+    <rect width="64" height="64" fill={url('bg')} />
+    <circle cx="40" cy="20" r="7" fill="#ffffff" opacity="0.55" />
+    <path d="M28 44c1.4-7.6 6-11.5 12-11.5S50.6 36.4 52 44Z" fill="#ffffff" opacity="0.55" />
+    <circle cx="25" cy="24" r="8.5" fill="#ffffff" />
+    <path d="M10 50c1.6-9 7.2-13.5 15-13.5S38.4 41 40 50Z" fill="#ffffff" />
+    <circle cx="46" cy="47" r="9" fill={url('gold')} />
+    <circle cx="43.5" cy="47" r="2.6" fill="#9c3d27" />
+    <path d="M46 47h5.5v2.6" stroke="#9c3d27" stroke-width="2" fill="none" stroke-linecap="round" />
   {:else if id === 'access'}
     <!-- A visitor's badge with a clock: access that ends by itself. -->
     <defs>
