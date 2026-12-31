@@ -70,7 +70,35 @@ func groupACLLines(q string, add bool) string {
 	if add {
 		return `setfacl -R -P -m "g:$g:rX" ` + q + ` && find ` + q + ` -xdev -type d -exec setfacl -m "d:g:$g:rX" {} +`
 	}
-	return `setfacl -R -P -x "g:$g" ` + q + ` 2>/dev/null; find ` + q + ` -xdev -type d -exec setfacl -x "d:g:$g" {} + 2>/dev/null`
+	return `setfacl -R -P -x "g:$g" ` + q + ` 2>/dev/null; find ` + q + ` -xdev -type d -exec setfacl -x "d:g:$g" {} + 2>/dev/null; ` + TidyACL(q)
+}
+
+// tidyLine leaves a path with no ACL, or with no default ACL, when taking
+// an entry back left none of the named entries that needed it. Without it a
+// folder that had no default ACL keeps an empty one after the account or
+// group is gone, and files made there later follow it instead of the umask
+// (found by the Users app's tests, ADR 0057).
+//
+// The access ACL goes only when its mask equals the group entry: then
+// removing it changes no one's rights. A mask someone narrowed meanwhile
+// (chmod g-w) stays, since removing it would widen the group (threat G4).
+const tidyLine = `for f; do a=$(getfacl -cpE "$f" 2>/dev/null) || continue
+if ! printf "%s\n" "$a" | grep -qE "^(user|group):[^:]+:"; then
+m=$(printf "%s\n" "$a" | sed -n "s/^mask::\(...\)$/\1/p"); g=$(printf "%s\n" "$a" | sed -n "s/^group::\(...\)$/\1/p")
+[ -n "$m" ] && [ "$m" = "$g" ] && setfacl -b "$f" 2>/dev/null
+fi
+if [ -d "$f" ] && ! printf "%s\n" "$a" | grep -qE "^default:(user|group):[^:]+:" && getfacl -cpE "$f" 2>/dev/null | grep -q "^default:"; then setfacl -k "$f"; fi
+done; true`
+
+// TidyACL runs tidyLine over the tree q (a quoted path or "$var").
+func TidyACL(q string) string {
+	return `find ` + q + ` -xdev \( -type d -o -type f \) -exec sh -c ` + shellx.Quote(tidyLine) + ` sh {} + 2>/dev/null`
+}
+
+// TidyOne runs tidyLine on q alone, not what is under it: a parent folder
+// that only got a pass-through entry.
+func TidyOne(q string) string {
+	return `sh -c ` + shellx.Quote(tidyLine) + ` sh ` + q + ` 2>/dev/null`
 }
 
 // setUpGroupLine makes the group and gives it its folders. Any failure takes
