@@ -189,11 +189,11 @@
 
       <div class="switches">
         {#each switches as sw (sw.key)}
-          <label class="check">
-            <input type="checkbox" bind:checked={draft[sw.key]} />
-            <span
-              >{sw.label}{#if sw.warn}<small class="warnline"> {sw.warn}</small>{/if}</span
+          <label class="toggle">
+            <span class="txt"
+              >{sw.label}{#if sw.warn}<small class="warnline">{sw.warn}</small>{/if}</span
             >
+            <input type="checkbox" class="switch" bind:checked={draft[sw.key]} />
           </label>
         {/each}
       </div>
@@ -365,11 +365,31 @@
     gap: 6px;
     margin-top: 8px;
   }
-  .check {
+  .toggle {
     display: flex;
-    gap: 6px;
-    align-items: flex-start;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
     font-size: var(--text-sm);
+  }
+  .toggle .txt {
+    min-width: 0;
+  }
+  .toggle .switch {
+    flex-shrink: 0;
+  }
+  /* A phone: rows a thumb can hit, as iOS Settings has them. */
+  :global(:root[data-phone]) .toggle {
+    min-height: 44px;
+  }
+  :global(:root[data-phone]) .check-inline {
+    min-height: 40px;
+    gap: 8px;
+    font-size: var(--text-sm);
+  }
+  :global(:root[data-phone]) .check-inline input {
+    width: 22px;
+    height: 22px;
   }
   .warnline {
     display: block;

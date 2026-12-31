@@ -41,7 +41,7 @@
   }}
 >
   {#if open}
-    <h2>{title}</h2>
+    <h2><span>{title}</span></h2>
     <div class="body">{@render children()}</div>
     {#if footer}<div class="footer">{@render footer()}</div>{/if}
     <!-- The window's own close light: every dialog closes from here, as
@@ -149,20 +149,26 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 28px;
+    min-height: 28px;
     margin: -18px -20px 14px;
     padding: 0 36px;
     border-bottom: 1px solid var(--divider-soft);
     background: var(--content-bg);
     font-size: var(--text-sm);
     font-weight: 600;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  }
+
+  /* A long title wraps between the close light's room on both sides,
+     never under it and never cut. */
+  h2 span {
+    min-width: 0;
+    text-align: center;
+    overflow-wrap: anywhere;
+    padding: 4px 0;
   }
 
   :global([data-phone]) h2 {
-    height: 44px;
+    min-height: 44px;
     padding: 0 48px;
     font-size: var(--text-md);
   }

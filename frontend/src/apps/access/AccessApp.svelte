@@ -1784,6 +1784,9 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
+    /* A request text has no space to break at; it must not run under the
+       row's button. */
+    overflow-wrap: anywhere;
   }
   .acts {
     margin-left: auto;
