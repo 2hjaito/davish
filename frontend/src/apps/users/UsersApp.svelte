@@ -87,10 +87,13 @@
         key: x.name,
         name: x.name,
         health: x.login === 'no' ? 'failed' : x.login === 'unknown' ? 'busy' : 'ok',
-        note: x.groups.filter((g) => g !== x.name && g !== 'davish-users').join(', '),
+        note: groupsNote(x.groups.filter((g) => g !== x.name && g !== 'davish-users')),
         title: x.home,
       })),
   )
+  /** Three groups at most, so a long list never pushes the name out of its row. */
+  const groupsNote = (gs: string[]) =>
+    gs.length > 3 ? `${gs.slice(0, 3).join(', ')} +${gs.length - 3}` : gs.join(', ')
   const user = $derived(listing?.users.find((x) => x.name === selected) ?? null)
 
   const filters = $derived<FilterItem[]>(
