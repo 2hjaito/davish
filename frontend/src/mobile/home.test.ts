@@ -183,3 +183,18 @@ describe('shownPages with widgets on a later page', () => {
     ])
   })
 })
+
+describe('the phone app library', () => {
+  // Kept by hand, so a new app is easy to forget: Users came with M76 (and
+  // Access moved into it) and the phone had no way to open it.
+  const DESKTOP_ONLY = ['assistant', 'viewer']
+
+  it('has every app the desktop shows, and no hidden one', () => {
+    const missing = apps
+      .filter((a) => !a.hidden && !DESKTOP_ONLY.includes(a.id) && !PHONE_APP_IDS.includes(a.id))
+      .map((a) => a.id)
+    expect(missing).toEqual([])
+    const hidden = PHONE_APP_IDS.filter((id) => apps.find((a) => a.id === id)?.hidden)
+    expect(hidden).toEqual([])
+  })
+})

@@ -39,7 +39,7 @@ Không cài gì lên server.
 - **Tự khóa khi bạn rời máy.** Mật khẩu khóa riêng, Touch ID trên macOS; khóa khi máy ngủ dậy, sau thời gian không dùng, hoặc `⌘L`. Phiên SSH vẫn chạy sau màn khóa, nhưng không thao tác nào tới được server cho tới khi mở khóa.
 - **Nhiều server, một desktop.** Mỗi server là một workspace (`⌘1`…`⌘9`) nhớ cửa sổ riêng của nó. Kéo file để copy giữa các server. Gắn nhãn (`prod`, `staging`…) và nhóm cho server, để chữ `prod` đỏ luôn hiện trên màn hình và server xếp theo thư mục.
 - **Tự cập nhật.** Có bản mới thì hiện thay đổi kèm Cập nhật, Để sau, Bỏ qua bản này; Davish tự tải, kiểm chữ ký rồi khởi động lại vào bản mới. Không phải cài lại.
-- **Tiếng Việt, tiếng Anh, tiếng Trung giản thể, tiếng Tây Ban Nha, tiếng Đức, tiếng Hàn hoặc tiếng Pháp.** Chọn ngôn ngữ trong Cài đặt; lần đầu Davish theo ngôn ngữ của máy.
+- **Tiếng Việt, tiếng Anh, tiếng Trung giản thể, tiếng Tây Ban Nha, tiếng Đức, tiếng Hàn, tiếng Pháp hoặc tiếng Nga.** Chọn ngôn ngữ trong Cài đặt; lần đầu Davish theo ngôn ngữ của máy.
 - **Dùng luôn `~/.ssh/config` và Ansible inventory.** Nhập host một lần, kèm key, `ProxyJump` và `ProxyCommand`, cả một group Ansible một lúc; Davish chỉ đọc file. Server sau bastion kết nối qua nó, mỗi bậc kiểm tra host key riêng, cả chuỗi tự kết nối lại.
 - **Mang cấu hình theo mình.** Xuất server, nhóm và thẻ ra một file khóa bằng passphrase rồi nhập vào máy khác, không cần tài khoản hay server trung gian. Nhập sẽ cho xem chính xác cái gì được thêm, cập nhật hay xóa trước khi đổi gì; mật khẩu và khóa riêng không bao giờ nằm trong file.
 
@@ -47,7 +47,7 @@ Không cài gì lên server.
 
 **Trên server**
 
-- [Terminal](FEATURES.vi.md#terminal): nhiều tab, vẽ bằng GPU, bảng màu, prompt powerline tùy chọn
+- [Terminal](FEATURES.vi.md#terminal): nhiều tab kéo để đổi thứ tự, mở cả shell trên máy này, vẽ bằng GPU, bảng màu, prompt powerline tùy chọn
 - [Lệnh hay dùng](FEATURES.vi.md#lệnh-hay-dùng): lệnh hay gõ, một cú bấm là gõ sẵn vào Terminal, hoặc gõ `;` ngay trên dòng lệnh để chọn
 - [Nhật ký lệnh](FEATURES.vi.md#nhật-ký-lệnh): mọi lệnh Davish đã chạy, xuất thành script chạy lại các thay đổi qua ssh
 - [Files](FEATURES.vi.md#files): SFTP kiểu Finder, kéo thả, copy giữa server, tìm theo tên và nội dung trên server, giữ chuột trên file để mở vòng thao tác, khung chi tiết có xem trước, dung lượng thư mục, chạy script trong Terminal
@@ -62,10 +62,11 @@ Không cài gì lên server.
 
 - [Services](FEATURES.vi.md#services): dịch vụ systemd, trạng thái, journal
 - [Docker](FEATURES.vi.md#docker): mỗi project compose một thẻ (hoặc dạng bảng), image và layer, volume
-- [Cron](FEATURES.vi.md#cron): lịch nói bằng lời
+- [Cron](FEATURES.vi.md#cron): lịch nói bằng lời, có tin nhắn khi tác vụ lỗi
+- [Notify](FEATURES.vi.md#notify): gửi tin tới Telegram, Zalo Bot, Discord, WeCom, ntfy hay webhook từ cron, deploy và script của bạn; một script sh nhỏ, không chạy nền
 - [Web server](FEATURES.vi.md#nginx): site nginx, `nginx -t` trước khi reload, hạn TLS; Apache và Caddy kiểm tra và reload, bật/tắt site Apache; OpenLiteSpeed chỉ xem
 - [Gói](FEATURES.vi.md#gói): bản cập nhật, bản vá bảo mật lên đầu, runtime; thiếu Docker, nginx, git hay database thì gõ sẵn lệnh cài
-- [Database](FEATURES.vi.md#database): MariaDB/MySQL, PostgreSQL, MongoDB và SQLite; dò, tạo, dump và khôi phục, xem dữ liệu bảng SQLite, đăng nhập MongoDB lưu trong keychain
+- [Database](FEATURES.vi.md#database): MariaDB/MySQL, PostgreSQL, MongoDB và SQLite; dò, tạo, dump và khôi phục, mở bảng bằng tab, đăng nhập MongoDB lưu trong keychain
 - [Ollama](FEATURES.vi.md#ollama): tìm Ollama trong container và trên server, xem, tải, cập nhật và xoá model, cùng playground để chat với model
 - [Git](FEATURES.vi.md#git): trạng thái, diff, biểu đồ commit, fetch và pull
 - [Lối tắt](FEATURES.vi.md#lối-tắt-trên-màn-hình-chính): kéo `deploy.sh` ra màn hình, double-click là chạy, có nút dừng
@@ -91,7 +92,7 @@ Không cài gì lên server.
 - [Khóa app](FEATURES.vi.md#khóa-app): Touch ID hoặc mật khẩu, tự khóa khi máy dậy
 - [Cập nhật](FEATURES.vi.md#cập-nhật): một lần bấm lên bản mới, có kiểm chữ ký
 - [Sáng và tối](FEATURES.vi.md#sáng-và-tối): theo máy, hoặc tự chọn
-- [Ngôn ngữ](FEATURES.vi.md#ngôn-ngữ): tiếng Việt, tiếng Anh, tiếng Trung giản thể, tiếng Tây Ban Nha, tiếng Đức, tiếng Hàn hoặc tiếng Pháp
+- [Ngôn ngữ](FEATURES.vi.md#ngôn-ngữ): tiếng Việt, tiếng Anh, tiếng Trung giản thể, tiếng Tây Ban Nha, tiếng Đức, tiếng Hàn, tiếng Pháp hoặc tiếng Nga
 
 <table>
   <tr>
