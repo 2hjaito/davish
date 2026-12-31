@@ -1575,6 +1575,7 @@ const de = {
       claimed: (device: string) =>
         `„${device}“ möchte diesen Schlüssel. Gib die sechs Ziffern ein, die es zeigt; gesendet wird erst, wenn sie stimmen.`,
       digits: 'Ziffern auf dem Telefon',
+      wrongDigits: 'Die Ziffern stimmen nicht überein. Prüfe sie und gib sie erneut ein.',
       sendKey: 'Schlüssel senden',
       relay:
         'Der Schlüssel läuft über davish.app, nur für dieses Telefon verschlüsselt; davish.app kann ihn nicht lesen.',
@@ -1588,6 +1589,22 @@ const de = {
         tooMany: 'Zu oft falsche Ziffern, die Übertragung wurde beendet. Es wurde nichts gesendet.',
         other: 'Die Übertragung wurde beendet. Es wurde nichts gesendet.',
       },
+    },
+    receive: {
+      button: 'Vom Telefon empfangen',
+      title: 'Schlüssel von einem Telefon empfangen',
+      scanHint:
+        'Öffne auf dem Telefon Davish → SSH-Schlüssel, wähle einen Schlüssel, tippe auf An Computer senden und scanne diesen Code. Der Code enthält keinen Schlüssel.',
+      claimed: (device: string) =>
+        `„${device}“ möchte einen Schlüssel senden. Gib dort diese Ziffern ein; erst wenn sie passen, wird etwas gesendet.`,
+      waiting: 'Warte auf den Schlüssel…',
+      relay:
+        'Der Schlüssel kommt über davish.app, versiegelt nur für diesen Computer; davish.app kann ihn nicht lesen.',
+      second:
+        'Ein zweites Gerät hat diesen Code gescannt, daher hat Davish die Übertragung beendet und keinen Schlüssel angenommen. Jemand hat den Code vielleicht gesehen: Erstelle einen neuen, wo niemand sonst den Bildschirm sieht.',
+      received: (name: string) => `„${name}“ empfangen. Er steht jetzt in der Liste.`,
+      phoneEnded: 'Das Telefon hat die Übertragung beendet. Es kam kein Schlüssel.',
+      failed: 'Die Übertragung wurde beendet. Es kam kein Schlüssel.',
     },
     useHint:
       'Kopiere den Schlüssel zuerst auf den Server; dann kann er zum Anmelden verwendet werden.',

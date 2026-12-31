@@ -77,7 +77,10 @@
     try {
       await keyxConfirm(id, digits)
     } catch (err) {
-      error = toUserError(err).message
+      const u = toUserError(err)
+      // The tries are spent when the transfer ends; until then a wrong
+      // code is INVALID_INPUT and the person can try again.
+      error = u.code === 'INVALID_INPUT' ? l.wrongDigits : u.message
       digits = ''
     } finally {
       busy = false

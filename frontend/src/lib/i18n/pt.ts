@@ -1556,6 +1556,7 @@ const pt = {
       claimed: (device: string) =>
         `“${device}” quer esta chave. Digite os seis dígitos que ele mostra; nada é enviado até que coincidam.`,
       digits: 'Dígitos no telefone',
+      wrongDigits: 'Os números não coincidem. Confira e digite de novo.',
       sendKey: 'Enviar a chave',
       relay:
         'A chave passa pelo davish.app cifrada só para esse telefone; o davish.app não consegue lê-la.',
@@ -1569,6 +1570,22 @@ const pt = {
         tooMany: 'Dígitos errados demais, então a transferência terminou. Nada foi enviado.',
         other: 'A transferência terminou. Nada foi enviado.',
       },
+    },
+    receive: {
+      button: 'Receber do telefone',
+      title: 'Receber uma chave de um telefone',
+      scanHint:
+        'No telefone, abra Davish → Chaves SSH, escolha uma chave, toque em Enviar para o computador e escaneie este código. O código não contém nenhuma chave.',
+      claimed: (device: string) =>
+        `“${device}” quer enviar uma chave. Digite estes números nele; nada é enviado até que coincidam.`,
+      waiting: 'Aguardando a chave…',
+      relay:
+        'A chave passa pelo davish.app selada só para este computador; o davish.app não consegue lê-la.',
+      second:
+        'Um segundo dispositivo escaneou este código, então o Davish encerrou a transferência sem aceitar nenhuma chave. Alguém pode ter visto o código: crie um novo onde ninguém mais veja a tela.',
+      received: (name: string) => `“${name}” recebida. Ela já está na lista.`,
+      phoneEnded: 'O telefone encerrou a transferência. Nenhuma chave chegou.',
+      failed: 'A transferência foi encerrada. Nenhuma chave chegou.',
     },
     useHint:
       'Copie a chave para o servidor primeiro; depois ela poderá ser usada para fazer login.',

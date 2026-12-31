@@ -38,6 +38,22 @@ export const mobile = {
     'Đây không phải mã gửi khóa. Trên máy tính, mở Khóa SSH, chọn một khóa rồi chọn Gửi sang điện thoại.',
   keyxExpired: 'Mã đã hết hạn trước khi khóa tới. Tạo mã mới trên máy tính.',
   keyxEnded: 'Máy tính đã dừng việc gửi; chưa nhận được khóa.',
+  keyxSend: 'Gửi sang máy tính',
+  keyxSendTitle: (name: string) => `Gửi “${name}” sang máy tính`,
+  keyxSendScanHint:
+    'Trên máy tính, mở Khóa SSH, chọn Trên máy này rồi Nhận từ điện thoại, sau đó đưa camera vào mã.',
+  keyxNotSendCode:
+    'Đây không phải mã để gửi khóa. Trên máy tính, mở Khóa SSH rồi chọn Nhận từ điện thoại.',
+  keyxTypeDigits: (computer: string) => `Gõ sáu số “${computer}” đang hiện:`,
+  keyxDigitsLabel: 'Số trên máy tính',
+  keyxWrongDigits: 'Số không khớp. Xem lại và gõ lại.',
+  keyxSendKey: 'Gửi khóa',
+  keyxSendRelay:
+    'Không gì rời khỏi điện thoại cho tới khi số khớp. Khóa được niêm phong chỉ cho máy tính đó; davish.app chuyển tiếp nhưng không đọc được.',
+  keyxSent: (computer: string) => `Khóa đang được gửi tới “${computer}”.`,
+  keyxSendExpired: 'Mã đã hết hạn trước khi khóa được gửi. Tạo mã mới trên máy tính.',
+  keyxSendTooMany: 'Gõ sai quá nhiều lần nên việc gửi đã dừng. Chưa gửi gì.',
+  keyxSendEnded: 'Máy tính đã dừng việc nhận. Khóa chưa được gửi.',
   guide: 'Hướng dẫn kết nối từ điện thoại',
   scanHint: 'Trên máy tính, mở All servers, chọn Gửi sang điện thoại, rồi đưa camera vào mã.',
   scanNoCamera:

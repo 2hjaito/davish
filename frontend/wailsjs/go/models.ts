@@ -5187,6 +5187,20 @@ export namespace keyx {
 	        this.expires = source["expires"];
 	    }
 	}
+	export class Uploading {
+	    id: string;
+	    computer: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Uploading(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.computer = source["computer"];
+	    }
+	}
 
 }
 

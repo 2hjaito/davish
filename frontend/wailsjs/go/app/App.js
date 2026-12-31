@@ -922,6 +922,10 @@ export function KeysServer(arg1) {
   return window['go']['app']['App']['KeysServer'](arg1);
 }
 
+export function KeyxAwait() {
+  return window['go']['app']['App']['KeyxAwait']();
+}
+
 export function KeyxCancel(arg1) {
   return window['go']['app']['App']['KeyxCancel'](arg1);
 }
@@ -940,6 +944,14 @@ export function KeyxQR(arg1) {
 
 export function KeyxReceive(arg1) {
   return window['go']['app']['App']['KeyxReceive'](arg1);
+}
+
+export function KeyxSendConfirm(arg1, arg2) {
+  return window['go']['app']['App']['KeyxSendConfirm'](arg1, arg2);
+}
+
+export function KeyxSendTo(arg1, arg2) {
+  return window['go']['app']['App']['KeyxSendTo'](arg1, arg2);
 }
 
 export function LaunchRDP(arg1) {

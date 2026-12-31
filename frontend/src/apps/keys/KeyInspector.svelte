@@ -131,7 +131,8 @@
           type="button"
           class="btn"
           disabled={busy}
-          onclick={() => sel.kind === 'local' && onsend(sel.key)}>{t.keys.handoff.send}</button
+          onclick={() => sel.kind === 'local' && onsend(sel.key)}
+          >{import.meta.env.MODE === 'mobile' ? t.mobile.keyxSend : t.keys.handoff.send}</button
         >
       {/if}
     {/if}

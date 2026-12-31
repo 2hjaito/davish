@@ -272,6 +272,8 @@ export interface KeyxEvent {
   device?: string
   key?: import('./keys').LocalKey
   reason?: string
+  /** On a computer receiving from a phone: the digits to type there. */
+  digits?: string
 }
 export function onKeyx(
   name: 'keyx:claimed' | 'keyx:second' | 'keyx:sent' | 'keyx:received' | 'keyx:ended',

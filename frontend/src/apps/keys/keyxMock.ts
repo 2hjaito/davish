@@ -2,7 +2,7 @@
 // holds no key, a phone that claims it after a moment, and digits 482 913.
 // Loaded only when there is no runtime.
 import type { KeyxEvent } from '../../lib/api/events'
-import type { KeyxReceiving, KeyxStarted } from '../../lib/api/keyx'
+import type { KeyxReceiving, KeyxStarted, KeyxUploading } from '../../lib/api/keyx'
 
 type Name = 'keyx:claimed' | 'keyx:second' | 'keyx:sent' | 'keyx:received' | 'keyx:ended'
 const listeners = new Map<Name, Set<(e: KeyxEvent) => void>>()
@@ -34,6 +34,16 @@ export function confirm(id: string, digits: string): number {
   }
   setTimeout(() => emit('keyx:sent', { id, device: 'iPhone' }), 400)
   return 3
+}
+
+export function await_(): KeyxStarted {
+  const id = 'demo-await'
+  setTimeout(() => emit('keyx:claimed', { id, device: 'iPhone', digits: DIGITS }), 2500)
+  return { id, code: 'davish-keyr1:demo', expires: Date.now() + 180_000 }
+}
+
+export function sendTo(): KeyxUploading {
+  return { id: 'demo-up', computer: 'MacBook' }
 }
 
 export function receive(): KeyxReceiving {
