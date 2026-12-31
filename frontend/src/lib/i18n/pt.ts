@@ -1166,7 +1166,7 @@ const pt = {
       'Esta conta não foi criada pelo Davish. Mesmo assim você pode mudar as permissões dela.',
     rights: 'Permissões',
     rightsHint:
-      'Nada é permitido se não estiver marcado aqui. Quem aplica estas permissões é o Linux, não o Davish.',
+      'Nada é permitido se não estiver ativado aqui. Quem aplica estas permissões é o Linux, não o Davish.',
     folders: 'Pastas',
     folderAdd: 'Adicionar pasta',
     folderPlaceholder: '/srv/team',

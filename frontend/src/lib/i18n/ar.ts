@@ -1136,7 +1136,7 @@ const ar = {
       'يستخدم AllowUsers أو AllowGroups في sshd نمطًا، لذا لا يستطيع Davish معرفة إن كان هذا الحساب يستطيع الدخول.',
     notDavish: 'لم ينشئ Davish هذا الحساب. لا يزال بإمكانك تغيير صلاحياته.',
     rights: 'الصلاحيات',
-    rightsHint: 'لا شيء مسموح ما لم تحدده هنا. Linux هو من يفرض هذه الصلاحيات، لا Davish.',
+    rightsHint: 'لا شيء مسموح ما لم تفعّله هنا. Linux هو من يفرض هذه الصلاحيات، لا Davish.',
     folders: 'المجلدات',
     folderAdd: 'إضافة مجلد',
     folderPlaceholder: '/srv/team',

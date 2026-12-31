@@ -1180,7 +1180,7 @@ const de = {
       'Dieses Konto wurde nicht von Davish angelegt. Du kannst seine Rechte trotzdem ändern.',
     rights: 'Rechte',
     rightsHint:
-      'Nur was hier angehakt ist, ist erlaubt. Linux setzt diese Rechte durch, nicht Davish.',
+      'Nur was hier eingeschaltet ist, ist erlaubt. Linux setzt diese Rechte durch, nicht Davish.',
     folders: 'Ordner',
     folderAdd: 'Ordner hinzufügen',
     folderPlaceholder: '/srv/team',

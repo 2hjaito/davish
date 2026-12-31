@@ -288,9 +288,21 @@ Davish từ chối thêm rule chặn hoặc từ chối có thể cắt chính k
 
 <img src="assets/screenshots/keys.jpg" alt="authorized_keys của server" width="100%">
 
+## Người dùng
+
+Tài khoản Linux thật của server, những tài khoản người ta đăng nhập mỗi ngày bằng khóa riêng. **Người dùng** (trong Launchpad) liệt kê tài khoản của mọi người: nhóm, số khóa, mật khẩu đã khóa chưa, hết hạn ngày nào, và sshd có cho vào không (dòng `AllowUsers` hay `AllowGroups` không có tài khoản đó thì hiện màu đỏ). Tài khoản do Davish tạo thuộc nhóm `davish-users`.
+
+- **Tài khoản mới**: tên, khóa công khai của người đó, ngày hết hạn nếu muốn. Mật khẩu bị khóa, nên chỉ đăng nhập được bằng khóa.
+- **Quyền, mặc định là không**: thư mục được đọc hoặc đọc và ghi (bằng ACL, áp dụng cả cho thứ tạo sau), start, stop, restart hay reload các service bạn chọn, kiểm tra và reload nginx, crontab riêng, log hệ thống, Docker và sudo, hai quyền cuối được ghi rõ là ngang root. Khi lưu, Davish hiện những gì được cấp, những gì bị gỡ và đúng lệnh sẽ chạy; kiểm tra mọi thư mục, nhóm và file sudoers (`visudo`) trước thay đổi đầu tiên, chỉ ghi file riêng `/etc/sudoers.d/davish-u-<tên>`, và không bao giờ gỡ quyền quản trị của chính tài khoản Davish đang dùng.
+- **Mời đăng nhập**: link, mã QR (camera điện thoại quét là mở bằng Davish) hoặc email. Người đó mở bằng Davish trên điện thoại hoặc laptop; Davish của họ tạo khóa ngay trên máy họ và chỉ gửi cho bạn phần công khai. Hai bên so dãy 12 số an toàn trước khi khóa được thêm vào tài khoản, nên link có lộ ra cũng không ai khác vào được. Lời mời dùng một lần, trong 7 ngày, không chứa gì bí mật.
+- **Gỡ tài khoản** liệt kê trước những gì sẽ mất: tiến trình, crontab, quyền Davish đã cấp, thư mục home (giữ lại trừ khi bạn chọn xóa), và file ở chỗ khác vẫn được giữ.
+- **Quyền của chính tài khoản bạn đăng nhập** quyết định Davish gợi ý gì: app tài khoản đó hoàn toàn không dùng được thì bị làm mờ kèm lý do, và Services chỉ bật các thao tác sudo cho phép.
+
+<img src="assets/screenshots/users.jpg" alt="Một tài khoản và quyền của nó trong Người dùng" width="100%">
+
 ## Davish Access
 
-Cho một người vào server vài giờ, chỉ để xem, mà không cần đưa mật khẩu hay khóa của bạn: intern cần đọc log, người làm thuê cần kiểm tra bản deploy. App **Quyền truy cập** (trong Launchpad) thiết lập server một lần và tạo tài khoản cho người đó; mỗi lần họ muốn vào, Davish của họ xin và máy bạn ký một chứng chỉ SSH ngắn hạn, mặc định 1 giờ, tối đa 8 giờ. Hết giờ là hết đường vào. Tài khoản làm được gì do Linux và sshd quyết, không phải Davish: không sudo, không Docker, không chuyển tiếp cổng, chỉ đọc các thư mục bạn chọn, và khóa họ tự thêm vào tài khoản đều bị bỏ qua.
+Cho một người vào server vài giờ, chỉ để xem, mà không cần đưa mật khẩu hay khóa của bạn: intern cần đọc log, người làm thuê cần kiểm tra bản deploy. Các mục **Quyền truy cập** trong app **Người dùng** (trong Launchpad) thiết lập server một lần và tạo tài khoản cho người đó; mỗi lần họ muốn vào, Davish của họ xin và máy bạn ký một chứng chỉ SSH ngắn hạn, mặc định 1 giờ, tối đa 8 giờ. Hết giờ là hết đường vào. Tài khoản làm được gì do Linux và sshd quyết, không phải Davish: không sudo, không Docker, không chuyển tiếp cổng, chỉ đọc các thư mục bạn chọn, và khóa họ tự thêm vào tài khoản đều bị bỏ qua.
 
 - **Thiết lập server** thêm một file cho sshd và vài file của root trong `/etc/ssh/davish`, có hiện trước. Davish kiểm tra đăng nhập của chính bạn trước và sau, hỏng thì hoàn tác, và server tự hoàn tác sau hai phút nếu Davish không xác nhận. Server đã tin một CA riêng thì Davish để yên.
 - **Tạo tài khoản** liệt kê trước những gì mọi tài khoản trên server vốn đọc được: file trông như bí mật, thư mục home để ngỏ, `/proc` lộ dòng lệnh của người khác. Gỡ tài khoản thì liệt kê những gì bị gỡ, dừng tiến trình của nó, và giữ thư mục home nếu còn file.

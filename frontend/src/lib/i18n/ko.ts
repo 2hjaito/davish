@@ -1144,7 +1144,7 @@ const ko = {
     notDavish: '이 계정은 Davish가 만들지 않았습니다. 그래도 권한은 바꿀 수 있습니다.',
     rights: '권한',
     rightsHint:
-      '여기서 체크하지 않은 것은 허용되지 않습니다. 이 권한은 Davish가 아니라 Linux가 강제합니다.',
+      '여기서 켜지 않은 것은 허용되지 않습니다. 이 권한은 Davish가 아니라 Linux가 강제합니다.',
     folders: '폴더',
     folderAdd: '폴더 추가',
     folderPlaceholder: '/srv/team',

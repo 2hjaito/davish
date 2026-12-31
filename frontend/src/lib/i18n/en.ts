@@ -1140,7 +1140,7 @@ const en = {
     notDavish: 'Davish did not create this account. You can still change its rights.',
     rights: 'Rights',
     rightsHint:
-      'Nothing is allowed unless it is ticked here. Linux enforces these rights, not Davish.',
+      'Nothing is allowed unless you turn it on here. Linux enforces these rights, not Davish.',
     folders: 'Folders',
     folderAdd: 'Add folder',
     folderPlaceholder: '/srv/team',

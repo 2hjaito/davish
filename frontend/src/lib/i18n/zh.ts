@@ -1095,7 +1095,7 @@ const zh = {
       'sshd 的 AllowUsers 或 AllowGroups 使用了通配模式，Davish 无法判断此账户能否登录。',
     notDavish: '此账户不是 Davish 创建的。你仍然可以修改它的权限。',
     rights: '权限',
-    rightsHint: '未勾选的一律不允许。这些权限由 Linux 强制执行，而不是 Davish。',
+    rightsHint: '未开启的一律不允许。这些权限由 Linux 强制执行，而不是 Davish。',
     folders: '文件夹',
     folderAdd: '添加文件夹',
     folderPlaceholder: '/srv/team',

@@ -1122,7 +1122,7 @@ const vi = {
       'AllowUsers hoặc AllowGroups của sshd dùng mẫu, nên Davish không biết tài khoản này có vào được không.',
     notDavish: 'Tài khoản này không do Davish tạo. Bạn vẫn đổi quyền được.',
     rights: 'Quyền',
-    rightsHint: 'Không tick là không được. Linux chặn các quyền này, không phải Davish.',
+    rightsHint: 'Không bật là không được. Linux chặn các quyền này, không phải Davish.',
     folders: 'Thư mục',
     folderAdd: 'Thêm thư mục',
     folderPlaceholder: '/srv/team',

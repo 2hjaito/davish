@@ -1178,7 +1178,7 @@ const fr = {
     notDavish: 'Ce compte n’a pas été créé par Davish. Vous pouvez quand même changer ses droits.',
     rights: 'Droits',
     rightsHint:
-      'Rien n’est permis sans être coché ici. C’est Linux qui applique ces droits, pas Davish.',
+      'Rien n’est permis sans être activé ici. C’est Linux qui applique ces droits, pas Davish.',
     folders: 'Dossiers',
     folderAdd: 'Ajouter un dossier',
     folderPlaceholder: '/srv/team',

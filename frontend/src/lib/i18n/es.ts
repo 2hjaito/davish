@@ -1166,7 +1166,7 @@ const es = {
     notDavish: 'Davish no creó esta cuenta. Aun así puedes cambiar sus permisos.',
     rights: 'Permisos',
     rightsHint:
-      'Nada está permitido si no lo marcas aquí. Linux hace cumplir estos permisos, no Davish.',
+      'Nada está permitido si no lo activas aquí. Linux hace cumplir estos permisos, no Davish.',
     folders: 'Carpetas',
     folderAdd: 'Añadir carpeta',
     folderPlaceholder: '/srv/team',
