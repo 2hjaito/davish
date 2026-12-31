@@ -1,9 +1,10 @@
 package access
 
 import (
-	"davish/internal/shellx"
 	"strings"
 	"testing"
+
+	"davish/internal/shellx"
 )
 
 func TestValidGroup(t *testing.T) {
