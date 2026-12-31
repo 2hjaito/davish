@@ -179,7 +179,7 @@
     align-items: center;
     gap: 10px;
     padding: 8px 10px;
-    border-radius: var(--radius-sm);
+    border-radius: var(--item-radius);
     cursor: default;
   }
 
