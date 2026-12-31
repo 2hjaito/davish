@@ -40,6 +40,7 @@ import {sync} from '../models';
 import {term} from '../models';
 import {transfer} from '../models';
 import {update} from '../models';
+import {users} from '../models';
 
 export function AcceptHostKey(arg1:string,arg2:string):Promise<void>;
 
@@ -878,6 +879,12 @@ export function UpdateInstall(arg1:string):Promise<void>;
 export function UpdateRestart():Promise<void>;
 
 export function UpdateVersion():Promise<string>;
+
+export function UsersCreate(arg1:string,arg2:users.Spec,arg3:string):Promise<void>;
+
+export function UsersList(arg1:string):Promise<users.Listing>;
+
+export function UsersPlanCreate(arg1:string,arg2:users.Spec):Promise<users.Plan>;
 
 export function VoltiusConnections(arg1:string,arg2:string,arg3:boolean):Promise<appimport.Listing>;
 

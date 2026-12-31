@@ -1678,6 +1678,18 @@ export function UpdateVersion() {
   return window['go']['app']['App']['UpdateVersion']();
 }
 
+export function UsersCreate(arg1, arg2, arg3) {
+  return window['go']['app']['App']['UsersCreate'](arg1, arg2, arg3);
+}
+
+export function UsersList(arg1) {
+  return window['go']['app']['App']['UsersList'](arg1);
+}
+
+export function UsersPlanCreate(arg1, arg2) {
+  return window['go']['app']['App']['UsersPlanCreate'](arg1, arg2);
+}
+
 export function VoltiusConnections(arg1, arg2, arg3) {
   return window['go']['app']['App']['VoltiusConnections'](arg1, arg2, arg3);
 }
