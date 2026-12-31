@@ -15,9 +15,10 @@
     busy: boolean
     onsave: (want: Grants) => void
     onremove: () => void
+    oninvite: () => void
   }
 
-  let { user, current, units, busy, onsave, onremove }: Props = $props()
+  let { user, current, units, busy, onsave, onremove, oninvite }: Props = $props()
   const u = t.users
 
   let draft = $state<Grants>(noGrants())
@@ -212,7 +213,10 @@
     {/if}
   </section>
 
-  <button class="btn btn-sm danger" disabled={busy} onclick={onremove}>{u.removeAccount}</button>
+  <div class="row">
+    <button class="btn btn-sm" disabled={busy} onclick={oninvite}>{u.invite.action}</button>
+    <button class="btn btn-sm danger" disabled={busy} onclick={onremove}>{u.removeAccount}</button>
+  </div>
 </div>
 
 <style>

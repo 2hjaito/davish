@@ -110,3 +110,74 @@ export const usersRemove = (
   dropHome: boolean,
   command: string,
 ): Promise<string> => App.UsersRemove(serverID, name, dropHome, command)
+
+// ---------- invitations (ADR 0057 §3) ----------
+
+export interface AccountInvited {
+  text: string
+  /** davish://account/#…, what the QR code and the email carry. */
+  link: string
+}
+
+export interface AccountAsk {
+  id: string
+  invite: string
+  server: string
+  user: string
+  key: string
+  member: string
+  name: string
+  expires: number
+}
+
+export interface AccountAskView {
+  ask: AccountAsk
+  /** The 12 digits both sides compare. */
+  safety: string
+  serverName: string
+  fingerprint: string
+}
+
+export interface AccountInvite {
+  id: string
+  server: string
+  name: string
+  host: string
+  port: number
+  user: string
+  owner: string
+  ownerName: string
+  expires: number
+}
+
+export interface AccountInviteView {
+  invite: AccountInvite
+  safety: string
+}
+
+export interface Approved {
+  reply: string
+  sent: boolean
+}
+
+export interface Joined {
+  server: { id: string; name: string }
+  asked: { request: string; sent: boolean }
+  key: { name: string; path: string; fingerprint: string }
+}
+
+export const usersInvite = (serverID: string, user: string, ownerName: string) =>
+  as<AccountInvited>(App.UsersInvite(serverID, user, ownerName))
+export const usersQR = (link: string): Promise<string> => App.UsersQR(link)
+export const usersPendingRequests = (): Promise<string[]> => App.UsersPendingRequests()
+export const usersOpenRequest = (text: string) => as<AccountAskView>(App.UsersOpenRequest(text))
+export const usersPlanApprove = (text: string) => as<Plan>(App.UsersPlanApprove(text))
+export const usersApprove = (text: string, command: string) =>
+  as<Approved>(App.UsersApprove(text, command))
+export const usersPreviewInvite = (text: string) =>
+  as<AccountInviteView>(App.UsersPreviewInvite(text))
+export const usersAcceptInvite = (text: string, name: string) =>
+  as<Joined>(App.UsersAcceptInvite(text, name))
+export const usersAnswer = (localID: string, text: string): Promise<void> =>
+  App.UsersAnswer(localID, text)
+export const usersJoins = () => as<Record<string, boolean>>(App.UsersJoins())

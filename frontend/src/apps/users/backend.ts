@@ -16,4 +16,17 @@ export const backend = hasRuntime
       usersReadRemoval: mock.readRemoval,
       usersPlanRemove: mock.planRemove,
       usersRemove: async () => '',
+      usersInvite: mock.invite,
+      usersQR: async () => '',
+      usersPendingRequests: mock.pending,
+      usersOpenRequest: mock.openRequest,
+      usersPlanApprove: async () => ({
+        command: 'sudo -n sh -c \'set -u\nn=hood\n… >> "$h/.ssh/authorized_keys"\'',
+        terminal: '',
+      }),
+      usersApprove: mock.approve,
+      usersPreviewInvite: mock.previewInvite,
+      usersAcceptInvite: mock.acceptInvite,
+      usersAnswer: mock.nothing,
+      usersJoins: async () => ({}),
     }

@@ -82,6 +82,8 @@ type Service struct {
 	// pending are requests that came through the mailbox, by request id,
 	// until approved or expired.
 	pending map[string]string
+	// accountPending are account requests from the mailbox, by id (ADR 0057).
+	accountPending map[string]string
 }
 
 // UseMailbox lets requests and replies go through the account (step 7).
@@ -105,7 +107,7 @@ func NewService(root RootRunner, keys KeyChecker, kr store.Keyring, sec SecretSt
 	if err != nil {
 		return nil, err
 	}
-	return &Service{root: root, keys: keys, kr: kr, sec: sec, servers: servers, hostKeys: hostKeys, bio: bio, book: b, now: time.Now, rnd: rand.Reader, pending: map[string]string{}}, nil
+	return &Service{root: root, keys: keys, kr: kr, sec: sec, servers: servers, hostKeys: hostKeys, bio: bio, book: b, now: time.Now, rnd: rand.Reader, pending: map[string]string{}, accountPending: map[string]string{}}, nil
 }
 
 // asRoot tells whether the login is root, so plans use no sudo.
@@ -721,6 +723,11 @@ type Inbox struct {
 	// how many server invitations wait for this member (ADR 0054).
 	Joins  int `json:"joins"`
 	Offers int `json:"offers"`
+	// Accounts is how many account requests wait for this owner, and
+	// Approved the local server ids whose owner just added this device's
+	// key (ADR 0057).
+	Accounts int      `json:"accounts"`
+	Approved []string `json:"approved"`
 }
 
 // CheckInbox reads the mailbox once: a request waits in Pending for the
@@ -729,7 +736,7 @@ type Inbox struct {
 // server once read, whether it was used or not: one that does not open or
 // check is dropped.
 func (s *Service) CheckInbox(ctx context.Context) (Inbox, error) {
-	out := Inbox{Granted: []string{}}
+	out := Inbox{Granted: []string{}, Approved: []string{}}
 	if s.mail == nil {
 		return out, nil
 	}
@@ -751,6 +758,7 @@ func (s *Service) CheckInbox(ctx context.Context) (Inbox, error) {
 	out.Requests = len(s.Pending())
 	out.Joins = len(s.book.Joins(now))
 	out.Offers = len(s.book.Offers(now))
+	out.Accounts = len(s.PendingAccounts())
 	return out, nil
 }
 
@@ -797,6 +805,28 @@ func (s *Service) take(text string, now time.Time, out *Inbox) {
 		if err == nil && s.book.JoinedOwner(identityFingerprint(inv.Owner)) {
 			_ = s.book.SaveOffer(text)
 		}
+	case strings.HasPrefix(text, prefix+"account-request."):
+		// Kept only when it answers an unused invitation of this device.
+		ask, err := s.checkAccountAsk(text)
+		if err != nil {
+			return
+		}
+		s.mu.Lock()
+		if len(s.accountPending) < 50 {
+			s.accountPending[ask.ID] = text
+		}
+		s.mu.Unlock()
+	case strings.HasPrefix(text, prefix+"account-reply."):
+		for localID, approved := range s.book.AccountJoins() {
+			inv, _ := s.book.AccountJoin(localID)
+			if approved {
+				continue
+			}
+			if _, err := OpenAccountReply(text, inv); err == nil && s.book.ApproveAccountJoin(localID) == nil {
+				out.Approved = append(out.Approved, localID)
+				return
+			}
+		}
 	case strings.HasPrefix(text, prefix+"reply."):
 		for localID, inv := range s.book.Invites() {
 			rep, err := OpenReply(text, inv)
@@ -839,14 +869,14 @@ func (s *Service) WatchInbox(ctx context.Context, interval time.Duration, ready 
 	}
 	t := time.NewTicker(interval)
 	defer t.Stop()
-	seen := 0
+	seen, seenAccounts := 0, 0
 	for {
 		if ready() {
 			if in, err := s.CheckInbox(ctx); err == nil {
-				if in.Requests > seen || len(in.Granted) > 0 || in.Lists > 0 {
+				if in.Requests > seen || len(in.Granted) > 0 || in.Lists > 0 || in.Accounts > seenAccounts || len(in.Approved) > 0 {
 					found(in)
 				}
-				seen = in.Requests
+				seen, seenAccounts = in.Requests, in.Accounts
 			}
 		}
 		select {

@@ -8,7 +8,7 @@ const PREFIX = 'DAVISH-ACCESS1:'
 const MAX_TEXT = 8 << 10
 
 /** Where an Access text is read: the member's side or the owner's. */
-export type AccessTab = 'mine' | 'approve'
+export type AccessTab = 'mine' | 'approve' | 'account' | 'accountApprove'
 
 export interface AccessLink {
   text: string
@@ -23,11 +23,15 @@ const TABS: Record<string, AccessTab> = {
   reply: 'mine',
   join: 'approve',
   request: 'approve',
+  // Account invitations (ADR 0057) open the Users app instead.
+  'account-invite': 'account',
+  'account-reply': 'account',
+  'account-request': 'accountApprove',
 }
 
 /** Reads a davish:// link; null for anything else. */
 export function parseLink(url: string): AccessLink | null {
-  const m = /^davish:\/*(join|access)\/?#(.+)$/i.exec(url.trim())
+  const m = /^davish:\/*(join|access|account)\/?#(.+)$/i.exec(url.trim())
   if (!m) return null
   let text: string
   try {
@@ -46,6 +50,9 @@ export const pendingRevoke = $state<{ serverID: string; serial: string }>({
   serverID: '',
   serial: '',
 })
+
+/** An account text waiting for the Users window (ADR 0057). */
+export const pendingAccountLink = $state<{ link: AccessLink | null }>({ link: null })
 
 /** The link waiting for the Access window of serverID to take it. */
 export const pendingLink = $state<{ link: AccessLink | null; serverID: string }>({
