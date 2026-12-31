@@ -33,7 +33,7 @@
 <dialog
   bind:this={el}
   class="dialog glass glass-strong"
-  style:width="{width}px"
+  style:width={import.meta.env.MODE === 'mobile' ? undefined : `${width}px`}
   aria-label={title}
   oncancel={(e) => {
     e.preventDefault()
@@ -42,12 +42,15 @@
 >
   {#if open}
     {#if import.meta.env.MODE === 'mobile'}
-      <!-- A phone has no window lights: Close is a word on the top left, as
-           on an iOS sheet, and the title sits under it, large and left,
-           with the whole width to wrap in. -->
+      <!-- A phone: a sheet from the bottom, as iOS and Android show them,
+           with a grabber, the title on the left and a round grey close
+           mark on the right (Maps, App Store). -->
+      <div class="grabber" aria-hidden="true"></div>
       <h2>
-        <button type="button" class="close-text" onclick={() => onclose()}>{t.window.close}</button>
         <span class="title">{title}</span>
+        <button type="button" class="close-x" aria-label={t.window.close} onclick={() => onclose()}>
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7m0-7l-7 7" /></svg>
+        </button>
       </h2>
     {:else}
       <h2><span>{title}</span></h2>
@@ -147,18 +150,6 @@
     opacity: 1;
   }
 
-  /* A phone has no hover: the mark is always there, the target finger-sized. */
-  .close-text {
-    min-height: 44px;
-    padding: 0 12px;
-    border: 0;
-    background: none;
-    color: var(--accent);
-    font-size: var(--text-md);
-    font-weight: 400;
-    white-space: nowrap;
-  }
-
   h2 {
     display: flex;
     align-items: center;
@@ -181,20 +172,82 @@
     padding: 4px 0;
   }
 
-  /* Close on its own row, then the title: never squeezed beside it. */
+  /* A phone: a bottom sheet across the screen, title left, close right. */
+  :global([data-phone]) .dialog {
+    width: 100%;
+    max-width: 100%;
+    max-height: 92vh;
+    margin: auto 0 0;
+    padding: 6px 16px calc(16px + var(--sab, 0px));
+    border-radius: 14px 14px 0 0;
+  }
+
+  :global([data-phone]) .dialog[open] {
+    animation: sheet var(--dur) var(--ease-out);
+  }
+
+  @keyframes sheet {
+    from {
+      opacity: 0;
+      transform: translateY(40px);
+    }
+  }
+
+  .grabber {
+    width: 36px;
+    height: 5px;
+    margin: 0 auto 10px;
+    border-radius: 3px;
+    background: var(--divider);
+  }
+
   :global([data-phone]) h2 {
     display: flex;
-    flex-direction: column;
     align-items: flex-start;
-    justify-content: flex-start;
+    justify-content: space-between;
+    gap: 12px;
     min-height: 0;
-    padding: 0 4px 10px;
+    margin: 0 0 14px;
+    padding: 0;
+    border-bottom: 0;
+    background: none;
     font-size: var(--text-lg);
+    font-weight: 700;
   }
 
   :global([data-phone]) h2 .title {
-    padding: 2px 16px 0;
-    text-align: left;
+    padding: 3px 0 0;
+    text-align: start;
+  }
+
+  .close-x {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--fill-soft);
+    color: var(--fg-muted);
+  }
+
+  /* A 44pt target around the 30pt mark. */
+  .close-x::after {
+    content: '';
+    position: absolute;
+    inset: -7px;
+  }
+
+  .close-x svg {
+    width: 12px;
+    height: 12px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
   }
 
   /* A label never breaks inside its button ("Save and / connect"); when a
