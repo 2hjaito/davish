@@ -1698,8 +1698,20 @@ export function UsersPlanGrants(arg1, arg2, arg3) {
   return window['go']['app']['App']['UsersPlanGrants'](arg1, arg2, arg3);
 }
 
+export function UsersPlanRemove(arg1, arg2, arg3) {
+  return window['go']['app']['App']['UsersPlanRemove'](arg1, arg2, arg3);
+}
+
 export function UsersReadGrants(arg1, arg2) {
   return window['go']['app']['App']['UsersReadGrants'](arg1, arg2);
+}
+
+export function UsersReadRemoval(arg1, arg2) {
+  return window['go']['app']['App']['UsersReadRemoval'](arg1, arg2);
+}
+
+export function UsersRemove(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['UsersRemove'](arg1, arg2, arg3, arg4);
 }
 
 export function VoltiusConnections(arg1, arg2, arg3) {

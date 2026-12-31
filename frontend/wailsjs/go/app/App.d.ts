@@ -890,7 +890,13 @@ export function UsersPlanCreate(arg1:string,arg2:users.Spec):Promise<users.Plan>
 
 export function UsersPlanGrants(arg1:string,arg2:string,arg3:users.Grants):Promise<users.GrantPlan>;
 
+export function UsersPlanRemove(arg1:string,arg2:string,arg3:boolean):Promise<users.Plan>;
+
 export function UsersReadGrants(arg1:string,arg2:string):Promise<users.Current>;
+
+export function UsersReadRemoval(arg1:string,arg2:string):Promise<users.Removal>;
+
+export function UsersRemove(arg1:string,arg2:string,arg3:boolean,arg4:string):Promise<string>;
 
 export function VoltiusConnections(arg1:string,arg2:string,arg3:boolean):Promise<appimport.Listing>;
 
