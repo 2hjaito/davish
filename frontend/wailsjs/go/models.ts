@@ -8153,6 +8153,54 @@ export namespace users {
 		}
 	}
 	
+	export class Removal {
+	    name: string;
+	    home: string;
+	    homeFiles: number;
+	    homeBytes: number;
+	    processes: string[];
+	    crontab: boolean;
+	    grants: Grants;
+	    elsewhere: string[];
+	    more: boolean;
+	    davish: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new Removal(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.name = source["name"];
+	        this.home = source["home"];
+	        this.homeFiles = source["homeFiles"];
+	        this.homeBytes = source["homeBytes"];
+	        this.processes = source["processes"];
+	        this.crontab = source["crontab"];
+	        this.grants = this.convertValues(source["grants"], Grants);
+	        this.elsewhere = source["elsewhere"];
+	        this.more = source["more"];
+	        this.davish = source["davish"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
 	
 	export class Spec {
 	    name: string;
