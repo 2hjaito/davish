@@ -45,6 +45,10 @@
           <Meter pct={Math.max(0, g.util)} label={t.monitor.gpuUtil} />
           <Meter pct={vramPct(g)} label={t.monitor.vram} warn={90} danger={97} />
         </div>
+        {#if g.util < 0 || g.memTotal < 0}
+          <!-- A dash alone reads as a fault; name the driver that keeps it. -->
+          <p class="quiet">{g.driver ? t.monitor.gpuQuiet(g.driver) : t.monitor.gpuQuietUnknown}</p>
+        {/if}
         <TimeChart
           samples={data.history}
           {range}
@@ -93,5 +97,11 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 18px;
+  }
+
+  .quiet {
+    margin: 0;
+    font-size: var(--text-xs);
+    color: var(--fg-subtle);
   }
 </style>

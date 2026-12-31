@@ -125,6 +125,31 @@ export interface TerminalRequest {
   own?: boolean
   /** The window to open the tab in, when the app has several. */
   windowId?: string
+  /** Ctrl or Shift was held for the action: open a tab, do not reuse one. */
+  forceNew?: boolean
+}
+
+// A Ctrl- or Shift-click asks for a tab of its own, the way a browser and an
+// editor give one (issue #670). The modifier is read where the click lands, so
+// that no call site has to carry it: pointerdown remembers it, and click
+// forgets it once the button's own handler has run.
+let plainClick = true
+if (typeof window !== 'undefined') {
+  window.addEventListener(
+    'pointerdown',
+    (e) => {
+      plainClick = !(e.ctrlKey || e.shiftKey || e.metaKey)
+    },
+    true,
+  )
+  window.addEventListener('click', () => {
+    plainClick = true
+  })
+}
+
+/** Whether the click that caused this action held Ctrl, Shift or ⌘. */
+function clickedWithModifier(): boolean {
+  return !plainClick
 }
 
 /** Folders waiting for a terminal tab; the Terminal app takes them. */
@@ -143,7 +168,16 @@ export function openTerminalAt(
   run?: boolean,
 ) {
   const win = focusTerminal(serverID)
-  if (win) terminalRequests.list.push({ serverID, dir, input, deploy, run, windowId: win.id })
+  if (win)
+    terminalRequests.list.push({
+      serverID,
+      dir,
+      input,
+      deploy,
+      run,
+      forceNew: clickedWithModifier(),
+      windowId: win.id,
+    })
 }
 
 /**

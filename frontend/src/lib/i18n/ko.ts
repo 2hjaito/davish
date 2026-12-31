@@ -3832,6 +3832,8 @@ const ko = {
     gpuNoneHint:
       '모니터는 NVIDIA GPU는 nvidia-smi로, AMD와 Intel GPU는 시스템에서 읽습니다. 서버에 GPU가 없거나 드라이버가 설치되지 않았습니다.',
     gpuUtil: '사용률',
+    gpuQuiet: (driver: string) => `${driver} 드라이버는 사용률과 메모리를 알려주지 않습니다`,
+    gpuQuietUnknown: '이 카드의 드라이버는 사용률과 메모리를 알려주지 않습니다',
     vram: 'GPU 메모리',
     gpuProcsLoading: 'GPU 프로세스를 읽는 중…',
     gpuProcsNone: 'GPU를 사용하는 프로세스가 없습니다.',

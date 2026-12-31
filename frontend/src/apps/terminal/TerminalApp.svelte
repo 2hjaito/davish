@@ -12,6 +12,7 @@
   import {
     decodeOutput,
     termClose,
+    termAtPrompt,
     termResize,
     type LocalShell,
     termLocalShells,
@@ -47,6 +48,7 @@
   import { MockShell } from './mockShell'
   import { schemeFor } from './schemes'
   import SessionLimitDialog from './SessionLimitDialog.svelte'
+  import { reusableTab } from './reuse'
   import { mayType, multiline as isMultiline } from './typeInput'
   import XTerm from './XTerm.svelte'
   import { tmuxOn, tmuxSession } from '../../mobile/tmux'
@@ -89,6 +91,9 @@
     lost?: 'dropped' | 'failed'
     /** Set once its xterm exists; reactive, unlike the terms map below. */
     ready?: boolean
+    /** Keys went into this shell since the last Enter, so a command may not
+     * be typed over what is already on its line (issue #670). */
+    typedSinceEnter?: boolean
   }
 
   let nextId = 1
@@ -195,6 +200,9 @@
     terms.set(tab.id, term)
     term.onData((data) => {
       send(tab, data)
+      // Enter starts the command: from then on the line is the shell's, until
+      // the person types again (issue #670).
+      tab.typedSinceEnter = !data.includes('\r') && !data.includes('\n')
       // Ctrl-C ends the deploy line, which then prints no end mark.
       if (tab.deploy && data.includes('\x03')) deploys.stop(tab.deploy)
     })
@@ -207,7 +215,8 @@
       if (cwd) tab.cwd = cwd
     })
     tab.ready = true
-    if (!online && !tab.local) term.write(`\x1b[2m${t.terminal.waiting}\x1b[0m\r\n`)
+    // The waiting note is drawn by the window, not written into the buffer:
+    // a status that scrolls away with the output is a status nobody trusts.
   }
 
   /** Shows the active tab's folder in Files. */
@@ -314,10 +323,12 @@
     tab.lost = undefined
     const term = terms.get(tab.id)
     term?.write('\r\n')
-    if (!online) {
-      term?.write(`\x1b[2m${t.terminal.waiting}\x1b[0m\r\n`)
-      void servers.ensureConnected(win.serverID)
-    }
+    if (!online) void servers.ensureConnected(win.serverID)
+    // A canvas that lost the connection may not repaint until something is
+    // typed (the person's own Enter was what showed the new shell); the new
+    // prompt goes to the bottom, so show that row.
+    term?.scrollToBottom()
+    if (term) term.refresh(0, term.rows - 1)
     term?.focus()
   }
 
@@ -403,12 +414,58 @@
       for (let i = tabs.length; i < b.terminalTabs; i++) newTab()
     })
 
+  /**
+   * Takes the requests waiting for this window, in order. Each one is typed
+   * into a tab that already sits at a prompt, when the server says that tab's
+   * shell is the program in front of its terminal; otherwise it gets a tab of
+   * its own (issue #670). Anything doubtful opens a tab: typing into a tab that
+   * runs vim, a REPL or an ssh session of its own is worse than an extra one.
+   */
+  async function place(reqs: TerminalRequest[]) {
+    for (const req of reqs) {
+      const tab = req.forceNew ? undefined : await promptTab(req)
+      if (!tab) {
+        newTab(req)
+        continue
+      }
+      const input = req.input ?? ''
+      // The check the typing itself goes through (GHSA-rxw6-gjr8-wqrr): text
+      // that may not be typed here gets a tab of its own, as before.
+      if (!mayType(input, req.own)) {
+        newTab(req)
+        continue
+      }
+      activeId = tab.id
+      tab.typedSinceEnter = true
+      send(tab, input + (req.run ? '\r' : ''))
+      terms.get(tab.id)?.focus()
+    }
+  }
+
+  /**
+   * The tab this request may be typed into: one with nothing being typed, in
+   * no deploy run, that also has a shell waiting at its prompt on the server.
+   * Only this computer's answer counts for that last part, and no answer at all
+   * (the browser preview, a phone's tmux) means a new tab.
+   */
+  async function promptTab(req: TerminalRequest) {
+    if (!hasRuntime) return undefined
+    // Requests are for the window's server: a tab on this computer is never
+    // one they may be typed into.
+    const tab = reusableTab(tabs, { ...req, local: false })
+    if (!tab?.session) return undefined
+    try {
+      return (await termAtPrompt(tab.session)) ? tab : undefined
+    } catch {
+      return undefined
+    }
+  }
+
   // "Open Terminal here" from Files, while this window is already open.
   $effect(() => {
     if (!terminalRequests.waiting(win)) return
-    untrack(() => {
-      for (const req of terminalRequests.take(win)) newTab(req)
-    })
+    const taken = untrack(() => terminalRequests.take(win))
+    void place(taken)
   })
 
   /** Closes a tab; resolves once its session is closed on the server. */
@@ -864,6 +921,12 @@
         <span>{tab.lost === 'failed' ? t.terminal.startFailed : t.terminal.lostBar}</span>
         <button onclick={() => reopen(tab)}>{t.terminal.reopen}</button>
       </div>
+    {:else if !online && !tab.local && tab.id === activeId}
+      <!-- A status of its own: it goes the moment the server answers, and it is
+           never part of the scrollback. -->
+      <div class="lost glass-dark" role="status">
+        <span class="dim">{t.terminal.waiting}</span>
+      </div>
     {/if}
   {/each}
   {#if suggest}
@@ -1134,8 +1197,15 @@
     color: var(--fg-subtle);
   }
 
+  /*
+   * Above the terminal's rows: those are positioned with z-index 2, so the
+   * rows paint over this bar while its own z-index is auto. Its background
+   * is transparent, so the bar showed through the rows and the click went to
+   * the terminal: the button looked dead.
+   */
   .lost {
     position: absolute;
+    z-index: 3;
     left: 50%;
     bottom: 14px;
     translate: -50% 0;
@@ -1163,6 +1233,11 @@
 
   .lost button:hover {
     filter: brightness(1.08);
+  }
+
+  .lost .dim {
+    color: var(--fg-subtle);
+    padding: 4px 6px;
   }
 
   .ml-body {

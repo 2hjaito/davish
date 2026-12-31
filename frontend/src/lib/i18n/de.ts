@@ -3968,6 +3968,8 @@ const de = {
     gpuNoneHint:
       'Monitor liest NVIDIA-GPUs über nvidia-smi aus, AMD- und Intel-GPUs über das System. Der Server hat keine GPU, oder ihr Treiber ist nicht installiert.',
     gpuUtil: 'Auslastung',
+    gpuQuiet: (driver: string) => `Der Treiber ${driver} meldet weder Auslastung noch Speicher`,
+    gpuQuietUnknown: 'Der Treiber dieser Karte meldet weder Auslastung noch Speicher',
     vram: 'GPU-Speicher',
     gpuProcsLoading: 'GPU-Prozesse werden gelesen…',
     gpuProcsNone: 'Kein Prozess nutzt die GPU.',
