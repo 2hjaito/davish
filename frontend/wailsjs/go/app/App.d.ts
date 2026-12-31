@@ -888,6 +888,8 @@ export function UsersApplyGrants(arg1:string,arg2:string,arg3:users.Grants,arg4:
 
 export function UsersApprove(arg1:string,arg2:string):Promise<access.Approved>;
 
+export function UsersCaps(arg1:string):Promise<users.Caps>;
+
 export function UsersCreate(arg1:string,arg2:users.Spec,arg3:string):Promise<void>;
 
 export function UsersInvite(arg1:string,arg2:string,arg3:string):Promise<access.AccountInvited>;

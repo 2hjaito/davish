@@ -181,3 +181,16 @@ export const usersAcceptInvite = (text: string, name: string) =>
 export const usersAnswer = (localID: string, text: string): Promise<void> =>
   App.UsersAnswer(localID, text)
 export const usersJoins = () => as<Record<string, boolean>>(App.UsersJoins())
+
+// ---------- what the login account may do (step 5b) ----------
+
+export type Sudo = 'all' | 'some' | 'unknown' | 'none'
+
+export interface Caps {
+  root: boolean
+  groups: string[]
+  sudo: Sudo
+  /** What sudo allows when sudo is 'some', as sudo -l prints it. */
+  commands: string[]
+  podman: boolean
+}

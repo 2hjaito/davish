@@ -1694,6 +1694,10 @@ export function UsersApprove(arg1, arg2) {
   return window['go']['app']['App']['UsersApprove'](arg1, arg2);
 }
 
+export function UsersCaps(arg1) {
+  return window['go']['app']['App']['UsersCaps'](arg1);
+}
+
 export function UsersCreate(arg1, arg2, arg3) {
   return window['go']['app']['App']['UsersCreate'](arg1, arg2, arg3);
 }

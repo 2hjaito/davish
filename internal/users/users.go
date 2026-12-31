@@ -33,7 +33,10 @@ type Runner interface {
 }
 
 // Service is safe for concurrent use.
-type Service struct{ root Runner }
+type Service struct {
+	root  Runner
+	plain LineRunner
+}
 
 // New returns the service.
 func New(root Runner) *Service { return &Service{root: root} }

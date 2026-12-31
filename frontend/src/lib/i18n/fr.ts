@@ -2926,6 +2926,10 @@ const fr = {
     unpinHere: (app: string, server: string) => `Retirer ${app} du Dock sur ${server}`,
     unavailable: (os: string) => `Pas encore disponible sur les serveurs ${os}`,
     unavailableSFTP: 'SFTP seul : cette app a besoin d’un shell',
+    noDocker:
+      'Ce compte n’est pas dans le groupe docker et n’a pas sudo : Docker n’est pas utilisable ici',
+    noAdmin: 'Ce compte n’a pas sudo : gérer les comptes demande root',
+    noSudoFor: 'sudo n’autorise pas ce compte à faire cela',
     unavailableRDP: 'Le Bureau à distance s’ouvre hors de Davish',
     hint: '←→↑↓ sélectionner · Entrée ouvrir · Échap fermer',
     all: 'Toutes',

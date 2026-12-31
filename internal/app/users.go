@@ -25,3 +25,12 @@ func (a *App) UsersCreate(serverID string, spec users.Spec, command string) erro
 	}
 	return a.users.Create(a.change(), serverID, spec, command)
 }
+
+// UsersCaps reads what the login account of serverID may do, as that
+// account: the window dims what it could not use (ADR 0057, step 5b).
+func (a *App) UsersCaps(serverID string) (users.Caps, error) {
+	if err := a.lock.Check(); err != nil {
+		return users.Caps{}, err
+	}
+	return a.users.ReadCaps(a.ctx, serverID)
+}
