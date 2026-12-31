@@ -32,6 +32,16 @@ type signWatch struct {
 	fired   atomic.Bool  // the guard closed the connection
 	// noKeys: automatic login found no key, so only "none" was tried.
 	noKeys bool
+	// instruction shows what a keyboard-interactive round with no question
+	// says (a sign-in link, #781); set by the dial, nil in tests.
+	instruction func(name, text string)
+}
+
+// showInstruction passes a question-less keyboard-interactive round on.
+func (w *signWatch) showInstruction(name, text string) {
+	if w != nil && w.instruction != nil {
+		w.instruction(name, text)
+	}
 }
 
 func (w *signWatch) begin() {

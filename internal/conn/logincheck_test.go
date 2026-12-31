@@ -97,6 +97,13 @@ func checkServer(t *testing.T, banner string, hold time.Duration) (*Manager, *ch
 			return nil, nil
 		},
 	}
+	return loginServer(t, srvCfg, hostSigner, store.AuthAgent)
+}
+
+// loginServer runs srvCfg on a local port and returns a Manager with one
+// server "s" on it, logging in with auth, and the events it emits.
+func loginServer(t *testing.T, srvCfg *ssh.ServerConfig, hostSigner ssh.Signer, auth store.AuthMethod) (*Manager, *checkLog) {
+	t.Helper()
 	srvCfg.AddHostKey(hostSigner)
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
@@ -130,7 +137,7 @@ func checkServer(t *testing.T, banner string, hold time.Duration) (*Manager, *ch
 		t.Fatal(err)
 	}
 	emit := &checkLog{}
-	m := NewManager(oneServer{ID: "s", Host: host, Port: port, User: "u", Auth: store.AuthAgent},
+	m := NewManager(oneServer{ID: "s", Host: host, Port: port, User: "u", Auth: auth},
 		passphraseOnly(""), hk, emit, slog.New(slog.NewTextHandler(io.Discard, nil)),
 		Options{DialTimeout: 200 * time.Millisecond})
 	t.Cleanup(m.Close)

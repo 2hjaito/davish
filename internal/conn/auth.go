@@ -85,7 +85,11 @@ func (m *Manager) authMethods(srv store.Server, w *signWatch) ([]ssh.AuthMethod,
 			return nil, noop, err
 		}
 		// Many servers only offer keyboard-interactive for passwords.
-		answer := func(_, _ string, questions []string, _ []bool) ([]string, error) {
+		answer := func(name, instruction string, questions []string, _ []bool) ([]string, error) {
+			if len(questions) == 0 {
+				w.showInstruction(name, instruction)
+				return []string{}, nil
+			}
 			answers := make([]string, len(questions))
 			for i := range answers {
 				answers[i] = pw
@@ -95,6 +99,27 @@ func (m *Manager) authMethods(srv store.Server, w *signWatch) ([]ssh.AuthMethod,
 		return []ssh.AuthMethod{ssh.Password(pw), ssh.KeyboardInteractive(answer)}, noop, nil
 	}
 	return nil, noop, apperr.New(apperr.InvalidInput, "unknown auth method")
+}
+
+// errUnanswered ends a login whose server asks a keyboard-interactive
+// question Davish has no answer for (a one-time code after a key). No empty
+// answer is sent: a server counts that as a failed try, and fail2ban too.
+// The words keep it an authentication failure for handshakeError.
+var errUnanswered = errors.New("unable to authenticate: the server asks a question Davish cannot answer")
+
+// keyboardInteractive is the keyboard-interactive login (RFC 4256) of a
+// server with no saved password. A round with no question only says
+// something, usually a sign-in link (OIDC or SAML on servers such as
+// Bifröst, #781): it is shown and answered at once with no answers, and the
+// server goes on when the person has signed in. Several rounds may follow.
+func keyboardInteractive(w *signWatch) ssh.AuthMethod {
+	return ssh.KeyboardInteractive(func(name, instruction string, questions []string, _ []bool) ([]string, error) {
+		if len(questions) == 0 {
+			w.showInstruction(name, instruction)
+			return []string{}, nil
+		}
+		return nil, errUnanswered
+	})
 }
 
 // agentDial connects to the user's SSH agent; tests replace it.

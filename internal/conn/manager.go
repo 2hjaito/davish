@@ -1002,14 +1002,20 @@ func (m *Manager) dialVia(ctx context.Context, target, id string, depth int, cip
 	if srv.ControlPath != "" {
 		return m.dialControl(ctx, srv)
 	}
+	addr := net.JoinHostPort(srv.Host, strconv.Itoa(srv.Port))
 	watch := &signWatch{}
+	watch.instruction = m.loginInstruction(target, addr, watch)
 	auth, release, err := m.authMethods(srv, watch)
 	if err != nil {
 		return nil, err
 	}
 	defer release()
-
-	addr := net.JoinHostPort(srv.Host, strconv.Itoa(srv.Port))
+	// A server may also log people in by keyboard-interactive with nothing
+	// to type (#781). Tried after the keys; a password login has it already.
+	// Davish Access logins are certificates only.
+	if srv.Auth == store.AuthAgent || srv.Auth == store.AuthKey {
+		auth = append(auth, keyboardInteractive(watch))
+	}
 	var res hostKeyResult
 	check, err := m.hostKeys.callback(&res)
 	if err != nil {
@@ -1178,6 +1184,26 @@ func (m *Manager) loginBanner(target, addr string, watch *signWatch) ssh.BannerC
 			ServerID: target, Host: addr, Message: cleanBanner(msg), URL: link,
 		})
 		return nil
+	}
+}
+
+// loginInstruction handles a keyboard-interactive round with no question,
+// as loginBanner does a banner: one that holds a sign-in link waits for the
+// person, up to loginCheckWait, with the link shown (#781). Text without a
+// link has nothing to act on and is only logged.
+func (m *Manager) loginInstruction(target, addr string, watch *signWatch) func(name, text string) {
+	return func(name, text string) {
+		msg := strings.TrimSpace(strings.TrimSpace(name) + "\n" + strings.TrimSpace(text))
+		link := loginLink(msg)
+		if link == "" {
+			m.log.Info("keyboard-interactive round with no question and no link", "server", target, "host", addr)
+			return
+		}
+		watch.holdFor(loginCheckWait)
+		m.log.Info("the server sent a sign-in link by keyboard-interactive; waiting for the person", "server", target, "host", addr)
+		m.emit.Emit(events.ConnLoginCheck, LoginCheck{
+			ServerID: target, Host: addr, Message: cleanBanner(msg), URL: link,
+		})
 	}
 }
 
