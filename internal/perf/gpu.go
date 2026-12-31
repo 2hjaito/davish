@@ -58,7 +58,12 @@ var OSEnv Env = osEnv{}
 //     variable is set already. WebKit paints on the CPU there either way,
 //     and its DMA-BUF path made scrolling and dragging 2 to 3 times slower
 //     on a headless Wayland without a GPU (#432).
-//   - On the proprietary NVIDIA driver, Never, as before: that is where
+//   - On a hybrid laptop, another GPU (Intel, AMD) beside the proprietary
+//     NVIDIA driver, Always with WEBKIT_DISABLE_DMABUF_RENDERER=1 unless the
+//     variable is set already: the desktop draws on the other GPU there,
+//     and an Intel UHD 770 with an RTX 4070 ran Davish much faster this way
+//     than with the GPU off (#185).
+//   - On the proprietary NVIDIA driver alone, Never, as before: that is where
 //     the blank window behind wails#2977 comes from, and nobody has tried
 //     the usual fix (WEBKIT_DISABLE_DMABUF_RENDERER=1 with the GPU on) on
 //     Davish yet. DAVISH_WEBVIEW_GPU=always tries it, and then the
@@ -87,6 +92,9 @@ func DecideGPU(drm string, env Env) GPUDecision {
 	}
 	if !nvidiaProprietary(drm) {
 		return GPUDecision{Policy: GPUAlways, Reason: "default"}
+	}
+	if otherGPU(drm) {
+		return GPUDecision{Policy: GPUAlways, Reason: "another GPU beside the NVIDIA driver; " + dmabufWorkaround(env)}
 	}
 	return GPUDecision{
 		Policy: GPUNever,
@@ -163,6 +171,29 @@ func nvidiaProprietary(drm string) bool {
 		}
 		driver, err := filepath.EvalSymlinks(filepath.Join(c, "device", "driver"))
 		if err == nil && filepath.Base(driver) == "nvidia" {
+			return true
+		}
+	}
+	return false
+}
+
+// otherGPU reports whether a DRM card from another vendor than NVIDIA is
+// bound to a driver: the integrated GPU of a hybrid laptop. Any read error
+// counts as no.
+func otherGPU(drm string) bool {
+	cards, err := filepath.Glob(filepath.Join(drm, "card[0-9]*"))
+	if err != nil {
+		return false
+	}
+	for _, c := range cards {
+		if strings.Contains(filepath.Base(c), "-") {
+			continue // a connector, not a device
+		}
+		vendor, err := os.ReadFile(filepath.Join(c, "device", "vendor")) //nolint:gosec // sysfs, read only
+		if err != nil || strings.TrimSpace(string(vendor)) == nvidiaVendor {
+			continue
+		}
+		if _, err := filepath.EvalSymlinks(filepath.Join(c, "device", "driver")); err == nil {
 			return true
 		}
 	}
