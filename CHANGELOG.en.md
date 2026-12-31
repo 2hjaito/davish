@@ -24,6 +24,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 - **Account: your name and picture follow your davish.app account**: signed in, the name and picture in Settings → Account (and on the lock screen) are the account's, the same on the website, the desktop and the phone, and the latest change wins wherever it was made. A change in the app goes up to the account (the picture shows next to your comments and on your public profile at davish.app); signed out, they stay on the device.
 
 ### Fixed
+- **Server column: the picked row has round corners, its dot one colour** (#777): the blue tint of the server in front now has round corners like menu items (as do QuickSwitch and two boxes in Database), and its status dot no longer has a grey ring.
 - **Terminal: braille graphs in btop and bmon draw evenly** (#779): braille dots now sit on the terminal cell at every font size, with no seam between rows and no dots of two sizes. Thanks to @veneamin-hermes.
 - **Terminal: the tab shows the script's folder while it runs**: running a script from a desktop icon (or any line Davish types with a folder) shows that folder on the tab at once, instead of the old one until the run ends.
 - **Davish Access and Users: taking a folder back leaves no empty ACL**: a folder that had no default ACL kept an empty one after an account or group was removed, so files made there later followed it instead of the umask. Davish now clears what is left empty, and only when that widens no one's rights (a mask someone narrowed stays).
