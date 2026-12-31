@@ -256,3 +256,90 @@ func TestServiceRefusesAKeyOutsideTheFolder(t *testing.T) {
 		}
 	}
 }
+
+// ADR 0058: the computer shows the code and receives; the phone scans it,
+// types the digits the computer shows, and sends its key.
+func TestServiceHandsTheKeyToTheComputer(t *testing.T) {
+	c, p, cev, pev, cdir, pdir := services(t)
+	key := writeKey(t, pdir, "id_phone")
+	ctx := context.Background()
+
+	st, err := c.Await(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	up, err := p.SendTo(ctx, st.Code, "id_phone")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if up.Computer != "MacBook" {
+		t.Fatal(up.Computer)
+	}
+	cev.wait(t, EventClaimed)
+	shown := cev.all[0].Digits
+	if cev.all[0].Device != "iPhone" || len(shown) != 6 {
+		t.Fatalf("claimed %+v", cev.all[0])
+	}
+	if _, err := p.SendConfirm(ctx, up.ID, shown); err != nil {
+		t.Fatal(err)
+	}
+	pev.wait(t, EventSent)
+	cev.wait(t, EventReceived)
+	got, err := os.ReadFile(filepath.Join(cdir, "id_phone")) //nolint:gosec // a test folder
+	if err != nil || !bytes.Equal(got, key) {
+		t.Fatalf("the computer's key differs: %v", err)
+	}
+}
+
+// A down code (the computer sends) cannot be used to send a key back, and
+// an Up code cannot be used to receive one.
+func TestServiceKeepsTheDirections(t *testing.T) {
+	c, p, _, _, cdir, pdir := services(t)
+	writeKey(t, cdir, "id_ed25519")
+	writeKey(t, pdir, "id_phone")
+	ctx := context.Background()
+	down, _ := c.Offer(ctx, "id_ed25519")
+	if _, err := p.SendTo(ctx, down.Code, "id_phone"); err == nil {
+		t.Error("sent a key to a code that offers one")
+	}
+	upc, _ := c.Await(ctx)
+	if _, err := p.Receive(ctx, upc.Code); err == nil {
+		t.Error("received from a code that waits for a key")
+	}
+	if _, err := c.Confirm(ctx, upc.ID, "123456"); err == nil {
+		t.Error("the receiving computer confirmed digits")
+	}
+}
+
+func TestServiceUpWrongDigitsThenEnd(t *testing.T) {
+	c, p, cev, pev, _, pdir := services(t)
+	writeKey(t, pdir, "id_phone")
+	ctx := context.Background()
+	st, _ := c.Await(ctx)
+	up, err := p.SendTo(ctx, st.Code, "id_phone")
+	if err != nil {
+		t.Fatal(err)
+	}
+	cev.wait(t, EventClaimed)
+	wrong := "000000"
+	if cev.all[0].Digits == wrong {
+		wrong = "111111"
+	}
+	for i := 1; i < Attempts; i++ {
+		left, err := p.SendConfirm(ctx, up.ID, wrong)
+		if err == nil || left != Attempts-i {
+			t.Fatalf("try %d: left %d %v", i, left, err)
+		}
+	}
+	if _, err := p.SendConfirm(ctx, up.ID, wrong); err == nil {
+		t.Fatal("the last wrong code was taken")
+	}
+	pev.wait(t, EventEnded)
+	// The computer sees the slot gone and ends too; nothing was imported.
+	cev.wait(t, EventEnded)
+	for _, e := range cev.all {
+		if e.Key != nil {
+			t.Fatal("a key arrived after wrong codes")
+		}
+	}
+}

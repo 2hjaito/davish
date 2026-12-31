@@ -1319,6 +1319,7 @@ const zh = {
       claimed: (device: string) =>
         `“${device}”想接收此密钥。请输入它显示的六位数字；数字匹配之前不会发送任何内容。`,
       digits: '手机上的数字',
+      wrongDigits: '数字不一致。请核对后重新输入。',
       sendKey: '发送密钥',
       relay: '密钥经 davish.app 传送，只为那台手机加密；davish.app 无法读取。',
       second:
@@ -1331,6 +1332,21 @@ const zh = {
         tooMany: '数字错误次数过多，传输已结束。未发送任何内容。',
         other: '传输已结束。未发送任何内容。',
       },
+    },
+    receive: {
+      button: '从手机接收',
+      title: '从手机接收密钥',
+      scanHint:
+        '在手机上打开 Davish → SSH 密钥，选择一个密钥，点“发送到电脑”，然后扫描此代码。代码中不含密钥。',
+      claimed: (device: string) =>
+        `“${device}”想发送一个密钥。请在该设备上输入这些数字；数字一致之前不会发送任何内容。`,
+      waiting: '正在等待密钥…',
+      relay: '密钥经由 davish.app 传输，只为这台电脑加密封存；davish.app 无法读取。',
+      second:
+        '有第二台设备扫描了此代码，因此 Davish 结束了传输，没有接收任何密钥。可能有人看到了代码：请在别人看不到屏幕的地方生成新代码。',
+      received: (name: string) => `已收到“${name}”。它已在列表中。`,
+      phoneEnded: '手机结束了传输。没有收到密钥。',
+      failed: '传输已结束。没有收到密钥。',
     },
     useHint: '请先把密钥复制到服务器，然后才能用它登录。',
     usePassphrase: '密钥口令',

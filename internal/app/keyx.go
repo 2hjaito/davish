@@ -76,6 +76,45 @@ func (a *App) KeyxReceive(code string) (keyx.Receiving, error) {
 	return s.Receive(a.ctx, code)
 }
 
+// KeyxAwait starts receiving a key on this device (ADR 0058) and returns
+// the code to show; the device that scans it sends.
+func (a *App) KeyxAwait() (keyx.Started, error) {
+	if err := a.lock.Check(); err != nil {
+		return keyx.Started{}, err
+	}
+	s, err := a.keyxService()
+	if err != nil {
+		return keyx.Started{}, err
+	}
+	return s.Await(a.ctx)
+}
+
+// KeyxSendTo claims a scanned code that waits for a key, to send the key
+// name in ~/.ssh once the other device's digits are typed here.
+func (a *App) KeyxSendTo(code, name string) (keyx.Uploading, error) {
+	if err := a.lock.Check(); err != nil {
+		return keyx.Uploading{}, err
+	}
+	s, err := a.keyxService()
+	if err != nil {
+		return keyx.Uploading{}, err
+	}
+	return s.SendTo(a.ctx, code, name)
+}
+
+// KeyxSendConfirm takes the other device's digits typed here; it returns
+// the tries left when they are wrong.
+func (a *App) KeyxSendConfirm(id, digits string) (int, error) {
+	if err := a.lock.Check(); err != nil {
+		return 0, err
+	}
+	s, err := a.keyxService()
+	if err != nil {
+		return 0, err
+	}
+	return s.SendConfirm(a.ctx, id, digits)
+}
+
 // KeyxCancel ends a transfer on this side.
 func (a *App) KeyxCancel(id string) {
 	if a.keyx != nil {
@@ -88,7 +127,7 @@ func (a *App) KeyxQR(code string) (string, error) {
 	if err := a.lock.Check(); err != nil {
 		return "", err
 	}
-	if !strings.HasPrefix(code, "davish-key1:") || len(code) > 1024 {
+	if (!strings.HasPrefix(code, "davish-key1:") && !strings.HasPrefix(code, "davish-keyr1:")) || len(code) > 1024 {
 		return "", apperr.New(apperr.InvalidInput, "not a key transfer code")
 	}
 	png, err := qrcode.Encode(code, qrcode.Medium, 640)

@@ -33,6 +33,10 @@ import (
 
 const (
 	qrPrefix = "davish-key1:"
+	// upPrefix starts a code shown by the device that receives (ADR 0058):
+	// the one that scans it sends. An older Davish does not read it, so it
+	// cannot take it for the other direction.
+	upPrefix = "davish-keyr1:"
 	idLen    = 16
 	keyLen   = 32
 	// MaxName bounds a device name in the code and in a claim.
@@ -68,6 +72,9 @@ type Ticket struct {
 	Secret []byte // idLen bytes: T, never sent to the relay
 	Pub    []byte // the computer's ephemeral X25519 public key
 	Name   string // the computer's name, to show on the phone
+	// Up is a code shown by the device that receives the key: the one that
+	// scans it sends (ADR 0058). Its digits and key are derived apart.
+	Up bool
 }
 
 // Claim is what the phone sends to the slot.
@@ -86,6 +93,17 @@ type Offer struct {
 	tries     int
 	confirmed bool
 	spent     bool
+}
+
+// NewAwait starts a transfer to this device (ADR 0058): the device named
+// name shows the code, the one that scans it sends.
+func NewAwait(name string, rnd io.Reader) (*Offer, error) {
+	o, err := NewOffer(name, rnd)
+	if err != nil {
+		return nil, err
+	}
+	o.ticket.Up = true
+	return o, nil
 }
 
 // NewOffer starts a transfer from the computer named name.
@@ -124,14 +142,23 @@ func (t Ticket) Verifier() []byte {
 // Encode is the QR code's text.
 func (t Ticket) Encode() string {
 	body := append(append(append([]byte{}, t.Slot...), t.Secret...), t.Pub...)
-	return qrPrefix + b64(body) + "." + b64([]byte(t.Name))
+	prefix := qrPrefix
+	if t.Up {
+		prefix = upPrefix
+	}
+	return prefix + b64(body) + "." + b64([]byte(t.Name))
 }
 
 // ParseTicket reads a QR code's text.
 func ParseTicket(s string) (Ticket, error) {
-	rest, ok := strings.CutPrefix(strings.TrimSpace(s), qrPrefix)
+	s = strings.TrimSpace(s)
+	rest, ok := strings.CutPrefix(s, qrPrefix)
+	up := false
 	if !ok {
-		return Ticket{}, ErrBadCode
+		rest, up = strings.CutPrefix(s, upPrefix)
+		if !up {
+			return Ticket{}, ErrBadCode
+		}
 	}
 	body, name, ok := strings.Cut(rest, ".")
 	if !ok {
@@ -145,7 +172,7 @@ func ParseTicket(s string) (Ticket, error) {
 	if err != nil || checkName(string(n)) != nil {
 		return Ticket{}, ErrBadCode
 	}
-	return Ticket{Slot: b[:idLen], Secret: b[idLen : 2*idLen], Pub: b[2*idLen:], Name: string(n)}, nil
+	return Ticket{Slot: b[:idLen], Secret: b[idLen : 2*idLen], Pub: b[2*idLen:], Name: string(n), Up: up}, nil
 }
 
 // Receiver is the phone's side of one transfer.
@@ -154,6 +181,11 @@ type Receiver struct {
 	priv   []byte
 	pub    []byte
 	shared []byte
+	// For an Up ticket the scanning device sends: the digits the person
+	// types here, as Offer's.
+	tries     int
+	confirmed bool
+	spent     bool
 }
 
 // NewReceiver answers a scanned ticket from the phone named name, and
@@ -182,12 +214,49 @@ func NewReceiver(t Ticket, name string, rnd io.Reader) (*Receiver, Claim, error)
 }
 
 // Digits is the code the phone shows for the person to type on the computer.
-func (r *Receiver) Digits() string { return digits(r.shared, r.ticket.Pub, r.pub) }
+func (r *Receiver) Digits() string { return digits(r.ticket.Up, r.shared, r.ticket.Pub, r.pub) }
 
 // Open reads the sealed key file.
 func (r *Receiver) Open(sealed []byte) ([]byte, error) {
-	return open(r.shared, r.ticket.Pub, r.pub, sealed)
+	if r.ticket.Up {
+		return nil, ErrBadSeal
+	}
+	return open(false, r.shared, r.ticket.Pub, r.pub, sealed)
 }
+
+// Confirm checks the digits typed on the device that scanned an Up code:
+// the ones the receiving device shows. After Attempts wrong ones it is
+// spent. The sender always types: the key goes only to the device in the
+// person's hand.
+func (r *Receiver) Confirm(typed string) error {
+	if !r.ticket.Up || r.spent {
+		return ErrTooManyTries
+	}
+	if checkDigits(typed, digits(true, r.shared, r.ticket.Pub, r.pub)) {
+		r.confirmed = true
+		return nil
+	}
+	r.tries++
+	if r.tries >= Attempts {
+		r.spent = true
+		return ErrTooManyTries
+	}
+	return ErrWrongDigits
+}
+
+// Tries is how many wrong codes were typed.
+func (r *Receiver) Tries() int { return r.tries }
+
+// Seal encrypts the key file for the device that showed the Up code.
+func (r *Receiver) Seal(keyFile []byte, rnd io.Reader) ([]byte, error) {
+	if !r.ticket.Up || !r.confirmed || r.spent {
+		return nil, ErrNotConfirmed
+	}
+	return seal(true, r.shared, r.ticket.Pub, r.pub, keyFile, rnd)
+}
+
+// Spend ends the sender's side: nothing more can be sealed.
+func (r *Receiver) Spend() { r.spent = true }
 
 // Accept takes the phone's claim. A claim whose MAC does not check is
 // refused. Only one claim is ever taken: a second one, even a valid one,
@@ -222,14 +291,10 @@ func (o *Offer) Confirm(typed string) error {
 	if o.spent {
 		return ErrTooManyTries
 	}
-	want := digits(o.shared, o.ticket.Pub, o.peer)
-	got := strings.Map(func(r rune) rune {
-		if r >= '0' && r <= '9' {
-			return r
-		}
-		return -1
-	}, typed)
-	if subtle.ConstantTimeCompare([]byte(got), []byte(want)) == 1 {
+	if o.ticket.Up {
+		return ErrNotConfirmed
+	}
+	if checkDigits(typed, digits(false, o.shared, o.ticket.Pub, o.peer)) {
 		o.confirmed = true
 		return nil
 	}
@@ -243,16 +308,37 @@ func (o *Offer) Confirm(typed string) error {
 
 // Seal encrypts the key file for the confirmed phone.
 func (o *Offer) Seal(keyFile []byte, rnd io.Reader) ([]byte, error) {
-	if !o.confirmed || o.spent {
+	if o.ticket.Up || !o.confirmed || o.spent {
 		return nil, ErrNotConfirmed
 	}
+	return seal(false, o.shared, o.ticket.Pub, o.peer, keyFile, rnd)
+}
+
+// Digits is the code the receiving device shows for an Up ticket, once a
+// claim was taken: the person types it on the device that sends.
+func (o *Offer) Digits() string {
+	if !o.ticket.Up || o.shared == nil {
+		return ""
+	}
+	return digits(true, o.shared, o.ticket.Pub, o.peer)
+}
+
+// Open reads the key file the claiming device sealed to an Up ticket.
+func (o *Offer) Open(sealed []byte) ([]byte, error) {
+	if !o.ticket.Up || o.shared == nil || o.spent {
+		return nil, ErrBadSeal
+	}
+	return open(true, o.shared, o.ticket.Pub, o.peer, sealed)
+}
+
+func seal(up bool, shared, offerPub, claimPub, keyFile []byte, rnd io.Reader) ([]byte, error) {
 	if len(keyFile) == 0 || len(keyFile) > MaxKey {
 		return nil, fmt.Errorf("keyx: a key file of %d bytes", len(keyFile))
 	}
 	if rnd == nil {
 		rnd = rand.Reader
 	}
-	aead, ad, err := cipherFor(o.shared, o.ticket.Pub, o.peer)
+	aead, ad, err := cipherFor(up, shared, offerPub, claimPub)
 	if err != nil {
 		return nil, err
 	}
@@ -264,12 +350,22 @@ func (o *Offer) Seal(keyFile []byte, rnd io.Reader) ([]byte, error) {
 	return aead.Seal(out, nonce, keyFile, ad), nil
 }
 
+func checkDigits(typed, want string) bool {
+	got := strings.Map(func(r rune) rune {
+		if r >= '0' && r <= '9' {
+			return r
+		}
+		return -1
+	}, typed)
+	return subtle.ConstantTimeCompare([]byte(got), []byte(want)) == 1
+}
+
 // Spend ends the offer: nothing more can be confirmed or sealed. Call it
 // once the key is sent, or when the transfer is cancelled.
 func (o *Offer) Spend() { o.spent = true }
 
-func open(shared, offerPub, claimPub, sealed []byte) ([]byte, error) {
-	aead, ad, err := cipherFor(shared, offerPub, claimPub)
+func open(up bool, shared, offerPub, claimPub, sealed []byte) ([]byte, error) {
+	aead, ad, err := cipherFor(up, shared, offerPub, claimPub)
 	if err != nil {
 		return nil, err
 	}
@@ -284,20 +380,28 @@ func open(shared, offerPub, claimPub, sealed []byte) ([]byte, error) {
 	return msg, nil
 }
 
-func cipherFor(shared, offerPub, claimPub []byte) (interface {
+// info names a derivation, apart for each direction (ADR 0058).
+func info(up bool, what string) string {
+	if up {
+		return "davish/keyx/up/" + what
+	}
+	return "davish/keyx/" + what
+}
+
+func cipherFor(up bool, shared, offerPub, claimPub []byte) (interface {
 	NonceSize() int
 	Overhead() int
 	Seal(dst, nonce, plaintext, ad []byte) []byte
 	Open(dst, nonce, ciphertext, ad []byte) ([]byte, error)
 }, []byte, error) {
 	ad := append(append([]byte{}, offerPub...), claimPub...)
-	k := derive(shared, ad, "davish/keyx/key", chacha20poly1305.KeySize)
+	k := derive(shared, ad, info(up, "key"), chacha20poly1305.KeySize)
 	aead, err := chacha20poly1305.NewX(k)
 	return aead, ad, err
 }
 
-func digits(shared, offerPub, claimPub []byte) string {
-	b := derive(shared, append(append([]byte{}, offerPub...), claimPub...), "davish/keyx/sas", 8)
+func digits(up bool, shared, offerPub, claimPub []byte) string {
+	b := derive(shared, append(append([]byte{}, offerPub...), claimPub...), info(up, "sas"), 8)
 	return fmt.Sprintf("%06d", binary.BigEndian.Uint64(b)%1_000_000)
 }
 

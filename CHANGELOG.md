@@ -5,6 +5,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 ## [Unreleased]
 
 ### Thêm
+- **Khóa SSH: gửi từ điện thoại sang máy tính**: trong Khóa SSH → Trên máy này, nút "Nhận từ điện thoại" hiện một mã QR; trên điện thoại chọn khóa, chạm "Gửi sang máy tính" rồi quét mã, sau đó gõ sáu số máy tính đang hiện. Khóa chỉ rời điện thoại khi số khớp, được niêm phong chỉ cho máy tính đó, davish.app chuyển tiếp nhưng không đọc được; thiết bị thứ hai quét cùng mã thì việc nhận dừng.
 - **Terminal: lệnh đi vào tab đang chờ ở dấu nhắc** (#670, #757): các thao tác cần shell (nâng cấp gói, đọc bằng sudo, lệnh hay dùng…) gõ vào tab server đang đứng ở dấu nhắc thay vì mở một tab mới mỗi lần, nên sudo chỉ hỏi mật khẩu một lần. Davish hỏi server xem shell có đang ở phía trước không; tab đang chạy vim, đang gõ dở, chạy trong tmux hay có chút nghi ngờ nào thì vẫn mở tab mới; giữ Ctrl, Shift hoặc ⌘ khi bấm để luôn có tab mới. Lệnh cho server không bao giờ đi vào tab trên máy này. Cảm ơn @veneamin-hermes.
 - **Điện thoại: mascot trên thanh đầu**: CPU, RAM và Disk trên thanh đầu điện thoại hiện mascot như menu bar desktop, đổi biểu cảm theo mức tải; chọn mascot (hoặc tắt để hiện số) trong Cài đặt → Thanh menu, giờ đã có trên điện thoại.
 - **Deploy: báo khi xong qua Notify**: wizard Triển khai app có ô "Báo khi xong qua": dòng deploy gửi tin khi xong, hoặc khi dừng vì một bước lỗi, tới kênh Notify đã chọn; gửi tin hỏng không làm deploy bị tính là lỗi.

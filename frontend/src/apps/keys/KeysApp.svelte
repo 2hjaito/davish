@@ -63,6 +63,7 @@
   /** A local key about to be used for this server, asking its passphrase. */
   let using = $state.raw<LocalKey | null>(null)
   let sending = $state.raw<LocalKey | null>(null)
+  let awaiting = $state(false)
   let passphrase = $state('')
 
   $effect(() => save('keys', { filter }))
@@ -365,6 +366,16 @@
         <m.default onreceived={(k) => void refresh().then(() => (selected = k.path))} />
       {/await}
     {/if}
+    {#if import.meta.env.MODE !== 'mobile' && filter === 'local'}
+      <button
+        class="tool"
+        aria-label={t.keys.receive.button}
+        title={t.keys.receive.button}
+        onclick={() => (awaiting = true)}
+      >
+        <Icon name="download" size={15} strokeWidth={2.2} />
+      </button>
+    {/if}
     <button
       class="tool"
       aria-label={t.keys.add[filter]}
@@ -417,7 +428,7 @@
         ongittest={(k, h) => void gitTest(k, h)}
         onpush={(k) => void push(k)}
         onuse={(k) => (k.encrypted ? (using = k) : void use(k, ''))}
-        onsend={import.meta.env.MODE === 'mobile' ? undefined : (k) => (sending = k)}
+        onsend={(k) => (sending = k)}
       />
     {:else}
       <Empty icon="key" title={t.keys.noSelection} />
@@ -425,11 +436,27 @@
   {/snippet}
 </FilterShell>
 
-<!-- Written out, not a const, so the phone build drops the import. -->
-{#if import.meta.env.MODE !== 'mobile' && sending}
-  {#await import('./KeyHandoffSend.svelte') then m}
-    <m.default key={sending} onclose={() => (sending = null)} />
-  {/await}
+<!-- Written out, not a const, so each build drops the other's import. -->
+{#if import.meta.env.MODE === 'mobile'}
+  {#if sending}
+    {#await import('./KeyHandoffUpload.svelte') then m}
+      <m.default key={sending} onclose={() => (sending = null)} />
+    {/await}
+  {/if}
+{:else}
+  {#if sending}
+    {#await import('./KeyHandoffSend.svelte') then m}
+      <m.default key={sending} onclose={() => (sending = null)} />
+    {/await}
+  {/if}
+  {#if awaiting}
+    {#await import('./KeyHandoffAwait.svelte') then m}
+      <m.default
+        onclose={() => (awaiting = false)}
+        onreceived={(k) => void refresh().then(() => (selected = k.path))}
+      />
+    {/await}
+  {/if}
 {/if}
 
 <KeyForm

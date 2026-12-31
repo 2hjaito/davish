@@ -1350,6 +1350,7 @@ const vi = {
       claimed: (device: string) =>
         `“${device}” muốn nhận khóa này. Gõ 6 số đang hiện trên thiết bị đó; chưa khớp thì chưa gửi gì.`,
       digits: 'Số trên điện thoại',
+      wrongDigits: 'Số không khớp. Xem lại và gõ lại.',
       sendKey: 'Gửi khóa',
       relay:
         'Khóa đi qua davish.app, đã mã hóa riêng cho đúng điện thoại đó; davish.app không đọc được.',
@@ -1363,6 +1364,22 @@ const vi = {
         tooMany: 'Gõ sai quá nhiều lần nên đã dừng. Chưa gửi gì.',
         other: 'Việc gửi đã dừng. Chưa gửi gì.',
       },
+    },
+    receive: {
+      button: 'Nhận từ điện thoại',
+      title: 'Nhận khóa từ điện thoại',
+      scanHint:
+        'Trên điện thoại, mở Davish → Khóa SSH, chọn một khóa, chạm Gửi sang máy tính rồi quét mã này. Mã không chứa khóa.',
+      claimed: (device: string) =>
+        `“${device}” muốn gửi một khóa. Gõ các số này trên máy đó; chưa gửi gì cho tới khi số khớp.`,
+      waiting: 'Đang chờ khóa…',
+      relay:
+        'Khóa đi qua davish.app, được niêm phong chỉ cho máy tính này; davish.app không đọc được.',
+      second:
+        'Có thiết bị thứ hai quét mã này nên Davish đã dừng việc nhận và không lấy khóa nào. Có thể ai đó đã thấy mã: tạo mã mới ở chỗ không ai nhìn thấy màn hình.',
+      received: (name: string) => `Đã nhận “${name}”. Khóa đã có trong danh sách.`,
+      phoneEnded: 'Điện thoại đã dừng việc gửi. Chưa nhận được khóa.',
+      failed: 'Việc nhận đã dừng. Chưa nhận được khóa.',
     },
     useHint: 'Đưa key lên server trước, rồi mới dùng được để đăng nhập.',
     usePassphrase: 'Passphrase của key',

@@ -1369,6 +1369,7 @@ const en = {
       claimed: (device: string) =>
         `“${device}” wants this key. Type the six digits it shows; nothing is sent until they match.`,
       digits: 'Digits on the phone',
+      wrongDigits: 'The digits do not match. Check them and type them again.',
       sendKey: 'Send the key',
       relay:
         'The key goes through davish.app sealed for that phone only; davish.app cannot read it.',
@@ -1382,6 +1383,22 @@ const en = {
         tooMany: 'Too many wrong digits, so the transfer ended. Nothing was sent.',
         other: 'The transfer ended. Nothing was sent.',
       },
+    },
+    receive: {
+      button: 'Receive from phone',
+      title: 'Receive a key from a phone',
+      scanHint:
+        'On the phone, open Davish → SSH keys, pick a key, tap Send to computer and scan this code. The code holds no key.',
+      claimed: (device: string) =>
+        `“${device}” wants to send a key. Type these digits on it; nothing is sent until they match.`,
+      waiting: 'Waiting for the key…',
+      relay:
+        'The key comes through davish.app sealed for this computer only; davish.app cannot read it.',
+      second:
+        'A second device scanned this code, so Davish ended the transfer and took no key. Someone may have seen the code: make a new one where nobody else can see the screen.',
+      received: (name: string) => `Received “${name}”. It is in the list now.`,
+      phoneEnded: 'The phone ended the transfer. No key came.',
+      failed: 'The transfer ended. No key came.',
     },
     useHint: 'Copy the key to the server first; then it can be used to log in.',
     usePassphrase: 'Key passphrase',

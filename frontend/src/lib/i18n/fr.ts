@@ -1415,6 +1415,7 @@ const fr = {
       claimed: (device: string) =>
         `« ${device} » veut cette clé. Tapez les six chiffres qu’il affiche ; rien n’est envoyé tant qu’ils ne correspondent pas.`,
       digits: 'Chiffres du téléphone',
+      wrongDigits: 'Les chiffres ne correspondent pas. Vérifiez-les et tapez-les à nouveau.',
       sendKey: 'Envoyer la clé',
       relay:
         'La clé passe par davish.app, chiffrée pour ce téléphone seulement ; davish.app ne peut pas la lire.',
@@ -1428,6 +1429,22 @@ const fr = {
         tooMany: 'Trop de chiffres erronés : le transfert est terminé. Rien n’a été envoyé.',
         other: 'Le transfert est terminé. Rien n’a été envoyé.',
       },
+    },
+    receive: {
+      button: 'Recevoir du téléphone',
+      title: 'Recevoir une clé d’un téléphone',
+      scanHint:
+        'Sur le téléphone, ouvrez Davish → Clés SSH, choisissez une clé, touchez Envoyer à l’ordinateur et scannez ce code. Le code ne contient aucune clé.',
+      claimed: (device: string) =>
+        `« ${device} » veut envoyer une clé. Tapez ces chiffres sur cet appareil ; rien n’est envoyé tant qu’ils ne correspondent pas.`,
+      waiting: 'En attente de la clé…',
+      relay:
+        'La clé passe par davish.app, scellée pour cet ordinateur seulement ; davish.app ne peut pas la lire.',
+      second:
+        'Un second appareil a scanné ce code : Davish a donc arrêté le transfert sans accepter de clé. Quelqu’un a peut-être vu le code : créez-en un nouveau là où personne d’autre ne voit l’écran.',
+      received: (name: string) => `« ${name} » reçue. Elle est maintenant dans la liste.`,
+      phoneEnded: 'Le téléphone a arrêté le transfert. Aucune clé n’est arrivée.',
+      failed: 'Le transfert s’est arrêté. Aucune clé n’est arrivée.',
     },
     useHint:
       'Copiez d’abord la clé sur le serveur\u00a0; elle pourra ensuite servir à se connecter.',

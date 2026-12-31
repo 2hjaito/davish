@@ -502,6 +502,8 @@ export function KeysRemove(arg1:string,arg2:sshkeys.KeyPlan):Promise<void>;
 
 export function KeysServer(arg1:string):Promise<Array<sshkeys.ServerKey>>;
 
+export function KeyxAwait():Promise<keyx.Started>;
+
 export function KeyxCancel(arg1:string):Promise<void>;
 
 export function KeyxConfirm(arg1:string,arg2:string):Promise<number>;
@@ -511,6 +513,10 @@ export function KeyxOffer(arg1:string):Promise<keyx.Started>;
 export function KeyxQR(arg1:string):Promise<string>;
 
 export function KeyxReceive(arg1:string):Promise<keyx.Receiving>;
+
+export function KeyxSendConfirm(arg1:string,arg2:string):Promise<number>;
+
+export function KeyxSendTo(arg1:string,arg2:string):Promise<keyx.Uploading>;
 
 export function LaunchRDP(arg1:string):Promise<void>;
 
