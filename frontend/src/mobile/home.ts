@@ -45,7 +45,9 @@ export const LIBRARY_ONLY: readonly AppId[] = [
   'transfers',
   'ollama',
   'widgets',
-  'access',
+  // Davish Access lives in Users now (its sections there); the Access
+  // app itself is hidden, so the library lists Users.
+  'users',
   'notify',
 ]
 
