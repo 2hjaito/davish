@@ -1034,6 +1034,7 @@ const vi = {
       body: 'Gửi cái này cho người đó. Họ mở bằng Davish trên điện thoại hoặc laptop; Davish tạo khóa trên máy họ và gửi về cho bạn phần công khai. Link không chứa gì bí mật. Dùng được một lần, trong 7 ngày.',
       loading: 'Đang tạo lời mời…',
       copy: 'Chép link',
+      copyText: 'Chép',
       copied: 'Đã chép',
       email: 'Email',
       emailSubject: (s: string) => `Đăng nhập ${s} bằng Davish`,

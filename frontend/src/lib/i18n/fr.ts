@@ -1088,6 +1088,7 @@ const fr = {
       body: 'Envoyez ceci à la personne. Elle l’ouvre dans Davish sur son téléphone ou son PC portable ; Davish crée une clé sur son appareil et vous en envoie la partie publique. Le lien ne contient rien de secret. Il sert une fois, pendant 7 jours.',
       loading: 'Création de l’invitation…',
       copy: 'Copier le lien',
+      copyText: 'Copier',
       copied: 'Copié',
       email: 'E-mail',
       emailSubject: (s: string) => `Se connecter à ${s} avec Davish`,

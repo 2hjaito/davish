@@ -1009,6 +1009,7 @@ const zh = {
       body: '把它发给对方。对方在手机或笔记本上用 Davish 打开；Davish 会在对方设备上生成密钥，并把公钥部分发给你。链接里没有任何机密。仅可使用一次，有效期 7 天。',
       loading: '正在生成邀请…',
       copy: '复制链接',
+      copyText: '复制',
       copied: '已复制',
       email: '邮件',
       emailSubject: (s: string) => `用 Davish 登录 ${s}`,

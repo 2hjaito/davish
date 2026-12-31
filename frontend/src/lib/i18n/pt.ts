@@ -1075,6 +1075,7 @@ const pt = {
       body: 'Envie isto para a pessoa. Ela abre no Davish do celular ou do notebook; o Davish cria uma chave no aparelho dela e envia a você a parte pública. O link não tem nada secreto. Vale uma vez, por 7 dias.',
       loading: 'Criando o convite…',
       copy: 'Copiar link',
+      copyText: 'Copiar',
       copied: 'Copiado',
       email: 'E-mail',
       emailSubject: (s: string) => `Entre em ${s} com o Davish`,

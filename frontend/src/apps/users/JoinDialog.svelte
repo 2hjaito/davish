@@ -129,7 +129,7 @@
       onclick={async () => {
         if (joined) await copyText(joined.asked.request)
         copied = true
-      }}>{copied ? v.copied : v.copy}</button
+      }}>{copied ? v.copied : v.copyText}</button
     >
     <label class="field">
       <span>{v.pasteReply}</span>
