@@ -824,4 +824,9 @@
   :global([data-phone]) .kinds {
     grid-template-columns: repeat(3, 1fr);
   }
+
+  /* A phone names the app in the header above; the title here repeated it. */
+  :global([data-phone]) .title {
+    visibility: hidden;
+  }
 </style>
