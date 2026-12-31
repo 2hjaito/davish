@@ -6,9 +6,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"os"
-	"strconv"
 	"sync"
 	"time"
 
@@ -44,6 +42,9 @@ type Event struct {
 	Device string            `json:"device,omitempty"`
 	Key    *sshkeys.LocalKey `json:"key,omitempty"`
 	Reason string            `json:"reason,omitempty"`
+	// Digits, on the receiving side of an Up transfer (ADR 0058), are what
+	// to show for the person to type on the sending device.
+	Digits string `json:"digits,omitempty"`
 }
 
 // Started is a transfer the computer offers: the QR text and when it ends.
@@ -73,6 +74,20 @@ type sending struct {
 	cancel context.CancelFunc
 }
 
+// Uploading is the sending side of an Up transfer once it has claimed: the
+// name of the device to send to.
+type Uploading struct {
+	ID       string `json:"id"`
+	Computer string `json:"computer"`
+}
+
+type uploading struct {
+	r      *Receiver
+	t      Ticket
+	key    string
+	cancel context.CancelFunc
+}
+
 // Service runs transfers on one device.
 type Service struct {
 	relay  Relay
@@ -81,16 +96,19 @@ type Service struct {
 	emit   func(name string, e Event)
 	poll   time.Duration
 
-	mu    sync.Mutex
-	sends map[string]*sending
-	recvs map[string]context.CancelFunc
+	mu      sync.Mutex
+	sends   map[string]*sending
+	recvs   map[string]context.CancelFunc
+	awaits  map[string]*sending
+	uploads map[string]*uploading
 }
 
 // NewService runs transfers through relay for the device called name.
 // keyDir is where keys live (sshkeys.LocalDir); emit reports Events.
 func NewService(relay Relay, name string, keyDir func() (string, error), emit func(string, Event)) *Service {
 	return &Service{relay: relay, name: name, keyDir: keyDir, emit: emit, poll: 1500 * time.Millisecond,
-		sends: map[string]*sending{}, recvs: map[string]context.CancelFunc{}}
+		sends: map[string]*sending{}, recvs: map[string]context.CancelFunc{},
+		awaits: map[string]*sending{}, uploads: map[string]*uploading{}}
 }
 
 func newID() string {
@@ -211,16 +229,22 @@ func (s *Service) Confirm(ctx context.Context, id, digits string) (int, error) {
 	return Attempts, nil
 }
 
-// Cancel ends a transfer from either side.
+// Cancel ends a transfer from either side, in either direction.
 func (s *Service) Cancel(id string) {
 	s.mu.Lock()
-	snd, rcv := s.sends[id], s.recvs[id]
+	snd, rcv, aw, up := s.sends[id], s.recvs[id], s.awaits[id], s.uploads[id]
 	s.mu.Unlock()
 	if snd != nil {
 		snd.cancel()
 	}
 	if rcv != nil {
 		rcv()
+	}
+	if aw != nil {
+		aw.cancel()
+	}
+	if up != nil {
+		up.cancel()
 	}
 }
 
@@ -283,6 +307,10 @@ func (s *Service) Receive(ctx context.Context, code string) (Receiving, error) {
 	t, err := ParseTicket(code)
 	if err != nil {
 		return Receiving{}, apperr.New(apperr.InvalidInput, "not a key transfer code")
+	}
+	if t.Up {
+		// The other device waits for a key from this one (ADR 0058).
+		return Receiving{}, apperr.New(apperr.InvalidInput, "this code is for sending a key, not receiving one")
 	}
 	r, c, err := NewReceiver(t, s.name, nil)
 	if err != nil {
@@ -365,23 +393,211 @@ func (s *Service) importKey(p payload) (sshkeys.LocalKey, error) {
 	if !sshkeys.ValidName(name) {
 		name = "id_from_computer"
 	}
-	for i := 1; i <= 20; i++ {
-		try := name
-		if i > 1 {
-			try = name + "-" + strconv.Itoa(i)
-		}
-		k, err := sshkeys.ImportLocal(dir, try, p.Key)
-		var ae *apperr.Error
-		if errors.As(err, &ae) && ae.Code == apperr.FSExists {
-			continue
-		}
-		return k, err
-	}
-	return sshkeys.LocalKey{}, fmt.Errorf("keyx: no free name for %s", name)
+	return sshkeys.ImportLocalFree(dir, name, p.Key)
 }
 
 // relayError says the relay could not be reached or refused, without
 // anything about the transfer.
 func relayError(err error) error {
 	return apperr.Wrap(apperr.KeyxRelayFailed, "davish.app could not pass the key", err)
+}
+
+// ---------- the other direction (ADR 0058) ----------
+
+// Await starts receiving a key on this device: the code to show. The device
+// that scans it sends, after its person types the digits shown here.
+func (s *Service) Await(ctx context.Context) (Started, error) {
+	o, err := NewAwait(s.name, nil)
+	if err != nil {
+		return Started{}, apperr.Wrap(apperr.InvalidInput, "this device's name cannot go in the code", err)
+	}
+	t := o.Ticket()
+	if err := s.relay.KeyxCreate(ctx, t.Slot, t.Verifier()); err != nil {
+		return Started{}, relayError(err)
+	}
+	id := newID()
+	run, cancel := context.WithTimeout(context.WithoutCancel(ctx), Lifetime)
+	s.mu.Lock()
+	s.awaits[id] = &sending{offer: o, cancel: cancel}
+	s.mu.Unlock()
+	go s.watchUpload(run, id, o)
+	return Started{ID: id, Code: t.Encode(), Expires: time.Now().Add(Lifetime).UnixMilli()}, nil
+}
+
+// watchUpload waits for the sender's claim (then shows the digits), keeps
+// watching for a second one, and imports the key once it is sealed here.
+func (s *Service) watchUpload(ctx context.Context, id string, o *Offer) {
+	t := o.Ticket()
+	claimed := false
+	finish := func(name string, e Event) {
+		s.mu.Lock()
+		aw := s.awaits[id]
+		delete(s.awaits, id)
+		s.mu.Unlock()
+		if aw == nil {
+			return
+		}
+		aw.offer.Spend()
+		_ = s.relay.KeyxDelete(context.WithoutCancel(ctx), t.Slot, t.Secret)
+		aw.cancel()
+		s.emit(name, e)
+	}
+	for {
+		select {
+		case <-ctx.Done():
+			reason := "expired"
+			if errors.Is(ctx.Err(), context.Canceled) {
+				reason = "cancelled"
+			}
+			finish(EventEnded, Event{ID: id, Reason: reason})
+			return
+		case <-time.After(s.poll):
+		}
+		slot, err := s.relay.KeyxRead(ctx, t.Slot, t.Secret)
+		var ae *api.Error
+		if errors.As(err, &ae) && ae.Status == 404 {
+			// The sender ended it: cancelled or too many wrong codes.
+			finish(EventEnded, Event{ID: id, Reason: "ended"})
+			return
+		}
+		if err != nil {
+			continue
+		}
+		if slot.Second {
+			finish(EventSecond, Event{ID: id})
+			return
+		}
+		if !claimed {
+			if len(slot.Claim) == 0 {
+				continue
+			}
+			var c Claim
+			if json.Unmarshal(slot.Claim, &c) != nil || o.Accept(c) != nil {
+				finish(EventEnded, Event{ID: id, Reason: "bad-claim"})
+				return
+			}
+			claimed = true
+			s.emit(EventClaimed, Event{ID: id, Device: c.Name, Digits: o.Digits()})
+			continue
+		}
+		if len(slot.Sealed) == 0 {
+			continue
+		}
+		msg, err := o.Open(slot.Sealed)
+		if err != nil {
+			finish(EventEnded, Event{ID: id, Reason: "bad-key"})
+			return
+		}
+		var p payload
+		if json.Unmarshal(msg, &p) != nil {
+			clear(msg)
+			finish(EventEnded, Event{ID: id, Reason: "bad-key"})
+			return
+		}
+		clear(msg)
+		k, err := s.importKey(p)
+		clear(p.Key)
+		if err != nil {
+			finish(EventEnded, Event{ID: id, Reason: "import"})
+			return
+		}
+		finish(EventReceived, Event{ID: id, Key: &k})
+		return
+	}
+}
+
+// SendTo claims an Up code scanned on this device, to send the key named
+// key once the person types the digits the other device shows.
+func (s *Service) SendTo(ctx context.Context, code, key string) (Uploading, error) {
+	t, err := ParseTicket(code)
+	if err != nil || !t.Up {
+		return Uploading{}, apperr.New(apperr.InvalidInput, "not a code to send a key to")
+	}
+	if _, err := s.readKey(key); err != nil {
+		return Uploading{}, err
+	}
+	r, c, err := NewReceiver(t, s.name, nil)
+	if err != nil {
+		return Uploading{}, apperr.Wrap(apperr.InvalidInput, "this device's name cannot go in the claim", err)
+	}
+	claim, _ := json.Marshal(c) //nolint:errchkjson // a struct of bytes and a string
+	if err := s.relay.KeyxClaim(ctx, t.Slot, t.Secret, claim); err != nil {
+		return Uploading{}, relayError(err)
+	}
+	id := newID()
+	run, cancel := context.WithTimeout(context.WithoutCancel(ctx), Lifetime)
+	s.mu.Lock()
+	s.uploads[id] = &uploading{r: r, t: t, key: key, cancel: cancel}
+	s.mu.Unlock()
+	go func() {
+		<-run.Done()
+		s.mu.Lock()
+		_, still := s.uploads[id]
+		delete(s.uploads, id)
+		s.mu.Unlock()
+		if still {
+			reason := "expired"
+			if errors.Is(run.Err(), context.Canceled) {
+				reason = "cancelled"
+			}
+			_ = s.relay.KeyxDelete(context.WithoutCancel(ctx), t.Slot, t.Secret)
+			s.emit(EventEnded, Event{ID: id, Reason: reason})
+		}
+	}()
+	return Uploading{ID: id, Computer: t.Name}, nil
+}
+
+// SendConfirm takes the digits typed on the sending device. Right: the key
+// is sealed to the device that showed the code. Wrong: the tries left.
+func (s *Service) SendConfirm(ctx context.Context, id, typed string) (int, error) {
+	s.mu.Lock()
+	up := s.uploads[id]
+	s.mu.Unlock()
+	if up == nil {
+		return 0, apperr.New(apperr.NotFound, "this transfer has ended")
+	}
+	stop := func(reason string) {
+		s.mu.Lock()
+		delete(s.uploads, id)
+		s.mu.Unlock()
+		up.r.Spend()
+		_ = s.relay.KeyxDelete(context.WithoutCancel(ctx), up.t.Slot, up.t.Secret)
+		up.cancel()
+		if reason != "" {
+			s.emit(EventEnded, Event{ID: id, Reason: reason})
+		}
+	}
+	err := up.r.Confirm(typed)
+	switch {
+	case errors.Is(err, ErrWrongDigits):
+		return Attempts - up.r.Tries(), apperr.New(apperr.InvalidInput, "the digits do not match the other device's")
+	case err != nil:
+		stop("too-many-tries")
+		return 0, apperr.New(apperr.InvalidInput, "too many wrong codes; the transfer has ended")
+	}
+	data, err := s.readKey(up.key)
+	if err != nil {
+		stop("key-unreadable")
+		return 0, err
+	}
+	msg, _ := json.Marshal(payload{Name: up.key, Key: data}) //nolint:errchkjson // a struct of a string and bytes
+	clear(data)
+	sealed, err := up.r.Seal(msg, nil)
+	clear(msg)
+	if err != nil {
+		stop("seal")
+		return 0, apperr.Wrap(apperr.Internal, "cannot seal the key", err)
+	}
+	if err := s.relay.KeyxPut(ctx, up.t.Slot, up.t.Secret, sealed); err != nil {
+		stop("relay")
+		return 0, relayError(err)
+	}
+	up.r.Spend()
+	// The receiving device deletes the slot once it has the key.
+	s.mu.Lock()
+	delete(s.uploads, id)
+	s.mu.Unlock()
+	up.cancel()
+	s.emit(EventSent, Event{ID: id})
+	return Attempts, nil
 }

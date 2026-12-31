@@ -58,11 +58,12 @@ describe('forPhone', () => {
       .filter(
         // The phone's own strings name the computer on purpose (Scan from
         // computer): it is the other device there. So does the computer's
-        // side of the key handoff, which the phone never shows.
+        // side of the key handoff both ways, which the phone never shows.
         ([path, s]) =>
           path !== 'errors.DESKTOP_ONLY' &&
           !path.startsWith('mobile.') &&
           !path.startsWith('keys.handoff.') &&
+          !path.startsWith('keys.receive.') &&
           COMPUTER[lang].test(s),
       )
       .map(([path, s]) => `${path}: ${s}`)

@@ -49,6 +49,17 @@ func (a *App) TermWrite(id, data string) error {
 	return a.terms.Write(id, data)
 }
 
+// TermAtPrompt reports whether the session's shell is the program in front of
+// its terminal: true only when the shell's own process group is the terminal's
+// foreground group. A command may then be typed into that tab instead of a new
+// one (issue #670). Any doubt is false.
+func (a *App) TermAtPrompt(id string) (bool, error) {
+	if err := a.lock.Check(); err != nil {
+		return false, err
+	}
+	return a.terms.ShellAtPrompt(id)
+}
+
 // TermResize updates the PTY size.
 func (a *App) TermResize(id string, cols, rows int) error {
 	return a.terms.Resize(id, cols, rows)

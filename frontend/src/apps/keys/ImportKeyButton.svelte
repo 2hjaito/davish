@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { LocalKey } from '../../lib/api/keys'
   import { toUserError } from '../../lib/api/errors'
+  import { KEYFILE_EXT, keyfileCheck, type KeyfileInfo } from '../../lib/api/keyfile'
   import { t } from '../../lib/i18n'
   import { notifications } from '../../lib/stores/notifications.svelte'
   import Icon from '../../lib/ui/Icon.svelte'
@@ -14,9 +15,20 @@
     taken,
     serverID,
     onimported,
-  }: { taken: readonly string[]; serverID: string; onimported: (k: LocalKey) => void } = $props()
+    onsealed,
+  }: {
+    taken: readonly string[]
+    serverID: string
+    onimported: (k: LocalKey) => void
+    /** A .davishkey file was picked: it needs its code (KeyFileOpen). */
+    onsealed: (info: KeyfileInfo) => void
+  } = $props()
 
   let picker = $state<HTMLInputElement>()
+
+  // A sealed key file is JSON naming its format; a plain key never is.
+  const isSealed = (s: string) =>
+    s.trimStart().startsWith('{') && s.slice(0, 256).includes('"davish-sealed-key"')
   let busy = $state(false)
 
   async function picked(input: HTMLInputElement) {
@@ -25,7 +37,12 @@
     if (!file) return
     busy = true
     try {
-      onimported(await backend.importLocal(importName(file.name, taken), await file.text()))
+      const text = await file.text()
+      if (file.name.endsWith(KEYFILE_EXT) || isSealed(text)) {
+        onsealed({ ...(await keyfileCheck(text)), file: file.name })
+        return
+      }
+      onimported(await backend.importLocal(importName(file.name, taken), text))
     } catch (e) {
       notifications.add({
         id: 'keys-import',

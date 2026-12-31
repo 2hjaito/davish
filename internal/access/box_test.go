@@ -71,7 +71,7 @@ func testService(t *testing.T, h *hub, acct string) *Service {
 	if err != nil {
 		t.Fatal(err)
 	}
-	s := &Service{kr: memKeyring{}, sec: secrets(), book: b, now: func() time.Time { return now }, rnd: rand.Reader, pending: map[string]string{}}
+	s := &Service{kr: memKeyring{}, sec: secrets(), book: b, now: func() time.Time { return now }, rnd: rand.Reader, pending: map[string]string{}, accountPending: map[string]string{}}
 	s.UseMailbox(account{h, acct})
 	return s
 }

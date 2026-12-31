@@ -1,7 +1,13 @@
 // How one app opens another (.claude/docs/ARCHITECTURE.md §5.2), without apps
 // importing the registry that imports them.
 import type { LogSource } from '../api/logs'
-import { parseLink, pendingLink, pendingRevoke } from '../deeplink.svelte'
+import {
+  parseLink,
+  pendingAccessSection,
+  pendingAccountLink,
+  pendingLink,
+  pendingRevoke,
+} from '../deeplink.svelte'
 import { t } from '../i18n'
 import { servers } from '../stores/servers.svelte'
 import { sqliteFiles } from '../stores/sqliteFiles.svelte'
@@ -51,7 +57,7 @@ export const SNIPPETS_SIZE = { w: 640, h: 520 }
 export const WIDGETS_SIZE = { w: 600, h: 500 }
 export const DATABASE_SIZE = { w: 640, h: 560 }
 export const VIEWER_SIZE = { w: 860, h: 600 }
-export const ACCESS_SIZE = { w: 900, h: 620 }
+export const USERS_SIZE = { w: 960, h: 660 }
 
 /** Shows the Transfers window in serverID's workspace. */
 export function openTransfers(serverID: string) {
@@ -63,9 +69,22 @@ export function openServers(serverID: string) {
   wm.openOrFocus('servers', serverID, { title: t.apps.servers, size: SERVERS_SIZE })
 }
 
-/** Shows Davish Access in serverID's workspace (ADR 0051). */
-export function openAccess(serverID: string) {
-  wm.openOrFocus('access', serverID, { title: t.apps.access, size: ACCESS_SIZE })
+/** Shows Users in serverID's workspace (ADR 0057). */
+export function openUsers(serverID: string) {
+  wm.openOrFocus('users', serverID, { title: t.apps.users, size: USERS_SIZE })
+}
+
+/**
+ * Shows Davish Access (ADR 0051) in serverID's workspace: its sections in
+ * the Users app since ADR 0057 step 6.
+ */
+export function openAccess(
+  serverID: string,
+  section: 'server' | 'approve' | 'log' | 'mine' = 'server',
+) {
+  pendingAccessSection.serverID = serverID
+  pendingAccessSection.section = section
+  openUsers(serverID)
 }
 
 /**
@@ -75,9 +94,14 @@ export function openAccess(serverID: string) {
 export function openAccessLink(serverID: string, url: string): boolean {
   const link = parseLink(url)
   if (!link) return false
+  if (link.tab === 'account' || link.tab === 'accountApprove') {
+    pendingAccountLink.link = link
+    openUsers(serverID)
+    return true
+  }
   pendingLink.link = link
   pendingLink.serverID = serverID
-  openAccess(serverID)
+  openAccess(serverID, link.tab === 'approve' ? 'approve' : 'mine')
   return true
 }
 
@@ -88,7 +112,7 @@ export function openAccessLink(serverID: string, url: string): boolean {
 export function openAccessRevoke(serverID: string, serial: string) {
   pendingRevoke.serverID = serverID
   pendingRevoke.serial = serial
-  openAccess(serverID)
+  openAccess(serverID, 'log')
 }
 
 /** Shows the saved commands in serverID's workspace. */
@@ -125,6 +149,31 @@ export interface TerminalRequest {
   own?: boolean
   /** The window to open the tab in, when the app has several. */
   windowId?: string
+  /** Ctrl or Shift was held for the action: open a tab, do not reuse one. */
+  forceNew?: boolean
+}
+
+// A Ctrl- or Shift-click asks for a tab of its own, the way a browser and an
+// editor give one (issue #670). The modifier is read where the click lands, so
+// that no call site has to carry it: pointerdown remembers it, and click
+// forgets it once the button's own handler has run.
+let plainClick = true
+if (typeof window !== 'undefined') {
+  window.addEventListener(
+    'pointerdown',
+    (e) => {
+      plainClick = !(e.ctrlKey || e.shiftKey || e.metaKey)
+    },
+    true,
+  )
+  window.addEventListener('click', () => {
+    plainClick = true
+  })
+}
+
+/** Whether the click that caused this action held Ctrl, Shift or ⌘. */
+function clickedWithModifier(): boolean {
+  return !plainClick
 }
 
 /** Folders waiting for a terminal tab; the Terminal app takes them. */
@@ -143,7 +192,16 @@ export function openTerminalAt(
   run?: boolean,
 ) {
   const win = focusTerminal(serverID)
-  if (win) terminalRequests.list.push({ serverID, dir, input, deploy, run, windowId: win.id })
+  if (win)
+    terminalRequests.list.push({
+      serverID,
+      dir,
+      input,
+      deploy,
+      run,
+      forceNew: clickedWithModifier(),
+      windowId: win.id,
+    })
 }
 
 /**

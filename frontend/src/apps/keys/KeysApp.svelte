@@ -3,6 +3,7 @@
   import { untrack } from 'svelte'
 
   import { toUserError } from '../../lib/api/errors'
+  import { keyfilePick, type KeyfileInfo } from '../../lib/api/keyfile'
   import type {
     Authorized,
     AuthorizedKey,
@@ -63,6 +64,18 @@
   /** A local key about to be used for this server, asking its passphrase. */
   let using = $state.raw<LocalKey | null>(null)
   let sending = $state.raw<LocalKey | null>(null)
+  let awaiting = $state(false)
+  let savingFile = $state.raw<LocalKey | null>(null)
+  let openingFile = $state.raw<KeyfileInfo | null>(null)
+
+  async function pickKeyFile() {
+    try {
+      const info = await keyfilePick(t.keys.sealed.pickTitle)
+      if (info.file) openingFile = info
+    } catch (e) {
+      error = toUserError(e).message
+    }
+  }
   let passphrase = $state('')
 
   $effect(() => save('keys', { filter }))
@@ -333,7 +346,13 @@
   })
 
   useAppMenu(
-    () => [],
+    () =>
+      import.meta.env.MODE === 'mobile'
+        ? []
+        : [
+            { label: `${t.keys.receive.button}…`, run: () => (awaiting = true) },
+            { label: t.keys.sealed.open, run: () => void pickKeyFile() },
+          ],
     () => void refresh(),
   )
 </script>
@@ -359,11 +378,22 @@
           taken={localKeys.map((k) => k.name)}
           serverID={win.serverID}
           onimported={(k) => void refresh().then(() => (selected = k.path))}
+          onsealed={(info) => (openingFile = info)}
         />
       {/await}
       {#await import('./KeyHandoffReceive.svelte') then m}
         <m.default onreceived={(k) => void refresh().then(() => (selected = k.path))} />
       {/await}
+    {/if}
+    {#if import.meta.env.MODE !== 'mobile' && filter === 'local'}
+      <button
+        class="tool"
+        aria-label={t.keys.receive.button}
+        title={t.keys.receive.button}
+        onclick={() => (awaiting = true)}
+      >
+        <Icon name="download" size={15} strokeWidth={2.2} />
+      </button>
     {/if}
     <button
       class="tool"
@@ -417,7 +447,8 @@
         ongittest={(k, h) => void gitTest(k, h)}
         onpush={(k) => void push(k)}
         onuse={(k) => (k.encrypted ? (using = k) : void use(k, ''))}
-        onsend={import.meta.env.MODE === 'mobile' ? undefined : (k) => (sending = k)}
+        onsend={(k) => (sending = k)}
+        onsavefile={(k) => (savingFile = k)}
       />
     {:else}
       <Empty icon="key" title={t.keys.noSelection} />
@@ -425,10 +456,42 @@
   {/snippet}
 </FilterShell>
 
-<!-- Written out, not a const, so the phone build drops the import. -->
-{#if import.meta.env.MODE !== 'mobile' && sending}
-  {#await import('./KeyHandoffSend.svelte') then m}
-    <m.default key={sending} onclose={() => (sending = null)} />
+<!-- Written out, not a const, so each build drops the other's import. -->
+{#if import.meta.env.MODE === 'mobile'}
+  {#if sending}
+    {#await import('./KeyHandoffUpload.svelte') then m}
+      <m.default key={sending} onclose={() => (sending = null)} />
+    {/await}
+  {/if}
+{:else}
+  {#if sending}
+    {#await import('./KeyHandoffSend.svelte') then m}
+      <m.default key={sending} onclose={() => (sending = null)} />
+    {/await}
+  {/if}
+  {#if awaiting}
+    {#await import('./KeyHandoffAwait.svelte') then m}
+      <m.default
+        onclose={() => (awaiting = false)}
+        onreceived={(k) => void refresh().then(() => (selected = k.path))}
+        onfile={() => ((awaiting = false), void pickKeyFile())}
+      />
+    {/await}
+  {/if}
+{/if}
+
+{#if savingFile}
+  {#await import('./KeyFileSave.svelte') then m}
+    <m.default key={savingFile} onclose={() => (savingFile = null)} />
+  {/await}
+{/if}
+{#if openingFile}
+  {#await import('./KeyFileOpen.svelte') then m}
+    <m.default
+      info={openingFile}
+      onclose={() => (openingFile = null)}
+      onimported={(k) => void refresh().then(() => (selected = k.path))}
+    />
   {/await}
 {/if}
 

@@ -50,6 +50,23 @@ export const mobile = {
     'Ce n’est pas un code de clé. Sur l’ordinateur, ouvrez Clés SSH, choisissez une clé puis Envoyer au téléphone.',
   keyxExpired: 'Le code a expiré avant l’arrivée de la clé. Créez-en un nouveau sur l’ordinateur.',
   keyxEnded: 'L’ordinateur a arrêté le transfert ; aucune clé n’est arrivée.',
+  keyxSend: 'Envoyer à l’ordinateur',
+  keyxSendTitle: (name: string) => `Envoyer « ${name} » à un ordinateur`,
+  keyxSendScanHint:
+    'Sur l’ordinateur, ouvrez Clés SSH, choisissez Sur cet ordinateur puis Recevoir du téléphone, et visez le code avec l’appareil photo.',
+  keyxNotSendCode:
+    'Ce n’est pas un code pour envoyer une clé. Sur l’ordinateur, ouvrez Clés SSH et choisissez Recevoir du téléphone.',
+  keyxTypeDigits: (computer: string) => `Tapez les six chiffres affichés par « ${computer} » :`,
+  keyxDigitsLabel: 'Chiffres sur l’ordinateur',
+  keyxWrongDigits: 'Les chiffres ne correspondent pas. Vérifiez-les et tapez-les à nouveau.',
+  keyxSendKey: 'Envoyer la clé',
+  keyxSendRelay:
+    'Rien ne quitte ce téléphone tant que les chiffres ne correspondent pas. La clé part scellée pour cet ordinateur seulement ; davish.app la transmet mais ne peut pas la lire.',
+  keyxSent: (computer: string) => `La clé est en route vers « ${computer} ».`,
+  keyxSendExpired:
+    'Le code a expiré avant l’envoi de la clé. Créez-en un nouveau sur l’ordinateur.',
+  keyxSendTooMany: 'Trop de chiffres erronés : le transfert s’est arrêté. Rien n’a été envoyé.',
+  keyxSendEnded: 'L’ordinateur a arrêté le transfert. La clé n’a pas été envoyée.',
   guide: 'Se connecter depuis le téléphone',
   scanHint:
     'Sur l’ordinateur, ouvrez Tous les serveurs et choisissez Envoyer au téléphone, puis visez le code avec l’appareil photo.',

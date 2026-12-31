@@ -41,6 +41,16 @@ export function tabCwd(tab: { cwd: string; title?: string; osc7?: boolean }): st
 }
 
 /**
+ * A run Davish typed starts with a cd into dir, so the shell is there for as
+ * long as the run goes, though it only says so at its next prompt (a title
+ * or OSC 7). Until then the tab shows dir, not the folder it was in before.
+ */
+export function ranIn(tab: { cwd: string; title?: string; osc7?: boolean }, dir: string) {
+  tab.cwd = dir
+  if (!tab.osc7) tab.title = undefined
+}
+
+/**
  * As much of the end of cwd as fits: the whole path, then "…/api/app", and
  * never less than the last folder, which tells tabs apart.
  */

@@ -49,6 +49,7 @@ const ICONS = {
   lock: 'FiLock',
   user: 'FiUser',
   userCheck: 'FiUserCheck',
+  users: 'FiUsers',
   camera: 'FiCamera',
   fingerprint: 'LuFingerprintPattern',
   key: 'FiKey',

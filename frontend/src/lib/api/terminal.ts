@@ -42,6 +42,13 @@ export const termStartLocalShell = (
   prompt: boolean,
   shell: string,
 ): Promise<string> => App.TermStartLocalShell(cols, rows, prompt, shell)
+/**
+ * Whether the session's shell is the program in front of its terminal: its
+ * own process group is the terminal's foreground group (`ps -o pgid,tpgid` on
+ * the shell's PID). A command may be typed into that tab instead of a new one
+ * (issue #670); anything else, and on any doubt, answers false.
+ */
+export const termAtPrompt = (id: string): Promise<boolean> => App.TermAtPrompt(id)
 export const termWrite = (id: string, data: string): Promise<void> => App.TermWrite(id, data)
 export const termResize = (id: string, cols: number, rows: number): Promise<void> =>
   App.TermResize(id, cols, rows)

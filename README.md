@@ -77,6 +77,7 @@ Nothing to install on the server.
 - [Disk](FEATURES.md#disk): where the space goes as a tree, what could not be measured and why, delete and clean up
 - [Security](FEATURES.md#security): failed logins per hour and by address, users targeted, open sessions, fail2ban, and ufw: add and delete rules, turn it on or off
 - [SSH keys](FEATURES.md#ssh-keys): authorized_keys, deploy keys, your own keys
+- [Users](FEATURES.md#users): real accounts with their own key, rights you switch on one by one (folders, services, nginx, cron, Docker, sudo), invite someone by link or QR code; their key never leaves their device
 - [Davish Access](FEATURES.md#davish-access): let someone in for a few hours, view only, with an SSH certificate your device signs; no password or key shared
 - [~/.ssh/config, Ansible and ProxyJump](FEATURES.md#sshconfig-ansible-and-proxyjump): import hosts from ssh config, an INI inventory, PuTTY, Tabby, Voltius or FinalShell, connect through a bastion
 - [Export and import your setup](FEATURES.md#export-and-import-your-setup): servers, groups and tags in one encrypted `.davish` file, with a preview before anything changes

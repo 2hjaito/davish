@@ -90,6 +90,11 @@ type session struct {
 	// packet, and the server then drops the whole connection.
 	writeMu sync.Mutex
 	stdin   io.WriteCloser
+
+	// pid is the shell's process ID, read from the mark it prints before its
+	// first prompt (foreground.go). 0 while unknown, and on servers where the
+	// mark never came.
+	pid int
 }
 
 // control is what Resize, Close and CloseAll need from a session: an SSH
@@ -161,8 +166,15 @@ func (s *Service) StartIn(ctx context.Context, serverID string, cols, rows int, 
 	command := ""
 	if os != platform.Windows {
 		command = shellCommand(prompt && loginShellIsBash(client), dir, tmux)
+		// The shell says its PID first, so its tab can be asked whether the
+		// shell is still in front of the terminal (issue #670). A tmux
+		// session is left out: tmux's client is in front there, not the
+		// shell inside it.
+		if tmux == "" {
+			command = pidMarkCommand + "; " + command
+		}
 	}
-	id, _, err := s.open(serverID, client, cols, rows, command, nil)
+	id, _, err := s.open(serverID, client, cols, rows, command, true, nil)
 	return id, err
 }
 
@@ -185,12 +197,12 @@ func (s *Service) Run(ctx context.Context, serverID string, cols, rows int, comm
 	if err != nil {
 		return "", nil, err
 	}
-	return s.open(serverID, client, cols, rows, command, onStart)
+	return s.open(serverID, client, cols, rows, command, false, onStart)
 }
 
 // open starts command (the login shell when empty) on a new PTY session
 // and pumps its output until it ends.
-func (s *Service) open(serverID string, client *ssh.Client, cols, rows int, command string, onStart func(string)) (string, <-chan int, error) {
+func (s *Service) open(serverID string, client *ssh.Client, cols, rows int, command string, shell bool, onStart func(string)) (string, <-chan int, error) {
 	sess, err := client.NewSession()
 	if err != nil {
 		return "", nil, apperr.Session(err)
@@ -247,7 +259,13 @@ func (s *Service) open(serverID string, client *ssh.Client, cols, rows int, comm
 	s.wg.Add(1)
 	go func() {
 		defer s.wg.Done()
-		s.pump(id, stdout)
+		scan := &pidScan{}
+		if !shell {
+			// A command on a PTY prints no mark: nothing to look for, and its
+			// output must not wait for one.
+			scan.done = true
+		}
+		s.pump(id, stdout, scan)
 		code := exitCode(sess.Wait())
 		s.mu.Lock()
 		delete(s.sessions, id)
@@ -277,10 +295,11 @@ func shellCommand(prompt bool, dir, tmux string) string {
 	command := ""
 	if prompt {
 		command = promptCommand
-	} else if dir != "" || tmux != "" {
+	}
+	if command == "" {
 		// sshd runs a command through the login shell with -c, which is not
 		// a login shell; exec one so profiles load as usual.
-		command = `exec "$SHELL" -l`
+		command = `exec "${SHELL:-/bin/sh}" -l`
 	}
 	if tmux != "" {
 		// tmux when the server has it; the shell above when it does not.
@@ -354,7 +373,7 @@ func (e *earlyText) String() string {
 }
 
 // pump forwards output in batches of at most flushEvery until EOF.
-func (s *Service) pump(id string, r io.Reader) {
+func (s *Service) pump(id string, r io.Reader, scan *pidScan) {
 	chunks := make(chan []byte, 64)
 	go func() {
 		defer close(chunks)
@@ -379,16 +398,35 @@ func (s *Service) pump(id string, r io.Reader) {
 	}
 	tick := time.NewTicker(flushEvery)
 	defer tick.Stop()
+	// A shell that never prints the mark must not have its prompt held back:
+	// once the wait is over, what came goes on.
+	markWait := time.NewTimer(pidMarkWait)
+	defer markWait.Stop()
 	for {
 		select {
 		case chunk, ok := <-chunks:
 			if !ok {
+				if rest := scan.stop(); len(rest) > 0 {
+					pending = append(pending, rest...)
+				}
 				flush()
 				return
 			}
-			pending = append(pending, chunk...)
+			out := scan.feed(chunk)
+			if scan.pid != 0 {
+				s.setPid(id, scan.pid)
+				scan.pid = 0
+			}
+			if len(out) > 0 {
+				pending = append(pending, out...)
+			}
 		case <-tick.C:
 			flush()
+		case <-markWait.C:
+			if rest := scan.stop(); len(rest) > 0 {
+				pending = append(pending, rest...)
+				flush()
+			}
 		}
 	}
 }

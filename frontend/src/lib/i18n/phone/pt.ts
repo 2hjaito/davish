@@ -52,6 +52,22 @@ export const mobile = {
     'Este não é um código de chave. No computador, abra Chaves SSH, escolha uma chave e toque em Enviar para o telefone.',
   keyxExpired: 'O código expirou antes de a chave chegar. Crie um novo no computador.',
   keyxEnded: 'O computador encerrou a transferência; nenhuma chave chegou.',
+  keyxSend: 'Enviar para o computador',
+  keyxSendTitle: (name: string) => `Enviar “${name}” para um computador`,
+  keyxSendScanHint:
+    'No computador, abra Chaves SSH, escolha Neste computador e depois Receber do telefone; então aponte a câmera para o código.',
+  keyxNotSendCode:
+    'Este não é um código para enviar uma chave. No computador, abra Chaves SSH e escolha Receber do telefone.',
+  keyxTypeDigits: (computer: string) => `Digite os seis números que “${computer}” mostra:`,
+  keyxDigitsLabel: 'Números no computador',
+  keyxWrongDigits: 'Os números não coincidem. Confira e digite de novo.',
+  keyxSendKey: 'Enviar a chave',
+  keyxSendRelay:
+    'Nada sai deste telefone até que os números coincidam. A chave vai selada só para aquele computador; o davish.app a repassa, mas não consegue lê-la.',
+  keyxSent: (computer: string) => `A chave está a caminho de “${computer}”.`,
+  keyxSendExpired: 'O código expirou antes de a chave ser enviada. Crie um novo no computador.',
+  keyxSendTooMany: 'Números errados demais, então a transferência foi encerrada. Nada foi enviado.',
+  keyxSendEnded: 'O computador encerrou a transferência. A chave não foi enviada.',
   guide: 'Como se conectar pelo telefone',
   scanHint:
     'No computador, abra Todos os servidores e escolha Enviar para o telefone; depois aponte a câmera para o código.',

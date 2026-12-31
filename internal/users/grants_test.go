@@ -1,0 +1,140 @@
+package users
+
+import (
+	"encoding/json"
+	"strings"
+	"testing"
+)
+
+func TestGrantsCheck(t *testing.T) {
+	g, err := Grants{
+		Folders:  []FolderGrant{{Path: "/srv/b"}, {Path: "/srv/a", Write: true}},
+		Services: []ServiceGrant{{Unit: "web.service", Actions: []string{"restart", "start"}}, {Unit: "app@1.service", Actions: []string{"stop"}}, {Unit: "idle.service"}},
+	}.check()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if g.Folders[0].Path != "/srv/a" || g.Services[0].Unit != "app@1.service" || len(g.Services) != 2 {
+		t.Errorf("sorted and empty dropped: %+v", g)
+	}
+	if strings.Join(g.Services[1].Actions, ",") != "start,restart" {
+		t.Errorf("actions in order: %v", g.Services[1].Actions)
+	}
+	for _, bad := range []Grants{
+		{Folders: []FolderGrant{{Path: "/root/x"}}},
+		{Folders: []FolderGrant{{Path: "/etc"}}},
+		{Folders: []FolderGrant{{Path: "/srv/a"}, {Path: "/srv/a", Write: true}}},
+		{Services: []ServiceGrant{{Unit: "web", Actions: []string{"restart"}}}},
+		{Services: []ServiceGrant{{Unit: "a b.service", Actions: []string{"restart"}}}},
+		{Services: []ServiceGrant{{Unit: "x:y.service", Actions: []string{"restart"}}}},
+		{Services: []ServiceGrant{{Unit: "*.service", Actions: []string{"restart"}}}},
+		{Services: []ServiceGrant{{Unit: "web.service", Actions: []string{"edit"}}}},
+		{Services: []ServiceGrant{{Unit: "nginx.service", Actions: []string{"restart"}}}},
+		{Services: []ServiceGrant{{Unit: "a.service", Actions: []string{"start"}}, {Unit: "a.service", Actions: []string{"stop"}}}},
+	} {
+		if _, err := bad.check(); err == nil {
+			t.Errorf("accepted %+v", bad)
+		}
+	}
+}
+
+func TestSudoersText(t *testing.T) {
+	if sudoersText("hood", Grants{Docker: true, Cron: true}) != "" {
+		t.Error("a file without sudo rights")
+	}
+	txt := sudoersText("hood", Grants{Services: []ServiceGrant{{Unit: "web.service", Actions: []string{"restart"}}}, Nginx: true})
+	want := []string{
+		"hood ALL=(root) NOPASSWD: SYSTEMCTL restart web.service",
+		"hood ALL=(root) NOPASSWD: NGINX -t",
+		"hood ALL=(root) NOPASSWD: SYSTEMCTL reload nginx.service",
+	}
+	for _, w := range want {
+		if !strings.Contains(txt, w+"\n") {
+			t.Errorf("missing %q in\n%s", w, txt)
+		}
+	}
+	if strings.ContainsAny(strings.ReplaceAll(txt, "# Written by Davish (Users). Davish rewrites this file; edits are lost.", ""), "*,\\") {
+		t.Errorf("a wildcard or list in\n%s", txt)
+	}
+}
+
+// The file as the server has it (paths filled in) reads back as granted.
+func TestParseCurrentRoundTrip(t *testing.T) {
+	g := Grants{
+		Folders:  []FolderGrant{{Path: "/srv/a", Write: true}, {Path: "/srv/b"}},
+		Services: []ServiceGrant{{Unit: "web.service", Actions: []string{"start", "restart"}}},
+		Nginx:    true, Docker: true, Journal: true, Cron: true,
+	}
+	file := strings.NewReplacer("SYSTEMCTL", "/usr/bin/systemctl", "NGINX", "/usr/sbin/nginx").Replace(sudoersText("hood", g))
+	var out strings.Builder
+	out.WriteString("G\thood docker systemd-journal davish-users\nH\tdocker\nH\tsudo\nR\tw /srv/a\nR\tr /srv/b\nR\tx /srv\nC\tyes\n")
+	for _, l := range strings.Split(strings.TrimSpace(file), "\n") {
+		out.WriteString("S\t" + l + "\n")
+	}
+	c := ParseCurrent([]byte(out.String()))
+	if c.Foreign {
+		t.Fatalf("own file read as foreign:\n%s", file)
+	}
+	if d := diff(c, g); len(d.Add) != 0 || len(d.Remove) != 0 {
+		t.Errorf("round trip differs: %+v\ncurrent %+v", d, c.Grants)
+	}
+	if len(c.Opened) != 1 || c.Opened[0] != "/srv" || len(c.Has) != 2 {
+		t.Errorf("opened %v has %v", c.Opened, c.Has)
+	}
+}
+
+func TestParseCurrentForeign(t *testing.T) {
+	for _, l := range []string{
+		"hood ALL=(ALL) NOPASSWD: ALL",
+		"hood ALL=(root) NOPASSWD: /usr/bin/systemctl restart *",
+		"hood ALL=(root) NOPASSWD: /usr/bin/systemctl restart nginx.service",
+		"hood ALL=(root) NOPASSWD: /usr/sbin/nginx -t",
+	} {
+		if !ParseCurrent([]byte("S\t" + l + "\n")).Foreign {
+			t.Errorf("%q not foreign", l)
+		}
+	}
+}
+
+func TestDiffWords(t *testing.T) {
+	cur := Current{Grants: Grants{Folders: []FolderGrant{{Path: "/srv/a"}}, Docker: true, Services: []ServiceGrant{{Unit: "web.service", Actions: []string{"restart"}}}}}
+	want := Grants{Folders: []FolderGrant{{Path: "/srv/a", Write: true}}, Cron: true, Services: []ServiceGrant{{Unit: "web.service", Actions: []string{"restart", "stop"}}}}
+	d := diff(cur, want)
+	if strings.Join(d.Add, "|") != "folder-w /srv/a|service stop web.service|cron" || strings.Join(d.Remove, "|") != "folder-r /srv/a|group docker" {
+		t.Errorf("%+v", d)
+	}
+}
+
+func TestApplyLineChecksBeforeChanging(t *testing.T) {
+	l := applyLine("hood", Current{Grants: Grants{Sudo: true}}, Grants{
+		Folders:  []FolderGrant{{Path: "/srv/a"}},
+		Services: []ServiceGrant{{Unit: "web.service", Actions: []string{"restart"}}},
+	})
+	first := strings.Index(l, "setfacl -R")
+	for _, check := range []string{"DAVISH_FOLDER", "DAVISH_SELF", "visudo -cf"} {
+		if i := strings.Index(l, check); i < 0 || i > first {
+			t.Errorf("%s comes after the first change", check)
+		}
+	}
+	if strings.Index(l, `mv -f "$t" "$sud"`) < strings.Index(l, "gpasswd") {
+		t.Error("the sudoers file is put in place before the other changes")
+	}
+}
+
+// The window adds to these lists: they must be [] in JSON, never null.
+func TestListsAreNeverNull(t *testing.T) {
+	b, err := json.Marshal(ParseCurrent([]byte("G\thood\nC\tyes\n")))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(b), "null") {
+		t.Errorf("null in %s", b)
+	}
+	g, _ := Grants{}.check()
+	if b, _ := json.Marshal(g); strings.Contains(string(b), "null") {
+		t.Errorf("null in %s", b)
+	}
+	if b, _ := json.Marshal(diff(Current{}, Grants{})); strings.Contains(string(b), "null") {
+		t.Errorf("null in %s", b)
+	}
+}

@@ -54,6 +54,23 @@ export const mobile = {
     'Esto no es un código de clave. En el ordenador, abre Claves SSH, elige una clave y pulsa Enviar al teléfono.',
   keyxExpired: 'El código caducó antes de que llegara la clave. Crea uno nuevo en el ordenador.',
   keyxEnded: 'El ordenador terminó la transferencia; no llegó ninguna clave.',
+  keyxSend: 'Enviar al ordenador',
+  keyxSendTitle: (name: string) => `Enviar “${name}” a un ordenador`,
+  keyxSendScanHint:
+    'En el ordenador, abre Claves SSH, elige En este ordenador y luego Recibir del teléfono; después apunta la cámara al código.',
+  keyxNotSendCode:
+    'Este no es un código para enviar una clave. En el ordenador, abre Claves SSH y elige Recibir del teléfono.',
+  keyxTypeDigits: (computer: string) => `Escribe los seis dígitos que muestra “${computer}”:`,
+  keyxDigitsLabel: 'Dígitos del ordenador',
+  keyxWrongDigits: 'Los dígitos no coinciden. Revísalos y escríbelos de nuevo.',
+  keyxSendKey: 'Enviar la clave',
+  keyxSendRelay:
+    'Nada sale de este teléfono hasta que los dígitos coincidan. La clave va sellada solo para ese ordenador; davish.app la transmite pero no puede leerla.',
+  keyxSent: (computer: string) => `La clave va de camino a “${computer}”.`,
+  keyxSendExpired: 'El código caducó antes de enviar la clave. Crea uno nuevo en el ordenador.',
+  keyxSendTooMany:
+    'Demasiados dígitos incorrectos, así que la transferencia terminó. No se envió nada.',
+  keyxSendEnded: 'El ordenador terminó la transferencia. La clave no se envió.',
   guide: 'Cómo conectarse desde el teléfono',
   scanHint:
     'En el ordenador, abre Todos los servidores y elige Enviar al teléfono; luego apunta la cámara al código.',

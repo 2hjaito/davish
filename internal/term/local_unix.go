@@ -85,6 +85,15 @@ func startLocal(name string, args []string, dir string, env []string, cols, rows
 	return &unixProc{cmd: cmd, pty: f}, nil
 }
 
+// pid is the shell's process ID, for asking whether it is in front of its
+// terminal (foreground.go).
+func (p *unixProc) pid() int {
+	if p.cmd.Process == nil {
+		return 0
+	}
+	return p.cmd.Process.Pid
+}
+
 func (p *unixProc) Read(b []byte) (int, error) { return p.pty.Read(b) }
 
 func (p *unixProc) Write(b []byte) (int, error) { return p.pty.Write(b) }
