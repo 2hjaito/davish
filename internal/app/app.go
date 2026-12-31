@@ -56,6 +56,7 @@ import (
 	"davish/internal/term"
 	"davish/internal/transfer"
 	"davish/internal/update"
+	"davish/internal/users"
 	"davish/internal/wallpaper"
 )
 
@@ -116,6 +117,7 @@ type App struct {
 	security  *security.Service
 	// access is Davish Access: certificates for time-limited logins (ADR 0051).
 	access  *access.Service
+	users   *users.Service
 	updates *update.Service
 	diag    *diag.Service
 	// sync is the davish.app sign-in; idle unless sync is turned on.
@@ -309,6 +311,7 @@ func NewWithOptions(version string, opts Options) (*App, error) {
 	if a.access, err = access.NewService(a.sudo, a.conns, a.keyring, a.secrets, a.store, hostKeys, opts.Biometric, filepath.Join(dir, "access.json")); err != nil {
 		return nil, err
 	}
+	a.users = users.New(a.sudo)
 	a.diag = diag.New(runner, a.conns)
 	a.tunnels = ports.NewTunnels(a.conns, emitter{a}, log)
 	a.browser = ports.NewBrowser(a.conns, log)
