@@ -184,12 +184,11 @@
         <strong>
           {dev.name}
           {#if dev.current}<span class="tag">{d.thisComputer}</span>{/if}
+          {#if dev.revoked}<span class="tag">{d.revoked}</span>{/if}
         </strong>
         <small>{detail(dev)}</small>
       </div>
-      {#if dev.revoked}
-        <small>{d.revoked}</small>
-      {:else if !dev.current}
+      {#if !dev.revoked && !dev.current}
         <button class="btn" onclick={() => ((revoking = dev), (revokeError = ''))}
           >{d.revoke}</button
         >
