@@ -20,6 +20,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Tài khoản: tên và ảnh theo tài khoản davish.app**: khi đã đăng nhập, tên và ảnh trong Cài đặt → Tài khoản (và màn hình khóa) là của tài khoản davish.app, giống nhau trên web, desktop và điện thoại; đổi ở đâu thì lần đổi sau cùng thắng. Đổi trong app thì ảnh và tên lên tài khoản (ảnh hiện cạnh bình luận và trên hồ sơ công khai ở davish.app); chưa đăng nhập thì vẫn chỉ nằm trên máy.
 
 ### Sửa
+- **Terminal: tab hiện đúng thư mục khi chạy script**: chạy một script từ biểu tượng trên desktop (hay một lệnh Davish gõ kèm thư mục) thì tab đổi ngay sang thư mục của script, thay vì giữ thư mục cũ tới khi chạy xong.
 - **Davish Access và Người dùng: gỡ quyền thư mục không để lại ACL rỗng**: trước đây thư mục vốn không có ACL mặc định vẫn còn một ACL mặc định rỗng sau khi gỡ, khiến file tạo sau theo ACL đó thay vì umask. Giờ Davish xóa phần rỗng đó, nhưng chỉ khi việc xóa không làm rộng quyền của ai (mask người khác đã thu hẹp thì giữ nguyên).
 - **Files: thư mục đầy vẫn chuột phải được vào chỗ trống**: cuối danh sách luôn chừa hai hàng trống, nên thư mục nhiều mục như `/dev` vẫn mở được menu Thư mục mới, Tệp mới.
 - **Davish Access: hộp Thêm tài khoản nói vì sao chưa tạo**: tên hay thư mục không hợp lệ (như thư mục trong `/root`) trước đây chỉ báo "Thông tin chưa hợp lệ" phía sau hộp thoại, nên bấm Tạo như không có gì xảy ra. Giờ lỗi hiện ngay trong hộp, nói rõ sai ở đâu và nên làm gì; tên gõ chữ hoa được đổi sang chữ thường.
