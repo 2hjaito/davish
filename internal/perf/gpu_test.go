@@ -83,8 +83,17 @@ func TestDecideGPU(t *testing.T) {
 			wantPolicy: GPUNever, wantReason: "GPU off until it is tested",
 		},
 		{
+			// #185: Intel UHD 770 with an RTX 4070 runs much faster with the GPU.
 			name: "hybrid laptop, NVIDIA second", cards: []c{{"card0", "0x8086", "i915"}, {"card1", "0x10de", "nvidia"}},
-			wantPolicy: GPUNever, wantReason: "GPU off until it is tested",
+			wantPolicy: GPUAlways, wantDmabuf: "1", wantReason: "another GPU beside the NVIDIA driver",
+		},
+		{
+			name: "hybrid laptop, NVIDIA first", cards: []c{{"card0", "0x10de", "nvidia"}, {"card1", "0x1002", "amdgpu"}},
+			wantPolicy: GPUAlways, wantDmabuf: "1", wantReason: "another GPU beside the NVIDIA driver",
+		},
+		{
+			name: "hybrid laptop keeps the user's variable", cards: []c{{"card0", "0x8086", "i915"}, {"card1", "0x10de", "nvidia"}},
+			env: map[string]string{dmabufEnv: "0"}, wantPolicy: GPUAlways, wantDmabuf: "0", wantReason: "kept as set",
 		},
 		{
 			name: "NVIDIA leaves the user's variable alone", cards: []c{{"card0", "0x10de", "nvidia"}},
