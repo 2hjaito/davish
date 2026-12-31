@@ -399,7 +399,7 @@
     min-height: 30px;
     padding: 4px 6px;
     border: 0;
-    border-radius: var(--radius-sm);
+    border-radius: var(--item-radius);
     background: transparent;
     color: var(--fg);
     font: inherit;
@@ -456,7 +456,7 @@
   .menu button {
     padding: 6px 10px;
     border: 0;
-    border-radius: var(--radius-sm);
+    border-radius: var(--item-radius);
     background: transparent;
     color: var(--fg);
     font: inherit;
