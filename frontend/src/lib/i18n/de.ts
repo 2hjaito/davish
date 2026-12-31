@@ -1219,6 +1219,16 @@ const de = {
     },
     name: 'Name',
     folders: 'Ordner, die es lesen darf',
+    check: {
+      name: 'Nur Kleinbuchstaben a–z, Ziffern und -, beginnend mit einem Buchstaben, 2 bis 21 Zeichen.',
+      tooMany: 'Höchstens 20 Ordner.',
+      bad: (f: string) =>
+        `${f} ist kein gültiger Ordnerpfad: Er muss mit / beginnen, ohne .., // oder ungewöhnliche Zeichen.`,
+      refused: (f: string) =>
+        `${f} enthält Geheimnisse oder das System selbst und kann nicht geteilt werden. Lege die geteilten Dateien in einen Ordner wie /srv/team.`,
+      wide: (f: string) => `${f} ist zu weit gefasst, um ihn zu teilen. Wähle einen Ordner darin.`,
+      twice: (f: string) => `${f} steht zweimal in der Liste.`,
+    },
     foldersHint: 'Einer pro Zeile, etwa /var/www/site. Leer gibt keinen Ordner frei.',
     journal:
       'Darf das Systemprotokoll lesen (das ganze Journal, das von anderen Diensten protokollierte Geheimnisse enthalten kann)',

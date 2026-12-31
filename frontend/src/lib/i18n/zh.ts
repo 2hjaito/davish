@@ -1135,6 +1135,15 @@ const zh = {
     },
     name: '名称',
     folders: '可读取的文件夹',
+    check: {
+      name: '只能使用小写字母 a–z、数字和 -，以字母开头，长度 2 到 21 个字符。',
+      tooMany: '最多 20 个文件夹。',
+      bad: (f: string) => `${f} 不是有效的文件夹路径：必须以 / 开头，不能包含 ..、// 或特殊字符。`,
+      refused: (f: string) =>
+        `${f} 包含机密或系统本身，不能共享。请把要共享的文件放到 /srv/team 这样的文件夹。`,
+      wide: (f: string) => `${f} 范围太大，不能共享。请选择其中的一个文件夹。`,
+      twice: (f: string) => `${f} 重复列出。`,
+    },
     foldersHint: '每行一个，例如 /var/www/site。留空则不共享任何文件夹。',
     journal: '可读取系统日志（整个 journal，其中可能有其他服务记下的机密）',
     expires: '账户到期日',
