@@ -91,7 +91,14 @@
     try {
       const r = await shortcutRun(id, item.path, target.hash)
       deploys.watch(id, item.path, r.nonce, [titleOf(item)], true, 'script')
-      openTerminalAt(id, undefined, r.line, r.nonce, true)
+      // The line cds into the script's folder: the tab shows it while it runs.
+      openTerminalAt(
+        id,
+        item.path.slice(0, item.path.lastIndexOf('/')) || '/',
+        r.line,
+        r.nonce,
+        true,
+      )
       simulateRun(r.nonce)
     } catch (e) {
       // Changed between looking and running: show what is there now.

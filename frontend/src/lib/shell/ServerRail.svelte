@@ -190,8 +190,7 @@
             onclick={() => servers.select(row.id)}
             oncontextmenu={(e) => openMenu(e, row.id)}
           >
-            <span class="dot" data-tone={dot.tone} class:active={dot.active} class:alert={dot.alert}
-            ></span>
+            <span class="dot" data-tone={dot.tone} class:active={dot.active}></span>
             {#if row.numbered}<span class="index">{row.index}</span>{/if}
             <span class="text">
               <!-- The tag and the server's colour sit here as they do in the
@@ -399,7 +398,7 @@
     min-height: 30px;
     padding: 4px 6px;
     border: 0;
-    border-radius: var(--radius-sm);
+    border-radius: var(--item-radius);
     background: transparent;
     color: var(--fg);
     font: inherit;
@@ -456,7 +455,7 @@
   .menu button {
     padding: 6px 10px;
     border: 0;
-    border-radius: var(--radius-sm);
+    border-radius: var(--item-radius);
     background: transparent;
     color: var(--fg);
     font: inherit;
@@ -484,8 +483,9 @@
   /*
    * Every server has a filled dot, so wherever the pointer is, it is clear
    * what to aim at: grey with no connection, green when connected, red after
-   * a failure, amber while connecting. A ring marks the server whose desktop
-   * is on screen, and a warm halo marks one with something unread.
+   * a failure, amber while connecting: one colour, no ring. The row's tint
+   * marks the server whose desktop is on screen; something unread shows on
+   * the bell and on the folded column's badge.
    */
   .dot {
     box-sizing: border-box;
@@ -514,11 +514,6 @@
     background: var(--warn);
     box-shadow: none;
     animation: pulse 1.4s var(--ease-out) infinite;
-  }
-
-  /* An unread warning or error: a soft warm halo around the dot. */
-  .dot.alert {
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 40%, transparent);
   }
 
   @keyframes pulse {

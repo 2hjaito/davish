@@ -43,7 +43,7 @@
   import type { Snippet } from '../snippets/snippets'
   import { aliasIn } from './abbrev'
   import { belowContent } from './belowContent'
-  import { absoluteCwd, cwdFromTitle, fitPath, parseOsc7, tabCwd } from './cwd'
+  import { absoluteCwd, cwdFromTitle, fitPath, parseOsc7, ranIn, tabCwd } from './cwd'
   import DeployProgress from './DeployProgress.svelte'
   import { MockShell } from './mockShell'
   import { schemeFor } from './schemes'
@@ -438,6 +438,7 @@
       activeId = tab.id
       tab.typedSinceEnter = true
       send(tab, input + (req.run ? '\r' : ''))
+      if (req.run && req.dir) ranIn(tab, req.dir)
       terms.get(tab.id)?.focus()
     }
   }
