@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { t } from '../../lib/i18n'
 import {
   changeWords,
+  filled,
   grantsProblem,
   nameProblem,
   noGrants,
@@ -79,5 +80,13 @@ describe('users model', () => {
     expect(unitOf(' myapp ')).toBe('myapp.service')
     expect(unitOf('app@1.service')).toBe('app@1.service')
     expect(unitOf('')).toBe('')
+  })
+
+  it('fills lists the server sent as null', () => {
+    const g = filled({ folders: null, services: null, docker: true } as never)
+    expect(g.folders).toEqual([])
+    expect(g.services).toEqual([])
+    expect(g.docker).toBe(true)
+    expect(filled(null)).toEqual(noGrants())
   })
 })

@@ -18,7 +18,7 @@
   import { backend as services } from '../services/backend'
   import type { AppProps } from '../types'
   import { backend } from './backend'
-  import { changeWords, nameProblem } from './model'
+  import { changeWords, filled, nameProblem } from './model'
   import UserDetail from './UserDetail.svelte'
 
   let { win }: AppProps = $props()
@@ -73,7 +73,7 @@
     if (!name || !connected) return
     try {
       const c = await backend.usersReadGrants(win.serverID, name)
-      if (selected === name) current = c.grants
+      if (selected === name) current = filled(c.grants)
     } catch (e) {
       error = toUserError(e).message
     }
@@ -201,7 +201,13 @@
     if (!name) return
     error = ''
     try {
-      removal = await backend.usersReadRemoval(win.serverID, name)
+      const r = await backend.usersReadRemoval(win.serverID, name)
+      removal = {
+        ...r,
+        grants: filled(r.grants),
+        processes: r.processes ?? [],
+        elsewhere: r.elsewhere ?? [],
+      }
       const plan = await backend.usersPlanRemove(win.serverID, name, drop)
       pending = {
         title: u.removeTitle(name),

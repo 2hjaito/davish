@@ -17,6 +17,14 @@ export const noGrants = (): Grants => ({
   cron: false,
 })
 
+/** g with its lists filled in, whatever the server sent. */
+export const filled = (g: Partial<Grants> | null | undefined): Grants => ({
+  ...noGrants(),
+  ...g,
+  folders: g?.folders ?? [],
+  services: (g?.services ?? []).map((s) => ({ unit: s.unit, actions: s.actions ?? [] })),
+})
+
 /** g as the server would store it: sorted, services with no action dropped. */
 export function normal(g: Grants): Grants {
   return {
