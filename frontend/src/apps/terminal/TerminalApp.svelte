@@ -12,6 +12,7 @@
   import {
     decodeOutput,
     termClose,
+    termAtPrompt,
     termResize,
     type LocalShell,
     termLocalShells,
@@ -47,6 +48,7 @@
   import { MockShell } from './mockShell'
   import { schemeFor } from './schemes'
   import SessionLimitDialog from './SessionLimitDialog.svelte'
+  import { reusableTab } from './reuse'
   import { mayType, multiline as isMultiline } from './typeInput'
   import XTerm from './XTerm.svelte'
   import { tmuxOn, tmuxSession } from '../../mobile/tmux'
@@ -89,6 +91,9 @@
     lost?: 'dropped' | 'failed'
     /** Set once its xterm exists; reactive, unlike the terms map below. */
     ready?: boolean
+    /** Keys went into this shell since the last Enter, so a command may not
+     * be typed over what is already on its line (issue #670). */
+    typedSinceEnter?: boolean
   }
 
   let nextId = 1
@@ -195,6 +200,9 @@
     terms.set(tab.id, term)
     term.onData((data) => {
       send(tab, data)
+      // Enter starts the command: from then on the line is the shell's, until
+      // the person types again (issue #670).
+      tab.typedSinceEnter = !data.includes('\r') && !data.includes('\n')
       // Ctrl-C ends the deploy line, which then prints no end mark.
       if (tab.deploy && data.includes('\x03')) deploys.stop(tab.deploy)
     })
@@ -406,12 +414,58 @@
       for (let i = tabs.length; i < b.terminalTabs; i++) newTab()
     })
 
+  /**
+   * Takes the requests waiting for this window, in order. Each one is typed
+   * into a tab that already sits at a prompt, when the server says that tab's
+   * shell is the program in front of its terminal; otherwise it gets a tab of
+   * its own (issue #670). Anything doubtful opens a tab: typing into a tab that
+   * runs vim, a REPL or an ssh session of its own is worse than an extra one.
+   */
+  async function place(reqs: TerminalRequest[]) {
+    for (const req of reqs) {
+      const tab = req.forceNew ? undefined : await promptTab(req)
+      if (!tab) {
+        newTab(req)
+        continue
+      }
+      const input = req.input ?? ''
+      // The check the typing itself goes through (GHSA-rxw6-gjr8-wqrr): text
+      // that may not be typed here gets a tab of its own, as before.
+      if (!mayType(input, req.own)) {
+        newTab(req)
+        continue
+      }
+      activeId = tab.id
+      tab.typedSinceEnter = true
+      send(tab, input + (req.run ? '\r' : ''))
+      terms.get(tab.id)?.focus()
+    }
+  }
+
+  /**
+   * The tab this request may be typed into: one with nothing being typed, in
+   * no deploy run, that also has a shell waiting at its prompt on the server.
+   * Only this computer's answer counts for that last part, and no answer at all
+   * (the browser preview, a phone's tmux) means a new tab.
+   */
+  async function promptTab(req: TerminalRequest) {
+    if (!hasRuntime) return undefined
+    // Requests are for the window's server: a tab on this computer is never
+    // one they may be typed into.
+    const tab = reusableTab(tabs, { ...req, local: false })
+    if (!tab?.session) return undefined
+    try {
+      return (await termAtPrompt(tab.session)) ? tab : undefined
+    } catch {
+      return undefined
+    }
+  }
+
   // "Open Terminal here" from Files, while this window is already open.
   $effect(() => {
     if (!terminalRequests.waiting(win)) return
-    untrack(() => {
-      for (const req of terminalRequests.take(win)) newTab(req)
-    })
+    const taken = untrack(() => terminalRequests.take(win))
+    void place(taken)
   })
 
   /** Closes a tab; resolves once its session is closed on the server. */

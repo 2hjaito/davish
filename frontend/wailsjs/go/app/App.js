@@ -1578,6 +1578,10 @@ export function TakeLink() {
   return window['go']['app']['App']['TakeLink']();
 }
 
+export function TermAtPrompt(arg1) {
+  return window['go']['app']['App']['TermAtPrompt'](arg1);
+}
+
 export function TermClose(arg1) {
   return window['go']['app']['App']['TermClose'](arg1);
 }

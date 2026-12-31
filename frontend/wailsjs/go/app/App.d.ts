@@ -829,6 +829,8 @@ export function TabbyProfiles(arg1:string):Promise<appimport.Listing>;
 
 export function TakeLink():Promise<string>;
 
+export function TermAtPrompt(arg1:string):Promise<boolean>;
+
 export function TermClose(arg1:string):Promise<void>;
 
 export function TermLocalShells():Promise<Array<term.LocalShell>>;

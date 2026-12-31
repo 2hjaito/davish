@@ -5,6 +5,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- **Terminal: a command goes into the tab already at a prompt** (#670, #757): actions that need a shell (a package upgrade, a sudo read, a saved command…) are typed into a server tab waiting at its prompt instead of a new tab each time, so sudo asks once. Davish asks the server whether the shell is in front; a tab running vim, with a half-typed line, in tmux or in any doubt still gets a new tab, and Ctrl-, Shift- or ⌘-click always opens one. A command for the server never goes into a tab on this computer. Thanks to @veneamin-hermes.
 - **Phone: mascots in the top bar**: CPU, RAM and Disk in the phone's top bar show their mascots as the desktop's menu bar does, their mood following the load; pick them (or turn one off to see its number) in Settings → Menu bar, now on the phone too.
 - **Deploy: tell when it ends, through Notify**: the deploy wizard has "Tell when it ends, through": the deploy line sends a message when it is done, or stopped by a failing step, to the picked Notify channel; a failed send never counts as a failed deploy.
 - **Cron: report a failure through Notify**: when adding or editing a cron job, pick a Notify channel under "Report a failure through" to get a message when the command exits with an error; the full crontab line shows in the confirmation, and editing the job again shows the command and the channel apart.

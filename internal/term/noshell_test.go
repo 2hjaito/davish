@@ -110,7 +110,7 @@ func TestRefusedShellKeepsTheServerWords(t *testing.T) {
 	defer client.Close() //nolint:errcheck // test client
 
 	svc := New(nil, nil, slog.New(slog.NewTextHandler(io.Discard, nil)))
-	_, _, err = svc.open("noshell", client, 80, 24, "", nil)
+	_, _, err = svc.open("noshell", client, 80, 24, "", true, nil)
 	if err == nil {
 		t.Fatal("open succeeded on a server with no shell")
 	}
