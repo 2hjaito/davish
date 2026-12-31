@@ -24,6 +24,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Tài khoản: tên và ảnh theo tài khoản davish.app**: khi đã đăng nhập, tên và ảnh trong Cài đặt → Tài khoản (và màn hình khóa) là của tài khoản davish.app, giống nhau trên web, desktop và điện thoại; đổi ở đâu thì lần đổi sau cùng thắng. Đổi trong app thì ảnh và tên lên tài khoản (ảnh hiện cạnh bình luận và trên hồ sơ công khai ở davish.app); chưa đăng nhập thì vẫn chỉ nằm trên máy.
 
 ### Sửa
+- **Cột server bên trái: dòng đang chọn bo góc, chấm trạng thái một màu** (#777): nền xanh của server đang chọn giờ bo góc như các mục menu (QuickSwitch và hai ô trong Database cũng vậy), và chấm trạng thái không còn vòng xám bao quanh.
 - **Terminal: đồ thị braille trong btop, bmon vẽ đều** (#779): các chấm braille giờ khớp đúng từng ô terminal ở mọi cỡ chữ, không còn khe ngang giữa các dòng hay chấm to nhỏ lệch nhau. Cảm ơn @veneamin-hermes.
 - **Terminal: tab hiện đúng thư mục khi chạy script**: chạy một script từ biểu tượng trên desktop (hay một lệnh Davish gõ kèm thư mục) thì tab đổi ngay sang thư mục của script, thay vì giữ thư mục cũ tới khi chạy xong.
 - **Davish Access và Người dùng: gỡ quyền thư mục không để lại ACL rỗng**: trước đây thư mục vốn không có ACL mặc định vẫn còn một ACL mặc định rỗng sau khi gỡ, khiến file tạo sau theo ACL đó thay vì umask. Giờ Davish xóa phần rỗng đó, nhưng chỉ khi việc xóa không làm rộng quyền của ai (mask người khác đã thu hẹp thì giữ nguyên).
