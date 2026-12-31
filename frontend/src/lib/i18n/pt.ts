@@ -3205,6 +3205,8 @@ const pt = {
       `Não é possível mostrar ${name}: o arquivo não existe mais, não pode ser lido, ou não é uma imagem que este sistema consiga desenhar.`,
     cannotPlay: (name: string) =>
       `Não é possível reproduzir ${name} aqui: este sistema não tem decodificador para o formato dele. Baixe-o para reproduzi-lo em outro lugar.`,
+    noDemoVideo:
+      'A pré-visualização só tem nomes de arquivo de exemplo, sem vídeo real. Saia da pré-visualização e conecte um servidor para reproduzir um.',
     noVideoHere: (name: string) =>
       `Não é possível reproduzir ${name}: o Visualizador ainda não reproduz vídeo no Linux. Baixe-o para reproduzi-lo em outro lugar.`,
     disconnected: 'O servidor não está conectado. O arquivo volta quando ele reconectar.',

@@ -19,6 +19,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ### Sửa
 - **Monitor: hộp README của server có nút Đóng**: trước đây chỉ đóng được bằng đèn đỏ nhỏ ở góc hoặc phím Esc.
+- **Xem thử: video nói rõ bản xem thử không có video thật**: mở một video trong bản xem thử (dữ liệu mẫu) trước đây báo hệ thống thiếu bộ giải mã; giờ Xem ảnh nói file mẫu chỉ có tên và cần kết nối server để phát.
 - **Monitor: GPU không báo số liệu thì nói rõ driver nào** (#759): card chạy driver như nouveau chỉ có nhiệt độ; thay vì chỉ hiện "—" cho mức dùng và bộ nhớ, Monitor ghi rằng driver đó không báo các số này. Cảm ơn @veneamin-hermes.
 - **Terminal: nút Mở lại sau khi mất kết nối bấm được** (#758): thanh "mất kết nối" bị các dòng terminal đè lên nên bấm không ăn; mở lại thì dấu nhắc mới hiện ngay, và dòng "Đang chờ kết nối server" là thanh trạng thái tự biến mất khi server trả lời, không còn nằm lại trong lịch sử. Cảm ơn @veneamin-hermes.
 - **Linux: laptop có hai GPU (Intel/AMD cùng NVIDIA) dùng GPU để vẽ** (#185): trước đây máy có driver NVIDIA độc quyền luôn tắt GPU cho giao diện, kể cả laptop vẽ màn hình bằng GPU tích hợp; giờ những máy đó bật GPU (kèm WEBKIT_DISABLE_DMABUF_RENDERER=1), nhanh và mượt hơn hẳn. Máy chỉ có NVIDIA vẫn như cũ; DAVISH_WEBVIEW_GPU vẫn ghi đè được. Cảm ơn @uwascan đã thử.

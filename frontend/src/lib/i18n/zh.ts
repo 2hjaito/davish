@@ -3037,6 +3037,7 @@ const zh = {
       `无法显示 ${name}：文件已不存在、无法读取，或不是此系统能显示的图片。`,
     cannotPlay: (name: string) =>
       `无法在此播放 ${name}：此系统没有该格式的解码器。请下载后在别处播放。`,
+    noDemoVideo: '预览只有示例文件名，没有真实视频。退出预览并连接服务器即可播放。',
     noVideoHere: (name: string) =>
       `无法播放 ${name}：查看器暂不支持在 Linux 上播放视频。请下载后在别处播放。`,
     disconnected: '服务器未连接。重新连接后文件会重新显示。',
