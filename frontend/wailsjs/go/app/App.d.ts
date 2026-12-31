@@ -880,11 +880,17 @@ export function UpdateRestart():Promise<void>;
 
 export function UpdateVersion():Promise<string>;
 
+export function UsersApplyGrants(arg1:string,arg2:string,arg3:users.Grants,arg4:string):Promise<void>;
+
 export function UsersCreate(arg1:string,arg2:users.Spec,arg3:string):Promise<void>;
 
 export function UsersList(arg1:string):Promise<users.Listing>;
 
 export function UsersPlanCreate(arg1:string,arg2:users.Spec):Promise<users.Plan>;
+
+export function UsersPlanGrants(arg1:string,arg2:string,arg3:users.Grants):Promise<users.GrantPlan>;
+
+export function UsersReadGrants(arg1:string,arg2:string):Promise<users.Current>;
 
 export function VoltiusConnections(arg1:string,arg2:string,arg3:boolean):Promise<appimport.Listing>;
 
