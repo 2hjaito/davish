@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { absoluteCwd, cwdFromTitle, fitPath, lastFolder, parseOsc7, tabCwd } from './cwd'
+import { absoluteCwd, cwdFromTitle, fitPath, lastFolder, parseOsc7, ranIn, tabCwd } from './cwd'
 
 describe('parseOsc7', () => {
   it('reads the path after the host', () => {
@@ -83,5 +83,23 @@ describe('fitPath', () => {
     expect(fitPath('/prod/server/a-very-long-folder-name', upTo(5))).toBe('a-very-long-folder-name')
     expect(fitPath('~', upTo(0))).toBe('~')
     expect(fitPath('/', upTo(0))).toBe('/')
+  })
+})
+
+describe('ranIn', () => {
+  it('shows the run folder over the title the shell set at its last prompt', () => {
+    const tab: { cwd: string; title?: string; osc7?: boolean } = {
+      cwd: '/root',
+      title: 'root@vps: /root',
+    }
+    ranIn(tab, '/root/projects/app')
+    expect(tabCwd(tab)).toBe('/root/projects/app')
+  })
+
+  it('keeps an OSC 7 shell on OSC 7', () => {
+    const tab = { cwd: '/root', title: 'vim', osc7: true }
+    ranIn(tab, '/srv/app')
+    expect(tabCwd(tab)).toBe('/srv/app')
+    expect(tab.title).toBe('vim')
   })
 })
