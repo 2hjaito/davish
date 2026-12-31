@@ -1,6 +1,7 @@
 package access
 
 import (
+	"davish/internal/shellx"
 	"strings"
 	"testing"
 )
@@ -40,8 +41,10 @@ func TestPlanGroup(t *testing.T) {
 			t.Errorf("remove lacks %q", want)
 		}
 	}
-	// G4: only our group's entries; nothing removed wholesale.
-	for _, bad := range []string{"setfacl -b", "setfacl -k", "rm -r", "u:"} {
+	// G4: only our group's entries; nothing removed wholesale. setfacl -b
+	// and -k come only in tidyLine, under its own checks (tidy_test.go).
+	r = strings.ReplaceAll(r, shellx.Quote(tidyLine), "")
+	for _, bad := range []string{"rm -r", "u:"} {
 		if strings.Contains(r, bad) {
 			t.Errorf("remove has %q", bad)
 		}

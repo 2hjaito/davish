@@ -379,14 +379,8 @@ t=$(mktemp /etc/sudoers.d/.davish.XXXXXX) || { echo DAVISH_WRITE; exit 3; }
 printf '%s' ` + q(text) + ` | sed "s#SYSTEMCTL#$sc#; s#NGINX#$ng#" > "$t" && chmod 440 "$t" && chown root:root "$t" && visudo -cf "$t" >/dev/null || { rm -f "$t"; echo DAVISH_SUDOERS; exit 3; }
 `)
 	}
-	// tidy leaves a path with no ACL, or no default ACL, when taking an
-	// entry back left none of the named entries that needed it: otherwise
-	// a folder that had no default ACL would keep an empty one, and files
-	// made in it later would follow it instead of the umask.
-	b.WriteString(`tidy='for f; do a=$(getfacl -cp "$f" 2>/dev/null) || continue
-printf "%s\n" "$a" | grep -qE "^(default:)?(user|group):[^:]+:" || { setfacl -b "$f"; continue; }
-printf "%s\n" "$a" | grep -qE "^default:(user|group):[^:]+:" || setfacl -k "$f"; done'
-`)
+	// Empty ACLs left by taking entries back go, without widening anyone's
+	// rights (access.TidyACL, shared with Davish Access).
 	// Changes. Folders: take back what is no longer wanted (or wanted with
 	// another mode) and the parents opened before, then grant what is
 	// wanted. -P: never follow a link out of the tree.
@@ -399,11 +393,11 @@ printf "%s\n" "$a" | grep -qE "^default:(user|group):[^:]+:" || setfacl -k "$f";
 			continue
 		}
 		p := q(f.Path)
-		b.WriteString(`[ -d ` + p + ` ] && [ ! -L ` + p + ` ] && { setfacl -R -P -x "u:$n" ` + p + ` 2>/dev/null; find ` + p + ` -xdev -type d -exec setfacl -x "d:u:$n" {} + 2>/dev/null; find ` + p + ` -xdev \( -type d -o -type f \) -exec sh -c "$tidy" sh {} +; }
+		b.WriteString(`[ -d ` + p + ` ] && [ ! -L ` + p + ` ] && { setfacl -R -P -x "u:$n" ` + p + ` 2>/dev/null; find ` + p + ` -xdev -type d -exec setfacl -x "d:u:$n" {} + 2>/dev/null; ` + access.TidyACL(p) + `; }
 `)
 	}
 	for _, f := range cur.Opened {
-		b.WriteString(`[ -d ` + q(f) + ` ] && [ ! -L ` + q(f) + ` ] && { setfacl -x "u:$n" ` + q(f) + ` 2>/dev/null; sh -c "$tidy" sh ` + q(f) + `; }
+		b.WriteString(`[ -d ` + q(f) + ` ] && [ ! -L ` + q(f) + ` ] && { setfacl -x "u:$n" ` + q(f) + ` 2>/dev/null; ` + access.TidyOne(q(f)) + `; }
 `)
 	}
 	b.WriteString(`opened=""
