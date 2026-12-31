@@ -3,6 +3,7 @@
   import { untrack } from 'svelte'
 
   import { toUserError } from '../../lib/api/errors'
+  import { keyfilePick, type KeyfileInfo } from '../../lib/api/keyfile'
   import type {
     Authorized,
     AuthorizedKey,
@@ -64,6 +65,17 @@
   let using = $state.raw<LocalKey | null>(null)
   let sending = $state.raw<LocalKey | null>(null)
   let awaiting = $state(false)
+  let savingFile = $state.raw<LocalKey | null>(null)
+  let openingFile = $state.raw<KeyfileInfo | null>(null)
+
+  async function pickKeyFile() {
+    try {
+      const info = await keyfilePick(t.keys.sealed.pickTitle)
+      if (info.file) openingFile = info
+    } catch (e) {
+      error = toUserError(e).message
+    }
+  }
   let passphrase = $state('')
 
   $effect(() => save('keys', { filter }))
@@ -334,7 +346,13 @@
   })
 
   useAppMenu(
-    () => [],
+    () =>
+      import.meta.env.MODE === 'mobile'
+        ? []
+        : [
+            { label: `${t.keys.receive.button}…`, run: () => (awaiting = true) },
+            { label: t.keys.sealed.open, run: () => void pickKeyFile() },
+          ],
     () => void refresh(),
   )
 </script>
@@ -360,6 +378,7 @@
           taken={localKeys.map((k) => k.name)}
           serverID={win.serverID}
           onimported={(k) => void refresh().then(() => (selected = k.path))}
+          onsealed={(info) => (openingFile = info)}
         />
       {/await}
       {#await import('./KeyHandoffReceive.svelte') then m}
@@ -429,6 +448,7 @@
         onpush={(k) => void push(k)}
         onuse={(k) => (k.encrypted ? (using = k) : void use(k, ''))}
         onsend={(k) => (sending = k)}
+        onsavefile={(k) => (savingFile = k)}
       />
     {:else}
       <Empty icon="key" title={t.keys.noSelection} />
@@ -454,9 +474,25 @@
       <m.default
         onclose={() => (awaiting = false)}
         onreceived={(k) => void refresh().then(() => (selected = k.path))}
+        onfile={() => ((awaiting = false), void pickKeyFile())}
       />
     {/await}
   {/if}
+{/if}
+
+{#if savingFile}
+  {#await import('./KeyFileSave.svelte') then m}
+    <m.default key={savingFile} onclose={() => (savingFile = null)} />
+  {/await}
+{/if}
+{#if openingFile}
+  {#await import('./KeyFileOpen.svelte') then m}
+    <m.default
+      info={openingFile}
+      onclose={() => (openingFile = null)}
+      onimported={(k) => void refresh().then(() => (selected = k.path))}
+    />
+  {/await}
 {/if}
 
 <KeyForm

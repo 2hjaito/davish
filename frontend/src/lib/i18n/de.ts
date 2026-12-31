@@ -1606,6 +1606,42 @@ const de = {
       phoneEnded: 'Das Telefon hat die Übertragung beendet. Es kam kein Schlüssel.',
       failed: 'Die Übertragung wurde beendet. Es kam kein Schlüssel.',
     },
+    sealed: {
+      save: 'In Datei sichern',
+      saveTitle: (name: string) => `„${name}“ in eine Datei sichern`,
+      saveIntro:
+        'Davish versiegelt den Schlüssel in einer .davishkey-Datei, die sich nur mit einem Code aus sechs Wörtern öffnen lässt, der hier einmal angezeigt wird. Kopiere die Datei per Kabel, USB-Stick oder auf jedem anderen Weg für Dateien auf das andere Gerät; die Datei allein öffnet sich nicht.',
+      saveButton: 'Datei sichern…',
+      dialogTitle: 'Versiegelten Schlüssel sichern',
+      codeLabel: 'Code zum Öffnen der Datei',
+      codeHint:
+        'Gib diese sechs Wörter auf dem anderen Gerät ein. Sie stehen nicht in der Datei und Davish zeigt sie nicht noch einmal, also lass dies offen, bis der Schlüssel drüben ist. Schicke die Wörter nicht auf demselben Weg wie die Datei.',
+      savedTo: (path: string) => `Gesichert unter ${path}.`,
+      shareAgain: 'Datei erneut teilen',
+      deleteHint:
+        'Sobald der Schlüssel auf dem anderen Gerät ist, lösche die .davishkey-Datei hier, auf dem Stick und überall, wo sie durchging.',
+      deleteHintPhone:
+        'Davish löscht seine eigene Kopie, wenn du dies schließt. Sobald der Schlüssel auf dem anderen Gerät ist, lösche die Datei dort, wo du sie gesichert oder hingeschickt hast.',
+      open: 'Schlüsseldatei öffnen…',
+      openTitle: 'Schlüsseldatei öffnen',
+      pickTitle: '.davishkey-Datei wählen',
+      openIntro:
+        'Diese Datei enthält den Schlüssel unten. Gib die sechs Wörter ein, die das andere Gerät gezeigt hat.',
+      codePlaceholder: 'sechs Wörter, durch Leerzeichen getrennt',
+      openButton: 'Öffnen',
+      opening: 'Wird geöffnet…',
+      wrongCode: (left: number) => `Der Code öffnet diese Datei nicht. Noch ${left} Versuche.`,
+      unknownWord: (word: string) =>
+        `„${word}“ ist keines der Code-Wörter. Prüfe die Schreibweise.`,
+      length: 'Der Code hat sechs Wörter.',
+      tooMany: 'Zu viele falsche Codes für diese Datei. Sichere auf dem anderen Gerät eine neue.',
+      weak: 'Diese Datei verlangt schwächeren Schutz, als Davish akzeptiert, daher wurde sie nicht geöffnet. Sichere eine neue mit Davish.',
+      notSealed: 'Das ist keine .davishkey-Datei, die Davish öffnen kann.',
+      opened: (name: string) => `„${name}“ wurde zu den Schlüsseln hinzugefügt.`,
+      openedHint:
+        'Lösche jetzt die .davishkey-Datei auf diesem Gerät, auf dem Stick und überall, wo sie durchging.',
+      orFile: 'Stattdessen eine Datei nutzen…',
+    },
     useHint:
       'Kopiere den Schlüssel zuerst auf den Server; dann kann er zum Anmelden verwendet werden.',
     usePassphrase: 'Passphrase des Schlüssels',

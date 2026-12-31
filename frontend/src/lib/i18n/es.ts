@@ -1590,6 +1590,43 @@ const es = {
       phoneEnded: 'El teléfono terminó la transferencia. No llegó ninguna clave.',
       failed: 'La transferencia terminó. No llegó ninguna clave.',
     },
+    sealed: {
+      save: 'Guardar en un archivo',
+      saveTitle: (name: string) => `Guardar “${name}” en un archivo`,
+      saveIntro:
+        'Davish sella la clave en un archivo .davishkey que solo se abre con un código de seis palabras que aparece aquí una vez. Copia el archivo al otro dispositivo por cable, una memoria USB o cualquier cosa que lleve archivos; el archivo solo no se abre.',
+      saveButton: 'Guardar el archivo…',
+      dialogTitle: 'Guardar la clave sellada',
+      codeLabel: 'Código para abrir el archivo',
+      codeHint:
+        'Escribe estas seis palabras en el otro dispositivo. No están en el archivo y Davish no volverá a mostrarlas, así que deja esto abierto hasta que la clave esté allí. No envíes las palabras por el mismo camino que el archivo.',
+      savedTo: (path: string) => `Guardado en ${path}.`,
+      shareAgain: 'Compartir el archivo de nuevo',
+      deleteHint:
+        'Cuando la clave esté en el otro dispositivo, borra el archivo .davishkey de aquí, de la memoria y de todo lo que haya pasado.',
+      deleteHintPhone:
+        'Davish borra su propia copia al cerrar esto. Cuando la clave esté en el otro dispositivo, borra el archivo de donde lo guardaste o enviaste.',
+      open: 'Abrir archivo de clave…',
+      openTitle: 'Abrir un archivo de clave',
+      pickTitle: 'Elige un archivo .davishkey',
+      openIntro:
+        'Este archivo contiene la clave de abajo. Escribe las seis palabras que mostró el otro dispositivo.',
+      codePlaceholder: 'seis palabras, separadas por espacios',
+      openButton: 'Abrir',
+      opening: 'Abriendo…',
+      wrongCode: (left: number) => `El código no abre este archivo. Quedan ${left} intentos.`,
+      unknownWord: (word: string) =>
+        `“${word}” no es una de las palabras del código. Revisa la ortografía.`,
+      length: 'El código tiene seis palabras.',
+      tooMany:
+        'Demasiados códigos incorrectos para este archivo. Guarda uno nuevo en el otro dispositivo.',
+      weak: 'Este archivo pide una protección más débil de la que Davish acepta, así que no se abrió. Guarda uno nuevo con Davish.',
+      notSealed: 'Este no es un archivo .davishkey que Davish pueda abrir.',
+      opened: (name: string) => `Se añadió “${name}” a las claves.`,
+      openedHint:
+        'Ahora borra el archivo .davishkey de este dispositivo, de la memoria y de todo lo que haya pasado.',
+      orFile: 'Usar un archivo…',
+    },
     useHint: 'Copia primero la clave al servidor; después podrá usarse para iniciar sesión.',
     usePassphrase: 'Frase de paso de la clave',
     used: (n: string) => `${n} iniciará sesión con esta clave a partir de la próxima conexión.`,

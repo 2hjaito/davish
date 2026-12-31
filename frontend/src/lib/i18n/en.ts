@@ -1557,6 +1557,41 @@ const en = {
       phoneEnded: 'The phone ended the transfer. No key came.',
       failed: 'The transfer ended. No key came.',
     },
+    sealed: {
+      save: 'Save to a file',
+      saveTitle: (name: string) => `Save “${name}” to a file`,
+      saveIntro:
+        'Davish seals the key into a .davishkey file that opens only with a six-word code shown here once. Copy the file to the other device by cable, a USB drive or anything else that carries files; the file alone does not open.',
+      saveButton: 'Save the file…',
+      dialogTitle: 'Save the sealed key',
+      codeLabel: 'Code to open the file',
+      codeHint:
+        'Type these six words on the other device. They are not in the file and Davish will not show them again, so keep this open until the key is in. Do not send the words the same way as the file.',
+      savedTo: (path: string) => `Saved to ${path}.`,
+      shareAgain: 'Share the file again',
+      deleteHint:
+        'Once the key is on the other device, delete the .davishkey file from here, the drive and anything it went through.',
+      deleteHintPhone:
+        'Davish removes its own copy when you close this. Once the key is on the other device, delete the file from wherever you saved or sent it.',
+      open: 'Open Key File…',
+      openTitle: 'Open a key file',
+      pickTitle: 'Choose a .davishkey file',
+      openIntro: 'This file holds the key below. Type the six words the other device showed.',
+      codePlaceholder: 'six words, separated by spaces',
+      openButton: 'Open',
+      opening: 'Opening…',
+      wrongCode: (left: number) =>
+        `The code does not open this file. ${left} ${left === 1 ? 'try' : 'tries'} left.`,
+      unknownWord: (word: string) => `“${word}” is not one of the code words. Check the spelling.`,
+      length: 'The code has six words.',
+      tooMany: 'Too many wrong codes for this file. Save a new file on the other device.',
+      weak: 'This file asks for weaker protection than Davish accepts, so it was not opened. Save a new file with Davish.',
+      notSealed: 'This is not a .davishkey file Davish can open.',
+      opened: (name: string) => `Added “${name}” to the keys.`,
+      openedHint:
+        'Now delete the .davishkey file from this device, the drive and anything it went through.',
+      orFile: 'Use a file instead…',
+    },
     useHint: 'Copy the key to the server first; then it can be used to log in.',
     usePassphrase: 'Key passphrase',
     used: (n: string) => `${n} will log in with this key from the next connection on.`,
