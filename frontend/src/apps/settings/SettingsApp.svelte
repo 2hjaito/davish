@@ -30,6 +30,8 @@
   } from '../../lib/stores/settings.svelte'
   import DavishMark from '../../lib/ui/DavishMark.svelte'
   import ProfileAvatar from '../../lib/ui/ProfileAvatar.svelte'
+  import type { ProfileError } from '../../lib/api/sync'
+  import { account, editProfile } from '../../lib/stores/accountProfile.svelte'
   import { MAX_NAME, profile } from '../../lib/stores/profile.svelte'
   import { avatarImage, IMAGE_ACCEPT } from '../../lib/shell/shortcutLook'
   import { wallpaperImage } from '../../lib/stores/wallpaperImage.svelte'
@@ -142,10 +144,25 @@
   // keyboard's shortcuts), Performance (the glass costs battery), Editor and
   // Files do apply.
   const isPhone = import.meta.env.MODE === 'mobile'
+
+  /** On a phone, marks a segmented choice "menu" when a segment's label is
+   *  cut, so its pop-up menu shows instead; measured again on resize. */
+  function fitSegments(node: HTMLElement, on: boolean) {
+    if (!on) return
+    const seg = node.querySelector<HTMLElement>('.segmented')
+    if (!seg) return
+    const check = () => {
+      node.classList.remove('menu')
+      const cut = [...seg.querySelectorAll('button')].some((b) => b.scrollWidth > b.clientWidth + 1)
+      node.classList.toggle('menu', cut)
+    }
+    const ro = new ResizeObserver(check)
+    ro.observe(node)
+    check()
+    return { destroy: () => ro.disconnect() }
+  }
   const found = $derived(
-    isPhone
-      ? searchPanes(query).filter((p) => !['menubar', 'dock', 'mcp'].includes(p))
-      : searchPanes(query),
+    isPhone ? searchPanes(query).filter((p) => !['dock', 'mcp'].includes(p)) : searchPanes(query),
   )
 
   // On a phone the list of panes takes the screen and a tapped pane covers
@@ -391,14 +408,30 @@
     const r = avatarButton?.getBoundingClientRect()
     if (r) avatarMenu = { x: r.left + r.width / 2 - 100, y: r.bottom + 6 }
   }
+  // Signed in, a change here goes up to the davish.app account; what went
+  // wrong up there shows under the name (the change here stays).
+  function upMessage(code: ProfileError | '') {
+    if (!code) return
+    avatarMsg =
+      code === 'email_not_verified'
+        ? t.settings.profileUpVerify
+        : code === 'uploads_off'
+          ? t.settings.profileUpOff
+          : t.settings.profileUpFailed
+  }
+  async function editName(name: string) {
+    if (name === profile.name) return
+    avatarMsg = ''
+    upMessage(await editProfile({ name }))
+  }
   async function pickAvatar(e: Event) {
     const input = e.currentTarget as HTMLInputElement
     const file = input.files?.[0]
     input.value = '' // so the same file can be picked again
     if (!file) return
     try {
-      profile.set({ avatar: await avatarImage(file) })
       avatarMsg = ''
+      upMessage(await editProfile({ avatar: await avatarImage(file) }))
     } catch {
       avatarMsg = t.settings.avatarBad
     }
@@ -560,10 +593,127 @@
   name: (v: T) => string,
   pick: (v: T) => void,
 )}
-  <div class="segmented" role="radiogroup" aria-label={label}>
-    {#each options as o (o)}
-      <button role="radio" aria-checked={value === o} onclick={() => pick(o)}>{name(o)}</button>
-    {/each}
+  <!-- A segmented choice never wraps. On a phone, when a label would not fit
+       its segment, the choice becomes a pop-up menu instead, as iOS does. -->
+  <div class="seg-wrap" use:fitSegments={isPhone}>
+    <div class="segmented" role="radiogroup" aria-label={label}>
+      {#each options as o (o)}
+        <button role="radio" aria-checked={value === o} onclick={() => pick(o)}>{name(o)}</button>
+      {/each}
+    </div>
+    {#if isPhone}
+      <select
+        class="input seg-menu"
+        aria-label={label}
+        value={String(value)}
+        onchange={(e) => {
+          const v = options.find((o) => String(o) === e.currentTarget.value)
+          if (v !== undefined) pick(v)
+        }}
+      >
+        {#each options as o (o)}
+          <option value={String(o)}>{name(o)}</option>
+        {/each}
+      </select>
+    {/if}
+  </div>
+{/snippet}
+
+<!-- The app lock: in Account on the desktop, in Security on a phone. -->
+{#snippet lockSection()}
+  <h3>{t.settings.lock}</h3>
+  <div class="card">
+    {#if !appLock.state.enabled}
+      <form class="row lockform" onsubmit={saveLock}>
+        <small>{t.settings.lockIntro}</small>
+        <label class="field">
+          <span>{t.settings.lockNew}</span>
+          <input class="input" type="password" autocomplete="new-password" bind:value={next} />
+        </label>
+        <label class="field">
+          <span>{t.settings.lockConfirm}</span>
+          <input class="input" type="password" autocomplete="new-password" bind:value={again} />
+        </label>
+        <div class="formfoot">
+          <small class="msg">{next ? (lockProblem ?? '') : lockMsg}</small>
+          <button class="btn btn-primary" disabled={lockBusy || lockProblem !== null}
+            >{t.settings.lockEnable}</button
+          >
+        </div>
+      </form>
+    {:else}
+      <div class="row">
+        {#if isPhone && appLock.state.biometric}
+          <span class="head">
+            <span class="label">{t.settings.lockOn}</span>
+            {#await import('../../mobile/BiometryText.svelte') then m}
+              <small><m.default part="hint" /></small>
+            {/await}
+          </span>
+        {:else}
+          {@render head(
+            t.settings.lockOn,
+            appLock.state.biometric ? t.settings.lockOnTouchID : t.settings.lockOnPassword,
+          )}
+        {/if}
+        <button class="btn" onclick={() => appLock.lock()}>{t.settings.lockNow}</button>
+      </div>
+      <div class="row" class:stack={isPhone}>
+        {@render head(t.settings.lockAfter, t.settings.lockAfterHint)}
+        {@render segmented(
+          t.settings.lockAfter,
+          LOCK_AFTER,
+          settings.lockAfter,
+          (m) => t.settings.lockAfters[m as keyof typeof t.settings.lockAfters],
+          (m) => settings.set('lockAfter', m),
+        )}
+      </div>
+      {#if lockForm}
+        <form class="row lockform" onsubmit={saveLock}>
+          <label class="field">
+            <span>{t.settings.lockCurrent}</span>
+            <input
+              class="input"
+              type="password"
+              autocomplete="current-password"
+              bind:value={current}
+            />
+            {#if lockForm === 'disable'}<small>{t.settings.lockDisableHint}</small>{/if}
+          </label>
+          {#if lockForm === 'change'}
+            <label class="field">
+              <span>{t.settings.lockNew}</span>
+              <input class="input" type="password" autocomplete="new-password" bind:value={next} />
+            </label>
+            <label class="field">
+              <span>{t.settings.lockConfirm}</span>
+              <input class="input" type="password" autocomplete="new-password" bind:value={again} />
+            </label>
+          {/if}
+          <div class="formfoot">
+            <small class="msg"
+              >{lockForm === 'change' && next ? (lockProblem ?? '') : lockMsg}</small
+            >
+            <button type="button" class="btn" onclick={closeLockForm}>{t.lock.cancel}</button>
+            <button
+              class="btn {lockForm === 'disable' ? 'btn-danger' : 'btn-primary'}"
+              disabled={lockBusy || !current || (lockForm === 'change' && lockProblem !== null)}
+              >{lockForm === 'disable' ? t.settings.lockDisable : t.settings.lockSave}</button
+            >
+          </div>
+        </form>
+      {:else}
+        <div class="row lockactions">
+          {#if lockMsg}<small class="msg">{lockMsg}</small>{/if}
+          <button class="btn" onclick={() => ((lockForm = 'change'), (lockMsg = ''))}
+            >{t.settings.lockChange}</button
+          >
+          <button class="btn" onclick={() => ((lockForm = 'disable'), (lockMsg = ''))}
+            >{t.settings.lockDisable}</button
+          >
+        </div>
+      {/if}
+    {/if}
   </div>
 {/snippet}
 
@@ -676,6 +826,15 @@
               >
             </div>
           {/if}
+          {#if isPhone}
+            <!-- Servers, with their keys, from the computer by a code (#706). -->
+            <div class="row">
+              {@render head(t.mobile.scanTitle, t.mobile.scanHint)}
+              <button type="button" class="btn" onclick={() => (ui.scanServers = true)}>
+                {t.mobile.scanTitle}
+              </button>
+            </div>
+          {/if}
           <!-- A phone opens on the last server; it has no server list to start on. -->
           {#if !isPhone}
             <div class="row stack">
@@ -736,7 +895,7 @@
                 }
               }}
               onblur={(e) => {
-                if (editingName) profile.set({ name: e.currentTarget.value.trim() })
+                if (editingName) void editName(e.currentTarget.value.trim())
                 editingName = false
               }}
             />
@@ -763,13 +922,15 @@
               {
                 label: t.settings.avatarRemove,
                 danger: true,
-                run: () => profile.set({ avatar: '' }),
+                run: () => void editProfile({ avatar: '' }).then(upMessage),
               },
             ]}
             onclose={() => (avatarMenu = null)}
           />
         {/if}
-        <p class="intro">{t.settings.profileHint}</p>
+        <p class="intro">
+          {account.follows ? t.settings.profileHintAccount : t.settings.profileHint}
+        </p>
         {#if accountsOffered}
           <h3 class="titled">{t.sync.title} <span class="badge">{t.sync.beta}</span></h3>
           <div class="card">
@@ -792,122 +953,7 @@
           {/if}
         {/await}
 
-        <h3>{t.settings.lock}</h3>
-        <div class="card">
-          {#if !appLock.state.enabled}
-            <form class="row lockform" onsubmit={saveLock}>
-              <small>{t.settings.lockIntro}</small>
-              <label class="field">
-                <span>{t.settings.lockNew}</span>
-                <input
-                  class="input"
-                  type="password"
-                  autocomplete="new-password"
-                  bind:value={next}
-                />
-              </label>
-              <label class="field">
-                <span>{t.settings.lockConfirm}</span>
-                <input
-                  class="input"
-                  type="password"
-                  autocomplete="new-password"
-                  bind:value={again}
-                />
-              </label>
-              <div class="formfoot">
-                <small class="msg">{next ? (lockProblem ?? '') : lockMsg}</small>
-                <button class="btn btn-primary" disabled={lockBusy || lockProblem !== null}
-                  >{t.settings.lockEnable}</button
-                >
-              </div>
-            </form>
-          {:else}
-            <div class="row">
-              {#if isPhone && appLock.state.biometric}
-                <span class="head">
-                  <span class="label">{t.settings.lockOn}</span>
-                  {#await import('../../mobile/BiometryText.svelte') then m}
-                    <small><m.default part="hint" /></small>
-                  {/await}
-                </span>
-              {:else}
-                {@render head(
-                  t.settings.lockOn,
-                  appLock.state.biometric ? t.settings.lockOnTouchID : t.settings.lockOnPassword,
-                )}
-              {/if}
-              <button class="btn" onclick={() => appLock.lock()}>{t.settings.lockNow}</button>
-            </div>
-            <div class="row" class:stack={isPhone}>
-              {@render head(t.settings.lockAfter, t.settings.lockAfterHint)}
-              {@render segmented(
-                t.settings.lockAfter,
-                LOCK_AFTER,
-                settings.lockAfter,
-                (m) => t.settings.lockAfters[m as keyof typeof t.settings.lockAfters],
-                (m) => settings.set('lockAfter', m),
-              )}
-            </div>
-            {#if lockForm}
-              <form class="row lockform" onsubmit={saveLock}>
-                <label class="field">
-                  <span>{t.settings.lockCurrent}</span>
-                  <input
-                    class="input"
-                    type="password"
-                    autocomplete="current-password"
-                    bind:value={current}
-                  />
-                  {#if lockForm === 'disable'}<small>{t.settings.lockDisableHint}</small>{/if}
-                </label>
-                {#if lockForm === 'change'}
-                  <label class="field">
-                    <span>{t.settings.lockNew}</span>
-                    <input
-                      class="input"
-                      type="password"
-                      autocomplete="new-password"
-                      bind:value={next}
-                    />
-                  </label>
-                  <label class="field">
-                    <span>{t.settings.lockConfirm}</span>
-                    <input
-                      class="input"
-                      type="password"
-                      autocomplete="new-password"
-                      bind:value={again}
-                    />
-                  </label>
-                {/if}
-                <div class="formfoot">
-                  <small class="msg"
-                    >{lockForm === 'change' && next ? (lockProblem ?? '') : lockMsg}</small
-                  >
-                  <button type="button" class="btn" onclick={closeLockForm}>{t.lock.cancel}</button>
-                  <button
-                    class="btn {lockForm === 'disable' ? 'btn-danger' : 'btn-primary'}"
-                    disabled={lockBusy ||
-                      !current ||
-                      (lockForm === 'change' && lockProblem !== null)}
-                    >{lockForm === 'disable' ? t.settings.lockDisable : t.settings.lockSave}</button
-                  >
-                </div>
-              </form>
-            {:else}
-              <div class="row lockactions">
-                {#if lockMsg}<small class="msg">{lockMsg}</small>{/if}
-                <button class="btn" onclick={() => ((lockForm = 'change'), (lockMsg = ''))}
-                  >{t.settings.lockChange}</button
-                >
-                <button class="btn" onclick={() => ((lockForm = 'disable'), (lockMsg = ''))}
-                  >{t.settings.lockDisable}</button
-                >
-              </div>
-            {/if}
-          {/if}
-        </div>
+        {#if !isPhone}{@render lockSection()}{/if}
       {:else if pane === 'about'}
         <div class="aboutpane">
           <DavishMark size={72} />
@@ -949,21 +995,25 @@
           </div>
         {/if}
 
-        <h3>{t.settings.updates}</h3>
-        <div class="card">
-          {@render toggle(
-            t.settings.autoUpdate,
-            t.settings.autoUpdateHint,
-            settings.autoUpdate,
-            (on) => settings.set('autoUpdate', on),
-          )}
-          <div class="row">
-            {@render head(t.settings.version(__APP_VERSION__))}
-            <button class="btn" disabled={!hasRuntime} onclick={() => void updates.check(true)}
-              >{t.settings.checkNow}</button
-            >
+        {#if __SELF_UPDATE__}
+          <h3>{t.settings.updates}</h3>
+          <div class="card">
+            {@render toggle(
+              t.settings.autoUpdate,
+              t.settings.autoUpdateHint,
+              settings.autoUpdate,
+              (on) => settings.set('autoUpdate', on),
+            )}
+            <div class="row">
+              {@render head(t.settings.version(__APP_VERSION__))}
+              <button class="btn" disabled={!hasRuntime} onclick={() => void updates.check(true)}
+                >{t.settings.checkNow}</button
+              >
+            </div>
           </div>
-        </div>
+        {:else}
+          <p class="intro">{t.settings.version(__APP_VERSION__)}</p>
+        {/if}
       {:else if pane === 'appearance'}
         <div class="card">
           <div class="row stack">
@@ -1219,11 +1269,13 @@
           {/if}
         </div>
       {:else if pane === 'menubar'}
-        <p class="intro">{t.settings.menubarStatsHint}</p>
+        <!-- A phone's top bar shows CPU, RAM and Disk, always: only their
+             mascots are picked here, with no order or switches. -->
+        {#if !isPhone}<p class="intro">{t.settings.menubarStatsHint}</p>{/if}
         <p class="intro">{t.settings.mascotHint}</p>
         <h3>{t.settings.menubarStats}</h3>
         <div class="card readings">
-          {#each order as id, i (id)}
+          {#each isPhone ? order.filter((x) => x === 'cpu' || x === 'mem' || x === 'disk') : order as id, i (id)}
             <div
               class="reading"
               class:dragging={drag?.id === id}
@@ -1231,23 +1283,25 @@
               data-stat={id}
               style:transform={drag ? `translateY(${shift(id, i)}px)` : undefined}
             >
-              <button
-                class="grip"
-                aria-label={t.settings.reorder}
-                title={t.settings.reorder}
-                onpointerdown={(e) => dragStart(e, id)}
-                onpointermove={(e) => dragMove(e.clientY)}
-                onpointerup={() => dragEnd(true)}
-                onpointercancel={() => dragEnd(false)}
-                onkeydown={(e) => nudge(e, id)}
-              >
-                <svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true">
-                  {#each [2, 7, 12] as y (y)}
-                    <circle cx="2.5" cy={y} r="1.3" />
-                    <circle cx="7.5" cy={y} r="1.3" />
-                  {/each}
-                </svg>
-              </button>
+              {#if !isPhone}
+                <button
+                  class="grip"
+                  aria-label={t.settings.reorder}
+                  title={t.settings.reorder}
+                  onpointerdown={(e) => dragStart(e, id)}
+                  onpointermove={(e) => dragMove(e.clientY)}
+                  onpointerup={() => dragEnd(true)}
+                  onpointercancel={() => dragEnd(false)}
+                  onkeydown={(e) => nudge(e, id)}
+                >
+                  <svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true">
+                    {#each [2, 7, 12] as y (y)}
+                      <circle cx="2.5" cy={y} r="1.3" />
+                      <circle cx="7.5" cy={y} r="1.3" />
+                    {/each}
+                  </svg>
+                </button>
+              {/if}
               <span class="name">{t.menubar.stats.names[id]}</span>
               {#if isMascotStat(id)}
                 {@const choice = settings.menubarMascots[id]}
@@ -1281,14 +1335,16 @@
                   {/each}
                 </div>
               {/if}
-              <input
-                type="checkbox"
-                class="switch"
-                role="switch"
-                aria-label={t.menubar.stats.names[id]}
-                checked={settings.menubarStats.includes(id)}
-                onchange={(e) => toggleStat(id, e.currentTarget.checked)}
-              />
+              {#if !isPhone}
+                <input
+                  type="checkbox"
+                  class="switch"
+                  role="switch"
+                  aria-label={t.menubar.stats.names[id]}
+                  checked={settings.menubarStats.includes(id)}
+                  onchange={(e) => toggleStat(id, e.currentTarget.checked)}
+                />
+              {/if}
             </div>
           {/each}
         </div>
@@ -1611,12 +1667,16 @@
             </div>
           {/await}
         {/if}
-        <div class="card">
-          <div class="row">
-            {@render head(t.settings.lock, t.settings.lockMoved)}
-            <button class="btn" onclick={() => go('account')}>{t.settings.openAccount}</button>
+        {#if isPhone}
+          {@render lockSection()}
+        {:else}
+          <div class="card">
+            <div class="row">
+              {@render head(t.settings.lock, t.settings.lockMoved)}
+              <button class="btn" onclick={() => go('account')}>{t.settings.openAccount}</button>
+            </div>
           </div>
-        </div>
+        {/if}
 
         <div class="card">
           {@render toggle(
@@ -1981,6 +2041,22 @@
     opacity: 1;
   }
 
+  /* A phone has no hover to show the camera: a badge says the photo can be
+     changed, as iOS and Android contact cards do. */
+  :global([data-phone]) .avatar-cover {
+    inset: auto -2px -2px auto;
+    width: 32px;
+    height: 32px;
+    border: 2px solid var(--content-bg);
+    background: var(--accent);
+    opacity: 1;
+  }
+
+  :global([data-phone]) .avatar-cover :global(svg) {
+    width: 16px;
+    height: 16px;
+  }
+
   .avatar-edit:focus-visible {
     outline: none;
     box-shadow: 0 0 0 3px var(--accent-soft);
@@ -2241,6 +2317,36 @@
     transition: background var(--dur-fast) var(--ease-out);
   }
 
+  /* On a phone the segments share one row evenly; never two rows. */
+  :global(:root[data-phone]) .segmented {
+    flex-wrap: nowrap;
+    width: 100%;
+  }
+
+  :global(:root[data-phone]) .segmented button {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .seg-wrap {
+    display: contents;
+  }
+
+  :global(:root[data-phone]) .seg-wrap {
+    display: block;
+    width: 100%;
+  }
+
+  .seg-menu,
+  .seg-wrap:global(.menu) .segmented {
+    display: none;
+  }
+
+  .seg-wrap:global(.menu) .seg-menu {
+    display: block;
+    width: 100%;
+  }
+
   .segmented button[aria-checked='true'] {
     background: var(--chart-surface);
     color: var(--fg);
@@ -2283,6 +2389,8 @@
 
   .stepper button {
     display: flex;
+    align-items: center;
+    justify-content: center;
     border: 0;
     padding: 6px 8px;
     border-radius: var(--control-radius);
@@ -2315,6 +2423,21 @@
 
   .reading + .reading {
     border-top: 1px solid var(--divider-soft);
+  }
+
+  /* A narrow phone: the reading's name above, its mascots in a full row
+     under it, so eleven choices make two even rows instead of three. */
+  :global([data-phone]:not([data-wide])) .reading {
+    flex-wrap: wrap;
+  }
+
+  :global([data-phone]:not([data-wide])) .reading .name {
+    flex-basis: 100%;
+  }
+
+  :global([data-phone]:not([data-wide])) .mascot-pick {
+    max-width: none;
+    justify-content: flex-start;
   }
 
   /* Rows slide aside while one is dragged; the dragged one has no delay,

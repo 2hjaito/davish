@@ -2,17 +2,21 @@
   // The computers signed in to the account, signing one out, and changing the
   // account's keys afterwards (spec 6.2–6.4). Part of the lazily loaded
   // davish.app card.
+  import { age } from '../../lib/age'
   import { toUserError } from '../../lib/api/errors'
   import {
     syncDevices,
     syncRekey,
     syncRevokeDevice,
+    syncShowSystems,
     type Device,
     type EmergencyKit,
     type KeysError,
   } from '../../lib/api/sync'
   import { locale, t } from '../../lib/i18n'
   import Dialog from '../../lib/ui/Dialog.svelte'
+  import OsIcon from '../../lib/ui/OsIcon.svelte'
+  import { maskName } from './maskName'
   import SyncKit from './SyncKit.svelte'
 
   let { email = '', canRekey = false }: { email?: string; canRekey?: boolean } = $props()
@@ -21,7 +25,16 @@
   const k = t.sync.keys
   let devices = $state.raw<Device[]>([])
   let loaded = $state(false)
+  let now = $state(Date.now())
   let error = $state('')
+  // Server names are masked until asked for: this screen gets shown and shared.
+  let names = $state(false)
+  const anyServers = $derived(devices.some((dev) => dev.servers?.length))
+
+  // Letting davish.app show the types of system: off until turned on here.
+  let systems = $state(false)
+  let systemsBusy = $state(false)
+  let systemsLater = $state(false)
 
   // Signing a computer out.
   let revoking = $state.raw<Device | null>(null)
@@ -52,6 +65,8 @@
     try {
       const r = await syncDevices()
       devices = r.devices ?? []
+      systems = r.showsSystems ?? false
+      now = Date.now()
       error = r.error ? message(r.error) : ''
     } catch (e) {
       error = toUserError(e).message
@@ -60,7 +75,13 @@
     }
   }
 
-  const osName: Record<string, string> = { darwin: 'macOS', windows: 'Windows', linux: 'Linux' }
+  const osName: Record<string, string> = {
+    darwin: 'macOS',
+    windows: 'Windows',
+    linux: 'Linux',
+    ios: 'iOS',
+    android: 'Android',
+  }
 
   function seen(at: string): string {
     if (!at) return ''
@@ -78,6 +99,20 @@
     ]
       .filter(Boolean)
       .join(' · ')
+  }
+
+  async function showSystems(on: boolean) {
+    systems = on
+    systemsBusy = true
+    systemsLater = false
+    try {
+      systemsLater = !!(await syncShowSystems(on))
+    } catch (e) {
+      systems = !on
+      error = toUserError(e).message
+    } finally {
+      systemsBusy = false
+    }
   }
 
   async function revoke() {
@@ -134,7 +169,14 @@
   }
 </script>
 
-<h3>{d.title}</h3>
+<div class="head">
+  <h3>{d.title}</h3>
+  {#if anyServers}
+    <button class="link" aria-pressed={names} onclick={() => (names = !names)}
+      >{names ? d.hideNames : d.showNames}</button
+    >
+  {/if}
+</div>
 <div class="card">
   {#each devices as dev (dev.id)}
     <div class="row" class:gone={dev.revoked}>
@@ -142,20 +184,47 @@
         <strong>
           {dev.name}
           {#if dev.current}<span class="tag">{d.thisComputer}</span>{/if}
+          {#if dev.revoked}<span class="tag">{d.revoked}</span>{/if}
         </strong>
         <small>{detail(dev)}</small>
       </div>
-      {#if dev.revoked}
-        <small>{d.revoked}</small>
-      {:else if !dev.current}
+      {#if !dev.revoked && !dev.current}
         <button class="btn" onclick={() => ((revoking = dev), (revokeError = ''))}
           >{d.revoke}</button
         >
       {/if}
     </div>
+    {#if dev.servers?.length}
+      <ul class="servers" aria-label={d.serversOf(dev.name)}>
+        {#each dev.servers as s (s.id)}
+          <li>
+            <OsIcon distro={s.distro} size={18} />
+            <span class="name">{names ? s.name : maskName(s.name)}</span>
+            <small title={new Date(s.at).toLocaleString(locale)}>{age(s.at, now, locale)}</small>
+          </li>
+        {/each}
+      </ul>
+    {/if}
   {:else}
     {#if loaded && !error}<div class="row"><small>{d.none}</small></div>{/if}
   {/each}
+  {#if devices.length}
+    <label class="row">
+      <span class="who">
+        {d.systems}
+        <small>{d.systemsHint}</small>
+        {#if systemsLater}<small class="warn" role="alert">{d.systemsLater}</small>{/if}
+      </span>
+      <input
+        type="checkbox"
+        class="switch"
+        role="switch"
+        checked={systems}
+        disabled={systemsBusy}
+        onchange={(e) => void showSystems(e.currentTarget.checked)}
+      />
+    </label>
+  {/if}
   {#if canRekey}
     <div class="row">
       <small>{d.rekeyHint}</small>
@@ -248,6 +317,52 @@
     color: var(--fg-muted);
   }
 
+  .head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-inline-end: 12px;
+  }
+
+  .link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font-size: var(--text-sm);
+  }
+
+  /* The servers belong to the device above them: indented, no divider. */
+  .servers {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin: 0 0 11px;
+    padding: 0;
+    padding-inline-start: 14px;
+    border-inline-start: 2px solid var(--divider-soft);
+    list-style: none;
+  }
+
+  .servers li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--text-sm);
+  }
+
+  .servers .name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .servers small {
+    flex-shrink: 0;
+  }
+
   .card {
     flex-shrink: 0;
     display: flex;
@@ -266,7 +381,12 @@
     padding: 9px 0;
   }
 
-  .row + .row {
+  .row > .btn {
+    flex-shrink: 0;
+  }
+
+  .row + .row,
+  .servers + .row {
     border-top: 1px solid var(--divider-soft);
   }
 

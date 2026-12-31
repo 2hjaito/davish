@@ -2,6 +2,7 @@
   import Dialog from '../../lib/ui/Dialog.svelte'
   import type { Terminal } from '@xterm/xterm'
   import { untrack } from 'svelte'
+  import { flip } from 'svelte/animate'
 
   import { benchConfig } from '../../lib/api/bench'
   import { toUserError } from '../../lib/api/errors'
@@ -11,11 +12,15 @@
   import {
     decodeOutput,
     termClose,
+    termAtPrompt,
     termResize,
+    type LocalShell,
+    termLocalShells,
     termStart,
-    termStartLocal,
+    termStartLocalShell,
     termWrite,
   } from '../../lib/api/terminal'
+  import { loadRaw, save } from '../../lib/stores/persist'
   import { t } from '../../lib/i18n'
   import { bindings, titled } from '../../lib/keys/bindings.svelte'
   import { useCommands } from '../../lib/keys/handlers.svelte'
@@ -43,6 +48,7 @@
   import { MockShell } from './mockShell'
   import { schemeFor } from './schemes'
   import SessionLimitDialog from './SessionLimitDialog.svelte'
+  import { reusableTab } from './reuse'
   import { mayType, multiline as isMultiline } from './typeInput'
   import XTerm from './XTerm.svelte'
   import { tmuxOn, tmuxSession } from '../../mobile/tmux'
@@ -57,6 +63,10 @@
     id: number
     /** A shell on this computer, not on the server (ADR 0034). */
     local?: boolean
+    /** Which local shell (an id from termLocalShells), '' for the default (#712). */
+    shell?: string
+    /** Its name, for the tab until the shell names itself. */
+    shellName?: string
     cwd: string
     /** Where the shell starts, when another app asked for a folder. */
     startDir?: string
@@ -81,12 +91,20 @@
     lost?: 'dropped' | 'failed'
     /** Set once its xterm exists; reactive, unlike the terms map below. */
     ready?: boolean
+    /** Keys went into this shell since the last Enter, so a command may not
+     * be typed over what is already on its line (issue #670). */
+    typedSinceEnter?: boolean
   }
 
   let nextId = 1
-  const tabAt = (req?: TerminalRequest, local = false): Tab => ({
+  const SHELL_KEY = 'terminal:localShell'
+  const stored = loadRaw(SHELL_KEY)
+  let lastShell = typeof stored === 'string' ? stored : ''
+  const tabAt = (req?: TerminalRequest, local = false, shell?: LocalShell): Tab => ({
     id: nextId++,
     local,
+    shell: local ? (shell?.id ?? lastShell) : undefined,
+    shellName: shell && !shell.default ? shell.name : undefined,
     cwd: req?.dir ?? '~',
     startDir: req?.dir,
     startInput: req?.input,
@@ -112,7 +130,7 @@
   const RESTORE = '\x1b[?1049l\x1b[?1000l\x1b[?1002l\x1b[?1003l\x1b[?1006l\x1b[!p'
 
   function title(tab: Tab) {
-    if (tab.local) return tab.title || t.terminal.localTab
+    if (tab.local) return tab.title || tab.shellName || t.terminal.localTab
     return tab.title || `${server?.user ?? ''}@${server?.name ?? ''}: ${tab.cwd}`
   }
 
@@ -124,6 +142,14 @@
     if (tab.local && !tab.osc7 && !cwdFromTitle(tab.title ?? '')) return title(tab)
     return fitPath(tabCwd(tab), (s) => textWidth(s) <= width)
   }
+
+  // The phone's drawer (./phone) shows a tab's whole folder and one dot for
+  // its session.
+  let tabDrawer = $state(false)
+  const phonePath = (tab: Tab) =>
+    tab.local && !tab.osc7 && !cwdFromTitle(tab.title ?? '') ? title(tab) : tabCwd(tab)
+  const tone = (tab: Tab): 'ok' | 'busy' | 'bad' | 'off' =>
+    tab.lost ? 'bad' : tab.starting ? 'busy' : tab.session ? 'ok' : 'off'
 
   // Measured in the tabs' own font, so a share fits what is drawn.
   let measureCtx: CanvasRenderingContext2D | null = null
@@ -174,6 +200,9 @@
     terms.set(tab.id, term)
     term.onData((data) => {
       send(tab, data)
+      // Enter starts the command: from then on the line is the shell's, until
+      // the person types again (issue #670).
+      tab.typedSinceEnter = !data.includes('\r') && !data.includes('\n')
       // Ctrl-C ends the deploy line, which then prints no end mark.
       if (tab.deploy && data.includes('\x03')) deploys.stop(tab.deploy)
     })
@@ -186,7 +215,8 @@
       if (cwd) tab.cwd = cwd
     })
     tab.ready = true
-    if (!online && !tab.local) term.write(`\x1b[2m${t.terminal.waiting}\x1b[0m\r\n`)
+    // The waiting note is drawn by the window, not written into the buffer:
+    // a status that scrolls away with the output is a status nobody trusts.
   }
 
   /** Shows the active tab's folder in Files. */
@@ -235,7 +265,7 @@
         tab.tmux ??= tmuxSession(tabs.filter((x) => x !== tab).map((x) => x.tmux))
       }
       const start = tab.local
-        ? termStartLocal(term.cols, term.rows, settings.terminalPrompt)
+        ? termStartLocalShell(term.cols, term.rows, settings.terminalPrompt, tab.shell ?? '')
         : termStart(
             win.serverID,
             term.cols,
@@ -293,10 +323,12 @@
     tab.lost = undefined
     const term = terms.get(tab.id)
     term?.write('\r\n')
-    if (!online) {
-      term?.write(`\x1b[2m${t.terminal.waiting}\x1b[0m\r\n`)
-      void servers.ensureConnected(win.serverID)
-    }
+    if (!online) void servers.ensureConnected(win.serverID)
+    // A canvas that lost the connection may not repaint until something is
+    // typed (the person's own Enter was what showed the new shell); the new
+    // prompt goes to the bottom, so show that row.
+    term?.scrollToBottom()
+    if (term) term.refresh(0, term.rows - 1)
     term?.focus()
   }
 
@@ -365,8 +397,12 @@
     )
   }
 
-  function newTab(req?: TerminalRequest, local = false) {
-    const tab = tabAt(req, local)
+  function newTab(req?: TerminalRequest, local = false, shell?: LocalShell) {
+    if (shell) {
+      lastShell = shell.default ? '' : shell.id
+      save(SHELL_KEY, lastShell)
+    }
+    const tab = tabAt(req, local, shell)
     tabs.push(tab)
     activeId = tab.id
   }
@@ -378,12 +414,58 @@
       for (let i = tabs.length; i < b.terminalTabs; i++) newTab()
     })
 
+  /**
+   * Takes the requests waiting for this window, in order. Each one is typed
+   * into a tab that already sits at a prompt, when the server says that tab's
+   * shell is the program in front of its terminal; otherwise it gets a tab of
+   * its own (issue #670). Anything doubtful opens a tab: typing into a tab that
+   * runs vim, a REPL or an ssh session of its own is worse than an extra one.
+   */
+  async function place(reqs: TerminalRequest[]) {
+    for (const req of reqs) {
+      const tab = req.forceNew ? undefined : await promptTab(req)
+      if (!tab) {
+        newTab(req)
+        continue
+      }
+      const input = req.input ?? ''
+      // The check the typing itself goes through (GHSA-rxw6-gjr8-wqrr): text
+      // that may not be typed here gets a tab of its own, as before.
+      if (!mayType(input, req.own)) {
+        newTab(req)
+        continue
+      }
+      activeId = tab.id
+      tab.typedSinceEnter = true
+      send(tab, input + (req.run ? '\r' : ''))
+      terms.get(tab.id)?.focus()
+    }
+  }
+
+  /**
+   * The tab this request may be typed into: one with nothing being typed, in
+   * no deploy run, that also has a shell waiting at its prompt on the server.
+   * Only this computer's answer counts for that last part, and no answer at all
+   * (the browser preview, a phone's tmux) means a new tab.
+   */
+  async function promptTab(req: TerminalRequest) {
+    if (!hasRuntime) return undefined
+    // Requests are for the window's server: a tab on this computer is never
+    // one they may be typed into.
+    const tab = reusableTab(tabs, { ...req, local: false })
+    if (!tab?.session) return undefined
+    try {
+      return (await termAtPrompt(tab.session)) ? tab : undefined
+    } catch {
+      return undefined
+    }
+  }
+
   // "Open Terminal here" from Files, while this window is already open.
   $effect(() => {
     if (!terminalRequests.waiting(win)) return
-    untrack(() => {
-      for (const req of terminalRequests.take(win)) newTab(req)
-    })
+    const taken = untrack(() => terminalRequests.take(win))
+    void place(taken)
   })
 
   /** Closes a tab; resolves once its session is closed on the server. */
@@ -430,6 +512,48 @@
     const padding = n > 1 ? 40 : 24 // .closable .label, and .label
     return Math.min(MAX_LABEL, (room - TAB_GAP * (n - 1)) / n - padding)
   })
+
+  // A tab is dragged sideways to a new place, as on macOS and Windows: it
+  // swaps with a neighbour once the pointer crosses that neighbour's middle,
+  // and the others slide over (animate:flip). Positions come from offsetLeft,
+  // which the slide's transform does not move, so a swap never flickers back.
+  let draggedTab = $state<number | null>(null)
+  let tabDragMoved = false
+  function dragTab(e: PointerEvent, id: number) {
+    if (e.button !== 0 || !strip) return
+    const x0 = e.clientX
+    tabDragMoved = false
+    const move = (ev: PointerEvent) => {
+      if (!strip) return
+      if (!tabDragMoved) {
+        if (Math.abs(ev.clientX - x0) < 5) return
+        tabDragMoved = true
+        draggedTab = id
+      }
+      const from = tabs.findIndex((x) => x.id === id)
+      const x = ev.clientX - strip.getBoundingClientRect().left + strip.scrollLeft
+      const items = [...strip.querySelectorAll<HTMLElement>('[data-tab]')]
+      let to = from
+      items.forEach((it, i) => {
+        const mid = it.offsetLeft + it.offsetWidth / 2
+        if (i < from && x < mid) to = Math.min(to, i)
+        if (i > from && x > mid) to = Math.max(to, i)
+      })
+      if (to !== from && from >= 0) {
+        const [tab] = tabs.splice(from, 1)
+        if (tab) tabs.splice(to, 0, tab)
+      }
+    }
+    const up = () => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', up)
+      draggedTab = null
+    }
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', up)
+  }
 
   function wheelToSide(e: WheelEvent) {
     if (!strip || strip.scrollWidth <= strip.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY))
@@ -588,6 +712,16 @@
 
   // "+" asks where the new tab goes: the server or this computer.
   let addMenu = $state<{ x: number; y: number } | null>(null)
+  // The shells on this computer, asked when "+" opens (so WSL is not run
+  // at every start); the last one picked opens with "Tab on This Computer".
+  let localShells = $state.raw<LocalShell[]>([])
+  async function askShells() {
+    try {
+      localShells = await termLocalShells()
+    } catch {
+      localShells = []
+    }
+  }
   let addButton = $state<HTMLButtonElement>()
 
   // New tab opens one on the window's server, the first choice under "+",
@@ -621,56 +755,84 @@
 </script>
 
 <TitleBar>
-  <div class="tabs" bind:this={tabsBox}>
-    <!-- Only the tabs scroll: the "+" and the run status beside them stay put. -->
-    <div class="strip" role="tablist" bind:this={strip} onwheel={wheelToSide}>
-      {#each tabs as tab (tab.id)}
-        <div class="tab" class:active={tab.id === activeId} class:closable={tabs.length > 1}>
-          <button
-            role="tab"
-            class="label"
-            title={title(tab)}
-            aria-selected={tab.id === activeId}
-            onclick={() => (activeId = tab.id)}
+  {#if import.meta.env.MODE === 'mobile'}
+    <!-- A phone lists the tabs in a drawer: a strip of small tabs was too hard to hit. -->
+    {#await import('./phone') then m}
+      <m.TabTrigger
+        path={activeTab ? phonePath(activeTab) : ''}
+        count={tabs.length}
+        onopen={() => (tabDrawer = true)}
+      />
+    {/await}
+  {:else}
+    <div class="tabs" bind:this={tabsBox}>
+      <!-- Only the tabs scroll: the "+" and the run status beside them stay put. -->
+      <div class="strip" role="tablist" bind:this={strip} onwheel={wheelToSide}>
+        {#each tabs as tab (tab.id)}
+          <div
+            class="tab"
+            class:active={tab.id === activeId}
+            class:closable={tabs.length > 1}
+            class:dragged={draggedTab === tab.id}
+            data-tab
+            animate:flip={{ duration: 160 }}
           >
-            {label(tab, share)}
-          </button>
-          {#if tabs.length > 1}
             <button
-              class="close"
-              aria-label={t.terminal.closeTab}
-              title={titled(t.terminal.closeTab, 'terminal.closeTab')}
-              onclick={() => closeTab(tab.id)}
+              role="tab"
+              class="label"
+              title={title(tab)}
+              aria-selected={tab.id === activeId}
+              onpointerdown={(e) => dragTab(e, tab.id)}
+              onclick={() => {
+                // The click that ends a drag only drops the tab.
+                if (tabDragMoved) tabDragMoved = false
+                else activeId = tab.id
+              }}
             >
-              <Icon name="close" size={10} strokeWidth={2.5} />
+              {label(tab, share)}
             </button>
-          {/if}
-        </div>
-      {/each}
+            {#if tabs.length > 1}
+              <button
+                class="close"
+                aria-label={t.terminal.closeTab}
+                title={titled(t.terminal.closeTab, 'terminal.closeTab')}
+                onclick={() => closeTab(tab.id)}
+              >
+                <Icon name="close" size={10} strokeWidth={2.5} />
+              </button>
+            {/if}
+          </div>
+        {/each}
+      </div>
+      <button
+        class="add"
+        aria-label={t.terminal.newTab}
+        title={titled(t.terminal.newTab, 'terminal.newTab')}
+        aria-haspopup="menu"
+        bind:this={addButton}
+        onclick={(e) => {
+          const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
+          addMenu = addMenu ? null : { x: r.left, y: r.bottom + 4 }
+          if (addMenu && import.meta.env.MODE !== 'mobile') void askShells()
+        }}
+      >
+        <Icon name="plus" size={12} strokeWidth={2.2} />
+      </button>
     </div>
-    <button
-      class="add"
-      aria-label={t.terminal.newTab}
-      title={titled(t.terminal.newTab, 'terminal.newTab')}
-      aria-haspopup="menu"
-      bind:this={addButton}
-      onclick={(e) => {
-        const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
-        addMenu = addMenu ? null : { x: r.left, y: r.bottom + 4 }
-      }}
-    >
-      <Icon name="plus" size={12} strokeWidth={2.2} />
-    </button>
-  </div>
+  {/if}
   {#if activeTab?.deploy && deploys.runs[activeTab.deploy]}
-    <DeployProgress
-      run={deploys.runs[activeTab.deploy]!}
-      onstop={() => interrupt(activeTab!)}
-      onhide={() => {
-        if (activeTab?.deploy) deploys.forget(activeTab.deploy)
-        if (activeTab) activeTab.deploy = undefined
-      }}
-    />
+    <!-- Floats at the right of the title bar: in the row it pushed the
+         centered tabs aside, and they jumped from under the pointer. -->
+    <div class="runbox">
+      <DeployProgress
+        run={deploys.runs[activeTab.deploy]!}
+        onstop={() => interrupt(activeTab!)}
+        onhide={() => {
+          if (activeTab?.deploy) deploys.forget(activeTab.deploy)
+          if (activeTab) activeTab.deploy = undefined
+        }}
+      />
+    </div>
   {/if}
   <span class="spacer">
     <button
@@ -685,6 +847,20 @@
   </span>
 </TitleBar>
 
+{#if import.meta.env.MODE === 'mobile'}
+  {#await import('./phone') then m}
+    <m.TabDrawer
+      open={tabDrawer}
+      items={tabs.map((x) => ({ id: x.id, path: phonePath(x), detail: title(x), tone: tone(x) }))}
+      {activeId}
+      onpick={(id) => (activeId = id)}
+      onclosetab={(id) => void closeTab(id)}
+      onnew={() => newTab()}
+      onclose={() => (tabDrawer = false)}
+    />
+  {/await}
+{/if}
+
 {#if addMenu}
   <PopupMenu
     x={addMenu.x}
@@ -697,11 +873,24 @@
         keys: bindings.label('terminal.newTab'),
         run: () => newTab(),
       },
-      {
-        label: t.terminal.newLocalTab,
-        keys: bindings.label('terminal.newLocalTab'),
-        run: () => newTab(undefined, true),
-      },
+      // One entry per shell on this computer once they are known; the
+      // plain entry until then, and when there is only the one.
+      ...(localShells.length > 1
+        ? localShells.map((sh) => ({
+            label: t.terminal.newShellTab(sh.name),
+            keys:
+              (sh.default ? '' : sh.id) === lastShell
+                ? bindings.label('terminal.newLocalTab')
+                : undefined,
+            run: () => newTab(undefined, true, sh),
+          }))
+        : [
+            {
+              label: t.terminal.newLocalTab,
+              keys: bindings.label('terminal.newLocalTab'),
+              run: () => newTab(undefined, true),
+            },
+          ]),
     ]}
     onclose={() => (addMenu = null)}
   />
@@ -731,6 +920,12 @@
         <Icon name="warning" size={13} />
         <span>{tab.lost === 'failed' ? t.terminal.startFailed : t.terminal.lostBar}</span>
         <button onclick={() => reopen(tab)}>{t.terminal.reopen}</button>
+      </div>
+    {:else if !online && !tab.local && tab.id === activeId}
+      <!-- A status of its own: it goes the moment the server answers, and it is
+           never part of the scrollback. -->
+      <div class="lost glass-dark" role="status">
+        <span class="dim">{t.terminal.waiting}</span>
       </div>
     {/if}
   {/each}
@@ -819,7 +1014,9 @@
     font-size: 12px;
   }
 
+  /* Positioned, so a tab's offsetLeft (the drag's measure) counts from here. */
   .strip {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 4px;
@@ -849,6 +1046,24 @@
   .tab.active {
     background: var(--tab-active-dark);
     color: var(--fg-on-dark);
+  }
+
+  /* Lifted while dragged, above the tabs sliding past it. */
+  .tab.dragged {
+    z-index: 1;
+    background: var(--tab-active-dark);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.35);
+  }
+
+  .runbox {
+    position: absolute;
+    top: 0;
+    right: 84px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    height: var(--window-titlebar-h);
+    max-width: 45%;
   }
 
   .label {
@@ -982,8 +1197,15 @@
     color: var(--fg-subtle);
   }
 
+  /*
+   * Above the terminal's rows: those are positioned with z-index 2, so the
+   * rows paint over this bar while its own z-index is auto. Its background
+   * is transparent, so the bar showed through the rows and the click went to
+   * the terminal: the button looked dead.
+   */
   .lost {
     position: absolute;
+    z-index: 3;
     left: 50%;
     bottom: 14px;
     translate: -50% 0;
@@ -1011,6 +1233,11 @@
 
   .lost button:hover {
     filter: brightness(1.08);
+  }
+
+  .lost .dim {
+    color: var(--fg-subtle);
+    padding: 4px 6px;
   }
 
   .ml-body {

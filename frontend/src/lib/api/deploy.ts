@@ -29,6 +29,8 @@ export interface DeploySpec {
   confD: boolean
   ssl: boolean
   redirect: boolean
+  /** A Notify channel told when the deploy ends; '' for none (ADR 0056). */
+  notify: string
 }
 
 export interface DeployStep {

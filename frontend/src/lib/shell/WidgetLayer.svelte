@@ -7,14 +7,15 @@
   import { widgets } from '../stores/widgets.svelte'
   import Icon from '../ui/Icon.svelte'
   import {
-    cellsOf,
     footprintAt,
     footprintBox,
     layoutWidgets,
-    placeWidget,
+    MAX_HALF_ROWS,
+    MIN_HALF_ROWS,
+    planDrop,
+    startHalf,
     wantFor,
     type WidgetItem,
-    type WidgetSize,
   } from '../widgets/layout'
   import { endPress, holdPress, HOLD_MS, movePress, type Press, startPress } from '../widgets/press'
   import { widgetDefs } from '../widgets/registry'
@@ -145,20 +146,14 @@
     const item = widgets.of(serverID).find((w) => w.id === drag!.id)
     if (!item) return null
     const cell = dropCell(press.boxX, press.boxY, drag.dx, drag.dy)
-    const others = layoutWidgets(
-      widgets.of(serverID).filter((w) => w.id !== item.id),
-      grid,
-    )
-    const taken = new Set(
-      others.flatMap((p) => (p.at ? cellsOf(p.at).map((c) => `${c.col}:${c.row}`) : [])),
-    )
-    const spot = placeWidget(wantFor(cell, item.size, grid), item.size, taken, grid)
-    return spot ? footprintBox(footprintAt(spot.col, spot.row, item.size, grid), wm.area) : null
+    // The outline is where the widget will land: the column the hand is over,
+    // at the row the hand marks, everything below moving down (#731).
+    const plan = planDrop(widgets.of(serverID), item.id, wantFor(cell, item.size, grid), grid)
+    const me = plan?.find((w) => w.id === item.id)
+    return me
+      ? footprintBox(footprintAt(me.col, startHalf(me), me.size, grid, me.halfRows), wm.area)
+      : null
   })
-
-  const SIZES: WidgetSize[] = ['S', 'M', 'L']
-  const sizeLabel = (s: WidgetSize) =>
-    s === 'S' ? t.widgets.small : s === 'M' ? t.widgets.medium : t.widgets.large
 
   function onKeyDown(ev: KeyboardEvent) {
     if (editing && ev.key === 'Escape') ui.widgetEdit = false
@@ -199,6 +194,7 @@
     {#each placed as p (p.item.id)}
       {#if p.at}
         {@const box = footprintBox(p.at, wm.area)}
+        {@const halfRows = p.at.rows}
         {@const def = widgetDefs[p.item.kind]}
         {@const moving = drag?.id === p.item.id}
         <section
@@ -216,30 +212,48 @@
         >
           {#if def.opens && !editing}
             <button class="body" onclick={() => !swallowClick && def.opens && onopen(def.opens)}>
-              {#await def.load() then W}<W.default {serverID} size={p.item.size} />{/await}
+              {#await def.load() then W}<W.default
+                  {serverID}
+                  size={p.item.size}
+                  rows={halfRows / 2}
+                />{/await}
             </button>
           {:else}
             <div class="body">
-              {#await def.load() then W}<W.default {serverID} size={p.item.size} />{/await}
+              {#await def.load() then W}<W.default
+                  {serverID}
+                  size={p.item.size}
+                  rows={halfRows / 2}
+                />{/await}
             </div>
           {/if}
           {#if editing}
             <div class="tools" role="toolbar" aria-label={def.label()}>
-              {#if def.sizes.length > 1}
-                <span class="sizes" role="radiogroup" aria-label={t.widgets.resize}>
-                  {#each SIZES.filter((s) => def.sizes.includes(s)) as s (s)}
-                    <button
-                      class="size"
-                      role="radio"
-                      aria-checked={p.item.size === s}
-                      aria-label={sizeLabel(s)}
-                      title={sizeLabel(s)}
-                      onpointerdown={(ev) => ev.stopPropagation()}
-                      onclick={() => widgets.resize(serverID, p.item.id, s, grid)}
-                    >
-                      {s}
-                    </button>
-                  {/each}
+              {#if def.fillsHeight}
+                <!-- Half a row per press: the presets live in the gallery, and
+                     a height nobody needs a fourth button for stays one press
+                     away (#677). -->
+                <span class="sizes" role="group" aria-label={t.widgets.resize}>
+                  <button
+                    class="size"
+                    aria-label={t.widgets.shorter}
+                    title={t.widgets.shorter}
+                    disabled={halfRows <= MIN_HALF_ROWS}
+                    onpointerdown={(ev) => ev.stopPropagation()}
+                    onclick={() => widgets.setHeight(serverID, p.item.id, halfRows - 1, grid)}
+                  >
+                    −
+                  </button>
+                  <button
+                    class="size"
+                    aria-label={t.widgets.taller}
+                    title={t.widgets.taller}
+                    disabled={halfRows >= MAX_HALF_ROWS}
+                    onpointerdown={(ev) => ev.stopPropagation()}
+                    onclick={() => widgets.setHeight(serverID, p.item.id, halfRows + 1, grid)}
+                  >
+                    +
+                  </button>
                 </span>
               {/if}
               <button
@@ -388,11 +402,6 @@
     font-size: var(--text-xxs);
     font-weight: 600;
     cursor: pointer;
-  }
-
-  .size[aria-checked='true'] {
-    background: var(--accent);
-    color: var(--fg-on-accent);
   }
 
   .remove {

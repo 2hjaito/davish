@@ -11,6 +11,7 @@
   import { dockPins } from '../stores/dock.svelte'
   import { appLock } from '../stores/lock.svelte'
   import { notifications } from '../stores/notifications.svelte'
+  import { onLink, takeLink } from '../api/deeplink'
   import { servers } from '../stores/servers.svelte'
   import { settings } from '../stores/settings.svelte'
   import { sudoForgetAfter } from '../api/sudo'
@@ -27,7 +28,16 @@
     transferNoticeId,
     transfers,
   } from '../stores/transfers.svelte'
-  import { openDisk, openFilesAt, openLogs, openServers, openTransfers } from '../wm/intents.svelte'
+  import {
+    openAccess,
+    openAccessLink,
+    openAccessRevoke,
+    openDisk,
+    openFilesAt,
+    openLogs,
+    openServers,
+    openTransfers,
+  } from '../wm/intents.svelte'
   import Banners from './Banners.svelte'
   import { ui } from '../stores/ui.svelte'
   import Window from '../wm/Window.svelte'
@@ -116,7 +126,9 @@
       return false
     }
     const app = getApp(id)
-    return app ? launch(app) : false
+    // A click on the icon of the app in front hides it, as a second click
+    // shows it again (toggleApp); the Launchpad and Spotlight only open.
+    return app ? wm.toggleApp(app.id, serverID, { title: app.label, size: app.size }) : false
   }
 
   // Load saved servers and follow connection events for the app's lifetime.
@@ -128,6 +140,19 @@
       disposed = true
       stop()
     }
+  })
+
+  // davish:// links (internal/app/deeplink.go): the one Davish started with,
+  // then each one the OS hands over while it runs. They wait for the
+  // servers, since the Access app opens in a server's workspace.
+  $effect(() => {
+    if (!servers.ready) return
+    const take = () =>
+      void takeLink().then((url) => {
+        if (url) openAccessLink(servers.activeId || (servers.list[0]?.id ?? ''), url)
+      })
+    take()
+    return onLink(take)
   })
 
   // #281: when the setting says so, the overview is what opens first.
@@ -146,6 +171,8 @@
       (id) => servers.list.find((s) => s.id === id)?.name ?? id,
       openLogs,
       openDisk,
+      () => openAccess(servers.activeId),
+      openAccessRevoke,
     ),
   )
 

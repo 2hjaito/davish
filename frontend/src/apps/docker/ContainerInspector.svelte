@@ -19,9 +19,9 @@
   import Icon from '../../lib/ui/Icon.svelte'
   import NeedsRoot from '../../lib/ui/NeedsRoot.svelte'
   import { hostPorts } from '../../lib/publish'
-  import { openLogs, publishSite } from '../../lib/wm/intents.svelte'
+  import { openFileInEditor, openFilesAt, openLogs, publishSite } from '../../lib/wm/intents.svelte'
   import { backend } from './backend'
-  import { canDo, clock, health, since } from './containers'
+  import { canDo, clock, health, since, unhealthy } from './containers'
 
   interface Props {
     serverID: string
@@ -33,6 +33,12 @@
   }
 
   let { serverID, container, stats, onchanged }: Props = $props()
+
+  /** "/srv/data → /data" as its host side and its container side. */
+  function mountParts(line: string): [string, string] {
+    const i = line.indexOf(' → ')
+    return i < 0 ? [line, ''] : [line.slice(0, i), line.slice(i + 3)]
+  }
 
   let detail = $state.raw<ContainerDetail | null>(null)
   let logs = $state.raw<LogLine[] | null>(null)
@@ -49,6 +55,9 @@
 
   const actions: ContainerAction[] = ['start', 'stop', 'restart']
   const status = $derived(detail?.state ?? container.state)
+  const tone = $derived(
+    health(status, detail ? detail.health === 'unhealthy' : unhealthy(container)),
+  )
   // A reloaded list brings a new object for the same container; only a
   // change of container starts over.
   const name = $derived(container.name)
@@ -145,16 +154,21 @@
 
 <section class="inspector" aria-label={name}>
   <header>
-    <span class="dot {health(status)}" aria-hidden="true"></span>
+    <span class="dot {tone}" aria-hidden="true"></span>
     <div class="heading">
       <h3 title={container.id}>{name}</h3>
       <p class="desc">{container.image}</p>
     </div>
   </header>
 
-  <p class="state {health(status)}">
+  <p class="state {tone}">
     {t.docker.states[status] ?? status}
     {#if stateLine(detail)}<span class="muted">· {stateLine(detail)}</span>{/if}
+    <!-- Why a check fails sits here as well as in the facts: it is the one
+         thing a person opens an unhealthy container to find out. -->
+    {#if detail?.health === 'unhealthy' && detail.healthOutput}
+      <span class="why">{detail.healthOutput}</span>
+    {/if}
   </p>
 
   <div class="actions">
@@ -200,7 +214,21 @@
         <dt>{t.docker.health}</dt>
         <dd class:bad={detail.health === 'unhealthy'}>
           {t.docker.healths[detail.health] ?? detail.health}
+          {#if detail.health === 'unhealthy' && (detail.healthFails ?? 0) > 0}
+            <span class="muted">· {t.docker.healthFails(detail.healthFails ?? 0)}</span>
+          {/if}
         </dd>
+        <!-- A failing check says why: without its own command and last words,
+             "unhealthy" cannot be told from a check that was copied from
+             another container and probes a port nothing listens on. -->
+        {#if detail.healthTest?.length}
+          <dt>{t.docker.healthCheck}</dt>
+          <dd class="mono check">{detail.healthTest.join(' ')}</dd>
+        {/if}
+        {#if detail.health === 'unhealthy' && detail.healthOutput}
+          <dt></dt>
+          <dd class="mono check out">{detail.healthOutput}</dd>
+        {/if}
       {/if}
       {#if detail.ports.length > 0}
         <dt>{t.docker.ports}</dt>
@@ -218,9 +246,44 @@
           </dd>
         {/each}
       {/if}
+      {#if container.projectDir}
+        {@const dir = container.projectDir}
+        <dt>{t.docker.project}</dt>
+        <dd class="paths">
+          <button
+            type="button"
+            class="link mono"
+            title={t.docker.openPath(dir)}
+            onclick={() => openFilesAt(serverID, dir)}>{dir}</button
+          >
+          {#if container.projectFile}
+            {@const file = container.projectFile}
+            <button
+              type="button"
+              class="btn btn-sm"
+              title={file}
+              onclick={() => openFileInEditor(serverID, file)}>{t.docker.compose.file}</button
+            >
+          {/if}
+        </dd>
+      {/if}
       {#if detail.mounts.length > 0}
         <dt>{t.docker.mounts}</dt>
-        <dd class="mono">{detail.mounts.join('\n')}</dd>
+        <dd class="paths mounts">
+          {#each detail.mounts as m (m)}
+            {@const [from, to] = mountParts(m)}
+            <span class="mount mono">
+              {#if from.startsWith('/')}
+                <button
+                  type="button"
+                  class="link mono"
+                  title={t.docker.openPath(from)}
+                  onclick={() => openFilesAt(serverID, from)}>{from}</button
+                >
+              {:else}{from}{/if}{#if to}<span class="muted">{` → ${to}`}</span>{/if}
+            </span>
+          {/each}
+        </dd>
       {/if}
       {#if detail.oomKilled}
         <dt>{t.docker.error}</dt>
@@ -420,6 +483,29 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* A check's command and its last words: readable, bounded, scrollable. */
+  .state .why {
+    display: block;
+    margin-top: 4px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--bad, #d9534f);
+    overflow-wrap: anywhere;
+  }
+
+  .facts .check {
+    font-size: 11px;
+    line-height: 1.35;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-block-size: 9em;
+    overflow: auto;
+  }
+
+  .facts .out {
+    color: var(--fg-muted);
+  }
+
   .mono {
     font-family: var(--font-mono);
     font-size: var(--text-xs);
@@ -516,5 +602,41 @@
 
   .line.warn {
     color: var(--warn);
+  }
+  .paths {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    min-width: 0;
+  }
+
+  .paths.mounts {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .mount {
+    overflow-wrap: anywhere;
+  }
+
+  .link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    text-align: start;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+
+  .link:hover {
+    text-decoration: underline;
+  }
+
+  .link.mono {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
   }
 </style>

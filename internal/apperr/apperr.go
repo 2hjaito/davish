@@ -17,12 +17,17 @@ const (
 	ConnHostKeyChanged Code = "CONN_HOSTKEY_CHANGED"
 	// ConnHostKeyOpenSSH: an entry in OpenSSH's known_hosts refuses the key, a
 	// different key for the host or one marked @revoked. Davish never writes
-	// that file, so there is nothing to replace from the app.
-	ConnHostKeyOpenSSH   Code = "CONN_HOSTKEY_OPENSSH"
-	ConnAuthFailed       Code = "CONN_AUTH_FAILED"
-	ConnHostKeyUnknown   Code = "CONN_HOSTKEY_UNKNOWN"
-	ConnUnreachable      Code = "CONN_UNREACHABLE"
-	ConnSecretMissing    Code = "CONN_SECRET_MISSING"
+	// that file, so there is nothing to replace from the app. A mismatch
+	// carries the ssh-keygen -R command on Status.RemoveCommand; a revocation
+	// does not.
+	ConnHostKeyOpenSSH Code = "CONN_HOSTKEY_OPENSSH"
+	ConnAuthFailed     Code = "CONN_AUTH_FAILED"
+	ConnHostKeyUnknown Code = "CONN_HOSTKEY_UNKNOWN"
+	ConnUnreachable    Code = "CONN_UNREACHABLE"
+	ConnSecretMissing  Code = "CONN_SECRET_MISSING"
+	// ConnAccessExpired: the Davish Access certificate for this server has
+	// expired, or none was received yet (ADR 0051).
+	ConnAccessExpired    Code = "CONN_ACCESS_EXPIRED"
 	ConnAgentUnavailable Code = "CONN_AGENT_UNAVAILABLE"
 	ConnKeyUnreadable    Code = "CONN_KEY_UNREADABLE"
 	ConnKeyPPK           Code = "CONN_KEY_PPK"
@@ -95,8 +100,10 @@ const (
 	DesktopOnly Code = "DESKTOP_ONLY"
 	// HandoffTooLarge: the server list for the phone does not fit in one
 	// QR code; HandoffBad: a scanned code is not a Davish server list.
-	HandoffTooLarge       Code = "HANDOFF_TOO_LARGE"
-	HandoffBad            Code = "HANDOFF_BAD"
+	HandoffTooLarge Code = "HANDOFF_TOO_LARGE"
+	HandoffBad      Code = "HANDOFF_BAD"
+	// A key handoff (ADR 0053) the davish.app relay could not pass.
+	KeyxRelayFailed       Code = "KEYX_RELAY_FAILED"
 	GitAuthFailed         Code = "GIT_AUTH_FAILED"
 	GitNotFastForward     Code = "GIT_NOT_FAST_FORWARD"
 	GitNoUpstream         Code = "GIT_NO_UPSTREAM"

@@ -58,8 +58,11 @@ type Mount struct {
 // performance counters. Readings the driver does not
 // report are -1.
 type GPU struct {
-	Index    int     `json:"index"`
-	Name     string  `json:"name"`
+	Index int    `json:"index"`
+	Name  string `json:"name"`
+	// Driver is the kernel driver a DRM card runs on (nouveau, amdgpu, i915):
+	// it says why a reading is missing, as nvidia-smi's cards have none.
+	Driver   string  `json:"driver,omitempty"`
 	Util     float64 `json:"util"` // percent
 	MemUsed  float64 `json:"memUsed"`
 	MemTotal float64 `json:"memTotal"` // bytes

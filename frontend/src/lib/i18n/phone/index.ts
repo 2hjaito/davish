@@ -13,6 +13,7 @@ import es, { mobile as esMobile } from './es'
 import fr, { mobile as frMobile } from './fr'
 import ko, { mobile as koMobile } from './ko'
 import pt, { mobile as ptMobile } from './pt'
+import ru, { mobile as ruMobile } from './ru'
 import vi, { mobile as viMobile } from './vi'
 import zh, { mobile as zhMobile } from './zh'
 
@@ -21,7 +22,7 @@ export type Swaps = readonly (readonly [from: string, to: string])[]
 /** The phone app's own strings, t.mobile: only the phone build has them. */
 export type MobileMessages = Widen<typeof viMobile>
 
-const SWAPS: Record<Lang, Swaps> = { ar, de, en, es, fr, ko, pt, vi, zh }
+const SWAPS: Record<Lang, Swaps> = { ar, de, en, es, fr, ko, pt, ru, vi, zh }
 
 const MOBILE: Record<Lang, MobileMessages> = {
   ar: arMobile,
@@ -31,6 +32,7 @@ const MOBILE: Record<Lang, MobileMessages> = {
   fr: frMobile,
   ko: koMobile,
   pt: ptMobile,
+  ru: ruMobile,
   vi: viMobile,
   zh: zhMobile,
 }

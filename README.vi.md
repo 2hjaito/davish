@@ -25,7 +25,7 @@ Không cài gì lên server.
 
 <p align="center">
   <img src="assets/mobile.jpg" alt="App điện thoại: màn hình chính của một server với widget và Dock, Terminal trong tmux với hàng phím phụ, một dịch vụ lỗi kèm log, và Files" width="800">
-  <br><sub>Davish trên Android và iPhone: [cài đặt](#cài-đặt).</sub>
+  <br><sub>Davish trên Android và iOS: [cài đặt](#cài-đặt).</sub>
 </p>
 
 </div>
@@ -77,6 +77,7 @@ Không cài gì lên server.
 - [Ổ đĩa](FEATURES.vi.md#ổ-đĩa): nặng ở đâu dạng cây, phần chưa đo được và lý do, xóa và dọn dẹp
 - [An ninh](FEATURES.vi.md#an-ninh): đăng nhập sai theo giờ và theo IP, user bị nhắm, phiên đang mở, fail2ban, và ufw: thêm, xóa rule, bật hoặc tắt
 - [Khóa SSH](FEATURES.vi.md#khóa-ssh): authorized_keys, deploy key, key trên máy
+- [Davish Access](FEATURES.vi.md#davish-access): cho một người vào vài giờ, chỉ xem, bằng chứng chỉ SSH do máy bạn ký; không đưa mật khẩu hay khóa nào
 - [~/.ssh/config, Ansible và ProxyJump](FEATURES.vi.md#sshconfig-ansible-và-proxyjump): nhập host từ ssh config, inventory INI, PuTTY, Tabby, Voltius hoặc FinalShell, kết nối qua bastion
 - [Xuất và nhập cấu hình](FEATURES.vi.md#xuất-và-nhập-cấu-hình): server, nhóm và thẻ trong một file `.davish` mã hóa, xem trước trước khi đổi gì
 - [AI agent (MCP)](FEATURES.vi.md#ai-agent-mcp): cho Claude Code, Codex hay Cursor đọc các server bạn cho phép, chỉ đọc, mọi lệnh đều có trong Nhật ký lệnh

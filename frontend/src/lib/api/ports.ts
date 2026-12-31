@@ -25,6 +25,12 @@ export interface PortList {
   ports: Port[]
   root: boolean
   firewall: Firewall
+  /** The read as the user left something out: another user's process, ufw. */
+  needsRoot?: boolean
+  /** This user may read again as root, now or with a password. */
+  canSudo?: boolean
+  /** The whole read as root, for the prompt to show. */
+  sudoRead?: string
 }
 
 /** A server port forwarded to 127.0.0.1:localPort on this machine. */
@@ -42,6 +48,9 @@ export interface Tunnel {
 
 export const portsList = (serverID: string): Promise<PortList> =>
   App.PortsList(serverID) as Promise<PortList>
+
+export const portsListAsRoot = (serverID: string): Promise<PortList> =>
+  App.PortsListAsRoot(serverID) as Promise<PortList>
 
 export const portsProbe = (
   serverID: string,

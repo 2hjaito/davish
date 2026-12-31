@@ -93,20 +93,34 @@ type Usage struct {
 	Entries []Entry `json:"entries"`
 	// Partial is set when du ran out of time; sizes are what it got to.
 	Partial bool `json:"partial"`
+	// Root is set when it was measured as root, so a hatched folder inside it
+	// is one even root could not enter.
+	Root bool `json:"root,omitempty"`
+	// Unreadable are the folders du could not enter. Never nil: the map
+	// draws them hatched, and an empty rectangle would say "empty" about a
+	// folder that only needs root (#679).
+	Unreadable []string `json:"unreadable"`
 }
 
 // scanTimeout bounds one measurement on the server.
 const scanTimeout = 30 * time.Second
 
-// usageLine measures dir's direct children on its own filesystem.
-// Unreadable folders are skipped; the exit status tells a timeout apart.
+// usageScript measures dir's direct children on its own filesystem. Fixed
+// text: the folder is an argument, never part of the script. The C locale
+// keeps du's messages in the plain quotes duUnreadable reads, and they come
+// back in a section of their own so a folder that needs root is named
+// instead of silently drawn empty.
 //
 // Records end with NUL (du -0), not a new line: a folder can be named with a
 // new line, and a name read as two lines forges an entry with a size and a
 // path of the folder's owner's choosing.
+var usageScript = `export LC_ALL=C; d="$1"; e=$(mktemp 2>/dev/null) || e=/dev/null
+timeout ` + strconv.Itoa(int(scanTimeout/time.Second)) + ` du -x -d 1 -k -0 -- "$d" 2>"$e"; printf 'exit:%s\0' "$?"
+printf '%s\0' --duerr--; printf '%s\0' "$(cat "$e" 2>/dev/null)"; [ "$e" = /dev/null ] || rm -f "$e"`
+
+// usageLine runs usageScript for dir.
 func usageLine(dir string) string {
-	return shellx.Cmd("timeout", strconv.Itoa(int(scanTimeout/time.Second)), "du", "-x", "-d", "1", "-k", "-0", "--", dir).String() +
-		` 2>/dev/null; printf 'exit:%s\0' "$?"`
+	return "sh -c " + shellx.Quote(usageScript) + " sh " + shellx.Quote(dir)
 }
 
 // records splits what a script printed into NUL-ended records.
@@ -127,6 +141,17 @@ func (s *Service) Usage(ctx context.Context, serverID, dir, token string) (Usage
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	defer s.track(token, cancel)()
+	// As root when sudo needs no password or the session already has it, the
+	// same way the overview measures: otherwise every folder under /root or a
+	// Docker directory comes back hatched for a user who has just unlocked
+	// sudo and expects to see inside it (#679).
+	if res, ok, _, rerr := s.measureAsRoot(ctx, serverID, rootUsageLine(dir)); rerr != nil {
+		return Usage{}, rerr
+	} else if ok {
+		u := parseDU(res.Stdout, dir)
+		u.Root = true
+		return u, nil
+	}
 	res, err := s.run.RunLine(ctx, serverID, app, usageLine(dir))
 	if err != nil {
 		return Usage{}, err
@@ -145,10 +170,27 @@ func (s *Service) Cancel(token string) {
 }
 
 func parseDU(out []byte, dir string) Usage {
-	u := Usage{Dir: dir}
+	// Never nil: the frontend iterates entries, and `null` there is a crash
+	// that kills the whole pane instead of showing an empty folder (#679).
+	u := Usage{Dir: dir, Entries: []Entry{}, Unreadable: []string{}}
+	errs := false
 	for _, rec := range records(out) {
 		if code, ok := strings.CutPrefix(rec, "exit:"); ok {
 			u.Partial = code == "124"
+			continue
+		}
+		if rec == "--duerr--" {
+			errs = true
+			continue
+		}
+		if errs {
+			// du's messages, on their own record.
+			for _, line := range strings.Split(rec, "\n") {
+				if d, ok := duUnreadable(strings.TrimRight(line, "\r")); ok {
+					u.Unreadable = append(u.Unreadable, d)
+				}
+			}
+			errs = false
 			continue
 		}
 		kb, p, ok := strings.Cut(rec, "\t")

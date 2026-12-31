@@ -17,9 +17,12 @@ export interface DiskEntry {
 export interface Usage {
   dir: string
   size: number
+  /** Empty, never null: a scan that timed out has measured nothing yet. */
   entries: DiskEntry[]
   /** du ran out of time; sizes are what it got to. */
   partial: boolean
+  /** Folders du could not enter: they need root, not an empty drawing. */
+  unreadable: string[]
 }
 
 export interface Cleanup {
@@ -34,6 +37,8 @@ export interface Cleanup {
   danger?: boolean
   /** diskPreview can list what it would remove. */
   listable?: boolean
+  /** What the command leaves out on purpose, such as folders of ~/.cache. */
+  keeps?: string[]
 }
 
 /** What a cleanup would remove (internal/disk.Preview). */
@@ -100,3 +105,42 @@ export const diskPreview = (serverID: string, id: string): Promise<Preview> =>
   App.DiskPreview(serverID, id)
 export const diskClean = (serverID: string, id: string, command: string): Promise<void> =>
   App.DiskClean(serverID, id, command)
+
+/** One row of an ATA drive's attribute table (internal/disk.SmartAttr). */
+export interface SmartAttr {
+  id: number
+  name: string
+  value: number
+  worst: number
+  thresh: number
+  type: string
+  updated: string
+  whenFailed: string
+  raw: string
+}
+
+/** What one physical disk says about its health (internal/disk.SmartDisk). */
+export interface SmartDisk {
+  device: string
+  model?: string
+  capacity?: number
+  kind?: 'hdd' | 'ssd' | 'nvme'
+  passed?: boolean
+  temp?: number
+  asleep?: boolean
+  attrs?: SmartAttr[]
+  nvme?: { name: string; value: string }[]
+  error?: string
+}
+
+/** A server's S.M.A.R.T. report (internal/disk.Smart, #704). */
+export interface Smart {
+  installed: boolean
+  needsRoot?: boolean
+  askSudo?: boolean
+  sudoCommand?: string
+  disks: SmartDisk[]
+}
+
+export const diskSmart = (serverID: string): Promise<Smart> =>
+  App.DiskSmart(serverID) as Promise<Smart>

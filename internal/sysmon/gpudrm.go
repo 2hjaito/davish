@@ -37,6 +37,7 @@ func parseDRMGPUs(lines, names []string, first int) []GPU {
 		g := GPU{
 			Index:    first + len(out),
 			Name:     name,
+			Driver:   driver,
 			Util:     gpuValue(f[3], 1),
 			MemUsed:  gpuValue(f[4], 1),
 			MemTotal: gpuValue(f[5], 1),

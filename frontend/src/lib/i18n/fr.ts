@@ -120,9 +120,14 @@ const fr = {
     small: 'Petit',
     medium: 'Moyen',
     large: 'Haut',
+    shorter: 'Plus bas',
+    taller: 'Plus haut',
     resize: 'Taille',
     finish: 'Terminé',
     waiting: 'En attente de données…',
+    connecting: 'Connexion…',
+    notConnected: 'Non connecté',
+    failedConn: (code: string) => `Connexion impossible (${code})`,
     noRoom: 'Plus de place pour un autre widget',
     noRoomBody: 'Retirez un widget ou agrandissez la fenêtre, puis ajoutez-le à nouveau.',
   },
@@ -174,6 +179,8 @@ const fr = {
     check: 'Revérifier',
   },
   apps: {
+    notify: 'Bot de notifications',
+    access: 'Accès',
     ollama: 'Ollama',
     database: 'Base de données',
     deploy: 'Déployer une app',
@@ -310,6 +317,12 @@ const fr = {
     active: 'Activé',
     inactive: 'Désactivé',
     jailBanned: (n: number) => `${n} bannies`,
+    f2bSince: (failed: number, banned: number) =>
+      `${banned.toLocaleString()} bannis depuis le démarrage de fail2ban, ${failed.toLocaleString()} tentatives échouées comptées`,
+    f2bExpire: (d: string) =>
+      `Chaque bannissement dure ${d} ; une liste vide veut donc dire que rien n’est banni en ce moment.`,
+    f2bBlind:
+      'La prison sshd n’a compté aucune tentative échouée alors que le journal en a. Vérifiez que son journalmatch nomme bien le sshd de ce serveur.',
     jailActive: (n: number) => `jail sshd active, ${n} ${n < 2 ? 'IP bannie' : 'IP bannies'}`,
     firewallHint:
       'Bloquer, débloquer, bannir et débannir s’exécutent dès que vous confirmez la commande quand sudo n’exige pas de mot de passe\u00a0; sinon la commande est saisie dans Terminal pour que vous entriez le mot de passe. L’activation d’ufw et la désactivation de la connexion par mot de passe passent toujours par Terminal.',
@@ -520,7 +533,22 @@ const fr = {
       noRoot:
         'Liste établie sans root\u00a0: les dossiers lisibles uniquement par root manquent, donc davantage de fichiers que ceux affichés peuvent être retirés.',
     },
-    tabs: { dirs: 'Dossiers', files: 'Gros fichiers' },
+    tabs: { dirs: 'Dossiers', files: 'Gros fichiers', map: 'Carte' },
+    mapEmpty:
+      'Rien à ouvrir ici : pas de dossier à l’intérieur, seulement des fichiers ou rien. ↑ pour revenir.',
+    mapMoreList: 'Liste',
+    mapMoreHint:
+      'Ils sont regroupés sur la carte. Cliquez pour les voir en liste, du plus gros au plus petit.',
+    mapMore: (n: number) => `${n} de plus`,
+    mapOther:
+      'inaccessible à du : autres systèmes de fichiers, fichiers supprimés encore ouverts ou espace retenu par le noyau',
+    mapUnmeasured: 'Non mesuré',
+    mapHint: 'Cliquez sur un dossier pour y regarder ; la carte mesure un niveau à la fois.',
+    mapBlind:
+      'Les dossiers hachurés sont ceux que du n’a pas pu lire : il faut root, et ils ne sont pas vides.',
+    mapPartial: 'du a manqué de temps ici : la carte montre ce qu’il a atteint.',
+    mapUp: 'Dossier parent',
+    mapOfPath: (p: string) => `Carte de ${p}`,
     scan: 'Analyser à nouveau',
     scanning: 'Analyse de tout le disque, cela peut prendre une minute ou deux…',
     noFiles: 'Aucun fichier de 50 MB ou plus.',
@@ -563,6 +591,11 @@ const fr = {
       more: (n: number) => `et ${n} de plus`,
       measureSudo: 'Mesurer avec sudo dans Terminal',
       measureAsRoot: 'Mesurer avec sudo…',
+      notReached: (n: string) => `du n’a pas atteint ${n} sur ce point de montage.`,
+      notReachedRoot:
+        'Une partie est dans des dossiers que seul root peut lire ; le reste sur d’autres systèmes de fichiers montés dessous, ou dans des fichiers supprimés mais encore ouverts.',
+      notReachedOther:
+        'Cet espace est sur d’autres systèmes de fichiers montés dessous, ou retenu par des fichiers supprimés mais encore ouverts. Même root ne le trouverait pas.',
       unmeasuredOther:
         'Cet espace n’est dans aucun dossier mesuré\u00a0: l’analyse a peut-être manqué de temps, des fichiers sont peut-être en cours d’écriture, ou le système de fichiers le réserve.',
       heldTitle: (size: string) => `${size} retenus par des fichiers supprimés`,
@@ -577,8 +610,12 @@ const fr = {
     done: 'Nettoyage terminé.',
     cleanups: {
       'docker-images': {
+        title: 'Docker\u00a0: images orphelines (dangling)',
+        body: 'Retire les images orphelines\u00a0: des images sans tag laissées quand une construction ou un pull plus récent a pris leur tag. Vérifiez la liste ci-dessous. Commande à exécuter\u00a0:',
+      },
+      'docker-images-all': {
         title: 'Docker\u00a0: images inutilisées par un conteneur',
-        body: 'Retire toutes les images qu’aucun conteneur n’utilise, y compris celles qui ont un tag. Les images d’un registre peuvent être récupérées de nouveau, mais pas celles que vous avez construites sur ce serveur\u00a0: elles sont perdues. Commande à exécuter\u00a0:',
+        body: 'Retire toutes les images qu’aucun conteneur n’utilise, en marche ou arrêté, y compris celles qui ont un tag. Cela comprend une ancienne image gardée pour un retour arrière si aucun conteneur n’en est issu. Les images d’un registre peuvent être récupérées de nouveau, mais pas celles que vous avez construites sur ce serveur\u00a0: elles sont perdues. Vérifiez la liste ci-dessous. Commande à exécuter\u00a0:',
       },
       'docker-containers': {
         title: 'Docker\u00a0: conteneurs arrêtés',
@@ -598,7 +635,7 @@ const fr = {
       },
       journal: {
         title: 'Journal systemd',
-        body: 'Retire les anciennes entrées du journal, en ne gardant que les 100 MB les plus récents. Commande à exécuter\u00a0:',
+        body: 'Retire les anciennes entrées du journal, en ne gardant que les 500 MB les plus récents. Commande à exécuter\u00a0:',
       },
       logs: {
         title: 'Anciens journaux archivés dans /var/log',
@@ -626,13 +663,37 @@ const fr = {
       },
       'home-cache': {
         title: 'Caches dans ~/.cache',
-        body: 'Retire tout ce qui se trouve dans ~/.cache. Les programmes en recréent la plupart, mais certains éléments sont longs ou volumineux à récupérer (modèles téléchargés, navigateurs pour les tests). Vérifiez la liste ci-dessous. Commande à exécuter\u00a0:',
+        body: 'Retire tout ce qui se trouve dans ~/.cache sauf les dossiers nommés ci-dessous (modèles téléchargés et navigateurs pour les tests). D’autres programmes peuvent aussi y garder quelque chose dont ils ont besoin\u00a0: vérifiez la liste ci-dessous. Commande à exécuter\u00a0:',
       },
       npm: {
         title: 'Cache npm',
         body: 'Retire les paquets npm téléchargés dans ~/.npm. Commande à exécuter\u00a0:',
       },
     } as Record<string, { title: string; body: string }>,
+    smart: {
+      device: 'Périphérique',
+      title: 'Santé des disques',
+      loading: 'Lecture des disques…',
+      missing:
+        'smartctl n’est pas sur ce serveur. Installez le paquet smartmontools pour lire la santé des disques.',
+      needsRoot: 'Lire le S.M.A.R.T. d’un disque demande root.',
+      readAsRoot: 'Lire en root',
+      none: 'Aucun disque physique trouvé. Les disques d’un serveur virtuel ne donnent en général pas de S.M.A.R.T.',
+      passed: 'Sain',
+      failed: 'Défaillant',
+      unknown: 'Pas de verdict',
+      asleep: 'En veille : laissé à l’arrêt, pas réveillé',
+      kinds: { hdd: 'HDD', ssd: 'SSD SATA', nvme: 'SSD NVMe' },
+      capacity: 'Capacité',
+      type: 'Type',
+      health: 'Santé',
+      temperature: 'Température',
+      attrs: 'Attributs',
+      nvmeLog: 'Journal de santé NVMe',
+      pick: 'Choisissez un disque pour voir ses attributs.',
+      readOnly: 'Lu avec smartctl -a : rien n’est modifié et aucun test n’est lancé.',
+      low: 'À son seuil ou en dessous',
+    },
   },
   ports: {
     sections: 'Ports',
@@ -653,6 +714,7 @@ const fr = {
     unknownProcess: 'inconnu',
     needsRoot:
       'Davish n’est pas connecté en tant que root, donc les processus des autres utilisateurs sont masqués (ss ne les montre qu’à root). Les ports peuvent tout de même être redirigés.',
+    readAsRoot: 'Voir avec sudo…',
     fw: {
       internet: 'Internet',
       state: {
@@ -750,6 +812,7 @@ const fr = {
     installAction: 'Ouvrir Terminal',
     upgrade: 'Mettre à jour',
     remove: 'Retirer le paquet',
+    terminalHintRoot: 'La commande est saisie dans le Terminal ; Davish ne l’exécute pas.',
     terminalHint:
       'Nécessite root\u00a0: la commande est saisie dans Terminal\u00a0; Davish ne l’exécute pas.',
     version: 'Version',
@@ -1017,6 +1080,244 @@ const fr = {
     deployKeyHint:
       'Le serveur n’a aucune clé acceptée par le dépôt distant. Créez une clé de déploiement sur le serveur dans Clés SSH, puis ajoutez sa clé publique au dépôt sur GitHub/GitLab.',
   },
+  access: {
+    inboxNew: 'Accès : une demande, un certificat ou une liste partagée est arrivé.',
+    share: 'Partager des serveurs…',
+    shareTitle: 'Partager une liste',
+    shareHint:
+      'Envoie aux appareils connus une liste de serveurs et de commandes enregistrées par davish.app. Aucun mot de passe ni clé n’y est joint ; chacun se connecte avec les siens.',
+    shareTo: 'Envoyer à',
+    shareServers: 'Serveurs',
+    shareCommands: 'Commandes enregistrées',
+    shareSend: 'Envoyer',
+    shareSent: 'Envoyé à {n} appareil(s).',
+    shareNoAccount: 'Pas encore joignable : cet appareil n’a pas fait de demande par davish.app.',
+    sharedTitle: 'Partagé avec moi',
+    sharedFrom: 'De {n}',
+    add: 'Ajouter',
+    added: 'Ajouté',
+    addCommand: 'Ajouter aux commandes enregistrées',
+    inboxLists: 'Une nouvelle liste de serveurs partagée est arrivée.',
+    pending: 'Demandes en attente',
+    sentAsk: 'Envoyée par davish.app. Le certificat revient tout seul une fois approuvée.',
+    sentReply: 'Envoyé au membre par davish.app.',
+    inboxTitle: 'Accès',
+    inboxRequests: '{n} demande(s) d’accès attendent votre approbation.',
+    inboxGranted: 'Un certificat est arrivé ; l’accès est prêt.',
+    filters: {
+      server: 'Ce serveur',
+      approve: 'Approuver une demande',
+      log: 'Délivrés',
+      mine: 'Mes accès',
+    },
+    sections: 'Accès',
+    search: 'Rechercher',
+    offline: 'Serveur non connecté',
+    loading: 'Lecture…',
+    intro:
+      'Donnez à quelqu’un un accès limité dans le temps et en lecture seule à ce serveur, sans partager votre mot de passe ni votre clé. Chaque connexion demande un certificat signé par votre appareil, valable 8 heures au plus. Ce que le compte peut faire, c’est Linux qui l’impose, pas Davish.',
+    blocked: {
+      title: 'Ce serveur ne peut pas encore être configuré',
+      noInclude: 'sshd ne lit pas /etc/ssh/sshd_config.d.',
+      oldSSH: 'OpenSSH est antérieur à la 8.2.',
+      caExists:
+        'sshd fait déjà confiance à sa propre autorité de certification, à un fichier de principals ou à une liste de révocation ; Davish ne les remplace pas.',
+      allowGroups: 'Les connexions sont limitées par AllowGroups.',
+      denied: 'Une règle DenyUsers ou DenyGroups pourrait viser les comptes davish-.',
+      users: 'Des comptes nommés davish- existent déjà.',
+      symlink: 'Un chemin que Davish écrirait est un lien symbolique.',
+      noKeygen: 'ssh-keygen n’est pas présent sur ce serveur.',
+    },
+    skew: 'L’horloge du serveur diffère de {n} secondes de celle de cet appareil ; les certificats peuvent commencer ou finir plus tôt.',
+    badModes: 'Ces fichiers de Davish ont un mauvais propriétaire ou de mauvais droits :',
+    setup: 'Configurer ce serveur',
+    setupTitle: 'Configurer Davish Access ?',
+    setupBody:
+      'Davish ajoute un fichier pour sshd et quelques fichiers sous /etc/ssh/davish, vérifie le réglage avec sshd -t puis recharge sshd ; les sessions ouvertes restent. Votre clé doit ensuite toujours pouvoir se connecter, sinon la modification est annulée, et le serveur l’annule aussi de lui-même au bout de 2 minutes si Davish ne la confirme pas. La commande :',
+    setupAction: 'Configurer',
+    ready: 'Configuré. Les comptes ci-dessous ne peuvent se connecter qu’avec un certificat.',
+    notMine:
+      'Ce serveur ne fait pas encore confiance à la clé de cet appareil ; configurez-le de nouveau pour l’ajouter.',
+    removeSetup: 'Retirer Davish Access de ce serveur',
+    removeSetupTitle: 'Retirer Davish Access ?',
+    removeSetupBody:
+      'Retire d’abord le fichier de sshd, puis les fichiers écrits par Davish. Les autres fichiers restent. Retirez d’abord les comptes d’accès. La commande :',
+    removeAction: 'Retirer',
+    users: 'Comptes d’accès',
+    noUsers: 'Aucun compte d’accès pour l’instant.',
+    addUser: 'Ajouter un compte d’accès',
+    loginTitle: 'Quelqu’un s’est connecté avec Davish Access',
+    loginBody: '{m} s’est connecté à {s} à {t}, depuis {f}.',
+    batch: {
+      approve: 'Approuver {n}',
+      pick: 'Choisir la demande de {n}',
+      unverified: 'Non comparé',
+      done: 'Approuvées',
+      sent: 'Envoyée par davish.app.',
+      handOver: 'Donnez-lui le code de réponse.',
+      showReply: 'Code de réponse',
+    },
+    groups: {
+      title: 'Groupes d’accès',
+      add: 'Nouveau groupe',
+      none: 'Aucun groupe. Un groupe donne les mêmes dossiers à plusieurs comptes d’accès.',
+      count: 'Membres\u00a0: {m} · Dossiers\u00a0: {f}',
+      notHere: 'Pas sur ce serveur',
+      apply: 'Mettre en place ici',
+      edit: 'Dossiers',
+      remove: 'Retirer',
+      addMember: 'Ajouter un membre',
+      group: 'Groupe',
+      noGroup: 'Aucun',
+      name: 'Nom du groupe',
+      setUpTitle: 'Mettre en place le groupe d’accès\u00a0?',
+      setUpBody:
+        'Crée un groupe Linux et lui donne la lecture des dossiers indiqués, y compris ceux créés dedans plus tard. Ses membres reçoivent cet accès, rien d’autre. Commande à exécuter\u00a0:',
+      setUpAction: 'Mettre en place',
+      changeTitle: 'Changer les dossiers du groupe\u00a0?',
+      changeBody:
+        'Les nouveaux dossiers deviennent lisibles par tous les membres. Sur les dossiers retirés, la lecture du groupe est reprise\u00a0; les autres droits restent. Commande à exécuter\u00a0:',
+      changeAction: 'Changer',
+      added: 'Donnés',
+      dropped: 'Repris',
+      affects: 'Membres',
+      removeTitle: 'Retirer le groupe d’accès\u00a0?',
+      removeBody:
+        'Reprend la lecture du groupe sur ses dossiers, puis supprime le groupe. Les autres droits sur ces dossiers restent. Commande à exécuter\u00a0:',
+      hasMembers: 'Retirez d’abord ses membres\u00a0: la commande refuse tant que le groupe en a.',
+      forget: 'Oublier',
+      invite: 'Inviter',
+      inviteTitle: 'Inviter dans le groupe',
+      person: 'Nom de la personne',
+      days: 'Valable',
+      daysN: '{n} jours',
+      inviteHint:
+        'Envoyez ce lien à la personne (e-mail, messagerie) ou faites-lui scanner le code dans Davish. Il ne contient ni mot de passe ni clé et ne sert qu’une fois.',
+      email: 'Envoyer par e-mail',
+      mailSubject: 'Davish\u00a0: rejoindre {g}',
+      mailBody:
+        '{o} vous invite dans le groupe {g} sur Davish. Installez Davish puis ouvrez ce lien\u00a0: {l}',
+      joins: 'En attente d’entrée',
+      unverified: 'Non comparé',
+      compareJoin:
+        'Appelez la personne ou écrivez-lui par un autre canal que le lien, et demandez les 12 chiffres affichés chez elle. Confirmez seulement s’ils correspondent.',
+      approveJoin: 'Admettre dans le groupe',
+      joined: '{n} est dans le groupe. Créez son compte dans Ce serveur → Groupes d’accès.',
+      waiting: 'Pas encore de compte sur ce serveur',
+      createFor: 'Créer le compte',
+      invitedTo: 'Invitation à un groupe',
+      invitedAs: 'Invité sous le nom',
+      joinAction: 'Rejoindre',
+      sentJoin:
+        'Envoyé par davish.app. Le propriétaire vous admettra après avoir comparé le numéro.',
+      joinHint: 'Montrez ce code à la personne qui vous a invité, ou envoyez-lui le texte.',
+      compareInvite:
+        'Le propriétaire vous demandera ces 12 chiffres par téléphone ou messagerie. Ne les donnez qu’à cette personne.',
+      offers: 'Serveurs auxquels vous êtes invité',
+      addOffer: 'Ajouter',
+      dropOffer: 'Refuser',
+    },
+    name: 'Nom',
+    folders: 'Dossiers qu’il peut lire',
+    check: {
+      name: 'Lettres minuscules a–z, chiffres et -, en commençant par une lettre, de 2 à 21 caractères.',
+      tooMany: '20 dossiers au plus.',
+      bad: (f: string) =>
+        `${f} n’est pas un chemin de dossier valide : il doit commencer par /, sans .., // ni caractères inhabituels.`,
+      refused: (f: string) =>
+        `${f} contient des secrets ou le système lui-même et ne peut pas être partagé. Mettez les fichiers partagés dans un dossier comme /srv/team.`,
+      wide: (f: string) =>
+        `${f} est trop large pour être partagé. Choisissez un dossier à l’intérieur.`,
+      twice: (f: string) => `${f} figure deux fois.`,
+    },
+    foldersHint: 'Un par ligne, comme /var/www/site. Vide ne partage aucun dossier.',
+    journal:
+      'Peut lire le journal système (tout le journal, qui peut contenir des secrets notés par d’autres services)',
+    expires: 'Le compte prend fin le',
+    createTitle: 'Créer le compte d’accès ?',
+    createBody:
+      'Crée un compte Linux sans mot de passe ni sudo, lui donne la lecture des dossiers indiqués, lui interdit cron et limite ses processus. Il ne peut se connecter qu’avec un certificat. La commande :',
+    createAction: 'Créer',
+    scanTitle: 'Tout compte de ce serveur peut déjà lire :',
+    scanSecrets: 'Des fichiers qui ressemblent à des secrets',
+    scanHomes: 'Des dossiers personnels ouverts aux autres',
+    scanHidepid:
+      '/proc montre la ligne de commande de chaque processus, qui peut contenir des mots de passe.',
+    scanClean: 'Rien qui ressemble à un secret n’est lisible par tous les comptes.',
+    scanNoACL:
+      'setfacl n’est pas présent sur ce serveur (paquet acl), aucun dossier ne peut donc être partagé.',
+    removeUserTitle: 'Retirer le compte d’accès ?',
+    removeUserBody:
+      'Arrête ses processus, retire l’accès aux dossiers donné par Davish, supprime les lignes de refus et les limites ajoutées, puis supprime le compte. La commande :',
+    removeWill: 'Seront retirés :',
+    account: 'Le compte',
+    processes: 'Processus en cours',
+    homeKept: 'Son dossier personnel {h} a été gardé : il contient des fichiers.',
+    homePlain: 'Son dossier personnel, sans rien de propre',
+    homeUsed: 'Son dossier personnel contient des fichiers et sera gardé',
+    invite: 'Inviter',
+    inviteTitle: 'Invitation',
+    inviteHint:
+      'Montrez ce code à la personne dans Davish sur son appareil, ou envoyez-lui le texte. Il ne contient ni mot de passe ni clé et reste valable 7 jours.',
+    ownerName: 'Votre nom, tel que la personne le verra',
+    copy: 'Copier',
+    copied: 'Copié',
+    logins: 'Connexions des 7 derniers jours',
+    noLogins: 'Aucune connexion par certificat pour l’instant.',
+    approve: {
+      paste: 'Collez la demande',
+      pasteHint: 'Le texte que Davish affiche sous le code chez le membre.',
+      scan: 'Scanner',
+      read: 'Lire',
+      member: 'Membre',
+      server: 'Serveur',
+      account: 'Compte',
+      until: 'Valable jusqu’au',
+      reason: 'Motif',
+      safety: 'Numéro de sécurité',
+      compare:
+        'Comparez ce numéro avec celui affiché chez le membre. N’approuvez que s’ils sont identiques.',
+      pin: 'Les numéros sont identiques : retenir {n}',
+      known: 'Appareil connu',
+      unknownServer: 'Ce serveur n’est pas sur cet appareil.',
+      approve: 'Approuver et signer',
+      replyTitle: 'Certificat pour le membre',
+      replyHint: 'Laissez le membre scanner ce code, ou envoyez-lui le texte.',
+    },
+    log: {
+      empty: 'Aucun certificat délivré pour l’instant.',
+      revoke: 'Révoquer',
+      revoked: 'Révoqué',
+      expired: 'Expiré',
+      active: 'Valide',
+      revokeTitle: 'Révoquer ce certificat ?',
+      revokeBody:
+        'L’ajoute à la liste de révocation du serveur et arrête les processus du compte. La commande :',
+      members: 'Appareils connus',
+      noMembers: 'Aucun appareil retenu pour l’instant.',
+      forget: 'Oublier',
+    },
+    mine: {
+      add: 'Ajouter depuis une invitation',
+      addHint: 'Collez le texte du propriétaire du serveur, ou scannez son code.',
+      owner: 'De',
+      compare: 'Comparez ce numéro avec celui affiché chez le propriétaire.',
+      accept: 'Ajouter le serveur',
+      none: 'Aucun accès sur cet appareil.',
+      ask: 'Demander l’accès',
+      duration: 'Pour',
+      yourName: 'Votre nom',
+      askTitle: 'Demande',
+      askHint:
+        'Montrez ce code au propriétaire, ou envoyez-lui le texte. Il expire dans 10 minutes.',
+      reply: 'Collez le certificat',
+      save: 'Enregistrer',
+      noGrant: 'Pas encore de certificat.',
+      until: 'Valable jusqu’au {d}',
+      expiredAt: 'Expiré le {d}',
+    },
+    hours: '{n} h',
+  },
   keys: {
     sections: 'Type de clé',
     filters: {
@@ -1103,6 +1404,31 @@ const fr = {
     pushToServer: 'Copier sur le serveur',
     pushed: 'La clé est déjà sur le serveur.',
     useForServer: 'Utiliser pour se connecter à ce serveur',
+    handoff: {
+      send: 'Envoyer au téléphone',
+      title: (name: string) => `Envoyer « ${name} » à un téléphone`,
+      starting: 'Création du code…',
+      qrAlt: 'Code de transfert de clé',
+      scanHint:
+        'Sur le téléphone, ouvrez Davish → Clés SSH → Sur ce téléphone, touchez l’appareil photo (Recevoir de l’ordinateur) et scannez ce code. Le code ne contient aucune clé.',
+      expires: (s: number) => `Le code reste valable ${s} secondes.`,
+      claimed: (device: string) =>
+        `« ${device} » veut cette clé. Tapez les six chiffres qu’il affiche ; rien n’est envoyé tant qu’ils ne correspondent pas.`,
+      digits: 'Chiffres du téléphone',
+      sendKey: 'Envoyer la clé',
+      relay:
+        'La clé passe par davish.app, chiffrée pour ce téléphone seulement ; davish.app ne peut pas la lire.',
+      second:
+        'Un deuxième appareil a scanné ce code : Davish a arrêté le transfert et n’a rien envoyé. Quelqu’un a peut-être vu le code ; créez-en un nouveau là où personne ne voit l’écran.',
+      sent: (device: string) => `La clé part vers « ${device} ».`,
+      done: 'Terminé',
+      ended: {
+        expired: 'Le code a expiré. Créez-en un nouveau pour réessayer.',
+        cancelled: 'Le transfert a été annulé.',
+        tooMany: 'Trop de chiffres erronés : le transfert est terminé. Rien n’a été envoyé.',
+        other: 'Le transfert est terminé. Rien n’a été envoyé.',
+      },
+    },
     useHint:
       'Copiez d’abord la clé sur le serveur\u00a0; elle pourra ensuite servir à se connecter.',
     usePassphrase: 'Phrase secrète de la clé',
@@ -1765,6 +2091,9 @@ const fr = {
       `Davish est déplacé vers ${to}, installé pour vous seul, afin de pouvoir se mettre à jour désormais. La copie dans ${from} est ensuite désinstallée : Windows demande l’autorisation une fois. Vos serveurs, clés et réglages sont conservés.`,
     readyMove: (v: string) =>
       `Davish ${v} est téléchargé. Redémarrer lance son installateur, qui déplace Davish et demande à Windows l’autorisation de supprimer l’ancienne copie.`,
+    iosManual:
+      'Sur un iPhone, Apple ne laisse aucune app installer sa nouvelle version. Téléchargez le .ipa de cette version et installez-le par-dessus l’actuelle avec l’outil utilisé avant (AltStore, Sideloadly…).',
+    downloadIpa: 'Télécharger le .ipa',
     unsigned:
       'Cette version n’est pas signée pour la mise à jour automatique\u00a0; ouvrez la page de la version pour la télécharger.',
     downloading: (pct: number) => `Téléchargement et vérification de la signature… ${pct}\u00a0%`,
@@ -1937,7 +2266,10 @@ const fr = {
       title: 'Exécuter sur plusieurs serveurs',
       back: 'Tous les serveurs',
       lead: 'La commande s’exécute sur chaque serveur comme le ferait « ssh serveur commande », dans son propre onglet de terminal, 4 à la fois au maximum. Quand un serveur pose une question (mot de passe, [Y/n]), son onglet passe au premier plan\u00a0: répondez-y. Davish ne saisit jamais de mot de passe sudo pour une exécution.',
-      allOnline: (n: number) => `Tous les serveurs connectés (${n})`,
+      willConnect: 'connexion d’abord',
+      connecting: (n: string) => `Connexion à ${n}…`,
+      leftOut: (list: string) => `${list} injoignable, laissé de côté.`,
+      allOnline: (n: number) => `Tous les serveurs (${n})`,
       offline: 'non connecté',
       command: 'Commande',
       update: 'Mettre à jour les paquets',
@@ -2033,6 +2365,17 @@ const fr = {
       sftpOnly: 'SFTP',
       rdp: 'RDP',
       openRDP: 'Ouvrir',
+      newFolder: 'Nouveau dossier',
+      move: 'Déplacer',
+      clear: 'Annuler',
+      pickedNew: (n: number) => `${n} sélectionnés — nommez un dossier pour les y déplacer`,
+      picked: (n: number) => `${n} sélectionnés — glissez sur un dossier pour les déplacer`,
+      gitOnly: 'Dépôt Git',
+      gitOnlyHint: 'ssh y lance Git et n’ouvre pas de shell : rien à ouvrir.',
+      select: 'Sélectionner',
+      nothingMoved: 'Rien à déplacer : ces serveurs y sont déjà.',
+      movedTo: (n: number, g: string) => `${n} déplacés vers « ${g} ».`,
+      movedOut: (n: number) => `${n} sortis de leur dossier.`,
       hint: 'Les mesures ne sont collectées que tant que cette fenêtre est ouverte. Les alertes proviennent des notifications.',
     },
     map: {
@@ -2125,6 +2468,8 @@ const fr = {
     empty: 'Aucun hôte précis trouvé dans ~/.ssh/config.',
     exists: 'déjà ajouté',
     via: (jump: string) => `via ${jump}`,
+    gitOnly: 'Dépôt Git',
+    gitOnlyHint: 'ssh y lance Git et n’ouvre pas de shell : non importé.',
     knownHosts: 'known_hosts',
     knownHostsLead:
       'Les hôtes auxquels ssh s’est déjà connecté (~/.ssh/known_hosts) viennent ensuite, avec votre utilisateur et sans autre réglage. Les entrées hachées ne peuvent pas être lues et sont omises.',
@@ -2273,6 +2618,8 @@ const fr = {
       'Son utilisateur et sa clé sont remplis ; son mot de passe ou sa phrase secrète est copié sur ce serveur à l’enregistrement.',
     keepLogin: 'Garder cette connexion pour d’autres serveurs',
     loginName: 'Nom de la connexion',
+    loginNameIsSecret:
+      'Le nom de la connexion s’affiche en clair : il ne peut pas être le mot de passe ni la phrase secrète. Choisissez un autre nom.',
     keepLoginHint:
       'Son mot de passe ou sa phrase secrète va dans le trousseau du système, jamais dans un fichier. Choisissez-la dans ce formulaire pour le prochain serveur.',
     secretHint: 'Conservé dans le trousseau du système, jamais écrit dans un fichier.',
@@ -2301,6 +2648,7 @@ const fr = {
     proxy: 'Avancé\u00a0: joindre ce serveur via une commande (ProxyCommand)',
     proxyHint:
       'Une commande shell dont stdin et stdout transportent la connexion, comme le ProxyCommand de ssh, pour les serveurs derrière un relais tel que websocat. Les jetons %h, %p et %r deviennent l’hôte, le port et l’utilisateur.',
+    saveOnly: 'Enregistrer',
     save: 'Enregistrer et se connecter',
     cancel: 'Annuler',
     delete: 'Supprimer le serveur',
@@ -2323,6 +2671,7 @@ const fr = {
     close: 'Fermer',
     reconnect: 'Se reconnecter',
     details: 'Détails',
+    opensshWindows: 'Sous Windows, exécutez-la dans PowerShell ou l’Invite de commandes.',
   },
   loginCheck: {
     title: 'Terminer la connexion',
@@ -2576,6 +2925,7 @@ const fr = {
     closeTab: 'Fermer l’onglet',
     localTab: 'Cet ordinateur',
     newLocalTab: 'Onglet sur cet ordinateur',
+    newShellTab: (name: string) => `Onglet sur cet ordinateur: ${name}`,
     newServerTab: (name: string) => `Nouvel onglet sur ${name}`,
     menu: 'Actions du terminal',
     copy: 'Copier',
@@ -2903,6 +3253,8 @@ const fr = {
       `Impossible de lire ${name} : le fichier n’existe plus ou ne peut pas être lu.`,
     noPlaybackHere: (name: string) =>
       `Impossible de lire ${name} : la Visionneuse ne lit pas encore de vidéo ni d’audio sous Linux. Téléchargez-le pour le lire ailleurs.`,
+    noDemoVideo:
+      'L’aperçu ne contient que des noms de fichiers d’exemple, pas de vraie vidéo. Quittez l’aperçu et connectez un serveur pour en lire une.',
     disconnected: 'Le serveur n’est pas connecté. Le fichier revient quand il se reconnecte.',
     prev: 'Fichier précédent',
     next: 'Fichier suivant',
@@ -3039,6 +3391,14 @@ const fr = {
       title: 'Appareils',
       thisComputer: 'Cet ordinateur',
       lastSeen: (when: string) => `vu pour la dernière fois ${when}`,
+      showNames: 'Afficher les noms des serveurs',
+      hideNames: 'Masquer les noms des serveurs',
+      serversOf: (n: string) => `Serveurs auxquels ${n} s’est connecté`,
+      systems: 'Afficher les types de système sur davish.app',
+      systemsHint:
+        'Permet à davish.app de lire à quels types de système cet appareil s’est connecté (Ubuntu, Windows…), jamais les noms des serveurs, les adresses ni les heures. Chaque appareil a son propre réglage.',
+      systemsLater:
+        'Enregistré ici, mais davish.app n’a pas pu être mis à jour. Davish réessaiera à la prochaine synchronisation.',
       revoked: 'Déconnecté',
       revoke: 'Déconnecter…',
       none: 'Aucun appareil.',
@@ -3102,7 +3462,12 @@ const fr = {
       join: 'Fusionner',
       keepBoth: 'Garder les deux',
       nothing: 'Rien à changer : cet ordinateur et le compte correspondent déjà.',
-      types: { server: 'Serveur', setting: 'Réglage', snippet: 'Commande enregistrée' },
+      types: {
+        server: 'Serveur',
+        setting: 'Réglage',
+        snippet: 'Commande enregistrée',
+        activity: 'Activité de l’appareil',
+      },
       merge: 'Lier',
       working: 'Liaison…',
       result: (uploaded: number, added: number, updated: number, joined: number) =>
@@ -3200,6 +3565,12 @@ const fr = {
     avatarBad: 'Uniquement des images PNG, JPEG ou WebP de moins de 20 MB.',
     profileHint:
       'Votre nom et votre photo restent sur cet ordinateur et s’affichent dans les Réglages et sur l’écran de verrouillage. Rien n’est envoyé nulle part.',
+    profileHintAccount:
+      'Une fois connecté, votre nom et votre photo sont ceux de votre compte davish.app : les mêmes sur le site et sur vos autres ordinateurs et téléphones, et la dernière modification l’emporte. La photo s’affiche à côté de vos commentaires et sur votre profil public sur davish.app.',
+    profileUpVerify:
+      'Modifié ici. Confirmez l’adresse e-mail de votre compte davish.app, puis modifiez-le à nouveau pour l’enregistrer sur le compte.',
+    profileUpOff: 'Modifié ici. davish.app n’accepte pas de photos envoyées pour le moment.',
+    profileUpFailed: 'Modifié ici, mais impossible de l’enregistrer sur votre compte davish.app.',
     about: 'À propos de Davish',
     mcp: 'Agents IA (MCP)',
     mcpIntro:
@@ -3253,6 +3624,7 @@ const fr = {
     langs: {
       vi: 'Tiếng Việt',
       en: 'English',
+      ru: 'Русский',
       zh: '简体中文',
       es: 'Español',
       de: 'Deutsch',
@@ -3370,7 +3742,7 @@ const fr = {
       'Retire le verre du Dock\u00a0: seules les icônes restent sur le fond d’écran.',
     dockServerTile: 'Tuile du serveur dans le Dock',
     dockServerTileHint:
-      'La dernière tuile affiche les initiales du serveur au premier plan et ouvre le sélecteur de serveurs. Désactivée, le menu des serveurs et son raccourci permettent toujours de changer.',
+      'La dernière tuile affiche le logo du système du serveur au premier plan avec les deux premières lettres de son nom dans un coin et ouvre le sélecteur de serveurs. Désactivée, le menu des serveurs et son raccourci permettent toujours de changer.',
     serverRail: 'Colonne de serveurs à gauche',
     serverRailHint:
       "Une colonne étroite de serveurs le long du bureau : un point chacun, qui s'élargit au survol pour montrer les noms. Éteinte, les serveurs restent dans le menu et la tuile du Dock.",
@@ -3601,6 +3973,8 @@ const fr = {
     gpuNoneHint:
       'Le Moniteur lit les GPU NVIDIA via nvidia-smi, et les GPU AMD et Intel via le système. Le serveur n’a pas de GPU, ou son pilote n’est pas installé.',
     gpuUtil: 'Utilisation',
+    gpuQuiet: (driver: string) => `Le pilote ${driver} ne signale ni utilisation ni mémoire`,
+    gpuQuietUnknown: 'Le pilote de cette carte ne signale ni utilisation ni mémoire',
     vram: 'Mémoire GPU',
     gpuProcsLoading: 'Lecture des processus GPU…',
     gpuProcsNone: 'Aucun processus n’utilise le GPU.',
@@ -3979,6 +4353,7 @@ const fr = {
     },
     filters: {
       all: 'Tous',
+      problems: 'Problèmes',
       running: 'En cours',
       restarting: 'Boucle de redémarrage',
       stopped: 'Arrêtés',
@@ -4014,6 +4389,8 @@ const fr = {
       'on-failure': 'En cas d’échec',
     } as Record<string, string>,
     restarts: 'Redémarrages',
+    healthCheck: 'Vérification',
+    healthFails: (n: number) => `${n} fois de suite`,
     health: 'Contrôle de santé',
     healths: {
       healthy: 'Sain',
@@ -4025,6 +4402,8 @@ const fr = {
     publish: (port: number) => `Publier :${port} sur un domaine en HTTPS…`,
     ports: 'Ports',
     mounts: 'Montages',
+    project: 'Dossier du projet',
+    openPath: (p: string) => `Ouvrir ${p} dans Fichiers`,
     error: 'Erreur Docker',
     oom: 'Tué par manque de mémoire (OOM)',
     statsLoading: 'mesure en cours…',
@@ -4195,6 +4574,11 @@ const fr = {
       'Par votre connexion SSH : Davish ouvre un canal vers le port de l’instance tel que le serveur le voit, comme un tunnel, mais sans port sur cet ordinateur. Rien n’est installé sur le serveur et rien n’écoute ici. Chercher ne fait que lire : les processus, l’unité systemd ollama et docker inspect. Les téléchargements et suppressions vont dans le Journal des commandes sous la forme de la commande curl qui fait la même chose depuis le serveur.',
   },
   database: {
+    tabs: {
+      label: 'Tables ouvertes',
+      close: (name: string) => `Fermer ${name}`,
+      add: 'Ouvrir une autre table',
+    },
     title: 'Bases de données',
     offline: 'Connectez le serveur pour gérer ses bases de données.',
     loading: 'Lecture des bases de données…',
@@ -4203,6 +4587,10 @@ const fr = {
     notInstalled: 'Non installé sur ce serveur.',
     needsRoot:
       'Seul root peut se connecter, et sudo demande un mot de passe, que Davish ne saisit jamais. Ouvrez plutôt le client dans un terminal\u00a0:',
+    container:
+      'Ce serveur n’a pas d’utilisateur système postgres, mais quelque chose répond sur le port de la base : PostgreSQL tourne dans un conteneur. Davish y entre seul quand un seul conteneur utilise l’image officielle postgres (ou postgis) et que docker répond sans sudo ; ici ce n’est pas possible, passez donc par le conteneur (docker exec).',
+    viaContainer: (n: string) =>
+      `Dans le conteneur ${n}, via docker exec. Pour l’instant, Davish ne fait que lire ici : ni sauvegarde, ni restauration, ni création ou suppression de base.`,
     openClient: (c: string) => `Ouvrir ${c}`,
     none: 'Aucune base de données pour l’instant.',
     create: 'Nouvelle base de données…',
@@ -4409,6 +4797,8 @@ const fr = {
     },
   },
   deploy: {
+    notifyOn: 'Prévenir à la fin via',
+    notifyNone: 'Ne pas prévenir',
     offline: 'Connectez le serveur pour déployer une application.',
     pages: {
       source: 'Source',
@@ -4581,6 +4971,10 @@ const fr = {
     } as Record<string, string>,
   },
   cron: {
+    notifyOn: 'Signaler un échec via',
+    notifyNone: 'Ne pas signaler',
+    notifyHint:
+      'La ligne se termine par || davish-notify : un message part quand la dernière étape de la commande se termine en erreur.',
     and: 'et',
     at: (times: string) => `à ${times}`,
     atBoot: 'Au démarrage du serveur',
@@ -4982,12 +5376,14 @@ const fr = {
     CONN_HOSTKEY_CHANGED:
       'La clé d’hôte du serveur a changé. La connexion a été refusée pour vous protéger.',
     CONN_HOSTKEY_OPENSSH:
-      'Votre known_hosts d’OpenSSH refuse la clé de ce serveur : il garde une autre clé pour l’hôte, ou marque celle-ci @revoked. Le journal indique la ligne. Si le serveur a été réinstallé, supprimez l’ancienne entrée avec ssh-keygen -R, puis reconnectez-vous.',
+      'Votre known_hosts d’OpenSSH refuse la clé de ce serveur : il garde une autre clé pour l’hôte, ou marque celle-ci @revoked.',
     CONN_AUTH_FAILED:
       'Échec de l’authentification. Vérifiez l’utilisateur, la clé ou le mot de passe.',
     CONN_HOSTKEY_UNKNOWN: 'Ce serveur n’a jamais été connecté. Vérifiez et acceptez sa clé d’hôte.',
     CONN_UNREACHABLE: 'Impossible de joindre le serveur. Vérifiez l’hôte, le port et le réseau.',
     CONN_SECRET_MISSING: 'Aucun mot de passe ni phrase secrète enregistré pour ce serveur.',
+    CONN_ACCESS_EXPIRED:
+      'Votre accès à ce serveur a expiré. Demandez-en un nouveau à son propriétaire.',
     CONN_AGENT_UNAVAILABLE:
       'Aucune clé trouvée\u00a0: l’agent SSH est vide ou ne fonctionne pas, et il n’y a pas de clé par défaut dans ~/.ssh. Si votre clé est dans 1Password ou Bitwarden, déverrouillez-le et reconnectez-vous. Sinon, sous Windows, démarrez le service «\u00a0OpenSSH Authentication Agent\u00a0» et ajoutez votre clé avec ssh-add, ou choisissez Clé privée. Les agents qui n’émettent un certificat que pendant la connexion (comme authentik) ne sont pas encore pris en charge.',
     CONN_KEY_UNREADABLE: 'Impossible de lire le fichier de clé privée.',
@@ -5066,6 +5462,8 @@ const fr = {
     SHORTCUT_CHANGED: 'Le script vient de changer. Relisez-le avant de l’exécuter.',
     GIT_REMOTE_FAILED: 'Impossible de joindre le dépôt distant.',
     UPDATE_UNAVAILABLE: 'Impossible de rechercher des mises à jour (GitHub n’a pas répondu).',
+    KEYX_RELAY_FAILED:
+      'davish.app n’a pas pu transmettre la clé. Vérifiez la connexion et réessayez.',
     UPDATE_UNSIGNED:
       'Cette version n’est pas signée pour la mise à jour automatique. Téléchargez-la depuis la page des versions.',
     UPDATE_VERSION_MISMATCH:
@@ -5111,6 +5509,88 @@ const fr = {
       'Impossible de télécharger la mise à jour\u00a0: GitHub n’a pas répondu ou le réseau a été coupé. Réessayez dans quelques minutes, ou téléchargez-la depuis la page des versions.',
     GIT_UNSAFE_OWNER:
       'Ce dépôt appartient à un autre utilisateur, git refuse donc de le lire (propriété douteuse). Connectez-vous avec l’utilisateur propriétaire du dépôt.',
+  },
+  notify: {
+    lead: 'Envoyez des messages vers Telegram, Zalo, Discord et d’autres depuis les tâches cron et les déploiements de ce serveur. Davish installe un petit script ; rien ne tourne en arrière-plan.',
+    notInstalled: 'Pas encore configuré sur ce serveur. Ajouter un canal installe le script.',
+    noChannels:
+      'Aucun canal pour l’instant. Ajoutez-en un, puis collez sa commande dans une tâche cron ou un script de déploiement.',
+    add: 'Ajouter un canal',
+    edit: 'Modifier',
+    remove: 'Supprimer',
+    test: 'Envoyer un test',
+    testMessage: (server: string) => `Davish : message de test depuis ${server}`,
+    testSent: 'Envoyé. Regardez la conversation.',
+    name: 'Nom',
+    nameHint: 'Utilisé dans la commande : 1 à 32 caractères a-z, 0-9, _ et -.',
+    kind: 'Canal',
+    optional: 'facultatif',
+    secretAgain: 'Davish ne garde aucune copie des secrets : collez-le à nouveau.',
+    save: 'Enregistrer',
+    savedAt: (file: string) =>
+      `Enregistré sur le serveur dans ${file}, lisible par votre utilisateur seulement.`,
+    replaceTitle: (name: string) => `Remplacer le canal ${name} ?`,
+    replaceBody: (file: string) =>
+      `Davish réécrit ${file} avec ce que vous avez saisi ; les anciens réglages ne sont pas conservés.`,
+    replace: 'Remplacer',
+    removeTitle: (name: string) => `Supprimer le canal ${name} ?`,
+    removeBody: (file: string) =>
+      `Supprime ${file}. Les commandes qui utilisent ce canal échoueront jusqu’à ce qu’il soit ajouté à nouveau.`,
+    usage: 'Utilisation',
+    usageShell: 'Dans un script',
+    usageCron: 'Dans une tâche cron, en cas d’échec',
+    usageStdin: 'Envoyer la sortie d’une commande',
+    copy: 'Copier',
+    copied: 'Copié',
+    scriptAt: (path: string, version: string) => `Script : ${path} · version ${version}`,
+    scriptOld: 'Le script du serveur est plus ancien ; enregistrer un canal le met à jour.',
+    uninstall: 'Retirer de ce serveur…',
+    uninstallTitle: 'Retirer davish-notify de ce serveur ?',
+    uninstallBody:
+      'Ces fichiers sont supprimés un par un ; les dossiers ne partent que s’il n’y reste rien d’autre.',
+    uninstallKept: 'Davish n’a pas écrit ceux-ci, ils restent :',
+    uninstallCron:
+      'Les tâches cron et scripts qui appellent davish-notify ne sont pas modifiés : retirez ces lignes vous-même.',
+    uninstallAction: 'Retirer',
+    share: 'Autres serveurs…',
+    shareAll: 'Utiliser sur d’autres serveurs…',
+    shareTitle: 'Utiliser sur d’autres serveurs',
+    shareBody:
+      'Davish installe davish-notify sur chaque serveur choisi et y copie ces canaux, lisibles par l’utilisateur connecté seulement.',
+    shareChannels: 'Canaux',
+    shareServers: 'Serveurs',
+    shareOffline: 'non connecté',
+    shareReplace: 'Remplacer un canal du même nom',
+    shareDone: (n: number) => `${n} canal(aux) configuré(s).`,
+    shareTaken: 'un canal de ce nom existe',
+    shareAction: 'Configurer',
+    shareClose: 'Terminé',
+    kinds: {
+      telegram: 'Telegram',
+      zalo: 'Zalo Bot',
+      discord: 'Discord',
+      wecom: 'WeCom',
+      ntfy: 'ntfy',
+      webhook: 'Webhook',
+    },
+    fields: {
+      TOKEN: 'Jeton du bot',
+      CHAT_ID: 'ID de discussion',
+      URL: 'URL',
+      HEADER: 'En-tête',
+    } as Record<string, string>,
+    help: {
+      telegram:
+        'Créez un bot avec @BotFather et copiez son jeton. Envoyez un message au bot, puis ouvrez api.telegram.org/bot<token>/getUpdates pour lire l’ID de discussion.',
+      zalo: 'Dans Zalo, ouvrez le compte « Zalo Bot Manager » et choisissez Créer un bot : le jeton arrive par message. Écrivez une fois à votre bot, puis lisez l’ID de discussion dans getUpdates.',
+      discord:
+        'Paramètres du salon → Intégrations → Webhooks → Nouveau webhook → Copier l’URL du webhook.',
+      wecom:
+        'Dans une discussion de groupe WeCom : ⋯ → Message Pusher (bot de groupe) → Ajouter, puis copiez l’URL du webhook. WeChat personnel n’a pas d’API de bot.',
+      ntfy: 'L’URL du sujet, comme https://ntfy.sh/votre-sujet. Un jeton seulement pour un sujet protégé.',
+      webhook:
+        'Davish envoie du JSON avec text, host et time. Pour Slack, collez son URL de webhook entrant.',
+    },
   },
 } satisfies Messages
 

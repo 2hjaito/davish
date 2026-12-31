@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"runtime"
 	"syscall"
 
@@ -26,6 +27,32 @@ func localShell() (string, []string) {
 		}
 	}
 	return "/bin/sh", nil
+}
+
+// listShells is the user's shell first, then every other shell /etc/shells
+// lists that is on disk (the same file under two names once).
+func listShells() []localChoice {
+	login, args := localShell()
+	out := []localChoice{{LocalShell{ID: login, Name: filepath.Base(login), Default: true}, login, args}}
+	seen := map[string]bool{realPath(login): true}
+	b, _ := os.ReadFile("/etc/shells")
+	for _, p := range etcShells(string(b)) {
+		if fi, err := os.Stat(p); err != nil || fi.IsDir() || fi.Mode()&0o111 == 0 {
+			continue
+		}
+		if r := realPath(p); !seen[r] {
+			seen[r] = true
+			out = append(out, localChoice{LocalShell{ID: p, Name: filepath.Base(p) + " (" + p + ")"}, p, []string{"-l"}})
+		}
+	}
+	return out
+}
+
+func realPath(p string) string {
+	if r, err := filepath.EvalSymlinks(p); err == nil {
+		return r
+	}
+	return p
 }
 
 func fallbackShells() []string {
@@ -56,6 +83,15 @@ func startLocal(name string, args []string, dir string, env []string, cols, rows
 		return nil, err
 	}
 	return &unixProc{cmd: cmd, pty: f}, nil
+}
+
+// pid is the shell's process ID, for asking whether it is in front of its
+// terminal (foreground.go).
+func (p *unixProc) pid() int {
+	if p.cmd.Process == nil {
+		return 0
+	}
+	return p.cmd.Process.Pid
 }
 
 func (p *unixProc) Read(b []byte) (int, error) { return p.pty.Read(b) }

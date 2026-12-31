@@ -25,6 +25,8 @@ export interface Server extends ServerInfo {
   /** The backend's English message and technical cause of error, for a bug report. */
   errorMessage?: string
   errorDetail?: string
+  /** ssh-keygen -R for a known_hosts mismatch; kept out of the bug report. */
+  removeCommand?: string
   /** The server's OS, known once it has connected; kept across reconnects. */
   platform?: Platform
 }
@@ -154,6 +156,7 @@ class Servers {
       s.error = st.error ? toUserError(st.error).code : undefined
       s.errorMessage = st.error?.message
       s.errorDetail = st.detail
+      s.removeCommand = st.removeCommand
       // The login the sign-in was for has ended, one way or the other.
       if (this.loginCheck?.serverID === s.id && st.state !== 'connecting') this.loginCheck = null
       // A new host key and a proxy command nobody confirmed have their own
@@ -241,7 +244,7 @@ class Servers {
       (s.state !== 'disconnected' && s.state !== 'failed')
     )
       return
-    s.error = s.errorMessage = s.errorDetail = undefined
+    s.error = s.errorMessage = s.errorDetail = s.removeCommand = undefined
     try {
       await api.connect(id)
     } catch (e) {
@@ -256,6 +259,23 @@ class Servers {
   }
 
   /** Saves a new or edited server and returns it; throws a UserError. */
+  /**
+   * Moves servers into a folder ('' takes them out), one save each, without
+   * connecting: a person rearranging ten servers should not log in to ten
+   * servers to do it (#711).
+   */
+  async setGroup(ids: readonly string[], group: string): Promise<number> {
+    let moved = 0
+    for (const id of ids) {
+      const s = this.list.find((x) => x.id === id)
+      if (!s || (s.group ?? '') === group) continue
+      // save() reloads the list, so the new folder shows without a refresh.
+      await this.save({ ...api.draftFrom(s), group })
+      moved++
+    }
+    return moved
+  }
+
   async save(draft: ServerDraft): Promise<Server> {
     const saved = await api.saveServer(draft)
     await this.reload()

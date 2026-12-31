@@ -12,6 +12,7 @@
   import LoadState from '../../lib/ui/LoadState.svelte'
   import { supersedes } from '../../lib/stores/latest'
   import FilterShell, { type FilterItem } from '../../lib/ui/FilterShell.svelte'
+  import { withSudo } from '../../lib/stores/sudoPrompt.svelte'
   import Icon from '../../lib/ui/Icon.svelte'
   import type { IconName } from '../../lib/ui/icons'
   import StatusList, { type StatusItem } from '../../lib/ui/StatusList.svelte'
@@ -117,6 +118,15 @@
     }
   }
 
+  // The names of other users' processes need root; one password, one read.
+  async function readAsRoot() {
+    const list = data
+    if (!list?.sudoRead) return
+    await withSudo(win.serverID, list.sudoRead, async () => {
+      data = await backend.listAsRoot(win.serverID)
+    })
+  }
+
   $effect(() => {
     void selected
     untrack(() => {
@@ -196,6 +206,15 @@
     {/if}
   {/snippet}
   {#snippet list()}
+    {#if data?.needsRoot && data.canSudo}
+      <div class="note">
+        <p class="hint">{t.ports.needsRoot}</p>
+        <button class="btn btn-primary" onclick={() => void readAsRoot()}>
+          <Icon name="key" size={13} />
+          {t.ports.readAsRoot}
+        </button>
+      </div>
+    {/if}
     <StatusList
       {items}
       {selected}
@@ -219,6 +238,12 @@
           </p>
           {#if !current.process && !data?.root}
             <p class="hint">{t.ports.needsRoot}</p>
+            {#if data?.canSudo}
+              <button class="btn btn-primary" onclick={() => void readAsRoot()}>
+                <Icon name="key" size={13} />
+                {t.ports.readAsRoot}
+              </button>
+            {/if}
           {/if}
           <p class="hint">{current.loopback ? t.ports.loopbackHint : t.ports.publicHint}</p>
           {#if !current.loopback}

@@ -58,7 +58,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: lts/*
+          node-version: 26.15.1
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
@@ -130,30 +130,49 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Pinned: F-Droid builds the same tag with this Go (fdroiddata,
+      # metadata/app.davish.mobile.yml: go1.27.4 and GOTOOLCHAIN=local) and
+      # publishes our APK only when the two are the same byte for byte. With
+      # go-version-file, setup-go took whatever 1.27.x it had, and a newer
+      # one would make the core library differ. Raise both together.
       - uses: actions/setup-go@v5
         with:
-          go-version-file: go.mod
+          go-version: 1.27.4
 
+      # Pinned: F-Droid builds the same tag with this Node (fdroiddata,
+      # metadata/app.davish.mobile.yml) and publishes our APK only when the two
+      # are the same byte for byte. Raise both together.
       - uses: actions/setup-node@v4
         with:
-          node-version: lts/*
+          node-version: 26.15.1
           cache: npm
           cache-dependency-path: |
             frontend/package-lock.json
             mobile/package-lock.json
 
-      # The runner image has the Android SDK, an NDK and JDK 17 and 21.
-      - name: Build the unsigned APK
+      # The runner image has the Android SDK, JDK 17 and 21, and this NDK;
+      # sdkmanager fetches it should a later image drop it. F-Droid builds
+      # with the same one (ndk in its metadata): raise them together.
+      - name: Build the unsigned APKs
+        env:
+          NDK: 30.0.16248370
+          # go.mod's toolchain line must not fetch another Go: F-Droid
+          # builds with the pinned one alone.
+          GOTOOLCHAIN: local
         run: |
-          export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME" JAVA_HOME="$JAVA_HOME_17_X64"
-          scripts/mobile-core.sh
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/$NDK"
+          [ -d "$ANDROID_NDK_HOME" ] || yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK" > /dev/null
           (cd frontend && npm ci)
-          cd mobile
-          npm ci
-          export JAVA_HOME="$JAVA_HOME_21_X64"
-          npm run apk:release
-          mkdir -p ../apk
-          cp android/app/build/outputs/apk/release/app-release-unsigned.apk ../apk/
+          (cd mobile && npm ci)
+          mkdir -p apk
+          JAVA_HOME="$JAVA_HOME_17_X64" scripts/mobile-core.sh
+          (cd mobile && JAVA_HOME="$JAVA_HOME_21_X64" npm run apk:release)
+          cp mobile/android/app/build/outputs/apk/release/app-release-unsigned.apk apk/
+          # The one for F-Droid, without Davish's own updates. F-Droid builds
+          # it too and publishes ours only when the two are the same.
+          DAVISH_STORE=fdroid JAVA_HOME="$JAVA_HOME_17_X64" scripts/mobile-core.sh
+          (cd mobile && JAVA_HOME="$JAVA_HOME_21_X64" npm run apk:fdroid)
+          cp mobile/android/app/build/outputs/apk/fdroid/app-fdroid-unsigned.apk apk/
 
       - uses: actions/upload-artifact@v4
         with:
@@ -177,7 +196,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: lts/*
+          node-version: 26.15.1
           cache: npm
           cache-dependency-path: |
             frontend/package-lock.json
@@ -226,9 +245,9 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           set -o pipefail
-          # The unsigned build came down with the others: it is never published.
+          # The unsigned builds came down with the others: they are never published.
           mkdir -p apk
-          mv dist/app-release-unsigned.apk apk/
+          mv dist/app-release-unsigned.apk dist/app-fdroid-unsigned.apk apk/
           if [ -z "$ANDROID_KEYSTORE_B64" ] || [ -z "$ANDROID_KEYSTORE_PASSWORD" ]; then
             echo "::warning::no Android signing key in the release environment; no APK in this release"
             exit 0
@@ -238,6 +257,7 @@ jobs:
           printf '%s' "$ANDROID_KEYSTORE_B64" | base64 -d > "$ANDROID_KEYSTORE"
           scripts/sign-apk.sh apk/app-release-unsigned.apk "dist/Davish-${GITHUB_REF_NAME}-android.apk" \
             | sed -n 's/.*SHA-256 digest: //p' | head -1 > apk/cert.txt
+          scripts/sign-apk.sh apk/app-fdroid-unsigned.apk "dist/Davish-${GITHUB_REF_NAME}-fdroid.apk"
 
       # No build cache here: the signing step runs Go with the key in its
       # environment, so it builds from source only.
@@ -299,7 +319,8 @@ jobs:
             --notes-file notes.md \
             --verify-tag
 
-  # Points the Homebrew tap and the Scoop bucket at this release. It runs after
+  # Points the Homebrew tap, the Scoop bucket and the F-Droid repo at this
+  # release. It runs after
   # the release is public, so a failure here never holds the release back; run
   # the job again, or scripts/write-manifests.sh by hand, to catch up.
   manifests:
@@ -311,7 +332,8 @@ jobs:
 
       - name: Update the tap and the bucket
         env:
-          # A fine-grained token with Contents: write on the two repos below.
+          # A fine-grained token with Contents: write on the two repos below
+          # and on daeviz/fdroid-davish (the next step).
           # GITHUB_TOKEN cannot write to another organization.
           TAP_TOKEN: ${{ secrets.TAP_TOKEN }}
           GH_TOKEN: ${{ github.token }}
@@ -336,6 +358,21 @@ jobs:
               git diff --cached --quiet || { git commit -m "davish $version" && git push; }
             )
           done
+
+      # daeviz/fdroid-davish downloads the signed APK from the release and
+      # publishes its own index. It also looks once a day, so a request that
+      # fails only delays it.
+      - name: Ask the F-Droid repo to publish
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ secrets.TAP_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::secret TAP_TOKEN is missing; the F-Droid repo picks this release up on its daily check"
+            exit 0
+          fi
+          gh api repos/daeviz/fdroid-davish/dispatches -f event_type=release ||
+            echo "::warning::TAP_TOKEN cannot reach daeviz/fdroid-davish; it picks this release up on its daily check"
 
   # Paused until the first submission (microsoft/winget-pkgs#499661, made by
   # winget-new.yml) is merged: until Daeviz.Davish exists there, komac update

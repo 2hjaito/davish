@@ -71,6 +71,7 @@ func (e *Engine) Outbox(ctx context.Context) (Outbox, error) {
 	}
 	out := Outbox{Pending: []OutboxItem{}, Last: st.LastSent}
 	ids, dels := e.pushPlan(&st, here) // st is this call's copy: never written
+	ids = e.addActivity(codec, &st, here, ids)
 	var items []api.PushItem
 	for _, id := range ids {
 		l := here[id]

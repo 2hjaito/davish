@@ -46,6 +46,11 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
             self?.takeQuickAction()
         }
         takeQuickAction()
+        // A davish:// link (mobile/ios/App/App/App.swift), the same way.
+        NotificationCenter.default.addObserver(forName: Notification.Name("davish.link"), object: nil, queue: .main) { [weak self] _ in
+            self?.takeLink()
+        }
+        takeLink()
         // A tapped alert notification (mobile/ios/App/App/AppDelegate.swift).
         NotificationCenter.default.addObserver(forName: Notification.Name("davish.openAlert"), object: nil, queue: .main) { [weak self] _ in
             self?.takeOpenAlert()
@@ -80,6 +85,14 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
         guard let a = UserDefaults.standard.dictionary(forKey: "davish.openAlert") else { return }
         UserDefaults.standard.removeObject(forKey: "davish.openAlert")
         notifyListeners("openAlert", data: ["id": a["id"] as? String ?? "", "serverID": a["serverID"] as? String ?? ""], retainUntilConsumed: true)
+    }
+
+    /// Passes a pending davish:// link to the webview, as Android's VIEW
+    /// intent does ("link" with the url; kept until the webview listens).
+    private func takeLink() {
+        guard let url = UserDefaults.standard.string(forKey: "davish.link") else { return }
+        UserDefaults.standard.removeObject(forKey: "davish.link")
+        notifyListeners("link", data: ["url": url], retainUntilConsumed: true)
     }
 
     /// Passes a pending quick action to the webview, as Android's shortcut
@@ -273,12 +286,14 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
     /// The words for alert notifications and whether the app lock is on,
     /// set by the webview while it runs: it sleeps in the background.
     fileprivate var alertBody = ""
+    fileprivate var accessBody = ""
     fileprivate var alertLocked = false
     fileprivate var alerted = Set<String>()
     fileprivate var servers: [String: String] = [:]
 
     @objc func alertConfig(_ call: CAPPluginCall) {
         alertBody = call.getString("body") ?? ""
+        accessBody = call.getString("access") ?? ""
         alertLocked = call.getBool("locked") ?? false
         call.resolve()
     }
@@ -303,6 +318,21 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
             // Only ids: what a tap opens (AppDelegate), nothing to read.
             content.userInfo = ["alertID": id, "serverID": a["serverID"] as? String ?? ""]
             UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "davish-\(id)", content: content, trigger: nil))
+        }
+    }
+
+    /// Davish Access mail arrived while Davish is not active (ADR 0051): one
+    /// generic notification, with no name or server in it.
+    fileprivate func accessArrived() {
+        DispatchQueue.main.async {
+            guard UIApplication.shared.applicationState != .active, !self.accessBody.isEmpty else { return }
+            let content = UNMutableNotificationContent()
+            content.title = "Davish"
+            content.body = self.accessBody
+            content.sound = .default
+            // A tap opens Davish Access (AppDelegate passes the id on).
+            content.userInfo = ["alertID": "access-inbox", "serverID": ""]
+            UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "davish-access-inbox", content: content, trigger: nil))
         }
     }
 
@@ -366,6 +396,7 @@ public class DavishCorePlugin: CAPPlugin, CAPBridgedPlugin {
 
     fileprivate func emit(name: String, payload: String) {
         if name == "notify:new" { alert(payload) }
+        if name == "access:inbox" { accessArrived() }
         notifyListeners("event", data: ["name": name, "payload": payload])
     }
 }

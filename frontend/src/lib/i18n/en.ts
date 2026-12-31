@@ -109,9 +109,14 @@ const en = {
     small: 'Small',
     medium: 'Medium',
     large: 'Tall',
+    shorter: 'Shorter',
+    taller: 'Taller',
     resize: 'Size',
     finish: 'Done',
     waiting: 'Waiting for data…',
+    connecting: 'Connecting…',
+    notConnected: 'Not connected',
+    failedConn: (code: string) => `Could not connect (${code})`,
     noRoom: 'No room for another widget',
     noRoomBody: 'Remove a widget or make the window larger, then add it again.',
   },
@@ -162,6 +167,8 @@ const en = {
     check: 'Check again',
   },
   apps: {
+    notify: 'Notify',
+    access: 'Access',
     ollama: 'Ollama',
     database: 'Database',
     deploy: 'Deploy an app',
@@ -296,6 +303,12 @@ const en = {
     active: 'On',
     inactive: 'Off',
     jailBanned: (n: number) => `${n} banned`,
+    f2bSince: (failed: number, banned: number) =>
+      `${banned.toLocaleString()} banned since fail2ban started, ${failed.toLocaleString()} failed attempts counted`,
+    f2bExpire: (d: string) =>
+      `Each ban lasts ${d}, so an empty list means nothing is banned right now.`,
+    f2bBlind:
+      'The sshd jail has counted no failed attempt, while the log has some. Check that its journal match names this server’s sshd.',
     jailActive: (n: number) => `sshd jail running, ${n} ${n === 1 ? 'IP' : 'IPs'} banned`,
     firewallHint:
       'Blocking, unblocking, banning and unbanning run as soon as you confirm the command when sudo needs no password; otherwise the command is typed into Terminal for you to enter the password. Turning on ufw and turning off password login always go through Terminal.',
@@ -498,7 +511,20 @@ const en = {
       noRoot:
         'Listed without root: folders only root can read are missing, so more files than shown may be removed.',
     },
-    tabs: { dirs: 'Folders', files: 'Large files' },
+    tabs: { dirs: 'Folders', files: 'Large files', map: 'Map' },
+    mapEmpty:
+      'Nothing to open here: no folders inside, only files or nothing at all. Press ↑ to go back.',
+    mapMoreList: 'List',
+    mapMoreHint: 'These are folded on the map. Click to lay them across it, largest first.',
+    mapMore: (n: number) => `${n} more`,
+    mapOther:
+      'not reachable by du: other filesystems, deleted files still open, or space the kernel holds',
+    mapUnmeasured: 'not measured',
+    mapHint: 'Click a folder to look inside it; the map measures one level at a time.',
+    mapBlind: 'Hatched folders are ones du could not read: they need root, and they are not empty.',
+    mapPartial: 'du ran out of time on this folder: the map shows what it reached.',
+    mapUp: 'Up a folder',
+    mapOfPath: (p: string) => `Map of ${p}`,
     scan: 'Scan again',
     scanning: 'Scanning the whole disk, this can take a minute or two…',
     noFiles: 'No file of 50 MB or more.',
@@ -541,6 +567,11 @@ const en = {
       more: (n: number) => `and ${n} more`,
       measureSudo: 'Measure with sudo in Terminal',
       measureAsRoot: 'Measure with sudo…',
+      notReached: (n: string) => `du did not reach ${n} on this mount.`,
+      notReachedRoot:
+        'Part of it is in folders only root can read; the rest is on other filesystems mounted under this one, or held by files already deleted but still open.',
+      notReachedOther:
+        'That space is on other filesystems mounted under this one, or held by files already deleted but still open. Measuring as root would not find it.',
       unmeasuredOther:
         'This is in no measured folder: the scan may have run out of time, files may be half written, or the filesystem reserves it.',
       heldTitle: (size: string) => `${size} held by deleted files`,
@@ -555,8 +586,12 @@ const en = {
     done: 'Cleaned up.',
     cleanups: {
       'docker-images': {
+        title: 'Docker: dangling images',
+        body: 'Removes untagged images left by a newer build or pull. Check the list below. Command to run:',
+      },
+      'docker-images-all': {
         title: 'Docker: images no container uses',
-        body: 'Removes every image no container uses, tagged ones too. Images from a registry can be pulled again, but one you built on this server cannot: it is gone. Command to run:',
+        body: 'Removes every image no container uses, running or stopped, tagged and rollback images too. One built on this server cannot be pulled again. Check the list below. Command to run:',
       },
       'docker-containers': {
         title: 'Docker: stopped containers',
@@ -576,7 +611,7 @@ const en = {
       },
       journal: {
         title: 'systemd journal',
-        body: 'Removes old journal entries, keeping only the latest 100 MB. Command to run:',
+        body: 'Removes old journal entries, keeping only the latest 500 MB. Command to run:',
       },
       logs: {
         title: 'Old rotated logs in /var/log',
@@ -604,13 +639,37 @@ const en = {
       },
       'home-cache': {
         title: 'Caches in ~/.cache',
-        body: 'Removes everything in ~/.cache. Programs recreate most of it, but some of it is slow or large to get again (downloaded models, browsers for testing). Check the list below. Command to run:',
+        body: 'Removes everything in ~/.cache except the folders below (downloaded models, browsers for testing). Other programs may keep something they need here too: check the list. Command to run:',
       },
       npm: {
         title: 'npm cache',
         body: 'Removes the npm packages downloaded into ~/.npm. Command to run:',
       },
     } as Record<string, { title: string; body: string }>,
+    smart: {
+      device: 'Device',
+      title: 'Drive health',
+      loading: 'Reading the drives…',
+      missing:
+        'smartctl is not on this server. Install the smartmontools package to read the drives’ health.',
+      needsRoot: 'Reading a drive’s S.M.A.R.T. needs root.',
+      readAsRoot: 'Read as root',
+      none: 'No physical disk found. A virtual server’s disks usually report no S.M.A.R.T.',
+      passed: 'Healthy',
+      failed: 'Failing',
+      unknown: 'No verdict',
+      asleep: 'Asleep: left spun down, not woken to ask',
+      kinds: { hdd: 'HDD', ssd: 'SATA SSD', nvme: 'NVMe SSD' },
+      capacity: 'Capacity',
+      type: 'Type',
+      health: 'Health',
+      temperature: 'Temperature',
+      attrs: 'Attributes',
+      nvmeLog: 'NVMe health log',
+      pick: 'Pick a drive to see its attributes.',
+      readOnly: 'Read with smartctl -a: nothing is changed and no test is started.',
+      low: 'At or below its threshold',
+    },
   },
   ports: {
     sections: 'Ports',
@@ -631,6 +690,7 @@ const en = {
     unknownProcess: 'unknown',
     needsRoot:
       'Davish is not logged in as root, so processes of other users are hidden (ss only shows them to root). Ports can still be forwarded.',
+    readAsRoot: 'View with sudo…',
     fw: {
       internet: 'Internet',
       state: {
@@ -721,6 +781,7 @@ const en = {
     installAction: 'Open Terminal',
     upgrade: 'Upgrade',
     remove: 'Remove package',
+    terminalHintRoot: 'The command is typed into Terminal; Davish does not run it.',
     terminalHint: 'Needs root: the command is typed into Terminal; Davish does not run it.',
     version: 'Version',
     available: 'New version',
@@ -981,6 +1042,238 @@ const en = {
     deployKeyHint:
       'The server has no key the remote accepts. Create a deploy key on the server in SSH keys, then add its public key to the repo on GitHub/GitLab.',
   },
+  access: {
+    inboxNew: 'Davish Access: a request, a certificate or a shared list arrived.',
+    share: 'Share servers…',
+    shareTitle: 'Share a list',
+    shareHint:
+      'Sends known devices a list of servers and saved commands through davish.app. No password or key goes with it; each person logs in with their own.',
+    shareTo: 'Send to',
+    shareServers: 'Servers',
+    shareCommands: 'Saved commands',
+    shareSend: 'Send',
+    shareSent: 'Sent to {n} device(s).',
+    shareNoAccount: 'Not reachable yet: this device has not asked through davish.app.',
+    sharedTitle: 'Shared with me',
+    sharedFrom: 'From {n}',
+    add: 'Add',
+    added: 'Added',
+    addCommand: 'Add to saved commands',
+    inboxLists: 'A new shared server list arrived.',
+    pending: 'Waiting requests',
+    sentAsk: 'Sent through davish.app. The certificate comes back by itself once approved.',
+    sentReply: 'Sent to the member through davish.app.',
+    inboxTitle: 'Davish Access',
+    inboxRequests: '{n} access request(s) wait for your approval.',
+    inboxGranted: 'A certificate arrived; the access login is ready.',
+    filters: {
+      server: 'This server',
+      approve: 'Approve a request',
+      log: 'Issued',
+      mine: 'My access',
+    },
+    sections: 'Access',
+    search: 'Search',
+    offline: 'Server not connected',
+    loading: 'Reading…',
+    intro:
+      'Give someone time-limited, view-only access to this server without sharing your password or key. Each login needs a certificate your device signs, valid for at most 8 hours. Linux, not Davish, enforces what the account can do.',
+    blocked: {
+      title: 'This server cannot be set up yet',
+      noInclude: 'sshd does not read /etc/ssh/sshd_config.d.',
+      oldSSH: 'OpenSSH is older than 8.2.',
+      caExists:
+        'sshd already trusts a certificate authority, principals file or revocation list of its own; Davish does not override it.',
+      allowGroups: 'Logins are limited with AllowGroups.',
+      denied: 'A DenyUsers or DenyGroups rule could match davish- accounts.',
+      users: 'Accounts named davish- already exist.',
+      symlink: 'A path Davish would write is a symbolic link.',
+      noKeygen: 'ssh-keygen is not on this server.',
+    },
+    skew: "The server clock is {n} seconds off this device's; certificates may start or end early.",
+    badModes: 'These Davish files have the wrong owner or mode:',
+    setup: 'Set up this server',
+    setupTitle: 'Set up Davish Access?',
+    setupBody:
+      'Davish adds one file for sshd and a few files under /etc/ssh/davish, checks the setting with sshd -t and reloads sshd; open sessions stay. Your key must still log in afterwards or the change is undone, and the server also undoes it by itself after 2 minutes unless Davish confirms. The command:',
+    setupAction: 'Set up',
+    ready: 'Set up. The accounts below can only log in with a certificate.',
+    notMine: "This device's key is not trusted here yet; set up again to add it.",
+    removeSetup: 'Remove Davish Access from this server',
+    removeSetupTitle: 'Remove Davish Access?',
+    removeSetupBody:
+      'Removes the sshd file first, then the files Davish wrote. Files it did not write stay. Remove the access users first. The command:',
+    removeAction: 'Remove',
+    users: 'Access users',
+    noUsers: 'No access user yet.',
+    addUser: 'Add access user',
+    loginTitle: 'Someone logged in with Davish Access',
+    loginBody: '{m} logged in to {s} at {t}, from {f}.',
+    batch: {
+      approve: 'Approve {n}',
+      pick: 'Pick the request of {n}',
+      unverified: 'Not compared',
+      done: 'Approved',
+      sent: 'Sent through davish.app.',
+      handOver: 'Give them the reply code.',
+      showReply: 'Reply code',
+    },
+    groups: {
+      title: 'Access groups',
+      add: 'New group',
+      none: 'No group yet. A group gives several access users the same folders.',
+      count: 'Members: {m} · Folders: {f}',
+      notHere: 'Not on this server',
+      apply: 'Set up here',
+      edit: 'Folders',
+      remove: 'Remove',
+      addMember: 'Add member',
+      group: 'Group',
+      noGroup: 'None',
+      name: 'Group name',
+      setUpTitle: 'Set up the access group?',
+      setUpBody:
+        'Creates a Linux group and gives it read access to the folders listed, folders made in them later included. Its members get that access, nothing else. The command:',
+      setUpAction: 'Set up',
+      changeTitle: 'Change the group’s folders?',
+      changeBody:
+        'New folders become readable to every member. On dropped folders the group’s read access is taken back; other access to them stays. The command:',
+      changeAction: 'Change',
+      added: 'Given',
+      dropped: 'Taken back',
+      affects: 'Members',
+      removeTitle: 'Remove the access group?',
+      removeBody:
+        'Takes back the group’s read access on its folders, then deletes the group. Other access to those folders stays. The command:',
+      hasMembers: 'Remove its members first: the command refuses while the group has any.',
+      forget: 'Forget',
+      invite: 'Invite',
+      inviteTitle: 'Invite into the group',
+      person: 'Person’s name',
+      days: 'Works for',
+      daysN: '{n} days',
+      inviteHint:
+        'Send this link to the person (email, chat), or let them scan the code in Davish. It holds no password or key and works once.',
+      email: 'Send by email',
+      mailSubject: 'Davish: join {g}',
+      mailBody:
+        '{o} invites you into the group {g} on Davish. Install Davish, then open this link: {l}',
+      joins: 'Waiting to join',
+      unverified: 'Not compared',
+      compareJoin:
+        'Call the person or write on another channel than the link, and ask for the 12 digits on their screen. Confirm only if they match.',
+      approveJoin: 'Let into the group',
+      joined: '{n} is in the group. Create their account in This server → Access groups.',
+      waiting: 'No account on this server yet',
+      createFor: 'Create account',
+      invitedTo: 'Group invitation',
+      invitedAs: 'Invited as',
+      joinAction: 'Join',
+      sentJoin: 'Sent through davish.app. The owner lets you in after comparing the number.',
+      joinHint: 'Show this code to the person who invited you, or send them the text.',
+      compareInvite:
+        'The owner will ask for these 12 digits by phone or chat. Give them only to that person.',
+      offers: 'Servers you were invited to',
+      addOffer: 'Add',
+      dropOffer: 'Decline',
+    },
+    name: 'Name',
+    folders: 'Folders it may read',
+    check: {
+      name: 'Use lower-case letters a–z, digits and -, starting with a letter, 2 to 21 characters.',
+      tooMany: 'At most 20 folders.',
+      bad: (f: string) =>
+        `${f} is not a folder path Davish accepts: it must start with /, without .., // or unusual characters.`,
+      refused: (f: string) =>
+        `${f} holds secrets or the system itself and cannot be shared. Put the shared files in a folder such as /srv/team.`,
+      wide: (f: string) => `${f} is too wide to share. Choose a folder inside it.`,
+      twice: (f: string) => `${f} is listed twice.`,
+    },
+    foldersHint: 'One per line, such as /var/www/site. Empty shares no folder.',
+    journal:
+      'May read the system log (the whole journal, which can hold secrets other services logged)',
+    expires: 'Account ends on',
+    createTitle: 'Create the access user?',
+    createBody:
+      'Creates a Linux account with no password and no sudo, gives it read access to the folders listed, denies cron and limits its processes. It can only log in with a certificate. The command:',
+    createAction: 'Create',
+    scanTitle: 'Any account on this server can already read:',
+    scanSecrets: 'Files that look like secrets',
+    scanHomes: 'Home folders open to others',
+    scanHidepid: '/proc shows the command line of every process, which may hold passwords.',
+    scanClean: 'Nothing that looks like a secret is readable by every account.',
+    scanNoACL: 'setfacl is not on this server (package acl), so no folder can be shared.',
+    removeUserTitle: 'Remove the access user?',
+    removeUserBody:
+      'Stops its processes, takes back the folder access Davish gave, removes the deny lines and limits it added, and deletes the account. The command:',
+    removeWill: 'This removes:',
+    account: 'The account',
+    processes: 'Running processes',
+    homeKept: 'Its home folder {h} was kept: it holds files.',
+    homePlain: 'Its home folder, which holds nothing of its own',
+    homeUsed: 'Its home folder holds files and is kept',
+    invite: 'Invite',
+    inviteTitle: 'Invitation',
+    inviteHint:
+      'Show this code to the person in Davish on their device, or send them the text. It holds no password or key and works for 7 days.',
+    ownerName: 'Your name, as the member sees it',
+    copy: 'Copy',
+    copied: 'Copied',
+    logins: 'Logins in the last 7 days',
+    noLogins: 'No certificate login yet.',
+    approve: {
+      paste: 'Paste the request',
+      pasteHint: "The text the member's Davish shows under its code.",
+      scan: 'Scan',
+      read: 'Read',
+      member: 'Member',
+      server: 'Server',
+      account: 'Account',
+      until: 'Valid until',
+      reason: 'Reason',
+      safety: 'Safety number',
+      compare:
+        "Compare this number with the one on the member's screen. Approve only if they match.",
+      pin: 'The numbers match: remember {n}',
+      known: 'Known device',
+      unknownServer: 'This server is not on this device.',
+      approve: 'Approve and sign',
+      replyTitle: 'Certificate for the member',
+      replyHint: 'Let the member scan this code, or send them the text.',
+    },
+    log: {
+      empty: 'No certificate issued yet.',
+      revoke: 'Revoke',
+      revoked: 'Revoked',
+      expired: 'Expired',
+      active: 'Active',
+      revokeTitle: 'Revoke this certificate?',
+      revokeBody:
+        "Adds it to the server's revocation list and stops the account's processes. The command:",
+      members: 'Known devices',
+      noMembers: 'No device remembered yet.',
+      forget: 'Forget',
+    },
+    mine: {
+      add: 'Add from an invitation',
+      addHint: "Paste the text from the server's owner, or scan their code.",
+      owner: 'From',
+      compare: "Compare this number with the one on the owner's screen.",
+      accept: 'Add server',
+      none: 'No access login on this device.',
+      ask: 'Ask for access',
+      duration: 'For',
+      yourName: 'Your name',
+      askTitle: 'Request',
+      askHint: 'Show this code to the owner, or send them the text. It expires in 10 minutes.',
+      reply: 'Paste the certificate',
+      save: 'Save',
+      noGrant: 'No certificate yet.',
+      until: 'Valid until {d}',
+      expiredAt: 'Expired {d}',
+    },
+    hours: '{n} h',
+  },
   keys: {
     sections: 'Key type',
     filters: {
@@ -1065,6 +1358,31 @@ const en = {
     pushToServer: 'Copy to server',
     pushed: 'The key is already on the server.',
     useForServer: 'Use to log in to this server',
+    handoff: {
+      send: 'Send to phone',
+      title: (name: string) => `Send “${name}” to a phone`,
+      starting: 'Making the code…',
+      qrAlt: 'Key transfer code',
+      scanHint:
+        'On the phone, open Davish → SSH keys → On this phone, tap the camera (Receive from computer) and scan this code. The code holds no key.',
+      expires: (s: number) => `The code works for ${s} more seconds.`,
+      claimed: (device: string) =>
+        `“${device}” wants this key. Type the six digits it shows; nothing is sent until they match.`,
+      digits: 'Digits on the phone',
+      sendKey: 'Send the key',
+      relay:
+        'The key goes through davish.app sealed for that phone only; davish.app cannot read it.',
+      second:
+        'A second device scanned this code, so Davish ended the transfer and sent nothing. Someone may have seen the code: make a new one where nobody else can see the screen.',
+      sent: (device: string) => `The key is on its way to “${device}”.`,
+      done: 'Done',
+      ended: {
+        expired: 'The code expired. Make a new one to try again.',
+        cancelled: 'The transfer was cancelled.',
+        tooMany: 'Too many wrong digits, so the transfer ended. Nothing was sent.',
+        other: 'The transfer ended. Nothing was sent.',
+      },
+    },
     useHint: 'Copy the key to the server first; then it can be used to log in.',
     usePassphrase: 'Key passphrase',
     used: (n: string) => `${n} will log in with this key from the next connection on.`,
@@ -1716,6 +2034,9 @@ const en = {
       `Davish moves to ${to}, installed for you only, so it can update itself from now on. The copy in ${from} is then uninstalled: Windows asks for permission once. Your servers, keys and settings stay.`,
     readyMove: (v: string) =>
       `Davish ${v} is downloaded. Restart runs its installer, which moves Davish and asks Windows for permission to remove the old copy.`,
+    iosManual:
+      'On an iPhone, Apple lets no app install a new version of itself. Download this version’s .ipa and install it over the current one with the tool you used before (AltStore, Sideloadly…).',
+    downloadIpa: 'Download the .ipa',
     unsigned: 'This release is not signed for self-update; open the release page to download it.',
     downloading: (pct: number) => `Downloading and checking the signature… ${pct}%`,
     ready: (v: string) =>
@@ -1885,7 +2206,10 @@ const en = {
       title: 'Run on several servers',
       back: 'All servers',
       lead: 'The command runs on each server as “ssh server command” would, each in its own terminal tab, at most 4 at a time. When a server asks something (a password, [Y/n]), its tab comes forward: answer there. Davish never types a sudo password for a run.',
-      allOnline: (n: number) => `All connected servers (${n})`,
+      willConnect: 'will connect first',
+      connecting: (n: string) => `Connecting to ${n}…`,
+      leftOut: (list: string) => `${list} could not be reached and was left out.`,
+      allOnline: (n: number) => `All servers (${n})`,
       offline: 'not connected',
       command: 'Command',
       update: 'Update packages',
@@ -1980,6 +2304,17 @@ const en = {
       sftpOnly: 'SFTP',
       rdp: 'RDP',
       openRDP: 'Open',
+      newFolder: 'New folder',
+      move: 'Move',
+      clear: 'Clear',
+      pickedNew: (n: number) => `${n} selected — name a folder to move them into`,
+      picked: (n: number) => `${n} selected — drag onto a folder to move them`,
+      gitOnly: 'Git remote',
+      gitOnlyHint: 'ssh there runs Git and has no shell: nothing to open.',
+      select: 'Select',
+      nothingMoved: 'Nothing to move: those servers are already there.',
+      movedTo: (n: number, g: string) => `Moved ${n} to “${g}”.`,
+      movedOut: (n: number) => `Moved ${n} out of its folder.`,
       hint: 'Readings are collected only while this window is open. Alerts come from the notifications.',
     },
     map: {
@@ -2070,6 +2405,8 @@ const en = {
     empty: 'No specific hosts found in ~/.ssh/config.',
     exists: 'already added',
     via: (jump: string) => `via ${jump}`,
+    gitOnly: 'Git remote',
+    gitOnlyHint: 'ssh there runs Git and has no shell: not imported.',
     knownHosts: 'known_hosts',
     knownHostsLead:
       'Hosts ssh has connected to (~/.ssh/known_hosts) come after them, with your user and no other settings. Hashed entries cannot be read and are left out.',
@@ -2209,6 +2546,8 @@ const en = {
       'Its user and key are filled in; its password or passphrase is copied to this server when you save.',
     keepLogin: 'Keep this login for other servers',
     loginName: 'Login name',
+    loginNameIsSecret:
+      'The login name is shown in plain text, so it can’t be the password or passphrase. Pick another name.',
     keepLoginHint:
       'Its password or passphrase goes into the system keychain, never into a file. Pick it in this form for the next server.',
     secretHint: 'Kept in the system keychain, never written to a file.',
@@ -2236,6 +2575,7 @@ const en = {
     proxy: 'Advanced: reach this server through a command (ProxyCommand)',
     proxyHint:
       'A shell command whose stdin and stdout carry the connection, like ssh’s ProxyCommand, for servers behind a relay such as websocat. Tokens %h, %p and %r become the host, port and user.',
+    saveOnly: 'Save',
     save: 'Save and connect',
     cancel: 'Cancel',
     delete: 'Delete server',
@@ -2258,6 +2598,7 @@ const en = {
     close: 'Close',
     reconnect: 'Reconnect',
     details: 'Details',
+    opensshWindows: 'On Windows, run it in PowerShell or Command Prompt.',
   },
   loginCheck: {
     title: 'Finish signing in',
@@ -2506,6 +2847,7 @@ const en = {
     closeTab: 'Close tab',
     localTab: 'This computer',
     newLocalTab: 'Tab on This Computer',
+    newShellTab: (name: string) => `Tab on This Computer: ${name}`,
     newServerTab: (name: string) => `New Tab on ${name}`,
     menu: 'Terminal actions',
     copy: 'Copy',
@@ -2817,6 +3159,8 @@ const en = {
     cannotRead: (name: string) => `Cannot play ${name}: the file is gone or cannot be read.`,
     noPlaybackHere: (name: string) =>
       `Cannot play ${name}: the Viewer does not play video or audio on Linux yet. Download it to play it elsewhere.`,
+    noDemoVideo:
+      'This preview has sample file names only, no real video. Exit the preview and connect a server to play one.',
     disconnected: 'The server is not connected. The file comes back when it reconnects.',
     prev: 'Previous file',
     next: 'Next file',
@@ -2950,6 +3294,14 @@ const en = {
       title: 'Devices',
       thisComputer: 'This computer',
       lastSeen: (when: string) => `last seen ${when}`,
+      showNames: 'Show server names',
+      hideNames: 'Hide server names',
+      serversOf: (n: string) => `Servers ${n} connected to`,
+      systems: 'Show system types on davish.app',
+      systemsHint:
+        'Lets davish.app read which types of system this device connected to (Ubuntu, Windows…), never server names, addresses or times. Each device has its own switch.',
+      systemsLater:
+        'Saved here, but davish.app could not be updated. Davish tries again at the next sync.',
       revoked: 'Signed out',
       revoke: 'Sign out…',
       none: 'No devices.',
@@ -3012,7 +3364,12 @@ const en = {
       join: 'Join',
       keepBoth: 'Keep both',
       nothing: 'Nothing to change: this computer and the account already match.',
-      types: { server: 'Server', setting: 'Setting', snippet: 'Saved command' },
+      types: {
+        server: 'Server',
+        setting: 'Setting',
+        snippet: 'Saved command',
+        activity: 'Device activity',
+      },
       merge: 'Link',
       working: 'Linking…',
       result: (uploaded: number, added: number, updated: number, joined: number) =>
@@ -3110,6 +3467,12 @@ const en = {
     avatarBad: 'Only PNG, JPEG or WebP pictures under 20 MB.',
     profileHint:
       'Your name and picture stay on this computer and show in Settings and on the lock screen. Nothing is sent anywhere.',
+    profileHintAccount:
+      'Signed in, your name and picture are your davish.app account’s: the same on the website and on your other computers and phones, and the latest change wins. The picture shows next to your comments and on your public profile at davish.app.',
+    profileUpVerify:
+      'Changed here. Confirm your davish.app account’s email address, then change it again to put it on the account.',
+    profileUpOff: 'Changed here. davish.app does not take uploaded pictures right now.',
+    profileUpFailed: 'Changed here, but it could not be saved to your davish.app account.',
     about: 'About Davish',
     mcp: 'AI agents (MCP)',
     mcpIntro:
@@ -3163,6 +3526,7 @@ const en = {
     langs: {
       vi: 'Tiếng Việt',
       en: 'English',
+      ru: 'Русский',
       zh: '简体中文',
       es: 'Español',
       de: 'Deutsch',
@@ -3274,7 +3638,7 @@ const en = {
     dockTransparentHint: 'Drops the Dock’s glass: only the icons over the wallpaper.',
     dockServerTile: 'Server tile in the Dock',
     dockServerTileHint:
-      'The last tile shows the server in front as a monogram and opens the server switcher. Off, the server menu and its shortcut still switch.',
+      'The last tile shows the logo of the system the server in front runs, with its first two letters in a corner label, and opens the server switcher. Off, the server menu and its shortcut still switch.',
     serverRail: 'Server column on the left',
     serverRailHint:
       'A narrow column of servers beside the desktop: a dot each, widening over it on hover to show names. Off, the servers stay in the menu and the Dock tile.',
@@ -3504,6 +3868,8 @@ const en = {
     gpuNoneHint:
       'Monitor reads NVIDIA GPUs through nvidia-smi, AMD and Intel ones from the system. The server has no GPU, or its driver is not installed.',
     gpuUtil: 'Utilization',
+    gpuQuiet: (driver: string) => `${driver} does not report use or memory`,
+    gpuQuietUnknown: "This card's driver does not report use or memory",
     vram: 'GPU memory',
     gpuProcsLoading: 'Reading GPU processes…',
     gpuProcsNone: 'No process is using the GPU.',
@@ -3872,6 +4238,7 @@ const en = {
     },
     filters: {
       all: 'All',
+      problems: 'Problems',
       running: 'Running',
       restarting: 'Restart loop',
       stopped: 'Stopped',
@@ -3907,6 +4274,8 @@ const en = {
       'on-failure': 'On failure',
     } as Record<string, string>,
     restarts: 'Restarts',
+    healthCheck: 'Check',
+    healthFails: (n: number) => `${n} times in a row`,
     health: 'Health check',
     healths: {
       healthy: 'Healthy',
@@ -3918,6 +4287,8 @@ const en = {
     publish: (port: number) => `Put :${port} on a domain with HTTPS…`,
     ports: 'Ports',
     mounts: 'Mounts',
+    project: 'Project folder',
+    openPath: (p: string) => `Open ${p} in Files`,
     error: 'Docker error',
     oom: 'Killed for running out of memory (OOM)',
     statsLoading: 'measuring…',
@@ -4085,6 +4456,11 @@ const en = {
       'Through your SSH connection: Davish opens a channel to the instance’s port as the server sees it, the way a tunnel does, but without a port on this computer. Nothing is installed on the server and nothing listens here. Find only reads: the processes, the ollama systemd unit and docker inspect. Pulls and deletes go in the Command log as the curl command that does the same from the server.',
   },
   database: {
+    tabs: {
+      label: 'Open tables',
+      close: (name: string) => `Close ${name}`,
+      add: 'Open another table',
+    },
     title: 'Databases',
     offline: 'Connect the server to manage its databases.',
     loading: 'Reading databases…',
@@ -4093,6 +4469,10 @@ const en = {
     notInstalled: 'Not installed on this server.',
     needsRoot:
       'Only root may connect, and sudo asks for a password, which Davish never types. Open the client in a terminal instead:',
+    container:
+      'This server has no postgres system user, but something answers on the database port: PostgreSQL runs in a container. Davish goes in by itself when exactly one container runs the official postgres (or postgis) image and docker answers without sudo; here it could not, so use the container itself (docker exec).',
+    viaContainer: (n: string) =>
+      `In the container ${n}, through docker exec. Davish only reads here for now: no dump, restore, new database or drop.`,
     openClient: (c: string) => `Open ${c}`,
     none: 'No databases yet.',
     create: 'New database…',
@@ -4282,6 +4662,8 @@ const en = {
     },
   },
   deploy: {
+    notifyOn: 'Tell when it ends, through',
+    notifyNone: "Don't tell",
     offline: 'Connect the server to deploy an app.',
     pages: { source: 'Source', run: 'Run', domain: 'Domain', review: 'Review', done: 'Done' },
     sources: { git: 'Git repository', image: 'Docker image', folder: 'Existing folder' },
@@ -4444,6 +4826,10 @@ const en = {
     } as Record<string, string>,
   },
   cron: {
+    notifyOn: 'Report a failure through',
+    notifyNone: "Don't report",
+    notifyHint:
+      "The line ends with || davish-notify: a message is sent when the command's last step exits with an error.",
     and: 'and',
     at: (times: string) => `at ${times}`,
     atBoot: 'When the server boots',
@@ -4830,11 +5216,12 @@ const en = {
     CONN_HOSTKEY_CHANGED:
       'The server’s host key changed. The connection was refused to protect you.',
     CONN_HOSTKEY_OPENSSH:
-      'Your OpenSSH known_hosts refuses this server’s key: it holds a different key for the host, or marks this one @revoked. The log names the line. If the server was reinstalled, remove the old entry with ssh-keygen -R, then connect again.',
+      'Your OpenSSH known_hosts refuses this server’s key: it holds a different key for the host, or marks this one @revoked.',
     CONN_AUTH_FAILED: 'Authentication failed. Check the user, key or password.',
     CONN_HOSTKEY_UNKNOWN: 'This server has never been connected. Check and accept its host key.',
     CONN_UNREACHABLE: 'Could not reach the server. Check the host, port and network.',
     CONN_SECRET_MISSING: 'No password or passphrase saved for this server.',
+    CONN_ACCESS_EXPIRED: 'Your access to this server has expired. Ask its owner for a new one.',
     CONN_AGENT_UNAVAILABLE:
       'No key found: the SSH agent is empty or not running, and there is no default key in ~/.ssh. If your key is in 1Password or Bitwarden, unlock it and connect again. Otherwise, on Windows, start the “OpenSSH Authentication Agent” service and add your key with ssh-add, or choose Private key. Agents that only issue a certificate during the connection (such as authentik) are not supported yet.',
     CONN_KEY_UNREADABLE: 'Could not read the private key file.',
@@ -4909,6 +5296,7 @@ const en = {
     SHORTCUT_CHANGED: 'The script just changed. Review it before running.',
     GIT_REMOTE_FAILED: 'Could not reach the remote.',
     UPDATE_UNAVAILABLE: 'Could not check for updates (GitHub did not answer).',
+    KEYX_RELAY_FAILED: 'davish.app could not pass the key. Check the connection and try again.',
     UPDATE_UNSIGNED:
       'This release is not signed for self-update. Download it from the release page.',
     UPDATE_VERSION_MISMATCH:
@@ -4952,6 +5340,86 @@ const en = {
       'Could not download the update: GitHub did not answer or the network dropped. Try again in a few minutes, or download it from the release page.',
     GIT_UNSAFE_OWNER:
       'This repo belongs to another user, so git refuses to read it (dubious ownership). Log in as the user who owns the repo.',
+  },
+  notify: {
+    lead: 'Send messages to Telegram, Zalo, Discord and more from cron jobs and deploys on this server. Davish installs a small script; nothing runs in the background.',
+    notInstalled: 'Not set up on this server yet. Adding a channel installs the script.',
+    noChannels:
+      'No channel yet. Add one, then paste its command into a cron job or a deploy script.',
+    add: 'Add channel',
+    edit: 'Edit',
+    remove: 'Remove',
+    test: 'Send test',
+    testMessage: (server: string) => `Davish: test message from ${server}`,
+    testSent: 'Sent. Check the chat.',
+    name: 'Name',
+    nameHint: 'Used in the command: 1 to 32 of a-z, 0-9, _ and -.',
+    kind: 'Channel',
+    optional: 'optional',
+    secretAgain: 'Davish keeps no copy of secrets: paste it again.',
+    save: 'Save',
+    savedAt: (file: string) => `Saved on the server in ${file}, readable by your user only.`,
+    replaceTitle: (name: string) => `Replace the channel ${name}?`,
+    replaceBody: (file: string) =>
+      `Davish rewrites ${file} with what you entered; the old settings are not kept.`,
+    replace: 'Replace',
+    removeTitle: (name: string) => `Remove the channel ${name}?`,
+    removeBody: (file: string) =>
+      `Deletes ${file}. Commands that use this channel fail until it is added again.`,
+    usage: 'Use it',
+    usageShell: 'In a script',
+    usageCron: 'In a cron job, when it fails',
+    usageStdin: 'Send a command’s output',
+    copy: 'Copy',
+    copied: 'Copied',
+    scriptAt: (path: string, version: string) => `Script: ${path} · version ${version}`,
+    scriptOld: 'The script on the server is older; saving a channel updates it.',
+    uninstall: 'Remove from this server…',
+    uninstallTitle: 'Remove davish-notify from this server?',
+    uninstallBody:
+      'These files are deleted one by one; the folders go only if nothing else is left in them.',
+    uninstallKept: 'Davish did not write these, so they stay:',
+    uninstallCron:
+      'Cron jobs and scripts that call davish-notify are not changed: remove those lines yourself.',
+    uninstallAction: 'Remove',
+    share: 'Other servers…',
+    shareAll: 'Use on other servers…',
+    shareTitle: 'Use on other servers',
+    shareBody:
+      'Davish sets up davish-notify on each server picked and copies these channels there, readable by the login user only.',
+    shareChannels: 'Channels',
+    shareServers: 'Servers',
+    shareOffline: 'not connected',
+    shareReplace: 'Replace a channel of the same name',
+    shareDone: (n: number) => `Set up ${n} channel(s).`,
+    shareTaken: 'a channel of that name is there',
+    shareAction: 'Set up',
+    shareClose: 'Done',
+    kinds: {
+      telegram: 'Telegram',
+      zalo: 'Zalo Bot',
+      discord: 'Discord',
+      wecom: 'WeCom',
+      ntfy: 'ntfy',
+      webhook: 'Webhook',
+    },
+    fields: {
+      TOKEN: 'Bot token',
+      CHAT_ID: 'Chat ID',
+      URL: 'URL',
+      HEADER: 'Header',
+    } as Record<string, string>,
+    help: {
+      telegram:
+        'Create a bot with @BotFather and copy its token. Send the bot a message, then open api.telegram.org/bot<token>/getUpdates to read the chat ID.',
+      zalo: 'In Zalo, open the "Zalo Bot Manager" account and choose Create bot: the token arrives as a message. Message your bot once, then read the chat ID from getUpdates.',
+      discord: 'Channel settings → Integrations → Webhooks → New webhook → Copy webhook URL.',
+      wecom:
+        'In a WeCom group chat: ⋯ → Message Pusher (group bot) → Add, then copy the webhook URL. Personal WeChat has no bot API.',
+      ntfy: 'The topic URL, such as https://ntfy.sh/your-topic. A token only for a protected topic.',
+      webhook:
+        'Davish posts JSON with text, host and time. For Slack, paste its incoming webhook URL.',
+    },
   },
 } satisfies Messages
 

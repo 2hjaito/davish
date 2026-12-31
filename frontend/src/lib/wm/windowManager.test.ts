@@ -26,6 +26,30 @@ describe('WindowManager', () => {
     expect(wm.isOpen('files', 's1')).toBe(false)
   })
 
+  it('toggles an app from the Dock: opens, hides when in front, shows again', () => {
+    // Closed: opens.
+    expect(wm.toggleApp('terminal', 's1', opts)).toBe(true)
+    const term = wm.front('terminal', 's1')!
+    const second = wm.openNew('terminal', 's1', opts)
+    const files = wm.open('files', 's1', opts)
+    // Open but behind another app: comes to the front, nothing minimized.
+    expect(wm.toggleApp('terminal', 's1', opts)).toBe(false)
+    expect(wm.focused('s1')?.appId).toBe('terminal')
+    expect(files.minimized).toBe(false)
+    // In front: every window of it hides; the other app stays and is in front.
+    wm.toggleApp('terminal', 's1', opts)
+    expect(term.minimized && (second?.minimized ?? true)).toBe(true)
+    expect(wm.focused('s1')?.id).toBe(files.id)
+    // All hidden: all come back, and it is in front again.
+    wm.toggleApp('terminal', 's1', opts)
+    expect(term.minimized || (second?.minimized ?? false)).toBe(false)
+    expect(wm.focused('s1')?.appId).toBe('terminal')
+    // Another server's windows are left alone.
+    const other = wm.open('terminal', 's2', opts)
+    wm.toggleApp('terminal', 's1', opts)
+    expect(other.minimized).toBe(false)
+  })
+
   it('reuses an existing window instead of opening a second one', () => {
     expect(wm.openOrFocus('terminal', 's1', opts)).toBe(true)
     expect(wm.openOrFocus('terminal', 's1', opts)).toBe(false)

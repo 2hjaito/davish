@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isMedia, mediaKind } from './media'
+import { NO_DEMO_MEDIA, isMedia, mediaKind, mediaURL } from './media'
 
 describe('mediaKind', () => {
   it('knows the picture types every webview shows, in any case', () => {
@@ -43,5 +43,12 @@ describe('isMedia', () => {
     expect(isMedia('/x.mp4')).toBe(true)
     expect(isMedia('/x.flac')).toBe(true)
     expect(isMedia('/x.txt')).toBe(false)
+  })
+})
+
+describe('mediaURL in the preview', () => {
+  it('draws a picture, and marks a video as having nothing to play', async () => {
+    expect(await mediaURL('demo', '/x.png')).toMatch(/^data:image\/svg\+xml,/)
+    expect(await mediaURL('demo', '/x.mp4')).toBe(NO_DEMO_MEDIA)
   })
 })

@@ -21,9 +21,14 @@ const (
 	// SecretMongo is the connection string of the server's MongoDB, when it
 	// needs a login (ADR 0017).
 	SecretMongo SecretKind = "mongo"
+	// SecretAccessKey is the private key this device made for a Davish
+	// Access login, and SecretAccessCert the certificate the server's owner
+	// signed for it (ADR 0051). The key never leaves this device.
+	SecretAccessKey  SecretKind = "access-key"
+	SecretAccessCert SecretKind = "access-cert"
 )
 
-var secretKinds = []SecretKind{SecretPassword, SecretPassphrase, SecretMongo}
+var secretKinds = []SecretKind{SecretPassword, SecretPassphrase, SecretMongo, SecretAccessKey, SecretAccessCert}
 
 // keychainService groups every Davish entry in the OS keychain.
 const keychainService = "davish"

@@ -290,6 +290,19 @@ The server's `authorized_keys` with the key Davish logs in with marked; add or r
 
 <img src="assets/screenshots/keys.jpg" alt="The server's authorized_keys" width="100%">
 
+## Davish Access
+
+Let someone into a server for a few hours, view only, without giving them your password or key: an intern who should read the logs, a contractor checking a deploy. **Access** (in Launchpad) sets the server up once and creates an account for them; each time they want in, their Davish asks and yours signs a short-lived SSH certificate, 1 hour by default and 8 at most. When it ends, so does their way in. Linux and sshd decide what the account can do, not Davish: no sudo, no Docker, no port forwarding, read access only to the folders you pick, and a key they add to the account is ignored.
+
+- **Setting a server up** adds one file for sshd and a few root-owned files under `/etc/ssh/davish`, after showing them. Davish checks your own login before and after, undoes the change if it fails, and the server undoes it by itself after two minutes if Davish never confirms. A server that already trusts a CA of its own is left alone.
+- **Creating an account** first lists what any account on the server can already read: secret-looking files, open home folders, `/proc` showing other users' command lines. Removing one lists what goes, stops its processes, and keeps a home folder that holds files.
+- **Asking and approving.** You send an invitation (a QR code or a text; it also pins the server's host key on their side). They ask, and you compare a 12-digit safety number before approving with Touch ID where the Mac has it. When you are both signed in to davish.app, requests and certificates go through your accounts, sealed end to end, and a notification says when one arrives; otherwise a QR code or the text does.
+- **Issued** lists every certificate you signed, with **Revoke**, and the server's certificate logins of the last week. You can also send the people you work with a shared list of servers and saved commands; nothing is added or run on their side until they choose.
+
+The design and its 40-odd attack scenarios are in [docs/access-spec.md](docs/access-spec.md).
+
+![Approving an access request, with the safety number to compare](assets/screenshots/en/access.jpg)
+
 ## ~/.ssh/config, Ansible and ProxyJump
 
 Import hosts from `~/.ssh/config` in one go, keys and `ProxyJump` included; Davish only reads the file. Servers behind a bastion connect through it, each hop with its own host key check, and the whole chain reconnects on its own. `ProxyCommand` works too: a host reached through a command (say `websocat` bridging a WebSocket) is imported with its command, and Davish runs it exactly as ssh would, with the same `%h`, `%p` and `%r` tokens. The command is also taken from a `Match host` block, as Coder and Devpod write it; only the `host` criterion is checked, so an `exec` on the same line never runs. A command that came from an import is shown first, with the exact line it will run, and Davish asks once (and again if it changes); one you type in the dialog runs at once.

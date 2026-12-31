@@ -10,11 +10,19 @@
     "name": "Tran Huu Dang",
     "email": "89396036+2hjaito@users.noreply.github.com"
   },
+  "androidVersionCode": 12000,
   "info": {
     "companyName": "Tran Huu Dang",
     "productName": "Davish",
-    "productVersion": "1.18.0",
+    "productVersion": "1.20.0",
     "copyright": "© 2026 Tran Huu Dang",
-    "comments": "Quản lý server Linux qua SSH, không cài gì lên server."
+    "comments": "Quản lý server Linux qua SSH, không cài gì lên server.",
+    "protocols": [
+      {
+        "scheme": "davish",
+        "description": "Davish link",
+        "role": "Viewer"
+      }
+    ]
   }
 }

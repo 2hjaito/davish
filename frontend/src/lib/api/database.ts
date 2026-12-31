@@ -20,6 +20,10 @@ export interface DBEngine {
   askSudo?: boolean
   /** MongoDB wants a login Davish does not have. */
   needsAuth?: boolean
+  /** Only root answers, and the server has no such system user: a container. */
+  container?: boolean
+  /** The container the engine is reached in with docker exec; no dump or restore there. */
+  via?: string
   /** The connection string in use, its password masked. */
   login?: string
   client: string

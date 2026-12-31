@@ -61,7 +61,7 @@
   let copied = $state(false)
 
   // Drop: the user types the name to confirm.
-  let dropping = $state.raw<{ kind: DBKind; name: string; sql: string } | null>(null)
+  let dropping = $state.raw<{ kind: DBKind; name: string; sql: string; via?: string } | null>(null)
   let typed = $state('')
 
   const ports: Record<DBKind, number> = { mysql: 3306, postgres: 5432, mongo: 27017 }
@@ -412,9 +412,50 @@
     | { t: 'sqlite'; path: string }
   let sel = $state.raw<Sel | null>(null)
   /** The open table: its name as the backend wants it, and rows for "of n". */
-  let picked = $state.raw<{ name: string; schema?: string; rows: number; view?: boolean } | null>(
-    null,
-  )
+  type Picked = { name: string; schema?: string; rows: number; view?: boolean }
+  let picked = $state.raw<Picked | null>(null)
+
+  // Tables open as tabs, as in MongoDB Compass: a table picked in the
+  // sidebar or a list opens a tab, or goes to its tab if it has one; a tab
+  // brings back its database and table; closing the one shown shows its
+  // neighbour, or the database when it was the last.
+  type TableTab = { key: string; sel: Sel; table: Picked }
+  let tableTabs = $state.raw<TableTab[]>([])
+  let activeTab = $state('')
+  const selKey = (x: Sel) =>
+    x.t === 'sqlite' ? `sqlite:${x.path}` : `${x.kind}/${x.t === 'db' ? x.db : ''}`
+  const tabLabel = (x: Sel) => (x.t === 'sqlite' ? baseName(x.path) : x.t === 'db' ? x.db : x.kind)
+
+  function openTable(table: Picked) {
+    if (!sel) return
+    const key = `${selKey(sel)}|${table.schema ?? ''}.${table.name}`
+    if (!tableTabs.some((x) => x.key === key)) tableTabs = [...tableTabs, { key, sel, table }]
+    activeTab = key
+    picked = table
+  }
+
+  function showTab(tab: TableTab) {
+    if (!same(sel, tab.sel)) {
+      sel = tab.sel
+      filter = ''
+    }
+    activeTab = tab.key
+    picked = tab.table
+  }
+
+  function closeTab(key: string) {
+    const i = tableTabs.findIndex((x) => x.key === key)
+    if (i < 0) return
+    const rest = tableTabs.filter((x) => x.key !== key)
+    tableTabs = rest
+    if (activeTab !== key) return
+    const next = rest[Math.min(i, rest.length - 1)]
+    if (next) showTab(next)
+    else {
+      activeTab = ''
+      picked = null
+    }
+  }
   let filter = $state('')
 
   // MySQL and PostgreSQL tables, read when a database is selected (M71).
@@ -546,6 +587,8 @@
     if (sel?.t === 'db') {
       const kind = sel.kind
       const db = sel.db
+      // In a container (#676) Davish only reads: no new database, no drop.
+      if (selEngine?.via) return [{ label: d.tunnel, run: () => void tunnel(kind) }]
       return [
         { label: d.tunnel, run: () => void tunnel(kind) },
         { label: d.create, run: () => startCreate(kind) },
@@ -793,7 +836,7 @@
       class="item table"
       class:active={picked !== null && shownName(picked) === shownName(x)}
       title={shownName(x)}
-      onclick={() => (picked = { name: x.name, schema: x.schema, rows: x.rows, view: x.view })}
+      onclick={() => openTable({ name: x.name, schema: x.schema, rows: x.rows, view: x.view })}
     >
       <Icon name={x.view ? 'grid' : 'viewTable'} size={14} />
       <span class="label mono">{shownName(x)}</span>
@@ -965,14 +1008,16 @@
           {#if picked}
             <button class="btn-sm" onclick={askExport}>{d.export.button}</button>
           {/if}
-          <button class="btn-sm" disabled={busy === s.db} onclick={() => void dump(s.kind, s.db)}
-            >{busy === s.db ? d.working : d.dump}</button
-          >
-          <button
-            class="btn-sm"
-            disabled={busy === s.db}
-            onclick={() => void askRestore(s.kind, s.db)}>{d.restore}</button
-          >
+          {#if !selEngine?.via}
+            <button class="btn-sm" disabled={busy === s.db} onclick={() => void dump(s.kind, s.db)}
+              >{busy === s.db ? d.working : d.dump}</button
+            >
+            <button
+              class="btn-sm"
+              disabled={busy === s.db}
+              onclick={() => void askRestore(s.kind, s.db)}>{d.restore}</button
+            >
+          {/if}
           <ActionMenu small label={d.layout.more} actions={moreActions} />
         </div>
       {:else if connected && sel?.t === 'sqlite'}
@@ -994,11 +1039,14 @@
         {@const kind = selEngine.kind}
         <div class="btn-group">
           <button class="btn-sm" onclick={() => void tunnel(kind)}>{d.tunnel}</button>
-          <button class="btn-sm" onclick={() => startCreate(kind)}>{d.create}</button>
+          {#if !selEngine.via}
+            <button class="btn-sm" onclick={() => startCreate(kind)}>{d.create}</button>
+          {/if}
         </div>
       {/if}
       <button
         class="tool find"
+        aria-label={d.find}
         disabled={!connected || finding}
         title={d.found.title}
         onclick={() => void find()}
@@ -1034,6 +1082,42 @@
       </div>
     {/if}
 
+    {#if connected && tableTabs.length > 0}
+      <div class="tabstrip" role="tablist" aria-label={d.tabs.label}>
+        {#each tableTabs as tab (tab.key)}
+          {@const on = !!picked && tab.key === activeTab}
+          <div class="ttab" class:on>
+            <button
+              role="tab"
+              class="tlabel"
+              aria-selected={on}
+              title={`${tabLabel(tab.sel)} · ${tab.table.name}`}
+              onclick={() => showTab(tab)}
+            >
+              <span class="tname">{tab.table.name}</span>
+              <small>{tabLabel(tab.sel)}</small>
+            </button>
+            <button
+              class="tclose"
+              aria-label={d.tabs.close(tab.table.name)}
+              title={d.tabs.close(tab.table.name)}
+              onclick={() => closeTab(tab.key)}
+            >
+              <Icon name="close" size={10} strokeWidth={2.5} />
+            </button>
+          </div>
+        {/each}
+        <button
+          class="tadd"
+          aria-label={d.tabs.add}
+          title={d.tabs.add}
+          onclick={() => (picked = null)}
+        >
+          <Icon name="plus" size={12} strokeWidth={2.2} />
+        </button>
+      </div>
+    {/if}
+
     {#if !connected}
       <Empty icon="server" title={d.offline} />
     {:else if engines === null}
@@ -1041,28 +1125,35 @@
     {:else if picked && sel?.t === 'db'}
       {@const s = sel}
       {@const tb = picked}
-      <SQLiteTable
-        serverID={win.serverID}
-        file={s.db}
-        table={shownName(tb)}
-        total={Math.max(tb.rows, 0)}
-        onquery={(q) => (tableQuery = q)}
-        read={(at, q) => backend.rows(win.serverID, s.kind, s.db, tb.schema ?? '', tb.name, at, q)}
-      />
+      {#key activeTab}
+        <SQLiteTable
+          serverID={win.serverID}
+          file={s.db}
+          table={shownName(tb)}
+          total={Math.max(tb.rows, 0)}
+          onquery={(q) => (tableQuery = q)}
+          read={(at, q) =>
+            backend.rows(win.serverID, s.kind, s.db, tb.schema ?? '', tb.name, at, q)}
+        />
+      {/key}
     {:else if picked && sel?.t === 'sqlite'}
-      <SQLiteTable
-        serverID={win.serverID}
-        file={sel.path}
-        table={picked.name}
-        total={picked.rows}
-        onquery={(q) => (tableQuery = q)}
-      />
+      {#key activeTab}
+        <SQLiteTable
+          serverID={win.serverID}
+          file={sel.path}
+          table={picked.name}
+          total={picked.rows}
+          onquery={(q) => (tableQuery = q)}
+        />
+      {/key}
     {:else if sel?.t === 'db' && selEngine}
       {@const s = sel}
       <div class="content">
         {#if browsable(s.kind)}
           <p class="muted note">
-            {d.tables.adminNote(s.kind === 'postgres' ? 'sudo -u postgres psql' : 'sudo mysql')}
+            {selEngine?.via
+              ? d.viaContainer(selEngine.via)
+              : d.tables.adminNote(s.kind === 'postgres' ? 'sudo -u postgres psql' : 'sudo mysql')}
           </p>
           {#if typeof selTables === 'string'}
             <p class="error" role="alert">{selTables}</p>
@@ -1076,14 +1167,14 @@
                 {#each selTables as x (shownName(x))}
                   <tr
                     onclick={() =>
-                      (picked = { name: x.name, schema: x.schema, rows: x.rows, view: x.view })}
+                      openTable({ name: x.name, schema: x.schema, rows: x.rows, view: x.view })}
                   >
                     <td>
                       <button
                         class="link mono"
                         onclick={(ev) => {
                           ev.stopPropagation()
-                          picked = { name: x.name, schema: x.schema, rows: x.rows, view: x.view }
+                          openTable({ name: x.name, schema: x.schema, rows: x.rows, view: x.view })
                         }}>{shownName(x)}</button
                       >
                       {#if x.view}<span class="muted small">{d.tables.view}</span>{/if}
@@ -1126,13 +1217,13 @@
           <table class="list">
             <tbody>
               {#each info.tables as tb (tb.name)}
-                <tr onclick={() => (picked = { name: tb.name, rows: tb.rows })}>
+                <tr onclick={() => openTable({ name: tb.name, rows: tb.rows })}>
                   <td>
                     <button
                       class="link mono"
                       onclick={(ev) => {
                         ev.stopPropagation()
-                        picked = { name: tb.name, rows: tb.rows }
+                        openTable({ name: tb.name, rows: tb.rows })
                       }}>{tb.name}</button
                     >
                   </td>
@@ -1155,6 +1246,8 @@
             name={d.engines[e.kind]}
             onretry={() => void refresh()}
           />
+        {:else if e.container}
+          <p class="muted">{d.container}</p>
         {:else if e.needsRoot}
           <p class="muted">{d.needsRoot}</p>
           <div class="actions">
@@ -1185,6 +1278,7 @@
         {:else if e.error}
           <p class="error">{e.error}</p>
         {:else}
+          {#if e.via}<p class="muted">{d.viaContainer(e.via)}</p>{/if}
           <p class="muted">{d.none}</p>
         {/if}
       </div>
@@ -2098,7 +2192,7 @@
   .export-path {
     margin: 0 0 12px;
     padding: 8px 10px;
-    border-radius: var(--radius-sm);
+    border-radius: var(--control-radius);
     background: var(--field-bg);
     font-size: 12px;
     overflow-wrap: anywhere;
@@ -2107,7 +2201,7 @@
 
   .export-view {
     height: min(60vh, 520px);
-    border-radius: var(--radius-sm);
+    border-radius: var(--control-radius);
     overflow: hidden;
     border: 1px solid var(--border);
     background: var(--field-bg);
@@ -2487,7 +2581,173 @@
     padding: 8px 10px 8px 16px;
   }
 
+  /* The name with the search and refresh at its end, the buttons on a row
+     of their own under it, sharing its width; the search is its icon
+     alone, as in the other apps' toolbars. */
   :global([data-phone]:not([data-wide])) .heading {
+    flex: 1 1 0;
+  }
+
+  :global([data-phone]:not([data-wide])) .toolbar .spacer {
+    display: none;
+  }
+
+  :global([data-phone]:not([data-wide])) .toolbar .btn-group {
+    order: 1;
+    flex: 1 1 100%;
+    display: flex;
+  }
+
+  :global([data-phone]:not([data-wide])) .toolbar .btn-group > :global(.btn-sm) {
+    flex: 1 1 auto;
+  }
+
+  :global([data-phone]:not([data-wide])) .find-label {
+    display: none;
+  }
+
+  /* The list of tables never scrolls sideways: a long name wraps under
+     itself, its rows and size on a line below it, as a phone list. */
+  :global([data-phone]:not([data-wide])) .content {
+    overflow-x: hidden;
+  }
+
+  :global([data-phone]:not([data-wide])) .list,
+  :global([data-phone]:not([data-wide])) .list tbody {
+    display: block;
+  }
+
+  :global([data-phone]:not([data-wide])) .list tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 4px;
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 6px 10px;
+    border-radius: 7px;
+  }
+
+  :global([data-phone]:not([data-wide])) .list tr:nth-child(even) {
+    background: var(--row-stripe);
+  }
+
+  :global([data-phone]:not([data-wide])) .list td {
+    display: block;
+    height: auto;
+    padding: 0;
+    background: none;
+  }
+
+  :global([data-phone]:not([data-wide])) .list td:first-child {
     flex-basis: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  :global([data-phone]:not([data-wide])) .list .link {
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+
+  :global([data-phone]:not([data-wide])) .list td.num {
+    font-size: var(--text-xs);
+    text-align: start;
+  }
+
+  :global([data-phone]:not([data-wide])) .list td.num:empty {
+    display: none;
+  }
+
+  :global([data-phone]:not([data-wide])) .list td.num:not(:empty) + td.num:not(:empty)::before {
+    content: '· ';
+  }
+  /* The open tables, as Compass's tabs: the one shown stands out, each
+     closes from its ×, "+" goes back to the database to open another. */
+  .tabstrip {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--divider-soft);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tabstrip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ttab {
+    flex: none;
+    display: flex;
+    align-items: center;
+    max-width: 220px;
+    border-radius: var(--control-radius);
+    color: var(--fg-muted);
+  }
+
+  .ttab:hover {
+    background: var(--fill-soft);
+  }
+
+  .ttab.on {
+    background: var(--accent-soft);
+    color: var(--fg);
+  }
+
+  .tlabel {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+    padding: 4px 4px 4px 10px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: var(--text-sm);
+  }
+
+  .tname {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+
+  .ttab.on .tname {
+    font-weight: 600;
+  }
+
+  .tlabel small {
+    flex: none;
+    max-width: 90px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--fg-subtle);
+    font-size: var(--text-xs);
+  }
+
+  .tclose,
+  .tadd {
+    flex: none;
+    display: flex;
+    padding: 4px;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--fg-muted);
+  }
+
+  .tclose {
+    margin-inline-end: 4px;
+  }
+
+  .tclose:hover,
+  .tadd:hover {
+    background: var(--fill-soft);
+    color: var(--fg);
   }
 </style>

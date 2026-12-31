@@ -1,4 +1,10 @@
-import { onNotifyClear, onNotifyNew, type NotifyNew } from '../api/events'
+import {
+  onAccessInbox,
+  onAccessLogin,
+  onNotifyClear,
+  onNotifyNew,
+  type NotifyNew,
+} from '../api/events'
 import type { LogSource } from '../api/logs'
 import { hasRuntime } from '../api/runtime'
 import { formatPct } from '../format'
@@ -132,15 +138,58 @@ class Notifications {
    * Listens to notify:new and notify:clear; nameOf turns a server id into
    * the name to show. Returns the function that stops listening.
    */
-  init(nameOf: (serverID: string) => string, showLogs?: ShowLogs, showDisk?: ShowDisk): () => void {
+  init(
+    nameOf: (serverID: string) => string,
+    showLogs?: ShowLogs,
+    showDisk?: ShowDisk,
+    showAccess?: () => void,
+    showRevoke?: (serverID: string, serial: string) => void,
+  ): () => void {
     if (!hasRuntime) return () => {}
     const stopNew = onNotifyNew((p) =>
       this.add(describe(p, nameOf(p.serverID), Date.now(), showLogs, showDisk)),
     )
     const stopClear = onNotifyClear((p) => this.dismiss(p.id))
+    // Davish Access: a request waits, or a certificate came back.
+    const stopAccess = onAccessInbox((p) =>
+      this.add({
+        id: 'access-inbox',
+        level: 'info',
+        title: t.access.inboxTitle,
+        body: p.granted.length
+          ? t.access.inboxGranted
+          : p.requests
+            ? t.access.inboxRequests.replace('{n}', String(p.requests))
+            : t.access.inboxLists,
+        serverID: '',
+        at: Date.now(),
+        action: showAccess ? { label: t.apps.access, run: showAccess } : undefined,
+      }),
+    )
+    // Someone logged in with a certificate (ADR 0054): who, where, when,
+    // with a way to take the certificate back at once.
+    const stopLogin = onAccessLogin((p) =>
+      this.add({
+        id: `access-login-${p.serial}-${p.time}`,
+        level: 'info',
+        title: t.access.loginTitle,
+        body: t.access.loginBody
+          .replace('{m}', p.member || p.user)
+          .replace('{s}', p.serverName || nameOf(p.server))
+          .replace('{t}', loginTime(p.time))
+          .replace('{f}', p.from),
+        serverID: p.server,
+        at: Date.now(),
+        action: showRevoke
+          ? { label: t.access.log.revoke, run: () => showRevoke(p.server, p.serial) }
+          : undefined,
+      }),
+    )
     return () => {
       stopNew()
       stopClear()
+      stopAccess()
+      stopLogin()
     }
   }
 
@@ -193,3 +242,11 @@ class Notifications {
 }
 
 export const notifications = new Notifications()
+
+/** sshd's journal writes +0700; Date wants +07:00. The time of day is enough. */
+function loginTime(iso: string): string {
+  const d = new Date(iso.replace(/([+-]\d\d)(\d\d)$/, '$1:$2'))
+  return Number.isNaN(d.getTime())
+    ? iso
+    : d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+}

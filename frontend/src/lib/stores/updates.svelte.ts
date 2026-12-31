@@ -31,7 +31,7 @@ class Updates {
 
   /** Checks now and then every few hours; returns the stop function. */
   init(): () => void {
-    if (!hasRuntime) return () => {}
+    if (!hasRuntime || !__SELF_UPDATE__) return () => {}
     const off = onUpdateProgress((p) => (this.progress = p.total > 0 ? p.done / p.total : 0))
     const auto = () => settings.autoUpdate && void this.check(false)
     const first = setTimeout(auto, 5_000)

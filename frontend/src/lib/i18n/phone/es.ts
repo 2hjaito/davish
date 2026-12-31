@@ -41,6 +41,20 @@ export const mobile = {
   guardHint:
     'Detener, eliminar o sobrescribir algo en un servidor lo pide antes, para que un teléfono desbloqueado no pueda hacerlo con un toque. Un teléfono sin huella ni rostro configurados no lo pide.',
   scanTitle: 'Escanear desde el ordenador',
+  keyxReceive: 'Recibir del ordenador',
+  keyxReceiveTitle: 'Recibir una clave de un ordenador',
+  keyxShowDigits: (computer: string) => `Escribe estos dígitos en “${computer}”:`,
+  keyxWaiting: 'Esperando al ordenador…',
+  keyxRelay:
+    'La clave llega cifrada solo para este teléfono; davish.app la entrega pero no puede leerla.',
+  keyxReceived: (name: string) => `Recibida “${name}”. Ábrela para usarla en un servidor.`,
+  keyxScanHint:
+    'En el ordenador, abre Claves SSH, elige una clave y pulsa Enviar al teléfono; luego apunta la cámara al código.',
+  keyxNotKeyCode:
+    'Esto no es un código de clave. En el ordenador, abre Claves SSH, elige una clave y pulsa Enviar al teléfono.',
+  keyxExpired: 'El código caducó antes de que llegara la clave. Crea uno nuevo en el ordenador.',
+  keyxEnded: 'El ordenador terminó la transferencia; no llegó ninguna clave.',
+  guide: 'Cómo conectarse desde el teléfono',
   scanHint:
     'En el ordenador, abre Todos los servidores y elige Enviar al teléfono; luego apunta la cámara al código.',
   scanNoCamera:
@@ -70,4 +84,14 @@ export const mobile = {
   widgetOff: 'Quitar de la pantalla de inicio',
   widgetsFull: 'La pantalla de inicio ya tiene cuatro widgets: quita uno para añadir otro.',
   page: (n: number, total: number) => `Página ${n} de ${total}`,
+  keyOnPhone: 'Clave en este teléfono',
+  noKeyOnPhone: 'Aún no hay claves en este teléfono: importa un archivo de clave o pega una.',
+  pasteKey: 'Pegar una clave',
+  pasteKeyHint:
+    'El texto de la clave privada, por ejemplo de un gestor de contraseñas. Se guarda solo en este teléfono.',
+  saveKey: 'Guardar la clave',
+  noAgent:
+    'Un teléfono no tiene agente SSH ni ~/.ssh, así que “automático” no puede funcionar aquí. Elige una clave de este teléfono o una contraseña.',
+  tabs: 'Pestañas',
+  showTabs: (n: number) => (n === 1 ? 'Pestañas: 1 pestaña' : `Pestañas: ${n} pestañas`),
 } satisfies MobileMessages

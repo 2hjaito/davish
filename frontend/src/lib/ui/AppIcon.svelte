@@ -449,6 +449,56 @@
       <rect x="37" y="35" width="4.5" height="5" rx="1.5" />
     </g>
     <circle cx="23.5" cy="40.5" r="4.2" fill="#123c40" />
+  {:else if id === 'notify'}
+    <!-- A bell with a message going out: the server tells you, wherever you are. -->
+    <defs>
+      <linearGradient id={ref('bg')} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#45e0c0" />
+        <stop offset="1" stop-color="#0a8a7a" />
+      </linearGradient>
+    </defs>
+    <rect width="64" height="64" fill={url('bg')} />
+    <path
+      d="M26 13.5c-7.2 1.3-11.5 7-11.5 14.2V36l-3.8 5.6c-.9 1.4.1 3.2 1.7 3.2h27.2c1.6 0 2.6-1.8 1.7-3.2L37.5 36v-8.3c0-7.2-4.3-12.9-11.5-14.2Z"
+      fill="#ffffff"
+    />
+    <path d="M21 47.5h10a5 5 0 0 1-10 0Z" fill="#ffffff" />
+    <rect x="23" y="9" width="6" height="6" rx="3" fill="#ffffff" />
+    <path
+      d="M38 27h14a4 4 0 0 1 4 4v9a4 4 0 0 1-4 4h-6l-5 4.5V44h-3a4 4 0 0 1-4-4v-9a4 4 0 0 1 4-4Z"
+      fill="#0b5f56"
+    />
+    <circle cx="40.5" cy="35.5" r="1.9" fill="#7ff0d6" />
+    <circle cx="45" cy="35.5" r="1.9" fill="#7ff0d6" />
+    <circle cx="49.5" cy="35.5" r="1.9" fill="#7ff0d6" />
+  {:else if id === 'access'}
+    <!-- A visitor's badge with a clock: access that ends by itself. -->
+    <defs>
+      <linearGradient id={ref('bg')} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#8f86ff" />
+        <stop offset="1" stop-color="#3b2fb5" />
+      </linearGradient>
+      <linearGradient id={ref('gold')} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffe08a" />
+        <stop offset="1" stop-color="#e8a317" />
+      </linearGradient>
+    </defs>
+    <rect width="64" height="64" fill={url('bg')} />
+    <rect x="24" y="9" width="16" height="7" rx="3" fill="#2a2183" />
+    <rect x="11" y="13" width="42" height="34" rx="8" fill="#ffffff" />
+    <circle cx="24" cy="27" r="5.5" fill="#3b2fb5" />
+    <path d="M14.5 40c1.2-5.2 5-8 9.5-8s8.3 2.8 9.5 8Z" fill="#3b2fb5" />
+    <rect x="35" y="22" width="12" height="4" rx="2" fill="#c9c4ff" />
+    <rect x="35" y="29" width="9" height="4" rx="2" fill="#c9c4ff" />
+    <circle cx="45" cy="45" r="11" fill={url('gold')} stroke="#3b2fb5" stroke-width="2.5" />
+    <path
+      d="M45 39v6.5l4 2.5"
+      fill="none"
+      stroke="#3b2fb5"
+      stroke-width="3"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
   {:else if id === 'packages'}
     <defs>
       <linearGradient id={ref('bg')} x1="0" y1="0" x2="0" y2="1">

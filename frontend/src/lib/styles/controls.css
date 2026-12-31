@@ -135,6 +135,34 @@
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
+/* Every multi-line field is drawn as a text field is (a macOS sheet's text
+   view): the same border, corners, fill and focus ring, resized only in
+   height. Zero specificity, so a component's own rule (a mono font, a
+   composer that does not resize) still wins; xterm's hidden textarea is
+   left alone. */
+:where(textarea:not(.xterm-helper-textarea)) {
+  border: 1px solid var(--divider);
+  border-radius: var(--control-radius);
+  padding: 6px 9px;
+  background: var(--content-bg);
+  color: var(--fg);
+  line-height: 1.45;
+  outline: none;
+  resize: vertical;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+
+:where(textarea:not(.xterm-helper-textarea)):focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+:where(textarea:not(.xterm-helper-textarea))::placeholder {
+  color: var(--fg-subtle);
+}
+
 /* WebKit draws a native select at a fixed compact height that ignores padding,
    so it sits shorter than a text input beside it. Drawing it ourselves gives
    it the input's height; the caret is two gradient triangles in the theme's
@@ -215,6 +243,19 @@ input[type='checkbox'].switch:checked::after {
   padding: 8px 11px;
 }
 
+/* iOS zooms into a text field whose text is under 16px when it takes the
+   focus. The phone's viewport forbids zooming too, but a field never under
+   16px does not depend on that: the size Apple asks for. The doubled
+   attribute outweighs a component's own class rule. */
+:root[data-phone][data-phone]
+  :is(
+    input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']),
+    textarea,
+    select
+  ) {
+  font-size: max(16px, 1em);
+}
+
 /* And switches the size of a phone's own (iOS 51×31, Android 52×32). */
 :root[data-phone] input[type='checkbox'].switch {
   width: 46px;
@@ -276,4 +317,31 @@ input[type='checkbox'].switch:checked::after {
 
 :root[data-phone]:not([data-wide]) :is(.row, .note, .line):has(> .btn) > .btn {
   margin-inline-start: auto;
+}
+
+/* The buttons at the foot of a dialog, in any app: three or four of them
+   side by side left each label two lines on a narrow phone ("Save and
+   connect"). They stack instead, each as wide as the dialog, the way
+   forward on top (the last button in the row) and the rest under it. */
+:root[data-phone]:not([data-wide])
+  :is(dialog, [role='dialog'])
+  :is(.footer, .actions, .acts, .foot):has(> .btn ~ .btn ~ .btn) {
+  flex-direction: column-reverse;
+  align-items: stretch;
+  flex-wrap: nowrap;
+}
+
+:root[data-phone]:not([data-wide])
+  :is(dialog, [role='dialog'])
+  :is(.footer, .actions, .acts, .foot):has(> .btn ~ .btn ~ .btn)
+  > .btn {
+  width: 100%;
+  margin: 0;
+}
+
+:root[data-phone]:not([data-wide])
+  :is(dialog, [role='dialog'])
+  :is(.footer, .actions, .acts, .foot):has(> .btn ~ .btn ~ .btn)
+  > .spacer {
+  display: none;
 }

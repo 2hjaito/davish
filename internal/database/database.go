@@ -97,6 +97,15 @@ type Engine struct {
 	AskSudo bool `json:"askSudo,omitempty"`
 	// NeedsAuth is set when MongoDB wants a login Davish does not have.
 	NeedsAuth bool `json:"needsAuth,omitempty"`
+	// Container is set when the engine only answers as root but the server
+	// has no such system user: PostgreSQL that runs in a container, whose
+	// peer login lives inside it and is reached with docker exec, not with
+	// sudo -u postgres (#676).
+	Container bool `json:"container,omitempty"`
+	// Via names the container the engine is reached in, with docker exec
+	// (#676); "" for a server installed on the host. Dump and restore are
+	// not offered there.
+	Via string `json:"via,omitempty"`
 	// Login is the connection string in use, its password masked.
 	Login  string `json:"login,omitempty"`
 	Client string `json:"client"`
@@ -155,6 +164,12 @@ func (s *Service) execClient(ctx context.Context, serverID, kind string, client 
 	tries := s.tries(kind)
 	if known != nil {
 		tries = [][]string{known}
+	} else if kind == Postgres {
+		// No postgres user on the server and one PostgreSQL container:
+		// sudo -u postgres leads nowhere, docker exec does (#676).
+		if p := s.containerWay(ctx, serverID); p != nil {
+			tries = [][]string{p}
+		}
 	}
 	var last audit.Result
 	missing := true
@@ -199,7 +214,7 @@ func (s *Service) execClient(ctx context.Context, serverID, kind string, client 
 
 // denied tells a refused login or sudo from an error in the statement.
 func denied(out string) bool {
-	for _, s := range []string{"Access denied", "password is required", "non-root", "runuser:", "sudo:", "Permission denied", "not allowed", "must be root", "Peer authentication failed", "role \"", "Operation not permitted", "can't connect", "Can't connect", "No such file"} {
+	for _, s := range []string{"Access denied", "password is required", "non-root", "runuser:", "sudo:", "Permission denied", "not allowed", "must be root", "Peer authentication failed", "role \"", "Operation not permitted", "can't connect", "Can't connect", "No such file", "No such container", "is not running"} {
 		if strings.Contains(out, s) {
 			return true
 		}
@@ -228,7 +243,17 @@ func (s *Service) List(ctx context.Context, serverID string) ([]Engine, error) {
 		case err == nil:
 			e.Installed = true
 			e.DBs = parsers[kind](string(res.Stdout))
+			if c := s.containerIn(serverID, kind); c != nil {
+				e.Via, e.Client = containerOf(c), containerClient(c)
+			}
 		case codeOf(err) == apperr.CmdMissing:
+		case (codeOf(err) == apperr.CmdNeedsRoot || codeOf(err) == apperr.SudoPasswordRequired ||
+			codeOf(err) == apperr.SudoPasswordWrong) && s.inContainer(ctx, serverID, kind):
+			// No postgres system user to become, and something answers on the
+			// engine's port: the server runs in a container Davish could not
+			// reach (two of them, another image, a docker that wants a
+			// password), and sudo -u postgres would send the person nowhere.
+			e.Installed, e.Container, e.Client = true, true, ""
 		case codeOf(err) == apperr.CmdNeedsRoot:
 			e.Installed, e.NeedsRoot = true, true
 		case codeOf(err) == apperr.SudoPasswordRequired || codeOf(err) == apperr.SudoPasswordWrong:
@@ -250,6 +275,60 @@ func (s *Service) List(ctx context.Context, serverID string) ([]Engine, error) {
 		return nil, ctx.Err()
 	}
 	return append(out, m), nil
+}
+
+// containerProbe asks whether adminUser exists on the server and whether the
+// engine's port is listening. A server installed from packages has the user;
+// one in a container answers on the port and has no user at all (#676).
+var containerProbe = map[string]string{
+	Postgres: `echo USER; getent passwd postgres >/dev/null 2>&1 && echo yes || echo no; ` +
+		`echo PORT; (ss -ltn 2>/dev/null || netstat -ltn 2>/dev/null) | grep -c ':5432 '`,
+	MySQL: `echo USER; getent passwd mysql >/dev/null 2>&1 && echo yes || echo no; ` +
+		`echo PORT; (ss -ltn 2>/dev/null || netstat -ltn 2>/dev/null) | grep -c ':3306 '`,
+}
+
+// inContainer tells whether the engine answers on its port while the system
+// user that owns a package install does not exist.
+func (s *Service) inContainer(ctx context.Context, serverID, kind string) bool {
+	line, ok := containerProbe[kind]
+	if !ok {
+		return false
+	}
+	res, err := s.run.RunInput(ctx, serverID, app, line, nil)
+	if err != nil {
+		return false
+	}
+	var user, port string
+	field := ""
+	for _, l := range strings.Split(string(res.Stdout), "\n") {
+		l = strings.TrimSpace(l)
+		switch l {
+		case "USER", "PORT":
+			field = strings.ToLower(l)
+		case "":
+		default:
+			switch field {
+			case "user":
+				user = l
+			case "port":
+				port = l
+			}
+		}
+	}
+	// Port must have answered with a count that is not zero: an empty
+	// answer means nothing was listening, not a container.
+	return user == "no" && port != "" && port != "0"
+}
+
+// containerIn is the way in that worked last for kind when it runs in a
+// container, else nil.
+func (s *Service) containerIn(serverID, kind string) []string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if p := s.access[serverID+"/"+kind]; containerOf(p) != "" {
+		return p
+	}
+	return nil
 }
 
 func codeOf(err error) apperr.Code {
@@ -357,6 +436,9 @@ func password() (string, error) {
 
 // Create makes db and user with a random password, returned only here.
 func (s *Service) Create(ctx context.Context, serverID, kind, db, user string) (CreateResult, error) {
+	if s.containerIn(serverID, kind) != nil {
+		return CreateResult{}, errReadOnlyContainer
+	}
 	pw, err := password()
 	if err != nil {
 		return CreateResult{}, err
@@ -415,6 +497,9 @@ func DropSQL(kind, db string) (string, error) {
 
 // Drop runs sql, which must be what DropSQL gives for db.
 func (s *Service) Drop(ctx context.Context, serverID, kind, db, sql string) error {
+	if s.containerIn(serverID, kind) != nil {
+		return errReadOnlyContainer
+	}
 	want, err := DropSQL(kind, db)
 	if err != nil {
 		return err

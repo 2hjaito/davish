@@ -10,6 +10,15 @@ func (a *App) PortsList(serverID string) (ports.List, error) {
 	return a.ports.List(a.ctx, serverID)
 }
 
+// PortsListAsRoot reads the same list as root, for the names of processes the
+// user does not own and a firewall that will not answer without it.
+func (a *App) PortsListAsRoot(serverID string) (ports.List, error) {
+	if err := a.lock.Check(); err != nil {
+		return ports.List{}, err
+	}
+	return a.ports.ListAsRoot(a.ctx, serverID)
+}
+
 // PortsProbe fetches http://host:port/ from the server itself.
 func (a *App) PortsProbe(serverID, host string, port int, hostHeader string) (string, error) {
 	if err := a.lock.Check(); err != nil {

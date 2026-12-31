@@ -46,6 +46,12 @@ export interface ContainerDetail {
   oomKilled: boolean
   /** healthy, unhealthy, starting; empty without a health check. */
   health: string
+  /** The check's own command (CMD-SHELL …), when the container has one. */
+  healthTest?: string[]
+  /** What the check last printed: why "unhealthy", in its own words. */
+  healthOutput?: string
+  /** Failed attempts in a row. */
+  healthFails?: number
   /** RFC 3339, empty if it never ran. */
   startedAt: string
   restarts: number

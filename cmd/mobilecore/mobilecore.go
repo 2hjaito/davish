@@ -10,6 +10,7 @@ package mobilecore
 
 import (
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -21,6 +22,7 @@ import (
 
 	"davish/internal/app"
 	"davish/internal/bridge"
+	"davish/internal/lock"
 	"davish/internal/store"
 )
 
@@ -39,10 +41,24 @@ const KeyringNotFound = "davish: keyring: not found"
 
 // Biometric unlocks the app lock with the phone's fingerprint or face.
 // Authenticate blocks until the person passes or cancels.
+//
+// It also keeps the lock's data key where only that check reads it back
+// (ADR 0055), so Face ID opens the app after the phone closed it: the
+// Keychain with biometry access control on iOS, a Keystore key that needs
+// BiometricPrompt on Android. The key travels as base64. LoadKey shows the
+// sheet and blocks; it fails with VaultKeyGone in its message when the key
+// is no longer there (the enrolled faces or fingers changed).
 type Biometric interface {
 	Available() bool
 	Authenticate(reason string) error
+	HasKey() bool
+	SaveKey(keyBase64 string) error
+	LoadKey(reason string) (string, error)
+	DeleteKey() error
 }
+
+// VaultKeyGone is in LoadKey's error when the stored key is gone.
+const VaultKeyGone = "davish: vault: gone"
 
 // Events receives what the services emit, with the payload as JSON. It is
 // called from background goroutines.
@@ -59,6 +75,11 @@ var (
 // scripts/mobile-core.sh; Start uses it when the shell passes none (the iOS
 // shell has no build step that could read it).
 var buildVersion = "dev"
+
+// buildStore names the app store this build is for, set by
+// scripts/mobile-core.sh from DAVISH_STORE; empty is the project's own
+// release. A store updates its apps itself, so the core does not.
+var buildStore = ""
 
 type core struct {
 	app    *app.App
@@ -86,7 +107,7 @@ func Start(dataDir, version, device string, kr Keyring, bio Biometric, ev Events
 	if version == "" {
 		version = buildVersion
 	}
-	opts := app.Options{Keyring: keyring{kr}, Events: events(ev), DeviceName: device}
+	opts := app.Options{Keyring: keyring{kr}, Events: events(ev), DeviceName: device, NoSelfUpdate: buildStore != ""}
 	if bio != nil {
 		opts.Biometric = biometric{bio}
 	}
@@ -179,6 +200,8 @@ func notFound(err error) error {
 	return err
 }
 
+var _ lock.KeyVault = biometric{}
+
 // biometric adapts the shell's Biometric to lock.Biometric; the sheet the
 // phone shows cannot be canceled from here, like Touch ID.
 type biometric struct{ b Biometric }
@@ -188,6 +211,29 @@ func (b biometric) Available() bool { return b.b.Available() }
 func (b biometric) Authenticate(_ context.Context, reason string) error {
 	return b.b.Authenticate(reason)
 }
+
+func (b biometric) HasKey() bool { return b.b.HasKey() }
+
+func (b biometric) SaveKey(key []byte) error {
+	return b.b.SaveKey(base64.StdEncoding.EncodeToString(key))
+}
+
+func (b biometric) LoadKey(_ context.Context, reason string) ([]byte, error) {
+	s, err := b.b.LoadKey(reason)
+	if err != nil {
+		if strings.Contains(err.Error(), VaultKeyGone) {
+			return nil, lock.ErrVaultGone
+		}
+		return nil, err
+	}
+	key, err := base64.StdEncoding.DecodeString(s)
+	if err != nil {
+		return nil, lock.ErrVaultGone
+	}
+	return key, nil
+}
+
+func (b biometric) DeleteKey() error { return b.b.DeleteKey() }
 
 // events sends each event to the shell as JSON. One that does not encode
 // is dropped and logged, as a webview would drop it too.

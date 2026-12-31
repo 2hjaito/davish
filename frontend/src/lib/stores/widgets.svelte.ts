@@ -3,11 +3,15 @@ import type { Cell, Grid } from '../shell/iconGrid'
 import type { WidgetKind } from '../widgets/kinds'
 import {
   cellsOf,
+  planDrop,
+  growWidget,
+  halfRowsOf,
   layoutWidgets,
   MAX_WIDGETS,
   placeWidget,
   reservedCells,
   sanitizeWidgets,
+  withPlace,
   type WidgetItem,
   type WidgetSize,
 } from '../widgets/layout'
@@ -41,19 +45,19 @@ class Widgets {
     const taken = new Set(this.#taken(serverID, grid))
     const spot = placeWidget({ col: 0, row: 0 }, size, taken, grid)
     if (!spot) return null
-    const made: WidgetItem = { id: newId(), kind, size, ...spot }
+    const made: WidgetItem = withPlace({ id: newId(), kind, size, col: 0, row: 0 }, spot)
     this.#set(serverID, [...items, made])
     return made
   }
 
-  /** Moves a widget to the free place nearest want (col from the right); it stays when none is free. */
+  /**
+   * Moves a widget to where it was dropped (col from the right), making room
+   * under it: the widgets below move down rather than the dropped one going to
+   * the first free place (which, in a column of two, is another column).
+   */
   move(serverID: string, id: string, want: Cell, grid: Grid) {
-    const item = this.of(serverID).find((w) => w.id === id)
-    if (!item) return
-    const others = this.of(serverID).filter((w) => w.id !== id)
-    const spot = placeWidget(want, item.size, new Set(this.#taken(serverID, grid, id)), grid)
-    if (spot)
-      this.#set(serverID, [...others, { ...item, ...spot }].sort(byOrder(this.of(serverID))))
+    const plan = planDrop(this.of(serverID), id, want, grid)
+    if (plan) this.#set(serverID, plan)
   }
 
   /** Changes a widget's size in place, or to the nearest place it fits. */
@@ -64,8 +68,26 @@ class Widgets {
     if (!spot) return
     this.#set(
       serverID,
-      this.of(serverID).map((w) => (w.id === id ? { ...w, size, ...spot } : w)),
+      this.of(serverID).map((w) => (w.id === id ? withPlace({ ...w, size }, spot) : w)),
     )
+  }
+
+  /**
+   * Sets a widget's height in half rows (#677). The size stays as it was, so
+   * an older Davish still knows the widget; the height sits beside it. A
+   * taller widget may need another place, and is moved to the nearest free one
+   * — the store never leaves a widget overlapping another.
+   */
+  setHeight(serverID: string, id: string, halfRows: number, grid: Grid) {
+    const item = this.of(serverID).find((w) => w.id === id)
+    if (!item) return
+    const h = halfRowsOf(item.size, halfRows)
+    // It grows where it stands and what is under it moves down. When the
+    // desktop cannot make room the height does not change: a widget that
+    // jumps to another column while one presses + is worse than one that
+    // stays as it is.
+    const grew = growWidget(this.of(serverID), id, h, grid)
+    if (grew) this.#set(serverID, grew)
   }
 
   remove(serverID: string, id: string) {
@@ -88,12 +110,6 @@ class Widgets {
     this.byServer = next
     save(KEY, this.byServer)
   }
-}
-
-/** Keeps the order widgets were added in when one is moved. */
-function byOrder(order: readonly WidgetItem[]) {
-  const rank = new Map(order.map((w, i) => [w.id, i]))
-  return (a: WidgetItem, b: WidgetItem) => (rank.get(a.id) ?? 0) - (rank.get(b.id) ?? 0)
 }
 
 export const widgets = new Widgets()

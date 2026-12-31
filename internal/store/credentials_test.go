@@ -107,6 +107,13 @@ func TestCredentialChecks(t *testing.T) {
 			t.Errorf("%s: %v", name, err)
 		}
 	}
+	var ae *apperr.Error
+	c := Credential{Name: " hunter2 ", User: "a", Auth: AuthPassword}
+	if _, err := s.SaveCredential(ctx, c, "hunter2"); !errors.As(err, &ae) || ae.Code != apperr.InvalidInput {
+		t.Errorf("a name that is the password was saved: %v", err)
+	} else if strings.Contains(err.Error(), "hunter2") {
+		t.Error("the error names the secret")
+	}
 	if err := s.UseCredential(ctx, "0123456789abcdef", "nope"); err == nil {
 		t.Error("an unknown credential was used")
 	}

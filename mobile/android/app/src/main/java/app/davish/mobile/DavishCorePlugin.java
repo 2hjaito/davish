@@ -79,6 +79,7 @@ public class DavishCorePlugin extends Plugin implements Events {
             Log.e(TAG, "core did not start: " + e.getMessage());
         }
         share(getActivity().getIntent());
+        link(getActivity().getIntent());
         shortcut(getActivity().getIntent());
         openAlert(getActivity().getIntent());
         watchNetwork();
@@ -105,6 +106,7 @@ public class DavishCorePlugin extends Plugin implements Events {
     @Override
     protected void handleOnNewIntent(Intent intent) {
         share(intent);
+        link(intent);
         shortcut(intent);
         openAlert(intent);
     }
@@ -124,6 +126,27 @@ public class DavishCorePlugin extends Plugin implements Events {
     }
 
     private static final String OPEN_ALERT = "app.davish.mobile.OPEN_ALERT";
+
+    /** The longest davish:// link passed on (lib/deeplink.ts reads it). */
+    private static final int MAX_LINK = 12 * 1024;
+
+    /**
+     * A davish:// link opened in another app or the browser: the webview
+     * opens the Access app with it filled in. Kept until the webview
+     * listens, for a link that started the app.
+     */
+    private void link(Intent intent) {
+        if (intent == null || !Intent.ACTION_VIEW.equals(intent.getAction())) return;
+        Uri data = intent.getData();
+        if (data == null || !"davish".equalsIgnoreCase(data.getScheme())) return;
+        String url = data.toString();
+        if (url.length() > MAX_LINK) return;
+        JSObject ev = new JSObject();
+        ev.put("url", url);
+        notifyListeners("link", ev, true);
+        // Handled once: a later restart of the activity must not open it again.
+        intent.setAction(Intent.ACTION_MAIN);
+    }
 
     /** The launcher's "Terminal" shortcut (res/xml/shortcuts.xml). */
     private void shortcut(Intent intent) {
@@ -549,6 +572,8 @@ public class DavishCorePlugin extends Plugin implements Events {
     private volatile boolean onScreen = true;
     /** The alert text in the UI's language, and whether the app lock is on. */
     private volatile String alertBody = "";
+    /** The words for a Davish Access notification (ADR 0051), set like alertBody. */
+    private volatile String accessBody = "";
     private volatile boolean alertLocked = false;
     private final java.util.Set<String> alerted = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
 
@@ -583,6 +608,7 @@ public class DavishCorePlugin extends Plugin implements Events {
     @PluginMethod
     public void alertConfig(PluginCall call) {
         alertBody = call.getString("body", "");
+        accessBody = call.getString("access", "");
         alertLocked = Boolean.TRUE.equals(call.getBoolean("locked", false));
         watch = Boolean.TRUE.equals(call.getBoolean("watch", false));
         call.resolve();
@@ -622,6 +648,11 @@ public class DavishCorePlugin extends Plugin implements Events {
     @Override
     public void emit(String name, String payloadJSON) {
         if ("notify:new".equals(name)) alertInBackground(payloadJSON);
+        // Davish Access: a request, a certificate or a shared list arrived
+        // through the account. One generic notification, nothing to read.
+        if ("access:inbox".equals(name) && !onScreen && !accessBody.isEmpty()) {
+            showNotification("access-inbox".hashCode() & 0x7fffffff, "Davish", accessBody, "access-inbox", "");
+        }
         JSObject ev = new JSObject();
         ev.put("name", name);
         ev.put("payload", payloadJSON);

@@ -60,3 +60,23 @@ describe('the home screen pages', () => {
     expect(swapWithDock([ids('a', 'b')], 'b' as AppId, 'logs')).toEqual([['a', 'logs']])
   })
 })
+
+describe('pages that hold widgets', () => {
+  const keep = new Set([1])
+
+  it('stay when their last app leaves', () => {
+    const pages = [ids('files'), ids('cron'), ids('ports')]
+    expect(removeApp(pages, 'cron' as AppId, keep)).toEqual([['files'], [], ['ports']])
+    expect(moveToPage(pages, 'cron' as AppId, 0, keep)).toEqual([['files', 'cron'], [], ['ports']])
+    expect(moveApp(pages, 'cron' as AppId, 'files' as AppId, keep)).toEqual([
+      ['cron', 'files'],
+      [],
+      ['ports'],
+    ])
+  })
+
+  it('are kept when read back empty', () => {
+    expect(pagesFrom([['files'], [], ['ports']], keep)).toEqual([['files'], [], ['ports']])
+    expect(pagesFrom([['files'], [], ['ports']])).toEqual([['files'], ['ports']])
+  })
+})

@@ -3,7 +3,9 @@ package main
 
 import (
 	"context"
+	"crypto/sha256"
 	"embed"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"log"
@@ -20,6 +22,7 @@ import (
 
 	"davish/internal/app"
 	"davish/internal/conn"
+	"davish/internal/deeplink"
 	"davish/internal/mcp"
 	"davish/internal/perf"
 	"davish/internal/platform"
@@ -88,6 +91,9 @@ func main() {
 		log.Fatal(err)
 	}
 	app.InitAgentEnv(a)
+	// Opened by a davish:// link (Windows and Linux pass it on the command
+	// line): the frontend takes it once it is up.
+	app.OpenLink(a, deeplink.Find(os.Args[1:]))
 	if runtime.GOOS == "linux" {
 		// Which session the window opens in: a report of a window that
 		// never shows starts here. Only whether each is set, not its value.
@@ -127,6 +133,19 @@ func main() {
 		},
 		Mac: &mac.Options{
 			TitleBar: mac.TitleBarHidden(),
+			// A davish:// link opened while Davish runs, or that started it.
+			OnUrlOpen: func(link string) { app.OpenLink(a, link) },
+		},
+		// A second start, such as a davish:// link opened on Windows or
+		// Linux, goes to the Davish already open: it comes forward and takes
+		// the link. One per profile and executable, so a development build
+		// or another profile still starts beside the installed one.
+		SingleInstanceLock: &options.SingleInstanceLock{
+			UniqueId: instanceID(),
+			OnSecondInstanceLaunch: func(d options.SecondInstanceData) {
+				app.Reveal(a)
+				app.OpenLink(a, deeplink.Find(d.Args))
+			},
 		},
 		// The app draws its own desktop, so it starts filling the screen.
 		WindowStartState: options.Maximised,
@@ -194,4 +213,12 @@ func windowTitle() string {
 		return "Davish (" + n + ")"
 	}
 	return "Davish"
+}
+
+// instanceID names this Davish for the single-instance lock: the profile
+// and the executable's path, hashed so it is a plain identifier.
+func instanceID() string {
+	exe, _ := os.Executable()
+	h := sha256.Sum256([]byte(profile.Name() + "\x00" + exe))
+	return "app.davish.desktop." + hex.EncodeToString(h[:8])
 }

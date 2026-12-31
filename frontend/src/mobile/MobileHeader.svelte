@@ -8,6 +8,9 @@
   import { metrics } from '../lib/stores/metrics.svelte'
   import { servers } from '../lib/stores/servers.svelte'
   import Icon from '../lib/ui/Icon.svelte'
+  import { mascotFor } from '../lib/mascot/mood'
+  import { settings } from '../lib/stores/settings.svelte'
+  import PhoneStat from './PhoneStat.svelte'
 
   interface Props {
     serverID: string
@@ -28,6 +31,7 @@
   // The desktop menu bar's readings, three of them: what fits a phone.
   $effect(() => metrics.watch(serverID))
   const sample = $derived(metrics.latest(serverID))
+  const history = $derived(metrics.history(serverID))
   const stats = $derived(
     sample ? (['cpu', 'mem', 'disk'] as const).flatMap((id) => statView(id, sample) ?? []) : [],
   )
@@ -67,7 +71,7 @@
   </button>
   <span class="grow"></span>
   {#each stats as s (s.id)}
-    <span class="stat {s.level}"><b>{s.text}</b>{s.label}</span>
+    <PhoneStat view={s} {history} mascot={mascotFor(settings.menubarMascots, s.id)} />
   {/each}
   <NotificationMenu />
 </header>
@@ -149,25 +153,6 @@
     background: var(--glass-hover);
   }
 
-  .stat {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    font-size: 10px;
-    line-height: 1.15;
-    color: var(--fg-muted);
-  }
-
-  .stat b {
-    font-size: var(--text-sm);
-    color: var(--fg);
-  }
-
-  .stat.warn b {
-    color: var(--warn);
-  }
-
-  .stat.danger b {
-    color: var(--danger);
-  }
+  /* A reading keeps its size and one line ("3,8 GB" wrapped and pushed its
+     label below the others); the server's name gives way with its ellipsis. */
 </style>

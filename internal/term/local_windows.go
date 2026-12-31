@@ -3,10 +3,14 @@
 package term
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"sync"
+	"syscall"
+	"time"
 	"unsafe"
 
 	"golang.org/x/sys/windows"
@@ -24,6 +28,71 @@ func localShell() (string, []string) {
 		return c, nil
 	}
 	return `C:\Windows\System32\cmd.exe`, nil
+}
+
+// listShells is the default (as localShell picks it) first, then the
+// others this computer has: PowerShell 7, Windows PowerShell, Command
+// Prompt, Git Bash, and each WSL distribution, asked when the list is
+// opened, never at start.
+func listShells() []localChoice {
+	var out []localChoice
+	add := func(id, name, path string, args ...string) {
+		out = append(out, localChoice{LocalShell{ID: id, Name: name}, path, args})
+	}
+	if p, err := exec.LookPath("pwsh.exe"); err == nil {
+		add("pwsh", "PowerShell", p, "-NoLogo")
+	}
+	if p, err := exec.LookPath("powershell.exe"); err == nil {
+		add("powershell", "Windows PowerShell", p, "-NoLogo")
+	}
+	cmd := os.Getenv("ComSpec")
+	if cmd == "" {
+		cmd = `C:\Windows\System32\cmd.exe`
+	}
+	add("cmd", "Command Prompt", cmd)
+	if p := gitBash(); p != "" {
+		add("gitbash", "Git Bash", p, "-i", "-l")
+	}
+	if wsl, err := exec.LookPath("wsl.exe"); err == nil {
+		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+		defer cancel()
+		c := exec.CommandContext(ctx, wsl, "-l", "-q") //nolint:gosec // wsl.exe from PATH, fixed arguments
+		c.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
+		if b, err := c.Output(); err == nil {
+			for _, d := range wslDistros(b) {
+				add("wsl:"+d, d+" (WSL)", wsl, "-d", d)
+			}
+		}
+	}
+	if len(out) > 0 {
+		out[0].Default = true
+	}
+	return out
+}
+
+// gitBash finds Git for Windows' bash: beside git.exe on PATH (…\cmd\git.exe
+// → …\bin\bash.exe), or in its usual folder.
+func gitBash() string {
+	var tries []string
+	if g, err := exec.LookPath("git.exe"); err == nil {
+		root := filepath.Dir(filepath.Dir(g))
+		tries = append(tries, filepath.Join(root, "bin", "bash.exe"))
+	}
+	for _, env := range []string{"ProgramFiles", "ProgramW6432", "LOCALAPPDATA"} {
+		if d := os.Getenv(env); d != "" {
+			sub := "Git"
+			if env == "LOCALAPPDATA" {
+				sub = filepath.Join("Programs", "Git")
+			}
+			tries = append(tries, filepath.Join(d, sub, "bin", "bash.exe"))
+		}
+	}
+	for _, p := range tries {
+		if fi, err := os.Stat(p); err == nil && !fi.IsDir() { //nolint:gosec // Git's own folders, only checked
+			return p
+		}
+	}
+	return ""
 }
 
 // winProc is a process attached to a ConPTY (Windows 10 1809 and later,

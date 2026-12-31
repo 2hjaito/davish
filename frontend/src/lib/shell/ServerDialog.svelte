@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte'
   import type { Credential } from '../api/credentials'
   import { toUserError } from '../api/errors'
   import type { AuthMethod, ServerDraft } from '../api/servers'
@@ -19,6 +20,10 @@
     TAG_PRESETS,
     wantsDarkInk,
   } from './tags'
+
+  const phone = import.meta.env.MODE === 'mobile'
+  /** Set when a server came here with "automatic", which a phone cannot do. */
+  let noAgent = $state(false)
 
   // Folders already in use, offered while typing so a typo does not make a new one.
   const knownGroups = $derived(groupNames(servers.list))
@@ -58,8 +63,9 @@
       host: '',
       port: 22,
       user: '',
-      auth: 'agent',
-      keyPath: '~/.ssh/id_ed25519',
+      // A phone has no agent or ~/.ssh (#668): a new server uses a key of its own.
+      auth: phone ? 'key' : 'agent',
+      keyPath: phone ? '' : '~/.ssh/id_ed25519',
       color: '',
       tag: '',
       group: '',
@@ -109,6 +115,15 @@
             servers.list.map((x) => x.name),
           )
         : blank()
+    // A server paired from the computer may say "automatic"; on a phone that
+    // can never work, so the form starts on a key and says why.
+    untrack(() => {
+      noAgent = phone && draft.auth === 'agent' && draft.protocol !== 'rdp'
+      if (noAgent) {
+        draft.auth = 'key'
+        draft.keyPath = ''
+      }
+    })
     error = ''
     confirmingDelete = false
     keepAsLogin = false
@@ -142,10 +157,10 @@
   const openColorPicker = () => colorInput?.click()
 
   const auths: { value: AuthMethod; label: string }[] = [
-    { value: 'agent', label: t.serverDialog.authAgent },
-    { value: 'key', label: t.serverDialog.authKey },
-    { value: 'password', label: t.serverDialog.authPassword },
-  ]
+    { value: 'agent' as AuthMethod, label: t.serverDialog.authAgent },
+    { value: 'key' as AuthMethod, label: t.serverDialog.authKey },
+    { value: 'password' as AuthMethod, label: t.serverDialog.authPassword },
+  ].filter((a) => !(phone && a.value === 'agent'))
 
   function pickLogin(id: string) {
     const c = creds.find((x) => x.id === id)
@@ -170,8 +185,20 @@
     draft.credentialID = ''
   }
 
+  // Which button was pressed: "Save" keeps the session as it is, "Save and
+  // connect" reconnects. Rearranging ten servers is not ten logins (#711).
+  let thenConnect = $state(true)
+
   async function submit(e: SubmitEvent) {
     e.preventDefault()
+    // The name is shown in plain text in Settings, so it must not be the
+    // secret itself (typed there by mistake, or put there by autofill).
+    const secret =
+      draft.auth === 'password' ? draft.password : draft.auth === 'key' ? draft.passphrase : ''
+    if (keepAsLogin && secret && loginName.trim() === secret.trim()) {
+      error = t.serverDialog.loginNameIsSecret
+      return
+    }
     busy = true
     error = ''
     try {
@@ -200,14 +227,18 @@
       // connection type drops the old session first: a shell that was
       // already open must not keep running on a server that is now SFTP-only
       // or Remote Desktop.
-      if (wasEditing) {
+      if (wasEditing && thenConnect) {
         const typeChanged =
           wasSFTP !== (saved.protocol === 'sftp') || wasRDP !== (saved.protocol === 'rdp')
         if (typeChanged) await servers.disconnect(saved.id)
         if (saved.protocol !== 'rdp') await servers.reconnect(saved.id)
+      } else if (wasEditing && wasRDP !== (saved.protocol === 'rdp')) {
+        // A change of connection type still drops the old session: a shell
+        // must not keep running on a server that is now Remote Desktop only.
+        await servers.disconnect(saved.id)
       }
       // select opens Remote Desktop and leaves the current workspace alone.
-      servers.select(saved.id)
+      if (thenConnect || !wasEditing) servers.select(saved.id)
     } catch (err) {
       error = toUserError(err).message
     } finally {
@@ -366,14 +397,21 @@
         </div>
       </div>
 
+      {#if noAgent}<p class="hint">{t.mobile.noAgent}</p>{/if}
       {#if draft.auth === 'agent'}
         <p class="hint">{t.serverDialog.authAgentHint}</p>
       {:else if draft.auth === 'key'}
-        <label class="field">
-          <span>{t.serverDialog.keyPath}</span>
-          <input class="input mono" required spellcheck="false" bind:value={draft.keyPath} />
-          <small>{t.serverDialog.keyPathHint}</small>
-        </label>
+        {#if import.meta.env.MODE === 'mobile'}
+          {#await import('../../mobile/KeyPicker.svelte') then m}
+            <m.default value={draft.keyPath} onpick={(p: string) => (draft.keyPath = p)} />
+          {/await}
+        {:else}
+          <label class="field">
+            <span>{t.serverDialog.keyPath}</span>
+            <input class="input mono" required spellcheck="false" bind:value={draft.keyPath} />
+            <small>{t.serverDialog.keyPathHint}</small>
+          </label>
+        {/if}
         <label class="field">
           <span>{t.serverDialog.passphrase}</span>
           <input class="input" type="password" autocomplete="off" bind:value={draft.passphrase} />
@@ -411,6 +449,8 @@
               class="input"
               required
               maxlength="64"
+              autocomplete="off"
+              spellcheck="false"
               placeholder={draft.user ? `${draft.user} (${draft.auth})` : ''}
               bind:value={loginName}
             />
@@ -587,13 +627,27 @@
         >{t.serverDialog.delete}</button
       >
     {/if}
-    <span class="spacer"></span>
-    <button type="button" class="btn" onclick={() => ui.closeServerDialog()}
-      >{t.serverDialog.cancel}</button
-    >
-    <button type="submit" form="server-form" class="btn btn-primary" disabled={busy}
-      >{t.serverDialog.save}</button
-    >
+    <!-- The way out and forward stay together at the end; when a language's
+         labels do not fit beside Delete, Delete takes the row above. -->
+    <div class="ends">
+      <button type="button" class="btn" onclick={() => ui.closeServerDialog()}
+        >{t.serverDialog.cancel}</button
+      >
+      <button
+        type="submit"
+        form="server-form"
+        class="btn"
+        disabled={busy}
+        onclick={() => (thenConnect = false)}>{t.serverDialog.saveOnly}</button
+      >
+      <button
+        type="submit"
+        form="server-form"
+        class="btn btn-primary"
+        disabled={busy}
+        onclick={() => (thenConnect = true)}>{t.serverDialog.save}</button
+      >
+    </div>
   {/snippet}
 </Dialog>
 
@@ -826,10 +880,33 @@
     color: var(--danger);
     background: none;
     padding-inline: 4px;
+    margin-inline-end: auto;
   }
 
-  .spacer {
-    flex: 1;
+  .ends {
+    display: flex;
+    gap: 8px;
+    margin-inline-start: auto;
+  }
+
+  .ends .btn {
+    white-space: nowrap;
+  }
+
+  /* A narrow phone: the three stacked, each as wide as the dialog, the way
+     forward on top, and Delete under them. */
+  :global([data-phone]:not([data-wide])) .ends {
+    flex-direction: column-reverse;
+    width: 100%;
+  }
+
+  :global([data-phone]:not([data-wide])) .ends .btn,
+  :global([data-phone]:not([data-wide])) .delete {
+    width: 100%;
+  }
+
+  :global([data-phone]:not([data-wide])) .delete {
+    order: 1;
   }
 
   .check {

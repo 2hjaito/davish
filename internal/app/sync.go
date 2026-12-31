@@ -11,6 +11,7 @@ import (
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 
+	"davish/internal/conn"
 	davsync "davish/internal/sync"
 	"davish/internal/sync/api"
 	"davish/internal/sync/engine"
@@ -174,7 +175,10 @@ func (a *App) SyncUnlockRecovery(recoveryKey string) (SyncKeysResult, error) {
 // wrong.
 type SyncDevicesResult struct {
 	Devices []davsync.Device `json:"devices"`
-	Error   string           `json:"error,omitempty"`
+	// ShowsSystems is whether this computer shows on davish.app which kinds
+	// of system it connected to.
+	ShowsSystems bool   `json:"showsSystems"`
+	Error        string `json:"error,omitempty"`
 }
 
 // SyncDevices lists the computers signed in to the account (spec 6.2).
@@ -182,11 +186,11 @@ func (a *App) SyncDevices() SyncDevicesResult {
 	if err := a.lock.Check(); err != nil {
 		return SyncDevicesResult{Devices: []davsync.Device{}, Error: "locked"}
 	}
-	list, err := a.sync.Devices(a.ctx)
+	list, err := a.syncer.Devices(a.ctx)
 	if err != nil {
 		return SyncDevicesResult{Devices: []davsync.Device{}, Error: davsync.KeyErrorCode(err)}
 	}
-	return SyncDevicesResult{Devices: list}
+	return SyncDevicesResult{Devices: list, ShowsSystems: a.syncer.ShowsSystems()}
 }
 
 // SyncNewDevices returns the computers that signed in to the account since
@@ -210,6 +214,35 @@ func (a *App) SyncRevokeDevice(id string) (string, error) {
 		return "", err
 	}
 	return davsync.KeyErrorCode(a.sync.Revoke(a.ctx, id)), nil
+}
+
+// SyncShowSystems sets whether this computer shows on davish.app which kinds
+// of system it connected to (Ubuntu, Windows…). It answers the code of what
+// went wrong, or ""; the choice is kept and sent later then.
+func (a *App) SyncShowSystems(show bool) (string, error) {
+	if err := a.lock.Check(); err != nil {
+		return "", err
+	}
+	err := a.syncer.ShowSystems(a.ctx, show)
+	if show {
+		a.noteConnected()
+	}
+	return davsync.KeyErrorCode(err), nil
+}
+
+// noteConnected counts the servers connected right now: without sync none
+// was noted before the switch was on, and the list would stay empty until
+// the next connection.
+func (a *App) noteConnected() {
+	servers, err := a.store.Servers(a.ctx)
+	if err != nil {
+		return
+	}
+	for _, srv := range servers {
+		if a.conns.State(srv.ID) == conn.StateConnected {
+			a.syncer.Used(srv.ID, srv.Distro)
+		}
+	}
 }
 
 // SyncRekey moves the account to new keys (spec 6.4) and returns the new
@@ -490,4 +523,51 @@ func (a *App) SyncOutbox() (engine.Outbox, error) {
 		return engine.Outbox{}, err
 	}
 	return a.syncer.Outbox(a.ctx)
+}
+
+// SyncProfileResult is the account as read again after a change of its name
+// or picture, and the stable code of what went wrong (internal/sync.ProfileErrorCode).
+type SyncProfileResult struct {
+	Status davsync.Status `json:"status"`
+	Error  string         `json:"error,omitempty"`
+}
+
+// SyncSetName changes the davish.app account's display name.
+func (a *App) SyncSetName(name string) (SyncProfileResult, error) {
+	if err := a.lock.Check(); err != nil {
+		return SyncProfileResult{}, err
+	}
+	s, err := a.sync.SetName(a.ctx, name)
+	return SyncProfileResult{Status: s, Error: davsync.ProfileErrorCode(err)}, nil
+}
+
+// SyncSetAvatar makes a picture (a data URL) the davish.app account's.
+func (a *App) SyncSetAvatar(dataURL string) (SyncProfileResult, error) {
+	if err := a.lock.Check(); err != nil {
+		return SyncProfileResult{}, err
+	}
+	pic, err := davsync.PictureFromDataURL(dataURL)
+	if err != nil {
+		return SyncProfileResult{Status: a.sync.Status(), Error: davsync.ProfileErrorCode(err)}, nil
+	}
+	s, err := a.sync.SetAvatar(a.ctx, pic)
+	return SyncProfileResult{Status: s, Error: davsync.ProfileErrorCode(err)}, nil
+}
+
+// SyncRemoveAvatar takes the davish.app account's picture away.
+func (a *App) SyncRemoveAvatar() (SyncProfileResult, error) {
+	if err := a.lock.Check(); err != nil {
+		return SyncProfileResult{}, err
+	}
+	s, err := a.sync.RemoveAvatar(a.ctx)
+	return SyncProfileResult{Status: s, Error: davsync.ProfileErrorCode(err)}, nil
+}
+
+// SyncAvatarImage downloads the davish.app account's picture as a data URL,
+// "" when it has none.
+func (a *App) SyncAvatarImage() (string, error) {
+	if err := a.lock.Check(); err != nil {
+		return "", err
+	}
+	return a.sync.AvatarImage(a.ctx)
 }

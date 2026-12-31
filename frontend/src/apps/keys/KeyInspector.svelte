@@ -32,6 +32,8 @@
     ongittest: (k: ServerKey, host: GitHost) => void
     onpush: (k: LocalKey) => void
     onuse: (k: LocalKey) => void
+    /** Send a local key to a phone (ADR 0053); not on the phone itself. */
+    onsend?: (k: LocalKey) => void
   }
 
   let {
@@ -46,6 +48,7 @@
     ongittest,
     onpush,
     onuse,
+    onsend,
   }: Props = $props()
 
   let copied = $state(false)
@@ -123,6 +126,14 @@
         onclick={() => sel.kind === 'local' && onuse(sel.key)}
         >{inUse ? t.keys.inUse : t.keys.useForServer}</button
       >
+      {#if onsend}
+        <button
+          type="button"
+          class="btn"
+          disabled={busy}
+          onclick={() => sel.kind === 'local' && onsend(sel.key)}>{t.keys.handoff.send}</button
+        >
+      {/if}
     {/if}
   </div>
 

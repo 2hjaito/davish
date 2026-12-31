@@ -8,11 +8,12 @@ import es from '../es'
 import fr from '../fr'
 import ko from '../ko'
 import pt from '../pt'
+import ru from '../ru'
 import vi from '../vi'
 import zh from '../zh'
 import { forPhone } from '.'
 
-const catalogs: Record<Lang, Messages> = { ar, de, en, es, fr, ko, pt, vi, zh }
+const catalogs: Record<Lang, Messages> = { ar, de, en, es, fr, ko, pt, ru, vi, zh }
 
 /** Every string of a catalog, functions called with a sample argument. */
 function strings(v: unknown, path = ''): [string, string][] {
@@ -48,6 +49,7 @@ const COMPUTER: Record<Lang, RegExp> = {
   fr: /ordinateur/i,
   ar: /حاسوب/,
   pt: /computador/i,
+  ru: /компьютер/i,
 }
 
 describe('forPhone', () => {
@@ -55,9 +57,13 @@ describe('forPhone', () => {
     const left = strings(forPhone(catalogs[lang], lang))
       .filter(
         // The phone's own strings name the computer on purpose (Scan from
-        // computer): it is the other device there.
+        // computer): it is the other device there. So does the computer's
+        // side of the key handoff, which the phone never shows.
         ([path, s]) =>
-          path !== 'errors.DESKTOP_ONLY' && !path.startsWith('mobile.') && COMPUTER[lang].test(s),
+          path !== 'errors.DESKTOP_ONLY' &&
+          !path.startsWith('mobile.') &&
+          !path.startsWith('keys.handoff.') &&
+          COMPUTER[lang].test(s),
       )
       .map(([path, s]) => `${path}: ${s}`)
     expect(left).toEqual([])

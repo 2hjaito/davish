@@ -46,6 +46,14 @@ type Status struct {
 	// the error dialog's "copy" box. Never a secret: causes here are SSH,
 	// key parsing and file errors.
 	Detail string `json:"detail,omitempty"`
+	// RemoveCommand is the ssh-keygen -R line that drops a stale OpenSSH
+	// known_hosts entry after a reinstall. Shown in the error dialog only:
+	// it names the host and the file, so it stays out of Detail and of the
+	// bug-report box, which must hold no host, user or path.
+	RemoveCommand string `json:"removeCommand,omitempty"`
+	// HostKeyRevoked is set when OpenSSH marked the key @revoked. No
+	// removal command is offered: dropping that line would undo a revocation.
+	HostKeyRevoked bool `json:"hostKeyRevoked,omitempty"`
 	// Platform is the server's OS once it is known; the UI greys out the
 	// apps that do not run there.
 	Platform platform.OS `json:"platform,omitempty"`
@@ -91,6 +99,12 @@ type Options struct {
 	// DetectDistro gives the logo key of a connected server whose OS is
 	// known; nil takes a read of /etc/os-release.
 	DetectDistro func(ctx context.Context, client *ssh.Client, os platform.OS) string
+	// AccessSigner gives the key and certificate a Davish Access login
+	// uses (access.Signer, ADR 0051); nil refuses such logins.
+	AccessSigner func(secrets SecretSource, serverID string, now time.Time) (ssh.Signer, error)
+	// Ready, when set, is told of each new connection once its system was
+	// asked for; distro is "" when unknown. It runs in the background.
+	Ready func(id, distro string)
 }
 
 func (o Options) withDefaults() Options {
@@ -248,6 +262,12 @@ func (m *Manager) Connect(ctx context.Context, id string) error { //nolint:conte
 	if !sftpOnly {
 		m.wg.Add(1)
 		go m.detect(lctx, id, l, client, cell) //nolint:contextcheck // the link's context, not the caller's, which ends when Connect returns
+	} else if m.opts.Ready != nil {
+		m.wg.Add(1)
+		go func() {
+			defer m.wg.Done()
+			m.opts.Ready(id, "")
+		}()
 	}
 	go func() {
 		defer m.wg.Done()
@@ -524,6 +544,9 @@ func (m *Manager) detect(ctx context.Context, id string, l *link, client *ssh.Cl
 	os := m.opts.DetectPlatform(ctx, client)
 	cell.Set(os)
 	if os == platform.Unknown {
+		if m.opts.Ready != nil && ctx.Err() == nil {
+			m.opts.Ready(id, "")
+		}
 		return
 	}
 	distro := m.opts.DetectDistro(ctx, client, os)
@@ -542,6 +565,9 @@ func (m *Manager) detect(ctx context.Context, id string, l *link, client *ssh.Cl
 		if err := saver.SetDistro(ctx, id, distro); err != nil {
 			m.log.Warn("could not save the distribution", "server", id, "err", err)
 		}
+	}
+	if m.opts.Ready != nil {
+		m.opts.Ready(id, distro)
 	}
 	if saver, ok := m.servers.(macSaver); ok && os == platform.Linux {
 		m.learnMAC(ctx, id, client, saver)
@@ -569,12 +595,10 @@ func (m *Manager) learnMAC(ctx context.Context, id string, client *ssh.Client, s
 // and a Linux says its distribution in os-release. A server that does not
 // answer in time is plain Linux, and still usable.
 func (m *Manager) detectDistro(ctx context.Context, client *ssh.Client, os platform.OS) string {
-	switch os {
-	case platform.Windows:
-		return platform.DistroWindows
-	case platform.Darwin:
-		return platform.DistroMacOS
-	case platform.Linux:
+	if key := platform.DistroForOS(os); key != "" {
+		return key
+	}
+	if os == platform.Linux {
 		ctx, cancel := context.WithTimeout(ctx, platform.DetectTimeout)
 		defer cancel()
 		out, err := execOutput(ctx, client, platform.DistroCommand)
@@ -1157,19 +1181,37 @@ func (m *Manager) loginBanner(target, addr string, watch *signWatch) ssh.BannerC
 	}
 }
 
+// opensshRefusal carries a ConnHostKeyOpenSSH error plus what the dialog
+// may show. The command names the host and the known_hosts path, so it
+// stays off the bug-report fields (Error.Message and Status.Detail).
+type opensshRefusal struct {
+	err     error
+	remove  string
+	revoked bool
+}
+
+func (e *opensshRefusal) Error() string { return e.err.Error() }
+func (e *opensshRefusal) Unwrap() error { return e.err }
+
+// opensshRemoveCommand is the line a person copies to drop a stale OpenSSH
+// known_hosts entry after a reinstall. Double quotes match OpenSSH's own
+// examples and work in PowerShell, Command Prompt and a POSIX shell.
+func opensshRemoveCommand(addr, file string) string {
+	return fmt.Sprintf(`ssh-keygen -R "%s" -f "%s"`, knownhosts.Normalize(lowerHost(addr)), file)
+}
+
 func (m *Manager) handshakeError(id, addr string, res *hostKeyResult, err error) error {
 	switch {
 	case res.changed:
-		// The dialog has no place for a file name; the log says which
-		// OpenSSH entry refused the key and how to drop a stale one.
 		entry := fmt.Sprintf("%s:%d", res.fromFile, res.fromLine)
+		var remove string
 		switch {
 		case res.revoked:
 			m.log.Warn("host key is revoked in OpenSSH's known_hosts, refusing", "server", id, "entry", entry)
 		case res.fromFile != "":
+			remove = opensshRemoveCommand(addr, res.fromFile)
 			m.log.Warn("host key differs from OpenSSH's known_hosts, refusing; if the server was reinstalled, remove the entry",
-				"server", id, "entry", entry,
-				"remove", fmt.Sprintf(`ssh-keygen -R "%s" -f "%s"`, knownhosts.Normalize(lowerHost(addr)), res.fromFile))
+				"server", id, "entry", entry, "remove", remove)
 		default:
 			m.log.Warn("host key changed, refusing", "server", id)
 		}
@@ -1177,7 +1219,11 @@ func (m *Manager) handshakeError(id, addr string, res *hostKeyResult, err error)
 		// dialog: Replace writes that file, never OpenSSH's, so a refusal by
 		// OpenSSH's file gets its own code and the dialog offers no replace.
 		if res.presented == nil {
-			return apperr.New(apperr.ConnHostKeyOpenSSH, "OpenSSH's known_hosts refuses the host key")
+			return &opensshRefusal{
+				err:     apperr.New(apperr.ConnHostKeyOpenSSH, "OpenSSH's known_hosts refuses the host key"),
+				remove:  remove,
+				revoked: res.revoked,
+			}
 		}
 		m.mu.Lock()
 		m.changed[id] = pendingKey{addr: addr, key: res.presented}
@@ -1238,6 +1284,11 @@ func (m *Manager) publish(id string, state State, err error) {
 			st.Error = f
 		}
 		st.Detail = apperr.Detail(err)
+		var refused *opensshRefusal
+		if errors.As(err, &refused) {
+			st.RemoveCommand = refused.remove
+			st.HostKeyRevoked = refused.revoked
+		}
 		// A failed login logs only its result (.claude/docs/SECURITY.md); other
 		// causes are kept, or a support log could not explain them.
 		if st.Error.Code == apperr.ConnAuthFailed {

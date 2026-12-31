@@ -28,6 +28,20 @@ export const mobile = {
   guardHint:
     '서버에서 중지, 삭제, 덮어쓰기를 하기 전에 먼저 확인하여, 잠금 해제된 채 놓인 휴대폰으로 한 번에 실행할 수 없게 합니다. 지문이나 얼굴이 설정되지 않은 휴대폰은 묻지 않습니다.',
   scanTitle: '컴퓨터에서 스캔',
+  keyxReceive: '컴퓨터에서 받기',
+  keyxReceiveTitle: '컴퓨터에서 키 받기',
+  keyxShowDigits: (computer: string) => `“${computer}”에 이 숫자를 입력하세요:`,
+  keyxWaiting: '컴퓨터를 기다리는 중…',
+  keyxRelay:
+    '키는 이 휴대폰만 열 수 있게 암호화되어 옵니다. davish.app은 전달만 하고 읽을 수 없습니다.',
+  keyxReceived: (name: string) => `“${name}” 키를 받았습니다. 열어서 서버에 사용하세요.`,
+  keyxScanHint:
+    '컴퓨터에서 SSH 키를 열고 키를 고른 뒤 휴대폰으로 보내기를 선택한 다음, 카메라를 코드에 맞추세요.',
+  keyxNotKeyCode:
+    '키 코드가 아닙니다. 컴퓨터에서 SSH 키를 열고 키를 고른 뒤 휴대폰으로 보내기를 선택하세요.',
+  keyxExpired: '키가 오기 전에 코드가 만료되었습니다. 컴퓨터에서 새 코드를 만드세요.',
+  keyxEnded: '컴퓨터가 전송을 끝냈습니다. 키를 받지 못했습니다.',
+  guide: '휴대폰에서 연결하는 방법',
   scanHint: '컴퓨터에서 모든 서버를 열고 휴대폰으로 보내기를 선택한 다음 카메라를 코드에 맞추세요.',
   scanNoCamera: 'Davish가 카메라를 사용할 수 없습니다. 휴대폰 설정에서 허용한 뒤 다시 시도하세요.',
   scanAdded: (n: number) =>
@@ -53,4 +67,13 @@ export const mobile = {
   widgetOff: '홈 화면에서 제거',
   widgetsFull: '홈 화면에 위젯이 네 개 있습니다. 하나를 제거한 뒤 추가하세요.',
   page: (n: number, total: number) => `${total}페이지 중 ${n}페이지`,
+  keyOnPhone: '이 휴대폰의 키',
+  noKeyOnPhone: '이 휴대폰에 아직 키가 없습니다. 키 파일을 가져오거나 붙여 넣으세요.',
+  pasteKey: '키 붙여 넣기',
+  pasteKeyHint: '개인 키의 텍스트(예: 비밀번호 관리자에서 복사). 이 휴대폰에만 저장됩니다.',
+  saveKey: '키 저장',
+  noAgent:
+    '휴대폰에는 SSH 에이전트나 ~/.ssh가 없어 “자동”을 쓸 수 없습니다. 이 휴대폰의 키나 비밀번호를 선택하세요.',
+  tabs: '탭',
+  showTabs: (n: number) => `탭: ${n}개`,
 } satisfies MobileMessages

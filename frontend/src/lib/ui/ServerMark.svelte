@@ -1,52 +1,88 @@
 <script lang="ts">
-  import { monogram, monogramColor } from '../servers/monogram'
+  import type { IconDef } from './icons'
+  import Icon from './Icon.svelte'
+  import { osLogos } from './osIcons.svelte'
 
   interface Props {
     /** The server shown; none draws the plain server artwork. */
-    server?: { id: string; name: string } | null
+    server?: { id: string; name: string; distro?: string } | null
     size?: number
+    /** Adds a small corner label with the beginning of the name, as the Dock's tile does. */
+    named?: boolean
   }
 
-  let { server = null, size = 56 }: Props = $props()
+  let { server = null, size = 56, named = false }: Props = $props()
 
   // Gradient ids must be unique per instance, as in AppIcon.
   const uid = $props.id()
   const ref = (name: string) => `${uid}-${name}`
   const url = (name: string) => `url(#${ref(name)})`
 
-  const letters = $derived(server ? monogram(server.name) : '')
-  const colors = $derived(server ? monogramColor(server.id) : null)
-  /** One letter, or a wide one such as a CJK character, gets more room. */
-  const fontSize = $derived(Array.from(letters).length < 2 ? 34 : 27)
+  $effect(() => {
+    if (server?.distro) osLogos.load()
+  })
+  const logo = $derived(
+    server?.distro && osLogos.defs
+      ? ((osLogos.defs as Record<string, IconDef & { color: string | null }>)[server.distro] ??
+          null)
+      : null,
+  )
+
+  // The corner label used to stop at two letters, from when the letters were
+  // drawn across the whole tile. They are small now, and servers are often
+  // named with three letters (or begin alike), so three fit: "web", "sim" of
+  // simserv1.
+  const LABEL_MAX = 3
+  const label = $derived(
+    Array.from(server?.name.trim() ?? '')
+      .slice(0, LABEL_MAX)
+      .join('')
+      .toUpperCase(),
+  )
+  /** The pill wider than two letters, and the type a little smaller for them. */
+  const badge = $derived(
+    label.length > 2 ? { w: Math.min(46, 8 + 6.2 * label.length), fs: 8 } : { w: 24, fs: 10 },
+  )
+  const glyph = 44
 </script>
 
 <!--
-  The server tile's artwork, on AppIcon's 64×64 grid: the server in front as a
-  monogram on its own color, or, before one is picked, two rack units. The tile
-  around it (squircle, sheen, shadow) is the Dock's.
+  The server tile's artwork, on AppIcon's 64×64 grid: the logo of the system
+  the server runs (a plain server glyph until it is known), with a small
+  corner label of its name's first two letters on the Dock; before a server
+  is picked, two rack units.
+  The tile around it (squircle, sheen, shadow) is the Dock's.
 -->
 <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true">
-  {#if server && colors && letters}
+  {#if server}
     <defs>
       <linearGradient id={ref('bg')} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color={colors[0]} />
-        <stop offset="1" stop-color={colors[1]} />
+        <stop offset="0" stop-color="#ffffff" />
+        <stop offset="1" stop-color="#dfe4ec" />
       </linearGradient>
     </defs>
     <rect width="64" height="64" fill={url('bg')} />
-    {#each [true, false] as shadow (shadow)}
+    <g
+      transform="translate({(64 - glyph) / 2} {(64 - glyph) / 2})"
+      style:color={logo?.color ?? '#3d4452'}
+    >
+      {#if logo}
+        <Icon def={logo} size={glyph} />
+      {:else}
+        <Icon name="server" size={glyph} strokeWidth={2.2} />
+      {/if}
+    </g>
+    {#if named && label}
+      <rect x={61 - badge.w} y="45" width={badge.w} height="16" rx="8" fill="#2b303b" />
       <text
-        x="32"
-        y={shadow ? 33.5 : 32}
+        x={61 - badge.w / 2}
+        y="56.5"
         text-anchor="middle"
-        dominant-baseline="central"
-        font-size={fontSize}
-        font-weight="750"
-        letter-spacing="-0.5"
-        fill={shadow ? '#000' : '#fff'}
-        opacity={shadow ? 0.18 : 1}>{letters}</text
+        font-size={badge.fs}
+        font-weight="700"
+        fill="#ffffff">{label}</text
       >
-    {/each}
+    {/if}
   {:else}
     <defs>
       <linearGradient id={ref('bg')} x1="0" y1="0" x2="0" y2="1">

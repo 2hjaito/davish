@@ -7,7 +7,8 @@
 #   ./install-desktop.sh --remove  take it away again
 #
 # It writes one file, Davish.desktop, in your own applications folder
-# (~/.local/share/applications). Run it again after moving this folder.
+# (~/.local/share/applications), and makes it the handler of davish:// links.
+# Run it again after moving this folder.
 set -eu
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -38,15 +39,18 @@ cat > "$entry" <<EOF
 Type=Application
 Name=Davish
 Comment=Manage Linux servers over SSH
-Exec="$here/Davish"
+Exec="$here/Davish" %u
 Icon=$here/davish.png
 StartupWMClass=Davish
 Categories=Network;System;
+MimeType=x-scheme-handler/davish;
 Terminal=false
 EOF
 
 # Optional: some desktops refresh their menu on their own.
 command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$apps" >/dev/null 2>&1 || true
+# davish:// links (a group invitation from davish.app/join) open in Davish.
+command -v xdg-mime >/dev/null 2>&1 && xdg-mime default Davish.desktop x-scheme-handler/davish >/dev/null 2>&1 || true
 
 echo "Added $entry"
 echo "Davish shows in the application menu now; start it from there so its window gets the icon."

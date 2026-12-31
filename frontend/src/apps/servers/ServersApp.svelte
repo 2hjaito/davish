@@ -116,6 +116,92 @@
   /** Running a command on several servers, in place of the grid. */
   let multi = $state(false)
 
+  /*
+   * Moving servers between folders: drag onto a folder's heading, or tick
+   * several with Ctrl/⌘ and drag one of them. Nothing connects — editing where
+   * a server is listed is not a reason to log in to it (#711).
+   */
+  let dragging = $state<string[]>([])
+  const picked = new SvelteSet<string>()
+  let overGroup = $state<string | null>(null)
+  let moved = $state('')
+  /** A folder typed for the ticks, for when there is no heading to drop on. */
+  let newFolder = $state('')
+
+  /** Folders that already exist, as drop targets and buttons. */
+  const foldersNow = $derived(
+    [...new Set(servers.list.map((x) => (x.group ?? '').trim()).filter(Boolean))].sort(),
+  )
+
+  function startDrag(e: DragEvent, srv: Server) {
+    const ids = picked.has(srv.id) ? [...picked] : [srv.id]
+    dragging = ids
+    if (e.dataTransfer) {
+      e.dataTransfer.effectAllowed = 'move'
+      // Some browsers start no drag without payload.
+      e.dataTransfer.setData('text/plain', ids.join(','))
+    }
+  }
+
+  function endDrag() {
+    dragging = []
+    overGroup = null
+  }
+
+  function overGroupHead(e: DragEvent, group: string) {
+    if (dragging.length === 0) return
+    e.preventDefault()
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'move'
+    overGroup = group
+  }
+
+  /** Moves the ticks, or the dragged cards when a drag is in flight. */
+  async function moveTo(group: string) {
+    const ids = dragging.length > 0 ? dragging : [...picked]
+    if (ids.length === 0) return
+    dragging = []
+    overGroup = null
+    newFolder = ''
+    try {
+      const n = await servers.setGroup(ids, group)
+      picked.clear()
+      moved =
+        n === 0
+          ? s.overview.nothingMoved
+          : group === ''
+            ? s.overview.movedOut(n)
+            : s.overview.movedTo(n, group)
+    } catch (err) {
+      moved = toUserError(err).message
+    }
+  }
+
+  /**
+   * A drop on a sidebar entry: the folder named there, or "No group" to take
+   * the servers out of one. Everything else in the sidebar ignores the drop.
+   */
+  function dropOnFilter(id: string, e: DragEvent) {
+    const dragged = dragging.length > 0 ? dragging : [...picked]
+    if (dragged.length === 0) return
+    e.preventDefault()
+    if (id === 'ungrouped') return void moveTo('')
+    if (!id.startsWith('group:')) return
+    void moveTo(id.slice('group:'.length))
+  }
+
+  /** A drop on a folder's heading: same move as the buttons below. */
+  function dropOnGroupHandler(e: DragEvent, group: string) {
+    e.preventDefault()
+    void moveTo(group)
+  }
+
+  /** Ticks a server for a move; the tick is a real button, not a click on the card. */
+  function tick(id: string) {
+    if (picked.has(id)) picked.delete(id)
+    else picked.add(id)
+    moved = ''
+  }
+
   /** The server whose map is open over the grid. */
   let mapOf = $state<string | null>(null)
   let mapView = $state<ServerMap>()
@@ -341,9 +427,24 @@
   {@const m = metrics.latest(srv.id)}
   {@const al = alertsFor(notifications.list, srv.id)}
   {@const live = srv.state === 'connected' && m}
-  <tr class:active={srv.id === servers.activeId}>
+  <tr
+    class:active={srv.id === servers.activeId}
+    class:sel={picked.has(srv.id)}
+    class:dragging={dragging.includes(srv.id)}
+    draggable="true"
+    ondragstart={(e) => startDrag(e, srv)}
+    ondragend={endDrag}
+  >
     <td
       ><div class="who">
+        <input
+          type="checkbox"
+          class="tick"
+          title={s.overview.select}
+          aria-label={s.overview.select}
+          checked={picked.has(srv.id)}
+          onchange={() => tick(srv.id)}
+        />
         <OsIcon distro={srv.distro} size={34} tile />
         <div class="whotext">
           <div class="nameline">
@@ -356,6 +457,12 @@
             {#if srv.protocol === 'sftp'}<span class="proto">{s.overview.sftpOnly}</span>{/if}
             {#if srv.protocol === 'rdp'}<span class="proto">{s.overview.rdp}</span>{/if}
             {#if srv.tag}<TagChip tag={srv.tag} color={srv.color} />{/if}
+            {#if srv.gitOnly}
+              <span class="proto" title={s.overview.gitOnlyHint}>{s.overview.gitOnly}</span>
+            {/if}
+            {#if srv.gitOnly}<span class="proto" title={s.overview.gitOnlyHint}
+                >{s.overview.gitOnly}</span
+              >{/if}
             {#if al.count}
               <span class="badge {al.level}" title={al.latest}>
                 <Icon name="warning" size={11} strokeWidth={2.4} />{al.count}
@@ -421,17 +528,36 @@
 {#snippet card(srv: Server)}
   {@const m = metrics.latest(srv.id)}
   {@const al = alertsFor(notifications.list, srv.id)}
-  <article class="card" class:active={srv.id === servers.activeId}>
+  <article
+    class="card"
+    class:active={srv.id === servers.activeId}
+    class:sel={picked.has(srv.id)}
+    class:dragging={dragging.includes(srv.id)}
+    draggable="true"
+    ondragstart={(e) => startDrag(e, srv)}
+    ondragend={endDrag}
+  >
     <div class="ident">
       <!-- The logo is as tall as the two lines beside it: name, then login. -->
       <OsIcon distro={srv.distro} size={38} tile />
       <div class="idtext">
         <header>
+          <input
+            type="checkbox"
+            class="tick"
+            title={s.overview.select}
+            aria-label={s.overview.select}
+            checked={picked.has(srv.id)}
+            onchange={() => tick(srv.id)}
+          />
           <span class="dot" style:background={dotColor[srv.state]}></span>
           <span class="name">{srv.name}</span>
           {#if srv.protocol === 'sftp'}<span class="proto">{s.overview.sftpOnly}</span>{/if}
           {#if srv.protocol === 'rdp'}<span class="proto">{s.overview.rdp}</span>{/if}
           {#if srv.tag}<TagChip tag={srv.tag} color={srv.color} />{/if}
+          {#if srv.gitOnly}<span class="proto" title={s.overview.gitOnlyHint}
+              >{s.overview.gitOnly}</span
+            >{/if}
           {#if al.count}
             <span class="badge {al.level}" title={al.latest}>
               <Icon name="warning" size={11} strokeWidth={2.4} />{al.count}
@@ -503,7 +629,7 @@
             >{s.overview.wake}</button
           >
         {/if}
-        {#if srv.state === 'disconnected'}
+        {#if srv.state === 'disconnected' && !srv.gitOnly}
           <button class="btn" onclick={() => void servers.ensureConnected(srv.id)}
             >{s.overview.connect}</button
           >
@@ -545,7 +671,11 @@
     class="fold"
     aria-expanded={open}
     aria-label={open ? s.overview.fold : s.overview.unfold}
+    class:over={overGroup === sec.name && dragging.length > 0}
     onclick={() => toggleFolder(sec.name)}
+    ondragover={(e) => overGroupHead(e, sec.name)}
+    ondragleave={() => (overGroup = null)}
+    ondrop={(e) => void dropOnGroupHandler(e, sec.name)}
   >
     <span class="chev" class:open><Icon name="chevronRight" size={12} strokeWidth={2.6} /></span>
     <Icon name="folder" size={14} />
@@ -569,6 +699,42 @@
 
 {#snippet listView()}
   <div class="content">
+    {#if picked.size > 0 || dragging.length > 0 || moved}
+      <div class="selbar">
+        <span class="what"
+          >{moved ||
+            (foldersNow.length === 0
+              ? s.overview.pickedNew(picked.size || dragging.length)
+              : s.overview.picked(picked.size || dragging.length))}</span
+        >
+        {#if picked.size > 0 || dragging.length > 0}
+          {#each foldersNow as g (g)}
+            <button
+              class="btn drop"
+              class:over={overGroup === g}
+              ondragover={(e) => overGroupHead(e, g)}
+              ondragleave={() => (overGroup = null)}
+              ondrop={(e) => void dropOnGroupHandler(e, g)}
+              onclick={() => void moveTo(g)}>{g}</button
+            >
+          {/each}
+          <input
+            class="folder"
+            placeholder={s.overview.newFolder}
+            bind:value={newFolder}
+            onkeydown={(e) => {
+              if (e.key === 'Enter' && newFolder.trim()) void moveTo(newFolder.trim())
+            }}
+          />
+          <button
+            class="btn btn-primary"
+            disabled={!newFolder.trim()}
+            onclick={() => void moveTo(newFolder.trim())}>{s.overview.move}</button
+          >
+          <button class="btn" onclick={() => picked.clear()}>{s.overview.clear}</button>
+        {/if}
+      </div>
+    {/if}
     {#if view === 'list'}
       <table class="list">
         <thead>
@@ -584,7 +750,15 @@
         {#each folders as sec (sec.name)}
           <tbody>
             {#if grouped}
-              <tr class="grp"><td colspan="6">{@render folderHead(sec)}</td></tr>
+              <tr
+                class="grp"
+                class:over={overGroup === sec.name && dragging.length > 0}
+                ondragover={(e) => overGroupHead(e, sec.name)}
+                ondragleave={() => (overGroup = null)}
+                ondrop={(e) => void dropOnGroupHandler(e, sec.name)}
+              >
+                <td colspan="6">{@render folderHead(sec)}</td>
+              </tr>
             {/if}
             {#if !folded.has(foldedKey(sec.name))}
               {#each sec.servers as srv (srv.id)}
@@ -596,7 +770,19 @@
       </table>
     {:else}
       {#each folders as sec (sec.name)}
-        {#if grouped}<div class="gh">{@render folderHead(sec)}</div>{/if}
+        {#if grouped}
+          <div
+            class="gh"
+            role="group"
+            aria-label={sec.name || s.overview.filters.noGroup}
+            class:over={overGroup === sec.name && dragging.length > 0}
+            ondragover={(e) => overGroupHead(e, sec.name)}
+            ondragleave={() => (overGroup = null)}
+            ondrop={(e) => void dropOnGroupHandler(e, sec.name)}
+          >
+            {@render folderHead(sec)}
+          </div>
+        {/if}
         {#if !folded.has(foldedKey(sec.name))}
           <div class="grid">
             {#each sec.servers as srv (srv.id)}
@@ -611,6 +797,7 @@
 {/snippet}
 
 <FilterShell
+  ondropitem={dropOnFilter}
   group=""
   {filters}
   bind:filter={() => filter, chooseFilter}
@@ -1145,6 +1332,74 @@
   .here {
     font-size: var(--text-xs);
     color: var(--fg-muted);
+  }
+
+  .selbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 8px;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--accent-soft, color-mix(in srgb, var(--accent) 12%, transparent));
+    font-size: 12px;
+  }
+
+  /* A native checkbox: the one control every engine draws, and the one a
+     person recognises. Drawn by hand it was a 2 px sliver, then an invisible
+     box where the browser could not read its colours. */
+  .tick {
+    flex: 0 0 auto;
+    align-self: center;
+    inline-size: 13px;
+    block-size: 13px;
+    margin: 0 2px 0 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .selbar .what {
+    font-weight: 500;
+  }
+
+  .selbar .folder {
+    min-inline-size: 140px;
+    padding: 4px 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+  }
+
+  .card.sel,
+  tr.sel td {
+    outline: 1px solid var(--accent);
+    outline-offset: -1px;
+  }
+
+  .card.dragging,
+  tr.dragging td {
+    opacity: 0.55;
+  }
+
+  .btn.drop.over {
+    outline: 2px dashed var(--accent);
+    outline-offset: 1px;
+  }
+
+  .gh.over,
+  tr.grp.over td {
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    border-radius: 8px;
+  }
+
+  .fold.over {
+    outline: 2px dashed var(--accent);
+    outline-offset: 2px;
+    border-radius: 8px;
   }
 
   .hint {

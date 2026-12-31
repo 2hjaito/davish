@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { CELL_H } from '../shell/iconGrid'
   import { formatBytes, formatPct } from '../format'
   import { t } from '../i18n'
   import { metrics } from '../stores/metrics.svelte'
@@ -11,8 +12,10 @@
   import Ring from './Ring.svelte'
   import WidgetBadge from './WidgetBadge.svelte'
   import WidgetCard, { type Tone } from './WidgetCard.svelte'
+  import { waitingText } from './waiting'
+  import { servers } from '../stores/servers.svelte'
 
-  let { serverID, size }: WidgetProps = $props()
+  let { serverID, size, rows: drawn }: WidgetProps = $props()
 
   const d = t.widgets.disk
 
@@ -37,9 +40,18 @@
   // How many mounts fit: four in the two-row card, six in the three-row one,
   // which is what the tall size is for. Five were attempted before, and a
   // server with four mounts had the last one cut in half.
-  const NAMED = $derived(size === 'L' ? 6 : 4)
-  const rows = $derived(s ? s.rows.slice(0, NAMED) : [])
-  const more = $derived(s ? s.rows.length - rows.length : 0)
+  // How many mounts fit comes from the height drawn, not from the size's
+  // name: a widget nudged half a row taller shows one more (#677). A mount
+  // row is 40px, the card's head and padding take the first 40.
+  const NAMED = $derived(
+    drawn === undefined
+      ? size === 'L'
+        ? 6
+        : 4
+      : Math.max(1, Math.floor((drawn * CELL_H - 40) / 40)),
+  )
+  const shown = $derived(s ? s.rows.slice(0, NAMED) : [])
+  const more = $derived(s ? s.rows.length - shown.length : 0)
   const top = $derived(s?.fullest ?? null)
   /** The used size, its number large and its unit small. */
   const used = $derived(top ? splitUnit(formatBytes(top.used)) : { value: '', unit: '' })
@@ -47,7 +59,7 @@
 
 <WidgetCard {tone} accent={LOOK.disk.accent}>
   {#if !s || !top}
-    <p class="wait">{s ? d.none : t.widgets.waiting}</p>
+    <p class="wait">{s ? d.none : waitingText(servers.list.find((x) => x.id === serverID))}</p>
   {:else if size === 'S'}
     <div class="s">
       <div class="text">
@@ -73,7 +85,7 @@
         {#if state}<span class="state {tone}">{state}</span>{/if}
       </div>
       <ul class={size.toLowerCase()}>
-        {#each rows as r (r.path)}
+        {#each shown as r (r.path)}
           <li title={d.of(formatBytes(r.used), formatBytes(r.size))}>
             <div class="line">
               <span class="name">{r.path}</span>
@@ -98,10 +110,29 @@
 
 <style>
   .s {
+    container-type: inline-size;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 6px;
     height: 100%;
+  }
+
+  /* A small card on a phone is about 120px wide: "431 GB" beside a 60px
+     ring ran under it. There the number and the ring both get smaller. */
+  @container (max-width: 150px) {
+    .text .hero {
+      font-size: 22px;
+    }
+
+    .s > :global(.ring) {
+      width: 44px !important;
+      height: 44px !important;
+    }
+
+    .s .inner {
+      font-size: var(--text-xxs);
+    }
   }
 
   .text {

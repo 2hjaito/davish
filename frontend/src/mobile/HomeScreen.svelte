@@ -12,9 +12,18 @@
   import AppTile from './AppTile.svelte'
   import { arrange, dropTarget } from './arrange.svelte'
   import { dockChoice } from './dockChoice.svelte'
-  import { appsFor, gridIds, isSwipeUp, widgetsFor } from './home'
+  import {
+    appsFor,
+    gridIds,
+    isSwipeUp,
+    rowsThatFit,
+    shownPages,
+    spreadGap,
+    widgetsFor,
+  } from './home'
   import { homeChoice } from './homeChoice.svelte'
   import { homeWidgets } from './homeWidgets.svelte'
+  import type { WidgetKind } from '../lib/widgets/kinds'
   import type { Seen } from './lastSeen'
 
   interface Props {
@@ -40,13 +49,18 @@
   const platform = $derived(servers.platformOf(serverID))
   const protocol = $derived(servers.protocolOf(serverID))
   const kinds = $derived(widgetsFor(platform, protocol, homeWidgets.kinds))
+  /** The widgets this server shows on a stored page. */
+  const kindsOn = (page: number) => kinds.filter((k) => homeWidgets.pageOf(k) === page)
 
   // The pages of apps (homeChoice), less those in the Dock and those this
   // server cannot run. While arranging an empty page waits at the end, so
-  // an app can be taken to a new one.
+  // an app or a widget can be taken to a new one. A page a widget is on is
+  // there even with no apps.
   const pages = $derived.by(() => {
     if (protocol === 'sftp') return [appsFor(apps, gridIds(protocol), platform, protocol)]
-    const shown = homeChoice.pages.map((page) =>
+    const stored = homeChoice.pages.map((p) => p)
+    for (const k of kinds) while (stored.length <= homeWidgets.pageOf(k)) stored.push([])
+    const shown = stored.map((page) =>
       appsFor(
         apps,
         page.filter((id) => !dockChoice.ids.includes(id)),
@@ -55,6 +69,73 @@
       ),
     )
     return arrange.editing ? [...shown, []] : shown
+  })
+
+  // A page holds a set number of apps, but a short screen fits fewer rows:
+  // the last one was cut off above the Dock. The pager measures how many
+  // rows fit (under the widgets, on a page that has them) and what does not
+  // fit goes on a page after, still part of its stored page (home.shownPages).
+  const ROW_GAP = 18
+  // The rows share what is left of the page instead of leaving a strip under
+  // the last one, up to this gap.
+  const ROW_GAP_MAX = 26
+  // head: what the start of each stored page holds, under what is above
+  // its apps; rest: a page of apps alone.
+  let fit = $state<{ head: Record<number, number>; rest: number }>({ head: {}, rest: Infinity })
+  let gaps = $state<{ head: Record<number, number>; rest: number }>({ head: {}, rest: ROW_GAP })
+  const shown = $derived(shownPages(pages, (p) => fit.head[p] ?? fit.rest, fit.rest))
+  /** Whether a shown page is the start of its stored page (its widgets on top). */
+  const isHead = (i: number) => shown.findIndex((v) => v.page === shown[i]?.page) === i
+  // The empty page that waits at the end while arranging is not counted:
+  // one page keeps its layout when arranging starts, or its last row would
+  // move to the next page under the user's finger.
+  const single = $derived(shown.length - (arrange.editing ? 1 : 0) <= 1)
+
+  function measure() {
+    const sections = [...(pager?.querySelectorAll<HTMLElement>('.page') ?? [])]
+    const first = sections[0]?.querySelector<HTMLElement>('.apps')
+    const app = pager?.querySelector<HTMLElement>('.apps .app')
+    if (!sections[0] || !first || !app) return
+    const cols = getComputedStyle(first).gridTemplateColumns.split(' ').filter(Boolean).length || 4
+    const box = sections[0].getBoundingClientRect()
+    const pad = parseFloat(getComputedStyle(first).paddingTop) || 0
+    const row = app.getBoundingClientRect().height
+    // One page keeps the plain gap: what is left stays under the rows, as
+    // room above the Dock. Split pages spread their rows over the page.
+    const plain = mainEl?.classList.contains('single')
+    const spread = (height: number, n: number) =>
+      plain ? ROW_GAP : spreadGap(height, row, ROW_GAP, ROW_GAP_MAX, n / cols)
+    const rest = cols * rowsThatFit(box.height - pad + 1, row, ROW_GAP)
+    const next = { head: {} as Record<number, number>, rest }
+    const nextGaps = { head: {} as Record<number, number>, rest: spread(box.height - pad, rest) }
+    for (const s of sections) {
+      const grid = s.querySelector<HTMLElement>('.apps')
+      if (s.dataset.head !== 'true' || !grid) continue
+      // A pixel of slack: layout lands on fractions, and a row that fits
+      // exactly must not be pushed to the next page by 0.4px.
+      const under = s.getBoundingClientRect().bottom - grid.getBoundingClientRect().top - pad + 1
+      const page = Number(s.dataset.page)
+      next.head[page] = cols * rowsThatFit(under, row, ROW_GAP)
+      nextGaps.head[page] = spread(under - 1, next.head[page])
+    }
+    if (JSON.stringify(next) !== JSON.stringify(fit)) fit = next
+    if (JSON.stringify(nextGaps) !== JSON.stringify(gaps)) gaps = nextGaps
+  }
+
+  $effect(() => {
+    if (!pager) return
+    const ro = new ResizeObserver(() => measure())
+    ro.observe(pager)
+    return () => ro.disconnect()
+  })
+  // The widgets and the last readings change what is left under them.
+  $effect(() => {
+    void kinds.length
+    void homeWidgets.pages
+    void connected
+    void seen
+    void pages
+    requestAnimationFrame(() => measure())
   })
 
   // Which page is in view, from the sideways scroll.
@@ -69,7 +150,8 @@
     pager?.scrollTo({ left: page * (pager.clientWidth + PAGE_GAP), behavior: 'smooth' })
   }
 
-  // Arranging, as an iPhone's home screen. Back or Done ends it.
+  // Arranging, as an iPhone's home screen. Back, or a tap on an empty spot,
+  // ends it.
   let mainEl = $state<HTMLElement>()
   $effect(() => {
     if (arrange.editing && mainEl) return claimBack(mainEl, () => arrange.stop())
@@ -83,6 +165,67 @@
   let edgeTimer: ReturnType<typeof setTimeout> | undefined
   // The click a hold or a drag ends with must not open the app.
   let swallowClick = false
+  // A widget picked up while arranging, and the press that may become one.
+  let widgetDrag = $state<{ kind: WidgetKind; x: number; y: number } | null>(null)
+  let widgetPress: {
+    kind: WidgetKind
+    x: number
+    y: number
+    timer?: ReturnType<typeof setTimeout>
+  } | null = null
+
+  function widgetDown(e: PointerEvent, kind: WidgetKind) {
+    if (!e.isPrimary) return
+    const { clientX: x, clientY: y } = e
+    if (arrange.editing) {
+      widgetPress = { kind, x, y }
+      return
+    }
+    widgetPress = {
+      kind,
+      x,
+      y,
+      timer: setTimeout(() => {
+        widgetPress = null
+        arrange.start()
+        swallowClick = true
+        haptic()
+        widgetDrag = { kind, x, y }
+      }, HOLD_MS),
+    }
+  }
+
+  // Held at the screen's edge, the pages turn under the finger.
+  function edgeTurn(x: number) {
+    const edge = x < EDGE_PX ? -1 : x > innerWidth - EDGE_PX ? 1 : 0
+    if (!edge) {
+      clearTimeout(edgeTimer)
+      edgeTimer = undefined
+    } else if (!edgeTimer) {
+      edgeTimer = setTimeout(() => {
+        edgeTimer = undefined
+        const next = Math.min(Math.max(current + edge, 0), shown.length - 1)
+        if (next !== current) goTo(next)
+      }, EDGE_MS)
+    }
+  }
+
+  // A widget lands on the page under the finger: its stored page, a new one
+  // for the page that waits at the end. A full page keeps it where it was.
+  function dropWidget(kind: WidgetKind, x: number, y: number) {
+    let page: number | null = null
+    for (const el of document.elementsFromPoint(x, y)) {
+      const at = el.closest<HTMLElement>('[data-page]')
+      if (at?.dataset.page !== undefined) {
+        page = Number(at.dataset.page)
+        break
+      }
+    }
+    const from = homeWidgets.pageOf(kind)
+    if (page === null || page === from) return
+    homeChoice.ensurePage(page)
+    if (homeWidgets.toPage(kind, page)) homeChoice.prune(from)
+  }
 
   function appDown(e: PointerEvent, id: AppId) {
     if (!e.isPrimary) return
@@ -107,6 +250,17 @@
   }
 
   function onMove(e: PointerEvent) {
+    if (widgetPress && Math.hypot(e.clientX - widgetPress.x, e.clientY - widgetPress.y) > 10) {
+      if (arrange.editing && !widgetDrag)
+        widgetDrag = { kind: widgetPress.kind, x: e.clientX, y: e.clientY }
+      clearTimeout(widgetPress.timer)
+      widgetPress = null
+    }
+    if (widgetDrag) {
+      widgetDrag = { ...widgetDrag, x: e.clientX, y: e.clientY }
+      edgeTurn(e.clientX)
+      return
+    }
     if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10) {
       if (arrange.editing && !arrange.drag)
         arrange.drag = { id: press.id, from: 'page', x: e.clientX, y: e.clientY }
@@ -116,18 +270,7 @@
     const drag = arrange.drag
     if (!drag) return
     arrange.drag = { ...drag, x: e.clientX, y: e.clientY }
-    // Held at the screen's edge, the pages turn under the finger.
-    const edge = e.clientX < EDGE_PX ? -1 : e.clientX > innerWidth - EDGE_PX ? 1 : 0
-    if (!edge) {
-      clearTimeout(edgeTimer)
-      edgeTimer = undefined
-    } else if (!edgeTimer) {
-      edgeTimer = setTimeout(() => {
-        edgeTimer = undefined
-        const next = Math.min(Math.max(current + edge, 0), pages.length - 1)
-        if (next !== current) goTo(next)
-      }, EDGE_MS)
-    }
+    edgeTurn(e.clientX)
   }
 
   function onUp(e: PointerEvent) {
@@ -135,8 +278,20 @@
       clearTimeout(press.timer)
       press = null
     }
+    if (widgetPress) {
+      clearTimeout(widgetPress.timer)
+      widgetPress = null
+    }
     clearTimeout(edgeTimer)
     edgeTimer = undefined
+    const wd = widgetDrag
+    if (wd) {
+      widgetDrag = null
+      swallowClick = true
+      setTimeout(() => (swallowClick = false), 400)
+      dropWidget(wd.kind, e.clientX, e.clientY)
+      return
+    }
     const drag = arrange.drag
     if (!drag) return
     arrange.drag = null
@@ -163,13 +318,18 @@
     }
   }
 
-  // While an icon is dragged the finger moves it, not the pages.
+  // While an icon is dragged the finger moves it, not the pages. The
+  // listener sits on the home screen, not the window: a touchmove listener
+  // that may cancel makes iOS wait for it before each scroll it covers, and
+  // the apps open above the home screen, outside it.
   function noScroll(e: TouchEvent) {
-    if (arrange.drag) e.preventDefault()
+    if (arrange.drag || widgetDrag) e.preventDefault()
   }
   $effect(() => {
-    window.addEventListener('touchmove', noScroll, { passive: false })
-    return () => window.removeEventListener('touchmove', noScroll)
+    const el = mainEl
+    if (!el) return
+    el.addEventListener('touchmove', noScroll, { passive: false })
+    return () => el.removeEventListener('touchmove', noScroll)
   })
 
   function openApp(id: AppId) {
@@ -195,6 +355,14 @@
   }
 
   const dragged = $derived(arrange.drag?.id)
+
+  // A tap on an empty spot ends arranging, as on an iPhone; not the click a
+  // drag or a hold ends with, nor one on an app, a widget or a button.
+  function tapEmpty(e: MouseEvent) {
+    if (!arrange.editing || swallowClick) return
+    if ((e.target as Element).closest('.app, .widget, button, .bar')) return
+    arrange.stop()
+  }
 </script>
 
 <svelte:window
@@ -205,76 +373,95 @@
   onpointercancel={onUp}
 />
 
+<!-- The tap on an empty spot that ends arranging has its keyboard way in
+     Back and Esc (claimBack above). -->
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 <main
   class="home"
   class:editing={arrange.editing}
+  class:single
   bind:this={mainEl}
   onpointerdown={down}
   onpointerup={up}
   onpointercancel={() => (start = null)}
+  onclick={tapEmpty}
 >
   {#if arrange.editing}
-    <div class="bar">
-      <button class="btn add-widget" onclick={() => onopen('widgets')}>
-        <Icon name="plus" size={15} />{t.apps.widgets}
+    <div class="bar glass">
+      <button class="btn-sm add-widget" onclick={() => onopen('widgets')}>
+        <Icon name="plus" size={13} />{t.apps.widgets}
       </button>
-      <button class="btn btn-primary" onclick={() => arrange.stop()}>{t.mobile.done}</button>
     </div>
   {/if}
   <div class="pager" bind:this={pager} onscroll={onScroll}>
-    {#each pages as page, i (i)}
-      <section class="page" data-page={i} aria-label={t.mobile.page(i + 1, pages.length)}>
-        {#if i === 0}
-          {#if seen && !connected}
-            <!-- With no network, or the connection gone, the readings the
-                 phone took last, with when: the live widgets have nothing. -->
-            <section class="seen glass">
-              <p class="state">
-                <Icon name="clock" size={14} />
-                {online ? t.mobile.notConnected : t.mobile.noNetwork}
-              </p>
-              <p class="when">
-                {t.mobile.lastReadings(formatClock(new Date(seen.at), t.menubar))}
-              </p>
-              <p class="readings">
-                {#each seen.readings as r (r.label)}
-                  <span><b>{r.label}</b> {r.value}</span>
-                {/each}
-              </p>
-            </section>
-          {/if}
-          {#if kinds.length > 0}
-            <div class="widgets">
-              {#each kinds as kind (kind)}
-                {@const def = widgetDefs[kind]}
-                {@const opens = def.opens}
-                <div
-                  class="widget"
-                  role="button"
-                  tabindex="0"
-                  aria-label={def.label()}
-                  onclick={() => !arrange.editing && opens && onopen(opens)}
-                  onkeydown={(e) => e.key === 'Enter' && opens && onopen(opens)}
-                >
-                  <div class="widget-body">
-                    {#await def.load() then m}<m.default {serverID} size="S" />{/await}
-                  </div>
-                  {#if arrange.editing}
-                    <button
-                      class="remove"
-                      aria-label={t.mobile.widgetOff}
-                      onclick={(e) => {
-                        e.stopPropagation()
-                        homeWidgets.toggle(kind)
-                      }}>−</button
-                    >
-                  {/if}
-                </div>
+    {#each shown as view, i (i)}
+      {@const page = view.apps}
+      {@const head = isHead(i)}
+      {@const here = head ? kindsOn(view.page) : []}
+      <section
+        class="page"
+        data-page={view.page}
+        data-head={head}
+        aria-label={t.mobile.page(i + 1, shown.length)}
+      >
+        {#if i === 0 && seen && !connected}
+          <!-- With no network, or the connection gone, the readings the
+               phone took last, with when: the live widgets have nothing. -->
+          <section class="seen glass">
+            <p class="state">
+              <Icon name="clock" size={14} />
+              {online ? t.mobile.notConnected : t.mobile.noNetwork}
+            </p>
+            <p class="when">
+              {t.mobile.lastReadings(formatClock(new Date(seen.at), t.menubar))}
+            </p>
+            <p class="readings">
+              {#each seen.readings as r (r.label)}
+                <span><b>{r.label}</b> {r.value}</span>
               {/each}
-            </div>
-          {/if}
+            </p>
+          </section>
         {/if}
-        <div class="apps">
+        {#if here.length > 0}
+          <div class="widgets">
+            {#each here as kind (kind)}
+              {@const def = widgetDefs[kind]}
+              {@const opens = def.opens}
+              <div
+                class="widget"
+                class:lifted={widgetDrag?.kind === kind}
+                role="button"
+                tabindex="0"
+                aria-label={def.label()}
+                onpointerdown={(e) => widgetDown(e, kind)}
+                oncontextmenu={(e) => e.preventDefault()}
+                onclick={() => !arrange.editing && !swallowClick && opens && onopen(opens)}
+                onkeydown={(e) => e.key === 'Enter' && opens && onopen(opens)}
+              >
+                <div class="widget-body">
+                  {#await def.load() then m}<m.default {serverID} size="S" />{/await}
+                </div>
+                {#if arrange.editing}
+                  <button
+                    class="remove"
+                    aria-label={t.mobile.widgetOff}
+                    onpointerdown={(e) => e.stopPropagation()}
+                    onclick={(e) => {
+                      e.stopPropagation()
+                      const from = homeWidgets.pageOf(kind)
+                      homeWidgets.toggle(kind)
+                      homeChoice.prune(from)
+                    }}>−</button
+                  >
+                {/if}
+              </div>
+            {/each}
+          </div>
+        {/if}
+        <div
+          class="apps"
+          style:row-gap="{head ? (gaps.head[view.page] ?? gaps.rest) : gaps.rest}px"
+        >
           {#each page as app (app.id)}
             <button
               class="app"
@@ -308,12 +495,19 @@
   </div>
 </main>
 
-{#if pages.length > 1}
+{#if shown.length > 1}
   <div class="dots" aria-hidden="true">
-    {#each pages as _page, i (i)}
+    {#each shown as _page, i (i)}
       <span class:on={i === current}></span>
     {/each}
   </div>
+{/if}
+
+{#if widgetDrag}
+  <!-- The widget under the finger, small, over everything. -->
+  <span class="ghost widget-ghost" style:left="{widgetDrag.x}px" style:top="{widgetDrag.y}px">
+    {widgetDefs[widgetDrag.kind].label()}
+  </span>
 {/if}
 
 {#if dragged && arrange.drag}
@@ -339,7 +533,7 @@
 <style>
   .home {
     position: absolute;
-    inset: calc(var(--sat) + 68px) 16px 136px 34px;
+    inset: calc(var(--sat) + 68px) 16px 136px 16px;
     display: flex;
     flex-direction: column;
   }
@@ -371,10 +565,21 @@
     scroll-snap-stop: always;
   }
 
+  /* Over the header while arranging, as on an iPhone: taking room in the
+     page would push a row of apps off it. */
   .bar {
+    position: absolute;
+    top: -58px;
+    left: -6px;
+    right: -6px;
+    z-index: 11;
+    box-sizing: border-box;
+    height: 44px;
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    margin-bottom: 10px;
+    padding: 0 2px;
+    border-radius: 16px;
   }
 
   .add-widget {
@@ -421,7 +626,7 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
-    margin-bottom: 26px;
+    margin-bottom: 20px;
   }
 
   .widget {
@@ -488,12 +693,20 @@
   }
 
   @media (max-height: 500px) {
-    .home {
-      inset: calc(var(--sat) + 60px) 16px 96px 34px;
+    .home,
+    .home.single {
+      inset: calc(var(--sat) + 60px) 16px 96px 16px;
     }
   }
 
   /* The page dots, just above the Dock. */
+  /* One page has no dots: the apps may use their strip above the Dock, so a
+     fourth row that misses by a few pixels still fits (the pager measures
+     again when it grows). */
+  .home.single {
+    bottom: 104px;
+  }
+
   .dots {
     position: absolute;
     left: 0;
@@ -548,7 +761,8 @@
     }
   }
 
-  .app.lifted {
+  .app.lifted,
+  .widget.lifted {
     opacity: 0.25;
   }
 
@@ -560,6 +774,20 @@
     line-height: 0;
     pointer-events: none;
     filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.3));
+  }
+
+  /* A widget on its way: its name on a small card, the page under it shows
+     where it lands. */
+  .widget-ghost {
+    scale: 1;
+    padding: 14px 18px;
+    border-radius: var(--widget-radius);
+    background: var(--glass-dark-bg, rgba(20, 22, 28, 0.85));
+    color: #fff;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
   }
 
   .remove {

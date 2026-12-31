@@ -7,12 +7,16 @@ package api
 import (
 	"bytes"
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"mime/multipart"
 	"net/http"
+	"net/textproto"
 	"net/url"
+	"sort"
 	"strconv"
 	"sync"
 	"time"
@@ -95,6 +99,11 @@ func New(base string, opts Options) (*Client, error) {
 // call sends one request and decodes a 2xx JSON answer into out (which may be
 // nil). token is the access token, or "" for the routes that need none.
 func (c *Client) call(ctx context.Context, method, path string, query url.Values, token string, in, out any, limit int64) error {
+	return c.callHeader(ctx, method, path, query, token, nil, in, out, limit)
+}
+
+// callHeader is call with extra request headers.
+func (c *Client) callHeader(ctx context.Context, method, path string, query url.Values, token string, hdr http.Header, in, out any, limit int64) error {
 	u := *c.base
 	u.Path = path
 	u.RawQuery = query.Encode()
@@ -117,6 +126,9 @@ func (c *Client) call(ctx context.Context, method, path string, query url.Values
 	}
 	if token != "" {
 		req.Header.Set("Authorization", "Bearer "+token)
+	}
+	for k, v := range hdr {
+		req.Header[k] = v
 	}
 	resp, err := c.hc.Do(req)
 	if err != nil {
@@ -246,7 +258,147 @@ func (c *Client) Account(ctx context.Context, token string) (Account, error) {
 	if !out.valid() {
 		return Account{}, ErrBadResponse
 	}
+	if !AvatarURLAllowed(out.AvatarURL) {
+		out.AvatarURL = ""
+	}
 	return out, nil
+}
+
+// SetName changes the account's display name; "" removes it.
+func (c *Client) SetName(ctx context.Context, token, name string) error {
+	in := map[string]string{"name": name}
+	return c.call(ctx, http.MethodPut, "/v1/account/profile", nil, token, in, nil, 0)
+}
+
+// AvatarTicket signs one upload of the account's picture.
+func (c *Client) AvatarTicket(ctx context.Context, token string) (AvatarTicket, error) {
+	var out AvatarTicket
+	if err := c.call(ctx, http.MethodPost, "/v1/account/avatar/upload", nil, token, nil, &out, maxSmallBody); err != nil {
+		return AvatarTicket{}, err
+	}
+	if !out.valid() {
+		return AvatarTicket{}, ErrBadResponse
+	}
+	return out, nil
+}
+
+// ConfirmAvatar makes an uploaded picture the account's, from the version
+// and signature the picture host answered the upload with.
+func (c *Client) ConfirmAvatar(ctx context.Context, token string, version int64, signature string) error {
+	in := map[string]any{"version": version, "signature": signature}
+	return c.call(ctx, http.MethodPut, "/v1/account/avatar", nil, token, in, nil, 0)
+}
+
+// RemoveAvatar takes the account's picture away.
+func (c *Client) RemoveAvatar(ctx context.Context, token string) error {
+	return c.call(ctx, http.MethodDelete, "/v1/account/avatar", nil, token, nil, nil, 0)
+}
+
+// MaxAvatarBytes is the largest picture the app uploads or downloads.
+const MaxAvatarBytes = 5 << 20
+
+// UploadAvatar sends a picture to the host of a ticket, with no credentials
+// of ours, and returns what ConfirmAvatar needs.
+func (c *Client) UploadAvatar(ctx context.Context, t AvatarTicket, file []byte, contentType string) (int64, string, error) {
+	if !t.valid() || len(file) == 0 || len(file) > MaxAvatarBytes {
+		return 0, "", fmt.Errorf("sync api: invalid picture upload")
+	}
+	var body bytes.Buffer
+	w := multipart.NewWriter(&body)
+	keys := make([]string, 0, len(t.Fields))
+	for k := range t.Fields {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	for _, k := range keys {
+		if err := w.WriteField(k, t.Fields[k]); err != nil {
+			return 0, "", err
+		}
+	}
+	h := make(textproto.MIMEHeader)
+	h.Set("Content-Disposition", `form-data; name="file"; filename="avatar"`)
+	h.Set("Content-Type", contentType)
+	part, err := w.CreatePart(h)
+	if err != nil {
+		return 0, "", err
+	}
+	if _, err := part.Write(file); err != nil {
+		return 0, "", err
+	}
+	if err := w.Close(); err != nil {
+		return 0, "", err
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, t.URL, &body)
+	if err != nil {
+		return 0, "", fmt.Errorf("sync api: picture upload: %w", err)
+	}
+	req.Header.Set("Content-Type", w.FormDataContentType())
+	req.Header.Set("Accept", "application/json")
+	req.Header.Set("User-Agent", c.userAgent)
+	resp, err := c.hc.Do(req)
+	if err != nil {
+		return 0, "", fmt.Errorf("sync api: picture upload: %w", err)
+	}
+	defer resp.Body.Close() //nolint:errcheck // read-only
+	if resp.StatusCode != http.StatusOK {
+		_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, maxErrorBody))
+		return 0, "", &Error{Status: resp.StatusCode, Code: "upload_refused"}
+	}
+	var out struct {
+		Version   int64  `json:"version"`
+		Signature string `json:"signature"`
+	}
+	data, err := io.ReadAll(io.LimitReader(resp.Body, maxSmallBody))
+	if err != nil {
+		return 0, "", fmt.Errorf("sync api: picture upload: %w", err)
+	}
+	if json.Unmarshal(data, &out) != nil || out.Version <= 0 || out.Signature == "" || len(out.Signature) > maxTicketField {
+		return 0, "", ErrBadResponse
+	}
+	return out.Version, out.Signature, nil
+}
+
+// FetchAvatar downloads the picture at u, which must pass AvatarURLAllowed,
+// with no credentials of ours. It returns the bytes and their image type.
+func (c *Client) FetchAvatar(ctx context.Context, u string) ([]byte, string, error) {
+	if !AvatarURLAllowed(u) {
+		return nil, "", fmt.Errorf("sync api: picture address not allowed")
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
+	if err != nil {
+		return nil, "", fmt.Errorf("sync api: picture: %w", err)
+	}
+	req.Header.Set("User-Agent", c.userAgent)
+	resp, err := c.hc.Do(req)
+	if err != nil {
+		return nil, "", fmt.Errorf("sync api: picture: %w", err)
+	}
+	defer resp.Body.Close() //nolint:errcheck // read-only
+	if resp.StatusCode != http.StatusOK {
+		return nil, "", &Error{Status: resp.StatusCode}
+	}
+	data, err := io.ReadAll(io.LimitReader(resp.Body, MaxAvatarBytes+1))
+	if err != nil {
+		return nil, "", fmt.Errorf("sync api: picture: %w", err)
+	}
+	if len(data) > MaxAvatarBytes {
+		return nil, "", ErrResponseTooLarge
+	}
+	kind := ImageType(data)
+	if kind == "" {
+		return nil, "", ErrBadResponse
+	}
+	return data, kind, nil
+}
+
+// ImageType is "image/png", "image/jpeg" or "image/webp" from the first
+// bytes of data, or "" for anything else.
+func ImageType(data []byte) string {
+	switch t := http.DetectContentType(data); t {
+	case "image/png", "image/jpeg", "image/webp":
+		return t
+	}
+	return ""
 }
 
 // Devices lists the account's devices, revoked ones included.
@@ -274,6 +426,16 @@ func (c *Client) RevokeDevice(ctx context.Context, token, id string) error {
 		return fmt.Errorf("sync api: invalid device id")
 	}
 	return c.call(ctx, http.MethodDelete, "/v1/devices/"+id, nil, token, nil, nil, 0)
+}
+
+// SetSystems replaces the kinds of system this device shows on the website;
+// none takes them back. The server can read them (spec 7).
+func (c *Client) SetSystems(ctx context.Context, token string, systems []string) error {
+	if systems == nil {
+		systems = []string{}
+	}
+	in := map[string][]string{"systems": systems}
+	return c.call(ctx, http.MethodPut, "/v1/devices/current/systems", nil, token, in, nil, 0)
 }
 
 // Keys reads the envelopes. ErrNoKeys means sync was never set up.
@@ -439,4 +601,94 @@ func (c *Client) History(ctx context.Context, token, id string) ([]Record, error
 // IsAuth reports whether err means the device must sign in again.
 func IsAuth(err error) bool {
 	return errors.Is(err, ErrDeviceRevoked) || errors.Is(err, ErrInvalidToken) || errors.Is(err, ErrUnauthorized)
+}
+
+// AccessMessage is one sealed Davish Access message waiting for this account
+// (GET /v1/access/messages). Body is the sealed bytes.
+type AccessMessage struct {
+	ID        string    `json:"id"`
+	Sender    string    `json:"sender"`
+	Body      string    `json:"body"`
+	CreatedAt time.Time `json:"created_at"`
+}
+
+// SendAccess posts a sealed message to the account to.
+func (c *Client) SendAccess(ctx context.Context, token, to string, body []byte) error {
+	in := map[string]string{"to": to, "body": base64.RawURLEncoding.EncodeToString(body)}
+	return c.call(ctx, http.MethodPost, "/v1/access/messages", nil, token, in, nil, maxErrorBody)
+}
+
+// AccessMessages lists the sealed messages waiting for this account.
+func (c *Client) AccessMessages(ctx context.Context, token string) ([]AccessMessage, error) {
+	var out struct {
+		Messages []AccessMessage `json:"messages"`
+	}
+	if err := c.call(ctx, http.MethodGet, "/v1/access/messages", nil, token, nil, &out, 8<<20); err != nil {
+		return nil, err
+	}
+	return out.Messages, nil
+}
+
+// DeleteAccess removes a message once read.
+func (c *Client) DeleteAccess(ctx context.Context, token, id string) error {
+	return c.call(ctx, http.MethodDelete, "/v1/access/messages/"+url.PathEscape(id), nil, token, nil, nil, maxErrorBody)
+}
+
+// The key handoff relay (ADR 0053): no account, every call after the first
+// proves the transfer's secret in a header.
+
+// KeyxSlot is a relay slot as read by the computer or the phone.
+type KeyxSlot struct {
+	Claim  []byte
+	Second bool
+	Sealed []byte
+}
+
+func keyxHeader(secret []byte) http.Header {
+	return http.Header{"X-Keyx-Secret": {base64.RawURLEncoding.EncodeToString(secret)}}
+}
+
+func keyxPath(slot []byte) string {
+	return "/v1/keyx/" + base64.RawURLEncoding.EncodeToString(slot)
+}
+
+// KeyxCreate makes a slot the relay knows by SHA-256 of the secret.
+func (c *Client) KeyxCreate(ctx context.Context, slot, verifier []byte) error {
+	in := map[string]string{"slot": base64.RawURLEncoding.EncodeToString(slot), "verifier": base64.RawURLEncoding.EncodeToString(verifier)}
+	return c.call(ctx, http.MethodPost, "/v1/keyx", nil, "", in, nil, maxErrorBody)
+}
+
+// KeyxClaim sends the phone's one claim.
+func (c *Client) KeyxClaim(ctx context.Context, slot, secret, claim []byte) error {
+	in := map[string]string{"claim": base64.RawURLEncoding.EncodeToString(claim)}
+	return c.callHeader(ctx, http.MethodPost, keyxPath(slot)+"/claim", nil, "", keyxHeader(secret), in, nil, maxErrorBody)
+}
+
+// KeyxRead reads the slot.
+func (c *Client) KeyxRead(ctx context.Context, slot, secret []byte) (KeyxSlot, error) {
+	var out struct {
+		Claim  string `json:"claim"`
+		Second bool   `json:"second"`
+		Sealed string `json:"sealed"`
+	}
+	if err := c.callHeader(ctx, http.MethodGet, keyxPath(slot), nil, "", keyxHeader(secret), nil, &out, 64<<10); err != nil {
+		return KeyxSlot{}, err
+	}
+	claim, err1 := base64.RawURLEncoding.DecodeString(out.Claim)
+	sealed, err2 := base64.RawURLEncoding.DecodeString(out.Sealed)
+	if err1 != nil || err2 != nil {
+		return KeyxSlot{}, ErrBadResponse
+	}
+	return KeyxSlot{Claim: claim, Second: out.Second, Sealed: sealed}, nil
+}
+
+// KeyxPut puts the sealed key, once.
+func (c *Client) KeyxPut(ctx context.Context, slot, secret, sealed []byte) error {
+	in := map[string]string{"sealed": base64.RawURLEncoding.EncodeToString(sealed)}
+	return c.callHeader(ctx, http.MethodPut, keyxPath(slot)+"/key", nil, "", keyxHeader(secret), in, nil, maxErrorBody)
+}
+
+// KeyxDelete ends the transfer on the relay.
+func (c *Client) KeyxDelete(ctx context.Context, slot, secret []byte) error {
+	return c.callHeader(ctx, http.MethodDelete, keyxPath(slot), nil, "", keyxHeader(secret), nil, nil, maxErrorBody)
 }

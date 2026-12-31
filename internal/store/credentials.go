@@ -67,6 +67,10 @@ func (s *Store) SaveCredential(_ context.Context, c Credential, secret string) (
 	if err := checkCredential(c); err != nil {
 		return Credential{}, err
 	}
+	// The name is listed in plain text: refuse one that is the secret.
+	if secret != "" && c.Name == strings.TrimSpace(secret) {
+		return Credential{}, apperr.New(apperr.InvalidInput, "the credential's name is its secret")
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	f, err := s.loadCredentials()

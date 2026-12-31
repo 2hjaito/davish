@@ -8,6 +8,7 @@ import {
   parentOf,
   visibleRows,
   withoutPath,
+  parentDir,
 } from './tree'
 
 const dirs = [
@@ -46,6 +47,7 @@ describe('tree', () => {
         dir: '/var/lib/docker',
         size: 60,
         partial: false,
+        unreadable: [],
         entries: [{ path: '/var/lib/docker/overlay2', size: 55 }],
       },
     }
@@ -97,5 +99,28 @@ describe('withoutPath', () => {
       { path: '/var/log', size: 20 },
       { path: '/home', size: 30 },
     ])
+  })
+})
+
+describe('parentDir', () => {
+  it('goes one folder up, and stays put at the top', () => {
+    expect(parentDir('/var/lib/docker')).toBe('/var/lib')
+    expect(parentDir('/var')).toBe('/')
+    expect(parentDir('/')).toBe('/')
+    // A trailing slash is not a folder of its own.
+    expect(parentDir('/srv/photos/')).toBe('/srv')
+  })
+})
+
+describe('a Usage that arrived without entries', () => {
+  it('is read as an empty folder instead of throwing', () => {
+    // A scan that timed out can hand back no entries at all; a throw here used
+    // to take the whole Disk pane down, map included (#679).
+    const broken = { dir: '/var/lib/containerd', size: 22 << 30, partial: true } as never
+    const tree = buildTree([{ path: '/var', size: 30 << 30 }], {
+      '/var/lib/containerd': broken,
+    })
+    expect(tree.get('/')?.map((e) => e.path)).toEqual(['/var'])
+    expect(tree.get('/var')).toBeUndefined()
   })
 })

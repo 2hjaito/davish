@@ -7,6 +7,7 @@ import (
 	"davish/internal/apperr"
 	"davish/internal/conn"
 	"davish/internal/rdp"
+	"davish/internal/sshconfig"
 	"davish/internal/store"
 )
 
@@ -17,6 +18,10 @@ type ServerView struct {
 	HasPassword   bool       `json:"hasPassword"`
 	HasPassphrase bool       `json:"hasPassphrase"`
 	State         conn.State `json:"state"`
+	// GitOnly is set for a saved server that is really a Git remote
+	// (github.com and the like): it has no shell, so the list must not offer
+	// to connect to it. Imported before the import learned to skip them.
+	GitOnly bool `json:"gitOnly"`
 }
 
 // ServerInput is what the add/edit dialog sends. Password and Passphrase are
@@ -215,5 +220,11 @@ func (a *App) view(s store.Server) ServerView {
 			a.log.Warn("keychain unreadable: servers show no saved password or passphrase", "err", err)
 		})
 	}
-	return ServerView{Server: s, HasPassword: hasPw, HasPassphrase: hasPp, State: a.conns.State(s.ID)}
+	return ServerView{
+		Server:        s,
+		HasPassword:   hasPw,
+		HasPassphrase: hasPp,
+		State:         a.conns.State(s.ID),
+		GitOnly:       sshconfig.GitOnly(s.Host),
+	}
 }

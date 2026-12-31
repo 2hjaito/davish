@@ -38,19 +38,24 @@ const list = [
 ]
 
 it('colors states', () => {
-  expect(['running', 'paused', 'restarting', 'dead', 'exited', 'created'].map(health)).toEqual([
-    'ok',
-    'busy',
-    'failed',
-    'failed',
-    'off',
-    'off',
-  ])
+  expect(
+    ['running', 'paused', 'restarting', 'dead', 'exited', 'created'].map((s) => health(s)),
+  ).toEqual(['ok', 'busy', 'failed', 'failed', 'off', 'off'])
 })
 
 describe('filters', () => {
   it('counts each filter', () => {
-    expect(counts(list)).toEqual({ all: 5, running: 2, restarting: 1, stopped: 2 })
+    expect(counts(list)).toEqual({ all: 5, problems: 1, running: 2, restarting: 1, stopped: 2 })
+  })
+
+  // A running container whose health check says unhealthy is a problem that
+  // hides: it is listed as running, inside a folded group (#177).
+  it('collects unhealthy and restarting ones as problems', () => {
+    const sick: Container = { ...c('reenc-run', 'running'), status: 'Up 53 minutes (unhealthy)' }
+    const healthy: Container = { ...c('web2', 'running'), status: 'Up 2 hours (healthy)' }
+    const all = [...list, sick, healthy]
+    expect(visible(all, 'problems', '').map((x) => x.name)).toEqual(['worker', 'reenc-run'])
+    expect(counts(all).problems).toBe(2)
   })
 
   it('searches name and image', () => {
@@ -191,5 +196,19 @@ describe('stack cards', () => {
   it('names a lone container after itself', () => {
     const [g] = groups([c('redis', 'exited', 'redis:7')])
     expect(stack(g!)).toMatchObject({ name: 'redis', up: 0, total: 1, health: 'off', age: '' })
+  })
+})
+
+describe('an unhealthy container', () => {
+  it('is amber, not green, and so is its group', () => {
+    const sick = { ...c('api', 'running'), status: 'Up 2 hours (unhealthy)', project: 'shop' }
+    const well = { ...c('db', 'running'), status: 'Up 2 hours (healthy)', project: 'shop' }
+    expect(health('running', true)).toBe('busy')
+    expect(health('running', false)).toBe('ok')
+    // A failing check does not make a stopped or looping container any better.
+    expect(health('exited', true)).toBe('off')
+    expect(health('restarting', true)).toBe('failed')
+    const [g] = groups([sick, well])
+    expect(groupHealth(g!)).toBe('busy')
   })
 })

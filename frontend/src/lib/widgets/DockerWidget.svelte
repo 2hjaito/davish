@@ -9,10 +9,12 @@
   import { hasProblem, problemCount } from './dockerHealth'
   import { LOOK } from './look'
   import type { WidgetProps } from './registry'
+  import { WIDGET_SIZES } from './layout'
   import WidgetBadge from './WidgetBadge.svelte'
   import WidgetCard, { type Tone } from './WidgetCard.svelte'
+  import { waitingText } from './waiting'
 
-  let { serverID, size }: WidgetProps = $props()
+  let { serverID, size, rows: drawn }: WidgetProps = $props()
 
   const d = t.widgets.docker
 
@@ -35,7 +37,10 @@
     if (!connected) return d.notConnected
     if (r.problem === 'missing') return d.missing
     if (r.problem === 'needsRoot') return d.needsRoot
-    if (!s) return r.problem === 'failed' ? d.failed : t.widgets.waiting
+    if (!s)
+      return r.problem === 'failed'
+        ? d.failed
+        : waitingText(servers.list.find((x) => x.id === serverID))
     return ''
   })
 
@@ -62,7 +67,12 @@
 
   /** One row of dots in the small widget, a grid in the medium one. */
   const COLS = $derived(size === 'M' ? 12 : 14)
-  const dots = $derived(s ? s.dots.slice(0, size === 'M' ? 60 : COLS) : [])
+  // As many dots as the height drawn leaves room for: five rows of twelve in
+  // the medium widget, and one more row per half row added (#677).
+  const CAP = $derived(
+    (size === 'M' ? 60 : COLS) * ((drawn ?? WIDGET_SIZES[size].rows) / WIDGET_SIZES[size].rows),
+  )
+  const dots = $derived(s ? s.dots.slice(0, Math.round(CAP)) : [])
 
   /** The containers to name in the medium widget: the failing ones first. */
   const NAMED = 3
@@ -197,18 +207,20 @@
     font-weight: 500;
   }
 
+  /* Centered: the "+4" beside them is taller than a dot, and at the end of
+     the row it pushed the dots below the Services bar's line. */
   .dots {
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     gap: 6px;
     min-width: 0;
-    margin-top: 2px;
   }
 
   .more {
     flex: none;
     color: var(--fg-on-dark-muted);
     font-size: var(--text-xs);
+    line-height: 1;
   }
 
   ul {

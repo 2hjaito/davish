@@ -15,6 +15,9 @@
 # Xcode on a Mac.
 #
 #   scripts/mobile-core.sh [android|ios] [out]
+#
+# DAVISH_STORE=fdroid builds the core for F-Droid, which updates the app
+# itself: Davish's own updates are off (cmd/mobilecore, buildStore).
 set -euo pipefail
 
 # The x/mobile commit gomobile and gobind come from. Raise it on purpose.
@@ -46,7 +49,14 @@ if [ "$target" = android ]; then
 	[ -d "${ANDROID_NDK_HOME:-}" ] || { echo "no NDK under $ANDROID_HOME/ndk" >&2; exit 1; }
 fi
 
-work=$(mktemp -d)
+if [ -n "${DAVISH_STORE:-}" ]; then
+	# Go writes the folder of the source into the library (its module info),
+	# so a build F-Droid must repeat byte for byte always uses this one.
+	work=/tmp/davish-mobilecore
+	mkdir "$work" || { echo "another build is using $work; remove it if none is" >&2; exit 1; }
+else
+	work=$(mktemp -d)
+fi
 trap 'rm -rf "$work"' EXIT
 src=$work/src
 mkdir -p "$src"
@@ -64,7 +74,12 @@ export PATH="$work/bin:$PATH"
 gomobile init
 
 mkdir -p "$(dirname "$out")"
-ldflags="-s -w -X davish/cmd/mobilecore.buildVersion=$version"
+# No build ID: with it, the same source does not always give the same file,
+# and F-Droid compares its build with the release's byte for byte.
+ldflags="-s -w -buildid= -X davish/cmd/mobilecore.buildVersion=$version"
+if [ -n "${DAVISH_STORE:-}" ]; then
+	ldflags="$ldflags -X davish/cmd/mobilecore.buildStore=$DAVISH_STORE"
+fi
 if [ "$target" = ios ]; then
 	rm -rf "$out"
 	gomobile bind -v \

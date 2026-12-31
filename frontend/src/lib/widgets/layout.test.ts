@@ -8,12 +8,14 @@ import {
   footprint,
   footprintBox,
   footprintAt,
+  planDrop,
+  growWidget,
   layoutWidgets,
   MAX_WIDGETS,
   placeWidget,
   reservedCells,
   sanitizeWidgets,
-  TOP_ROWS,
+  startHalf,
   wantFor,
   type WidgetItem,
 } from './layout'
@@ -30,21 +32,22 @@ const w = (id: string, col: number, row: number, size: 'S' | 'M' = 'S'): WidgetI
 describe('footprint', () => {
   it('counts columns from the right edge and rows from below the top rows', () => {
     // S is 2 cells wide: col 0 is the two rightmost columns, 8 and 9.
-    expect(footprint(w('a', 0, 0), grid)).toEqual({ col: 8, row: TOP_ROWS, cols: 2, rows: 1 })
-    expect(footprint(w('a', 1, 2, 'M'), grid)).toEqual({
-      col: 7,
-      row: 2 + TOP_ROWS,
-      cols: 2,
-      rows: 2,
-    })
+    expect(footprint(w('a', 0, 0), grid)).toEqual({ col: 8, row: 0, cols: 2, rows: 2 })
+    // Row 2 of the icons is half row 4: widgets are placed on half rows, so a
+    // nudged height never leaves a dead band under it.
+    expect(footprint(w('a', 1, 2, 'M'), grid)).toEqual({ col: 7, row: 4, cols: 2, rows: 4 })
   })
 
-  it('lists every cell it covers', () => {
+  it('lists every half row it covers', () => {
     expect(cellsOf(footprintAt(0, 0, 'M', grid))).toEqual([
-      { col: 8, row: TOP_ROWS },
-      { col: 8, row: TOP_ROWS + 1 },
-      { col: 9, row: TOP_ROWS },
-      { col: 9, row: TOP_ROWS + 1 },
+      { col: 8, row: 0 },
+      { col: 8, row: 1 },
+      { col: 8, row: 2 },
+      { col: 8, row: 3 },
+      { col: 9, row: 0 },
+      { col: 9, row: 1 },
+      { col: 9, row: 2 },
+      { col: 9, row: 3 },
     ])
   })
 })
@@ -56,7 +59,7 @@ describe('placeWidget', () => {
 
   it('skips cells that are taken, the next one down the column on a tie', () => {
     const taken = new Set(cellsOf(footprintAt(0, 0, 'S', grid)).map((c) => `${c.col}:${c.row}`))
-    expect(placeWidget({ col: 0, row: 0 }, 'S', taken, grid)).toEqual({ col: 0, row: 1 })
+    expect(placeWidget({ col: 0, row: 0 }, 'S', taken, grid)).toEqual({ col: 0, row: 2 })
   })
 
   it('needs the whole footprint free, so M does not fit beside a taken cell', () => {
@@ -182,11 +185,13 @@ describe('sanitizeWidgets', () => {
 
 describe('wantFor', () => {
   it('is the inverse of footprint for the top left cell of a widget', () => {
-    for (const item of [w('a', 0, 0), w('b', 3, 2, 'M'), w('c', 1, 1)]) {
+    // Columns are a widget wide apart: 0, 2, 4 … never 1 or 3.
+    for (const item of [w('a', 0, 0), w('b', 2, 2, 'M'), w('c', 4, 1)]) {
       const f = footprint(item, grid)
-      expect(wantFor({ col: f.col, row: f.row }, item.size, grid)).toEqual({
+      // wantFor answers in half rows, from a cell of the icons' whole rows.
+      expect(wantFor({ col: f.col, row: f.row / 2 }, item.size, grid)).toEqual({
         col: item.col,
-        row: item.row,
+        row: startHalf(item),
       })
     }
   })
@@ -230,4 +235,119 @@ describe('footprintBox margins', () => {
       expect(area.w - (box.x + box.w)).toBe(box.y - area.y)
     },
   )
+})
+
+describe('growWidget', () => {
+  // Disk on top of Docker in the right column, room under both.
+  const items: WidgetItem[] = [
+    { id: 'disk', kind: 'disk', size: 'M', col: 0, row: 0 },
+    { id: 'docker', kind: 'docker', size: 'M', col: 0, row: 2 },
+  ]
+
+  it('grows where it stands and takes the room away from what is under it', () => {
+    const next = growWidget(items, 'disk', 8, grid)
+    expect(next).not.toBeNull()
+    const placed = (next ?? []).map((w) => footprint(w, grid))
+    const [top, under] = [placed[0]!, placed[1]!]
+    expect(top).toMatchObject({ row: 0, rows: 8 })
+    expect(under).toMatchObject({ row: 8, rows: 4 })
+    expect(top.row + top.rows).toBe(under.row)
+  })
+
+  it('cascades: a pushed widget pushes what is under it too', () => {
+    const tall: Grid = { cols: 10, rows: 8 }
+    const three: WidgetItem[] = [
+      ...items,
+      { id: 'services', kind: 'services', size: 'M', col: 0, row: 4 },
+    ]
+    const next = growWidget(three, 'disk', 8, tall)
+    expect(next).not.toBeNull()
+    expect(next!.map((w) => footprint(w, tall).row)).toEqual([0, 8, 12])
+  })
+
+  it('puts a neighbour in another column when its own column runs out', () => {
+    const three: WidgetItem[] = [
+      ...items,
+      { id: 'services', kind: 'services', size: 'M', col: 0, row: 4 },
+    ]
+    const next = growWidget(three, 'disk', 8, grid)
+    expect(next).not.toBeNull()
+    const spots = (next ?? []).map((w) => footprint(w, grid))
+    expect(spots[0]).toMatchObject({ row: 0, rows: 8 })
+    // Somewhere free, not where it was: the column under the grown widget is full.
+    const moved = spots[2]!
+    expect(moved.col).not.toBe(spots[0]!.col)
+  })
+
+  it('says no when the desktop cannot make room', () => {
+    // One column only, and it is full once the widget above grows.
+    const narrow: Grid = { cols: 2, rows: 6 }
+    expect(growWidget(items, 'disk', 12, narrow)).toBeNull()
+  })
+
+  it('keeps a height that is the size itself implicit', () => {
+    const next = growWidget(items, 'disk', 4, { cols: 10, rows: 6 })
+    expect(next).not.toBeNull()
+    expect(next?.[0]?.halfRows).toBeUndefined()
+  })
+})
+
+describe('planDrop', () => {
+  const three: WidgetItem[] = [
+    { id: 'net', kind: 'monitor', size: 'M', col: 0, row: 0 },
+    { id: 'disk', kind: 'disk', size: 'M', col: 0, row: 2 },
+    { id: 'dock', kind: 'docker', size: 'M', col: 2, row: 0 },
+  ]
+
+  it('puts the widget where the hand is and moves the ones below down', () => {
+    // Dropped between net and disk: it lands there, disk goes down.
+    const next = planDrop(three, 'disk', { col: 2, row: 0 }, grid)
+    expect(next).not.toBeNull()
+    const at = (id: string) => next!.find((w) => w.id === id)!
+    expect(at('dock')).toMatchObject({ col: 2, row: 2 })
+    expect(at('net')).toMatchObject({ col: 0, row: 0 })
+  })
+
+  it('moves a widget up over another, pushing it down', () => {
+    // Disk dropped above net.
+    const next = planDrop(three, 'disk', { col: 0, row: 0 }, grid)
+    expect(next).not.toBeNull()
+    const at = (id: string) => next!.find((w) => w.id === id)!
+    expect(at('disk')).toMatchObject({ col: 0, row: 0 })
+    expect(at('net')).toMatchObject({ col: 0, row: 2 })
+  })
+
+  it('leaves no dead half row under a widget of odd height', () => {
+    // Five half rows from the top: a widget dropped at the fifth sits in the
+    // seam, not a whole row down.
+    const odd: WidgetItem[] = [
+      { id: 'disk', kind: 'disk', size: 'M', col: 0, row: 0, halfRows: 5 },
+      { id: 'x', kind: 'services', size: 'S', col: 0, row: 4 },
+    ]
+    const next = planDrop(odd, 'x', { col: 0, row: 5 }, grid)
+    expect(next).not.toBeNull()
+    expect(startHalf(next!.find((w) => w.id === 'x')!)).toBe(5)
+  })
+
+  it('keeps a low drop low instead of packing the column to the top', () => {
+    const items: WidgetItem[] = [
+      { id: 'a', kind: 'monitor', size: 'S', col: 0, row: 0 },
+      { id: 'b', kind: 'services', size: 'S', col: 0, row: 6 },
+    ]
+    const next = planDrop(items, 'b', { col: 0, row: 8 }, grid)
+    expect(next).not.toBeNull()
+    expect(startHalf(next!.find((w) => w.id === 'b')!)).toBe(8)
+  })
+
+  it('says no when the column cannot take it', () => {
+    // Six rows, three M widgets in one column: a fourth does not fit.
+    const full: WidgetItem[] = [
+      { id: 'a', kind: 'monitor', size: 'M', col: 0, row: 0 },
+      { id: 'b', kind: 'monitor', size: 'M', col: 0, row: 2 },
+      { id: 'c', kind: 'monitor', size: 'M', col: 0, row: 4 },
+      { id: 'd', kind: 'monitor', size: 'M', col: 2, row: 0 },
+    ]
+    const next = planDrop(full, 'd', { col: 2, row: 4 }, { cols: 2, rows: 6 })
+    expect(next).toBeNull()
+  })
 })

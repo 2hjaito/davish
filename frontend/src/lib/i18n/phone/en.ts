@@ -55,6 +55,20 @@ export const mobile = {
   guardHint:
     'Stopping, removing or overwriting something on a server asks for it first, so a phone left unlocked cannot do it with one tap. A phone without one set up is not asked.',
   scanTitle: 'Scan from computer',
+  keyxReceive: 'Receive from computer',
+  keyxReceiveTitle: 'Receive a key from a computer',
+  keyxShowDigits: (computer: string) => `Type these digits on “${computer}”:`,
+  keyxWaiting: 'Waiting for the computer…',
+  keyxRelay:
+    'The key comes sealed for this phone only; davish.app passes it on but cannot read it.',
+  keyxReceived: (name: string) => `Received “${name}”. Open it to use it for a server.`,
+  keyxScanHint:
+    'On the computer, open SSH keys, pick a key and choose Send to phone, then point the camera at the code.',
+  keyxNotKeyCode:
+    'This is not a key code. On the computer, open SSH keys, pick a key and choose Send to phone.',
+  keyxExpired: 'The code expired before the key came. Make a new one on the computer.',
+  keyxEnded: 'The computer ended the transfer; no key came.',
+  guide: 'How to connect from the phone',
   scanHint:
     'On the computer, open All servers and choose Send to phone, then point the camera at the code.',
   scanNoCamera: 'Davish cannot use the camera. Allow it in the phone’s settings and try again.',
@@ -83,4 +97,14 @@ export const mobile = {
   widgetOff: 'Remove from home screen',
   widgetsFull: 'The home screen has four widgets: remove one to add another.',
   page: (n: number, total: number) => `Page ${n} of ${total}`,
+  keyOnPhone: 'Key on this phone',
+  noKeyOnPhone: 'No key on this phone yet: import a key file or paste one.',
+  pasteKey: 'Paste a key',
+  pasteKeyHint:
+    'The private key’s text, such as from a password manager. It is saved on this phone only.',
+  saveKey: 'Save the key',
+  noAgent:
+    'A phone has no SSH agent or ~/.ssh, so “automatic” cannot work here. Choose a key on this phone or a password.',
+  tabs: 'Tabs',
+  showTabs: (n: number) => (n === 1 ? 'Tabs: 1 tab' : `Tabs: ${n} tabs`),
 } satisfies MobileMessages

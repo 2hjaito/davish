@@ -3,13 +3,14 @@
 
   import { getApp, isAvailable, loadApp } from '../apps/registry'
   import type { AppId } from '../apps/types'
-  import { hasRuntime } from '../lib/api/runtime'
+  import { hasRuntime, openURL } from '../lib/api/runtime'
   import { probeConnections } from '../lib/api/servers'
   import {
     installUpdate,
     onBack,
     onOpenApp,
     onOpenAlert,
+    onLink,
     onNetworkChange,
     onShare,
     onShareFiles,
@@ -22,6 +23,7 @@
     updateWidget,
   } from '../lib/api/mobile/system'
   import { railDot } from '../lib/servers/rail'
+  import { retryOnNetwork } from '../lib/servers/retry'
   import { displayOrder } from '../lib/shell/groups'
   import { statView } from '../lib/shell/menuStats'
   import { metrics } from '../lib/stores/metrics.svelte'
@@ -30,7 +32,8 @@
   import { load, save } from '../lib/stores/persist'
   import { watch } from './watch.svelte'
   import { toUserError } from '../lib/api/errors'
-  import { t } from '../lib/i18n'
+  import { lang, t } from '../lib/i18n'
+  import { guideURL } from './guide'
   import Icon from '../lib/ui/Icon.svelte'
   import {
     describeTransfer,
@@ -56,6 +59,9 @@
   import { MediaQuery } from 'svelte/reactivity'
   import { ui } from '../lib/stores/ui.svelte'
   import {
+    openAccess,
+    openAccessLink,
+    openAccessRevoke,
     openDisk,
     openFilesAt,
     openLogs,
@@ -95,6 +101,13 @@
   })
   let drawer = $state(false)
   let scanning = $state(false)
+  // Asked for from Settings or the server drawer, not only the welcome
+  // screen: a phone with servers can take more, and their keys (#706).
+  $effect(() => {
+    if (!ui.scanServers) return
+    ui.scanServers = false
+    scanning = true
+  })
 
   const serverID = $derived(servers.activeId)
   const front = $derived(wm.focused(serverID))
@@ -126,9 +139,15 @@
       (id) => servers.list.find((s) => s.id === id)?.name ?? id,
       openLogs,
       openDisk,
+      () => openAccess(servers.activeId),
+      openAccessRevoke,
     ),
   )
   $effect(() => audit.init())
+
+  // A davish:// link opened in another app or the browser: Davish Access,
+  // with what it carries filled in (lib/deeplink.svelte.ts).
+  $effect(() => onLink((url) => void openAccessLink(serverID || servers.activeId, url)))
 
   // Text shared from another app (a command copied from a page) is typed
   // at a new Terminal tab's prompt and never run. It is not the user's own
@@ -284,7 +303,9 @@
       askNotify()
     }
   })
-  $effect(() => alertConfig(t.mobile.alertLocked, appLock.state.enabled, watch.on))
+  $effect(() =>
+    alertConfig(t.mobile.alertLocked, appLock.state.enabled, watch.on, t.access.inboxNew),
+  )
 
   // Sync with the davish.app account, as on the desktop: started after the
   // unlock, off unless turned on in Settings → Account (lib/shell/linkResume).
@@ -350,8 +371,13 @@
   // once when the network changes or Davish comes back to the front, and
   // the ones that do not answer reconnect now instead of after their
   // missed keepalives (internal/conn Probe).
+  // A new network (or coming back to the front): open connections are
+  // checked, and servers that failed for the network try again (#668)
+  // instead of waiting for a restart.
   const probe = () => {
-    if (hasRuntime && servers.ready) void probeConnections().catch(() => {})
+    if (!hasRuntime || !servers.ready) return
+    void probeConnections().catch(() => {})
+    for (const id of retryOnNetwork(servers.list)) void servers.reconnect(id).catch(() => {})
   }
   $effect(() => onNetworkChange(probe))
   $effect(() => {
@@ -475,12 +501,16 @@
     {/if}
   {/if}
   {#if servers.ready && servers.list.length === 0}
-    <Welcome onadd={() => ui.addServer()} onimport={() => (ui.importDialog = true)} />
-    <!-- A new phone: take the servers from the computer (internal/handoff). -->
-    <button class="scan btn btn-primary" onclick={() => (scanning = true)}>
-      <Icon name="camera" size={15} />
-      {t.mobile.scanTitle}
-    </button>
+    <Welcome onadd={() => ui.addServer()} onimport={() => (ui.importDialog = true)}>
+      {#snippet more()}
+        <!-- A new phone: take the servers from the computer (internal/handoff). -->
+        <button class="scan btn btn-primary" onclick={() => (scanning = true)}>
+          <Icon name="camera" size={15} />
+          {t.mobile.scanTitle}
+        </button>
+        <button class="guide" onclick={() => openURL(guideURL(lang))}>{t.mobile.guide}</button>
+      {/snippet}
+    </Welcome>
   {:else if servers.ready}
     <MobileHeader {serverID} onservers={() => (drawer = true)} />
     <HomeScreen
@@ -626,14 +656,20 @@
   }
 
   .scan {
-    position: absolute;
-    left: 50%;
-    bottom: calc(var(--sab) + 28px);
-    translate: -50% 0;
     display: flex;
     align-items: center;
     gap: 8px;
-    z-index: 6;
+    margin-top: 10px;
+    padding: 8px 18px;
+    font-size: var(--text-md);
+  }
+
+  .guide {
+    border: 0;
+    background: none;
+    padding: 4px 8px;
+    font-size: var(--text-sm);
+    color: var(--accent);
   }
 
   /* A chosen picture replaces the blobs, under everything (Desktop.svelte). */

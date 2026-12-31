@@ -6,6 +6,7 @@ import {
   BACK_EVENT,
   type NativeBridge,
   OPEN_EVENT,
+  LINK_EVENT,
   OPEN_ALERT_EVENT,
   NETWORK_EVENT,
   PLUGIN,
@@ -52,6 +53,11 @@ export function setBarsDark(dark: boolean): void {
 /** Calls back with text another app shared to Davish. */
 export function onShare(callback: (text: string) => void): () => void {
   return native() ? EventsOn(SHARE_EVENT, callback) : () => {}
+}
+
+/** Calls back with a davish:// link opened in another app or the browser. */
+export function onLink(callback: (url: string) => void): () => void {
+  return native() ? EventsOn(LINK_EVENT, callback) : () => {}
 }
 
 /** Calls back with the app a launcher shortcut opens ("terminal"). */
@@ -124,9 +130,9 @@ export function askNotify(): void {
  * whether the app lock is on: the plugin turns the core's alerts into the
  * phone's notifications itself, since the webview sleeps there.
  */
-export function alertConfig(body: string, locked: boolean, watch: boolean): void {
+export function alertConfig(body: string, locked: boolean, watch: boolean, access = ''): void {
   void native()
-    ?.nativePromise(PLUGIN, 'alertConfig', { body, locked, watch })
+    ?.nativePromise(PLUGIN, 'alertConfig', { body, locked, watch, access })
     .catch(() => {})
 }
 

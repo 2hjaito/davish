@@ -24,9 +24,33 @@ func TestParseDU(t *testing.T) {
 
 func TestUsageLine(t *testing.T) {
 	got := usageLine("/srv/my site")
-	want := `timeout 30 du -x -d 1 -k -0 -- '/srv/my site' 2>/dev/null; printf 'exit:%s\0' "$?"`
-	if got != want {
-		t.Errorf("line = %s", got)
+	// The folder reaches the script as an argument, quoted, never as part of
+	// the script; du's own messages go to a file and come back as a section.
+	if !strings.HasPrefix(got, "sh -c ") || !strings.HasSuffix(got, " sh '/srv/my site'") {
+		t.Fatalf("line = %s", got)
+	}
+	for _, want := range []string{"timeout 30 du -x -d 1 -k -0", "--duerr--", "2>\"$e\""} {
+		if !strings.Contains(got, want) {
+			t.Errorf("line is missing %q: %s", want, got)
+		}
+	}
+}
+
+// A folder du could not enter is named, not drawn empty (#679).
+func TestParseDUNamesUnreadable(t *testing.T) {
+	out := "2048	/srv/logs\x00exit:1\x00--duerr--\x00" +
+		"du: cannot read directory '/srv/private': Permission denied\n" +
+		"du: cannot read directory '/srv/keys with space': Permission denied\x00"
+	u := parseDU([]byte(out), "/srv")
+	if u.Partial {
+		t.Error("a permission error is not a timeout")
+	}
+	if len(u.Unreadable) != 2 || u.Unreadable[1] != "/srv/keys with space" {
+		t.Fatalf("unreadable = %v", u.Unreadable)
+	}
+	// Nothing unreadable is an empty list, never nil: the map iterates it.
+	if u := parseDU([]byte("8	/\x00exit:0\x00--duerr--\x00\x00"), "/"); u.Unreadable == nil {
+		t.Error("unreadable is nil")
 	}
 }
 
@@ -43,13 +67,16 @@ func TestParseCleanups(t *testing.T) {
 --docker--
 Images	1.5GB (60%)
 Containers	0B (0%)
-Local Volumes	300MB (100%)
+Local Volumes	2GB (40%)
 Build Cache	500MB
+--docker-dangling--
+300MB
+20MB
 --home-cache--
 4096	/home/me/.cache
 --npm--
 --journal--
-Archived and active journals take up 1.1G in the file system.
+Archived and active journals take up 1.6G in the file system.
 --logs--
 52428800 37
 --docker-logs--
@@ -69,13 +96,17 @@ Archived and active journals take up 1.1G in the file system.
 	for _, c := range cs {
 		got[c.ID] = c
 	}
-	if c := got["docker-images"]; c.Bytes != 1_500_000_000 || c.Root || c.Command != "docker image prune -a -f" {
+	// The plain prune takes only dangling images; prune -a is the risky row.
+	if c := got["docker-images"]; c.Bytes != 320_000_000 || c.Count != 2 || c.Danger || c.Command != "docker image prune -f" {
 		t.Errorf("docker images = %+v", c)
+	}
+	if c := got["docker-images-all"]; c.Bytes != 1_500_000_000 || !c.Danger || c.Command != "docker image prune -a -f" || !c.Listable {
+		t.Errorf("docker images -a = %+v", c)
 	}
 	if _, ok := got["docker-containers"]; ok {
 		t.Error("containers listed with nothing to free")
 	}
-	if c := got["docker-volumes"]; c.Bytes != 300_000_000 || !c.Danger {
+	if c := got["docker-volumes"]; c.Bytes != 2_000_000_000 || !c.Danger {
 		t.Errorf("docker volumes = %+v", c)
 	}
 	if c := got["docker-cache"]; c.Bytes != 500_000_000 || c.Danger {
@@ -84,13 +115,13 @@ Archived and active journals take up 1.1G in the file system.
 	if c := got["docker-logs"]; c.Bytes != 2147483648 || c.Count != 3 || !c.Root {
 		t.Errorf("docker logs = %+v", c)
 	}
-	if j := got["journal"]; j.Bytes != parseSize("1.1G")-journalKeep || j.Bytes < 1<<30 || !j.Root || j.SudoCommand != "sudo journalctl --vacuum-size=100M" {
+	if j := got["journal"]; j.Bytes != parseSize("1.6G")-journalKeep || j.Bytes < 1<<30 || !j.Root || j.SudoCommand != "sudo journalctl --vacuum-size=500M" {
 		t.Errorf("journal = %+v", j)
 	}
 	if l := got["logs"]; l.Bytes != 52428800 || l.Count != 37 {
 		t.Errorf("logs = %+v", l)
 	}
-	if c := got["home-cache"]; c.Bytes != 4096<<10 || c.Root {
+	if c := got["home-cache"]; c.Bytes != 4096<<10 || c.Root || !c.Danger || len(c.Keeps) == 0 {
 		t.Errorf("home cache = %+v", c)
 	}
 	if c := got["snap"]; c.Bytes != 512000<<10 || !c.Root || !strings.HasPrefix(c.SudoCommand, "sudo sh -c 'snap list --all | awk ") {
@@ -150,5 +181,15 @@ func TestParseDUIgnoresANameWithANewLine(t *testing.T) {
 	}
 	if u.Entries[1].Path != "/srv/"+forged {
 		t.Errorf("the real name was not kept whole: %q", u.Entries[1].Path)
+	}
+}
+
+// TestSmallVolumePruneIsHidden: a few MB do not earn a row that loses data
+// for good (#680).
+func TestSmallVolumePruneIsHidden(t *testing.T) {
+	for _, c := range parseCleanups([]byte("1000\n--docker--\nLocal Volumes\t40.26MB (0%)\n")) {
+		if c.ID == "docker-volumes" {
+			t.Errorf("volumes offered for 40 MB: %+v", c)
+		}
 	}
 }

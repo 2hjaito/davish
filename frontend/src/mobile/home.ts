@@ -45,6 +45,8 @@ export const LIBRARY_ONLY: readonly AppId[] = [
   'transfers',
   'ollama',
   'widgets',
+  'access',
+  'notify',
 ]
 
 /** Every app the phone shows, for the app library. */
@@ -103,4 +105,62 @@ export function swipeTarget(order: readonly string[], current: string, dir: 1 | 
 /** Whether a finger's travel is a horizontal swipe, not a scroll or a tap. */
 export function isSwipe(dx: number, dy: number): boolean {
   return Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)
+}
+
+/** A page as drawn: the apps it shows and the stored page they belong to. */
+export interface ShownPage<T> {
+  /** The stored page (homeChoice) these apps are on; a drop lands there. */
+  page: number
+  apps: T[]
+}
+
+/**
+ * Splits the stored pages into the pages a screen can show: a page holds a
+ * fixed number of apps (homeOrder), but a short screen fits fewer rows, and
+ * the last row was cut off under the Dock. What does not fit goes on a page
+ * of its own right after, still belonging to its stored page, so the order
+ * and the arrangement stay as saved. first and rest are how many apps the
+ * first page (under the widgets) and the others hold; Infinity before the
+ * screen is measured.
+ */
+export function shownPages<T>(
+  pages: readonly T[][],
+  first: number | ((page: number) => number),
+  rest: number,
+): ShownPage<T>[] {
+  const out: ShownPage<T>[] = []
+  const per = Math.max(1, rest)
+  // What the start of each page holds: under its widgets, when it has some.
+  const head = typeof first === 'function' ? first : (page: number) => (page === 0 ? first : rest)
+  pages.forEach((apps, page) => {
+    const cap = Math.max(1, head(page))
+    out.push({ page, apps: apps.slice(0, cap) })
+    for (let i = cap; i < apps.length; i += per) out.push({ page, apps: apps.slice(i, i + per) })
+  })
+  return out
+}
+
+/** How many rows of height row (gap included) fit in height, at least one. */
+export function rowsThatFit(height: number, row: number, gap: number): number {
+  if (!(row > 0)) return Infinity
+  return Math.max(1, Math.floor((height + gap) / (row + gap)))
+}
+
+/**
+ * The gap between rows that spreads them over the page: the rows that fit
+ * left a strip of empty page under the last one (#719 on a short screen),
+ * so the gap grows to share it out, from gap up to max, never less. rows is
+ * how many rows the page holds; height is what they may spread over, which
+ * can be less than what decided rows (the page dots' strip stays empty).
+ */
+export function spreadGap(
+  height: number,
+  row: number,
+  gap: number,
+  max: number,
+  rows: number,
+): number {
+  if (!Number.isFinite(rows) || rows < 2) return gap
+  const spread = (height - rows * row) / (rows - 1)
+  return Math.min(max, Math.max(gap, Math.floor(spread)))
 }

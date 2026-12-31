@@ -6,6 +6,7 @@
   import { settings } from '../stores/settings.svelte'
   import { ui } from '../stores/ui.svelte'
   import Icon from '../ui/Icon.svelte'
+  import TagChip from '../ui/TagChip.svelte'
   import { displayOrder, sections } from './groups'
 
   // The rail is the server menu, sideways: same order, same dots, same folder
@@ -189,13 +190,20 @@
             onclick={() => servers.select(row.id)}
             oncontextmenu={(e) => openMenu(e, row.id)}
           >
-            <span class="dot" data-tone={dot.tone} class:active={dot.active} class:alert={dot.alert}
-            ></span>
+            <span class="dot" data-tone={dot.tone} class:active={dot.active}></span>
             {#if row.numbered}<span class="index">{row.index}</span>{/if}
             <span class="text">
-              <span class="name">{row.name}</span>
+              <!-- The tag and the server's colour sit here as they do in the
+                   menu: the rail is the same list, sideways. -->
+              <span class="line">
+                <span class="name">{row.name}</span>
+                {#if server.tag}<TagChip tag={server.tag} color={server.color} />{/if}
+              </span>
               <span class="host">{row.user}@{row.host}</span>
             </span>
+            {#if server.color && !server.tag}
+              <span class="bar" style:background={server.color}></span>
+            {/if}
           </button>
         {/if}
       {/each}
@@ -390,7 +398,7 @@
     min-height: 30px;
     padding: 4px 6px;
     border: 0;
-    border-radius: var(--radius-sm);
+    border-radius: var(--item-radius);
     background: transparent;
     color: var(--fg);
     font: inherit;
@@ -447,7 +455,7 @@
   .menu button {
     padding: 6px 10px;
     border: 0;
-    border-radius: var(--radius-sm);
+    border-radius: var(--item-radius);
     background: transparent;
     color: var(--fg);
     font: inherit;
@@ -475,8 +483,9 @@
   /*
    * Every server has a filled dot, so wherever the pointer is, it is clear
    * what to aim at: grey with no connection, green when connected, red after
-   * a failure, amber while connecting. A ring marks the server whose desktop
-   * is on screen, and a warm halo marks one with something unread.
+   * a failure, amber while connecting: one colour, no ring. The row's tint
+   * marks the server whose desktop is on screen; something unread shows on
+   * the bell and on the folded column's badge.
    */
   .dot {
     box-sizing: border-box;
@@ -507,11 +516,6 @@
     animation: pulse 1.4s var(--ease-out) infinite;
   }
 
-  /* An unread warning or error: a soft warm halo around the dot. */
-  .dot.alert {
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 40%, transparent);
-  }
-
   @keyframes pulse {
     50% {
       opacity: 0.45;
@@ -533,10 +537,31 @@
     min-width: 0;
   }
 
+  .line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .line :global(.tag) {
+    max-width: 72px;
+  }
+
   .name,
   .host {
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The same cue the menu uses when a server has a colour but no tag. */
+  .bar {
+    flex: none;
+    inline-size: 3px;
+    block-size: 22px;
+    margin-inline-start: 2px;
+    border-radius: 2px;
   }
 
   .name {

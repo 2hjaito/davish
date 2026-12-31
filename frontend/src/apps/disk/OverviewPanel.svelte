@@ -28,6 +28,11 @@
   const SHOWN = 6
 
   const held = $derived(o.deleted.reduce((s, x) => s + x.size, 0))
+  // The difference between what the filesystem says is used and what du could
+  // walk: other filesystems mounted under this one, files deleted but still
+  // open, or folders only root can enter. Worth a line of its own, because it
+  // is the question every full-disk investigation starts with (#679).
+  const gap = $derived(Math.max(0, o.mount.used - o.measured - held))
   const total = $derived(Math.max(1, o.mount.total))
   const free = $derived(Math.max(0, o.mount.total - o.mount.used))
   const pct = (n: number) => `${(n / total) * 100}%`
@@ -60,6 +65,12 @@
     <li><span class="dot free"></span>{d.free}<b>{formatBytes(free)}</b></li>
   </ul>
   {#if o.partial}<p class="warn">{d.partial}</p>{/if}
+  {#if gap > 8 << 20}
+    <p class="gap muted">
+      {d.notReached(formatBytes(gap))}
+      {o.root || o.unreadable.length === 0 ? d.notReachedOther : d.notReachedRoot}
+    </p>
+  {/if}
 
   {#if notable(o.unmeasured)}
     <section>
@@ -160,6 +171,12 @@
   p {
     margin: 0 0 8px;
     font-size: var(--text-sm);
+    line-height: 1.45;
+  }
+
+  .gap {
+    margin: 2px 0 6px;
+    font-size: var(--text-xs);
     line-height: 1.45;
   }
 

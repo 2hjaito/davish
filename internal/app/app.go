@@ -13,9 +13,12 @@ import (
 	goruntime "runtime"
 	"sync"
 	"sync/atomic"
+	"time"
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
+	"golang.org/x/crypto/ssh"
 
+	"davish/internal/access"
 	"davish/internal/apperr"
 	"davish/internal/applog"
 	"davish/internal/assistant"
@@ -30,12 +33,14 @@ import (
 	"davish/internal/fs"
 	"davish/internal/git"
 	"davish/internal/keybindings"
+	"davish/internal/keyx"
 	"davish/internal/localmon"
 	"davish/internal/lock"
 	"davish/internal/logs"
 	"davish/internal/mcp"
 	"davish/internal/media"
 	"davish/internal/nginx"
+	"davish/internal/notify"
 	"davish/internal/ollama"
 	"davish/internal/packages"
 	"davish/internal/ports"
@@ -51,6 +56,7 @@ import (
 	"davish/internal/term"
 	"davish/internal/transfer"
 	"davish/internal/update"
+	"davish/internal/users"
 	"davish/internal/wallpaper"
 )
 
@@ -60,6 +66,9 @@ type App struct {
 	// wails is the runtime context for events from background goroutines;
 	// nil until Startup, and EventsEmit aborts the process on any other ctx.
 	wails atomic.Pointer[context.Context]
+	// link is a davish:// link waiting for the frontend (deeplink.go).
+	linkMu sync.Mutex
+	link   string
 
 	// keyring holds the secrets: the OS keychain, or the phone's (Options).
 	keyring store.Keyring
@@ -96,6 +105,7 @@ type App struct {
 	lock      *lock.Service
 	keys      *sshkeys.Service
 	packages  *packages.Service
+	notify    *notify.Service
 	fleet     *fleet.Service
 	git       *git.Service
 	databases *database.Service
@@ -105,10 +115,15 @@ type App struct {
 	browser   *ports.Browser
 	disk      *disk.Service
 	security  *security.Service
-	updates   *update.Service
-	diag      *diag.Service
+	// access is Davish Access: certificates for time-limited logins (ADR 0051).
+	access  *access.Service
+	users   *users.Service
+	updates *update.Service
+	diag    *diag.Service
 	// sync is the davish.app sign-in; idle unless sync is turned on.
-	sync *davsync.Auth
+	sync     *davsync.Auth
+	keyx     *keyx.Service
+	keyxOnce sync.Once
 	// syncKeys turns sync on and unlocks it on this computer.
 	syncKeys *davsync.Keys
 	// syncLink links this computer with the account the first time.
@@ -168,6 +183,9 @@ type Options struct {
 	// DeviceName is how this device appears in the davish.app device list;
 	// empty is the host name (deviceName).
 	DeviceName string
+	// NoSelfUpdate is set in a build an app store updates (F-Droid): it
+	// never asks GitHub for a new version nor downloads one.
+	NoSelfUpdate bool
 }
 
 // New wires the services with their config under os.UserConfigDir()/davish,
@@ -229,7 +247,12 @@ func NewWithOptions(version string, opts Options) (*App, error) {
 	hostKeys := conn.NewHostKeys(filepath.Join(dir, "known_hosts"), opensshKnownHosts(goruntime.GOOS, home)...)
 	hostKeys.LogTo(log)
 	a.hostKeys = hostKeys
-	a.conns = conn.NewManager(a.store, a.secrets, hostKeys, emitter{a}, log, conn.Options{})
+	a.conns = conn.NewManager(a.store, a.secrets, hostKeys, emitter{a}, log, conn.Options{
+		AccessSigner: func(s conn.SecretSource, id string, now time.Time) (ssh.Signer, error) {
+			return access.Signer(s, id, now)
+		},
+		Ready: func(id, distro string) { a.syncer.Used(id, distro) },
+	})
 	a.terms = term.New(a.conns, emitter{a}, log)
 	a.sysmon = sysmon.New(a.conns, emitter{a}, log, sysmon.Options{Local: localmon.New()})
 	a.audit = audit.New(emitter{a})
@@ -253,6 +276,7 @@ func NewWithOptions(version string, opts Options) (*App, error) {
 	a.nginx.UseEngine(a.docker)
 	a.keys = sshkeys.New(a.conns, runner)
 	a.packages = packages.New(runner, emitter{a})
+	a.notify = notify.New(a.conns, runner)
 	a.fleet = fleet.New(a.terms, a.audit, emitter{a}, log)
 	a.git = git.New(runner)
 	a.shortcuts = shortcut.New(a.files, a.audit)
@@ -267,7 +291,7 @@ func NewWithOptions(version string, opts Options) (*App, error) {
 	if goruntime.GOOS != "android" && goruntime.GOOS != "ios" {
 		update.Cleanup(goruntime.GOOS, os.Executable)
 	}
-	var upd update.Options
+	upd := update.Options{Off: opts.NoSelfUpdate}
 	if goruntime.GOOS == "android" {
 		// The phone's shell opens Android's installer on the verified APK
 		// (frontend/src/mobile, the DavishCore plugin's installApk).
@@ -278,11 +302,16 @@ func NewWithOptions(version string, opts Options) (*App, error) {
 	}
 	a.updates = update.New(version, emitter{a}, log, upd)
 	a.ports = ports.NewLister(runner)
+	a.ports.UseRoot(a.sudo)
 	a.disk = disk.New(runner, a.files)
 	a.disk.UseRoot(a.sudo)
 	a.security = security.New(runner)
 	a.security.UseRoot(a.sudo)
 	a.security.UseKeys(a.conns)
+	if a.access, err = access.NewService(a.sudo, a.conns, a.keyring, a.secrets, a.store, hostKeys, opts.Biometric, filepath.Join(dir, "access.json")); err != nil {
+		return nil, err
+	}
+	a.users = users.New(a.sudo)
 	a.diag = diag.New(runner, a.conns)
 	a.tunnels = ports.NewTunnels(a.conns, emitter{a}, log)
 	a.browser = ports.NewBrowser(a.conns, log)
@@ -293,6 +322,7 @@ func NewWithOptions(version string, opts Options) (*App, error) {
 		return nil, err
 	}
 	a.sync = a.newSyncAuth()
+	a.access.UseMailbox(accessMailbox{davsync.NewMailbox(a.sync)})
 	a.syncKeys = davsync.NewKeys(a.sync)
 	a.syncLink = davsync.NewLinking(davsync.LinkingConfig{
 		Auth: a.sync, Keys: a.syncKeys, Dir: dir,
@@ -313,6 +343,7 @@ func (a *App) Startup(ctx context.Context) {
 	a.ctx = ctx
 	a.wails.Store(&ctx)
 	a.lock.Watch(ctx)
+	a.watchAccess(ctx)
 }
 
 // StartHeadless is Startup for an App that runs without Wails, such as the
@@ -322,6 +353,7 @@ func (a *App) Startup(ctx context.Context) {
 func StartHeadless(ctx context.Context, a *App) {
 	a.ctx = ctx
 	a.lock.Watch(ctx)
+	a.watchAccess(ctx)
 }
 
 // desktop is the Wails context the native dialogs and Quit need. The Wails

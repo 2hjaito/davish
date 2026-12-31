@@ -18,6 +18,16 @@ export interface Row {
 }
 
 export const parentOf = (p: string) => p.slice(0, p.lastIndexOf('/')) || '/'
+
+/**
+ * The folder above p, or p itself when it is already the top. "Up" in the map
+ * must never be a no-op that looks like a broken button (#679).
+ */
+export function parentDir(p: string): string {
+  const trimmed = p.length > 1 && p.endsWith('/') ? p.slice(0, -1) : p
+  const up = parentOf(trimmed)
+  return up === trimmed ? trimmed : up
+}
 export const nameOf = (p: string) => p.slice(p.lastIndexOf('/') + 1) || p
 
 const depthOf = (root: string, p: string) =>
@@ -31,7 +41,11 @@ export function buildTree(
   const byPath = new Map<string, DiskEntry>()
   for (const d of dirs) byPath.set(d.path, d)
   // A later measurement is fresher than the overview.
-  for (const u of Object.values(measured)) for (const e of u.entries) byPath.set(e.path, e)
+  // A Usage from a scan that timed out can arrive without entries at all: an
+  // exception here takes the whole pane down with it, so it is read as empty.
+  for (const u of Object.values(measured)) {
+    for (const e of u.entries ?? []) byPath.set(e.path, e)
+  }
   const tree = new Map<string, DiskEntry[]>()
   for (const e of byPath.values()) {
     const p = parentOf(e.path)

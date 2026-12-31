@@ -25,6 +25,20 @@ export const mobile = {
   guardHint:
     'Dừng, xóa hay ghi đè thứ gì trên server sẽ hỏi trước, để điện thoại bị bỏ quên khi đang mở khóa không làm được chỉ với một chạm. Máy chưa cài vân tay hay khuôn mặt thì không hỏi.',
   scanTitle: 'Quét từ máy tính',
+  keyxReceive: 'Nhận từ máy tính',
+  keyxReceiveTitle: 'Nhận khóa từ máy tính',
+  keyxShowDigits: (computer: string) => `Gõ các số này trên “${computer}”:`,
+  keyxWaiting: 'Đang chờ máy tính…',
+  keyxRelay:
+    'Khóa được mã hóa riêng cho điện thoại này; davish.app chỉ chuyển giúp, không đọc được.',
+  keyxReceived: (name: string) => `Đã nhận “${name}”. Mở khóa đó để dùng cho server.`,
+  keyxScanHint:
+    'Trên máy tính, mở Khóa SSH, chọn một khóa rồi chọn Gửi sang điện thoại, sau đó đưa camera vào mã.',
+  keyxNotKeyCode:
+    'Đây không phải mã gửi khóa. Trên máy tính, mở Khóa SSH, chọn một khóa rồi chọn Gửi sang điện thoại.',
+  keyxExpired: 'Mã đã hết hạn trước khi khóa tới. Tạo mã mới trên máy tính.',
+  keyxEnded: 'Máy tính đã dừng việc gửi; chưa nhận được khóa.',
+  guide: 'Hướng dẫn kết nối từ điện thoại',
   scanHint: 'Trên máy tính, mở All servers, chọn Gửi sang điện thoại, rồi đưa camera vào mã.',
   scanNoCamera:
     'Davish không dùng được camera. Hãy cho phép trong cài đặt của điện thoại rồi thử lại.',
@@ -51,4 +65,14 @@ export const mobile = {
   widgetOff: 'Bỏ khỏi màn hình chính',
   widgetsFull: 'Màn hình chính đã đủ bốn widget: bỏ một cái để thêm cái khác.',
   page: (n: number, total: number) => `Trang ${n}/${total}`,
+  keyOnPhone: 'Khóa trên điện thoại này',
+  noKeyOnPhone: 'Chưa có khóa nào trên điện thoại: nhập file khóa hoặc dán khóa.',
+  pasteKey: 'Dán khóa',
+  pasteKeyHint:
+    'Nội dung khóa riêng, ví dụ chép từ trình quản lý mật khẩu. Khóa chỉ lưu trên điện thoại này.',
+  saveKey: 'Lưu khóa',
+  noAgent:
+    'Điện thoại không có agent SSH hay ~/.ssh nên chế độ “tự động” không chạy được ở đây. Chọn một khóa trên điện thoại hoặc mật khẩu.',
+  tabs: 'Các tab',
+  showTabs: (n: number) => `Các tab: ${n} tab`,
 } as const

@@ -46,6 +46,22 @@ export const mobile = {
   guardHint:
     'Stoppen, Entfernen oder Überschreiben auf einem Server fragt zuerst danach, damit ein entsperrtes Telefon es nicht mit einem Tippen tut. Ein Telefon ohne eingerichteten Fingerabdruck oder Gesicht wird nicht gefragt.',
   scanTitle: 'Vom Computer scannen',
+  keyxReceive: 'Vom Computer empfangen',
+  keyxReceiveTitle: 'Schlüssel von einem Computer empfangen',
+  keyxShowDigits: (computer: string) => `Gib diese Ziffern auf „${computer}“ ein:`,
+  keyxWaiting: 'Warte auf den Computer…',
+  keyxRelay:
+    'Der Schlüssel kommt nur für dieses Telefon verschlüsselt; davish.app reicht ihn weiter, kann ihn aber nicht lesen.',
+  keyxReceived: (name: string) =>
+    `„${name}“ empfangen. Öffne ihn, um ihn für einen Server zu verwenden.`,
+  keyxScanHint:
+    'Öffne auf dem Computer SSH-Schlüssel, wähle einen Schlüssel und dann An Telefon senden; richte danach die Kamera auf den Code.',
+  keyxNotKeyCode:
+    'Das ist kein Schlüsselcode. Öffne auf dem Computer SSH-Schlüssel, wähle einen Schlüssel und dann An Telefon senden.',
+  keyxExpired:
+    'Der Code ist abgelaufen, bevor der Schlüssel kam. Erstelle auf dem Computer einen neuen.',
+  keyxEnded: 'Der Computer hat die Übertragung beendet; es kam kein Schlüssel.',
+  guide: 'So verbindest du dich vom Telefon',
   scanHint:
     'Öffne am Computer Alle Server und wähle An Telefon senden, dann richte die Kamera auf den Code.',
   scanNoCamera:
@@ -75,4 +91,14 @@ export const mobile = {
   widgetOff: 'Vom Home-Bildschirm entfernen',
   widgetsFull: 'Der Home-Bildschirm hat vier Widgets: entferne eines, um ein anderes hinzuzufügen.',
   page: (n: number, total: number) => `Seite ${n} von ${total}`,
+  keyOnPhone: 'Schlüssel auf diesem Telefon',
+  noKeyOnPhone: 'Noch kein Schlüssel auf diesem Telefon: Schlüsseldatei importieren oder einfügen.',
+  pasteKey: 'Schlüssel einfügen',
+  pasteKeyHint:
+    'Der Text des privaten Schlüssels, etwa aus einem Passwortmanager. Er wird nur auf diesem Telefon gespeichert.',
+  saveKey: 'Schlüssel speichern',
+  noAgent:
+    'Ein Telefon hat keinen SSH-Agenten und kein ~/.ssh, daher kann „automatisch“ hier nicht funktionieren. Wähle einen Schlüssel auf diesem Telefon oder ein Passwort.',
+  tabs: 'Tabs',
+  showTabs: (n: number) => (n === 1 ? 'Tabs: 1 Tab' : `Tabs: ${n} Tabs`),
 } satisfies MobileMessages

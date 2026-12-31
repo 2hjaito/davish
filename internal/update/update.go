@@ -59,6 +59,8 @@ type Options struct {
 	Client *http.Client
 	// Dev refuses to install, as a wails dev build does.
 	Dev bool
+	// Off refuses to check and to install: an app store updates this build.
+	Off bool
 	// Retry is how long to wait before each new try of a download that
 	// failed on GitHub's side; default 3s, so two tries per link.
 	Retry []time.Duration
@@ -179,12 +181,18 @@ func New(current string, emit Emitter, log *slog.Logger, opts Options) *Service 
 	return &Service{current: current, opts: opts, pub: ed25519.PublicKey(key), emit: emit, log: log}
 }
 
+// errOff answers a build whose app store updates it (Options.Off).
+var errOff = apperr.New(apperr.UpdateUnavailable, "this build is updated by its app store")
+
 // Current is the running version.
 func (s *Service) Current() string { return s.current }
 
 // Check asks GitHub for the latest release.
 func (s *Service) Check(ctx context.Context) (Status, error) {
 	st := Status{Current: s.current}
+	if s.opts.Off {
+		return st, errOff
+	}
 	rel, err := s.latest(ctx)
 	if err != nil {
 		return st, err
@@ -345,6 +353,9 @@ func (s *Service) Install(ctx context.Context, version string) error {
 }
 
 func (s *Service) install(ctx context.Context, version string) error {
+	if s.opts.Off {
+		return errOff
+	}
 	if s.opts.Dev {
 		return apperr.New(apperr.UpdateDevBuild, "a development build does not update itself")
 	}

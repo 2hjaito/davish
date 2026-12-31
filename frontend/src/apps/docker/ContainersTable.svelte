@@ -23,7 +23,16 @@
     openTerminalAt,
   } from '../../lib/wm/intents.svelte'
   import { backend } from './backend'
-  import { ago, canDo, type Group, groupHealth, groups, health, parsePorts } from './containers'
+  import {
+    ago,
+    canDo,
+    type Group,
+    groupHealth,
+    groups,
+    health,
+    parsePorts,
+    unhealthy,
+  } from './containers'
   import StackCard from './StackCard.svelte'
   import StackLogo from './StackLogo.svelte'
   import { imageTech } from './tech'
@@ -40,9 +49,23 @@
     onchanged: () => void
     /** Cards, one per compose project or lone container, or the table. */
     view?: 'cards' | 'rows'
+    /** Shows every group open: a short list of problems must not fold away. */
+    unfolded?: boolean
+    /** Why a container is unhealthy, by name: the check's last words. */
+    why?: Record<string, string>
   }
 
-  let { serverID, containers, stats, onopen, onimage, onchanged, view = 'rows' }: Props = $props()
+  let {
+    serverID,
+    containers,
+    stats,
+    onopen,
+    onimage,
+    onchanged,
+    view = 'rows',
+    unfolded: allOpen = false,
+    why = {},
+  }: Props = $props()
 
   const d = t.docker
   const tb = t.docker.table
@@ -205,8 +228,11 @@
       </div>
     </td>
     <td class="dk-status" title={c.status}>
-      <span class="dk-dot {health(c.state)}"></span>
+      <span class="dk-dot {health(c.state, unhealthy(c))}"></span>
       {d.states[c.state] ?? c.state}
+      {#if why[c.name]}
+        <span class="dk-why" title={why[c.name]}>{why[c.name]}</span>
+      {/if}
     </td>
     <td class="c-ports">
       {#each ports as p (`${p.host}:${p.container}`)}
@@ -295,7 +321,7 @@
           group={g}
           {stats}
           {busy}
-          open={!!g.project && unfolded.has(g.project)}
+          open={!!g.project && (allOpen || unfolded.has(g.project))}
           actions={lone ? menu(lone) : projectMenu(g)}
           {menu}
           ontoggle={() => {
@@ -324,7 +350,7 @@
       <tbody>
         {#each shown as g (g.key)}
           {#if g.project}
-            {@const open = unfolded.has(g.project)}
+            {@const open = allOpen || unfolded.has(g.project)}
             {@const cpu = sum(g, (s) => s.cpu)}
             {@const mem = sum(g, (s) => s.memUsed)}
             {@const up = g.containers.filter((c) => c.state === 'running').length}

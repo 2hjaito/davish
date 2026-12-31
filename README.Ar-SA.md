@@ -27,7 +27,7 @@
 
 <p align="center">
   <img src="assets/mobile.jpg" alt="تطبيق الهاتف: الشاشة الرئيسية لخادم مع الأدوات وشريط التطبيقات، والطرفية داخل tmux مع صف مفاتيح إضافية، وخدمة متعطلة مع سجلها، والملفات" width="800">
-  <br><sub>Davish على Android وiPhone: [التثبيت](#التثبيت).</sub>
+  <br><sub>Davish على Android وiOS: [التثبيت](#التثبيت).</sub>
 </p>
 
 </div>
@@ -77,6 +77,7 @@
 - [الأقراص](FEATURES.md#disk) تعرض استهلاك المساحة كشجرة، وتوضّح البيانات التي تعذّر قياسها وسبب ذلك، وتتيح الحذف والتنظيف.
 - [الأمان](FEATURES.md#security) يعرض محاولات الدخول الفاشلة حسب الساعة والعنوان، والمستخدمين المستهدفين، والجلسات المفتوحة، وحالة fail2ban، ويدير ufw: إضافة القواعد وحذفها وتشغيله أو إيقافه.
 - [مفاتيح SSH](FEATURES.md#ssh-keys) تتيح إدارة `authorized_keys` ومفاتيح النشر ومفاتيحك الخاصة.
+- [Davish Access](FEATURES.md#davish-access) يمنح شخصًا وصولًا للقراءة فقط لبضع ساعات بشهادة SSH يوقّعها جهازك، دون مشاركة أي كلمة مرور أو مفتاح.
 - [إعدادات SSH وAnsible وProxyJump](FEATURES.md#sshconfig-ansible-and-proxyjump) تتيح استيراد المضيفين من إعدادات SSH أو جرد INI أو PuTTY أو Tabby أو Voltius أو FinalShell والاتصال عبر خادم وسيط.
 
 **سطح المكتب**

@@ -6,6 +6,206 @@ export function AcceptHostKey(arg1, arg2) {
   return window['go']['app']['App']['AcceptHostKey'](arg1, arg2);
 }
 
+export function AccessAcceptInvite(arg1) {
+  return window['go']['app']['App']['AccessAcceptInvite'](arg1);
+}
+
+export function AccessAddShared(arg1, arg2) {
+  return window['go']['app']['App']['AccessAddShared'](arg1, arg2);
+}
+
+export function AccessAnswer(arg1, arg2) {
+  return window['go']['app']['App']['AccessAnswer'](arg1, arg2);
+}
+
+export function AccessApprove(arg1) {
+  return window['go']['app']['App']['AccessApprove'](arg1);
+}
+
+export function AccessApproveJoin(arg1) {
+  return window['go']['app']['App']['AccessApproveJoin'](arg1);
+}
+
+export function AccessApproveMany(arg1) {
+  return window['go']['app']['App']['AccessApproveMany'](arg1);
+}
+
+export function AccessAsk(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['AccessAsk'](arg1, arg2, arg3, arg4);
+}
+
+export function AccessChangeGroup(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['AccessChangeGroup'](arg1, arg2, arg3, arg4);
+}
+
+export function AccessCheckInbox() {
+  return window['go']['app']['App']['AccessCheckInbox']();
+}
+
+export function AccessCreateUser(arg1, arg2, arg3) {
+  return window['go']['app']['App']['AccessCreateUser'](arg1, arg2, arg3);
+}
+
+export function AccessDeleteGroup(arg1) {
+  return window['go']['app']['App']['AccessDeleteGroup'](arg1);
+}
+
+export function AccessDropOffer(arg1) {
+  return window['go']['app']['App']['AccessDropOffer'](arg1);
+}
+
+export function AccessGrant(arg1) {
+  return window['go']['app']['App']['AccessGrant'](arg1);
+}
+
+export function AccessGroups() {
+  return window['go']['app']['App']['AccessGroups']();
+}
+
+export function AccessInvite(arg1, arg2, arg3) {
+  return window['go']['app']['App']['AccessInvite'](arg1, arg2, arg3);
+}
+
+export function AccessInviteToGroup(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['AccessInviteToGroup'](arg1, arg2, arg3, arg4);
+}
+
+export function AccessJoinGroup(arg1, arg2) {
+  return window['go']['app']['App']['AccessJoinGroup'](arg1, arg2);
+}
+
+export function AccessListGroupRemoval(arg1, arg2) {
+  return window['go']['app']['App']['AccessListGroupRemoval'](arg1, arg2);
+}
+
+export function AccessListRemoval(arg1, arg2) {
+  return window['go']['app']['App']['AccessListRemoval'](arg1, arg2);
+}
+
+export function AccessLog() {
+  return window['go']['app']['App']['AccessLog']();
+}
+
+export function AccessLogins(arg1) {
+  return window['go']['app']['App']['AccessLogins'](arg1);
+}
+
+export function AccessMatchJoin(arg1) {
+  return window['go']['app']['App']['AccessMatchJoin'](arg1);
+}
+
+export function AccessMembers() {
+  return window['go']['app']['App']['AccessMembers']();
+}
+
+export function AccessOffers() {
+  return window['go']['app']['App']['AccessOffers']();
+}
+
+export function AccessOpenJoin(arg1) {
+  return window['go']['app']['App']['AccessOpenJoin'](arg1);
+}
+
+export function AccessOpenRequest(arg1) {
+  return window['go']['app']['App']['AccessOpenRequest'](arg1);
+}
+
+export function AccessPending() {
+  return window['go']['app']['App']['AccessPending']();
+}
+
+export function AccessPendingJoins() {
+  return window['go']['app']['App']['AccessPendingJoins']();
+}
+
+export function AccessPendingViews() {
+  return window['go']['app']['App']['AccessPendingViews']();
+}
+
+export function AccessPin(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['AccessPin'](arg1, arg2, arg3, arg4);
+}
+
+export function AccessPlanGroup(arg1, arg2) {
+  return window['go']['app']['App']['AccessPlanGroup'](arg1, arg2);
+}
+
+export function AccessPlanGroupChange(arg1, arg2) {
+  return window['go']['app']['App']['AccessPlanGroupChange'](arg1, arg2);
+}
+
+export function AccessPlanRevoke(arg1, arg2, arg3) {
+  return window['go']['app']['App']['AccessPlanRevoke'](arg1, arg2, arg3);
+}
+
+export function AccessPlanUser(arg1, arg2) {
+  return window['go']['app']['App']['AccessPlanUser'](arg1, arg2);
+}
+
+export function AccessPreviewGroupInvite(arg1) {
+  return window['go']['app']['App']['AccessPreviewGroupInvite'](arg1);
+}
+
+export function AccessPreviewInvite(arg1) {
+  return window['go']['app']['App']['AccessPreviewInvite'](arg1);
+}
+
+export function AccessQR(arg1) {
+  return window['go']['app']['App']['AccessQR'](arg1);
+}
+
+export function AccessRemoveGroup(arg1, arg2, arg3) {
+  return window['go']['app']['App']['AccessRemoveGroup'](arg1, arg2, arg3);
+}
+
+export function AccessRemoveSetup(arg1, arg2) {
+  return window['go']['app']['App']['AccessRemoveSetup'](arg1, arg2);
+}
+
+export function AccessRemoveUser(arg1, arg2, arg3) {
+  return window['go']['app']['App']['AccessRemoveUser'](arg1, arg2, arg3);
+}
+
+export function AccessRevoke(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['AccessRevoke'](arg1, arg2, arg3, arg4);
+}
+
+export function AccessSaveGroup(arg1, arg2) {
+  return window['go']['app']['App']['AccessSaveGroup'](arg1, arg2);
+}
+
+export function AccessScan(arg1) {
+  return window['go']['app']['App']['AccessScan'](arg1);
+}
+
+export function AccessSendInvite(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['AccessSendInvite'](arg1, arg2, arg3, arg4);
+}
+
+export function AccessSetUpGroup(arg1, arg2, arg3) {
+  return window['go']['app']['App']['AccessSetUpGroup'](arg1, arg2, arg3);
+}
+
+export function AccessSetup(arg1, arg2) {
+  return window['go']['app']['App']['AccessSetup'](arg1, arg2);
+}
+
+export function AccessShare(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['AccessShare'](arg1, arg2, arg3, arg4);
+}
+
+export function AccessShared() {
+  return window['go']['app']['App']['AccessShared']();
+}
+
+export function AccessUnpin(arg1) {
+  return window['go']['app']['App']['AccessUnpin'](arg1);
+}
+
+export function AccessView(arg1) {
+  return window['go']['app']['App']['AccessView'](arg1);
+}
+
 export function AnsibleDefaultInventory() {
   return window['go']['app']['App']['AnsibleDefaultInventory']();
 }
@@ -272,6 +472,10 @@ export function DiskPreview(arg1, arg2) {
 
 export function DiskRemove(arg1, arg2, arg3) {
   return window['go']['app']['App']['DiskRemove'](arg1, arg2, arg3);
+}
+
+export function DiskSmart(arg1) {
+  return window['go']['app']['App']['DiskSmart'](arg1);
 }
 
 export function DiskTruncate(arg1, arg2, arg3) {
@@ -718,6 +922,26 @@ export function KeysServer(arg1) {
   return window['go']['app']['App']['KeysServer'](arg1);
 }
 
+export function KeyxCancel(arg1) {
+  return window['go']['app']['App']['KeyxCancel'](arg1);
+}
+
+export function KeyxConfirm(arg1, arg2) {
+  return window['go']['app']['App']['KeyxConfirm'](arg1, arg2);
+}
+
+export function KeyxOffer(arg1) {
+  return window['go']['app']['App']['KeyxOffer'](arg1);
+}
+
+export function KeyxQR(arg1) {
+  return window['go']['app']['App']['KeyxQR'](arg1);
+}
+
+export function KeyxReceive(arg1) {
+  return window['go']['app']['App']['KeyxReceive'](arg1);
+}
+
 export function LaunchRDP(arg1) {
   return window['go']['app']['App']['LaunchRDP'](arg1);
 }
@@ -906,6 +1130,34 @@ export function NginxToggle(arg1, arg2, arg3, arg4) {
   return window['go']['app']['App']['NginxToggle'](arg1, arg2, arg3, arg4);
 }
 
+export function NotifyCopy(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['NotifyCopy'](arg1, arg2, arg3, arg4);
+}
+
+export function NotifyRemoveChannel(arg1, arg2) {
+  return window['go']['app']['App']['NotifyRemoveChannel'](arg1, arg2);
+}
+
+export function NotifySaveChannel(arg1, arg2, arg3) {
+  return window['go']['app']['App']['NotifySaveChannel'](arg1, arg2, arg3);
+}
+
+export function NotifyStatus(arg1) {
+  return window['go']['app']['App']['NotifyStatus'](arg1);
+}
+
+export function NotifyTest(arg1, arg2, arg3) {
+  return window['go']['app']['App']['NotifyTest'](arg1, arg2, arg3);
+}
+
+export function NotifyUninstall(arg1) {
+  return window['go']['app']['App']['NotifyUninstall'](arg1);
+}
+
+export function NotifyUninstallPlan(arg1) {
+  return window['go']['app']['App']['NotifyUninstallPlan'](arg1);
+}
+
 export function OllamaCancelPull(arg1) {
   return window['go']['app']['App']['OllamaCancelPull'](arg1);
 }
@@ -976,6 +1228,10 @@ export function PackagesSetup(arg1, arg2) {
 
 export function PortsList(arg1) {
   return window['go']['app']['App']['PortsList'](arg1);
+}
+
+export function PortsListAsRoot(arg1) {
+  return window['go']['app']['App']['PortsListAsRoot'](arg1);
 }
 
 export function PortsProbe(arg1, arg2, arg3, arg4) {
@@ -1154,6 +1410,10 @@ export function SyncAvailable() {
   return window['go']['app']['App']['SyncAvailable']();
 }
 
+export function SyncAvatarImage() {
+  return window['go']['app']['App']['SyncAvatarImage']();
+}
+
 export function SyncCancelSignIn() {
   return window['go']['app']['App']['SyncCancelSignIn']();
 }
@@ -1226,6 +1486,10 @@ export function SyncRekey(arg1, arg2) {
   return window['go']['app']['App']['SyncRekey'](arg1, arg2);
 }
 
+export function SyncRemoveAvatar() {
+  return window['go']['app']['App']['SyncRemoveAvatar']();
+}
+
 export function SyncResetPassphrase(arg1, arg2) {
   return window['go']['app']['App']['SyncResetPassphrase'](arg1, arg2);
 }
@@ -1246,8 +1510,20 @@ export function SyncSaveKit(arg1, arg2) {
   return window['go']['app']['App']['SyncSaveKit'](arg1, arg2);
 }
 
+export function SyncSetAvatar(arg1) {
+  return window['go']['app']['App']['SyncSetAvatar'](arg1);
+}
+
+export function SyncSetName(arg1) {
+  return window['go']['app']['App']['SyncSetName'](arg1);
+}
+
 export function SyncSetUp(arg1) {
   return window['go']['app']['App']['SyncSetUp'](arg1);
+}
+
+export function SyncShowSystems(arg1) {
+  return window['go']['app']['App']['SyncShowSystems'](arg1);
 }
 
 export function SyncSignIn() {
@@ -1298,8 +1574,20 @@ export function TabbyProfiles(arg1) {
   return window['go']['app']['App']['TabbyProfiles'](arg1);
 }
 
+export function TakeLink() {
+  return window['go']['app']['App']['TakeLink']();
+}
+
+export function TermAtPrompt(arg1) {
+  return window['go']['app']['App']['TermAtPrompt'](arg1);
+}
+
 export function TermClose(arg1) {
   return window['go']['app']['App']['TermClose'](arg1);
+}
+
+export function TermLocalShells() {
+  return window['go']['app']['App']['TermLocalShells']();
 }
 
 export function TermResize(arg1, arg2, arg3) {
@@ -1312,6 +1600,10 @@ export function TermStart(arg1, arg2, arg3, arg4, arg5, arg6) {
 
 export function TermStartLocal(arg1, arg2, arg3) {
   return window['go']['app']['App']['TermStartLocal'](arg1, arg2, arg3);
+}
+
+export function TermStartLocalShell(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['TermStartLocalShell'](arg1, arg2, arg3, arg4);
 }
 
 export function TermWrite(arg1, arg2) {
@@ -1384,6 +1676,30 @@ export function UpdateRestart() {
 
 export function UpdateVersion() {
   return window['go']['app']['App']['UpdateVersion']();
+}
+
+export function UsersApplyGrants(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['UsersApplyGrants'](arg1, arg2, arg3, arg4);
+}
+
+export function UsersCreate(arg1, arg2, arg3) {
+  return window['go']['app']['App']['UsersCreate'](arg1, arg2, arg3);
+}
+
+export function UsersList(arg1) {
+  return window['go']['app']['App']['UsersList'](arg1);
+}
+
+export function UsersPlanCreate(arg1, arg2) {
+  return window['go']['app']['App']['UsersPlanCreate'](arg1, arg2);
+}
+
+export function UsersPlanGrants(arg1, arg2, arg3) {
+  return window['go']['app']['App']['UsersPlanGrants'](arg1, arg2, arg3);
+}
+
+export function UsersReadGrants(arg1, arg2) {
+  return window['go']['app']['App']['UsersReadGrants'](arg1, arg2);
 }
 
 export function VoltiusConnections(arg1, arg2, arg3) {

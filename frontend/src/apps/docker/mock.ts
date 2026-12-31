@@ -81,7 +81,7 @@ const list: Container[] = (
       'zalo-oa-gateway',
       'davitek/zalo-gateway:latest',
       'running',
-      'Up 26 hours',
+      'Up 26 hours (unhealthy)',
       '127.0.0.1:3000->3000/tcp',
       '4 weeks ago',
       '',
@@ -101,6 +101,7 @@ const list: Container[] = (
   project: project || undefined,
   service: service || undefined,
   projectDir: project ? `/home/dangth/${project}` : undefined,
+  projectFile: project ? `/home/dangth/${project}/compose.yaml` : undefined,
 }))
 
 const delay = <T>(v: T, ms = 150) => new Promise<T>((r) => setTimeout(() => r(v), ms))
@@ -136,7 +137,10 @@ export function mockInspect(name: string): Promise<ContainerDetail> {
     restarts: c.state === 'restarting' ? 37 : 0,
     policy: c.name === 'migrate' ? 'no' : 'unless-stopped',
     ports: c.ports ? [c.ports.replace('->', '→')] : [],
-    mounts: c.name === 'db' ? ['/srv/pgdata → /var/lib/postgresql/data'] : [],
+    mounts:
+      c.service === 'db'
+        ? ['/srv/pgdata → /var/lib/postgresql/data', 'shop_cache → /var/cache']
+        : [],
   }
   return delay({ ...detail, json: JSON.stringify({ Name: `/${c.name}`, ...detail }, null, 2) })
 }

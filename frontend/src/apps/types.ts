@@ -32,6 +32,8 @@ export type AppId =
   | 'snippets'
   | 'widgets'
   | 'assistant'
+  | 'access'
+  | 'notify'
 
 export interface AppProps {
   win: WindowState

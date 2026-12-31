@@ -38,6 +38,17 @@ func TestReadExportErrors(t *testing.T) {
 	if _, err := readExport(write("good.davish", good), "correct horse"); err != nil {
 		t.Fatalf("good file: %v", err)
 	}
+	// A path with spaces, as under "OneDrive - …", must still open.
+	spaced := filepath.Join(dir, "OneDrive - Unifarma Dist", "setup.davish")
+	if err := os.MkdirAll(filepath.Dir(spaced), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(spaced, good, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := readExport(spaced, "correct horse"); err != nil {
+		t.Fatalf("path with spaces: %v", err)
+	}
 	for name, tc := range map[string]struct {
 		data []byte
 		pass string

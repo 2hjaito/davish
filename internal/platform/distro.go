@@ -12,6 +12,9 @@ const (
 	DistroLinux   = "linux"
 	DistroWindows = "windows"
 	DistroMacOS   = "macos"
+	// DistroFreeBSD is known from the OS, not from a file: FreeBSD has no
+	// os-release, and its logo is not in the icon pack, so it is drawn here.
+	DistroFreeBSD = "freebsd"
 )
 
 // logos maps an os-release ID to the logo it gets. A key that is not here
@@ -39,6 +42,21 @@ var logos = map[string]string{
 // Zorin or elementary look like Ubuntu, Manjaro like Arch. Other families
 // stay plain Linux, since Amazon Linux or Oracle Linux are not Fedora.
 var families = map[string]bool{"ubuntu": true, "debian": true, "arch": true}
+
+// DistroForOS is the logo key for a system known from its OS alone: Windows,
+// macOS and FreeBSD have no os-release to read. Empty for anything else, where
+// the distribution has to be asked.
+func DistroForOS(os OS) string {
+	switch os {
+	case Windows:
+		return DistroWindows
+	case Darwin:
+		return DistroMacOS
+	case FreeBSD:
+		return DistroFreeBSD
+	}
+	return ""
+}
 
 // Distro gives the logo key for the output of DistroCommand: the ID when
 // it has a logo, else the first ID_LIKE family that has one, else "linux".

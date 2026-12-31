@@ -17,6 +17,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -92,6 +93,7 @@ type device struct {
 	ID, UserID, Name, OS, Version string
 	Created, LastSeen             time.Time
 	Revoked                       *time.Time
+	Systems                       []string
 }
 
 type envelope struct {
@@ -162,6 +164,7 @@ func New() *Server {
 	mux.HandleFunc("GET /v1/account", s.bearer(s.account))
 	mux.HandleFunc("GET /v1/devices", s.bearer(s.listDevices))
 	mux.HandleFunc("DELETE /v1/devices/{id}", s.bearer(s.revokeDevice))
+	mux.HandleFunc("PUT /v1/devices/current/systems", s.bearer(s.putSystems))
 	mux.HandleFunc("GET /v1/keys", s.bearer(s.getKeys))
 	mux.HandleFunc("PUT /v1/keys", s.bearer(s.putKeys))
 	mux.HandleFunc("GET /v1/sync/pull", s.bearer(s.pull))
@@ -261,6 +264,7 @@ func (s *Server) revokeLocked(id string) {
 	// access or refresh, answers device_revoked (spec 4.4).
 	now := time.Now()
 	d.Revoked = &now
+	d.Systems = nil
 }
 
 // --- device flow ---
@@ -417,6 +421,30 @@ func (s *Server) listDevices(w http.ResponseWriter, _ *http.Request, p principal
 	}
 	sort.Slice(list, func(i, j int) bool { return list[i]["id"].(string) < list[j]["id"].(string) })
 	writeJSON(w, http.StatusOK, map[string]any{"devices": list})
+}
+
+// Systems is what the website shows under a device.
+func (s *Server) Systems(deviceID string) []string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return slices.Clone(s.devices[deviceID].Systems)
+}
+
+func (s *Server) putSystems(w http.ResponseWriter, r *http.Request, p principal) {
+	var in struct {
+		Systems *[]string `json:"systems"`
+	}
+	if !decode(w, r, &in) {
+		return
+	}
+	if in.Systems == nil {
+		fail(w, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	p.device.Systems = *in.Systems
+	w.WriteHeader(http.StatusNoContent)
 }
 
 func (s *Server) revokeDevice(w http.ResponseWriter, r *http.Request, p principal) {

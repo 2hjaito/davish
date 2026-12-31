@@ -214,6 +214,13 @@
     background: linear-gradient(var(--content-bg), var(--content-bg)), var(--content-bg);
   }
 
+  /* The phone's pane has narrower sides (SettingsApp): reaching past them
+     made the whole pane scroll sideways. */
+  :global([data-phone]:not([data-wide])) .top {
+    margin-inline: -14px;
+    padding-inline: 14px;
+  }
+
   /* Search and the file, in a card of their own over the list. */
   .bar {
     display: flex;

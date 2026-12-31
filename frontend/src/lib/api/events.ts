@@ -1,4 +1,5 @@
 import { EventsOn } from '../../../wailsjs/runtime/runtime'
+import { hasRuntime } from './runtime'
 import type { FleetJob } from './fleet'
 import type { LockState } from './lock'
 import type { PullProgress } from './ollama'
@@ -8,6 +9,13 @@ import type { ConnState, Platform } from './servers'
 // Event names emitted by Go. Keep in sync with internal/events/events.go.
 export const Events = {
   ConnStatus: 'conn:status',
+  AccessInbox: 'access:inbox',
+  AccessLogin: 'access:login',
+  KeyxClaimed: 'keyx:claimed',
+  KeyxSecond: 'keyx:second',
+  KeyxSent: 'keyx:sent',
+  KeyxReceived: 'keyx:received',
+  KeyxEnded: 'keyx:ended',
   ConnHostKeyPrompt: 'conn:hostkey-prompt',
   ConnLoginCheck: 'conn:login-check',
   TermData: 'term:data',
@@ -40,6 +48,9 @@ export interface ConnStatus {
   error?: { code: string; message: string }
   /** The technical cause of error, home folder hidden, for a bug report. */
   detail?: string
+  /** ssh-keygen -R for the dialog only; never copied into the bug report. */
+  removeCommand?: string
+  hostKeyRevoked?: boolean
   /** Set once the server is connected. */
   platform?: Platform
   /** Logo key of the server's system, once known. */
@@ -140,6 +151,11 @@ export interface NetIface {
 export interface Gpu {
   index: number
   name: string
+  /**
+   * The kernel driver of a DRM card (nouveau, amdgpu, i915), which says why a
+   * reading is missing; nvidia-smi's cards have none.
+   */
+  driver?: string
   util: number
   memUsed: number
   memTotal: number
@@ -233,6 +249,46 @@ function on<T>(name: EventName, handler: (payload: T) => void): Unsubscribe {
 }
 
 export const onConnStatus = (h: (p: ConnStatus) => void) => on(Events.ConnStatus, h)
+/** Davish Access: requests or certificates arrived through the account. */
+/** Davish Access: a certificate login on a connected server (ADR 0054). */
+export interface AccessLogin {
+  server: string
+  serverName: string
+  time: string
+  user: string
+  from: string
+  keyId: string
+  serial: string
+  member: string
+}
+export const onAccessLogin = (h: (p: AccessLogin) => void) => on(Events.AccessLogin, h)
+export const onAccessInbox = (
+  h: (p: { requests: number; granted: string[]; lists: number }) => void,
+) => on(Events.AccessInbox, h)
+
+/** A key handoff (internal/keyx): what happened to the transfer id. */
+export interface KeyxEvent {
+  id: string
+  device?: string
+  key?: import('./keys').LocalKey
+  reason?: string
+}
+export function onKeyx(
+  name: 'keyx:claimed' | 'keyx:second' | 'keyx:sent' | 'keyx:received' | 'keyx:ended',
+  h: (p: KeyxEvent) => void,
+): Unsubscribe {
+  if (hasRuntime) return on(name, h)
+  // The browser preview: the sample transfer in apps/keys/keyxMock.
+  let off: Unsubscribe = () => {}
+  let gone = false
+  void import('../../apps/keys/keyxMock').then((m) => {
+    if (!gone) off = m.on(name, h)
+  })
+  return () => {
+    gone = true
+    off()
+  }
+}
 export const onHostKeyPrompt = (h: (p: HostKeyPrompt) => void) => on(Events.ConnHostKeyPrompt, h)
 export const onLoginCheck = (h: (p: LoginCheck) => void) => on(Events.ConnLoginCheck, h)
 export const onTermData = (h: (p: TermData) => void) => on(Events.TermData, h)

@@ -333,6 +333,7 @@
           class:selected={selection.paths.has(e.path)}
           class:drop={e.path === dropPath}
           data-path={e.path}
+          data-dir={e.dir && e.kind === 'dir' ? '' : undefined}
           role="option"
           aria-selected={selection.paths.has(e.path)}
           tabindex="-1"
@@ -433,7 +434,9 @@
   .scroller {
     flex: 1;
     min-height: 0;
-    padding: 4px 8px 6px;
+    /* Two empty rows under the last one: a full folder still has blank
+       room to right-click for New folder, New file and Paste. */
+    padding: 4px 8px 60px;
     overflow-y: auto;
     scrollbar-gutter: stable;
     outline: none;
