@@ -3238,6 +3238,8 @@ const fr = {
       `Impossible d’afficher ${name} : le fichier n’existe plus, ne peut pas être lu ou n’est pas une image que ce système sait dessiner.`,
     cannotPlay: (name: string) =>
       `Impossible de lire ${name} ici : ce système n’a pas de décodeur pour son format. Téléchargez-le pour le lire ailleurs.`,
+    noDemoVideo:
+      'L’aperçu ne contient que des noms de fichiers d’exemple, pas de vraie vidéo. Quittez l’aperçu et connectez un serveur pour en lire une.',
     noVideoHere: (name: string) =>
       `Impossible de lire ${name} : la Visionneuse ne lit pas encore de vidéo sous Linux. Téléchargez-le pour le lire ailleurs.`,
     disconnected: 'Le serveur n’est pas connecté. Le fichier revient quand il se reconnecte.',
