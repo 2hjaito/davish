@@ -1605,6 +1605,43 @@ const fr = {
       phoneEnded: 'Le téléphone a arrêté le transfert. Aucune clé n’est arrivée.',
       failed: 'Le transfert s’est arrêté. Aucune clé n’est arrivée.',
     },
+    sealed: {
+      save: 'Enregistrer dans un fichier',
+      saveTitle: (name: string) => `Enregistrer « ${name} » dans un fichier`,
+      saveIntro:
+        'Davish scelle la clé dans un fichier .davishkey qui ne s’ouvre qu’avec un code de six mots affiché ici une seule fois. Copiez le fichier sur l’autre appareil par câble, clé USB ou tout autre moyen de transporter des fichiers ; le fichier seul ne s’ouvre pas.',
+      saveButton: 'Enregistrer le fichier…',
+      dialogTitle: 'Enregistrer la clé scellée',
+      codeLabel: 'Code pour ouvrir le fichier',
+      codeHint:
+        'Tapez ces six mots sur l’autre appareil. Ils ne sont pas dans le fichier et Davish ne les affichera plus : gardez ceci ouvert jusqu’à ce que la clé soit arrivée. N’envoyez pas les mots par le même chemin que le fichier.',
+      savedTo: (path: string) => `Enregistré dans ${path}.`,
+      shareAgain: 'Partager le fichier à nouveau',
+      deleteHint:
+        'Une fois la clé sur l’autre appareil, supprimez le fichier .davishkey ici, sur la clé USB et partout où il est passé.',
+      deleteHintPhone:
+        'Davish supprime sa propre copie quand vous fermez ceci. Une fois la clé sur l’autre appareil, supprimez le fichier là où vous l’avez enregistré ou envoyé.',
+      open: 'Ouvrir un fichier de clé…',
+      openTitle: 'Ouvrir un fichier de clé',
+      pickTitle: 'Choisir un fichier .davishkey',
+      openIntro:
+        'Ce fichier contient la clé ci-dessous. Tapez les six mots que l’autre appareil a affichés.',
+      codePlaceholder: 'six mots, séparés par des espaces',
+      openButton: 'Ouvrir',
+      opening: 'Ouverture…',
+      wrongCode: (left: number) => `Le code n’ouvre pas ce fichier. Encore ${left} essais.`,
+      unknownWord: (word: string) =>
+        `« ${word} » n’est pas un des mots du code. Vérifiez l’orthographe.`,
+      length: 'Le code compte six mots.',
+      tooMany:
+        'Trop de codes erronés pour ce fichier. Enregistrez-en un nouveau sur l’autre appareil.',
+      weak: 'Ce fichier demande une protection plus faible que ce que Davish accepte : il n’a pas été ouvert. Enregistrez-en un nouveau avec Davish.',
+      notSealed: 'Ce n’est pas un fichier .davishkey que Davish peut ouvrir.',
+      opened: (name: string) => `« ${name} » a été ajoutée aux clés.`,
+      openedHint:
+        'Supprimez maintenant le fichier .davishkey de cet appareil, de la clé USB et de partout où il est passé.',
+      orFile: 'Utiliser un fichier…',
+    },
     useHint:
       'Copiez d’abord la clé sur le serveur\u00a0; elle pourra ensuite servir à se connecter.',
     usePassphrase: 'Phrase secrète de la clé',

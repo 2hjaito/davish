@@ -33,6 +33,7 @@ import (
 	"davish/internal/fs"
 	"davish/internal/git"
 	"davish/internal/keybindings"
+	"davish/internal/keyfile"
 	"davish/internal/keyx"
 	"davish/internal/localmon"
 	"davish/internal/lock"
@@ -124,6 +125,8 @@ type App struct {
 	sync     *davsync.Auth
 	keyx     *keyx.Service
 	keyxOnce sync.Once
+	// keyfiles counts wrong codes per sealed key file this session.
+	keyfiles keyfile.Opener
 	// syncKeys turns sync on and unlocks it on this computer.
 	syncKeys *davsync.Keys
 	// syncLink links this computer with the account the first time.

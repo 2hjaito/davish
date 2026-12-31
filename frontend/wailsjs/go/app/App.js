@@ -870,6 +870,26 @@ export function KeybindingsSave(arg1) {
   return window['go']['app']['App']['KeybindingsSave'](arg1);
 }
 
+export function KeyfileCheck(arg1) {
+  return window['go']['app']['App']['KeyfileCheck'](arg1);
+}
+
+export function KeyfileForget(arg1) {
+  return window['go']['app']['App']['KeyfileForget'](arg1);
+}
+
+export function KeyfileOpen(arg1, arg2) {
+  return window['go']['app']['App']['KeyfileOpen'](arg1, arg2);
+}
+
+export function KeyfilePick(arg1) {
+  return window['go']['app']['App']['KeyfilePick'](arg1);
+}
+
+export function KeyfileSave(arg1, arg2) {
+  return window['go']['app']['App']['KeyfileSave'](arg1, arg2);
+}
+
 export function KeysAdd(arg1, arg2, arg3) {
   return window['go']['app']['App']['KeysAdd'](arg1, arg2, arg3);
 }

@@ -476,6 +476,16 @@ export function KeybindingsReveal():Promise<void>;
 
 export function KeybindingsSave(arg1:string):Promise<void>;
 
+export function KeyfileCheck(arg1:string):Promise<app.KeyfileInfo>;
+
+export function KeyfileForget(arg1:string):Promise<void>;
+
+export function KeyfileOpen(arg1:string,arg2:string):Promise<app.KeyfileOpened>;
+
+export function KeyfilePick(arg1:string):Promise<app.KeyfileInfo>;
+
+export function KeyfileSave(arg1:string,arg2:string):Promise<app.KeyfileSaved>;
+
 export function KeysAdd(arg1:string,arg2:string,arg3:string):Promise<void>;
 
 export function KeysAuthorized(arg1:string):Promise<sshkeys.Authorized>;

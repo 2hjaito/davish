@@ -6,9 +6,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"os"
-	"strconv"
 	"sync"
 	"time"
 
@@ -395,19 +393,7 @@ func (s *Service) importKey(p payload) (sshkeys.LocalKey, error) {
 	if !sshkeys.ValidName(name) {
 		name = "id_from_computer"
 	}
-	for i := 1; i <= 20; i++ {
-		try := name
-		if i > 1 {
-			try = name + "-" + strconv.Itoa(i)
-		}
-		k, err := sshkeys.ImportLocal(dir, try, p.Key)
-		var ae *apperr.Error
-		if errors.As(err, &ae) && ae.Code == apperr.FSExists {
-			continue
-		}
-		return k, err
-	}
-	return sshkeys.LocalKey{}, fmt.Errorf("keyx: no free name for %s", name)
+	return sshkeys.ImportLocalFree(dir, name, p.Key)
 }
 
 // relayError says the relay could not be reached or refused, without

@@ -12,7 +12,16 @@
   import Dialog from '../../lib/ui/Dialog.svelte'
   import Icon from '../../lib/ui/Icon.svelte'
 
-  let { onclose, onreceived }: { onclose: () => void; onreceived: (k: LocalKey) => void } = $props()
+  let {
+    onclose,
+    onreceived,
+    onfile,
+  }: {
+    onclose: () => void
+    onreceived: (k: LocalKey) => void
+    /** Open a .davishkey file instead (no network needed). */
+    onfile: () => void
+  } = $props()
 
   const l = t.keys.handoff
   const r = t.keys.receive
@@ -106,6 +115,9 @@
     <p role="status">{error || endedText(reason)}</p>
   {/if}
   {#snippet footer()}
+    {#if step === 'qr' || step === 'starting' || step === 'ended'}
+      <button type="button" class="btn" onclick={onfile}>{t.keys.sealed.orFile}</button>
+    {/if}
     <span class="spacer"></span>
     {#if step === 'qr' || step === 'starting' || step === 'digits'}
       <button type="button" class="btn" onclick={onclose}>{t.common.cancel}</button>
