@@ -14,6 +14,7 @@
   import { settings } from '../../lib/stores/settings.svelte'
   import PopupMenu from '../../lib/ui/PopupMenu.svelte'
   import { TypedTail } from './abbrev'
+  import { brailleMask, cellSize, drawBraille, patternOf, wholeCell } from './braille'
   import { shellKeys } from './keyGate'
   import { separatorMask, splitSeparators } from './powerline'
   import { DAVISH_ANSI, schemeFor, schemeTheme } from './schemes'
@@ -259,15 +260,60 @@
     // An own createRow is this wrapper, from an earlier call.
     if (!rows || typeof create !== 'function' || Object.hasOwn(rows, 'createRow')) return
     rows.createRow = (...args) => {
-      const spans = create.apply(rows, args)
-      for (const span of spans) {
+      const built = create.apply(rows, args)
+      const spans: HTMLSpanElement[] = []
+      for (const span of built) {
         // More than half a pixel: the row's own spacing evens out rounding.
         if (parseFloat(span.style.letterSpacing) < -0.5) span.classList.add('spill')
+        const pieces = braillePieces(span, t)
+        if (pieces) {
+          spans.push(...pieces)
+          continue
+        }
         const parts = splitSeparators(span.textContent ?? '')
         if (parts) span.replaceChildren(...parts.map((part) => separator(span, part)))
+        spans.push(span)
       }
       return spans
     }
+  }
+
+  const BRAILLE = /[\u2800-\u28ff]/
+
+  /**
+   * A row span cut into copies of itself, a braille character in a span of its
+   * own (CSS paints its dots: braille.ts), the rest as it was. null when the
+   * span has no braille.
+   */
+  function braillePieces(span: HTMLSpanElement, t: Terminal): HTMLSpanElement[] | null {
+    const text = span.textContent ?? ''
+    if (!BRAILLE.test(text)) return null
+    const cell = cellSize(t)
+    if (!cell) return null
+    const pieces: HTMLSpanElement[] = []
+    const copy = (content: string): HTMLSpanElement => {
+      const piece = span.cloneNode(false) as HTMLSpanElement
+      const parts = splitSeparators(content)
+      piece.textContent = content
+      if (parts) piece.replaceChildren(...parts.map((part) => separator(span, part)))
+      return piece
+    }
+    let run = ''
+    for (const c of text) {
+      const pattern = patternOf(c)
+      if (pattern === null) {
+        run += c
+        continue
+      }
+      if (run) pieces.push(copy(run))
+      run = ''
+      const piece = copy(c)
+      piece.classList.add('braille')
+      piece.style.setProperty('--dots', brailleMask(pattern, cell.width, cell.height))
+      pieces.push(piece)
+    }
+    if (run) pieces.push(copy(run))
+    return pieces
   }
 
   function separator(span: HTMLSpanElement, part: string): Node | string {
@@ -319,6 +365,7 @@
         t.options.theme = theme(true)
         t.loadAddon(w)
         webgl = w
+        drawBraille(t)
         return
       } catch {
         // No WebGL2: stay on the DOM renderer below.
@@ -362,6 +409,7 @@
     // The echo moves the cursor a moment after the key: the list follows it.
     t.onCursorMove(tell)
     t.open(host)
+    wholeCell(t)
     keepCellColors(t)
     fixRows(t)
     paintCursor()
@@ -596,6 +644,24 @@
    */
   .host :global(.xterm-rows .spill) {
     position: relative;
+  }
+
+  /*
+   * A braille character from braillePieces: the font's glyph is made invisible
+   * and ::before paints the dots over the cell in the text's own colour.
+   */
+  .host :global(.xterm-rows .braille) {
+    position: relative;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .host :global(.xterm-rows .braille)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    -webkit-mask: var(--dots) 0 0 / 100% 100% no-repeat;
+    mask: var(--dots) 0 0 / 100% 100% no-repeat;
   }
 
   /*
