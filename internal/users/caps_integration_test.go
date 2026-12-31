@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"davish/internal/audit"
+	"davish/internal/nginx"
 	"davish/internal/sudo"
 	"davish/internal/svc"
 	"davish/internal/testsshd"
@@ -112,5 +113,50 @@ func TestGrantedServiceWorksFromDavish(t *testing.T) {
 	}
 	if strings.TrimSpace(sh(t, `systemctl is-active itu-dummy.service || true`)) != "active" {
 		t.Error("the unit is not active after a refused stop")
+	}
+}
+
+// The nginx right is usable from Davish's Nginx window: logged in as an
+// account granted only "test and reload nginx", Reload tests and reloads.
+func TestGrantedNginxWorksFromDavish(t *testing.T) {
+	cleanGrants(t)
+	t.Cleanup(func() {
+		sh(t, `rm -f /etc/ssh/sshd_config.d/45-itu.conf && systemctl reload ssh && sleep 1`)
+		cleanGrants(t)
+	})
+	root, id := service(t)
+	ctx := context.Background()
+	pub, err := os.ReadFile(filepath.Join(testsshd.Root(), "test", "sshd", "keys", "client_ed25519.pub"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	sp := Spec{Name: "itu-hood", Key: strings.TrimSpace(string(pub))}
+	p, _ := root.PlanCreate(ctx, id, sp)
+	if err := root.Create(ctx, id, sp, p.Command); err != nil {
+		t.Fatal(err)
+	}
+	g := Grants{Nginx: true}
+	gp, _ := root.PlanGrants(ctx, id, "itu-hood", g)
+	if err := root.ApplyGrants(ctx, id, "itu-hood", g, gp.Plan.Command); err != nil {
+		t.Fatal(err)
+	}
+	sh(t, `echo 'AllowUsers itu-hood tester sudoer' > /etc/ssh/sshd_config.d/45-itu.conf && systemctl reload ssh && sleep 1`)
+
+	m, hid := testsshd.ConnectAs(t, "itu-hood")
+	run := audit.NewRunner(m, audit.New(discardLog{}))
+	ng := nginx.New(run, m, nil)
+	ng.UseRoot(sudo.New(run))
+	r, err := ng.Reload(ctx, hid)
+	if err != nil || !r.Reloaded || r.NeedsRoot {
+		t.Fatalf("reload from Davish: %+v %v", r, err)
+	}
+	if strings.TrimSpace(sh(t, `systemctl is-active nginx`)) != "active" {
+		t.Error("nginx is not active after the reload")
+	}
+	// A unit the account was not given stays refused.
+	services := svc.New(run)
+	services.UseRoot(sudo.New(run))
+	if err := services.Act(ctx, hid, "nginx.service", "restart"); err == nil {
+		t.Error("restart of nginx, not granted, ran")
 	}
 }
