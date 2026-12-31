@@ -1219,6 +1219,17 @@ const fr = {
     },
     name: 'Nom',
     folders: 'Dossiers qu’il peut lire',
+    check: {
+      name: 'Lettres minuscules a–z, chiffres et -, en commençant par une lettre, de 2 à 21 caractères.',
+      tooMany: '20 dossiers au plus.',
+      bad: (f: string) =>
+        `${f} n’est pas un chemin de dossier valide : il doit commencer par /, sans .., // ni caractères inhabituels.`,
+      refused: (f: string) =>
+        `${f} contient des secrets ou le système lui-même et ne peut pas être partagé. Mettez les fichiers partagés dans un dossier comme /srv/team.`,
+      wide: (f: string) =>
+        `${f} est trop large pour être partagé. Choisissez un dossier à l’intérieur.`,
+      twice: (f: string) => `${f} figure deux fois.`,
+    },
     foldersHint: 'Un par ligne, comme /var/www/site. Vide ne partage aucun dossier.',
     journal:
       'Peut lire le journal système (tout le journal, qui peut contenir des secrets notés par d’autres services)',

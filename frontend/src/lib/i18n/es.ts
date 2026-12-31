@@ -1206,6 +1206,17 @@ const es = {
     },
     name: 'Nombre',
     folders: 'Carpetas que puede leer',
+    check: {
+      name: 'Usa minúsculas a–z, números y -, empezando por una letra, de 2 a 21 caracteres.',
+      tooMany: 'Como máximo 20 carpetas.',
+      bad: (f: string) =>
+        `${f} no es una ruta de carpeta válida: debe empezar por /, sin .., // ni caracteres raros.`,
+      refused: (f: string) =>
+        `${f} contiene secretos o el propio sistema y no se puede compartir. Pon los archivos compartidos en una carpeta como /srv/team.`,
+      wide: (f: string) =>
+        `${f} es demasiado amplia para compartirla. Elige una carpeta dentro de ella.`,
+      twice: (f: string) => `${f} aparece dos veces.`,
+    },
     foldersHint: 'Una por línea, como /var/www/site. Vacío no comparte ninguna carpeta.',
     journal:
       'Puede leer el registro del sistema (todo el journal, que puede contener secretos registrados por otros servicios)',
