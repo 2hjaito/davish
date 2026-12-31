@@ -3697,6 +3697,8 @@ const zh = {
     gpuNoneHint:
       '监控通过 nvidia-smi 读取 NVIDIA GPU，AMD 和 Intel GPU 则从系统读取。服务器没有 GPU，或未安装驱动。',
     gpuUtil: '利用率',
+    gpuQuiet: (driver: string) => `${driver} 驱动不提供使用率和显存`,
+    gpuQuietUnknown: '此显卡的驱动不提供使用率和显存',
     vram: '显存',
     gpuProcsLoading: '正在读取 GPU 进程…',
     gpuProcsNone: '没有进程在使用 GPU。',

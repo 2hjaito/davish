@@ -3928,6 +3928,8 @@ const es = {
     gpuNoneHint:
       'Monitor lee las GPU NVIDIA mediante nvidia-smi, y las AMD e Intel desde el sistema. El servidor no tiene GPU o su controlador no está instalado.',
     gpuUtil: 'Uso',
+    gpuQuiet: (driver: string) => `El controlador ${driver} no informa del uso ni de la memoria`,
+    gpuQuietUnknown: 'El controlador de esta tarjeta no informa del uso ni de la memoria',
     vram: 'Memoria de GPU',
     gpuProcsLoading: 'Leyendo los procesos de la GPU…',
     gpuProcsNone: 'Ningún proceso está usando la GPU.',

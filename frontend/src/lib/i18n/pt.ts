@@ -3927,6 +3927,8 @@ const pt = {
     gpuNoneHint:
       'O Monitor lê GPUs NVIDIA pelo nvidia-smi e as AMD e Intel pelo sistema. O servidor não tem GPU, ou o driver dela não está instalado.',
     gpuUtil: 'Utilização',
+    gpuQuiet: (driver: string) => `O driver ${driver} não informa uso nem memória`,
+    gpuQuietUnknown: 'O driver desta placa não informa uso nem memória',
     vram: 'Memória da GPU',
     gpuProcsLoading: 'Lendo os processos da GPU…',
     gpuProcsNone: 'Nenhum processo está usando a GPU.',
