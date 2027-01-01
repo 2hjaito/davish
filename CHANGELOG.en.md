@@ -4,6 +4,9 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Fixed
+- **Sidebars: a row is no longer squeezed into a sliver**: in the left list of Services, Docker, Git and the other Finder-layout apps a column flex box that scrolls shrank its rows to fit instead of scrolling, so a row's text was cut to a thin line, rows sat at uneven distances, and the top of a hidden line showed under the row above. Rows keep their height now and the list scrolls as it should.
+
 ## [1.21.0] - 2026-12-31
 
 ### Added

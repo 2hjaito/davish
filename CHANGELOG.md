@@ -4,6 +4,9 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ## [Unreleased]
 
+### Sửa
+- **Danh sách bên trái: hàng không còn bị bóp thành một vệt mỏng**: trong hộp flex theo cột có cuộn ở danh sách bên trái của Services, Docker, Git và các app cùng kiểu, các hàng co lại cho vừa hộp thay vì để hộp cuộn, nên chữ của hàng bị cắt thành một vệt, các hàng so le nhau và phần trên của dòng bị che ló ra dưới hàng phía trên. Giờ hàng giữ nguyên chiều cao và danh sách cuộn như mong đợi.
+
 ## [1.21.0] - 2026-12-31
 
 ### Thêm
