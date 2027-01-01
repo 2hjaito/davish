@@ -32,6 +32,7 @@
     nameOf,
     parentOf,
     type Row,
+    uniqueBy,
     visibleRows,
     withoutPath,
   } from './tree'
@@ -126,8 +127,10 @@
   const tree = $derived(buildTree(overview?.dirs ?? [], measured))
   const rows = $derived.by<Row[]>(() => {
     if (!overview) return []
-    if (query.trim()) return matchingRows(filter, tree, query)
-    return visibleRows(filter, overview.measured, tree, measured, expanded)
+    const found = query.trim()
+      ? matchingRows(filter, tree, query)
+      : visibleRows(filter, overview.measured, tree, measured, expanded)
+    return uniqueBy(found, (r) => r.path)
   })
   /** Where the map looks: the folder it was moved to, or the mount. */
   const mapRoot = $derived(mapFocus ?? filter)
@@ -221,11 +224,15 @@
 
   const files = $derived.by(() => {
     const q = query.trim().toLowerCase()
-    return (overview?.files ?? []).filter((f) => !q || f.path.toLowerCase().includes(q))
+    const found = (overview?.files ?? []).filter((f) => !q || f.path.toLowerCase().includes(q))
+    return uniqueBy(found, (f) => f.path)
   })
   const shownCleanups = $derived(
-    (cleanups ?? []).filter(
-      (c) => !query.trim() || d.cleanups[c.id]?.title.toLowerCase().includes(query.trim()),
+    uniqueBy(
+      (cleanups ?? []).filter(
+        (c) => !query.trim() || d.cleanups[c.id]?.title.toLowerCase().includes(query.trim()),
+      ),
+      (c) => c.id,
     ),
   )
   const cleanable = $derived((cleanups ?? []).reduce((s, c) => s + c.bytes, 0))
@@ -350,7 +357,12 @@
     try {
       const p = await backend.preview(win.serverID, c.id)
       if (confirming?.id === c.id)
-        preview = { for: c.id, files: p.files ?? [], root: p.root, failed: false }
+        preview = {
+          for: c.id,
+          files: uniqueBy(p.files ?? [], (f) => f.path),
+          root: p.root,
+          failed: false,
+        }
     } catch {
       if (confirming?.id === c.id) preview = { for: c.id, files: [], root: false, failed: true }
     } finally {

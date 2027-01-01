@@ -9,6 +9,7 @@ import {
   visibleRows,
   withoutPath,
   parentDir,
+  uniqueBy,
 } from './tree'
 
 const dirs = [
@@ -122,5 +123,24 @@ describe('a Usage that arrived without entries', () => {
     })
     expect(tree.get('/')?.map((e) => e.path)).toEqual(['/var'])
     expect(tree.get('/var')).toBeUndefined()
+  })
+})
+
+describe('uniqueBy', () => {
+  it('keeps the first of each key, in order', () => {
+    const list = [
+      { path: '/a', n: 1 },
+      { path: '/b', n: 2 },
+      { path: '/a', n: 3 },
+    ]
+    expect(uniqueBy(list, (x) => x.path)).toEqual([
+      { path: '/a', n: 1 },
+      { path: '/b', n: 2 },
+    ])
+  })
+
+  it('leaves a list without repeats as it was', () => {
+    const list = [{ path: '/x' }, { path: '/y' }]
+    expect(uniqueBy(list, (x) => x.path)).toEqual(list)
   })
 })
