@@ -583,6 +583,17 @@
         <dd class="val">{formatPct(m.diskPct)}</dd>
       </dl>
       <p class="facts">
+        {#if m.cpuTemp}
+          {@const ct = m.cpuTemp}
+          <span
+            class="hot"
+            class:warn={ct.temp >= (ct.max || 200)}
+            class:danger={ct.temp >= (ct.crit || 200)}
+            title={t.monitor.temp}
+          >
+            <Icon name="thermometer" size={11} />{Math.round(ct.temp)} °C
+          </span>
+        {/if}
         <span>{s.overview.load} {m.load1.toFixed(2)}</span>
         <span>{s.overview.uptime} {formatDuration(m.uptime, t.units)}</span>
         <span>↓ {formatRateShort(m.rxBps)} ↑ {formatRateShort(m.txBps)}</span>
@@ -1236,6 +1247,10 @@
   dt {
     color: var(--fg-muted);
     font-size: var(--text-xs);
+    /* A label wider than its column would run under the bar beside it. */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   dd {
@@ -1256,6 +1271,22 @@
     font-size: var(--text-xs);
     color: var(--fg-muted);
     font-variant-numeric: tabular-nums;
+  }
+
+  /* The CPU temperature, at the head of the facts: plain while normal, amber
+     past the sensor's own high threshold, red past its critical one. */
+  .facts .hot {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .facts .hot.warn {
+    color: var(--warn);
+  }
+
+  .facts .hot.danger {
+    color: var(--danger);
   }
 
   .state {

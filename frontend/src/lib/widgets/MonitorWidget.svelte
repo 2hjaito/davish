@@ -12,6 +12,7 @@
   import WidgetBadge from './WidgetBadge.svelte'
   import WidgetCard, { type Tone } from './WidgetCard.svelte'
   import { waitingText } from './waiting'
+  import { deg, tempHint, tempTone } from '../../apps/monitor/cpuTemp'
   import { servers } from '../stores/servers.svelte'
 
   let { serverID, size }: WidgetProps = $props()
@@ -27,7 +28,13 @@
   const cpu = $derived(view('cpu'))
   /** The cores, their number large and the word small; the CPU share is in the ring. */
   const cores = $derived(splitUnit(t.monitor.cores(latest?.cores.length ?? 0)))
-  const load = $derived(latest ? `${t.menubar.stats.names.load} ${loadFormat(latest.load1)}` : '')
+  // The short name: the ring takes the width a long word would need.
+  const load = $derived(latest ? `${t.menubar.stats.short.load} ${loadFormat(latest.load1)}` : '')
+  /** The CPU's own sensor, when the machine has one: shown beside the load. */
+  const hot = $derived(latest?.cpuTemp ?? null)
+  const hotText = $derived(hot ? deg(hot.temp) : '')
+  const hotTone = $derived(hot ? tempTone(hot) : '')
+  const hotHint = $derived(hot ? tempHint(hot, t.monitor) : '')
   const mem = $derived(view('mem'))
   const net = $derived(view('net'))
 
@@ -88,7 +95,10 @@
           ><WidgetBadge kind="monitor" /><span class="label">{cpu.label}</span></span
         >
         <span class="hero big">{cores.value}<small>{cores.unit}</small></span>
-        <span class="sub">{load}</span>
+        <span class="sub"
+          >{load}{#if hotText}<span class="hot {hotTone}" title={hotHint}>{hotText}</span
+            >{/if}</span
+        >
       </div>
       <Ring value={cpu.ring ?? 0} size={60} stroke={7} color={COLOR[cpu.level]}>
         <span class="inner">{cpu.hero}</span>
@@ -102,7 +112,10 @@
             ><WidgetBadge kind="monitor" /><span class="label">{cpu.label}</span></span
           >
           <span class="hero">{cores.value}<small>{cores.unit}</small></span>
-          <span class="sub">{load}</span>
+          <span class="sub"
+            >{load}{#if hotText}<span class="hot {hotTone}" title={hotHint}>{hotText}</span
+              >{/if}</span
+          >
         </div>
         <Ring value={cpu.ring ?? 0} size={54} stroke={6} color={COLOR[cpu.level]}>
           <span class="inner">{cpu.hero}</span>
@@ -211,6 +224,19 @@
     font-size: var(--text-xs);
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  /* The sensor's own reading, beside the load it belongs with. */
+  .sub .hot {
+    margin-inline-start: 6px;
+  }
+
+  .sub .hot.warn {
+    color: var(--warn-on-dark);
+  }
+
+  .sub .hot.danger {
+    color: var(--danger-on-dark);
   }
 
   /* The history, faint, along the bottom of the small widget, below the figure. */

@@ -8,6 +8,13 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 - **Sidebars: a row is no longer squeezed into a sliver**: in the left list of Services, Docker, Git and the other Finder-layout apps a column flex box that scrolls shrank its rows to fit instead of scrolling, so a row's text was cut to a thin line, rows sat at uneven distances, and the top of a hidden line showed under the row above. Rows keep their height now and the list scrolls as it should.
 - **Disk: a window that showed nothing after a scan**: a path the server answered twice (a folder both du and find reported, a deleted file listed twice) reached an `{#each}` keyed by that path, Svelte threw "each_key_duplicate", and the whole window stopped drawing — the scan looked stuck with no result. The lists are de-duplicated by their own key now, so a repeat is shown once instead of stopping the window.
 
+### Added
+- **Monitor: the CPU's own temperature**: the CPU card shows the reading of the sensor the machine reports — coretemp or k10temp on Linux, the kernel's thermal zone when no driver has a channel, the ACPI zone on Windows — with the max and critical thresholds that sensor itself gives, amber past the first and red past the second, and a hover naming where the number comes from. The server card in All servers carries it beside load and uptime, and a machine with no sensor says so in words instead of a dash or a 0.
+
+### Changed
+- **Server card: a shorter word for the processor**: in Russian the label under the CPU bar was wider than its column and ran under the bar; it reads "Проц." now, and any label too wide for its column is cut with an ellipsis instead of overlapping.
+- **CPU widget: the temperature beside the load**: the ring holds the share, the line under it holds the load and now the sensor's reading after it, coloured by the sensor's thresholds; the load is named with its short word so the line fits.
+
 ## [1.21.0] - 2026-12-31
 
 ### Added
