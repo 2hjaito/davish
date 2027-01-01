@@ -4,6 +4,9 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ## [Unreleased]
 
+### Sửa
+- **Disk: cửa sổ trống sau khi quét**: một đường dẫn mà server trả về hai lần (thư mục mà cả du và find đều báo, một tệp đã xóa được liệt kê hai lần) đi vào `{#each}` khoá theo chính đường dẫn đó, Svelte ném lỗi "each_key_duplicate", và cả cửa sổ ngừng vẽ — lần quét trông như treo mà không có kết quả. Các danh sách giờ được lọc trùng theo khoá của chúng, nên một mục lặp chỉ hiện một lần thay vì làm cửa sổ dừng lại.
+
 ## [1.21.0] - 2026-12-31
 
 ### Thêm
