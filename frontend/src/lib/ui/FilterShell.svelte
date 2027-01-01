@@ -423,6 +423,7 @@
   }
 
   .group {
+    flex-shrink: 0;
     font-size: var(--text-xs);
     font-weight: 600;
     color: var(--fg-subtle);
@@ -440,6 +441,9 @@
 
   .item {
     display: flex;
+    /* In a column flex box that scrolls, children shrink instead of the box
+       scrolling, and a row of text is cut to a sliver: never shrink here. */
+    flex-shrink: 0;
     align-items: center;
     gap: 8px;
     text-align: start;
