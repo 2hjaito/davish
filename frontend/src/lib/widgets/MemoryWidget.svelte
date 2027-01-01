@@ -10,6 +10,7 @@
   import type { WidgetProps } from './registry'
   import Ring from './Ring.svelte'
   import Spark from './Spark.svelte'
+  import Unit from './Unit.svelte'
   import WidgetBadge from './WidgetBadge.svelte'
   import WidgetCard, { type Tone } from './WidgetCard.svelte'
   import { waitingText } from './waiting'
@@ -47,15 +48,31 @@
    */
   const used = $derived(m ? splitUnit(formatBytesShort(m.used)) : { value: '', unit: '' })
   const usedExact = $derived(m ? formatBytes(m.used) : '')
+  const pct = $derived(m ? splitUnit(formatPct(m.pct)) : { value: '', unit: '' })
   const ofTotal = $derived(m ? mon.ofTotal(formatBytes(m.total)) : '')
   const share = (part: number, whole: number) => (whole > 0 ? (part / whole) * 100 : 0)
+
+  /** The legend's figure, its number and its unit apart, so only the number is heavy. */
+  const short = (bytes: number) => splitUnit(formatBytesShort(bytes))
 
   const parts = $derived(
     m
       ? [
-          { key: 'used', label: mon.used, value: m.used, color },
-          { key: 'cache', label: mon.cache, value: m.cache, color: cacheColor },
-          { key: 'free', label: mon.free, value: m.free, color: 'var(--widget-track)' },
+          { key: 'used', label: mon.used, value: m.used, color, short: short(m.used) },
+          {
+            key: 'cache',
+            label: mon.cache,
+            value: m.cache,
+            color: cacheColor,
+            short: short(m.cache),
+          },
+          {
+            key: 'free',
+            label: mon.free,
+            value: m.free,
+            color: 'var(--widget-track)',
+            short: short(m.free),
+          },
         ]
       : [],
   )
@@ -79,11 +96,11 @@
         <span class="title"
           ><WidgetBadge kind="memory" /><span class="label">{t.menubar.ram}</span></span
         >
-        <span class="hero big" title={usedExact}>{used.value}<small>{used.unit}</small></span>
+        <span class="hero big" title={usedExact}>{used.value}<Unit text={used.unit} /></span>
         <span class="sub">{ofTotal}</span>
       </div>
       <Ring value={m.pct / 100} size={60} stroke={7} {color}>
-        <span class="inner">{formatPct(m.pct)}</span>
+        <span class="inner">{pct.value}<Unit text={pct.unit} size="same" glued /></span>
       </Ring>
     </div>
   {:else}
@@ -96,11 +113,11 @@
       </div>
       <div class="top">
         <div class="text">
-          <span class="hero" title={usedExact}>{used.value}<small>{used.unit}</small></span>
+          <span class="hero" title={usedExact}>{used.value}<Unit text={used.unit} /></span>
           <span class="sub">{ofTotal}</span>
         </div>
         <Ring value={m.pct / 100} size={46} stroke={6} {color}>
-          <span class="inner">{formatPct(m.pct)}</span>
+          <span class="inner">{pct.value}<Unit text={pct.unit} size="same" glued /></span>
         </Ring>
       </div>
       <div title={split}>
@@ -116,7 +133,7 @@
             <span class="key"
               ><i style:background={p.color}></i><span class="name">{p.label}</span></span
             >
-            <span class="value">{formatBytesShort(p.value)}</span>
+            <span class="value">{p.short.value}<Unit text={p.short.unit} size="xs" /></span>
           </div>
         {/each}
       </div>
@@ -185,13 +202,6 @@
 
   .hero.big {
     font-size: 30px;
-  }
-
-  .hero small {
-    margin-left: 3px;
-    color: var(--fg-on-dark-muted);
-    font-size: var(--text-sm);
-    font-weight: 500;
   }
 
   .inner {

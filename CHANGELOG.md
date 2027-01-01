@@ -7,6 +7,8 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 ### Sửa
 - **Danh sách bên trái: hàng không còn bị bóp thành một vệt mỏng**: trong hộp flex theo cột có cuộn ở danh sách bên trái của Services, Docker, Git và các app cùng kiểu, các hàng co lại cho vừa hộp thay vì để hộp cuộn, nên chữ của hàng bị cắt thành một vệt, các hàng so le nhau và phần trên của dòng bị che ló ra dưới hàng phía trên. Giờ hàng giữ nguyên chiều cao và danh sách cuộn như mong đợi.
 - **Disk: cửa sổ trống sau khi quét**: một đường dẫn mà server trả về hai lần (thư mục mà cả du và find đều báo, một tệp đã xóa được liệt kê hai lần) đi vào `{#each}` khoá theo chính đường dẫn đó, Svelte ném lỗi "each_key_duplicate", và cả cửa sổ ngừng vẽ — lần quét trông như treo mà không có kết quả. Các danh sách giờ được lọc trùng theo khoá của chúng, nên một mục lặp chỉ hiện một lần thay vì làm cửa sổ dừng lại.
+### Thay đổi
+- **Widget: số đọc trước, đơn vị đứng sau và lặng hơn**: trên mọi widget trên màn hình, đơn vị (hoặc từ) sau con số được in cùng độ đậm và cùng màu với con số, nên dòng như "Đã dùng 584 MB" trông như một dải liền. Giờ đơn vị đi qua một component chung: nhỏ hơn con số một bậc, độ đậm nhẹ hơn và màu mờ hơn, còn con số giữ nguyên độ đậm — nhờ vậy con số nổi bật ngay từ cái nhìn đầu tiên.
 
 ## [1.21.0] - 2026-12-31
 
