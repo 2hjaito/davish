@@ -66,6 +66,13 @@ const (
 	// (Tailscale SSH's check mode) and the sign-in did not finish in time
 	// (#432).
 	ConnLoginCheckTimeout Code = "CONN_LOGIN_CHECK_TIMEOUT"
+	// ConnLoginPromptTimeout: the server asked a question during login (a
+	// one-time code) and nobody answered in time (ADR 0059).
+	ConnLoginPromptTimeout Code = "CONN_LOGIN_PROMPT_TIMEOUT"
+	// ConnLoginAgain: the connection dropped, and the server's login needs
+	// the person (a code or a sign-in link), so Davish does not reconnect on
+	// its own and waits for a click (ADR 0059).
+	ConnLoginAgain Code = "CONN_LOGIN_AGAIN"
 	// ConnProxyUnconfirmed: the server reaches its host through a command
 	// that runs on this computer and the user has not confirmed it (ADR 0031).
 	ConnProxyUnconfirmed Code = "CONN_PROXY_UNCONFIRMED"

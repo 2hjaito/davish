@@ -93,6 +93,9 @@ func (m *Manager) askPerson(target, addr string, w *signWatch, name, instruction
 			m.log.Info("the login question was canceled", "server", target)
 			return nil, errPromptCanceled
 		}
+		if w != nil {
+			w.person.Store(true)
+		}
 		// The server gets base again to check the answers.
 		w.extend(time.Now().Add(w.base))
 		return answers, nil

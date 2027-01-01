@@ -5581,6 +5581,10 @@ const es = {
       'El agente SSH no firmó el inicio de sesión: lo rechazó, o cerró la conexión mientras esperaba que confirmaras la clave. Busca su aviso de confirmación (si no aparece, puede que el agente no reconozca a Davish), revisa el registro del propio agente y vuelve a conectar.',
     CONN_LOGIN_CHECK_TIMEOUT:
       'El servidor pidió que terminaras de iniciar sesión en un enlace, y no se completó en 5 minutos. Vuelve a conectar y termina en el navegador.',
+    CONN_LOGIN_PROMPT_TIMEOUT:
+      'Nadie respondió a la pregunta del servidor (por ejemplo, un código de un solo uso) en 3 minutos. Vuelve a conectar cuando lo tengas a mano.',
+    CONN_LOGIN_AGAIN:
+      'La conexión se cortó. Este servidor hace una pregunta o envía un enlace de inicio de sesión al entrar, así que Davish no se reconecta solo. Pulsa Reconectar cuando estés listo para responder.',
     CONN_PROXY_UNCONFIRMED: 'El comando proxy aún no se ha confirmado.',
     TERM_CLOSED: 'La sesión de terminal está cerrada.',
     FS_PERMISSION_DENIED: 'Permiso denegado.',

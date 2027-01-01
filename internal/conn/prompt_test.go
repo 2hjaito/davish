@@ -114,8 +114,8 @@ func TestAnUnansweredQuestionTimesOut(t *testing.T) {
 	m, _ := kiServer(t, store.AuthAgent, otpLogin(&asked))
 	start := time.Now()
 	err := m.Connect(context.Background(), "s")
-	if code(err) != apperr.ConnLoginCheckTimeout {
-		t.Fatalf("Connect = %v; want CONN_LOGIN_CHECK_TIMEOUT", err)
+	if code(err) != apperr.ConnLoginPromptTimeout {
+		t.Fatalf("Connect = %v; want CONN_LOGIN_PROMPT_TIMEOUT", err)
 	}
 	if time.Since(start) < time.Second {
 		t.Error("the login gave up before the question's time was up")
@@ -185,4 +185,71 @@ func TestIsPasswordQuestion(t *testing.T) {
 	if isPasswordQuestion("Password: ", true) {
 		t.Error("a question shown as typed is not a password")
 	}
+}
+
+// lastStatus waits for server s's status to settle on want.
+func lastStatus(t *testing.T, l *checkLog, want State) Status {
+	t.Helper()
+	deadline := time.Now().Add(10 * time.Second)
+	for time.Now().Before(deadline) {
+		l.statusLog.mu.Lock()
+		var last Status
+		if n := len(l.statusLog.got); n > 0 {
+			last = l.statusLog.got[n-1]
+		}
+		l.statusLog.mu.Unlock()
+		if last.State == want {
+			return last
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	t.Fatalf("status never reached %s; states = %v", want, l.states())
+	return Status{}
+}
+
+// ADR 0059 §4: a login that needed the person is not redone on its own
+// when the connection drops. One failure the UI shows with Reconnect, and
+// no question pops up for someone who may not be there.
+func TestADroppedInteractiveLoginWaitsForTheClick(t *testing.T) {
+	m, emit := kiServer(t, store.AuthAgent, otpLogin(nil))
+	emit.answer(func(p LoginPrompt) { _ = m.AnswerLoginPrompt(p.ID, []string{"123456"}) })
+	if err := m.Connect(context.Background(), "s"); err != nil {
+		t.Fatalf("Connect = %v", err)
+	}
+	c, err := m.Client("s")
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.Close() //nolint:errcheck,gosec // the drop under test
+
+	st := lastStatus(t, emit, StateFailed)
+	if st.Error == nil || st.Error.Code != apperr.ConnLoginAgain {
+		t.Fatalf("status = %+v; want CONN_LOGIN_AGAIN", st)
+	}
+	if n := len(emit.gotPrompts()); n != 1 {
+		t.Errorf("%d questions shown; the drop must not ask again on its own", n)
+	}
+
+	// The person clicks Reconnect: asked again, and in.
+	if err := m.Connect(context.Background(), "s"); err != nil {
+		t.Fatalf("Connect after the drop = %v", err)
+	}
+	if n := len(emit.gotPrompts()); n != 2 {
+		t.Errorf("%d questions shown; want one more for the new login", n)
+	}
+}
+
+// A login with nothing to answer still reconnects on its own.
+func TestADroppedLoginWithNoQuestionReconnects(t *testing.T) {
+	m, emit := kiServer(t, store.AuthAgent, func(ch ssh.KeyboardInteractiveChallenge) error {
+		_, err := ch("", "Welcome.", nil, nil)
+		return err
+	})
+	if err := m.Connect(context.Background(), "s"); err != nil {
+		t.Fatalf("Connect = %v", err)
+	}
+	c, _ := m.Client("s")
+	c.Close() //nolint:errcheck,gosec // the drop under test
+	lastStatus(t, emit, StateReconnecting)
+	lastStatus(t, emit, StateConnected)
 }

@@ -43,6 +43,9 @@ type signWatch struct {
 	// interacted: the server spoke by keyboard-interactive (a link or a
 	// question), so a refusal is a failed login, not "no keys".
 	interacted atomic.Bool
+	// person: the login needed the person (a question answered, a sign-in
+	// link by keyboard-interactive), so a dropped connection waits for them.
+	person atomic.Bool
 }
 
 // showInstruction passes a question-less keyboard-interactive round on.

@@ -5578,6 +5578,10 @@ const pt = {
       'O agente SSH não assinou o login: ele recusou, ou fechou a conexão enquanto esperava você confirmar a chave. Procure o pedido de confirmação dele (se nenhum aparecer, o agente pode não reconhecer o Davish), confira o log do próprio agente e conecte de novo.',
     CONN_LOGIN_CHECK_TIMEOUT:
       'O servidor pediu que você concluísse o login em um link, e ele não foi concluído em 5 minutos. Conecte de novo e conclua no navegador.',
+    CONN_LOGIN_PROMPT_TIMEOUT:
+      'Ninguém respondeu à pergunta do servidor (como um código de uso único) em 3 minutos. Conecte de novo quando tiver o código em mãos.',
+    CONN_LOGIN_AGAIN:
+      'A conexão caiu. Este servidor faz uma pergunta ou envia um link de login ao entrar, então o Davish não reconecta sozinho. Clique em Reconectar quando estiver pronto para responder.',
     CONN_PROXY_UNCONFIRMED: 'O comando de proxy ainda não foi confirmado.',
     TERM_CLOSED: 'A sessão do terminal está fechada.',
     FS_PERMISSION_DENIED: 'Permissão negada.',

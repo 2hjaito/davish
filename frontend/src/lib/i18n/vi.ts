@@ -5434,6 +5434,10 @@ const vi = {
       'SSH agent không ký đăng nhập: nó từ chối, hoặc đóng kết nối trong lúc chờ bạn xác nhận khóa. Hãy tìm hộp xác nhận của nó (nếu không hiện gì, có thể agent không nhận ra Davish), xem log của chính agent, rồi kết nối lại.',
     CONN_LOGIN_CHECK_TIMEOUT:
       'Server yêu cầu bạn hoàn tất đăng nhập qua một link, nhưng sau 5 phút vẫn chưa xong. Hãy kết nối lại và đăng nhập trên trình duyệt.',
+    CONN_LOGIN_PROMPT_TIMEOUT:
+      'Không ai trả lời câu server hỏi (ví dụ mã dùng một lần) trong 3 phút. Hãy kết nối lại khi bạn có sẵn mã.',
+    CONN_LOGIN_AGAIN:
+      'Kết nối bị rớt. Server này hỏi một câu hoặc gửi link đăng nhập mỗi lần đăng nhập, nên Davish không tự kết nối lại. Bấm Kết nối lại khi bạn sẵn sàng trả lời.',
     CONN_PROXY_UNCONFIRMED: 'Lệnh proxy chưa được xác nhận.',
     TERM_CLOSED: 'Phiên terminal đã đóng.',
     FS_PERMISSION_DENIED: 'Không có quyền truy cập.',
