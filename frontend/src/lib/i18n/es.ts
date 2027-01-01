@@ -4375,6 +4375,8 @@ const es = {
     refreshLog: 'Actualizar el registro',
   },
   docker: {
+    noInspect:
+      'Esta cuenta puede actuar sobre este contenedor pero no ver sus detalles: docker inspect muestra el entorno del contenedor, que a menudo contiene contraseñas, así que la app Usuarios nunca lo concede.',
     runtime: {
       label: 'Motor de contenedores',
     },

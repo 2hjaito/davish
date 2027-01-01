@@ -4293,6 +4293,8 @@ const en = {
     refreshLog: 'Refresh log',
   },
   docker: {
+    noInspect:
+      'This account may act on this container but not see its details: docker inspect prints the container’s environment, which often holds passwords, so the Users app never grants it.',
     runtime: {
       label: 'Container engine',
     },

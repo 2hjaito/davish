@@ -4419,6 +4419,8 @@ const de = {
     refreshLog: 'Log aktualisieren',
   },
   docker: {
+    noInspect:
+      'Dieses Konto darf mit diesem Container arbeiten, aber seine Details nicht sehen: docker inspect zeigt die Umgebung des Containers, die oft Passwörter enthält, daher vergibt die Benutzer-App es nie.',
     runtime: {
       label: 'Container-Engine',
     },

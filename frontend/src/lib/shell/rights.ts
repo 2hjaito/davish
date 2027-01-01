@@ -41,3 +41,24 @@ export function serviceRefused(c: Caps | null | undefined, action: string, unit:
   const want = new RegExp(`/systemctl ${action} ${unit.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`)
   return !c.commands.some((x) => want.test(x))
 }
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/**
+ * Whether a limited sudo leaves out a docker action on one container: the
+ * account has single containers from the Users app (ADR 0060), not the
+ * docker group. Logs match any --tail, as the rule's number may change.
+ */
+export function containerRefused(
+  c: Caps | null | undefined,
+  action: string,
+  name: string,
+): boolean {
+  if (!c || c.root || c.sudo !== 'some' || c.groups.includes('docker') || c.podman) return false
+  const n = escapeRe(name)
+  const want =
+    action === 'logs'
+      ? new RegExp(`/docker logs --tail \\d+ --timestamps ${n}$`)
+      : new RegExp(`/docker ${escapeRe(action)} ${n}$`)
+  return !c.commands.some((x) => want.test(x))
+}

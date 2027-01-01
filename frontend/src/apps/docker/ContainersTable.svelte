@@ -23,6 +23,9 @@
     openTerminalAt,
   } from '../../lib/wm/intents.svelte'
   import { backend } from './backend'
+  import { caps } from '../../lib/stores/caps.svelte'
+  import { servers } from '../../lib/stores/servers.svelte'
+  import { containerRefused } from '../../lib/shell/rights'
   import {
     ago,
     canDo,
@@ -68,6 +71,15 @@
   }: Props = $props()
 
   const d = t.docker
+
+  // Single containers granted by the Users app (ADR 0060): an action the
+  // account's sudo leaves out is dimmed, with the reason, instead of failing.
+  const accountCaps = $derived(
+    caps.of(serverID, servers.list.find((x) => x.id === serverID)?.state === 'connected'),
+  )
+  const refused = (c: Container, action: string) => containerRefused(accountCaps, action, c.name)
+  const tipFor = (c: Container, action: string, label: string) =>
+    refused(c, action) ? t.launchpad.noSudoFor : label
   const tb = t.docker.table
   // Compose projects start folded, like Docker Desktop.
   const unfolded = new SvelteSet<string>()
@@ -132,13 +144,13 @@
       null,
       {
         label: `${d.actions.restart}…`,
-        disabled: !canDo(c.state, 'restart'),
+        disabled: !canDo(c.state, 'restart') || refused(c, 'restart'),
         run: () => void act(c, 'restart'),
       },
       {
         label: `${d.actions.rm}…`,
         danger: true,
-        disabled: running(c),
+        disabled: running(c) || refused(c, 'rm'),
         run: () => void act(c, 'rm'),
       },
     ]
@@ -261,32 +273,32 @@
         <button
           class="icon-btn"
           aria-label={d.actions.restart}
-          title={d.actions.restart}
-          disabled={busy === c.name || !canDo(c.state, 'restart')}
+          title={tipFor(c, 'restart', d.actions.restart)}
+          disabled={busy === c.name || !canDo(c.state, 'restart') || refused(c, 'restart')}
           onclick={() => void act(c, 'restart')}><Icon name="refresh" size={13} /></button
         >
         {#if running(c)}
           <button
             class="icon-btn danger"
             aria-label={d.actions.stop}
-            title={d.actions.stop}
-            disabled={busy === c.name}
+            title={tipFor(c, 'stop', d.actions.stop)}
+            disabled={busy === c.name || refused(c, 'stop')}
             onclick={() => void act(c, 'stop')}><Icon name="stop" size={13} /></button
           >
         {:else}
           <button
             class="icon-btn go"
             aria-label={d.actions.start}
-            title={d.actions.start}
-            disabled={busy === c.name || !canDo(c.state, 'start')}
+            title={tipFor(c, 'start', d.actions.start)}
+            disabled={busy === c.name || !canDo(c.state, 'start') || refused(c, 'start')}
             onclick={() => void act(c, 'start')}><Icon name="play" size={14} /></button
           >
         {/if}
         <button
           class="icon-btn danger"
           aria-label={d.actions.rm}
-          disabled={running(c) || busy === c.name}
-          title={running(c) ? tb.stopFirst : d.actions.rm}
+          disabled={running(c) || busy === c.name || refused(c, 'rm')}
+          title={running(c) ? tb.stopFirst : tipFor(c, 'rm', d.actions.rm)}
           onclick={() => void act(c, 'rm')}><Icon name="trash" size={13} /></button
         >
         <ActionMenu label={tb.more(c.name)} actions={menu(c)} />
@@ -324,6 +336,7 @@
           open={!!g.project && (allOpen || unfolded.has(g.project))}
           actions={lone ? menu(lone) : projectMenu(g)}
           {menu}
+          {refused}
           ontoggle={() => {
             const p = g.project ?? ''
             if (unfolded.has(p)) unfolded.delete(p)

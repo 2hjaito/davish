@@ -4407,6 +4407,8 @@ const fr = {
     refreshLog: 'Actualiser le journal',
   },
   docker: {
+    noInspect:
+      'Ce compte peut agir sur ce conteneur mais pas en voir les détails : docker inspect affiche l’environnement du conteneur, qui contient souvent des mots de passe, donc l’app Utilisateurs ne l’accorde jamais.',
     runtime: {
       label: 'Moteur de conteneurs',
     },

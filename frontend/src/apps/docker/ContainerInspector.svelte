@@ -21,6 +21,9 @@
   import { hostPorts } from '../../lib/publish'
   import { openFileInEditor, openFilesAt, openLogs, publishSite } from '../../lib/wm/intents.svelte'
   import { backend } from './backend'
+  import { caps } from '../../lib/stores/caps.svelte'
+  import { servers } from '../../lib/stores/servers.svelte'
+  import { containerRefused } from '../../lib/shell/rights'
   import { canDo, clock, health, since, unhealthy } from './containers'
 
   interface Props {
@@ -54,6 +57,13 @@
   let logBox = $state<HTMLElement>()
 
   const actions: ContainerAction[] = ['start', 'stop', 'restart']
+  // Single containers granted by the Users app (ADR 0060): what the
+  // account's sudo leaves out is dimmed. Inspect is never granted (it
+  // prints the environment), so such an account gets no details pane.
+  const accountCaps = $derived(
+    caps.of(serverID, servers.list.find((x) => x.id === serverID)?.state === 'connected'),
+  )
+  const refused = (a: string) => containerRefused(accountCaps, a, name)
   const status = $derived(detail?.state ?? container.state)
   const tone = $derived(
     health(status, detail ? detail.health === 'unhealthy' : unhealthy(container)),
@@ -81,6 +91,10 @@
   }
 
   async function loadDetail(n: string) {
+    if (containerRefused(accountCaps, 'inspect', n)) {
+      error = t.docker.noInspect
+      return
+    }
     try {
       const d = await backend.inspect(serverID, n)
       if (name === n) detail = d
@@ -91,6 +105,10 @@
 
   async function loadLogs(n: string) {
     logError = ''
+    if (containerRefused(accountCaps, 'logs', n)) {
+      logError = t.launchpad.noSudoFor
+      return
+    }
     try {
       const l = await backend.logs(serverID, n)
       if (name !== n) return
@@ -176,7 +194,8 @@
       <button
         type="button"
         class="btn"
-        disabled={busy !== null || !canDo(status, a)}
+        disabled={busy !== null || !canDo(status, a) || refused(a)}
+        title={refused(a) ? t.launchpad.noSudoFor : undefined}
         onclick={() => void ask(a)}
       >
         {busy === a ? t.docker.working[a] : t.docker.actions[a]}

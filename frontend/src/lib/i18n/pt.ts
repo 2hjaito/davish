@@ -4369,6 +4369,8 @@ const pt = {
     refreshLog: 'Atualizar o log',
   },
   docker: {
+    noInspect:
+      'Esta conta pode agir neste contêiner, mas não ver seus detalhes: docker inspect mostra o ambiente do contêiner, que muitas vezes tem senhas, então o app Usuários nunca o concede.',
     runtime: {
       label: 'Motor de contêineres',
     },

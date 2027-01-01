@@ -4258,6 +4258,8 @@ const vi = {
     refreshLog: 'Làm mới log',
   },
   docker: {
+    noInspect:
+      'Tài khoản này được thao tác với container nhưng không xem được chi tiết: docker inspect in ra biến môi trường của container, thường chứa mật khẩu, nên app Người dùng không bao giờ cấp lệnh này.',
     runtime: {
       label: 'Công cụ container',
     },

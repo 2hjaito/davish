@@ -4117,6 +4117,8 @@ const zh = {
     refreshLog: '刷新日志',
   },
   docker: {
+    noInspect:
+      '此账户可以操作该容器，但不能查看其详情：docker inspect 会输出容器的环境变量，其中常含密码，因此“用户”应用从不授予它。',
     runtime: {
       label: '容器引擎',
     },

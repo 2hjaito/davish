@@ -4264,6 +4264,8 @@ const ko = {
     refreshLog: '로그 새로 고침',
   },
   docker: {
+    noInspect:
+      '이 계정은 이 컨테이너를 조작할 수 있지만 세부 정보는 볼 수 없습니다. docker inspect는 비밀번호가 자주 들어 있는 컨테이너의 환경 변수를 출력하므로 사용자 앱은 이 권한을 절대 주지 않습니다.',
     runtime: {
       label: '컨테이너 엔진',
     },
