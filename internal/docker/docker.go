@@ -92,7 +92,7 @@ func New(run Runner) *Service {
 // List returns every container, running or not, sorted by name.
 func (s *Service) List(ctx context.Context, serverID string) ([]Container, error) {
 	rt := s.runtime(ctx, serverID)
-	res, err := s.read(ctx, serverID, rt.cmd("ps", "-a", "--no-trunc", "--format", "{{json .}}"), readTimeout)
+	res, err := s.read(ctx, serverID, rt.cmd(ListArgs()...), readTimeout)
 	if err != nil {
 		return nil, err
 	}

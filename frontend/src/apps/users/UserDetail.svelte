@@ -1,10 +1,19 @@
 <script lang="ts">
   // One account: what it is, and the rights form (ADR 0057 §2). Saving and
   // removing go through the app's confirmation, which shows the command.
-  import type { Grants, ServiceAction, User } from '../../lib/api/users'
+  import type { ContainerAction, Grants, ServiceAction, User } from '../../lib/api/users'
   import { t } from '../../lib/i18n'
   import Icon from '../../lib/ui/Icon.svelte'
-  import { ACTIONS, grantsProblem, noGrants, normal, sameGrants, unitOf } from './model'
+  import {
+    ACTIONS,
+    BOX_ACTIONS,
+    applyRole,
+    grantsProblem,
+    noGrants,
+    normal,
+    sameGrants,
+    unitOf,
+  } from './model'
 
   interface Props {
     user: User
@@ -12,18 +21,21 @@
     current: Grants | null
     /** Service units the server has, offered when adding one. */
     units: string[]
+    /** Docker containers the server has, offered when adding one. */
+    boxes: string[]
     busy: boolean
     onsave: (want: Grants) => void
     onremove: () => void
     oninvite: () => void
   }
 
-  let { user, current, units, busy, onsave, onremove, oninvite }: Props = $props()
+  let { user, current, units, boxes, busy, onsave, onremove, oninvite }: Props = $props()
   const u = t.users
 
   let draft = $state<Grants>(noGrants())
   let folderPath = $state('')
   let unitTyped = $state('')
+  let boxTyped = $state('')
   let problem = $state('')
 
   // A new account or a fresh read resets the form.
@@ -50,6 +62,21 @@
     problem = grantsProblem(draft)
     if (problem) draft.services.pop()
     else unitTyped = ''
+  }
+
+  function addBox() {
+    const name = boxTyped.trim()
+    if (!name) return
+    draft.containers.push({ name, actions: ['logs', 'restart'] })
+    problem = grantsProblem(draft)
+    if (problem) draft.containers.pop()
+    else boxTyped = ''
+  }
+
+  function toggleBox(i: number, a: ContainerAction) {
+    const c = draft.containers[i]
+    if (!c) return
+    c.actions = c.actions.includes(a) ? c.actions.filter((x) => x !== a) : [...c.actions, a]
   }
 
   function toggle(i: number, a: ServiceAction) {
@@ -186,6 +213,60 @@
         </datalist>
         <button class="btn btn-sm" disabled={!unitTyped.trim()}>{u.serviceAdd}</button>
       </form>
+
+      <h5>{u.boxes}</h5>
+      {#each draft.containers as c, i (c.name)}
+        <div class="svc">
+          <div class="line">
+            <span class="mono name" title={c.name}>{c.name}</span>
+            <button
+              class="tool"
+              aria-label={u.removeRow}
+              title={u.removeRow}
+              onclick={() => draft.containers.splice(i, 1)}
+            >
+              <Icon name="close" size={14} />
+            </button>
+          </div>
+          <div class="acts">
+            {#each BOX_ACTIONS as a (a)}
+              <label class="check-inline"
+                ><input
+                  type="checkbox"
+                  checked={c.actions.includes(a)}
+                  onchange={() => toggleBox(i, a)}
+                />{u.boxActions[a]}</label
+              >
+            {/each}
+          </div>
+        </div>
+      {/each}
+      <form class="line" onsubmit={(e) => (e.preventDefault(), addBox())}>
+        <input
+          class="input mono grow"
+          bind:value={boxTyped}
+          placeholder={u.boxPlaceholder}
+          aria-label={u.boxes}
+          list="users-boxes"
+          spellcheck="false"
+          autocapitalize="off"
+        />
+        <datalist id="users-boxes">
+          {#each boxes as n (n)}<option value={n}></option>{/each}
+        </datalist>
+        <button class="btn btn-sm" disabled={!boxTyped.trim()}>{u.boxAdd}</button>
+      </form>
+      <p class="muted small">{u.boxesHint}</p>
+
+      <div class="line roles">
+        <span class="muted small grow">{u.roles}</span>
+        <button class="btn btn-sm" onclick={() => (draft = applyRole(draft, 'view'))}
+          >{u.roleView}</button
+        >
+        <button class="btn btn-sm" onclick={() => (draft = applyRole(draft, 'ops'))}
+          >{u.roleOps}</button
+        >
+      </div>
 
       <div class="switches">
         {#each switches as sw (sw.key)}

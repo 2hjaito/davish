@@ -8,9 +8,19 @@ const ADMIN = new Set(['users', 'access'])
 /** Why appId cannot be used with c, or '' when it can (or it is not known). */
 export function rightsReason(appId: string, c: Caps | null | undefined): string {
   if (!c || c.root || c.sudo === 'all' || c.sudo === 'unknown') return ''
-  if (appId === 'docker' && !c.groups.includes('docker') && !c.podman) return t.launchpad.noDocker
+  if (appId === 'docker' && !c.groups.includes('docker') && !c.podman && !dockerGranted(c))
+    return t.launchpad.noDocker
   if (ADMIN.has(appId)) return t.launchpad.noAdmin
   return ''
+}
+
+// The list the Users app grants with single containers (ADR 0060): the
+// arguments of docker.ListArgs in Go.
+const DOCKER_LIST = /\/docker ps -a --no-trunc --format \{\{json \.\}\}$/
+
+/** Whether a limited sudo lets the account list containers (ADR 0060). */
+function dockerGranted(c: Caps): boolean {
+  return c.sudo === 'some' && c.commands.some((x) => DOCKER_LIST.test(x))
 }
 
 /** Whether sudo lets the account run exactly cmd (sudo 'some'). */

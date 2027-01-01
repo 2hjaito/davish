@@ -21,6 +21,7 @@
   import Icon from '../../lib/ui/Icon.svelte'
   import StatusList, { type StatusItem } from '../../lib/ui/StatusList.svelte'
   import { backend as services } from '../services/backend'
+  import { backend as dockerBackend } from '../docker/backend'
   import type { AppProps } from '../types'
   import { backend } from './backend'
   import { changeWords, filled, nameProblem } from './model'
@@ -59,6 +60,8 @@
   let selected = $state<string | null>(null)
   let current = $state.raw<Grants | null>(null)
   let units = $state.raw<string[]>([])
+  /** Container names the server has, offered when adding one (ADR 0060). */
+  let boxes = $state.raw<string[]>([])
   let busy = $state(false)
   let notice = $state('')
 
@@ -80,6 +83,10 @@
       .list(win.serverID)
       .then((l) => (units = l.map((x) => x.name).filter((n) => n.endsWith('.service'))))
       .catch(() => (units = []))
+    dockerBackend
+      .list(win.serverID)
+      .then((l) => (boxes = l.map((c) => c.name).sort()))
+      .catch(() => (boxes = []))
   }
 
   $effect(() => {
@@ -377,6 +384,7 @@
   const hasGrants = (g: Grants) =>
     g.folders.length > 0 ||
     g.services.length > 0 ||
+    g.containers.length > 0 ||
     g.nginx ||
     g.docker ||
     g.journal ||
@@ -391,6 +399,7 @@
         {user}
         {current}
         {units}
+        {boxes}
         {busy}
         onsave={(g) => void reviewGrants(g)}
         oninvite={() => (inviting = user.name)}

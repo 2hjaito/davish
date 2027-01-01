@@ -48,9 +48,18 @@ export interface ServiceGrant {
   actions: ServiceAction[]
 }
 
+/** What an account may do to one Docker container, by sudo (ADR 0060). */
+export type ContainerAction = 'logs' | 'start' | 'stop' | 'restart'
+
+export interface ContainerGrant {
+  name: string
+  actions: ContainerAction[]
+}
+
 export interface Grants {
   folders: FolderGrant[]
   services: ServiceGrant[]
+  containers: ContainerGrant[]
   nginx: boolean
   docker: boolean
   journal: boolean

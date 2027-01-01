@@ -10,6 +10,16 @@ describe('rights', () => {
     expect(rightsReason('docker', base)).toBe(t.launchpad.noDocker)
     expect(rightsReason('docker', { ...base, groups: ['hood', 'docker'] })).toBe('')
     expect(rightsReason('docker', { ...base, podman: true })).toBe('')
+    // Single containers granted by the Users app (ADR 0060): the list rule.
+    const list = '/usr/bin/docker ps -a --no-trunc --format {{json .}}'
+    expect(rightsReason('docker', { ...base, sudo: 'some', commands: [list] })).toBe('')
+    expect(
+      rightsReason('docker', {
+        ...base,
+        sudo: 'some',
+        commands: ['/usr/bin/docker restart web'],
+      }),
+    ).toBe(t.launchpad.noDocker)
     expect(rightsReason('users', base)).toBe(t.launchpad.noAdmin)
     expect(rightsReason('access', { ...base, sudo: 'some', commands: ['/usr/bin/nginx -t'] })).toBe(
       t.launchpad.noAdmin,

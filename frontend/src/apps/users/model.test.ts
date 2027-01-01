@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { t } from '../../lib/i18n'
 import {
+  applyRole,
   changeWords,
   filled,
   grantsProblem,
@@ -88,5 +89,30 @@ describe('users model', () => {
     expect(g.services).toEqual([])
     expect(g.docker).toBe(true)
     expect(filled(null)).toEqual(noGrants())
+  })
+
+  it('fills in a role on the listed services and containers, never root', () => {
+    const g = {
+      ...noGrants(),
+      docker: true,
+      sudo: true,
+      services: [{ unit: 'web.service', actions: ['reload' as const] }],
+      containers: [{ name: 'web', actions: ['stop' as const] }],
+    }
+    const view = applyRole(g, 'view')
+    expect(view.docker || view.sudo).toBe(false)
+    expect(view.journal).toBe(true)
+    expect(view.containers[0]?.actions).toEqual(['logs'])
+    expect(normal(view).services).toEqual([])
+    const ops = applyRole(g, 'ops')
+    expect(ops.containers[0]?.actions).toEqual(['logs', 'start', 'stop', 'restart'])
+    expect(ops.services[0]?.actions).toEqual(['start', 'stop', 'restart'])
+  })
+
+  it('checks container names', () => {
+    const g = { ...noGrants(), containers: [{ name: 'web;id', actions: ['logs' as const] }] }
+    expect(grantsProblem(g)).toBe(t.users.boxRule('web;id'))
+    g.containers = [{ name: 'web-1', actions: ['logs'] }]
+    expect(grantsProblem(g)).toBe('')
   })
 })
