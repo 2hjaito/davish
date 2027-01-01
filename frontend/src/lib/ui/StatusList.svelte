@@ -3,7 +3,7 @@
   export interface StatusItem {
     key: string
     name: string
-    health: 'ok' | 'busy' | 'failed' | 'off'
+    health: 'ok' | 'busy' | 'failed' | 'off' | 'done'
     note: string
     /** Tooltip of the row. */
     title?: string
@@ -155,6 +155,11 @@
 
   .dot.off {
     background: var(--offline);
+  }
+
+  /* Active, but nothing is running: a oneshot that has finished. */
+  .dot.done {
+    background: var(--fg-muted);
   }
 
   .name {

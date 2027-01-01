@@ -4148,7 +4148,7 @@ const ko = {
     sections: '서비스 필터',
     filters: {
       all: '전체',
-      running: '실행 중',
+      running: '활성',
       failed: '실패',
       stopped: '중지됨',
     },
@@ -4166,6 +4166,7 @@ const ko = {
       deactivating: '중지 중',
       failed: '실패',
       inactive: '중지됨',
+      exited: '완료됨',
     } as Record<string, string>,
     runningFor: (d: string) => `${d} 동안 실행 중`,
     enabled: '부팅 시 시작',

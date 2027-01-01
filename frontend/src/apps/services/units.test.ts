@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { Unit } from '../../lib/api/services'
-import { canDo, counts, health, shortName, visible } from './units'
+import { canDo, counts, health, shortName, stateText, visible } from './units'
 
 const unit = (name: string, active: string, description = ''): Unit => ({
   name,
@@ -29,6 +29,41 @@ describe('health', () => {
     ['inactive', 'off'],
     ['maintenance', 'off'],
   ])('%s is %s', (active, want) => expect(health(active)).toBe(want))
+
+  it('separates a live process from a oneshot that has finished', () => {
+    expect(health('active', 'running')).toBe('ok')
+    expect(health('active', 'exited')).toBe('done')
+  })
+
+  it('keeps a finished oneshot in the active filter, not in stopped', () => {
+    const exited = { ...unit('apt-daily.service', 'active'), sub: 'exited' }
+    expect(counts([exited])).toEqual({ all: 1, running: 1, failed: 0, stopped: 0 })
+    expect(canDo('active', 'stop')).toBe(true)
+  })
+})
+
+describe('stateText', () => {
+  const states = {
+    active: 'Работает',
+    inactive: 'Остановлено',
+    failed: 'Сбой',
+    exited: 'Завершено',
+  }
+
+  it('names a finished oneshot by its sub-state', () => {
+    const u = { ...unit('apt-daily.service', 'active'), sub: 'exited' }
+    expect(stateText(u, states)).toBe('Завершено')
+  })
+
+  it('names a live unit by its state', () => {
+    const u = { ...unit('nginx.service', 'active'), sub: 'running' }
+    expect(stateText(u, states)).toBe('Работает')
+  })
+
+  it('falls back to the plain state when the sub-state has no word', () => {
+    const u = { ...unit('odd.service', 'active'), sub: 'waiting' }
+    expect(stateText(u, states)).toBe('Работает')
+  })
 })
 
 describe('filters', () => {

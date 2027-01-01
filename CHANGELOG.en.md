@@ -8,6 +8,8 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 - **Sidebars: a row is no longer squeezed into a sliver**: in the left list of Services, Docker, Git and the other Finder-layout apps a column flex box that scrolls shrank its rows to fit instead of scrolling, so a row's text was cut to a thin line, rows sat at uneven distances, and the top of a hidden line showed under the row above. Rows keep their height now and the list scrolls as it should.
 - **Disk: a window that showed nothing after a scan**: a path the server answered twice (a folder both du and find reported, a deleted file listed twice) reached an `{#each}` keyed by that path, Svelte threw "each_key_duplicate", and the whole window stopped drawing — the scan looked stuck with no result. The lists are de-duplicated by their own key now, so a repeat is shown once instead of stopping the window.
 
+### Changed
+- **Services: finished is not running**: a oneshot unit that has already run to its end (`active (exited)`) was listed as "Работает" with a green dot, so a host showed 36 services working while only 12 had a process at all. Such a unit reads "Завершено" with a neutral dot now; it stays under the active filter, since it is not stopped, and the filter is named "Active" — what it counts — so the app and the widget no longer disagree about 48 and 23.
 ## [1.21.0] - 2026-12-31
 
 ### Added
