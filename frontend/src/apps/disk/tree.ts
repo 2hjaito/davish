@@ -116,6 +116,24 @@ export function matchingRows(root: string, tree: Map<string, DiskEntry[]>, q: st
 }
 
 /**
+ * The first of each key. A list keyed by path in an {#each} throws
+ * "each_key_duplicate" when the server sends a path twice — a folder du and
+ * find both answered for, a deleted file listed twice — and the whole window
+ * stops drawing, which is what a Disk window showing nothing after a scan was.
+ */
+export function uniqueBy<T>(list: readonly T[], key: (item: T) => string): T[] {
+  const seen = new Set<string>()
+  const out: T[] = []
+  for (const item of list) {
+    const k = key(item)
+    if (seen.has(k)) continue
+    seen.add(k)
+    out.push(item)
+  }
+  return out
+}
+
+/**
  * The overview after path was deleted or emptied: it leaves the lists and
  * its size leaves every folder above it and the disk's use, so the app
  * need not scan the whole disk again.

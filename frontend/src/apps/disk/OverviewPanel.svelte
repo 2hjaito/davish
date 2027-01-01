@@ -5,7 +5,7 @@
   import Icon from '../../lib/ui/Icon.svelte'
   import { openTerminalAt } from '../../lib/wm/intents.svelte'
   import { sudoPrompt } from '../../lib/stores/sudoPrompt.svelte'
-  import { nameOf } from './tree'
+  import { nameOf, uniqueBy } from './tree'
 
   interface Props {
     serverID: string
@@ -36,6 +36,11 @@
   const total = $derived(Math.max(1, o.mount.total))
   const free = $derived(Math.max(0, o.mount.total - o.mount.used))
   const pct = (n: number) => `${(n / total) * 100}%`
+  // du reports the same folder twice when both it and its parent could not be
+  // read; an {#each} keyed by path throws on the second and the window stops.
+  const unreadable = $derived(uniqueBy(o.unreadable, (p) => p))
+  const deleted = $derived(uniqueBy(o.deleted, (f) => `${f.pid}${f.path}`))
+  const biggest = $derived(uniqueBy(o.files, (f) => f.path))
   // Worth explaining from a gigabyte, or a twentieth of what is used.
   const notable = (n: number) => n >= 1 << 30 || n >= o.mount.used / 20
 </script>
@@ -78,7 +83,7 @@
       {#if !o.root && o.unreadable.length > 0}
         <p>{d.unreadableBody}</p>
         <ul class="paths mono">
-          {#each o.unreadable.slice(0, SHOWN) as p (p)}<li>{p}</li>{/each}
+          {#each unreadable.slice(0, SHOWN) as p (p)}<li>{p}</li>{/each}
         </ul>
         {#if o.unreadable.length > SHOWN}
           <p class="muted">{d.more(o.unreadable.length - SHOWN)}</p>
@@ -106,7 +111,7 @@
       <h4><Icon name="warning" size={13} />{d.heldTitle(formatBytes(held))}</h4>
       <p>{d.heldBody}</p>
       <ul class="files">
-        {#each o.deleted.slice(0, SHOWN) as f (`${f.pid}${f.path}`)}
+        {#each deleted.slice(0, SHOWN) as f (`${f.pid}${f.path}`)}
           <li>
             <span class="mono name" title={f.path}>{f.path}</span>
             <span class="muted">{d.heldBy(f.command, f.pid)}</span>
@@ -128,7 +133,7 @@
     <section>
       <h4><Icon name="file" size={13} />{d.largest}</h4>
       <ul class="files">
-        {#each o.files.slice(0, 5) as f (f.path)}
+        {#each biggest.slice(0, 5) as f (f.path)}
           <li>
             <button class="link name" title={f.path} onclick={() => onfile(f.path)}>
               {nameOf(f.path)}
