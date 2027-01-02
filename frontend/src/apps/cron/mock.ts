@@ -12,41 +12,54 @@ import type {
 const range = (lo: number, hi: number, k = 1) =>
   Array.from({ length: Math.floor((hi - lo) / k) + 1 }, (_, i) => lo + i * k)
 
-// A tiny parser for the demo: "m h * * *", every n minutes, @reboot, @daily.
-function parse(raw: string): Schedule | null {
-  const all: Schedule = {
-    raw,
-    reboot: false,
-    minute: range(0, 59),
-    hour: range(0, 23),
-    dom: range(1, 31),
-    month: range(1, 12),
-    dow: range(0, 6),
-    domAny: true,
-    dowAny: true,
+/** One field: "*", "5", "1-5", "*\/15" and lists of those; null when cron would refuse it. */
+function field(text: string, lo: number, hi: number): number[] | null {
+  const out = new Set<number>()
+  for (const part of text.split(',')) {
+    const m = /^(?:\*|(\d+)(?:-(\d+))?)(?:\/(\d+))?$/.exec(part)
+    if (!m) return null
+    const from = Number(m[1] ?? lo)
+    const to = Number(m[2] ?? (m[1] && !m[3] ? from : hi))
+    const k = Number(m[3] ?? 1)
+    if (from < lo || to > hi || from > to || k < 1) return null
+    for (const v of range(from, to, k)) out.add(v)
   }
-  if (raw === '@reboot') return { ...all, reboot: true }
-  if (raw === '@daily') return { ...all, minute: [0], hour: [0] }
-  const f = raw.trim().split(/\s+/)
-  if (f.length !== 5 || f.slice(2).some((x) => x !== '*')) return null
-  const step = /^\*\/(\d+)$/.exec(f[0]!)
-  if (step && f[1] === '*') return { ...all, minute: range(0, 59, Number(step[1])) }
-  const m = Number(f[0])
-  const h = f[1] === '*' ? null : Number(f[1])
-  if (!Number.isInteger(m) || m < 0 || m > 59) return null
-  if (h !== null && (!Number.isInteger(h) || h < 0 || h > 23)) return null
-  return { ...all, minute: [m], hour: h === null ? range(0, 23) : [h] }
+  return [...out].sort((x, y) => x - y)
+}
+
+/** The demo's internal/cron ParseSchedule, without month and day names. */
+export function parse(raw: string): Schedule | null {
+  const none = { raw, minute: [], hour: [], dom: [], month: [], dow: [] }
+  if (raw === '@reboot') return { ...none, reboot: true, domAny: false, dowAny: false }
+  const f = (raw === '@daily' ? '0 0 * * *' : raw.trim()).split(/\s+/)
+  if (f.length !== 5) return null
+  const minute = field(f[0]!, 0, 59)
+  const hour = field(f[1]!, 0, 23)
+  const dom = field(f[2]!, 1, 31)
+  const month = field(f[3]!, 1, 12)
+  const days = field(f[4]!, 0, 7)
+  if (!minute || !hour || !dom || !month || !days) return null
+  // 7 is Sunday too.
+  const dow = [...new Set(days.map((d) => d % 7))].sort((x, y) => x - y)
+  const any = { domAny: f[2] === '*', dowAny: f[4] === '*' }
+  return { raw, reboot: false, minute, hour, dom, month, dow, ...any }
 }
 
 function nextRuns(s: Schedule): number[] {
-  if (s.reboot) return []
   const out: number[] = []
-  const t = new Date()
-  t.setSeconds(0, 0)
-  for (let i = 0; i < 60 * 24 * 8 && out.length < 3; i++) {
-    t.setMinutes(t.getMinutes() + 1)
-    if (s.minute.includes(t.getMinutes()) && s.hour.includes(t.getHours()))
-      out.push(t.getTime() / 1000)
+  const now = Date.now()
+  const day = new Date()
+  day.setHours(0, 0, 0, 0)
+  for (let i = 0; !s.reboot && i < 800 && out.length < 3; i++, day.setDate(day.getDate() + 1)) {
+    const dom = s.dom.includes(day.getDate())
+    const dow = s.dow.includes(day.getDay())
+    const due = s.domAny || s.dowAny ? dom && dow : dom || dow
+    if (!due || !s.month.includes(day.getMonth() + 1)) continue
+    for (const h of s.hour)
+      for (const m of s.minute) {
+        const at = new Date(day).setHours(h, m)
+        if (at > now && out.length < 3) out.push(at / 1000)
+      }
   }
   return out
 }
