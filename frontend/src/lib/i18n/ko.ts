@@ -2807,6 +2807,15 @@ const ko = {
     details: '자세히',
     opensshWindows: 'Windows에서는 PowerShell 또는 명령 프롬프트에서 실행하세요.',
   },
+  loginPrompt: {
+    title: '서버의 질문',
+    body: (name: string, host: string) =>
+      `${name}(${host})에서 Davish를 들여보내기 전에 아래 질문을 합니다(예: 일회용 코드). 입력한 내용은 이 서버로만 보내지며 Davish는 저장하지 않습니다.`,
+    fromServer: '서버가 보낸 내용',
+    note: '최대 3분 동안 기다립니다.',
+    send: '보내기',
+    cancel: '취소',
+  },
   loginCheck: {
     title: '로그인 완료',
     body: (name: string, host: string) =>
@@ -5454,6 +5463,10 @@ const ko = {
       'SSH 에이전트가 로그인에 서명하지 않았습니다. 거부했거나, 키 확인을 기다리는 동안 연결을 닫았습니다. 확인 요청을 찾아보고(나타나지 않으면 에이전트가 Davish를 인식하지 못했을 수 있습니다) 에이전트 자체 로그를 확인한 뒤 다시 연결하세요.',
     CONN_LOGIN_CHECK_TIMEOUT:
       '서버가 링크에서 로그인을 완료하라고 요청했지만 5분 안에 완료되지 않았습니다. 다시 연결한 뒤 브라우저에서 완료하세요.',
+    CONN_LOGIN_PROMPT_TIMEOUT:
+      '3분 안에 서버의 질문(예: 일회용 코드)에 아무도 답하지 않았습니다. 코드를 준비한 뒤 다시 연결하세요.',
+    CONN_LOGIN_AGAIN:
+      '연결이 끊어졌습니다. 이 서버는 로그인할 때 질문을 하거나 로그인 링크를 보내므로 Davish가 자동으로 다시 연결하지 않습니다. 답할 준비가 되면 다시 연결을 누르세요.',
     CONN_PROXY_UNCONFIRMED: '프록시 명령을 아직 확인하지 않았습니다.',
     TERM_CLOSED: '터미널 세션이 닫혔습니다.',
     FS_PERMISSION_DENIED: '권한이 거부되었습니다.',

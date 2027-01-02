@@ -46,3 +46,14 @@ services:
       test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/22"]
       interval: 2s
       retries: 15
+  # Password, then a one-time code, both asked by PAM (ADR 0059).
+  sshd-otp:
+    build:
+      context: .
+      dockerfile: otp/Dockerfile
+    ports:
+      - "127.0.0.1:2225:22"
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/22"]
+      interval: 2s
+      retries: 15

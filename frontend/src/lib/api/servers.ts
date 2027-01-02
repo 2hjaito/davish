@@ -360,3 +360,10 @@ export const probeConnections = (): Promise<void> => App.ProbeConnections()
 export const launchRDP = (id: string): Promise<void> => App.LaunchRDP(id)
 export const acceptHostKey = (id: string, fingerprint: string): Promise<void> =>
   App.AcceptHostKey(id, fingerprint)
+
+/** Sends the answers to a question a server asked during login (ADR 0059). */
+export const answerLoginPrompt = (id: string, answers: string[]): Promise<void> =>
+  App.AnswerLoginPrompt(id, answers)
+
+/** Gives up on a question a server asked during login; nothing is sent. */
+export const cancelLoginPrompt = (id: string): Promise<void> => App.CancelLoginPrompt(id)

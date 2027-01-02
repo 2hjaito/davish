@@ -516,6 +516,9 @@
   {#if servers.loginCheck}
     {#await import('./LoginCheckDialog.svelte') then m}<m.default />{/await}
   {/if}
+  {#if servers.loginPrompts.length > 0}
+    {#await import('./LoginPromptDialog.svelte') then m}<m.default />{/await}
+  {/if}
   <ProxyConfirmDialog />
   <ConnErrorDialog />
   <SudoDialog />

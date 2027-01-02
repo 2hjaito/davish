@@ -2886,6 +2886,15 @@ const fr = {
     details: 'Détails',
     opensshWindows: 'Sous Windows, exécutez-la dans PowerShell ou l’Invite de commandes.',
   },
+  loginPrompt: {
+    title: 'Le serveur demande',
+    body: (name: string, host: string) =>
+      `${name} (${host}) pose la question ci-dessous avant de laisser entrer Davish, par exemple un code à usage unique. Ce que vous tapez part uniquement vers ce serveur ; Davish ne le garde pas.`,
+    fromServer: 'Du serveur',
+    note: 'Davish attend jusqu’à 3 minutes.',
+    send: 'Envoyer',
+    cancel: 'Annuler',
+  },
   loginCheck: {
     title: 'Terminer la connexion',
     body: (name: string, host: string) =>
@@ -5644,6 +5653,10 @@ const fr = {
       'L’agent SSH n’a pas signé la connexion : il l’a refusée, ou il a fermé la connexion pendant qu’il attendait votre confirmation de la clé. Cherchez sa demande de confirmation (si rien n’apparaît, l’agent ne reconnaît peut-être pas Davish), consultez le journal de l’agent lui-même, puis reconnectez-vous.',
     CONN_LOGIN_CHECK_TIMEOUT:
       'Le serveur a demandé de terminer la connexion via un lien, et elle n’a pas abouti en 5 minutes. Reconnectez-vous et terminez-la dans le navigateur.',
+    CONN_LOGIN_PROMPT_TIMEOUT:
+      'Personne n’a répondu à la question du serveur (par exemple un code à usage unique) en 3 minutes. Reconnectez-vous quand vous l’avez sous la main.',
+    CONN_LOGIN_AGAIN:
+      'La connexion a été coupée. Ce serveur pose une question ou envoie un lien de connexion à chaque connexion, donc Davish ne se reconnecte pas tout seul. Cliquez sur Reconnecter quand vous êtes prêt à répondre.',
     CONN_PROXY_UNCONFIRMED: 'La commande proxy n’a pas encore été confirmée.',
     TERM_CLOSED: 'La session du terminal est fermée.',
     FS_PERMISSION_DENIED: 'Permission refusée.',

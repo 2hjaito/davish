@@ -143,6 +143,13 @@ type Manager struct {
 	// changed holds the key a server showed when it no longer matched the
 	// pinned one, until the person replaces it or gives up.
 	changed map[string]pendingKey
+
+	// promptMu guards prompts: login questions waiting for the person.
+	promptMu sync.Mutex
+	prompts  map[string]openPrompt
+	// person holds the servers whose last login needed the person (a code
+	// or a sign-in link by keyboard-interactive); guarded by mu.
+	person map[string]bool
 }
 
 // link is one server's connection and the goroutine supervising it.
@@ -184,6 +191,8 @@ func NewManager(servers ServerSource, secrets SecretSource, hostKeys *HostKeys, 
 		conns:    map[string]*link{},
 		pending:  map[string]pendingKey{},
 		changed:  map[string]pendingKey{},
+		prompts:  map[string]openPrompt{},
+		person:   map[string]bool{},
 	}
 	if m.opts.DetectPlatform == nil {
 		m.opts.DetectPlatform = m.detectPlatform
@@ -289,6 +298,8 @@ func (m *Manager) sftpOnly(id string) bool {
 
 // Disconnect closes the connection and stops reconnecting.
 func (m *Manager) Disconnect(id string) {
+	// A login waiting on a question ends here, with nothing sent.
+	m.cancelPromptsOf(id)
 	m.mu.Lock()
 	l, ok := m.conns[id]
 	delete(m.conns, id)
@@ -750,6 +761,14 @@ func (m *Manager) supervise(ctx context.Context, id string, l *link, client *ssh
 			return
 		}
 		m.log.Warn("connection lost", "server", id)
+		if m.neededPerson(id) {
+			// Reconnecting would put a question or a link in front of
+			// someone who may not be there, and again after each time-out.
+			// One dialog, and the person reconnects when ready.
+			m.log.Info("not reconnecting on its own: this server's login needs the person", "server", id)
+			m.setFailed(id, l, apperr.New(apperr.ConnLoginAgain, "the connection dropped, and this server asks for an answer at login"))
+			return
+		}
 		m.mu.Lock()
 		l.state, l.client, l.sftp = StateReconnecting, nil, nil
 		m.mu.Unlock()
@@ -923,6 +942,9 @@ const maxJumps = 8
 // dial opens one SSH connection to the server, through its jump chain if it
 // has one.
 func (m *Manager) dial(ctx context.Context, id string) (*ssh.Client, error) {
+	m.mu.Lock()
+	delete(m.person, id)
+	m.mu.Unlock()
 	client, err := m.dialVia(ctx, id, id, 0, nil)
 	if err == nil || !handshakeAborted(err) {
 		return client, err
@@ -1002,14 +1024,23 @@ func (m *Manager) dialVia(ctx context.Context, target, id string, depth int, cip
 	if srv.ControlPath != "" {
 		return m.dialControl(ctx, srv)
 	}
+	addr := net.JoinHostPort(srv.Host, strconv.Itoa(srv.Port))
 	watch := &signWatch{}
+	watch.instruction = m.loginInstruction(target, addr, watch)
+	watch.ask = func(name, instruction string, questions []string, echos []bool) ([]string, error) {
+		return m.askPerson(target, addr, watch, name, instruction, questions, echos)
+	}
 	auth, release, err := m.authMethods(srv, watch)
 	if err != nil {
 		return nil, err
 	}
 	defer release()
-
-	addr := net.JoinHostPort(srv.Host, strconv.Itoa(srv.Port))
+	// A server may also log people in by keyboard-interactive with nothing
+	// to type (#781). Tried after the keys; a password login has it already.
+	// Davish Access logins are certificates only.
+	if srv.Auth == store.AuthAgent || srv.Auth == store.AuthKey {
+		auth = append(auth, keyboardInteractive(watch))
+	}
 	var res hostKeyResult
 	check, err := m.hostKeys.callback(&res)
 	if err != nil {
@@ -1122,6 +1153,9 @@ func (m *Manager) dialVia(ctx context.Context, target, id string, depth int, cip
 			// Disconnected or shut down: not the agent's or the server's fault.
 			return nil, apperr.Wrap(apperr.ConnNotConnected, "connecting was canceled", ctx.Err())
 		}
+		if watch.promptExpired.Load() {
+			return nil, apperr.New(apperr.ConnLoginPromptTimeout, "the question the server asked was not answered in time")
+		}
 		if watch.loginCheckExpired() {
 			m.log.Warn("the sign-in the server asked for did not finish in time", "server", target, "host", addr, "waited", loginCheckWait.String())
 			return nil, apperr.New(apperr.ConnLoginCheckTimeout, "the sign-in the server asked for did not finish in time")
@@ -1137,7 +1171,7 @@ func (m *Manager) dialVia(ctx context.Context, target, id string, depth int, cip
 			m.log.Warn("ssh agent did not sign the login", "server", target)
 			return nil, apperr.Wrap(apperr.ConnAgentSignFailed, "the SSH agent did not sign the login", err)
 		}
-		if watch.noKeys && !res.changed && res.unknown == nil && strings.Contains(err.Error(), "unable to authenticate") {
+		if watch.noKeys && !watch.interacted.Load() && !res.changed && res.unknown == nil && strings.Contains(err.Error(), "unable to authenticate") {
 			// Only "none" was tried and the server wants a key: say there
 			// is none here, not that the login failed.
 			return nil, apperr.New(apperr.ConnAgentUnavailable, "no SSH agent keys and no default key in ~/.ssh")
@@ -1145,6 +1179,11 @@ func (m *Manager) dialVia(ctx context.Context, target, id string, depth int, cip
 		return nil, m.handshakeError(target, addr, &res, err)
 	}
 	client := ssh.NewClient(c, chans, reqs)
+	if watch.person.Load() {
+		m.mu.Lock()
+		m.person[target] = true
+		m.mu.Unlock()
+	}
 	if jump != nil {
 		// The hop lives as long as the client; a dead hop ends the client,
 		// and the reconnect rebuilds the whole chain.
@@ -1178,6 +1217,27 @@ func (m *Manager) loginBanner(target, addr string, watch *signWatch) ssh.BannerC
 			ServerID: target, Host: addr, Message: cleanBanner(msg), URL: link,
 		})
 		return nil
+	}
+}
+
+// loginInstruction handles a keyboard-interactive round with no question,
+// as loginBanner does a banner: one that holds a sign-in link waits for the
+// person, up to loginCheckWait, with the link shown (#781). Text without a
+// link has nothing to act on and is only logged.
+func (m *Manager) loginInstruction(target, addr string, watch *signWatch) func(name, text string) {
+	return func(name, text string) {
+		msg := strings.TrimSpace(strings.TrimSpace(name) + "\n" + strings.TrimSpace(text))
+		link := loginLink(msg)
+		if link == "" {
+			m.log.Info("keyboard-interactive round with no question and no link", "server", target, "host", addr)
+			return
+		}
+		watch.holdFor(loginCheckWait)
+		watch.person.Store(true)
+		m.log.Info("the server sent a sign-in link by keyboard-interactive; waiting for the person", "server", target, "host", addr)
+		m.emit.Emit(events.ConnLoginCheck, LoginCheck{
+			ServerID: target, Host: addr, Message: cleanBanner(msg), URL: link,
+		})
 	}
 }
 
@@ -1254,6 +1314,13 @@ func (m *Manager) handshakeError(id, addr string, res *hostKeyResult, err error)
 // link (disconnected, or replaced by a newer Connect): then the failure is
 // old news and must not overwrite the newer state. It reports whether l was
 // current.
+// neededPerson reports whether server id's last login needed the person.
+func (m *Manager) neededPerson(id string) bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.person[id]
+}
+
 func (m *Manager) setFailed(id string, l *link, err error) bool {
 	m.mu.Lock()
 	current := m.conns[id] == l

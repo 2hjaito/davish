@@ -150,6 +150,8 @@ export function AnsibleInventoryHosts(arg1:string):Promise<ansibleinv.Listing>;
 
 export function AnsiblePickInventory(arg1:string):Promise<string>;
 
+export function AnswerLoginPrompt(arg1:string,arg2:Array<string>):Promise<void>;
+
 export function ApacheList(arg1:string):Promise<Array<nginx.Site>>;
 
 export function AssistantFind(arg1:string):Promise<assistant.Info>;
@@ -175,6 +177,8 @@ export function BrowserOpen(arg1:string,arg2:number):Promise<ports.Site>;
 export function BrowserSites():Promise<Array<ports.Site>>;
 
 export function CaddyList(arg1:string):Promise<Array<nginx.Site>>;
+
+export function CancelLoginPrompt(arg1:string):Promise<void>;
 
 export function ConfirmServerProxy(arg1:string,arg2:string):Promise<void>;
 

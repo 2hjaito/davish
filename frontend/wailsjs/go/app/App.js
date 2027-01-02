@@ -218,6 +218,10 @@ export function AnsiblePickInventory(arg1) {
   return window['go']['app']['App']['AnsiblePickInventory'](arg1);
 }
 
+export function AnswerLoginPrompt(arg1, arg2) {
+  return window['go']['app']['App']['AnswerLoginPrompt'](arg1, arg2);
+}
+
 export function ApacheList(arg1) {
   return window['go']['app']['App']['ApacheList'](arg1);
 }
@@ -268,6 +272,10 @@ export function BrowserSites() {
 
 export function CaddyList(arg1) {
   return window['go']['app']['App']['CaddyList'](arg1);
+}
+
+export function CancelLoginPrompt(arg1) {
+  return window['go']['app']['App']['CancelLoginPrompt'](arg1);
 }
 
 export function ConfirmServerProxy(arg1, arg2) {

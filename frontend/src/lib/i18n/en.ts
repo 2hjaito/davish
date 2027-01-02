@@ -2809,6 +2809,15 @@ const en = {
     details: 'Details',
     opensshWindows: 'On Windows, run it in PowerShell or Command Prompt.',
   },
+  loginPrompt: {
+    title: 'The server asks',
+    body: (name: string, host: string) =>
+      `${name} (${host}) asks the question below before it lets Davish in, such as a one-time code. What you type goes to this server only; Davish does not keep it.`,
+    fromServer: 'From the server',
+    note: 'Davish waits up to 3 minutes.',
+    send: 'Send',
+    cancel: 'Cancel',
+  },
   loginCheck: {
     title: 'Finish signing in',
     body: (name: string, host: string) =>
@@ -5477,6 +5486,10 @@ const en = {
       "The SSH agent did not sign the login: it refused, or it closed the connection while waiting for you to confirm the key. Look for its confirmation prompt (if none appears, the agent may not recognise Davish), check the agent's own log, then connect again.",
     CONN_LOGIN_CHECK_TIMEOUT:
       'The server asked you to finish signing in at a link, and the sign-in did not finish within 5 minutes. Connect again and complete it in the browser.',
+    CONN_LOGIN_PROMPT_TIMEOUT:
+      "Nobody answered the server's question (such as a one-time code) within 3 minutes. Connect again when you have it to hand.",
+    CONN_LOGIN_AGAIN:
+      'The connection dropped. This server asks a question or sends a sign-in link at login, so Davish does not reconnect on its own. Click Reconnect when you are ready to answer.',
     CONN_PROXY_UNCONFIRMED: 'The proxy command has not been confirmed yet.',
     TERM_CLOSED: 'The terminal session is closed.',
     FS_PERMISSION_DENIED: 'Permission denied.',

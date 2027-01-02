@@ -2710,6 +2710,15 @@ const zh = {
     details: '详情',
     opensshWindows: '在 Windows 上，请在 PowerShell 或命令提示符中运行。',
   },
+  loginPrompt: {
+    title: '服务器提问',
+    body: (name: string, host: string) =>
+      `${name}（${host}）在允许 Davish 登录前提出了下面的问题，例如一次性验证码。你输入的内容只发送给该服务器，Davish 不会保存。`,
+    fromServer: '来自服务器',
+    note: 'Davish 最多等待 3 分钟。',
+    send: '发送',
+    cancel: '取消',
+  },
   loginCheck: {
     title: '完成登录',
     body: (name: string, host: string) =>
@@ -5262,6 +5271,10 @@ const zh = {
       'SSH 代理没有为登录签名：它拒绝了，或在等待你确认密钥时关闭了连接。请查看它的确认提示（如果没有出现，可能是代理无法识别 Davish），检查代理自己的日志，然后重新连接。',
     CONN_LOGIN_CHECK_TIMEOUT:
       '服务器要求你通过链接完成登录，但 5 分钟内未完成。请重新连接，并在浏览器中完成登录。',
+    CONN_LOGIN_PROMPT_TIMEOUT:
+      '3 分钟内没有人回答服务器的问题（例如一次性验证码）。准备好后请重新连接。',
+    CONN_LOGIN_AGAIN:
+      '连接已断开。该服务器在登录时会提问或发送登录链接，因此 Davish 不会自动重连。准备好回答时，请点击“重新连接”。',
     CONN_PROXY_UNCONFIRMED: '代理命令尚未确认。',
     TERM_CLOSED: '终端会话已关闭。',
     FS_PERMISSION_DENIED: '权限不足。',

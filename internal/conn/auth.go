@@ -85,16 +85,41 @@ func (m *Manager) authMethods(srv store.Server, w *signWatch) ([]ssh.AuthMethod,
 			return nil, noop, err
 		}
 		// Many servers only offer keyboard-interactive for passwords.
-		answer := func(_, _ string, questions []string, _ []bool) ([]string, error) {
-			answers := make([]string, len(questions))
-			for i := range answers {
-				answers[i] = pw
+		// The password answers the password questions; a one-time code
+		// after it is the person's to type (ADR 0059).
+		answer := func(name, instruction string, questions []string, echos []bool) ([]string, error) {
+			if len(questions) == 0 {
+				w.showInstruction(name, instruction)
+				return []string{}, nil
 			}
-			return answers, nil
+			return w.answerRound(name, instruction, questions, echos, pw)
 		}
 		return []ssh.AuthMethod{ssh.Password(pw), ssh.KeyboardInteractive(answer)}, noop, nil
 	}
 	return nil, noop, apperr.New(apperr.InvalidInput, "unknown auth method")
+}
+
+// errUnanswered ends a login whose server asks a keyboard-interactive
+// question nobody can answer here (no one to ask, or more questions than
+// a round may hold). No empty answer is sent: a server counts that as a failed try, and fail2ban too.
+// The words keep it an authentication failure for handshakeError.
+var errUnanswered = errors.New("unable to authenticate: the server asks a question Davish cannot answer")
+
+// keyboardInteractive is the keyboard-interactive login (RFC 4256) of a
+// server with no saved password. A round with no question only says
+// something, usually a sign-in link (OIDC or SAML on servers such as
+// Bifröst, #781): it is shown and answered at once with no answers, and the
+// server goes on when the person has signed in. Several rounds may follow.
+// A round with questions (a one-time code, a password nobody saved) goes to
+// the person (ADR 0059).
+func keyboardInteractive(w *signWatch) ssh.AuthMethod {
+	return ssh.KeyboardInteractive(func(name, instruction string, questions []string, echos []bool) ([]string, error) {
+		if len(questions) == 0 {
+			w.showInstruction(name, instruction)
+			return []string{}, nil
+		}
+		return w.answerRound(name, instruction, questions, echos, "")
+	})
 }
 
 // agentDial connects to the user's SSH agent; tests replace it.

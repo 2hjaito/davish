@@ -2888,6 +2888,15 @@ const de = {
     details: 'Details',
     opensshWindows: 'Unter Windows in PowerShell oder der Eingabeaufforderung ausführen.',
   },
+  loginPrompt: {
+    title: 'Der Server fragt',
+    body: (name: string, host: string) =>
+      `${name} (${host}) stellt die Frage unten, bevor er Davish hereinlässt, etwa nach einem Einmalcode. Was du eingibst, geht nur an diesen Server; Davish speichert es nicht.`,
+    fromServer: 'Vom Server',
+    note: 'Davish wartet bis zu 3 Minuten.',
+    send: 'Senden',
+    cancel: 'Abbrechen',
+  },
   loginCheck: {
     title: 'Anmeldung abschließen',
     body: (name: string, host: string) =>
@@ -5653,6 +5662,10 @@ const de = {
       'Der SSH-Agent hat die Anmeldung nicht signiert: Er hat sie abgelehnt oder die Verbindung geschlossen, während er auf deine Bestätigung des Schlüssels wartete. Such seine Bestätigungsabfrage (erscheint keine, erkennt der Agent Davish möglicherweise nicht), sieh im eigenen Log des Agenten nach und verbinde dich erneut.',
     CONN_LOGIN_CHECK_TIMEOUT:
       'Der Server hat verlangt, die Anmeldung über einen Link abzuschließen, und sie wurde nicht innerhalb von 5 Minuten abgeschlossen. Verbinde dich erneut und schließe sie im Browser ab.',
+    CONN_LOGIN_PROMPT_TIMEOUT:
+      'Niemand hat die Frage des Servers (etwa nach einem Einmalcode) innerhalb von 3 Minuten beantwortet. Verbinde dich erneut, wenn du ihn zur Hand hast.',
+    CONN_LOGIN_AGAIN:
+      'Die Verbindung ist abgebrochen. Dieser Server stellt bei der Anmeldung eine Frage oder schickt einen Anmeldelink, daher verbindet sich Davish nicht von selbst neu. Klicke auf Neu verbinden, wenn du bereit bist.',
     CONN_PROXY_UNCONFIRMED: 'Der Proxy-Befehl wurde noch nicht bestätigt.',
     TERM_CLOSED: 'Die Terminal-Sitzung ist geschlossen.',
     FS_PERMISSION_DENIED: 'Zugriff verweigert.',
