@@ -116,6 +116,19 @@ export function matchingRows(root: string, tree: Map<string, DiskEntry[]>, q: st
 }
 
 /**
+ * The sentence for a mount that was not measured at all, from the reason code
+ * `Overview.skipped` (internal/disk): a Windows disk WSL attaches at
+ * /mnt/<letter> is not walked from inside the distribution (#705). A code this
+ * build does not know still says it was not measured, never nothing at all.
+ */
+export function skippedWhy(
+  skipped: string,
+  d: { skippedWindows: string; skippedOther: string },
+): string {
+  return skipped === 'windows-drive' ? d.skippedWindows : d.skippedOther
+}
+
+/**
  * The first of each key. A list keyed by path in an {#each} throws
  * "each_key_duplicate" when the server sends a path twice — a folder du and
  * find both answered for, a deleted file listed twice — and the whole window

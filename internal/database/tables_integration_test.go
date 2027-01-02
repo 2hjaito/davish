@@ -36,9 +36,9 @@ func TestTablesAndRows(t *testing.T) {
 	waitSQL(t, m, id)
 	// MariaDB as tester, through its own login; PostgreSQL as root, by an
 	// admin whose sudo asks for a password, as Davish reads it.
-	mysqlSvc := database.New(audit.NewRunner(m, audit.New(discard{})))
+	mysqlSvc := database.New(audit.NewRunner(audit.SSHSource(m), audit.New(discard{})))
 	ma, ida := testsshd.ConnectAs(t, testsshd.Sudoer)
-	run := audit.NewRunner(ma, audit.New(discard{}))
+	run := audit.NewRunner(audit.SSHSource(ma), audit.New(discard{}))
 	k := sudo.New(run)
 	if err := k.SetPassword(ctx, ida, []byte(testsshd.SudoPassword)); err != nil {
 		t.Fatal(err)
@@ -132,7 +132,7 @@ func TestPlanRestore(t *testing.T) {
 	ctx := context.Background()
 	m, id := testsshd.Connect(t)
 	waitSQL(t, m, id)
-	s := database.New(audit.NewRunner(m, audit.New(discard{})))
+	s := database.New(audit.NewRunner(audit.SSHSource(m), audit.New(discard{})))
 	dump := "/tmp/davish-plan-test.sql"
 	testsshd.Run(t, m, id, "printf '%s\\n' 'DROP TABLE IF EXISTS `orders`;' 'CREATE TABLE `orders` (id int);' "+
 		"'DROP TABLE IF EXISTS `fresh`;' '/*!50001 DROP VIEW IF EXISTS `cheap`*/;' > "+dump+" && gzip -f "+dump)
@@ -157,7 +157,7 @@ func TestPlanRestoreMongo(t *testing.T) {
 	ctx := context.Background()
 	m, id := testsshd.Connect(t)
 	waitMongo(t, m, id)
-	s := database.New(audit.NewRunner(m, audit.New(discard{})))
+	s := database.New(audit.NewRunner(audit.SSHSource(m), audit.New(discard{})))
 	s.SetMongoURI(id, mongoAdmin)
 	file, err := s.Dump(ctx, id, database.Mongo, "shop")
 	if err != nil {
@@ -192,7 +192,7 @@ func TestPlanRestorePostgres(t *testing.T) {
 	if out := testsshd.Run(t, m, id, "for i in $(seq 1 60); do (echo > /dev/tcp/127.0.0.1/5432) 2>/dev/null && { echo up; exit 0; }; sleep 1; done; echo down"); out != "up" {
 		t.Fatal("PostgreSQL is not listening")
 	}
-	run := audit.NewRunner(m, audit.New(discard{}))
+	run := audit.NewRunner(audit.SSHSource(m), audit.New(discard{}))
 	k := sudo.New(run)
 	if err := k.SetPassword(ctx, id, []byte(testsshd.SudoPassword)); err != nil {
 		t.Fatal(err)

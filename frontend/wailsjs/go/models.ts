@@ -1524,6 +1524,8 @@ export namespace app {
 	    version?: number;
 	    protocol?: string;
 	    domain?: string;
+	    kind?: string;
+	    wslDistro?: string;
 	    password: string;
 	    passphrase: string;
 	    credentialID?: string;
@@ -1555,6 +1557,8 @@ export namespace app {
 	        this.version = source["version"];
 	        this.protocol = source["protocol"];
 	        this.domain = source["domain"];
+	        this.kind = source["kind"];
+	        this.wslDistro = source["wslDistro"];
 	        this.password = source["password"];
 	        this.passphrase = source["passphrase"];
 	        this.credentialID = source["credentialID"];
@@ -1582,6 +1586,8 @@ export namespace app {
 	    version?: number;
 	    protocol?: string;
 	    domain?: string;
+	    kind?: string;
+	    wslDistro?: string;
 	    hasPassword: boolean;
 	    hasPassphrase: boolean;
 	    state: string;
@@ -1614,6 +1620,8 @@ export namespace app {
 	        this.version = source["version"];
 	        this.protocol = source["protocol"];
 	        this.domain = source["domain"];
+	        this.kind = source["kind"];
+	        this.wslDistro = source["wslDistro"];
 	        this.hasPassword = source["hasPassword"];
 	        this.hasPassphrase = source["hasPassphrase"];
 	        this.state = source["state"];
@@ -3008,6 +3016,7 @@ export namespace disk {
 	    askSudo: boolean;
 	    sudoScan?: string;
 	    sudoMeasure: string;
+	    skipped?: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new Overview(source);
@@ -3027,6 +3036,7 @@ export namespace disk {
 	        this.askSudo = source["askSudo"];
 	        this.sudoScan = source["sudoScan"];
 	        this.sudoMeasure = source["sudoMeasure"];
+	        this.skipped = source["skipped"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -7457,6 +7467,8 @@ export namespace store {
 	    version?: number;
 	    protocol?: string;
 	    domain?: string;
+	    kind?: string;
+	    wslDistro?: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new Server(source);
@@ -7485,6 +7497,8 @@ export namespace store {
 	        this.version = source["version"];
 	        this.protocol = source["protocol"];
 	        this.domain = source["domain"];
+	        this.kind = source["kind"];
+	        this.wslDistro = source["wslDistro"];
 	    }
 	}
 

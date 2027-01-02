@@ -118,13 +118,36 @@ type Server struct {
 	// Domain is the Windows domain for an RDP login. Empty means the
 	// username is used as typed. It is not a secret.
 	Domain string `json:"domain,omitempty"`
+	// Kind is what the server is: an SSH host (empty or "ssh"), or a WSL
+	// distribution on this Windows computer ("wsl"). A server saved before
+	// the field existed has none, which is an SSH host.
+	Kind Kind `json:"kind,omitempty"`
+	// WSLDistro is the distribution name exactly as wsl.exe lists it
+	// ("Ubuntu-22.04"), for a WSL host. It is the only thing that says where
+	// commands go: there is no host, port, login or key.
+	WSLDistro string `json:"wslDistro,omitempty"`
 }
+
+// Kind is what a saved server is. Empty and "ssh" are the same thing: the
+// full SSH login every server had before the field existed.
+type Kind string
+
+const (
+	// KindSSH is a host reached over SSH. Stored as empty.
+	KindSSH Kind = "ssh"
+	// KindWSL is a distribution of Windows Subsystem for Linux on this
+	// computer, reached with wsl.exe: no sshd, so no SFTP, tunnel or PTY.
+	KindWSL Kind = "wsl"
+)
 
 // SFTPOnly reports whether Davish must not run a command on this server.
 func (s Server) SFTPOnly() bool { return s.Protocol == ProtocolSFTP }
 
 // RDP reports whether this server opens in the system Remote Desktop client.
 func (s Server) RDP() bool { return s.Protocol == ProtocolRDP }
+
+// WSL reports whether this server is a WSL distribution on this computer.
+func (s Server) WSL() bool { return s.Kind == KindWSL }
 
 // file is the on-disk layout of servers.json. Slice order is display order.
 type file struct {
@@ -434,6 +457,13 @@ func (s *Store) load() (file, error) {
 		return file{}, apperr.New(apperr.StoreCorrupt, "servers.json was written by a newer version")
 	}
 	f.Version = fileVersion
+	// Every record that leaves the store is normalized, so a file written by
+	// another build reads the way this one means it: a WSL record whose kind
+	// was written away still comes back as a distribution, not as an SSH host
+	// with no host, login or auth.
+	for i := range f.Servers {
+		f.Servers[i] = normalize(f.Servers[i])
+	}
 	return f, nil
 }
 
@@ -498,6 +528,31 @@ func normalize(srv Server) Server {
 	srv.Domain = strings.TrimSpace(srv.Domain)
 	srv.Tag = strings.Join(strings.Fields(srv.Tag), " ")
 	srv.Group = strings.Join(strings.Fields(srv.Group), " ")
+	srv.Kind = Kind(strings.ToLower(strings.TrimSpace(string(srv.Kind))))
+	srv.WSLDistro = strings.Join(strings.Fields(srv.WSLDistro), " ")
+	// A record that names a distribution but has lost its kind is a WSL one
+	// whose "kind" a build without the field wrote away: it has no host, no
+	// login and no auth to be an SSH host with, and read as one it fails at
+	// connect with "unknown auth method". Recover it instead of refusing.
+	if srv.Kind == "" && srv.WSLDistro != "" && srv.Host == "" && srv.User == "" && srv.Auth == "" {
+		srv.Kind = KindWSL
+	}
+	// "ssh" is the default here too: a server saved before the kind existed
+	// stays an SSH host on disk, and a re-save of one does not add a field.
+	if srv.Kind == KindSSH {
+		srv.Kind = ""
+	}
+	if srv.WSL() {
+		// A WSL distribution is on this computer: there is no host to reach,
+		// port to dial, login to make or key to offer, and no jump, proxy or
+		// control socket on the way. Anything that came with the record is
+		// dropped rather than carried around.
+		srv.Host, srv.Port, srv.User, srv.Auth = "", 0, "", ""
+		srv.KeyPath, srv.JumpID, srv.ProxyCommand, srv.ProxyTrust = "", "", "", ""
+		srv.ControlPath, srv.Protocol, srv.Domain = "", "", ""
+		return srv
+	}
+	srv.WSLDistro = ""
 	if srv.Port == 0 {
 		if srv.RDP() {
 			srv.Port = 3389
@@ -537,6 +592,11 @@ var (
 	// domainName is a Windows domain or realm. It is not a secret. A
 	// backslash is refused so the user and the domain stay separate fields.
 	domainName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9.-]{0,63}$`)
+	// wslDistro is a distribution name as wsl.exe lists it: letters, digits,
+	// spaces (Ubuntu 22.04 in a custom registration) and the punctuation the
+	// stock names use. It goes to wsl.exe as a single argument, so what
+	// matters is that it stays a name.
+	wslDistro = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9 ._@+-]{0,63}$`)
 )
 
 // ValidHost reports whether host is a hostname or IP literal Save accepts.
@@ -547,14 +607,23 @@ func ValidHost(host string) bool {
 // ValidUser reports whether user is a login name Save accepts.
 func ValidUser(user string) bool { return username.MatchString(user) }
 
+// ValidWSLDistro reports whether name can be a WSL distribution name. wsl.exe
+// takes it as one argument of its own, so the check is for a name and not a
+// command line: no leading dash, no quotes, no control characters.
+func ValidWSLDistro(name string) bool { return wslDistro.MatchString(name) }
+
 // Check runs the validation Save applies, after normalizing, without saving.
 func Check(srv Server) error { return validate(normalize(srv)) }
 
 func validate(srv Server) error {
 	invalid := func(msg string) error { return apperr.New(apperr.InvalidInput, msg) }
-	switch {
-	case srv.Name == "" || len(srv.Name) > 64:
+	if srv.Name == "" || len(srv.Name) > 64 {
 		return invalid("name must be 1-64 characters")
+	}
+	if srv.WSL() {
+		return validateWSL(srv, invalid)
+	}
+	switch {
 	case !ValidHost(srv.Host):
 		return invalid("host must be a hostname or IP address")
 	case srv.Port < 1 || srv.Port > 65535:
@@ -567,14 +636,6 @@ func validate(srv Server) error {
 		return invalid("an access login is a davish- account reached directly or through a jump server")
 	case srv.Auth == AuthKey && srv.KeyPath == "":
 		return invalid("key auth needs a key path")
-	case srv.Color != "" && !hexColor.MatchString(srv.Color):
-		return invalid("color must be #rrggbb")
-	case utf8.RuneCountInString(srv.Tag) > maxTagLen || strings.ContainsFunc(srv.Tag, unicode.IsControl):
-		return invalid("tag must be at most 24 characters")
-	case utf8.RuneCountInString(srv.Group) > maxGroupLen || strings.ContainsFunc(srv.Group, unicode.IsControl):
-		return invalid("group must be at most 40 characters")
-	case utf8.RuneCountInString(srv.Notes) > maxNotesLen || strings.ContainsFunc(srv.Notes, notesControl):
-		return invalid("notes must be at most 20000 characters")
 	case srv.JumpID != "" && srv.JumpID == srv.ID:
 		return invalid("a server cannot jump through itself")
 	case srv.ProxyCommand != "" && len(srv.ProxyCommand) > maxProxyCommandLen:
@@ -597,6 +658,38 @@ func validate(srv Server) error {
 		return invalid("unknown connection type")
 	case srv.Domain != "" && !domainName.MatchString(srv.Domain):
 		return invalid("domain is not a valid Windows domain")
+	}
+	return validateLabels(srv, invalid)
+}
+
+// validateWSL checks a WSL host: the name of a distribution, and nothing
+// that a login over the network would need.
+func validateWSL(srv Server, invalid func(string) error) error {
+	switch {
+	case !ValidWSLDistro(srv.WSLDistro):
+		return invalid("distribution must be a name wsl.exe lists")
+	case srv.Host != "" || srv.Port != 0 || srv.User != "" || srv.Auth != "":
+		return invalid("a WSL host has no host, port, login or auth method")
+	case srv.KeyPath != "" || srv.JumpID != "" || srv.ProxyCommand != "" || srv.ControlPath != "":
+		return invalid("a WSL host has no key, jump server, proxy command or control socket")
+	case srv.Protocol != "" || srv.Domain != "":
+		return invalid("a WSL host has no connection type or domain")
+	}
+	return validateLabels(srv, invalid)
+}
+
+// validateLabels checks what every kind of server carries: its colour, tag,
+// group and notes.
+func validateLabels(srv Server, invalid func(string) error) error {
+	switch {
+	case srv.Color != "" && !hexColor.MatchString(srv.Color):
+		return invalid("color must be #rrggbb")
+	case utf8.RuneCountInString(srv.Tag) > maxTagLen || strings.ContainsFunc(srv.Tag, unicode.IsControl):
+		return invalid("tag must be at most 24 characters")
+	case utf8.RuneCountInString(srv.Group) > maxGroupLen || strings.ContainsFunc(srv.Group, unicode.IsControl):
+		return invalid("group must be at most 40 characters")
+	case utf8.RuneCountInString(srv.Notes) > maxNotesLen || strings.ContainsFunc(srv.Notes, notesControl):
+		return invalid("notes must be at most 20000 characters")
 	}
 	return nil
 }

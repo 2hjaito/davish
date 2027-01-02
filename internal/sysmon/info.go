@@ -43,8 +43,8 @@ type SystemInfo struct {
 
 // SystemInfo reads what the server is; it does not change while connected.
 func (s *Service) SystemInfo(ctx context.Context, serverID string) (SystemInfo, error) {
-	os := s.clients.WaitPlatform(ctx, serverID)
-	client, err := s.clients.Client(serverID)
+	os := s.hosts.WaitPlatform(ctx, serverID)
+	shell, err := s.hosts.Shell(serverID)
 	if err != nil {
 		return SystemInfo{}, err
 	}
@@ -52,7 +52,7 @@ func (s *Service) SystemInfo(ctx context.Context, serverID string) (SystemInfo, 
 	if !ok {
 		return SystemInfo{}, apperr.New(apperr.PlatformUnsupported, "system info is not available for this OS")
 	}
-	sections, err := runScript(ctx, client, tg, tg.info)
+	sections, err := runScript(ctx, shell, tg, tg.info)
 	if err != nil {
 		return SystemInfo{}, apperr.Wrap(apperr.Internal, "could not read system info", err)
 	}

@@ -2,6 +2,7 @@
   import { untrack } from 'svelte'
 
   import { toUserError } from '../../lib/api/errors'
+  import { serverAddress } from '../../lib/api/wsl'
   import { lang, type Lang, LANGS, locale, switchLang, t } from '../../lib/i18n'
   import { appLock, LOCK_AFTER, MIN_LOCK_PASSWORD } from '../../lib/stores/lock.svelte'
   import { load, save } from '../../lib/stores/persist'
@@ -1727,11 +1728,8 @@
           <h3>{t.settings.mcpServers}</h3>
           <div class="card">
             {#each servers.list as srv (srv.id)}
-              {@render toggle(
-                srv.name,
-                `${srv.user}@${srv.host}`,
-                mcp.servers.includes(srv.id),
-                (on) => mcpServer(srv.id, on),
+              {@render toggle(srv.name, serverAddress(srv), mcp.servers.includes(srv.id), (on) =>
+                mcpServer(srv.id, on),
               )}
             {:else}
               <div class="row"><small class="msg">{t.settings.mcpNoServers}</small></div>

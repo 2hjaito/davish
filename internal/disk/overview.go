@@ -3,6 +3,7 @@ package disk
 import (
 	"cmp"
 	"context"
+	"fmt"
 	"path"
 	"slices"
 	"strconv"
@@ -43,7 +44,25 @@ type Overview struct {
 	// SudoMeasure is a read-only command for the user to run in a terminal
 	// with their password, measuring what the user could not read.
 	SudoMeasure string `json:"sudoMeasure"`
+	// Skipped is set when the mount is not measured at all, and names why
+	// as a code the UI turns into a sentence (skippedWindowsDrive). Nothing
+	// was measured, so every used byte is in Unmeasured; the UI shows this
+	// reason instead of drawing that part as hatching, which would claim
+	// the folders were unreadable (#705).
+	Skipped string `json:"skipped,omitempty"`
 }
+
+// skippedWindowsDrive is the reason Overview gives for a Windows disk that
+// WSL attaches to the distribution at /mnt/<letter>: it is a filesystem of
+// Windows, served over 9P (or drvfs in WSL 1), not one of the distribution,
+// so walking it from inside would be either impossible or hours of 9P reads.
+// The numbers df reports are Windows' own and are passed on as they are.
+const skippedWindowsDrive = "windows-drive"
+
+// skippedOther is what a mount says when the script refused to measure it
+// without naming a reason: the UI still says it was not measured rather than
+// drawing an empty disk.
+const skippedOther = "other"
 
 // DeletedFile is a deleted file a process keeps open.
 type DeletedFile struct {
@@ -67,14 +86,29 @@ const (
 )
 
 // overviewScript measures the mount in $1. Fixed text: the mount is an
-// argument, never part of the script. The C locale keeps du's messages in
-// the plain quotes duUnreadable reads.
+// argument, never part of the script. $2 is the list of mounted filesystems
+// and defaults to /proc/mounts: a test passes its own, since it cannot change
+// the real one. The C locale keeps du's messages in the plain quotes
+// duUnreadable reads.
 //
 // Everything it prints ends with NUL, section names included: a folder or a
 // file can be named with a new line, and a name read as two lines forges an
 // entry, or a section, with a path and size of its owner's choosing. du's
 // messages go to a file of their own and come back as one record.
-var overviewScript = `export LC_ALL=C; m="$1"; dev=$(stat -c %d -- "$m"); e=$(mktemp 2>/dev/null) || e=/dev/null
+//
+// A Windows disk that WSL attaches at /mnt/<letter> is answered before any
+// walking: du over 9P either cannot read the disk or takes hours, and the
+// empty answer that arrives used to be drawn as a disk nobody had measured,
+// with no reason anywhere (#705). The mount is still reported by df, so the
+// used and free numbers stay.
+var overviewScript = `export LC_ALL=C; m="$1"; mounted=${2:-/proc/mounts}
+ft=$(awk -v m="$m" '$2 == m { print $3; exit }' "$mounted" 2>/dev/null)
+case "$ft:$m" in
+9p:/mnt/?|drvfs:/mnt/?)
+  printf '%s\0' --skip--; printf '%s\0' ` + skippedWindowsDrive +
+	`; printf '%s\0' --df--; printf '%s\0' "$(df -kP -- "$m")"; exit 0;;
+esac
+dev=$(stat -c %d -- "$m"); e=$(mktemp 2>/dev/null) || e=/dev/null
 printf '%s\0' --df--; printf '%s\0' "$(df -kP -- "$m")"
 printf '%s\0' --du--; timeout ` + strconv.Itoa(int(overviewTimeout/time.Second)) + ` du -x -d ` + strconv.Itoa(overviewDepth) + ` -k -0 -- "$m" 2>"$e"; printf 'exit:%s\0' "$?"
 printf '%s\0' --duerr--; printf '%s\0' "$(cat "$e" 2>/dev/null)"; [ "$e" = /dev/null ] || rm -f "$e"
@@ -113,22 +147,47 @@ func (s *Service) Overview(ctx context.Context, serverID, mount, token string) (
 	defer s.track(token, cancel)()
 	// As root when sudo needs no password or the session has it, so that
 	// root's folders count; as the user otherwise.
-	res, ok, locked, err := s.measureAsRoot(ctx, serverID, rootOverviewLine(mount))
+	line := rootOverviewLine(mount)
+	res, ok, locked, err := s.measureAsRoot(ctx, serverID, line)
 	if err != nil {
 		return Overview{}, err
 	}
 	if !ok {
-		if res, err = s.run.RunLine(ctx, serverID, app, overviewLine(mount)); err != nil {
+		line = overviewLine(mount)
+		if res, err = s.run.RunLine(ctx, serverID, app, line); err != nil {
 			return Overview{}, err
 		}
 	}
 	o := parseOverview(res.Stdout, mount)
-	o.AskSudo = locked && !o.Root
+	// A mount whose measurement counted nothing at all is what the screen
+	// showed as a hatched disk with no reason (#705). Write down what the
+	// command really answered, with the command itself: on a host reached
+	// through wsl.exe that is the only way to see it, and a user can paste
+	// the lines instead of describing a picture.
+	if s.log != nil && o.Measured == 0 && o.Skipped == "" {
+		s.log.Warn("disk overview measured nothing",
+			"server", serverID, "mount", mount, "exit", res.Exit, "partial", o.Partial,
+			"cmd", line, "stdout", head(res.Stdout), "stderr", head(res.Stderr))
+	}
+	// A skipped mount is not measured with a password either: offering sudo
+	// would promise a scan that never runs (#705).
+	o.AskSudo = locked && !o.Root && o.Skipped == ""
 	if o.AskSudo {
 		o.SudoScan = shellx.Cmd("sudo", "sh", "-c", rootOverviewLine(mount)).String()
 	}
 	o.SudoMeasure = shellx.Cmd("sudo", "du", "-xh", "-d", "2", "--", mount).String() + ` 2>/dev/null | sort -h | tail -n 25`
 	return o, nil
+}
+
+// head is the first bytes of what a command printed, quoted so the framing
+// stays visible (a NUL shows as \x00, which is what says whether records
+// arrived at all) and short enough for one log line.
+func head(b []byte) string {
+	const n = 400
+	if len(b) > n {
+		return fmt.Sprintf("%q…", b[:n])
+	}
+	return fmt.Sprintf("%q", b)
 }
 
 // track lets Cancel stop the scan named token until the returned func runs.
@@ -146,22 +205,55 @@ func (s *Service) track(token string, cancel context.CancelFunc) func() {
 	}
 }
 
+// overviewMarkers are the records the script prints of its own accord: the
+// identity it measured as, and the name of each section that follows.
+var overviewMarkers = []string{
+	"as:root", "as:user",
+	"--df--", "--du--", "--duerr--", "--files--", "--deleted--", "--skip--",
+}
+
+// firstMarker finds a marker at the end of rec: whatever a shell printed
+// before the script ran (a greeting from a profile, a hint from sudo) has no
+// NUL of its own, so it arrives glued to the front of the first marker. A
+// record that ends with a marker is that marker; anything else is noise and
+// is dropped (#705).
+func firstMarker(rec string) (string, bool) {
+	for _, m := range overviewMarkers {
+		if strings.HasSuffix(rec, m) {
+			return m, true
+		}
+	}
+	return "", false
+}
+
 func parseOverview(out []byte, mount string) Overview {
 	o := Overview{Dirs: []Entry{}, Files: []Entry{}, Unreadable: []string{}, Deleted: []DeletedFile{}}
 	cur := ""
+	skipped := false
+	started := false
 	var df []byte
 	for _, rec := range records(out) {
+		if !started {
+			m, ok := firstMarker(rec)
+			if !ok {
+				continue
+			}
+			rec, started = m, true
+		}
 		switch rec {
 		case "as:root":
 			o.Root = true
 			continue
 		case "as:user":
 			continue
-		case "--df--", "--du--", "--duerr--", "--files--", "--deleted--":
+		case "--df--", "--du--", "--duerr--", "--files--", "--deleted--", "--skip--":
 			cur = strings.Trim(rec, "-")
+			skipped = skipped || cur == "skip"
 			continue
 		}
 		switch cur {
+		case "skip":
+			o.Skipped = rec
 		case "df":
 			df = append(append(df, rec...), '\n')
 		case "du":
@@ -208,6 +300,11 @@ func parseOverview(out []byte, mount string) Overview {
 	if ms := parseDF(df); len(ms) > 0 {
 		o.Mount = ms[0]
 	}
+	// A mount the script refused to walk still says so: a UI with a reason
+	// code it does not know names the refusal instead of drawing nothing.
+	if skipped && o.Skipped == "" {
+		o.Skipped = skippedOther
+	}
 	bySize := func(a, b Entry) int {
 		if c := cmp.Compare(b.Size, a.Size); c != 0 {
 			return c
@@ -221,6 +318,9 @@ func parseOverview(out []byte, mount string) Overview {
 	for _, d := range o.Deleted {
 		held += d.Size
 	}
+	// Everything used that du did not count is unmeasured. A mount the
+	// script refused to walk is all unmeasured, and Skipped says why: the UI
+	// shows that reason instead of hatching the whole disk (#705).
 	o.Unmeasured = max(0, o.Mount.Used-o.Measured-held)
 	return o
 }

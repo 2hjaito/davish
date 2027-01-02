@@ -593,6 +593,11 @@ const pt = {
         'Esse espaço está em outros sistemas de arquivos montados abaixo, ou retido por arquivos já apagados mas abertos. Medir como root não o encontraria.',
       unmeasuredOther:
         'Isto não está em nenhuma pasta medida: a verificação pode ter ficado sem tempo, arquivos podem estar sendo gravados ou o sistema de arquivos pode reservar esse espaço.',
+      skippedTitle: 'Não medido de dentro deste sistema',
+      skippedWindows:
+        'É um disco do Windows que o WSL monta na distribuição em /mnt/… por 9p, não um sistema de arquivos da própria distribuição. Percorrê-lo inteiro de dentro falharia ou levaria horas de leituras 9p, então o Davish não o mede: os números de usado e livre acima são os que o df informa.',
+      skippedOther:
+        'O Davish não mede este ponto de montagem de dentro do sistema: ele pertence ao host em que o sistema roda, não ao sistema.',
       heldTitle: (size: string) => `${size} retidos por arquivos excluídos`,
       heldBody:
         'Estes arquivos foram excluídos, mas um processo ainda os mantém abertos, então o disco não recuperou o espaço. Reinicie o processo (ou o serviço que o executa) para liberá-lo.',
@@ -803,11 +808,11 @@ const pt = {
     installHint:
       'Instalar precisa de root, então o comando é digitado no Terminal; confira e pressione Enter.',
     installAction: 'Abrir o Terminal',
+    version: 'Versão',
     upgrade: 'Atualizar',
     remove: 'Remover pacote',
     terminalHintRoot: 'O comando é escrito no Terminal; o Davish não o executa.',
     terminalHint: 'Precisa de root: o comando é digitado no Terminal; o Davish não o executa.',
-    version: 'Versão',
     available: 'Nova versão',
     current: 'Instalada',
     size: 'Tamanho',
@@ -2779,6 +2784,15 @@ const pt = {
     protocolSFTPHint: 'Só Arquivos, sem shell. Para contas que só permitem SFTP.',
     protocolRDP: 'RDP',
     protocolRDPHint: 'Abre a Área de trabalho remota deste computador. O Davish não abre um shell.',
+    protocolWSL: 'Este computador (WSL)',
+    protocolWSLHint:
+      'Executa comandos numa distribuição WSL deste computador com wsl.exe. Não tem sshd: Ficheiros, o editor, as transferências, o terminal e os túneis não funcionam.',
+    distribution: 'Distribuição',
+    distributionNone: 'Escolha uma distribuição',
+    distributionHint: 'A distribuição como o wsl.exe -l a lista.',
+    distributionService: 'distribuição de serviço',
+    distributionServiceHint:
+      'Distribuição própria do Docker Desktop: executa o motor do Docker e quase não tem comandos nem serviços, por isso o Davish não consegue ler nada dela. Escolha a distribuição em que você trabalha.',
     domain: 'Domínio',
     domainHint: 'Opcional. Não é a senha.',
     passwordWindows: 'No Windows também fica no Gestor de Credenciais, fora do bloqueio do Davish.',
@@ -2953,6 +2967,7 @@ const pt = {
     unpinHere: (app: string, server: string) => `Remover ${app} do Dock em ${server}`,
     unavailable: (os: string) => `Ainda não disponível em servidores ${os}`,
     unavailableSFTP: 'Somente SFTP: este app precisa de um shell',
+    unavailableWSL: 'O WSL não tem sshd: esta app precisa de SFTP, de um túnel ou de um terminal',
     noDocker:
       'Esta conta não está no grupo docker e não tem sudo: o Docker não pode ser usado aqui',
     noAdmin: 'Esta conta não tem sudo: gerenciar contas precisa de root',
@@ -4542,6 +4557,9 @@ const pt = {
     loading: 'Lendo a lista de contêineres…',
     offline: 'Servidor não conectado',
     offlineHint: 'Conecte o servidor para ver os contêineres Docker dele.',
+    noEngine: 'O Docker não está em execução nesta distribuição',
+    noEngineHint:
+      'O comando docker daqui é o cliente do Docker Desktop, e o Desktop não inclui esta distribuição na integração com o WSL (Docker Desktop → Settings → Resources → WSL integration). O Davish mostra o que o cliente respondeu.',
     needsSudo:
       'Este usuário não está no grupo docker, então o Docker responde apenas ao root. O Davish pode executar o docker via sudo nesta sessão, ou você pode executá-lo no Terminal.',
     noMatch: 'Nenhum contêiner corresponde.',
@@ -5576,6 +5594,12 @@ const pt = {
     SFTP_ONLY: 'Somente SFTP: o Davish não executa comandos neste servidor.',
     SFTP_DIR_NONEMPTY:
       'Somente SFTP: uma pasta que não está vazia não pode ser apagada. Apague primeiro o que está dentro.',
+    WSL_UNAVAILABLE:
+      'Este servidor é uma distribuição WSL deste computador, e este computador não consegue executar o wsl.exe (o WSL pode não estar instalado ou ativo).',
+    WSL_NO_SSH:
+      'Uma distribuição WSL não tem sshd. O Davish executa lá comandos com o wsl.exe; SFTP (Ficheiros, o editor, transferências), túneis e um terminal precisam de sessão SSH.',
+    WSL_DISTRO_MISSING:
+      'Este computador já não tem nenhuma distribuição WSL com esse nome. Edite o servidor e escolha uma que exista.',
     RDP_UNSUPPORTED: 'Este computador ainda não abre a Área de trabalho remota.',
     RDP_CLIENT_MISSING:
       'A Ligação à Área de Trabalho Remota (mstsc) ou o FreeRDP (xfreerdp) não foi encontrado.',
@@ -5614,6 +5638,7 @@ const pt = {
     OLLAMA_NOT_OLLAMA: 'Algo responde nesse endereço, mas não é o Ollama.',
     OLLAMA_FAILED: 'O Ollama recusou.',
     DOCKER_DOWN: 'O Docker não está em execução no servidor (o dockerd não responde).',
+    DOCKER_NO_ENGINE: 'O comando docker está aqui, mas nenhum motor Docker responde.',
     INVALID_INPUT: 'A entrada não é válida.',
     NOT_FOUND: 'Não encontrado.',
     STORE_CORRUPT: 'O arquivo de configuração está danificado. Confira o servers.json.',

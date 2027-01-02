@@ -8,6 +8,7 @@ import {
   mockSteps,
   nextActive,
   promptShown,
+  runsCommands,
   sudoRefused,
   tally,
   waiting,
@@ -70,5 +71,22 @@ describe('multi-server run', () => {
     const steps = mockSteps(['a', 'b', 'c'], 'sudo apt-get update')
     expect(steps.some((s) => s.serverID === 'b' && s.out?.includes('[sudo]'))).toBe(true)
     expect(steps.filter((s) => s.state === 'done').length).toBe(1)
+  })
+})
+
+describe('runsCommands', () => {
+  // A tab of this window is a shell a command is typed into, so a server
+  // without one is left greyed out in the list rather than failing per tab.
+  it('allows an SSH host, connected or not', () => {
+    expect(runsCommands({ kind: 'ssh' })).toBe(true)
+    expect(runsCommands({ kind: 'ssh', protocol: 'ssh' })).toBe(true)
+    expect(runsCommands({})).toBe(true)
+  })
+
+  it('leaves out SFTP-only servers, Remote Desktop and a WSL distribution', () => {
+    expect(runsCommands({ protocol: 'sftp' })).toBe(false)
+    expect(runsCommands({ protocol: 'rdp' })).toBe(false)
+    // A distribution is reached with wsl.exe and has no sshd, so no PTY.
+    expect(runsCommands({ kind: 'wsl' })).toBe(false)
   })
 })

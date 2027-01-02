@@ -20,7 +20,7 @@ func (discard) Emit(string, any) {}
 
 func TestFindRepos(t *testing.T) {
 	m, id := testsshd.Connect(t)
-	s := git.New(audit.NewRunner(m, audit.New(discard{})))
+	s := git.New(audit.NewRunner(audit.SSHSource(m), audit.New(discard{})))
 	testsshd.Run(t, m, id, `set -e; rm -rf ~/gitfind '/tmp/git find'
 mkdir -p ~/gitfind/site ~/gitfind/app/node_modules/dep ~/gitfind/.hidden/repo '/tmp/git find/extra' ~/gitfind/a/b/c/d/too-deep
 for d in ~/gitfind/site ~/gitfind/app/node_modules/dep ~/gitfind/.hidden/repo '/tmp/git find/extra' ~/gitfind/a/b/c/d/too-deep; do git init -q "$d"; done`)
@@ -48,7 +48,7 @@ for d in ~/gitfind/site ~/gitfind/app/node_modules/dep ~/gitfind/.hidden/repo '/
 
 func TestStatusLogDiff(t *testing.T) {
 	m, id := testsshd.Connect(t)
-	s := git.New(audit.NewRunner(m, audit.New(discard{})))
+	s := git.New(audit.NewRunner(audit.SSHSource(m), audit.New(discard{})))
 	ctx := context.Background()
 	testsshd.Run(t, m, id, `set -e; rm -rf ~/gitstat; mkdir -p ~/gitstat; cd ~/gitstat
 g() { git -c user.name=Tester -c user.email=t@example.com "$@"; }
@@ -110,7 +110,7 @@ func isCode(err error, code apperr.Code) bool {
 
 func TestFetchPullSwitch(t *testing.T) {
 	m, id := testsshd.Connect(t)
-	s := git.New(audit.NewRunner(m, audit.New(discard{})))
+	s := git.New(audit.NewRunner(audit.SSHSource(m), audit.New(discard{})))
 	ctx := context.Background()
 	testsshd.Run(t, m, id, `set -e; rm -rf ~/gitops; mkdir -p ~/gitops; cd ~/gitops
 g() { git -c user.name=Tester -c user.email=t@example.com "$@"; }
@@ -231,7 +231,7 @@ git -c user.name=Tester -c user.email=t@example.com commit -q --allow-empty -m f
 // scripts and compose file of a repository.
 func TestDeployInfo(t *testing.T) {
 	m, id := testsshd.Connect(t)
-	s := git.New(audit.NewRunner(m, audit.New(discard{})))
+	s := git.New(audit.NewRunner(audit.SSHSource(m), audit.New(discard{})))
 	testsshd.Run(t, m, id, `set -e; rm -rf '/tmp/deploy info'; mkdir -p '/tmp/deploy info'; cd '/tmp/deploy info'; git init -q
 printf '{"scripts":{"build":"vite build","test":"vitest"}}' > package.json
 echo '{}' > package-lock.json; echo 'services: {}' > compose.yaml`)
@@ -260,7 +260,7 @@ echo '{}' > package-lock.json; echo 'services: {}' > compose.yaml`)
 
 func TestFindOnServerWithoutGit(t *testing.T) {
 	m, id := testsshd.Connect(t)
-	s := git.New(audit.NewRunner(m, audit.New(discard{})))
+	s := git.New(audit.NewRunner(audit.SSHSource(m), audit.New(discard{})))
 	testsshd.Exec(t, "mv", "/usr/bin/git", "/usr/bin/git.off")
 	t.Cleanup(func() { testsshd.Exec(t, "mv", "/usr/bin/git.off", "/usr/bin/git") })
 
@@ -273,7 +273,7 @@ func TestFindOnServerWithoutGit(t *testing.T) {
 
 func TestIdentityAndClone(t *testing.T) {
 	m, id := testsshd.Connect(t)
-	s := git.New(audit.NewRunner(m, audit.New(discard{})))
+	s := git.New(audit.NewRunner(audit.SSHSource(m), audit.New(discard{})))
 	ctx := context.Background()
 	testsshd.Run(t, m, id, `set -e; rm -rf ~/gitclone; mkdir -p ~/gitclone; cd ~/gitclone
 git init -q --bare -b main src.git

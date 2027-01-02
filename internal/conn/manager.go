@@ -9,6 +9,7 @@ import (
 	"io"
 	"log/slog"
 	"net"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -19,10 +20,12 @@ import (
 	"golang.org/x/crypto/ssh/knownhosts"
 
 	"davish/internal/apperr"
+	"davish/internal/audit"
 	"davish/internal/events"
 	"davish/internal/platform"
 	"davish/internal/store"
 	"davish/internal/wol"
+	"davish/internal/wsl"
 )
 
 // State is a server's connection state, as shown in the UI.
@@ -105,6 +108,9 @@ type Options struct {
 	// Ready, when set, is told of each new connection once its system was
 	// asked for; distro is "" when unknown. It runs in the background.
 	Ready func(id, distro string)
+	// ListWSL lists the WSL distributions of this computer; nil asks
+	// wsl.exe. Tests set it, since no test on Linux has one.
+	ListWSL func(ctx context.Context) ([]string, error)
 }
 
 func (o Options) withDefaults() Options {
@@ -158,6 +164,10 @@ type link struct {
 	plat *platform.Cell
 	// distro is the logo key found with plat; empty until it is known.
 	distro string
+	// wslDistro is set when this server is a WSL distribution on this
+	// computer: commands go through wsl.exe, and there is no SSH client,
+	// no SFTP and nothing to keep alive.
+	wslDistro string
 	// sftpOnly is set when the server must never run a command. Detection,
 	// which opens a shell, stays off for the life of this link.
 	sftpOnly bool
@@ -191,6 +201,9 @@ func NewManager(servers ServerSource, secrets SecretSource, hostKeys *HostKeys, 
 	if m.opts.DetectDistro == nil {
 		m.opts.DetectDistro = m.detectDistro
 	}
+	if m.opts.ListWSL == nil {
+		m.opts.ListWSL = wsl.List
+	}
 	return m
 }
 
@@ -199,8 +212,13 @@ func NewManager(servers ServerSource, secrets SecretSource, hostKeys *HostKeys, 
 // The connection's lifetime hangs off the manager, not ctx: it must outlive
 // the call that opened it.
 func (m *Manager) Connect(ctx context.Context, id string) error { //nolint:contextcheck // see above
-	if srv, err := m.servers.Server(ctx, id); err == nil && srv.RDP() {
-		return apperr.New(apperr.InvalidInput, "an RDP server opens in Remote Desktop, not over SSH")
+	if srv, err := m.servers.Server(ctx, id); err == nil {
+		switch {
+		case srv.RDP():
+			return apperr.New(apperr.InvalidInput, "an RDP server opens in Remote Desktop, not over SSH")
+		case srv.WSL():
+			return m.connectWSL(ctx, id, srv)
+		}
 	}
 	m.mu.Lock()
 	if l, ok := m.conns[id]; ok && l.state != StateFailed {
@@ -287,6 +305,105 @@ func (m *Manager) sftpOnly(id string) bool {
 	return err == nil && srv.SFTPOnly()
 }
 
+// connectWSL opens server id, a WSL distribution of this computer. There is
+// no login to make: wsl.exe is already here. The saved distribution is
+// checked against what wsl.exe lists, so a renamed or unregistered one says
+// so at once instead of failing on its first command. Nothing supervises
+// the link and no keepalive runs, since no connection can drop; the OS is
+// known (Linux) and the logo comes from the distribution's name.
+func (m *Manager) connectWSL(ctx context.Context, id string, srv store.Server) error {
+	m.mu.Lock()
+	prev, had := m.conns[id]
+	if had && prev.state == StateConnected && prev.wslDistro == srv.WSLDistro {
+		m.mu.Unlock()
+		return nil
+	}
+	l := &link{state: StateConnecting, plat: platform.NewCell(), wslDistro: srv.WSLDistro}
+	m.conns[id] = l
+	m.mu.Unlock()
+	if had {
+		// The server was an SSH host until now, or its link was down: that
+		// connection is no longer the one to use, and its supervisor must not
+		// bring it back.
+		if prev.cancel != nil {
+			prev.cancel()
+		}
+		if prev.client != nil {
+			prev.client.Close() //nolint:errcheck,gosec // replaced by the distribution
+		}
+	}
+	m.publish(id, StateConnecting, nil)
+
+	dctx, stop := context.WithTimeout(ctx, m.opts.DialTimeout)
+	defer stop()
+	var err error
+	switch names, lerr := m.opts.ListWSL(dctx); {
+	case lerr != nil:
+		err = lerr
+	case !slices.Contains(names, srv.WSLDistro):
+		err = apperr.New(apperr.WSLDistroMissing, "this computer has no WSL distribution called "+srv.WSLDistro)
+	}
+	if err != nil {
+		if !m.setFailed(id, l, err) {
+			return apperr.New(apperr.ConnNotConnected, "disconnected while connecting")
+		}
+		return err
+	}
+
+	distro := platform.LogoForWSLDistro(srv.WSLDistro)
+	cell := platform.NewCell()
+	cell.Set(platform.Linux)
+	m.mu.Lock()
+	if m.conns[id] != l { // disconnected while listing
+		m.mu.Unlock()
+		return apperr.New(apperr.ConnNotConnected, "disconnected while connecting")
+	}
+	l.state, l.plat, l.distro = StateConnected, cell, distro
+	m.mu.Unlock()
+	if saver, ok := m.servers.(distroSaver); ok && distro != "" {
+		// Remembering the logo must not hold the open up: the write gets the
+		// dial budget and its failure only reaches the log.
+		sctx, stop := context.WithTimeout(ctx, m.opts.DialTimeout)
+		if serr := saver.SetDistro(sctx, id, distro); serr != nil {
+			m.log.Warn("could not save the distribution", "server", id, "err", serr)
+		}
+		stop()
+	}
+	m.publish(id, StateConnected, nil)
+	m.log.Info("wsl distribution open", "server", id, "distro", srv.WSLDistro)
+	if m.opts.Ready != nil {
+		m.wg.Add(1)
+		go func() {
+			defer m.wg.Done()
+			m.opts.Ready(id, distro)
+		}()
+	}
+	return nil
+}
+
+// Shell returns the way commands run on server id: an SSH session, or
+// wsl.exe in a WSL distribution, which is what makes every app built on
+// audit.Runner work there unchanged. A server that is not connected has no
+// shell, and a WSL one is asked for its distribution rather than a client.
+func (m *Manager) Shell(id string) (audit.Shell, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	l, ok := m.conns[id]
+	if !ok || l.state != StateConnected {
+		return nil, apperr.New(apperr.ConnNotConnected, "server is not connected")
+	}
+	if l.wslDistro != "" {
+		return wsl.NewShell(l.wslDistro), nil
+	}
+	if l.client == nil {
+		return nil, apperr.New(apperr.ConnNotConnected, "server is not connected")
+	}
+	if l.sftpOnly {
+		return nil, apperr.New(apperr.SFTPOnly, "this server is SFTP-only and runs no commands")
+	}
+	return audit.NewSSHShell(l.client), nil
+}
+
 // Disconnect closes the connection and stops reconnecting.
 func (m *Manager) Disconnect(id string) {
 	m.mu.Lock()
@@ -302,7 +419,9 @@ func (m *Manager) Disconnect(id string) {
 	if !ok {
 		return
 	}
-	l.cancel()
+	if l.cancel != nil {
+		l.cancel()
+	}
 	if client != nil {
 		client.Close() //nolint:errcheck,gosec // closing anyway
 	}
@@ -328,11 +447,19 @@ func (m *Manager) DisconnectAll() {
 // through here, and none of them may open a session on that server.
 // The flag is the one Connect stored on the link. This is not a reason to
 // read servers.json; Monitor calls Client on every sample.
+// A WSL distribution has no client at all: wsl.exe is the only way in, and
+// what needs a login (SFTP, tunnels, a PTY) answers WSL_NO_SSH instead.
 func (m *Manager) Client(id string) (*ssh.Client, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	l, ok := m.conns[id]
-	if !ok || l.client == nil || l.state != StateConnected {
+	if !ok || l.state != StateConnected {
+		return nil, apperr.New(apperr.ConnNotConnected, "server is not connected")
+	}
+	if l.wslDistro != "" {
+		return nil, apperr.New(apperr.WSLNoSSH, "this is a WSL distribution on this computer: it has no sshd")
+	}
+	if l.client == nil {
 		return nil, apperr.New(apperr.ConnNotConnected, "server is not connected")
 	}
 	if l.sftpOnly {
@@ -346,7 +473,15 @@ func (m *Manager) Client(id string) (*ssh.Client, error) {
 func (m *Manager) SFTP(id string) (*sftp.Client, error) {
 	m.mu.Lock()
 	l, ok := m.conns[id]
-	if !ok || l.client == nil || l.state != StateConnected {
+	if !ok || l.state != StateConnected {
+		m.mu.Unlock()
+		return nil, apperr.New(apperr.ConnNotConnected, "server is not connected")
+	}
+	if l.wslDistro != "" {
+		m.mu.Unlock()
+		return nil, apperr.New(apperr.WSLNoSSH, "this is a WSL distribution on this computer: it has no SFTP")
+	}
+	if l.client == nil {
 		m.mu.Unlock()
 		return nil, apperr.New(apperr.ConnNotConnected, "server is not connected")
 	}

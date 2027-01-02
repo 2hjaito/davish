@@ -6,6 +6,7 @@ import {
   matchingRows,
   nameOf,
   parentOf,
+  skippedWhy,
   visibleRows,
   withoutPath,
   parentDir,
@@ -123,6 +124,20 @@ describe('a Usage that arrived without entries', () => {
     })
     expect(tree.get('/')?.map((e) => e.path)).toEqual(['/var'])
     expect(tree.get('/var')).toBeUndefined()
+  })
+})
+
+describe('a mount that was not measured at all', () => {
+  const d = { skippedWindows: 'a Windows drive', skippedOther: 'not a filesystem of the system' }
+
+  it('names the Windows drive WSL attaches', () => {
+    // A Windows disk at /mnt/c is not walked from inside the distribution: the
+    // pane says so instead of hatching a disk as "not measured" (#705).
+    expect(skippedWhy('windows-drive', d)).toBe(d.skippedWindows)
+  })
+
+  it('still says something for a reason this build does not know', () => {
+    expect(skippedWhy('some newer reason', d)).toBe(d.skippedOther)
   })
 })
 

@@ -31,7 +31,7 @@ func TestSudoer(t *testing.T) {
 	ctx := context.Background()
 	m, id := testsshd.ConnectAs(t, testsshd.Sudoer)
 	log := audit.New(discard{})
-	k := sudo.New(audit.NewRunner(m, log))
+	k := sudo.New(audit.NewRunner(audit.SSHSource(m), log))
 
 	if st, err := k.State(ctx, id); err != nil || st != sudo.Password {
 		t.Fatalf("state = %s, %v", st, err)
@@ -71,7 +71,7 @@ func TestSudoer(t *testing.T) {
 func TestUserWithoutSudo(t *testing.T) {
 	ctx := context.Background()
 	m, id := testsshd.Connect(t)
-	k := sudo.New(audit.NewRunner(m, audit.New(discard{})))
+	k := sudo.New(audit.NewRunner(audit.SSHSource(m), audit.New(discard{})))
 	if st, err := k.State(ctx, id); err != nil || st != sudo.Unlikely {
 		t.Fatalf("state = %s, %v", st, err)
 	}
@@ -90,7 +90,7 @@ func TestAuditMarksForExport(t *testing.T) {
 	ctx := audit.Changing(context.Background())
 	m, id := testsshd.ConnectAs(t, testsshd.Sudoer)
 	log := audit.New(discard{})
-	k := sudo.New(audit.NewRunner(m, log))
+	k := sudo.New(audit.NewRunner(audit.SSHSource(m), log))
 	if err := k.SetPassword(context.Background(), id, []byte(testsshd.SudoPassword)); err != nil {
 		t.Fatal(err)
 	}

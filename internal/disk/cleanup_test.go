@@ -98,8 +98,9 @@ func TestPreviewRunsReadOnlyAsRootWhenItNeedsNoPrompt(t *testing.T) {
 	if err != nil || !p.Root || len(p.Files) != 1 || len(run.ran) != 0 {
 		t.Fatalf("preview = %+v, %v, ran as user %q", p, err, run.ran)
 	}
-	// Asking for a password falls back to what the user can read.
-	run2 := &lineRunner{res: audit.Result{Stdout: []byte("5\t/var/log/y.1\n")}}
+	// Asking for a password falls back to what the user can read. The
+	// records are NUL-ended, as listBySize prints them.
+	run2 := &lineRunner{res: audit.Result{Stdout: []byte("5\t/var/log/y.1\x00")}}
 	s2 := New(run2, nil)
 	s2.UseRoot(&fakeRoot{err: apperr.New(apperr.SudoPasswordRequired, "x")})
 	p, err = s2.Preview(context.Background(), "srv", "logs")

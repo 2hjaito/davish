@@ -21,7 +21,7 @@ func (discard) Emit(string, any) {}
 func TestScriptChangeIsRefused(t *testing.T) {
 	m, id := testsshd.Connect(t)
 	log := audit.New(discard{})
-	files := fs.New(m, audit.NewRunner(m, log), testsshd.Quiet())
+	files := fs.New(m, audit.NewRunner(audit.SSHSource(m), log), testsshd.Quiet())
 	s := shortcut.New(files, log)
 	ctx := context.Background()
 	testsshd.Run(t, m, id, `set -e; rm -rf ~/shortcuts; mkdir -p ~/shortcuts/app

@@ -16,7 +16,13 @@
   let { serverID, onopen }: Props = $props()
 
   const docked = $derived(
-    appsFor(apps, dockChoice.ids, servers.platformOf(serverID), servers.protocolOf(serverID)),
+    appsFor(
+      apps,
+      dockChoice.ids,
+      servers.platformOf(serverID),
+      servers.protocolOf(serverID),
+      servers.kindOf(serverID),
+    ),
   )
 </script>
 

@@ -289,7 +289,9 @@ func size(s string) int64 {
 	return int64(v * mult)
 }
 
-// checkExit maps a failed docker command to an error code.
+// checkExit maps a failed docker command to an error code, and keeps what the
+// client itself said: docker explains a failure better than a code can, and a
+// panel that shows nothing at all explains nothing (#705).
 func checkExit(res audit.Result) error {
 	if res.Exit == 0 {
 		return nil
@@ -298,14 +300,46 @@ func checkExit(res audit.Result) error {
 		return apperr.New(apperr.CmdMissing, "docker is not installed on the server")
 	}
 	msg := string(res.Stderr)
+	if strings.TrimSpace(msg) == "" {
+		// A client that complains on its output stream still says why.
+		msg = string(res.Stdout)
+	}
 	switch {
 	// Not in the docker group, and no way to root: the socket is root's.
 	case SocketDenied(res):
 		return apperr.New(apperr.CmdNeedsRoot, "the docker socket requires root")
 	case strings.Contains(msg, "No such container"):
 		return apperr.New(apperr.NotFound, "no such container")
+	// Docker Desktop's client answering for a distribution it does not
+	// manage: "The command 'docker' could not be found in this WSL 2 distro.
+	// We recommend to activate the WSL integration in Docker Desktop
+	// settings." There is no daemon and no socket here, and docker says so
+	// itself.
+	case noEngineHere(msg):
+		return apperr.New(apperr.DockerNoEngine, say(msg))
 	case strings.Contains(msg, "Cannot connect to the Docker daemon"), strings.Contains(msg, "Is the docker daemon running"):
-		return apperr.New(apperr.DockerDown, "the docker daemon is not running")
+		return apperr.New(apperr.DockerDown, "the docker daemon is not running: "+say(msg))
 	}
-	return apperr.New(apperr.CmdFailed, "command failed")
+	return apperr.New(apperr.CmdFailed, "docker failed: "+say(msg))
+}
+
+// noEngineHere reports whether the client said that no engine answers where it
+// was asked — not that the daemon is down, but that there is nothing to reach.
+func noEngineHere(msg string) bool {
+	return strings.Contains(msg, "could not be found in this WSL") ||
+		strings.Contains(msg, "activate the WSL integration")
+}
+
+// say is the client's own words on one short line, for a message the user
+// reads: never more than a sentence or two of it, since docker can be wordy
+// and none of it is a log Davish keeps.
+func say(b string) string {
+	s := strings.Join(strings.Fields(b), " ")
+	if s == "" {
+		return "it printed nothing"
+	}
+	if len(s) > 300 {
+		s = s[:300] + "…"
+	}
+	return s
 }

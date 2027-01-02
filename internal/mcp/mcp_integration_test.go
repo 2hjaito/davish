@@ -32,7 +32,7 @@ func (discard) Emit(string, any) {}
 func TestAgentReadsTheTestServer(t *testing.T) {
 	m, id := testsshd.Connect(t)
 	log := audit.New(discard{})
-	lab := mcp.Labeled{R: audit.NewRunner(m, log)}
+	lab := mcp.Labeled{R: audit.NewRunner(audit.SSHSource(m), log)}
 	d := docker.New(lab)
 	d.UseConns(m)
 

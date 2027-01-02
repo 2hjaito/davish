@@ -24,7 +24,7 @@ type discard struct{}
 func (discard) Emit(string, any) {}
 
 func newDisk(m *conn.Manager) *disk.Service {
-	run := audit.NewRunner(m, audit.New(discard{}))
+	run := audit.NewRunner(audit.SSHSource(m), audit.New(discard{}))
 	return disk.New(run, fs.New(m, run, testsshd.Quiet()))
 }
 
@@ -201,7 +201,7 @@ func TestRemoveAndTruncate(t *testing.T) {
 func TestSudoerCleansThroughSudo(t *testing.T) {
 	ctx := context.Background()
 	m, id := testsshd.ConnectAs(t, testsshd.Sudoer)
-	run := audit.NewRunner(m, audit.New(discard{}))
+	run := audit.NewRunner(audit.SSHSource(m), audit.New(discard{}))
 	k := sudo.New(run)
 	s := disk.New(run, fs.New(m, run, testsshd.Quiet()))
 	s.UseRoot(k)
@@ -283,7 +283,7 @@ func TestRootTruncateRefusesAPlantedLink(t *testing.T) {
 	victim := "/etc/davish-truncate-victim"
 
 	m, id := testsshd.ConnectAs(t, testsshd.Sudoer)
-	run := audit.NewRunner(m, audit.New(discard{}))
+	run := audit.NewRunner(audit.SSHSource(m), audit.New(discard{}))
 	k := sudo.New(run)
 	if err := k.SetPassword(ctx, id, []byte(testsshd.SudoPassword)); err != nil {
 		t.Fatal(err)

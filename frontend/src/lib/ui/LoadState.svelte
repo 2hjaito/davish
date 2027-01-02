@@ -17,12 +17,18 @@
     serverID: string
     /** The app's error text; empty while loading. */
     error: string
+    /**
+     * The reason in the server's own words, such as what docker said: the
+     * translated line names the failure, and this says what actually came
+     * back, which is often what the user has to act on.
+     */
+    detail?: string
     icon: IconName | IconDef
     loading: string
     onretry: () => void
   }
 
-  let { serverID, error, icon, loading, onretry }: Props = $props()
+  let { serverID, error, detail = '', icon, loading, onretry }: Props = $props()
 
   const d = t.diag
   /** Seconds before a load counts as slow. */
@@ -54,7 +60,7 @@
     const info = hasRuntime ? await diagSupportInfo() : null
     const text = [
       `Davish ${info?.version ?? __APP_VERSION__} (${info?.os ?? navigator.platform})`,
-      `${t.diag.copyError}: ${error || t.diag.slowTitle}`,
+      `${t.diag.copyError}: ${error || t.diag.slowTitle}${detail ? ` (${detail})` : ''}`,
       report ? `\n${t.diag.copyDiag}:\n${report.text}` : '',
       info?.logTail ? `\n${t.diag.copyLog} (${info.logPath}):\n${info.logTail}` : '',
     ]
@@ -80,6 +86,7 @@
     </span>
     <h3>{error || d.slowTitle}</h3>
     <p>{error ? d.errorHint : d.slowHint}</p>
+    {#if error && detail}<code class="detail">{detail}</code>{/if}
     <div class="actions">
       <button class="btn" onclick={onretry}>{d.retry}</button>
       <button
@@ -145,6 +152,22 @@
     max-width: 460px;
     font-size: var(--text-sm);
     color: var(--fg-muted);
+  }
+
+  /* What the server actually said: monospaced and selectable, so a failure
+     nobody can name in one sentence can still be pasted into a report. */
+  .detail {
+    max-width: min(520px, 100%);
+    padding: 6px 8px;
+    border: 1px solid var(--divider-soft);
+    border-radius: var(--control-radius);
+    background: var(--fill-soft);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: 1.4;
+    text-align: start;
+    overflow-wrap: anywhere;
+    user-select: text;
   }
 
   .actions {

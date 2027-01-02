@@ -86,3 +86,25 @@ func Distro(out string) string {
 	}
 	return DistroLinux
 }
+
+// LogoForWSLDistro gives the logo key for a WSL distribution name, which
+// names its system: "Ubuntu-22.04" and "Ubuntu" are Ubuntu, "kali-linux" is
+// Kali, "docker-desktop" is plain Linux. The name is matched from its start
+// against the os-release IDs the icon pack knows, longest first so
+// "opensuse-leap" wins over "opensuse" and "almalinux" over "alma".
+func LogoForWSLDistro(name string) string {
+	n := strings.ToLower(strings.TrimSpace(name))
+	if n == "" {
+		return DistroLinux
+	}
+	best := ""
+	for id := range logos {
+		if strings.HasPrefix(n, id) && len(id) > len(best) {
+			best = id
+		}
+	}
+	if best == "" {
+		return DistroLinux
+	}
+	return logos[best]
+}

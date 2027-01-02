@@ -308,6 +308,7 @@ func NewWithOptions(version string, opts Options) (*App, error) {
 	a.ports.UseRoot(a.sudo)
 	a.disk = disk.New(runner, a.files)
 	a.disk.UseRoot(a.sudo)
+	a.disk.LogTo(log)
 	a.security = security.New(runner)
 	a.security.UseRoot(a.sudo)
 	a.security.UseKeys(a.conns)

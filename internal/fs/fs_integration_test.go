@@ -76,7 +76,7 @@ func setup(t *testing.T) env {
 		t.Fatal(err)
 	}
 
-	e := env{m: m, svc: fs.New(m, audit.NewRunner(m, audit.New(discard{})), quiet()), id: srv.ID}
+	e := env{m: m, svc: fs.New(m, audit.NewRunner(audit.SSHSource(m), audit.New(discard{})), quiet()), id: srv.ID}
 	home, err := e.svc.Home(context.Background(), e.id)
 	if err != nil {
 		t.Fatal(err)
@@ -670,7 +670,7 @@ func TestWritable(t *testing.T) {
 func asSudoer(t *testing.T) (*fs.Service, *sudo.Keeper, string) {
 	t.Helper()
 	m, id := testsshd.ConnectAs(t, testsshd.Sudoer)
-	run := audit.NewRunner(m, audit.New(discard{}))
+	run := audit.NewRunner(audit.SSHSource(m), audit.New(discard{}))
 	k := sudo.New(run)
 	s := fs.New(m, run, quiet())
 	s.UseRoot(k)

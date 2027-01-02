@@ -80,6 +80,12 @@ export interface Overview {
   askSudo: boolean
   /** Exactly what measuring as root runs, for the sudo prompt. */
   sudoScan?: string
+  /**
+   * Set when the mount is not measured at all, with the reason as a code
+   * ("windows-drive"): a Windows disk WSL attaches at /mnt/c, which is not
+   * walked from inside the distribution. Shown instead of hatching.
+   */
+  skipped?: string
 }
 
 /** How a file would be emptied (internal/disk.TruncatePlan). */
