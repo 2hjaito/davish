@@ -5,7 +5,7 @@ import { t } from '../../lib/i18n'
 const pad = (n: number) => String(n).padStart(2, '0')
 
 /** The step of an arithmetic run that starts at lo and fills the field, or 0. */
-function step(values: readonly number[], lo: number, size: number): number {
+export function step(values: readonly number[], lo: number, size: number): number {
   if (values.length < 2 || values[0] !== lo) return 0
   const k = values[1]! - values[0]!
   if (values.some((v, i) => v !== lo + i * k)) return 0
