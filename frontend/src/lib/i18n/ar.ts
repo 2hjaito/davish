@@ -1156,6 +1156,21 @@ const ar = {
       reload: 'إعادة تحميل',
     },
     unitRule: (u: string) => `${u} ليس اسم خدمة مثل myapp.service.`,
+    boxes: 'حاويات Docker',
+    boxAdd: 'إضافة',
+    boxPlaceholder: 'myapp',
+    boxActions: {
+      logs: 'السجلات',
+      start: 'تشغيل',
+      stop: 'إيقاف',
+      restart: 'إعادة التشغيل',
+    },
+    boxesHint:
+      'حاوية واحدة في كل مرة، عبر sudo، دون مجموعة docker. لا يُسمح أبدًا بـ exec أو run أو inspect: كل منها يعادل root، وinspect يكشف متغيرات بيئة الحاوية.',
+    boxRule: (n: string) => `${n} ليس اسم حاوية.`,
+    roles: 'املأ حسب الدور:',
+    roleView: 'عرض فقط',
+    roleOps: 'تشغيل وصيانة',
     nginxUnit: 'لـ nginx مفتاح خاص به في الأسفل.',
     nginx: 'اختبار nginx وإعادة تحميله',
     docker: 'استخدام Docker',
@@ -1176,6 +1191,7 @@ const ar = {
     change: {
       read: (p: string) => `قراءة ${p}`,
       write: (p: string) => `قراءة وكتابة ${p}`,
+      container: (a: string, n: string) => `${a} ${n}`,
       service: (a: string, u: string) => `${a} ${u}`,
     },
     removeAccount: 'حذف الحساب…',
@@ -4239,6 +4255,8 @@ const ar = {
     refreshLog: 'تحديث السجل',
   },
   docker: {
+    noInspect:
+      'يمكن لهذا الحساب العمل على هذه الحاوية لكن دون رؤية تفاصيلها: يطبع docker inspect متغيرات بيئة الحاوية التي كثيرًا ما تحوي كلمات مرور، لذلك لا يمنحه تطبيق المستخدمين أبدًا.',
     runtime: {
       label: 'محرك الحاويات',
     },

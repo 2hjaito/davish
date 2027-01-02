@@ -22,10 +22,23 @@
     ontoggle: () => void
     onopen: (name: string) => void
     onact: (c: Container, action: ContainerAction) => void
+    /** Whether the account's sudo leaves out action on c (ADR 0060). */
+    refused?: (c: Container, action: string) => boolean
   }
 
-  let { serverID, group, stats, open, busy, actions, menu, ontoggle, onopen, onact }: Props =
-    $props()
+  let {
+    serverID,
+    group,
+    stats,
+    open,
+    busy,
+    actions,
+    menu,
+    ontoggle,
+    onopen,
+    onact,
+    refused = () => false,
+  }: Props = $props()
 
   const d = t.docker
   const tb = t.docker.table
@@ -52,14 +65,16 @@
     <button
       class="icon-btn"
       aria-label={d.actions.stop}
-      disabled={busy === c.name}
+      title={refused(c, 'stop') ? t.launchpad.noSudoFor : undefined}
+      disabled={busy === c.name || refused(c, 'stop')}
       onclick={() => onact(c, 'stop')}><Icon name="stop" size={13} /></button
     >
   {:else}
     <button
       class="icon-btn go"
       aria-label={d.actions.start}
-      disabled={busy === c.name || !canDo(c.state, 'start')}
+      title={refused(c, 'start') ? t.launchpad.noSudoFor : undefined}
+      disabled={busy === c.name || !canDo(c.state, 'start') || refused(c, 'start')}
       onclick={() => onact(c, 'start')}><Icon name="play" size={14} /></button
     >
   {/if}

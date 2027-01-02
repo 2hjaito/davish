@@ -1186,6 +1186,21 @@ const pt = {
       reload: 'Recarregar',
     },
     unitRule: (u: string) => `${u} não é um nome de serviço como myapp.service.`,
+    boxes: 'Contêineres Docker',
+    boxAdd: 'Adicionar',
+    boxPlaceholder: 'myapp',
+    boxActions: {
+      logs: 'Logs',
+      start: 'Iniciar',
+      stop: 'Parar',
+      restart: 'Reiniciar',
+    },
+    boxesHint:
+      'Um contêiner por vez, via sudo, sem o grupo docker. Nunca exec, run ou inspect: qualquer um deles é root, e inspect mostra o ambiente do contêiner.',
+    boxRule: (n: string) => `${n} não é um nome de contêiner.`,
+    roles: 'Preencher com uma função:',
+    roleView: 'Só ver',
+    roleOps: 'Operador',
     nginxUnit: 'O nginx tem um botão próprio abaixo.',
     nginx: 'Testar e recarregar o nginx',
     docker: 'Usar Docker',
@@ -1206,6 +1221,7 @@ const pt = {
     change: {
       read: (p: string) => `Ler ${p}`,
       write: (p: string) => `Ler e escrever ${p}`,
+      container: (a: string, n: string) => `${a} ${n}`,
       service: (a: string, u: string) => `${a} ${u}`,
     },
     removeAccount: 'Remover conta…',
@@ -4357,6 +4373,8 @@ const pt = {
     refreshLog: 'Atualizar o log',
   },
   docker: {
+    noInspect:
+      'Esta conta pode agir neste contêiner, mas não ver seus detalhes: docker inspect mostra o ambiente do contêiner, que muitas vezes tem senhas, então o app Usuários nunca o concede.',
     runtime: {
       label: 'Motor de contêineres',
     },

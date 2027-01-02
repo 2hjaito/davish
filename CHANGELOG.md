@@ -4,6 +4,9 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 
 ## [Unreleased]
 
+### Thêm
+- **Người dùng: cấp quyền Docker theo từng container**: cho một tài khoản xem log, bật, dừng hoặc khởi động lại đúng những container được chọn, qua sudo, không cần thêm vào nhóm docker (nhóm đó có quyền ngang root). Không bao giờ cấp exec, run hay inspect. Thêm hai vai trò điền nhanh "Chỉ xem" và "Vận hành".
+
 ### Sửa
 - **Danh sách bên trái: hàng không còn bị bóp thành một vệt mỏng**: trong hộp flex theo cột có cuộn ở danh sách bên trái của Services, Docker, Git và các app cùng kiểu, các hàng co lại cho vừa hộp thay vì để hộp cuộn, nên chữ của hàng bị cắt thành một vệt, các hàng so le nhau và phần trên của dòng bị che ló ra dưới hàng phía trên. Giờ hàng giữ nguyên chiều cao và danh sách cuộn như mong đợi.
 - **Disk: cửa sổ trống sau khi quét**: một đường dẫn mà server trả về hai lần (thư mục mà cả du và find đều báo, một tệp đã xóa được liệt kê hai lần) đi vào `{#each}` khoá theo chính đường dẫn đó, Svelte ném lỗi "each_key_duplicate", và cả cửa sổ ngừng vẽ — lần quét trông như treo mà không có kết quả. Các danh sách giờ được lọc trùng theo khoá của chúng, nên một mục lặp chỉ hiện một lần thay vì làm cửa sổ dừng lại.

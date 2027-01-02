@@ -9,6 +9,7 @@ import (
 
 	"davish/internal/access"
 	"davish/internal/apperr"
+	"davish/internal/docker"
 	"davish/internal/shellx"
 )
 
@@ -17,6 +18,9 @@ import (
 type Grants struct {
 	Folders  []FolderGrant  `json:"folders"`
 	Services []ServiceGrant `json:"services"`
+	// Containers are single Docker containers the account may act on by
+	// sudo, without the docker group (ADR 0060).
+	Containers []ContainerGrant `json:"containers"`
 	// Nginx is nginx -t and a reload of nginx.service.
 	Nginx bool `json:"nginx"`
 	// Docker is the docker group: as good as root.
@@ -42,6 +46,13 @@ type ServiceGrant struct {
 	Actions []string `json:"actions"`
 }
 
+// ContainerGrant is what the account may do to one Docker container, by
+// sudo: actions from docker.GrantActions.
+type ContainerGrant struct {
+	Name    string   `json:"name"`
+	Actions []string `json:"actions"`
+}
+
 // Actions a service grant may hold, in the order they are written.
 var serviceActions = []string{"start", "stop", "restart", "reload"}
 
@@ -58,7 +69,7 @@ const Record = "/etc/davish-users"
 func Sudoers(name string) string { return "/etc/sudoers.d/davish-u-" + name }
 
 func (g Grants) check() (Grants, error) {
-	out := Grants{Folders: []FolderGrant{}, Services: []ServiceGrant{}, Nginx: g.Nginx, Docker: g.Docker, Journal: g.Journal, Sudo: g.Sudo, Cron: g.Cron}
+	out := Grants{Folders: []FolderGrant{}, Services: []ServiceGrant{}, Containers: []ContainerGrant{}, Nginx: g.Nginx, Docker: g.Docker, Journal: g.Journal, Sudo: g.Sudo, Cron: g.Cron}
 	if len(g.Folders) > 20 {
 		return Grants{}, apperr.New(apperr.InvalidInput, "at most 20 folders")
 	}
@@ -105,6 +116,34 @@ func (g Grants) check() (Grants, error) {
 		return Grants{}, apperr.New(apperr.InvalidInput, "at most 50 services")
 	}
 	sort.Slice(out.Services, func(i, j int) bool { return out.Services[i].Unit < out.Services[j].Unit })
+	names := map[string]bool{}
+	for _, c := range g.Containers {
+		if err := docker.CheckName(c.Name); err != nil || len(c.Name) > 128 {
+			return Grants{}, apperr.New(apperr.InvalidInput, "not a container name: "+c.Name)
+		}
+		if names[c.Name] {
+			return Grants{}, apperr.New(apperr.InvalidInput, "a container is listed twice")
+		}
+		names[c.Name] = true
+		for _, a := range c.Actions {
+			if !slices.Contains(docker.GrantActions, a) {
+				return Grants{}, apperr.New(apperr.InvalidInput, "not a container action: "+a)
+			}
+		}
+		var acts []string
+		for _, a := range docker.GrantActions {
+			if slices.Contains(c.Actions, a) {
+				acts = append(acts, a)
+			}
+		}
+		if len(acts) > 0 {
+			out.Containers = append(out.Containers, ContainerGrant{Name: c.Name, Actions: acts})
+		}
+	}
+	if len(out.Containers) > 50 {
+		return Grants{}, apperr.New(apperr.InvalidInput, "at most 50 containers")
+	}
+	sort.Slice(out.Containers, func(i, j int) bool { return out.Containers[i].Name < out.Containers[j].Name })
 	return out, nil
 }
 
@@ -120,6 +159,16 @@ func sudoersText(name string, g Grants) string {
 	if g.Nginx {
 		b.WriteString(name + " ALL=(root) NOPASSWD: NGINX -t\n")
 		b.WriteString(name + " ALL=(root) NOPASSWD: SYSTEMCTL reload nginx.service\n")
+	}
+	// Single containers (ADR 0060), with the list the Docker window needs to
+	// show them. The arguments are the ones that window runs.
+	if len(g.Containers) > 0 {
+		b.WriteString(name + " ALL=(root) NOPASSWD: DOCKER " + strings.Join(docker.ListArgs(), " ") + "\n")
+	}
+	for _, c := range g.Containers {
+		for _, a := range c.Actions {
+			b.WriteString(name + " ALL=(root) NOPASSWD: DOCKER " + strings.Join(docker.GrantArgs(a, c.Name), " ") + "\n")
+		}
 	}
 	if b.Len() == 0 {
 		return ""
@@ -157,15 +206,18 @@ type Current struct {
 }
 
 var (
-	svcLine   = regexp.MustCompile(`^\S+ ALL=\(root\) NOPASSWD: /\S*/systemctl (start|stop|restart|reload) (\S+\.service)$`)
-	nginxTest = regexp.MustCompile(`^\S+ ALL=\(root\) NOPASSWD: /\S*/nginx -t$`)
+	svcLine    = regexp.MustCompile(`^\S+ ALL=\(root\) NOPASSWD: /\S*/systemctl (start|stop|restart|reload) (\S+\.service)$`)
+	nginxTest  = regexp.MustCompile(`^\S+ ALL=\(root\) NOPASSWD: /\S*/nginx -t$`)
+	dockerRule = regexp.MustCompile(`^\S+ ALL=\(root\) NOPASSWD: /\S*/docker (.+)$`)
 )
 
 // ParseCurrent reads grantsReadLine's output.
 func ParseCurrent(out []byte) Current {
 	// Lists are never null in JSON: the window adds to them.
-	c := Current{Grants: Grants{Folders: []FolderGrant{}, Services: []ServiceGrant{}}, Opened: []string{}, Has: []string{}}
+	c := Current{Grants: Grants{Folders: []FolderGrant{}, Services: []ServiceGrant{}, Containers: []ContainerGrant{}}, Opened: []string{}, Has: []string{}}
 	acts := map[string][]string{}
+	boxes := map[string][]string{}
+	list := false
 	nginx := 0
 	for _, l := range strings.Split(string(out), "\n") {
 		k, v, ok := strings.Cut(l, "\t")
@@ -207,6 +259,15 @@ func ParseCurrent(out []byte) Current {
 				acts[m[2]] = append(acts[m[2]], m[1])
 			case nginxTest.MatchString(v):
 				nginx++
+			case dockerRule.MatchString(v):
+				args := dockerRule.FindStringSubmatch(v)[1]
+				if args == strings.Join(docker.ListArgs(), " ") {
+					list = true
+				} else if a, n, ok := docker.ParseGrant(args); ok {
+					boxes[n] = append(boxes[n], a)
+				} else {
+					c.Foreign = true
+				}
 			default:
 				c.Foreign = true
 			}
@@ -221,6 +282,19 @@ func ParseCurrent(out []byte) Current {
 	sort.Strings(units)
 	for _, u := range units {
 		c.Grants.Services = append(c.Grants.Services, ServiceGrant{Unit: u, Actions: acts[u]})
+	}
+	names := make([]string, 0, len(boxes))
+	for n := range boxes {
+		names = append(names, n)
+	}
+	sort.Strings(names)
+	for _, n := range names {
+		c.Grants.Containers = append(c.Grants.Containers, ContainerGrant{Name: n, Actions: boxes[n]})
+	}
+	// The list goes with the containers: one without the other is not
+	// what Davish writes.
+	if list != (len(names) > 0) {
+		c.Foreign = true
 	}
 	c.Grants.Nginx = nginx == 2
 	if nginx == 1 {
@@ -321,6 +395,11 @@ func sudoersKeys(g Grants) []string {
 	if g.Nginx {
 		k = append(k, "nginx")
 	}
+	for _, c := range g.Containers {
+		for _, a := range c.Actions {
+			k = append(k, "container "+a+" "+c.Name)
+		}
+	}
 	return k
 }
 
@@ -374,10 +453,19 @@ sud=` + q(Sudoers(name)) + `
 	}
 	text := sudoersText(name, want)
 	if text != "" {
-		b.WriteString(`sc=$(command -v systemctl) || { echo DAVISH_NO_SYSTEMCTL; exit 3; }
-ng=$(command -v nginx || echo /usr/sbin/nginx)
+		if strings.Contains(text, ": SYSTEMCTL ") {
+			b.WriteString(`sc=$(command -v systemctl) || { echo DAVISH_NO_SYSTEMCTL; exit 3; }
+`)
+		}
+		if len(want.Containers) > 0 {
+			b.WriteString(`dk=$(command -v docker) || { echo DAVISH_NO_DOCKER; exit 3; }
+`)
+		}
+		// Each placeholder is replaced where it stands, after "NOPASSWD: ",
+		// never inside a container or unit name that holds the same word.
+		b.WriteString(`ng=$(command -v nginx || echo /usr/sbin/nginx)
 t=$(mktemp /etc/sudoers.d/.davish.XXXXXX) || { echo DAVISH_WRITE; exit 3; }
-printf '%s' ` + q(text) + ` | sed "s#SYSTEMCTL#$sc#; s#NGINX#$ng#" > "$t" && chmod 440 "$t" && chown root:root "$t" && visudo -cf "$t" >/dev/null || { rm -f "$t"; echo DAVISH_SUDOERS; exit 3; }
+printf '%s' ` + q(text) + ` | sed "s#NOPASSWD: SYSTEMCTL #NOPASSWD: ${sc:-} #; s#NOPASSWD: NGINX #NOPASSWD: $ng #; s#NOPASSWD: DOCKER #NOPASSWD: ${dk:-} #" > "$t" && chmod 440 "$t" && chown root:root "$t" && visudo -cf "$t" >/dev/null || { rm -f "$t"; echo DAVISH_SUDOERS; exit 3; }
 `)
 	}
 	// Empty ACLs left by taking entries back go, without widening anyone's
@@ -518,6 +606,8 @@ func (s *Service) ApplyGrants(ctx context.Context, serverID, name string, want G
 		return apperr.New(apperr.CmdMissing, "setfacl is not on this server (package acl); nothing was changed")
 	case strings.Contains(out, "DAVISH_FOLDER"):
 		return apperr.New(apperr.InvalidInput, "a folder does not exist or is a link; nothing was changed")
+	case strings.Contains(out, "DAVISH_NO_DOCKER"):
+		return apperr.New(apperr.CmdMissing, "docker is not on this server; nothing was changed")
 	case strings.Contains(out, "DAVISH_NO_GROUP"):
 		return apperr.New(apperr.InvalidInput, "the server has no such group (is Docker installed?); nothing was changed")
 	case strings.Contains(out, "DAVISH_SELF"):

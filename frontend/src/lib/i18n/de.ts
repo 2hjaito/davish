@@ -1200,6 +1200,21 @@ const de = {
       reload: 'Neu laden',
     },
     unitRule: (u: string) => `${u} ist kein Dienstname wie myapp.service.`,
+    boxes: 'Docker-Container',
+    boxAdd: 'Hinzufügen',
+    boxPlaceholder: 'myapp',
+    boxActions: {
+      logs: 'Logs',
+      start: 'Starten',
+      stop: 'Stoppen',
+      restart: 'Neu starten',
+    },
+    boxesHint:
+      'Container einzeln, per sudo, ohne die docker-Gruppe. Nie exec, run oder inspect: jedes davon ist root, und inspect zeigt die Umgebung des Containers.',
+    boxRule: (n: string) => `${n} ist kein Containername.`,
+    roles: 'Mit einer Rolle ausfüllen:',
+    roleView: 'Nur ansehen',
+    roleOps: 'Betrieb',
     nginxUnit: 'nginx hat unten einen eigenen Schalter.',
     nginx: 'nginx testen und neu laden',
     docker: 'Docker nutzen',
@@ -1220,6 +1235,7 @@ const de = {
     change: {
       read: (p: string) => `${p} lesen`,
       write: (p: string) => `${p} lesen und schreiben`,
+      container: (a: string, n: string) => `${n}: ${a}`,
       service: (a: string, u: string) => `${u}: ${a}`,
     },
     removeAccount: 'Konto entfernen…',
@@ -4407,6 +4423,8 @@ const de = {
     refreshLog: 'Log aktualisieren',
   },
   docker: {
+    noInspect:
+      'Dieses Konto darf mit diesem Container arbeiten, aber seine Details nicht sehen: docker inspect zeigt die Umgebung des Containers, die oft Passwörter enthält, daher vergibt die Benutzer-App es nie.',
     runtime: {
       label: 'Container-Engine',
     },

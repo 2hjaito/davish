@@ -1164,6 +1164,21 @@ const ko = {
       reload: '다시 읽기',
     },
     unitRule: (u: string) => `${u}은(는) myapp.service 같은 서비스 이름이 아닙니다.`,
+    boxes: 'Docker 컨테이너',
+    boxAdd: '추가',
+    boxPlaceholder: 'myapp',
+    boxActions: {
+      logs: '로그',
+      start: '시작',
+      stop: '중지',
+      restart: '재시작',
+    },
+    boxesHint:
+      '컨테이너 하나씩, sudo로, docker 그룹 없이 허용합니다. exec, run, inspect는 절대 허용하지 않습니다. 모두 root와 같고, inspect는 컨테이너의 환경 변수를 보여 줍니다.',
+    boxRule: (n: string) => `${n}은(는) 컨테이너 이름이 아닙니다.`,
+    roles: '역할로 채우기:',
+    roleView: '보기 전용',
+    roleOps: '운영',
     nginxUnit: 'nginx는 아래에 따로 스위치가 있습니다.',
     nginx: 'nginx 검사 및 다시 읽기',
     docker: 'Docker 사용',
@@ -1183,6 +1198,7 @@ const ko = {
     change: {
       read: (p: string) => `${p} 읽기`,
       write: (p: string) => `${p} 읽기와 쓰기`,
+      container: (a: string, n: string) => `${n} ${a}`,
       service: (a: string, u: string) => `${u} ${a}`,
     },
     removeAccount: '계정 삭제…',
@@ -4252,6 +4268,8 @@ const ko = {
     refreshLog: '로그 새로 고침',
   },
   docker: {
+    noInspect:
+      '이 계정은 이 컨테이너를 조작할 수 있지만 세부 정보는 볼 수 없습니다. docker inspect는 비밀번호가 자주 들어 있는 컨테이너의 환경 변수를 출력하므로 사용자 앱은 이 권한을 절대 주지 않습니다.',
     runtime: {
       label: '컨테이너 엔진',
     },

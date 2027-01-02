@@ -5,7 +5,6 @@ import (
 	"context"
 	"encoding/json"
 	"sort"
-	"strconv"
 	"strings"
 
 	"davish/internal/apperr"
@@ -178,7 +177,7 @@ func (s *Service) Logs(ctx context.Context, serverID, name string) (Logs, error)
 	if err := CheckName(name); err != nil {
 		return Logs{}, err
 	}
-	cmd := s.runtime(ctx, serverID).cmd("logs", "--tail", strconv.Itoa(LogLines), "--timestamps", name)
+	cmd := s.runtime(ctx, serverID).cmd(LogsArgs(name)...)
 	res, err := s.read(ctx, serverID, cmd, readTimeout)
 	if err != nil {
 		return Logs{}, err

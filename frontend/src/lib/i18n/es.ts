@@ -1186,6 +1186,21 @@ const es = {
       reload: 'Recargar',
     },
     unitRule: (u: string) => `${u} no es un nombre de servicio como myapp.service.`,
+    boxes: 'Contenedores Docker',
+    boxAdd: 'Añadir',
+    boxPlaceholder: 'myapp',
+    boxActions: {
+      logs: 'Registros',
+      start: 'Iniciar',
+      stop: 'Detener',
+      restart: 'Reiniciar',
+    },
+    boxesHint:
+      'Un contenedor cada vez, con sudo, sin el grupo docker. Nunca exec, run ni inspect: cualquiera de ellos es root, e inspect muestra el entorno del contenedor.',
+    boxRule: (n: string) => `${n} no es un nombre de contenedor.`,
+    roles: 'Rellenar con un rol:',
+    roleView: 'Solo ver',
+    roleOps: 'Operador',
     nginxUnit: 'nginx tiene su propio interruptor más abajo.',
     nginx: 'Probar y recargar nginx',
     docker: 'Usar Docker',
@@ -1206,6 +1221,7 @@ const es = {
     change: {
       read: (p: string) => `Leer ${p}`,
       write: (p: string) => `Leer y escribir ${p}`,
+      container: (a: string, n: string) => `${a} ${n}`,
       service: (a: string, u: string) => `${a} ${u}`,
     },
     removeAccount: 'Eliminar cuenta…',
@@ -4363,6 +4379,8 @@ const es = {
     refreshLog: 'Actualizar el registro',
   },
   docker: {
+    noInspect:
+      'Esta cuenta puede actuar sobre este contenedor pero no ver sus detalles: docker inspect muestra el entorno del contenedor, que a menudo contiene contraseñas, así que la app Usuarios nunca lo concede.',
     runtime: {
       label: 'Motor de contenedores',
     },

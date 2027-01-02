@@ -1160,6 +1160,21 @@ const en = {
       reload: 'Reload',
     },
     unitRule: (u: string) => `${u} is not a service name such as myapp.service.`,
+    boxes: 'Docker containers',
+    boxAdd: 'Add',
+    boxPlaceholder: 'myapp',
+    boxActions: {
+      logs: 'Logs',
+      start: 'Start',
+      stop: 'Stop',
+      restart: 'Restart',
+    },
+    boxesHint:
+      'One container at a time, by sudo, without the docker group. Never exec, run or inspect: each of those is root, and inspect shows the container’s environment.',
+    boxRule: (n: string) => `${n} is not a container name.`,
+    roles: 'Fill in a role:',
+    roleView: 'View only',
+    roleOps: 'Operator',
     nginxUnit: 'nginx has its own switch below.',
     nginx: 'Test and reload nginx',
     docker: 'Use Docker',
@@ -1180,6 +1195,7 @@ const en = {
     change: {
       read: (p: string) => `Read ${p}`,
       write: (p: string) => `Read and write ${p}`,
+      container: (a: string, n: string) => `${a} ${n}`,
       service: (a: string, u: string) => `${a} ${u}`,
     },
     removeAccount: 'Remove account…',
@@ -4281,6 +4297,8 @@ const en = {
     refreshLog: 'Refresh log',
   },
   docker: {
+    noInspect:
+      'This account may act on this container but not see its details: docker inspect prints the container’s environment, which often holds passwords, so the Users app never grants it.',
     runtime: {
       label: 'Container engine',
     },

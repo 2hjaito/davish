@@ -1115,6 +1115,21 @@ const zh = {
       reload: '重载',
     },
     unitRule: (u: string) => `${u} 不是 myapp.service 这样的服务名。`,
+    boxes: 'Docker 容器',
+    boxAdd: '添加',
+    boxPlaceholder: 'myapp',
+    boxActions: {
+      logs: '日志',
+      start: '启动',
+      stop: '停止',
+      restart: '重启',
+    },
+    boxesHint:
+      '逐个容器授权，通过 sudo，无需 docker 组。永不允许 exec、run 或 inspect：它们都等同 root，而 inspect 会显示容器的环境变量。',
+    boxRule: (n: string) => `${n}不是容器名称。`,
+    roles: '按角色填写：',
+    roleView: '仅查看',
+    roleOps: '运维',
     nginxUnit: 'nginx 在下方有单独的开关。',
     nginx: '测试并重载 nginx',
     docker: '使用 Docker',
@@ -1134,6 +1149,7 @@ const zh = {
     change: {
       read: (p: string) => `读取 ${p}`,
       write: (p: string) => `读写 ${p}`,
+      container: (a: string, n: string) => `${a} ${n}`,
       service: (a: string, u: string) => `${a} ${u}`,
     },
     removeAccount: '删除账户…',
@@ -4105,6 +4121,8 @@ const zh = {
     refreshLog: '刷新日志',
   },
   docker: {
+    noInspect:
+      '此账户可以操作该容器，但不能查看其详情：docker inspect 会输出容器的环境变量，其中常含密码，因此“用户”应用从不授予它。',
     runtime: {
       label: '容器引擎',
     },

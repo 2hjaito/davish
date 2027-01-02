@@ -138,3 +138,87 @@ func TestListsAreNeverNull(t *testing.T) {
 		t.Errorf("null in %s", b)
 	}
 }
+
+// ADR 0060: one rule per container and action, with the list, and the
+// arguments the Docker window runs.
+func TestSudoersTextContainers(t *testing.T) {
+	txt := sudoersText("hood", Grants{Containers: []ContainerGrant{{Name: "web-1", Actions: []string{"logs", "restart"}}}})
+	want := []string{
+		"hood ALL=(root) NOPASSWD: DOCKER ps -a --no-trunc --format {{json .}}",
+		"hood ALL=(root) NOPASSWD: DOCKER logs --tail 200 --timestamps web-1",
+		"hood ALL=(root) NOPASSWD: DOCKER restart web-1",
+	}
+	for _, w := range want {
+		if !strings.Contains(txt, w+"\n") {
+			t.Errorf("missing %q in\n%s", w, txt)
+		}
+	}
+	for _, bad := range []string{"exec", "inspect", " run ", "*"} {
+		if strings.Contains(txt, bad) {
+			t.Errorf("%q in\n%s", bad, txt)
+		}
+	}
+}
+
+func TestContainerGrantsCheck(t *testing.T) {
+	for _, g := range []Grants{
+		{Containers: []ContainerGrant{{Name: "web;id", Actions: []string{"restart"}}}},
+		{Containers: []ContainerGrant{{Name: "-rf", Actions: []string{"restart"}}}},
+		{Containers: []ContainerGrant{{Name: "web", Actions: []string{"exec"}}}},
+		{Containers: []ContainerGrant{{Name: "web", Actions: []string{"logs"}}, {Name: "web", Actions: []string{"stop"}}}},
+	} {
+		if _, err := g.check(); err == nil {
+			t.Errorf("accepted %+v", g.Containers)
+		}
+	}
+	out, err := Grants{Containers: []ContainerGrant{{Name: "b", Actions: []string{"restart", "logs"}}, {Name: "a", Actions: nil}}}.check()
+	if err != nil || len(out.Containers) != 1 || out.Containers[0].Name != "b" || strings.Join(out.Containers[0].Actions, ",") != "logs,restart" {
+		t.Fatalf("check = %+v, %v", out.Containers, err)
+	}
+}
+
+// The file as the server has it reads back as the same containers; a
+// container whose name holds a placeholder word stays itself.
+func TestParseCurrentContainers(t *testing.T) {
+	g := Grants{
+		Services:   []ServiceGrant{{Unit: "web.service", Actions: []string{"restart"}}},
+		Containers: []ContainerGrant{{Name: "SYSTEMCTL-app", Actions: []string{"logs", "stop"}}, {Name: "db", Actions: []string{"restart"}}},
+	}
+	// What the server's sed does: each placeholder where it stands.
+	file := strings.NewReplacer("NOPASSWD: SYSTEMCTL ", "NOPASSWD: /usr/bin/systemctl ", "NOPASSWD: DOCKER ", "NOPASSWD: /usr/bin/docker ").Replace(sudoersText("hood", g))
+	if !strings.Contains(file, "/usr/bin/docker stop SYSTEMCTL-app\n") {
+		t.Fatalf("name changed:\n%s", file)
+	}
+	var out strings.Builder
+	for _, l := range strings.Split(strings.TrimSpace(file), "\n") {
+		out.WriteString("S\t" + l + "\n")
+	}
+	c := ParseCurrent([]byte(out.String()))
+	if c.Foreign {
+		t.Fatalf("own file read as foreign:\n%s", file)
+	}
+	if d := diff(c, g); len(d.Add) != 0 || len(d.Remove) != 0 {
+		t.Errorf("round trip differs: %+v\ncurrent %+v", d, c.Grants)
+	}
+	for _, l := range []string{
+		"hood ALL=(root) NOPASSWD: /usr/bin/docker exec web sh",
+		"hood ALL=(root) NOPASSWD: /usr/bin/docker restart *",
+		"hood ALL=(root) NOPASSWD: /usr/bin/docker restart web", // without the list
+	} {
+		if !ParseCurrent([]byte("S\t" + l + "\n")).Foreign {
+			t.Errorf("%q not foreign", l)
+		}
+	}
+}
+
+func TestApplyLineReplacesPlaceholdersWhereTheyStand(t *testing.T) {
+	line := applyLine("hood", Current{}, Grants{Containers: []ContainerGrant{{Name: "web", Actions: []string{"restart"}}}})
+	for _, w := range []string{`dk=$(command -v docker) || { echo DAVISH_NO_DOCKER; exit 3; }`, `s#NOPASSWD: DOCKER #NOPASSWD: ${dk:-} #`, `visudo -cf "$t"`} {
+		if !strings.Contains(line, w) {
+			t.Errorf("missing %q", w)
+		}
+	}
+	if strings.Contains(line, "command -v systemctl") {
+		t.Error("a containers-only file needs no systemctl")
+	}
+}

@@ -24,6 +24,10 @@ const grants: Record<string, Grants> = {
       { path: '/var/www/shop', write: false },
     ],
     services: [{ unit: 'shop-api.service', actions: ['restart'] }],
+    containers: [
+      { name: 'shop-web', actions: ['logs', 'restart'] },
+      { name: 'shop-worker', actions: ['logs'] },
+    ],
     nginx: true,
   },
   mai: { ...noGrants(), journal: true, cron: true },

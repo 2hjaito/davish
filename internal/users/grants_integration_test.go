@@ -354,3 +354,72 @@ func TestGrantsCronAllow(t *testing.T) {
 		t.Errorf("cron.deny changed: %q -> %q", deny, got)
 	}
 }
+
+// ADR 0060 on a real sudo: the rules written for single containers let the
+// account run exactly those docker commands, the list included (its format
+// argument holds a space), and nothing else. The test server has no
+// Docker, so docker is a stand-in that succeeds; sudo is what is tested.
+func TestContainerGrantsOnRealSudo(t *testing.T) {
+	cleanGrants(t)
+	t.Cleanup(func() {
+		cleanGrants(t)
+		sh(t, `rm -f /usr/local/bin/docker`)
+	})
+	sh(t, `printf '#!/bin/sh\nexit 0\n' > /usr/local/bin/docker && chmod 755 /usr/local/bin/docker`)
+	s, id := service(t)
+	ctx := context.Background()
+	sp := Spec{Name: "itu-hood"}
+	p, _ := s.PlanCreate(ctx, id, sp)
+	if err := s.Create(ctx, id, sp, p.Command); err != nil {
+		t.Fatal(err)
+	}
+	before := sh(t, untouched)
+	g := Grants{Containers: []ContainerGrant{
+		{Name: "itu-web", Actions: []string{"logs", "restart"}},
+		{Name: "SYSTEMCTL-x", Actions: []string{"stop"}},
+	}}
+	gp, err := s.PlanGrants(ctx, id, "itu-hood", g)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.ApplyGrants(ctx, id, "itu-hood", g, gp.Plan.Command); err != nil {
+		t.Fatalf("apply: %v", err)
+	}
+	for cmd, ok := range map[string]bool{
+		`sudo -n docker ps -a --no-trunc --format '{{json .}}'`: true,
+		`sudo -n docker logs --tail 200 --timestamps itu-web`:   true,
+		`sudo -n docker restart itu-web`:                        true,
+		`sudo -n docker stop SYSTEMCTL-x`:                       true,
+		`sudo -n docker stop itu-web`:                           false,
+		`sudo -n docker restart other`:                          false,
+		`sudo -n docker exec itu-web sh`:                        false,
+		`sudo -n docker inspect itu-web`:                        false,
+		`sudo -n docker run --rm -v /:/host alpine`:             false,
+		`sudo -n docker ps`:                                     false,
+		`sudo -n docker logs --tail 200 --timestamps itu-web x`: false,
+		`id -Gn | grep -qw docker`:                              false,
+	} {
+		if got := as(t, cmd); got != ok {
+			t.Errorf("as itu-hood %q: %v, want %v", cmd, got, ok)
+		}
+	}
+	cur, err := s.ReadGrants(ctx, id, "itu-hood")
+	if err != nil || cur.Foreign || len(cur.Grants.Containers) != 2 {
+		t.Fatalf("read back %+v, %v", cur, err)
+	}
+
+	// Taken back: the file goes, the rest as it was.
+	gp, err = s.PlanGrants(ctx, id, "itu-hood", Grants{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.ApplyGrants(ctx, id, "itu-hood", Grants{}, gp.Plan.Command); err != nil {
+		t.Fatalf("take back: %v", err)
+	}
+	if as(t, `sudo -n docker restart itu-web`) {
+		t.Error("the rule outlived its grant")
+	}
+	if after := sh(t, untouched); after != before {
+		t.Errorf("something else changed:\n%s\n---\n%s", before, after)
+	}
+}
