@@ -8,7 +8,6 @@ import (
 	"unicode/utf8"
 
 	"davish/internal/apperr"
-	"davish/internal/desktop"
 )
 
 // exportPreviewMax is how much of an exported file the preview shows.
@@ -75,6 +74,9 @@ func (s *Service) PreviewExport(path string) (ExportPreview, error) {
 	return ExportPreview{Text: string(buf), Truncated: truncated, Bytes: info.Size()}, nil
 }
 
+// UseReveal replaces how a file is shown, the system file manager by default.
+func (s *Service) UseReveal(f func(ctx context.Context, path string) error) { s.reveal = f }
+
 // RevealExport shows a file an export wrote in this run in Finder, Explorer
 // or the Linux file manager.
 func (s *Service) RevealExport(ctx context.Context, path string) error {
@@ -83,7 +85,7 @@ func (s *Service) RevealExport(ctx context.Context, path string) error {
 		return err
 	}
 	f.Close() //nolint:errcheck,gosec // only checked
-	if err := desktop.Reveal(ctx, filepath.Clean(path)); err != nil {
+	if err := s.reveal(ctx, filepath.Clean(path)); err != nil {
 		return apperr.Wrap(apperr.Internal, "cannot open the file manager", err)
 	}
 	return nil

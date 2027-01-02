@@ -13,6 +13,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"sync/atomic"
 	"syscall"
 	"time"
@@ -64,7 +65,13 @@ func run(listen, assets, port string) error {
 	vault := filevault.New(loc.Dir)
 	var srv *webui.Server
 	var running atomic.Pointer[app.App]
+	files, err := webui.NewSpool(ctx, filepath.Join(os.TempDir(), "davish"),
+		func(name string, payload any) { srv.Emit(name, payload) }, slog.Default())
+	if err != nil {
+		return fmt.Errorf("no folder for passing files: %w", err)
+	}
 	srv = webui.New(webui.Config{
+		Files:  files,
 		Door:   vault,
 		Assets: os.DirFS(assets),
 		Start: func() (webui.Caller, func(http.Handler) http.Handler, error) {
@@ -73,6 +80,8 @@ func run(listen, assets, port string) error {
 				Events:       srv.Emit,
 				DeviceName:   "Davish in Docker",
 				NoSelfUpdate: true,
+				Dialogs:      files,
+				DownloadDir:  files.DownloadDir(),
 			})
 			if err != nil {
 				return nil, nil, err

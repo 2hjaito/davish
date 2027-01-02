@@ -39,8 +39,8 @@ func (a *App) KeyfileSave(name, title string) (KeyfileSaved, error) {
 		return KeyfileSaved{}, err
 	}
 	var path string
-	if ctx, derr := a.desktop(); derr == nil {
-		path, err = runtime.SaveFileDialog(ctx, runtime.SaveDialogOptions{
+	if _, derr := a.desktop(); derr == nil || a.dialogs != nil {
+		path, err = a.askSave(runtime.SaveDialogOptions{
 			Title:           title,
 			DefaultFilename: name + keyfile.SealedExt,
 			Filters:         []runtime.FileFilter{{DisplayName: "Davish key", Pattern: "*" + keyfile.SealedExt}},
@@ -50,6 +50,9 @@ func (a *App) KeyfileSave(name, title string) (KeyfileSaved, error) {
 		}
 		if err := os.WriteFile(path, s.File, 0o600); err != nil {
 			return KeyfileSaved{}, apperr.Wrap(apperr.FSPermissionDenied, "cannot write the file", err)
+		}
+		if err := a.saved(path); err != nil {
+			return KeyfileSaved{}, err
 		}
 	} else {
 		home, herr := os.UserHomeDir()
@@ -79,11 +82,7 @@ func (a *App) KeyfilePick(title string) (KeyfileInfo, error) {
 	if err := a.lock.Check(); err != nil {
 		return KeyfileInfo{}, err
 	}
-	ctx, err := a.desktop()
-	if err != nil {
-		return KeyfileInfo{}, err
-	}
-	path, err := runtime.OpenFileDialog(ctx, runtime.OpenDialogOptions{
+	path, err := a.askFile(runtime.OpenDialogOptions{
 		Title:   title,
 		Filters: []runtime.FileFilter{{DisplayName: "Davish key", Pattern: "*" + keyfile.SealedExt}},
 	})
@@ -151,7 +150,7 @@ func (a *App) KeyfileOpen(data, code string) (KeyfileOpened, error) {
 // once the person is done with it; the desktop keeps what it saved where
 // the person chose.
 func (a *App) KeyfileForget(path string) error {
-	if _, err := a.desktop(); err == nil {
+	if _, err := a.desktop(); err == nil || a.dialogs != nil {
 		return nil
 	}
 	home, err := os.UserHomeDir()

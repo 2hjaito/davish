@@ -18,6 +18,7 @@ import (
 
 	"davish/internal/apperr"
 	"davish/internal/audit"
+	"davish/internal/desktop"
 	"davish/internal/shellx"
 	"davish/internal/store"
 	"davish/internal/sudo"
@@ -41,7 +42,9 @@ type Runner interface {
 type Service struct {
 	run  Runner
 	root Root
-	mu   sync.Mutex
+	// reveal shows an exported file (UseReveal).
+	reveal func(ctx context.Context, path string) error
+	mu     sync.Mutex
 	// access is the prefix that worked last, per server and engine.
 	access map[string][]string
 	// mongo is each server's MongoDB connection string as read from
@@ -74,7 +77,7 @@ func (s *Service) UseLogins(l Logins) {
 
 // New creates the service.
 func New(run Runner) *Service {
-	return &Service{run: run, access: map[string][]string{}, mongo: map[string]string{}}
+	return &Service{run: run, reveal: desktop.Reveal, access: map[string][]string{}, mongo: map[string]string{}}
 }
 
 // DB is one database.

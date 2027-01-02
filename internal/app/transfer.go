@@ -1,8 +1,6 @@
 package app
 
 import (
-	"github.com/wailsapp/wails/v2/pkg/runtime"
-
 	"davish/internal/transfer"
 )
 
@@ -11,11 +9,7 @@ func (a *App) TransferPickFiles(title string) ([]string, error) {
 	if err := a.lock.Check(); err != nil {
 		return nil, err
 	}
-	ctx, err := a.desktop()
-	if err != nil {
-		return nil, err
-	}
-	return runtime.OpenMultipleFilesDialog(ctx, runtime.OpenDialogOptions{Title: title})
+	return a.askFiles(title)
 }
 
 // TransferPickFolder asks the user for a folder to upload; empty when canceled.
@@ -23,11 +17,7 @@ func (a *App) TransferPickFolder(title string) (string, error) {
 	if err := a.lock.Check(); err != nil {
 		return "", err
 	}
-	ctx, err := a.desktop()
-	if err != nil {
-		return "", err
-	}
-	return runtime.OpenDirectoryDialog(ctx, runtime.OpenDialogOptions{Title: title})
+	return a.askFolder(title)
 }
 
 // TransferPlanUpload reports which local paths clash with names in dir,

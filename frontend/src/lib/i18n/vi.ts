@@ -3360,7 +3360,7 @@ const vi = {
     downloading: (name: string) => `Đang tải xuống “${name}”`,
     savingTo: 'Sẽ lưu vào thư mục Downloads.',
     showProgress: 'Xem tiến độ',
-    reveal: isMac ? 'Hiện trong Finder' : 'Mở thư mục',
+    reveal: import.meta.env.MODE === 'web' ? 'Tải lại' : isMac ? 'Hiện trong Finder' : 'Mở thư mục',
     upload: 'Tải lên',
     download: 'Tải xuống',
     waiting: 'Đang chờ…',

@@ -3378,7 +3378,8 @@ const ko = {
     downloading: (name: string) => `“${name}” 다운로드 중`,
     savingTo: '다운로드 폴더에 저장합니다.',
     showProgress: '진행 상황 보기',
-    reveal: isMac ? 'Finder에서 보기' : '폴더 열기',
+    reveal:
+      import.meta.env.MODE === 'web' ? '다시 다운로드' : isMac ? 'Finder에서 보기' : '폴더 열기',
     upload: '업로드',
     download: '다운로드',
     waiting: '대기 중…',

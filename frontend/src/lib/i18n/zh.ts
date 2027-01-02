@@ -3264,7 +3264,7 @@ const zh = {
     downloading: (name: string) => `正在下载“${name}”`,
     savingTo: '将保存到“下载”文件夹。',
     showProgress: '显示进度',
-    reveal: isMac ? '在访达中显示' : '打开文件夹',
+    reveal: import.meta.env.MODE === 'web' ? '重新下载' : isMac ? '在访达中显示' : '打开文件夹',
     upload: '上传',
     download: '下载',
     waiting: '等待中…',

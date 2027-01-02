@@ -3,6 +3,7 @@
 // runs the calls as HTTP requests and streams the events. Only the web build
 // (vite build --mode web) includes this file.
 import { Events } from '../mobile/bridge'
+import { collect, FILE_EVENT, onFileDrop, pick, PICK_EVENT, type PickAsk } from './files'
 
 /** What the page may do when the server no longer takes its token. */
 export interface Hooks {
@@ -36,6 +37,7 @@ export class WebBridge {
   /** The number of the last event seen; null before the stream opened. */
   private last: string | null = null
   private opened: () => void = () => {}
+  private stopDrop: () => void = () => {}
   private ready = new Promise<void>((r) => (this.opened = r))
 
   constructor(token: string, hooks: Hooks) {
@@ -86,7 +88,7 @@ export class WebBridge {
     throw new Error(res.status === 422 ? text : internal(text.trim()))
   }
 
-  private async request(url: string, init: RequestInit = {}): Promise<Response> {
+  private request = async (url: string, init: RequestInit = {}): Promise<Response> => {
     let res: Response
     try {
       res = await fetch(url, { ...init, headers: { Authorization: `Bearer ${this.token}` } })
@@ -147,6 +149,8 @@ export class WebBridge {
     if (f.event === 'hello') return this.opened()
     const data: unknown = JSON.parse(f.data)
     if (f.event === DONE_EVENT) return this.finish(String(data))
+    if (f.event === PICK_EVENT) return pick(this.request, data as PickAsk)
+    if (f.event === FILE_EVENT) return void collect(this.request, String(data)).catch(() => {})
     this.events.emit(f.event, data)
   }
 
@@ -174,8 +178,11 @@ export class WebBridge {
           () => true,
           () => false,
         ),
-      OnFileDrop: nothing,
-      OnFileDropOff: nothing,
+      OnFileDrop: (cb: (x: number, y: number, paths: string[]) => void) => {
+        this.stopDrop()
+        this.stopDrop = onFileDrop(this.request, cb)
+      },
+      OnFileDropOff: () => this.stopDrop(),
       Quit: nothing,
       WindowMinimise: nothing,
       WindowToggleMaximise: nothing,

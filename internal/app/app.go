@@ -75,6 +75,8 @@ type App struct {
 	keyring store.Keyring
 	// events replaces the Wails events when set (Options.Events).
 	events func(name string, payload any)
+	// dialogs replaces the native file dialogs when set (Options.Dialogs).
+	dialogs Dialogs
 	// device names this device for davish.app (Options.DeviceName).
 	device string
 
@@ -189,6 +191,10 @@ type Options struct {
 	// NoSelfUpdate is set in a build an app store updates (F-Droid): it
 	// never asks GitHub for a new version nor downloads one.
 	NoSelfUpdate bool
+	// Dialogs replaces the native file dialogs, which need a window.
+	Dialogs Dialogs
+	// DownloadDir is where the Files app saves; empty is ~/Downloads.
+	DownloadDir string
 }
 
 // New wires the services with their config under os.UserConfigDir()/davish,
@@ -223,7 +229,7 @@ func NewWithOptions(version string, opts Options) (*App, error) {
 			return nil, fmt.Errorf("create config dir: %w", err)
 		}
 	}
-	a := &App{ctx: context.Background(), version: version, location: loc, keyring: opts.Keyring, events: opts.Events, device: opts.DeviceName}
+	a := &App{ctx: context.Background(), version: version, location: loc, keyring: opts.Keyring, events: opts.Events, dialogs: opts.Dialogs, device: opts.DeviceName}
 	log := slog.New(slog.NewTextHandler(os.Stderr, nil))
 	if logDir, err := applog.DefaultDir(); err == nil {
 		if w, err := applog.Open(logDir); err == nil {
@@ -284,6 +290,7 @@ func NewWithOptions(version string, opts Options) (*App, error) {
 	a.git = git.New(runner)
 	a.shortcuts = shortcut.New(a.files, a.audit)
 	a.databases = database.New(runner)
+	a.databases.UseReveal(a.reveal)
 	a.databases.UseRoot(a.sudo)
 	a.databases.UseLogins(a.secrets)
 	a.databases.UseServerFiles(a.files)
@@ -322,7 +329,7 @@ func NewWithOptions(version string, opts Options) (*App, error) {
 	a.logs = logs.New(a.conns, a.audit, emitter{a}, log)
 	a.logs.UseRoot(a.sudo)
 	a.logSearch = logs.NewSearcher(runner)
-	if a.transfers, err = transfer.New(a.conns, emitter{a}, log, transfer.Options{}); err != nil {
+	if a.transfers, err = transfer.New(a.conns, emitter{a}, log, transfer.Options{DownloadDir: opts.DownloadDir, Reveal: a.reveal}); err != nil {
 		return nil, err
 	}
 	a.sync = a.newSyncAuth()

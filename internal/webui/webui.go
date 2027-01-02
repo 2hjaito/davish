@@ -46,7 +46,9 @@ type Config struct {
 	Start func() (Caller, func(http.Handler) http.Handler, error)
 	// Assets is the frontend built with `vite build --mode web`.
 	Assets fs.FS
-	Log    *slog.Logger
+	// Files carries files to and from the browser; nil leaves that out.
+	Files *Spool
+	Log   *slog.Logger
 }
 
 // Server answers the browser. Close ends the event streams.
@@ -104,6 +106,9 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("POST /api/call/{method}", s.authorized(s.call))
 	mux.Handle("GET /api/result/{id}", s.authorized(s.result))
 	mux.Handle("GET /api/events", s.authorized(s.events))
+	if s.cfg.Files != nil {
+		s.cfg.Files.serve(mux, s.authorized)
+	}
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusNoContent)
 	})
