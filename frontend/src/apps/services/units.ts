@@ -17,7 +17,7 @@ export type Health = 'ok' | 'busy' | 'failed' | 'off' | 'done'
 export function health(active: string, sub?: string): Health {
   switch (active) {
     case 'active':
-      return sub && sub !== 'running' ? 'done' : 'ok'
+      return sub === 'exited' ? 'done' : 'ok'
     case 'reloading':
       return 'ok'
     case 'activating':
@@ -48,9 +48,9 @@ export function counts(units: readonly Unit[]): Record<Filter, number> {
   return c
 }
 
-/** The word for a unit's state: the sub-state when it differs from running. */
-export function stateText(u: Unit, states: Record<string, string>): string {
-  if (u.active === 'active' && u.sub && u.sub !== 'running') {
+/** The word for a unit's state; a finished oneshot is named by its sub-state. */
+export function stateText(u: Pick<Unit, 'active' | 'sub'>, states: Record<string, string>): string {
+  if (u.active === 'active' && u.sub === 'exited') {
     return states[u.sub] ?? states.active ?? u.active
   }
   return states[u.active] ?? u.active

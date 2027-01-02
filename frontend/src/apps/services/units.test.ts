@@ -60,8 +60,9 @@ describe('stateText', () => {
     expect(stateText(u, states)).toBe('Работает')
   })
 
-  it('falls back to the plain state when the sub-state has no word', () => {
+  it('names a unit in any other sub-state by its state, and keeps its dot', () => {
     const u = { ...unit('odd.service', 'active'), sub: 'waiting' }
+    expect(health(u.active, u.sub)).toBe('ok')
     expect(stateText(u, states)).toBe('Работает')
   })
 })

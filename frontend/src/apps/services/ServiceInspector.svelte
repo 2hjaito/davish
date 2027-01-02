@@ -57,6 +57,8 @@
   const actions: ServiceAction[] = ['start', 'stop', 'restart']
   // The list may be fresher than the status after an action elsewhere.
   const active = $derived(status?.active ?? unit.active)
+  // Read with active, so the two never come from different moments.
+  const sub = $derived(status?.sub ?? unit.sub)
 
   // A reloaded list brings a new object for the same unit; only a change
   // of unit starts over.
@@ -178,16 +180,16 @@
 
 <section class="inspector" aria-label={shortName(unit.name)}>
   <header>
-    <span class="dot {health(active, unit.sub)}" aria-hidden="true"></span>
+    <span class="dot {health(active, sub)}" aria-hidden="true"></span>
     <div class="heading">
       <h3 title={unit.name}>{shortName(unit.name)}</h3>
       <p class="desc">{status?.description || unit.description}</p>
     </div>
   </header>
 
-  <p class="state {health(active, unit.sub)}">
-    {stateText(unit, t.services.states)}
-    {#if status && status.activeFor > 0 && unit.sub === 'running'}
+  <p class="state {health(active, sub)}">
+    {stateText({ active, sub }, t.services.states)}
+    {#if status && status.activeFor > 0 && sub !== 'exited'}
       <span class="muted">· {t.services.runningFor(formatDuration(status.activeFor, t.units))}</span
       >
     {/if}

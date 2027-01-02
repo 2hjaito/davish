@@ -4287,7 +4287,7 @@ const fr = {
     sections: 'Filtres de services',
     filters: {
       all: 'Tous',
-      running: 'Actives',
+      running: 'Actifs',
       failed: 'En échec',
       stopped: 'Arrêtés',
     },

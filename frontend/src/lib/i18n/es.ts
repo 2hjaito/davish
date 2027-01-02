@@ -4255,7 +4255,7 @@ const es = {
     sections: 'Filtros de servicios',
     filters: {
       all: 'Todos',
-      running: 'Activas',
+      running: 'Activos',
       failed: 'Fallidos',
       stopped: 'Detenidos',
     },
