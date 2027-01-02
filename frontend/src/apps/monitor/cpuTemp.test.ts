@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import en from '../../lib/i18n/en'
-import { cpuTempLine, deg, tempHint, tempTone } from './cpuTemp'
+import { cpuTempLine, deg, degShort, tempHint, tempTone } from './cpuTemp'
 
 const m = en.monitor
 
@@ -26,10 +26,15 @@ describe('cpuTempLine', () => {
   })
 
   it('keeps the tenth of a degree a sensor gives', () => {
-    expect(deg(61.4)).toBe('61.4 °C')
+    // In the language's decimal mark, as every other figure: the tests run in Vietnamese.
+    expect(deg(61.4)).toBe('61,4 °C')
     expect(deg(58)).toBe('58 °C')
     // k10temp answers in thousandths, so the reading carries a tenth.
-    expect(cpuTempLine({ temp: 47.35, source: 'k10temp' }, m).value).toBe('47.4 °C')
+    expect(cpuTempLine({ temp: 47.35, source: 'k10temp' }, m).value).toBe('47,4 °C')
+  })
+
+  it('drops the tenth where there is no room for it', () => {
+    expect(degShort(61.4)).toBe('61 °C')
   })
 
   it('warns at the sensor high threshold and turns red at its critical one', () => {

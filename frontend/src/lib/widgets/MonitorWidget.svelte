@@ -12,7 +12,7 @@
   import WidgetBadge from './WidgetBadge.svelte'
   import WidgetCard, { type Tone } from './WidgetCard.svelte'
   import { waitingText } from './waiting'
-  import { deg, tempHint, tempTone } from '../../apps/monitor/cpuTemp'
+  import { degShort, tempHint, tempTone } from '../../apps/monitor/cpuTemp'
   import { servers } from '../stores/servers.svelte'
 
   let { serverID, size }: WidgetProps = $props()
@@ -32,7 +32,7 @@
   const load = $derived(latest ? `${t.menubar.stats.short.load} ${loadFormat(latest.load1)}` : '')
   /** The CPU's own sensor, when the machine has one: shown beside the load. */
   const hot = $derived(latest?.cpuTemp ?? null)
-  const hotText = $derived(hot ? deg(hot.temp) : '')
+  const hotText = $derived(hot ? degShort(hot.temp) : '')
   const hotTone = $derived(hot ? tempTone(hot) : '')
   const hotHint = $derived(hot ? tempHint(hot, t.monitor) : '')
   const mem = $derived(view('mem'))

@@ -1,11 +1,16 @@
 // The CPU temperature line of the Monitor, kept apart from the component so
 // the wording and the colour rule can be tested without a browser.
 import type { CpuTemp } from '../../lib/api/events'
-import type { Messages } from '../../lib/i18n'
+import { locale, type Messages } from '../../lib/i18n'
 import { level, type Level } from '../../lib/ui/charts/scale'
 
-/** "58 °C", with the tenth the sensor gave when it gave one. */
-export const deg = (v: number) => `${Math.round(v * 10) / 10} °C`
+const tenth = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 })
+
+/** "58 °C", with the tenth the sensor gave when it gave one, in the language's decimal mark. */
+export const deg = (v: number) => `${tenth.format(v)} °C`
+
+/** "58 °C" with no tenth, for the spots too narrow for one: a widget, a server's card. */
+export const degShort = (v: number) => `${Math.round(v)} °C`
 
 /**
  * Severity against the thresholds the sensor itself reports. A sensor that
