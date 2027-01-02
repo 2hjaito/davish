@@ -4256,7 +4256,7 @@ const pt = {
     sections: 'Filtros de serviços',
     filters: {
       all: 'Todos',
-      running: 'Em execução',
+      running: 'Ativos',
       failed: 'Com falha',
       stopped: 'Parados',
     },
@@ -4274,6 +4274,7 @@ const pt = {
       deactivating: 'Parando',
       failed: 'Com falha',
       inactive: 'Parado',
+      exited: 'Concluído',
     } as Record<string, string>,
     runningFor: (d: string) => `em execução há ${d}`,
     enabled: 'Inicia no boot',

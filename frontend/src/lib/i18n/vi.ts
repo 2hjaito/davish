@@ -4146,7 +4146,7 @@ const vi = {
     sections: 'Bộ lọc dịch vụ',
     filters: {
       all: 'Tất cả',
-      running: 'Đang chạy',
+      running: 'Đang hoạt động',
       failed: 'Bị lỗi',
       stopped: 'Đã dừng',
     },
@@ -4164,6 +4164,7 @@ const vi = {
       deactivating: 'Đang dừng',
       failed: 'Bị lỗi',
       inactive: 'Đã dừng',
+      exited: 'Đã kết thúc',
     } as Record<string, string>,
     runningFor: (d: string) => `chạy được ${d}`,
     enabled: 'Tự chạy khi khởi động',

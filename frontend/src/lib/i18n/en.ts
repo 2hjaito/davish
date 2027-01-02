@@ -4180,7 +4180,7 @@ const en = {
     sections: 'Service filters',
     filters: {
       all: 'All',
-      running: 'Running',
+      running: 'Active',
       failed: 'Failed',
       stopped: 'Stopped',
     },
@@ -4198,6 +4198,7 @@ const en = {
       deactivating: 'Stopping',
       failed: 'Failed',
       inactive: 'Stopped',
+      exited: 'Finished',
     } as Record<string, string>,
     runningFor: (d: string) => `running for ${d}`,
     enabled: 'Starts at boot',

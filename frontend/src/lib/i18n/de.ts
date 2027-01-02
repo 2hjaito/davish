@@ -4302,7 +4302,7 @@ const de = {
     sections: 'Dienstfilter',
     filters: {
       all: 'Alle',
-      running: 'Läuft',
+      running: 'Aktiv',
       failed: 'Fehlgeschlagen',
       stopped: 'Gestoppt',
     },
@@ -4320,6 +4320,7 @@ const de = {
       deactivating: 'Stoppt',
       failed: 'Fehlgeschlagen',
       inactive: 'Gestoppt',
+      exited: 'Beendet',
     } as Record<string, string>,
     runningFor: (d: string) => `läuft seit ${d}`,
     enabled: 'Startet beim Booten',

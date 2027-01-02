@@ -10,6 +10,7 @@
   import { splitUnit } from './gauge'
   import type { WidgetProps } from './registry'
   import Ring from './Ring.svelte'
+  import Unit from './Unit.svelte'
   import WidgetBadge from './WidgetBadge.svelte'
   import WidgetCard, { type Tone } from './WidgetCard.svelte'
   import { waitingText } from './waiting'
@@ -55,6 +56,8 @@
   const top = $derived(s?.fullest ?? null)
   /** The used size, its number large and its unit small. */
   const used = $derived(top ? splitUnit(formatBytes(top.used)) : { value: '', unit: '' })
+  /** The share of the fullest mount, its per cent sign quiet beside the number. */
+  const pct = $derived(top ? splitUnit(formatPct(top.pct)) : { value: '', unit: '' })
 </script>
 
 <WidgetCard {tone} accent={LOOK.disk.accent}>
@@ -67,13 +70,13 @@
           <WidgetBadge kind="disk" />
           <span class="label">{t.apps.disk} <span class="path">{top.path}</span></span>
         </span>
-        <span class="hero">{used.value}<small>{used.unit}</small></span>
+        <span class="hero">{used.value}<Unit text={used.unit} /></span>
         <span class="sub" title={d.of(formatBytes(top.used), formatBytes(top.size))}>
           {d.ofTotal(formatBytes(top.size))}
         </span>
       </div>
       <Ring value={top.pct / 100} size={60} stroke={7} color={COLOR[top.level]}>
-        <span class="inner">{formatPct(top.pct)}</span>
+        <span class="inner">{pct.value}<Unit text={pct.unit} size="same" glued /></span>
       </Ring>
     </div>
   {:else}
@@ -86,10 +89,13 @@
       </div>
       <ul class={size.toLowerCase()}>
         {#each shown as r (r.path)}
+          {@const share = splitUnit(formatPct(r.pct))}
           <li title={d.of(formatBytes(r.used), formatBytes(r.size))}>
             <div class="line">
               <span class="name">{r.path}</span>
-              <span class="pct {r.level}">{formatPct(r.pct)}</span>
+              <span class="pct {r.level}"
+                >{share.value}<Unit text={share.unit} size="xs" glued /></span
+              >
             </div>
             <Bar
               parts={[
@@ -173,13 +179,6 @@
     font-weight: 650;
     line-height: 1.1;
     white-space: nowrap;
-  }
-
-  .hero small {
-    margin-left: 3px;
-    color: var(--fg-on-dark-muted);
-    font-size: var(--text-sm);
-    font-weight: 500;
   }
 
   .inner {

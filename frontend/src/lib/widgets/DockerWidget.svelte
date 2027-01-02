@@ -10,6 +10,7 @@
   import { LOOK } from './look'
   import type { WidgetProps } from './registry'
   import { WIDGET_SIZES } from './layout'
+  import Unit from './Unit.svelte'
   import WidgetBadge from './WidgetBadge.svelte'
   import WidgetCard, { type Tone } from './WidgetCard.svelte'
   import { waitingText } from './waiting'
@@ -102,7 +103,7 @@
       <p class="message">{message}</p>
     {:else if s}
       <div class="big">
-        {s.running}<small>/{s.total} {d.running}</small>
+        {s.running}<Unit text={`/${s.total} ${d.running}`} size="xs" />
       </div>
       <div class="dots">
         <Dots cells={dots} cols={COLS} size={9} gap={3} colors={COLORS} />
@@ -198,13 +199,6 @@
     font-variant-numeric: tabular-nums;
     font-weight: 650;
     line-height: 1.1;
-  }
-
-  .big small {
-    margin-left: 3px;
-    color: var(--fg-on-dark-muted);
-    font-size: var(--text-xs);
-    font-weight: 500;
   }
 
   /* Centered: the "+4" beside them is taller than a dot, and at the end of

@@ -18,7 +18,7 @@
   import type { AppProps } from '../types'
   import { backend } from './backend'
   import ServiceInspector from './ServiceInspector.svelte'
-  import { counts, type Filter, FILTERS, health, shortName, visible } from './units'
+  import { counts, type Filter, FILTERS, health, shortName, stateText, visible } from './units'
 
   let { win }: AppProps = $props()
 
@@ -59,8 +59,8 @@
     shown.map((u) => ({
       key: u.name,
       name: shortName(u.name),
-      health: health(u.active),
-      note: t.services.states[u.active] ?? u.active,
+      health: health(u.active, u.sub),
+      note: stateText(u, t.services.states),
       title: u.description,
     })),
   )

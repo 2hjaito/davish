@@ -14,6 +14,8 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 ### Changed
 - **Server card: a shorter word for the processor**: in Russian the label under the CPU bar was wider than its column and ran under the bar; it reads "Проц." now, and any label too wide for its column is cut with an ellipsis instead of overlapping.
 - **CPU widget: the temperature beside the load**: the ring holds the share, the line under it holds the load and now the sensor's reading after it, coloured by the sensor's thresholds; the load is named with its short word so the line fits.
+- **Services: finished is not running**: a oneshot unit that has already run to its end (`active (exited)`) was listed as "Running" with a green dot, so a host showed 36 services working while only 12 had a process at all. Such a unit reads "Finished" with a neutral dot now; it stays under the active filter, since it is not stopped, and the filter is named "Active" — what it counts — so the app and the widget no longer seem to disagree.
+- **Widgets: the number reads first, the unit stays quiet**: on every desktop widget the unit or word after a figure was set in the same weight and colour as the figure, so a line like "Used 584 MB" read as one solid band. Units now go through one component: one step smaller than the number, a lighter weight and the faded colour, while the number keeps its weight — so the reading stands out at a glance rather than the whole line.
 
 ## [1.21.0] - 2026-12-31
 

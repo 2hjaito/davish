@@ -4138,7 +4138,7 @@ const ar = {
     sections: 'عوامل تصفية الخدمات',
     filters: {
       all: 'الكل',
-      running: 'قيد التشغيل',
+      running: 'نشطة',
       failed: 'فشل',
       stopped: 'متوقف',
     },
@@ -4156,6 +4156,7 @@ const ar = {
       deactivating: 'Stopping',
       failed: 'فشل',
       inactive: 'متوقف',
+      exited: 'انتهت',
     } as Record<string, string>,
     runningFor: (d: string) => `مدة التشغيل: ${d}`,
     enabled: 'تبدأ عند الإقلاع',

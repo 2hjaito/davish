@@ -4290,7 +4290,7 @@ const fr = {
     sections: 'Filtres de services',
     filters: {
       all: 'Tous',
-      running: 'En cours',
+      running: 'Actifs',
       failed: 'En échec',
       stopped: 'Arrêtés',
     },
@@ -4308,6 +4308,7 @@ const fr = {
       deactivating: 'Arrêt',
       failed: 'En échec',
       inactive: 'Arrêté',
+      exited: 'Terminé',
     } as Record<string, string>,
     runningFor: (d: string) => `en cours depuis ${d}`,
     enabled: 'Démarre au boot',

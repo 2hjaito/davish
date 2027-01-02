@@ -4006,7 +4006,7 @@ const zh = {
     sections: '服务筛选',
     filters: {
       all: '全部',
-      running: '运行中',
+      running: '已激活',
       failed: '失败',
       stopped: '已停止',
     },
@@ -4024,6 +4024,7 @@ const zh = {
       deactivating: '正在停止',
       failed: '失败',
       inactive: '已停止',
+      exited: '已完成',
     } as Record<string, string>,
     runningFor: (d: string) => `已运行 ${d}`,
     enabled: '开机启动',
