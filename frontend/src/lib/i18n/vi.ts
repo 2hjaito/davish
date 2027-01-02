@@ -4062,7 +4062,6 @@ const vi = {
     tempMax: (v: string) => `tối đa ${v}`,
     tempCrit: (v: string) => `nguy hiểm ${v}`,
     tempSource: (s: string) => `Cảm biến: ${s}`,
-    tempNone: 'Cảm biến nhiệt độ không báo số liệu',
     power: 'Công suất',
     throughput: 'Tốc độ đọc/ghi',
     read: 'Đọc',

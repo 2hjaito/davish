@@ -4050,7 +4050,6 @@ const ar = {
     tempMax: (v: string) => `أقصى ${v}`,
     tempCrit: (v: string) => `حرجة ${v}`,
     tempSource: (s: string) => `المستشعر: ${s}`,
-    tempNone: 'مستشعر الحرارة لا يبلّغ عن أي قيمة',
     power: 'الطاقة',
     throughput: 'معدل القراءة والكتابة',
     read: 'قراءة',

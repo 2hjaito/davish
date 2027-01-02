@@ -4092,7 +4092,6 @@ const en = {
     tempMax: (v: string) => `max ${v}`,
     tempCrit: (v: string) => `critical ${v}`,
     tempSource: (s: string) => `Reported by ${s}`,
-    tempNone: 'The temperature sensor reports nothing',
     power: 'Power',
     throughput: 'Read/write rate',
     read: 'Read',

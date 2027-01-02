@@ -13,8 +13,8 @@ import (
 )
 
 // CPUTemp is the CPU's own temperature. It is a pointer on a Snapshot and on
-// a Tick because most servers answer nothing: a machine with no sensor must
-// say so, and 0 °C is a reading, not an absence.
+// a Tick because most servers answer nothing: a machine with no sensor shows
+// no temperature, and 0 °C is a reading, not an absence.
 //
 // Max and Crit are the thresholds the sensor itself reports, in °C; 0 means
 // it reports none, and nothing is ever filled in from a table of guesses.
@@ -597,7 +597,7 @@ type cpuTempLine struct {
 // collect.sh or collect.ps1 found, and picks the reading that stands for the
 // CPU: a hwmon driver first, its package channel before its hottest core, then
 // the kernel's thermal zones, then the ACPI zone Windows may expose. Nothing
-// at all leaves CPUTemp nil, which the Monitor draws as "no sensor".
+// at all leaves CPUTemp nil, and the Monitor then draws no temperature.
 func parseCPUTemp(lines []string) *CPUTemp {
 	var hwmon, zones, acpi []cpuTempLine
 	for _, line := range lines {

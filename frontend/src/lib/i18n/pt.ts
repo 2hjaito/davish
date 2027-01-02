@@ -4168,7 +4168,6 @@ const pt = {
     tempMax: (v: string) => `máx. ${v}`,
     tempCrit: (v: string) => `crítica ${v}`,
     tempSource: (s: string) => `Sensor: ${s}`,
-    tempNone: 'O sensor de temperatura não informa nenhum dado',
     power: 'Energia',
     throughput: 'Taxa de leitura/gravação',
     read: 'Leitura',

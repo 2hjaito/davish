@@ -3922,7 +3922,6 @@ const zh = {
     tempMax: (v: string) => `上限 ${v}`,
     tempCrit: (v: string) => `危险 ${v}`,
     tempSource: (s: string) => `传感器：${s}`,
-    tempNone: '温度传感器没有数据',
     power: '功耗',
     throughput: '读写速率',
     read: '读取',

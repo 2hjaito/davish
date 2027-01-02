@@ -4254,7 +4254,6 @@ const ru = {
     tempMax: (v: string) => `макс ${v}`,
     tempCrit: (v: string) => `критическая ${v}`,
     tempSource: (s: string) => `Датчик: ${s}`,
-    tempNone: 'Датчик температуры не сообщает данные',
     power: 'Потребление',
     throughput: 'Скорость чтения/записи',
     read: 'Чтение',

@@ -4067,7 +4067,6 @@ const ko = {
     tempMax: (v: string) => `최대 ${v}`,
     tempCrit: (v: string) => `위험 ${v}`,
     tempSource: (s: string) => `센서: ${s}`,
-    tempNone: '온도 센서가 값을 보고하지 않습니다',
     power: '전력',
     throughput: '읽기/쓰기 속도',
     read: '읽기',

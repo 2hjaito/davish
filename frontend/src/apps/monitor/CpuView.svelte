@@ -47,9 +47,6 @@
         <span class="value">{line.value}</span>
         {#if line.limit}<span class="limit">· {line.limit}</span>{/if}
       </p>
-    {:else}
-      <!-- No dash and no 0: a sensor that answers nothing is said in words. -->
-      <p class="temp none"><Icon name="thermometer" size={13} />{t.monitor.tempNone}</p>
     {/if}
     <TimeChart
       samples={data.history}
@@ -152,10 +149,6 @@
 
   .temp.danger .value {
     color: var(--danger);
-  }
-
-  .temp.none {
-    color: var(--fg-subtle);
   }
 
   .cores {

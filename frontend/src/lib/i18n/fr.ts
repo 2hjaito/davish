@@ -4201,7 +4201,6 @@ const fr = {
     tempMax: (v: string) => `max ${v}`,
     tempCrit: (v: string) => `critique ${v}`,
     tempSource: (s: string) => `Capteur : ${s}`,
-    tempNone: 'Le capteur de température ne donne aucune valeur',
     power: 'Alimentation',
     throughput: 'Débit de lecture/écriture',
     read: 'Lecture',

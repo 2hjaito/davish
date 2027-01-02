@@ -9,7 +9,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Disk: cửa sổ trống sau khi quét**: một đường dẫn mà server trả về hai lần (thư mục mà cả du và find đều báo, một tệp đã xóa được liệt kê hai lần) đi vào `{#each}` khoá theo chính đường dẫn đó, Svelte ném lỗi "each_key_duplicate", và cả cửa sổ ngừng vẽ — lần quét trông như treo mà không có kết quả. Các danh sách giờ được lọc trùng theo khoá của chúng, nên một mục lặp chỉ hiện một lần thay vì làm cửa sổ dừng lại.
 
 ### Thêm
-- **Monitor: nhiệt độ CPU**: thẻ CPU hiện số đo của cảm biến mà máy tự báo — coretemp hay k10temp trên Linux, thermal zone của kernel khi không driver nào có kênh nhiệt, vùng ACPI trên Windows — kèm hai ngưỡng max và crit lấy từ chính cảm biến: qua max thì màu hổ phách, qua crit thì màu đỏ, rê chuột vào thấy số đo đến từ đâu. Thẻ server trong All servers hiện nó cạnh load và uptime, còn máy không có cảm biến thì ghi rõ bằng lời thay vì dấu gạch hay số 0.
+- **Monitor: nhiệt độ CPU**: thẻ CPU hiện số đo của cảm biến mà máy tự báo — coretemp hay k10temp trên Linux, thermal zone của kernel khi không driver nào có kênh nhiệt, vùng ACPI trên Windows — kèm hai ngưỡng max và crit lấy từ chính cảm biến: qua max thì màu hổ phách, qua crit thì màu đỏ, rê chuột vào thấy số đo đến từ đâu. Thẻ server trong All servers hiện nó cạnh load và uptime; máy không có cảm biến thì không hiện gì, thay vì dấu gạch hay số 0.
 
 ### Thay đổi
 - **Thẻ máy chủ: tên ngắn hơn cho bộ xử lý**: trong tiếng Nga, nhãn dưới thanh CPU rộng hơn cột của nó và chạy xuống dưới thanh; giờ là "Проц.", và mọi nhãn quá dài sẽ bị cắt bằng dấu ba chấm thay vì chồng lên thanh.
