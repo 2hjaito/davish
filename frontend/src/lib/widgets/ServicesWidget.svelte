@@ -9,6 +9,7 @@
   import { LOOK } from './look'
   import type { WidgetProps } from './registry'
   import { hasProblem, type Group, problemCount } from './servicesHealth'
+  import Unit from './Unit.svelte'
   import WidgetBadge from './WidgetBadge.svelte'
   import WidgetCard, { type Tone } from './WidgetCard.svelte'
   import { waitingText } from './waiting'
@@ -90,7 +91,7 @@
       <p class="message">{message}</p>
     {:else if s}
       <div class="big">
-        {s.counts.running}<small>{d.running}</small>
+        {s.counts.running}<Unit text={d.running} size="xs" />
       </div>
       <Bar {parts} colors={COLORS} height={size === 'M' ? 9 : 7} />
       {#if size === 'M'}
@@ -186,13 +187,6 @@
     font-variant-numeric: tabular-nums;
     font-weight: 650;
     line-height: 1.1;
-  }
-
-  .big small {
-    margin-left: 4px;
-    color: var(--fg-on-dark-muted);
-    font-size: var(--text-xs);
-    font-weight: 500;
   }
 
   .rest {

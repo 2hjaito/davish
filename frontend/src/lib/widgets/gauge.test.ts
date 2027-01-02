@@ -63,6 +63,25 @@ describe('splitUnit', () => {
     expect(splitUnit('6 MB')).toEqual({ value: '6', unit: 'MB' })
   })
 
+  it('splits what the other formatters write, in either decimal mark', () => {
+    expect(splitUnit('584 MB')).toEqual({ value: '584', unit: 'MB' })
+    expect(splitUnit('1.7 GB')).toEqual({ value: '1.7', unit: 'GB' })
+    expect(splitUnit('1,7 GB')).toEqual({ value: '1,7', unit: 'GB' })
+    expect(splitUnit('0 B')).toEqual({ value: '0', unit: 'B' })
+    expect(splitUnit('83,8 KB/s')).toEqual({ value: '83,8', unit: 'KB/s' })
+    expect(splitUnit('12,5 %')).toEqual({ value: '12,5', unit: '%' })
+  })
+
+  it('keeps the words after the number whole, as a duration or a count writes them', () => {
+    expect(splitUnit('9 h 35 min')).toEqual({ value: '9', unit: 'h 35 min' })
+    expect(splitUnit('8 cores')).toEqual({ value: '8', unit: 'cores' })
+  })
+
+  it('takes a per cent sign written against the number as a unit of its own', () => {
+    expect(splitUnit('23%')).toEqual({ value: '23', unit: '%' })
+    expect(splitUnit('2,5%')).toEqual({ value: '2,5', unit: '%' })
+  })
+
   it('keeps a text with no unit as the number, and does not fail on an empty one', () => {
     expect(splitUnit('12')).toEqual({ value: '12', unit: '' })
     expect(splitUnit('')).toEqual({ value: '', unit: '' })

@@ -7,6 +7,12 @@ command -v nvidia-smi >/dev/null 2>&1 && gpu=1
 # AMD and Intel GPUs have no tool to ask: the kernel shows them under sysfs.
 # DAVISH_DRM is for the tests, which point it at a fake tree.
 drm=${DAVISH_DRM:-/sys/class/drm}
+# The CPU's own temperature comes from the kernel as well: hwmon channels
+# (coretemp, k10temp…) and, where no driver offers one, the thermal zones.
+# DAVISH_HWMON and DAVISH_THERMAL are for the tests, which point them at a
+# fake tree.
+hwmon=${DAVISH_HWMON:-/sys/class/hwmon}
+thermal=${DAVISH_THERMAL:-/sys/class/thermal}
 # Marketing names come from lspci when it is there; one call, not one per snapshot.
 pcinames=
 command -v lspci >/dev/null 2>&1 && pcinames=$(lspci -D -mm 2>/dev/null | grep -E '"(VGA compatible|3D|Display)')
@@ -67,6 +73,37 @@ while :; do
 	done
 	echo '@@gpuname'
 	[ -n "$pcinames" ] && printf '%s\n' "$pcinames"
+	echo '@@cputemp'
+	# One line per channel: hwmon|driver|label|temp m°C|max m°C|crit m°C.
+	# A file the driver does not implement is printed empty, and parse.go
+	# reads an empty field as "the sensor reports none" — never as a 0.
+	for h in "$hwmon"/hwmon*; do
+		[ -r "$h/name" ] || continue
+		name=
+		{ read -r name < "$h/name"; } 2>/dev/null
+		[ -n "$name" ] || continue
+		for i in "$h"/temp[0-9]*_input; do
+			[ -r "$i" ] || continue
+			b=${i%_input}
+			temp= max= crit= label=
+			{ read -r temp < "$i"; } 2>/dev/null
+			{ read -r max < "${b}_max"; } 2>/dev/null
+			{ read -r crit < "${b}_crit"; } 2>/dev/null
+			{ read -r label < "${b}_label"; } 2>/dev/null
+			case $temp in ''|*[!0-9-]*) continue ;; esac
+			echo "hwmon|$name|$label|$temp|$max|$crit"
+		done
+	done
+	# The kernel's thermal zones, for a CPU whose driver has no hwmon channel;
+	# a zone has no thresholds to read.
+	for z in "$thermal"/thermal_zone*; do
+		[ -r "$z/type" ] || continue
+		ztype= ztemp=
+		{ read -r ztype < "$z/type"; } 2>/dev/null
+		{ read -r ztemp < "$z/temp"; } 2>/dev/null
+		case $ztemp in ''|*[!0-9-]*) continue ;; esac
+		echo "thermal|$ztype||$ztemp||"
+	done
 	if [ $((n % healthEvery)) -eq 0 ]; then
 		echo '@@failed'
 		systemctl list-units --type=service --state=failed --no-legend --plain 2>/dev/null | cut -d' ' -f1
