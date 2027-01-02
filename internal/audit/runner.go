@@ -130,6 +130,36 @@ func (r *Runner) RunInput(ctx context.Context, serverID, app, line string, stdin
 	return res, err
 }
 
+// Stream starts line and hands its output back as it comes, for a command
+// that keeps running while someone watches it (Packages, whose panel fills up
+// as the change prints). The command is recorded in the log when it ends, with
+// its exit code, exactly as RunInput records a one-shot command: call Wait on
+// the stream, which is what asks for the code and writes the entry.
+//
+// Errors: CONN_NOT_CONNECTED when the host is not up, CMD_FAILED when its
+// shell cannot keep a command running — the caller then runs it the one-shot
+// way, where a shell that only knows how to Run still works.
+func (r *Runner) Stream(ctx context.Context, serverID, app, line string, stdin []byte) (*Stream, error) {
+	shell, err := r.shells.Shell(serverID)
+	if err != nil {
+		return nil, err
+	}
+	keeper, ok := shell.(Streamer)
+	if !ok {
+		return nil, apperr.New(apperr.CmdFailed, "this host cannot keep a command running")
+	}
+	start := time.Now()
+	st, err := keeper.Stream(ctx, line, stdin)
+	if err != nil {
+		r.record(ctx, serverID, app, line, start, -1, err, stdin)
+		return nil, err
+	}
+	st.AfterEnd(func(exit int, err error) {
+		r.record(ctx, serverID, app, line, start, exit, err, stdin)
+	})
+	return st, nil
+}
+
 // record writes one command into the support log, when there is one, and into
 // the command log. The input's size only: never the input or the output.
 func (r *Runner) record(ctx context.Context, serverID, app, line string, start time.Time, exit int, err error, stdin []byte) {

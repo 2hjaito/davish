@@ -65,6 +65,7 @@
     openDisk,
     openFilesAt,
     openLogs,
+    openPackagesUpdates,
     openTerminalAt,
     uploadToFiles,
     openTransfers,
@@ -141,6 +142,7 @@
       openDisk,
       () => openAccess(servers.activeId),
       openAccessRevoke,
+      openPackagesUpdates,
     ),
   )
   $effect(() => audit.init())

@@ -10,8 +10,9 @@ import (
 	"davish/internal/shellx"
 )
 
-// Operations on packages. All of them need root, so they are typed into a
-// terminal for the user to run (.claude/docs/SECURITY.md), never run by Davish.
+// Operations on packages. All of them need root: on an SSH host they are
+// typed into a terminal for the user to run (.claude/docs/SECURITY.md), and
+// on a host with no terminal Run runs them as root through sudo.Keeper.
 const (
 	OpInstall         = "install"
 	OpRemove          = "remove"
@@ -40,7 +41,40 @@ func sudoFor(root bool) func(args ...string) string {
 // Install, remove and upgrade need names; the others take none, except
 // upgrade-security on apt and apk, which have no such switch and upgrade
 // the names given.
+//
+// It is the command a person would type, so it asks what a package manager
+// asks: that is what a terminal is for. Run has no terminal and uses PlanRun.
 func PlanAction(manager, op string, names []string, root bool) (string, error) {
+	return plan(manager, op, names, root, false)
+}
+
+// PlanRun is PlanAction for the case where Davish runs the command itself and
+// nobody is at the keyboard to answer it (Run). Every manager is told, in its
+// own flags, not to ask:
+//
+//   - apt: -y for its own "Do you want to continue?", and the two dpkg options
+//     that make a changed configuration file keep the copy already on the
+//     disk (--force-confdef takes dpkg's own default, --force-confold makes
+//     that default "keep"), which is what a terminal asks about. debconf is
+//     given no screen to draw: DEBIAN_FRONTEND=noninteractive, and
+//     APT_LISTCHANGES_FRONTEND=none so the list of changed files is printed
+//     instead of offered;
+//   - dnf and yum: -y;
+//   - zypper: --non-interactive;
+//   - apk: --no-progress, since it has nothing else to ask.
+//
+// Anything a manager still reports about a file — dpkg says which
+// configuration file it kept — stays in the output: it is not hidden here,
+// only answered.
+func PlanRun(manager, op string, names []string, root bool) (string, error) {
+	return plan(manager, op, names, root, true)
+}
+
+// plan builds the command line for op. own says Davish runs it rather than a
+// person typing it into a terminal, so nothing may ask anything: see PlanRun
+// for what each manager is told. With own false the line is exactly what a
+// person would type, byte for byte, as it was before PlanRun existed.
+func plan(manager, op string, names []string, root bool, own bool) (string, error) {
 	for _, n := range names {
 		if !packageName.MatchString(n) {
 			return "", apperr.New(apperr.InvalidInput, "not a package name")
@@ -52,77 +86,122 @@ func PlanAction(manager, op string, names []string, root bool) (string, error) {
 		return "", apperr.New(apperr.InvalidInput, "wrong packages for this action")
 	}
 	sudo := sudoFor(root)
-	with := func(args ...string) []string { return append(args, names...) }
+
+	// env puts what a manager needs in front of it, for own only: with a
+	// person at the keyboard there is a terminal to answer debconf, and the
+	// line stays the one they would type. It goes inside sudo, which clears
+	// the environment, so a variable set outside it would never arrive.
+	env := func(args []string) []string {
+		if !own {
+			return args
+		}
+		return append([]string{"env", "DEBIAN_FRONTEND=noninteractive", "APT_LISTCHANGES_FRONTEND=none"}, args...)
+	}
+	// run is one command as root: the program, its arguments, then the names,
+	// with the environment when Davish runs it.
+	run := func(program string, args ...string) string {
+		all := append([]string{program}, args...)
+		all = append(all, names...)
+		return sudo(env(all)...)
+	}
+	// The flags each manager gets when nobody can answer it; none otherwise.
+	var aptFlags, rpmFlags, apkFlags, zypperFlags []string
+	if own {
+		aptFlags = []string{"-y", "-o", "Dpkg::Options::=--force-confdef", "-o", "Dpkg::Options::=--force-confold"}
+		rpmFlags = []string{"-y"}
+		apkFlags = []string{"--no-progress"}
+		zypperFlags = []string{"--non-interactive"}
+	}
+	// apt-get takes its options after the command; zypper and apk only before
+	// theirs, which is where their flags go below.
+	apt := func(verb string, extra ...string) string {
+		args := append([]string{verb}, extra...)
+		return run("apt-get", append(args, aptFlags...)...)
+	}
+	rpm := func(verb string, extra ...string) string {
+		args := append([]string{verb}, extra...)
+		return run(manager, append(args, rpmFlags...)...)
+	}
+	apk := func(verb string, extra ...string) string {
+		args := append([]string{}, apkFlags...)
+		args = append(args, verb)
+		return run("apk", append(args, extra...)...)
+	}
+	zypper := func(verb string, extra ...string) string {
+		args := append([]string{}, zypperFlags...)
+		args = append(args, verb)
+		return run("zypper", append(args, extra...)...)
+	}
 
 	switch manager {
 	case Apt:
 		switch op {
 		case OpInstall:
-			return sudo(with("apt-get", "install")...), nil
+			return apt("install"), nil
 		case OpRemove:
-			return sudo(with("apt-get", "remove")...), nil
+			return apt("remove"), nil
 		case OpUpgrade, OpUpgradeSecurity:
-			return sudo(with("apt-get", "install", "--only-upgrade")...), nil
+			return apt("install", "--only-upgrade"), nil
 		case OpUpgradeAll:
 			// Without --with-new-pkgs, apt says "kept back" for anything that
 			// arrives as a new package — a kernel, most visibly — and "Update
 			// all" reports success while leaving it behind. It still will not
 			// remove anything: that is dist-upgrade's business, and not a
 			// button that promises to be safe.
-			return sudo("apt-get", "update") + " && " + sudo("apt-get", "upgrade", "--with-new-pkgs"), nil
+			return apt("update") + " && " + apt("upgrade", "--with-new-pkgs"), nil
 		case OpRefresh:
-			return sudo("apt-get", "update"), nil
+			return apt("update"), nil
 		}
 	case Dnf, Yum:
 		switch op {
 		case OpInstall:
-			return sudo(with(manager, "install")...), nil
+			return rpm("install"), nil
 		case OpRemove:
-			return sudo(with(manager, "remove")...), nil
+			return rpm("remove"), nil
 		case OpUpgrade:
-			return sudo(with(manager, "upgrade")...), nil
+			return rpm("upgrade"), nil
 		case OpUpgradeAll:
-			return sudo(manager, "upgrade"), nil
+			return rpm("upgrade"), nil
 		case OpUpgradeSecurity:
-			return sudo(manager, "upgrade", "--security"), nil
+			return rpm("upgrade", "--security"), nil
 		case OpRefresh:
-			return sudo(manager, "makecache"), nil
+			return rpm("makecache"), nil
 		}
 	case Apk:
 		switch op {
 		case OpInstall:
-			return sudo(with("apk", "add")...), nil
+			return apk("add"), nil
 		case OpRemove:
-			return sudo(with("apk", "del")...), nil
+			return apk("del"), nil
 		case OpUpgrade, OpUpgradeSecurity:
-			return sudo(with("apk", "add", "-u")...), nil
+			return apk("add", "-u"), nil
 		case OpUpgradeAll:
-			return sudo("apk", "update") + " && " + sudo("apk", "upgrade"), nil
+			return apk("update") + " && " + apk("upgrade"), nil
 		case OpRefresh:
-			return sudo("apk", "update"), nil
+			return apk("update"), nil
 		}
 	case Zypper, ZypperDup:
 		switch op {
 		case OpInstall:
-			return sudo(with("zypper", "install")...), nil
+			return zypper("install"), nil
 		case OpRemove:
-			return sudo(with("zypper", "remove")...), nil
+			return zypper("remove"), nil
 		case OpUpgrade:
-			return sudo(with("zypper", "update")...), nil
+			return zypper("update"), nil
 		case OpUpgradeAll:
 			if manager == ZypperDup {
-				return sudo("zypper", "refresh") + " && " + sudo("zypper", "dist-upgrade"), nil
+				return zypper("refresh") + " && " + zypper("dist-upgrade"), nil
 			}
-			return sudo("zypper", "refresh") + " && " + sudo("zypper", "update"), nil
+			return zypper("refresh") + " && " + zypper("update"), nil
 		case OpUpgradeSecurity:
 			// A rolling openSUSE ships no patches: its fixes come with
 			// the next snapshot, through dist-upgrade.
 			if manager == ZypperDup {
 				break
 			}
-			return sudo("zypper", "patch", "--category", "security"), nil
+			return zypper("patch", "--category", "security"), nil
 		case OpRefresh:
-			return sudo("zypper", "refresh"), nil
+			return zypper("refresh"), nil
 		}
 	}
 	return "", apperr.New(apperr.InvalidInput, "unknown package manager or action")

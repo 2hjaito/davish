@@ -43,7 +43,7 @@
   } from './connectAll'
   import MultiRun from './MultiRun.svelte'
   import ServerMap from './ServerMap.svelte'
-  import { alertsFor, memPct } from './summary'
+  import { alertsFor, alertRun, memPct } from './summary'
   import type { AppProps } from '../types'
 
   // Every app takes its window; this one has nothing to read from it.
@@ -470,7 +470,7 @@
                 >{s.overview.gitOnly}</span
               >{/if}
             {#if al.count}
-              <span class="badge {al.level}" title={al.latest}>
+              <span class="badge {al.level}" title={al.latest?.title ?? ''}>
                 <Icon name="warning" size={11} strokeWidth={2.4} />{al.count}
               </span>
             {/if}
@@ -566,7 +566,7 @@
               >{s.overview.gitOnly}</span
             >{/if}
           {#if al.count}
-            <span class="badge {al.level}" title={al.latest}>
+            <span class="badge {al.level}" title={al.latest?.title ?? ''}>
               <Icon name="warning" size={11} strokeWidth={2.4} />{al.count}
             </span>
           {/if}
@@ -627,8 +627,17 @@
       <p class="state">{s.status[srv.state]}</p>
     {/if}
 
-    {#if al.latest}
-      <p class="alert {al.level}"><Icon name="warning" size={12} />{al.latest}</p>
+    <!-- An alert that leads somewhere is a button: a security alert opens
+         Packages at its Updates section, a failing unit its logs, a full disk
+         the Disk app. One that only has something to say stays a line. -->
+    {#if al.latest && alertRun(al)}
+      <button type="button" class="alert {al.level} act" onclick={() => alertRun(al)?.()}>
+        <Icon name="warning" size={12} />
+        <span class="text">{al.latest.title}</span>
+        <span class="more">{al.latest.action?.label} ›</span>
+      </button>
+    {:else if al.latest}
+      <p class="alert {al.level}"><Icon name="warning" size={12} />{al.latest.title}</p>
     {/if}
 
     <footer>
@@ -1361,6 +1370,41 @@
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
+  }
+
+  /* An alert with somewhere to go: the whole line is the button, and it says
+     where it goes. A button, so Enter and Space work on it as on any other. */
+  .alert.act {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .alert.act .text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .alert.act .more {
+    flex-shrink: 0;
+    color: var(--accent);
+  }
+
+  .alert.act:hover .more,
+  .alert.act:focus-visible .more {
+    text-decoration: underline;
+  }
+
+  .alert.act:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: var(--control-radius);
   }
 
   .alert :global(svg) {

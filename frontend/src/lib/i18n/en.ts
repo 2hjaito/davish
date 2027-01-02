@@ -141,6 +141,7 @@ const en = {
     },
   },
   common: {
+    close: 'Close',
     resizeSplit: 'Drag to resize the list',
     resizeSidebar: 'Drag to resize the sidebar',
     resizeColumn: (c: string) => `Drag to resize ${c}`,
@@ -785,11 +786,51 @@ const en = {
     installHint:
       'Installing needs root, so the command is typed into Terminal; check it, then press Enter.',
     installAction: 'Open Terminal',
-    version: 'Version',
     upgrade: 'Upgrade',
     remove: 'Remove package',
     terminalHintRoot: 'The command is typed into Terminal; Davish does not run it.',
     terminalHint: 'Needs root: the command is typed into Terminal; Davish does not run it.',
+    runHintHost:
+      'This host has no terminal to type a command into: Davish runs it itself, as root through sudo, and shows what it prints.',
+    runHere: 'Run here',
+    runTitle: 'Run this command here?',
+    runBody:
+      'The command above runs on this host now, as root through sudo; it is the only thing Davish runs.',
+    runNote:
+      'It runs in the background: you can leave this page, and the command stays in the command log.',
+    runTouches: 'What it changes:',
+    runRemoves: 'What it takes away:',
+    runPreviewFailed:
+      'The host could not say what else would go with them, so this is what was asked for:',
+    runMore: (n: number) => (n === 1 ? 'and 1 more package' : `and ${n} more packages`),
+    runLive: 'What it prints appears here as it prints, and the panel follows the last line.',
+    runStateRunning: (time: string) => `Running · ${time}`,
+    runStateStopping: 'Stopping…',
+    runStateDone: (time: string) => `Done, exit code 0 · ${time}`,
+    runStateFailed: (code: number, time: string) => `Exit code ${code} · ${time}`,
+    runStateStopped: (time: string) => `Stopped by you · ${time}`,
+    runStop: 'Stop',
+    stopTitle: 'Stop this change?',
+    stopBody:
+      'The command above is running now. Stopping it ends the process Davish started on the host.',
+    stopWarn:
+      'A package manager stopped part way can leave dpkg with a package half configured: it stays half installed until the change is finished or dpkg is repaired.',
+    runStopClean: 'The command was stopped, and nothing of it is running on the host.',
+    runStopLeft: (lines: string) => `Stopped, but the host is still running:\n${lines}`,
+    runStopUnchecked:
+      'The command was stopped. Whether anything is still running on the host could not be checked: it has no pgrep.',
+    runStopStuck: (time: string) =>
+      `wsl.exe did not end within ${time}: the command may still be running.`,
+    runResult: 'Result',
+    runExit: (code: number) => `Exit code ${code}`,
+    runStderr: 'Error output',
+    runNotice: 'WSL says this about this computer, not about the command:',
+    runAnswers:
+      'Nothing will wait for an answer: the package manager is told yes in advance, a changed configuration file keeps the version already on this host instead of asking which one to take, and anything it sets aside is named in the output.',
+    runNeedsPassword: 'Nothing ran: sudo asked for a password, and none was given.',
+    installHintHere:
+      'Installing needs root, so Davish runs the command as root through sudo and shows what it prints.',
+    version: 'Version',
     available: 'New version',
     current: 'Installed',
     size: 'Size',
@@ -2862,6 +2903,7 @@ const en = {
   notifications: {
     clearAll: 'Clear all',
     showDisk: 'Show disk',
+    showUpdates: 'Show in Packages',
     title: 'Notifications',
     empty: 'No notifications',
     memHigh: (server: string) => `RAM on ${server} is almost full`,
@@ -5529,6 +5571,7 @@ const en = {
     OLLAMA_FAILED: 'Ollama refused it.',
     DOCKER_DOWN: 'Docker is not running on the server (dockerd does not respond).',
     DOCKER_NO_ENGINE: 'The docker command is here, but no Docker engine answers it here.',
+    PACKAGES_BUSY: 'A package change is already running on this host.',
     INVALID_INPUT: 'The input is not valid.',
     NOT_FOUND: 'Not found.',
     STORE_CORRUPT: 'The config file is damaged. Check servers.json.',

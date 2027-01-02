@@ -75,6 +75,56 @@ export interface Setup {
 export type PackageOp =
   'install' | 'remove' | 'upgrade' | 'upgrade-all' | 'upgrade-security' | 'refresh'
 
+/**
+ * What removing the named packages would take away, as the host says it before
+ * anything is removed (internal/packages.Preview): the packages named and the
+ * ones that go with them because they depend on them.
+ */
+export interface Preview {
+  /** The read-only command that was played on the host. */
+  command: string
+  /** Every package the change would take away; empty when failed. */
+  packages: string[]
+  /** The host could not say what would go; why keeps what it answered. */
+  failed: boolean
+  why: string
+}
+
+/** What a change ran, printed and exited with (internal/packages.Outcome). */
+export interface Outcome {
+  /** The command as a person would type it, with sudo. */
+  command: string
+  /** What it printed, in order; empty when it printed nothing. */
+  stdout: string
+  stderr: string
+  /**
+   * What the host's own program said about itself, not about the command —
+   * wsl.exe's note that a localhost proxy on this computer is not mirrored
+   * into the distribution. '' when it said nothing; shown once, as a hint.
+   */
+  notice: string
+  exit: number
+  /** Set when the user stopped the change, with what became of the process. */
+  stopped?: Stop
+  /** How long the command ran, in milliseconds, as Davish measured it. */
+  ms?: number
+}
+
+/**
+ * What a change the user stopped left behind (internal/packages.Stop): data,
+ * so the window says it in the user's language, and so a stop that did not
+ * work is not reported as one that did.
+ */
+export interface Stop {
+  /** The process Davish started ended, and how long it took to. */
+  killed: boolean
+  waited: number
+  /** The host could be asked what is still running (it cannot without pgrep). */
+  checked: boolean
+  /** What the host still ran the program as, a line each. */
+  left: string[]
+}
+
 export const packagesInventory = (serverID: string): Promise<Inventory> =>
   App.PackagesInventory(serverID) as Promise<Inventory>
 export const packagesApps = (serverID: string): Promise<ServerApp[]> =>
@@ -89,8 +139,71 @@ export const packagesPlan = (
   /** The login is already root: no sudo, and none installed. */
   root: boolean,
 ): Promise<string> => App.PackagesPlan(manager, op, names, root)
+
+/**
+ * The command the change would run, with the flags that answer the manager's
+ * questions and the sudo it runs under: what the confirmation shows, from the
+ * same builder the run uses (packages.PlanRun), so the dialog promises exactly
+ * the line that runs.
+ */
+export const packagesRunPlan = (
+  manager: Manager,
+  op: PackageOp,
+  names: string[],
+  /** The login is already root: no sudo in the command. */ root: boolean,
+): Promise<string> => App.PackagesRunPlan(manager, op, names, root)
+
+/**
+ * Plays a removal on the host without changing anything, and answers every
+ * package it would take away: the ones named, and the ones that go with them
+ * because they depend on them (internal/packages.Preview). A host that cannot
+ * answer says so in the Preview rather than failing the call.
+ */
+export const packagesPreview = (
+  serverID: string,
+  manager: Manager,
+  op: PackageOp,
+  names: string[],
+): Promise<Preview> =>
+  hasRuntime
+    ? (App.PackagesPreview(serverID, manager, op, names) as Promise<Preview>)
+    : Promise.resolve({ command: '', packages: names, failed: false, why: '' })
+
 export const packagesCheckSecurity = (serverID: string): Promise<void> =>
   App.PackagesCheckSecurity(serverID)
+
+/**
+ * Runs the change Davish planned, as root, for a host with no terminal to
+ * type the command into, and answers with what it printed. What it prints
+ * arrives while it runs as packages:line (onPackagesLines), so the panel fills
+ * up instead of waiting for the end. sudo asking for a password is
+ * SUDO_PASSWORD_REQUIRED, for the prompt to answer.
+ */
+export const packagesRun = (
+  serverID: string,
+  manager: Manager,
+  op: PackageOp,
+  names: string[],
+  root: boolean,
+): Promise<Outcome> =>
+  hasRuntime
+    ? (App.PackagesRun(serverID, manager, op, names, root) as Promise<Outcome>)
+    : Promise.resolve({
+        command: `sudo ${managerName(manager)} ${op}${names.length ? ' ' + names.join(' ') : ''}`,
+        stdout: 'The browser preview runs nothing; this is what a real run would say.\n',
+        stderr: '',
+        notice: '',
+        exit: 0,
+      })
+
+/**
+ * Stops the change running on the host, leaving in the panel what it had
+ * printed. What became of the process is in the Outcome of packagesRun
+ * (Stop), because a kill through wsl.exe does not always reach the
+ * distribution.
+ */
+export const packagesStop = (serverID: string): Promise<boolean> =>
+  hasRuntime ? App.PackagesStop(serverID) : Promise.resolve(true)
 
 // The browser preview has no server: an Ubuntu one, as a stand-in.
 const mockSetup: Record<SetupTool, string> = {

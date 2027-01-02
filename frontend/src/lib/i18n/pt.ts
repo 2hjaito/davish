@@ -152,6 +152,7 @@ const pt = {
     },
   },
   common: {
+    close: 'Fechar',
     resizeSplit: 'Arraste para redimensionar a lista',
     resizeSidebar: 'Arraste para redimensionar a barra lateral',
     resizeColumn: (c: string) => `Arraste para redimensionar ${c}`,
@@ -808,11 +809,52 @@ const pt = {
     installHint:
       'Instalar precisa de root, então o comando é digitado no Terminal; confira e pressione Enter.',
     installAction: 'Abrir o Terminal',
-    version: 'Versão',
     upgrade: 'Atualizar',
     remove: 'Remover pacote',
     terminalHintRoot: 'O comando é escrito no Terminal; o Davish não o executa.',
     terminalHint: 'Precisa de root: o comando é digitado no Terminal; o Davish não o executa.',
+    runHintHost:
+      'Este host não tem terminal onde digitar um comando: o Davish o executa sozinho, como root via sudo, e mostra o que ele imprime.',
+    runHere: 'Executar aqui',
+    runTitle: 'Executar este comando aqui?',
+    runBody:
+      'O comando acima é executado agora neste host, como root via sudo; é a única coisa que o Davish executa.',
+    runNote:
+      'Ele roda em segundo plano: você pode sair desta página, e o comando fica no registro de comandos.',
+    runTouches: 'O que muda:',
+    runRemoves: 'O que sai:',
+    runPreviewFailed:
+      'O host não conseguiu dizer o que mais sairia junto, então esta é a lista pedida:',
+    runMore: (n: number) => (n === 1 ? 'e mais 1 pacote' : `e mais ${n} pacotes`),
+    runLive:
+      'O que ele imprime aparece aqui conforme imprime, e o painel acompanha a última linha.',
+    runStateRunning: (time: string) => `Em execução · ${time}`,
+    runStateStopping: 'Interrompendo…',
+    runStateDone: (time: string) => `Concluído, código 0 · ${time}`,
+    runStateFailed: (code: number, time: string) => `Código de saída ${code} · ${time}`,
+    runStateStopped: (time: string) => `Interrompido por você · ${time}`,
+    runStop: 'Interromper',
+    stopTitle: 'Parar esta alteração?',
+    stopBody:
+      'O comando acima está em execução. Parar encerra o processo que o Davish iniciou no host.',
+    stopWarn:
+      'Um gerenciador de pacotes parado no meio pode deixar o dpkg com um pacote meio configurado: ele fica meio instalado até a alteração terminar ou o dpkg ser reparado.',
+    runStopClean: 'O comando foi interrompido e nada dele continua em execução no host.',
+    runStopLeft: (lines: string) => `Interrompido, mas o host ainda executa:\n${lines}`,
+    runStopUnchecked:
+      'O comando foi interrompido. Não foi possível verificar o que continua em execução no host: ele não tem pgrep.',
+    runStopStuck: (time: string) =>
+      `wsl.exe não terminou em ${time}: o comando pode continuar em execução.`,
+    runResult: 'Resultado',
+    runExit: (code: number) => `Código de saída ${code}`,
+    runStderr: 'Saída de erro',
+    runNotice: 'Isto é do WSL sobre esta máquina, não sobre o comando:',
+    runAnswers:
+      'Nada vai esperar resposta: o gestor de pacotes recebe um sim antecipado, um ficheiro de configuração alterado mantém o que já está nesta máquina em vez de perguntar qual usar, e o que ficar de lado aparece na saída.',
+    runNeedsPassword: 'Nada foi executado: o sudo pediu uma senha e nenhuma foi informada.',
+    installHintHere:
+      'Instalar precisa de root, então o Davish executa o comando como root via sudo e mostra o que ele imprime.',
+    version: 'Versão',
     available: 'Nova versão',
     current: 'Instalada',
     size: 'Tamanho',
@@ -2914,6 +2956,7 @@ const pt = {
   notifications: {
     clearAll: 'Limpar tudo',
     showDisk: 'Mostrar disco',
+    showUpdates: 'Abrir em Pacotes',
     title: 'Notificações',
     empty: 'Nenhuma notificação',
     memHigh: (server: string) => `A RAM de ${server} está quase cheia`,
@@ -5639,6 +5682,7 @@ const pt = {
     OLLAMA_FAILED: 'O Ollama recusou.',
     DOCKER_DOWN: 'O Docker não está em execução no servidor (o dockerd não responde).',
     DOCKER_NO_ENGINE: 'O comando docker está aqui, mas nenhum motor Docker responde.',
+    PACKAGES_BUSY: 'Já há uma alteração de pacotes em execução neste host.',
     INVALID_INPUT: 'A entrada não é válida.',
     NOT_FOUND: 'Não encontrado.',
     STORE_CORRUPT: 'O arquivo de configuração está danificado. Confira o servers.json.',

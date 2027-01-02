@@ -150,6 +150,7 @@ const ko = {
     },
   },
   common: {
+    close: '닫기',
     resizeSplit: '드래그해서 목록 크기 조절',
     resizeSidebar: '드래그해 사이드바 너비 조절',
     resizeColumn: (c: string) => `드래그하여 ${c} 너비 조절`,
@@ -792,11 +793,49 @@ const ko = {
     installHint:
       '설치에는 root 권한이 필요하므로 명령을 터미널에 입력합니다. 확인한 뒤 Enter를 누르세요.',
     installAction: '터미널 열기',
-    version: '버전',
     upgrade: '업그레이드',
     remove: '패키지 제거',
     terminalHintRoot: '명령은 터미널에 입력됩니다. Davish가 실행하지 않습니다.',
     terminalHint: 'root 권한 필요: 명령을 터미널에 입력하며, Davish가 직접 실행하지 않습니다.',
+    runHintHost:
+      '이 호스트에는 명령을 입력할 터미널이 없습니다. Davish가 root 권한으로 sudo를 통해 직접 실행하고 출력을 보여 줍니다.',
+    runHere: '여기서 실행',
+    runTitle: '이 명령을 여기서 실행할까요?',
+    runBody:
+      '위 명령이 지금 이 호스트에서 root 권한으로 sudo를 통해 실행됩니다. Davish가 실행하는 것은 이것뿐입니다.',
+    runNote: '백그라운드에서 실행됩니다. 이 페이지를 떠나도 명령 기록은 명령 로그에 남습니다.',
+    runTouches: '바뀌는 항목:',
+    runRemoves: '함께 제거되는 항목:',
+    runPreviewFailed:
+      '호스트가 무엇이 더 함께 사라지는지 알려주지 못했습니다. 아래는 요청한 항목입니다:',
+    runMore: (n: number) => `그리고 ${n}개 더`,
+    runLive: '명령이 출력하는 내용이 출력되는 즉시 여기에 표시되며, 패널은 마지막 줄을 따라갑니다.',
+    runStateRunning: (time: string) => `실행 중 · ${time}`,
+    runStateStopping: '중단하는 중…',
+    runStateDone: (time: string) => `완료, 종료 코드 0 · ${time}`,
+    runStateFailed: (code: number, time: string) => `종료 코드 ${code} · ${time}`,
+    runStateStopped: (time: string) => `사용자가 중단함 · ${time}`,
+    runStop: '중단',
+    stopTitle: '이 변경을 중지할까요?',
+    stopBody: '위 명령이 실행 중입니다. 중지하면 Davish 가 호스트에서 시작한 프로세스가 끝납니다.',
+    stopWarn:
+      '패키지 관리자를 중간에 멈추면 dpkg 에 설정이 끝나지 않은 패키지가 남을 수 있습니다. 변경을 끝내거나 dpkg 를 고칠 때까지 반쯤 설치된 상태로 남습니다.',
+    runStopClean: '명령을 중단했고 호스트에는 아무것도 남아 실행되지 않습니다.',
+    runStopLeft: (lines: string) => `중단했지만 호스트에서 아직 실행 중:\n${lines}`,
+    runStopUnchecked:
+      '명령을 중단했습니다. 호스트에서 무엇이 남아 실행 중인지 확인하지 못했습니다: pgrep이 없습니다.',
+    runStopStuck: (time: string) =>
+      `wsl.exe가 다음 시간 안에 끝나지 않았습니다: ${time}: 명령이 계속 실행 중일 수 있습니다.`,
+    runResult: '결과',
+    runExit: (code: number) => `종료 코드 ${code}`,
+    runStderr: '오류 출력',
+    runNotice: '이것은 명령이 아니라 이 컴퓨터에 대한 WSL의 말입니다:',
+    runAnswers:
+      '답을 기다리는 질문은 없습니다. 패키지 관리자에게 미리 예라고 답하고, 변경된 설정 파일은 어느 것을 쓸지 묻지 않고 이 호스트에 있는 파일을 그대로 두며, 따로 보관한 것은 출력에 나옵니다.',
+    runNeedsPassword: '아무것도 실행되지 않았습니다. sudo가 암호를 요구했지만 입력되지 않았습니다.',
+    installHintHere:
+      '설치에는 root 권한이 필요하므로 Davish가 root 권한으로 sudo를 통해 명령을 실행하고 출력을 보여 줍니다.',
+    version: '버전',
     available: '새 버전',
     current: '설치된 버전',
     size: '크기',
@@ -2860,6 +2899,7 @@ const ko = {
   notifications: {
     clearAll: '모두 지우기',
     showDisk: '디스크 보기',
+    showUpdates: '패키지에서 열기',
     title: '알림',
     empty: '알림이 없습니다',
     memHigh: (server: string) => `${server}의 RAM이 거의 가득 찼습니다`,
@@ -5505,6 +5545,7 @@ const ko = {
     OLLAMA_FAILED: 'Ollama가 거부했습니다.',
     DOCKER_DOWN: '서버에서 Docker가 실행 중이 아닙니다(dockerd가 응답하지 않음).',
     DOCKER_NO_ENGINE: 'docker 명령은 있지만 응답하는 Docker 엔진이 없습니다.',
+    PACKAGES_BUSY: '이 호스트에서는 이미 패키지 변경이 실행 중입니다.',
     INVALID_INPUT: '입력값이 올바르지 않습니다.',
     NOT_FOUND: '찾을 수 없습니다.',
     STORE_CORRUPT: '설정 파일이 손상되었습니다. servers.json을 확인하세요.',

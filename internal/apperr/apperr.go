@@ -101,7 +101,11 @@ const (
 	// client is the only docker: it works when Desktop has this distribution
 	// switched on in its WSL integration, and there is neither a client nor a
 	// socket otherwise.
-	DockerNoEngine      Code = "DOCKER_NO_ENGINE"
+	DockerNoEngine Code = "DOCKER_NO_ENGINE"
+	// PackagesBusy: a package change already runs on this host. Two package
+	// managers at once fight over dpkg's lock and leave the host half
+	// configured.
+	PackagesBusy        Code = "PACKAGES_BUSY"
 	InvalidInput        Code = "INVALID_INPUT"
 	NotFound            Code = "NOT_FOUND"
 	StoreCorrupt        Code = "STORE_CORRUPT"

@@ -26,6 +26,12 @@ type Runner interface {
 	RunInput(ctx context.Context, serverID, app, line string, stdin []byte) (audit.Result, error)
 }
 
+// Streamer starts a command that keeps running and hands its output back as
+// it comes, recording it in the audit log when it ends (audit.Runner).
+type Streamer interface {
+	Stream(ctx context.Context, serverID, app, line string, stdin []byte) (*audit.Stream, error)
+}
+
 // How a server's user reaches root.
 const (
 	// Root: the user is root, commands run as they are.
@@ -48,8 +54,10 @@ const (
 // Keeper holds each server's sudo password for the session.
 type Keeper struct {
 	run Runner
-	mu  sync.Mutex
-	pw  map[string][]byte
+	// stream, when set, starts a command that keeps running (UseStream).
+	stream Streamer
+	mu     sync.Mutex
+	pw     map[string][]byte
 	// who caches each server's user: root, and in an admin group.
 	who map[string]user
 	// idle is how long an unused password is kept, as sudo's own
@@ -374,6 +382,50 @@ func (k *Keeper) Prepare(ctx context.Context, serverID, app, line string) (strin
 // password a Prepare'd command was given.
 func RefusedPassword(line string) bool {
 	return wrongPassword([]byte(line))
+}
+
+// UseStream lets a command that keeps running be started through s, so its
+// output arrives while it runs (Packages). Without it, Prepare and RunInput
+// remain the way, and Stream says the host cannot keep a command running.
+func (k *Keeper) UseStream(s Streamer) { k.stream = s }
+
+// Stream runs line as root on a server and hands its output back as it comes,
+// for a change that runs for minutes and whose progress the user watches. The
+// password rules are Prepare's, decided before anything starts: as it is for a
+// root login, through sudo without a password when sudo allows, else with the
+// session's one written once on stdin and wiped when the command ends.
+//
+// Errors: SUDO_PASSWORD_REQUIRED when sudo asks and Davish has no password yet
+// (the UI asks, then calls again); CMD_NEEDS_ROOT when the user cannot use sudo
+// at all. A password sudo turns down is not an error here — it is in the
+// command's error output, and RefusedPassword says so once the stream ended,
+// as it does for a followed log.
+func (k *Keeper) Stream(ctx context.Context, serverID, app, line string, stdin []byte) (*audit.Stream, error) {
+	if k.stream == nil {
+		return nil, apperr.New(apperr.CmdFailed, "this host cannot keep a command running")
+	}
+	asRoot, in, err := k.Prepare(ctx, serverID, app, line)
+	if err != nil {
+		return nil, err
+	}
+	if len(in) > 0 {
+		// The password line, then whatever the caller had to say. Wiped when
+		// the command ends: sudo reads it while the command runs.
+		if len(stdin) > 0 {
+			in = append(in, stdin...)
+		}
+	} else {
+		in = stdin
+	}
+	st, err := k.stream.Stream(ctx, serverID, app, asRoot, in)
+	if err != nil {
+		wipe(in)
+		return nil, err
+	}
+	if len(in) > 0 {
+		st.AfterEnd(func(int, error) { wipe(in) })
+	}
+	return st, nil
 }
 
 // State tells how the server's user reaches root, asking sudo without a

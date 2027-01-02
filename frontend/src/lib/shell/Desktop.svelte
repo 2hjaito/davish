@@ -35,6 +35,7 @@
     openDisk,
     openFilesAt,
     openLogs,
+    openPackagesUpdates,
     openServers,
     openTransfers,
   } from '../wm/intents.svelte'
@@ -180,6 +181,7 @@
       openDisk,
       () => openAccess(servers.activeId),
       openAccessRevoke,
+      openPackagesUpdates,
     ),
   )
 

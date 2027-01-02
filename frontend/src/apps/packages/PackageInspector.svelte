@@ -24,12 +24,14 @@
     serverID: string
     /** Logged in as root: the command needs no sudo, so it must not say so. */
     root?: boolean
+    /** The host has no terminal: Davish runs the command here instead. */
+    runsHere?: boolean
     sel: Selected
-    /** Types the sudo command for op into a terminal. */
+    /** Carries out op: typed into the host's terminal, or run here. */
     onterminal: (op: PackageOp, names: string[]) => void
   }
 
-  let { serverID, root = false, sel, onterminal }: Props = $props()
+  let { serverID, root = false, runsHere = false, sel, onterminal }: Props = $props()
 
   let npm = $state.raw<NpmGlobal[] | null>(null)
   let npmError = $state('')
@@ -163,7 +165,11 @@
       {/if}
     </div>
     <p class="muted">
-      {root ? t.packages.terminalHintRoot : t.packages.terminalHint}
+      {runsHere
+        ? t.packages.runHintHost
+        : root
+          ? t.packages.terminalHintRoot
+          : t.packages.terminalHint}
     </p>
   {/if}
 </section>

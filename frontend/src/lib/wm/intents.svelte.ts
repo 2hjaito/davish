@@ -56,6 +56,7 @@ export const SERVERS_SIZE = { w: 980, h: 620 }
 export const SNIPPETS_SIZE = { w: 640, h: 520 }
 export const WIDGETS_SIZE = { w: 600, h: 500 }
 export const DATABASE_SIZE = { w: 640, h: 560 }
+export const PACKAGES_SIZE = { w: 960, h: 600 }
 export const VIEWER_SIZE = { w: 860, h: 600 }
 export const USERS_SIZE = { w: 960, h: 660 }
 
@@ -317,9 +318,12 @@ export interface SelectRequest {
   serverID: string
   /**
    * A unit name, a container name, a program id, a Keys filter, a mount, or
-   * for nginx the upstream of a new site to offer.
+   * for nginx the upstream of a new site to offer. Empty when the request
+   * names a section instead, as the security alert on a server card does.
    */
   key: string
+  /** The section to show, for an app that has them: Packages' Updates. */
+  filter?: 'apps' | 'updates' | 'installed'
 }
 
 /** Items waiting to be selected in their app; Services and Docker take them. */
@@ -351,6 +355,13 @@ export function openInBrowser(serverID: string, port: number) {
 }
 
 export const NGINX_SIZE = { w: 920, h: 600 }
+
+/** Opens Packages on serverID at its Updates section, where a security alert points. */
+export function openPackagesUpdates(serverID: string) {
+  servers.select(serverID)
+  selectRequests.list.push({ appId: 'packages', serverID, key: '', filter: 'updates' })
+  wm.openOrFocus('packages', serverID, { title: t.apps.packages, size: PACKAGES_SIZE })
+}
 
 /** Opens Nginx on serverID with a new site offered for upstream (host:port). */
 export function publishSite(serverID: string, upstream: string) {

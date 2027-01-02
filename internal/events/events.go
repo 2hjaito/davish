@@ -19,6 +19,7 @@ const (
 	NotifyNew         = "notify:new"
 	NotifyClear       = "notify:clear"
 	AuditEntry        = "audit:entry"
+	PackagesLine      = "packages:line"
 	LockState         = "lock:state"
 	TunnelChanged     = "tunnel:changed"
 	UpdateProgress    = "update:progress"

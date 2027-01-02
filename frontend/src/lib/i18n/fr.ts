@@ -152,6 +152,7 @@ const fr = {
     },
   },
   common: {
+    close: 'Fermer',
     resizeSplit: 'Faites glisser pour redimensionner la liste',
     resizeSidebar: 'Faites glisser pour redimensionner la barre latérale',
     resizeColumn: (c: string) => `Faites glisser pour redimensionner ${c}`,
@@ -816,12 +817,53 @@ const fr = {
     installHint:
       'L’installation nécessite root, donc la commande est saisie dans Terminal\u00a0; vérifiez-la, puis appuyez sur Entrée.',
     installAction: 'Ouvrir Terminal',
-    version: 'Version',
     upgrade: 'Mettre à jour',
     remove: 'Retirer le paquet',
     terminalHintRoot: 'La commande est saisie dans le Terminal ; Davish ne l’exécute pas.',
     terminalHint:
       'Nécessite root\u00a0: la commande est saisie dans Terminal\u00a0; Davish ne l’exécute pas.',
+    runHintHost:
+      'Cet hôte n’a pas de terminal où saisir une commande : Davish l’exécute lui-même, en root via sudo, et affiche ce qu’elle imprime.',
+    runHere: 'Exécuter ici',
+    runTitle: 'Exécuter cette commande ici ?',
+    runBody:
+      'La commande ci-dessus s’exécute maintenant sur cet hôte, en root via sudo ; c’est la seule chose que Davish exécute.',
+    runNote:
+      'Elle s’exécute en arrière-plan : vous pouvez quitter cette page, la commande reste dans le journal des commandes.',
+    runTouches: 'Ce que cela change :',
+    runRemoves: 'Ce qui sera retiré :',
+    runPreviewFailed:
+      "L'hôte n'a pas pu dire ce qui partirait avec eux ; voici donc ce qui a été demandé :",
+    runMore: (n: number) => (n < 2 ? 'et 1 paquet de plus' : `et ${n} paquets de plus`),
+    runLive:
+      'Ce qu’il imprime apparaît ici au fur et à mesure, et le panneau suit la dernière ligne.',
+    runStateRunning: (time: string) => `En cours · ${time}`,
+    runStateStopping: 'Arrêt…',
+    runStateDone: (time: string) => `Terminé, code 0 · ${time}`,
+    runStateFailed: (code: number, time: string) => `Code de sortie ${code} · ${time}`,
+    runStateStopped: (time: string) => `Arrêté par vous · ${time}`,
+    runStop: 'Arrêter',
+    stopTitle: 'Arrêter cette modification ?',
+    stopBody:
+      "La commande ci-dessus s'exécute. L'arrêter met fin au processus que Davish a lancé sur l'hôte.",
+    stopWarn:
+      "Un gestionnaire de paquets arrêté en cours de route peut laisser dpkg avec un paquet à moitié configuré : il reste à moitié installé jusqu'à la fin de la modification ou une réparation de dpkg.",
+    runStopClean: 'La commande a été arrêtée, et rien d’elle ne tourne encore sur l’hôte.',
+    runStopLeft: (lines: string) => `Arrêté, mais l’hôte exécute encore :\n${lines}`,
+    runStopUnchecked:
+      'La commande a été arrêtée. Impossible de vérifier ce qui tourne encore sur l’hôte : il n’a pas pgrep.',
+    runStopStuck: (time: string) =>
+      `wsl.exe ne s’est pas terminé en ${time} : la commande tourne peut-être encore.`,
+    runResult: 'Résultat',
+    runExit: (code: number) => `Code de sortie ${code}`,
+    runStderr: 'Sortie d’erreur',
+    runNotice: 'Ceci vient de WSL à propos de cet ordinateur, non de la commande :',
+    runAnswers:
+      'Rien n’attendra de réponse : le gestionnaire de paquets reçoit un oui d’avance, un fichier de configuration modifié garde celui déjà présent sur cette machine au lieu de demander lequel prendre, et ce qui est mis de côté figure dans la sortie.',
+    runNeedsPassword: 'Rien n’a été exécuté : sudo a demandé un mot de passe, aucun n’a été saisi.',
+    installHintHere:
+      'L’installation nécessite root : Davish exécute donc la commande en root via sudo et affiche ce qu’elle imprime.',
+    version: 'Version',
     available: 'Nouvelle version',
     current: 'Installée',
     size: 'Taille',
@@ -2939,6 +2981,7 @@ const fr = {
   notifications: {
     clearAll: 'Tout effacer',
     showDisk: 'Afficher le disque',
+    showUpdates: 'Ouvrir dans Paquets',
     title: 'Notifications',
     empty: 'Aucune notification',
     memHigh: (server: string) => `La RAM de ${server} est presque pleine`,
@@ -5698,6 +5741,7 @@ const fr = {
     OLLAMA_FAILED: 'Ollama a refusé.',
     DOCKER_DOWN: 'Docker ne fonctionne pas sur le serveur (dockerd ne répond pas).',
     DOCKER_NO_ENGINE: 'La commande docker est là, mais aucun moteur Docker ne répond.',
+    PACKAGES_BUSY: 'Une modification de paquets est déjà en cours sur cet hôte.',
     INVALID_INPUT: 'La saisie n’est pas valide.',
     NOT_FOUND: 'Introuvable.',
     STORE_CORRUPT: 'Le fichier de configuration est endommagé. Vérifiez servers.json.',

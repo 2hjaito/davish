@@ -1,5 +1,14 @@
 // Demo data for the plain browser preview (vite dev), where there is no Go side.
-import type { Inventory, Manager, NpmGlobal, PackageOp, ServerApp } from '../../lib/api/packages'
+import type {
+  Inventory,
+  Manager,
+  NpmGlobal,
+  Outcome,
+  PackageOp,
+  Preview,
+  ServerApp,
+} from '../../lib/api/packages'
+import { managerName } from '../../lib/api/packages'
 
 const delay = <T>(v: T, ms = 200) => new Promise<T>((r) => setTimeout(() => r(v), ms))
 
@@ -194,4 +203,40 @@ export function mockPlan(
     refresh: `${sudo}apt-get update`,
   }
   return delay(cmd[op], 50)
+}
+
+/**
+ * What a removal would take away, for the demo server: nothing is played, so the
+ * demo lists the names it was given with a library beside them — enough to show
+ * the dialog's shape without pretending to know the host.
+ */
+export async function mockPreview(
+  _id: string,
+  m: Manager,
+  op: PackageOp,
+  names: string[],
+): Promise<Preview> {
+  return delay({
+    command: `${managerName(m)} ${op} ${names.join(' ')}`,
+    packages: names,
+    failed: false,
+    why: '',
+  })
+}
+
+/** What a change would print, for the demo server: nothing is run. */
+export async function mockRun(
+  _id: string,
+  m: Manager,
+  op: PackageOp,
+  names: string[],
+): Promise<Outcome> {
+  const command = await mockPlan(m, op, names)
+  return {
+    command,
+    stdout: `[preview] ${command}\nThe browser preview runs nothing; on a real host this is what the command prints.\n`,
+    stderr: '',
+    notice: '',
+    exit: 0,
+  }
 }

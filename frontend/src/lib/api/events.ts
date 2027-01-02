@@ -30,6 +30,7 @@ export const Events = {
   NotifyNew: 'notify:new',
   NotifyClear: 'notify:clear',
   AuditEntry: 'audit:entry',
+  PackagesLine: 'packages:line',
   LockState: 'lock:state',
   TunnelChanged: 'tunnel:changed',
   OllamaPull: 'ollama:pull',
@@ -235,6 +236,14 @@ export interface LogsLine {
   streamID: string
   lines: string[]
 }
+
+/** Lines of a package change, a batch at a time while it runs (internal/packages). */
+export interface PackagesLine {
+  serverID: string
+  lines: string[]
+}
+
+export const onPackagesLines = (h: (p: PackagesLine) => void) => on(Events.PackagesLine, h)
 
 /** A log stream is over; no error when the user stopped it. */
 export interface LogsEnd {

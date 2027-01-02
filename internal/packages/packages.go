@@ -1,7 +1,9 @@
 // Package packages reads what the server's package manager has installed
 // and what it could upgrade, and plans the commands that change them.
-// Changing packages needs root, so those commands are run by the user in
-// a terminal (.claude/docs/SECURITY.md); this package only reads.
+// Changing packages needs root: on an SSH host the command is typed into a
+// terminal for the user to run (.claude/docs/SECURITY.md), and on a host
+// with no terminal — a WSL distribution — Run carries it out as root through
+// sudo.Keeper, and the panel shows what it printed.
 package packages
 
 import (
@@ -13,6 +15,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	"davish/internal/apperr"
 	"davish/internal/audit"
@@ -56,10 +59,21 @@ type Emitter interface {
 	Emit(name string, payload any)
 }
 
-// Service reads packages on each server.
+// Service reads packages on each server, and carries out a change on a host
+// that has no terminal to type it into.
 type Service struct {
 	run  Runner
 	emit Emitter
+	// root, when set, runs a change as root (UseRoot).
+	root Root
+
+	// runMu guards running: the change in flight on each host, so the user can
+	// stop one and cannot start two at once.
+	runMu   sync.Mutex
+	running map[string]*running
+	// grace, when set, is how long a stopped command is given to end (a test
+	// says so; stopGrace otherwise).
+	grace time.Duration
 
 	// mu guards notified: the security fix count last notified per
 	// server, so a refresh does not repeat an alert, and a drop to 0

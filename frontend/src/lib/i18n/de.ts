@@ -153,6 +153,7 @@ const de = {
     },
   },
   common: {
+    close: 'Schließen',
     resizeSplit: 'Ziehen, um die Breite der Liste zu ändern',
     resizeSidebar: 'Ziehen, um die Seitenleiste breiter oder schmaler zu machen',
     resizeColumn: (c: string) => `Ziehen, um die Breite von ${c} zu ändern`,
@@ -813,12 +814,54 @@ const de = {
     installHint:
       'Installieren braucht root, daher wird der Befehl ins Terminal eingetippt; prüfe ihn und drücke dann Enter.',
     installAction: 'Terminal öffnen',
-    version: 'Version',
     upgrade: 'Aktualisieren',
     remove: 'Paket entfernen',
     terminalHintRoot: 'Der Befehl wird im Terminal eingetippt; Davish führt ihn nicht aus.',
     terminalHint:
       'Braucht root: Der Befehl wird ins Terminal eingetippt; Davish führt ihn nicht aus.',
+    runHintHost:
+      'Dieser Host hat kein Terminal, in das ein Befehl getippt werden kann: Davish führt ihn selbst aus, als root über sudo, und zeigt die Ausgabe.',
+    runHere: 'Hier ausführen',
+    runTitle: 'Diesen Befehl hier ausführen?',
+    runBody:
+      'Der Befehl oben läuft jetzt auf diesem Host, als root über sudo; mehr führt Davish nicht aus.',
+    runNote:
+      'Er läuft im Hintergrund: Du kannst diese Seite verlassen, der Befehl bleibt im Befehlsprotokoll.',
+    runTouches: 'Was sich ändert:',
+    runRemoves: 'Was dabei entfernt wird:',
+    runPreviewFailed:
+      'Der Host konnte nicht sagen, was sonst noch mitgeht; hier steht, was angefordert wurde:',
+    runMore: (n: number) => (n === 1 ? 'und 1 weiteres Paket' : `und ${n} weitere Pakete`),
+    runLive:
+      'Was es ausgibt, erscheint hier, während es ausgibt, und die Anzeige folgt der letzten Zeile.',
+    runStateRunning: (time: string) => `Läuft · ${time}`,
+    runStateStopping: 'Wird angehalten…',
+    runStateDone: (time: string) => `Fertig, Rückgabewert 0 · ${time}`,
+    runStateFailed: (code: number, time: string) => `Rückgabewert ${code} · ${time}`,
+    runStateStopped: (time: string) => `Von dir angehalten · ${time}`,
+    runStop: 'Anhalten',
+    stopTitle: 'Diese Änderung stoppen?',
+    stopBody:
+      'Der Befehl oben läuft gerade. Ein Stopp beendet den Prozess, den Davish auf dem Host gestartet hat.',
+    stopWarn:
+      'Ein mittendrin gestoppter Paketmanager kann dpkg mit einem halb konfigurierten Paket zurücklassen: Es bleibt halb installiert, bis die Änderung zu Ende ist oder dpkg repariert wird.',
+    runStopClean: 'Der Befehl wurde angehalten, auf dem Host läuft nichts davon mehr.',
+    runStopLeft: (lines: string) => `Angehalten, aber auf dem Host läuft noch:\n${lines}`,
+    runStopUnchecked:
+      'Der Befehl wurde angehalten. Ob auf dem Host noch etwas läuft, ließ sich nicht prüfen: dort fehlt pgrep.',
+    runStopStuck: (time: string) =>
+      `wsl.exe endete nicht innerhalb von ${time}: der Befehl läuft möglicherweise weiter.`,
+    runResult: 'Ergebnis',
+    runExit: (code: number) => `Exit-Code ${code}`,
+    runStderr: 'Fehlerausgabe',
+    runNotice: 'Das sagt WSL über diesen Computer, nicht über den Befehl:',
+    runAnswers:
+      'Nichts wartet auf eine Antwort: Dem Paketmanager wird vorab zugestimmt, eine geänderte Konfigurationsdatei bleibt die, die auf diesem Rechner liegt, statt nachzufragen, und was beiseitegelegt wird, steht in der Ausgabe.',
+    runNeedsPassword:
+      'Nichts wurde ausgeführt: sudo hat ein Passwort verlangt, und keines wurde eingegeben.',
+    installHintHere:
+      'Installieren braucht root, daher führt Davish den Befehl als root über sudo aus und zeigt die Ausgabe.',
+    version: 'Version',
     available: 'Neue Version',
     current: 'Installiert',
     size: 'Größe',
@@ -2941,6 +2984,7 @@ const de = {
   notifications: {
     clearAll: 'Alle löschen',
     showDisk: 'Datenträger anzeigen',
+    showUpdates: 'In „Pakete“ öffnen',
     title: 'Benachrichtigungen',
     empty: 'Keine Benachrichtigungen',
     memHigh: (server: string) => `Der RAM auf ${server} ist fast voll`,
@@ -5706,6 +5750,7 @@ const de = {
     OLLAMA_FAILED: 'Ollama hat es abgelehnt.',
     DOCKER_DOWN: 'Docker läuft nicht auf dem Server (dockerd antwortet nicht).',
     DOCKER_NO_ENGINE: 'Der Befehl docker ist da, aber keine Docker-Engine antwortet.',
+    PACKAGES_BUSY: 'Auf diesem Host läuft bereits eine Paketänderung.',
     INVALID_INPUT: 'Die Eingabe ist ungültig.',
     NOT_FOUND: 'Nicht gefunden.',
     STORE_CORRUPT: 'Die Konfigurationsdatei ist beschädigt. Prüfe servers.json.',
