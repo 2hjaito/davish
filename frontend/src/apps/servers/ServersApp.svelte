@@ -1238,7 +1238,9 @@
   dl {
     margin: 0;
     display: grid;
-    grid-template-columns: 3.5em minmax(0, 1fr) auto;
+    /* The bar gives way before the reading does: a value that wraps makes
+       the row two lines tall, and every card in the grid row follows it. */
+    grid-template-columns: 3.5em minmax(28px, 1fr) auto;
     align-items: center;
     gap: 6px 10px;
     font-size: var(--text-sm);
@@ -1261,16 +1263,29 @@
     text-align: right;
     font-variant-numeric: tabular-nums;
     font-size: var(--text-xs);
+    /* One line always: a reading that changes width must not change height. */
+    white-space: nowrap;
   }
 
   .facts {
     margin: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 12px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* Two rows are reserved, filled or not: the facts used to wrap to a second
+       line only when a number grew, which changed the card's height and pulled
+       every other card in the row with it. */
+    grid-template-rows: 1.3em 1.3em;
+    align-items: center;
+    gap: 2px 10px;
     font-size: var(--text-xs);
     color: var(--fg-muted);
     font-variant-numeric: tabular-nums;
+  }
+
+  .facts > span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
   /* The CPU temperature, at the head of the facts: plain while normal, amber

@@ -187,6 +187,9 @@
 
   .add {
     display: flex;
+    flex-wrap: wrap;
+    /* Three buttons fit in English and not in Russian, where the third ran
+       over into the next column; one that does not fit goes to the next line. */
     gap: 8px;
     margin-top: 8px;
   }
