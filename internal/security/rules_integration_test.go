@@ -22,7 +22,7 @@ import (
 func TestDeleteRuleRemovesOnlyThatRule(t *testing.T) {
 	ctx := context.Background()
 	m, id := testsshd.ConnectAs(t, testsshd.Sudoer)
-	run := audit.NewRunner(m, audit.New(discard{}))
+	run := audit.NewRunner(audit.SSHSource(m), audit.New(discard{}))
 	k := sudo.New(run)
 	if err := k.SetPassword(ctx, id, []byte(testsshd.SudoPassword)); err != nil {
 		t.Fatal(err)
@@ -99,7 +99,7 @@ func TestDeleteRuleRemovesOnlyThatRule(t *testing.T) {
 func TestAddRuleListsBackAndDeletes(t *testing.T) {
 	ctx := context.Background()
 	m, id := testsshd.ConnectAs(t, testsshd.Sudoer)
-	run := audit.NewRunner(m, audit.New(discard{}))
+	run := audit.NewRunner(audit.SSHSource(m), audit.New(discard{}))
 	k := sudo.New(run)
 	if err := k.SetPassword(ctx, id, []byte(testsshd.SudoPassword)); err != nil {
 		t.Fatal(err)
@@ -166,7 +166,7 @@ func TestAddRuleListsBackAndDeletes(t *testing.T) {
 func TestCheckEnableAndDisable(t *testing.T) {
 	ctx := context.Background()
 	m, id := testsshd.ConnectAs(t, testsshd.Sudoer)
-	run := audit.NewRunner(m, audit.New(discard{}))
+	run := audit.NewRunner(audit.SSHSource(m), audit.New(discard{}))
 	k := sudo.New(run)
 	if err := k.SetPassword(ctx, id, []byte(testsshd.SudoPassword)); err != nil {
 		t.Fatal(err)

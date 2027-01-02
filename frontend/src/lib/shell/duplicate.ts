@@ -44,6 +44,8 @@ export function duplicateDraft(source: ServerInfo, taken: readonly string[]): Se
     proxyCommand: source.proxyCommand ?? '',
     controlPath: '',
     protocol: source.protocol === 'sftp' || source.protocol === 'rdp' ? source.protocol : 'ssh',
+    kind: source.kind === 'wsl' ? 'wsl' : 'ssh',
+    wslDistro: source.wslDistro ?? '',
     domain: source.domain ?? '',
     password: '',
     passphrase: '',

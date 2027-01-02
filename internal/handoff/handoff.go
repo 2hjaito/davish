@@ -72,6 +72,9 @@ func Encode(servers []store.Server, all []store.Server) ([]byte, error) {
 		if s.RDP() {
 			continue // Remote Desktop opens a client the phone does not have
 		}
+		if s.WSL() {
+			continue // a WSL distribution is this computer's, not the phone's
+		}
 		add(s)
 	}
 	p := payload{V: 1}

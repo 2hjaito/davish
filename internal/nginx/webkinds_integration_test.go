@@ -16,7 +16,7 @@ import (
 // servers, and the test only reads.
 func TestApacheAndCaddyAreRead(t *testing.T) {
 	m, id := testsshd.Connect(t)
-	s := nginx.New(audit.NewRunner(m, audit.New(discard{})), m, discard{})
+	s := nginx.New(audit.NewRunner(audit.SSHSource(m), audit.New(discard{})), m, discard{})
 	ctx := context.Background()
 
 	kinds, err := s.Kinds(ctx, id)

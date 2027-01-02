@@ -668,7 +668,15 @@ export function PackagesNpmGlobals(arg1:string):Promise<Array<packages.NpmGlobal
 
 export function PackagesPlan(arg1:string,arg2:string,arg3:Array<string>,arg4:boolean):Promise<string>;
 
+export function PackagesPreview(arg1:string,arg2:string,arg3:string,arg4:Array<string>):Promise<packages.Preview>;
+
+export function PackagesRun(arg1:string,arg2:string,arg3:string,arg4:Array<string>,arg5:boolean):Promise<packages.Outcome>;
+
+export function PackagesRunPlan(arg1:string,arg2:string,arg3:Array<string>,arg4:boolean):Promise<string>;
+
 export function PackagesSetup(arg1:string,arg2:string):Promise<packages.Setup>;
+
+export function PackagesStop(arg1:string):Promise<boolean>;
 
 export function PortsList(arg1:string):Promise<ports.List>;
 
@@ -941,6 +949,8 @@ export function VoltiusConnections(arg1:string,arg2:string,arg3:boolean):Promise
 export function VoltiusForget():Promise<void>;
 
 export function VoltiusPickExport(arg1:string):Promise<string>;
+
+export function WSLDistributions():Promise<Array<string>>;
 
 export function WakeAvailable():Promise<boolean>;
 

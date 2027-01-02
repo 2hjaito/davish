@@ -145,6 +145,7 @@ const ar = {
     },
   },
   common: {
+    close: 'إغلاق',
     resizeSplit: 'اسحب لتغيير حجم القائمة',
     resizeSidebar: 'اسحب لتغيير عرض الشريط الجانبي',
     resizeColumn: (c: string) => `اسحب لتغيير عرض ${c}`,
@@ -574,6 +575,11 @@ const ar = {
         'هذه المساحة على أنظمة ملفات أخرى مثبتة تحته، أو في ملفات محذوفة ما زالت مفتوحة. القياس بصلاحية root لن يجدها.',
       unmeasuredOther:
         'لا تنتمي هذه المساحة إلى المجلدات المقيسة. ربما انتهت مهلة الفحص أو توجد ملفات قيد الكتابة أو أن نظام الملفات يحجزها.',
+      skippedTitle: 'لم تُقس من داخل هذا النظام',
+      skippedWindows:
+        'هذا قرص Windows يربطه WSL بالتوزيعة عند /mnt/… عبر 9p، وليس نظام ملفات للتوزيعة نفسها. مروره كاملًا من الداخل إما يتعذر أو يستغرق ساعات من قراءات 9p، لذلك لا يقيسه Davish: أرقام المستخدَم والمتاح أعلاه هي ما يبلّغ عنه df.',
+      skippedOther:
+        'لا يقيس Davish نقطة التركيب هذه من داخل النظام: فهي تخص المضيف الذي يعمل عليه النظام، لا النظام نفسه.',
       heldTitle: (size: string) => `مساحة تشغلها ملفات محذوفة: ${size}`,
       heldBody:
         'حُذفت هذه الملفات، لكن بعض العمليات تبقيها مفتوحة. أعد تشغيل العملية أو خدمتها لتحرير المساحة.',
@@ -781,6 +787,41 @@ const ar = {
     remove: 'إزالة الحزمة',
     terminalHintRoot: 'يُكتب الأمر في الطرفية؛ ولا ينفذه Davish.',
     terminalHint: 'يتطلب صلاحيات الجذر. يكتب Davish الأمر في الطرفية لتشغيله بنفسك.',
+    runHintHost:
+      'لا يوجد على هذا المضيف طرفية لكتابة الأمر فيها: يشغّل Davish الأمر بنفسه بصلاحيات الجذر عبر sudo ويعرض ما يطبعه.',
+    runHere: 'التنفيذ هنا',
+    runTitle: 'تنفيذ هذا الأمر هنا؟',
+    runBody:
+      'يُنفَّذ الأمر أعلاه الآن على هذا المضيف بصلاحيات الجذر عبر sudo؛ وهو الشيء الوحيد الذي يشغّله Davish.',
+    runNote: 'يعمل في الخلفية: يمكنك مغادرة هذه الصفحة ويبقى الأمر في سجل الأوامر.',
+    runTouches: 'ما الذي سيتغيّر:',
+    runRemoves: 'ما ستتم إزالته:',
+    runPreviewFailed: 'لم يتمكن المضيف من ذكر ما سيزول معها، لذا هذه هي الحزم المطلوبة:',
+    runMore: (n: number) => `و${n} حزمة أخرى`,
+    runLive: 'يظهر ما يطبعه هنا أثناء طباعته، وتتبع اللوحة آخر سطر.',
+    runStateRunning: (time: string) => `قيد التشغيل · ${time}`,
+    runStateStopping: 'جارٍ الإيقاف…',
+    runStateDone: (time: string) => `تم، رمز الخروج 0 · ${time}`,
+    runStateFailed: (code: number, time: string) => `رمز الخروج ${code} · ${time}`,
+    runStateStopped: (time: string) => `أوقفته أنت · ${time}`,
+    runStop: 'إيقاف',
+    stopTitle: 'إيقاف هذا التغيير؟',
+    stopBody: 'الأمر أعلاه قيد التشغيل. الإيقاف ينهي العملية التي بدأها Davish على المضيف.',
+    stopWarn:
+      'إيقاف مدير الحزم في منتصف العمل قد يترك dpkg مع حزمة نصف مُهيّأة: تبقى نصف مثبّتة حتى يكتمل التغيير أو يُصلح dpkg.',
+    runStopClean: 'أُوقف الأمر، ولم يبق منه شيء يعمل على المضيف.',
+    runStopLeft: (lines: string) => `أُوقف، لكن المضيف لا يزال يشغّل:\n${lines}`,
+    runStopUnchecked: 'أُوقف الأمر. تعذّر التحقق مما لا يزال يعمل على المضيف: لا يوجد pgrep عليه.',
+    runStopStuck: (time: string) => `لم ينتهِ wsl.exe خلال ${time}: قد يكون الأمر ما زال يعمل.`,
+    runResult: 'النتيجة',
+    runExit: (code: number) => `رمز الخروج ${code}`,
+    runStderr: 'ناتج الأخطاء',
+    runNotice: 'هذا كلام WSL عن هذا الحاسوب، لا عن الأمر:',
+    runAnswers:
+      'لن ينتظر أي سؤال إجابة: تُمنح إدارة الحزم موافقة مسبقة، ويُحتفظ بملف الإعدادات الموجود على هذا الخادم بدل السؤال عن أيّهما يُؤخذ، ويظهر في الخَرْج ما جُعل جانبًا.',
+    runNeedsPassword: 'لم يُنفَّذ شيء: طلب sudo كلمة مرور ولم تُدخَل.',
+    installHintHere:
+      'يتطلب التثبيت صلاحيات الجذر، لذلك يشغّل Davish الأمر بصلاحيات الجذر عبر sudo ويعرض ما يطبعه.',
     version: 'الإصدار',
     available: 'إصدار جديد',
     current: 'مثبّت',
@@ -2715,6 +2756,15 @@ const ar = {
     protocolSFTPHint: 'الملفات فقط، دون صدفة. للحسابات التي تسمح بـ SFTP فقط.',
     protocolRDP: 'RDP',
     protocolRDPHint: 'يفتح سطح المكتب البعيد في هذا الجهاز. لا يفتح Davish صدفة.',
+    protocolWSL: 'هذا الجهاز (WSL)',
+    protocolWSLHint:
+      'يشغّل الأوامر في توزيعة WSL على هذا الجهاز عبر wsl.exe. لا يوجد فيها sshd: الملفات والمحرر والنقل والطرفية والأنفاق لا تعمل.',
+    distribution: 'التوزيعة',
+    distributionNone: 'اختر توزيعة',
+    distributionHint: 'التوزيعة كما يسردها wsl.exe -l.',
+    distributionService: 'توزيع خدمي',
+    distributionServiceHint:
+      'توزيع Docker Desktop الخاص: يشغّل محرك Docker وليس فيه إلا القليل من الأوامر والخدمات، لذلك لا يستطيع Davish قراءة شيء منه. اختر التوزيع الذي تعمل فيه.',
     domain: 'النطاق',
     domainHint: 'اختياري. ليس كلمة السر.',
     passwordWindows: 'على Windows يبقى أيضاً في مدير بيانات الاعتماد، خارج قفل Davish.',
@@ -2835,6 +2885,7 @@ const ar = {
   notifications: {
     clearAll: 'مسح الكل',
     showDisk: 'عرض القرص',
+    showUpdates: 'افتح في «الحزم»',
     title: 'الإشعارات',
     empty: 'لا توجد إشعارات',
     memHigh: (server: string) => `ذاكرة RAM على ${server} ممتلئة تقريبًا`,
@@ -2889,6 +2940,7 @@ const ar = {
     unpinHere: (app: string, server: string) => `إزالة ${app} من شريط التطبيقات على ${server}`,
     unavailable: (os: string) => `عدد الخوادم التي لا يتوفر التطبيق عليها بعد: ${os}`,
     unavailableSFTP: 'SFTP فقط: هذا التطبيق يحتاج صدفة',
+    unavailableWSL: 'لا يوجد sshd في WSL: هذا التطبيق يحتاج SFTP أو نفقًا أو طرفية',
     noDocker: 'هذا الحساب ليس في مجموعة docker وليس لديه sudo: لا يمكن استخدام Docker هنا',
     noAdmin: 'هذا الحساب ليس لديه sudo: إدارة الحسابات تحتاج إلى root',
     noSudoFor: 'لا يسمح sudo لهذا الحساب بفعل ذلك',
@@ -4424,6 +4476,9 @@ const ar = {
     loading: 'جارٍ قراءة قائمة الحاويات…',
     offline: 'الخادم غير متصل',
     offlineHint: 'اتصل بالخادم لعرض حاويات Docker.',
+    noEngine: 'Docker غير مشغّل في هذا التوزيع',
+    noEngineHint:
+      'أمر docker هنا هو عميل Docker Desktop، وDesktop لم يضمّن هذا التوزيع في تكامل WSL (Docker Desktop → Settings → Resources → WSL integration). يعرض Davish ما ردّ به العميل.',
     needsSudo:
       'هذا المستخدم خارج مجموعة docker، لذا يستجيب Docker لصلاحيات الجذر فقط. يمكنك تشغيل docker عبر sudo لهذه الجلسة أو تشغيله في الطرفية.',
     noMatch: 'لا توجد حاويات مطابقة.',
@@ -5417,6 +5472,12 @@ const ar = {
       'الخادم متصل لكنه لم يشغّل SFTP، الذي يستخدمه Davish لقراءة الملفات وكتابتها. فعّل SFTP في خادم SSH الخاص به (على جهاز QNAP NAS: Control Panel → Network & File Services → Telnet / SSH → Enable SFTP).',
     SFTP_ONLY: 'SFTP فقط: لا يشغّل Davish أوامر على هذا الخادم.',
     SFTP_DIR_NONEMPTY: 'SFTP فقط: لا يمكن حذف مجلد غير فارغ. احذف ما بداخله أولاً.',
+    WSL_UNAVAILABLE:
+      'هذا الخادم توزيعة WSL على هذا الجهاز، وهذا الجهاز لا يستطيع تشغيل wsl.exe (قد لا تكون WSL مثبّتة أو ممكّنة).',
+    WSL_NO_SSH:
+      'توزيعة WSL لا تحتوي على sshd. يشغّل Davish الأوامر فيها عبر wsl.exe؛ SFTP (الملفات والمحرر والنقل) والأنفاق والطرفية تحتاج تسجيل دخول SSH.',
+    WSL_DISTRO_MISSING:
+      'لم يبقَ على هذا الجهاز توزيعة WSL بهذا الاسم. حرّر الخادم واختر توزيعة موجودة.',
     RDP_UNSUPPORTED: 'هذا الجهاز لا يفتح سطح المكتب البعيد بعد.',
     RDP_CLIENT_MISSING: 'لم يُعثر على اتصال سطح المكتب البعيد (mstsc) أو FreeRDP ‏(xfreerdp).',
     RDP_PASSWORD_NEEDED:
@@ -5453,6 +5514,8 @@ const ar = {
     OLLAMA_NOT_OLLAMA: 'شيء ما يجيب على هذا العنوان، لكنه ليس Ollama.',
     OLLAMA_FAILED: 'رفض Ollama الطلب.',
     DOCKER_DOWN: 'Docker غير مشغّل على الخادم. لا يستجيب dockerd.',
+    DOCKER_NO_ENGINE: 'أمر docker موجود هنا، لكن لا يوجد محرك Docker يستجيب.',
+    PACKAGES_BUSY: 'هناك تغيير حزم قيد التشغيل بالفعل على هذا المضيف.',
     INVALID_INPUT: 'الإدخال غير صالح.',
     NOT_FOUND: 'لم يُعثر عليه.',
     STORE_CORRUPT: 'ملف الإعداد تالف. تحقّق من servers.json.',

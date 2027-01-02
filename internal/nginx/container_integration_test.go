@@ -32,7 +32,7 @@ docker exec davish-nginx sh -c 'printf "events {}\nhttp {\n  server { server_nam
 func TestNginxInContainer(t *testing.T) {
 	ctx := context.Background()
 	m, id := testsshd.Connect(t)
-	s := nginx.New(audit.NewRunner(m, audit.New(discard{})), m, discard{})
+	s := nginx.New(audit.NewRunner(audit.SSHSource(m), audit.New(discard{})), m, discard{})
 	s.UseEngine(engine("docker"))
 	testsshd.Run(t, m, id, nginxContainer)
 	t.Cleanup(func() {

@@ -91,3 +91,32 @@ func TestParseOverviewTimeoutAndEmpty(t *testing.T) {
 		t.Error("lists must be empty, not nil, for the frontend")
 	}
 }
+
+// A shell that greets its caller writes to the same stdout as the script. A
+// greeting has no NUL of its own, so it arrives glued to the front of the
+// first record; it must not cost the measurement that follows (#705).
+func TestParseOverviewIgnoresAGreetingBeforeTheRecords(t *testing.T) {
+	out := []byte("Welcome to Ubuntu 24.04 LTS\n" + string(nul(
+		"as:root",
+		"--df--", "Filesystem 1024-blocks Used Available Capacity Mounted on\n/dev/sda1 10485760 9437184 1048576 90% /",
+		"--du--", "4194304\t/usr", "9437184\t/", "exit:0",
+	)))
+	o := parseOverview(out, "/")
+	if !o.Root || o.Measured != 9437184<<10 || len(o.Dirs) != 1 || o.Mount.Used != 9437184<<10 {
+		t.Errorf("overview = %+v; the greeting cost the measurement", o)
+	}
+}
+
+// A stream cut in the middle of a record — the process was killed, the pipe
+// broke — keeps every whole record and drops the half one, which would
+// otherwise name a folder with a truncated path (#705).
+func TestParseOverviewDropsAHalfWrittenRecord(t *testing.T) {
+	out := append(nul("as:user", "--du--", "1048576\t/", "5242880\t/srv/data", "exit:0"), []byte("512\t/srv/ho")...)
+	o := parseOverview(out, "/")
+	if o.Measured != 1048576<<10 || len(o.Dirs) != 1 || o.Dirs[0].Path != "/srv/data" {
+		t.Errorf("overview = %+v; want the whole records only", o)
+	}
+	if len(o.Dirs) > 0 && o.Dirs[0].Path == "/srv/ho" {
+		t.Error("a half-written record became a folder")
+	}
+}

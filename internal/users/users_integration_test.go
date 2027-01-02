@@ -39,7 +39,7 @@ func sh(t *testing.T, script string) string {
 func service(t *testing.T) (*Service, string) {
 	t.Helper()
 	m, id := testsshd.ConnectAs(t, testsshd.Sudoer)
-	k := sudo.New(audit.NewRunner(m, audit.New(discardLog{})))
+	k := sudo.New(audit.NewRunner(audit.SSHSource(m), audit.New(discardLog{})))
 	if err := k.SetPassword(context.Background(), id, []byte(testsshd.SudoPassword)); err != nil {
 		t.Fatal(err)
 	}

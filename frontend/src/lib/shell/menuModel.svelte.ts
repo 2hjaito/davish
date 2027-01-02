@@ -223,7 +223,7 @@ export function buildMenus(): Menu[] {
           run: () => (ui.widgetEdit = !ui.widgetEdit),
         },
         ...WIDGET_KINDS.filter((kind) =>
-          widgetAvailable(kind, servers.platformOf(id), servers.protocolOf(id)),
+          widgetAvailable(kind, servers.platformOf(id), servers.protocolOf(id), servers.kindOf(id)),
         ).map((kind) => ({
           label: t.widgets.add(widgetDefs[kind].label()),
           command: `global.addWidget.${kind}`,
@@ -237,7 +237,7 @@ export function buildMenus(): Menu[] {
       label: t.menubar.menus.go,
       items: [
         // Settings closes the menu on its own line, with ⌘,.
-        ...availableOn(dockApps, servers.platformOf(id), servers.protocolOf(id))
+        ...availableOn(dockApps, servers.platformOf(id), servers.protocolOf(id), servers.kindOf(id))
           .filter((a) => a.id !== 'settings')
           .map((a) => ({
             label: a.label,

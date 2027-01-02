@@ -55,8 +55,8 @@ type GPUProcessList struct {
 func (s *Service) GPUProcesses(ctx context.Context, serverID string) (GPUProcessList, error) {
 	ctx, cancel := context.WithTimeout(ctx, gpuProcsTimeout)
 	defer cancel()
-	os := s.clients.WaitPlatform(ctx, serverID)
-	client, err := s.clients.Client(serverID)
+	os := s.hosts.WaitPlatform(ctx, serverID)
+	shell, err := s.hosts.Shell(serverID)
 	if err != nil {
 		return GPUProcessList{}, err
 	}
@@ -64,7 +64,7 @@ func (s *Service) GPUProcesses(ctx context.Context, serverID string) (GPUProcess
 	if !ok {
 		return GPUProcessList{}, apperr.New(apperr.PlatformUnsupported, "GPU processes are not available for this OS")
 	}
-	sections, err := runScript(ctx, client, tg, tg.gpuProcs)
+	sections, err := runScript(ctx, shell, tg, tg.gpuProcs)
 	if err != nil {
 		return GPUProcessList{}, apperr.Wrap(apperr.Internal, "could not read GPU processes", err)
 	}

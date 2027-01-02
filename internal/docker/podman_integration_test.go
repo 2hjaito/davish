@@ -18,7 +18,7 @@ import (
 func TestPodman(t *testing.T) {
 	ctx := context.Background()
 	m, id := testsshd.Connect(t)
-	run := audit.NewRunner(m, audit.New(discard{}))
+	run := audit.NewRunner(audit.SSHSource(m), audit.New(discard{}))
 	sh := func(line string) {
 		t.Helper()
 		res, err := run.RunLine(ctx, id, "test", line)

@@ -7,9 +7,15 @@
     icon: IconName | IconDef
     title: string
     hint?: string
+    /**
+     * The reason in the server's own words, such as what docker said, shown
+     * under the hint as it arrived: a failure nobody can name in one sentence
+     * is still explained by the command that refused.
+     */
+    detail?: string
   }
 
-  let { icon, title, hint = '' }: Props = $props()
+  let { icon, title, hint = '', detail = '' }: Props = $props()
 </script>
 
 <div class="empty">
@@ -20,6 +26,7 @@
   {/if}
   <strong>{title}</strong>
   {#if hint}<span>{hint}</span>{/if}
+  {#if detail}<code class="detail">{detail}</code>{/if}
 </div>
 
 <style>
@@ -44,5 +51,20 @@
   span {
     max-width: 340px;
     font-size: var(--text-sm);
+  }
+
+  /* The server's own words: selectable, so they can be pasted into a report. */
+  .detail {
+    max-width: 460px;
+    padding: 6px 8px;
+    border: 1px solid var(--divider-soft);
+    border-radius: var(--control-radius);
+    background: var(--fill-soft);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: 1.4;
+    text-align: start;
+    overflow-wrap: anywhere;
+    user-select: text;
   }
 </style>

@@ -153,6 +153,7 @@ const de = {
     },
   },
   common: {
+    close: 'Schließen',
     resizeSplit: 'Ziehen, um die Breite der Liste zu ändern',
     resizeSidebar: 'Ziehen, um die Seitenleiste breiter oder schmaler zu machen',
     resizeColumn: (c: string) => `Ziehen, um die Breite von ${c} zu ändern`,
@@ -597,6 +598,11 @@ const de = {
         'Dieser Platz liegt auf anderen darunter eingehängten Dateisystemen oder in bereits gelöschten, noch offenen Dateien. Auch als root wäre er nicht zu finden.',
       unmeasuredOther:
         'Das liegt in keinem gemessenen Ordner: Beim Scan ist womöglich die Zeit abgelaufen, Dateien sind vielleicht erst halb geschrieben, oder das Dateisystem reserviert den Platz.',
+      skippedTitle: 'Nicht von innerhalb dieses Systems gemessen',
+      skippedWindows:
+        'Das ist ein Windows-Laufwerk, das WSL über 9p als /mnt/… in die Distribution einbindet, kein Dateisystem der Distribution selbst. Ein vollständiger Durchlauf von innen würde scheitern oder Stunden an 9p-Lesezugriffen dauern, deshalb misst Davish es nicht: Die Zahlen für belegt und frei oben stammen von df.',
+      skippedOther:
+        'Davish misst diesen Einhängepunkt nicht von innerhalb des Systems: Er gehört zum Host, auf dem das System läuft, nicht zum System.',
       heldTitle: (size: string) => `${size} von gelöschten Dateien belegt`,
       heldBody:
         'Diese Dateien wurden gelöscht, aber ein Prozess hat sie noch geöffnet, daher hat der Datenträger den Platz nicht zurückbekommen. Starte den Prozess (oder den Dienst, der ihn ausführt) neu, um ihn freizugeben.',
@@ -813,6 +819,48 @@ const de = {
     terminalHintRoot: 'Der Befehl wird im Terminal eingetippt; Davish führt ihn nicht aus.',
     terminalHint:
       'Braucht root: Der Befehl wird ins Terminal eingetippt; Davish führt ihn nicht aus.',
+    runHintHost:
+      'Dieser Host hat kein Terminal, in das ein Befehl getippt werden kann: Davish führt ihn selbst aus, als root über sudo, und zeigt die Ausgabe.',
+    runHere: 'Hier ausführen',
+    runTitle: 'Diesen Befehl hier ausführen?',
+    runBody:
+      'Der Befehl oben läuft jetzt auf diesem Host, als root über sudo; mehr führt Davish nicht aus.',
+    runNote:
+      'Er läuft im Hintergrund: Du kannst diese Seite verlassen, der Befehl bleibt im Befehlsprotokoll.',
+    runTouches: 'Was sich ändert:',
+    runRemoves: 'Was dabei entfernt wird:',
+    runPreviewFailed:
+      'Der Host konnte nicht sagen, was sonst noch mitgeht; hier steht, was angefordert wurde:',
+    runMore: (n: number) => (n === 1 ? 'und 1 weiteres Paket' : `und ${n} weitere Pakete`),
+    runLive:
+      'Was es ausgibt, erscheint hier, während es ausgibt, und die Anzeige folgt der letzten Zeile.',
+    runStateRunning: (time: string) => `Läuft · ${time}`,
+    runStateStopping: 'Wird angehalten…',
+    runStateDone: (time: string) => `Fertig, Rückgabewert 0 · ${time}`,
+    runStateFailed: (code: number, time: string) => `Rückgabewert ${code} · ${time}`,
+    runStateStopped: (time: string) => `Von dir angehalten · ${time}`,
+    runStop: 'Anhalten',
+    stopTitle: 'Diese Änderung stoppen?',
+    stopBody:
+      'Der Befehl oben läuft gerade. Ein Stopp beendet den Prozess, den Davish auf dem Host gestartet hat.',
+    stopWarn:
+      'Ein mittendrin gestoppter Paketmanager kann dpkg mit einem halb konfigurierten Paket zurücklassen: Es bleibt halb installiert, bis die Änderung zu Ende ist oder dpkg repariert wird.',
+    runStopClean: 'Der Befehl wurde angehalten, auf dem Host läuft nichts davon mehr.',
+    runStopLeft: (lines: string) => `Angehalten, aber auf dem Host läuft noch:\n${lines}`,
+    runStopUnchecked:
+      'Der Befehl wurde angehalten. Ob auf dem Host noch etwas läuft, ließ sich nicht prüfen: dort fehlt pgrep.',
+    runStopStuck: (time: string) =>
+      `wsl.exe endete nicht innerhalb von ${time}: der Befehl läuft möglicherweise weiter.`,
+    runResult: 'Ergebnis',
+    runExit: (code: number) => `Exit-Code ${code}`,
+    runStderr: 'Fehlerausgabe',
+    runNotice: 'Das sagt WSL über diesen Computer, nicht über den Befehl:',
+    runAnswers:
+      'Nichts wartet auf eine Antwort: Dem Paketmanager wird vorab zugestimmt, eine geänderte Konfigurationsdatei bleibt die, die auf diesem Rechner liegt, statt nachzufragen, und was beiseitegelegt wird, steht in der Ausgabe.',
+    runNeedsPassword:
+      'Nichts wurde ausgeführt: sudo hat ein Passwort verlangt, und keines wurde eingegeben.',
+    installHintHere:
+      'Installieren braucht root, daher führt Davish den Befehl als root über sudo aus und zeigt die Ausgabe.',
     version: 'Version',
     available: 'Neue Version',
     current: 'Installiert',
@@ -2804,6 +2852,15 @@ const de = {
     protocolSFTPHint: 'Nur Dateien, ohne Shell. Für Konten, die nur SFTP erlauben.',
     protocolRDP: 'RDP',
     protocolRDPHint: 'Öffnet den Remotedesktop dieses Computers. Davish startet keine Shell.',
+    protocolWSL: 'Dieser Computer (WSL)',
+    protocolWSLHint:
+      'Führt Befehle mit wsl.exe in einer WSL-Distribution dieses Computers aus. Sie hat kein sshd: Dateien, Editor, Übertragungen, Terminal und Tunnel funktionieren nicht.',
+    distribution: 'Distribution',
+    distributionNone: 'Distribution wählen',
+    distributionHint: 'Die Distribution, wie wsl.exe -l sie auflistet.',
+    distributionService: 'Dienst-Distribution',
+    distributionServiceHint:
+      'Docker Desktops eigene Distribution: Sie betreibt die Docker-Engine und hat kaum Befehle oder Dienste, Davish kann daraus nichts lesen. Nimm die Distribution, in der du arbeitest.',
     domain: 'Domäne',
     domainHint: 'Optional. Kein Passwort.',
     passwordWindows:
@@ -2927,6 +2984,7 @@ const de = {
   notifications: {
     clearAll: 'Alle löschen',
     showDisk: 'Datenträger anzeigen',
+    showUpdates: 'In „Pakete“ öffnen',
     title: 'Benachrichtigungen',
     empty: 'Keine Benachrichtigungen',
     memHigh: (server: string) => `Der RAM auf ${server} ist fast voll`,
@@ -2984,6 +3042,7 @@ const de = {
     unpinHere: (app: string, server: string) => `${app} auf ${server} aus dem Dock entfernen`,
     unavailable: (os: string) => `Auf ${os}-Servern noch nicht verfügbar`,
     unavailableSFTP: 'Nur SFTP: diese App braucht eine Shell',
+    unavailableWSL: 'WSL hat kein sshd: diese App braucht SFTP, einen Tunnel oder ein Terminal',
     noDocker:
       'Dieses Konto ist nicht in der Gruppe docker und hat kein sudo: Docker ist hier nicht nutzbar',
     noAdmin: 'Dieses Konto hat kein sudo: Konten verwalten braucht root',
@@ -4593,6 +4652,9 @@ const de = {
     loading: 'Containerliste wird gelesen…',
     offline: 'Server nicht verbunden',
     offlineHint: 'Verbinde den Server, um seine Docker-Container zu sehen.',
+    noEngine: 'In dieser Distribution läuft kein Docker',
+    noEngineHint:
+      'Das docker hier ist der Client von Docker Desktop, und Desktop hat diese Distribution nicht in seine WSL-Integration aufgenommen (Docker Desktop → Settings → Resources → WSL integration). Davish zeigt, was der Client geantwortet hat.',
     needsSudo:
       'Dieser Benutzer ist nicht in der Docker-Gruppe, daher antwortet Docker nur root. Davish kann docker für diese Sitzung über sudo ausführen, oder du führst es im Terminal aus.',
     noMatch: 'Keine passenden Container.',
@@ -5642,6 +5704,12 @@ const de = {
     SFTP_ONLY: 'Nur SFTP: Davish führt auf diesem Server keine Befehle aus.',
     SFTP_DIR_NONEMPTY:
       'Nur SFTP: ein Ordner mit Inhalt kann nicht gelöscht werden. Lösche zuerst den Inhalt.',
+    WSL_UNAVAILABLE:
+      'Dieser Server ist eine WSL-Distribution dieses Computers, und dieser Computer kann wsl.exe nicht ausführen (WSL ist vielleicht nicht installiert oder nicht aktiviert).',
+    WSL_NO_SSH:
+      'Eine WSL-Distribution hat kein sshd. Davish führt dort Befehle mit wsl.exe aus; SFTP (Dateien, Editor, Übertragungen), Tunnel und ein Terminal brauchen eine SSH-Anmeldung.',
+    WSL_DISTRO_MISSING:
+      'Dieser Computer hat keine WSL-Distribution mit diesem Namen mehr. Bearbeite den Server und wähle eine vorhandene.',
     RDP_UNSUPPORTED: 'Dieser Computer öffnet Remotedesktop noch nicht.',
     RDP_CLIENT_MISSING:
       'Remotedesktopverbindung (mstsc) oder FreeRDP (xfreerdp) wurde nicht gefunden.',
@@ -5681,6 +5749,8 @@ const de = {
     OLLAMA_NOT_OLLAMA: 'An dieser Adresse antwortet etwas, aber es ist nicht Ollama.',
     OLLAMA_FAILED: 'Ollama hat es abgelehnt.',
     DOCKER_DOWN: 'Docker läuft nicht auf dem Server (dockerd antwortet nicht).',
+    DOCKER_NO_ENGINE: 'Der Befehl docker ist da, aber keine Docker-Engine antwortet.',
+    PACKAGES_BUSY: 'Auf diesem Host läuft bereits eine Paketänderung.',
     INVALID_INPUT: 'Die Eingabe ist ungültig.',
     NOT_FOUND: 'Nicht gefunden.',
     STORE_CORRUPT: 'Die Konfigurationsdatei ist beschädigt. Prüfe servers.json.',

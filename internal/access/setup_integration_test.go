@@ -30,7 +30,7 @@ func (discardLog) Emit(string, any) {}
 func sudoer(t *testing.T) (*conn.Manager, *sudo.Keeper, string) {
 	t.Helper()
 	m, id := testsshd.ConnectAs(t, testsshd.Sudoer)
-	run := audit.NewRunner(m, audit.New(discardLog{}))
+	run := audit.NewRunner(audit.SSHSource(m), audit.New(discardLog{}))
 	k := sudo.New(run)
 	if err := k.SetPassword(context.Background(), id, []byte(testsshd.SudoPassword)); err != nil {
 		t.Fatal(err)

@@ -6,6 +6,7 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"log/slog"
 	"path"
 	"slices"
 	"strconv"
@@ -31,6 +32,11 @@ type Service struct {
 	run   Runner
 	files Remover
 	root  Root
+	// log, when set, gets a measurement that counted nothing, with the first
+	// bytes of what the command answered: on a host Davish reaches through
+	// something else (wsl.exe), that is the only way to see what came back
+	// without a screen in front of the user.
+	log *slog.Logger
 
 	mu sync.Mutex
 	// scans holds the cancel of each running measurement, by the token
@@ -42,6 +48,9 @@ type Service struct {
 func New(run Runner, files Remover) *Service {
 	return &Service{run: run, files: files, scans: map[string]context.CancelFunc{}}
 }
+
+// LogTo sends the diagnostics of a measurement that counted nothing to l.
+func (s *Service) LogTo(l *slog.Logger) { s.log = l }
 
 // Mount is one mounted filesystem.
 type Mount struct {
@@ -123,13 +132,16 @@ func usageLine(dir string) string {
 	return "sh -c " + shellx.Quote(usageScript) + " sh " + shellx.Quote(dir)
 }
 
-// records splits what a script printed into NUL-ended records.
+// records splits what a script printed into NUL-ended records. A stream cut
+// short — the process was killed, the pipe broke — ends in a record without
+// its NUL: it is dropped, since half a line would name a folder that does
+// not exist, and the whole records before it are still good.
 func records(out []byte) []string {
-	parts := strings.Split(string(out), "\x00")
-	if n := len(parts); n > 0 && parts[n-1] == "" {
-		parts = parts[:n-1]
+	i := bytes.LastIndexByte(out, 0)
+	if i < 0 {
+		return nil
 	}
-	return parts
+	return strings.Split(string(out[:i]), "\x00")
 }
 
 // Usage measures dir's children. token names the scan for Cancel.

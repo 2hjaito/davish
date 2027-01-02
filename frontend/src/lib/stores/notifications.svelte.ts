@@ -55,10 +55,14 @@ export type ShowLogs = (serverID: string, source: LogSource) => void
 /** Opens the Disk app at a mount. */
 export type ShowDisk = (serverID: string, mount: string) => void
 
+/** Opens the Packages app at its Updates section. */
+export type ShowPackages = (serverID: string) => void
+
 /**
  * Writes the text of a notify:new payload; serverName labels the server.
  * With showLogs, health alerts get a button to the failing unit's or
- * container's logs; with showDisk, a full disk opens the Disk app there.
+ * container's logs; with showDisk, a full disk opens the Disk app there; with
+ * showPackages, the pending security fixes open the Packages app.
  */
 export function describe(
   p: NotifyNew,
@@ -66,6 +70,7 @@ export function describe(
   at = Date.now(),
   showLogs?: ShowLogs,
   showDisk?: ShowDisk,
+  showPackages?: ShowPackages,
 ): Notification {
   const base = { id: p.id, level: p.level, serverID: p.serverID, at }
   const target = p.target ?? ''
@@ -97,6 +102,10 @@ export function describe(
         ...base,
         title: t.notifications.securityUpdates(p.value, serverName),
         body: t.notifications.securityUpdatesBody,
+        action: showPackages && {
+          label: t.notifications.showUpdates,
+          run: () => showPackages(p.serverID),
+        },
       }
     case 'container-restarting':
       return {
@@ -144,10 +153,11 @@ class Notifications {
     showDisk?: ShowDisk,
     showAccess?: () => void,
     showRevoke?: (serverID: string, serial: string) => void,
+    showPackages?: ShowPackages,
   ): () => void {
     if (!hasRuntime) return () => {}
     const stopNew = onNotifyNew((p) =>
-      this.add(describe(p, nameOf(p.serverID), Date.now(), showLogs, showDisk)),
+      this.add(describe(p, nameOf(p.serverID), Date.now(), showLogs, showDisk, showPackages)),
     )
     const stopClear = onNotifyClear((p) => this.dismiss(p.id))
     // Davish Access: a request waits, or a certificate came back.

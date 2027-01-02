@@ -66,7 +66,7 @@ func setup(t *testing.T) env {
 	if err := m.Connect(context.Background(), srv.ID); err != nil {
 		t.Fatal(err)
 	}
-	e := env{m: m, svc: notify.New(m, audit.NewRunner(m, audit.New(discard{}))), id: srv.ID}
+	e := env{m: m, svc: notify.New(m, audit.NewRunner(audit.SSHSource(m), audit.New(discard{}))), id: srv.ID}
 	clean := "rm -rf ~/.config/davish-notify ~/.local/bin/davish-notify"
 	e.run(t, clean)
 	t.Cleanup(func() { e.run(t, clean) })
@@ -208,7 +208,7 @@ func runOn(t *testing.T, m *conn.Manager, id, cmd string) string {
 // user agreed to replace it.
 func TestCopyChannelsToAnotherServer(t *testing.T) {
 	m, a, b := testsshd.ConnectBoth(t)
-	svc := notify.New(m, audit.NewRunner(m, audit.New(discard{})))
+	svc := notify.New(m, audit.NewRunner(audit.SSHSource(m), audit.New(discard{})))
 	ctx := context.Background()
 	clean := "rm -rf ~/.config/davish-notify ~/.local/bin/davish-notify"
 	for _, id := range []string{a, b} {

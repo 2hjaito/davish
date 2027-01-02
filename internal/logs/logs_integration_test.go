@@ -155,7 +155,7 @@ func TestSudoerFollowsRootFileThroughSudo(t *testing.T) {
 	m, id := testsshd.ConnectAs(t, testsshd.Sudoer)
 	rec := &recorder{lines: map[string][]string{}, ends: map[string]logs.End{}}
 	log := audit.New(rec)
-	k := sudo.New(audit.NewRunner(m, log))
+	k := sudo.New(audit.NewRunner(audit.SSHSource(m), log))
 	s := logs.New(m, log, rec, testsshd.Quiet())
 	s.UseRoot(k)
 	t.Cleanup(s.Close)

@@ -22,7 +22,7 @@ import (
 func TestActionsFlow(t *testing.T) {
 	ctx := context.Background()
 	m, id := testsshd.Connect(t)
-	s := git.New(audit.NewRunner(m, audit.New(discard{})))
+	s := git.New(audit.NewRunner(audit.SSHSource(m), audit.New(discard{})))
 	dir := "/tmp/davish-actions-repo"
 	testsshd.Run(t, m, id, "rm -rf "+dir+" && git init -q "+dir+" && git -C "+dir+" remote add origin https://github.com/acme/shop.git")
 	t.Cleanup(func() { testsshd.Run(t, m, id, "rm -rf "+dir) })

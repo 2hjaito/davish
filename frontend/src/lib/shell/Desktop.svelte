@@ -35,6 +35,7 @@
     openDisk,
     openFilesAt,
     openLogs,
+    openPackagesUpdates,
     openServers,
     openTransfers,
   } from '../wm/intents.svelte'
@@ -116,7 +117,12 @@
   const dockTiles = $derived([
     { id: 'launchpad' as const, label: t.launchpad.label },
     ...dockItems(
-      availableOn(apps, servers.platformOf(serverID), servers.protocolOf(serverID)),
+      availableOn(
+        apps,
+        servers.platformOf(serverID),
+        servers.protocolOf(serverID),
+        servers.kindOf(serverID),
+      ),
       dockPins.idsOn(serverID),
       (id) => wm.isOpen(id, serverID),
     ),
@@ -175,6 +181,7 @@
       openDisk,
       () => openAccess(servers.activeId),
       openAccessRevoke,
+      openPackagesUpdates,
     ),
   )
 
@@ -252,7 +259,23 @@
   wm.keepInLayout((appId) => getApp(appId)?.layout !== false)
   wm.allowMany((appId) => getApp(appId)?.multiWindow === true)
   wm.allowApp((appId, id) => {
-    if (!isAvailable(getApp(appId), servers.platformOf(id), servers.protocolOf(id))) return false
+    const app = getApp(appId)
+    const kind = servers.kindOf(id)
+    if (!isAvailable(app, servers.platformOf(id), servers.protocolOf(id), kind)) {
+      // A WSL distribution has no sshd: say which apps need one, where the
+      // click is, instead of a window that fails on its first call.
+      if (kind === 'wsl') {
+        notifications.add({
+          id: `wsl-${appId}-${id}`,
+          level: 'info',
+          title: app?.label ?? appId,
+          body: t.launchpad.unavailableWSL,
+          serverID: id,
+          at: Date.now(),
+        })
+      }
+      return false
+    }
     // What the login account may not do at all (ADR 0057, step 5b): say why.
     const why = rightsReason(
       appId,
@@ -283,17 +306,26 @@
     // Remote Desktop is the system client, not a Davish workspace.
     if (servers.rdp(id)) return
     const allowed = (appId: string) =>
-      isAvailable(getApp(appId), servers.platformOf(id), servers.protocolOf(id))
+      isAvailable(getApp(appId), servers.platformOf(id), servers.protocolOf(id), servers.kindOf(id))
     if (wm.hasLayout(id)) {
       wm.restoreLayout(id, (appId) => (allowed(appId) ? openOptions(appId) : undefined))
       // A layout of only shell apps leaves an SFTP-only server with nothing
       // open. Files is where that server starts.
       if (servers.sftpOnly(id) && wm.visible(id).length === 0) openFiles(id)
+      // A WSL distribution has no terminal, and a layout of only those
+      // leaves it empty: Services is where it starts.
+      if (servers.wsl(id) && wm.visible(id).length === 0) openFirst(id, 'services')
       return
     }
     if (wm.visible(id).length > 0) return
     if (servers.sftpOnly(id)) {
       openFiles(id)
+      return
+    }
+    if (servers.wsl(id)) {
+      // There is no terminal on a WSL distribution (wsl.exe has no PTY for
+      // Davish), so the workspace opens on what runs there instead.
+      openFirst(id, 'services')
       return
     }
     const start = hasRuntime
@@ -309,7 +341,12 @@
   }
 
   function openFiles(id: string) {
-    const app = getApp('files')
+    openFirst(id, 'files')
+  }
+
+  /** Opens appId at the top-left of the workspace, as Files does on an SFTP-only server. */
+  function openFirst(id: string, appId: AppDef['id']) {
+    const app = getApp(appId)
     if (app) wm.open(app.id, id, { title: app.label, size: app.size, at: { x: 120, y: 120 } })
   }
 

@@ -47,7 +47,7 @@
     {#await import('../../mobile/homeWidgets.svelte') then hw}
       <p class="phone-intro">{t.mobile.widgetsIntro}</p>
       <div class="gallery">
-        {#each WIDGET_KINDS.filter( (k) => widgetAvailable(k, servers.platformOf(win.serverID)) ) as kind (kind)}
+        {#each WIDGET_KINDS.filter( (k) => widgetAvailable(k, servers.platformOf(win.serverID), servers.protocolOf(win.serverID), servers.kindOf(win.serverID)) ) as kind (kind)}
           {@const def = widgetDefs[kind]}
           {@const shown = hw.homeWidgets.kinds.includes(kind)}
           <section class="card" aria-label={def.label()}>
@@ -81,7 +81,7 @@
       <button class="btn" disabled={total === 0} onclick={editOnDesktop}>{w.edit}</button>
     </div>
     <div class="gallery">
-      {#each WIDGET_KINDS.filter( (k) => widgetAvailable(k, servers.platformOf(win.serverID)) ) as kind (kind)}
+      {#each WIDGET_KINDS.filter( (k) => widgetAvailable(k, servers.platformOf(win.serverID), servers.protocolOf(win.serverID), servers.kindOf(win.serverID)) ) as kind (kind)}
         {@const def = widgetDefs[kind]}
         <section class="card" aria-label={def.label()}>
           <div class="preview">

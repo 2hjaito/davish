@@ -65,6 +65,7 @@
     openDisk,
     openFilesAt,
     openLogs,
+    openPackagesUpdates,
     openTerminalAt,
     uploadToFiles,
     openTransfers,
@@ -120,7 +121,7 @@
   })
 
   wm.allowApp((appId, id) =>
-    isAvailable(getApp(appId), servers.platformOf(id), servers.protocolOf(id)),
+    isAvailable(getApp(appId), servers.platformOf(id), servers.protocolOf(id), servers.kindOf(id)),
   )
 
   // Load saved servers and follow connection events for the app's lifetime.
@@ -141,6 +142,7 @@
       openDisk,
       () => openAccess(servers.activeId),
       openAccessRevoke,
+      openPackagesUpdates,
     ),
   )
   $effect(() => audit.init())
@@ -412,7 +414,7 @@
   // it, as switching server on the desktop keeps the app in front.
   function switchTo(id: string) {
     const app = front ? getApp(front.appId) : undefined
-    if (app && isAvailable(app, servers.platformOf(id), servers.protocolOf(id)))
+    if (app && isAvailable(app, servers.platformOf(id), servers.protocolOf(id), servers.kindOf(id)))
       wm.reveal(app.id, id, { title: app.label, size: app.size })
   }
 

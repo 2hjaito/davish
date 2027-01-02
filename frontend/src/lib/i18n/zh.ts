@@ -146,6 +146,7 @@ const zh = {
     },
   },
   common: {
+    close: '关闭',
     resizeSplit: '拖动以调整列表宽度',
     resizeSidebar: '拖动以调整侧栏宽度',
     resizeColumn: (c: string) => `拖动以调整 ${c} 的宽度`,
@@ -554,6 +555,10 @@ const zh = {
         '这部分在其他挂载于此的文件系统上，或被已删除但仍打开的文件占用。用 root 测量也不会找到。',
       unmeasuredOther:
         '这部分不在任何已统计的文件夹中：可能是扫描超时、文件正在写入，或文件系统保留的空间。',
+      skippedTitle: '未从该系统内部测量',
+      skippedWindows:
+        '这是 WSL 通过 9p 挂载到发行版的 Windows 磁盘（/mnt/…），并非发行版自身的文件系统。从发行版内部完整遍历要么无法进行，要么需要数小时的 9p 读取，因此 Davish 不测量它：上方的已用与可用数字来自 df。',
+      skippedOther: 'Davish 不从该系统内部测量此挂载点：它属于系统所运行的主机，而不属于系统本身。',
       heldTitle: (size: string) => `${size} 被已删除的文件占用`,
       heldBody:
         '这些文件已被删除，但仍有进程打开着它们，所以磁盘空间没有释放。重启该进程（或运行它的服务）即可释放。',
@@ -755,6 +760,40 @@ const zh = {
     remove: '卸载软件包',
     terminalHintRoot: '命令会输入到终端；Davish 不会执行它。',
     terminalHint: '需要 root 权限：命令会输入到终端，Davish 不会自己运行。',
+    runHintHost:
+      '此主机没有可输入命令的终端：Davish 会自行以 root 身份通过 sudo 执行命令，并显示它的输出。',
+    runHere: '在此执行',
+    runTitle: '在此执行这条命令吗？',
+    runBody: '上面的命令现在将在此主机上以 root 身份通过 sudo 执行；Davish 不会运行其他命令。',
+    runNote: '命令在后台执行：你可以离开此页面，它的记录仍会留在命令日志中。',
+    runTouches: '会改变的内容：',
+    runRemoves: '将要移除：',
+    runPreviewFailed: '主机未能说明还会一并移除什么，因此这里只是所要求的那些：',
+    runMore: (n: number) => `还有 ${n} 个软件包`,
+    runLive: '命令的输出会边打印边显示在这里，面板跟随最后一行。',
+    runStateRunning: (time: string) => `正在执行 · ${time}`,
+    runStateStopping: '正在中断…',
+    runStateDone: (time: string) => `已完成，退出码 0 · ${time}`,
+    runStateFailed: (code: number, time: string) => `退出码 ${code} · ${time}`,
+    runStateStopped: (time: string) => `已被你中断 · ${time}`,
+    runStop: '中断',
+    stopTitle: '停止这次更改？',
+    stopBody: '上面的命令正在运行。停止会结束 Davish 在主机上启动的进程。',
+    stopWarn:
+      '包管理器被中途停止时，dpkg 可能留下装到一半的软件包：在更改完成或修复 dpkg 之前，它会一直处于半安装状态。',
+    runStopClean: '命令已中断，主机上已没有它的进程。',
+    runStopLeft: (lines: string) => `已中断，但主机上仍在运行：\n${lines}`,
+    runStopUnchecked: '命令已中断。无法检查主机上是否还有进程在运行：主机没有 pgrep。',
+    runStopStuck: (time: string) =>
+      `wsl.exe 未在以下时间内退出，命令可能仍在运行：${time}：命令可能仍在运行。`,
+    runResult: '结果',
+    runExit: (code: number) => `退出码 ${code}`,
+    runStderr: '错误输出',
+    runNotice: '以下内容是 WSL 关于这台电脑的说明，不是这条命令的错误：',
+    runAnswers:
+      '不会有任何提示等待回答：包管理器已预先得到确认，改动过的配置文件保留这台主机上现有的版本，被另行保存的内容会写在输出里。',
+    runNeedsPassword: '没有执行任何操作：sudo 要求输入密码，但没有提供。',
+    installHintHere: '安装需要 root 权限，所以 Davish 会以 root 身份通过 sudo 执行命令并显示输出。',
     version: '版本',
     available: '新版本',
     current: '已安装',
@@ -2632,6 +2671,15 @@ const zh = {
     protocolSFTPHint: '只有文件，不打开 shell。适合只允许 SFTP 的账户。',
     protocolRDP: 'RDP',
     protocolRDPHint: '打开本机的远程桌面。Davish 不打开 shell。',
+    protocolWSL: '本机 (WSL)',
+    protocolWSLHint:
+      '用 wsl.exe 在本机的 WSL 发行版中执行命令。其中没有 sshd：文件、编辑器、传输、终端和隧道都无法使用。',
+    distribution: '发行版',
+    distributionNone: '选择发行版',
+    distributionHint: '与 wsl.exe -l 列出的名称一致。',
+    distributionService: '服务发行版',
+    distributionServiceHint:
+      'Docker Desktop 自带的发行版：它只运行 Docker 引擎，几乎没有命令和服务，因此 Davish 读不到任何数据。请选择你实际使用的发行版。',
     domain: '域',
     domainHint: '可选。不是密码。',
     passwordWindows: '在 Windows 上，它也会留在凭据管理器里，不受 Davish 锁定保护。',
@@ -2749,6 +2797,7 @@ const zh = {
   notifications: {
     clearAll: '全部清除',
     showDisk: '查看磁盘',
+    showUpdates: '在“软件包”中打开',
     title: '通知',
     empty: '没有通知',
     memHigh: (server: string) => `${server} 的内存快满了`,
@@ -2798,6 +2847,7 @@ const zh = {
     unpinHere: (app: string, server: string) => `从 ${server} 的程序坞移除 ${app}`,
     unavailable: (os: string) => `${os} 服务器暂不支持`,
     unavailableSFTP: '仅 SFTP：此应用需要 shell',
+    unavailableWSL: 'WSL 中没有 sshd：此应用需要 SFTP、隧道或终端',
     noDocker: '此账户不在 docker 组中，也没有 sudo：这里无法使用 Docker',
     noAdmin: '此账户没有 sudo：管理账户需要 root',
     noSudoFor: 'sudo 不允许此账户执行此操作',
@@ -4283,6 +4333,9 @@ const zh = {
     loading: '正在读取容器列表…',
     offline: '服务器未连接',
     offlineHint: '连接服务器后即可查看其 Docker 容器。',
+    noEngine: '此发行版中没有运行 Docker',
+    noEngineHint:
+      '这里的 docker 命令是 Docker Desktop 的客户端，而 Desktop 没有把此发行版加入 WSL 集成（Docker Desktop → Settings → Resources → WSL integration）。Davish 会显示客户端的原始回复。',
     needsSudo:
       '该用户不在 docker 组中，因此 Docker 只响应 root。Davish 可以在本次会话中通过 sudo 运行 docker，你也可以在终端中运行。',
     noMatch: '没有匹配的容器。',
@@ -5252,6 +5305,11 @@ const zh = {
       '服务器已连接，但没有启动 SFTP，而 Davish 需要它来读写文件。请在服务器的 SSH 设置中开启 SFTP（QNAP NAS：Control Panel → Network & File Services → Telnet / SSH → Enable SFTP）。',
     SFTP_ONLY: '仅 SFTP：Davish 不会在这台服务器上运行命令。',
     SFTP_DIR_NONEMPTY: '仅 SFTP：不能删除非空文件夹。请先删除里面的文件。',
+    WSL_UNAVAILABLE:
+      '此服务器是本机的 WSL 发行版，但这台电脑无法运行 wsl.exe（WSL 可能未安装或未启用）。',
+    WSL_NO_SSH:
+      'WSL 发行版中没有 sshd。Davish 通过 wsl.exe 在那里执行命令；SFTP（文件、编辑器、传输）、隧道和终端需要 SSH 登录。',
+    WSL_DISTRO_MISSING: '这台电脑上已没有该名称的 WSL 发行版。请编辑服务器并选择现有的发行版。',
     RDP_UNSUPPORTED: '这台电脑暂不支持远程桌面。',
     RDP_CLIENT_MISSING: '未找到远程桌面连接（mstsc）或 FreeRDP（xfreerdp）。',
     RDP_PASSWORD_NEEDED:
@@ -5287,6 +5345,8 @@ const zh = {
     OLLAMA_NOT_OLLAMA: '该地址有服务响应，但不是 Ollama。',
     OLLAMA_FAILED: 'Ollama 拒绝了请求。',
     DOCKER_DOWN: '服务器上的 Docker 没有运行（dockerd 没有响应）。',
+    DOCKER_NO_ENGINE: 'docker 命令在这里，但没有 Docker 引擎响应。',
+    PACKAGES_BUSY: '该主机上已有一次软件包更改在运行。',
     INVALID_INPUT: '输入无效。',
     NOT_FOUND: '没有找到。',
     STORE_CORRUPT: '配置文件已损坏。请检查 servers.json。',

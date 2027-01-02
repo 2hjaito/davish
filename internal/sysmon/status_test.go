@@ -5,29 +5,30 @@ import (
 	"errors"
 	"io"
 	"log/slog"
+	"os"
+	"os/exec"
 	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
 
-	"golang.org/x/crypto/ssh"
-
+	"davish/internal/audit"
 	"davish/internal/events"
 	"davish/internal/platform"
 )
 
-// fakeClients answers with an empty client: the paths under test decide by
-// OS and never open a session. While gate is open (non-nil and not closed)
-// the OS is still being detected, as right after a connect.
-type fakeClients struct {
+// fakeHosts answers with a shell that runs nothing: the paths under test
+// decide by OS and never start a collector. While gate is open (non-nil and
+// not closed) the OS is still being detected, as right after a connect.
+type fakeHosts struct {
 	os   platform.OS
 	gate chan struct{}
 }
 
-func (f fakeClients) Client(string) (*ssh.Client, error) { return &ssh.Client{}, nil }
+func (f fakeHosts) Shell(string) (audit.Shell, error) { return absentShell{}, nil }
 
-func (f fakeClients) WaitPlatform(ctx context.Context, _ string) platform.OS {
+func (f fakeHosts) WaitPlatform(ctx context.Context, _ string) platform.OS {
 	if f.gate != nil {
 		select {
 		case <-f.gate:
@@ -59,10 +60,10 @@ func (r *recorder) all() []Status {
 }
 
 func newTestService(os platform.OS, rec *recorder) *Service {
-	return newGatedService(fakeClients{os: os}, rec)
+	return newGatedService(fakeHosts{os: os}, rec)
 }
 
-func newGatedService(c fakeClients, rec *recorder) *Service {
+func newGatedService(c fakeHosts, rec *recorder) *Service {
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
 	return New(c, rec, log, Options{RetryEvery: time.Millisecond})
 }
@@ -102,7 +103,7 @@ func TestUnsupportedServerReportsInsteadOfWaiting(t *testing.T) {
 func TestNothingStartsWhileTheOSIsBeingDetected(t *testing.T) {
 	rec := &recorder{}
 	gate := make(chan struct{})
-	s := newGatedService(fakeClients{os: platform.Darwin, gate: gate}, rec)
+	s := newGatedService(fakeHosts{os: platform.Darwin, gate: gate}, rec)
 	defer s.Close()
 	s.Watch("srv")
 
@@ -145,10 +146,31 @@ func TestUnsupportedServerHasNoScripts(t *testing.T) {
 	}
 }
 
-func TestPosixLaunchKeepsTheScriptOffTheCommandLine(t *testing.T) {
-	cmd, stdin := posixLaunch("echo hi")
-	if cmd != "sh -s" || stdin != "echo hi" {
-		t.Fatalf("launch = %q, %q", cmd, stdin)
+// The script travels as one quoted word and nothing goes in on stdin: a host
+// reached through wsl.exe relays a stream's stdin, and the fewer things
+// between Davish and the distribution's sh the better. What the two shells
+// then read has to be the script exactly as written, quotes and all.
+func TestPosixLaunchCarriesTheScriptAsOneWord(t *testing.T) {
+	script := `every=2
+for d in /sys/block 'two words'; do echo "$d"; echo 'x\y'; done
+`
+	cmd, stdin := posixLaunch(script)
+	if stdin != "" {
+		t.Errorf("stdin = %q, want none", stdin)
+	}
+	if !strings.HasPrefix(cmd, "sh -c ") {
+		t.Fatalf("command = %q, want sh -c and the script", cmd)
+	}
+	if _, err := os.Stat("/bin/sh"); err != nil {
+		t.Skip("no sh on this machine")
+	}
+	out, err := exec.Command("sh", "-c", cmd).Output() //nolint:gosec // the command is the app's own
+	if err != nil {
+		t.Fatalf("%v: %s", err, out)
+	}
+	want := "/sys/block\nx\\y\ntwo words\nx\\y\n"
+	if string(out) != want {
+		t.Errorf("script ran as %q, want %q", out, want)
 	}
 }
 
@@ -189,16 +211,16 @@ func TestSetStatusClearsOnlyWhatIsSet(t *testing.T) {
 	}
 }
 
-// cancelledClients answers Unknown once the wait is cancelled, like the real
-// detector, and counts the clients asked for.
-type cancelledClients struct{ asked *atomic.Int32 }
+// cancelledHosts answers Unknown once the wait is cancelled, like the real
+// detector, and counts the shells asked for.
+type cancelledHosts struct{ asked *atomic.Int32 }
 
-func (c cancelledClients) Client(string) (*ssh.Client, error) {
+func (c cancelledHosts) Shell(string) (audit.Shell, error) {
 	c.asked.Add(1)
-	return nil, errors.New("no client")
+	return nil, errors.New("no shell")
 }
 
-func (c cancelledClients) WaitPlatform(ctx context.Context, _ string) platform.OS {
+func (c cancelledHosts) WaitPlatform(ctx context.Context, _ string) platform.OS {
 	<-ctx.Done()
 	return platform.Unknown
 }
@@ -206,7 +228,7 @@ func (c cancelledClients) WaitPlatform(ctx context.Context, _ string) platform.O
 // Closing while the OS is still being detected must not start a collector
 // with the Linux scripts that Unknown takes.
 func TestCloseDuringDetectionStartsNothing(t *testing.T) {
-	c := cancelledClients{asked: &atomic.Int32{}}
+	c := cancelledHosts{asked: &atomic.Int32{}}
 	s := New(c, &recorder{}, slog.New(slog.NewTextHandler(io.Discard, nil)), Options{RetryEvery: time.Millisecond})
 	s.Watch("srv")
 	time.Sleep(10 * time.Millisecond)

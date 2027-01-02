@@ -18,7 +18,7 @@ func (discard) Emit(string, any) {}
 
 func TestInventoryMatchesDpkg(t *testing.T) {
 	m, id := testsshd.Connect(t)
-	s := packages.New(audit.NewRunner(m, audit.New(discard{})), discard{})
+	s := packages.New(audit.NewRunner(audit.SSHSource(m), audit.New(discard{})), discard{})
 	ctx := context.Background()
 
 	inv, err := s.Inventory(ctx, id)
@@ -57,7 +57,7 @@ func TestInventoryMatchesDpkg(t *testing.T) {
 
 func TestAppsFindsNginx(t *testing.T) {
 	m, id := testsshd.Connect(t)
-	s := packages.New(audit.NewRunner(m, audit.New(discard{})), discard{})
+	s := packages.New(audit.NewRunner(audit.SSHSource(m), audit.New(discard{})), discard{})
 	apps, err := s.Apps(context.Background(), id)
 	if err != nil {
 		t.Fatal(err)
@@ -76,7 +76,7 @@ func TestAppsFindsNginx(t *testing.T) {
 
 func TestSetupWithoutSudo(t *testing.T) {
 	m, id := testsshd.Connect(t)
-	s := packages.New(audit.NewRunner(m, audit.New(discard{})), discard{})
+	s := packages.New(audit.NewRunner(audit.SSHSource(m), audit.New(discard{})), discard{})
 
 	// tester is in no sudo group and the image has no sudo at all.
 	// certbot is a tool the image lacks (PostgreSQL is installed for M71).

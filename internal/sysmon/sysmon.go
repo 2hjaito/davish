@@ -1,5 +1,7 @@
-// Package sysmon collects system metrics by reading /proc over a long-lived
-// SSH session, and lists processes and system details on request.
+// Package sysmon collects system metrics by keeping a collector script running
+// on the host — over SSH on a server, through wsl.exe in a WSL distribution —
+// and reading the snapshots it prints, and lists processes and system details
+// on request.
 package sysmon
 
 import (
@@ -9,13 +11,11 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
-	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
 
-	"golang.org/x/crypto/ssh"
-
+	"davish/internal/audit"
 	"davish/internal/events"
 	"davish/internal/platform"
 )
@@ -44,12 +44,15 @@ var gpuProcsWinScript string
 //go:embed info.ps1
 var infoWinScript string
 
-// ClientSource hands out the live SSH client of a server and tells what OS
-// it runs. WaitPlatform waits (a few seconds at most) for the detection that
+// HostSource hands out the way commands run on a server and tells what OS it
+// runs. Shell is the seam audit.Runner runs on, so Monitor reads an SSH server
+// and a WSL distribution of this computer without knowing which it is; what a
+// host cannot do (keep a collector running, say) is reported where it is
+// asked for. WaitPlatform waits (a few seconds at most) for the detection that
 // follows a connect: starting a collector before the OS is known would pick
 // the Linux scripts for a Windows server.
-type ClientSource interface {
-	Client(serverID string) (*ssh.Client, error)
+type HostSource interface {
+	Shell(serverID string) (audit.Shell, error)
 	WaitPlatform(ctx context.Context, serverID string) platform.OS
 }
 
@@ -72,10 +75,10 @@ type Options struct {
 
 // Service runs one collector per watched server.
 type Service struct {
-	clients ClientSource
-	emit    Emitter
-	log     *slog.Logger
-	opts    Options
+	hosts HostSource
+	emit  Emitter
+	log   *slog.Logger
+	opts  Options
 
 	// mu guards watchers.
 	mu       sync.Mutex
@@ -132,8 +135,10 @@ type watcher struct {
 	status *Status
 }
 
-// New creates the service; call Close on shutdown.
-func New(clients ClientSource, emit Emitter, log *slog.Logger, opts Options) *Service {
+// New creates the service; call Close on shutdown. hosts is where the
+// collector is kept running for each server: an SSH host or a WSL
+// distribution, whichever the server is.
+func New(hosts HostSource, emit Emitter, log *slog.Logger, opts Options) *Service {
 	if opts.RetryEvery <= 0 {
 		opts.RetryEvery = 3 * time.Second
 	}
@@ -141,7 +146,7 @@ func New(clients ClientSource, emit Emitter, log *slog.Logger, opts Options) *Se
 		opts.Thresholds = DefaultThresholds
 	}
 	return &Service{
-		clients: clients, emit: emit, log: log, opts: opts,
+		hosts: hosts, emit: emit, log: log, opts: opts,
 		watchers: map[string]*watcher{}, procs: map[string]procSample{},
 		gpuProcs:   map[string]procSample{},
 		gpuEngines: map[string]engineSample{},
@@ -256,26 +261,26 @@ func (s *Service) Close() {
 	s.wg.Wait()
 }
 
-// run keeps a collector going while ctx lives. The connection may be down
-// or come back later; retrying picks the new client up after a reconnect.
+// run keeps a collector going while ctx lives. The host may be unreachable or
+// come back later; retrying picks its shell up again after a reconnect.
 func (s *Service) run(ctx context.Context, serverID string) {
 	fails := 0
 	for {
 		wait := s.opts.RetryEvery
-		// The OS first, then the client: a reconnect during the wait must not
-		// leave a closed client in hand.
-		os := s.clients.WaitPlatform(ctx, serverID)
+		// The OS first, then the shell: a reconnect during the wait must not
+		// leave a closed shell in hand.
+		os := s.hosts.WaitPlatform(ctx, serverID)
 		if ctx.Err() != nil {
 			// A cancelled wait answers Unknown, which takes the Linux
-			// scripts: no session for a watcher that is gone.
+			// scripts: no collector for a watcher that is gone.
 			return
 		}
-		if client, err := s.clients.Client(serverID); err == nil {
+		if shell, err := s.hosts.Shell(serverID); err == nil {
 			if tg, ok := targetFor(os); !ok {
 				s.setStatus(serverID, &Status{ServerID: serverID, State: StateUnsupported, OS: os})
 				wait = 10 * s.opts.RetryEvery // nothing to try until the OS is known to be another
 			} else {
-				good, err := s.collect(ctx, serverID, client, tg)
+				good, err := s.collect(ctx, serverID, shell, tg)
 				if errors.Is(err, errRepace) {
 					continue
 				}
@@ -305,41 +310,31 @@ func (s *Service) run(ctx context.Context, serverID string) {
 	}
 }
 
-// collect runs the collector in one session and emits a tick per snapshot
-// after the first, until the session ends or ctx is cancelled. It returns
-// how many snapshots it could read, so the caller can tell a collector that
-// worked and dropped from one that never produced anything.
-func (s *Service) collect(ctx context.Context, serverID string, client *ssh.Client, tg target) (good int, _ error) {
-	sess, err := client.NewSession()
-	if err != nil {
-		return 0, fmt.Errorf("open session: %w", err)
-	}
-	defer sess.Close() //nolint:errcheck // closed either way
+// errNoStream is what a host whose shell cannot keep a command running ends
+// with, so Monitor says why it has no readings instead of waiting for ever.
+var errNoStream = errors.New("this host cannot keep a collector running, so no readings can be taken")
 
+// collect runs the collector in one stream and emits a tick per snapshot after
+// the first, until the command ends or ctx is cancelled. It returns how many
+// snapshots it could read, so the caller can tell a collector that worked and
+// dropped from one that never produced anything; the error then carries what
+// the command itself said, which is usually the reason ("sh: 1: …",
+// "systemctl: not found", a distribution with no shell at all).
+func (s *Service) collect(ctx context.Context, serverID string, shell audit.Shell, tg target) (good int, _ error) {
+	streamer, ok := shell.(audit.Streamer)
+	if !ok {
+		return 0, errNoStream
+	}
 	// The script goes in on stdin, so the user's login shell (fish, csh…)
-	// does not matter.
+	// does not matter, and the reading pace lives in the script.
 	command, stdin, repace := s.script(tg)
-	sess.Stdin = strings.NewReader(stdin)
-	stdout, err := sess.StdoutPipe()
+	st, err := streamer.Stream(ctx, command, []byte(stdin))
 	if err != nil {
-		return 0, fmt.Errorf("stdout pipe: %w", err)
+		return 0, err
 	}
-	if err := sess.Start(command); err != nil {
-		return 0, fmt.Errorf("start collector: %w", err)
-	}
-	// Reading goes through a pipe this side can close: closing the session
-	// alone waits for the server, which may be in a 30s sleep.
-	pr, pw := io.Pipe()
-	go func() {
-		_, err := io.Copy(pw, stdout)
-		pw.CloseWithError(err) //nolint:errcheck,gosec // always nil
-	}()
-	abort := func() {
-		pw.Close()               //nolint:errcheck,gosec // unblocks the reader now
-		sess.Signal(ssh.SIGTERM) //nolint:errcheck,gosec // older sshd ignore it; SIGPIPE ends it later
-		sess.Close()             //nolint:errcheck,gosec // closed either way
-	}
-	stop := context.AfterFunc(ctx, abort)
+	// Closing ends the command wherever it runs, and never waits for it.
+	defer st.Close()                                      //nolint:errcheck // closed either way
+	stop := context.AfterFunc(ctx, func() { st.Close() }) //nolint:errcheck,gosec // ends the command with the watcher
 	defer stop()
 	var repaced atomic.Bool
 	done := make(chan struct{})
@@ -348,13 +343,22 @@ func (s *Service) collect(ctx context.Context, serverID string, client *ssh.Clie
 		select {
 		case <-repace:
 			repaced.Store(true)
-			abort() // restarts at the new pace
+			st.Close() //nolint:errcheck,gosec // restarts at the new pace
 		case <-done:
 		}
 	}()
 
+	// why adds the command's own error text to err: a collector that reads
+	// nothing is explained there, and an empty card explains nothing.
+	why := func(err error) error {
+		if tail := st.Err.String(); tail != "" {
+			return fmt.Errorf("%w: %s", err, tail)
+		}
+		return err
+	}
+
 	s.resumeAlerts(serverID)
-	r := NewReader(pr)
+	r := NewReader(st)
 	var prev *Snapshot
 	bad := 0
 	for {
@@ -363,21 +367,21 @@ func (s *Service) collect(ctx context.Context, serverID string, client *ssh.Clie
 			return good, errRepace
 		}
 		if errors.Is(err, io.EOF) {
-			return good, errors.New("collector output ended")
+			return good, why(errors.New("collector output ended"))
 		}
 		if errors.Is(err, ErrMalformed) {
 			s.log.Warn("sysmon snapshot skipped", "server", serverID, "err", err)
 			prev = nil
-			// A server this collector cannot read (no /proc) prints empty
+			// A host this collector cannot read (no /proc) prints empty
 			// snapshots for ever; give up rather than skip them in silence.
 			if bad++; good == 0 && bad >= maxFailures {
-				abort()
-				return good, fmt.Errorf("no readable snapshot: %w", err)
+				st.Close() //nolint:errcheck,gosec // nothing more will come
+				return good, why(fmt.Errorf("no readable snapshot: %w", err))
 			}
 			continue
 		}
 		if err != nil {
-			return good, err
+			return good, why(err)
 		}
 		good++
 		if snap.Health != nil {

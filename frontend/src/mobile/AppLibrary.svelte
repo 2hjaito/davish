@@ -64,6 +64,7 @@
       PHONE_APP_IDS,
       servers.platformOf(serverID),
       servers.protocolOf(serverID),
+      servers.kindOf(serverID),
     ).toSorted((a, b) => a.label.localeCompare(b.label)),
   )
   // The apps running on this server, the last used first: one tap goes

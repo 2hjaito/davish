@@ -2,13 +2,16 @@ package app
 
 import (
 	"errors"
+	goruntime "runtime"
 	"time"
 
 	"davish/internal/apperr"
 	"davish/internal/conn"
+	"davish/internal/platform"
 	"davish/internal/rdp"
 	"davish/internal/sshconfig"
 	"davish/internal/store"
+	"davish/internal/wsl"
 )
 
 // ServerView is a saved server as the frontend sees it: no secrets, only
@@ -49,6 +52,17 @@ func (a *App) ListServers() ([]ServerView, error) {
 	return views, nil
 }
 
+// WSLDistributions lists the WSL distributions of this computer, for the
+// distribution dropdown of the server form. Only Windows has them: anywhere
+// else the call answers WSL_UNAVAILABLE, and the form does not offer the
+// kind at all.
+func (a *App) WSLDistributions() ([]string, error) {
+	if !wsl.Available() {
+		return nil, apperr.New(apperr.WSLUnavailable, "a WSL distribution needs Windows, and this is "+goruntime.GOOS)
+	}
+	return wsl.List(a.ctx)
+}
+
 // SaveServer adds or updates a server and stores any secret given with it.
 // A new or changed proxy command is saved unconfirmed: the caller cannot
 // vouch for it, so the user confirms it before it first runs (ADR 0031).
@@ -59,6 +73,11 @@ func (a *App) SaveServer(in ServerInput) (ServerView, error) {
 	var prev store.Server
 	if in.ID != "" {
 		prev, _ = a.store.Server(a.ctx, in.ID) //nolint:errcheck // a new id has no previous endpoint
+	}
+	// The kind is offered on Windows only, and a record saved elsewhere could
+	// never run a command.
+	if in.WSL() && !wsl.Available() {
+		return ServerView{}, apperr.New(apperr.WSLUnavailable, "a WSL distribution needs Windows, and this is "+goruntime.GOOS)
 	}
 	srv, err := a.store.Save(a.ctx, in.Server)
 	if err != nil {
@@ -219,6 +238,11 @@ func (a *App) view(s store.Server) ServerView {
 		a.keychainWarn.Do(func() {
 			a.log.Warn("keychain unreadable: servers show no saved password or passphrase", "err", err)
 		})
+	}
+	if s.WSL() && s.Distro == "" {
+		// The logo of a WSL distribution comes from its name, so the lists
+		// show Ubuntu for Ubuntu before it has ever been opened.
+		s.Distro = platform.LogoForWSLDistro(s.WSLDistro)
 	}
 	return ServerView{
 		Server:        s,

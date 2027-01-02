@@ -2,7 +2,8 @@
   import { untrack } from 'svelte'
   import type { Credential } from '../api/credentials'
   import { toUserError } from '../api/errors'
-  import type { AuthMethod, ServerDraft } from '../api/servers'
+  import type { AuthMethod, ServerDraft, ServerKind } from '../api/servers'
+  import { isServiceDistro, wslDistributions } from '../api/wsl'
   import { t } from '../i18n'
   import { servers } from '../stores/servers.svelte'
   import { ui } from '../stores/ui.svelte'
@@ -47,6 +48,16 @@
   )
 
   let draft = $state<ServerDraft>(blank())
+  // The WSL distributions of this computer, for the kind's dropdown. Empty
+  // anywhere but Windows, where the kind is not offered at all.
+  let wslDistros = $state<string[]>([])
+  // A distribution typed before it was listed (or listed after the record
+  // was saved) must still be selectable in the dropdown.
+  const knownDistros = $derived(
+    draft.wslDistro && !wslDistros.includes(draft.wslDistro)
+      ? [draft.wslDistro, ...wslDistros]
+      : wslDistros,
+  )
   // Saved logins (ADR 0045): picking one fills the form, and its secret is
   // copied to the server in Go when it is saved.
   let creds = $state.raw<Credential[]>([])
@@ -74,6 +85,8 @@
       proxyCommand: '',
       controlPath: '',
       protocol: 'ssh',
+      kind: 'ssh',
+      wslDistro: '',
       domain: '',
       password: '',
       passphrase: '',
@@ -82,10 +95,24 @@
 
   function setProtocol(next: ServerDraft['protocol']) {
     const prev = draft.protocol
+    // SSH, SFTP and RDP are all hosts to log in to.
+    draft.kind = 'ssh'
     draft.protocol = next
     if (next === 'rdp' && (draft.port === 22 || draft.port === 0)) draft.port = 3389
     if (prev === 'rdp' && next !== 'rdp' && draft.port === 3389) draft.port = 22
     if (next === 'rdp') draft.auth = 'password'
+  }
+
+  // A WSL distribution is on this computer: there is no connection type, no
+  // host and no login to choose.
+  function setKind(next: ServerKind) {
+    draft.kind = next
+    if (next === 'wsl') {
+      draft.protocol = 'ssh'
+      draft.jumpID = ''
+      draft.proxyCommand = ''
+      draft.controlPath = ''
+    }
   }
 
   // Start from the server being edited, or a blank form, each time it opens.
@@ -105,6 +132,8 @@
           proxyCommand: s.proxyCommand ?? '',
           controlPath: s.controlPath ?? '',
           protocol: s.protocol === 'sftp' || s.protocol === 'rdp' ? s.protocol : 'ssh',
+          kind: s.kind === 'wsl' ? 'wsl' : 'ssh',
+          wslDistro: s.wslDistro ?? '',
           domain: s.domain ?? '',
           password: '',
           passphrase: '',
@@ -128,6 +157,9 @@
     confirmingDelete = false
     keepAsLogin = false
     loginName = ''
+    // The WSL distributions are asked for with the dialog too: on a computer
+    // without them the call answers nothing, and the kind is not offered.
+    void wslDistributions().then((d) => (wslDistros = d))
     // Loaded with the dialog, not at start.
     void import('../api/credentials')
       .then((m) => m.listCredentials())
@@ -209,6 +241,7 @@
       const wasEditing = editing
       const wasSFTP = editing?.protocol === 'sftp'
       const wasRDP = editing?.protocol === 'rdp'
+      const wasWSL = editing?.kind === 'wsl'
       const saved = await servers.save($state.snapshot(draft))
       if (keepAsLogin && loginName.trim()) {
         const { saveCredential } = await import('../api/credentials')
@@ -229,7 +262,9 @@
       // or Remote Desktop.
       if (wasEditing && thenConnect) {
         const typeChanged =
-          wasSFTP !== (saved.protocol === 'sftp') || wasRDP !== (saved.protocol === 'rdp')
+          wasSFTP !== (saved.protocol === 'sftp') ||
+          wasRDP !== (saved.protocol === 'rdp') ||
+          wasWSL !== (saved.kind === 'wsl')
         if (typeChanged) await servers.disconnect(saved.id)
         if (saved.protocol !== 'rdp') await servers.reconnect(saved.id)
       } else if (wasEditing && wasRDP !== (saved.protocol === 'rdp')) {
@@ -288,212 +323,244 @@
         <button
           type="button"
           role="radio"
-          aria-checked={draft.protocol === 'ssh'}
+          aria-checked={draft.kind !== 'wsl' && draft.protocol === 'ssh'}
           onclick={() => setProtocol('ssh')}>{t.serverDialog.protocolSSH}</button
         >
         <button
           type="button"
           role="radio"
-          aria-checked={draft.protocol === 'sftp'}
+          aria-checked={draft.kind !== 'wsl' && draft.protocol === 'sftp'}
           onclick={() => setProtocol('sftp')}>{t.serverDialog.protocolSFTP}</button
         >
         <button
           type="button"
           role="radio"
-          aria-checked={draft.protocol === 'rdp'}
+          aria-checked={draft.kind !== 'wsl' && draft.protocol === 'rdp'}
           onclick={() => setProtocol('rdp')}>{t.serverDialog.protocolRDP}</button
         >
+        {#if wslDistros.length > 0 || draft.kind === 'wsl'}
+          <button
+            type="button"
+            role="radio"
+            aria-checked={draft.kind === 'wsl'}
+            onclick={() => setKind('wsl')}>{t.serverDialog.protocolWSL}</button
+          >
+        {/if}
       </div>
     </div>
     <p class="hint">
-      {draft.protocol === 'sftp'
-        ? t.serverDialog.protocolSFTPHint
-        : draft.protocol === 'rdp'
-          ? t.serverDialog.protocolRDPHint
-          : t.serverDialog.protocolSSHHint}
+      {draft.kind === 'wsl'
+        ? t.serverDialog.protocolWSLHint
+        : draft.protocol === 'sftp'
+          ? t.serverDialog.protocolSFTPHint
+          : draft.protocol === 'rdp'
+            ? t.serverDialog.protocolRDPHint
+            : t.serverDialog.protocolSSHHint}
     </p>
 
-    <div class="row">
-      <label class="field grow">
-        <span>{t.serverDialog.host}</span>
+    {#if draft.kind === 'wsl'}
+      <label class="field">
+        <span>{t.serverDialog.distribution}</span>
+        <select class="input" required bind:value={draft.wslDistro}>
+          {#if !draft.wslDistro}
+            <option value="">{t.serverDialog.distributionNone}</option>
+          {/if}
+          {#each knownDistros as d (d)}<option value={d}
+              >{isServiceDistro(d) ? `${d} — ${t.serverDialog.distributionService}` : d}</option
+            >{/each}
+        </select>
+        <small>{t.serverDialog.distributionHint}</small>
+        {#if isServiceDistro(draft.wslDistro)}
+          <!-- Docker Desktop's own distribution: it is a real entry in the
+               list, and nothing anyone can work in. -->
+          <small class="warn">{t.serverDialog.distributionServiceHint}</small>
+        {/if}
+      </label>
+    {:else}
+      <div class="row">
+        <label class="field grow">
+          <span>{t.serverDialog.host}</span>
+          <input
+            class="input"
+            required
+            placeholder={t.serverDialog.hostPlaceholder}
+            autocapitalize="off"
+            spellcheck="false"
+            bind:value={draft.host}
+          />
+        </label>
+        <label class="field port">
+          <span>{t.serverDialog.port}</span>
+          <input class="input" type="number" min="1" max="65535" required bind:value={draft.port} />
+        </label>
+      </div>
+
+      {#if draft.protocol !== 'rdp' && creds.length > 0}
+        <label class="field">
+          <span>{t.serverDialog.savedLogin}</span>
+          <select
+            class="input"
+            value={draft.credentialID ?? ''}
+            onchange={(e) => pickLogin(e.currentTarget.value)}
+          >
+            <option value="">{t.serverDialog.savedLoginNone}</option>
+            {#each creds as c (c.id)}<option value={c.id}>{c.name}</option>{/each}
+          </select>
+          {#if draft.credentialID}<small>{t.serverDialog.savedLoginHint}</small>{/if}
+        </label>
+      {/if}
+
+      <label class="field">
+        <span>{t.serverDialog.user}</span>
         <input
           class="input"
           required
-          placeholder={t.serverDialog.hostPlaceholder}
           autocapitalize="off"
           spellcheck="false"
-          bind:value={draft.host}
+          bind:value={draft.user}
+          oninput={leaveLogin}
         />
       </label>
-      <label class="field port">
-        <span>{t.serverDialog.port}</span>
-        <input class="input" type="number" min="1" max="65535" required bind:value={draft.port} />
-      </label>
-    </div>
 
-    {#if draft.protocol !== 'rdp' && creds.length > 0}
-      <label class="field">
-        <span>{t.serverDialog.savedLogin}</span>
-        <select
-          class="input"
-          value={draft.credentialID ?? ''}
-          onchange={(e) => pickLogin(e.currentTarget.value)}
-        >
-          <option value="">{t.serverDialog.savedLoginNone}</option>
-          {#each creds as c (c.id)}<option value={c.id}>{c.name}</option>{/each}
-        </select>
-        {#if draft.credentialID}<small>{t.serverDialog.savedLoginHint}</small>{/if}
-      </label>
-    {/if}
-
-    <label class="field">
-      <span>{t.serverDialog.user}</span>
-      <input
-        class="input"
-        required
-        autocapitalize="off"
-        spellcheck="false"
-        bind:value={draft.user}
-        oninput={leaveLogin}
-      />
-    </label>
-
-    {#if draft.protocol === 'rdp'}
-      <label class="field">
-        <span>{t.serverDialog.domain}</span>
-        <input
-          class="input"
-          autocapitalize="off"
-          spellcheck="false"
-          maxlength="64"
-          bind:value={draft.domain}
-        />
-        <small>{t.serverDialog.domainHint}</small>
-      </label>
-      <label class="field">
-        <span>{t.serverDialog.password}</span>
-        <input class="input" type="password" autocomplete="off" bind:value={draft.password} />
-        <small
-          >{editing?.hasPassword ? t.serverDialog.secretSaved : t.serverDialog.secretHint}</small
-        >
-        <small>{t.serverDialog.passwordWindows}</small>
-        <small>{t.serverDialog.passwordLinux}</small>
-      </label>
-    {:else}
-      <div class="field">
-        <span>{t.serverDialog.auth}</span>
-        <div class="segmented" role="radiogroup" aria-label={t.serverDialog.auth}>
-          {#each auths as a (a.value)}
-            <button
-              type="button"
-              role="radio"
-              aria-checked={draft.auth === a.value}
-              onclick={() => {
-                draft.auth = a.value
-                leaveLogin()
-              }}>{a.label}</button
-            >
-          {/each}
-        </div>
-      </div>
-
-      {#if noAgent}<p class="hint">{t.mobile.noAgent}</p>{/if}
-      {#if draft.auth === 'agent'}
-        <p class="hint">{t.serverDialog.authAgentHint}</p>
-      {:else if draft.auth === 'key'}
-        {#if import.meta.env.MODE === 'mobile'}
-          {#await import('../../mobile/KeyPicker.svelte') then m}
-            <m.default value={draft.keyPath} onpick={(p: string) => (draft.keyPath = p)} />
-          {/await}
-        {:else}
-          <label class="field">
-            <span>{t.serverDialog.keyPath}</span>
-            <input class="input mono" required spellcheck="false" bind:value={draft.keyPath} />
-            <small>{t.serverDialog.keyPathHint}</small>
-          </label>
-        {/if}
+      {#if draft.protocol === 'rdp'}
         <label class="field">
-          <span>{t.serverDialog.passphrase}</span>
-          <input class="input" type="password" autocomplete="off" bind:value={draft.passphrase} />
-          <small
-            >{editing?.hasPassphrase
-              ? t.serverDialog.secretSaved
-              : t.serverDialog.secretHint}</small
-          >
-        </label>
-      {:else if draft.auth === 'password'}
-        <label class="field">
-          <span>{t.serverDialog.password}</span>
+          <span>{t.serverDialog.domain}</span>
           <input
             class="input"
-            type="password"
-            autocomplete="off"
-            required={!editing?.hasPassword && !pickedSecret}
-            bind:value={draft.password}
+            autocapitalize="off"
+            spellcheck="false"
+            maxlength="64"
+            bind:value={draft.domain}
           />
+          <small>{t.serverDialog.domainHint}</small>
+        </label>
+        <label class="field">
+          <span>{t.serverDialog.password}</span>
+          <input class="input" type="password" autocomplete="off" bind:value={draft.password} />
           <small
             >{editing?.hasPassword ? t.serverDialog.secretSaved : t.serverDialog.secretHint}</small
           >
+          <small>{t.serverDialog.passwordWindows}</small>
+          <small>{t.serverDialog.passwordLinux}</small>
         </label>
-      {/if}
+      {:else}
+        <div class="field">
+          <span>{t.serverDialog.auth}</span>
+          <div class="segmented" role="radiogroup" aria-label={t.serverDialog.auth}>
+            {#each auths as a (a.value)}
+              <button
+                type="button"
+                role="radio"
+                aria-checked={draft.auth === a.value}
+                onclick={() => {
+                  draft.auth = a.value
+                  leaveLogin()
+                }}>{a.label}</button
+              >
+            {/each}
+          </div>
+        </div>
 
-      {#if !draft.credentialID}
-        <label class="check">
-          <input type="checkbox" bind:checked={keepAsLogin} />
-          <span>{t.serverDialog.keepLogin}</span>
-        </label>
-        {#if keepAsLogin}
+        {#if noAgent}<p class="hint">{t.mobile.noAgent}</p>{/if}
+        {#if draft.auth === 'agent'}
+          <p class="hint">{t.serverDialog.authAgentHint}</p>
+        {:else if draft.auth === 'key'}
+          {#if import.meta.env.MODE === 'mobile'}
+            {#await import('../../mobile/KeyPicker.svelte') then m}
+              <m.default value={draft.keyPath} onpick={(p: string) => (draft.keyPath = p)} />
+            {/await}
+          {:else}
+            <label class="field">
+              <span>{t.serverDialog.keyPath}</span>
+              <input class="input mono" required spellcheck="false" bind:value={draft.keyPath} />
+              <small>{t.serverDialog.keyPathHint}</small>
+            </label>
+          {/if}
           <label class="field">
-            <span>{t.serverDialog.loginName}</span>
+            <span>{t.serverDialog.passphrase}</span>
+            <input class="input" type="password" autocomplete="off" bind:value={draft.passphrase} />
+            <small
+              >{editing?.hasPassphrase
+                ? t.serverDialog.secretSaved
+                : t.serverDialog.secretHint}</small
+            >
+          </label>
+        {:else if draft.auth === 'password'}
+          <label class="field">
+            <span>{t.serverDialog.password}</span>
             <input
               class="input"
-              required
-              maxlength="64"
+              type="password"
               autocomplete="off"
-              spellcheck="false"
-              placeholder={draft.user ? `${draft.user} (${draft.auth})` : ''}
-              bind:value={loginName}
+              required={!editing?.hasPassword && !pickedSecret}
+              bind:value={draft.password}
             />
-            <small>{t.serverDialog.keepLoginHint}</small>
+            <small
+              >{editing?.hasPassword
+                ? t.serverDialog.secretSaved
+                : t.serverDialog.secretHint}</small
+            >
           </label>
         {/if}
+
+        {#if !draft.credentialID}
+          <label class="check">
+            <input type="checkbox" bind:checked={keepAsLogin} />
+            <span>{t.serverDialog.keepLogin}</span>
+          </label>
+          {#if keepAsLogin}
+            <label class="field">
+              <span>{t.serverDialog.loginName}</span>
+              <input
+                class="input"
+                required
+                maxlength="64"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder={draft.user ? `${draft.user} (${draft.auth})` : ''}
+                bind:value={loginName}
+              />
+              <small>{t.serverDialog.keepLoginHint}</small>
+            </label>
+          {/if}
+        {/if}
       {/if}
-    {/if}
 
-    {#if draft.protocol !== 'rdp' && jumpTargets.length > 0}
-      <label class="field">
-        <span>{t.serverDialog.jump}</span>
-        <select class="input" bind:value={draft.jumpID}>
-          <option value="">{t.serverDialog.jumpNone}</option>
-          {#each jumpTargets as s (s.id)}
-            <option value={s.id}>{s.name} ({s.user}@{s.host})</option>
-          {/each}
-        </select>
-        <small>{t.serverDialog.jumpHint}</small>
-      </label>
-    {/if}
+      {#if draft.protocol !== 'rdp' && jumpTargets.length > 0}
+        <label class="field">
+          <span>{t.serverDialog.jump}</span>
+          <select class="input" bind:value={draft.jumpID}>
+            <option value="">{t.serverDialog.jumpNone}</option>
+            {#each jumpTargets as s (s.id)}
+              <option value={s.id}>{s.name} ({s.user}@{s.host})</option>
+            {/each}
+          </select>
+          <small>{t.serverDialog.jumpHint}</small>
+        </label>
+      {/if}
 
-    {#if draft.protocol !== 'rdp' && !draft.jumpID}
-      <details class="field" open={draft.proxyCommand !== ''}>
-        <summary>{t.serverDialog.proxy}</summary>
-        <input
-          class="input mono"
-          spellcheck="false"
-          placeholder="websocat -b - ws://relay.example.com/tunnel"
-          bind:value={draft.proxyCommand}
-        />
-        <small>{t.serverDialog.proxyHint}</small>
-      </details>
-      <details class="field" open={draft.controlPath !== ''}>
-        <summary>{t.serverDialog.control}</summary>
-        <input
-          class="input mono"
-          spellcheck="false"
-          placeholder="~/.ssh/davish-mux"
-          bind:value={draft.controlPath}
-        />
-        <small>{t.serverDialog.controlHint}</small>
-      </details>
+      {#if draft.protocol !== 'rdp' && !draft.jumpID}
+        <details class="field" open={draft.proxyCommand !== ''}>
+          <summary>{t.serverDialog.proxy}</summary>
+          <input
+            class="input mono"
+            spellcheck="false"
+            placeholder="websocat -b - ws://relay.example.com/tunnel"
+            bind:value={draft.proxyCommand}
+          />
+          <small>{t.serverDialog.proxyHint}</small>
+        </details>
+        <details class="field" open={draft.controlPath !== ''}>
+          <summary>{t.serverDialog.control}</summary>
+          <input
+            class="input mono"
+            spellcheck="false"
+            placeholder="~/.ssh/davish-mux"
+            bind:value={draft.controlPath}
+          />
+          <small>{t.serverDialog.controlHint}</small>
+        </details>
+      {/if}
     {/if}
 
     <div class="field">
@@ -867,6 +934,12 @@
   }
 
   .confirm .warn {
+    color: var(--warn);
+  }
+
+  /* A service distribution: offered, since wsl.exe lists it, but said for
+     what it is. */
+  small.warn {
     color: var(--warn);
   }
 

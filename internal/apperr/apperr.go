@@ -56,6 +56,18 @@ const (
 	// Davish has no terminal to answer, so the launch is refused instead of
 	// waiting. Windows Remote Desktop Connection asks in its own window.
 	RDPPasswordNeeded Code = "RDP_PASSWORD_NEEDED"
+	// WSLUnavailable: this server is a WSL distribution on this computer,
+	// but this computer cannot run wsl.exe (not Windows, or WSL is not
+	// installed or enabled).
+	WSLUnavailable Code = "WSL_UNAVAILABLE"
+	// WSLNoSSH: a WSL distribution is reached with wsl.exe and has no sshd,
+	// so the apps that need a login cannot work on it: SFTP (Files, editor,
+	// transfers), port forwarding and tunnels, and a terminal, which needs
+	// a PTY.
+	WSLNoSSH Code = "WSL_NO_SSH"
+	// WSLDistroMissing: the saved distribution is not one wsl.exe lists any
+	// more (it was renamed or unregistered).
+	WSLDistroMissing Code = "WSL_DISTRO_MISSING"
 	// ConnAgentSignTimeout: the SSH agent did not sign the login in time, for
 	// instance because it waits for the person to confirm the key (#168).
 	ConnAgentSignTimeout Code = "CONN_AGENT_SIGN_TIMEOUT"
@@ -84,17 +96,27 @@ const (
 	CmdFailed            Code = "CMD_FAILED"
 	CmdTimeout           Code = "CMD_TIMEOUT"
 	DockerDown           Code = "DOCKER_DOWN"
-	InvalidInput         Code = "INVALID_INPUT"
-	NotFound             Code = "NOT_FOUND"
-	StoreCorrupt         Code = "STORE_CORRUPT"
-	KeychainUnavailable  Code = "KEYCHAIN_UNAVAILABLE"
-	AppLocked            Code = "APP_LOCKED"
-	LockWrongPassword    Code = "LOCK_WRONG_PASSWORD"
-	LockTooManyAttempts  Code = "LOCK_TOO_MANY_ATTEMPTS"
-	LockBiometricFailed  Code = "LOCK_BIOMETRIC_FAILED"
-	GitUnsafeOwner       Code = "GIT_UNSAFE_OWNER"
-	GitDirty             Code = "GIT_DIRTY"
-	PlatformUnsupported  Code = "PLATFORM_UNSUPPORTED"
+	// DockerNoEngine: the docker client is there and answered, but no engine
+	// runs where it was asked. A WSL distribution where Docker Desktop's
+	// client is the only docker: it works when Desktop has this distribution
+	// switched on in its WSL integration, and there is neither a client nor a
+	// socket otherwise.
+	DockerNoEngine Code = "DOCKER_NO_ENGINE"
+	// PackagesBusy: a package change already runs on this host. Two package
+	// managers at once fight over dpkg's lock and leave the host half
+	// configured.
+	PackagesBusy        Code = "PACKAGES_BUSY"
+	InvalidInput        Code = "INVALID_INPUT"
+	NotFound            Code = "NOT_FOUND"
+	StoreCorrupt        Code = "STORE_CORRUPT"
+	KeychainUnavailable Code = "KEYCHAIN_UNAVAILABLE"
+	AppLocked           Code = "APP_LOCKED"
+	LockWrongPassword   Code = "LOCK_WRONG_PASSWORD"
+	LockTooManyAttempts Code = "LOCK_TOO_MANY_ATTEMPTS"
+	LockBiometricFailed Code = "LOCK_BIOMETRIC_FAILED"
+	GitUnsafeOwner      Code = "GIT_UNSAFE_OWNER"
+	GitDirty            Code = "GIT_DIRTY"
+	PlatformUnsupported Code = "PLATFORM_UNSUPPORTED"
 	// DesktopOnly: the binding opens a native dialog or quits the app, which
 	// only the desktop app can do (not the phone's headless core).
 	DesktopOnly Code = "DESKTOP_ONLY"

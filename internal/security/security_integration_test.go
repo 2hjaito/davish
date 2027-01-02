@@ -21,7 +21,7 @@ func (discard) Emit(string, any) {}
 
 func TestReportSeesOwnLogin(t *testing.T) {
 	m, id := testsshd.Connect(t)
-	s := security.New(audit.NewRunner(m, audit.New(discard{})))
+	s := security.New(audit.NewRunner(audit.SSHSource(m), audit.New(discard{})))
 	r, err := s.Report(context.Background(), id)
 	if err != nil {
 		t.Fatal(err)
@@ -48,7 +48,7 @@ func code(err error) apperr.Code {
 func TestSudoerReadsAndActsThroughSudo(t *testing.T) {
 	ctx := context.Background()
 	m, id := testsshd.ConnectAs(t, testsshd.Sudoer)
-	run := audit.NewRunner(m, audit.New(discard{}))
+	run := audit.NewRunner(audit.SSHSource(m), audit.New(discard{}))
 	k := sudo.New(run)
 	s := security.New(run)
 	s.UseRoot(k)
@@ -88,7 +88,7 @@ func TestSudoerReadsAndActsThroughSudo(t *testing.T) {
 // tester may not use sudo: nothing is offered and actions stay plain.
 func TestNoSudoOffersNothing(t *testing.T) {
 	m, id := testsshd.Connect(t)
-	run := audit.NewRunner(m, audit.New(discard{}))
+	run := audit.NewRunner(audit.SSHSource(m), audit.New(discard{}))
 	s := security.New(run)
 	s.UseRoot(sudo.New(run))
 	r, err := s.Report(context.Background(), id)

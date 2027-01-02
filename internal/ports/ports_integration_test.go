@@ -24,7 +24,7 @@ func (discard) Emit(string, any) {}
 
 func TestListSeesSSHD(t *testing.T) {
 	m, id := testsshd.Connect(t)
-	l := ports.NewLister(audit.NewRunner(m, audit.New(discard{})))
+	l := ports.NewLister(audit.NewRunner(audit.SSHSource(m), audit.New(discard{})))
 	list, err := l.List(context.Background(), id)
 	if err != nil {
 		t.Fatal(err)

@@ -24,7 +24,7 @@ func (discard) Emit(string, any) {}
 func setup(t *testing.T) (*cron.Service, *conn.Manager, string) {
 	t.Helper()
 	m, id := testsshd.Connect(t)
-	s := cron.New(audit.NewRunner(m, audit.New(discard{})), m)
+	s := cron.New(audit.NewRunner(audit.SSHSource(m), audit.New(discard{})), m)
 	testsshd.Run(t, m, id, "crontab -r 2>/dev/null; rm -f ~/.crontab.bak-*; true")
 	t.Cleanup(func() { testsshd.Run(t, m, id, "crontab -r 2>/dev/null; rm -f ~/.crontab.bak-*; true") })
 	return s, m, id
@@ -193,7 +193,7 @@ func rootJobs(tab cron.Table) []cron.Job {
 func TestSudoerEditsRootCrontab(t *testing.T) {
 	ctx := context.Background()
 	m, id := testsshd.ConnectAs(t, testsshd.Sudoer)
-	run := audit.NewRunner(m, audit.New(discard{}))
+	run := audit.NewRunner(audit.SSHSource(m), audit.New(discard{}))
 	k := sudo.New(run)
 	s := cron.New(run, m)
 	s.UseRoot(k)
@@ -256,7 +256,7 @@ func TestSudoerEditsRootCrontab(t *testing.T) {
 func TestNoSudoKeepsRootCrontabOut(t *testing.T) {
 	ctx := context.Background()
 	s, m, id := setup(t)
-	s.UseRoot(sudo.New(audit.NewRunner(m, audit.New(discard{}))))
+	s.UseRoot(sudo.New(audit.NewRunner(audit.SSHSource(m), audit.New(discard{}))))
 	tab, err := s.List(ctx, id)
 	if err != nil {
 		t.Fatal(err)

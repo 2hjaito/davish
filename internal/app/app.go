@@ -266,6 +266,9 @@ func NewWithOptions(version string, opts Options) (*App, error) {
 	// The emitter passes it every event, so it forgets a password when the
 	// session ends.
 	a.sudo = sudo.New(runner)
+	// A command that prints for minutes is watched while it runs: the same
+	// runner starts it, and each line reaches the window (Packages).
+	a.sudo.UseStream(runner)
 	a.files.UseRoot(a.sudo)
 	a.services = svc.New(runner)
 	a.services.UseRoot(a.sudo)
@@ -279,6 +282,7 @@ func NewWithOptions(version string, opts Options) (*App, error) {
 	a.nginx.UseEngine(a.docker)
 	a.keys = sshkeys.New(a.conns, runner)
 	a.packages = packages.New(runner, emitter{a})
+	a.packages.UseRoot(a.sudo)
 	a.notify = notify.New(a.conns, runner)
 	a.fleet = fleet.New(a.terms, a.audit, emitter{a}, log)
 	a.git = git.New(runner)
@@ -308,6 +312,7 @@ func NewWithOptions(version string, opts Options) (*App, error) {
 	a.ports.UseRoot(a.sudo)
 	a.disk = disk.New(runner, a.files)
 	a.disk.UseRoot(a.sudo)
+	a.disk.LogTo(log)
 	a.security = security.New(runner)
 	a.security.UseRoot(a.sudo)
 	a.security.UseKeys(a.conns)

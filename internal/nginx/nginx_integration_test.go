@@ -23,7 +23,7 @@ func (discard) Emit(string, any) {}
 func setup(t *testing.T) (*nginx.Service, *conn.Manager, string) {
 	t.Helper()
 	m, id := testsshd.Connect(t)
-	s := nginx.New(audit.NewRunner(m, audit.New(discard{})), m, discard{})
+	s := nginx.New(audit.NewRunner(audit.SSHSource(m), audit.New(discard{})), m, discard{})
 	t.Cleanup(func() {
 		testsshd.Run(t, m, id, "ln -sf /etc/nginx/sites-available/davish-site /etc/nginx/sites-enabled/davish-site && systemctl reload nginx")
 	})
@@ -183,7 +183,7 @@ func TestSudoerTogglesAndReloadsThroughSudo(t *testing.T) {
 	ctx := context.Background()
 	_, m, id := setup(t)
 	am, aid := testsshd.ConnectAs(t, testsshd.Sudoer)
-	run := audit.NewRunner(am, audit.New(discard{}))
+	run := audit.NewRunner(audit.SSHSource(am), audit.New(discard{}))
 	k := sudo.New(run)
 	as := nginx.New(run, am, discard{})
 	as.UseRoot(k)

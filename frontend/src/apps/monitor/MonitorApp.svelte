@@ -146,9 +146,18 @@
             icon="server"
             title={t.monitor.unsupported(platformName[status.os])}
             hint={t.monitor.unsupportedHint}
+            detail={status.message ?? ''}
           />
         {:else}
-          <Empty icon="server" title={t.monitor.noReadings} hint={t.monitor.noReadingsHint} />
+          <!-- The reason, in the host’s own words: a host Davish can reach but
+               not read (a distribution without /proc, a service distribution)
+               says so here instead of waiting for a reading for ever. -->
+          <Empty
+            icon="server"
+            title={t.monitor.noReadings}
+            hint={t.monitor.noReadingsHint}
+            detail={status.message ?? ''}
+          />
         {/if}
       {:else if section === 'processes'}
         <ProcessesView serverID={win.serverID} paused={frozen !== null || !ctx.showing} />

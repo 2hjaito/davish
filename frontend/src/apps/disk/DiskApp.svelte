@@ -32,6 +32,7 @@
     nameOf,
     parentOf,
     type Row,
+    skippedWhy,
     uniqueBy,
     visibleRows,
     withoutPath,
@@ -206,13 +207,19 @@
     (overview?.unreadable?.length ?? 0) > 0 && !overview?.root ? 'root' : 'other',
   )
 
-  /** What the mount holds that du could not read: shown as a hatched tile. */
+  /**
+   * What the mount holds that du could not read: shown as a hatched tile. A
+   * mount that was not walked at all has nothing hatched: it says why (#705).
+   */
   const mapUnmeasured = $derived.by(() => {
-    if (mapRoot !== filter || !overview) return 0
+    if (mapRoot !== filter || !overview || overview.skipped) return 0
     const mount = (mounts ?? []).find((m) => m.path === filter)
     if (!mount) return 0
     return Math.max(0, mount.used - overview.measured)
   })
+
+  /** Why a mount was not measured at all, or '' when it was. */
+  const skipNote = $derived(overview?.skipped ? skippedWhy(overview.skipped, d.ov) : '')
 
   const mapSize = $derived(
     measured[mapRoot]?.size ??
@@ -541,6 +548,10 @@
           <p class="muted pad">{d.scanning}</p>
         {:else if !overview}
           <p class="muted pad">{d.loading}</p>
+        {:else if overview.skipped}
+          <!-- Not walked at all: one sentence where a hatched, empty map used
+               to be, so the list and the map agree with the reason (#705). -->
+          <p class="muted pad">{skipNote}</p>
         {:else if tab === 'map'}
           {#if mapRoot !== filter}
             <p class="crumb">

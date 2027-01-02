@@ -18,8 +18,7 @@ import (
 	"testing"
 	"time"
 
-	"golang.org/x/crypto/ssh"
-
+	"davish/internal/audit"
 	"davish/internal/platform"
 )
 
@@ -278,10 +277,10 @@ func TestGPUProcsScriptsPrintTheSameSections(t *testing.T) {
 }
 
 // deadlineClients notes how long a call has left and stops it before any
-// SSH session is opened.
+// command is started.
 type deadlineClients struct{ left *time.Duration }
 
-func (d deadlineClients) Client(string) (*ssh.Client, error) { return nil, errors.New("offline") }
+func (d deadlineClients) Shell(string) (audit.Shell, error) { return nil, errors.New("offline") }
 
 func (d deadlineClients) WaitPlatform(ctx context.Context, _ string) platform.OS {
 	if dl, ok := ctx.Deadline(); ok {

@@ -24,7 +24,7 @@ func setup(t *testing.T) (*svc.Service, *audit.Log, string) {
 	t.Helper()
 	m, id := testsshd.Connect(t)
 	log := audit.New(discard{})
-	return svc.New(audit.NewRunner(m, log)), log, id
+	return svc.New(audit.NewRunner(audit.SSHSource(m), log)), log, id
 }
 
 func code(err error) apperr.Code {
@@ -181,7 +181,7 @@ func TestSudoerRestartsThroughSudo(t *testing.T) {
 	ctx := context.Background()
 	m, id := testsshd.ConnectAs(t, testsshd.Sudoer)
 	log := audit.New(discard{})
-	run := audit.NewRunner(m, log)
+	run := audit.NewRunner(audit.SSHSource(m), log)
 	k := sudo.New(run)
 	s := svc.New(run)
 	s.UseRoot(k)

@@ -23,7 +23,7 @@ func (discard) Emit(string, any) {}
 func setup(t *testing.T) (*docker.Service, string) {
 	t.Helper()
 	m, id := testsshd.Connect(t)
-	return docker.New(audit.NewRunner(m, audit.New(discard{}))), id
+	return docker.New(audit.NewRunner(audit.SSHSource(m), audit.New(discard{}))), id
 }
 
 func find(t *testing.T, s *docker.Service, id, name string) docker.Container {
@@ -172,7 +172,7 @@ func TestImagesAndLayers(t *testing.T) {
 
 func TestVolumes(t *testing.T) {
 	m, id := testsshd.Connect(t)
-	s := docker.New(audit.NewRunner(m, audit.New(discard{})))
+	s := docker.New(audit.NewRunner(audit.SSHSource(m), audit.New(discard{})))
 	testsshd.Run(t, m, id, "docker volume create davish-data >/dev/null")
 	t.Cleanup(func() { testsshd.Run(t, m, id, "docker volume rm -f davish-data >/dev/null") })
 	vs, err := s.Volumes(context.Background(), id)
@@ -193,7 +193,7 @@ func TestVolumes(t *testing.T) {
 func TestSudoerUsesDockerThroughSudo(t *testing.T) {
 	ctx := context.Background()
 	m, id := testsshd.ConnectAs(t, testsshd.Sudoer)
-	run := audit.NewRunner(m, audit.New(discard{}))
+	run := audit.NewRunner(audit.SSHSource(m), audit.New(discard{}))
 	k := sudo.New(run)
 	s := docker.New(run)
 

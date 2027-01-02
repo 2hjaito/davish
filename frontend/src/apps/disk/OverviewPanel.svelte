@@ -5,7 +5,7 @@
   import Icon from '../../lib/ui/Icon.svelte'
   import { openTerminalAt } from '../../lib/wm/intents.svelte'
   import { sudoPrompt } from '../../lib/stores/sudoPrompt.svelte'
-  import { nameOf, uniqueBy } from './tree'
+  import { nameOf, skippedWhy, uniqueBy } from './tree'
 
   interface Props {
     serverID: string
@@ -43,6 +43,10 @@
   const biggest = $derived(uniqueBy(o.files, (f) => f.path))
   // Worth explaining from a gigabyte, or a twentieth of what is used.
   const notable = (n: number) => n >= 1 << 30 || n >= o.mount.used / 20
+  // A mount that was not measured at all says why instead of drawing the
+  // parts: hatching all of it claimed the folders were unreadable, and the
+  // bar beside it showed the space as free (#705).
+  const why = $derived(o.skipped ? skippedWhy(o.skipped, d) : '')
 </script>
 
 <div class="ov">
@@ -56,54 +60,65 @@
     {#if o.root}· {d.asRoot}{/if}
   </p>
 
-  <div class="stack" role="img" aria-label={d.barLabel}>
-    <span class="seg measured" style:width={pct(Math.min(o.measured, o.mount.used))}></span>
-    <span class="seg held" style:width={pct(held)}></span>
-    <span class="seg unmeasured" style:width={pct(o.unmeasured)}></span>
-  </div>
-  <ul class="legend">
-    <li><span class="dot measured"></span>{d.measured}<b>{formatBytes(o.measured)}</b></li>
-    {#if held > 0}<li><span class="dot held"></span>{d.held}<b>{formatBytes(held)}</b></li>{/if}
-    {#if o.unmeasured > 0}
-      <li><span class="dot unmeasured"></span>{d.unmeasured}<b>{formatBytes(o.unmeasured)}</b></li>
-    {/if}
-    <li><span class="dot free"></span>{d.free}<b>{formatBytes(free)}</b></li>
-  </ul>
-  {#if o.partial}<p class="warn">{d.partial}</p>{/if}
-  {#if gap > 8 << 20}
-    <p class="gap muted">
-      {d.notReached(formatBytes(gap))}
-      {o.root || o.unreadable.length === 0 ? d.notReachedOther : d.notReachedRoot}
-    </p>
-  {/if}
-
-  {#if notable(o.unmeasured)}
-    <section>
-      <h4><Icon name="lock" size={13} />{d.unmeasuredTitle(formatBytes(o.unmeasured))}</h4>
-      {#if !o.root && o.unreadable.length > 0}
-        <p>{d.unreadableBody}</p>
-        <ul class="paths mono">
-          {#each unreadable.slice(0, SHOWN) as p (p)}<li>{p}</li>{/each}
-        </ul>
-        {#if o.unreadable.length > SHOWN}
-          <p class="muted">{d.more(o.unreadable.length - SHOWN)}</p>
-        {/if}
-        <div class="actions">
-          {#if o.askSudo && o.sudoScan}
-            <button class="btn btn-primary" onclick={() => void unlock()}>
-              <Icon name="key" size={13} />
-              {d.measureAsRoot}
-            </button>
-          {/if}
-          <button class="btn" onclick={() => openTerminalAt(serverID, undefined, o.sudoMeasure)}>
-            <Icon name="terminal" size={13} />
-            {d.measureSudo}
-          </button>
-        </div>
-      {:else}
-        <p>{d.unmeasuredOther}</p>
-      {/if}
+  {#if o.skipped}
+    <!-- Not walked at all: the reason, where the bar and the legend would
+         otherwise claim parts nobody measured (#705). -->
+    <section class="skipped">
+      <h4><Icon name="info" size={13} />{d.skippedTitle}</h4>
+      <p>{why}</p>
     </section>
+  {:else}
+    <div class="stack" role="img" aria-label={d.barLabel}>
+      <span class="seg measured" style:width={pct(Math.min(o.measured, o.mount.used))}></span>
+      <span class="seg held" style:width={pct(held)}></span>
+      <span class="seg unmeasured" style:width={pct(o.unmeasured)}></span>
+    </div>
+    <ul class="legend">
+      <li><span class="dot measured"></span>{d.measured}<b>{formatBytes(o.measured)}</b></li>
+      {#if held > 0}<li><span class="dot held"></span>{d.held}<b>{formatBytes(held)}</b></li>{/if}
+      {#if o.unmeasured > 0}
+        <li>
+          <span class="dot unmeasured"></span>{d.unmeasured}<b>{formatBytes(o.unmeasured)}</b>
+        </li>
+      {/if}
+      <li><span class="dot free"></span>{d.free}<b>{formatBytes(free)}</b></li>
+    </ul>
+    {#if o.partial}<p class="warn">{d.partial}</p>{/if}
+    {#if gap > 8 << 20}
+      <p class="gap muted">
+        {d.notReached(formatBytes(gap))}
+        {o.root || o.unreadable.length === 0 ? d.notReachedOther : d.notReachedRoot}
+      </p>
+    {/if}
+
+    {#if notable(o.unmeasured)}
+      <section>
+        <h4><Icon name="lock" size={13} />{d.unmeasuredTitle(formatBytes(o.unmeasured))}</h4>
+        {#if !o.root && o.unreadable.length > 0}
+          <p>{d.unreadableBody}</p>
+          <ul class="paths mono">
+            {#each unreadable.slice(0, SHOWN) as p (p)}<li>{p}</li>{/each}
+          </ul>
+          {#if o.unreadable.length > SHOWN}
+            <p class="muted">{d.more(o.unreadable.length - SHOWN)}</p>
+          {/if}
+          <div class="actions">
+            {#if o.askSudo && o.sudoScan}
+              <button class="btn btn-primary" onclick={() => void unlock()}>
+                <Icon name="key" size={13} />
+                {d.measureAsRoot}
+              </button>
+            {/if}
+            <button class="btn" onclick={() => openTerminalAt(serverID, undefined, o.sudoMeasure)}>
+              <Icon name="terminal" size={13} />
+              {d.measureSudo}
+            </button>
+          </div>
+        {:else}
+          <p>{d.unmeasuredOther}</p>
+        {/if}
+      </section>
+    {/if}
   {/if}
 
   {#if held > 0}

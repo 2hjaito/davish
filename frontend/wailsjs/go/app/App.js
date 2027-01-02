@@ -1254,8 +1254,24 @@ export function PackagesPlan(arg1, arg2, arg3, arg4) {
   return window['go']['app']['App']['PackagesPlan'](arg1, arg2, arg3, arg4);
 }
 
+export function PackagesPreview(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['PackagesPreview'](arg1, arg2, arg3, arg4);
+}
+
+export function PackagesRun(arg1, arg2, arg3, arg4, arg5) {
+  return window['go']['app']['App']['PackagesRun'](arg1, arg2, arg3, arg4, arg5);
+}
+
+export function PackagesRunPlan(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['PackagesRunPlan'](arg1, arg2, arg3, arg4);
+}
+
 export function PackagesSetup(arg1, arg2) {
   return window['go']['app']['App']['PackagesSetup'](arg1, arg2);
+}
+
+export function PackagesStop(arg1) {
+  return window['go']['app']['App']['PackagesStop'](arg1);
 }
 
 export function PortsList(arg1) {
@@ -1800,6 +1816,10 @@ export function VoltiusForget() {
 
 export function VoltiusPickExport(arg1) {
   return window['go']['app']['App']['VoltiusPickExport'](arg1);
+}
+
+export function WSLDistributions() {
+  return window['go']['app']['App']['WSLDistributions']();
 }
 
 export function WakeAvailable() {

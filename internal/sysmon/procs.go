@@ -69,8 +69,8 @@ func (s *Service) Processes(ctx context.Context, serverID, sortBy string) (Proce
 	if sortBy != SortCPU && sortBy != SortMem {
 		return ProcessList{}, apperr.New(apperr.InvalidInput, "unknown sort key")
 	}
-	os := s.clients.WaitPlatform(ctx, serverID)
-	client, err := s.clients.Client(serverID)
+	os := s.hosts.WaitPlatform(ctx, serverID)
+	shell, err := s.hosts.Shell(serverID)
 	if err != nil {
 		return ProcessList{}, err
 	}
@@ -78,7 +78,7 @@ func (s *Service) Processes(ctx context.Context, serverID, sortBy string) (Proce
 	if !ok {
 		return ProcessList{}, apperr.New(apperr.PlatformUnsupported, "processes are not available for this OS")
 	}
-	sections, err := runScript(ctx, client, tg, tg.procs)
+	sections, err := runScript(ctx, shell, tg, tg.procs)
 	if err != nil {
 		return ProcessList{}, apperr.Wrap(apperr.Internal, "could not read processes", err)
 	}

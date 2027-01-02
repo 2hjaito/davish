@@ -21,18 +21,69 @@ type ClientSource interface {
 	Client(serverID string) (*ssh.Client, error)
 }
 
+// Shell runs one command line on a host, whichever way that host is reached:
+// an SSH session on a server, or wsl.exe in a distribution of this computer.
+// A non-zero exit is Result.Exit, not an error.
+type Shell interface {
+	Run(ctx context.Context, line string, stdin []byte) (Result, error)
+}
+
+// ShellSource hands out the shell of a server. Every module that only runs
+// command lines asks this for the host, so the same app works on an SSH
+// server and on a WSL distribution without knowing which it is; what a host
+// cannot do (SFTP, tunnels, a PTY) is refused where it is asked for.
+type ShellSource interface {
+	Shell(serverID string) (Shell, error)
+}
+
+// sshShell runs lines over a server's SSH connection, as every server did
+// before WSL existed.
+type sshShell struct{ client *ssh.Client }
+
+// NewSSHShell returns the shell of an SSH connection.
+func NewSSHShell(client *ssh.Client) Shell { return sshShell{client: client} }
+
+// Run runs line under sh on the server: a non-interactive sh with the folders
+// sshd leaves out of PATH added back (see RemoteLine).
+func (s sshShell) Run(ctx context.Context, line string, stdin []byte) (Result, error) {
+	return run(ctx, s.client, RemoteLine(line), stdin)
+}
+
+// sshSource adapts a source of SSH connections to a ShellSource.
+type sshSource struct{ conns ClientSource }
+
+// SSHSource is the ShellSource of a set of SSH connections: every server it
+// is asked about is reached over SSH. It is what a test or a caller that has
+// no other kind of host passes to NewRunner.
+func SSHSource(conns ClientSource) ShellSource { return sshSource{conns: conns} }
+
+// Shell returns the shell of serverID, as an SSH host.
+func (s sshSource) Shell(serverID string) (Shell, error) {
+	client, err := s.conns.Client(serverID)
+	if err != nil {
+		return nil, err
+	}
+	return NewSSHShell(client), nil
+}
+
 // Result is what a finished command printed and how it exited.
 type Result struct {
 	Stdout []byte
 	Stderr []byte
 	Exit   int
+	// Notes are what the host's own program said about itself while it ran
+	// the command, taken off Stderr because it is not the command's error:
+	// wsl.exe marks those lines "wsl: " (internal/wsl.SplitOwn). They are
+	// kept so the caller can show them once, as a hint, rather than let them
+	// read as the reason a command failed.
+	Notes []string
 }
 
 // Runner runs one-shot commands on servers and records each one in the
 // log, so services cannot run a command the user does not get to see.
 type Runner struct {
-	conns ClientSource
-	log   *Log
+	shells ShellSource
+	log    *Log
 	// slog, when set, gets every command too, for the support log file.
 	slog *slog.Logger
 }
@@ -41,9 +92,10 @@ type Runner struct {
 // command line is written: never its input or output.
 func (r *Runner) LogTo(l *slog.Logger) { r.slog = l }
 
-// NewRunner creates a runner that records into log.
-func NewRunner(conns ClientSource, log *Log) *Runner {
-	return &Runner{conns: conns, log: log}
+// NewRunner creates a runner that records into log and runs its commands on
+// the shells shells hands out: SSH hosts, WSL distributions, or both.
+func NewRunner(shells ShellSource, log *Log) *Runner {
+	return &Runner{shells: shells, log: log}
 }
 
 // Run executes cmd on serverID for app. A non-zero exit is not an error:
@@ -63,19 +115,56 @@ func (r *Runner) RunLine(ctx context.Context, serverID, app, line string) (Resul
 // RunInput is RunLine with stdin, such as a new crontab for "crontab -".
 // Only the command line is recorded, never the input.
 func (r *Runner) RunInput(ctx context.Context, serverID, app, line string, stdin []byte) (Result, error) {
-	client, err := r.conns.Client(serverID)
+	shell, err := r.shells.Shell(serverID)
 	if err != nil {
 		return Result{}, err
 	}
 	start := time.Now()
-	// The log keeps the line as written, without what RemoteLine adds.
-	res, err := run(ctx, client, RemoteLine(line), stdin)
+	// The log keeps the line as written, without what the shell adds.
+	res, err := shell.Run(ctx, line, stdin)
 	exit := res.Exit
 	if err != nil {
 		exit = -1
 	}
+	r.record(ctx, serverID, app, line, start, exit, err, stdin)
+	return res, err
+}
+
+// Stream starts line and hands its output back as it comes, for a command
+// that keeps running while someone watches it (Packages, whose panel fills up
+// as the change prints). The command is recorded in the log when it ends, with
+// its exit code, exactly as RunInput records a one-shot command: call Wait on
+// the stream, which is what asks for the code and writes the entry.
+//
+// Errors: CONN_NOT_CONNECTED when the host is not up, CMD_FAILED when its
+// shell cannot keep a command running — the caller then runs it the one-shot
+// way, where a shell that only knows how to Run still works.
+func (r *Runner) Stream(ctx context.Context, serverID, app, line string, stdin []byte) (*Stream, error) {
+	shell, err := r.shells.Shell(serverID)
+	if err != nil {
+		return nil, err
+	}
+	keeper, ok := shell.(Streamer)
+	if !ok {
+		return nil, apperr.New(apperr.CmdFailed, "this host cannot keep a command running")
+	}
+	start := time.Now()
+	st, err := keeper.Stream(ctx, line, stdin)
+	if err != nil {
+		r.record(ctx, serverID, app, line, start, -1, err, stdin)
+		return nil, err
+	}
+	st.AfterEnd(func(exit int, err error) {
+		r.record(ctx, serverID, app, line, start, exit, err, stdin)
+	})
+	return st, nil
+}
+
+// record writes one command into the support log, when there is one, and into
+// the command log. The input's size only: never the input or the output.
+func (r *Runner) record(ctx context.Context, serverID, app, line string, start time.Time, exit int, err error, stdin []byte) {
 	if isBackground(ctx) {
-		return res, err
+		return
 	}
 	if r.slog != nil {
 		attrs := []any{"server", serverID, "app", app, "exit", exit, "ms", time.Since(start).Milliseconds(), "cmd", clip(redactURL(line))}
@@ -96,7 +185,6 @@ func (r *Runner) RunInput(ctx context.Context, serverID, app, line string, stdin
 		Mutating: IsChanging(ctx),
 		Input:    len(stdin) > 0 && !passwordStdin(ctx),
 	})
-	return res, err
 }
 
 // RemoteLine is the command line sent to sshd for line, a line written for
@@ -104,8 +192,16 @@ func (r *Runner) RunInput(ctx context.Context, serverID, app, line string, stdin
 // splitting of $vars) or fish (other syntax altogether), so it runs under
 // sh whatever that shell is, with the folders sshd leaves out of PATH.
 func RemoteLine(line string) string {
-	return shellx.Cmd("sh", "-c", pathSetup("/share")+line).String()
+	return shellx.Cmd("sh", "-c", WithPath(line)).String()
 }
+
+// WithPath is line as a non-login sh needs it: the folders pathDirs names
+// are added to PATH, since a shell started without a login reads no profile
+// and starts with the PATH sshd or wsl.exe gives it. Both the SSH shell and
+// the WSL shell run it, so a command behaves the same on a server and in a
+// distribution, and neither has to read a login profile whose output would
+// land in the middle of the records the command prints.
+func WithPath(line string) string { return pathSetup("/share") + line }
 
 // pathDirs hold programs that a command's PATH often lacks: sshd gives it
 // a compiled-in PATH, often /usr/bin:/bin, not the one a login shell builds

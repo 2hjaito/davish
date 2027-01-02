@@ -141,6 +141,7 @@ const en = {
     },
   },
   common: {
+    close: 'Close',
     resizeSplit: 'Drag to resize the list',
     resizeSidebar: 'Drag to resize the sidebar',
     resizeColumn: (c: string) => `Drag to resize ${c}`,
@@ -575,6 +576,11 @@ const en = {
         'That space is on other filesystems mounted under this one, or held by files already deleted but still open. Measuring as root would not find it.',
       unmeasuredOther:
         'This is in no measured folder: the scan may have run out of time, files may be half written, or the filesystem reserves it.',
+      skippedTitle: 'Not measured inside this system',
+      skippedWindows:
+        'This is a Windows drive that WSL attaches to the distribution at /mnt/… over 9p, not a filesystem of the distribution itself. Walking it from inside would either fail or take hours of 9p reads, so Davish does not measure it: the used and free numbers above are what df reports.',
+      skippedOther:
+        'Davish does not measure this mount from inside this system: it belongs to the host the system runs on, not to the system itself.',
       heldTitle: (size: string) => `${size} held by deleted files`,
       heldBody:
         'These files were deleted, but a process still has them open, so the disk has not got the space back. Restart the process (or the service running it) to free it.',
@@ -784,6 +790,46 @@ const en = {
     remove: 'Remove package',
     terminalHintRoot: 'The command is typed into Terminal; Davish does not run it.',
     terminalHint: 'Needs root: the command is typed into Terminal; Davish does not run it.',
+    runHintHost:
+      'This host has no terminal to type a command into: Davish runs it itself, as root through sudo, and shows what it prints.',
+    runHere: 'Run here',
+    runTitle: 'Run this command here?',
+    runBody:
+      'The command above runs on this host now, as root through sudo; it is the only thing Davish runs.',
+    runNote:
+      'It runs in the background: you can leave this page, and the command stays in the command log.',
+    runTouches: 'What it changes:',
+    runRemoves: 'What it takes away:',
+    runPreviewFailed:
+      'The host could not say what else would go with them, so this is what was asked for:',
+    runMore: (n: number) => (n === 1 ? 'and 1 more package' : `and ${n} more packages`),
+    runLive: 'What it prints appears here as it prints, and the panel follows the last line.',
+    runStateRunning: (time: string) => `Running · ${time}`,
+    runStateStopping: 'Stopping…',
+    runStateDone: (time: string) => `Done, exit code 0 · ${time}`,
+    runStateFailed: (code: number, time: string) => `Exit code ${code} · ${time}`,
+    runStateStopped: (time: string) => `Stopped by you · ${time}`,
+    runStop: 'Stop',
+    stopTitle: 'Stop this change?',
+    stopBody:
+      'The command above is running now. Stopping it ends the process Davish started on the host.',
+    stopWarn:
+      'A package manager stopped part way can leave dpkg with a package half configured: it stays half installed until the change is finished or dpkg is repaired.',
+    runStopClean: 'The command was stopped, and nothing of it is running on the host.',
+    runStopLeft: (lines: string) => `Stopped, but the host is still running:\n${lines}`,
+    runStopUnchecked:
+      'The command was stopped. Whether anything is still running on the host could not be checked: it has no pgrep.',
+    runStopStuck: (time: string) =>
+      `wsl.exe did not end within ${time}: the command may still be running.`,
+    runResult: 'Result',
+    runExit: (code: number) => `Exit code ${code}`,
+    runStderr: 'Error output',
+    runNotice: 'WSL says this about this computer, not about the command:',
+    runAnswers:
+      'Nothing will wait for an answer: the package manager is told yes in advance, a changed configuration file keeps the version already on this host instead of asking which one to take, and anything it sets aside is named in the output.',
+    runNeedsPassword: 'Nothing ran: sudo asked for a password, and none was given.',
+    installHintHere:
+      'Installing needs root, so Davish runs the command as root through sudo and shows what it prints.',
     version: 'Version',
     available: 'New version',
     current: 'Installed',
@@ -2727,6 +2773,15 @@ const en = {
     protocolSFTPHint: 'Files only, with no shell. For accounts that allow only SFTP.',
     protocolRDP: 'RDP',
     protocolRDPHint: 'Opens Remote Desktop on this computer. Davish does not open a shell.',
+    protocolWSL: 'This machine (WSL)',
+    protocolWSLHint:
+      'Runs commands in a WSL distribution of this computer with wsl.exe. It has no sshd: Files, the editor, transfers, the terminal and tunnels do not work.',
+    distribution: 'Distribution',
+    distributionNone: 'Choose a distribution',
+    distributionHint: 'The distribution as wsl.exe -l lists it.',
+    distributionService: 'service distribution',
+    distributionServiceHint:
+      'Docker Desktop’s own distribution: it runs Docker’s engine and has almost no commands or services, so Davish can read nothing from it. Pick the distribution you work in.',
     domain: 'Domain',
     domainHint: 'Optional. Not the password.',
     passwordWindows: 'On Windows it is also kept in Credential Manager, outside Davish’s lock.',
@@ -2848,6 +2903,7 @@ const en = {
   notifications: {
     clearAll: 'Clear all',
     showDisk: 'Show disk',
+    showUpdates: 'Show in Packages',
     title: 'Notifications',
     empty: 'No notifications',
     memHigh: (server: string) => `RAM on ${server} is almost full`,
@@ -2901,6 +2957,7 @@ const en = {
     unpinHere: (app: string, server: string) => `Remove ${app} from the Dock on ${server}`,
     unavailable: (os: string) => `Not available on ${os} servers yet`,
     unavailableSFTP: 'SFTP only: this app needs a shell',
+    unavailableWSL: 'WSL has no sshd: this app needs SFTP, a tunnel or a terminal',
     noDocker: 'This account is not in the docker group and has no sudo: Docker cannot be used here',
     noAdmin: 'This account has no sudo: managing accounts needs root',
     noSudoFor: 'sudo does not allow this account to do this',
@@ -4462,6 +4519,9 @@ const en = {
     loading: 'Reading the container list…',
     offline: 'Server not connected',
     offlineHint: 'Connect the server to see its Docker containers.',
+    noEngine: 'Docker is not running in this distribution',
+    noEngineHint:
+      'The docker command here is Docker Desktop’s client, and Desktop does not have this distribution in its WSL integration (Docker Desktop → Settings → Resources → WSL integration). Davish shows what the client said.',
     needsSudo:
       'This user is not in the docker group, so Docker answers only root. Davish can run docker through sudo for this session, or you can run it in Terminal.',
     noMatch: 'No containers match.',
@@ -5467,6 +5527,12 @@ const en = {
     SFTP_ONLY: 'SFTP only: Davish does not run commands on this server.',
     SFTP_DIR_NONEMPTY:
       'SFTP only: a folder that still has something in it cannot be deleted. Delete what is inside first.',
+    WSL_UNAVAILABLE:
+      'This server is a WSL distribution of this computer, and this computer cannot run wsl.exe (WSL may not be installed or enabled).',
+    WSL_NO_SSH:
+      'A WSL distribution has no sshd. Davish runs commands there with wsl.exe; SFTP (Files, the editor, transfers), tunnels and a terminal need an SSH login.',
+    WSL_DISTRO_MISSING:
+      'This computer has no WSL distribution with that name any more. Edit the server and pick one that exists.',
     RDP_UNSUPPORTED: 'This computer cannot open Remote Desktop yet.',
     RDP_CLIENT_MISSING: 'Remote Desktop Connection (mstsc) or FreeRDP (xfreerdp) was not found.',
     RDP_PASSWORD_NEEDED:
@@ -5504,6 +5570,8 @@ const en = {
     OLLAMA_NOT_OLLAMA: 'Something answers at that address, but it is not Ollama.',
     OLLAMA_FAILED: 'Ollama refused it.',
     DOCKER_DOWN: 'Docker is not running on the server (dockerd does not respond).',
+    DOCKER_NO_ENGINE: 'The docker command is here, but no Docker engine answers it here.',
+    PACKAGES_BUSY: 'A package change is already running on this host.',
     INVALID_INPUT: 'The input is not valid.',
     NOT_FOUND: 'Not found.',
     STORE_CORRUPT: 'The config file is damaged. Check servers.json.',
