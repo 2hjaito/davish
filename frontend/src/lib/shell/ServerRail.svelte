@@ -1,5 +1,6 @@
 <script lang="ts">
   import { t } from '../i18n'
+  import { dropServer, reordered } from './serverDrag'
   import { activeRow, railDot, railItems } from '../servers/rail'
   import { notifications } from '../stores/notifications.svelte'
   import { servers, type Server } from '../stores/servers.svelte'
@@ -35,21 +36,17 @@
     run()
   }
 
-  // Reordering is the server list's own: a row moves inside its folder only,
-  // folders keep their order, and the result is saved on drop (as in the
-  // server list itself).
+  // Reordering is the server list's own, in a folder and between folders: a
+  // row landed on another folder's row moves into that folder, and the folder
+  // and the order are saved together on drop (as in the server list itself).
+  let dropping = $state<string | null>(null)
+
   function dragOver(e: DragEvent, overId: string) {
     if (!dragging || dragging === overId) return
-    const dragged = servers.list.find((s) => s.id === dragging)
-    const over = servers.list.find((s) => s.id === overId)
-    const folder = (s?: Server) => (s?.group ?? '').trim().toLowerCase()
-    if (folder(dragged) !== folder(over)) return
     e.preventDefault()
-    const ids = servers.list.map((s) => s.id)
-    const from = ids.indexOf(dragging)
-    const to = ids.indexOf(overId)
-    ids.splice(to, 0, ...ids.splice(from, 1))
-    servers.list = ids.flatMap((id) => servers.list.find((s) => s.id === id) ?? [])
+    const over = servers.list.find((s) => s.id === overId)
+    dropping = over?.group ?? ''
+    servers.list = reordered(servers.list, dragging, overId)
   }
 
   // Where the tab sits: on the left or right edge, at a fraction of the room
@@ -132,9 +129,13 @@
   }
 
   function drop() {
-    if (!dragging) return
+    const id = dragging
+    if (!id) return
     dragging = null
-    void servers.reorder(servers.list.map((s) => s.id))
+    const order = servers.list.map((s) => s.id)
+    const folder = dropping
+    dropping = null
+    void dropServer(id, order, folder)
   }
   // An unread warning or error from a server: a warm halo, so it reads as
   // "something happened there" rather than as a state of the connection.

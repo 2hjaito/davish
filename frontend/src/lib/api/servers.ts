@@ -7,6 +7,35 @@ export type AuthMethod = 'agent' | 'key' | 'password' | 'access'
 /** How Davish uses the connection. Missing and "ssh" are a full login. */
 export type ServerProtocol = 'ssh' | 'sftp' | 'rdp'
 
+/**
+ * The draft that saves s as it is, for a change not made in the form: the
+ * folder a server joins when it is dragged into another one. The secrets are
+ * empty on purpose — an empty password or passphrase keeps the one already
+ * stored, so dragging a server never touches its keychain.
+ */
+export function draftOf(s: ServerInfo): ServerDraft {
+  return {
+    id: s.id,
+    name: s.name,
+    host: s.host,
+    port: s.port,
+    user: s.user,
+    auth: s.auth,
+    keyPath: s.keyPath ?? '',
+    color: s.color ?? '',
+    tag: s.tag ?? '',
+    group: s.group ?? '',
+    notes: s.notes ?? '',
+    jumpID: s.jumpID ?? '',
+    proxyCommand: s.proxyCommand ?? '',
+    controlPath: s.controlPath ?? '',
+    protocol: s.protocol === 'sftp' || s.protocol === 'rdp' ? s.protocol : 'ssh',
+    domain: s.domain ?? '',
+    password: '',
+    passphrase: '',
+  }
+}
+
 /** What a saved server says, with the empty default read as SSH. */
 export function serverProtocol(v: string | undefined): ServerProtocol {
   if (v === 'sftp' || v === 'rdp') return v
