@@ -66,6 +66,13 @@ export interface AppDef {
    */
   sftp?: boolean
   /**
+   * True when the app works on a WSL distribution, which Davish reaches with
+   * wsl.exe on this computer. Those hosts have no sshd, so only the apps that
+   * run command lines (audit.Runner) and no SFTP, tunnel or terminal belong
+   * here. Left out, the app needs SSH.
+   */
+  wsl?: boolean
+  /**
    * True when the app is local and can show while a Remote Desktop server
    * is selected. Left out, the app needs SSH, which an RDP server does not open.
    */

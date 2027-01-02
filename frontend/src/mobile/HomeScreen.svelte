@@ -48,7 +48,8 @@
 
   const platform = $derived(servers.platformOf(serverID))
   const protocol = $derived(servers.protocolOf(serverID))
-  const kinds = $derived(widgetsFor(platform, protocol, homeWidgets.kinds))
+  const kind = $derived(servers.kindOf(serverID))
+  const kinds = $derived(widgetsFor(platform, protocol, homeWidgets.kinds, kind))
   /** The widgets this server shows on a stored page. */
   const kindsOn = (page: number) => kinds.filter((k) => homeWidgets.pageOf(k) === page)
 
@@ -57,7 +58,7 @@
   // an app or a widget can be taken to a new one. A page a widget is on is
   // there even with no apps.
   const pages = $derived.by(() => {
-    if (protocol === 'sftp') return [appsFor(apps, gridIds(protocol), platform, protocol)]
+    if (protocol === 'sftp') return [appsFor(apps, gridIds(protocol), platform, protocol, kind)]
     const stored = homeChoice.pages.map((p) => p)
     for (const k of kinds) while (stored.length <= homeWidgets.pageOf(k)) stored.push([])
     const shown = stored.map((page) =>
@@ -66,6 +67,7 @@
         page.filter((id) => !dockChoice.ids.includes(id)),
         platform,
         protocol,
+        kind,
       ),
     )
     return arrange.editing ? [...shown, []] : shown

@@ -19,7 +19,7 @@ func (discard) Emit(string, any) {}
 func TestRunnerRecordsEveryCommand(t *testing.T) {
 	m, id := testsshd.Connect(t)
 	log := audit.New(discard{})
-	r := audit.NewRunner(m, log)
+	r := audit.NewRunner(audit.SSHSource(m), log)
 	ctx := context.Background()
 
 	res, err := r.Run(ctx, id, "test", shellx.Cmd("echo", "it's here"))
@@ -55,7 +55,7 @@ func TestRunnerRecordsEveryCommand(t *testing.T) {
 func TestBackgroundStaysOutOfTheLog(t *testing.T) {
 	m, id := testsshd.Connect(t)
 	log := audit.New(discard{})
-	r := audit.NewRunner(m, log)
+	r := audit.NewRunner(audit.SSHSource(m), log)
 	res, err := r.RunLine(audit.Background(context.Background()), id, "access", "echo quiet")
 	if err != nil || strings.TrimSpace(string(res.Stdout)) != "quiet" {
 		t.Fatalf("background read: %q %v", res.Stdout, err)

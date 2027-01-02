@@ -29,7 +29,7 @@ func TestHungShellIsReported(t *testing.T) {
 	t.Cleanup(func() {
 		testsshd.Exec(t, "sh", "-c", "mv /home/tester/.bashrc.davish-bak /home/tester/.bashrc; pkill -f '^sleep 600$' || true")
 	})
-	run := audit.NewRunner(m, audit.New(discard{}))
+	run := audit.NewRunner(audit.SSHSource(m), audit.New(discard{}))
 
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()

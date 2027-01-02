@@ -25,9 +25,9 @@ func TestExportShop(t *testing.T) {
 	ctx := context.Background()
 	m, id := testsshd.Connect(t)
 	waitSQL(t, m, id)
-	mysqlSvc := database.New(audit.NewRunner(m, audit.New(discard{})))
+	mysqlSvc := database.New(audit.NewRunner(audit.SSHSource(m), audit.New(discard{})))
 	ma, ida := testsshd.ConnectAs(t, testsshd.Sudoer)
-	run := audit.NewRunner(ma, audit.New(discard{}))
+	run := audit.NewRunner(audit.SSHSource(ma), audit.New(discard{}))
 	k := sudo.New(run)
 	if err := k.SetPassword(ctx, ida, []byte(testsshd.SudoPassword)); err != nil {
 		t.Fatal(err)

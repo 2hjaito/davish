@@ -18,7 +18,7 @@ func searcher(t *testing.T) (*logs.Searcher, *audit.Runner, *audit.Log, string) 
 	t.Helper()
 	m, id := testsshd.Connect(t)
 	log := audit.New(&recorder{lines: map[string][]string{}, ends: map[string]logs.End{}})
-	run := audit.NewRunner(m, log)
+	run := audit.NewRunner(audit.SSHSource(m), log)
 	return logs.NewSearcher(run), run, log, id
 }
 

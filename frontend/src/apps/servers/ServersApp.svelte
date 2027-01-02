@@ -9,6 +9,7 @@
   import { toUserError } from '../../lib/api/errors'
   import { hasRuntime } from '../../lib/api/runtime'
   import { handoffCode, serverWake, wakeAvailable } from '../../lib/api/servers'
+  import { serverAddress } from '../../lib/api/wsl'
   import Dialog from '../../lib/ui/Dialog.svelte'
   import { load, save } from '../../lib/stores/persist'
   import { type ConnState, type Server, servers } from '../../lib/stores/servers.svelte'
@@ -67,7 +68,7 @@
   async function sendToPhone() {
     handoff = { src: '', error: '' }
     try {
-      handoff = { src: await handoffCode(shown.map((x) => x.id)), error: '' }
+      handoff = { src: await handoffCode(sendable.map((x) => x.id)), error: '' }
     } catch (e) {
       handoff = { src: '', error: toUserError(e).message }
     }
@@ -254,6 +255,11 @@
     const weight = (id: string) => alertsFor(notifications.list, id).count
     return [...list].sort((a, b) => weight(b.id) - weight(a.id))
   })
+
+  // Not every server can travel: Remote Desktop opens a client the phone
+  // does not have, and a WSL distribution is this computer's, not the
+  // phone's (internal/handoff skips both).
+  const sendable = $derived(shown.filter((x) => x.kind !== 'wsl' && x.protocol !== 'rdp'))
 
   // Connect all (#282): the servers shown that are down, CONNECT_LIMIT at a
   // time. Nothing connects on its own; a new host key, a proxy command or a
@@ -469,7 +475,7 @@
               </span>
             {/if}
           </div>
-          <span class="host">{srv.user}@{srv.host}</span>
+          <span class="host">{serverAddress(srv)}</span>
         </div>
       </div></td
     >
@@ -489,7 +495,7 @@
           aria-label={s.overview.openRDP}
           onclick={() => servers.select(srv.id)}><Icon name="server" size={13} /></button
         >
-      {:else if srv.state === 'connected' && srv.protocol !== 'sftp'}
+      {:else if srv.state === 'connected' && srv.protocol !== 'sftp' && srv.kind !== 'wsl'}
         <button
           class="icon"
           title={s.map.open}
@@ -527,6 +533,7 @@
 
 {#snippet card(srv: Server)}
   {@const m = metrics.latest(srv.id)}
+  {@const st = metrics.statusOf(srv.id)}
   {@const al = alertsFor(notifications.list, srv.id)}
   <article
     class="card"
@@ -564,7 +571,7 @@
             </span>
           {/if}
         </header>
-        <p class="host">{srv.user}@{srv.host}</p>
+        <p class="host">{serverAddress(srv)}</p>
       </div>
     </div>
 
@@ -599,7 +606,14 @@
         <span>↓ {formatRateShort(m.rxBps)} ↑ {formatRateShort(m.txBps)}</span>
       </p>
     {:else if srv.state === 'connected'}
-      <p class="state">{s.overview.waiting}</p>
+      <!-- No readings: say why, in the host’s own words, instead of waiting
+           for a first reading that a WSL service distribution never sends. -->
+      {#if st}
+        <p class="state" title={st.message ?? ''}>{t.monitor.noReadings}</p>
+        {#if st.message}<p class="reason" title={st.message}>{st.message}</p>{/if}
+      {:else}
+        <p class="state">{s.overview.waiting}</p>
+      {/if}
     {:else if srv.state === 'failed'}
       <button
         class="state failed why"
@@ -629,7 +643,7 @@
             <m.default server={srv} />
           {/await}
         {/if}
-        {#if srv.state === 'connected' && srv.protocol !== 'sftp'}
+        {#if srv.state === 'connected' && srv.protocol !== 'sftp' && srv.kind !== 'wsl'}
           <button class="btn" onclick={() => (mapOf = srv.id)}>
             <Icon name="globe" size={13} />
             {s.map.open}
@@ -891,7 +905,7 @@
           class="tool"
           title={s.handoff.button}
           aria-label={s.handoff.button}
-          disabled={shown.length === 0}
+          disabled={sendable.length === 0}
           onclick={() => void sendToPhone()}
         >
           <Icon name="upload" size={15} strokeWidth={2.2} />
@@ -920,7 +934,7 @@
     <p class="handoff-text">{handoff.error}</p>
   {:else if handoff?.src}
     <img class="handoff-code" src={handoff.src} alt={s.handoff.title} />
-    <p class="handoff-text">{s.handoff.hint(shown.length)}</p>
+    <p class="handoff-text">{s.handoff.hint(sendable.length)}</p>
     <p class="handoff-text warn">{s.handoff.warn}</p>
   {/if}
   {#snippet footer()}
@@ -1293,6 +1307,21 @@
     margin: 4px 0;
     font-size: var(--text-sm);
     color: var(--fg-muted);
+  }
+
+  /* Why there are no readings: the host's own words, clipped to the card and
+     selectable, since they are what a bug report needs. */
+  .reason {
+    margin: 0 0 4px;
+    max-height: 2.8em;
+    font-family: var(--font-mono);
+    font-size: var(--text-xxs);
+    line-height: 1.4;
+    color: var(--fg-subtle);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    overflow-wrap: anywhere;
+    user-select: text;
   }
 
   .state.failed {

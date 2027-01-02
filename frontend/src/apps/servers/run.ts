@@ -1,6 +1,7 @@
 // Running one command on several servers (.claude/docs/adr/0021): what each tab
 // shows, and when a tab waits for the user to type.
 import type { FleetJob, JobState } from '../../lib/api/fleet'
+import type { ServerKind, ServerProtocol } from '../../lib/api/servers'
 
 /** How long a run stays quiet, mid-line, before its tab counts as waiting. */
 export const IDLE_MS = 1500
@@ -58,6 +59,17 @@ export function waiting(state: JobState, tail: string, quietMs: number): boolean
 
 /** sudo -n gave up: the server wants a password Davish never types for a run. */
 export const sudoRefused = (text: string): boolean => SUDO_REFUSED.test(text)
+
+/**
+ * Whether a command can be run on this server from the window that runs one on
+ * several: each of its tabs is a shell a command is typed into. A server saved
+ * as SFTP-only has no shell at all, one saved as Remote Desktop is someone
+ * else's client, and a WSL distribution has no sshd — so no PTY, and nothing
+ * to type into (internal/wsl). They stay in the list, greyed out.
+ */
+export function runsCommands(s: { protocol?: ServerProtocol; kind?: ServerKind }): boolean {
+  return s.protocol !== 'sftp' && s.protocol !== 'rdp' && s.kind !== 'wsl'
+}
 
 /** Counts of the jobs by state, for the summary line. */
 export function tally(jobs: readonly Pick<FleetJob, 'state'>[]): Record<JobState, number> {

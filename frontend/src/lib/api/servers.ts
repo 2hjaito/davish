@@ -7,6 +7,14 @@ export type AuthMethod = 'agent' | 'key' | 'password' | 'access'
 /** How Davish uses the connection. Missing and "ssh" are a full login. */
 export type ServerProtocol = 'ssh' | 'sftp' | 'rdp'
 
+/** What a saved server is: an SSH host, or a WSL distribution of this computer. */
+export type ServerKind = 'ssh' | 'wsl'
+
+/** What a saved server says about its kind, with the empty default read as SSH. */
+export function serverKind(v: string | undefined): ServerKind {
+  return v === 'wsl' ? 'wsl' : 'ssh'
+}
+
 /** What a saved server says, with the empty default read as SSH. */
 export function serverProtocol(v: string | undefined): ServerProtocol {
   if (v === 'sftp' || v === 'rdp') return v
@@ -45,6 +53,10 @@ export interface ServerInfo {
   mac?: string
   /** "sftp" opens only Files. "rdp" opens Remote Desktop. Missing or "ssh" is a full login. */
   protocol?: ServerProtocol
+  /** "wsl" is a distribution of this computer, reached with wsl.exe. Missing is an SSH host. */
+  kind?: ServerKind
+  /** The WSL distribution's name, as wsl.exe lists it. Only for kind "wsl". */
+  wslDistro?: string
   /** Windows domain of an RDP login. Not a secret. */
   domain?: string
   hasPassword: boolean
@@ -70,6 +82,10 @@ export interface ServerDraft {
   controlPath: string
   /** "ssh", "sftp" or "rdp". The backend stores "ssh" as empty. */
   protocol: ServerProtocol
+  /** "ssh" for a host, "wsl" for a distribution of this computer. */
+  kind: ServerKind
+  /** The WSL distribution; left out for an SSH host. */
+  wslDistro: string
   /** Windows domain of an RDP login. Not a secret. */
   domain: string
   password: string
@@ -84,6 +100,8 @@ function info(v: app.ServerView): ServerInfo {
     auth: v.auth as AuthMethod,
     state: v.state as ConnState,
     protocol: serverProtocol(v.protocol),
+    kind: serverKind(v.kind),
+    wslDistro: v.wslDistro || '',
   }
 }
 
@@ -125,6 +143,8 @@ export function draftFrom(s: ServerInfo): ServerDraft {
     proxyCommand: s.proxyCommand ?? '',
     controlPath: s.controlPath ?? '',
     protocol: s.protocol === 'sftp' || s.protocol === 'rdp' ? s.protocol : 'ssh',
+    kind: s.kind === 'wsl' ? 'wsl' : 'ssh',
+    wslDistro: s.wslDistro ?? '',
     domain: s.domain ?? '',
     password: '',
     passphrase: '',

@@ -22,7 +22,7 @@ func (discard) Emit(string, any) {}
 
 func TestAddAndRemoveAuthorizedKey(t *testing.T) {
 	m, id := testsshd.Connect(t)
-	s := sshkeys.New(m, audit.NewRunner(m, audit.New(discard{})))
+	s := sshkeys.New(m, audit.NewRunner(audit.SSHSource(m), audit.New(discard{})))
 	ctx := context.Background()
 
 	pub, _, err := ed25519.GenerateKey(rand.Reader)
@@ -87,7 +87,7 @@ func TestAddAndRemoveAuthorizedKey(t *testing.T) {
 
 func TestCreateServerKey(t *testing.T) {
 	m, id := testsshd.Connect(t)
-	s := sshkeys.New(m, audit.NewRunner(m, audit.New(discard{})))
+	s := sshkeys.New(m, audit.NewRunner(audit.SSHSource(m), audit.New(discard{})))
 	ctx := context.Background()
 	name := "davish-test-deploy"
 	t.Cleanup(func() { testsshd.Run(t, m, id, "rm -f -- ~/.ssh/"+name+" ~/.ssh/"+name+".pub") })
@@ -124,7 +124,7 @@ func TestCreateServerKey(t *testing.T) {
 // never seen: it must end as denied, or unreachable without internet.
 func TestGitTestWithUnknownKey(t *testing.T) {
 	m, id := testsshd.Connect(t)
-	s := sshkeys.New(m, audit.NewRunner(m, audit.New(discard{})))
+	s := sshkeys.New(m, audit.NewRunner(audit.SSHSource(m), audit.New(discard{})))
 	ctx := context.Background()
 	name := "davish-test-git"
 	t.Cleanup(func() { testsshd.Run(t, m, id, "rm -f -- ~/.ssh/"+name+" ~/.ssh/"+name+".pub") })

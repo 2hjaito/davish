@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 	"time"
 
@@ -161,6 +162,9 @@ func TestCheckExit(t *testing.T) {
 		{"Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?\n", 1, apperr.DockerDown},
 		{"sh: 1: docker: not found\n", 127, apperr.CmdMissing},
 		{"Error response from daemon: something else\n", 1, apperr.CmdFailed},
+		// Docker Desktop's client in a distribution Desktop does not manage:
+		// there is no engine and no socket, and this is what it says.
+		{"Error response from daemon: The command 'docker' could not be found in this WSL 2 distro.\nWe recommend to activate the WSL integration in Docker Desktop settings.\nFor details about using Docker Desktop with WSL 2, visit: https://docs.docker.com/go/wsl2/\n", 1, apperr.DockerNoEngine},
 	}
 	for _, tt := range tests {
 		err := checkExit(audit.Result{Exit: tt.exit, Stderr: []byte(tt.stderr)})
@@ -172,6 +176,28 @@ func TestCheckExit(t *testing.T) {
 		if got != tt.want {
 			t.Errorf("%q: code %q, want %q", tt.stderr, got, tt.want)
 		}
+	}
+}
+
+// The panel shows what the client said, so a failure the code cannot name is
+// still explained: one line, and not the whole of docker's complaint.
+func TestCheckExitKeepsTheClientsOwnWords(t *testing.T) {
+	said := "Error response from daemon: The command 'docker' could not be found in this WSL 2 distro. " +
+		"We recommend to activate the WSL integration in Docker Desktop settings."
+	err := checkExit(audit.Result{Exit: 1, Stderr: []byte("\n  " + strings.ReplaceAll(said, ". ", ".\n") + "\n\n")})
+	if err == nil {
+		t.Fatal("no error")
+	}
+	if !strings.Contains(err.Error(), said) {
+		t.Errorf("message = %q; want the client's own words", err.Error())
+	}
+	if strings.Contains(err.Error(), "\n") {
+		t.Errorf("message has a line break: %q", err.Error())
+	}
+	// A client that complains on its output stream is still explained.
+	err = checkExit(audit.Result{Exit: 1, Stdout: []byte("Error response from daemon: boom\n")})
+	if err == nil || !strings.Contains(err.Error(), "boom") {
+		t.Errorf("err = %v; want the text from stdout", err)
 	}
 }
 

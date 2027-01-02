@@ -22,6 +22,9 @@ var serverFields = map[string]bool{
 	"ID": true, "Name": true, "Host": true, "Port": true, "User": true, "Auth": true,
 	"KeyPath": true, "Color": true, "Tag": true, "Group": true, "JumpID": true,
 	"ProxyCommand": true, "Protocol": true, "Domain": true, "Notes": true,
+	// Kind and WSLDistro travel with the server: another Windows computer
+	// opens the same distribution, and one that has no wsl.exe says so.
+	"Kind": true, "WSLDistro": true,
 	// UpdatedAt travels outside the data, as the item's stamp; Version is
 	// the server's to assign.
 	"UpdatedAt": false, "Version": false,

@@ -9,7 +9,7 @@ import { type ErrorCode, toUserError } from '../api/errors'
 import { hasRuntime } from '../api/runtime'
 import * as api from '../api/servers'
 import { t } from '../i18n'
-import type { ConnState, Platform, ServerDraft, ServerInfo } from '../api/servers'
+import type { ConnState, Platform, ServerDraft, ServerInfo, ServerKind } from '../api/servers'
 import { displayOrder } from '../shell/groups'
 import { dockPins } from './dock.svelte'
 import { load, save } from './persist'
@@ -129,6 +129,16 @@ class Servers {
   /** SSH unless the server was saved as SFTP-only or Remote Desktop. */
   protocolOf(id: string): 'ssh' | 'sftp' | 'rdp' {
     return this.list.find((s) => s.id === id)?.protocol ?? 'ssh'
+  }
+
+  /** A host reached over SSH, or a WSL distribution of this computer. */
+  kindOf(id: string): ServerKind {
+    return this.list.find((s) => s.id === id)?.kind ?? 'ssh'
+  }
+
+  /** True when the server is a WSL distribution: no SFTP, tunnel or terminal. */
+  wsl(id: string): boolean {
+    return this.kindOf(id) === 'wsl'
   }
 
   /** True when the server must not run a command. */

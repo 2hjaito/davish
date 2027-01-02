@@ -163,11 +163,11 @@ func TestTicksMatchFreeAndDf(t *testing.T) {
 	}
 }
 
-// ourCollectors counts the collector shells ("sh -s", whole command line) on
-// this test's SSH connection only: they share its sshd process, the parent of
-// the shell running this check. Another client of the test server (the phone
-// emulator, a second test run) has collectors of its own.
-const ourCollectors = `ps -eo ppid=,args= | awk -v p="$PPID" '$1 == p && $2 == "sh" && $3 == "-s" && NF == 3' | wc -l | tr -d ' '`
+// ourCollectors counts the collector shells (a marked sh -c, as posixLaunch
+// builds it) on this test's SSH connection only: they share its sshd process,
+// the parent of the shell running this check. Another client of the test
+// server (the phone emulator, a second test run) has collectors of its own.
+const ourCollectors = `ps -eo ppid=,args= | awk -v p="$PPID" '$1 == p && $2 == "sh" && $3 == "-c" && /every=/' | wc -l | tr -d ' '`
 
 func TestStopsWithTheLastUnwatch(t *testing.T) {
 	m, id := connect(t)

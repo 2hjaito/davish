@@ -86,6 +86,13 @@
   let newStack = $state(false)
   let creating = $state<'network' | 'volume' | null>(null)
   let error = $state('')
+  // What docker itself said, in its own words: the translated line names the
+  // failure, and this is the reason behind it ("no engine in this WSL distro",
+  // "Cannot connect to the Docker daemon…").
+  let reason = $state('')
+  // The client is here but no engine answers it in this distribution: Docker
+  // Desktop's WSL integration is off for it, so the app says so.
+  let noEngine = $state(false)
   // The docker socket refuses this user and sudo wants its password: the
   // app asks only when the user chooses to (ADR 0018).
   let askSudo = $state(false)
@@ -265,16 +272,22 @@
       images = await backend.images(win.serverID).catch(() => images)
       if (kind === 'volumes') volumes = await backend.volumes(win.serverID)
       error = ''
+      reason = ''
       missing = false
+      noEngine = false
       askSudo = false
     } catch (e) {
       if (current()) {
         const u = toUserError(e)
         error = u.message
+        // The backend keeps docker's own text as the message; toUserError
+        // keeps it as detail, and the panel shows it.
+        reason = u.detail === u.message ? '' : u.detail
         missing = u.code === 'CMD_MISSING'
+        noEngine = u.code === 'DOCKER_NO_ENGINE'
         askSudo = u.code === 'SUDO_PASSWORD_REQUIRED' || u.code === 'SUDO_PASSWORD_WRONG'
         if (askSudo) error = ''
-        if (missing || askSudo) containers = null
+        if (missing || askSudo || noEngine) containers = null
       }
     } finally {
       if (current()) loading = false
@@ -473,10 +486,13 @@
           {t.sudo.journal}
         </button>
       </div>
+    {:else if noEngine}
+      <Empty icon="docker" title={d.noEngine} hint={d.noEngineHint} detail={reason} />
     {:else}
       <LoadState
         serverID={win.serverID}
         {error}
+        detail={reason}
         icon="docker"
         loading={d.loading}
         onretry={() => void refresh()}

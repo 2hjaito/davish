@@ -6,29 +6,25 @@ import (
 	"fmt"
 	"strings"
 
-	"golang.org/x/crypto/ssh"
+	"davish/internal/audit"
 )
 
 // runScript runs a fixed script once and returns its @@sections. Like the
 // collector, the script goes in on stdin so the login shell does not matter.
-func runScript(ctx context.Context, client *ssh.Client, tg target, script string) (map[string][]string, error) {
+func runScript(ctx context.Context, shell audit.Shell, tg target, script string) (map[string][]string, error) {
 	command, stdin := tg.launch(script)
-	sess, err := client.NewSession()
+	res, err := shell.Run(ctx, command, []byte(stdin))
 	if err != nil {
-		return nil, fmt.Errorf("open session: %w", err)
+		return nil, err
 	}
-	defer sess.Close() //nolint:errcheck // closed either way
-
-	stop := context.AfterFunc(ctx, func() { sess.Close() }) //nolint:errcheck,gosec // unblocks Output
-	defer stop()
-
-	sess.Stdin = strings.NewReader(stdin)
-	out, err := sess.Output(command)
-	if ctx.Err() != nil {
-		return nil, ctx.Err()
+	if res.Exit != 0 {
+		// The script said why on its error stream; a host that has none of
+		// the tools says it there too (a WSL distribution, say).
+		reason := strings.Join(strings.Fields(string(res.Stderr)), " ")
+		if reason == "" {
+			reason = "it printed nothing"
+		}
+		return nil, fmt.Errorf("run script: exit %d: %s", res.Exit, reason)
 	}
-	if err != nil {
-		return nil, fmt.Errorf("run script: %w", err)
-	}
-	return NewReader(bytes.NewReader(out)).sections()
+	return NewReader(bytes.NewReader(res.Stdout)).sections()
 }

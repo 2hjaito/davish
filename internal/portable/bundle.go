@@ -61,6 +61,11 @@ type Record struct {
 	Protocol store.Protocol `json:"protocol,omitempty"`
 	// Domain is the Windows domain of an RDP login. Not a secret.
 	Domain string `json:"domain,omitempty"`
+	// Kind is "wsl" for a distribution of the receiving computer, which is
+	// only meaningful on Windows; empty is an SSH host, as before.
+	Kind store.Kind `json:"kind,omitempty"`
+	// WSLDistro is the distribution's name, for kind wsl.
+	WSLDistro string `json:"wslDistro,omitempty"`
 	// Notes is the user's own text about the server.
 	Notes     string `json:"notes,omitempty"`
 	UpdatedAt string `json:"updatedAt,omitempty"`
@@ -125,6 +130,8 @@ func RecordOf(s store.Server) Record {
 		Group: s.Group, JumpID: s.JumpID, ProxyCommand: s.ProxyCommand,
 		Protocol:  s.Protocol,
 		Domain:    s.Domain,
+		Kind:      s.Kind,
+		WSLDistro: s.WSLDistro,
 		Notes:     s.Notes,
 		UpdatedAt: s.UpdatedAt, Version: s.Version,
 	}

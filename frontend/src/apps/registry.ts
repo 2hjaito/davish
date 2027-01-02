@@ -18,7 +18,7 @@ import {
   TRANSFERS_SIZE,
   VIEWER_SIZE,
 } from '../lib/wm/intents.svelte'
-import type { Platform, ServerProtocol } from '../lib/api/servers'
+import type { Platform, ServerKind, ServerProtocol } from '../lib/api/servers'
 import type { AppDef, AppId, AppProps } from './types'
 
 /** Apps that only need SSH and SFTP, so any server will do. */
@@ -74,6 +74,7 @@ export const apps: AppDef[] = [
   },
   {
     id: 'services',
+    wsl: true,
     label: t.apps.services,
     icon: 'services',
     theme: 'light',
@@ -82,6 +83,7 @@ export const apps: AppDef[] = [
   },
   {
     id: 'docker',
+    wsl: true,
     label: t.apps.docker,
     icon: 'docker',
     theme: 'light',
@@ -126,6 +128,7 @@ export const apps: AppDef[] = [
   },
   {
     id: 'packages',
+    wsl: true,
     label: t.apps.packages,
     icon: 'package',
     theme: 'light',
@@ -134,6 +137,7 @@ export const apps: AppDef[] = [
   },
   {
     id: 'git',
+    wsl: true,
     platforms: POSIX_FREEBSD,
     label: t.apps.git,
     icon: 'gitBranch',
@@ -143,6 +147,7 @@ export const apps: AppDef[] = [
   },
   {
     id: 'ports',
+    wsl: true,
     label: t.apps.ports,
     icon: 'ethernetPort',
     theme: 'light',
@@ -161,6 +166,7 @@ export const apps: AppDef[] = [
   },
   {
     id: 'disk',
+    wsl: true,
     label: t.apps.disk,
     icon: 'disk',
     theme: 'light',
@@ -169,6 +175,7 @@ export const apps: AppDef[] = [
   },
   {
     id: 'security',
+    wsl: true,
     label: t.apps.security,
     icon: 'shield',
     theme: 'light',
@@ -201,6 +208,7 @@ export const apps: AppDef[] = [
   },
   {
     id: 'settings',
+    wsl: true,
     platforms: EVERYWHERE,
     sftp: true,
     rdp: true,
@@ -225,6 +233,7 @@ export const apps: AppDef[] = [
   },
   {
     id: 'servers',
+    wsl: true,
     platforms: EVERYWHERE,
     sftp: true,
     rdp: true,
@@ -246,6 +255,8 @@ export const apps: AppDef[] = [
   },
   {
     id: 'widgets',
+    // Widgets read the monitor's readings, which a distribution has too.
+    wsl: true,
     platforms: EVERYWHERE,
     label: t.apps.widgets,
     icon: 'widgets',
@@ -255,6 +266,7 @@ export const apps: AppDef[] = [
   },
   {
     id: 'audit',
+    wsl: true,
     platforms: EVERYWHERE,
     label: t.apps.audit,
     icon: 'list',
@@ -266,6 +278,7 @@ export const apps: AppDef[] = [
   },
   {
     id: 'database',
+    wsl: true,
     platforms: POSIX_FREEBSD,
     label: t.apps.database,
     icon: 'disk',
@@ -300,6 +313,7 @@ export const apps: AppDef[] = [
   // stays for links, but has no tile and old layouts do not reopen it.
   {
     id: 'access',
+    wsl: true,
     label: t.apps.access,
     icon: 'userCheck',
     theme: 'light',
@@ -313,6 +327,7 @@ export const apps: AppDef[] = [
   // what each may do; in Launchpad, not pinned to the Dock.
   {
     id: 'users',
+    wsl: true,
     label: t.apps.users,
     icon: 'users',
     theme: 'light',
@@ -332,6 +347,7 @@ export const apps: AppDef[] = [
   },
   {
     id: 'deploy',
+    wsl: true,
     label: t.apps.deploy,
     icon: 'play',
     theme: 'light',
@@ -380,10 +396,14 @@ export function isAvailable(
   app: AppDef | undefined,
   os: Platform | undefined,
   protocol?: ServerProtocol,
+  kind: ServerKind = 'ssh',
 ): boolean {
   if (!app) return false
   if (protocol === 'sftp') return app.sftp === true
   if (protocol === 'rdp') return app.rdp === true
+  // A WSL distribution has no sshd: only the apps that work through
+  // wsl.exe (wsl: true) open there, whatever it runs.
+  if (kind === 'wsl') return app.wsl === true
   if (!os || os === 'unknown') return true
   return (app.platforms ?? POSIX).includes(os)
 }
@@ -396,7 +416,8 @@ export const availableOn = <T extends AppDef>(
   list: readonly T[],
   os: Platform | undefined,
   protocol?: ServerProtocol,
-): T[] => list.filter((a) => isAvailable(a, os, protocol))
+  kind: ServerKind = 'ssh',
+): T[] => list.filter((a) => isAvailable(a, os, protocol, kind))
 
 /** OS names for messages; they are the same in every language. */
 export const platformName: Record<Platform, string> = {

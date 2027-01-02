@@ -62,7 +62,7 @@ func (r *tickRecorder) count() (int, int) {
 func newLocalService(src LocalSource, rec *tickRecorder) *Service {
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
 	// A server-only client source: LocalID must never reach it.
-	s := New(fakeClients{os: platform.Linux}, rec, log, Options{Local: src})
+	s := New(fakeHosts{os: platform.Linux}, rec, log, Options{Local: src})
 	s.localPace = 5 * time.Millisecond
 	return s
 }
@@ -142,7 +142,7 @@ func TestWatchLocalUnsupported(t *testing.T) {
 }
 
 func TestLocalPaceFollowsIdle(t *testing.T) {
-	s := New(fakeClients{}, &tickRecorder{}, slog.New(slog.NewTextHandler(io.Discard, nil)), Options{})
+	s := New(fakeHosts{}, &tickRecorder{}, slog.New(slog.NewTextHandler(io.Discard, nil)), Options{})
 	if got := s.localEvery(); got != activeEvery*time.Second {
 		t.Errorf("active pace = %v", got)
 	}

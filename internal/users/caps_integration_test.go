@@ -21,7 +21,7 @@ func plainAs(t *testing.T, user string) (*Service, string) {
 	t.Helper()
 	m, id := testsshd.ConnectAs(t, user)
 	s := New(nil)
-	s.UsePlain(audit.NewRunner(m, audit.New(discardLog{})))
+	s.UsePlain(audit.NewRunner(audit.SSHSource(m), audit.New(discardLog{})))
 	return s, id
 }
 
@@ -97,7 +97,7 @@ func TestGrantedServiceWorksFromDavish(t *testing.T) {
 	sh(t, `echo 'AllowUsers itu-hood tester sudoer' > /etc/ssh/sshd_config.d/45-itu.conf && systemctl reload ssh && sleep 1`)
 
 	m, hid := testsshd.ConnectAs(t, "itu-hood")
-	run := audit.NewRunner(m, audit.New(discardLog{}))
+	run := audit.NewRunner(audit.SSHSource(m), audit.New(discardLog{}))
 	services := svc.New(run)
 	services.UseRoot(sudo.New(run))
 	before := strings.TrimSpace(sh(t, `systemctl show -p ActiveEnterTimestampMonotonic --value itu-dummy.service`))
@@ -143,7 +143,7 @@ func TestGrantedNginxWorksFromDavish(t *testing.T) {
 	sh(t, `echo 'AllowUsers itu-hood tester sudoer' > /etc/ssh/sshd_config.d/45-itu.conf && systemctl reload ssh && sleep 1`)
 
 	m, hid := testsshd.ConnectAs(t, "itu-hood")
-	run := audit.NewRunner(m, audit.New(discardLog{}))
+	run := audit.NewRunner(audit.SSHSource(m), audit.New(discardLog{}))
 	ng := nginx.New(run, m, nil)
 	ng.UseRoot(sudo.New(run))
 	r, err := ng.Reload(ctx, hid)

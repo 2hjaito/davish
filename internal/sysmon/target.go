@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"davish/internal/platform"
+	"davish/internal/shellx"
 )
 
 // target is what Monitor runs on one kind of server: how a script reaches
@@ -18,9 +19,14 @@ type target struct {
 	collect, procs, gpuProcs, info string
 }
 
-// posixLaunch feeds the script to sh on stdin, so no command line is built
-// and the user's login shell (fish, csh…) does not matter.
-func posixLaunch(script string) (string, string) { return "sh -s", script }
+// posixLaunch is the script as a command line of its own: shellx-quoted as one
+// word, so the login shell (fish, csh…) reads it as written and nothing has to
+// be fed in on stdin. That matters most for a host reached through wsl.exe: a
+// stream there is one argument and one stdin between Davish and the
+// distribution's sh, and the fewer of those the better.
+func posixLaunch(script string) (string, string) {
+	return shellx.Cmd("sh", "-c", script).String(), ""
+}
 
 func posixVars(every, healthEvery int) string {
 	return fmt.Sprintf("every=%d\nhealthEvery=%d\n", every, healthEvery)

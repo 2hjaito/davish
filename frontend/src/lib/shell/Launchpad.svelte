@@ -180,8 +180,23 @@
     caps.of(serverID, servers.list.find((s) => s.id === serverID)?.state === 'connected'),
   )
 
+  // A WSL distribution has no sshd, so the apps that need SFTP, a tunnel or
+  // a terminal are not offered there.
+  const kind = $derived(servers.kindOf(serverID))
+
+  /** Why an app that is not usable cannot run here, for its tooltip. */
+  function whyNot(app: AppDef): string {
+    const rights = rightsReason(app.id, accountCaps)
+    if (rights) return rights
+    if (protocol === 'sftp') return t.launchpad.unavailableSFTP
+    if (protocol === 'rdp') return t.launchpad.unavailableRDP
+    if (kind === 'wsl') return t.launchpad.unavailableWSL
+    return t.launchpad.unavailable(platformName[platform ?? 'unknown'])
+  }
+
   function choose(app: AppDef | undefined) {
-    if (!app || !isAvailable(app, platform, protocol) || rightsReason(app.id, accountCaps)) return
+    if (!app || !isAvailable(app, platform, protocol, kind) || rightsReason(app.id, accountCaps))
+      return
     onclose()
     onlaunch(app)
   }
@@ -284,21 +299,13 @@
                       ? t.launchpad.unpin(app.label)
                       : t.launchpad.pin(app.label)}
                 {@const rights = rightsReason(app.id, accountCaps)}
-                {@const usable = isAvailable(app, platform, protocol) && !rights}
+                {@const usable = isAvailable(app, platform, protocol, kind) && !rights}
                 <li class="cell" class:active={i === index}>
                   <button
                     class="app"
                     class:unavailable={!usable}
                     aria-disabled={!usable}
-                    title={usable
-                      ? undefined
-                      : rights
-                        ? rights
-                        : protocol === 'sftp'
-                          ? t.launchpad.unavailableSFTP
-                          : protocol === 'rdp'
-                            ? t.launchpad.unavailableRDP
-                            : t.launchpad.unavailable(platformName[platform ?? 'unknown'])}
+                    title={usable ? undefined : whyNot(app)}
                     data-launchpad-app={app.id}
                     onclick={() => choose(app)}
                     onpointerenter={() => (index = i)}

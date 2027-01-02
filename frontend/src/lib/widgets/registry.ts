@@ -5,7 +5,7 @@ import type { Component } from 'svelte'
 
 import { getApp, isAvailable } from '../../apps/registry'
 import type { AppId } from '../../apps/types'
-import type { Platform, ServerProtocol } from '../api/servers'
+import type { Platform, ServerKind, ServerProtocol } from '../api/servers'
 import { t } from '../i18n'
 import type { WidgetKind } from './kinds'
 import type { WidgetSize } from './layout'
@@ -80,7 +80,8 @@ export function widgetAvailable(
   kind: WidgetKind,
   os: Platform | undefined,
   protocol?: ServerProtocol,
+  serverKind: ServerKind = 'ssh',
 ): boolean {
   const opens = widgetDefs[kind].opens
-  return opens ? isAvailable(getApp(opens), os, protocol) : true
+  return opens ? isAvailable(getApp(opens), os, protocol, serverKind) : true
 }

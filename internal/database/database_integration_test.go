@@ -55,7 +55,7 @@ func TestMongoLoginCreateDrop(t *testing.T) {
 	ctx := context.Background()
 	m, id := testsshd.Connect(t)
 	waitMongo(t, m, id)
-	s := database.New(audit.NewRunner(m, audit.New(discard{})))
+	s := database.New(audit.NewRunner(audit.SSHSource(m), audit.New(discard{})))
 
 	if e := mongoEngine(t, s, id); !e.Installed || !e.NeedsAuth {
 		t.Fatalf("without a login: %+v", e)
@@ -111,7 +111,7 @@ func TestMongoDumpRestore(t *testing.T) {
 	ctx := context.Background()
 	m, id := testsshd.Connect(t)
 	waitMongo(t, m, id)
-	s := database.New(audit.NewRunner(m, audit.New(discard{})))
+	s := database.New(audit.NewRunner(audit.SSHSource(m), audit.New(discard{})))
 	s.SetMongoURI(id, mongoAdmin)
 
 	file, err := s.Dump(ctx, id, database.Mongo, "shop")
@@ -136,7 +136,7 @@ func TestMongoDumpRestore(t *testing.T) {
 		t.Fatalf("after restore: %+v", e)
 	}
 	// No login file stays behind, whatever happened.
-	res, err := audit.NewRunner(m, audit.New(discard{})).RunInput(ctx, id, "test", `ls -A "$HOME/.cache/davish"`, nil)
+	res, err := audit.NewRunner(audit.SSHSource(m), audit.New(discard{})).RunInput(ctx, id, "test", `ls -A "$HOME/.cache/davish"`, nil)
 	if err != nil || strings.TrimSpace(string(res.Stdout)) != "" {
 		t.Fatalf("left in ~/.cache/davish: %q, %v", res.Stdout, err)
 	}
@@ -151,7 +151,7 @@ func TestMongoDumpRestore(t *testing.T) {
 func TestFind(t *testing.T) {
 	m, id := testsshd.Connect(t)
 	waitMongo(t, m, id)
-	s := database.New(audit.NewRunner(m, audit.New(discard{})))
+	s := database.New(audit.NewRunner(audit.SSHSource(m), audit.New(discard{})))
 	f, err := s.Find(context.Background(), id)
 	if err != nil {
 		t.Fatal(err)
@@ -180,7 +180,7 @@ func TestSQLite(t *testing.T) {
 	ctx := context.Background()
 	m, id := testsshd.Connect(t)
 	waitMongo(t, m, id)
-	s := database.New(audit.NewRunner(m, audit.New(discard{})))
+	s := database.New(audit.NewRunner(audit.SSHSource(m), audit.New(discard{})))
 
 	info, err := s.InspectSQLite(ctx, id, "/srv/davish-app/app.db")
 	if err != nil {
@@ -222,7 +222,7 @@ func TestSQLite(t *testing.T) {
 	if err != nil || len(dumps) == 0 || dumps[0] != file {
 		t.Fatalf("dumps = %v, %v (want %s first)", dumps, err, file)
 	}
-	res, err := audit.NewRunner(m, audit.New(discard{})).RunInput(ctx, id, "test",
+	res, err := audit.NewRunner(audit.SSHSource(m), audit.New(discard{})).RunInput(ctx, id, "test",
 		"gzip -dc -- "+file+" | head -c 15", nil)
 	if err != nil || string(res.Stdout) != "SQLite format 3" {
 		t.Fatalf("backup starts with %q, %v", res.Stdout, err)

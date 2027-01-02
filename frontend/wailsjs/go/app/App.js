@@ -1802,6 +1802,10 @@ export function VoltiusPickExport(arg1) {
   return window['go']['app']['App']['VoltiusPickExport'](arg1);
 }
 
+export function WSLDistributions() {
+  return window['go']['app']['App']['WSLDistributions']();
+}
+
 export function WakeAvailable() {
   return window['go']['app']['App']['WakeAvailable']();
 }

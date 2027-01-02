@@ -583,6 +583,11 @@ const ko = {
         '그 공간은 아래에 마운트된 다른 파일 시스템이거나 삭제되었지만 열려 있는 파일입니다. root로 측정해도 찾을 수 없습니다.',
       unmeasuredOther:
         '측정한 어느 폴더에도 속하지 않는 공간입니다. 검사 시간이 초과되었거나, 파일을 쓰는 중이거나, 파일 시스템이 예약한 공간일 수 있습니다.',
+      skippedTitle: '이 시스템 내부에서 측정하지 않음',
+      skippedWindows:
+        'WSL이 9p로 배포판의 /mnt/…에 연결한 Windows 드라이브이며, 배포판 자체의 파일 시스템이 아닙니다. 내부에서 전체를 훑는 것은 불가능하거나 9p 읽기로 몇 시간이 걸리므로 Davish는 측정하지 않습니다. 위의 사용·여유 수치는 df가 보고한 값입니다.',
+      skippedOther:
+        'Davish는 이 마운트를 시스템 내부에서 측정하지 않습니다. 이 마운트는 시스템이 실행되는 호스트의 것이지 시스템의 것이 아닙니다.',
       heldTitle: (size: string) => `삭제한 파일이 ${size} 점유 중`,
       heldBody:
         '삭제한 파일이지만 프로세스가 아직 열고 있어 디스크 공간이 반환되지 않았습니다. 공간을 확보하려면 해당 프로세스(또는 그 프로세스를 실행하는 서비스)를 재시작하세요.',
@@ -787,11 +792,11 @@ const ko = {
     installHint:
       '설치에는 root 권한이 필요하므로 명령을 터미널에 입력합니다. 확인한 뒤 Enter를 누르세요.',
     installAction: '터미널 열기',
+    version: '버전',
     upgrade: '업그레이드',
     remove: '패키지 제거',
     terminalHintRoot: '명령은 터미널에 입력됩니다. Davish가 실행하지 않습니다.',
     terminalHint: 'root 권한 필요: 명령을 터미널에 입력하며, Davish가 직접 실행하지 않습니다.',
-    version: '버전',
     available: '새 버전',
     current: '설치된 버전',
     size: '크기',
@@ -2726,6 +2731,15 @@ const ko = {
     protocolSFTPHint: '파일만, 셸은 열지 않습니다. SFTP만 허용하는 계정용입니다.',
     protocolRDP: 'RDP',
     protocolRDPHint: '이 컴퓨터의 원격 데스크톱을 엽니다. Davish는 셸을 열지 않습니다.',
+    protocolWSL: '이 컴퓨터 (WSL)',
+    protocolWSLHint:
+      'wsl.exe로 이 컴퓨터의 WSL 배포판에서 명령을 실행합니다. sshd가 없어 파일, 편집기, 전송, 터미널, 터널은 동작하지 않습니다.',
+    distribution: '배포판',
+    distributionNone: '배포판 선택',
+    distributionHint: 'wsl.exe -l이 표시하는 이름 그대로입니다.',
+    distributionService: '서비스 배포판',
+    distributionServiceHint:
+      'Docker Desktop 전용 배포판입니다. Docker 엔진만 돌고 명령과 서비스가 거의 없어 Davish가 읽을 수 없습니다. 작업하는 배포판을 고르세요.',
     domain: '도메인',
     domainHint: '선택 사항. 비밀번호가 아닙니다.',
     passwordWindows: 'Windows에서는 자격 증명 관리자에도 남으며, Davish 잠금 밖에 있습니다.',
@@ -2899,6 +2913,7 @@ const ko = {
     unpinHere: (app: string, server: string) => `${app} 앱을 ${server}의 Dock에서 제거`,
     unavailable: (os: string) => `${os} 서버에서는 아직 사용할 수 없습니다`,
     unavailableSFTP: 'SFTP만: 이 앱은 셸이 필요합니다',
+    unavailableWSL: 'WSL에는 sshd가 없습니다: 이 앱은 SFTP, 터널 또는 터미널이 필요합니다',
     noDocker: '이 계정은 docker 그룹이 아니고 sudo도 없어 여기서 Docker를 쓸 수 없습니다',
     noAdmin: '이 계정에는 sudo가 없습니다. 계정 관리에는 root가 필요합니다',
     noSudoFor: 'sudo가 이 계정에 이 작업을 허용하지 않습니다',
@@ -4437,6 +4452,9 @@ const ko = {
     loading: '컨테이너 목록을 읽는 중…',
     offline: '서버가 연결되지 않았습니다',
     offlineHint: 'Docker 컨테이너를 보려면 서버를 연결하세요.',
+    noEngine: '이 배포판에서 Docker가 실행 중이 아닙니다',
+    noEngineHint:
+      '여기 있는 docker는 Docker Desktop의 클라이언트이고, Desktop이 이 배포판을 WSL 통합에 포함하지 않았습니다(Docker Desktop → Settings → Resources → WSL integration). Davish는 클라이언트가 답한 내용을 그대로 보여 줍니다.',
     needsSudo:
       '이 사용자는 docker 그룹에 없어 Docker가 root에게만 응답합니다. Davish가 이번 세션에서 sudo로 docker를 실행하거나, 터미널에서 직접 실행할 수 있습니다.',
     noMatch: '일치하는 컨테이너가 없습니다.',
@@ -5444,6 +5462,12 @@ const ko = {
       '서버는 연결되었지만 SFTP를 시작하지 않았습니다. Davish는 파일을 읽고 쓸 때 SFTP를 사용합니다. 서버의 SSH 설정에서 SFTP를 켜세요(QNAP NAS: Control Panel → Network & File Services → Telnet / SSH → Enable SFTP).',
     SFTP_ONLY: 'SFTP만: Davish는 이 서버에서 명령을 실행하지 않습니다.',
     SFTP_DIR_NONEMPTY: 'SFTP만: 내용이 있는 폴더는 지울 수 없습니다. 안의 파일부터 지우세요.',
+    WSL_UNAVAILABLE:
+      '이 서버는 이 컴퓨터의 WSL 배포판이지만 이 컴퓨터에서 wsl.exe를 실행할 수 없습니다(WSL이 설치되어 있지 않거나 사용 중지됨).',
+    WSL_NO_SSH:
+      'WSL 배포판에는 sshd가 없습니다. Davish는 wsl.exe로 명령을 실행합니다. SFTP(파일, 편집기, 전송), 터널, 터미널은 SSH 로그인이 필요합니다.',
+    WSL_DISTRO_MISSING:
+      '이 컴퓨터에 그 이름의 WSL 배포판이 더 이상 없습니다. 서버를 편집해 존재하는 배포판을 고르세요.',
     RDP_UNSUPPORTED: '이 컴퓨터에서는 원격 데스크톱을 아직 열 수 없습니다.',
     RDP_CLIENT_MISSING: '원격 데스크톱 연결(mstsc) 또는 FreeRDP(xfreerdp)를 찾지 못했습니다.',
     RDP_PASSWORD_NEEDED:
@@ -5480,6 +5504,7 @@ const ko = {
     OLLAMA_NOT_OLLAMA: '그 주소에서 무언가 응답하지만 Ollama가 아닙니다.',
     OLLAMA_FAILED: 'Ollama가 거부했습니다.',
     DOCKER_DOWN: '서버에서 Docker가 실행 중이 아닙니다(dockerd가 응답하지 않음).',
+    DOCKER_NO_ENGINE: 'docker 명령은 있지만 응답하는 Docker 엔진이 없습니다.',
     INVALID_INPUT: '입력값이 올바르지 않습니다.',
     NOT_FOUND: '찾을 수 없습니다.',
     STORE_CORRUPT: '설정 파일이 손상되었습니다. servers.json을 확인하세요.',

@@ -319,6 +319,8 @@
         proxyCommand: server.proxyCommand ?? '',
         controlPath: server.controlPath ?? '',
         protocol: server.protocol === 'sftp' || server.protocol === 'rdp' ? server.protocol : 'ssh',
+        kind: server.kind === 'wsl' ? 'wsl' : 'ssh',
+        wslDistro: server.wslDistro ?? '',
         domain: server.domain ?? '',
         password: '',
         passphrase: pass,

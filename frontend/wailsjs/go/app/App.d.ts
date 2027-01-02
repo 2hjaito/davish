@@ -942,6 +942,8 @@ export function VoltiusForget():Promise<void>;
 
 export function VoltiusPickExport(arg1:string):Promise<string>;
 
+export function WSLDistributions():Promise<Array<string>>;
+
 export function WakeAvailable():Promise<boolean>;
 
 export function WallpaperClear():Promise<void>;

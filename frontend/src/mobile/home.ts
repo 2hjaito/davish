@@ -4,7 +4,7 @@
 // Everything else stays on the desktop. Pure, so it is tested without the UI.
 import { availableOn } from '../apps/registry'
 import type { AppDef, AppId } from '../apps/types'
-import type { Platform, ServerProtocol } from '../lib/api/servers'
+import type { Platform, ServerKind, ServerProtocol } from '../lib/api/servers'
 import type { WidgetKind } from '../lib/widgets/kinds'
 import { widgetAvailable } from '../lib/widgets/registry'
 
@@ -79,11 +79,13 @@ export function appsFor<T extends AppDef>(
   ids: readonly AppId[],
   platform: Platform | undefined,
   protocol: ServerProtocol | undefined,
+  kind: ServerKind = 'ssh',
 ): T[] {
   const ok = availableOn(
     all.filter((a) => !a.hidden),
     platform,
     protocol,
+    kind,
   )
   return ids.flatMap((id) => ok.find((a) => a.id === id) ?? [])
 }
@@ -93,8 +95,9 @@ export function widgetsFor(
   platform: Platform | undefined,
   protocol: ServerProtocol | undefined,
   chosen: readonly WidgetKind[] = HOME_WIDGETS,
+  kind: ServerKind = 'ssh',
 ): WidgetKind[] {
-  return chosen.filter((k) => widgetAvailable(k, platform, protocol))
+  return chosen.filter((k) => widgetAvailable(k, platform, protocol, kind))
 }
 
 /**

@@ -22,7 +22,7 @@ func (quiet) Emit(string, any) {}
 func TestRootRestoreLineFeedsOnlyTheDump(t *testing.T) {
 	ctx := context.Background()
 	m, id := testsshd.ConnectAs(t, testsshd.Sudoer)
-	run := audit.NewRunner(m, audit.New(quiet{}))
+	run := audit.NewRunner(audit.SSHSource(m), audit.New(quiet{}))
 	k := sudo.New(run)
 	if err := k.SetPassword(ctx, id, []byte(testsshd.SudoPassword)); err != nil {
 		t.Fatal(err)

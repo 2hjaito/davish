@@ -117,7 +117,7 @@ func TestRunnerSendsTheLineWithThePathSetup(t *testing.T) {
 		}
 	})
 	log := New(&recorder{})
-	r := NewRunner(oneClient{srv.Dial(t)}, log)
+	r := NewRunner(SSHSource(oneClient{srv.Dial(t)}), log)
 
 	if _, err := r.RunLine(context.Background(), "s", "test", "docker ps"); err != nil {
 		t.Fatal(err)
@@ -144,7 +144,7 @@ func TestCloneLogHasNoToken(t *testing.T) {
 		}
 	})
 	var buf bytes.Buffer
-	r := NewRunner(oneClient{srv.Dial(t)}, New(&recorder{}))
+	r := NewRunner(SSHSource(oneClient{srv.Dial(t)}), New(&recorder{}))
 	r.LogTo(slog.New(slog.NewTextHandler(&buf, nil)))
 
 	line := "git clone -- 'https://ghp_SECRETTOKEN:x-oauth@github.com/o/r.git' /srv/r" //nolint:gosec // test fixture, not a credential

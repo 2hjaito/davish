@@ -74,6 +74,38 @@ describe('isAvailable', () => {
     expect(isAvailable(getApp('terminal'), 'windows', 'rdp')).toBe(false)
   })
 
+  // A WSL distribution is reached with wsl.exe on this computer, which runs a
+  // command line and nothing else: no SFTP, no tunnel, no PTY.
+  it('offers only the apps that run command lines on a WSL distribution', () => {
+    const ids = availableOn(apps, 'linux', 'ssh', 'wsl').map((a) => a.id)
+    expect(ids.sort()).toEqual(
+      [
+        'access',
+        'audit',
+        'database',
+        'deploy',
+        'disk',
+        'docker',
+        'git',
+        'packages',
+        'ports',
+        'security',
+        'servers',
+        'services',
+        'settings',
+        'users',
+      ].sort(),
+    )
+    for (const id of ['terminal', 'files', 'editor', 'transfers', 'monitor', 'logs'] as const) {
+      expect(isAvailable(getApp(id), 'linux', 'ssh', 'wsl'), id).toBe(false)
+    }
+    // An SSH host keeps everything a Linux server has.
+    expect(isAvailable(getApp('terminal'), 'linux', 'ssh', 'ssh')).toBe(true)
+    expect(availableOn(apps, 'linux', 'ssh', 'ssh')).toHaveLength(
+      apps.filter((a) => isAvailable(a, 'linux')).length,
+    )
+  })
+
   it('filters a list for the Dock', () => {
     const windows = availableOn(apps, 'windows').map((a) => a.id)
     expect(windows).toContain('terminal')

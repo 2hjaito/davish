@@ -88,6 +88,7 @@
       [...dockApps, ...extra],
       servers.platformOf(serverID),
       servers.protocolOf(serverID),
+      servers.kindOf(serverID),
     ).map((a) => ({
       kind: 'app',
       id: a.id,

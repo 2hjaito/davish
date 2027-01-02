@@ -554,6 +554,10 @@ const zh = {
         '这部分在其他挂载于此的文件系统上，或被已删除但仍打开的文件占用。用 root 测量也不会找到。',
       unmeasuredOther:
         '这部分不在任何已统计的文件夹中：可能是扫描超时、文件正在写入，或文件系统保留的空间。',
+      skippedTitle: '未从该系统内部测量',
+      skippedWindows:
+        '这是 WSL 通过 9p 挂载到发行版的 Windows 磁盘（/mnt/…），并非发行版自身的文件系统。从发行版内部完整遍历要么无法进行，要么需要数小时的 9p 读取，因此 Davish 不测量它：上方的已用与可用数字来自 df。',
+      skippedOther: 'Davish 不从该系统内部测量此挂载点：它属于系统所运行的主机，而不属于系统本身。',
       heldTitle: (size: string) => `${size} 被已删除的文件占用`,
       heldBody:
         '这些文件已被删除，但仍有进程打开着它们，所以磁盘空间没有释放。重启该进程（或运行它的服务）即可释放。',
@@ -2632,6 +2636,15 @@ const zh = {
     protocolSFTPHint: '只有文件，不打开 shell。适合只允许 SFTP 的账户。',
     protocolRDP: 'RDP',
     protocolRDPHint: '打开本机的远程桌面。Davish 不打开 shell。',
+    protocolWSL: '本机 (WSL)',
+    protocolWSLHint:
+      '用 wsl.exe 在本机的 WSL 发行版中执行命令。其中没有 sshd：文件、编辑器、传输、终端和隧道都无法使用。',
+    distribution: '发行版',
+    distributionNone: '选择发行版',
+    distributionHint: '与 wsl.exe -l 列出的名称一致。',
+    distributionService: '服务发行版',
+    distributionServiceHint:
+      'Docker Desktop 自带的发行版：它只运行 Docker 引擎，几乎没有命令和服务，因此 Davish 读不到任何数据。请选择你实际使用的发行版。',
     domain: '域',
     domainHint: '可选。不是密码。',
     passwordWindows: '在 Windows 上，它也会留在凭据管理器里，不受 Davish 锁定保护。',
@@ -2798,6 +2811,7 @@ const zh = {
     unpinHere: (app: string, server: string) => `从 ${server} 的程序坞移除 ${app}`,
     unavailable: (os: string) => `${os} 服务器暂不支持`,
     unavailableSFTP: '仅 SFTP：此应用需要 shell',
+    unavailableWSL: 'WSL 中没有 sshd：此应用需要 SFTP、隧道或终端',
     noDocker: '此账户不在 docker 组中，也没有 sudo：这里无法使用 Docker',
     noAdmin: '此账户没有 sudo：管理账户需要 root',
     noSudoFor: 'sudo 不允许此账户执行此操作',
@@ -4283,6 +4297,9 @@ const zh = {
     loading: '正在读取容器列表…',
     offline: '服务器未连接',
     offlineHint: '连接服务器后即可查看其 Docker 容器。',
+    noEngine: '此发行版中没有运行 Docker',
+    noEngineHint:
+      '这里的 docker 命令是 Docker Desktop 的客户端，而 Desktop 没有把此发行版加入 WSL 集成（Docker Desktop → Settings → Resources → WSL integration）。Davish 会显示客户端的原始回复。',
     needsSudo:
       '该用户不在 docker 组中，因此 Docker 只响应 root。Davish 可以在本次会话中通过 sudo 运行 docker，你也可以在终端中运行。',
     noMatch: '没有匹配的容器。',
@@ -5252,6 +5269,11 @@ const zh = {
       '服务器已连接，但没有启动 SFTP，而 Davish 需要它来读写文件。请在服务器的 SSH 设置中开启 SFTP（QNAP NAS：Control Panel → Network & File Services → Telnet / SSH → Enable SFTP）。',
     SFTP_ONLY: '仅 SFTP：Davish 不会在这台服务器上运行命令。',
     SFTP_DIR_NONEMPTY: '仅 SFTP：不能删除非空文件夹。请先删除里面的文件。',
+    WSL_UNAVAILABLE:
+      '此服务器是本机的 WSL 发行版，但这台电脑无法运行 wsl.exe（WSL 可能未安装或未启用）。',
+    WSL_NO_SSH:
+      'WSL 发行版中没有 sshd。Davish 通过 wsl.exe 在那里执行命令；SFTP（文件、编辑器、传输）、隧道和终端需要 SSH 登录。',
+    WSL_DISTRO_MISSING: '这台电脑上已没有该名称的 WSL 发行版。请编辑服务器并选择现有的发行版。',
     RDP_UNSUPPORTED: '这台电脑暂不支持远程桌面。',
     RDP_CLIENT_MISSING: '未找到远程桌面连接（mstsc）或 FreeRDP（xfreerdp）。',
     RDP_PASSWORD_NEEDED:
@@ -5287,6 +5309,7 @@ const zh = {
     OLLAMA_NOT_OLLAMA: '该地址有服务响应，但不是 Ollama。',
     OLLAMA_FAILED: 'Ollama 拒绝了请求。',
     DOCKER_DOWN: '服务器上的 Docker 没有运行（dockerd 没有响应）。',
+    DOCKER_NO_ENGINE: 'docker 命令在这里，但没有 Docker 引擎响应。',
     INVALID_INPUT: '输入无效。',
     NOT_FOUND: '没有找到。',
     STORE_CORRUPT: '配置文件已损坏。请检查 servers.json。',

@@ -581,6 +581,11 @@ const vi = {
         'Phần đó nằm trên hệ thống tệp khác gắn bên dưới, hoặc do tệp đã xóa nhưng còn mở giữ. Đo bằng root cũng không thấy.',
       unmeasuredOther:
         'Phần này không nằm trong thư mục nào đo được: có thể do quét hết giờ, file đang ghi dở hoặc dung lượng dành riêng của hệ thống file.',
+      skippedTitle: 'Không đo từ bên trong hệ thống này',
+      skippedWindows:
+        'Đây là ổ đĩa Windows mà WSL gắn vào bản phân phối tại /mnt/… qua 9p, không phải hệ thống tệp của chính bản phân phối. Duyệt toàn bộ từ bên trong hoặc không chạy được, hoặc mất hàng giờ đọc qua 9p, nên Davish không đo ổ này: số đã dùng và còn trống ở trên là do df báo.',
+      skippedOther:
+        'Davish không đo điểm gắn kết này từ bên trong hệ thống: nó thuộc về máy chủ mà hệ thống chạy trên đó, không phải của hệ thống.',
       heldTitle: (size: string) => `${size} bị giữ bởi file đã xóa`,
       heldBody:
         'Các file này đã bị xóa nhưng tiến trình vẫn còn mở nên ổ chưa được trả lại chỗ. Khởi động lại tiến trình (hoặc dịch vụ chạy nó) để lấy lại.',
@@ -770,12 +775,12 @@ const vi = {
     installTitle: 'Cài gói',
     installName: 'Tên gói',
     installHint: 'Lệnh cài cần root nên được gõ sẵn vào Terminal; bạn kiểm tra rồi tự nhấn Enter.',
+    version: 'Phiên bản',
     installAction: 'Mở Terminal',
     upgrade: 'Nâng cấp',
     remove: 'Gỡ gói',
     terminalHintRoot: 'Lệnh được nhập vào Terminal; Davish không chạy nó.',
     terminalHint: 'Cần root: lệnh được gõ sẵn vào Terminal, Davish không tự chạy.',
-    version: 'Phiên bản',
     available: 'Bản mới',
     current: 'Đang cài',
     size: 'Dung lượng',
@@ -2713,6 +2718,15 @@ const vi = {
     protocolSFTPHint: 'Chỉ Files, không mở shell. Dành cho tài khoản chỉ cho phép SFTP.',
     protocolRDP: 'RDP',
     protocolRDPHint: 'Mở Remote Desktop của máy này. Davish không mở shell.',
+    protocolWSL: 'Máy này (WSL)',
+    protocolWSLHint:
+      'Chạy lệnh trong một bản phân phối WSL của máy này bằng wsl.exe. Ở đó không có sshd: Tệp, trình soạn thảo, truyền tệp, terminal và đường hầm không dùng được.',
+    distribution: 'Bản phân phối',
+    distributionNone: 'Chọn bản phân phối',
+    distributionHint: 'Bản phân phối đúng như wsl.exe -l liệt kê.',
+    distributionService: 'bản phân phối dịch vụ',
+    distributionServiceHint:
+      'Bản phân phối riêng của Docker Desktop: nó chạy engine của Docker, gần như không có lệnh hay service nào, nên Davish không đọc được gì từ đó. Hãy chọn bản phân phối bạn làm việc.',
     domain: 'Miền',
     domainHint: 'Không bắt buộc. Không phải mật khẩu.',
     passwordWindows:
@@ -2885,6 +2899,7 @@ const vi = {
     unpinHere: (app: string, server: string) => `Bỏ ${app} khỏi Dock ở ${server}`,
     unavailable: (os: string) => `Chưa hỗ trợ cho server ${os}`,
     unavailableSFTP: 'Chỉ SFTP: app này cần shell',
+    unavailableWSL: 'WSL không có sshd: app này cần SFTP, đường hầm hoặc terminal',
     noDocker:
       'Tài khoản này không thuộc nhóm docker và không có sudo: không dùng được Docker ở đây',
     noAdmin: 'Tài khoản này không có sudo: quản lý tài khoản cần quyền root',
@@ -4425,6 +4440,9 @@ const vi = {
     loading: 'Đang đọc danh sách container…',
     offline: 'Server chưa kết nối',
     offlineHint: 'Kết nối server để xem các container Docker.',
+    noEngine: 'Docker không chạy trong bản phân phối này',
+    noEngineHint:
+      'Lệnh docker ở đây là client của Docker Desktop, và Desktop chưa bật bản phân phối này trong WSL integration (Docker Desktop → Settings → Resources → WSL integration). Davish hiện đúng những gì client trả lời.',
     needsSudo:
       'User này không thuộc nhóm docker nên Docker chỉ trả lời root. Davish có thể chạy docker qua sudo trong phiên này, hoặc bạn chạy trong Terminal.',
     noMatch: 'Không có container nào khớp.',
@@ -5433,6 +5451,12 @@ const vi = {
     SFTP_ONLY: 'Chỉ SFTP: Davish không chạy lệnh trên server này.',
     SFTP_DIR_NONEMPTY:
       'Chỉ SFTP: không xóa được thư mục còn nội dung. Hãy xóa những gì bên trong trước.',
+    WSL_UNAVAILABLE:
+      'Máy chủ này là một bản phân phối WSL của máy này, mà máy này không chạy được wsl.exe (có thể WSL chưa cài hoặc chưa bật).',
+    WSL_NO_SSH:
+      'Bản phân phối WSL không có sshd. Davish chạy lệnh ở đó bằng wsl.exe; SFTP (Tệp, trình soạn thảo, truyền tệp), đường hầm và terminal cần đăng nhập SSH.',
+    WSL_DISTRO_MISSING:
+      'Máy này không còn bản phân phối WSL với tên đó. Sửa máy chủ và chọn bản phân phối đang có.',
     RDP_UNSUPPORTED: 'Máy này chưa mở được Remote Desktop.',
     RDP_CLIENT_MISSING: 'Không thấy Remote Desktop Connection (mstsc) hoặc FreeRDP (xfreerdp).',
     RDP_PASSWORD_NEEDED:
@@ -5470,6 +5494,7 @@ const vi = {
     OLLAMA_NOT_OLLAMA: 'Có dịch vụ trả lời ở địa chỉ đó, nhưng không phải Ollama.',
     OLLAMA_FAILED: 'Ollama từ chối.',
     DOCKER_DOWN: 'Docker trên server chưa chạy (dockerd không phản hồi).',
+    DOCKER_NO_ENGINE: 'Lệnh docker có ở đây nhưng không có Docker engine nào trả lời.',
     INVALID_INPUT: 'Thông tin chưa hợp lệ.',
     NOT_FOUND: 'Không tìm thấy.',
     STORE_CORRUPT: 'File cấu hình bị hỏng. Hãy kiểm tra lại servers.json.',

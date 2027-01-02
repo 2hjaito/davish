@@ -7,6 +7,7 @@
   import { SvelteSet } from 'svelte/reactivity'
 
   import { toUserError } from '../../lib/api/errors'
+  import { serverAddress } from '../../lib/api/wsl'
   import { onFleetJob, onTermData } from '../../lib/api/events'
   import {
     type FleetCheck,
@@ -28,7 +29,16 @@
   import { openTerminalAt } from '../../lib/wm/intents.svelte'
   import XTerm from '../terminal/XTerm.svelte'
   import RunConfirm from './RunConfirm.svelte'
-  import { finished, keepTail, mockSteps, nextActive, sudoRefused, tally, waiting } from './run'
+  import {
+    finished,
+    keepTail,
+    mockSteps,
+    nextActive,
+    runsCommands,
+    sudoRefused,
+    tally,
+    waiting,
+  } from './run'
 
   let { onback }: { onback: () => void } = $props()
 
@@ -41,9 +51,7 @@
   let busy = $state(false)
   // Every server a command can run on, connected or not: the run connects
   // the ones that are not up yet (#282).
-  const runnable = $derived(
-    servers.list.filter((s) => s.protocol !== 'sftp' && s.protocol !== 'rdp'),
-  )
+  const runnable = $derived(servers.list.filter(runsCommands))
   const nameOf = (id: string) => servers.list.find((s) => s.id === id)?.name ?? id
 
   // Waiting for the user to confirm.
@@ -359,7 +367,7 @@
             <label class="row" class:off={!up}>
               <input
                 type="checkbox"
-                disabled={s.protocol === 'sftp' || s.protocol === 'rdp'}
+                disabled={!runsCommands(s)}
                 checked={picked.has(s.id)}
                 onchange={(e) => {
                   if (e.currentTarget.checked) picked.add(s.id)
@@ -367,7 +375,7 @@
                 }}
               />
               <span class="name">{s.name}</span>
-              <span class="addr mono">{s.user}@{s.host}</span>
+              <span class="addr mono">{serverAddress(s)}</span>
               {#if !up}<span class="tag">{r.willConnect}</span>{/if}
             </label>
           </li>

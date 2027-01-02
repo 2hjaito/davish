@@ -24,7 +24,7 @@ const dropInFile = "/etc/ssh/sshd_config.d/00-davish-no-password.conf"
 func ready(t *testing.T) (*security.Service, string, *conn.Manager) {
 	t.Helper()
 	m, id := testsshd.ConnectAs(t, testsshd.Sudoer)
-	run := audit.NewRunner(m, audit.New(discard{}))
+	run := audit.NewRunner(audit.SSHSource(m), audit.New(discard{}))
 	k := sudo.New(run)
 	s := security.New(run)
 	s.UseRoot(k)
