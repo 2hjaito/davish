@@ -4,17 +4,14 @@
 //
 // Whoever can call it can do everything Davish can on every server, and any
 // page open in the browser can send requests to localhost. So every call
-// needs the access token, and the requests a foreign page could make are
-// refused before that.
+// needs the token the password gives (signin.go), and the requests a foreign
+// page could make are refused before that.
 package webui
 
 import (
-	"crypto/rand"
 	"crypto/sha256"
 	"crypto/subtle"
-	"encoding/base64"
 	"encoding/json"
-	"errors"
 	"io"
 	"io/fs"
 	"log/slog"
@@ -22,6 +19,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 )
 
@@ -39,57 +37,52 @@ type Caller interface {
 
 // Config is what a Server needs.
 type Config struct {
-	// Token is the access token every call carries.
-	Token string
-	Calls Caller
+	// Door checks the password; internal/filevault's Vault is one.
+	Door Door
+	// Start runs once, after the first right password: the app reads its
+	// secrets as it starts. It returns the bindings and what wraps the assets
+	// with the handler of /media/ (app.MediaMiddleware), whose URLs carry a
+	// token of their own; nil leaves that out.
+	Start func() (Caller, func(http.Handler) http.Handler, error)
 	// Assets is the frontend built with `vite build --mode web`.
 	Assets fs.FS
-	// Media wraps the assets with the handler of /media/ (app.MediaMiddleware),
-	// whose URLs carry a token of their own; nil leaves it out.
-	Media func(http.Handler) http.Handler
-	Log   *slog.Logger
+	Log    *slog.Logger
 }
 
 // Server answers the browser. Close ends the event streams.
 type Server struct {
 	cfg     Config
-	token   [sha256.Size]byte
 	hub     *hub
 	pending *pending
 	closed  chan struct{}
+	door    door
+	in      atomic.Pointer[session]
+	files   atomic.Pointer[http.Handler]
 }
 
-// NewToken makes an access token: 256 random bits, safe in a URL.
-func NewToken() (string, error) {
-	b := make([]byte, 32)
-	if _, err := rand.Read(b); err != nil {
-		return "", err
-	}
-	return base64.RawURLEncoding.EncodeToString(b), nil
+// session is what a right password opens. Changing the password replaces it.
+type session struct {
+	token string
+	sum   [sha256.Size]byte
+	calls Caller
+	// over is closed when another session replaces this one.
+	over chan struct{}
 }
 
-// New builds the server. Calls and Media may come later with Bind, since the
-// app needs Emit to be made before its bindings exist.
-func New(cfg Config) (*Server, error) {
-	if len(cfg.Token) < 32 {
-		return nil, errors.New("webui: the access token is too short")
-	}
+// New builds the server.
+func New(cfg Config) *Server {
 	if cfg.Log == nil {
 		cfg.Log = slog.Default()
 	}
 	s := &Server{
 		cfg:     cfg,
-		token:   sha256.Sum256([]byte(cfg.Token)),
 		hub:     newHub(maxHubBytes),
 		pending: newPending(),
 		closed:  make(chan struct{}),
 	}
-	return s, nil
-}
-
-// Bind sets the bindings and the media handler, before Handler is used.
-func (s *Server) Bind(calls Caller, media func(http.Handler) http.Handler) {
-	s.cfg.Calls, s.cfg.Media = calls, media
+	files := http.FileServerFS(cfg.Assets)
+	s.files.Store(&files)
+	return s
 }
 
 // Close ends the event streams, so http.Server.Shutdown does not wait on them.
@@ -108,19 +101,20 @@ func (s *Server) Emit(name string, payload any) {
 // Handler is everything the server answers, behind the checks.
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
-	mux.Handle("POST /api/call/{method}", s.authorized(http.HandlerFunc(s.call)))
-	mux.Handle("GET /api/result/{id}", s.authorized(http.HandlerFunc(s.result)))
-	mux.Handle("GET /api/events", s.authorized(http.HandlerFunc(s.events)))
+	mux.Handle("POST /api/call/{method}", s.authorized(s.call))
+	mux.Handle("GET /api/result/{id}", s.authorized(s.result))
+	mux.Handle("GET /api/events", s.authorized(s.events))
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusNoContent)
 	})
 	mux.HandleFunc("GET /signin", signIn)
 	mux.HandleFunc("GET /signin.js", signInJS)
-	files := http.FileServerFS(s.cfg.Assets)
-	if s.cfg.Media != nil {
-		files = s.cfg.Media(files)
-	}
-	mux.Handle("/", files)
+	mux.HandleFunc("GET /api/session", s.doorState)
+	mux.HandleFunc("POST /api/session", s.enter)
+	mux.HandleFunc("POST /api/password", s.changePassword)
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		(*s.files.Load()).ServeHTTP(w, r)
+	})
 	return guard(mux)
 }
 
@@ -176,22 +170,24 @@ func localHost(host string) bool {
 	return false
 }
 
-func (s *Server) authorized(next http.Handler) http.Handler {
+// authorized passes on the session whose token the request carries.
+func (s *Server) authorized(next func(http.ResponseWriter, *http.Request, *session)) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		in := s.in.Load()
 		got, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
 		sum := sha256.Sum256([]byte(got))
-		if !ok || subtle.ConstantTimeCompare(sum[:], s.token[:]) != 1 {
-			http.Error(w, "the access token is missing or wrong", http.StatusUnauthorized)
+		if in == nil || !ok || subtle.ConstantTimeCompare(sum[:], in.sum[:]) != 1 {
+			http.Error(w, "sign in first", http.StatusUnauthorized)
 			return
 		}
 		w.Header().Set("Cache-Control", "no-store")
-		next.ServeHTTP(w, r)
+		next(w, r, in)
 	})
 }
 
 // call runs one binding. One that takes longer than quick is answered with
 // 202 and an id; a doneEvent with that id says when to fetch its result.
-func (s *Server) call(w http.ResponseWriter, r *http.Request) {
+func (s *Server) call(w http.ResponseWriter, r *http.Request, in *session) {
 	args, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxCallBytes))
 	if err != nil {
 		http.Error(w, "the call is too large or was cut off", http.StatusRequestEntityTooLarge)
@@ -200,7 +196,7 @@ func (s *Server) call(w http.ResponseWriter, r *http.Request) {
 	method := r.PathValue("method")
 	finished := make(chan result, 1)
 	go func() {
-		out, err := s.cfg.Calls.Call(method, args)
+		out, err := in.calls.Call(method, args)
 		if err != nil {
 			out = []byte(err.Error())
 		}
@@ -223,7 +219,7 @@ func (s *Server) call(w http.ResponseWriter, r *http.Request) {
 }
 
 // result hands over what a slow call returned, once.
-func (s *Server) result(w http.ResponseWriter, r *http.Request) {
+func (s *Server) result(w http.ResponseWriter, r *http.Request, _ *session) {
 	res, ok := s.pending.take(r.PathValue("id"))
 	if !ok {
 		http.NotFound(w, r)
@@ -247,7 +243,7 @@ func (s *Server) reply(w http.ResponseWriter, res result) {
 // events streams the events as text/event-stream. ?after=N resumes after
 // event N; without it the stream starts at the next one. A browser that fell
 // too far behind is told to reset, which reloads the page.
-func (s *Server) events(w http.ResponseWriter, r *http.Request) {
+func (s *Server) events(w http.ResponseWriter, r *http.Request, in *session) {
 	n := s.hub.last()
 	if q := r.URL.Query().Get("after"); q != "" {
 		v, err := strconv.ParseUint(q, 10, 64)
@@ -293,6 +289,8 @@ func (s *Server) events(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 		case <-r.Context().Done():
+			return
+		case <-in.over:
 			return
 		case <-s.closed:
 			return

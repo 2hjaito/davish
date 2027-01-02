@@ -13,11 +13,14 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"sync/atomic"
 	"syscall"
 	"time"
 
 	"davish/internal/app"
 	"davish/internal/bridge"
+	"davish/internal/filevault"
+	"davish/internal/store"
 	"davish/internal/webui"
 )
 
@@ -29,9 +32,17 @@ func main() {
 	assets := flag.String("assets", "web", "folder of the built frontend")
 	port := flag.String("port", "8787", "port in the printed link, when Docker publishes another one")
 	health := flag.Bool("health", false, "ask a running davish-web whether it is up, and exit")
+	forget := flag.Bool("forget-password", false, "move the saved secrets aside so a new password can be set, and exit")
 	flag.Parse()
 	if *health {
 		os.Exit(checkHealth(*listen))
+	}
+	if *forget {
+		if err := forgetPassword(); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
 	}
 	if err := run(*listen, *assets, *port); err != nil {
 		slog.Error("davish-web", "err", err)
@@ -43,34 +54,39 @@ func run(listen, assets, port string) error {
 	if _, err := os.Stat(assets + "/index.html"); err != nil {
 		return fmt.Errorf("no built frontend in %s: %w", assets, err)
 	}
-	token, err := webui.NewToken()
-	if err != nil {
-		return err
-	}
-	srv, err := webui.New(webui.Config{Token: token, Assets: os.DirFS(assets)})
-	if err != nil {
-		return err
-	}
-	a, err := app.NewWithOptions(buildVersion, app.Options{
-		Keyring:      newMemoryKeyring(),
-		Events:       srv.Emit,
-		DeviceName:   "Davish in Docker",
-		NoSelfUpdate: true,
-	})
+	loc, err := store.Locate()
 	if err != nil {
 		return err
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	app.StartHeadless(ctx, a)
-	srv.Bind(bridge.New(a, app.ErrorFormatter(a), "Startup", "Shutdown"), app.MediaMiddleware(a))
+	// The app reads its secrets as it starts, so it waits for the password.
+	vault := filevault.New(loc.Dir)
+	var srv *webui.Server
+	var running atomic.Pointer[app.App]
+	srv = webui.New(webui.Config{
+		Door:   vault,
+		Assets: os.DirFS(assets),
+		Start: func() (webui.Caller, func(http.Handler) http.Handler, error) {
+			a, err := app.NewWithOptions(buildVersion, app.Options{ //nolint:contextcheck // StartHeadless takes it below
+				Keyring:      vault,
+				Events:       srv.Emit,
+				DeviceName:   "Davish in Docker",
+				NoSelfUpdate: true,
+			})
+			if err != nil {
+				return nil, nil, err
+			}
+			app.StartHeadless(ctx, a)
+			running.Store(a)
+			return bridge.New(a, app.ErrorFormatter(a), "Startup", "Shutdown"), app.MediaMiddleware(a), nil
+		},
+	})
 
 	hs := &http.Server{Addr: listen, Handler: srv.Handler(), ReadHeaderTimeout: 10 * time.Second}
 	failed := make(chan error, 1)
 	go func() { failed <- hs.ListenAndServe() }()
-	// The fragment never leaves the browser. Printed, not logged: the log
-	// file in the data folder must not hold it.
-	fmt.Printf("\nDavish %s is ready. Open this link on this computer:\n\n  http://localhost:%s/#token=%s\n\n", buildVersion, port, token)
+	fmt.Printf("\nDavish %s is ready. Open it on this computer:\n\n  http://localhost:%s\n\n", buildVersion, port)
 
 	select {
 	case err = <-failed:
@@ -79,11 +95,40 @@ func run(listen, assets, port string) error {
 	srv.Close()
 	end, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	a.Shutdown(end)
+	if a := running.Load(); a != nil {
+		a.Shutdown(end)
+	}
 	if sErr := hs.Shutdown(end); err == nil && !errors.Is(sErr, context.DeadlineExceeded) {
 		err = sErr
 	}
 	return err
+}
+
+// forgetPassword is a command and not a button on the page: what opens next
+// has the server list and the keys in the data folder, so it takes someone
+// who controls the container.
+func forgetPassword() error {
+	loc, err := store.Locate()
+	if err != nil {
+		return err
+	}
+	to, err := filevault.Forget(loc.Dir, time.Now())
+	if errors.Is(err, os.ErrNotExist) {
+		return errors.New("no password is set in this data folder; is it the volume you start Davish with?")
+	}
+	if err != nil {
+		return err
+	}
+	fmt.Printf(`The password is no longer needed. Start Davish and set a new one.
+
+The server passwords and other secrets saved in Davish have to be typed again.
+The server list, settings and keys were not touched.
+
+The old secrets were not deleted. They are still encrypted, in
+  %s
+If you remember the password, rename that file back to %s.
+`, to, filevault.FileName)
+	return nil
 }
 
 // checkHealth is the image's HEALTHCHECK: it has no shell nor curl.

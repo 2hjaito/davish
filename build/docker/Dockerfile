@@ -1,7 +1,7 @@
 # Davish for a browser on this computer (ADR 0061). Build from the repo root:
 #   docker build -f build/docker/Dockerfile -t davish-web:dev .
 # Run with the port on 127.0.0.1 only; whoever reaches it can reach your servers:
-#   docker run --rm -p 127.0.0.1:8787:8787 davish-web:dev
+#   docker run --rm -p 127.0.0.1:8787:8787 -v davish-data:/data davish-web:dev
 FROM --platform=$BUILDPLATFORM node:26.15.1-alpine AS web
 WORKDIR /src/frontend
 COPY frontend/package.json frontend/package-lock.json ./

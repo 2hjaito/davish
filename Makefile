@@ -14,7 +14,7 @@ web-image:
 	docker build -f build/docker/Dockerfile -t davish-web:dev .
 
 web-run:
-	docker run --rm -p 127.0.0.1:8787:8787 davish-web:dev
+	docker run --rm -p 127.0.0.1:8787:8787 -v davish-data:/data davish-web:dev
 
 # Start time and idle memory of the built app; run `make build` first.
 bench:

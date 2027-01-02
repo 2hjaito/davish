@@ -11,11 +11,14 @@ import (
 	"strings"
 	"sync"
 	"testing"
-	"testing/fstest"
 	"time"
 )
 
-const token = "0123456789abcdef0123456789abcdef0123456789a"
+const password = "correct horse"
+
+// token is the one start got for its server; the tests here do not run in
+// parallel.
+var token string
 
 type calls struct {
 	mu   sync.Mutex
@@ -38,13 +41,11 @@ func (c *calls) Call(method string, args []byte) ([]byte, error) {
 func start(t *testing.T) (*Server, *calls, *httptest.Server) {
 	t.Helper()
 	c := &calls{}
-	s, err := New(Config{Token: token, Calls: c, Assets: fstest.MapFS{"index.html": {Data: []byte("<p>davish")}}})
-	if err != nil {
-		t.Fatal(err)
-	}
+	s := shut(t, c)
 	ts := httptest.NewServer(s.Handler())
 	t.Cleanup(ts.Close)
 	t.Cleanup(s.Close)
+	token = knock(t, ts, "/api/session", 200, map[string]string{"new": password}).Token
 	return s, c, ts
 }
 
@@ -192,12 +193,10 @@ func TestHubForgetsTheOldest(t *testing.T) {
 }
 
 func TestShutdownDoesNotWaitForStreams(t *testing.T) {
-	s, err := New(Config{Token: token, Calls: &calls{}, Assets: fstest.MapFS{}})
-	if err != nil {
-		t.Fatal(err)
-	}
+	s := shut(t, &calls{})
 	ts := httptest.NewServer(s.Handler())
 	defer ts.Close()
+	token = knock(t, ts, "/api/session", 200, map[string]string{"new": password}).Token
 	read(t, bufio.NewReader(send(t, "GET", ts.URL+"/api/events", nil).Body), 1) //nolint:bodyclose // send closes it
 	s.Close()
 	ctx, cancel := context.WithTimeout(t.Context(), 3*time.Second)

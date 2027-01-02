@@ -4,14 +4,7 @@ import { WebBridge } from './bridge'
 
 const KEY = 'davish-token'
 
-// The link Davish prints carries the token after the #, which the browser
-// never sends. It moves to this tab's storage and out of the address bar,
-// and not to a cookie: every port of localhost shares those.
-const given = /^#token=([\w-]+)$/.exec(location.hash)?.[1]
-if (given) {
-  sessionStorage.setItem(KEY, given)
-  history.replaceState(null, '', location.pathname)
-}
+// Put there by the sign-in page (internal/webui/signin.js).
 const token = sessionStorage.getItem(KEY)
 
 /** Without #app, main.ts stops before it draws anything. */
