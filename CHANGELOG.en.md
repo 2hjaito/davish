@@ -9,6 +9,7 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 - **Disk: a window that showed nothing after a scan**: a path the server answered twice (a folder both du and find reported, a deleted file listed twice) reached an `{#each}` keyed by that path, Svelte threw "each_key_duplicate", and the whole window stopped drawing — the scan looked stuck with no result. The lists are de-duplicated by their own key now, so a repeat is shown once instead of stopping the window.
 
 ### Added
+- **Logins that ask for a code or send a link (2FA, OTP, Duo, OIDC)** (#781): when a server asks for a code or a choice at login, Davish shows the server's own question for you to answer; when it sends a sign-in link, Davish shows the link and waits up to five minutes. A saved password is still filled in, and a code is never saved. After a dropped connection such a server waits for you to click reconnect instead of asking for codes over and over.
 - **Monitor: the CPU's own temperature**: the CPU card shows the reading of the sensor the machine reports — coretemp or k10temp on Linux, the kernel's thermal zone when no driver has a channel, the ACPI zone on Windows — with the max and critical thresholds that sensor itself gives, amber past the first and red past the second, and a hover naming where the number comes from. The server card in All servers carries it beside load and uptime; a machine with no sensor shows nothing rather than a dash or a 0.
 
 ### Changed
