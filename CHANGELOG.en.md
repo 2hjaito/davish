@@ -4,6 +4,20 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Fixed
+- **Sidebars: a row is no longer squeezed into a sliver**: in the left list of Services, Docker, Git and the other Finder-layout apps a column flex box that scrolls shrank its rows to fit instead of scrolling, so a row's text was cut to a thin line, rows sat at uneven distances, and the top of a hidden line showed under the row above. Rows keep their height now and the list scrolls as it should.
+- **Disk: a window that showed nothing after a scan**: a path the server answered twice (a folder both du and find reported, a deleted file listed twice) reached an `{#each}` keyed by that path, Svelte threw "each_key_duplicate", and the whole window stopped drawing — the scan looked stuck with no result. The lists are de-duplicated by their own key now, so a repeat is shown once instead of stopping the window.
+
+### Added
+- **Monitor: the CPU's own temperature**: the CPU card shows the reading of the sensor the machine reports — coretemp or k10temp on Linux, the kernel's thermal zone when no driver has a channel, the ACPI zone on Windows — with the max and critical thresholds that sensor itself gives, amber past the first and red past the second, and a hover naming where the number comes from. The server card in All servers carries it beside load and uptime; a machine with no sensor shows nothing rather than a dash or a 0.
+
+### Changed
+- **CPU widget: no empty half when it is tall**: the charts take the height that was left blank, and from two and a half rows up the CPU's own history is drawn too.
+- **Server card: a shorter word for the processor**: in Russian the label under the CPU bar was wider than its column and ran under the bar; it reads "Проц." now, and any label too wide for its column is cut with an ellipsis instead of overlapping.
+- **CPU widget: the temperature beside the load**: the ring holds the share, the line under it holds the load and now the sensor's reading after it, coloured by the sensor's thresholds; the load is named with its short word so the line fits.
+- **Services: finished is not running**: a oneshot unit that has already run to its end (`active (exited)`) was listed as "Running" with a green dot, so a host showed 36 services working while only 12 had a process at all. Such a unit reads "Finished" with a neutral dot now; it stays under the active filter, since it is not stopped, and the filter is named "Active" — what it counts — so the app and the widget no longer seem to disagree.
+- **Widgets: the number reads first, the unit stays quiet**: on every desktop widget the unit or word after a figure was set in the same weight and colour as the figure, so a line like "Used 584 MB" read as one solid band. Units now go through one component: one step smaller than the number, a lighter weight and the faded colour, while the number keeps its weight — so the reading stands out at a glance rather than the whole line.
+
 ## [1.21.0] - 2026-12-31
 
 ### Added

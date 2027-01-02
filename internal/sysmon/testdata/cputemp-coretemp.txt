@@ -1,0 +1,8 @@
+@@cputemp
+hwmon|coretemp|Package id 0|57000|80000|86000
+hwmon|coretemp|Core 0|54000|80000|86000
+hwmon|coretemp|Core 1|56000|80000|86000
+hwmon|coretemp|Core 2|57000|80000|86000
+hwmon|coretemp|Core 3|55000|80000|86000
+thermal|x86_pkg_temp||57000||
+@@end

@@ -245,7 +245,7 @@ func TestWindowsTarget(t *testing.T) {
 		t.Errorf("launch = %q, %q", cmd, stdin)
 	}
 	// Both scripts use the section names the parser reads.
-	for _, sec := range []string{"@@stat", "@@meminfo", "@@loadavg", "@@uptime", "@@netdev", "@@df", "@@diskstats", "@@block", "@@gpu", "@@failed", "@@containers"} {
+	for _, sec := range []string{"@@stat", "@@meminfo", "@@loadavg", "@@uptime", "@@netdev", "@@df", "@@diskstats", "@@block", "@@gpu", "@@cputemp", "@@failed", "@@containers"} {
 		if !strings.Contains(tg.collect, sec) {
 			t.Errorf("collect.ps1 lacks %s", sec)
 		}

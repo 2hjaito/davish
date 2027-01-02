@@ -1,10 +1,12 @@
 <script lang="ts">
   import { formatPct } from '../../lib/format'
   import { t } from '../../lib/i18n'
+  import Icon from '../../lib/ui/Icon.svelte'
   import Meter from '../../lib/ui/charts/Meter.svelte'
   import { level } from '../../lib/ui/charts/scale'
   import TimeChart from '../../lib/ui/charts/TimeChart.svelte'
   import Card from './Card.svelte'
+  import { cpuTempLine } from './cpuTemp'
   import Hero from './Hero.svelte'
   import Stat from './Stat.svelte'
   import { chartColors, type ViewProps } from './types'
@@ -32,6 +34,20 @@
         {/if}
       </div>
     </div>
+    {#if m.cpuTemp}
+      {@const line = cpuTempLine(m.cpuTemp, t.monitor)}
+      <p
+        class="temp"
+        class:warn={line.tone === 'warn'}
+        class:danger={line.tone === 'danger'}
+        title={line.hint}
+      >
+        <Icon name="thermometer" size={13} />
+        <span class="label">{t.monitor.temp}</span>
+        <span class="value">{line.value}</span>
+        {#if line.limit}<span class="limit">· {line.limit}</span>{/if}
+      </p>
+    {/if}
     <TimeChart
       samples={data.history}
       {range}
@@ -100,6 +116,39 @@
     display: flex;
     gap: 22px;
     flex-wrap: wrap;
+  }
+
+  /* The sensor line: quiet while normal, its own colour past the thresholds
+     the sensor reports. */
+  .temp {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 10px 0 0;
+    font-size: var(--text-sm);
+    color: var(--fg-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .temp .label {
+    font-weight: 500;
+  }
+
+  .temp .value {
+    color: var(--fg);
+    font-weight: 600;
+  }
+
+  .temp .limit {
+    color: var(--fg-subtle);
+  }
+
+  .temp.warn .value {
+    color: var(--warn);
+  }
+
+  .temp.danger .value {
+    color: var(--danger);
   }
 
   .cores {

@@ -9,9 +9,11 @@
   import Ring from './Ring.svelte'
   import { LOOK } from './look'
   import Spark from './Spark.svelte'
+  import Unit from './Unit.svelte'
   import WidgetBadge from './WidgetBadge.svelte'
   import WidgetCard, { type Tone } from './WidgetCard.svelte'
   import { waitingText } from './waiting'
+  import { degShort, tempHint, tempTone } from '../../apps/monitor/cpuTemp'
   import { servers } from '../stores/servers.svelte'
 
   let { serverID, size }: WidgetProps = $props()
@@ -27,9 +29,21 @@
   const cpu = $derived(view('cpu'))
   /** The cores, their number large and the word small; the CPU share is in the ring. */
   const cores = $derived(splitUnit(t.monitor.cores(latest?.cores.length ?? 0)))
-  const load = $derived(latest ? `${t.menubar.stats.names.load} ${loadFormat(latest.load1)}` : '')
+  // The short name: the ring takes the width a long word would need.
+  const load = $derived(latest ? `${t.menubar.stats.short.load} ${loadFormat(latest.load1)}` : '')
+  /** The CPU's own sensor, when the machine has one: shown beside the load. */
+  const hot = $derived(latest?.cpuTemp ?? null)
+  const hotText = $derived(hot ? degShort(hot.temp) : '')
+  const hotTone = $derived(hot ? tempTone(hot) : '')
+  const hotHint = $derived(hot ? tempHint(hot, t.monitor) : '')
   const mem = $derived(view('mem'))
   const net = $derived(view('net'))
+  // The figures the menu bar writes as one string ("6,2 GB", "1,2 MB/s", "23%")
+  // split, so only the number is heavy and the unit stays quiet beside it.
+  const EMPTY = { value: '', unit: '' }
+  const cpuHero = $derived(cpu ? splitUnit(cpu.hero) : EMPTY)
+  const memHero = $derived(mem ? splitUnit(mem.hero) : EMPTY)
+  const netHero = $derived(net ? splitUnit(net.hero) : EMPTY)
 
   const COLOR = {
     '': 'var(--widget-blue)',
@@ -87,11 +101,14 @@
         <span class="title"
           ><WidgetBadge kind="monitor" /><span class="label">{cpu.label}</span></span
         >
-        <span class="hero big">{cores.value}<small>{cores.unit}</small></span>
-        <span class="sub">{load}</span>
+        <span class="hero big">{cores.value}<Unit text={cores.unit} /></span>
+        <span class="sub"
+          >{load}{#if hotText}<span class="hot {hotTone}" title={hotHint}>{hotText}</span
+            >{/if}</span
+        >
       </div>
       <Ring value={cpu.ring ?? 0} size={60} stroke={7} color={COLOR[cpu.level]}>
-        <span class="inner">{cpu.hero}</span>
+        <span class="inner">{cpuHero.value}<Unit text={cpuHero.unit} size="same" glued /></span>
       </Ring>
     </div>
   {:else}
@@ -101,18 +118,28 @@
           <span class="title"
             ><WidgetBadge kind="monitor" /><span class="label">{cpu.label}</span></span
           >
-          <span class="hero">{cores.value}<small>{cores.unit}</small></span>
-          <span class="sub">{load}</span>
+          <span class="hero">{cores.value}<Unit text={cores.unit} /></span>
+          <span class="sub"
+            >{load}{#if hotText}<span class="hot {hotTone}" title={hotHint}>{hotText}</span
+              >{/if}</span
+          >
         </div>
         <Ring value={cpu.ring ?? 0} size={54} stroke={6} color={COLOR[cpu.level]}>
-          <span class="inner">{cpu.hero}</span>
+          <span class="inner">{cpuHero.value}<Unit text={cpuHero.unit} size="same" glued /></span>
         </Ring>
+      </div>
+      <div class="chart inline history">
+        <Spark
+          series={[{ values: cpuValues, color: COLOR[cpu.level], area: true }]}
+          {times}
+          max={100}
+        />
       </div>
       {#if mem}
         <div class="block" title={mem.sub}>
           <div class="line">
             <span class="label">{mem.label}</span>
-            <span class="hero small">{mem.hero}</span>
+            <span class="hero small">{memHero.value}<Unit text={memHero.unit} /></span>
           </div>
           <Dots
             cells={memCells}
@@ -124,10 +151,10 @@
         </div>
       {/if}
       {#if net}
-        <div class="block" title={net.sub}>
+        <div class="block grow" title={net.sub}>
           <div class="line">
             <span class="label">{net.label}</span>
-            <span class="hero small">↓ {net.hero}</span>
+            <span class="hero small">↓ {netHero.value}<Unit text={netHero.unit} /></span>
           </div>
           <div class="chart inline">
             <Spark
@@ -184,13 +211,6 @@
     white-space: nowrap;
   }
 
-  .hero small {
-    margin-left: 3px;
-    color: var(--fg-on-dark-muted);
-    font-size: var(--text-sm);
-    font-weight: 500;
-  }
-
   .inner {
     color: var(--fg-on-dark);
     font-size: var(--text-xs);
@@ -213,6 +233,19 @@
     white-space: nowrap;
   }
 
+  /* The sensor's own reading, beside the load it belongs with. */
+  .sub .hot {
+    margin-inline-start: 6px;
+  }
+
+  .sub .hot.warn {
+    color: var(--warn-on-dark);
+  }
+
+  .sub .hot.danger {
+    color: var(--danger-on-dark);
+  }
+
   /* The history, faint, along the bottom of the small widget, below the figure. */
   .chart {
     position: absolute;
@@ -226,7 +259,8 @@
 
   .chart.inline {
     position: static;
-    height: 24px;
+    flex: 1 1 24px;
+    min-height: 24px;
     margin-top: 1px;
     opacity: 1;
   }
@@ -237,6 +271,7 @@
     gap: 7px;
     height: 100%;
     min-height: 0;
+    container-type: size;
   }
 
   .top {
@@ -250,6 +285,22 @@
     flex-direction: column;
     gap: 3px;
     min-width: 0;
+  }
+
+  /* The charts take the height a taller widget has left. */
+  .block.grow {
+    flex: 1 1 auto;
+  }
+
+  /* The CPU's history, only where there is room for it without squeezing the rest. */
+  .chart.history {
+    display: none;
+  }
+
+  @container (min-height: 190px) {
+    .chart.history {
+      display: block;
+    }
   }
 
   .line {
