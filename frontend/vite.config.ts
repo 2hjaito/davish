@@ -43,25 +43,52 @@ function mobileEntry(): Plugin {
   }
 }
 
+/**
+ * The build davish-web serves to a browser (vite build --mode web, ADR 0061):
+ * lib/api/web/install.ts puts HTTP calls in the place of the Wails runtime.
+ */
+function webEntry(): Plugin {
+  return {
+    name: 'davish-web-entry',
+    transformIndexHtml: {
+      order: 'pre',
+      handler(html) {
+        if (!html.includes(mainScript)) throw new Error('index.html: main.ts script tag not found')
+        return html.replace(
+          mainScript,
+          `<script src="./src/lib/api/web/install.ts" type="module"></script>\n    ${mainScript}`,
+        )
+      },
+    },
+  }
+}
+
+/** The modes whose bridge replaces Wails, with the folder each is built to. */
+const BRIDGED: Record<string, { plugin: () => Plugin; outDir: string }> = {
+  mobile: { plugin: mobileEntry, outDir: 'dist-mobile' },
+  web: { plugin: webEntry, outDir: 'dist-web' },
+}
+
 export default defineConfig(({ mode }) => ({
-  plugins: mode === 'mobile' ? [svelte(), mobileEntry()] : [svelte()],
+  plugins: BRIDGED[mode] ? [svelte(), BRIDGED[mode].plugin()] : [svelte()],
   // The manifest lets scripts/bundle-budget.mjs tell the first screen's
   // chunks from those loaded later. The phone app's build goes elsewhere,
   // so the budget measures only the desktop.
   build: {
     manifest: true,
-    outDir: mode === 'mobile' ? 'dist-mobile' : 'dist',
+    outDir: BRIDGED[mode]?.outDir ?? 'dist',
     // The bridge must run before any module that reads hasRuntime. Merged
     // into the entry it would run after the entry's static imports, so it
     // gets a chunk of its own, the entry's first import.
-    rolldownOptions:
-      mode === 'mobile'
-        ? {
-            output: {
-              codeSplitting: { groups: [{ name: 'mobile-bridge', test: /lib\/api\/mobile\// }] },
+    rolldownOptions: BRIDGED[mode]
+      ? {
+          output: {
+            codeSplitting: {
+              groups: [{ name: `${mode}-bridge`, test: /lib\/api\/(mobile|web)\// }],
             },
-          }
-        : undefined,
+          },
+        }
+      : undefined,
   },
   define: {
     __APP_VERSION__: JSON.stringify(wails.info.productVersion),

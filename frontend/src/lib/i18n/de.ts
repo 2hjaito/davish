@@ -3487,7 +3487,12 @@ const de = {
     downloading: (name: string) => `„${name}“ wird heruntergeladen`,
     savingTo: 'Wird im Ordner „Downloads“ gespeichert.',
     showProgress: 'Fortschritt anzeigen',
-    reveal: isMac ? 'Im Finder zeigen' : 'Ordner öffnen',
+    reveal:
+      import.meta.env.MODE === 'web'
+        ? 'Erneut herunterladen'
+        : isMac
+          ? 'Im Finder zeigen'
+          : 'Ordner öffnen',
     upload: 'Hochladen',
     download: 'Herunterladen',
     waiting: 'Wartet…',

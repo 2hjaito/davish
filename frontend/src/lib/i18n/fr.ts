@@ -3483,7 +3483,12 @@ const fr = {
     downloading: (name: string) => `Téléchargement de « ${name} »`,
     savingTo: 'Sera enregistré dans le dossier Téléchargements.',
     showProgress: 'Afficher la progression',
-    reveal: isMac ? 'Afficher dans le Finder' : 'Ouvrir le dossier',
+    reveal:
+      import.meta.env.MODE === 'web'
+        ? 'Télécharger à nouveau'
+        : isMac
+          ? 'Afficher dans le Finder'
+          : 'Ouvrir le dossier',
     upload: 'Téléversement',
     download: 'Téléchargement',
     waiting: 'En attente…',

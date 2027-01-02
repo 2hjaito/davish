@@ -12,7 +12,6 @@ import (
 	"github.com/pkg/sftp"
 
 	"davish/internal/apperr"
-	"davish/internal/desktop"
 	"davish/internal/fs"
 )
 
@@ -301,7 +300,7 @@ func (s *Service) RevealDownload(ctx context.Context, p string) error {
 	if _, err := os.Lstat(p); err != nil {
 		return mapErr("reveal", err)
 	}
-	if err := desktop.Reveal(ctx, p); err != nil {
+	if err := s.opts.Reveal(ctx, p); err != nil {
 		return apperr.Wrap(apperr.Internal, "cannot open the file manager", err)
 	}
 	return nil

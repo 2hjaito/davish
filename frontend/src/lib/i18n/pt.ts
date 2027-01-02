@@ -3448,7 +3448,12 @@ const pt = {
     downloading: (name: string) => `Baixando “${name}”`,
     savingTo: 'Será salvo na pasta Downloads.',
     showProgress: 'Mostrar progresso',
-    reveal: isMac ? 'Mostrar no Finder' : 'Abrir pasta',
+    reveal:
+      import.meta.env.MODE === 'web'
+        ? 'Baixar novamente'
+        : isMac
+          ? 'Mostrar no Finder'
+          : 'Abrir pasta',
     upload: 'Envio',
     download: 'Download',
     waiting: 'Aguardando…',

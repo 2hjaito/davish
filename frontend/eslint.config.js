@@ -7,7 +7,7 @@ import ts from 'typescript-eslint'
 import svelteConfig from './svelte.config.js'
 
 export default ts.config(
-  { ignores: ['dist/', 'dist-mobile/', 'wailsjs/', 'node_modules/'] },
+  { ignores: ['dist/', 'dist-mobile/', 'dist-web/', 'wailsjs/', 'node_modules/'] },
   js.configs.recommended,
   ...ts.configs.recommended,
   ...svelte.configs.recommended,

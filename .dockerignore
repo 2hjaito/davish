@@ -1,0 +1,18 @@
+# What the web image (build/docker/Dockerfile) does not need, and what must
+# never reach a build context: test keys, local notes, other builds.
+.git
+.github
+.claude
+**/node_modules
+**/dist
+**/dist-web
+**/dist-mobile
+build/bin
+mobile
+promo
+site
+social
+assets/screenshots
+test
+**/*.env
+**/.env*

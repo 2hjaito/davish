@@ -1,4 +1,4 @@
-.PHONY: dev build check lint test test-integration frontend-install sshd-up sshd-down sshd-keys bench
+.PHONY: dev web-image web-run build check lint test test-integration frontend-install sshd-up sshd-down sshd-keys bench
 
 FRONTEND := frontend
 COMPOSE  := docker compose -f test/sshd/compose.yml
@@ -8,6 +8,13 @@ dev:
 
 build:
 	wails build
+
+# Davish in a browser on this computer, from a container (ADR 0061).
+web-image:
+	docker build -f build/docker/Dockerfile -t davish-web:dev .
+
+web-run:
+	docker run --rm -p 127.0.0.1:8787:8787 -v davish-data:/data davish-web:dev
 
 # Start time and idle memory of the built app; run `make build` first.
 bench:

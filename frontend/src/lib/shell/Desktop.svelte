@@ -201,6 +201,9 @@
       const n = describeTransfer(j, actions)
       if (n) notifications.add(n)
       else notifications.dismiss(transferNoticeId(j))
+      // Saved where Davish runs, a container: the browser downloads it here.
+      if (import.meta.env.MODE === 'web' && j.kind === 'download' && j.state === 'done')
+        actions.reveal(j)
     }
     return transfers.init(notify, notify)
   })

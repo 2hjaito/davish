@@ -297,11 +297,7 @@ func (a *App) SyncSaveKit(title, text string) (string, error) {
 	if len(text) > 64<<10 {
 		return "", fmt.Errorf("emergency kit too large")
 	}
-	ctx, err := a.desktop()
-	if err != nil {
-		return "", err
-	}
-	path, err := runtime.SaveFileDialog(ctx, runtime.SaveDialogOptions{
+	path, err := a.askSave(runtime.SaveDialogOptions{
 		Title:           title,
 		DefaultFilename: "davish-emergency-kit.txt",
 		Filters:         []runtime.FileFilter{{DisplayName: "Text", Pattern: "*.txt"}},
@@ -317,7 +313,7 @@ func (a *App) SyncSaveKit(title, text string) (string, error) {
 	if err := os.WriteFile(path, []byte(text), 0o600); err != nil {
 		return "", fmt.Errorf("write emergency kit: %w", err)
 	}
-	return path, nil
+	return path, a.saved(path)
 }
 
 // SyncLinkAnswer is what the link flows answer: one of the values, or the

@@ -3385,7 +3385,8 @@ const en = {
     downloading: (name: string) => `Downloading “${name}”`,
     savingTo: 'Will be saved to the Downloads folder.',
     showProgress: 'Show progress',
-    reveal: isMac ? 'Show in Finder' : 'Open folder',
+    reveal:
+      import.meta.env.MODE === 'web' ? 'Download again' : isMac ? 'Show in Finder' : 'Open folder',
     upload: 'Upload',
     download: 'Download',
     waiting: 'Waiting…',

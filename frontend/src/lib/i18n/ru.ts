@@ -3524,7 +3524,12 @@ const ru = {
     downloading: (name: string) => `Загрузка «${name}»`,
     savingTo: 'Будет сохранен в папке «Загрузки».',
     showProgress: 'Показать прогресс',
-    reveal: isMac ? 'Показать в Finder' : 'Открыть папку',
+    reveal:
+      import.meta.env.MODE === 'web'
+        ? 'Скачать ещё раз'
+        : isMac
+          ? 'Показать в Finder'
+          : 'Открыть папку',
     upload: 'Загрузить',
     download: 'Скачать',
     waiting: 'Ожидание…',

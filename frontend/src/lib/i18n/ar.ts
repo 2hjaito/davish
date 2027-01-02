@@ -3362,7 +3362,8 @@ const ar = {
     downloading: (name: string) => `جارٍ تنزيل «${name}»`,
     savingTo: 'سيُحفظ في مجلد التنزيلات.',
     showProgress: 'إظهار التقدّم',
-    reveal: isMac ? 'Show in Finder' : 'فتح المجلد',
+    reveal:
+      import.meta.env.MODE === 'web' ? 'التنزيل مجددًا' : isMac ? 'Show in Finder' : 'فتح المجلد',
     upload: 'رفع',
     download: 'تنزيل',
     waiting: 'قيد الانتظار…',

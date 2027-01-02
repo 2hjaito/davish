@@ -3449,7 +3449,12 @@ const es = {
     downloading: (name: string) => `Descargando «${name}»`,
     savingTo: 'Se guardará en la carpeta Descargas.',
     showProgress: 'Mostrar el progreso',
-    reveal: isMac ? 'Mostrar en Finder' : 'Abrir carpeta',
+    reveal:
+      import.meta.env.MODE === 'web'
+        ? 'Descargar de nuevo'
+        : isMac
+          ? 'Mostrar en Finder'
+          : 'Abrir carpeta',
     upload: 'Subida',
     download: 'Descarga',
     waiting: 'En espera…',

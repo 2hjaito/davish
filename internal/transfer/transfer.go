@@ -16,6 +16,7 @@ import (
 	"github.com/pkg/sftp"
 
 	"davish/internal/apperr"
+	"davish/internal/desktop"
 	"davish/internal/events"
 )
 
@@ -73,6 +74,8 @@ type Done struct {
 type Options struct {
 	// DownloadDir receives downloads; default ~/Downloads.
 	DownloadDir string
+	// Reveal shows a finished download; default is the system file manager.
+	Reveal func(ctx context.Context, path string) error
 	// Parallel is how many jobs run at once; the rest wait. Default 2.
 	Parallel int
 	// ProgressEvery throttles transfer:progress; default 250ms (4 per second).
@@ -104,6 +107,9 @@ func New(conns Conns, emit Emitter, log *slog.Logger, opts Options) (*Service, e
 			return nil, err
 		}
 		opts.DownloadDir = home + string(os.PathSeparator) + "Downloads"
+	}
+	if opts.Reveal == nil {
+		opts.Reveal = desktop.Reveal
 	}
 	if opts.Parallel <= 0 {
 		opts.Parallel = 2

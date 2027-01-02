@@ -166,11 +166,7 @@ func (a *App) DatabaseExport(serverID string, r database.ExportRequest, title st
 	if err := a.lock.Check(); err != nil {
 		return database.ExportResult{}, err
 	}
-	ctx, err := a.desktop()
-	if err != nil {
-		return database.ExportResult{}, err
-	}
-	path, err := runtime.SaveFileDialog(ctx, runtime.SaveDialogOptions{
+	path, err := a.askSave(runtime.SaveDialogOptions{
 		Title:           title,
 		DefaultFilename: database.ExportFilename(r.Table, r.Format),
 	})
@@ -180,7 +176,11 @@ func (a *App) DatabaseExport(serverID string, r database.ExportRequest, title st
 	progress := func(rows int64) {
 		emitter{a}.Emit(events.DatabaseExport, map[string]any{"serverID": serverID, "rows": rows})
 	}
-	return a.databases.Export(a.ctx, serverID, r, path, progress)
+	res, err := a.databases.Export(a.ctx, serverID, r, path, progress)
+	if err != nil {
+		return res, err
+	}
+	return res, a.saved(path)
 }
 
 // DatabaseExportServer writes a table, as DatabaseExport does, to the new

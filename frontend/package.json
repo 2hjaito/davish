@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "build:mobile": "vite build --mode mobile",
+    "build:web": "vite build --mode web",
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "lint": "eslint . && prettier --check .",
