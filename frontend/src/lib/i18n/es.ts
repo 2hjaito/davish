@@ -4255,7 +4255,7 @@ const es = {
     sections: 'Filtros de servicios',
     filters: {
       all: 'Todos',
-      running: 'En marcha',
+      running: 'Activos',
       failed: 'Fallidos',
       stopped: 'Detenidos',
     },
@@ -4273,6 +4273,7 @@ const es = {
       deactivating: 'Deteniendo',
       failed: 'Fallido',
       inactive: 'Detenido',
+      exited: 'Finalizado',
     } as Record<string, string>,
     runningFor: (d: string) => `en marcha desde hace ${d}`,
     enabled: 'Se inicia al arrancar',

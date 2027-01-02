@@ -4340,7 +4340,7 @@ const ru = {
     sections: 'Фильтры служб',
     filters: {
       all: 'Все',
-      running: 'Работают',
+      running: 'Активные',
       failed: 'Со сбоем',
       stopped: 'Остановлено',
     },
@@ -4358,6 +4358,7 @@ const ru = {
       deactivating: 'Останавливается',
       failed: 'Сбой',
       inactive: 'Остановлено',
+      exited: 'Завершено',
     } as Record<string, string>,
     runningFor: (d: string) => `работает ${d}`,
     enabled: 'Запускается при загрузке',
