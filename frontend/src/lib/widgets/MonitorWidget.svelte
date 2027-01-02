@@ -128,6 +128,13 @@
           <span class="inner">{cpuHero.value}<Unit text={cpuHero.unit} size="same" glued /></span>
         </Ring>
       </div>
+      <div class="chart inline history">
+        <Spark
+          series={[{ values: cpuValues, color: COLOR[cpu.level], area: true }]}
+          {times}
+          max={100}
+        />
+      </div>
       {#if mem}
         <div class="block" title={mem.sub}>
           <div class="line">
@@ -144,7 +151,7 @@
         </div>
       {/if}
       {#if net}
-        <div class="block" title={net.sub}>
+        <div class="block grow" title={net.sub}>
           <div class="line">
             <span class="label">{net.label}</span>
             <span class="hero small">↓ {netHero.value}<Unit text={netHero.unit} /></span>
@@ -252,7 +259,8 @@
 
   .chart.inline {
     position: static;
-    height: 24px;
+    flex: 1 1 24px;
+    min-height: 24px;
     margin-top: 1px;
     opacity: 1;
   }
@@ -263,6 +271,7 @@
     gap: 7px;
     height: 100%;
     min-height: 0;
+    container-type: size;
   }
 
   .top {
@@ -276,6 +285,22 @@
     flex-direction: column;
     gap: 3px;
     min-width: 0;
+  }
+
+  /* The charts take the height a taller widget has left. */
+  .block.grow {
+    flex: 1 1 auto;
+  }
+
+  /* The CPU's history, only where there is room for it without squeezing the rest. */
+  .chart.history {
+    display: none;
+  }
+
+  @container (min-height: 190px) {
+    .chart.history {
+      display: block;
+    }
   }
 
   .line {
