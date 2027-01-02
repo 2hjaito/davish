@@ -19,6 +19,9 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Dịch vụ: đã kết thúc không phải đang chạy**: unit oneshot đã chạy xong (`active (exited)`) từng được liệt kê là "Đang chạy" với chấm xanh, nên một máy hiện 36 dịch vụ đang chạy trong khi chỉ 12 có tiến trình. Giờ unit đó hiện "Đã kết thúc" với chấm trung tính; nó vẫn nằm trong bộ lọc đang hoạt động vì không phải đã dừng, và bộ lọc được gọi là "Đang hoạt động" — đúng thứ nó đếm — nên app và widget không còn như lệch số nhau.
 - **Widget: số đọc trước, đơn vị đứng sau và lặng hơn**: trên mọi widget trên màn hình, đơn vị (hoặc từ) sau con số được in cùng độ đậm và cùng màu với con số, nên dòng như "Đã dùng 584 MB" trông như một dải liền. Giờ đơn vị đi qua một component chung: nhỏ hơn con số một bậc, độ đậm nhẹ hơn và màu mờ hơn, còn con số giữ nguyên độ đậm — nhờ vậy con số nổi bật ngay từ cái nhìn đầu tiên.
 
+### Thay đổi
+- **Thẻ máy chủ giữ nguyên chiều cao khi số liệu đổi**: một giá trị như `1.9 GB / 31.3 GB` bị xuống dòng khi không vừa, còn dòng số liệu phụ (tải, thời gian chạy, mạng, nhiệt độ) chỉ xuống dòng khi một con số dài ra — mỗi lần như vậy thẻ cao lên và kéo theo mọi thẻ khác trong hàng. Giờ số liệu luôn nằm một dòng, còn phần phụ giữ hai dòng cố định, đủ hay chưa đủ bốn mục.
+- **Thư viện widget: nút không vừa thì xuống dòng**: ba nút thêm nằm cạnh nhau trong tiếng Anh nhưng không vừa trong tiếng Nga, nút thứ ba tràn sang cột bên cạnh.
 ## [1.21.0] - 2026-12-31
 
 ### Thêm

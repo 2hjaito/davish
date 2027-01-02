@@ -19,6 +19,9 @@ Notable changes to Davish, in English. The format follows [Keep a Changelog](htt
 - **Services: finished is not running**: a oneshot unit that has already run to its end (`active (exited)`) was listed as "Running" with a green dot, so a host showed 36 services working while only 12 had a process at all. Such a unit reads "Finished" with a neutral dot now; it stays under the active filter, since it is not stopped, and the filter is named "Active" — what it counts — so the app and the widget no longer seem to disagree.
 - **Widgets: the number reads first, the unit stays quiet**: on every desktop widget the unit or word after a figure was set in the same weight and colour as the figure, so a line like "Used 584 MB" read as one solid band. Units now go through one component: one step smaller than the number, a lighter weight and the faded colour, while the number keeps its weight — so the reading stands out at a glance rather than the whole line.
 
+### Changed
+- **The server card keeps its height as the numbers change**: a reading such as `1.9 GB / 31.3 GB` wrapped to a second line when it did not fit, and the row of facts under it (load, uptime, network, temperature) moved to a second line only when a number grew — each time the card became taller and pulled every other card in the grid row with it, then shrank back. Readings stay on one line now, and the facts take two rows that are reserved whether or not all four are there.
+- **Widget gallery: a button that does not fit goes to the next line**: three add buttons sit side by side in English and do not in Russian, where the third ran over into the next column.
 ## [1.21.0] - 2026-12-31
 
 ### Added
