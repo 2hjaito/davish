@@ -128,6 +128,24 @@ export interface SysmonTick {
   mounts: Mount[]
   ifaces: NetIface[]
   gpus: Gpu[]
+  /**
+   * The CPU's own temperature and the thresholds its sensor reports. Absent
+   * when no sensor answered, which is not the same as 0 °C.
+   */
+  cpuTemp?: CpuTemp
+}
+
+/** One CPU sensor reading, in °C. */
+export interface CpuTemp {
+  temp: number
+  /** The sensor's own high threshold; absent when it reports none. */
+  max?: number
+  /** The sensor's own critical threshold; absent when it reports none. */
+  crit?: number
+  /** What reported it: coretemp, k10temp, x86_pkg_temp, ACPI. */
+  source?: string
+  /** The channel inside that source: "Package id 0", "Tctl", "Core 2". */
+  label?: string
 }
 
 export interface Mount {

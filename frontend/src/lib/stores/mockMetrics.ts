@@ -66,6 +66,7 @@ export function firstMockTick(): Metrics {
         power: 13,
       },
     ],
+    cpuTemp: { temp: 46.5, max: 80, crit: 100, source: 'coretemp', label: 'Package id 0' },
   }
 }
 
@@ -98,6 +99,10 @@ export function nextMockTick(c: Metrics): Metrics {
         : n,
     ),
     gpus: c.gpus.map((g) => ({ ...g, util: Math.round(jitter(g.util, 8, 0, 100)) })),
+    cpuTemp: c.cpuTemp && {
+      ...c.cpuTemp,
+      temp: round1(jitter(c.cpuTemp.temp, 3, 30, 88)),
+    },
     uptime: c.uptime + 2,
   }
 }

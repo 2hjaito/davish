@@ -7,9 +7,28 @@ import (
 	"io"
 	"math"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 )
+
+// CPUTemp is the CPU's own temperature. It is a pointer on a Snapshot and on
+// a Tick because most servers answer nothing: a machine with no sensor shows
+// no temperature, and 0 °C is a reading, not an absence.
+//
+// Max and Crit are the thresholds the sensor itself reports, in °C; 0 means
+// it reports none, and nothing is ever filled in from a table of guesses.
+type CPUTemp struct {
+	Temp float64 `json:"temp"` // °C
+	Max  float64 `json:"max,omitempty"`
+	Crit float64 `json:"crit,omitempty"`
+	// Source names what reported the reading, for the hint under it: the
+	// hwmon driver (coretemp, k10temp, cpu_thermal), the thermal zone type
+	// (x86_pkg_temp) or ACPI on Windows.
+	Source string `json:"source,omitempty"`
+	// Label is the channel inside that source: "Package id 0", "Tctl", "Core 2".
+	Label string `json:"label,omitempty"`
+}
 
 // CPUTimes are the jiffy counters of one /proc/stat cpu line. Guest time is
 // already counted in user and nice, so it is left out.
@@ -85,6 +104,11 @@ type Snapshot struct {
 	Mounts []Mount        // real filesystems, / first
 	Disks  []DiskCounters // whole disks, not partitions
 	GPUs   []GPU
+
+	// CPUTemp is nil when no sensor answered: a machine without one, a
+	// container without /sys/class/hwmon, or Windows firmware that keeps its
+	// ACPI thermal zone to itself.
+	CPUTemp *CPUTemp
 
 	// Health is set on the snapshots that check services and containers,
 	// every 30 seconds; nil on the others.
@@ -174,6 +198,9 @@ func parseSections(s map[string][]string) (Snapshot, error) {
 	// snapshot.
 	snap.GPUs = parseGPUs(s["gpu"])
 	snap.GPUs = append(snap.GPUs, parseDRMGPUs(s["gpudrm"], s["gpuname"], nextGPUIndex(snap.GPUs))...)
+	// The CPU temperature is an extra too, and the one reading that is
+	// usually absent: no sensor means no CPUTemp, never a 0.
+	snap.CPUTemp = parseCPUTemp(s["cputemp"])
 	if failed, ok := s["failed"]; ok {
 		snap.Health = parseHealth(failed, s["containers"])
 	}
@@ -537,4 +564,140 @@ func gpuValue(s string, scale float64) float64 {
 		return -1
 	}
 	return v * scale
+}
+
+// cpuTempDrivers are the kernel drivers that read the CPU's own sensor, in the
+// order they are trusted: Intel's coretemp, AMD's k10temp and the out-of-tree
+// zenpower, then the SoC sensors of cores that have no package channel.
+var cpuTempDrivers = []string{"coretemp", "k10temp", "zenpower", "cpu_thermal", "soc_thermal", "cpu-thermal"}
+
+// packageTemp matches the channels that stand for the whole die rather than
+// one core or one board spot: "Package id 0" (coretemp), "Physical id 0" (the
+// name older kernels used) and "Tctl"/"Tdie" (k10temp, zenpower).
+var packageTemp = regexp.MustCompile(`(?i)^(package id|physical id) [0-9]+$|^(tctl|tdie)$`)
+
+// cpuThermalZones are the /sys/class/thermal types that measure the CPU when
+// no hwmon channel does. acpitz is left out: on most boards it reads the
+// chipset, not the cores.
+var cpuThermalZones = []string{"x86_pkg_temp", "cpu_thermal", "cpu-thermal", "soc_thermal", "soc-thermal"}
+
+// cpuTempLine is one channel of the @@cputemp section: kind|source|label|temp|
+// max|crit, the three readings in millidegrees and empty when the sensor has
+// no such file.
+type cpuTempLine struct {
+	Kind   string
+	Source string
+	Label  string
+	Temp   float64
+	Max    float64
+	Crit   float64
+}
+
+// parseCPUTemp reads the @@cputemp section, one line per channel that
+// collect.sh or collect.ps1 found, and picks the reading that stands for the
+// CPU: a hwmon driver first, its package channel before its hottest core, then
+// the kernel's thermal zones, then the ACPI zone Windows may expose. Nothing
+// at all leaves CPUTemp nil, and the Monitor then draws no temperature.
+func parseCPUTemp(lines []string) *CPUTemp {
+	var hwmon, zones, acpi []cpuTempLine
+	for _, line := range lines {
+		f := strings.Split(line, "|")
+		if len(f) < 4 {
+			continue
+		}
+		for i := range f {
+			f[i] = strings.TrimSpace(f[i])
+		}
+		milli, ok := millidegrees(f[3])
+		if !ok {
+			continue
+		}
+		l := cpuTempLine{Kind: f[0], Source: f[1], Label: f[2], Temp: milli}
+		if len(f) > 4 {
+			l.Max, _ = millidegrees(f[4])
+		}
+		if len(f) > 5 {
+			l.Crit, _ = millidegrees(f[5])
+		}
+		switch l.Kind {
+		case "hwmon":
+			if slices.Contains(cpuTempDrivers, l.Source) {
+				hwmon = append(hwmon, l)
+			}
+		case "thermal":
+			if slices.Contains(cpuThermalZones, l.Source) {
+				zones = append(zones, l)
+			}
+		case "wmi":
+			// Windows keeps the ACPI thermal zone behind WMI, with no driver
+			// to name: whatever the firmware offers is a candidate.
+			acpi = append(acpi, l)
+		}
+	}
+	for _, driver := range cpuTempDrivers {
+		var mine []cpuTempLine
+		for _, l := range hwmon {
+			if l.Source == driver {
+				mine = append(mine, l)
+			}
+		}
+		if len(mine) == 0 {
+			continue
+		}
+		for _, l := range mine {
+			if packageTemp.MatchString(l.Label) {
+				return l.temp()
+			}
+		}
+		// No package channel: the hottest core, because a cool core never
+		// stands for a hot die.
+		if l, ok := hottestTemp(mine); ok {
+			return l.temp()
+		}
+	}
+	if l, ok := hottestTemp(zones); ok {
+		return l.temp()
+	}
+	if l, ok := hottestTemp(acpi); ok {
+		return l.temp()
+	}
+	return nil
+}
+
+// hottestTemp is the hottest of the channels, and false when there are none.
+func hottestTemp(ls []cpuTempLine) (cpuTempLine, bool) {
+	var best cpuTempLine
+	found := false
+	for _, l := range ls {
+		if !found || l.Temp > best.Temp {
+			best, found = l, true
+		}
+	}
+	return best, found
+}
+
+// temp is the channel as the Monitor reads it. A channel the script named
+// after its driver has no label of its own.
+func (l cpuTempLine) temp() *CPUTemp {
+	t := &CPUTemp{Temp: l.Temp, Max: l.Max, Crit: l.Crit, Source: l.Source}
+	if l.Label != l.Source {
+		t.Label = l.Label
+	}
+	return t
+}
+
+// millidegrees turns a sysfs millidegree reading into °C. Nothing outside
+// (0, 200) °C counts as a reading: sysfs prints 0 for a threshold file the
+// driver does not implement, and a sensor that lost its chip answers
+// nonsense — both must leave the field empty instead of showing -273 or 0.
+func millidegrees(s string) (float64, bool) {
+	v, err := strconv.ParseFloat(s, 64)
+	if err != nil || math.IsNaN(v) || math.IsInf(v, 0) {
+		return 0, false
+	}
+	c := v / 1000
+	if c <= 0 || c >= 200 {
+		return 0, false
+	}
+	return round1(c), true
 }

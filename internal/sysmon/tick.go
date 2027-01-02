@@ -32,6 +32,10 @@ type Tick struct {
 	Mounts   []Mount    `json:"mounts"`
 	Ifaces   []NetRate  `json:"ifaces"`
 	GPUs     []GPU      `json:"gpus"`
+	// CPUTemp is the CPU's own temperature and the thresholds its sensor
+	// reports. Absent (not 0) when no sensor answered, which is the usual
+	// case on a virtual machine and on many Windows boards.
+	CPUTemp *CPUTemp `json:"cpuTemp,omitempty"`
 }
 
 // CPUSplit is where the busy time went, as percent of all cores.
@@ -79,6 +83,7 @@ func Rate(serverID string, prev, cur Snapshot) Tick {
 		Procs:     cur.Procs,
 		Uptime:    cur.Uptime,
 		GPUs:      cur.GPUs,
+		CPUTemp:   cur.CPUTemp,
 		Cores:     make([]float64, len(cur.Cores)),
 		Ifaces:    make([]NetRate, 0, len(cur.Ifaces)),
 		Disks:     make([]DiskRate, 0, len(cur.Disks)),

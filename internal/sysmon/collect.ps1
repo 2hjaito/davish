@@ -22,6 +22,26 @@ $script:base = @{}
 function L($s) { [void]$script:o.Append("$s`n") }
 function Clean($s) { if ($null -eq $s) { return '' } else { return ($s -replace '[\r\n|]+', ' ').Trim() } }
 
+# Windows exposes no hwmon: the only temperature it offers is the ACPI thermal
+# zone behind WMI, in tenths of a kelvin. Most firmwares answer nothing at all,
+# and a board that does answer can be slow, so it is asked once every
+# $healthEvery snapshots rather than at every reading, under a timeout, and a
+# value no CPU plausibly reaches is dropped instead of shown.
+function AcpiTemp {
+	try { $zones = @(Get-CimInstance -Namespace 'root/wmi' -ClassName MSAcpi_ThermalZoneTemperature -OperationTimeoutSec 2 -ErrorAction Stop) } catch { return $null }
+	$best = $null
+	foreach ($z in $zones) {
+		$k = [double](N $z.CurrentTemperature)
+		if ($k -le 0) { continue }
+		$c = $k / 10 - 273.15
+		# Below 0 °C or above 130 °C is the firmware saying "not supported".
+		if ($c -le 0 -or $c -gt 130) { continue }
+		if ($null -eq $best -or $c -gt $best) { $best = $c }
+	}
+	if ($null -eq $best) { return $null }
+	return [int64][Math]::Round($best * 1000)
+}
+
 # The video adapters nvidia-smi does not cover (all of them when it is missing),
 # with the LUID the GPU performance counters name them by. Real adapters only:
 # a remote desktop or the basic display driver has no PCI ID.
@@ -75,6 +95,10 @@ function AdapterFor($adapters, $inst) {
 $script:gpus = @(GpuAdapters ([bool]$nvidia))
 $script:gpuPrev = @{}
 $script:gpuPrevT = [int64]0
+# The CPU temperature from the last time the ACPI zone was asked; $null means
+# the firmware reported nothing.
+$script:acpiTemp = $null
+$script:acpiAsked = $false
 
 function Snapshot($health) {
 	$script:o = New-Object System.Text.StringBuilder
@@ -224,6 +248,15 @@ function Snapshot($health) {
 		$script:gpuPrevT = $t
 	}
 	L '@@gpuname'
+
+	# The CPU temperature, printed as collect.sh prints it. No line at all is
+	# the honest answer for the many boards whose ACPI zone says nothing.
+	L '@@cputemp'
+	if ($health -or -not $script:acpiAsked) {
+		$script:acpiTemp = AcpiTemp
+		$script:acpiAsked = $true
+	}
+	if ($null -ne $script:acpiTemp) { L "wmi|ACPI||$($script:acpiTemp)||" }
 
 	if ($health) {
 		# Services set to start by themselves that stopped with an error. 1077
