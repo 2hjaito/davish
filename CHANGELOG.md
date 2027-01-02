@@ -15,6 +15,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Monitor: nhiệt độ CPU**: thẻ CPU hiện số đo của cảm biến mà máy tự báo — coretemp hay k10temp trên Linux, thermal zone của kernel khi không driver nào có kênh nhiệt, vùng ACPI trên Windows — kèm hai ngưỡng max và crit lấy từ chính cảm biến: qua max thì màu hổ phách, qua crit thì màu đỏ, rê chuột vào thấy số đo đến từ đâu. Thẻ server trong All servers hiện nó cạnh load và uptime; máy không có cảm biến thì không hiện gì, thay vì dấu gạch hay số 0.
 
 ### Thay đổi
+- **Cron: chọn lịch bằng cách bấm, không cần biết cú pháp**: hộp thêm/sửa tác vụ có tab "Chọn lịch" (mỗi vài phút, hằng giờ, hằng ngày, hằng tuần với các thứ, hằng tháng với lưới ngày 1–31, khi khởi động) và tab "Mã cron"; sửa bên nào bên kia đổi theo, dán được cả dòng crontab. Lịch quá chi tiết để vẽ thì giữ nguyên mã. Nút "Chọn file trên server…" điền sẵn lệnh chạy một script.
 - **Widget CPU: kéo cao không còn trống nửa dưới**: các biểu đồ giãn ra lấp phần trống, và từ hai hàng rưỡi trở lên có thêm biểu đồ lịch sử CPU.
 - **Thẻ máy chủ: tên ngắn hơn cho bộ xử lý**: trong tiếng Nga, nhãn dưới thanh CPU rộng hơn cột của nó và chạy xuống dưới thanh; giờ là "Проц.", và mọi nhãn quá dài sẽ bị cắt bằng dấu ba chấm thay vì chồng lên thanh.
 - **Widget CPU: nhiệt độ cạnh tải**: vòng tròn giữ phần trăm, dòng dưới giữ tải và thêm số đo của cảm biến, tô màu theo ngưỡng của cảm biến; tên tải dùng từ ngắn để vừa dòng.
