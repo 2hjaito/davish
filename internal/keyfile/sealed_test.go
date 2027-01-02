@@ -8,6 +8,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"strings"
 	"sync"
@@ -78,16 +79,48 @@ func TestSealedRoundTrip(t *testing.T) {
 	}
 }
 
+// fieldNames matches the JSON field names of a sealed file.
+var fieldNames = regexp.MustCompile(`"[A-Za-z]+":`)
+
+// codeWordIn returns a word of code (five letters or more) that f holds,
+// or "". The format's own words are not the code: "fingerprint" holds
+// "print", and a code with that word failed the check now and then. Only
+// what the fields hold is searched.
+func codeWordIn(f []byte, code []string) string {
+	held := fieldNames.ReplaceAll(f, nil)
+	for _, fixed := range []string{SealedFormat, "argon2id"} {
+		held = bytes.ReplaceAll(held, []byte(fixed), nil)
+	}
+	for _, w := range code {
+		if len(w) >= 5 && bytes.Contains(held, []byte(w)) {
+			return w
+		}
+	}
+	return ""
+}
+
 func TestSealedFileHoldsNoCode(t *testing.T) {
 	cheap(t)
 	f, code := sealTest(t)
-	for _, w := range code {
-		if len(w) >= 5 && bytes.Contains(f, []byte(w)) {
-			t.Fatalf("the file holds the code word %q", w)
-		}
+	if w := codeWordIn(f, code); w != "" {
+		t.Fatalf("the file holds the code word %q", w)
 	}
 	if bytes.Contains(f, []byte("OPENSSH")) {
 		t.Fatal("the file holds the key in the clear")
+	}
+	// A code with a word of the format itself, as failed on main (run
+	// 53087001749): the check must not mistake the field name for it.
+	code = []string{"print", "sealed", "format", "nonce", "version", "memory"}
+	f, err := Seal("id_phone", []byte(testKey), "SHA256:abc", code, cheapParams)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if w := codeWordIn(f, code); w != "" {
+		t.Fatalf("a field name taken for the code word %q", w)
+	}
+	// And a code that is there is still found.
+	if codeWordIn(append(f, []byte(`"x":"print"`)...), code) != "print" {
+		t.Fatal("the check finds nothing")
 	}
 }
 
