@@ -39,10 +39,15 @@ export function dotCells<K extends string>(n: number, parts: readonly Part<K>[])
 }
 
 /**
- * A size as formatBytes writes it ("42,4 GB") in its number and its unit, so
- * the number can be set large and the unit small. Without a space it is all number.
+ * A value as the formatters write it ("42,4 GB", "1,2 MB/s", "23%") in its
+ * number and its unit, so the number can be set heavy and the unit quiet. The
+ * number ends at the first space and the rest is the unit, whole words and all
+ * ("9 h 35 min", "8 cores" in a language that puts the words after); a per cent
+ * sign is a unit written against its number. Text with neither is all number.
  */
 export function splitUnit(text: string): { value: string; unit: string } {
-  const i = text.lastIndexOf(' ')
-  return i < 0 ? { value: text, unit: '' } : { value: text.slice(0, i), unit: text.slice(i + 1) }
+  const i = text.indexOf(' ')
+  if (i >= 0) return { value: text.slice(0, i), unit: text.slice(i + 1) }
+  if (text.endsWith('%')) return { value: text.slice(0, -1), unit: '%' }
+  return { value: text, unit: '' }
 }

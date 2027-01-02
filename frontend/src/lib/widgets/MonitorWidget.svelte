@@ -9,6 +9,7 @@
   import Ring from './Ring.svelte'
   import { LOOK } from './look'
   import Spark from './Spark.svelte'
+  import Unit from './Unit.svelte'
   import WidgetBadge from './WidgetBadge.svelte'
   import WidgetCard, { type Tone } from './WidgetCard.svelte'
   import { waitingText } from './waiting'
@@ -30,6 +31,12 @@
   const load = $derived(latest ? `${t.menubar.stats.names.load} ${loadFormat(latest.load1)}` : '')
   const mem = $derived(view('mem'))
   const net = $derived(view('net'))
+  // The figures the menu bar writes as one string ("6,2 GB", "1,2 MB/s", "23%")
+  // split, so only the number is heavy and the unit stays quiet beside it.
+  const EMPTY = { value: '', unit: '' }
+  const cpuHero = $derived(cpu ? splitUnit(cpu.hero) : EMPTY)
+  const memHero = $derived(mem ? splitUnit(mem.hero) : EMPTY)
+  const netHero = $derived(net ? splitUnit(net.hero) : EMPTY)
 
   const COLOR = {
     '': 'var(--widget-blue)',
@@ -87,11 +94,11 @@
         <span class="title"
           ><WidgetBadge kind="monitor" /><span class="label">{cpu.label}</span></span
         >
-        <span class="hero big">{cores.value}<small>{cores.unit}</small></span>
+        <span class="hero big">{cores.value}<Unit text={cores.unit} /></span>
         <span class="sub">{load}</span>
       </div>
       <Ring value={cpu.ring ?? 0} size={60} stroke={7} color={COLOR[cpu.level]}>
-        <span class="inner">{cpu.hero}</span>
+        <span class="inner">{cpuHero.value}<Unit text={cpuHero.unit} size="same" glued /></span>
       </Ring>
     </div>
   {:else}
@@ -101,18 +108,18 @@
           <span class="title"
             ><WidgetBadge kind="monitor" /><span class="label">{cpu.label}</span></span
           >
-          <span class="hero">{cores.value}<small>{cores.unit}</small></span>
+          <span class="hero">{cores.value}<Unit text={cores.unit} /></span>
           <span class="sub">{load}</span>
         </div>
         <Ring value={cpu.ring ?? 0} size={54} stroke={6} color={COLOR[cpu.level]}>
-          <span class="inner">{cpu.hero}</span>
+          <span class="inner">{cpuHero.value}<Unit text={cpuHero.unit} size="same" glued /></span>
         </Ring>
       </div>
       {#if mem}
         <div class="block" title={mem.sub}>
           <div class="line">
             <span class="label">{mem.label}</span>
-            <span class="hero small">{mem.hero}</span>
+            <span class="hero small">{memHero.value}<Unit text={memHero.unit} /></span>
           </div>
           <Dots
             cells={memCells}
@@ -127,7 +134,7 @@
         <div class="block" title={net.sub}>
           <div class="line">
             <span class="label">{net.label}</span>
-            <span class="hero small">↓ {net.hero}</span>
+            <span class="hero small">↓ {netHero.value}<Unit text={netHero.unit} /></span>
           </div>
           <div class="chart inline">
             <Spark
@@ -182,13 +189,6 @@
     font-weight: 650;
     line-height: 1.1;
     white-space: nowrap;
-  }
-
-  .hero small {
-    margin-left: 3px;
-    color: var(--fg-on-dark-muted);
-    font-size: var(--text-sm);
-    font-weight: 500;
   }
 
   .inner {
