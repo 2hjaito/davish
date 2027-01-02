@@ -12,6 +12,7 @@
   import { displayOrder, groupNames, sections } from './groups'
   import { SvelteSet } from 'svelte/reactivity'
   import { load, save } from '../stores/persist'
+  import { dropServer, intoFolder, reordered } from './serverDrag'
 
   let open = $state(false)
   let dragging = $state<string | null>(null)
@@ -67,25 +68,34 @@
     void servers.reconnect(id)
   }
 
-  // Native drag and drop reorders the list; the new order is saved on drop.
+  // Native drag and drop reorders the list, in a folder and between folders:
+  // the folder a row lands in is the folder of the row it was dropped on (or
+  // of the heading it was dropped on), and both are saved together on drop.
+  let dropping = $state<string | null>(null)
+
   function dragOver(e: DragEvent, overId: string) {
     if (!dragging || dragging === overId) return
-    // Rows only move inside their own folder; the folders keep their order.
-    const dragged = servers.list.find((s) => s.id === dragging)
-    const over = servers.list.find((s) => s.id === overId)
-    if (foldedKey(dragged?.group?.trim() ?? '') !== foldedKey(over?.group?.trim() ?? '')) return
     e.preventDefault()
-    const ids = servers.list.map((s) => s.id)
-    const from = ids.indexOf(dragging)
-    const to = ids.indexOf(overId)
-    ids.splice(to, 0, ...ids.splice(from, 1))
-    servers.list = ids.flatMap((id) => servers.list.find((s) => s.id === id) ?? [])
+    const over = servers.list.find((s) => s.id === overId)
+    dropping = over?.group ?? ''
+    servers.list = reordered(servers.list, dragging, overId)
+  }
+
+  function dragOverFolder(e: DragEvent, folder: string) {
+    if (!dragging) return
+    e.preventDefault()
+    dropping = folder
+    servers.list = intoFolder(servers.list, dragging, folder)
   }
 
   function drop() {
-    if (!dragging) return
+    const id = dragging
+    if (!id) return
     dragging = null
-    void servers.reorder(servers.list.map((s) => s.id))
+    const order = servers.list.map((s) => s.id)
+    const folder = dropping
+    dropping = null
+    void dropServer(id, order, folder)
   }
 </script>
 
@@ -207,6 +217,8 @@
             class="gfold"
             aria-expanded={open}
             aria-label={open ? t.servers.overview.fold : t.servers.overview.unfold}
+            ondragover={(e) => dragOverFolder(e, sec.name)}
+            ondrop={drop}
             onclick={() => toggleFolder(sec.name)}
           >
             <span class="chev" class:open

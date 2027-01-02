@@ -19,6 +19,8 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Dịch vụ: đã kết thúc không phải đang chạy**: unit oneshot đã chạy xong (`active (exited)`) từng được liệt kê là "Đang chạy" với chấm xanh, nên một máy hiện 36 dịch vụ đang chạy trong khi chỉ 12 có tiến trình. Giờ unit đó hiện "Đã kết thúc" với chấm trung tính; nó vẫn nằm trong bộ lọc đang hoạt động vì không phải đã dừng, và bộ lọc được gọi là "Đang hoạt động" — đúng thứ nó đếm — nên app và widget không còn như lệch số nhau.
 - **Widget: số đọc trước, đơn vị đứng sau và lặng hơn**: trên mọi widget trên màn hình, đơn vị (hoặc từ) sau con số được in cùng độ đậm và cùng màu với con số, nên dòng như "Đã dùng 584 MB" trông như một dải liền. Giờ đơn vị đi qua một component chung: nhỏ hơn con số một bậc, độ đậm nhẹ hơn và màu mờ hơn, còn con số giữ nguyên độ đậm — nhờ vậy con số nổi bật ngay từ cái nhìn đầu tiên.
 
+### Thay đổi
+- **Kéo máy chủ ra khỏi thư mục và vào thư mục khác**: trong menu máy chủ, dòng chỉ đổi được thứ tự trong thư mục của nó — kéo lên dòng của thư mục khác không có tác dụng, dù thư mục và thao tác kéo đều có sẵn. Giờ thả lên một dòng của thư mục khác thì máy chủ vào thư mục đó, thả lên tiêu đề thư mục thì vào cuối thư mục; thư mục và thứ tự được lưu cùng nhau, nên máy chủ không bao giờ nằm một chỗ trên màn hình và một chỗ khác trên đĩa. Thanh bên cạnh màn hình cũng vậy.
 ## [1.21.0] - 2026-12-31
 
 ### Thêm
