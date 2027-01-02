@@ -12,6 +12,7 @@ Mọi thay đổi đáng chú ý của Davish. Định dạng theo [Keep a Chang
 - **Monitor: nhiệt độ CPU**: thẻ CPU hiện số đo của cảm biến mà máy tự báo — coretemp hay k10temp trên Linux, thermal zone của kernel khi không driver nào có kênh nhiệt, vùng ACPI trên Windows — kèm hai ngưỡng max và crit lấy từ chính cảm biến: qua max thì màu hổ phách, qua crit thì màu đỏ, rê chuột vào thấy số đo đến từ đâu. Thẻ server trong All servers hiện nó cạnh load và uptime; máy không có cảm biến thì không hiện gì, thay vì dấu gạch hay số 0.
 
 ### Thay đổi
+- **Widget CPU: kéo cao không còn trống nửa dưới**: các biểu đồ giãn ra lấp phần trống, và từ hai hàng rưỡi trở lên có thêm biểu đồ lịch sử CPU.
 - **Thẻ máy chủ: tên ngắn hơn cho bộ xử lý**: trong tiếng Nga, nhãn dưới thanh CPU rộng hơn cột của nó và chạy xuống dưới thanh; giờ là "Проц.", và mọi nhãn quá dài sẽ bị cắt bằng dấu ba chấm thay vì chồng lên thanh.
 - **Widget CPU: nhiệt độ cạnh tải**: vòng tròn giữ phần trăm, dòng dưới giữ tải và thêm số đo của cảm biến, tô màu theo ngưỡng của cảm biến; tên tải dùng từ ngắn để vừa dòng.
 - **Dịch vụ: đã kết thúc không phải đang chạy**: unit oneshot đã chạy xong (`active (exited)`) từng được liệt kê là "Đang chạy" với chấm xanh, nên một máy hiện 36 dịch vụ đang chạy trong khi chỉ 12 có tiến trình. Giờ unit đó hiện "Đã kết thúc" với chấm trung tính; nó vẫn nằm trong bộ lọc đang hoạt động vì không phải đã dừng, và bộ lọc được gọi là "Đang hoạt động" — đúng thứ nó đếm — nên app và widget không còn như lệch số nhau.
