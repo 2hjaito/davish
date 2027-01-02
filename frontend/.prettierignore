@@ -7,3 +7,4 @@ src/lib/ui/icons.ts
 src/lib/ui/techIcons.ts
 src/lib/ui/osIcons.ts
 src/lib/ui/brandIcons.ts
+dist-web

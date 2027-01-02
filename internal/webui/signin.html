@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Davish</title>
+    <style>
+      :root { color-scheme: light dark; }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; font: 14px/1.5 system-ui, sans-serif; background: light-dark(#dfe7f5, #16181d); }
+      main { box-sizing: border-box; width: min(420px, calc(100vw - 32px)); padding: 24px; border-radius: 16px; background: light-dark(#fff, #23262d); box-shadow: 0 12px 40px rgb(0 0 0 / 18%); }
+      h1 { margin: 0 0 8px; font-size: 18px; }
+      p { margin: 0 0 14px; }
+      code { font-family: ui-monospace, monospace; }
+      form { display: flex; gap: 8px; }
+      input { flex: 1; min-width: 0; height: 32px; padding: 0 10px; border: 1px solid light-dark(#b9c0cc, #4a4f5a); border-radius: 8px; font: inherit; background: transparent; color: inherit; }
+      button { height: 32px; padding: 0 16px; border: 0; border-radius: 8px; background: #0a66dd; color: #fff; font: inherit; font-weight: 600; }
+      #error { margin: 12px 0 0; color: light-dark(#b3261e, #ff8a80); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Open Davish with its access code</h1>
+      <p>Davish prints a new link each time it starts. Open that link, or paste the link or its code here. To see it again: <code>docker logs &lt;container&gt;</code></p>
+      <form>
+        <input name="code" aria-label="Access link or code" autocomplete="off" spellcheck="false" autofocus />
+        <button>Open</button>
+      </form>
+      <p id="error" role="alert" hidden>That code is not right. It changes each time Davish starts.</p>
+    </main>
+    <script src="/signin.js"></script>
+  </body>
+</html>
